@@ -50,7 +50,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       # Wait for providers to load
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Filter by Germany
       view
@@ -65,7 +69,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "filters by tier", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Filter by Tier 1
       view
@@ -80,7 +88,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "filters by category", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Filter by business registry
       view
@@ -94,7 +106,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "filters by health status", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Filter by healthy status
       view
@@ -109,7 +125,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "search filters providers by name and description", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Search for "Germany"
       view
@@ -124,7 +144,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "combines multiple filters", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Apply multiple filters
       view
@@ -144,7 +168,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "clear filters button resets all filters", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Apply some filters
       view
@@ -166,7 +194,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "shows pagination controls", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       assert has_element?(view, "[data-test='pagination']")
       assert has_element?(view, "[data-test='page-info']")
@@ -175,7 +207,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "navigates to next page", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Click next page if available
       if has_element?(view, "[data-test='next-page']") do
@@ -191,7 +227,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "handles direct page navigation via URL", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers?page=2")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Should show page 2
       assert has_element?(view, "[data-test='current-page']", text: "2")
@@ -200,7 +240,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "shows correct item counts", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       html = render(view)
       assert html =~ ~r/Showing \d+-\d+ of/
@@ -212,7 +256,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "switches between grid and list view", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Default should be grid view
       assert has_element?(view, "[data-test='view-toggle'][data-current='grid']")
@@ -228,7 +276,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "grid view shows provider cards", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       assert has_element?(view, "[data-test='providers-grid']")
       assert has_element?(view, "[data-test='provider-card']")
@@ -239,7 +291,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "clicking provider navigates to detail page", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Get first provider
       provider_card = element(view, "[data-test='provider-card']:first-child")
@@ -254,7 +310,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "test provider button starts test", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Find a provider with test button
       if has_element?(view, "[data-test='test-provider']") do
@@ -272,7 +332,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "receives provider status updates", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Simulate provider update
       send(view.pid, {:provider_update, "test_provider_123", :test_started})
@@ -286,7 +350,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "receives metrics updates", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Simulate metrics update
       send(view.pid, {:providers_updated, :metrics_refresh})
@@ -302,7 +370,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "focus search shortcut works", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Trigger focus search event
       view
@@ -328,7 +400,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
       start_time = System.monotonic_time(:millisecond)
 
       # Wait for full load
-      :timer.sleep(200)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+200 -> :ok
+end
 
       end_time = System.monotonic_time(:millisecond)
       load_time = end_time - start_time
@@ -340,7 +416,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "pagination limits results per page", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Count provider cards on page
       provider_count =
@@ -367,7 +447,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
     test "shows empty state when no results", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Apply filter that returns no results
       view

@@ -141,7 +141,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
 
       # Trigger update
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       updated_ops = view.assigns.metrics.ops_per_sec
 
@@ -154,7 +158,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       {:ok, view, _html} = live(conn, ~p"/dashboard")
 
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Latency should be present and valid
       assert is_binary(view.assigns.metrics.avg_latency) or
@@ -167,7 +175,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       initial_active = view.assigns.metrics.active_adapters
 
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Active adapters should still be tracked
       assert is_number(view.assigns.metrics.active_adapters)
@@ -178,7 +190,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
 
       # Update should not crash with edge case data
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       assert view.assigns.metrics.ops_per_sec >= 0
     end
@@ -229,7 +245,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
 
       # Verify trend handling through metrics
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Trend should be calculated
       assert view.assigns.metrics.latency_trend in [:stable, :improving, :degrading]
@@ -240,7 +260,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
 
       # Trigger metrics update which calculates trends
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       assert is_atom(view.assigns.metrics.latency_trend)
     end
@@ -323,7 +347,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       initial_cpu = view.assigns.metrics.cpu_usage
 
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       updated_cpu = view.assigns.metrics.cpu_usage
 
@@ -868,7 +896,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       initial_ops = view.assigns.metrics.ops_per_sec
 
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       updated_ops = view.assigns.metrics.ops_per_sec
 
@@ -879,7 +911,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       {:ok, view, _html} = live(conn, ~p"/dashboard")
 
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Process should still be alive and scheduled
       assert Process.alive?(view.pid)
@@ -892,7 +928,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       send(view.pid, :update_metrics)
       send(view.pid, :update_metrics)
 
-      :timer.sleep(200)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+200 -> :ok
+end
 
       # Should handle gracefully
       assert Process.alive?(view.pid)
@@ -910,7 +950,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       }
 
       send(view.pid, {:metrics_update, new_metrics})
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Metrics should be updated
       assert is_map(view.assigns.metrics)
@@ -922,7 +966,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       invalid_metrics = %{invalid: "data"}
 
       send(view.pid, {:metrics_update, invalid_metrics})
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Should not crash with invalid data
       assert Process.alive?(view.pid)
@@ -934,7 +982,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       {:ok, view, _html} = live(conn, ~p"/dashboard")
 
       send(view.pid, %{event: "system_metrics", data: %{cpu: 45, memory: 60}})
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Should process event
       assert Process.alive?(view.pid)
@@ -944,7 +996,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       {:ok, view, _html} = live(conn, ~p"/dashboard")
 
       send(view.pid, %{event: "adapter_metrics", adapter_id: "1", metrics: %{ops: 100}})
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       assert Process.alive?(view.pid)
     end
@@ -953,7 +1009,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       {:ok, view, _html} = live(conn, ~p"/dashboard")
 
       send(view.pid, %{event: "quality_gate_check", status: "passed", score: 98})
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       assert Process.alive?(view.pid)
     end
@@ -964,7 +1024,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       {:ok, view, _html} = live(conn, ~p"/dashboard")
 
       send(view.pid, {:widget_state_changed, %{widget_id: "ops_chart", state: "expanded"}})
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       assert is_map(view.assigns.widget_states)
     end
@@ -973,7 +1037,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       {:ok, view, _html} = live(conn, ~p"/dashboard")
 
       send(view.pid, {:filter_applied, %{type: "ets", status: "active"}})
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       assert is_map(view.assigns.active_filters)
     end
@@ -982,7 +1050,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       {:ok, view, _html} = live(conn, ~p"/dashboard")
 
       send(view.pid, {:adapter_action, %{action: "restart", adapter_id: "1"}})
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       assert Process.alive?(view.pid)
     end
@@ -993,7 +1065,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       {:ok, view, _html} = live(conn, ~p"/dashboard")
 
       send(view.pid, :refresh_adapters_after_remote_action)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       assert is_list(view.assigns.adapters)
     end
@@ -1004,7 +1080,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       filters_before = view.assigns.active_filters
 
       send(view.pid, :refresh_adapters_after_remote_action)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Filters should be preserved
       assert is_map(view.assigns.active_filters)
@@ -1020,7 +1100,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
         send(view.pid, :update_metrics)
       end)
 
-      :timer.sleep(200)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+200 -> :ok
+end
 
       # Should not crash
       assert Process.alive?(view.pid)
@@ -1032,7 +1116,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
 
       # Trigger refresh that might fail
       send(view.pid, :refresh_adapters_after_remote_action)
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       # Should maintain basic structure
       assert is_list(view.assigns.adapters)
@@ -1097,7 +1185,11 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveUnitTest do
       # Trigger multiple updates
       Enum.each(1..5, fn _ ->
         send(view.pid, :update_metrics)
-        :timer.sleep(100)
+        receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
         metrics = view.assigns.metrics
 

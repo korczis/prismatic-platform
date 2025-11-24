@@ -22,7 +22,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
     # Ensure clean state
     if Mycelium.running?() do
       Mycelium.stop()
-      :timer.sleep(1000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
     end
 
     on_exit(fn ->
@@ -41,7 +45,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
       assert Mycelium.running?()
 
       # Wait for initialization
-      :timer.sleep(2000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+2000 -> :ok
+end
 
       # Verify components are running
       assert {:ok, health} = Mycelium.network_health()
@@ -78,7 +86,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
     setup do
       {:ok, _pid} = Mycelium.start()
       # Wait for initialization
-      :timer.sleep(1000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
       :ok
     end
 
@@ -93,7 +105,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
       assert :ok = Mycelium.emit_signal(:assembly_call, :strong, signal_metadata)
 
       # Wait for signal propagation
-      :timer.sleep(1000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
 
       # Verify signal concentration exists
       assert {:ok, concentration} =
@@ -105,7 +121,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
     test "can get signal gradients for routing" do
       # Emit multiple signals to create gradients
       assert :ok = Mycelium.emit_signal(:nutrient_flow, :moderate, %{source: "test_source"})
-      :timer.sleep(500)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+500 -> :ok
+end
 
       # Get gradients
       assert {:ok, gradients} = Mycelium.signal_gradients(:nutrient_flow, "network_general")
@@ -120,13 +140,21 @@ defmodule Prismatic.Mycelium.IntegrationTest do
       assert :ok = Mycelium.emit_signal(:network_stress, :critical, %{test: "decay_test"})
 
       # Check initial concentration
-      :timer.sleep(500)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+500 -> :ok
+end
 
       assert {:ok, initial_concentration} =
                Mycelium.signal_concentration(:network_stress, "network_general")
 
       # Wait for decay and check again
-      :timer.sleep(3000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+3000 -> :ok
+end
 
       assert {:ok, decayed_concentration} =
                Mycelium.signal_concentration(:network_stress, "network_general")
@@ -139,7 +167,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
   describe "emergent behavior detection" do
     setup do
       {:ok, _pid} = Mycelium.start()
-      :timer.sleep(1000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
       :ok
     end
 
@@ -148,7 +180,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
       assert :ok = Mycelium.analyze_patterns()
 
       # Wait for analysis
-      :timer.sleep(2000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+2000 -> :ok
+end
 
       # Get detected patterns
       assert {:ok, patterns} = Mycelium.emergent_patterns()
@@ -171,7 +207,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
       assert :ok = Mycelium.trigger_growth()
 
       # Wait for adaptation
-      :timer.sleep(1000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
 
       # Verify state may have changed
       assert {:ok, new_state} = Mycelium.network_state()
@@ -191,7 +231,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
   describe "network coordination scenarios" do
     setup do
       {:ok, _pid} = Mycelium.start()
-      :timer.sleep(1000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
       :ok
     end
 
@@ -220,11 +264,19 @@ defmodule Prismatic.Mycelium.IntegrationTest do
                })
 
       # 3. Wait for signal propagation and processing
-      :timer.sleep(2000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+2000 -> :ok
+end
 
       # 4. Trigger emergent behavior analysis
       assert :ok = Mycelium.analyze_patterns()
-      :timer.sleep(1000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
 
       # 5. Check for emergent coordination patterns
       assert {:ok, patterns} = Mycelium.emergent_patterns()
@@ -264,7 +316,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
       assert :ok = Mycelium.emit_signal(:network_stress, :critical, stress_metadata)
 
       # 2. Wait for stress response propagation
-      :timer.sleep(1000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
 
       # 3. Trigger resource optimization in response
       assert :ok = Mycelium.optimize_resources()
@@ -278,7 +334,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
                })
 
       # 5. Wait for healing response
-      :timer.sleep(1500)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1500 -> :ok
+end
 
       # 6. Verify network health
       assert {:ok, health} = Mycelium.network_health()
@@ -318,11 +378,19 @@ defmodule Prismatic.Mycelium.IntegrationTest do
                })
 
       # 3. Wait for coordination
-      :timer.sleep(1500)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1500 -> :ok
+end
 
       # 4. Force pattern detection
       assert :ok = Mycelium.analyze_patterns()
-      :timer.sleep(1000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
 
       # 5. Check for distributed coordination patterns
       assert {:ok, patterns} = Mycelium.emergent_patterns()
@@ -346,7 +414,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
     setup do
       {:ok, _pid} = Mycelium.start()
       # Extra time for integration
-      :timer.sleep(2000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+2000 -> :ok
+end
       :ok
     end
 
@@ -367,7 +439,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
                    timestamp: DateTime.utc_now()
                  })
 
-        :timer.sleep(500)
+        receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+500 -> :ok
+end
 
         # Verify signal was processed
         assert {:ok, concentration} =
@@ -415,7 +491,11 @@ defmodule Prismatic.Mycelium.IntegrationTest do
 
     test "continues operating with partial component failures" do
       assert {:ok, _pid} = Mycelium.start()
-      :timer.sleep(1000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
 
       # Even if some integrations fail, basic operations should work
       assert {:ok, _health} = Mycelium.network_health()

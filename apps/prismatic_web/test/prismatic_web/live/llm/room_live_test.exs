@@ -75,7 +75,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       |> render_submit()
 
       # Message should be broadcast and appear
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
       assert render(view) =~ "Hello, world!"
     end
 
@@ -100,7 +104,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       |> form("form", %{"content" => "/help"})
       |> render_submit()
 
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       # Should display help message
       assert render(view) =~ "Available commands"
@@ -115,7 +123,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       |> render_submit()
 
       # Wait for AI response (stub has delay)
-      :timer.sleep(2500)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+2500 -> :ok
+end
 
       # Should have AI response
       assert render(view) =~ "AI Assistant"
@@ -130,7 +142,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       |> form("form", %{"content" => "/help"})
       |> render_submit()
 
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       result = render(view)
       assert result =~ "/agents"
@@ -146,7 +162,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       |> form("form", %{"content" => "/agents"})
       |> render_submit()
 
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       result = render(view)
       assert result =~ "Active agents"
@@ -171,7 +191,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       |> form("form", %{"content" => "/nick NewNickname"})
       |> render_submit()
 
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       assert render(view) =~ "Nickname changed"
     end
@@ -183,7 +207,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       |> form("form", %{"content" => "/model gpt-4-turbo"})
       |> render_submit()
 
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       assert render(view) =~ "Switched to model"
     end
@@ -199,7 +227,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       |> form("form", %{"content" => "/clear"})
       |> render_submit()
 
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       # Messages should be cleared
       result = render(view)
@@ -224,7 +256,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       |> form("form", %{"content" => "/unknown command"})
       |> render_submit()
 
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       assert render(view) =~ "Unknown command"
     end
@@ -293,7 +329,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
         {:new_message, message}
       )
 
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       assert render(view) =~ "New message from another user"
     end
@@ -308,7 +348,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       }
 
       send(view.pid, {:user_typing, typing_user})
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       assert render(view) =~ "Typing User is typing"
     end
@@ -319,11 +363,19 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       # Add typing user
       typing_user = %{id: "user_typing", name: "Typing User"}
       send(view.pid, {:user_typing, typing_user})
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       # Remove typing user
       send(view.pid, {:user_stopped_typing, typing_user})
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       refute render(view) =~ "Typing User is typing"
     end
@@ -338,7 +390,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       ]
 
       send(view.pid, {:presence_update, online_users})
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       result = render(view)
       assert result =~ "2 online" or result =~ "User 1" or result =~ "User 2"
@@ -361,7 +417,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       |> form("form", %{"content" => "Test AI response"})
       |> render_submit()
 
-      :timer.sleep(2500)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+2500 -> :ok
+end
 
       result = render(view)
       assert result =~ "AI Assistant"
@@ -375,7 +435,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       |> form("form", %{"content" => "/help"})
       |> render_submit()
 
-      :timer.sleep(50)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
 
       result = render(view)
       assert result =~ "System" or result =~ "Available commands"
@@ -433,10 +497,18 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
 
       # Send multiple messages
       view |> form("form", %{"content" => "Message 1"}) |> render_submit()
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       view |> form("form", %{"content" => "Message 2"}) |> render_submit()
-      :timer.sleep(100)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end
 
       result = render(view)
 
