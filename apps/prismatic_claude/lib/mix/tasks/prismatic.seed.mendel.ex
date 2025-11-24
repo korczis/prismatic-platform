@@ -280,7 +280,7 @@ defmodule Mix.Tasks.Prismatic.Seed.Mendel do
 
     # Check orchestrator health
     case PrismaticAgents.Orchestrator.get_health_metrics() do
-      health_metrics when is_map(health_metrics) ->
+      {:ok, health_metrics} ->
         Logger.info("   🫀 Orchestrator: Healthy")
         Logger.info("      - Uptime: #{health_metrics.uptime_ms}ms")
         Logger.info("      - Active Tasks: #{health_metrics.active_tasks}")
