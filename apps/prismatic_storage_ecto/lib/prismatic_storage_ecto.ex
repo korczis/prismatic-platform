@@ -243,6 +243,7 @@ defmodule PrismaticStorageEcto do
   """
   @spec normalize_key(term()) :: key()
   def normalize_key(key) when is_binary(key), do: String.downcase(key)
+  def normalize_key(key) when is_atom(key), do: key |> inspect() |> String.downcase()
   def normalize_key(key), do: key |> to_string() |> String.downcase()
 
   @doc """
@@ -444,19 +445,21 @@ defmodule PrismaticStorageEcto do
 
   defp check_write_read_operations(adapter) do
     test_key = "health_check_#{:erlang.system_time(:millisecond)}"
-    test_value = %{check: :health, timestamp: DateTime.utc_now()}
+    test_value = %{check: :health, value: 42}
 
     try do
       case put(adapter, test_key, test_value, timeout: 5_000) do
         :ok ->
           case get(adapter, test_key, timeout: 5_000) do
-            {:ok, ^test_value} ->
+            {:ok, retrieved_value} ->
               delete(adapter, test_key, timeout: 5_000)
-              :ok
 
-            {:ok, _other} ->
-              delete(adapter, test_key, timeout: 5_000)
-              {:error, :data_mismatch}
+              # Check if the retrieved value matches what we stored
+              if retrieved_value == test_value do
+                :ok
+              else
+                {:error, :data_mismatch}
+              end
 
             {:error, reason} ->
               {:error, {:read_failed, reason}}
