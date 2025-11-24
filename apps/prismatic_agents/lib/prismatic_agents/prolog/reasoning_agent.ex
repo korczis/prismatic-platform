@@ -30,16 +30,22 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
     max_solutions = Map.get(data, "max_solutions") || Map.get(data, :max_solutions, 10)
     timeout = Map.get(data, "timeout") || Map.get(data, :timeout, 5_000)
 
+    # Initialize required state if not present
+    state = Map.merge(%{kb: nil, query_count: 0, total_solutions: 0}, state)
+
     start_time = System.monotonic_time(:millisecond)
 
     result =
       try do
+        # Create KB if not exists
+        kb = state[:kb] || create_kb()
+
         # Parse goal string to term
         goal = parse_goal(goal_str)
 
         # Execute query
         solutions =
-          Prolog.query(state.kb, goal, limit: max_solutions, timeout: timeout)
+          Prolog.query(kb, goal, limit: max_solutions, timeout: timeout)
           |> Enum.to_list()
           |> Enum.map(&format_solution/1)
 
@@ -49,13 +55,14 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
         :telemetry.execute(
           [:prismatic_agents, :prolog, :query],
           %{duration: duration, solutions: length(solutions)},
-          %{agent_id: state.agent_id, goal: goal_str}
+          %{agent_id: state[:_agent_id] || "prolog-reasoning", goal: goal_str}
         )
 
         new_state = %{
           state
           | query_count: state.query_count + 1,
-            total_solutions: state.total_solutions + length(solutions)
+            total_solutions: state.total_solutions + length(solutions),
+            kb: kb
         }
 
         {:ok,
@@ -81,11 +88,24 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
     result
   end
 
+  defp create_kb do
+    case Prolog.new_kb() do
+      {:ok, kb} -> kb
+      {:error, _reason} -> nil
+    end
+  end
+
   def handle_task(%{type: :assert_knowledge} = task, state) do
     data = Map.get(task, :data, %{})
     clauses = Map.get(data, "clauses") || Map.get(data, :clauses, [])
 
+    # Initialize required state if not present
+    state = Map.merge(%{kb: nil}, state)
+
     try do
+      # Create KB if not exists
+      kb = state[:kb] || create_kb()
+
       results =
         Enum.map(clauses, fn clause ->
           clause_type = Map.get(clause, "type") || Map.get(clause, :type)
@@ -94,7 +114,7 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
           case clause_type do
             "fact" ->
               term = parse_term(content)
-              Prolog.assert(state.kb, term)
+              Prolog.assert(kb, term)
 
             "rule" ->
               # Parse rule: "head :- body1, body2"
@@ -107,7 +127,7 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
                 |> String.split(",")
                 |> Enum.map(&parse_term(String.trim(&1)))
 
-              Prolog.assert_rule(state.kb, head, body)
+              Prolog.assert_rule(kb, head, body)
 
             _ ->
               {:error, "Unknown clause type: #{clause_type}"}
@@ -115,7 +135,8 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
         end)
 
       if Enum.all?(results, &(&1 == :ok)) do
-        {:ok, %{status: "success", clauses_added: length(clauses)}, state}
+        new_state = Map.put(state, :kb, kb)
+        {:ok, %{status: "success", clauses_added: length(clauses)}, new_state}
       else
         failures = Enum.count(results, &(&1 != :ok))
 
@@ -133,10 +154,16 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
     data = Map.get(task, :data, %{})
     clause_str = Map.get(data, "clause") || Map.get(data, :clause)
 
+    # Initialize required state if not present
+    state = Map.merge(%{kb: nil}, state)
+
     try do
+      # Create KB if not exists
+      kb = state[:kb] || create_kb()
       term = parse_term(clause_str)
-      :ok = Prolog.retract(state.kb, term)
-      {:ok, %{status: "success", retracted: clause_str}, state}
+      :ok = Prolog.retract(kb, term)
+      new_state = Map.put(state, :kb, kb)
+      {:ok, %{status: "success", retracted: clause_str}, new_state}
     rescue
       error ->
         Logger.error("Knowledge retraction failed", error: inspect(error))
@@ -145,15 +172,20 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
   end
 
   def handle_task(%{type: :list_facts} = _task, state) do
+    # Initialize required state if not present
+    state = Map.merge(%{kb: nil, query_count: 0, total_solutions: 0}, state)
+
     try do
-      stats = Prolog.stats(state.kb)
+      # Create KB if not exists
+      kb = state[:kb] || create_kb()
+      stats = Prolog.stats(kb)
 
       {:ok,
        %{
          status: "success",
          stats: stats,
-         query_count: state.query_count,
-         total_solutions: state.total_solutions
+         query_count: state[:query_count] || 0,
+         total_solutions: state[:total_solutions] || 0
        }, state}
     rescue
       error ->
@@ -168,7 +200,7 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
 
   @impl PrismaticAgents.Agent
   def handle_coordination(_request, state) do
-    {:error, {:not_implemented, "Prolog reasoning agent does not support coordination"}, state}
+    {:error, {:not_implemented, "Prolog reasoning agent does not support coordination"}}
   end
 
   ## Private Functions

@@ -341,7 +341,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     {:ok, enqueued_jobs}
   end
 
-  defp create_domain_investigation_jobs(domain, agents, _session_id) do
+  defp create_domain_investigation_jobs(domain, _agents, _session_id) do
     base_jobs = [
       %{
         kind: :osint_collection,
@@ -420,7 +420,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     base_jobs ++ analysis_jobs
   end
 
-  defp create_email_investigation_jobs(email, agents, _session_id) do
+  defp create_email_investigation_jobs(email, _agents, _session_id) do
     [
       %{
         kind: :email_intelligence,
@@ -467,7 +467,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     ]
   end
 
-  defp create_ico_investigation_jobs(ico, agents, _session_id) do
+  defp create_ico_investigation_jobs(ico, _agents, _session_id) do
     [
       %{
         kind: :business_intelligence,
@@ -514,7 +514,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     ]
   end
 
-  defp create_ip_investigation_jobs(ip, agents, _session_id) do
+  defp create_ip_investigation_jobs(ip, _agents, _session_id) do
     [
       %{
         kind: :osint_collection,
@@ -549,7 +549,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   defp create_generic_investigation_jobs(target, agents, _session_id) do
     agents
     |> Enum.with_index(1)
-    |> Enum.map(fn {agent_id, index} ->
+    |> Enum.map(fn {agent_id, _index} ->
       %{
         kind: :osint_collection,
         spec: %{
@@ -710,7 +710,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     {artifacts, business_intel}
   end
 
-  defp execute_generic_osint_job(job, _session, context) do
+  defp execute_generic_osint_job(job, _session, _context) do
     Logger.debug("Executing generic OSINT job: #{job.spec["job_type"]}")
 
     # Generic OSINT execution
@@ -936,7 +936,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
 
   ## Private Functions - Simulation (Mock Agent Execution)
 
-  defp simulate_osint_agent_execution(agent_id, target, job_type, inputs, context) do
+  defp simulate_osint_agent_execution(agent_id, target, job_type, inputs, _context) do
     # Mock realistic agent execution results
     case {agent_id, job_type} do
       {"osint-dns-specialist", "dns_lookup"} ->
@@ -1042,7 +1042,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     end
   end
 
-  defp simulate_email_intelligence(email, inputs, context) do
+  defp simulate_email_intelligence(email, _inputs, _context) do
     domain = extract_domain_from_email(email)
 
     %{
@@ -1067,7 +1067,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     }
   end
 
-  defp simulate_business_intelligence(ico, inputs, context) do
+  defp simulate_business_intelligence(ico, _inputs, _context) do
     %{
       business_summary: %{
         ico: ico,
@@ -1099,7 +1099,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
 
   ## Private Functions - Analysis & Synthesis
 
-  defp perform_risk_analysis(job_spec, osint_artifacts, context) do
+  defp perform_risk_analysis(_job_spec, osint_artifacts, _context) do
     # Analyze collected OSINT artifacts to determine risk level
     risk_factors = []
 
@@ -1131,7 +1131,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     }
   end
 
-  defp synthesize_final_report(job_spec, all_artifacts, session, context) do
+  defp synthesize_final_report(_job_spec, all_artifacts, _session, _context) do
     # Collect findings from all artifacts
     findings =
       Enum.map(all_artifacts, fn artifact ->

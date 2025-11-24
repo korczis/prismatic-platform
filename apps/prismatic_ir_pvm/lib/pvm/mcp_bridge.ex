@@ -412,7 +412,7 @@ defmodule PVM.MCPBridge do
   - `:namespaces` - XML namespaces map
   - `:parse_attributes` - Parse element attributes (default: true)
   """
-  def execute_xml_extract(xml, opts \\ []) do
+  def execute_xml_extract(_xml, opts \\ []) do
     xpath = Keyword.fetch!(opts, :xpath)
     exec_id = Keyword.get(opts, :execution_id)
 

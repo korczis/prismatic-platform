@@ -260,7 +260,7 @@ defmodule Mix.Tasks.Systematic.Integrate do
   # Run Credo on all files
   defp run_credo_all do
     case System.cmd("mix", ["credo", "--strict"], stderr_to_stdout: true) do
-      {output, 0} ->
+      {_output, 0} ->
         Mix.shell().info("   ✅ Credo Strict: PASSED (0 violations)")
         :ok
 
