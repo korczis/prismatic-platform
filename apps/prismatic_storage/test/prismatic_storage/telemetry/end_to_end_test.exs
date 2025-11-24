@@ -134,7 +134,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
       end
 
       # Wait a bit for processing
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Verify operation collector received and tracked the events
       metrics = OperationCollector.get_metrics(operation_pid)
@@ -160,7 +164,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
         )
 
       # Wait for multiple collection cycles
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       # Verify data is being collected regularly
       system_metrics = SystemCollector.get_metrics(system_pid)
@@ -187,7 +195,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
         )
 
       # Wait for collection
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Verify health data flows through entire system
       health_data = HealthCollector.get_health(health_pid)
@@ -216,7 +228,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
         )
 
       # Wait for initial collection
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       # Get initial counts
       system_metrics1 = SystemCollector.get_metrics(system_pid)
@@ -227,7 +243,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
       send(health_pid, :pause_collection)
 
       # Wait
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       # Verify no new collections happened
       system_metrics2 = SystemCollector.get_metrics(system_pid)
@@ -239,7 +259,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
       send(health_pid, :resume_collection)
 
       # Wait for new collections
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       # Verify collections resumed
       system_metrics3 = SystemCollector.get_metrics(system_pid)
@@ -280,7 +304,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
       assert_receive :handler_called, 500
 
       # System should still be functional despite handler crash
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Collector should still be alive
       assert Process.alive?(system_pid)
@@ -330,7 +358,12 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
           Task.async(fn ->
             for _ <- 1..10 do
               TelemetryCoordinator.get_dashboard_data()
-              Process.sleep(5)
+
+              receive do
+                {:cancel_operation} -> {:error, :operation_cancelled}
+              after
+                5 -> :ok
+              end
             end
           end)
         end
@@ -369,7 +402,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
           interval: 100
         )
 
-      Process.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Get data from different access points at the same time
       system_metrics = SystemCollector.get_metrics(system_pid)
@@ -417,7 +454,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
       end)
 
       # Wait for normal operation
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       # Verify data collection during operation
       dashboard_data = TelemetryCoordinator.get_dashboard_data()

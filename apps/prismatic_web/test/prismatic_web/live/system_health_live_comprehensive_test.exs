@@ -146,7 +146,11 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
       initial_usage = view.assigns.metrics[:current_usage]
 
       # Wait for update cycle
-      :timer.sleep(3100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3100 -> :ok
+      end
 
       current_usage = view.assigns.metrics[:current_usage]
 
@@ -234,7 +238,12 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
 
       # Trigger update
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       current_usage = view.assigns.metrics[:current_usage]
 
@@ -338,7 +347,12 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
 
       # Trigger update
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       current_usage = view.assigns.metrics[:current_usage]
 
@@ -450,7 +464,12 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
 
       # Trigger update
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Historical data should potentially grow (or stay same if at limit)
       current_data_count = length(view.assigns.historical_data)
@@ -485,7 +504,12 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
       # Send multiple updates to build history
       Enum.each(1..25, fn _ ->
         send(view.pid, :update_metrics)
-        :timer.sleep(50)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          50 -> :ok
+        end
       end)
 
       # Should maintain max 20 points
@@ -498,7 +522,12 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
 
       # Trigger update
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Events should be pushed (verified through process being alive)
       assert Process.alive?(view.pid)
@@ -526,7 +555,12 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
 
       # Trigger real-time update
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify still functional
       assert Process.alive?(view.pid)
@@ -549,7 +583,12 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
 
       # Verify updates
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assert Process.alive?(view.pid)
     end
@@ -570,7 +609,12 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
 
       # Verify updates
       send(view.pid, :update_metrics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assert Process.alive?(view.pid)
     end
@@ -597,7 +641,11 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
         send(view.pid, :update_metrics)
       end)
 
-      :timer.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Should handle gracefully
       assert Process.alive?(view.pid)

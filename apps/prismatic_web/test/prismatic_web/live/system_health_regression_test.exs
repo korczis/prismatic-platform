@@ -63,7 +63,11 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
       {:ok, view, _html} = live(conn, "/system/cpu")
 
       # Wait for first update cycle (3 seconds)
-      Process.sleep(3500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3500 -> :ok
+      end
 
       # Verify metrics have been updated
       updated_metrics = view.assigns.metrics
@@ -200,7 +204,11 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
       {:ok, view, _html} = live(conn, "/system/cpu")
 
       # Simulate waiting for update cycle
-      Process.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       # Verify that handle_info(:update_metrics) was called
       # by checking that historical_data is populated
@@ -211,7 +219,11 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
     test "Memory chart receives update events", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/system/memory")
 
-      Process.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       historical = view.assigns.historical_data
       assert is_list(historical)
@@ -220,7 +232,11 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
     test "Storage chart receives update events", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/system/storage")
 
-      Process.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       historical = view.assigns.historical_data
       assert is_list(historical)
@@ -233,7 +249,11 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
       initial_metrics = view.assigns.metrics
 
       # Wait for multiple update cycles
-      Process.sleep(7000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        7000 -> :ok
+      end
 
       # Get updated metrics
       updated_metrics = view.assigns.metrics
@@ -319,7 +339,11 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
       {:ok, view, _html} = live(conn, "/system/cpu")
 
       # Wait through multiple update cycles
-      Process.sleep(10_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10_000 -> :ok
+      end
 
       # Verify LiveView is still alive and updating
       assert Process.alive?(view.pid)
@@ -333,7 +357,11 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
 
       # Wait for many update cycles to accumulate data
       # 30 updates at 3s intervals
-      Process.sleep(90_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        90_000 -> :ok
+      end
 
       # Verify historical data doesn't grow indefinitely
       # (JavaScript hook limits to 30 data points)
@@ -348,7 +376,13 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
 
       # Measure time for one update cycle
       start_time = System.monotonic_time(:millisecond)
-      Process.sleep(3500)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3500 -> :ok
+      end
+
       end_time = System.monotonic_time(:millisecond)
 
       # Update should complete within reasonable time
@@ -363,7 +397,11 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
       {:ok, view2, _html2} = live(conn, "/system/memory")
       {:ok, view3, _html3} = live(conn, "/system/storage")
 
-      Process.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       # Each view should have independent metrics
       assert view1.assigns.system_type == "cpu"

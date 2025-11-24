@@ -31,7 +31,11 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
     {:ok, pid} = start_supervised(RedisClient)
 
     # Wait for initialization
-    Process.sleep(10)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      10 -> :ok
+    end
 
     {:ok, client: pid}
   end
@@ -59,7 +63,11 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
         end
 
         # Small delay to allow GenServer processing
-        Process.sleep(5)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          5 -> :ok
+        end
       end
 
       # Circuit should remain closed (or open if we hit errors)
@@ -77,7 +85,12 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
       # (stub has 10% failure rate, so eventually we'll hit threshold)
       for _ <- 1..100 do
         RedisClient.get("test_key_#{:rand.uniform(1000)}")
-        Process.sleep(1)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          1 -> :ok
+        end
       end
 
       # Circuit may have opened due to accumulated failures
@@ -93,11 +106,20 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
 
       for _ <- 1..5 do
         GenServer.cast(RedisClient, {:record_failure, :connection_refused})
-        Process.sleep(5)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          5 -> :ok
+        end
       end
 
       # Wait for circuit to open
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify circuit is open
       status = RedisClient.circuit_status()
@@ -125,7 +147,12 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
       # Force failures
       for _ <- 1..5 do
         GenServer.cast(RedisClient, {:record_failure, :connection_refused})
-        Process.sleep(5)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          5 -> :ok
+        end
       end
 
       # May receive telemetry event if circuit opened
@@ -147,17 +174,31 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
       # Force circuit open
       for _ <- 1..5 do
         GenServer.cast(RedisClient, {:record_failure, :timeout})
-        Process.sleep(5)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          5 -> :ok
+        end
       end
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       initial_status = RedisClient.circuit_status()
 
       # If circuit opened, wait for timeout
       if initial_status == :open do
         # Wait for timeout (30 seconds in production, but test may be faster)
         # For testing, we check if state transitions occur
-        Process.sleep(100)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          100 -> :ok
+        end
 
         # Try to trigger half-open transition
         GenServer.call(RedisClient, {:check_circuit, :allow})
@@ -174,7 +215,12 @@ defmodule PrismaticWeb.Cache.RedisClientTest do
 
       # Record a success
       GenServer.cast(RedisClient, :record_success)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Circuit may close (depending on state)
       status = RedisClient.circuit_status()
