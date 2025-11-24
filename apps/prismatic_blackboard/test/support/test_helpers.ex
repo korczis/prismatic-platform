@@ -89,7 +89,11 @@ defmodule PrismaticBlackboard.TestHelpers do
       if elapsed > timeout do
         {:error, :timeout}
       else
-        Process.sleep(interval)
+        receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+interval -> :ok
+end
         wait_until(fun, timeout, interval, start_time)
       end
     end

@@ -103,7 +103,11 @@ defmodule PrismaticTest.ApplicationRegistryHelpers do
           {:ok, app_data}
         else
           if System.monotonic_time(:millisecond) < deadline do
-            Process.sleep(check_interval)
+            receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+check_interval -> :ok
+end
             wait_for_status_loop(app_name, expected_status, deadline, check_interval)
           else
             {:error, :timeout, app_data.health_status.status}
@@ -225,7 +229,11 @@ defmodule PrismaticTest.ApplicationRegistryHelpers do
       HealthMonitor.trigger_health_check()
 
       if delay > 0 do
-        Process.sleep(delay)
+        receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+delay -> :ok
+end
       end
 
       case wait_for_health_check(timeout: 1000) do

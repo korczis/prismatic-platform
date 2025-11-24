@@ -79,11 +79,19 @@ defmodule Prismatic.MendelCase.Helpers do
           end
         rescue
           _ ->
-            Process.sleep(50)
+            receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
             loop.(loop)
         catch
           :exit, _ ->
-            Process.sleep(50)
+            receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+50 -> :ok
+end
             loop.(loop)
         end
       end
@@ -227,19 +235,35 @@ defmodule Prismatic.MendelCase.Helpers do
       execute: fn arguments ->
         case behavior do
           :success ->
-            Process.sleep(Enum.random(50..200))  # Simulate processing time
+            receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+Enum.random(50..200 -> :ok
+end)  # Simulate processing time
             {:ok, %{result: "Mock result for #{name}", arguments: arguments}}
 
           :slow ->
-            Process.sleep(Enum.random(2000..5000))
+            receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+Enum.random(2000..5000 -> :ok
+end)
             {:ok, %{result: "Slow mock result for #{name}", arguments: arguments}}
 
           :failure ->
-            Process.sleep(Enum.random(50..200))
+            receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+Enum.random(50..200 -> :ok
+end)
             {:error, "Mock failure for #{name}"}
 
           :timeout ->
-            Process.sleep(10000)  # Will likely timeout
+            receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+10000 -> :ok
+end  # Will likely timeout
             {:ok, %{result: "Should not reach here"}}
 
           :random ->
@@ -265,7 +289,11 @@ defmodule Prismatic.MendelCase.Helpers do
       execute: fn request ->
         case behavior do
           :success ->
-            Process.sleep(Enum.random(100..500))
+            receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+Enum.random(100..500 -> :ok
+end)
             {:ok, %{
               response: "Mock LLM response from #{runtime}",
               model: "mock-model",
@@ -274,11 +302,19 @@ defmodule Prismatic.MendelCase.Helpers do
             }}
 
           :high_latency ->
-            Process.sleep(Enum.random(3000..8000))
+            receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+Enum.random(3000..8000 -> :ok
+end)
             {:ok, %{response: "Slow response from #{runtime}"}}
 
           :error ->
-            Process.sleep(Enum.random(100..300))
+            receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+Enum.random(100..300 -> :ok
+end)
             {:error, "Mock error from #{runtime}"}
 
           :quota_exceeded ->
@@ -370,7 +406,11 @@ defmodule Prismatic.MendelCase.Helpers do
       spawn_link(fn ->
         # Stagger start times for ramp-up
         delay = div(ramp_up_ms * user_id, concurrent_users)
-        Process.sleep(delay)
+        receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+delay -> :ok
+end
 
         user_start_time = System.monotonic_time(:millisecond)
         run_load_test_user(user_id, target_fun, duration_ms - delay, collector_pid, user_start_time)
@@ -421,7 +461,11 @@ defmodule Prismatic.MendelCase.Helpers do
         }})
 
         # Small delay between requests
-        Process.sleep(Enum.random(10..50))
+        receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+Enum.random(10..50 -> :ok
+end)
         loop.(loop)
       end
     end
@@ -520,7 +564,11 @@ defmodule Prismatic.MendelCase.Helpers do
             {:ok, result} -> {:ok, result}
             {:error, _} = error ->
               if attempt < max_attempts do
-                Process.sleep(delay_ms)
+                receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+delay_ms -> :ok
+end
                 loop.(attempt + 1, loop)
               else
                 error
@@ -530,7 +578,11 @@ defmodule Prismatic.MendelCase.Helpers do
         rescue
           _error ->
             if attempt < max_attempts do
-              Process.sleep(delay_ms)
+              receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+delay_ms -> :ok
+end
               loop.(attempt + 1, loop)
             else
               {:error, :function_failed}

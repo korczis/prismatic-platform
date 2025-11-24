@@ -441,7 +441,11 @@ defmodule PrismaticTest.MeilisearchHelpers do
           {:ok, :complete}
 
         {:ok, :processing} ->
-          Process.sleep(interval)
+          receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+interval -> :ok
+end
           wait_loop(adapter, deadline, interval)
 
         {:error, _reason} ->
@@ -471,7 +475,11 @@ defmodule PrismaticTest.MeilisearchHelpers do
   #   metrics = PrismaticStorageMeilisearch.get_metrics(adapter)
 
   #       if Map.get(metrics, :is_indexing, false) do
-  #         Process.sleep(interval)
+  #         receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+interval -> :ok
+end
   #         wait_loop(adapter, deadline, interval)
   #       else
   #         # Give it one more moment to settle

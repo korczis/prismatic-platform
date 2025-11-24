@@ -176,7 +176,11 @@ defmodule PrismaticAgents.TestHelpers do
         {:error, :timeout}
 
       true ->
-        Process.sleep(interval)
+        receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+interval -> :ok
+end
         do_wait_until(condition_fn, deadline, interval)
     end
   end
