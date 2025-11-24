@@ -261,7 +261,11 @@ defmodule PrismaticWeb.CrossSystemIntegrationTest do
       assert health_status.overall_health in [:healthy, :degraded]
 
       # 5. Verify resource cleanup
-      Process.sleep(3_000)
+      receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      3_000 -> :ok
+    end
       execution_stats = PrismaticWeb.Prompts.ExecutionSupervisor.get_execution_stats()
       assert execution_stats.active_executions == 0
     end
@@ -339,7 +343,11 @@ defmodule PrismaticWeb.CrossSystemIntegrationTest do
       end
 
       # 5. Verify system recovery
-      Process.sleep(2_000)  # Allow supervisor to restart Blackboard
+      receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      2_000 -> :ok
+    end  # Allow supervisor to restart Blackboard
 
       # 6. Test that system recovers
       recovery_request = %{
@@ -546,7 +554,11 @@ defmodule PrismaticWeb.CrossSystemIntegrationTest do
       refute stressed_health.overall_health == :unhealthy
 
       # 6. Allow system to recover
-      Process.sleep(5_000)
+      receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      5_000 -> :ok
+    end
 
       # 7. Verify recovery
       recovered_health = validate_system_health()

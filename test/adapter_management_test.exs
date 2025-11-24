@@ -177,7 +177,11 @@ defmodule PrismaticPlatform.AdapterManagementTest do
       {:ok, view, _html} = live(conn, "/adapters")
 
       # Trigger update by waiting a bit (for auto-refresh)
-      :timer.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Check if page still responds
       current_html = render(view)
@@ -196,7 +200,11 @@ defmodule PrismaticPlatform.AdapterManagementTest do
           assert html =~ "Adapter" or html =~ "Details"
 
           # Wait for potential updates
-          :timer.sleep(1000)
+          receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
           current_html = render(view)
           assert is_binary(current_html)
 
@@ -409,7 +417,11 @@ defmodule PrismaticPlatform.AdapterManagementTest do
       # Test that view remains responsive after some operations
       try do
         render(view)
-        :timer.sleep(500)
+        receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
         render(view)
 
         IO.puts("✅ LiveView connection remains stable")

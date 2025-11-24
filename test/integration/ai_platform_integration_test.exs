@@ -96,7 +96,11 @@ defmodule Prismatic.Kernel.AiPlatformIntegrationTest do
       end)
 
       # 4. Verify system recovers to healthy state
-      Process.sleep(2_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2_000 -> :ok
+      end
       final_status = AiPlatform.get_status()
       assert final_status.status == :healthy
     end

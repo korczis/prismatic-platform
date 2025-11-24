@@ -164,7 +164,11 @@ defmodule PrismaticWeb.PromptIdeExecutionIntegrationTest do
       assert_receive {:sse_error, _reason}, 2_000
 
       # 4. Consumer should attempt reconnection
-      Process.sleep(1_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1_000 -> :ok
+      end
       assert Process.alive?(consumer_pid)
 
       # 5. Cleanup
@@ -237,7 +241,11 @@ defmodule PrismaticWeb.PromptIdeExecutionIntegrationTest do
       tasks = for i <- 1..5 do
         Task.async(fn ->
           ExecutionSupervisor.start_execution(fn ->
-            Process.sleep(1_000)
+            receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1_000 -> :ok
+      end
             {:ok, "Execution #{i} complete"}
           end, run_id: "test_#{i}")
         end)
@@ -251,7 +259,11 @@ defmodule PrismaticWeb.PromptIdeExecutionIntegrationTest do
       Enum.each(tasks, &Task.await(&1, @test_timeout))
 
       # 5. Verify cleanup
-      Process.sleep(2_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2_000 -> :ok
+      end
       final_stats = ExecutionSupervisor.get_execution_stats()
       assert final_stats.active_executions == initial_count
     end

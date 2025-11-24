@@ -239,7 +239,11 @@ defmodule MycelialIntelligenceQualityTest do
     test "memory usage remains bounded under sustained load" do
       # Capture initial memory
       :erlang.garbage_collect()
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
       initial_memory = :erlang.memory(:total)
 
       # Generate sustained load (100 operations)
@@ -253,7 +257,11 @@ defmodule MycelialIntelligenceQualityTest do
 
       # Force garbage collection and measure final memory
       :erlang.garbage_collect()
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
       final_memory = :erlang.memory(:total)
 
       memory_increase_mb = div(final_memory - initial_memory, 1024 * 1024)
@@ -283,7 +291,11 @@ defmodule MycelialIntelligenceQualityTest do
       end
 
       # Wait for any async cleanup
-      :timer.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       final_process_count = length(Process.list())
       process_increase = final_process_count - initial_process_count

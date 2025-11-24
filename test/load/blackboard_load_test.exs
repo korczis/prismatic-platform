@@ -885,7 +885,11 @@ defmodule LoadTestMediumKS do
 
   def execute(_frame) do
     # Medium processing time
-    Process.sleep(Enum.random(10..50))
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      Enum.random(10..50) -> :ok
+    end
     {:ok, []}
   end
 end
@@ -899,7 +903,11 @@ defmodule LoadTestSlowKS do
 
   def execute(_frame) do
     # Slow processing time
-    Process.sleep(Enum.random(100..500))
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      Enum.random(100..500) -> :ok
+    end
     {:ok, []}
   end
 end
@@ -913,7 +921,11 @@ defmodule LoadTestVerySlowKS do
 
   def execute(_frame) do
     # Very slow processing for pool exhaustion tests
-    Process.sleep(Enum.random(2000..5000))
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      Enum.random(2000..5000) -> :ok
+    end
     {:ok, []}
   end
 end

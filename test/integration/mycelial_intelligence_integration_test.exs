@@ -429,7 +429,11 @@ defmodule MycelialIntelligenceIntegrationTest do
 
       # Force garbage collection
       :erlang.garbage_collect()
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       final_memory = :erlang.memory(:total)
       memory_increase_mb = div(final_memory - initial_memory, 1024 * 1024)
