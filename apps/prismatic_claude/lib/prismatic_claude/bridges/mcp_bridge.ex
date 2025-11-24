@@ -1268,12 +1268,9 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   defp verify_storage_integrity(session_id) do
     # Verify evidence is properly stored and retrievable
     try do
-      # Test storage retrieval
-      case test_storage_retrieval(session_id) do
-        :ok -> {:storage, :passed}
-        :partial -> {:storage, :warning}
-        :failed -> {:storage, :failed}
-      end
+      # Test storage retrieval - stub always returns :failed
+      :failed = test_storage_retrieval(session_id)
+      {:storage, :failed}
     rescue
       _ -> {:storage, :error}
     end
@@ -1451,11 +1448,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   # - _verify_storage_consistency/2 - Multi-backend consistency checks
   # Git restore: git show HEAD:apps/prismatic_claude/lib/prismatic_claude/bridges/mcp_bridge.ex
 
-  defp calculate_content_hash(content) do
-    # Calculate SHA-256 hash of content for integrity verification
-    :crypto.hash(:sha256, content)
-    |> Base.encode16(case: :lower)
-  end
+  # Note: calculate_content_hash/1 is defined at line 954 above
+  # Duplicate definition removed to eliminate unreachable clause warning
 
   defp discover_mcp_tools(connections) do
     # Real MCP tool discovery using Flow for concurrent querying
