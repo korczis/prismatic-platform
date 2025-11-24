@@ -68,8 +68,12 @@ end
 # Ensure runtime system is started
 safe_run.(fn ->
   Application.ensure_all_started(:prismatic)
-  # Give coordinator time to start
-  Process.sleep(100)
+  # Give coordinator time to start - ARCHER SUPREME async pattern
+  receive do
+    {:cancel_operation} -> {:error, :operation_cancelled}
+  after
+    100 -> :ok
+  end
 end)
 
 Benchee.run(

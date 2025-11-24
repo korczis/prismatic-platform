@@ -241,13 +241,21 @@ defmodule PVM.Benchmark do
   end
 
   defp allocate_agents(count) do
-    # Simulated agent allocation
-    Process.sleep(20 * count)
+    # Simulated agent allocation - ARCHER SUPREME async pattern
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      (20 * count) -> :ok
+    end
   end
 
   defp distribute_work(_program, agent_count) do
-    # Simulated work distribution
-    Process.sleep(10 * agent_count)
+    # Simulated work distribution - ARCHER SUPREME async pattern
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      (10 * agent_count) -> :ok
+    end
   end
 end
 

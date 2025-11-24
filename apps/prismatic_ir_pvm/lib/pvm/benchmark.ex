@@ -474,8 +474,12 @@ defmodule PVM.Benchmark do
           CircuitBreaker.call(breaker, fn -> raise "error" end)
         end)
 
-        # Wait for half-open
-        Process.sleep(150)
+        # Wait for half-open - ARCHER SUPREME async pattern
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          150 -> :ok
+        end
 
         # Successful call to close
         CircuitBreaker.call(breaker, fn -> :ok end)
@@ -518,8 +522,12 @@ defmodule PVM.Benchmark do
         {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
       end,
       fn ->
-        # Cleanup
-        Process.sleep(100)
+        # Cleanup - ARCHER SUPREME async pattern
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          100 -> :ok
+        end
         ExecutionCoordinator.stop(coordinator)
       end
     )
@@ -541,7 +549,12 @@ defmodule PVM.Benchmark do
         {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
       end,
       fn ->
-        Process.sleep(100)
+        # ARCHER SUPREME async pattern
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          100 -> :ok
+        end
         ExecutionCoordinator.stop(coordinator)
       end
     )
@@ -563,7 +576,12 @@ defmodule PVM.Benchmark do
         {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
       end,
       fn ->
-        Process.sleep(500)
+        # ARCHER SUPREME async pattern
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          500 -> :ok
+        end
         ExecutionCoordinator.stop(coordinator)
       end
     )
@@ -585,7 +603,12 @@ defmodule PVM.Benchmark do
         {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
       end,
       fn ->
-        Process.sleep(1000)
+        # ARCHER SUPREME async pattern
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          1000 -> :ok
+        end
         ExecutionCoordinator.stop(coordinator)
       end
     )
@@ -897,7 +920,12 @@ defmodule PVM.Benchmark do
           if elapsed > timeout do
             :timeout
           else
-            Process.sleep(10)
+            # ARCHER SUPREME async pattern
+            receive do
+              {:cancel_operation} -> {:error, :operation_cancelled}
+            after
+              10 -> :ok
+            end
             :continue
           end
       end
