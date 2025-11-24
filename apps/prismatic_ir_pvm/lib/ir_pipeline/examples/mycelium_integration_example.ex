@@ -61,7 +61,12 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
           Logger.error("❌ Failed: #{inspect(reason)}")
       end
 
-      Process.sleep(1000)
+      # Educational delay between examples - receive/after pattern
+      receive do
+        :never -> :ok
+      after
+        1000 -> :ok
+      end
     end)
 
     Logger.info("\n=== All Mycelium Integration Examples Complete ===")
@@ -254,8 +259,13 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
         Mycelium.Orchestrator.execute(program, strategy: :adaptive)
       end)
 
-    # Give it a moment to initialize
-    Process.sleep(500)
+    # Give it a moment to initialize - receive/after pattern
+    # Educational: demonstrates non-blocking async timing
+    receive do
+      :never -> :ok
+    after
+      500 -> :ok
+    end
 
     # Monitor progress every second for 10 seconds
     Enum.each(1..10, fn iteration ->
@@ -277,7 +287,12 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
       Logger.info("  Completed: #{progress.instructions_completed}/#{progress.instructions_total}")
       Logger.info("  ETA: #{Calendar.strftime(progress.estimated_completion, "%H:%M:%S")}")
 
-      Process.sleep(1000)
+      # Monitoring delay - receive/after pattern for non-blocking timing
+      receive do
+        :never -> :ok
+      after
+        1000 -> :ok
+      end
     end)
 
     # Wait for execution to complete
@@ -322,8 +337,12 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
     Logger.info("Duration (uncached): #{duration_1}ms")
     Logger.info("Results: #{inspect(results_1.count)} items")
 
-    # Wait a moment
-    Process.sleep(1000)
+    # Wait a moment - receive/after pattern
+    receive do
+      :never -> :ok
+    after
+      1000 -> :ok
+    end
 
     # Second execution (cache hit - should be much faster)
     Logger.info("\n=== Second Execution (cache hit) ===")

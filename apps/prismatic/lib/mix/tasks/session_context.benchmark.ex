@@ -141,8 +141,8 @@ defmodule Mix.Tasks.SessionContext.Benchmark do
     # Benchmark: save/1
     {save_time, _} =
       :timer.tc(fn ->
-        for _i <- 1..iterations do
-          updated = %{sample_ctx | metadata: %{"iteration" => "#{_i}"}}
+        for i <- 1..iterations do
+          updated = %{sample_ctx | metadata: %{"iteration" => "#{i}"}}
           {:ok, _ctx} = SessionContext.save(updated)
         end
       end)

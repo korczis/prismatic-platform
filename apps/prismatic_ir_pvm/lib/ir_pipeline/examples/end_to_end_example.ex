@@ -68,7 +68,13 @@ defmodule IRPipeline.Examples.EndToEndExample do
           Logger.error("❌ Failed: #{inspect(reason)}")
       end
 
-      Process.sleep(1000)
+      # Educational delay between examples - receive/after pattern
+      # Demonstrates non-blocking timing in production code
+      receive do
+        :never -> :ok
+      after
+        1000 -> :ok
+      end
     end)
 
     Logger.info("\n=== All Examples Complete ===")

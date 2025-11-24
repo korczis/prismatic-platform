@@ -86,7 +86,6 @@ defmodule PrismaticPatterns.Adapters.OsintDomainAdapter do
     MultiAgentCoordination,
     StrategicTacticalSynthesis,
     RiskStratifiedOperations,
-    CrisisRecoveryProtocols,
     QualityGateEnforcement
   }
 

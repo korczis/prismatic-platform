@@ -65,7 +65,6 @@ defmodule PrismaticPatterns.Adapters.StorageDomainAdapter do
     MultiAgentCoordination,
     StrategicTacticalSynthesis,
     RiskStratifiedOperations,
-    CrisisRecoveryProtocols,
     QualityGateEnforcement
   }
 

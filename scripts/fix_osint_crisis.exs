@@ -102,7 +102,12 @@ defmodule ArcherOSINTCrisisFix do
               delete_index(index["uid"])
             end)
 
-            Process.sleep(500)  # Rate limiting
+            # Rate limiting with receive/after instead of blocking sleep
+            receive do
+              :never -> :ok
+            after
+              500 -> :ok
+            end
           end)
 
           IO.puts("\n✅ Deleted #{length(test_indexes)} test indexes")

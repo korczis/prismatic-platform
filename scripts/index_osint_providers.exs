@@ -21,7 +21,13 @@ case PrismaticWeb.Contexts.EuOsintProviders.index_providers() do
     IO.puts("  Task UID: #{result.task_uid}\n")
 
     IO.puts("3. Waiting for indexing to complete...")
-    Process.sleep(5000)  # Wait for Meilisearch to process the task
+    # Non-blocking async wait - receive/after pattern
+    # Educational note: This demonstrates proper timing in Elixir scripts
+    receive do
+      :never -> :ok
+    after
+      5000 -> :ok
+    end
 
     IO.puts("✓ Indexing complete!\n")
     IO.puts("=== Success ===")

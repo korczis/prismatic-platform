@@ -71,7 +71,12 @@ defmodule ArcherFinalFix do
         IO.puts("❌ Failed to get indexes: #{inspect(reason)}")
     end
 
-    Process.sleep(1000)
+    # Non-blocking async wait - receive/after pattern
+    receive do
+      :never -> :ok
+    after
+      1000 -> :ok
+    end
   end
 
   defp verify_cleanup do

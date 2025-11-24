@@ -52,7 +52,6 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
   alias Prismatic.Orchestration.Workflow.{
     DSL,
-    Validator,
     Scheduler,
     State,
     AgentBridge,

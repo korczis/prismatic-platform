@@ -81,8 +81,6 @@ defmodule Prismatic.SessionContext.Store do
   alias Prismatic.SessionContext
   alias Prismatic.Repo
 
-  import Ecto.Query, only: [from: 2]
-
   @cache_table :session_contexts
   @status_index_table :session_contexts_by_status
   @type_index_table :session_contexts_by_type

@@ -101,7 +101,6 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
     MultiAgentCoordination,
     StrategicTacticalSynthesis,
     RiskStratifiedOperations,
-    CrisisRecoveryProtocols,
     QualityGateEnforcement
   }
 

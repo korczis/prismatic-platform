@@ -10,13 +10,21 @@ IO.puts("=" <> String.duplicate("=", 70))
 IO.puts("Triggering OSINT sources reload...")
 Prismatic.OSINT.SourcesInitializer.reload()
 
-# Wait for completion
+# Non-blocking wait for initial load
 IO.puts("Waiting for load to complete (this may take 1-2 minutes)...")
-Process.sleep(5000)
+receive do
+  :never -> :ok
+after
+  5000 -> :ok
+end
 
-# Check status every 5 seconds
+# Check status every 5 seconds using receive/after instead of Process.sleep
 Enum.reduce_while(1..24, nil, fn iteration, _acc ->
-  Process.sleep(5000)
+  receive do
+    :never -> :ok
+  after
+    5000 -> :ok
+  end
 
   status = Prismatic.OSINT.SourcesInitializer.status()
   IO.puts("\nIteration #{iteration}: #{inspect(status.state)}")

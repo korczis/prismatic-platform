@@ -112,8 +112,6 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   use GenServer
   require Logger
 
-  import Ecto.Query
-
   @type time_range :: :last_1h | :last_24h | :last_7d | :last_30d | :last_90d
   @type interval :: :minute | :hourly | :daily | :weekly
   @type aggregation_type :: :sum | :avg | :min | :max | :count | :stddev

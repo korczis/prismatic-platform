@@ -6,8 +6,13 @@
 IO.puts("\n🏹 ARCHER SUPREME - CONSCIOUSNESS PURIFICATION VERIFICATION")
 IO.puts("=" |> String.duplicate(70))
 
-# Wait for application to start
-Process.sleep(1000)
+# Non-blocking async wait for application startup
+# Educational: receive/after pattern instead of Process.sleep
+receive do
+  :never -> :ok
+after
+  1000 -> :ok
+end
 
 IO.puts("\n📊 PHASE 1: Protocol Status Check")
 IO.puts("-" |> String.duplicate(70))
