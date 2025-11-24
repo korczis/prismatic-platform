@@ -444,7 +444,7 @@ defmodule Mix.Tasks.Systematic.Plan do
   end
 
   # Display analysis results
-  defp display_analysis(targets, pattern) do
+  defp display_analysis(targets, _pattern) do
     total_violations = Enum.sum(Enum.map(targets, & &1.count))
     total_files = length(targets)
 

@@ -144,13 +144,9 @@ defmodule PVM.TypeSystem do
     input_types = get_input_types(instruction, type_env)
 
     # Infer output type based on operation
-    case infer_output_type(instruction.op, input_types, instruction.args) do
-      {:ok, output_type} ->
-        {:ok, output_type}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+    # infer_output_type/3 always returns {:ok, output_type}
+    {:ok, output_type} = infer_output_type(instruction.op, input_types, instruction.args)
+    {:ok, output_type}
   end
 
   @doc """

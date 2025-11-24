@@ -237,16 +237,16 @@ defmodule Prismatic.OSINT.SyncValidator do
   end
 
   defp get_meilisearch_stats(_sample_size) do
-    {:ok, adapter} = get_meilisearch_adapter()
+    case PrismaticStorageMeilisearch.get_stats(@index_name) do
+      {:ok, stats} ->
+        count = Map.get(stats, "numberOfDocuments", 0)
 
-    case PrismaticStorageMeilisearch.count(adapter, :all) do
-      {:ok, count} ->
         # Get sample IDs using the search interface with limit
         # This provides representative samples for validation without full scan
         sample_ids =
-          case PrismaticStorageMeilisearch.search(adapter, "*", limit: 10) do
-            {:ok, results} ->
-              results
+          case PrismaticStorageMeilisearch.search(@index_name, "", limit: 10) do
+            {:ok, %{"hits" => hits}} ->
+              hits
               |> Enum.map(fn doc -> Map.get(doc, "id") || Map.get(doc, :id) end)
               |> Enum.filter(&(&1 != nil))
 
@@ -268,8 +268,13 @@ defmodule Prismatic.OSINT.SyncValidator do
   end
 
   defp get_meilisearch_count do
-    {:ok, adapter} = get_meilisearch_adapter()
-    PrismaticStorageMeilisearch.count(adapter, :all)
+    case PrismaticStorageMeilisearch.get_stats(@index_name) do
+      {:ok, stats} ->
+        {:ok, Map.get(stats, "numberOfDocuments", 0)}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   defp validate_sync(pg_stats, meili_stats, detailed) do
@@ -340,22 +345,9 @@ defmodule Prismatic.OSINT.SyncValidator do
   end
 
   defp document_exists_in_meilisearch?(uuid) do
-    {:ok, adapter} = get_meilisearch_adapter()
-
-    case PrismaticStorageMeilisearch.get(adapter, uuid) do
+    case PrismaticStorageMeilisearch.get_document(@index_name, uuid) do
       {:ok, _doc} -> true
       {:error, _} -> false
     end
-  end
-
-  defp get_meilisearch_adapter do
-    adapter =
-      PrismaticStorageMeilisearch.new(
-        host: Application.get_env(:prismatic_storage_meilisearch, :host, "http://localhost:7700"),
-        api_key: Application.get_env(:prismatic_storage_meilisearch, :api_key),
-        index_name: @index_name
-      )
-
-    {:ok, adapter}
   end
 end

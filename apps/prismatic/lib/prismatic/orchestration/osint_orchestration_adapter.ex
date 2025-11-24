@@ -1107,14 +1107,14 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     dns_artifacts = Enum.filter(osint_artifacts, &(&1.metadata[:job_type] == "dns_lookup"))
 
     if length(dns_artifacts) > 0 do
-      risk_factors = risk_factors ++ ["DNS analysis completed"]
+      _risk_factors = risk_factors ++ ["DNS analysis completed"]
     end
 
     # Check domain age from WHOIS
     whois_artifacts = Enum.filter(osint_artifacts, &(&1.metadata[:job_type] == "whois_query"))
 
     if length(whois_artifacts) > 0 do
-      risk_factors = risk_factors ++ ["Domain registration verified"]
+      _risk_factors = risk_factors ++ ["Domain registration verified"]
     end
 
     # Calculate risk score based on factors

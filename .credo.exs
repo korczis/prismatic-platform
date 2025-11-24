@@ -51,6 +51,73 @@
           ##    max_violations: 0
           ##  ]},
 
+          ## ============================================================
+          ## CUSTOM REGRESSION PREVENTION CHECKS (25 Total)
+          ## Based on Git History Analysis (700+ historical violations)
+          ## ============================================================
+
+          ## P0 - Critical Regression Prevention (History: 700+ violations)
+          {Credo.Check.Regression.ProcessSleepInLib,
+           [priority: :high, allow_in_tests: true]},
+          {Credo.Check.Regression.StringToAtomMemoryLeak,
+           [priority: :high, whitelist_files: ~w(config/ test/support/ priv/repo/migrations/)]},
+          {Credo.Check.Regression.DateTimeTruncateMissing,
+           [priority: :high]},
+          {Credo.Check.Regression.MergeConflictMarkers,
+           [priority: :high]},
+          {Credo.Check.Regression.UndefinedModuleReference,
+           [priority: :high, known_undefined: ["AIAD.JSON"]]},
+          {Credo.Check.Regression.HardcodedSecrets,
+           [priority: :high]},
+
+          ## P1 - High Priority (History: 100+ violations)
+          {Credo.Check.Regression.MissingLoggerRequire,
+           [priority: :high]},
+          {Credo.Check.Regression.TodoWithoutTicket,
+           [priority: :normal, ticket_pattern: ~r/TODO\([A-Z]+-\d+\):/]},
+          {Credo.Check.Regression.TestFileNaming,
+           [priority: :high]},
+          {Credo.Check.Regression.UnusedAlias,
+           [priority: :low]},
+          {Credo.Check.Regression.MissingErrorHandling,
+           [priority: :normal]},
+
+          ## P2 - Medium Priority (Code Quality)
+          {Credo.Check.Regression.PidInGenServerState,
+           [priority: :normal]},
+          {Credo.Check.Regression.MissingSpec,
+           [priority: :low, ignore_private: true, ignore_test_files: true]},
+          {Credo.Check.Regression.MissingModuledoc,
+           [priority: :low, ignore_test_files: true]},
+          {Credo.Check.Regression.LargeFunction,
+           [priority: :low, max_lines: 50, ignore_test_files: true]},
+          {Credo.Check.Regression.IgnoredReturnValue,
+           [priority: :normal, dangerous_functions: ~w(Repo.insert Repo.update Repo.delete File.write File.read HTTPoison.get HTTPoison.post)]},
+          {Credo.Check.Regression.EtsWithoutNamedTable,
+           [priority: :normal]},
+          {Credo.Check.Regression.GenServerWithoutImpl,
+           [priority: :low]},
+
+          ## P3 - Low Priority (Style & Readability)
+          {Credo.Check.Regression.ConsecutiveBlankLines,
+           [priority: :low]},
+          {Credo.Check.Regression.OperatorSpacing,
+           [priority: :low]},
+          {Credo.Check.Regression.UnusedPipe,
+           [priority: :low]},
+          {Credo.Check.Regression.UnsafeMapAccess,
+           [priority: :low]},
+
+          ## P3 - Design Quality
+          {Credo.Check.Regression.CircularDependency,
+           [priority: :normal, known_circular: [{"Prismatic", "PrismaticWeb"}]]},
+          {Credo.Check.Regression.EnumUnusedReturn,
+           [priority: :normal]},
+          {Credo.Check.Regression.UnreachableCode,
+           [priority: :normal]},
+
+          ## ============================================================
+
           ## Readability Checks
           {Credo.Check.Readability.AliasOrder, false},
           {Credo.Check.Readability.FunctionNames, []},

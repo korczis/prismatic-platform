@@ -1,0 +1,66 @@
+ExUnit.start()
+
+# Start required applications for testing
+Application.ensure_all_started(:postgrex)
+Application.ensure_all_started(:ecto_sql)
+
+defmodule TestRepo do
+  @moduledoc """
+  Test repository for PrismaticStorageEcto testing.
+  Uses an in-memory database for fast test execution.
+  """
+  use Ecto.Repo,
+    otp_app: :prismatic_storage_ecto,
+    adapter: Ecto.Adapters.Postgres
+
+  def init(_type, config) do
+    # Use test database configuration
+    config = [
+      database: "prismatic_storage_ecto_test",
+      username: "postgres",
+      password: "postgres",
+      hostname: "localhost",
+      pool: Ecto.Adapters.SQL.Sandbox,
+      pool_size: 10
+    ]
+    {:ok, config}
+  end
+end
+
+# Start the test repo
+{:ok, _} = TestRepo.start_link()
+
+# Set up Ecto Sandbox for parallel test execution
+Ecto.Adapters.SQL.Sandbox.mode(TestRepo, :manual)
+
+defmodule TestHelpers do
+  @moduledoc """
+  Test helper functions for PrismaticStorageEcto tests.
+  """
+
+  def setup_sandbox(_context) do
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(TestRepo)
+  end
+
+  def create_test_table(repo \\ TestRepo, table_name \\ "prismatic_storage") do
+    repo.query!("""
+    CREATE TABLE IF NOT EXISTS #{table_name} (
+      key VARCHAR(255) PRIMARY KEY,
+      value JSONB NOT NULL,
+      inserted_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+      updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL
+    )
+    """)
+  end
+
+  def drop_test_table(repo \\ TestRepo, table_name \\ "prismatic_storage") do
+    repo.query!("DROP TABLE IF EXISTS #{table_name}")
+  end
+
+  def clean_test_table(repo \\ TestRepo, table_name \\ "prismatic_storage") do
+    repo.query!("DELETE FROM #{table_name}")
+  end
+end
+
+# Create the test table
+TestHelpers.create_test_table()

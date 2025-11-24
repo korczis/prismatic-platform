@@ -67,7 +67,7 @@ defmodule Prismatic.OrchestrationDemo do
       {:subdomain_enum, %{wordlist: "common", depth: 2}}
     ]
 
-    executed_jobs =
+    _executed_jobs =
       Enum.map(jobs, fn {job_type, spec} ->
         {:ok, job} = Job.enqueue(session_id, job_type, spec)
         IO.puts("   Enqueued: #{job_type}")

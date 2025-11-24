@@ -312,7 +312,7 @@ defmodule PVM.ProcessPool.Worker do
     runtime
   end
 
-  defp generate_runtime_key(runtime) do
+  defp _generate_runtime_key(runtime) do
     # Generate a simple key based on runtime memory reference
     # In real implementation, would use runtime configuration
     inspect(runtime)

@@ -34,15 +34,27 @@ defmodule Prismatic.Application do
         _pid -> []
       end
 
+    # EMERGENCY FIX (2025-11-24): Conditional Req.Finch pool to prevent startup conflicts
+    # Multiple umbrella apps try to start Req.Finch causing test suite failures
+    # Check if already started (by prismatic_crawler app or test_helper) before adding to children
+    req_finch_spec =
+      case Process.whereis(Req.Finch) do
+        nil ->
+          Logger.info("Prismatic starting Req.Finch pool")
+          [{Finch, name: Req.Finch, pools: req_finch_pools()}]
+
+        _pid ->
+          Logger.info("Prismatic skipping Req.Finch (already started)")
+          []
+      end
+
     children =
       [
         # Core Infrastructure
         Prismatic.Repo,
-        {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
-
-        # HTTP client pool for Req library (used by Meilisearch adapter)
-        {Finch, name: Req.Finch, pools: req_finch_pools()}
+        {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore}
       ] ++
+        req_finch_spec ++
         pubsub_spec ++
         [
           # PLAT-2040: Redis Connection Pool for distributed caching (10-100× performance improvement)
@@ -116,12 +128,19 @@ defmodule Prismatic.Application do
           # <1ms ETS cache, persistent PostgreSQL storage for OSINT investigations
           Prismatic.SessionContext.Store,
 
-          # CANONICAL ORCHESTRATION STORAGE: Initialize ETS tables for Session→Job→Artifact backbone
-          # CRITICAL: Must initialize before any orchestration operations or runtime crashes occur
-          # Job.init_storage/0 creates :orchestration_jobs and :orchestration_jobs_by_session tables
-          # Artifact.init_storage/0 creates :orchestration_artifacts, session index, job index tables
-          {Task, fn -> Prismatic.Orchestration.Job.init_storage() end},
-          {Task, fn -> Prismatic.Orchestration.Artifact.init_storage() end},
+          # CANONICAL ORCHESTRATION STORAGE: Initialize ETS tables for Session→Job→Artifact
+          # CRITICAL: Must initialize before orchestration operations or runtime crashes
+          # Job.init_storage/0 creates :orchestration_jobs and :orchestration_jobs_by_session
+          # Artifact.init_storage/0 creates :orchestration_artifacts, session, job indexes
+          # EMERGENCY FIX (2025-11-24): Add unique IDs to prevent duplicate Task IDs
+          Supervisor.child_spec(
+            {Task, fn -> Prismatic.Orchestration.Job.init_storage() end},
+            id: :init_orchestration_jobs_storage
+          ),
+          Supervisor.child_spec(
+            {Task, fn -> Prismatic.Orchestration.Artifact.init_storage() end},
+            id: :init_orchestration_artifacts_storage
+          ),
 
           # MYCELIUM: Epistemic Graph & Coherence System - The Memory Substrate
           Prismatic.Societies.RepairQueue,

@@ -411,19 +411,16 @@ defmodule Prismatic.LLM.RouterV2 do
 
   @impl GenServer
   def handle_call(:evolve_configuration, _from, state) do
-    case perform_genetic_evolution(state) do
-      {:ok, new_state} ->
-        {:reply,
-         {:ok,
-          %{
-            generation: new_state.genetic_config.current_generation,
-            fitness: new_state.genetic_config.best_fitness,
-            config_updated: true
-          }}, new_state}
+    # perform_genetic_evolution/1 always returns {:ok, new_state}
+    {:ok, new_state} = perform_genetic_evolution(state)
 
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:reply,
+     {:ok,
+      %{
+        generation: new_state.genetic_config.current_generation,
+        fitness: new_state.genetic_config.best_fitness,
+        config_updated: true
+      }}, new_state}
   end
 
   @impl GenServer
@@ -435,28 +432,28 @@ defmodule Prismatic.LLM.RouterV2 do
   end
 
   @impl GenServer
+  def handle_cast({:record_response, request_id, performance_data}, state) do
+    # Delegate to handle_info for consistency
+    send(self(), {:record_response, request_id, performance_data})
+    {:noreply, state}
+  end
+
+  @impl GenServer
   def handle_info(:evolve_configuration, state) do
     # Periodic genetic evolution
-    new_state =
-      case perform_genetic_evolution(state) do
-        {:ok, evolved_state} ->
-          Logger.info(
-            "[RouterV2] Genetic evolution completed - Generation #{evolved_state.genetic_config.current_generation}, Fitness #{evolved_state.genetic_config.best_fitness}"
-          )
+    # perform_genetic_evolution/1 always returns {:ok, new_state}
+    {:ok, evolved_state} = perform_genetic_evolution(state)
 
-          evolved_state
-
-        {:error, reason} ->
-          Logger.warning("[RouterV2] Genetic evolution failed: #{inspect(reason)}")
-          state
-      end
+    Logger.info(
+      "[RouterV2] Genetic evolution completed - Generation #{evolved_state.genetic_config.current_generation}, Fitness #{evolved_state.genetic_config.best_fitness}"
+    )
 
     # Schedule next evolution
     if state.config.enable_genetic_optimization do
       schedule_evolution(state.config.evolution_interval_ms)
     end
 
-    {:noreply, new_state}
+    {:noreply, evolved_state}
   end
 
   @impl GenServer
@@ -1156,12 +1153,5 @@ defmodule Prismatic.LLM.RouterV2 do
   @spec record_response_performance(String.t(), map()) :: :ok
   def record_response_performance(request_id, performance_data) do
     GenServer.cast(__MODULE__, {:record_response, request_id, performance_data})
-  end
-
-  @impl GenServer
-  def handle_cast({:record_response, request_id, performance_data}, state) do
-    # Delegate to handle_info for consistency
-    send(self(), {:record_response, request_id, performance_data})
-    {:noreply, state}
   end
 end

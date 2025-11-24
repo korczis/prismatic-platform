@@ -65,22 +65,19 @@ defmodule IRPipeline.SessionContextAdapter do
   """
   @spec persist_state(Runtime.t(), session_id()) :: {:ok, session_id()} | {:error, term()}
   def persist_state(%Runtime{} = runtime, session_id) when is_binary(session_id) do
-    # Load SessionContext
-    case load_session_context(session_id) do
-      {:ok, _ctx} ->
-        # Convert Runtime to IR context
-        _ir_context = runtime_to_ir_context(runtime)
+    # Load SessionContext (currently always succeeds with stub)
+    {:ok, _ctx} = load_session_context(session_id)
+
+    # Convert Runtime to IR context
+    _ir_context = runtime_to_ir_context(runtime)
 
     # TODO(PLAT-11844): Implement IRBridge.save_reasoning_state [priority:low]
-        # Stubbed for staging deployment
-        Logger.debug(
-          "Simulating persist PVM runtime state to SessionContext #{session_id} (ip: #{runtime.instruction_pointer}, registers: #{map_size(runtime.registers)})"
-        )
-        {:ok, session_id}
+    # Stubbed for staging deployment
+    Logger.debug(
+      "Simulating persist PVM runtime state to SessionContext #{session_id} (ip: #{runtime.instruction_pointer}, registers: #{map_size(runtime.registers)})"
+    )
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+    {:ok, session_id}
   end
 
   @doc """
@@ -143,15 +140,12 @@ defmodule IRPipeline.SessionContextAdapter do
   """
   @spec sync_progress(session_id(), map()) :: :ok | {:error, term()}
   def sync_progress(session_id, reasoning_step) when is_binary(session_id) and is_map(reasoning_step) do
-    case load_session_context(session_id) do
-      {:ok, ctx} ->
-        case Prismatic.SessionContext.IRBridge.update_reasoning_progress(ctx, reasoning_step) do
-          {:ok, _updated_ctx} -> :ok
-          {:error, reason} -> {:error, reason}
-        end
+    # Load SessionContext (currently always succeeds with stub)
+    {:ok, ctx} = load_session_context(session_id)
 
-      {:error, reason} ->
-        {:error, reason}
+    case Prismatic.SessionContext.IRBridge.update_reasoning_progress(ctx, reasoning_step) do
+      {:ok, _updated_ctx} -> :ok
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -180,16 +174,13 @@ defmodule IRPipeline.SessionContextAdapter do
           {:ok, String.t()} | {:error, term()}
   def checkpoint_graph(graph, session_id, _label \\ nil)
       when is_map(graph) and is_binary(session_id) do
-    case load_session_context(session_id) do
-      {:ok, _ctx} ->
-    # TODO(PLAT-5266): Implement snapshot_graph in IRBridge [priority:low]
-        # Temporary stub implementation for staging deployment
-        snapshot_id = "snapshot_#{:erlang.system_time(:millisecond)}"
-        {:ok, snapshot_id}
+    # Load SessionContext (currently always succeeds with stub)
+    {:ok, _ctx} = load_session_context(session_id)
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+    # TODO(PLAT-5266): Implement snapshot_graph in IRBridge [priority:low]
+    # Temporary stub implementation for staging deployment
+    snapshot_id = "snapshot_#{:erlang.system_time(:millisecond)}"
+    {:ok, snapshot_id}
   end
 
   @doc """

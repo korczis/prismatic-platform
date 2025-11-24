@@ -1060,10 +1060,10 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
           case PrismaticClaude.Blackboard.start_link([]) do
             {:ok, _pid} ->
-              actions = actions ++ ["Blackboard process started successfully"]
+              _actions = actions ++ ["Blackboard process started successfully"]
 
             {:error, {:already_started, _pid}} ->
-              actions = actions ++ ["Blackboard process already started"]
+              _actions = actions ++ ["Blackboard process already started"]
 
             {:error, reason} ->
               Logger.error("[RecoveryProtocols.Blackboard] Start failed: #{inspect(reason)}")
@@ -1071,7 +1071,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
           end
 
         _pid ->
-          actions = actions ++ ["Blackboard process running"]
+          _actions = actions ++ ["Blackboard process running"]
       end
 
       # Step 2: Verify ETS tables exist

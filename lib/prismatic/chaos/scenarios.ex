@@ -382,9 +382,13 @@ defmodule Prismatic.Chaos.Scenarios do
     try do
       result = scenario.execute_fn.()
 
-      # Wait for duration if specified
+      # Non-blocking duration wait using receive/after
       if scenario.duration_seconds do
-        Process.sleep(scenario.duration_seconds * 1000)
+        receive do
+          :cancel -> :cancelled
+        after
+          scenario.duration_seconds * 1000 -> :timeout
+        end
       end
 
       # Cleanup
@@ -516,9 +520,12 @@ defmodule Prismatic.Chaos.Scenarios do
       Enum.map(1..pool_size, fn i ->
         Task.async(fn ->
           case Prismatic.Repo.transaction(fn ->
-                 # Hold connection open
-                 Process.sleep(:timer.seconds(600))
-                 :ok
+                 # Hold connection open with non-blocking receive/after
+                 receive do
+                   :release -> :ok
+                 after
+                   :timer.seconds(600) -> :timeout
+                 end
                end) do
             {:ok, _} ->
               {:ok, i}
@@ -872,9 +879,12 @@ defmodule Prismatic.Chaos.Scenarios do
           end
         end
 
-        # Wait before next iteration
-        Process.sleep(1000)
-        crash_injection_loop(crash_rate)
+        # Non-blocking wait before next iteration
+        receive do
+          :stop -> :ok
+        after
+          1000 -> crash_injection_loop(crash_rate)
+        end
 
       _ ->
         # Injection stopped

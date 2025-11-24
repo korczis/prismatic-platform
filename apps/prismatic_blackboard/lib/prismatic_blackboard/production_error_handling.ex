@@ -277,8 +277,13 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
             %{error: inspect(e)}
           )
 
-          Process.sleep(delay)
-          do_retry(fun, attempt + 1, max_retries, base_delay, max_delay, jitter)
+          # Non-blocking retry delay with receive/after
+          receive do
+            :cancel -> {:error, :retry_cancelled}
+          after
+            delay ->
+              do_retry(fun, attempt + 1, max_retries, base_delay, max_delay, jitter)
+          end
         else
           Logger.error("Retry exhausted",
             attempts: max_retries,

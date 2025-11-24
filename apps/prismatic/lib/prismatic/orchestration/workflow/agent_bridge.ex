@@ -128,7 +128,7 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
         emit_agent_telemetry(:agent_execution_error, %{agent_id: agent_id, error: :not_found})
         error
 
-      {:error, :agent_unavailable} = error ->
+      {:error, :agent_unavailable} = _error ->
         Logger.warning("Agent unavailable: #{agent_id}, attempting fallback")
         # Try fallback execution or queue for later
         attempt_fallback_execution(agent_id, inputs, opts)
@@ -329,7 +329,7 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
      }}
   end
 
-  defp check_agent_availability(%{id: agent_id} = _agent_info) do
+  defp check_agent_availability(%{id: _agent_id} = _agent_info) do
     # Mock implementation - in production, check agent process health
     # Could integrate with agent supervisors, health checks, load metrics
     case :rand.uniform(10) do
@@ -501,7 +501,7 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
         }
 
       "email-intelligence-specialist" ->
-        email = Map.get(inputs, :email, "user@example.com")
+        _email = Map.get(inputs, :email, "user@example.com")
 
         %{
           breach_data: [
@@ -597,7 +597,7 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
     )
   end
 
-  defp get_agent_performance_metrics(agent_id) do
+  defp get_agent_performance_metrics(_agent_id) do
     # Mock performance data - in production, query telemetry system
     %{
       avg_duration_ms: :rand.uniform(10_000) + 5_000,
@@ -607,22 +607,22 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
     }
   end
 
-  defp get_agent_load(agent_id) do
+  defp get_agent_load(_agent_id) do
     # Mock load calculation - in production, check active processes
     :rand.uniform() * 0.8
   end
 
-  defp get_active_jobs_count(agent_id) do
+  defp get_active_jobs_count(_agent_id) do
     # Mock active jobs - in production, query job registry
     :rand.uniform(5)
   end
 
-  defp get_avg_response_time(agent_id) do
+  defp get_avg_response_time(_agent_id) do
     # Mock response time - in production, query metrics system
     :rand.uniform(10_000) + 1_000
   end
 
-  defp get_last_health_check(agent_id) do
+  defp get_last_health_check(_agent_id) do
     # Mock health check timestamp
     DateTime.utc_now() |> DateTime.add(-:rand.uniform(300), :second)
   end

@@ -857,7 +857,7 @@ defmodule Prismatic.Mycelium.Emergence do
     end
   end
 
-  defp generate_pattern_recommendations(pattern_type, pattern) do
+  defp generate_pattern_recommendations(pattern_type, _pattern) do
     case pattern_type do
       :swarm_coordination ->
         ["Increase coordination channels", "Provide additional resources to participants"]

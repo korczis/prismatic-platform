@@ -232,7 +232,7 @@ defmodule Prismatic.Orchestration.Workflow.DSL do
         :ok
 
       {:error, validator_errors} ->
-        errors = errors ++ validator_errors
+        _errors = errors ++ validator_errors
     end
 
     case errors do

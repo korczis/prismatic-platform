@@ -391,35 +391,25 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
     # Notify subscribers
     notify_subscribers(state.subscribers, event)
 
-    # Route to domains
-    case route_event_internal(event, state) do
-      {:ok, routing_decisions} ->
-        # Update routing decision count
-        new_routing_stats =
-          Map.update!(new_routing_stats, :routing_decisions, &(&1 + length(routing_decisions)))
+    # Route to domains (route_event_internal always returns {:ok, ...})
+    {:ok, routing_decisions} = route_event_internal(event, state)
 
-        # Execute routing decisions
-        execute_routing_decisions(routing_decisions, event)
+    # Update routing decision count
+    new_routing_stats =
+      Map.update!(new_routing_stats, :routing_decisions, &(&1 + length(routing_decisions)))
 
-        # Emit mycelial signal for cross-component coordination
-        Signals.emit(event_type, :moderate, Map.put(data, :routed_to, length(routing_decisions)))
+    # Execute routing decisions
+    execute_routing_decisions(routing_decisions, event)
 
-        Logger.debug("[IntelligenceSubstrate] Event emitted",
-          type: event_type,
-          routing_decisions: length(routing_decisions)
-        )
+    # Emit mycelial signal for cross-component coordination
+    Signals.emit(event_type, :moderate, Map.put(data, :routed_to, length(routing_decisions)))
 
-        {:reply, :ok,
-         %{state | event_history: new_event_history, routing_stats: new_routing_stats}}
+    Logger.debug("[IntelligenceSubstrate] Event emitted",
+      type: event_type,
+      routing_decisions: length(routing_decisions)
+    )
 
-      {:error, reason} = error ->
-        Logger.error("[IntelligenceSubstrate] Event routing failed",
-          type: event_type,
-          error: inspect(reason)
-        )
-
-        {:reply, error, state}
-    end
+    {:reply, :ok, %{state | event_history: new_event_history, routing_stats: new_routing_stats}}
   end
 
   @impl GenServer
@@ -473,13 +463,9 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
 
   @impl GenServer
   def handle_call({:route_event, event}, _from, state) do
-    case route_event_internal(event, state) do
-      {:ok, _decisions} = result ->
-        {:reply, result, state}
-
-      {:error, _reason} = error ->
-        {:reply, error, state}
-    end
+    # route_event_internal always returns {:ok, decisions}
+    {:ok, _decisions} = result = route_event_internal(event, state)
+    {:reply, result, state}
   end
 
   @impl GenServer

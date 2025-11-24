@@ -212,7 +212,7 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
         threshold: @circuit_breaker_failure_threshold
       })
 
-      new_circuit_state = %{
+      _new_circuit_state = %{
         new_circuit_state
         | status: :open,
           opened_at: DateTime.utc_now()
@@ -329,7 +329,7 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
     round(base_delay + jitter)
   end
 
-  defp schedule_retry(job_id, backoff_ms, workflow_run) do
+  defp schedule_retry(job_id, backoff_ms, _workflow_run) do
     # In production, this would use a proper job queue or GenServer
     # For MVP, we'll use Process.send_after
     Logger.info("Scheduling retry for job #{job_id} in #{backoff_ms}ms")
@@ -339,7 +339,7 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
     :ok
   end
 
-  defp find_fallback_strategy(workflow_run, job_id, error_class) do
+  defp find_fallback_strategy(workflow_run, job_id, _error_class) do
     # Get job definition
     job_def = State.get_job_definition(workflow_run, job_id)
     agent_id = Map.get(job_def, :agent)

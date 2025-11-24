@@ -17,6 +17,25 @@ defmodule PrismaticAgents.Runtime.Agent do
   3. **Execution**: Agent executes tasks, tracks performance
   4. **Shutdown**: Agent unregisters, cleans up resources
 
+  ## Usage
+
+  Use this module to create custom agents:
+
+      defmodule MyAgent do
+        use PrismaticAgents.Agent
+
+        # Override task execution
+        def handle_task(task, state) do
+          # Custom task handling logic
+          {:ok, result, new_state}
+        end
+
+        def handle_coordination(request, state) do
+          # Custom coordination logic
+          {:error, {:not_implemented, "..."}}
+        end
+      end
+
   ## Examples
 
       # Start an agent
@@ -38,6 +57,45 @@ defmodule PrismaticAgents.Runtime.Agent do
 
   use GenServer
   require Logger
+
+  @doc false
+  defmacro __using__(_opts) do
+    quote do
+      use GenServer
+      require Logger
+
+      @doc false
+      def init(agent_spec) do
+        PrismaticAgents.Runtime.Agent.init_impl(agent_spec, __MODULE__)
+      end
+
+      @doc false
+      def terminate(reason, state) do
+        PrismaticAgents.Runtime.Agent.terminate_impl(reason, state)
+      end
+
+      # Implement required callbacks with defaults
+      def handle_task(task, state) do
+        {:error, %{status: "error", reason: "handle_task/2 not implemented"}, state}
+      end
+
+      def handle_coordination(request, state) do
+        {:error, {:not_implemented, "Coordination not implemented"}}
+      end
+
+      @doc false
+      def handle_call(message, from, state) do
+        PrismaticAgents.Runtime.Agent.handle_call_impl(message, from, state, __MODULE__)
+      end
+
+      @doc false
+      def handle_info(message, state) do
+        PrismaticAgents.Runtime.Agent.handle_info_impl(message, state)
+      end
+
+      defoverridable handle_task: 2, handle_coordination: 2
+    end
+  end
 
   alias PrismaticAgents.Registry
 
@@ -140,10 +198,32 @@ defmodule PrismaticAgents.Runtime.Agent do
     end
   end
 
-  ## Server Callbacks
+  ## Server Callbacks (for direct GenServer implementation)
 
-  @impl true
+  @impl GenServer
   def init(agent_spec) do
+    init_impl(agent_spec, __MODULE__)
+  end
+
+  @impl GenServer
+  def terminate(reason, state) do
+    terminate_impl(reason, state)
+  end
+
+  @impl GenServer
+  def handle_call(message, from, state) do
+    handle_call_impl(message, from, state, __MODULE__)
+  end
+
+  @impl GenServer
+  def handle_info(message, state) do
+    handle_info_impl(message, state)
+  end
+
+  ## Shared Implementation Functions
+
+  @doc false
+  def init_impl(agent_spec, _module) do
     # Validate required fields
     case validate_agent_spec(agent_spec) do
       :ok ->
@@ -186,8 +266,25 @@ defmodule PrismaticAgents.Runtime.Agent do
     end
   end
 
-  @impl true
-  def handle_call({:execute_task, task}, _from, state) do
+  @doc false
+  def terminate_impl(reason, state) do
+    Logger.info("Agent stopping: #{state.id} - Reason: #{inspect(reason)}")
+
+    # Unregister from Registry
+    Registry.unregister_agent(state.id)
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic_agents, :agent, :stopped],
+      %{count: 1},
+      %{agent_id: state.id, reason: reason}
+    )
+
+    :ok
+  end
+
+  @doc false
+  def handle_call_impl({:execute_task, task}, _from, state, module) do
     # Update status to busy
     Registry.update_metadata(state.id, %{status: :busy})
 
@@ -200,10 +297,19 @@ defmodule PrismaticAgents.Runtime.Agent do
       %{agent_id: state.id, task_type: Map.get(task, :type)}
     )
 
-    # Execute the task
+    # Execute the task via the module's handle_task callback
     result =
       try do
-        execute_task_impl(task, state)
+        case module.handle_task(task, state) do
+          {:ok, result, _new_state} ->
+            {:ok, result}
+
+          {:error, reason, _new_state} ->
+            {:error, reason}
+
+          other ->
+            other
+        end
       rescue
         error ->
           Logger.error("Task execution failed: #{inspect(error)}")
@@ -262,8 +368,8 @@ defmodule PrismaticAgents.Runtime.Agent do
     {:reply, result, new_state}
   end
 
-  @impl true
-  def handle_call(:health_check, _from, state) do
+  @doc false
+  def handle_call_impl(:health_check, _from, state, _module) do
     {status, error_details} =
       cond do
         state.status == :error ->
@@ -290,8 +396,8 @@ defmodule PrismaticAgents.Runtime.Agent do
     {:reply, {:ok, health}, state}
   end
 
-  @impl true
-  def handle_call(:get_metrics, _from, state) do
+  @doc false
+  def handle_call_impl(:get_metrics, _from, state, _module) do
     metrics = %{
       agent_id: state.id,
       type: state.type,
@@ -310,8 +416,8 @@ defmodule PrismaticAgents.Runtime.Agent do
     {:reply, {:ok, metrics}, state}
   end
 
-  @impl true
-  def handle_info(:heartbeat, state) do
+  @doc false
+  def handle_info_impl(:heartbeat, state) do
     # Update last heartbeat in Registry
     Registry.update_metadata(state.id, %{last_heartbeat: DateTime.utc_now()})
 
@@ -326,24 +432,6 @@ defmodule PrismaticAgents.Runtime.Agent do
     schedule_heartbeat()
 
     {:noreply, state}
-  end
-
-  @impl true
-  @spec terminate(term(), term()) :: term()
-  def terminate(reason, state) do
-    Logger.info("Agent stopping: #{state.id} - Reason: #{inspect(reason)}")
-
-    # Unregister from Registry
-    Registry.unregister_agent(state.id)
-
-    # Emit telemetry
-    :telemetry.execute(
-      [:prismatic_agents, :agent, :stopped],
-      %{count: 1},
-      %{agent_id: state.id, reason: reason}
-    )
-
-    :ok
   end
 
   ## Private Functions
@@ -367,24 +455,6 @@ defmodule PrismaticAgents.Runtime.Agent do
 
   defp schedule_heartbeat do
     Process.send_after(self(), :heartbeat, @heartbeat_interval)
-  end
-
-  defp execute_task_impl(task, state) do
-    # Default implementation - can be overridden by specific agent types
-    # This is a placeholder that will be extended by the agent loader
-    # to call specific agent logic based on agent type
-
-    Logger.debug("Executing task on agent #{state.id}: #{inspect(task)}")
-
-    # For now, return a mock successful result
-    # Real implementation will be provided by agent-specific modules
-    {:ok,
-     %{
-       agent_id: state.id,
-       task_type: Map.get(task, :type),
-       result: "Task executed successfully",
-       executed_at: DateTime.utc_now()
-     }}
   end
 
   defp calculate_success_rate(state) do

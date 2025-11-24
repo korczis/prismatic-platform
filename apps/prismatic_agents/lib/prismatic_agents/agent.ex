@@ -14,7 +14,6 @@ defmodule PrismaticAgents.Agent do
       defmodule MyAgent do
         use PrismaticAgents.Agent
 
-        @impl PrismaticAgents.Agent
         def init(opts) do
           state = %{
             agent_id: opts[:agent_id],
@@ -23,8 +22,7 @@ defmodule PrismaticAgents.Agent do
           {:ok, state}
         end
 
-        @impl PrismaticAgents.Agent
-        @spec handle_task(term(), term(), term()) :: term()
+        @spec handle_task(term(), term()) :: {:ok, term(), term()} | {:error, term(), term()}
         def handle_task({:analyze, data}, state) do
           result = perform_analysis(data)
           {:ok, result, state}
@@ -54,8 +52,6 @@ defmodule PrismaticAgents.Agent do
   defmacro __using__(_opts) do
     quote do
       use GenServer
-
-      @behaviour PrismaticAgents.Agent
 
       alias PrismaticAgents.{Registry, Telemetry, Mycelium, MCP}
 
@@ -230,7 +226,7 @@ defmodule PrismaticAgents.Agent do
 
       # Default implementations (can be overridden)
 
-      @impl PrismaticAgents.Agent
+      @impl GenServer
       def terminate(_reason, _state), do: :ok
 
       defoverridable terminate: 2

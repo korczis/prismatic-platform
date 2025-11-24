@@ -14,32 +14,46 @@ defmodule PrismaticCrawler.Application do
   def start(_type, _args) do
     Logger.info("Starting PrismaticCrawler Application")
 
-    children = [
-      # HTTP client pool for crawler
-      {Finch, name: PrismaticCrawler.Finch, pools: finch_pools()},
+    # EMERGENCY FIX (2025-11-24): Conditional Req.Finch pool to prevent startup conflicts
+    # Multiple umbrella apps try to start Req.Finch causing test suite failures
+    # Check if already started (by prismatic app or test_helper) before adding to children
+    req_finch_spec =
+      case Process.whereis(Req.Finch) do
+        nil ->
+          Logger.info("PrismaticCrawler starting Req.Finch pool")
+          [{Finch, name: Req.Finch, pools: req_finch_pools()}]
 
-      # HTTP client pool for Req library (used by Meilisearch adapter)
-      {Finch, name: Req.Finch, pools: req_finch_pools()},
+        _pid ->
+          Logger.info("PrismaticCrawler skipping Req.Finch (already started)")
+          []
+      end
 
-      # Session registry for modern crawler
-      {Registry, keys: :unique, name: PrismaticCrawler.SessionRegistry},
+    children =
+      [
+        # HTTP client pool for crawler
+        {Finch, name: PrismaticCrawler.Finch, pools: finch_pools()}
+      ] ++
+        req_finch_spec ++
+        [
+          # Session registry for modern crawler
+          {Registry, keys: :unique, name: PrismaticCrawler.SessionRegistry},
 
-      # Rate limiter registry
-      {Registry, keys: :unique, name: PrismaticCrawler.RateLimiterRegistry},
+          # Rate limiter registry
+          {Registry, keys: :unique, name: PrismaticCrawler.RateLimiterRegistry},
 
-      # State manager (legacy support)
-      PrismaticCrawler.StateManager,
+          # State manager (legacy support)
+          PrismaticCrawler.StateManager,
 
-      # Dynamic supervisor for crawler sessions
-      {DynamicSupervisor,
-        name: PrismaticCrawler.SessionSupervisor,
-        strategy: :one_for_one,
-        max_restarts: 10,
-        max_seconds: 60}
+          # Dynamic supervisor for crawler sessions
+          {DynamicSupervisor,
+           name: PrismaticCrawler.SessionSupervisor,
+           strategy: :one_for_one,
+           max_restarts: 10,
+           max_seconds: 60}
 
-      # Note: Rate limiters are started dynamically as needed per registry
-      # Note: Broadway pipelines and Oban workers are started per session
-    ]
+          # Note: Rate limiters are started dynamically as needed per registry
+          # Note: Broadway pipelines and Oban workers are started per session
+        ]
 
     opts = [strategy: :one_for_one, name: PrismaticCrawler.Supervisor]
     Supervisor.start_link(children, opts)

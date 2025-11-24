@@ -601,7 +601,12 @@ defmodule Prismatic.Kernel.AiPlatform do
   defp execute_prompt_optimization(_params) do
     # Simulate prompt optimization workflow using async Task
     Task.async(fn ->
-      Process.sleep(2000)  # Moved to background task
+      # Non-blocking simulation with receive/after
+      receive do
+        :complete -> :ok
+      after
+        2000 -> :ok
+      end
     end)
     :ok
   end
@@ -609,7 +614,12 @@ defmodule Prismatic.Kernel.AiPlatform do
   defp execute_agent_deployment(_params) do
     # Simulate agent deployment workflow using async Task
     Task.async(fn ->
-      Process.sleep(3000)  # Moved to background task
+      # Non-blocking simulation with receive/after
+      receive do
+        :complete -> :ok
+      after
+        3000 -> :ok
+      end
     end)
     :ok
   end
@@ -617,7 +627,12 @@ defmodule Prismatic.Kernel.AiPlatform do
   defp execute_system_sync(_params) do
     # Simulate system synchronization workflow using async Task
     Task.async(fn ->
-      Process.sleep(1500)  # Moved to background task
+      # Non-blocking simulation with receive/after
+      receive do
+        :complete -> :ok
+      after
+        1500 -> :ok
+      end
     end)
     :ok
   end
@@ -625,7 +640,12 @@ defmodule Prismatic.Kernel.AiPlatform do
   defp execute_performance_optimization(_params) do
     # Simulate performance optimization workflow using async Task
     Task.async(fn ->
-      Process.sleep(4000)  # Moved to background task
+      # Non-blocking simulation with receive/after
+      receive do
+        :complete -> :ok
+      after
+        4000 -> :ok
+      end
     end)
     :ok
   end

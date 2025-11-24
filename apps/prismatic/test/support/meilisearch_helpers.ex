@@ -61,77 +61,77 @@ defmodule PrismaticTest.MeilisearchHelpers do
     PrismaticStorageMeilisearch.new(config)
   end
 
-  @doc """
-  Sets up a Meilisearch test index.
+  # @doc """
+  # Sets up a Meilisearch test index.
+  #
+  # This function creates a new index and configures it for testing. It should be
+  # used in the test setup phase.
+  #
+  # ## Usage
+  #
+  #     setup :setup_meilisearch_index
+  #
+  # ## Returns
+  #
+  # A map with the following keys:
+  #   * `:adapter` - Configured Meilisearch adapter
+  #   * `:index_name` - Name of the created index
+  # """
+  # @spec setup_meilisearch_index(map()) :: {:ok, map()}
+  # def setup_meilisearch_index(_context) do
+  #   adapter = meilisearch_adapter()
+  #   ensure_index_exists(adapter)
+  #
+  #   {:ok, %{adapter: adapter, index_name: adapter.config.index_name}}
+  # end
 
-  This function creates a new index and configures it for testing. It should be
-  used in the test setup phase.
+  # @doc """
+  # Sets up a Meilisearch test index with custom configuration.
+  #
+  # ## Options
+  #
+  #   * `:filterable_attributes` - List of filterable attribute names
+  #   * `:sortable_attributes` - List of sortable attribute names
+  #   * `:searchable_attributes` - List of searchable attribute names
+  #   * `:ranking_rules` - Custom ranking rules
+  #
+  # ## Usage
+  #
+  #     setup do
+  #       setup_meilisearch_index_with_config(%{},
+  #         filterable_attributes: ["category", "price"],
+  #         sortable_attributes: ["price", "created_at"]
+  #       )
+  #     end
+  # """
+  # @spec setup_meilisearch_index_with_config(map(), keyword()) :: {:ok, map()}
+  # def setup_meilisearch_index_with_config(_context, opts) do
+  #   adapter = meilisearch_adapter(opts)
+  #   ensure_index_exists(adapter)
+  #   configure_index(adapter, opts)
+  #
+  #   {:ok, %{adapter: adapter, index_name: adapter.config.index_name}}
+  # end
 
-  ## Usage
-
-      setup :setup_meilisearch_index
-
-  ## Returns
-
-  A map with the following keys:
-    * `:adapter` - Configured Meilisearch adapter
-    * `:index_name` - Name of the created index
-  """
-  @spec setup_meilisearch_index(map()) :: {:ok, map()}
-  def setup_meilisearch_index(_context) do
-    adapter = meilisearch_adapter()
-    ensure_index_exists(adapter)
-
-    {:ok, %{adapter: adapter, index_name: adapter.config.index_name}}
-  end
-
-  @doc """
-  Sets up a Meilisearch test index with custom configuration.
-
-  ## Options
-
-    * `:filterable_attributes` - List of filterable attribute names
-    * `:sortable_attributes` - List of sortable attribute names
-    * `:searchable_attributes` - List of searchable attribute names
-    * `:ranking_rules` - Custom ranking rules
-
-  ## Usage
-
-      setup do
-        setup_meilisearch_index_with_config(%{},
-          filterable_attributes: ["category", "price"],
-          sortable_attributes: ["price", "created_at"]
-        )
-      end
-  """
-  @spec setup_meilisearch_index_with_config(map(), keyword()) :: {:ok, map()}
-  def setup_meilisearch_index_with_config(_context, opts) do
-    adapter = meilisearch_adapter(opts)
-    ensure_index_exists(adapter)
-    configure_index(adapter, opts)
-
-    {:ok, %{adapter: adapter, index_name: adapter.config.index_name}}
-  end
-
-  @doc """
-  Clears all documents from a Meilisearch test index.
-
-  This function should be used in test cleanup to ensure test isolation.
-
-  ## Usage
-
-      setup :clear_meilisearch_index
-  """
-  @spec clear_meilisearch_index(map()) :: {:ok, map()}
-  def clear_meilisearch_index(%{adapter: adapter} = context) do
-    delete_all_documents(adapter)
-    wait_for_indexing(adapter)
-    {:ok, context}
-  end
-
-  def clear_meilisearch_index(_context) do
-    {:ok, %{}}
-  end
+  # @doc """
+  # Clears all documents from a Meilisearch test index.
+  #
+  # This function should be used in test cleanup to ensure test isolation.
+  #
+  # ## Usage
+  #
+  #     setup :clear_meilisearch_index
+  # """
+  # @spec clear_meilisearch_index(map()) :: {:ok, map()}
+  # def clear_meilisearch_index(%{adapter: adapter} = context) do
+  #   delete_all_documents(adapter)
+  #   wait_for_indexing(adapter)
+  #   {:ok, context}
+  # end
+  #
+  # def clear_meilisearch_index(_context) do
+  #   {:ok, %{}}
+  # end
 
   @doc """
   Waits for Meilisearch indexing to complete.
@@ -160,127 +160,127 @@ defmodule PrismaticTest.MeilisearchHelpers do
     wait_loop(adapter, deadline, interval)
   end
 
-  @doc """
-  Seeds a Meilisearch index with test documents.
+  # @doc """
+  # Seeds a Meilisearch index with test documents.
+  #
+  # ## Examples
+  #
+  #     iex> adapter = meilisearch_adapter()
+  #     iex> docs = [
+  #     ...>   %{id: "1", title: "Product 1", category: "widgets"},
+  #     ...>   %{id: "2", title: "Product 2", category: "gadgets"}
+  #     ...> ]
+  #     iex> seed_documents(adapter, docs)
+  #     iex> wait_for_indexing(adapter)
+  #     :ok
+  # """
+  # @spec seed_documents(PrismaticStorageMeilisearch.t(), [map()]) :: :ok
+  # def seed_documents(adapter, documents) when is_list(documents) do
+  #   Enum.each(documents, fn doc ->
+  #     key = Map.get(doc, :id) || Map.get(doc, "id") || unique_key()
+  #     PrismaticStorageMeilisearch.put(adapter, key, doc)
+  #   end)
+  #
+  #   :ok
+  # end
 
-  ## Examples
+  # @doc """
+  # Asserts that a search query returns the expected number of results.
+  #
+  # ## Examples
+  #
+  #     iex> adapter = meilisearch_adapter()
+  #     iex> seed_documents(adapter, [%{id: "1", title: "Blue Widget"}])
+  #     iex> wait_for_indexing(adapter)
+  #     iex> assert_search_count(adapter, "blue", 1)
+  #     :ok
+  # """
+  # @spec assert_search_count(PrismaticStorageMeilisearch.t(), String.t(), non_neg_integer()) :: :ok
+  # def assert_search_count(adapter, query, expected_count) do
+  #   {:ok, results} = PrismaticStorageMeilisearch.query(adapter, {:search, query})
+  #   actual_count = length(results)
+  #
+  #   if actual_count != expected_count do
+  #     raise ExUnit.AssertionError,
+  #       message: """
+  #       Expected search for "#{query}" to return #{expected_count} results, but got #{actual_count}.
+  #
+  #       Results: #{inspect(results, pretty: true)}
+  #       """
+  #   end
+  #
+  #   :ok
+  # end
 
-      iex> adapter = meilisearch_adapter()
-      iex> docs = [
-      ...>   %{id: "1", title: "Product 1", category: "widgets"},
-      ...>   %{id: "2", title: "Product 2", category: "gadgets"}
-      ...> ]
-      iex> seed_documents(adapter, docs)
-      iex> wait_for_indexing(adapter)
-      :ok
-  """
-  @spec seed_documents(PrismaticStorageMeilisearch.t(), [map()]) :: :ok
-  def seed_documents(adapter, documents) when is_list(documents) do
-    Enum.each(documents, fn doc ->
-      key = Map.get(doc, :id) || Map.get(doc, "id") || unique_key()
-      PrismaticStorageMeilisearch.put(adapter, key, doc)
-    end)
+  # @doc """
+  # Asserts that a document exists in the index.
+  #
+  # ## Examples
+  #
+  #     iex> adapter = meilisearch_adapter()
+  #     iex> PrismaticStorageMeilisearch.put(adapter, "doc1", %{title: "Test"})
+  #     iex> wait_for_indexing(adapter)
+  #     iex> assert_document_exists(adapter, "doc1")
+  #     :ok
+  # """
+  # @spec assert_document_exists(PrismaticStorageMeilisearch.t(), String.t()) :: :ok
+  # def assert_document_exists(adapter, key) do
+  #   case PrismaticStorageMeilisearch.get(adapter, key) do
+  #     {:ok, _} ->
+  #       :ok
+  #
+  #     {:error, :not_found} ->
+  #       raise ExUnit.AssertionError,
+  #         message: "Expected document with key '#{key}' to exist, but it was not found."
+  #
+  #     {:error, error} ->
+  #       raise ExUnit.AssertionError,
+  #         message: "Error retrieving document '#{key}': #{inspect(error)}"
+  #   end
+  # end
 
-    :ok
-  end
+  # @doc """
+  # Asserts that a document does not exist in the index.
+  #
+  # ## Examples
+  #
+  #     iex> adapter = meilisearch_adapter()
+  #     iex> assert_document_not_exists(adapter, "nonexistent")
+  #     :ok
+  # """
+  # @spec assert_document_not_exists(PrismaticStorageMeilisearch.t(), String.t()) :: :ok
+  # def assert_document_not_exists(adapter, key) do
+  #   case PrismaticStorageMeilisearch.get(adapter, key) do
+  #     {:error, :not_found} ->
+  #       :ok
+  #
+  #     {:ok, doc} ->
+  #       raise ExUnit.AssertionError,
+  #         message: """
+  #         Expected document with key '#{key}' to not exist, but found:
+  #         #{inspect(doc, pretty: true)}
+  #         """
+  #
+  #     {:error, error} ->
+  #       raise ExUnit.AssertionError,
+  #         message: "Error checking document '#{key}': #{inspect(error)}"
+  #   end
+  # end
 
-  @doc """
-  Asserts that a search query returns the expected number of results.
-
-  ## Examples
-
-      iex> adapter = meilisearch_adapter()
-      iex> seed_documents(adapter, [%{id: "1", title: "Blue Widget"}])
-      iex> wait_for_indexing(adapter)
-      iex> assert_search_count(adapter, "blue", 1)
-      :ok
-  """
-  @spec assert_search_count(PrismaticStorageMeilisearch.t(), String.t(), non_neg_integer()) :: :ok
-  def assert_search_count(adapter, query, expected_count) do
-    {:ok, results} = PrismaticStorageMeilisearch.query(adapter, {:search, query})
-    actual_count = length(results)
-
-    if actual_count != expected_count do
-      raise ExUnit.AssertionError,
-        message: """
-        Expected search for "#{query}" to return #{expected_count} results, but got #{actual_count}.
-
-        Results: #{inspect(results, pretty: true)}
-        """
-    end
-
-    :ok
-  end
-
-  @doc """
-  Asserts that a document exists in the index.
-
-  ## Examples
-
-      iex> adapter = meilisearch_adapter()
-      iex> PrismaticStorageMeilisearch.put(adapter, "doc1", %{title: "Test"})
-      iex> wait_for_indexing(adapter)
-      iex> assert_document_exists(adapter, "doc1")
-      :ok
-  """
-  @spec assert_document_exists(PrismaticStorageMeilisearch.t(), String.t()) :: :ok
-  def assert_document_exists(adapter, key) do
-    case PrismaticStorageMeilisearch.get(adapter, key) do
-      {:ok, _} ->
-        :ok
-
-      {:error, :not_found} ->
-        raise ExUnit.AssertionError,
-          message: "Expected document with key '#{key}' to exist, but it was not found."
-
-      {:error, error} ->
-        raise ExUnit.AssertionError,
-          message: "Error retrieving document '#{key}': #{inspect(error)}"
-    end
-  end
-
-  @doc """
-  Asserts that a document does not exist in the index.
-
-  ## Examples
-
-      iex> adapter = meilisearch_adapter()
-      iex> assert_document_not_exists(adapter, "nonexistent")
-      :ok
-  """
-  @spec assert_document_not_exists(PrismaticStorageMeilisearch.t(), String.t()) :: :ok
-  def assert_document_not_exists(adapter, key) do
-    case PrismaticStorageMeilisearch.get(adapter, key) do
-      {:error, :not_found} ->
-        :ok
-
-      {:ok, doc} ->
-        raise ExUnit.AssertionError,
-          message: """
-          Expected document with key '#{key}' to not exist, but found:
-          #{inspect(doc, pretty: true)}
-          """
-
-      {:error, error} ->
-        raise ExUnit.AssertionError,
-          message: "Error checking document '#{key}': #{inspect(error)}"
-    end
-  end
-
-  @doc """
-  Gets the document count for an index.
-
-  ## Examples
-
-      iex> adapter = meilisearch_adapter()
-      iex> get_document_count(adapter)
-      {:ok, 0}
-  """
-  @spec get_document_count(PrismaticStorageMeilisearch.t()) ::
-          {:ok, non_neg_integer()} | {:error, term()}
-  def get_document_count(adapter) do
-    PrismaticStorageMeilisearch.count(adapter, :all)
-  end
+  # @doc """
+  # Gets the document count for an index.
+  #
+  # ## Examples
+  #
+  #     iex> adapter = meilisearch_adapter()
+  #     iex> get_document_count(adapter)
+  #     {:ok, 0}
+  # """
+  # @spec get_document_count(PrismaticStorageMeilisearch.t()) ::
+  #         {:ok, non_neg_integer()} | {:error, term()}
+  # def get_document_count(adapter) do
+  #   PrismaticStorageMeilisearch.count(adapter, :all)
+  # end
 
   # Private functions
 
