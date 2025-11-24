@@ -2,7 +2,7 @@
 
 **Version**: 3.0.0 (Unified & Compressed with AIAD Integration)
 **Last Updated**: 2025-11-23
-**Platform Statistics**: 185 agents | 69 commands | 39 workflows | 24 apps | 8,089 Elixir files | 940K+ LOC | 1,733+ docs
+**Platform Statistics**: 191 agents | 72 commands | 39 workflows | 24 apps | 8,089 Elixir files | 940K+ LOC | 1,733+ docs
 **Recent Evolution**: Quality debt increased to 5,412 QDP (+18.8%), DuckDB integration complete, 23 ARCHER SUPREME sessions in 72h
 
 ---
@@ -12,8 +12,8 @@
 ### 🎯 Essential Documentation
 - **[AIAD Standard](.aiad/README.md)** - AI-Assisted Development standard (vendor-neutral, polyglot)
 - **[AIAD Specification](.aiad/SPEC.md)** - Complete technical specification
-- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 185 agents (185 AIAD-compatible, 100% coverage)
-- **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 69 slash commands
+- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 191 agents (191 AIAD-compatible, 100% coverage)
+- **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 72 slash commands
 - **[Workflows](.claude/workflows/)** - 39 standard workflows and SOPs
 - **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** - 1,733+ document cross-reference
 - **[Latest Session](.claude/session-context/LATEST_SESSION.md)** - Current platform state
@@ -875,8 +875,8 @@ Built-in benchmarks for throughput/latency
 - **Total Files**: 8,089 Elixir files (.ex, .exs)
 - **Total LOC**: ~940,704 lines of code
 - **Apps**: 24 umbrella applications
-- **Agents**: 185 total (185 AIAD-compatible, 100% coverage)
-- **Commands**: 69 slash commands (100% AIAD-compatible)
+- **Agents**: 191 total (191 AIAD-compatible, 100% coverage)
+- **Commands**: 72 slash commands (100% AIAD-compatible)
 - **Workflows**: 39 standard workflows and SOPs
 - **Documentation**: 1,733+ markdown files
 
