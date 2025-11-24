@@ -1026,4 +1026,46 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
   end
 
   defp parse_tags(params), do: params
+
+  # Generate fallback response when AI API is unavailable
+  defp generate_fallback_response(message) do
+    message_lower = String.downcase(message)
+
+    cond do
+      String.contains?(message_lower, ["kolik", "stojí", "cena", "price", "pricing"]) ->
+        """
+        **Cenové plány Prismatic Catch**
+
+        Naše cenové plány jsou přizpůsobeny různým potřebám:
+
+        • **Starter**: Pro malé firmy a jednotlivce
+        • **Professional**: Pro střední společnosti
+        • **Enterprise**: Pro velké organizace
+
+        Pro konkrétní cenovou nabídku nás prosím kontaktujte na info@prismatic.cz
+        """
+
+      String.contains?(message_lower, ["help", "pomoc", "nápověda"]) ->
+        """
+        **Jak vám mohu pomoci?**
+
+        Můžete se mě zeptat na:
+        • Cenové plány a dostupnost služeb
+        • Funkce platformy Prismatic Catch
+        • Due diligence a OSINT nástroje
+        • Technickou podporu
+
+        Jakmile bude naše AI plně aktivní, budu schopen odpovídat na komplexnější dotazy!
+        """
+
+      true ->
+        """
+        Děkuji za vaši zprávu! V současné době pracuji v režimu fallback bez připojení k AI API.
+
+        Pro okamžitou pomoc prosím kontaktujte náš tým na info@prismatic.cz nebo +420 XXX XXX XXX.
+
+        Alternativně můžete prozkoumat naši dokumentaci a FAQ sekci.
+        """
+    end
+  end
 end
