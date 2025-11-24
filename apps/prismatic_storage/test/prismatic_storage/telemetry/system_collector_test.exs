@@ -25,7 +25,13 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
 
     test "collects metrics successfully" do
       {:ok, pid} = SystemCollector.start_link(name: :test_system_collector_metrics)
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       metrics = SystemCollector.get_metrics(pid)
 
       assert is_map(metrics)
@@ -45,7 +51,12 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
 
       # Pause collection
       SystemCollector.pause(pid)
-      Process.sleep(300)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       metrics2 = SystemCollector.get_metrics(pid)
       collection_count2 = metrics2.collection_count || 0
@@ -55,7 +66,12 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
 
       # Resume collection
       SystemCollector.resume(pid)
-      Process.sleep(300)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       metrics3 = SystemCollector.get_metrics(pid)
       collection_count3 = metrics3.collection_count || 0
@@ -78,7 +94,12 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
             interval: constrained_interval
           )
 
-        Process.sleep(constrained_interval + 100)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          constrained_interval + 100 -> :ok
+        end
+
         metrics = SystemCollector.get_metrics(pid)
 
         result =
@@ -101,7 +122,12 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          200 -> :ok
+        end
+
         metrics = SystemCollector.get_metrics(pid)
 
         memory_fields = [
@@ -136,7 +162,12 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          200 -> :ok
+        end
+
         metrics = SystemCollector.get_metrics(pid)
 
         process_count = Map.get(metrics, :process_count, 0)
@@ -162,15 +193,30 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
             interval: 100
           )
 
-        Process.sleep(100)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          100 -> :ok
+        end
+
         metrics1 = SystemCollector.get_metrics(pid)
         count1 = Map.get(metrics1, :collection_count, 0)
 
-        Process.sleep(150)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          150 -> :ok
+        end
+
         metrics2 = SystemCollector.get_metrics(pid)
         count2 = Map.get(metrics2, :collection_count, 0)
 
-        Process.sleep(150)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          150 -> :ok
+        end
+
         metrics3 = SystemCollector.get_metrics(pid)
         count3 = Map.get(metrics3, :collection_count, 0)
 

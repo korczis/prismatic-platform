@@ -24,7 +24,13 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
 
     test "collects health data successfully" do
       {:ok, pid} = HealthCollector.start_link(name: :test_health_collector_health, interval: 100)
-      Process.sleep(150)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
+
       health = HealthCollector.get_health(pid)
 
       assert is_map(health)
@@ -46,19 +52,34 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
       {:ok, pid} = HealthCollector.start_link(name: :test_health_collector_pause, interval: 100)
 
       # Wait for initial collection
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
+
       health1 = HealthCollector.get_health(pid)
 
       # Extract collection count from state by checking if health updates
       # Pause collection
       send(pid, :pause_collection)
-      Process.sleep(300)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       health2 = HealthCollector.get_health(pid)
 
       # Resume collection
       send(pid, :resume_collection)
-      Process.sleep(300)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       health3 = HealthCollector.get_health(pid)
 
@@ -82,7 +103,12 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
             interval: constrained_interval
           )
 
-        Process.sleep(constrained_interval + 100)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          constrained_interval + 100 -> :ok
+        end
+
         health = HealthCollector.get_health(pid)
 
         result = is_map(health)
@@ -100,7 +126,12 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          200 -> :ok
+        end
+
         health = HealthCollector.get_health(pid)
 
         result =
@@ -132,7 +163,12 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          200 -> :ok
+        end
+
         health = HealthCollector.get_health(pid)
 
         result =
@@ -161,7 +197,12 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          200 -> :ok
+        end
+
         health = HealthCollector.get_health(pid)
 
         result =
@@ -275,7 +316,11 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
           interval: 100
         )
 
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       # Should return empty map or map with adapter entries
       health = HealthCollector.get_health(pid)

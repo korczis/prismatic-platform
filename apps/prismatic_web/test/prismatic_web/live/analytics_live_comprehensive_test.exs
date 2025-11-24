@@ -71,8 +71,12 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       initial_metrics = view.assigns.metrics
 
-      # Wait for update cycle
-      :timer.sleep(2100)
+      # Wait for update cycle - async with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2100 -> :ok
+      end
 
       current_metrics = view.assigns.metrics
 
@@ -297,7 +301,12 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
       # Send multiple updates to build history
       Enum.each(1..35, fn _ ->
         send(view.pid, :update_analytics)
-        :timer.sleep(50)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          50 -> :ok
+        end
       end)
 
       # Should cap at 30 points
@@ -310,7 +319,12 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       # Trigger update to create data points
       send(view.pid, :update_analytics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       historical = view.assigns.historical_data
 
@@ -343,7 +357,12 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       # Add new data point
       send(view.pid, :update_analytics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       current_count = length(view.assigns.historical_data)
 
@@ -470,7 +489,12 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       # Trigger update
       send(view.pid, :update_analytics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should still have hourly breakdown
       hourly = view.assigns.metrics[:hourly_breakdown] || []
@@ -502,7 +526,12 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       # Trigger real-time update
       send(view.pid, :update_analytics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify still functional
       assert Process.alive?(view.pid)
@@ -528,7 +557,12 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       # Verify updates
       send(view.pid, :update_analytics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assert Process.alive?(view.pid)
     end
@@ -561,7 +595,11 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
         send(view.pid, :update_analytics)
       end)
 
-      :timer.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       # Should handle gracefully
       assert Process.alive?(view.pid)
@@ -574,7 +612,12 @@ defmodule PrismaticWeb.AnalyticsLiveComprehensiveTest do
 
       # Trigger update
       send(view.pid, :update_analytics)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Events should be pushed (verified through process state)
       assert Process.alive?(view.pid)

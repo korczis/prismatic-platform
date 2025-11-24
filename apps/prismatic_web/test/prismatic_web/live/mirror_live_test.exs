@@ -134,8 +134,12 @@ defmodule PrismaticWeb.MirrorLiveTest do
       }
 
       send(view.pid, {:mirror_event, event})
-      # Give time for message processing
-      :timer.sleep(50)
+      # Give time for message processing - async with cancellation support
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert length(view.assigns.recent_events) > 0
 
@@ -162,7 +166,12 @@ defmodule PrismaticWeb.MirrorLiveTest do
       }
 
       send(view.pid, {:mirror_event, event})
-      :timer.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify event added to assigns
       assert length(view.assigns.recent_events) == 1
@@ -187,7 +196,11 @@ defmodule PrismaticWeb.MirrorLiveTest do
         send(view.pid, {:mirror_event, event})
       end
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should only keep max_events (100)
       assert length(view.assigns.recent_events) <= 100
@@ -207,7 +220,12 @@ defmodule PrismaticWeb.MirrorLiveTest do
       }
 
       send(view.pid, {:session_joined, session_info})
-      :timer.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify session tracked
       assert Map.has_key?(view.assigns.active_sessions, "ws-session-123")
@@ -229,12 +247,23 @@ defmodule PrismaticWeb.MirrorLiveTest do
       }
 
       send(view.pid, {:session_joined, session_info})
-      :timer.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       assert Map.has_key?(view.assigns.active_sessions, "ws-session-456")
 
       # Remove session
       send(view.pid, {:session_left, "ws-session-456"})
-      :timer.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify session removed
       refute Map.has_key?(view.assigns.active_sessions, "ws-session-456")
@@ -249,7 +278,12 @@ defmodule PrismaticWeb.MirrorLiveTest do
 
       # Trigger stats refresh
       send(view.pid, :refresh_stats)
-      :timer.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Stats should be updated (may have different values)
       updated_stats = view.assigns.stats
@@ -272,7 +306,12 @@ defmodule PrismaticWeb.MirrorLiveTest do
       }
 
       PubSub.broadcast(Prismatic.PubSub, "mirror:events", {:mirror_event, event})
-      :timer.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify LiveView received and processed it
       assert length(view.assigns.recent_events) > 0
@@ -296,7 +335,11 @@ defmodule PrismaticWeb.MirrorLiveTest do
         send(view.pid, {:mirror_event, event})
       end
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Filter to only HTTP
       render_click(view, "filter_protocol", %{"protocol" => "http"})
