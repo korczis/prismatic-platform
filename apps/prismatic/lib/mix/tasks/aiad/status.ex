@@ -370,7 +370,7 @@ defmodule Mix.Tasks.Aiad.Status do
     if File.exists?(index_file) do
       case File.read(index_file) do
         {:ok, content} ->
-          case AIAD.JSON.decode(content) do
+          case JSON.decode(content) do
             {:ok, data} ->
               %{
                 status: :healthy,
@@ -504,7 +504,7 @@ defmodule Mix.Tasks.Aiad.Status do
       |> Map.put(:duration_ms, duration)
       |> Map.put(:timestamp, DateTime.utc_now() |> DateTime.to_iso8601())
 
-    IO.puts(AIAD.JSON.encode!(output))
+    IO.puts(JSON.encode!(output))
   end
 
   # Output as text

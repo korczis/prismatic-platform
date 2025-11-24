@@ -143,9 +143,9 @@ defmodule AIAD.Bridge.ChangeDetector do
 
       content =
         case format do
-          :json -> AIAD.JSON.encode!(changes)
+          :json -> JSON.encode!(changes)
           :markdown -> change_summary(changes)
-          _ -> AIAD.JSON.encode!(changes)
+          _ -> JSON.encode!(changes)
         end
 
       File.write!(filepath, content)
@@ -167,7 +167,7 @@ defmodule AIAD.Bridge.ChangeDetector do
 
       changes =
         if String.ends_with?(filepath, ".json") do
-          AIAD.JSON.decode(content)
+          JSON.decode(content)
         else
           {:error, "Only JSON format supported for loading"}
         end

@@ -3,7 +3,7 @@ defmodule AIAD.Builder do
   Builds registry.jsonl files from validated specs with stable sorting.
   """
 
-  alias AIAD.JSON
+  alias Jason, as: JSON
 
   @doc """
   Build a registry from a list of specs and write to JSONL file.

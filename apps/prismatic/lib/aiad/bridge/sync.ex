@@ -262,7 +262,7 @@ defmodule AIAD.Bridge.Sync do
 
             case File.read(filepath) do
               {:ok, content} ->
-                case AIAD.JSON.decode(content) do
+                case JSON.decode(content) do
                   {:ok, data} -> data
                   _ -> nil
                 end
@@ -292,7 +292,7 @@ defmodule AIAD.Bridge.Sync do
 
     case File.read(history_file) do
       {:ok, content} ->
-        case AIAD.JSON.decode(content) do
+        case JSON.decode(content) do
           {:ok, data} -> {:ok, data}
           {:error, reason} -> {:error, "Failed to parse history: #{reason}"}
         end
@@ -319,7 +319,7 @@ defmodule AIAD.Bridge.Sync do
     filename = "#{entry.sync_id}.json"
     filepath = Path.join(dir, filename)
 
-    content = AIAD.JSON.encode!(entry)
+    content = JSON.encode!(entry)
     File.write!(filepath, content)
 
     {:ok, filepath}
@@ -331,7 +331,7 @@ defmodule AIAD.Bridge.Sync do
     if File.exists?(filepath) do
       content = File.read!(filepath)
 
-      case AIAD.JSON.decode(content) do
+      case JSON.decode(content) do
         {:ok, data} -> {:ok, data}
         error -> error
       end
@@ -346,7 +346,7 @@ defmodule AIAD.Bridge.Sync do
     File.mkdir_p!(dir)
 
     filepath = Path.join(dir, "last_aiad_state.json")
-    content = AIAD.JSON.encode!(context)
+    content = JSON.encode!(context)
     File.write!(filepath, content)
 
     :ok
