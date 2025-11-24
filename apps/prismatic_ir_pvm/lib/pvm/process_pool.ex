@@ -187,9 +187,13 @@ defmodule PVM.ProcessPool do
   """
   @spec get_info(atom()) :: map()
   def get_info(pool_name) do
+    # Get worker count via status (child_count/1 is private in poolboy)
+    status = :poolboy.status(pool_name)
+    worker_count = Map.get(status, :workers, 0)
+
     %{
-      pool_status: :poolboy.status(pool_name),
-      worker_count: :poolboy.child_count(pool_name),
+      pool_status: status,
+      worker_count: worker_count,
       stats: Stats.get_stats(pool_name),
       resource_usage: ResourceManager.get_usage(pool_name),
       health: Monitor.get_health(pool_name)

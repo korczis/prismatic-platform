@@ -540,7 +540,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
     jobs =
       ir_results
       |> Enum.map(fn ir_result ->
-        job_id = "ir-job-" <> ir_result.id
+        _job_id = "ir-job-" <> ir_result.id
 
         job_spec = %{
           ir_result_id: ir_result.id,
@@ -581,7 +581,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
 
   defp create_investigation_jobs(%Case{} = case, session_id) do
     # Create standard investigation jobs based on identifier type
-    jobs = []
+    _jobs = []
 
     # OSINT collection job
     osint_spec = %{
@@ -753,20 +753,20 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
               {:ok, final_context}
             end
 
-          {:error, reason} = error ->
+          {:error, reason} = _error ->
             Logger.warning("Failed to add execution trace: #{inspect(reason)}")
             # Continue anyway, trace is not critical
             {:ok, updated_context}
         end
 
-      {:error, reason} = error ->
+      {:error, reason} = _error ->
         Logger.error("Failed to save IR state: #{inspect(reason)}")
-        error
+        {:error, reason}
     end
   end
 
   defp create_ir_execution_artifacts(job, execution_result, updated_ir_context) do
-    artifacts = []
+    _artifacts = []
 
     # Create main IR execution result artifact
     ir_result_payload = %{
@@ -930,7 +930,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
     # Simulate instruction execution
     instructions = generate_mock_instructions(analysis_type)
 
-    {final_traces, final_runtime} =
+    {final_traces, _final_runtime} =
       instructions
       |> Enum.with_index()
       |> Enum.reduce({execution_traces, runtime}, fn {instruction, index},
@@ -1063,10 +1063,4 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
 
   defp count_graph_nodes(graph), do: length(graph["nodes"] || [])
   defp count_graph_edges(graph), do: length(graph["edges"] || [])
-
-  defp calculate_job_duration(%Job{started_at: started_at}) when is_nil(started_at), do: 0
-
-  defp calculate_job_duration(%Job{started_at: started_at}) do
-    DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
-  end
 end

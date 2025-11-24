@@ -308,7 +308,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
   # Agent Deployment
 
   @spec deploy_reconnaissance_agent(String.t(), map()) :: Task.t()
-  defp deploy_reconnaissance_agent(agent_id, mission_spec) do
+  defp deploy_reconnaissance_agent(agent_id, _mission_spec) do
     Task.async(fn ->
       # Simulate agent deployment - in production would call actual agent
       Logger.debug("Deploying reconnaissance agent", agent: agent_id)
@@ -353,7 +353,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
   end
 
   @spec deploy_tactical_agent(String.t(), map()) :: Task.t()
-  defp deploy_tactical_agent(agent_id, intelligence) do
+  defp deploy_tactical_agent(agent_id, _intelligence) do
     Task.async(fn ->
       Logger.debug("Deploying tactical agent", agent: agent_id)
 
@@ -389,7 +389,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
   end
 
   @spec deploy_specialist_agent(String.t(), map()) :: Task.t()
-  defp deploy_specialist_agent(agent_id, analysis) do
+  defp deploy_specialist_agent(agent_id, _analysis) do
     Task.async(fn ->
       Logger.debug("Deploying specialist agent", agent: agent_id)
 
@@ -554,7 +554,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
   end
 
   @spec determine_next_actions(map()) :: [map()]
-  defp determine_next_actions(%{consultation: consultation}) do
+  defp determine_next_actions(%{consultation: _consultation}) do
     [
       %{
         action: "strategic_tactical_synthesis",
@@ -568,7 +568,7 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
   end
 
   @spec identify_escalation_triggers(map()) :: [String.t()]
-  defp identify_escalation_triggers(%{consultation: consultation}) do
+  defp identify_escalation_triggers(%{consultation: _consultation}) do
     [
       "compilation_failure_detected",
       "trait_compliance_violation",

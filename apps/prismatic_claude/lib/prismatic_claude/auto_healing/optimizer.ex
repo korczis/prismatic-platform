@@ -1390,19 +1390,27 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
   defp collect_cpu_metrics do
     try do
-      # Try cpu_sup first
+      # Try cpu_sup first (requires os_mon application)
       cpu_usage =
-        case :cpu_sup.util([:detailed]) do
-          {:all, 0, 0, []} ->
-            # Fallback: estimate from scheduler utilization
-            estimate_cpu_from_schedulers()
+        if Code.ensure_loaded?(:cpu_sup) do
+          try do
+            case :cpu_sup.util([:detailed]) do
+              {:all, 0, 0, []} ->
+                # Fallback: estimate from scheduler utilization
+                estimate_cpu_from_schedulers()
 
-          cpu_data when is_list(cpu_data) ->
-            # Extract average utilization
-            Keyword.get(cpu_data, :busy, 0) |> Float.round(2)
+              cpu_data when is_list(cpu_data) ->
+                # Extract average utilization
+                Keyword.get(cpu_data, :busy, 0) |> Float.round(2)
 
-          _ ->
-            estimate_cpu_from_schedulers()
+              _ ->
+                estimate_cpu_from_schedulers()
+            end
+          rescue
+            _ -> estimate_cpu_from_schedulers()
+          end
+        else
+          estimate_cpu_from_schedulers()
         end
 
       # Get scheduler utilization

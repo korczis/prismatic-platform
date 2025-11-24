@@ -457,7 +457,7 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
     # Adapt Risk-Stratified Operations for mathematical execution
     computation_plan = optimization_strategy.algorithmic_selection
 
-    with {:ok, computation_results} <- RiskStratifiedOperations.execute(computation_plan) do
+    with {:ok, _computation_results} <- RiskStratifiedOperations.execute(computation_plan) do
       mathematical_computation = %{
         optimization_trajectory: simulate_optimization_trajectory(),
         convergence_history: simulate_convergence_history(),
@@ -613,7 +613,7 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   end
 
   @spec execute_gradient_iterations(map()) :: {:ok, map()}
-  defp execute_gradient_iterations(optimization_coordination) do
+  defp execute_gradient_iterations(_optimization_coordination) do
     execution = %{
       iterations_completed: 95,
       optimization_path: simulate_optimization_path(),
@@ -657,7 +657,7 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   end
 
   @spec execute_model_tuning(map()) :: {:ok, map()}
-  defp execute_model_tuning(enhancement_strategy) do
+  defp execute_model_tuning(_enhancement_strategy) do
     tuning = %{
       hyperparameter_search: simulate_hyperparameter_optimization(),
       training_iterations: 1000,

@@ -151,7 +151,7 @@ defmodule PrismaticPatterns.Adapters.StorageDomainAdapter do
   def restore_trait_compliance(compliance_spec) do
     Logger.info("Restoring trait compliance", adapter: compliance_spec.adapter)
 
-    mission_spec = %{
+    _mission_spec = %{
       objective: "Restore trait compliance for #{compliance_spec.adapter}",
       type: :trait_compliance,
       target: compliance_spec.adapter,
@@ -746,7 +746,7 @@ defmodule PrismaticPatterns.Adapters.StorageDomainAdapter do
   end
 
   @spec execute_migration_plan(map()) :: {:ok, map()}
-  defp execute_migration_plan(migration_strategy) do
+  defp execute_migration_plan(_migration_strategy) do
     execution = %{
       phases_completed: 4,
       records_migrated: 1_000_000,

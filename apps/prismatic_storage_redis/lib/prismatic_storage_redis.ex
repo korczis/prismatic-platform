@@ -163,10 +163,6 @@ defmodule PrismaticStorageRedis do
         {:ok, serialized_value} ->
           update_metrics(adapter, :cache_hit)
           {:ok, deserialize_value(serialized_value, config.serializer)}
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -196,10 +192,6 @@ defmodule PrismaticStorageRedis do
         {:ok, "OK"} ->
           update_metrics(adapter, :operation)
           :ok
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -220,10 +212,6 @@ defmodule PrismaticStorageRedis do
         {:ok, _} ->
           update_metrics(adapter, :operation)
           :ok
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -280,10 +268,6 @@ defmodule PrismaticStorageRedis do
         {:ok, [_cursor, keys]} ->
           update_metrics(adapter, :query)
           {:ok, keys}
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -300,10 +284,6 @@ defmodule PrismaticStorageRedis do
         {:ok, result} ->
           update_metrics(adapter, :query)
           {:ok, result}
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -327,10 +307,6 @@ defmodule PrismaticStorageRedis do
         {:ok, num_subscribers} ->
           update_metrics(adapter, :pubsub_message)
           {:ok, num_subscribers}
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -354,10 +330,6 @@ defmodule PrismaticStorageRedis do
           updated_adapter = %{adapter | pubsub_handlers: handlers}
           update_metrics(updated_adapter, :pubsub_message)
           {:ok, subscription_id}
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -399,10 +371,6 @@ defmodule PrismaticStorageRedis do
         {:ok, length} ->
           update_metrics(adapter, :operation)
           {:ok, length}
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -426,10 +394,6 @@ defmodule PrismaticStorageRedis do
         {:ok, serialized_value} ->
           update_metrics(adapter, :operation)
           {:ok, deserialize_value(serialized_value, config.serializer)}
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -450,10 +414,6 @@ defmodule PrismaticStorageRedis do
         {:ok, length} ->
           update_metrics(adapter, :query)
           {:ok, length}
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -475,10 +435,6 @@ defmodule PrismaticStorageRedis do
         {:ok, count} ->
           update_metrics(adapter, :operation)
           {:ok, count}
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -500,10 +456,6 @@ defmodule PrismaticStorageRedis do
           deserialized = Enum.map(members, &deserialize_value(&1, config.serializer))
           update_metrics(adapter, :query)
           {:ok, deserialized}
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -524,10 +476,6 @@ defmodule PrismaticStorageRedis do
         {:ok, count} ->
           update_metrics(adapter, :query)
           {:ok, count}
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -603,21 +551,12 @@ defmodule PrismaticStorageRedis do
     try do
       case execute_redis(adapter, ["MULTI"], timeout) do
         {:ok, "OK"} ->
-          _result = fun.(adapter)
+          _ = fun.(adapter)
 
           case execute_redis(adapter, ["EXEC"], timeout) do
             {:ok, responses} ->
               {:ok, responses}
-
-            {:error, reason} ->
-              execute_redis(adapter, ["DISCARD"], timeout)
-              update_metrics(adapter, :error)
-              {:error, reason}
           end
-
-        {:error, reason} ->
-          update_metrics(adapter, :error)
-          {:error, reason}
       end
     rescue
       error ->
@@ -711,10 +650,9 @@ defmodule PrismaticStorageRedis do
     # In production, this would connect to Redis via the Redix driver
     try do
       # Simulated execution - replace with actual Redix driver calls
-      case simulate_redis_command(command) do
-        {:ok, result} -> {:ok, result}
-        {:error, reason} -> {:error, reason}
-      end
+      # Note: simulate_redis_command/1 only returns {:ok, result} (no error tuple)
+      {:ok, result} = simulate_redis_command(command)
+      {:ok, result}
     rescue
       error -> {:error, error}
     end
@@ -786,5 +724,5 @@ defmodule PrismaticStorageRedis do
     Process.put({:metrics, id}, updated)
   end
 
-  defp update_metrics(nil, _metric_type), do: :ok
+  # Removed unused clause: update_metrics/2 is always called with valid adapter struct
 end

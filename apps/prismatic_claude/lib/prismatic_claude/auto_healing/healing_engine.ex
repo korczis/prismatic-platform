@@ -296,30 +296,26 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   @impl true
   def handle_call(:run_health_checks, _from, state) do
-    case execute_health_checks(state) do
-      {:ok, results} ->
-        # Trigger auto-healing if enabled
-        if state.auto_healing do
-          trigger_auto_healing(results, state)
-        end
+    # NOTE: execute_health_checks/1 always returns {:ok, results}
+    {:ok, results} = execute_health_checks(state)
 
-        # Broadcast health check results
-        broadcast_health_update(results)
-
-        {:reply, {:ok, results}, state}
-
-      {:error, reason} = error ->
-        Logger.error("[HealingEngine] Health check failed: #{inspect(reason)}")
-        {:reply, error, state}
+    # Trigger auto-healing if enabled
+    if state.auto_healing do
+      trigger_auto_healing(results, state)
     end
+
+    # Broadcast health check results
+    broadcast_health_update(results)
+
+    {:reply, {:ok, results}, state}
   end
 
   @impl true
   def handle_call(:get_system_health, _from, state) do
-    case compute_system_health(state) do
-      {:ok, health} -> {:reply, {:ok, health}, state}
-      {:error, _reason} = error -> {:reply, error, state}
-    end
+    # NOTE: compute_system_health/1 always returns {:ok, health}
+    # The health computation internally handles all edge cases
+    {:ok, health} = compute_system_health(state)
+    {:reply, {:ok, health}, state}
   end
 
   @impl true
@@ -404,30 +400,24 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   @impl true
   def handle_info(:perform_health_check, state) do
-    # Run health checks
-    case execute_health_checks(state) do
-      {:ok, results} ->
-        # Auto-heal if needed
-        if state.auto_healing do
-          trigger_auto_healing(results, state)
-        end
+    # Run health checks - always returns {:ok, results}
+    {:ok, results} = execute_health_checks(state)
 
-        # Broadcast results
-        broadcast_health_update(results)
-
-        # Update incident history if critical issues found
-        state = update_incident_history(results, state)
-
-        # Schedule next check
-        schedule_health_check(state.health_check_interval)
-
-        {:noreply, %{state | last_check_at: DateTime.utc_now()}}
-
-      {:error, reason} ->
-        Logger.error("[HealingEngine] Health check failed: #{inspect(reason)}")
-        schedule_health_check(state.health_check_interval)
-        {:noreply, state}
+    # Auto-heal if needed
+    if state.auto_healing do
+      trigger_auto_healing(results, state)
     end
+
+    # Broadcast results
+    broadcast_health_update(results)
+
+    # Update incident history if critical issues found
+    state = update_incident_history(results, state)
+
+    # Schedule next check
+    schedule_health_check(state.health_check_interval)
+
+    {:noreply, %{state | last_check_at: DateTime.utc_now()}}
   end
 
   @impl true
@@ -2679,8 +2669,9 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       test_value = %{timestamp: DateTime.utc_now()}
 
       # Try to write and read from blackboard
+      # NOTE: PrismaticMCP.Blackboard.put/2 currently returns {:ok, :stored}
       case PrismaticMCP.Blackboard.put(test_key, test_value) do
-        :ok ->
+        {:ok, :stored} ->
           case PrismaticMCP.Blackboard.get(test_key) do
             {:ok, ^test_value} ->
               PrismaticMCP.Blackboard.delete(test_key)
@@ -2689,9 +2680,6 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
             _ ->
               %{status: :warning, message: "Blackboard read operation failed"}
           end
-
-        {:error, reason} ->
-          %{status: :error, message: "Blackboard write failed: #{inspect(reason)}"}
       end
     rescue
       error ->

@@ -396,7 +396,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocols do
   end
 
   @spec create_rollback_strategy([map()]) :: map()
-  defp create_rollback_strategy(crises) do
+  defp create_rollback_strategy(_crises) do
     %{
       trait_compliance: "Remove added query/2 function",
       dependency_resolution: "Uncomment kuzudb dependency",
@@ -452,7 +452,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocols do
   end
 
   @spec resolve_trait_compliance_crisis(map()) :: {:ok, map()}
-  defp resolve_trait_compliance_crisis(crisis) do
+  defp resolve_trait_compliance_crisis(_crisis) do
     Logger.info("Deploying storage-core-architect for trait compliance")
 
     # Simulate adding query/2 delegate function
@@ -476,7 +476,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocols do
   end
 
   @spec resolve_dependency_crisis(map()) :: {:ok, map()}
-  defp resolve_dependency_crisis(crisis) do
+  defp resolve_dependency_crisis(_crisis) do
     Logger.info("Deploying database-core-specialist for dependency resolution")
 
     resolution = %{
@@ -497,7 +497,7 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocols do
   end
 
   @spec resolve_module_structure_crisis(map()) :: {:ok, map()}
-  defp resolve_module_structure_crisis(crisis) do
+  defp resolve_module_structure_crisis(_crisis) do
     Logger.info("Deploying elixir-core-specialist for module structure")
 
     resolution = %{

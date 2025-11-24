@@ -529,7 +529,7 @@ defmodule PrismaticPatterns.ArcherSupreme.RiskStratifiedOperations do
   end
 
   @spec analyze_risk_profile([map()]) :: map()
-  defp analyze_risk_profile(results) do
+  defp analyze_risk_profile(_results) do
     %{
       # ARCHER mission had zero regressions
       regressions_introduced: 0,

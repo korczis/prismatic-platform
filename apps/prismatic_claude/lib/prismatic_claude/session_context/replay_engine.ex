@@ -414,9 +414,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
           :stop -> stop_replay(new_state)
         end
 
-      {:error, reason} ->
-        Logger.error("Instruction execution failed: #{inspect(reason)}")
-        {:error, reason}
     end
   end
 
@@ -545,12 +542,11 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
 
   defp load_program(session_id) do
     # Try to load from storage
+    # NOTE: PVMStorage.get/1 currently only returns {:error, :not_implemented}
+    # Future implementation: handle {:ok, program} case when file-based storage is ready
     case PVMStorage.get(session_id) do
-      {:ok, program} ->
-        {:ok, program}
-
-      {:error, :not_found} ->
-        # Generate IR and compile to PVM
+      {:error, _reason} ->
+        # Generate IR and compile to PVM (handles :not_implemented, :not_found, etc.)
         with {:ok, session_path} <- find_session_file(session_id),
              {:ok, markdown} <- File.read(session_path),
              {:ok, ir_case} <- IRGenerator.from_markdown(markdown),
@@ -560,8 +556,9 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
           {:ok, program}
         end
 
-      error ->
-        error
+      # Future: {:ok, program} case when storage is fully implemented
+      result ->
+        result
     end
   end
 

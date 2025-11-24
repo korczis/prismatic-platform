@@ -442,10 +442,11 @@ defmodule PrismaticTest.MeilisearchHelpers do
 
         {:ok, :processing} ->
           receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-interval -> :ok
-end
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            interval -> :ok
+          end
+
           wait_loop(adapter, deadline, interval)
 
         {:error, _reason} ->
@@ -476,10 +477,10 @@ end
 
   #       if Map.get(metrics, :is_indexing, false) do
   #         receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-interval -> :ok
-end
+  #           {:cancel_operation} -> {:error, :operation_cancelled}
+  #         after
+  #           interval -> :ok
+  #         end
   #         wait_loop(adapter, deadline, interval)
   #       else
   #         # Give it one more moment to settle

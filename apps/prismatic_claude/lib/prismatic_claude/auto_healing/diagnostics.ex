@@ -963,13 +963,10 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         case Code.ensure_loaded?(:cpu_sup) do
           true ->
             case :cpu_sup.util() do
-              {:error, _reason} ->
-                # Fallback: estimate from scheduler utilization
-                nil
-
               utilization when is_number(utilization) ->
                 utilization
 
+              # Error cases and fallback
               _ ->
                 nil
             end

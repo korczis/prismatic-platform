@@ -64,6 +64,7 @@ defmodule Credo.Check.Regression.CircularDependency do
       {_ast, module_name} when is_binary(module_name) -> module_name
       {_ast, nil} -> "Unknown"
       module_name when is_binary(module_name) -> module_name
+      nil -> "Unknown"
       _ -> "Unknown"
     end
   end

@@ -277,10 +277,8 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
     case get_partition_config(partition_key, state) do
       {:ok, partition_config} ->
-        case write_with_consistency(partition_config, key, value, consistency) do
-          :ok -> {:reply, :ok, state}
-          {:error, _reason} = error -> {:reply, error, state}
-        end
+        :ok = write_with_consistency(partition_config, key, value, consistency)
+        {:reply, :ok, state}
 
       {:error, :partition_not_found} = error ->
         {:reply, error, state}
@@ -307,10 +305,8 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   def handle_call({:delete, partition_key, key}, _from, state) do
     case get_partition_config(partition_key, state) do
       {:ok, partition_config} ->
-        case delete_from_partition(partition_config, key) do
-          :ok -> {:reply, :ok, state}
-          {:error, _reason} = error -> {:reply, error, state}
-        end
+        :ok = delete_from_partition(partition_config, key)
+        {:reply, :ok, state}
 
       {:error, :partition_not_found} = error ->
         {:reply, error, state}
@@ -321,20 +317,16 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   def handle_call({:replicate_to_region, partition_key, region}, _from, state) do
     Logger.info("[DistributedData] Replicating partition #{partition_key} to region #{region}")
 
-    case perform_replication(partition_key, region) do
-      :ok -> {:reply, :ok, state}
-      {:error, _reason} = error -> {:reply, error, state}
-    end
+    :ok = perform_replication(partition_key, region)
+    {:reply, :ok, state}
   end
 
   @impl GenServer
   def handle_call({:sync_partitions, source_partition, target_partition}, _from, state) do
     Logger.info("[DistributedData] Syncing #{source_partition} -> #{target_partition}")
 
-    case perform_partition_sync(source_partition, target_partition) do
-      :ok -> {:reply, :ok, state}
-      {:error, _reason} = error -> {:reply, error, state}
-    end
+    :ok = perform_partition_sync(source_partition, target_partition)
+    {:reply, :ok, state}
   end
 
   @impl GenServer

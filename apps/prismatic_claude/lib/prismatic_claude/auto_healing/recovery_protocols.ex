@@ -204,13 +204,14 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       """
 
       case Prismatic.Repo.query(query, [Atom.to_string(component)]) do
-        {:ok, %{rows: [[success_count, total_count]]}} when total_count > 0 ->
-          success_rate = success_count / total_count
-          {:ok, Float.round(success_rate, 4)}
-
-        {:ok, %{rows: [[_success_count, 0]]}} ->
-          # No historical data, return estimated rate
-          {:ok, 0.85}
+        {:ok, %{rows: [[success_count, total_count]]}} ->
+          if total_count > 0 do
+            success_rate = success_count / total_count
+            {:ok, Float.round(success_rate, 4)}
+          else
+            # No historical data, return estimated rate
+            {:ok, 0.85}
+          end
 
         {:error, reason} ->
           Logger.warning(
@@ -271,17 +272,6 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
       _ ->
         :ok
-    end
-  end
-
-  defp get_custom_protocol(component) do
-    try do
-      case :ets.lookup(:custom_recovery_protocols, component) do
-        [{^component, protocol_fn}] -> {:ok, protocol_fn}
-        [] -> {:error, :not_found}
-      end
-    rescue
-      _ -> {:error, :not_found}
     end
   end
 
@@ -573,9 +563,8 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       # Check if Redix is available and configured
       actions = actions ++ ["Checking Redis availability"]
 
-      redis_available = check_redis_availability()
-
-      case redis_available do
+      # check_redis_availability always returns {:ok, term}
+      case check_redis_availability() do
         {:ok, :not_configured} ->
           actions = actions ++ ["Redis not configured (optional dependency)"]
           {:ok, %{actions_taken: actions, redis_configured: false}}
@@ -604,10 +593,6 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
               # Redis failure is not critical, system can operate without it
               {:ok, %{actions_taken: actions ++ ["Redis unavailable but not critical"], redis_available: false}}
           end
-
-        {:error, reason} ->
-          Logger.warning("[RecoveryProtocols.Redis] Availability check failed: #{inspect(reason)}")
-          {:ok, %{actions_taken: actions ++ ["Redis check failed but not critical"], redis_available: false}}
       end
     rescue
       e ->

@@ -35,6 +35,8 @@ defmodule Credo.Check.Regression.LargeFunction do
 
   use Credo.Check, category: :design, base_priority: :low
 
+  alias Credo.Check.Params
+
   @doc false
   @impl true
   def run(source_file, params \\ []) do

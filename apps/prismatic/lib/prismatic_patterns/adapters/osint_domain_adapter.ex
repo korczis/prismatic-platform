@@ -482,7 +482,7 @@ defmodule PrismaticPatterns.Adapters.OsintDomainAdapter do
       analysis_requirements: ["correlation", "verification", "confidence_scoring"]
     }
 
-    with {:ok, coordination_result} <- MultiAgentCoordination.execute(analysis_coordination) do
+    with {:ok, _coordination_result} <- MultiAgentCoordination.execute(analysis_coordination) do
       analysis_results = %{
         correlation_analysis: perform_data_correlation(collection_results),
         confidence_assessment: perform_confidence_scoring(collection_results),
@@ -509,7 +509,7 @@ defmodule PrismaticPatterns.Adapters.OsintDomainAdapter do
   end
 
   @spec perform_confidence_scoring(map()) :: map()
-  defp perform_confidence_scoring(collection_results) do
+  defp perform_confidence_scoring(_collection_results) do
     %{
       source_reliability: %{
         # Highly reliable (government, verified)
@@ -710,7 +710,7 @@ defmodule PrismaticPatterns.Adapters.OsintDomainAdapter do
   end
 
   @spec synthesize_email_intelligence(map()) :: {:ok, map()}
-  defp synthesize_email_intelligence(collection_coordination) do
+  defp synthesize_email_intelligence(_collection_coordination) do
     synthesis = %{
       breach_data: %{
         breaches_found: 3,
@@ -738,7 +738,7 @@ defmodule PrismaticPatterns.Adapters.OsintDomainAdapter do
   end
 
   @spec validate_email_intelligence(map()) :: {:ok, map()}
-  defp validate_email_intelligence(analysis_synthesis) do
+  defp validate_email_intelligence(_analysis_synthesis) do
     validation = %{
       overall_confidence: 0.88,
       source_count: 12,
@@ -790,7 +790,7 @@ defmodule PrismaticPatterns.Adapters.OsintDomainAdapter do
   end
 
   @spec validate_business_intelligence(map()) :: {:ok, map()}
-  defp validate_business_intelligence(analysis_results) do
+  defp validate_business_intelligence(_analysis_results) do
     validation = %{
       overall_confidence: 0.91,
       registry_sources: 5,

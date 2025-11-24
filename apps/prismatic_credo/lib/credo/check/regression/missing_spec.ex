@@ -34,6 +34,8 @@ defmodule Credo.Check.Regression.MissingSpec do
 
   use Credo.Check, category: :readability, base_priority: :normal
 
+  alias Credo.Check.Params
+
   @doc false
   @impl true
   def run(source_file, params \\ []) do

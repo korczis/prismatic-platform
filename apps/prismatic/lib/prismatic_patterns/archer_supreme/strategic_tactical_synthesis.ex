@@ -140,7 +140,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis do
   Create tactical elimination plan with specific operations.
   """
   @spec create_tactical_elimination_plan(map()) :: {:ok, map()} | {:error, term()}
-  def create_tactical_elimination_plan(strategic_assessment) do
+  def create_tactical_elimination_plan(_strategic_assessment) do
     plan = %{
       phase_1: %{
         name: "High-Impact Low-Risk Operations",
@@ -253,7 +253,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis do
   Create resource allocation plan with agent assignments.
   """
   @spec create_resource_allocation_plan(map()) :: {:ok, map()} | {:error, term()}
-  def create_resource_allocation_plan(tactical_plan) do
+  def create_resource_allocation_plan(_tactical_plan) do
     allocation = %{
       phase_1_agents: [
         %{
@@ -315,7 +315,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis do
   Create executive briefing for decision approval.
   """
   @spec create_executive_briefing(map(), map(), map()) :: {:ok, map()} | {:error, term()}
-  def create_executive_briefing(strategic_assessment, tactical_plan, resource_allocation) do
+  def create_executive_briefing(_strategic_assessment, _tactical_plan, _resource_allocation) do
     briefing = %{
       mission_summary: %{
         objective: "Eliminate 402 compilation warnings blocking ecosystem evolution",
@@ -434,7 +434,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis do
   defp calculate_quality_impact(_), do: :low
 
   @spec map_dependencies(map(), map()) :: map()
-  defp map_dependencies(reconnaissance, specialist_input) do
+  defp map_dependencies(_reconnaissance, specialist_input) do
     %{
       compilation_dependencies: [
         "trait_compliance_restoration",
@@ -476,7 +476,7 @@ defmodule PrismaticPatterns.ArcherSupreme.StrategicTacticalSynthesis do
   end
 
   @spec identify_opportunities(map()) :: [map()]
-  defp identify_opportunities(tactical_analysis) do
+  defp identify_opportunities(_tactical_analysis) do
     [
       %{
         type: "quality_improvement",
