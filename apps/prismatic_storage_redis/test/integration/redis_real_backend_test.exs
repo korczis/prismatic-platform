@@ -107,7 +107,11 @@ defmodule PrismaticStorageRedis.Integration.RealBackendTest do
       assert ttl > 0 and ttl <= 2
 
       # Wait for expiration
-      Process.sleep(3000)
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+3000 -> :ok
+end
 
       # Verify key expired
       assert {:error, :not_found} = PrismaticStorageRedis.get(adapter, key)
@@ -249,7 +253,11 @@ defmodule PrismaticStorageRedis.Integration.RealBackendTest do
 
       Enum.each(test_events, fn event ->
         :ok = PrismaticStorageRedis.emit_event(adapter, channel, event)
-        Process.sleep(100)  # Small delay for message delivery
+        receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end  # Small delay for message delivery
       end)
 
       # Collect messages

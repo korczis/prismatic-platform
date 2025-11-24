@@ -439,7 +439,11 @@ defmodule PrismaticStorageMeilisearch.Integration.RealBackendTest do
       {:ok, %{status_code: 200}} ->
         :ok
       _ ->
-        Process.sleep(1000)
+        receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
         wait_for_meilisearch_health(base_url, retries - 1)
     end
   end
@@ -459,7 +463,11 @@ defmodule PrismaticStorageMeilisearch.Integration.RealBackendTest do
   defp wait_for_indexing(timeout \\ 3000) do
     # Meilisearch indexing is eventually consistent
     # Wait for indexing to complete
-    Process.sleep(timeout)
+    receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+timeout -> :ok
+end
   end
 
   defp search_meilisearch(adapter, query, options \\ %{}) do

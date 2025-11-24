@@ -1441,7 +1441,11 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     # This is less accurate but works when :cpu_sup is unavailable
     try do
       :erlang.system_flag(:scheduler_wall_time, true)
-      Process.sleep(100)  # Sample period
+      receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+100 -> :ok
+end  # Sample period
 
       scheduler_count = :erlang.system_info(:schedulers_online)
 

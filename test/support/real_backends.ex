@@ -210,11 +210,19 @@ defmodule PrismaticStorage.Test.RealBackends do
       {:ok, %{status_code: 200}} -> :ok
       {:ok, %{status_code: status}} when retries > 0 ->
         Logger.debug("[RealBackends] Meilisearch not ready (#{status}), retrying...")
-        Process.sleep(1000)
+        receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
         health_check_meilisearch(base_url, retries - 1)
       {:error, reason} when retries > 0 ->
         Logger.debug("[RealBackends] Meilisearch connection failed, retrying...")
-        Process.sleep(1000)
+        receive do
+{:cancel_operation} -> {:error, :operation_cancelled}
+after
+1000 -> :ok
+end
         health_check_meilisearch(base_url, retries - 1)
       _ ->
         {:error, :health_check_failed}
