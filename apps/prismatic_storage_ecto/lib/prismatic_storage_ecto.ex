@@ -515,7 +515,7 @@ defmodule PrismaticStorageEcto do
   end
 
   defp deserialize_value(serialized_value, serializer) do
-    case serializer.decode(serialized_value) do
+    case serializer.decode(serialized_value, keys: :atoms!) do
       {:ok, value} -> value
       {:error, _reason} -> serialized_value
       value -> value

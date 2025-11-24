@@ -36,7 +36,9 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
       |> assign(:agents, get_agent_status())
       |> assign(:quick_actions, get_quick_actions())
       |> assign(:show_modal, false)
-      |> assign(:show_ai_chat, false)
+      |> assign(:ai_chat_open, false)
+      |> assign(:ai_messages, [])
+      |> assign(:ai_processing, false)
       |> assign(:form, to_form(Case.changeset(%Case{}, %{})))
 
     {:ok, socket}
@@ -105,7 +107,46 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("toggle_ai_chat", _params, socket) do
-    {:noreply, assign(socket, :show_ai_chat, !socket.assigns[:show_ai_chat])}
+    {:noreply, assign(socket, :ai_chat_open, !socket.assigns.ai_chat_open)}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("send_ai_message", %{"message" => message}, socket) do
+    # Trim message
+    trimmed_message = String.trim(message)
+
+    # Add user message to conversation
+    user_message = %{role: :user, content: trimmed_message, timestamp: DateTime.utc_now()}
+    updated_messages = socket.assigns.ai_messages ++ [user_message]
+
+    # Set processing state
+    socket = socket
+      |> assign(:ai_messages, updated_messages)
+      |> assign(:ai_processing, true)
+
+    # Send async message to generate AI response
+    send(self(), {:generate_ai_response, trimmed_message})
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  @spec handle_info(term(), term()) :: term()
+  def handle_info({:generate_ai_response, user_message}, socket) do
+    # Generate fallback response (since OpenAI API may not be configured)
+    ai_response = generate_fallback_response(user_message)
+
+    # Add AI response to conversation
+    ai_message = %{role: :assistant, content: ai_response, timestamp: DateTime.utc_now()}
+    updated_messages = socket.assigns.ai_messages ++ [ai_message]
+
+    # Clear processing state
+    socket = socket
+      |> assign(:ai_messages, updated_messages)
+      |> assign(:ai_processing, false)
+
+    {:noreply, socket}
   end
 
   @impl true
