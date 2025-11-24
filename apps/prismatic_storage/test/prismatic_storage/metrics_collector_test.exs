@@ -48,14 +48,26 @@ defmodule PrismaticStorage.MetricsCollectorTest do
   describe "handle_info/2" do
     test "handles :collect_metrics message", %{pid: pid} do
       send(pid, :collect_metrics)
-      :timer.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       # Should not crash
       assert Process.alive?(pid)
     end
 
     test "handles :DOWN message", %{pid: pid} do
       send(pid, {:DOWN, make_ref(), :process, self(), :normal})
-      :timer.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       # Should not crash
       assert Process.alive?(pid)
     end

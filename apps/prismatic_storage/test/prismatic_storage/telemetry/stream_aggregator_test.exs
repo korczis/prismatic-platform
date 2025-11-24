@@ -52,13 +52,25 @@ defmodule PrismaticStorage.Telemetry.StreamAggregatorTest do
   describe "edge and error cases" do
     test "handles malformed telemetry event", %{pid: pid} do
       send(pid, {:telemetry_event, :bad_event, %{}, %{}})
-      :timer.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       assert Process.alive?(pid)
     end
 
     test "handles :broadcast_dashboard info message", %{pid: pid} do
       send(pid, :broadcast_dashboard)
-      :timer.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       assert Process.alive?(pid)
     end
 

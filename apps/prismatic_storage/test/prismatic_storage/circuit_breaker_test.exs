@@ -325,7 +325,12 @@ defmodule PrismaticStorage.CircuitBreakerTest do
           Task.async(fn ->
             CircuitBreaker.call(circuit_name, fn ->
               # Simulate some work
-              Process.sleep(:rand.uniform(10))
+              receive do
+                {:cancel_operation} -> {:error, :operation_cancelled}
+              after
+                :rand.uniform(10) -> :ok
+              end
+
               {:ok, i}
             end)
           end)

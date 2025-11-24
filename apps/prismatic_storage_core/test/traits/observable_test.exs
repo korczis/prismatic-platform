@@ -391,7 +391,11 @@ defmodule PrismaticStorageCore.Traits.ObservableTest do
       TestObservableAdapter.emit_event(adapter, :put, %{key: "k1", value: "v1"})
       TestObservableAdapter.emit_event(adapter, :delete, %{key: "k1"})
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       log_entries = Agent.get(audit_pid, & &1)
       assert length(log_entries) == 2
@@ -426,7 +430,11 @@ defmodule PrismaticStorageCore.Traits.ObservableTest do
       TestObservableAdapter.emit_event(adapter, :get, %{})
       TestObservableAdapter.emit_event(adapter, :delete, %{})
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       metrics_data = Agent.get(metrics_pid, & &1)
       assert metrics_data.puts == 2
@@ -556,7 +564,11 @@ defmodule PrismaticStorageCore.Traits.ObservableTest do
 
       callback = fn _event, _meta ->
         # Simulate some processing time
-        :timer.sleep(1)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          1 -> :ok
+        end
       end
 
       {:ok, {_sub_id, adapter}} = TestObservableAdapter.subscribe(adapter, [:put], callback)

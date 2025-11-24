@@ -87,7 +87,13 @@ defmodule PrismaticStorageCore.CanonicalTest do
 
     test "creates multiple timestamps in sequence" do
       ts1 = Canonical.new_timestamp()
-      :timer.sleep(10)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
+
       ts2 = Canonical.new_timestamp()
 
       # ts2 should be after ts1

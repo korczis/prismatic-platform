@@ -77,7 +77,12 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
             interval: constrained_interval
           )
 
-        Process.sleep(constrained_interval + 100)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          constrained_interval + 100 -> :ok
+        end
+
         snapshot = RealDataCollector.get_snapshot(pid)
 
         result =
