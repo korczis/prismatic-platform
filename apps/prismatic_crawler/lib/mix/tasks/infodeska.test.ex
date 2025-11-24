@@ -316,8 +316,17 @@ defmodule Mix.Tasks.Infodeska.Test do
         print_progress_update(progress, iteration)
 
         if status in [:running, :in_progress, :crawling] do
-          Process.sleep(10_000)  # Wait 10 seconds
-          monitor_loop(session_id, type, iteration + 1)
+          # ARCHER SUPREME: Replace blocking sleep with async receive pattern
+          Process.send_after(self(), :continue_monitoring, 10_000)
+
+          receive do
+            :continue_monitoring ->
+              monitor_loop(session_id, type, iteration + 1)
+          after
+            15_000 ->  # Safety timeout (10s + 5s buffer)
+              IO.puts("\n⚠️  Monitoring timeout after 15 seconds")
+              monitor_loop(session_id, type, iteration + 1)
+          end
         else
           IO.puts("\n✅ Crawler finished with status: #{status}")
           print_final_stats(session_id, type)

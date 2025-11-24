@@ -151,7 +151,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   # defp update_progress(_investigation, progress, message) do
   #   IO.puts("  #{IO.ANSI.blue()}[#{progress}%]#{IO.ANSI.reset()} #{message}")
   #   if progress < 100 do
-  #     Process.sleep(500)
+  #     # ARCHER SUPREME: Removed commented Process.sleep(500) - use async patterns instead
   #   end
   # end
 
