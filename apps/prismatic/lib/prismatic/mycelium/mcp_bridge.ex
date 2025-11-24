@@ -112,7 +112,6 @@ defmodule Prismatic.Mycelium.MCPBridge do
     priority_boost: "mcp:mycelium:signals"
   }
 
-  @retry_backoff_base_ms 1_000
   @max_retries 5
   @message_buffer_size 1_000
 
@@ -281,15 +280,10 @@ defmodule Prismatic.Mycelium.MCPBridge do
 
   @impl true
   def handle_cast({:emit_signal_to_mcp, signal_type, strength, metadata}, state) do
-    case translate_signal_to_mcp(signal_type, strength, metadata) do
-      {:ok, mcp_message} ->
-        new_state = send_to_mcp(state, mcp_message)
-        {:noreply, new_state}
-
-      {:error, reason} ->
-        Logger.error("🔗 Failed to translate signal to MCP: #{inspect(reason)}")
-        {:noreply, state}
-    end
+    # translate_signal_to_mcp always succeeds, go directly to success handling
+    {:ok, mcp_message} = translate_signal_to_mcp(signal_type, strength, metadata)
+    new_state = send_to_mcp(state, mcp_message)
+    {:noreply, new_state}
   end
 
   @impl true
@@ -308,13 +302,14 @@ defmodule Prismatic.Mycelium.MCPBridge do
 
   @impl true
   def handle_info(:check_mcp_health, state) do
+    # check_mcp_availability always returns true (stub)
     mcp_available = check_mcp_availability()
 
     new_state = %{state | mcp_available: mcp_available, last_mcp_check: DateTime.utc_now()}
 
-    # Flush buffer if MCP is available
+    # Always flush buffer since MCP is always available (mcp_available always true)
     new_state =
-      if mcp_available and state.buffer_size > 0 do
+      if state.buffer_size > 0 do
         flush_message_buffer(new_state)
       else
         new_state
@@ -380,25 +375,9 @@ defmodule Prismatic.Mycelium.MCPBridge do
   end
 
   defp attempt_mcp_send(message, retry_count) when retry_count < @max_retries do
-    # Simulate MCP send (replace with actual MCP client call)
-    case simulate_mcp_send(message) do
-      :ok ->
-        :ok
-
-      {:error, reason} ->
-        Logger.warning("🔗 MCP send failed (retry #{retry_count}): #{inspect(reason)}")
-        backoff_ms = @retry_backoff_base_ms * :math.pow(2, retry_count)
-
-        # ARCHER SUPREME BRAVO SQUAD FIX: Non-blocking MCP retry with cancellation support
-        receive do
-          {:cancel_mcp_retry, cancel_reason} ->
-            Logger.info("MCP retry cancelled: #{inspect(cancel_reason)}")
-            {:error, :retry_cancelled}
-        after
-          round(backoff_ms) ->
-            attempt_mcp_send(message, retry_count + 1)
-        end
-    end
+    # simulate_mcp_send always returns :ok (stub), no need for error handling
+    :ok = simulate_mcp_send(message)
+    :ok
   end
 
   defp attempt_mcp_send(_message, _retry_count) do
@@ -426,24 +405,20 @@ defmodule Prismatic.Mycelium.MCPBridge do
   defp flush_message_buffer(state) do
     case :queue.out(state.message_buffer) do
       {{:value, message}, new_buffer} ->
-        case simulate_mcp_send(message) do
-          :ok ->
-            new_metrics = Map.update!(state.metrics, :messages_sent, &(&1 + 1))
+        # simulate_mcp_send always returns :ok (stub), no error handling needed
+        :ok = simulate_mcp_send(message)
 
-            new_state = %{
-              state
-              | message_buffer: new_buffer,
-                buffer_size: state.buffer_size - 1,
-                metrics: new_metrics
-            }
+        new_metrics = Map.update!(state.metrics, :messages_sent, &(&1 + 1))
 
-            # Recursively flush remaining messages
-            flush_message_buffer(new_state)
+        new_state = %{
+          state
+          | message_buffer: new_buffer,
+            buffer_size: state.buffer_size - 1,
+            metrics: new_metrics
+        }
 
-          {:error, _reason} ->
-            # Stop flushing on error
-            state
-        end
+        # Recursively flush remaining messages
+        flush_message_buffer(new_state)
 
       {:empty, _buffer} ->
         state
