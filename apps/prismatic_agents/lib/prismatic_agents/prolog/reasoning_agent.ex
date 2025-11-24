@@ -18,39 +18,7 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
   @type task_type :: :execute_query | :assert_knowledge | :retract_knowledge | :list_facts
   @type kb_id :: String.t()
 
-  ## Public API
-
-  @doc """
-  Starts the reasoning agent with optional knowledge base.
-  """
-  @spec start_link(keyword()) :: GenServer.on_start()
-  def start_link(opts) do
-    opts_with_id = Keyword.put_new(opts, :agent_id, "prolog-reasoning-agent")
-    GenServer.start_link(__MODULE__, opts_with_id, name: PrismaticAgents.Registry.via_tuple(opts_with_id[:agent_id]))
-  end
-
   ## Agent Callbacks
-
-  @impl PrismaticAgents.Agent
-  def init(opts) do
-    kb_id = Keyword.get(opts, :kb_id, "default")
-    {:ok, kb} = Prolog.start_link()
-
-    state = %{
-      kb: kb,
-      kb_id: kb_id,
-      query_count: 0,
-      total_solutions: 0,
-      agent_id: Keyword.get(opts, :agent_id, "prolog-reasoning-agent")
-    }
-
-    Logger.info("Prolog ReasoningAgent initialized",
-      kb_id: kb_id,
-      agent_id: state.agent_id
-    )
-
-    {:ok, state}
-  end
 
   @impl PrismaticAgents.Agent
   def handle_task(%{type: :execute_query} = task, state) do
@@ -193,6 +161,11 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
 
   def handle_task(task, state) do
     {:error, %{status: "error", reason: "Unknown task type: #{inspect(task.type)}"}, state}
+  end
+
+  @impl PrismaticAgents.Agent
+  def handle_coordination(_request, state) do
+    {:error, {:not_implemented, "Prolog reasoning agent does not support coordination"}, state}
   end
 
   ## Private Functions

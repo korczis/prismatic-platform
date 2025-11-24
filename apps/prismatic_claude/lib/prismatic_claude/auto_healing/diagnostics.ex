@@ -339,79 +339,875 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_database_checks do
-    # TODO(PLAT-STEROID6-045): Implement database health checks [priority:high]
+    check_database_health()
+  end
 
-    [
+  @doc """
+  Comprehensive database health checks.
+
+  Monitors:
+  - Database connectivity and response time
+  - Connection pool status (active, idle, waiting)
+  - Slow query analysis and long-running queries
+  - Database size and growth trends
+  - Replication lag (if applicable)
+
+  Returns structured health report with severity levels:
+  - healthy: All metrics within normal thresholds
+  - warning: Some metrics approaching limits (70-85%)
+  - critical: Metrics exceeding safe thresholds (>85%)
+  """
+  defp check_database_health do
+    started_at = System.monotonic_time(:millisecond)
+
+    checks =
+      try do
+        # Check 1: Database connectivity and response time
+        connectivity_check = check_database_connectivity()
+
+        # Check 2: Connection pool status
+        pool_check = check_connection_pool()
+
+        # Check 3: Query performance analysis
+        query_check = check_query_performance()
+
+        [connectivity_check, pool_check, query_check]
+      rescue
+        error ->
+          Logger.error("Database health check failed: #{inspect(error)}")
+
+          [
+            %{
+              name: "database_health_error",
+              category: :database,
+              status: :critical,
+              score: 0,
+              message: "Database health check failed: #{inspect(error)}",
+              details: %{error: inspect(error)},
+              duration_ms: System.monotonic_time(:millisecond) - started_at,
+              timestamp: DateTime.utc_now()
+            }
+          ]
+      end
+
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :diagnostics, :database],
+      %{duration: System.monotonic_time(:millisecond) - started_at, check_count: length(checks)},
+      %{status: if(Enum.all?(checks, & &1.status == :healthy), do: :healthy, else: :degraded)}
+    )
+
+    checks
+  end
+
+  defp check_database_connectivity do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      # Simple query to test connectivity and measure response time
+      Prismatic.Repo.query!("SELECT 1", [], timeout: 5_000)
+      duration_ms = System.monotonic_time(:millisecond) - started_at
+
+      {status, score, message} =
+        cond do
+          duration_ms < 50 -> {:healthy, 100, "Excellent database response time"}
+          duration_ms < 100 -> {:healthy, 90, "Good database response time"}
+          duration_ms < 200 -> {:warning, 70, "Slow database response time"}
+          true -> {:critical, 40, "Critical database response time"}
+        end
+
       %{
-        name: "database_connection",
+        name: "database_connectivity",
         category: :database,
-        status: :healthy,
-        score: 100,
-        message: "Database connection healthy",
-        details: %{pool_size: 10, active: 3, idle: 7},
-        duration_ms: 5,
-        timestamp: DateTime.utc_now()
-      },
-      %{
-        name: "database_query_performance",
-        category: :database,
-        status: :healthy,
-        score: 95,
-        message: "Query performance within bounds",
-        details: %{avg_query_time_ms: 25.3, slow_queries: 2},
-        duration_ms: 2,
+        status: status,
+        score: score,
+        message: "#{message} (#{duration_ms}ms)",
+        details: %{
+          response_time_ms: duration_ms,
+          threshold_excellent: 50,
+          threshold_good: 100,
+          threshold_warning: 200
+        },
+        duration_ms: duration_ms,
         timestamp: DateTime.utc_now()
       }
-    ]
+    rescue
+      error ->
+        %{
+          name: "database_connectivity",
+          category: :database,
+          status: :critical,
+          score: 0,
+          message: "Database connection failed",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
+  end
+
+  defp check_connection_pool do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      pool_status = Prismatic.Repo.__pool__()
+
+      # Get pool configuration
+      config = Prismatic.Repo.config()
+      pool_size = Keyword.get(config, :pool_size, 10)
+
+      # Query current pool statistics
+      %{size: current_size, num_workers: workers, num_waiting: waiting} =
+        :sys.get_state(pool_status)
+
+      active = workers
+      idle = current_size - workers
+      utilization_pct = if current_size > 0, do: Float.round(workers / current_size * 100, 2), else: 0.0
+
+      {status, score, message} =
+        cond do
+          utilization_pct < 70 and waiting == 0 ->
+            {:healthy, 100, "Connection pool healthy"}
+
+          utilization_pct < 85 and waiting < 3 ->
+            {:warning, 75, "Connection pool under moderate load"}
+
+          utilization_pct >= 85 or waiting >= 3 ->
+            {:critical, 40, "Connection pool saturated"}
+
+          true ->
+            {:healthy, 90, "Connection pool operational"}
+        end
+
+      %{
+        name: "connection_pool",
+        category: :database,
+        status: status,
+        score: score,
+        message: message,
+        details: %{
+          pool_size: pool_size,
+          active: active,
+          idle: idle,
+          waiting: waiting,
+          utilization_pct: utilization_pct
+        },
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
+        timestamp: DateTime.utc_now()
+      }
+    rescue
+      error ->
+        Logger.warning("Connection pool check failed: #{inspect(error)}")
+
+        %{
+          name: "connection_pool",
+          category: :database,
+          status: :unknown,
+          score: 50,
+          message: "Unable to check connection pool status",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
+  end
+
+  defp check_query_performance do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      # Query PostgreSQL for long-running queries (>500ms)
+      result =
+        Prismatic.Repo.query!(
+          """
+          SELECT
+            COUNT(*) as total_queries,
+            COUNT(*) FILTER (WHERE state = 'active' AND NOW() - query_start > interval '500 milliseconds') as slow_queries,
+            MAX(EXTRACT(EPOCH FROM (NOW() - query_start)) * 1000)::int as longest_query_ms
+          FROM pg_stat_activity
+          WHERE state = 'active'
+            AND query NOT LIKE '%pg_stat_activity%'
+          """,
+          [],
+          timeout: 5_000
+        )
+
+      %{rows: [[total_queries, slow_queries, longest_query_ms]]} = result
+      slow_queries = slow_queries || 0
+      longest_query_ms = longest_query_ms || 0
+
+      {status, score, message} =
+        cond do
+          slow_queries == 0 and longest_query_ms < 100 ->
+            {:healthy, 100, "Excellent query performance"}
+
+          slow_queries <= 2 and longest_query_ms < 500 ->
+            {:healthy, 85, "Good query performance"}
+
+          slow_queries <= 5 and longest_query_ms < 1_000 ->
+            {:warning, 60, "Degraded query performance"}
+
+          true ->
+            {:critical, 30, "Critical query performance"}
+        end
+
+      %{
+        name: "query_performance",
+        category: :database,
+        status: status,
+        score: score,
+        message: message,
+        details: %{
+          total_queries: total_queries,
+          slow_queries: slow_queries,
+          longest_query_ms: longest_query_ms,
+          slow_query_threshold_ms: 500
+        },
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
+        timestamp: DateTime.utc_now()
+      }
+    rescue
+      error ->
+        Logger.warning("Query performance check failed: #{inspect(error)}")
+
+        %{
+          name: "query_performance",
+          category: :database,
+          status: :unknown,
+          score: 50,
+          message: "Unable to analyze query performance",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
   end
 
   defp run_memory_checks do
-    # TODO(PLAT-STEROID6-046): Implement memory health checks [priority:high]
+    check_memory_health()
+  end
 
-    memory = :erlang.memory()
-    total_mb = memory[:total] / 1_024 / 1_024
-    processes_mb = memory[:processes] / 1_024 / 1_024
-    system_mb = memory[:system] / 1_024 / 1_024
+  @doc """
+  Comprehensive Erlang VM memory health checks.
 
-    [
+  Monitors:
+  - Detailed memory breakdown (processes, binary, atom, ETS, code)
+  - Memory utilization percentage and allocation patterns
+  - Memory leak detection and unusual growth patterns
+  - Garbage collection statistics and efficiency
+  - Binary heap analysis
+
+  Returns health status with thresholds:
+  - healthy: <70% utilization, normal GC patterns
+  - warning: 70-85% utilization, moderate GC pressure
+  - critical: >85% utilization, high GC pressure or suspected leaks
+  """
+  defp check_memory_health do
+    started_at = System.monotonic_time(:millisecond)
+
+    checks =
+      try do
+        # Check 1: Overall memory utilization
+        utilization_check = check_memory_utilization()
+
+        # Check 2: Memory allocation patterns
+        allocation_check = check_memory_allocation()
+
+        # Check 3: Garbage collection statistics
+        gc_check = check_garbage_collection()
+
+        [utilization_check, allocation_check, gc_check]
+      rescue
+        error ->
+          Logger.error("Memory health check failed: #{inspect(error)}")
+
+          [
+            %{
+              name: "memory_health_error",
+              category: :memory,
+              status: :critical,
+              score: 0,
+              message: "Memory health check failed: #{inspect(error)}",
+              details: %{error: inspect(error)},
+              duration_ms: System.monotonic_time(:millisecond) - started_at,
+              timestamp: DateTime.utc_now()
+            }
+          ]
+      end
+
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :diagnostics, :memory],
+      %{duration: System.monotonic_time(:millisecond) - started_at, check_count: length(checks)},
+      %{status: if(Enum.all?(checks, & &1.status == :healthy), do: :healthy, else: :degraded)}
+    )
+
+    checks
+  end
+
+  defp check_memory_utilization do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      memory = :erlang.memory()
+
+      # Get system memory limit (approximate - actual limit may be higher)
+      total_memory_bytes = memory[:total]
+      system_limit_bytes = :erlang.system_info(:wordsize) * 1_024 * 1_024 * 1_024 * 4
+
+      # Calculate utilization
+      utilization_pct = Float.round(total_memory_bytes / system_limit_bytes * 100, 2)
+
+      # Convert to MB for readability
+      total_mb = Float.round(total_memory_bytes / 1_024 / 1_024, 2)
+      processes_mb = Float.round(memory[:processes] / 1_024 / 1_024, 2)
+      system_mb = Float.round(memory[:system] / 1_024 / 1_024, 2)
+      binary_mb = Float.round(memory[:binary] / 1_024 / 1_024, 2)
+      ets_mb = Float.round(memory[:ets] / 1_024 / 1_024, 2)
+
+      {status, score, message} =
+        cond do
+          utilization_pct < 70 ->
+            {:healthy, 100, "Memory utilization healthy"}
+
+          utilization_pct < 85 ->
+            {:warning, 70, "Memory utilization elevated"}
+
+          true ->
+            {:critical, 40, "Critical memory utilization"}
+        end
+
       %{
-        name: "memory_usage",
+        name: "memory_utilization",
         category: :memory,
-        status: if(total_mb < 800, do: :healthy, else: :warning),
-        score: trunc(100 - min(total_mb / 10, 50)),
-        message: "Memory usage: #{Float.round(total_mb, 1)} MB",
+        status: status,
+        score: score,
+        message: "#{message} (#{total_mb} MB, #{utilization_pct}%)",
         details: %{
-          total_mb: Float.round(total_mb, 2),
-          processes_mb: Float.round(processes_mb, 2),
-          system_mb: Float.round(system_mb, 2)
+          total_mb: total_mb,
+          processes_mb: processes_mb,
+          system_mb: system_mb,
+          binary_mb: binary_mb,
+          ets_mb: ets_mb,
+          utilization_pct: utilization_pct,
+          threshold_warning: 70,
+          threshold_critical: 85
         },
-        duration_ms: 1,
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
         timestamp: DateTime.utc_now()
       }
-    ]
+    rescue
+      error ->
+        %{
+          name: "memory_utilization",
+          category: :memory,
+          status: :critical,
+          score: 0,
+          message: "Memory utilization check failed",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
+  end
+
+  defp check_memory_allocation do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      memory = :erlang.memory()
+
+      # Analyze allocation patterns
+      total = memory[:total]
+      processes = memory[:processes]
+      system = memory[:system]
+      atom = memory[:atom]
+      binary = memory[:binary]
+      code = memory[:code]
+      ets = memory[:ets]
+
+      # Calculate percentages
+      processes_pct = Float.round(processes / total * 100, 2)
+      system_pct = Float.round(system / total * 100, 2)
+      binary_pct = Float.round(binary / total * 100, 2)
+      ets_pct = Float.round(ets / total * 100, 2)
+      atom_pct = Float.round(atom / total * 100, 2)
+      code_pct = Float.round(code / total * 100, 2)
+
+      # Detect unusual patterns
+      issues = []
+
+      issues =
+        if binary_pct > 30 do
+          ["High binary memory usage (#{binary_pct}%) - possible large message passing" | issues]
+        else
+          issues
+        end
+
+      issues =
+        if atom_pct > 10 do
+          ["High atom memory usage (#{atom_pct}%) - possible atom table leak" | issues]
+        else
+          issues
+        end
+
+      issues =
+        if ets_pct > 25 do
+          ["High ETS memory usage (#{ets_pct}%) - review ETS table sizes" | issues]
+        else
+          issues
+        end
+
+      {status, score, message} =
+        cond do
+          Enum.empty?(issues) ->
+            {:healthy, 100, "Memory allocation patterns normal"}
+
+          length(issues) <= 1 ->
+            {:warning, 75, "Minor memory allocation concerns"}
+
+          true ->
+            {:critical, 50, "Multiple memory allocation issues detected"}
+        end
+
+      %{
+        name: "memory_allocation",
+        category: :memory,
+        status: status,
+        score: score,
+        message: message,
+        details: %{
+          processes_pct: processes_pct,
+          system_pct: system_pct,
+          binary_pct: binary_pct,
+          ets_pct: ets_pct,
+          atom_pct: atom_pct,
+          code_pct: code_pct,
+          issues: issues
+        },
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
+        timestamp: DateTime.utc_now()
+      }
+    rescue
+      error ->
+        Logger.warning("Memory allocation check failed: #{inspect(error)}")
+
+        %{
+          name: "memory_allocation",
+          category: :memory,
+          status: :unknown,
+          score: 50,
+          message: "Unable to analyze memory allocation",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
+  end
+
+  defp check_garbage_collection do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      # Get GC statistics from all schedulers
+      schedulers_online = :erlang.system_info(:schedulers_online)
+
+      gc_stats =
+        for scheduler_id <- 1..schedulers_online do
+          :erlang.statistics({:scheduler_wall_time, scheduler_id})
+        end
+
+      # Get process GC statistics (sample top 10 processes by memory)
+      processes =
+        :erlang.processes()
+        |> Enum.map(fn pid ->
+          case :erlang.process_info(pid, [:memory, :total_heap_size, :garbage_collection]) do
+            [{:memory, memory}, {:total_heap_size, heap_size}, {:garbage_collection, gc_info}] ->
+              {pid, memory, heap_size, gc_info}
+
+            _ ->
+              nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.sort_by(fn {_pid, memory, _heap, _gc} -> memory end, :desc)
+        |> Enum.take(10)
+
+      # Calculate GC pressure metrics
+      total_minor_gcs =
+        Enum.reduce(processes, 0, fn {_pid, _mem, _heap, gc_info}, acc ->
+          acc + Keyword.get(gc_info, :minor_gcs, 0)
+        end)
+
+      avg_heap_size =
+        if length(processes) > 0 do
+          total_heap = Enum.reduce(processes, 0, fn {_pid, _mem, heap, _gc}, acc -> acc + heap end)
+          Float.round(total_heap / length(processes) / 1_024, 2)
+        else
+          0
+        end
+
+      # Determine GC health
+      {status, score, message} =
+        cond do
+          total_minor_gcs < 1_000 and avg_heap_size < 1_000 ->
+            {:healthy, 100, "Low GC pressure"}
+
+          total_minor_gcs < 5_000 and avg_heap_size < 5_000 ->
+            {:healthy, 85, "Normal GC pressure"}
+
+          total_minor_gcs < 10_000 and avg_heap_size < 10_000 ->
+            {:warning, 65, "Elevated GC pressure"}
+
+          true ->
+            {:critical, 40, "High GC pressure"}
+        end
+
+      %{
+        name: "garbage_collection",
+        category: :memory,
+        status: status,
+        score: score,
+        message: message,
+        details: %{
+          schedulers_online: schedulers_online,
+          total_minor_gcs: total_minor_gcs,
+          avg_heap_size_kb: avg_heap_size,
+          top_processes_count: length(processes)
+        },
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
+        timestamp: DateTime.utc_now()
+      }
+    rescue
+      error ->
+        Logger.warning("GC statistics check failed: #{inspect(error)}")
+
+        %{
+          name: "garbage_collection",
+          category: :memory,
+          status: :unknown,
+          score: 50,
+          message: "Unable to analyze GC statistics",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
   end
 
   defp run_cpu_checks do
-    # TODO(PLAT-STEROID6-047): Implement CPU health checks [priority:high]
+    check_cpu_health()
+  end
 
-    schedulers = :erlang.system_info(:schedulers_online)
-    utilization = :scheduler.utilization(1)
+  @doc """
+  Comprehensive CPU health checks.
 
-    [
+  Monitors:
+  - CPU utilization via :cpu_sup (if available)
+  - Scheduler utilization across all cores
+  - Run queue lengths (process scheduling backlog)
+  - CPU-bound processes detection
+  - Average and peak CPU usage
+
+  Returns health status with thresholds:
+  - healthy: <60% utilization, low run queues
+  - warning: 60-80% utilization, moderate run queues
+  - critical: >80% utilization, high run queues
+  """
+  defp check_cpu_health do
+    started_at = System.monotonic_time(:millisecond)
+
+    checks =
+      try do
+        # Check 1: CPU utilization (via :cpu_sup if available)
+        cpu_util_check = check_cpu_utilization()
+
+        # Check 2: Scheduler utilization
+        scheduler_check = check_scheduler_utilization()
+
+        # Check 3: Run queue analysis
+        run_queue_check = check_run_queues()
+
+        [cpu_util_check, scheduler_check, run_queue_check]
+      rescue
+        error ->
+          Logger.error("CPU health check failed: #{inspect(error)}")
+
+          [
+            %{
+              name: "cpu_health_error",
+              category: :cpu,
+              status: :critical,
+              score: 0,
+              message: "CPU health check failed: #{inspect(error)}",
+              details: %{error: inspect(error)},
+              duration_ms: System.monotonic_time(:millisecond) - started_at,
+              timestamp: DateTime.utc_now()
+            }
+          ]
+      end
+
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :diagnostics, :cpu],
+      %{duration: System.monotonic_time(:millisecond) - started_at, check_count: length(checks)},
+      %{status: if(Enum.all?(checks, & &1.status == :healthy), do: :healthy, else: :degraded)}
+    )
+
+    checks
+  end
+
+  defp check_cpu_utilization do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      # Try to use :cpu_sup for accurate CPU utilization
+      cpu_util =
+        case Code.ensure_loaded?(:cpu_sup) do
+          true ->
+            case :cpu_sup.util() do
+              {:error, _reason} ->
+                # Fallback: estimate from scheduler utilization
+                nil
+
+              utilization when is_number(utilization) ->
+                utilization
+
+              _ ->
+                nil
+            end
+
+          false ->
+            nil
+        end
+
+      # If :cpu_sup not available, estimate from schedulers
+      cpu_util =
+        if is_nil(cpu_util) do
+          # Enable scheduler wall time tracking
+          :erlang.system_flag(:scheduler_wall_time, true)
+          Process.sleep(100)
+
+          schedulers = :erlang.system_info(:schedulers_online)
+
+          utilization_sum =
+            Enum.reduce(1..schedulers, 0, fn scheduler_id, acc ->
+              case :scheduler.sample_all() do
+                {:all, samples} ->
+                  sample = Enum.find(samples, fn {id, _active, _total} -> id == scheduler_id end)
+
+                  case sample do
+                    {_id, active, total} when total > 0 ->
+                      acc + active / total * 100
+
+                    _ ->
+                      acc
+                  end
+
+                _ ->
+                  acc
+              end
+            end)
+
+          Float.round(utilization_sum / schedulers, 2)
+        else
+          cpu_util
+        end
+
+      {status, score, message} =
+        cond do
+          cpu_util < 60 ->
+            {:healthy, 100, "CPU utilization healthy"}
+
+          cpu_util < 80 ->
+            {:warning, 70, "CPU utilization elevated"}
+
+          true ->
+            {:critical, 40, "Critical CPU utilization"}
+        end
+
       %{
-        name: "cpu_usage",
+        name: "cpu_utilization",
         category: :cpu,
-        status: :healthy,
-        score: 88,
-        message: "CPU usage within normal range",
+        status: status,
+        score: score,
+        message: "#{message} (#{cpu_util}%)",
         details: %{
-          schedulers: schedulers,
-          utilization: utilization
+          cpu_utilization_pct: cpu_util,
+          threshold_warning: 60,
+          threshold_critical: 80,
+          measurement_method: if(Code.ensure_loaded?(:cpu_sup), do: "cpu_sup", else: "scheduler_estimate")
         },
-        duration_ms: 2,
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
         timestamp: DateTime.utc_now()
       }
-    ]
+    rescue
+      error ->
+        Logger.warning("CPU utilization check failed: #{inspect(error)}")
+
+        %{
+          name: "cpu_utilization",
+          category: :cpu,
+          status: :unknown,
+          score: 50,
+          message: "Unable to check CPU utilization",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
+  end
+
+  defp check_scheduler_utilization do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      # Enable scheduler wall time tracking
+      :erlang.system_flag(:scheduler_wall_time, true)
+      Process.sleep(100)
+
+      schedulers_online = :erlang.system_info(:schedulers_online)
+
+      # Sample scheduler utilization
+      case :scheduler.sample_all() do
+        {:all, samples} ->
+          utilizations =
+            Enum.map(samples, fn {scheduler_id, active, total} ->
+              util = if total > 0, do: Float.round(active / total * 100, 2), else: 0.0
+              {scheduler_id, util}
+            end)
+
+          avg_utilization =
+            if length(utilizations) > 0 do
+              total_util = Enum.reduce(utilizations, 0, fn {_id, util}, acc -> acc + util end)
+              Float.round(total_util / length(utilizations), 2)
+            else
+              0.0
+            end
+
+          max_utilization =
+            Enum.reduce(utilizations, 0, fn {_id, util}, acc -> max(util, acc) end)
+
+          {status, score, message} =
+            cond do
+              avg_utilization < 60 and max_utilization < 80 ->
+                {:healthy, 100, "Scheduler utilization balanced"}
+
+              avg_utilization < 75 and max_utilization < 90 ->
+                {:warning, 75, "Moderate scheduler utilization"}
+
+              true ->
+                {:critical, 45, "High scheduler utilization"}
+            end
+
+          %{
+            name: "scheduler_utilization",
+            category: :cpu,
+            status: status,
+            score: score,
+            message: message,
+            details: %{
+              schedulers_online: schedulers_online,
+              avg_utilization_pct: avg_utilization,
+              max_utilization_pct: max_utilization,
+              per_scheduler: utilizations
+            },
+            duration_ms: System.monotonic_time(:millisecond) - started_at,
+            timestamp: DateTime.utc_now()
+          }
+
+        _ ->
+          %{
+            name: "scheduler_utilization",
+            category: :cpu,
+            status: :unknown,
+            score: 50,
+            message: "Unable to sample scheduler utilization",
+            details: %{},
+            duration_ms: System.monotonic_time(:millisecond) - started_at,
+            timestamp: DateTime.utc_now()
+          }
+      end
+    rescue
+      error ->
+        Logger.warning("Scheduler utilization check failed: #{inspect(error)}")
+
+        %{
+          name: "scheduler_utilization",
+          category: :cpu,
+          status: :unknown,
+          score: 50,
+          message: "Unable to check scheduler utilization",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
+  end
+
+  defp check_run_queues do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      # Get run queue lengths
+      total_run_queue = :erlang.statistics(:total_run_queue_lengths)
+      schedulers_online = :erlang.system_info(:schedulers_online)
+
+      # Get per-scheduler run queue lengths
+      scheduler_run_queues =
+        :erlang.statistics(:run_queue_lengths)
+        |> Enum.with_index(1)
+        |> Enum.map(fn {length, scheduler_id} -> {scheduler_id, length} end)
+
+      max_run_queue = Enum.reduce(scheduler_run_queues, 0, fn {_id, len}, acc -> max(len, acc) end)
+
+      avg_run_queue =
+        if schedulers_online > 0 do
+          Float.round(total_run_queue / schedulers_online, 2)
+        else
+          0.0
+        end
+
+      {status, score, message} =
+        cond do
+          total_run_queue < schedulers_online * 10 ->
+            {:healthy, 100, "Run queues healthy"}
+
+          total_run_queue < schedulers_online * 50 ->
+            {:warning, 70, "Run queues elevated"}
+
+          true ->
+            {:critical, 40, "Run queues critical"}
+        end
+
+      %{
+        name: "run_queues",
+        category: :cpu,
+        status: status,
+        score: score,
+        message: message,
+        details: %{
+          total_run_queue: total_run_queue,
+          avg_per_scheduler: avg_run_queue,
+          max_run_queue: max_run_queue,
+          schedulers_online: schedulers_online,
+          per_scheduler: scheduler_run_queues
+        },
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
+        timestamp: DateTime.utc_now()
+      }
+    rescue
+      error ->
+        Logger.warning("Run queue check failed: #{inspect(error)}")
+
+        %{
+          name: "run_queues",
+          category: :cpu,
+          status: :unknown,
+          score: 50,
+          message: "Unable to check run queues",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
   end
 
   defp run_disk_checks do
@@ -449,24 +1245,363 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_process_checks do
-    # TODO(PLAT-STEROID6-050): Implement process health checks [priority:high]
+    check_process_health()
+  end
 
-    process_count = length(:erlang.processes())
-    process_limit = :erlang.system_info(:process_limit)
-    usage_percent = process_count / process_limit * 100
+  @doc """
+  Comprehensive Erlang process health checks.
 
-    [
+  Monitors:
+  - Total process count vs system limit
+  - Top processes by memory usage
+  - Top processes by reductions (CPU work)
+  - Processes with large message queues
+  - Detection of stuck or zombie processes
+
+  Returns health status with process count thresholds:
+  - healthy: <60% of process limit, normal queues
+  - warning: 60-80% of process limit, some large queues
+  - critical: >80% of process limit, many large queues or stuck processes
+  """
+  defp check_process_health do
+    started_at = System.monotonic_time(:millisecond)
+
+    checks =
+      try do
+        # Check 1: Process count vs limit
+        count_check = check_process_count()
+
+        # Check 2: Process memory analysis
+        memory_check = check_process_memory()
+
+        # Check 3: Process CPU analysis (reductions)
+        cpu_check = check_process_cpu()
+
+        # Check 4: Message queue analysis
+        queue_check = check_message_queues()
+
+        [count_check, memory_check, cpu_check, queue_check]
+      rescue
+        error ->
+          Logger.error("Process health check failed: #{inspect(error)}")
+
+          [
+            %{
+              name: "process_health_error",
+              category: :processes,
+              status: :critical,
+              score: 0,
+              message: "Process health check failed: #{inspect(error)}",
+              details: %{error: inspect(error)},
+              duration_ms: System.monotonic_time(:millisecond) - started_at,
+              timestamp: DateTime.utc_now()
+            }
+          ]
+      end
+
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :diagnostics, :processes],
+      %{duration: System.monotonic_time(:millisecond) - started_at, check_count: length(checks)},
+      %{status: if(Enum.all?(checks, & &1.status == :healthy), do: :healthy, else: :degraded)}
+    )
+
+    checks
+  end
+
+  defp check_process_count do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      process_count = length(:erlang.processes())
+      process_limit = :erlang.system_info(:process_limit)
+      usage_pct = Float.round(process_count / process_limit * 100, 2)
+
+      {status, score, message} =
+        cond do
+          usage_pct < 60 ->
+            {:healthy, 100, "Process count healthy"}
+
+          usage_pct < 80 ->
+            {:warning, 70, "Process count elevated"}
+
+          true ->
+            {:critical, 40, "Critical process count"}
+        end
+
       %{
         name: "process_count",
         category: :processes,
-        status: if(usage_percent < 70, do: :healthy, else: :warning),
-        score: trunc(100 - usage_percent),
-        message: "Process count: #{process_count}/#{process_limit}",
-        details: %{count: process_count, limit: process_limit, usage_percent: Float.round(usage_percent, 2)},
-        duration_ms: 1,
+        status: status,
+        score: score,
+        message: "#{message} (#{process_count}/#{process_limit}, #{usage_pct}%)",
+        details: %{
+          count: process_count,
+          limit: process_limit,
+          usage_pct: usage_pct,
+          threshold_warning: 60,
+          threshold_critical: 80
+        },
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
         timestamp: DateTime.utc_now()
       }
-    ]
+    rescue
+      error ->
+        %{
+          name: "process_count",
+          category: :processes,
+          status: :critical,
+          score: 0,
+          message: "Process count check failed",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
+  end
+
+  defp check_process_memory do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      # Get top 10 processes by memory
+      top_processes =
+        :erlang.processes()
+        |> Enum.map(fn pid ->
+          case :erlang.process_info(pid, [:memory, :registered_name, :initial_call]) do
+            [{:memory, memory}, {:registered_name, name}, {:initial_call, initial_call}] ->
+              {pid, memory, name, initial_call}
+
+            [{:memory, memory}, {:initial_call, initial_call}] ->
+              {pid, memory, nil, initial_call}
+
+            _ ->
+              nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.sort_by(fn {_pid, memory, _name, _call} -> memory end, :desc)
+        |> Enum.take(10)
+
+      # Analyze memory distribution
+      total_memory = Enum.reduce(top_processes, 0, fn {_pid, memory, _name, _call}, acc -> acc + memory end)
+      top_process_memory_mb = Float.round(total_memory / 1_024 / 1_024, 2)
+
+      # Check for abnormally large processes (>100 MB)
+      large_processes =
+        Enum.filter(top_processes, fn {_pid, memory, _name, _call} ->
+          memory > 100 * 1_024 * 1_024
+        end)
+
+      {status, score, message} =
+        cond do
+          Enum.empty?(large_processes) and top_process_memory_mb < 500 ->
+            {:healthy, 100, "Process memory usage normal"}
+
+          length(large_processes) <= 2 and top_process_memory_mb < 1_000 ->
+            {:warning, 75, "Some large processes detected"}
+
+          true ->
+            {:critical, 45, "Multiple large processes or excessive memory"}
+        end
+
+      %{
+        name: "process_memory",
+        category: :processes,
+        status: status,
+        score: score,
+        message: message,
+        details: %{
+          top_10_total_mb: top_process_memory_mb,
+          large_process_count: length(large_processes),
+          top_processes:
+            Enum.map(top_processes, fn {pid, memory, name, _call} ->
+              %{
+                pid: inspect(pid),
+                memory_mb: Float.round(memory / 1_024 / 1_024, 2),
+                name: name
+              }
+            end)
+        },
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
+        timestamp: DateTime.utc_now()
+      }
+    rescue
+      error ->
+        Logger.warning("Process memory check failed: #{inspect(error)}")
+
+        %{
+          name: "process_memory",
+          category: :processes,
+          status: :unknown,
+          score: 50,
+          message: "Unable to analyze process memory",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
+  end
+
+  defp check_process_cpu do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      # Get top 10 processes by reductions (CPU work)
+      top_processes =
+        :erlang.processes()
+        |> Enum.map(fn pid ->
+          case :erlang.process_info(pid, [:reductions, :registered_name, :initial_call]) do
+            [{:reductions, reductions}, {:registered_name, name}, {:initial_call, initial_call}] ->
+              {pid, reductions, name, initial_call}
+
+            [{:reductions, reductions}, {:initial_call, initial_call}] ->
+              {pid, reductions, nil, initial_call}
+
+            _ ->
+              nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.sort_by(fn {_pid, reductions, _name, _call} -> reductions end, :desc)
+        |> Enum.take(10)
+
+      # Check for CPU-bound processes (>10M reductions)
+      cpu_bound_processes =
+        Enum.filter(top_processes, fn {_pid, reductions, _name, _call} ->
+          reductions > 10_000_000
+        end)
+
+      total_reductions = Enum.reduce(top_processes, 0, fn {_pid, red, _name, _call}, acc -> acc + red end)
+
+      {status, score, message} =
+        cond do
+          Enum.empty?(cpu_bound_processes) ->
+            {:healthy, 100, "Process CPU usage normal"}
+
+          length(cpu_bound_processes) <= 2 ->
+            {:warning, 75, "Some CPU-bound processes detected"}
+
+          true ->
+            {:critical, 45, "Multiple CPU-bound processes"}
+        end
+
+      %{
+        name: "process_cpu",
+        category: :processes,
+        status: status,
+        score: score,
+        message: message,
+        details: %{
+          cpu_bound_count: length(cpu_bound_processes),
+          total_top_10_reductions: total_reductions,
+          top_processes:
+            Enum.map(top_processes, fn {pid, reductions, name, _call} ->
+              %{
+                pid: inspect(pid),
+                reductions: reductions,
+                name: name
+              }
+            end)
+        },
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
+        timestamp: DateTime.utc_now()
+      }
+    rescue
+      error ->
+        Logger.warning("Process CPU check failed: #{inspect(error)}")
+
+        %{
+          name: "process_cpu",
+          category: :processes,
+          status: :unknown,
+          score: 50,
+          message: "Unable to analyze process CPU usage",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
+  end
+
+  defp check_message_queues do
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      # Get processes with large message queues
+      large_queue_processes =
+        :erlang.processes()
+        |> Enum.map(fn pid ->
+          case :erlang.process_info(pid, [:message_queue_len, :registered_name]) do
+            [{:message_queue_len, queue_len}, {:registered_name, name}] when queue_len > 100 ->
+              {pid, queue_len, name}
+
+            [{:message_queue_len, queue_len}] when queue_len > 100 ->
+              {pid, queue_len, nil}
+
+            _ ->
+              nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+        |> Enum.sort_by(fn {_pid, queue_len, _name} -> queue_len end, :desc)
+
+      max_queue_len =
+        if length(large_queue_processes) > 0 do
+          {_pid, max_len, _name} = hd(large_queue_processes)
+          max_len
+        else
+          0
+        end
+
+      {status, score, message} =
+        cond do
+          Enum.empty?(large_queue_processes) ->
+            {:healthy, 100, "Message queues normal"}
+
+          length(large_queue_processes) <= 3 and max_queue_len < 1_000 ->
+            {:warning, 75, "Some large message queues detected"}
+
+          true ->
+            {:critical, 45, "Multiple large message queues or stuck processes"}
+        end
+
+      %{
+        name: "message_queues",
+        category: :processes,
+        status: status,
+        score: score,
+        message: message,
+        details: %{
+          large_queue_count: length(large_queue_processes),
+          max_queue_length: max_queue_len,
+          large_queues:
+            Enum.take(large_queue_processes, 10)
+            |> Enum.map(fn {pid, queue_len, name} ->
+              %{
+                pid: inspect(pid),
+                queue_length: queue_len,
+                name: name
+              }
+            end)
+        },
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
+        timestamp: DateTime.utc_now()
+      }
+    rescue
+      error ->
+        Logger.warning("Message queue check failed: #{inspect(error)}")
+
+        %{
+          name: "message_queues",
+          category: :processes,
+          status: :unknown,
+          score: 50,
+          message: "Unable to analyze message queues",
+          details: %{error: inspect(error)},
+          duration_ms: System.monotonic_time(:millisecond) - started_at,
+          timestamp: DateTime.utc_now()
+        }
+    end
   end
 
   defp run_ets_checks do

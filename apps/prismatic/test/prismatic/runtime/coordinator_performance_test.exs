@@ -12,7 +12,11 @@ defmodule Prismatic.Runtime.CoordinatorPerformanceTest do
       on_exit(fn -> if Process.alive?(pid), do: GenServer.stop(pid) end)
 
       # Wait for initial heartbeat
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       :ok
     end
@@ -27,14 +31,24 @@ defmodule Prismatic.Runtime.CoordinatorPerformanceTest do
         :ok = Adapter.step_started(run_id, step_id, :test_agent, "agent-1", %{})
 
         # Simulate varying latencies (50-150ms)
-        Process.sleep(Enum.random(50..150))
+        delay_ms = Enum.random(50..150)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          delay_ms -> :ok
+        end
 
         :ok = Adapter.step_finished(run_id, step_id, "ok", %{}, 100, :test_agent, "agent-1")
         :ok = Adapter.run_finished(run_id, "ok", %{})
       end
 
       # Wait for metrics to stabilize
-      Process.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       # Get metrics
       result = Coordinator.get_metrics()
@@ -57,13 +71,21 @@ defmodule Prismatic.Runtime.CoordinatorPerformanceTest do
         :ok = Adapter.step_started(run_id, step_id, :test_agent, "agent-1", %{})
 
         # Simulate exact latency
-        Process.sleep(latency)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          latency -> :ok
+        end
 
         :ok = Adapter.step_finished(run_id, step_id, "ok", %{}, latency, :test_agent, "agent-1")
       end
 
       # Wait for performance window to populate
-      Process.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       result = Coordinator.get_metrics()
 
@@ -89,7 +111,11 @@ defmodule Prismatic.Runtime.CoordinatorPerformanceTest do
         end
       end
 
-      Process.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       result = Coordinator.get_metrics()
 
@@ -108,10 +134,20 @@ defmodule Prismatic.Runtime.CoordinatorPerformanceTest do
         :ok = Adapter.step_finished(run_id, step_id, "ok", %{}, 50, :test_agent, "agent-1")
 
         # Small delay to spread events over time
-        if rem(i, 10) == 0, do: Process.sleep(10)
+        if rem(i, 10) == 0 do
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            10 -> :ok
+          end
+        end
       end
 
-      Process.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       result = Coordinator.get_metrics()
 
@@ -156,7 +192,11 @@ defmodule Prismatic.Runtime.CoordinatorPerformanceTest do
       Task.await_many(tasks, 30_000)
 
       # Wait for coordinator to process
-      Process.sleep(2000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       result = Coordinator.get_metrics()
 

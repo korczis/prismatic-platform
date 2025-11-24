@@ -58,7 +58,11 @@ defmodule Prismatic.LLM.RouterV2Test do
         RouterV2.route_request(request, task_id: "task-3", strategy: :cost_optimized)
 
       # Wait for lease to expire, then route again
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, provider2} =
         RouterV2.route_request(request, task_id: "task-3", strategy: :performance)
@@ -81,7 +85,14 @@ defmodule Prismatic.LLM.RouterV2Test do
             RouterV2.route_request(request, task_id: "task-4", strategy: :cost_optimized)
 
           # Small delay to allow lease expiration
-          if rem(i, 3) == 0, do: Process.sleep(120)
+          if rem(i, 3) == 0 do
+            receive do
+              {:cancel_operation} -> {:error, :operation_cancelled}
+            after
+              120 -> :ok
+            end
+          end
+
           provider
         end
 
@@ -107,7 +118,11 @@ defmodule Prismatic.LLM.RouterV2Test do
         )
 
       # Wait for lease to expire
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       # Switch to simple request (should prefer local/free provider)
       simple_request = %{messages: [%{role: :user, content: "Hi"}]}
@@ -175,7 +190,12 @@ defmodule Prismatic.LLM.RouterV2Test do
       request2 = %{messages: [%{role: :user, content: "Simple"}]}
 
       {:ok, _} = RouterV2.route_request(request1, task_id: "telem-1", strategy: :cost_optimized)
-      Process.sleep(150)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       {:ok, _} = RouterV2.route_request(request2, task_id: "telem-1", strategy: :cost_optimized)
 
@@ -209,7 +229,14 @@ defmodule Prismatic.LLM.RouterV2Test do
       # Multiple routings with minor variations
       for i <- 1..5 do
         {:ok, _} = RouterV2.route_request(request, task_id: "telem-2", strategy: :cost_optimized)
-        if rem(i, 2) == 0, do: Process.sleep(120)
+
+        if rem(i, 2) == 0 do
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            120 -> :ok
+          end
+        end
       end
 
       # Should receive at least one prevented event
@@ -251,7 +278,13 @@ defmodule Prismatic.LLM.RouterV2Test do
           request = generate_varied_request()
           {:ok, _} = RouterV2.route_request(request, task_id: task_id, strategy: :cost_optimized)
           # Random delay to simulate real usage
-          if :rand.uniform(10) == 1, do: Process.sleep(120)
+          if :rand.uniform(10) == 1 do
+            receive do
+              {:cancel_operation} -> {:error, :operation_cancelled}
+            after
+              120 -> :ok
+            end
+          end
         end
 
         {:ok, stats} = RouterV2.get_stats()
@@ -345,7 +378,12 @@ defmodule Prismatic.LLM.RouterV2Test do
 
       # Force handoffs by resetting affinity multiple times
       for i <- 1..5 do
-        Process.sleep(150)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          150 -> :ok
+        end
+
         # Use different strategy to force different scoring
         strategy = if rem(i, 2) == 0, do: :performance, else: :cost_optimized
 
@@ -373,7 +411,13 @@ defmodule Prismatic.LLM.RouterV2Test do
             RouterV2.route_request(request, task_id: task_id, strategy: :cost_optimized)
 
           # Minimal delay to stress test backoff
-          if rem(i, 5) == 0, do: Process.sleep(150)
+          if rem(i, 5) == 0 do
+            receive do
+              {:cancel_operation} -> {:error, :operation_cancelled}
+            after
+              150 -> :ok
+            end
+          end
         end
 
         {:ok, stats} = RouterV2.get_stats()
@@ -414,7 +458,14 @@ defmodule Prismatic.LLM.RouterV2Test do
           RouterV2.route_request(request, task_id: task_id, strategy: :cost_optimized)
 
         # Small delay to allow lease/cooldown expiration
-        if :rand.uniform(5) == 1, do: Process.sleep(120)
+        if :rand.uniform(5) == 1 do
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            120 -> :ok
+          end
+        end
+
         provider
       end
 

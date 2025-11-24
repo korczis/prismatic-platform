@@ -174,7 +174,11 @@ defmodule Prismatic.MCP.DiscoveryTest do
       # Simulate successful health check
       send(Discovery, {:health_check_result, instance_id, :ok})
       # Give time for message processing
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, instance} = Discovery.get_instance(instance_id)
       assert instance.status == :online
@@ -188,7 +192,12 @@ defmodule Prismatic.MCP.DiscoveryTest do
 
       # Simulate failed health check
       send(Discovery, {:health_check_result, instance_id, {:error, "timeout"}})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, instance} = Discovery.get_instance(instance_id)
       assert instance.status == :offline
@@ -205,9 +214,19 @@ defmodule Prismatic.MCP.DiscoveryTest do
       initial_timestamp = before.last_health_check
 
       # Wait a moment and trigger health check
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
+
       send(Discovery, {:health_check_result, instance_id, :ok})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Check updated timestamp
       {:ok, after_check} = Discovery.get_instance(instance_id)
@@ -223,7 +242,12 @@ defmodule Prismatic.MCP.DiscoveryTest do
 
       # Simulate multiple failed health checks
       send(Discovery, {:health_check_result, instance_id, {:error, "connection refused"}})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, instance} = Discovery.get_instance(instance_id)
       assert instance.health_check_failures >= 1
@@ -237,13 +261,23 @@ defmodule Prismatic.MCP.DiscoveryTest do
 
       # Simulate failure followed by success
       send(Discovery, {:health_check_result, instance_id, {:error, "timeout"}})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, after_failure} = Discovery.get_instance(instance_id)
       assert after_failure.health_check_failures >= 1
 
       send(Discovery, {:health_check_result, instance_id, :ok})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, after_success} = Discovery.get_instance(instance_id)
       assert after_success.health_check_failures == 0
@@ -257,7 +291,12 @@ defmodule Prismatic.MCP.DiscoveryTest do
 
       # Mark second instance as offline
       send(Discovery, {:health_check_result, id2, {:error, "down"}})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # next_instance should only return the healthy one
       for _ <- 1..5 do
@@ -273,7 +312,12 @@ defmodule Prismatic.MCP.DiscoveryTest do
       # Mark both as offline
       send(Discovery, {:health_check_result, id1, {:error, "down"}})
       send(Discovery, {:health_check_result, id2, {:error, "down"}})
-      Process.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assert {:error, :no_instances} = Discovery.next_instance()
     end

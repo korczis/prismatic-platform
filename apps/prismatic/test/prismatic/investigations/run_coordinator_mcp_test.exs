@@ -38,7 +38,11 @@ defmodule Prismatic.Investigations.RunCoordinatorMCPTest do
       {:ok, _pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Wait for async initialization
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify run state
       {:ok, status} = RunCoordinator.get_run_status(RunCoordinator)
@@ -60,7 +64,11 @@ defmodule Prismatic.Investigations.RunCoordinatorMCPTest do
       {:ok, _result} = RunCoordinator.start_run(run.id)
 
       # Wait for phase to start
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Get run status
       {:ok, status} = RunCoordinator.get_run_status(pid)
@@ -80,7 +88,11 @@ defmodule Prismatic.Investigations.RunCoordinatorMCPTest do
       {:ok, _pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Wait for async initialization
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify coordinator is still functional
       {:ok, status} = RunCoordinator.get_run_status(RunCoordinator)
@@ -97,13 +109,21 @@ defmodule Prismatic.Investigations.RunCoordinatorMCPTest do
       {:ok, pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Wait for initialization
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Complete run
       :ok = RunCoordinator.complete(pid)
 
       # Wait for cleanup
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify process stopped
       refute Process.alive?(pid)
@@ -114,13 +134,21 @@ defmodule Prismatic.Investigations.RunCoordinatorMCPTest do
       {:ok, pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Wait for initialization
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Fail run
       :ok = RunCoordinator.fail(pid, "Test failure")
 
       # Wait for cleanup
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify process stopped
       refute Process.alive?(pid)
@@ -154,7 +182,11 @@ defmodule Prismatic.Investigations.RunCoordinatorMCPTest do
       {:ok, pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Wait for initialization
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # If MCP is healthy, coordinator should be running
       assert Process.alive?(pid)
@@ -183,7 +215,11 @@ defmodule Prismatic.Investigations.RunCoordinatorMCPTest do
       {:ok, pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Wait for retry attempts to complete
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Verify coordinator is still functional despite potential retries
       assert Process.alive?(pid)

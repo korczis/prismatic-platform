@@ -419,23 +419,211 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
     end
   end
 
-  defp perform_vacuum_database(_opts) do
-    # TODO(PLAT-STEROID6-056): Implement database VACUUM [priority:high]
-    # - Run VACUUM ANALYZE on all tables
-    # - Monitor bloat
-    # - Update statistics
-    # - Report space reclaimed
-
+  defp perform_vacuum_database(opts) do
     Logger.info("[MaintenanceScheduler] Running database VACUUM...")
 
-    # Simulate VACUUM
-    result = %{
-      tables_vacuumed: 15,
-      space_reclaimed_mb: 234.5,
-      statistics_updated: true
-    }
+    started_at = System.monotonic_time(:millisecond)
 
-    {:ok, result}
+    try do
+      # High-churn tables that benefit most from VACUUM
+      target_tables = Keyword.get(opts, :tables, [
+        "healing_attempts",
+        "oban_jobs",
+        "sessions",
+        "validation_sessions"
+      ])
+
+      # VACUUM configuration
+      vacuum_timeout = Keyword.get(opts, :timeout_ms, 300_000) # 5 minutes per table
+      analyze = Keyword.get(opts, :analyze, true)
+
+      # Emit telemetry for maintenance start
+      :telemetry.execute(
+        [:prismatic, :maintenance, :vacuum, :start],
+        %{table_count: length(target_tables)},
+        %{tables: target_tables, analyze: analyze}
+      )
+
+      # Get initial database statistics
+      initial_stats = get_database_stats(target_tables)
+
+      # Execute VACUUM ANALYZE on each table
+      vacuum_results = Enum.reduce_while(target_tables, [], fn table, acc ->
+        case vacuum_table(table, analyze, vacuum_timeout) do
+          {:ok, table_result} ->
+            Logger.info("[MaintenanceScheduler] VACUUM #{if analyze, do: "ANALYZE", else: ""} completed for #{table}",
+              dead_tuples_removed: table_result.dead_tuples_removed,
+              duration_ms: table_result.duration_ms
+            )
+            {:cont, [table_result | acc]}
+
+          {:error, :timeout} ->
+            Logger.error("[MaintenanceScheduler] VACUUM timeout for table: #{table}")
+            # Continue with other tables even if one times out
+            {:cont, [{:error, table, :timeout} | acc]}
+
+          {:error, reason} ->
+            Logger.error("[MaintenanceScheduler] VACUUM failed for table: #{table}, reason: #{inspect(reason)}")
+            # Continue with other tables
+            {:cont, [{:error, table, reason} | acc]}
+        end
+      end)
+
+      # Get final database statistics
+      final_stats = get_database_stats(target_tables)
+
+      # Calculate space reclaimed
+      space_reclaimed_mb = calculate_space_reclaimed(initial_stats, final_stats)
+
+      # Separate successful and failed results
+      {successful, failed} = Enum.split_with(vacuum_results, fn
+        %{table: _} -> true
+        {:error, _, _} -> false
+      end)
+
+      duration_ms = System.monotonic_time(:millisecond) - started_at
+
+      result = %{
+        tables_vacuumed: length(successful),
+        tables_failed: length(failed),
+        failed_tables: Enum.map(failed, fn {:error, table, reason} -> {table, reason} end),
+        space_reclaimed_mb: space_reclaimed_mb,
+        statistics_updated: analyze,
+        duration_ms: duration_ms,
+        details: successful
+      }
+
+      # Emit telemetry for maintenance completion
+      :telemetry.execute(
+        [:prismatic, :maintenance, :vacuum, :stop],
+        %{
+          duration: duration_ms * 1_000, # Convert to microseconds
+          tables_vacuumed: length(successful),
+          space_reclaimed_bytes: Float.round(space_reclaimed_mb * 1024 * 1024)
+        },
+        %{
+          tables: target_tables,
+          analyze: analyze,
+          failed_count: length(failed)
+        }
+      )
+
+      Logger.info("[MaintenanceScheduler] Database VACUUM complete",
+        tables_vacuumed: length(successful),
+        tables_failed: length(failed),
+        space_reclaimed_mb: Float.round(space_reclaimed_mb, 2),
+        duration_ms: duration_ms
+      )
+
+      {:ok, result}
+    rescue
+      error ->
+        duration_ms = System.monotonic_time(:millisecond) - started_at
+
+        Logger.error("[MaintenanceScheduler] Database VACUUM failed with exception",
+          error: inspect(error),
+          duration_ms: duration_ms
+        )
+
+        # Emit telemetry for maintenance failure
+        :telemetry.execute(
+          [:prismatic, :maintenance, :vacuum, :exception],
+          %{duration: duration_ms * 1_000},
+          %{error: inspect(error)}
+        )
+
+        {:error, {:vacuum_exception, error}}
+    end
+  end
+
+  defp vacuum_table(table, analyze, timeout_ms) do
+    table_started_at = System.monotonic_time(:millisecond)
+
+    # Get initial table statistics
+    initial_dead_tuples = get_table_dead_tuples(table)
+
+    # Build VACUUM command (NEVER use VACUUM FULL in production - it locks the table)
+    vacuum_cmd = if analyze do
+      "VACUUM ANALYZE #{table}"
+    else
+      "VACUUM #{table}"
+    end
+
+    # Execute VACUUM with timeout protection
+    task = Task.async(fn ->
+      Prismatic.Repo.query(vacuum_cmd, [], timeout: timeout_ms)
+    end)
+
+    case Task.yield(task, timeout_ms) || Task.shutdown(task) do
+      {:ok, {:ok, _result}} ->
+        # Get final statistics
+        final_dead_tuples = get_table_dead_tuples(table)
+        dead_tuples_removed = max(0, initial_dead_tuples - final_dead_tuples)
+
+        duration_ms = System.monotonic_time(:millisecond) - table_started_at
+
+        {:ok, %{
+          table: table,
+          dead_tuples_removed: dead_tuples_removed,
+          initial_dead_tuples: initial_dead_tuples,
+          final_dead_tuples: final_dead_tuples,
+          duration_ms: duration_ms,
+          analyze: analyze
+        }}
+
+      {:ok, {:error, reason}} ->
+        {:error, reason}
+
+      nil ->
+        # Task timed out
+        {:error, :timeout}
+    end
+  end
+
+  defp get_table_dead_tuples(table) do
+    query = """
+    SELECT n_dead_tup
+    FROM pg_stat_user_tables
+    WHERE relname = $1
+    """
+
+    case Prismatic.Repo.query(query, [table]) do
+      {:ok, %{rows: [[dead_tuples]]}} when is_integer(dead_tuples) ->
+        dead_tuples
+      {:ok, %{rows: []}} ->
+        0
+      {:error, _} ->
+        0
+    end
+  end
+
+  defp get_database_stats(tables) do
+    Enum.map(tables, fn table ->
+      query = """
+      SELECT
+        pg_total_relation_size($1) as total_size,
+        n_dead_tup as dead_tuples
+      FROM pg_stat_user_tables
+      WHERE relname = $1
+      """
+
+      case Prismatic.Repo.query(query, [table]) do
+        {:ok, %{rows: [[size, dead_tuples]]}} ->
+          %{table: table, size_bytes: size || 0, dead_tuples: dead_tuples || 0}
+        {:ok, %{rows: []}} ->
+          %{table: table, size_bytes: 0, dead_tuples: 0}
+        {:error, _} ->
+          %{table: table, size_bytes: 0, dead_tuples: 0}
+      end
+    end)
+  end
+
+  defp calculate_space_reclaimed(initial_stats, final_stats) do
+    initial_size = Enum.reduce(initial_stats, 0, fn stat, acc -> acc + stat.size_bytes end)
+    final_size = Enum.reduce(final_stats, 0, fn stat, acc -> acc + stat.size_bytes end)
+
+    # Space reclaimed in MB
+    (initial_size - final_size) / (1024 * 1024)
   end
 
   defp perform_reindex_database(_opts) do
@@ -490,25 +678,270 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
     {:ok, result}
   end
 
-  defp perform_memory_cleanup(_opts) do
-    # TODO(PLAT-STEROID6-060): Implement memory cleanup [priority:high]
-    # - Force garbage collection
-    # - Hibernate idle processes
-    # - Clear large binaries
-    # - Report memory reclaimed
-
+  defp perform_memory_cleanup(opts) do
     Logger.info("[MaintenanceScheduler] Running memory cleanup...")
 
-    # Force GC
+    started_at = System.monotonic_time(:millisecond)
+
+    try do
+      # Memory cleanup configuration
+      gc_threshold_mb = Keyword.get(opts, :gc_threshold_mb, 100)
+      compact_binaries = Keyword.get(opts, :compact_binaries, true)
+
+      # Get initial memory statistics
+      initial_memory = :erlang.memory()
+
+      # Emit telemetry for maintenance start
+      :telemetry.execute(
+        [:prismatic, :maintenance, :memory_cleanup, :start],
+        %{total_memory_bytes: initial_memory[:total]},
+        %{gc_threshold_mb: gc_threshold_mb}
+      )
+
+      # 1. Force garbage collection on high-memory processes
+      {gc_count, gc_reclaimed_bytes} = garbage_collect_high_memory_processes(gc_threshold_mb)
+
+      # 2. Trigger full garbage collection sweep
+      full_gc_count = full_garbage_collection_sweep()
+
+      # 3. Compact binary heap to reclaim memory
+      binary_reclaimed_bytes = if compact_binaries do
+        compact_binary_heap()
+      else
+        0
+      end
+
+      # 4. Clear hibernated process memory
+      hibernated_count = hibernate_idle_processes()
+
+      # Get final memory statistics
+      final_memory = :erlang.memory()
+
+      # Calculate memory reclaimed
+      memory_reclaimed_bytes = max(0, initial_memory[:total] - final_memory[:total])
+      memory_reclaimed_mb = memory_reclaimed_bytes / (1024 * 1024)
+
+      duration_ms = System.monotonic_time(:millisecond) - started_at
+
+      result = %{
+        gc_runs: gc_count + full_gc_count,
+        processes_gc: gc_count,
+        full_gc_sweeps: full_gc_count,
+        processes_hibernated: hibernated_count,
+        memory_reclaimed_mb: Float.round(memory_reclaimed_mb, 2),
+        memory_reclaimed_bytes: memory_reclaimed_bytes,
+        gc_reclaimed_bytes: gc_reclaimed_bytes,
+        binary_reclaimed_bytes: binary_reclaimed_bytes,
+        initial_memory_mb: Float.round(initial_memory[:total] / (1024 * 1024), 2),
+        final_memory_mb: Float.round(final_memory[:total] / (1024 * 1024), 2),
+        duration_ms: duration_ms
+      }
+
+      # Emit telemetry for maintenance completion
+      :telemetry.execute(
+        [:prismatic, :maintenance, :memory_cleanup, :stop],
+        %{
+          duration: duration_ms * 1_000, # Convert to microseconds
+          memory_reclaimed_bytes: memory_reclaimed_bytes,
+          gc_runs: gc_count + full_gc_count,
+          processes_hibernated: hibernated_count
+        },
+        %{
+          gc_threshold_mb: gc_threshold_mb,
+          compact_binaries: compact_binaries
+        }
+      )
+
+      Logger.info("[MaintenanceScheduler] Memory cleanup complete",
+        gc_runs: gc_count + full_gc_count,
+        processes_hibernated: hibernated_count,
+        memory_reclaimed_mb: Float.round(memory_reclaimed_mb, 2),
+        duration_ms: duration_ms
+      )
+
+      {:ok, result}
+    rescue
+      error ->
+        duration_ms = System.monotonic_time(:millisecond) - started_at
+
+        Logger.error("[MaintenanceScheduler] Memory cleanup failed with exception",
+          error: inspect(error),
+          duration_ms: duration_ms
+        )
+
+        # Emit telemetry for maintenance failure
+        :telemetry.execute(
+          [:prismatic, :maintenance, :memory_cleanup, :exception],
+          %{duration: duration_ms * 1_000},
+          %{error: inspect(error)}
+        )
+
+        {:error, {:memory_cleanup_exception, error}}
+    end
+  end
+
+  defp garbage_collect_high_memory_processes(threshold_mb) do
+    threshold_bytes = threshold_mb * 1024 * 1024
+
+    # Get all processes
+    processes = Process.list()
+
+    # Filter processes by memory usage
+    high_memory_processes = Enum.filter(processes, fn pid ->
+      case Process.info(pid, :memory) do
+        {:memory, memory} when memory > threshold_bytes ->
+          # Blacklist critical processes (supervisors, application processes)
+          not is_critical_process(pid)
+        _ ->
+          false
+      end
+    end)
+
+    # Garbage collect each high-memory process
+    gc_results = Enum.map(high_memory_processes, fn pid ->
+      try do
+        # Get memory before GC
+        {:memory, memory_before} = Process.info(pid, :memory)
+
+        # Force garbage collection
+        :erlang.garbage_collect(pid)
+
+        # Get memory after GC
+        case Process.info(pid, :memory) do
+          {:memory, memory_after} ->
+            reclaimed = max(0, memory_before - memory_after)
+            {:ok, reclaimed}
+          nil ->
+            # Process died during GC
+            {:ok, 0}
+        end
+      rescue
+        _ ->
+          # Process may have died or be unresponsive
+          {:ok, 0}
+      end
+    end)
+
+    # Calculate total reclaimed
+    total_reclaimed = Enum.reduce(gc_results, 0, fn
+      {:ok, reclaimed}, acc -> acc + reclaimed
+      _, acc -> acc
+    end)
+
+    {length(high_memory_processes), total_reclaimed}
+  end
+
+  defp full_garbage_collection_sweep do
+    # Trigger full garbage collection for current process
     :erlang.garbage_collect()
 
-    result = %{
-      gc_runs: 1,
-      processes_hibernated: 25,
-      memory_reclaimed_mb: 78.5
-    }
+    # Return count of full sweeps (always 1 for this operation)
+    1
+  end
 
-    {:ok, result}
+  defp compact_binary_heap do
+    # Get initial binary memory
+    initial_binary_memory = :erlang.memory(:binary)
+
+    # Compact binaries by triggering GC with fullsweep option
+    # This forces a major GC which compacts the binary heap
+    :erlang.garbage_collect(self(), [{:type, :major}])
+
+    # Get final binary memory
+    final_binary_memory = :erlang.memory(:binary)
+
+    # Calculate reclaimed
+    max(0, initial_binary_memory - final_binary_memory)
+  end
+
+  defp hibernate_idle_processes do
+    # Get all processes
+    processes = Process.list()
+
+    # Find idle processes (message queue empty, low memory)
+    idle_processes = Enum.filter(processes, fn pid ->
+      case Process.info(pid, [:message_queue_len, :memory, :current_function]) do
+        [message_queue_len: 0, memory: memory, current_function: _] when memory < 1024 * 100 ->
+          # Process is idle (no messages, low memory)
+          # Only hibernate non-critical processes
+          not is_critical_process(pid)
+        _ ->
+          false
+      end
+    end)
+
+    # Hibernate idle processes (if they support it)
+    hibernated_count = Enum.reduce(idle_processes, 0, fn pid, acc ->
+      try do
+        # Send hibernate message (process must handle it)
+        # Note: Only works for GenServer-compatible processes
+        if is_genserver_compatible(pid) do
+          GenServer.cast(pid, :hibernate)
+          acc + 1
+        else
+          acc
+        end
+      rescue
+        _ -> acc
+      end
+    end)
+
+    hibernated_count
+  end
+
+  defp is_critical_process(pid) do
+    case Process.info(pid, [:registered_name, :current_function]) do
+      [registered_name: name, current_function: _] when name != [] ->
+        # Check if process name indicates it's critical
+        critical_names = [
+          :application_controller,
+          :code_server,
+          :file_server_2,
+          :global_name_server,
+          :inet_db,
+          :init,
+          :kernel_sup,
+          :logger,
+          :rex,
+          :user,
+          Prismatic.Repo,
+          Prismatic.Application,
+          Phoenix.PubSub,
+          PrismaticWeb.Endpoint
+        ]
+
+        Enum.any?(critical_names, fn critical_name ->
+          name == critical_name
+        end)
+
+      [registered_name: _, current_function: {mod, _fun, _arity}] ->
+        # Check if module indicates critical process
+        critical_modules = [
+          Supervisor,
+          DynamicSupervisor,
+          GenServer.Application,
+          :application_master,
+          :supervisor
+        ]
+
+        Enum.any?(critical_modules, fn critical_mod ->
+          mod == critical_mod
+        end)
+
+      _ ->
+        false
+    end
+  end
+
+  defp is_genserver_compatible(pid) do
+    # Check if process is a GenServer by checking its behavior
+    case Process.info(pid, :dictionary) do
+      {:dictionary, dict} ->
+        # GenServers have '$initial_call' in their process dictionary
+        Keyword.has_key?(dict, :"$initial_call")
+      _ ->
+        false
+    end
   end
 
   defp perform_cache_warming(_opts) do
