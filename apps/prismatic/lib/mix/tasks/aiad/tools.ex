@@ -68,8 +68,8 @@ defmodule Mix.Tasks.Aiad.Tools do
         available_count = Enum.count(tools, fn t -> t.status == :available end)
         Mix.shell().info("\nTotal tools: #{length(tools)} (#{available_count} available)\n")
 
-      {:error, reason} ->
-        Mix.shell().error("Failed to detect tools: #{inspect(reason)}")
+      {:error, _reason} ->
+        Mix.shell().error("Failed to detect tools")
         System.halt(1)
     end
   end

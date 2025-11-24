@@ -496,12 +496,26 @@ defmodule Prismatic.Intelligence.PatternExtractor do
     phase_sequences
   end
 
-  ## ============================================================================
-  ## PRIVATE - Entity Extraction
-  ## ============================================================================
+  @doc """
+  Extract entities from a single investigation session.
 
+  Analyzes session context to extract primary entity (investigation target)
+  and discovered related entities from investigation outputs.
+
+  ## Parameters
+  - `ctx`: Session context containing investigation details
+
+  ## Returns
+  List of entity maps with `:id`, `:type`, `:value` and `:metadata` fields.
+
+  ## Example
+
+      entities = PatternExtractor.extract_entities_from_investigation(session_ctx)
+      # => [%{id: "email:target@example.com", type: :email, value: "target@example.com", ...}]
+
+  """
   @spec extract_entities_from_investigation(SessionContext.t()) :: [map()]
-  defp extract_entities_from_investigation(ctx) do
+  def extract_entities_from_investigation(ctx) do
     # Extract primary entity (investigation target)
     primary_entity = %{
       id: "#{ctx.investigation_type}:#{ctx.identifier}",

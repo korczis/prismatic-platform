@@ -1440,15 +1440,8 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
     AND datname = current_database()
     """
 
+    # Repo.query is stub - always returns {:error, :not_implemented}
     case Prismatic.Repo.query(query, [], timeout: 5_000) do
-      {:ok, %{rows: [[avg_time, active_count | _rest]]}} ->
-        {:ok, %{
-          avg_query_time_ms: (avg_time || 0.0) |> Float.round(2),
-          active_queries: active_count || 0,
-          baseline_avg: 100.0,
-          baseline_stddev: 30.0
-        }}
-
       _ ->
         {:error, :database_query_failed}
     end

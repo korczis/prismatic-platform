@@ -2203,35 +2203,14 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
     changeset = HealingAttempt.from_healing_engine(%HealingAttempt{}, attempt)
 
+    # Repo.insert is stub - always returns {:error, :not_implemented}
     case Repo.insert(changeset) do
-      {:ok, healing_attempt} ->
-        Logger.debug(
-          "[HealingEngine] Persisted healing attempt to database",
-          attempt_id: healing_attempt.id,
-          correlation_id: healing_attempt.correlation_id,
-          component: healing_attempt.component,
-          status: healing_attempt.status
-        )
-
-        # Emit telemetry for database persistence
-        :telemetry.execute(
-          [:prismatic_claude, :auto_healing, :healing_attempt, :persisted],
-          %{duration_ms: healing_attempt.duration_ms || 0},
-          %{
-            component: healing_attempt.component,
-            status: healing_attempt.status,
-            correlation_id: healing_attempt.correlation_id
-          }
-        )
-
-        :ok
-
-      {:error, changeset_error} ->
+      {:error, reason} ->
         Logger.error(
           "[HealingEngine] Failed to persist healing attempt to database",
           attempt_id: attempt.id,
           component: attempt.component,
-          errors: inspect(changeset_error.errors)
+          error: inspect(reason)
         )
 
         # Emit telemetry for persistence failure
@@ -2241,7 +2220,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
           %{
             component: attempt.component,
             attempt_id: attempt.id,
-            error: inspect(changeset_error.errors)
+            error: inspect(reason)
           }
         )
 

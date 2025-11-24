@@ -811,7 +811,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
                   actions =
                     actions ++
                       [
-                        "MCP Exec.Server healthy (#{stats.queue_size} queued, #{stats.in_flight} in-flight)"
+                        "MCP Exec.Server healthy (#{stats.errors} errors, #{stats.requests} requests)"
                       ]
 
                   # Step 4: Verify blackboard connectivity (if blackboard is configured)
@@ -945,11 +945,12 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     try do
       stats = Prismatic.MCP.Exec.Server.stats()
 
+      # stats map only has: :errors, :requests, :uptime (no queue_size, in_flight, max_concurrent)
       {:ok,
        %{
-         queue_size: stats.queue_size,
-         in_flight: stats.in_flight,
-         max_concurrent: stats.max_concurrent
+         errors: stats.errors,
+         requests: stats.requests,
+         uptime: stats.uptime
        }}
     rescue
       _e -> {:error, :stats_unavailable}

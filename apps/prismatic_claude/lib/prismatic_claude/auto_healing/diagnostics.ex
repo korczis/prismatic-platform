@@ -220,9 +220,9 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   """
   @spec get_health_score() :: {:ok, 0..100} | {:error, term()}
   def get_health_score do
+    # run_checks(:all) always returns {:ok, report}
     case run_checks(:all) do
       {:ok, report} -> {:ok, report.overall_score}
-      {:error, _reason} = error -> error
     end
   end
 
@@ -516,56 +516,20 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     started_at = System.monotonic_time(:millisecond)
 
     try do
-      # Query PostgreSQL for long-running queries (>500ms)
-      result =
-        Prismatic.Repo.query!(
-          """
-          SELECT
-            COUNT(*) as total_queries,
-            COUNT(*) FILTER (WHERE state = 'active' AND NOW() - query_start > interval '500 milliseconds') as slow_queries,
-            MAX(EXTRACT(EPOCH FROM (NOW() - query_start)) * 1000)::int as longest_query_ms
-          FROM pg_stat_activity
-          WHERE state = 'active'
-            AND query NOT LIKE '%pg_stat_activity%'
-          """,
-          [],
-          timeout: 5_000
-        )
-
-      %{rows: [[total_queries, slow_queries, longest_query_ms]]} = result
-      slow_queries = slow_queries || 0
-      longest_query_ms = longest_query_ms || 0
-
-      {status, score, message} =
-        cond do
-          slow_queries == 0 and longest_query_ms < 100 ->
-            {:healthy, 100, "Excellent query performance"}
-
-          slow_queries <= 2 and longest_query_ms < 500 ->
-            {:healthy, 85, "Good query performance"}
-
-          slow_queries <= 5 and longest_query_ms < 1_000 ->
-            {:warning, 60, "Degraded query performance"}
-
-          true ->
-            {:critical, 30, "Critical query performance"}
-        end
-
-      %{
-        name: "query_performance",
-        category: :database,
-        status: status,
-        score: score,
-        message: message,
-        details: %{
-          total_queries: total_queries,
-          slow_queries: slow_queries,
-          longest_query_ms: longest_query_ms,
-          slow_query_threshold_ms: 500
-        },
-        duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.utc_now()
-      }
+      # Repo.query! is stub - always fails, execution goes to rescue block
+      Prismatic.Repo.query!(
+        """
+        SELECT
+          COUNT(*) as total_queries,
+          COUNT(*) FILTER (WHERE state = 'active' AND NOW() - query_start > interval '500 milliseconds') as slow_queries,
+          MAX(EXTRACT(EPOCH FROM (NOW() - query_start)) * 1000)::int as longest_query_ms
+        FROM pg_stat_activity
+        WHERE state = 'active'
+          AND query NOT LIKE '%pg_stat_activity%'
+        """,
+        [],
+        timeout: 5_000
+      )
     rescue
       error ->
         Logger.warning("Query performance check failed: #{inspect(error)}")

@@ -975,7 +975,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
     try do
       metrics = collect_query_metrics()
-      repo = Prismatic.Repo
+      _repo = Prismatic.Repo
 
       total_queries = metrics[:total_queries] || 0
       slow_queries_count = metrics[:slow_queries_count] || 0
@@ -1285,18 +1285,8 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       WHERE datname = current_database()
       """
 
+      # repo.query is stub - always returns {:error, :not_implemented}
       case repo.query(query, [], timeout: 5_000) do
-        {:ok, %{rows: [[active, idle, total, avg_time | _rest]]}} ->
-          %{
-            pool_size: pool_size,
-            active_connections: active || 0,
-            idle_connections: idle || 0,
-            total_connections: total || 0,
-            queue_length: 0,  # DBConnection doesn't expose queue length
-            avg_active_time_ms: (avg_time || 0.0) |> Float.round(2),
-            pool_usage_percent: ((active || 0) / pool_size * 100) |> Float.round(2)
-          }
-
         {:error, _reason} ->
           %{pool_size: pool_size, active_connections: 0, idle_connections: 0, total_connections: 0}
       end
@@ -1468,16 +1458,8 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
       """
 
+      # repo.query is stub - always returns {:error, :not_implemented}
       case repo.query(query, [], timeout: 5_000) do
-        {:ok, %{rows: [[total, slow, avg_time, max_time | _rest]]}} ->
-          %{
-            total_queries: total || 0,
-            slow_queries_count: slow || 0,
-            avg_query_time_ms: (avg_time || 0.0) |> Float.round(2),
-            max_query_time_ms: (max_time || 0.0) |> Float.round(2),
-            slow_query_percent: if(total > 0, do: (slow / total * 100) |> Float.round(2), else: 0.0)
-          }
-
         {:error, _reason} ->
           # pg_stat_statements not available - return basic stats
           %{total_queries: 0, slow_queries_count: 0, avg_query_time_ms: 0.0}

@@ -442,6 +442,31 @@ defmodule Prismatic.Orchestration.Workflow.State do
     end
   end
 
+  @doc """
+  Get job definition from execution plan.
+
+  Returns the job definition for the given job_id, or nil if not found.
+  Job definition includes agent assignment and other job metadata.
+
+  ## Example
+
+      job_def = State.get_job_definition(run, "whois_query")
+      agent = Map.get(job_def, :agent, "unknown")
+
+  """
+  @spec get_job_definition(t(), String.t()) :: map() | nil
+  def get_job_definition(%__MODULE__{execution_plan: nil}, _job_id), do: nil
+
+  def get_job_definition(%__MODULE__{execution_plan: plan} = _run, job_id) do
+    case plan.workflow.jobs do
+      jobs when is_list(jobs) ->
+        Enum.find(jobs, fn job -> job.id == job_id end)
+
+      _ ->
+        nil
+    end
+  end
+
   # Private Functions
 
   defp generate_run_id do
