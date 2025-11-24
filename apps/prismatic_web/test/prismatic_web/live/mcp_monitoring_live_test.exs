@@ -129,7 +129,7 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
       initial_metrics = view.assigns.metrics
 
       # Wait for metrics update (2+ seconds)
-      # Removed: Process.sleep(2500) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(2500) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       updated_metrics = :sys.get_state(view.pid).assigns.metrics
 

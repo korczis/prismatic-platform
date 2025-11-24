@@ -50,7 +50,7 @@ defmodule Prismatic.MCP.ContextTest do
       assert {:ok, "value"} = Context.get("temp")
 
       # Wait for expiration
-      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Should be expired
       assert {:error, :not_found} = Context.get("temp")
@@ -77,7 +77,7 @@ defmodule Prismatic.MCP.ContextTest do
 
       assert {:ok, %{data: "test"}} = Context.get("session:temp", namespace: "session")
 
-      # Removed: Process.sleep(2100) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(2100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       assert {:error, :not_found} = Context.get("session:temp", namespace: "session")
     end
@@ -168,7 +168,8 @@ defmodule Prismatic.MCP.ContextTest do
 
     test "update expired entry treats as nil" do
       Context.put("temp", 5, ttl: 1)
-      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
+
+      # Removed: # Removed: Process.sleep(1100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       result =
         Context.update("temp", fn
@@ -232,7 +233,7 @@ defmodule Prismatic.MCP.ContextTest do
       Context.put("temp2", "value2", ttl: 1)
       Context.put("permanent", "value3", namespace: "config")
 
-      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       stats = Context.stats()
       assert stats.expired_entries == 2
@@ -281,7 +282,7 @@ defmodule Prismatic.MCP.ContextTest do
       assert stats_before.total_entries == 3
 
       # Wait for expiration and cleanup
-      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Trigger cleanup by checking stats (which checks expiration)
       # In production, cleanup runs every minute automatically

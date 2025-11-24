@@ -42,7 +42,7 @@ defmodule PrismaticWeb.Contexts.CzechLegal.CircuitBreakerTest do
       for _i <- 1..5, do: CircuitBreaker.call(source, failing_fun)
 
       # Wait for half-open state (if implemented)
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       success_fun = fn -> {:ok, "recovered"} end
       result = CircuitBreaker.call(source, success_fun)

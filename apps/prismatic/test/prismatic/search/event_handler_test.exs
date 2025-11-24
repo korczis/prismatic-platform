@@ -69,7 +69,11 @@ defmodule Prismatic.Search.EventHandlerTest do
       })
 
       # Wait for processing
-      :timer.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       updated_stats = EventHandler.stats()
       assert updated_stats.events_received > initial_stats.events_received
@@ -89,7 +93,11 @@ defmodule Prismatic.Search.EventHandlerTest do
         user_id: "user-test"
       })
 
-      :timer.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       updated_stats = EventHandler.stats()
       assert updated_stats.events_received > initial_stats.events_received
@@ -110,7 +118,11 @@ defmodule Prismatic.Search.EventHandlerTest do
         org_id: "org-test"
       })
 
-      :timer.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       updated_stats = EventHandler.stats()
       assert updated_stats.events_received > initial_stats.events_received
@@ -132,7 +144,11 @@ defmodule Prismatic.Search.EventHandlerTest do
         metadata: %{}
       })
 
-      :timer.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       updated_stats = EventHandler.stats()
       assert updated_stats.events_received > initial_stats.events_received
@@ -156,7 +172,11 @@ defmodule Prismatic.Search.EventHandlerTest do
       Events.publish_mcp_blackboard_update(event_data)
 
       # Wait for async processing
-      :timer.sleep(2000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       stats = EventHandler.stats()
       # Should have attempted to process
@@ -179,7 +199,11 @@ defmodule Prismatic.Search.EventHandlerTest do
         })
       end
 
-      :timer.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Queue size should have increased (or documents were processed)
       final_stats = EventHandler.stats()
@@ -200,7 +224,11 @@ defmodule Prismatic.Search.EventHandlerTest do
 
       Events.publish_batch_index("mcp_blackboard", documents)
 
-      :timer.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       updated_stats = EventHandler.stats()
       assert updated_stats.events_received > initial_stats.events_received
@@ -223,7 +251,11 @@ defmodule Prismatic.Search.EventHandlerTest do
         timestamp: DateTime.utc_now()
       })
 
-      :timer.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       updated_stats = EventHandler.stats()
       # Should have received event but may have error
@@ -281,7 +313,11 @@ defmodule Prismatic.Search.EventHandlerTest do
         timestamp: DateTime.utc_now()
       })
 
-      :timer.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       updated_stats = EventHandler.stats()
       # Should have received all 3 events
@@ -302,7 +338,12 @@ defmodule Prismatic.Search.EventHandlerTest do
     test "ignores events when disabled" do
       # Disable handler
       EventHandler.set_enabled(false)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       initial_stats = EventHandler.stats()
 
@@ -317,7 +358,11 @@ defmodule Prismatic.Search.EventHandlerTest do
         timestamp: DateTime.utc_now()
       })
 
-      :timer.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       updated_stats = EventHandler.stats()
       # Event count should not increase (handler is disabled)
@@ -359,7 +404,11 @@ defmodule Prismatic.Search.EventHandlerTest do
       })
 
       # Wait for processing (telemetry might not fire if embedding fails)
-      :timer.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Detach
       :telemetry.detach("event-handler-test")
@@ -389,7 +438,11 @@ defmodule Prismatic.Search.EventHandlerTest do
       Task.await_many(tasks, 5000)
 
       # Wait for all to process
-      :timer.sleep(2000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       updated_stats = EventHandler.stats()
       # Should have received all 20 events
@@ -429,7 +482,11 @@ defmodule Prismatic.Search.EventHandlerTest do
         created_by: "user"
       })
 
-      :timer.sleep(1500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       updated_stats = EventHandler.stats()
       # Should have received all 3 events from different indexes

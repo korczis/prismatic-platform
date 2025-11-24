@@ -109,7 +109,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       |> visit("/dashboard")
       |> assert_has(css("#ops-per-sec-value"))
       # Wait for initial data load
-      # Removed: Process.sleep(2000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(2000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
       |> assert_has(css("#ops-per-sec-value"))
     end
 
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
     initial_html = session |> find(css("#ops-per-sec-value")) |> text()
 
     # Wait for update cycle
-    # Removed: Process.sleep(3000) - ARCHER SUPREME elimination
+    # Removed: # Removed: Process.sleep(3000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
     # Check if value potentially changed (or at least element is still present)
     assert_has(session, css("#ops-per-sec-value"))

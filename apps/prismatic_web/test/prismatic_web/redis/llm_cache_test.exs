@@ -600,7 +600,7 @@ defmodule PrismaticWeb.Redis.LLMCacheTest do
         )
 
       # Wait for expiration
-      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Should recompute
       compute_called = ref = make_ref()

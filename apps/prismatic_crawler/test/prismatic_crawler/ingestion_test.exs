@@ -1,9 +1,13 @@
 defmodule PrismaticCrawler.IngestionTest do
   use ExUnit.Case, async: false
-  doctest PrismaticCrawler.Ingestion
 
   alias PrismaticCrawler.Ingestion
-  alias PrismaticCrawler.Pipeline.{Fetch, Parse, Summarize, Store}
+  alias PrismaticCrawler.Pipeline.Fetch
+  alias PrismaticCrawler.Pipeline.Parse
+  alias PrismaticCrawler.Pipeline.Store
+  alias PrismaticCrawler.Pipeline.Summarize
+
+  doctest Ingestion
 
   setup do
     # Start Ingestion GenServer for tests
@@ -32,7 +36,7 @@ defmodule PrismaticCrawler.IngestionTest do
 
   describe "Ingestion GenServer" do
     test "starts successfully" do
-      assert Process.whereis(Ingestion) != nil
+      assert Process.whereis(Ingestion)
     end
 
     test "start_ingestion/1 creates a job and returns job_id" do
@@ -190,7 +194,8 @@ defmodule PrismaticCrawler.IngestionTest do
     test "execute/1 summarizes parsed content with fallback" do
       parse_result = %{
         title: "Test Article",
-        text_content: "This is a test article. It contains important information. The main point is about testing. We should verify all functionality.",
+        text_content:
+          "This is a test article. It contains important information. The main point is about testing. We should verify all functionality.",
         metadata: %{"keywords" => "test, article"},
         links: [],
         images: [],
@@ -317,12 +322,12 @@ defmodule PrismaticCrawler.IngestionTest do
 
       case result do
         {:ok, job} when job.status == :completed ->
-          assert job.result.stored_id != nil
+          assert job.result.stored_id
           assert "Crawl pipeline completes successfully"
 
         {:ok, job} when job.status == :failed ->
           # Expected in test environment without proper network setup
-          assert job.error != nil
+          assert job.error
 
         {:timeout, _} ->
           # Also acceptable in test environment
@@ -337,7 +342,7 @@ defmodule PrismaticCrawler.IngestionTest do
       {:ok, _job_id} = Ingestion.start_ingestion(url)
 
       # Wait a bit for telemetry events
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Check if we received any telemetry events
       events = collect_telemetry_events(500)

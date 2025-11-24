@@ -2,35 +2,33 @@ defmodule Prismatic.Kernel.IntegrationTest do
   use ExUnit.Case, async: false
   use PrismaticWeb.ConnCase
 
-  import Phoenix.LiveViewTest
   import LazyHTML
+  import Phoenix.LiveViewTest
 
-  alias Prismatic.Kernel.{
-    HealthMonitor,
-    DiagnosticEngine,
-    HealingController,
-    SafetyController,
-    OperationsManager,
-    ADRSystem
-  }
+  alias Prismatic.Kernel.ADRSystem
+  alias Prismatic.Kernel.DiagnosticEngine
+  alias Prismatic.Kernel.HealingController
+  alias Prismatic.Kernel.HealthMonitor
+  alias Prismatic.Kernel.OperationsManager
+  alias Prismatic.Kernel.SafetyController
 
   describe "Kernel System Integration" do
     test "kernel starts with main application" do
       # Verify kernel application is running
-      assert Process.whereis(Prismatic.Kernel.Supervisor) != nil
-      assert Process.whereis(Prismatic.Kernel.HealthMonitor) != nil
-      assert Process.whereis(Prismatic.Kernel.OperationsManager) != nil
+      assert Process.whereis(Prismatic.Kernel.Supervisor)
+      assert Process.whereis(HealthMonitor)
+      assert Process.whereis(OperationsManager)
     end
 
     test "health monitoring runs automatically" do
       # Wait for initial health check
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Verify health monitoring is active
       {:ok, health} = HealthMonitor.check_health()
       assert health.status in [:healthy, :degraded, :unhealthy]
       assert is_list(health.checks)
-      assert health.timestamp != nil
+      assert health.timestamp
     end
 
     test "PubSub integration works correctly" do
@@ -45,10 +43,11 @@ defmodule Prismatic.Kernel.IntegrationTest do
       assert_receive {:health_update, _health_data}, 5000
 
       # Trigger operation
-      {:ok, operation} = OperationsManager.create_operation(%{
-        type: "test_operation",
-        description: "Integration test operation"
-      })
+      {:ok, operation} =
+        OperationsManager.create_operation(%{
+          type: "test_operation",
+          description: "Integration test operation"
+        })
 
       # Should receive operation event
       assert_receive {:operation_created, ^operation}, 5000
@@ -56,12 +55,13 @@ defmodule Prismatic.Kernel.IntegrationTest do
 
     test "database integration works" do
       # Create test operation
-      {:ok, operation} = OperationsManager.create_operation(%{
-        type: "database_test",
-        description: "Database integration test"
-      })
+      {:ok, operation} =
+        OperationsManager.create_operation(%{
+          type: "database_test",
+          description: "Database integration test"
+        })
 
-      assert operation.id != nil
+      assert operation.id
       assert operation.type == "database_test"
       assert operation.status == :pending
 
@@ -172,20 +172,22 @@ defmodule Prismatic.Kernel.IntegrationTest do
 
       # Should require approval or be queued
       assert result in [
-        {:ok, :queued_for_approval},
-        {:error, :approval_required},
-        {:ok, _operation}  # If approval not required in test
-      ]
+               {:ok, :queued_for_approval},
+               {:error, :approval_required},
+               # If approval not required in test
+               {:ok, _operation}
+             ]
     end
 
     test "operations manager tracks all operations" do
       initial_count = length(OperationsManager.list_operations())
 
       # Create test operation
-      {:ok, _operation} = OperationsManager.create_operation(%{
-        type: "integration_test",
-        description: "Test operation tracking"
-      })
+      {:ok, _operation} =
+        OperationsManager.create_operation(%{
+          type: "integration_test",
+          description: "Test operation tracking"
+        })
 
       # Should increase operation count
       new_count = length(OperationsManager.list_operations())
@@ -194,23 +196,26 @@ defmodule Prismatic.Kernel.IntegrationTest do
 
     test "ADR system integrates with operations" do
       # Create operation that should generate ADR
-      {:ok, operation} = OperationsManager.create_operation(%{
-        type: "significant_change",
-        description: "Change requiring ADR",
-        generate_adr: true
-      })
+      {:ok, operation} =
+        OperationsManager.create_operation(%{
+          type: "significant_change",
+          description: "Change requiring ADR",
+          generate_adr: true
+        })
 
       # Should create corresponding ADR
-      # Removed: Process.sleep(100) - ARCHER SUPREME elimination  # Allow async ADR generation
+      # Removed: # Removed: Process.sleep(100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Allow async ADR generation
 
       adrs = ADRSystem.list_adrs()
-      operation_adr = Enum.find(adrs, fn adr ->
-        adr.context =~ operation.id
-      end)
+
+      operation_adr =
+        Enum.find(adrs, fn adr ->
+          adr.context =~ operation.id
+        end)
 
       # ADR should exist (if auto-generation is enabled)
       if Application.get_env(:prismatic_kernel, :adr_system)[:auto_generate] do
-        assert operation_adr != nil
+        assert operation_adr
       end
     end
   end
@@ -218,24 +223,26 @@ defmodule Prismatic.Kernel.IntegrationTest do
   describe "Error Handling and Recovery" do
     test "system handles component failures gracefully" do
       # Simulate component failure by stopping a process
-      pid = Process.whereis(Prismatic.Kernel.HealthMonitor)
+      pid = Process.whereis(HealthMonitor)
+
       if pid do
         Process.exit(pid, :kill)
       end
 
       # System should restart the component
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
-      new_pid = Process.whereis(Prismatic.Kernel.HealthMonitor)
-      assert new_pid != nil
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
+      new_pid = Process.whereis(HealthMonitor)
+      assert new_pid
       assert new_pid != pid
     end
 
     test "emergency stop works correctly" do
       # Create test operation
-      {:ok, operation} = OperationsManager.create_operation(%{
-        type: "test_operation",
-        description: "Operation for emergency stop test"
-      })
+      {:ok, operation} =
+        OperationsManager.create_operation(%{
+          type: "test_operation",
+          description: "Operation for emergency stop test"
+        })
 
       # Trigger emergency stop
       :ok = SafetyController.emergency_stop()
@@ -247,11 +254,12 @@ defmodule Prismatic.Kernel.IntegrationTest do
 
     test "rollback functionality works" do
       # Create operation with rollback capability
-      {:ok, operation} = OperationsManager.create_operation(%{
-        type: "rollback_test",
-        description: "Operation with rollback",
-        rollback_data: %{test: "data"}
-      })
+      {:ok, operation} =
+        OperationsManager.create_operation(%{
+          type: "rollback_test",
+          description: "Operation with rollback",
+          rollback_data: %{test: "data"}
+        })
 
       # Simulate operation failure requiring rollback
       {:ok, rollback_op} = HealingController.rollback_operation(operation.id)
@@ -293,13 +301,16 @@ defmodule Prismatic.Kernel.IntegrationTest do
       max_concurrent = Application.get_env(:prismatic_kernel, :max_concurrent_operations, 3)
 
       # Create multiple operations
-      operations = for i <- 1..max_concurrent do
-        {:ok, op} = OperationsManager.create_operation(%{
-          type: "concurrent_test_#{i}",
-          description: "Concurrent operation #{i}"
-        })
-        op
-      end
+      operations =
+        for i <- 1..max_concurrent do
+          {:ok, op} =
+            OperationsManager.create_operation(%{
+              type: "concurrent_test_#{i}",
+              description: "Concurrent operation #{i}"
+            })
+
+          op
+        end
 
       # All operations should be created successfully
       assert length(operations) == max_concurrent
@@ -309,7 +320,7 @@ defmodule Prismatic.Kernel.IntegrationTest do
       created_ids = Enum.map(operations, & &1.id)
 
       for op_id <- created_ids do
-        assert Enum.any?(all_operations, & &1.id == op_id)
+        assert Enum.any?(all_operations, &(&1.id == op_id))
       end
     end
 
@@ -334,7 +345,7 @@ defmodule Prismatic.Kernel.IntegrationTest do
       duration = end_time - start_time
 
       # Diagnostics should complete within 10 seconds
-      assert duration < 10000
+      assert duration < 10_000
     end
   end
 
@@ -348,14 +359,15 @@ defmodule Prismatic.Kernel.IntegrationTest do
 
     test "sensitive operations are logged" do
       # Create operation that should be audited
-      {:ok, operation} = OperationsManager.create_operation(%{
-        type: "sensitive_operation",
-        description: "Operation requiring audit"
-      })
+      {:ok, operation} =
+        OperationsManager.create_operation(%{
+          type: "sensitive_operation",
+          description: "Operation requiring audit"
+        })
 
       # Verify operation is logged (implementation dependent)
-      assert operation.id != nil
-      assert operation.created_at != nil
+      assert operation.id
+      assert operation.created_at
     end
   end
 end

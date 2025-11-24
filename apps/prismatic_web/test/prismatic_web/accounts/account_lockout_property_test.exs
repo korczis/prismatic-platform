@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutPropertyTest do
         {:ok, initial_time} = AccountLockout.time_until_unlock(locked_user)
 
         # Sleep for 1 second
-        # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+        # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
         {:ok, later_time} = AccountLockout.time_until_unlock(locked_user)
 

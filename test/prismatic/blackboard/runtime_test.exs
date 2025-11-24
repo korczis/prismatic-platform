@@ -9,8 +9,11 @@ defmodule Prismatic.Blackboard.RuntimeTest do
   use ExUnit.Case, async: false
   use ExUnitProperties
 
-  alias Prismatic.Blackboard.{Runtime, Agenda, Store}
-  alias Prismatic.Blackboard.Types.{Frame, Activation}
+  alias Prismatic.Blackboard.Agenda
+  alias Prismatic.Blackboard.Runtime
+  alias Prismatic.Blackboard.Store
+  alias Prismatic.Blackboard.Types.Activation
+  alias Prismatic.Blackboard.Types.Frame
   alias Test.Support.BlackboardGenerators
 
   @moduletag :integration
@@ -23,11 +26,12 @@ defmodule Prismatic.Blackboard.RuntimeTest do
 
   setup do
     # Start runtime with test configuration
-    {:ok, runtime_pid} = Runtime.start_link([
-      max_workers: 4,
-      timeout_ms: 5000,
-      max_queue_size: 100
-    ])
+    {:ok, runtime_pid} =
+      Runtime.start_link(
+        max_workers: 4,
+        timeout_ms: 5000,
+        max_queue_size: 100
+      )
 
     # Start agenda system
     {:ok, agenda_pid} = Agenda.start_link([])
@@ -101,10 +105,10 @@ defmodule Prismatic.Blackboard.RuntimeTest do
     end
 
     property "executes various frame types correctly" do
-      check all frame <- BlackboardGenerators.frame() do
+      check all(frame <- BlackboardGenerators.frame()) do
         # Create activation for test KS that handles any frame type
         activation = %Activation{
-          id: "prop-test-#{:rand.uniform(10000)}",
+          id: "prop-test-#{:rand.uniform(10_000)}",
           ks_id: :test_echo_ks,
           frame_id: frame.id,
           salience: 0.5,
@@ -126,27 +130,30 @@ defmodule Prismatic.Blackboard.RuntimeTest do
 
   describe "concurrent execution" do
     test "handles multiple concurrent activations", %{runtime: runtime} do
-      frames = for i <- 1..10 do
-        create_test_frame("concurrent-#{i}", :user_input, %{"index" => i})
-      end
+      frames =
+        for i <- 1..10 do
+          create_test_frame("concurrent-#{i}", :user_input, %{"index" => i})
+        end
 
-      activations = for {frame, i} <- Enum.with_index(frames, 1) do
-        %Activation{
-          id: "concurrent-activation-#{i}",
-          ks_id: :test_echo_ks,
-          frame_id: frame.id,
-          salience: 0.5,
-          status: :pending,
-          created_at: DateTime.utc_now()
-        }
-      end
+      activations =
+        for {frame, i} <- Enum.with_index(frames, 1) do
+          %Activation{
+            id: "concurrent-activation-#{i}",
+            ks_id: :test_echo_ks,
+            frame_id: frame.id,
+            salience: 0.5,
+            status: :pending,
+            created_at: DateTime.utc_now()
+          }
+        end
 
       # Execute all activations concurrently
-      tasks = for {activation, frame} <- Enum.zip(activations, frames) do
-        Task.async(fn ->
-          Runtime.execute_activation(runtime, activation, frame)
-        end)
-      end
+      tasks =
+        for {activation, frame} <- Enum.zip(activations, frames) do
+          Task.async(fn ->
+            Runtime.execute_activation(runtime, activation, frame)
+          end)
+        end
 
       # Wait for all results
       results = Task.await_many(tasks, 10_000)
@@ -165,35 +172,42 @@ defmodule Prismatic.Blackboard.RuntimeTest do
       # Get current worker pool status
       assert %{available_workers: available, max_workers: max} = Runtime.get_worker_status(runtime)
       assert available <= max
-      assert max == 4  # From test configuration
+      # From test configuration
+      assert max == 4
 
       # Create more activations than workers
       activation_count = max * 2
-      frames = for i <- 1..activation_count do
-        create_test_frame("pool-test-#{i}", :user_input, %{"index" => i})
-      end
 
-      activations = for {frame, i} <- Enum.with_index(frames, 1) do
-        %Activation{
-          id: "pool-activation-#{i}",
-          ks_id: :test_slow_ks,  # Use slow KS to test queueing
-          frame_id: frame.id,
-          salience: 0.5,
-          status: :pending,
-          created_at: DateTime.utc_now()
-        }
-      end
+      frames =
+        for i <- 1..activation_count do
+          create_test_frame("pool-test-#{i}", :user_input, %{"index" => i})
+        end
+
+      activations =
+        for {frame, i} <- Enum.with_index(frames, 1) do
+          %Activation{
+            id: "pool-activation-#{i}",
+            # Use slow KS to test queueing
+            ks_id: :test_slow_ks,
+            frame_id: frame.id,
+            salience: 0.5,
+            status: :pending,
+            created_at: DateTime.utc_now()
+          }
+        end
 
       # Submit all activations (should queue some)
       start_time = System.monotonic_time(:millisecond)
-      tasks = for {activation, frame} <- Enum.zip(activations, frames) do
-        Task.async(fn ->
-          Runtime.execute_activation(runtime, activation, frame)
-        end)
-      end
+
+      tasks =
+        for {activation, frame} <- Enum.zip(activations, frames) do
+          Task.async(fn ->
+            Runtime.execute_activation(runtime, activation, frame)
+          end)
+        end
 
       # Check that worker pool is at capacity
-      # Removed: Process.sleep(100) - ARCHER SUPREME elimination  # Let some activations start
+      # Removed: # Removed: Process.sleep(100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Let some activations start
       status = Runtime.get_worker_status(runtime)
       assert status.available_workers < status.max_workers
 
@@ -202,7 +216,8 @@ defmodule Prismatic.Blackboard.RuntimeTest do
       total_time = System.monotonic_time(:millisecond) - start_time
 
       # Should take longer than single execution due to queueing
-      assert total_time > 1000  # At least 1 second for multiple slow operations
+      # At least 1 second for multiple slow operations
+      assert total_time > 1000
     end
   end
 
@@ -231,16 +246,17 @@ defmodule Prismatic.Blackboard.RuntimeTest do
       assert result.memory_used_kb >= 0
 
       # Memory should be cleaned up after execution
-      # Removed: Process.sleep(100) - ARCHER SUPREME elimination  # Allow GC
+      # Removed: # Removed: Process.sleep(100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Allow GC
       final_memory = :erlang.memory(:total)
 
       # Memory usage should be reasonable (allow for some variance)
       memory_growth = final_memory - initial_memory
-      assert memory_growth < 10_000_000  # Less than 10MB growth
+      # Less than 10MB growth
+      assert memory_growth < 10_000_000
     end
 
     test "enforces execution timeout", %{runtime: runtime} do
-      frame = create_test_frame("timeout-test", :user_input, %{"delay" => 10000})
+      frame = create_test_frame("timeout-test", :user_input, %{"delay" => 10_000})
 
       activation = %Activation{
         id: "timeout-enforcement",
@@ -257,8 +273,10 @@ defmodule Prismatic.Blackboard.RuntimeTest do
       execution_time = System.monotonic_time(:millisecond) - start_time
 
       # Should timeout around the configured timeout (5000ms)
-      assert execution_time >= 4500  # At least close to timeout
-      assert execution_time <= 6000  # Not too much longer
+      # At least close to timeout
+      assert execution_time >= 4500
+      # Not too much longer
+      assert execution_time <= 6000
     end
   end
 
@@ -281,6 +299,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
 
       # Runtime should still be functional after crash
       good_frame = create_test_frame("post-crash", :user_input, %{"text" => "normal"})
+
       good_activation = %Activation{
         id: "post-crash-activation",
         ks_id: :test_echo_ks,
@@ -341,9 +360,10 @@ defmodule Prismatic.Blackboard.RuntimeTest do
 
     test "tracks performance over time", %{runtime: runtime} do
       # Execute multiple activations to build performance history
-      frames = for i <- 1..5 do
-        create_test_frame("perf-#{i}", :user_input, %{"index" => i})
-      end
+      frames =
+        for i <- 1..5 do
+          create_test_frame("perf-#{i}", :user_input, %{"index" => i})
+        end
 
       for {frame, i} <- Enum.with_index(frames, 1) do
         activation = %Activation{
@@ -395,6 +415,7 @@ end
 # Mock Knowledge Sources for testing
 
 defmodule TestEchoKS do
+  @moduledoc false
   @behaviour Prismatic.Blackboard.KnowledgeSource
 
   def preconditions, do: ["type: :user_input"]
@@ -417,6 +438,7 @@ defmodule TestEchoKS do
 end
 
 defmodule TestSlowKS do
+  @moduledoc false
   @behaviour Prismatic.Blackboard.KnowledgeSource
 
   def preconditions, do: ["type: :user_input"]
@@ -425,7 +447,8 @@ defmodule TestSlowKS do
 
   def execute(frame) do
     # Simulate slow processing
-    delay = Map.get(frame.slots, "delay", 6000)  # Default 6 second delay (will timeout)
+    # Default 6 second delay (will timeout)
+    delay = Map.get(frame.slots, "delay", 6000)
     Process.sleep(delay)
 
     {:ok, []}
@@ -433,6 +456,7 @@ defmodule TestSlowKS do
 end
 
 defmodule TestErrorKS do
+  @moduledoc false
   @behaviour Prismatic.Blackboard.KnowledgeSource
 
   def preconditions, do: ["type: :user_input"]
@@ -449,6 +473,7 @@ defmodule TestErrorKS do
 end
 
 defmodule TestCrashKS do
+  @moduledoc false
   @behaviour Prismatic.Blackboard.KnowledgeSource
 
   def preconditions, do: ["type: :user_input"]
@@ -465,6 +490,7 @@ defmodule TestCrashKS do
 end
 
 defmodule TestMemoryKS do
+  @moduledoc false
   @behaviour Prismatic.Blackboard.KnowledgeSource
 
   def preconditions, do: ["type: :user_input"]
@@ -475,13 +501,15 @@ defmodule TestMemoryKS do
     # Allocate some memory for testing
     size = Map.get(frame.slots, "size", "small")
 
-    _data = case size do
-      "large" ->
-        # Allocate ~1MB of data
-        for _ <- 1..100_000, do: :rand.uniform()
-      _ ->
-        []
-    end
+    _data =
+      case size do
+        "large" ->
+          # Allocate ~1MB of data
+          for _ <- 1..100_000, do: :rand.uniform()
+
+        _ ->
+          []
+      end
 
     # Simulate some processing time
     {:ok, []}

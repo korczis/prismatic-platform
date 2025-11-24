@@ -344,7 +344,7 @@ defmodule Prismatic.Investigations.Wave2IntegrationTest do
       end)
 
       # Wait for phase changes
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Verify all runs progressed
       Enum.each(coordinators, fn {run_id, pid} ->

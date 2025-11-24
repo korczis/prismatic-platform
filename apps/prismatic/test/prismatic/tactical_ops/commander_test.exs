@@ -56,7 +56,8 @@ defmodule Prismatic.TacticalOps.CommanderTest do
 
     test "includes uptime tracking" do
       {:ok, health1} = Commander.health_check()
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
       {:ok, health2} = Commander.health_check()
 
       assert health2.uptime_seconds >= health1.uptime_seconds

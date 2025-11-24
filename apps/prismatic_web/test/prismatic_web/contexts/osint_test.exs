@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Contexts.OsintTest do
       {:ok, started} = Osint.start_investigation(report.id)
 
       # Sleep > 1 second to guarantee duration > 0
-      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       {:ok, completed} = Osint.complete_investigation(started.analysis_id, %{})
       assert completed.duration_seconds > 0

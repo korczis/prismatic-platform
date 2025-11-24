@@ -3,6 +3,8 @@
 # Test script for Societies.Orchestrator mycelial integration
 # Run: mix run test_societies_orchestrator_mycelial.exs
 
+alias Prismatic.Societies.Orchestrator
+
 require Logger
 
 defmodule SocietiesOrchestratorMycelialTest do
@@ -35,9 +37,9 @@ defmodule SocietiesOrchestratorMycelialTest do
     Logger.info("Starting Societies.Orchestrator...")
 
     orchestrator_pid =
-      case Process.whereis(Prismatic.Societies.Orchestrator) do
+      case Process.whereis(Orchestrator) do
         nil ->
-          {:ok, pid} = Prismatic.Societies.Orchestrator.start_link([])
+          {:ok, pid} = Orchestrator.start_link([])
           Logger.info("✓ Societies.Orchestrator started (PID: #{inspect(pid)})")
           pid
 
@@ -71,7 +73,7 @@ defmodule SocietiesOrchestratorMycelialTest do
     }
 
     task_result =
-      case Prismatic.Societies.Orchestrator.submit_task(:tech_team, task_params) do
+      case Orchestrator.submit_task(:tech_team, task_params) do
         {:ok, task_id} ->
           Logger.info("✓ Task submitted successfully: #{task_id}")
           {:ok, task_id}
@@ -89,8 +91,8 @@ defmodule SocietiesOrchestratorMycelialTest do
         # The :process_tasks message is scheduled automatically every 5 seconds,
         # but we can also trigger execution manually
         spawn(fn ->
-          # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
-          send(Prismatic.Societies.Orchestrator, :process_tasks)
+          # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
+          send(Orchestrator, :process_tasks)
         end)
 
         Logger.info("✓ Task execution triggered")

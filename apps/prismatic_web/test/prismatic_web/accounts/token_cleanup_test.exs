@@ -236,7 +236,7 @@ defmodule PrismaticWeb.Accounts.TokenCleanupTest do
         )
 
       # Wait for cleanup to run (give it 2 seconds to be safe)
-      # Removed: Process.sleep(2000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(2000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Token should be deleted by scheduled cleanup
       assert get_all_token_count() == 0

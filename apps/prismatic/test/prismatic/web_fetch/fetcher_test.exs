@@ -44,7 +44,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
 
     get "/slow" do
       # 2 second delay
-      # Removed: Process.sleep(2000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(2000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
       send_resp(conn, 200, "slow response")
     end
 

@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
       {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email, modules: ["email_validation"])
 
       # Wait for analysis to complete (since it's a test, we'll wait longer)
-      # Removed: Process.sleep(3000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(3000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       assert {:ok, status} = OsintEmailAnalysis.get_analysis_status(analysis_id)
       assert status.status in ["completed", "running"]
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
       email = String.duplicate("a", 400) <> "@example.com"
       {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email)
 
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Should handle errors without crashing
       assert {:ok, status} = OsintEmailAnalysis.get_analysis_status(analysis_id)

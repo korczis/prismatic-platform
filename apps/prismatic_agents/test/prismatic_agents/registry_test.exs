@@ -338,9 +338,9 @@ defmodule PrismaticAgents.RegistryTest do
 
       # Agent is registered but the pid (self()) is alive, so this should work
       # To test a dead process, we'd need to spawn and kill one
-      spawn_pid = spawn(fn -> # Removed: Process.sleep(1) - ARCHER SUPREME elimination end)
+      spawn_pid = spawn(fn -> :ok end)
       Registry.register_agent(spawn_pid, %{spec | id: "#{spec.id}_spawn"})
-      # Removed: Process.sleep(10) - ARCHER SUPREME elimination  # Let the spawned process die
+      # Let the spawned process die
 
       assert {:error, %{type: :not_alive, reason: _reason}} =
                Registry.ping_agent("#{spec.id}_spawn", 5000)

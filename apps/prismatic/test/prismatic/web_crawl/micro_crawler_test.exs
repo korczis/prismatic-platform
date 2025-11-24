@@ -141,7 +141,7 @@ defmodule Prismatic.WebCrawl.MicroCrawlerTest do
 
     get "/timeout" do
       # Simulate timeout
-      # Removed: Process.sleep(5000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(5000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
       send_resp(conn, 200, "This should timeout")
     end
 

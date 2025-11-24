@@ -24,7 +24,11 @@ defmodule Prismatic.Search.VectorAdapterTest do
     end
 
     # Wait for index to be ready
-    :timer.sleep(1000)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      1000 -> :ok
+    end
 
     on_exit(fn ->
       MeiliAdapter.delete_index(@test_index)
@@ -58,7 +62,11 @@ defmodule Prismatic.Search.VectorAdapterTest do
 
       {:ok, _} = MeiliAdapter.add_documents(index_name, docs)
       # Wait for indexing
-      :timer.sleep(2000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       # Query with embedding similar to doc1
       query_embedding = [0.12, 0.22, 0.32, 0.42, 0.52]
@@ -91,7 +99,12 @@ defmodule Prismatic.Search.VectorAdapterTest do
       ]
 
       {:ok, _} = MeiliAdapter.add_documents(index_name, docs)
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       query_embedding = [0.12, 0.22, 0.32]
 
@@ -115,7 +128,12 @@ defmodule Prismatic.Search.VectorAdapterTest do
       ]
 
       {:ok, _} = MeiliAdapter.add_documents(index_name, docs)
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       query_embedding = [0.15, 0.25, 0.35]
 
@@ -138,7 +156,12 @@ defmodule Prismatic.Search.VectorAdapterTest do
       ]
 
       {:ok, _} = MeiliAdapter.add_documents(index_name, docs)
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       query_embedding = [1.0, 0.0, 0.0]
 
@@ -193,7 +216,12 @@ defmodule Prismatic.Search.VectorAdapterTest do
       ]
 
       {:ok, _} = MeiliAdapter.add_documents(index_name, docs)
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       query_embedding = [0.15, 0.25, 0.35]
 
@@ -227,7 +255,12 @@ defmodule Prismatic.Search.VectorAdapterTest do
       ]
 
       {:ok, _} = MeiliAdapter.add_documents(index_name, docs)
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       query_embedding = [0.12, 0.22, 0.32]
 
@@ -265,7 +298,12 @@ defmodule Prismatic.Search.VectorAdapterTest do
       ]
 
       {:ok, _} = MeiliAdapter.add_documents(index_name, docs)
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       query_embedding = [0.12, 0.12, 0.12]
 
@@ -303,7 +341,12 @@ defmodule Prismatic.Search.VectorAdapterTest do
       ]
 
       {:ok, _} = MeiliAdapter.add_documents(index_name, docs)
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       reference_embedding = [0.1, 0.2, 0.3]
 
@@ -327,7 +370,12 @@ defmodule Prismatic.Search.VectorAdapterTest do
       ]
 
       {:ok, _} = MeiliAdapter.add_documents(index_name, docs)
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       reference_embedding = [0.1, 0.2, 0.3]
 
@@ -352,7 +400,12 @@ defmodule Prismatic.Search.VectorAdapterTest do
 
       docs = [%{id: "doc1", embedding: vec_b}]
       {:ok, _} = MeiliAdapter.add_documents(@test_index, docs)
-      :timer.sleep(1000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       {:ok, [result]} = VectorAdapter.vector_search(@test_index, vec_a, similarity: :cosine)
 
@@ -367,7 +420,12 @@ defmodule Prismatic.Search.VectorAdapterTest do
 
       docs = [%{id: "doc1", embedding: vec_b}]
       {:ok, _} = MeiliAdapter.add_documents(@test_index, docs)
-      :timer.sleep(1000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       {:ok, [result]} = VectorAdapter.vector_search(@test_index, vec_a, similarity: :cosine)
 
@@ -397,7 +455,11 @@ defmodule Prismatic.Search.VectorAdapterTest do
       end)
 
       # Wait for indexing
-      :timer.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       query_embedding = Enum.map(1..384, fn _ -> :rand.uniform() end)
 
@@ -427,7 +489,11 @@ defmodule Prismatic.Search.VectorAdapterTest do
           %{id: "doc1", embedding: "not_a_list"}
         ])
 
-      :timer.sleep(1000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       query_embedding = [0.1, 0.2, 0.3]
 

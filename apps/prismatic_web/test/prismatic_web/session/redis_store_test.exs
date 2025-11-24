@@ -302,7 +302,7 @@ defmodule PrismaticWeb.Session.RedisStoreTest do
       assert {^sid, %{}} = RedisStore.get(conn, sid, short_ttl_opts)
 
       # Wait for expiration
-      # Removed: Process.sleep(2500) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(2500) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Verify session expired
       assert {nil, %{}} = RedisStore.get(conn, sid, short_ttl_opts)

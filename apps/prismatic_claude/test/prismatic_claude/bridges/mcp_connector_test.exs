@@ -14,9 +14,12 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticClaude.Bridges.McpConnector
-  alias PrismaticClaude.Bridges.McpConnector
+
   import ExUnit.CaptureLog
+
+  alias PrismaticClaude.Bridges.McpConnector
+
+  doctest McpConnector
 
   setup do
     # Start McpConnector GenServer for testing
@@ -70,11 +73,13 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
     test "recovers from connection timeouts" do
       # Test recovery from connection timeouts
       # Attempt to trigger timeout scenario
-      log_output = capture_log(fn ->
-        # Force reconnection to test timeout handling
-        McpConnector.reconnect()
-        # Removed: Process.sleep(10) - ARCHER SUPREME elimination # Allow reconnection attempt
-      end)
+      log_output =
+        capture_log(fn ->
+          # Force reconnection to test timeout handling
+          McpConnector.reconnect()
+
+          # Removed: # Removed: Process.sleep(10) - ARCHER SUPREME elimination - ARCHER SUPREME elimination # Allow reconnection attempt
+        end)
 
       # Should handle timeouts without crashing
       status = McpConnector.status()
@@ -101,14 +106,16 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
     test "manages multiple concurrent connections" do
       # Test concurrent connection management
       # Multiple status requests should work concurrently
-      tasks = for _i <- 1..3 do
-        Task.async(fn -> McpConnector.status() end)
-      end
+      tasks =
+        for _i <- 1..3 do
+          Task.async(fn -> McpConnector.status() end)
+        end
 
       results = Task.await_many(tasks, 1000)
 
       # All concurrent requests should complete
       assert length(results) == 3
+
       Enum.each(results, fn status ->
         assert is_map(status)
         assert Map.has_key?(status, :connected)
@@ -170,7 +177,8 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
       case result do
         {:ok, _} -> assert true
         {:error, :not_connected} -> assert true
-        {:error, _reason} -> assert true # Validation errors are acceptable
+        # Validation errors are acceptable
+        {:error, _reason} -> assert true
       end
     end
 
@@ -182,7 +190,8 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
       case result do
         {:ok, _} -> assert true
         {:error, :not_connected} -> assert true
-        {:error, :timeout} -> assert true # Expected timeout
+        # Expected timeout
+        {:error, :timeout} -> assert true
         {:error, _} -> assert true
       end
     end
@@ -196,7 +205,8 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
       case {dry_run_result, normal_result} do
         {{:ok, _}, {:ok, _}} -> assert true
         {{:error, :not_connected}, {:error, :not_connected}} -> assert true
-        {_, _} -> assert true # Any result is acceptable in test environment
+        # Any result is acceptable in test environment
+        {_, _} -> assert true
       end
     end
 
@@ -224,8 +234,10 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
 
       case result do
         {:error, :not_connected} -> assert true
-        {:error, _reason} -> assert true # Expected error
-        {:ok, _} -> assert true # Unexpected but not fatal
+        # Expected error
+        {:error, _reason} -> assert true
+        # Unexpected but not fatal
+        {:ok, _} -> assert true
       end
 
       # Connector should remain operational after error
@@ -322,6 +334,7 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
 
       # Error should not affect connector state
       tools_result = McpConnector.list_tools()
+
       case tools_result do
         {:ok, _tools} -> assert true
         {:error, :not_connected} -> assert true
@@ -341,15 +354,17 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
       duration = end_time - start_time
 
       # Should not take excessive time (backoff is reasonable)
-      assert duration < 5000 # Less than 5 seconds
+      # Less than 5 seconds
+      assert duration < 5000
     end
 
     test "logs errors with diagnostic information" do
       # Test error logging with diagnostic information
-      log_output = capture_log(fn ->
-        # Execute operation that may generate diagnostic logs
-        _result = McpConnector.exec_tool("diagnostic_error", %{})
-      end)
+      log_output =
+        capture_log(fn ->
+          # Execute operation that may generate diagnostic logs
+          _result = McpConnector.exec_tool("diagnostic_error", %{})
+        end)
 
       # Should capture diagnostic information
       assert is_binary(log_output)

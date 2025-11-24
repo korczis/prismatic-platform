@@ -127,7 +127,7 @@ defmodule Prismatic.MCP.Tools.BlackboardTest do
       {:ok, _} = Blackboard.put(@test_frame, @test_key, @test_value, ttl: 1)
 
       # Wait for expiration
-      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       {:error, error} =
         BlackboardTools.execute_tool("blackboard.get", %{

@@ -31,15 +31,14 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
   """
 
   use ExUnit.Case, async: false
-  require Logger
 
-  alias PrismaticCrawler.{
-    InfodeskaJusticeCrawler,
-    InfodeskaJusticeCrawlerV2,
-    HttpClient,
-    PdfDownloadJob,
-    MeilisearchIndexJob
-  }
+  alias PrismaticCrawler.HttpClient
+  alias PrismaticCrawler.InfodeskaJusticeCrawler
+  alias PrismaticCrawler.InfodeskaJusticeCrawlerV2
+  alias PrismaticCrawler.MeilisearchIndexJob
+  alias PrismaticCrawler.PdfDownloadJob
+
+  require Logger
 
   # REAL integration test configuration
   @moduletag :integration
@@ -52,7 +51,8 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
   @test_index "test_infodeska_integration"
 
   # Integration test timeout (real operations take time)
-  @integration_timeout 300_000  # 5 minutes
+  # 5 minutes
+  @integration_timeout 300_000
 
   setup_all do
     # Ensure all applications are started for REAL integration
@@ -87,14 +87,20 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     Logger.info("Starting END-TO-END integration test with REAL database")
 
     # REAL INTEGRATION: Start crawler with LIMITED scope for testing
-    {:ok, session_id} = InfodeskaJusticeCrawler.start_crawl(
-      max_courts: 2,                    # Limit for testing
-      max_docs_per_court: 5,            # Limit for testing
-      download_pdfs: true,               # REAL PDF downloads
-      index_to_meilisearch: true,        # REAL Meilisearch indexing
-      storage_path: @test_storage_path,  # REAL file system storage
-      meilisearch_url: @test_meilisearch_url
-    )
+    {:ok, session_id} =
+      InfodeskaJusticeCrawler.start_crawl(
+        # Limit for testing
+        max_courts: 2,
+        # Limit for testing
+        max_docs_per_court: 5,
+        # REAL PDF downloads
+        download_pdfs: true,
+        # REAL Meilisearch indexing
+        index_to_meilisearch: true,
+        # REAL file system storage
+        storage_path: @test_storage_path,
+        meilisearch_url: @test_meilisearch_url
+      )
 
     assert is_binary(session_id)
     Logger.info("Started crawler session: #{session_id}")
@@ -124,19 +130,21 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     Logger.info("Starting Broadway END-TO-END integration test")
 
     # REAL INTEGRATION: Start Broadway crawler
-    {:ok, session_id} = InfodeskaJusticeCrawlerV2.start_crawl(
-      max_courts: 2,
-      max_docs_per_court: 3,
-      meilisearch_url: @test_meilisearch_url,
-      storage_path: @test_storage_path
-    )
+    {:ok, session_id} =
+      InfodeskaJusticeCrawlerV2.start_crawl(
+        max_courts: 2,
+        max_docs_per_court: 3,
+        meilisearch_url: @test_meilisearch_url,
+        storage_path: @test_storage_path
+      )
 
     # VERIFY Broadway session is running
     progress = InfodeskaJusticeCrawlerV2.get_progress(session_id)
     assert progress.status == :running
 
     # REAL INTEGRATION: Wait for Oban jobs to process
-    Process.sleep(30_000)  # 30 seconds for real processing
+    # 30 seconds for real processing
+    Process.sleep(30_000)
 
     # VERIFY REAL RESULTS: Check statistics
     stats = InfodeskaJusticeCrawlerV2.get_statistics(session_id)
@@ -159,6 +167,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
 
     # REAL DATABASE: Index test document
     test_doc = create_test_document()
+
     job_args = %{
       "document" => test_doc,
       "options" => %{"meilisearch_url" => @test_meilisearch_url}
@@ -169,7 +178,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     assert :ok = MeilisearchIndexJob.perform(job)
 
     # VERIFY REAL DATABASE: Document was indexed
-    # Removed: Process.sleep(2000) - ARCHER SUPREME elimination  # Wait for indexing
+    # Removed: # Removed: Process.sleep(2000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Wait for indexing
     {:ok, results} = search_meilisearch(test_doc["case_number"])
     assert length(results) > 0
 
@@ -184,13 +193,14 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     Logger.info("Testing REAL PostgreSQL database integration")
 
     # Skip if PrismaticStorage not available
-    unless Code.ensure_loaded?(PrismaticStorage.Adapter.Ecto) do
+    if !Code.ensure_loaded?(PrismaticStorage.Adapter.Ecto) do
       Logger.warning("PrismaticStorage.Ecto not available, skipping PostgreSQL test")
-      return :ok
+      return(:ok)
     end
 
     # REAL DATABASE: Store document in PostgreSQL
     test_doc = create_test_document()
+
     storage_data = %{
       id: "test_doc_#{:os.system_time(:seconds)}",
       data: test_doc,
@@ -227,11 +237,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     }
 
     # Mock HttpClient for PDF download
-    with_mock(HttpClient, [
-      get: fn(_url, _headers, _opts) ->
+    with_mock(HttpClient,
+      get: fn _url, _headers, _opts ->
         {:ok, %{status: 200, body: test_pdf_content}}
       end
-    ]) do
+    ) do
       job = %Oban.Job{args: job_args}
       assert :ok = PdfDownloadJob.perform(job)
     end
@@ -250,7 +260,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
 
     json_file = hd(json_files)
     assert File.exists?(json_file)
-    json_content = File.read!(json_file) |> Jason.decode!()
+    json_content = json_file |> File.read!() |> Jason.decode!()
     assert json_content["case_number"] == test_doc["case_number"]
 
     Logger.info("File system integration verified: #{length(pdf_files)} PDFs, #{length(json_files)} JSONs")
@@ -269,7 +279,8 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     {:ok, response} = HttpClient.get(url)
 
     assert response.status == 200
-    assert byte_size(response.body) > 1000  # Non-empty response
+    # Non-empty response
+    assert byte_size(response.body) > 1000
 
     # VERIFY REAL RESPONSE: Parse courts from real HTML
     {:ok, document} = Floki.parse_document(response.body)
@@ -288,8 +299,8 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     {:ok, response} = HttpClient.get(url)
 
     {:ok, document} = Floki.parse_document(response.body)
-    first_court_link = Floki.find(document, "a[href*='subjkod=']") |> hd()
-    court_href = Floki.attribute(first_court_link, "href") |> List.first()
+    first_court_link = document |> Floki.find("a[href*='subjkod=']") |> hd()
+    court_href = first_court_link |> Floki.attribute("href") |> List.first()
 
     # REAL HTTP: Fetch court documents
     court_url = "https://infodeska.justice.cz/#{court_href}"
@@ -325,7 +336,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
       "options" => %{"meilisearch_url" => @test_meilisearch_url}
     }
 
-    {:ok, job} = MeilisearchIndexJob.new(job_args) |> Oban.insert()
+    {:ok, job} = job_args |> MeilisearchIndexJob.new() |> Oban.insert()
     assert is_map(job)
     assert job.state == "available"
 
@@ -335,7 +346,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     assert result == :ok
 
     # VERIFY REAL DATABASE: Job effects were applied
-    # Removed: Process.sleep(2000) - ARCHER SUPREME elimination  # Wait for async indexing
+    # Removed: # Removed: Process.sleep(2000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Wait for async indexing
     {:ok, search_results} = search_meilisearch(test_doc["case_number"])
     assert length(search_results) > 0
 
@@ -357,14 +368,17 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     Logger.info("Testing REAL error recovery with network failures")
 
     # REAL INTEGRATION: Test with invalid Meilisearch URL
-    {:ok, session_id} = InfodeskaJusticeCrawler.start_crawl(
-      max_courts: 1,
-      max_docs_per_court: 1,
-      meilisearch_url: "http://invalid-url:9999"  # Invalid URL
-    )
+    {:ok, session_id} =
+      InfodeskaJusticeCrawler.start_crawl(
+        max_courts: 1,
+        max_docs_per_court: 1,
+        # Invalid URL
+        meilisearch_url: "http://invalid-url:9999"
+      )
 
     # VERIFY ERROR HANDLING: Session should handle errors gracefully
-    Process.sleep(10_000)  # Wait for processing
+    # Wait for processing
+    Process.sleep(10_000)
     progress = InfodeskaJusticeCrawler.get_progress(session_id)
 
     # Should not crash, might be failed or still running
@@ -384,10 +398,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     start_time = System.monotonic_time(:millisecond)
 
     # REAL PERFORMANCE TEST: Process small batch
-    {:ok, session_id} = InfodeskaJusticeCrawler.start_crawl(
-      max_courts: 3,
-      max_docs_per_court: 10
-    )
+    {:ok, session_id} =
+      InfodeskaJusticeCrawler.start_crawl(
+        max_courts: 3,
+        max_docs_per_court: 10
+      )
 
     # REAL MONITORING: Track performance
     final_progress = monitor_until_completion(session_id, :legacy)
@@ -405,7 +420,10 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     throughput_docs = if duration_ms > 0, do: docs_found / (duration_ms / 1000), else: 0
 
     Logger.info("Performance verified: #{courts_processed} courts, #{docs_found} docs in #{duration_ms}ms")
-    Logger.info("Throughput: #{Float.round(throughput_courts, 2)} courts/sec, #{Float.round(throughput_docs, 2)} docs/sec")
+
+    Logger.info(
+      "Throughput: #{Float.round(throughput_courts, 2)} courts/sec, #{Float.round(throughput_docs, 2)} docs/sec"
+    )
 
     # VERIFY MINIMUM THROUGHPUT
     assert throughput_courts > 0.01, "Courts throughput too low: #{throughput_courts}"
@@ -420,12 +438,13 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     Logger.info("Testing REAL data consistency across all systems")
 
     # REAL CONSISTENCY TEST: Run crawler and verify data integrity
-    {:ok, session_id} = InfodeskaJusticeCrawler.start_crawl(
-      max_courts: 1,
-      max_docs_per_court: 3,
-      storage_path: @test_storage_path,
-      meilisearch_url: @test_meilisearch_url
-    )
+    {:ok, session_id} =
+      InfodeskaJusticeCrawler.start_crawl(
+        max_courts: 1,
+        max_docs_per_court: 3,
+        storage_path: @test_storage_path,
+        meilisearch_url: @test_meilisearch_url
+      )
 
     final_progress = monitor_until_completion(session_id, :legacy)
 
@@ -440,7 +459,9 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     reported_docs = final_progress.documents[:total] || 0
 
     # VERIFY CONSISTENCY: Numbers should match
-    Logger.info("Data consistency check: storage=#{storage_files}, index=#{length(indexed_docs)}, reported=#{reported_docs}")
+    Logger.info(
+      "Data consistency check: storage=#{storage_files}, index=#{length(indexed_docs)}, reported=#{reported_docs}"
+    )
 
     # Allow some variance due to filtering and processing
     assert abs(storage_files - length(indexed_docs)) <= 1, "Storage and index counts don't match"
@@ -449,11 +470,12 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     # VERIFY CONSISTENCY: Sample document integrity
     if storage_files > 0 and length(indexed_docs) > 0 do
       json_files = list_files_by_extension(@test_storage_path, ".json")
-      sample_json = File.read!(hd(json_files)) |> Jason.decode!()
+      sample_json = json_files |> hd() |> File.read!() |> Jason.decode!()
 
-      sample_indexed = Enum.find(indexed_docs, fn doc ->
-        doc["case_number"] == sample_json["case_number"]
-      end)
+      sample_indexed =
+        Enum.find(indexed_docs, fn doc ->
+          doc["case_number"] == sample_json["case_number"]
+        end)
 
       assert sample_indexed, "Sample document not found in index"
       assert sample_indexed["court_name"] == sample_json["court_name"]
@@ -485,15 +507,16 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     Logger.info("Testing components: #{Enum.join(test_components, ", ")}")
 
     # REAL INTEGRATION: Start comprehensive crawl
-    {:ok, session_id} = InfodeskaJusticeCrawler.start_crawl(
-      max_courts: 2,
-      max_docs_per_court: 5,
-      download_pdfs: true,
-      extract_text: true,
-      index_to_meilisearch: true,
-      storage_path: @test_storage_path,
-      meilisearch_url: @test_meilisearch_url
-    )
+    {:ok, session_id} =
+      InfodeskaJusticeCrawler.start_crawl(
+        max_courts: 2,
+        max_docs_per_court: 5,
+        download_pdfs: true,
+        extract_text: true,
+        index_to_meilisearch: true,
+        storage_path: @test_storage_path,
+        meilisearch_url: @test_meilisearch_url
+      )
 
     # VERIFY ALL COMPONENTS: Monitor and verify each component
     component_results = %{
@@ -530,9 +553,10 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     component_results = Map.put(component_results, :meilisearch_indexer, length(indexed_docs) > 0)
 
     # VERIFY ALL COMPONENTS SUCCEEDED
-    failed_components = component_results
-    |> Enum.filter(fn {_component, success} -> not success end)
-    |> Enum.map(fn {component, _} -> component end)
+    failed_components =
+      component_results
+      |> Enum.filter(fn {_component, success} -> not success end)
+      |> Enum.map(fn {component, _} -> component end)
 
     if length(failed_components) > 0 do
       Logger.error("Failed components: #{inspect(failed_components)}")
@@ -552,6 +576,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     case HttpClient.get(@test_meilisearch_url <> "/health") do
       {:ok, %{status: 200}} ->
         Logger.info("✅ Meilisearch available at #{@test_meilisearch_url}")
+
       {:error, reason} ->
         Logger.error("❌ Meilisearch not available: #{inspect(reason)}")
         raise "Meilisearch required for integration tests. Start with: docker run -p 7700:7700 getmeili/meilisearch"
@@ -561,6 +586,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     case HttpClient.get("https://infodeska.justice.cz") do
       {:ok, %{status: status}} when status in [200, 301, 302] ->
         Logger.info("✅ InfodeskaJustice accessible")
+
       {:error, reason} ->
         Logger.warning("⚠️ InfodeskaJustice connectivity issue: #{inspect(reason)}")
         Logger.warning("Some tests may fail due to network issues")
@@ -592,10 +618,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
       raise "Crawler timeout after #{max_iterations} iterations"
     end
 
-    progress = case type do
-      :legacy -> InfodeskaJusticeCrawler.get_progress(session_id)
-      :broadway -> InfodeskaJusticeCrawlerV2.get_progress(session_id)
-    end
+    progress =
+      case type do
+        :legacy -> InfodeskaJusticeCrawler.get_progress(session_id)
+        :broadway -> InfodeskaJusticeCrawlerV2.get_progress(session_id)
+      end
 
     case progress do
       %{status: status} when status in [:completed, :finished] ->
@@ -605,7 +632,8 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
         raise "Crawler failed: #{inspect(progress)}"
 
       %{status: status} when status in [:running, :in_progress, :crawling] ->
-        Process.sleep(10_000)  # Wait 10 seconds
+        # Wait 10 seconds
+        Process.sleep(10_000)
         monitor_until_completion_loop(session_id, type, iteration + 1, max_iterations)
 
       {:error, :not_found} ->
@@ -638,10 +666,10 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     }
 
     case HttpClient.post(
-      @test_meilisearch_url <> "/indexes/infodeska_justice_cz/search",
-      Jason.encode!(search_body),
-      [{"Content-Type", "application/json"}]
-    ) do
+           @test_meilisearch_url <> "/indexes/infodeska_justice_cz/search",
+           Jason.encode!(search_body),
+           [{"Content-Type", "application/json"}]
+         ) do
       {:ok, %{status: 200, body: body}} ->
         case Jason.decode(body) do
           {:ok, %{"hits" => hits}} -> {:ok, hits}
@@ -663,7 +691,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
       "case_number" => "TEST-#{:os.system_time(:seconds)}",
       "agenda" => "Test Agenda",
       "pdf_url" => "https://example.com/test.pdf",
-      "discovered_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "discovered_at" => DateTime.to_iso8601(DateTime.utc_now())
     }
   end
 
@@ -685,7 +713,8 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
 
   defp list_files_by_extension(path, extension) do
     if File.exists?(path) do
-      Path.join(path, "**/*#{extension}")
+      path
+      |> Path.join("**/*#{extension}")
       |> Path.wildcard()
     else
       []

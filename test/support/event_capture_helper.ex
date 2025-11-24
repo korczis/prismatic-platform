@@ -184,7 +184,7 @@ defmodule Prismatic.Test.EventCaptureHelper do
     result = fun.()
 
     # Wait for async events using non-blocking coordination (PLAT-4002)
-    # Replaces # Removed: Process.sleep(100) - ARCHER SUPREME elimination with async message passing
+    # Replaces # Removed: # Removed: Process.sleep(100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination with async message passing
     events = wait_for_events_async(100)
 
     :ok = unsubscribe_from_runtime_events()
@@ -248,7 +248,8 @@ defmodule Prismatic.Test.EventCaptureHelper do
   """
   def wait_for_orchestrator_completion(opts \\ []) do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
-    min_events = 3  # enqueued, started, finished/failed
+    # enqueued, started, finished/failed
+    min_events = 3
 
     events = collect_events_until(min_events, timeout, [])
 
@@ -334,7 +335,8 @@ defmodule Prismatic.Test.EventCaptureHelper do
   def print_events(events) when is_list(events) do
     IO.puts("\n=== Captured Events (#{length(events)}) ===")
 
-    Enum.with_index(events, 1)
+    events
+    |> Enum.with_index(1)
     |> Enum.each(fn {{event_type, event_data}, index} ->
       IO.puts("\n#{index}. #{event_type}")
       IO.puts("   run_id: #{event_data.run_id}")

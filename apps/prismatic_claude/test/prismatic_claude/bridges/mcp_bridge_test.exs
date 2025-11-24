@@ -15,9 +15,12 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
   """
 
   use ExUnit.Case, async: true
-  doctest PrismaticClaude.Bridges.MCPBridge
-  alias PrismaticClaude.Bridges.MCPBridge
+
   import ExUnit.CaptureLog
+
+  alias PrismaticClaude.Bridges.MCPBridge
+
+  doctest MCPBridge
 
   setup do
     # Start MCPBridge GenServer for testing
@@ -50,18 +53,19 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
 
       # Mock MCP bridge enabled state and whitelist
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["search", "documents"],
-            size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 60000, count: 50},
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{
-            "search" => %{tool: "search", status: :connected, capabilities: ["read", "query"]},
-            "documents" => %{tool: "documents", status: :connected, capabilities: ["fetch", "list"]}
-          }
+        %{
+          state
+          | config: %{
+              enabled: true,
+              tool_whitelist: ["search", "documents"],
+              size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10_240},
+              rate_limits: %{window: 60_000, count: 50},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            connections: %{
+              "search" => %{tool: "search", status: :connected, capabilities: ["read", "query"]},
+              "documents" => %{tool: "documents", status: :connected, capabilities: ["fetch", "list"]}
+            }
         }
       end)
 
@@ -94,17 +98,18 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
 
       # Enable bridge with transformation settings
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["search"],
-            size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 60000, count: 50},
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{
-            "search" => %{tool: "search", status: :connected, capabilities: ["read"]}
-          }
+        %{
+          state
+          | config: %{
+              enabled: true,
+              tool_whitelist: ["search"],
+              size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10_240},
+              rate_limits: %{window: 60_000, count: 50},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            connections: %{
+              "search" => %{tool: "search", status: :connected, capabilities: ["read"]}
+            }
         }
       end)
 
@@ -146,7 +151,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
                 max_item_size: 1024,
                 max_total_size: 5120
               },
-              rate_limits: %{window: 60000, count: 50},
+              rate_limits: %{window: 60_000, count: 50},
               content_filters: %{exclude_patterns: [], max_content_length: 1000}
             },
             connections: %{"search" => %{tool: "search", status: :connected}}
@@ -170,15 +175,16 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       opts = %{tools: ["search"], query: "format validation", max_results: 2}
 
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["search"],
-            size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 60000, count: 50},
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{"search" => %{tool: "search", status: :connected}}
+        %{
+          state
+          | config: %{
+              enabled: true,
+              tool_whitelist: ["search"],
+              size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10_240},
+              rate_limits: %{window: 60_000, count: 50},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            connections: %{"search" => %{tool: "search", status: :connected}}
         }
       end)
 
@@ -218,15 +224,16 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       opts = %{tools: ["search"], query: "duplicate content test", max_results: 5}
 
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["search"],
-            size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 60000, count: 50},
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{"search" => %{tool: "search", status: :connected}}
+        %{
+          state
+          | config: %{
+              enabled: true,
+              tool_whitelist: ["search"],
+              size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10_240},
+              rate_limits: %{window: 60_000, count: 50},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            connections: %{"search" => %{tool: "search", status: :connected}}
         }
       end)
 
@@ -236,7 +243,8 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       assert {:ok, evidence_list} = result
 
       # Extract content hashes
-      content_hashes = evidence_list
+      content_hashes =
+        evidence_list
         |> Enum.map(fn item -> item.provenance.integrity_hash end)
         |> Enum.reject(&is_nil/1)
 
@@ -250,15 +258,17 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       opts = %{tools: ["slow_tool"], query: "timeout test", max_results: 1, timeout: 100}
 
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["slow_tool"],
-            size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 60000, count: 50},
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{} # No connection for slow_tool to simulate timeout
+        %{
+          state
+          | config: %{
+              enabled: true,
+              tool_whitelist: ["slow_tool"],
+              size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10_240},
+              rate_limits: %{window: 60_000, count: 50},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            # No connection for slow_tool to simulate timeout
+            connections: %{}
         }
       end)
 
@@ -275,19 +285,20 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       opts = %{tools: ["search", "documents"], query: "progress tracking", max_results: 3}
 
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["search", "documents"],
-            size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 60000, count: 50},
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{
-            "search" => %{tool: "search", status: :connected},
-            "documents" => %{tool: "documents", status: :connected}
-          },
-          collection_stats: %{}
+        %{
+          state
+          | config: %{
+              enabled: true,
+              tool_whitelist: ["search", "documents"],
+              size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10_240},
+              rate_limits: %{window: 60_000, count: 50},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            connections: %{
+              "search" => %{tool: "search", status: :connected},
+              "documents" => %{tool: "documents", status: :connected}
+            },
+            collection_stats: %{}
         }
       end)
 
@@ -317,19 +328,20 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       }
 
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["search", "documents", "metrics"],
-            size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 60000, count: 50},
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{
-            "search" => %{tool: "search", status: :connected},
-            "documents" => %{tool: "documents", status: :connected},
-            "metrics" => %{tool: "metrics", status: :connected}
-          }
+        %{
+          state
+          | config: %{
+              enabled: true,
+              tool_whitelist: ["search", "documents", "metrics"],
+              size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10_240},
+              rate_limits: %{window: 60_000, count: 50},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            connections: %{
+              "search" => %{tool: "search", status: :connected},
+              "documents" => %{tool: "documents", status: :connected},
+              "metrics" => %{tool: "metrics", status: :connected}
+            }
         }
       end)
 
@@ -337,7 +349,8 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       assert {:ok, evidence_list} = result
 
       # Verify coordination: evidence from multiple tools
-      used_tools = evidence_list
+      used_tools =
+        evidence_list
         |> Enum.map(& &1.tool)
         |> Enum.uniq()
 
@@ -351,18 +364,19 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       opts = %{tools: ["working_tool", "failing_tool"], query: "partial failure", max_results: 2}
 
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["working_tool", "failing_tool"],
-            size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 60000, count: 50},
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{
-            "working_tool" => %{tool: "working_tool", status: :connected}
-            # "failing_tool" deliberately missing to simulate failure
-          }
+        %{
+          state
+          | config: %{
+              enabled: true,
+              tool_whitelist: ["working_tool", "failing_tool"],
+              size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10_240},
+              rate_limits: %{window: 60_000, count: 50},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            connections: %{
+              "working_tool" => %{tool: "working_tool", status: :connected}
+              # "failing_tool" deliberately missing to simulate failure
+            }
         }
       end)
 
@@ -372,9 +386,11 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       assert is_list(evidence_list)
 
       # Evidence from working tool should still be collected
-      working_evidence = Enum.filter(evidence_list, fn item ->
-        item.tool == "working_tool"
-      end)
+      working_evidence =
+        Enum.filter(evidence_list, fn item ->
+          item.tool == "working_tool"
+        end)
+
       # May be empty due to mock limitations, but should not error
       assert is_list(working_evidence)
     end
@@ -385,15 +401,17 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       unauthorized_opts = %{tools: ["unauthorized_tool"], query: "unauthorized test", max_results: 1}
 
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["search"], # Only search is whitelisted
-            size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 60000, count: 50},
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{"search" => %{tool: "search", status: :connected}}
+        %{
+          state
+          | config: %{
+              enabled: true,
+              # Only search is whitelisted
+              tool_whitelist: ["search"],
+              size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10_240},
+              rate_limits: %{window: 60_000, count: 50},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            connections: %{"search" => %{tool: "search", status: :connected}}
         }
       end)
 
@@ -411,16 +429,18 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       opts = %{tools: ["search"], query: "rate limiting test", max_results: 1}
 
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["search"],
-            size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 1000, count: 1}, # Very restrictive rate limit
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{"search" => %{tool: "search", status: :connected}},
-          rate_limiter: %{session_id => {DateTime.utc_now() |> DateTime.to_unix(:millisecond), 1}}
+        %{
+          state
+          | config: %{
+              enabled: true,
+              tool_whitelist: ["search"],
+              size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10_240},
+              # Very restrictive rate limit
+              rate_limits: %{window: 1000, count: 1},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            connections: %{"search" => %{tool: "search", status: :connected}},
+            rate_limiter: %{session_id => {DateTime.to_unix(DateTime.utc_now(), :millisecond), 1}}
         }
       end)
 
@@ -434,15 +454,16 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       opts = %{tools: ["search"], query: "multi-backend storage", max_results: 1}
 
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{
-            enabled: true,
-            tool_whitelist: ["search"],
-            size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10240},
-            rate_limits: %{window: 60000, count: 50},
-            content_filters: %{exclude_patterns: [], max_content_length: 1000}
-          },
-          connections: %{"search" => %{tool: "search", status: :connected}}
+        %{
+          state
+          | config: %{
+              enabled: true,
+              tool_whitelist: ["search"],
+              size_limits: %{max_items_per_request: 50, max_item_size: 1024, max_total_size: 10_240},
+              rate_limits: %{window: 60_000, count: 50},
+              content_filters: %{exclude_patterns: [], max_content_length: 1000}
+            },
+            connections: %{"search" => %{tool: "search", status: :connected}}
         }
       end)
 
@@ -470,15 +491,16 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
 
       # Setup session with evidence
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          collection_stats: %{
-            session_id => %{
-              total_items: 5,
-              total_size: 1024,
-              tools_used: MapSet.new(["search"]),
-              last_collection: DateTime.utc_now()
+        %{
+          state
+          | collection_stats: %{
+              session_id => %{
+                total_items: 5,
+                total_size: 1024,
+                tools_used: MapSet.new(["search"]),
+                last_collection: DateTime.utc_now()
+              }
             }
-          }
         }
       end)
 
@@ -501,7 +523,8 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       result = MCPBridge.verify_evidence_provenance(evidence_id)
 
       # Should return verification result
-      assert {:error, :evidence_not_found} = result # Expected for non-existent evidence
+      # Expected for non-existent evidence
+      assert {:error, :evidence_not_found} = result
     end
 
     test "performs source authorization checking" do
@@ -516,20 +539,23 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
 
     test "validates temporal coherence of evidence", %{session_id: session_id} do
       # Test temporal coherence validation
-      future_time = DateTime.utc_now() |> DateTime.add(3600, :second)
-      past_time = DateTime.utc_now() |> DateTime.add(-86500, :second) # > 24 hours ago
+      future_time = DateTime.add(DateTime.utc_now(), 3600, :second)
+      # > 24 hours ago
+      past_time = DateTime.add(DateTime.utc_now(), -86_500, :second)
 
       # Test with valid timing
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          collection_stats: %{
-            session_id => %{
-              total_items: 1,
-              total_size: 100,
-              tools_used: MapSet.new(["search"]),
-              last_collection: DateTime.utc_now() # Valid recent time
+        %{
+          state
+          | collection_stats: %{
+              session_id => %{
+                total_items: 1,
+                total_size: 100,
+                tools_used: MapSet.new(["search"]),
+                # Valid recent time
+                last_collection: DateTime.utc_now()
+              }
             }
-          }
         }
       end)
 
@@ -541,15 +567,16 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "checks storage consistency across backends", %{session_id: session_id} do
       # Test storage consistency verification across multiple backends
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          collection_stats: %{
-            session_id => %{
-              total_items: 2,
-              total_size: 500,
-              tools_used: MapSet.new(["search", "documents"]),
-              last_collection: DateTime.utc_now()
+        %{
+          state
+          | collection_stats: %{
+              session_id => %{
+                total_items: 2,
+                total_size: 500,
+                tools_used: MapSet.new(["search", "documents"]),
+                last_collection: DateTime.utc_now()
+              }
             }
-          }
         }
       end)
 
@@ -565,15 +592,17 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       # When one layer fails, others should still execute
 
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          collection_stats: %{
-            session_id => %{
-              total_items: 10,
-              total_size: 10240,
-              tools_used: MapSet.new(["search"]),
-              last_collection: nil # Missing timestamp should trigger temporal failure
+        %{
+          state
+          | collection_stats: %{
+              session_id => %{
+                total_items: 10,
+                total_size: 10_240,
+                tools_used: MapSet.new(["search"]),
+                # Missing timestamp should trigger temporal failure
+                last_collection: nil
+              }
             }
-          }
         }
       end)
 
@@ -591,15 +620,16 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "aggregates verification results correctly", %{session_id: session_id} do
       # Test aggregation of multiple verification layer results
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          collection_stats: %{
-            session_id => %{
-              total_items: 3,
-              total_size: 750,
-              tools_used: MapSet.new(["search"]),
-              last_collection: DateTime.utc_now()
+        %{
+          state
+          | collection_stats: %{
+              session_id => %{
+                total_items: 3,
+                total_size: 750,
+                tools_used: MapSet.new(["search"]),
+                last_collection: DateTime.utc_now()
+              }
             }
-          }
         }
       end)
 
@@ -617,22 +647,24 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "maintains verification audit trail", %{session_id: session_id} do
       # Test verification audit trail maintenance
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          collection_stats: %{
-            session_id => %{
-              total_items: 1,
-              total_size: 100,
-              tools_used: MapSet.new(["search"]),
-              last_collection: DateTime.utc_now()
+        %{
+          state
+          | collection_stats: %{
+              session_id => %{
+                total_items: 1,
+                total_size: 100,
+                tools_used: MapSet.new(["search"]),
+                last_collection: DateTime.utc_now()
+              }
             }
-          }
         }
       end)
 
       # Capture log output to verify audit trail
-      log_output = capture_log(fn ->
-        MCPBridge.get_evidence_status(session_id)
-      end)
+      log_output =
+        capture_log(fn ->
+          MCPBridge.get_evidence_status(session_id)
+        end)
 
       # Should log verification process for audit trail
       assert is_binary(log_output)
@@ -652,15 +684,16 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "emits telemetry for verification metrics", %{session_id: session_id} do
       # Test telemetry emission during verification
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          collection_stats: %{
-            session_id => %{
-              total_items: 1,
-              total_size: 100,
-              tools_used: MapSet.new(["search"]),
-              last_collection: DateTime.utc_now()
+        %{
+          state
+          | collection_stats: %{
+              session_id => %{
+                total_items: 1,
+                total_size: 100,
+                tools_used: MapSet.new(["search"]),
+                last_collection: DateTime.utc_now()
+              }
             }
-          }
         }
       end)
 
@@ -676,16 +709,18 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
   describe "provenance tracking" do
     test "extracts provenance metadata from evidence", %{test_evidence: evidence} do
       # Test provenance metadata extraction
-      evidence_with_provenance = Map.put(evidence, :provenance, %{
-        collection_timestamp: DateTime.utc_now(),
-        collector: "mcp_bridge",
-        integrity_hash: "test_hash_123",
-        source_tool: "search",
-        source_verified: true
-      })
+      evidence_with_provenance =
+        Map.put(evidence, :provenance, %{
+          collection_timestamp: DateTime.utc_now(),
+          collector: "mcp_bridge",
+          integrity_hash: "test_hash_123",
+          source_tool: "search",
+          source_verified: true
+        })
 
       # Create test evidence storage
       storage_key = "mcp_evidence:#{evidence.id}"
+
       :sys.replace_state(MCPBridge, fn state ->
         %{state | evidence_cache: %{storage_key => evidence_with_provenance}}
       end)
@@ -694,7 +729,8 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       result = MCPBridge.verify_evidence_provenance(evidence.id)
 
       # Should extract and validate provenance metadata
-      assert {:error, :evidence_not_found} = result # Expected due to storage mocking limitations
+      # Expected due to storage mocking limitations
+      assert {:error, :evidence_not_found} = result
     end
 
     test "validates chain of custody integrity" do
@@ -773,22 +809,23 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       # Test Flow-based concurrent tool discovery
       # Setup connections for discovery
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          connections: %{
-            "search" => %{
-              tool: "search",
-              status: :connected,
-              capabilities: ["read", "query"],
-              connected_at: DateTime.utc_now()
+        %{
+          state
+          | connections: %{
+              "search" => %{
+                tool: "search",
+                status: :connected,
+                capabilities: ["read", "query"],
+                connected_at: DateTime.utc_now()
+              },
+              "documents" => %{
+                tool: "documents",
+                status: :connected,
+                capabilities: ["fetch", "list"],
+                connected_at: DateTime.utc_now()
+              }
             },
-            "documents" => %{
-              tool: "documents",
-              status: :connected,
-              capabilities: ["fetch", "list"],
-              connected_at: DateTime.utc_now()
-            }
-          },
-          config: %{tool_whitelist: ["search", "documents"]}
+            config: %{tool_whitelist: ["search", "documents"]}
         }
       end)
 
@@ -808,17 +845,18 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "extracts tool metadata and capabilities" do
       # Test tool metadata and capability extraction
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          connections: %{
-            "advanced_tool" => %{
-              tool: "advanced_tool",
-              status: :connected,
-              capabilities: ["read", "write", "stream", "batch"],
-              connected_at: DateTime.utc_now(),
-              version: "2.1.0"
-            }
-          },
-          config: %{tool_whitelist: ["advanced_tool"]}
+        %{
+          state
+          | connections: %{
+              "advanced_tool" => %{
+                tool: "advanced_tool",
+                status: :connected,
+                capabilities: ["read", "write", "stream", "batch"],
+                connected_at: DateTime.utc_now(),
+                version: "2.1.0"
+              }
+            },
+            config: %{tool_whitelist: ["advanced_tool"]}
         }
       end)
 
@@ -838,16 +876,17 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "validates tool compatibility and versions" do
       # Test tool compatibility and version validation
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          connections: %{
-            "versioned_tool" => %{
-              tool: "versioned_tool",
-              status: :connected,
-              capabilities: ["read"],
-              version: "1.0.0"
-            }
-          },
-          config: %{tool_whitelist: ["versioned_tool"]}
+        %{
+          state
+          | connections: %{
+              "versioned_tool" => %{
+                tool: "versioned_tool",
+                status: :connected,
+                capabilities: ["read"],
+                version: "1.0.0"
+              }
+            },
+            config: %{tool_whitelist: ["versioned_tool"]}
         }
       end)
 
@@ -861,15 +900,17 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "handles tool discovery failures gracefully" do
       # Test graceful handling of tool discovery failures
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          connections: %{
-            "failing_tool" => %{
-              tool: "failing_tool",
-              status: :disconnected, # Simulate failure
-              capabilities: []
-            }
-          },
-          config: %{tool_whitelist: ["failing_tool"]}
+        %{
+          state
+          | connections: %{
+              "failing_tool" => %{
+                tool: "failing_tool",
+                # Simulate failure
+                status: :disconnected,
+                capabilities: []
+              }
+            },
+            config: %{tool_whitelist: ["failing_tool"]}
         }
       end)
 
@@ -882,22 +923,23 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "maintains tool registry with health status" do
       # Test tool registry with health status maintenance
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          connections: %{
-            "healthy_tool" => %{
-              tool: "healthy_tool",
-              status: :connected,
-              capabilities: ["read"],
-              last_health_check: DateTime.utc_now()
+        %{
+          state
+          | connections: %{
+              "healthy_tool" => %{
+                tool: "healthy_tool",
+                status: :connected,
+                capabilities: ["read"],
+                last_health_check: DateTime.utc_now()
+              },
+              "unhealthy_tool" => %{
+                tool: "unhealthy_tool",
+                status: :disconnected,
+                capabilities: [],
+                last_health_check: DateTime.add(DateTime.utc_now(), -3600, :second)
+              }
             },
-            "unhealthy_tool" => %{
-              tool: "unhealthy_tool",
-              status: :disconnected,
-              capabilities: [],
-              last_health_check: DateTime.utc_now() |> DateTime.add(-3600, :second)
-            }
-          },
-          config: %{tool_whitelist: ["healthy_tool", "unhealthy_tool"]}
+            config: %{tool_whitelist: ["healthy_tool", "unhealthy_tool"]}
         }
       end)
 
@@ -912,13 +954,14 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "coordinates tool discovery across multiple connections" do
       # Test coordination across multiple tool connections
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          connections: %{
-            "tool1" => %{tool: "tool1", status: :connected, capabilities: ["read"]},
-            "tool2" => %{tool: "tool2", status: :connected, capabilities: ["write"]},
-            "tool3" => %{tool: "tool3", status: :connected, capabilities: ["execute"]}
-          },
-          config: %{tool_whitelist: ["tool1", "tool2", "tool3"]}
+        %{
+          state
+          | connections: %{
+              "tool1" => %{tool: "tool1", status: :connected, capabilities: ["read"]},
+              "tool2" => %{tool: "tool2", status: :connected, capabilities: ["write"]},
+              "tool3" => %{tool: "tool3", status: :connected, capabilities: ["execute"]}
+            },
+            config: %{tool_whitelist: ["tool1", "tool2", "tool3"]}
         }
       end)
 
@@ -927,7 +970,8 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
 
       # Should coordinate discovery across all connections
       assert is_list(tools)
-      assert length(tools) >= 0 # May be empty due to mocking
+      # May be empty due to mocking
+      assert length(tools) >= 0
     end
   end
 
@@ -936,8 +980,10 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       # Test retention policy enforcement
       # Configure old evidence retention
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{evidence_retention_days: 1} # Very short retention for testing
+        %{
+          state
+          | # Very short retention for testing
+            config: %{evidence_retention_days: 1}
         }
       end)
 
@@ -945,17 +991,20 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       send(MCPBridge, :cleanup_evidence)
 
       # Cleanup should execute without errors
-      # Removed: Process.sleep(10) - ARCHER SUPREME elimination # Give cleanup time to process
+      # Removed: # Removed: Process.sleep(10) - ARCHER SUPREME elimination - ARCHER SUPREME elimination # Give cleanup time to process
 
       # Should complete retention policy enforcement
-      assert true # Cleanup process should not crash
+      # Cleanup process should not crash
+      assert true
     end
 
     test "performs concurrent deletion using Flow" do
       # Test Flow-based concurrent deletion
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{evidence_retention_days: 0} # Immediate cleanup for testing
+        %{
+          state
+          | # Immediate cleanup for testing
+            config: %{evidence_retention_days: 0}
         }
       end)
 
@@ -968,9 +1017,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "cleans evidence from all storage backends" do
       # Test multi-backend evidence cleanup
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{evidence_retention_days: 0}
-        }
+        %{state | config: %{evidence_retention_days: 0}}
       end)
 
       send(MCPBridge, :cleanup_evidence)
@@ -980,13 +1027,14 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
 
     test "maintains cleanup audit logs" do
       # Test cleanup audit log maintenance
-      log_output = capture_log(fn ->
-        :sys.replace_state(MCPBridge, fn state ->
-          %{state | config: %{evidence_retention_days: 0}}
-        end)
+      log_output =
+        capture_log(fn ->
+          :sys.replace_state(MCPBridge, fn state ->
+            %{state | config: %{evidence_retention_days: 0}}
+          end)
 
-        send(MCPBridge, :cleanup_evidence)
-      end)
+          send(MCPBridge, :cleanup_evidence)
+        end)
 
       # Should log cleanup activities for audit
       assert is_binary(log_output)
@@ -995,9 +1043,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "handles cleanup failures and retry logic" do
       # Test cleanup failure handling
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{evidence_retention_days: 0}
-        }
+        %{state | config: %{evidence_retention_days: 0}}
       end)
 
       # Trigger cleanup that may encounter failures
@@ -1009,8 +1055,10 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
     test "coordinates cleanup with active operations" do
       # Test cleanup coordination with active operations
       :sys.replace_state(MCPBridge, fn state ->
-        %{state |
-          config: %{evidence_retention_days: 30} # Normal retention
+        %{
+          state
+          | # Normal retention
+            config: %{evidence_retention_days: 30}
         }
       end)
 
@@ -1028,7 +1076,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
         enabled: true,
         tool_whitelist: ["search", "documents", "metrics"],
         evidence_size_limit: 2048,
-        rate_limit_window: 30000,
+        rate_limit_window: 30_000,
         rate_limit_count: 25
       }
 
@@ -1047,8 +1095,10 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       config_with_pids = %{
         enabled: true,
         tool_whitelist: ["search"],
-        pid: self(), # Non-serializable data
-        function: fn -> :ok end # Non-serializable data
+        # Non-serializable data
+        pid: self(),
+        # Non-serializable data
+        function: fn -> :ok end
       }
 
       result = MCPBridge.update_config(config_with_pids)

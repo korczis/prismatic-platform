@@ -53,7 +53,9 @@ defmodule PrismaticCrawler.TestServices do
 
     # Start Meilisearch
     case start_meilisearch() do
-      :ok -> Logger.info("✅ Meilisearch started")
+      :ok ->
+        Logger.info("✅ Meilisearch started")
+
       {:error, reason} ->
         Logger.error("❌ Failed to start Meilisearch: #{inspect(reason)}")
         System.halt(1)
@@ -132,8 +134,10 @@ defmodule PrismaticCrawler.TestServices do
         docker_args = [
           "run",
           "-d",
-          "--name", @meilisearch_container,
-          "-p", "7700:7700",
+          "--name",
+          @meilisearch_container,
+          "-p",
+          "7700:7700",
           "--rm",
           "getmeili/meilisearch:latest"
         ]
@@ -164,7 +168,7 @@ defmodule PrismaticCrawler.TestServices do
   end
 
   defp check_meilisearch_health do
-    case :httpc.request(:get, {@meilisearch_url <> "/health" |> to_charlist(), []}, [], []) do
+    case :httpc.request(:get, {to_charlist(@meilisearch_url <> "/health"), []}, [], []) do
       {:ok, {{_, 200, _}, _headers, _body}} ->
         :healthy
 
@@ -177,13 +181,13 @@ defmodule PrismaticCrawler.TestServices do
 
   defp clean_meilisearch_indexes do
     # Get all indexes
-    case :httpc.request(:get, {@meilisearch_url <> "/indexes" |> to_charlist(), []}, [], []) do
+    case :httpc.request(:get, {to_charlist(@meilisearch_url <> "/indexes"), []}, [], []) do
       {:ok, {{_, 200, _}, _headers, body}} ->
         case Jason.decode(to_string(body)) do
           {:ok, %{"results" => indexes}} ->
             Enum.each(indexes, fn index ->
               index_uid = index["uid"]
-              delete_url = "#{@meilisearch_url}/indexes/#{index_uid}" |> to_charlist()
+              delete_url = to_charlist("#{@meilisearch_url}/indexes/#{index_uid}")
 
               :httpc.request(:delete, {delete_url, []}, [], [])
               Logger.debug("Deleted index: #{index_uid}")
@@ -238,7 +242,7 @@ defmodule PrismaticCrawler.TestServices do
 
       :unhealthy ->
         Logger.debug("Waiting for Meilisearch... (#{retries} retries left)")
-        # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+        # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
         wait_for_meilisearch_ready(retries - 1)
     end
   end

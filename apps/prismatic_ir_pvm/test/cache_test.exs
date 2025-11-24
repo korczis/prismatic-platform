@@ -8,6 +8,7 @@ defmodule PrismaticIrPvm.CacheTest do
     case GenServer.whereis(Cache) do
       nil ->
         {:ok, _pid} = start_supervised(Cache)
+
       _pid ->
         :ok
     end
@@ -350,7 +351,8 @@ defmodule PrismaticIrPvm.CacheTest do
 
       fallback = fn ->
         :counters.add(call_count, 1, 1)
-        # Removed: Process.sleep(10) - ARCHER SUPREME elimination  # Simulate slow database query
+
+        # Removed: # Removed: Process.sleep(10) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Simulate slow database query
         "computed_value"
       end
 
@@ -375,7 +377,8 @@ defmodule PrismaticIrPvm.CacheTest do
 
   describe "edge cases" do
     test "handles very large values" do
-      large_value = String.duplicate("x", 1_000_000)  # 1MB string
+      # 1MB string
+      large_value = String.duplicate("x", 1_000_000)
 
       :ok = Cache.put(:test, :large_key, large_value)
       assert {:ok, ^large_value} = Cache.get(:test, :large_key)

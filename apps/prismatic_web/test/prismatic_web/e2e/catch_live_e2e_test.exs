@@ -224,7 +224,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> click(css("button[type='submit']"))
       |> assert_has(css(".chat-message", text: "First message"), timeout: @default_timeout)
       # Wait for response to complete
-      # Removed: Process.sleep(3000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(3000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
       # Second message
       |> fill_in(css("textarea[name='message']"), with: "Second message")
       |> click(css("button[type='submit']"))
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> visit("/catch")
       |> click(button("Run Demo"))
       # Score should change from initial value
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
       |> assert_has(css("[role='progressbar']"), timeout: @default_timeout)
     end
 
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> visit("/catch")
       |> click(button("Run Demo"))
       # Wait for demo to progress
-      # Removed: Process.sleep(2000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(2000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
       # Score should have changed
       |> assert_has(css("[role='progressbar'][aria-valuenow]"), timeout: @default_timeout)
     end
@@ -762,7 +762,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
   """
   defp wait_for_chat_response(session, timeout \\ @chat_response_timeout) do
     # Wait for loading to disappear
-    # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+    # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
     # Check for response or error message
     assert_has(session, css(".chat-message"), timeout: timeout)

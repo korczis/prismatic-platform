@@ -23,21 +23,20 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
 
   use ExUnit.Case, async: false
 
-  alias PrismaticClaude.SessionContext.{
-    Compressor,
-    IRGenerator,
-    PVMCompiler,
-    QueryEngine,
-    ReplayEngine,
-    PatternDetector,
-    KnowledgeGraph,
-    Storage,
-    PVMStorage,
-    CompressionPipeline
-  }
+  alias PrismaticClaude.SessionContext.CompressionPipeline
+  alias PrismaticClaude.SessionContext.Compressor
+  alias PrismaticClaude.SessionContext.IRGenerator
+  alias PrismaticClaude.SessionContext.KnowledgeGraph
+  alias PrismaticClaude.SessionContext.PatternDetector
+  alias PrismaticClaude.SessionContext.PVMCompiler
+  alias PrismaticClaude.SessionContext.PVMStorage
+  alias PrismaticClaude.SessionContext.QueryEngine
+  alias PrismaticClaude.SessionContext.ReplayEngine
+  alias PrismaticClaude.SessionContext.Storage
 
   @moduletag :integration
-  @moduletag timeout: 120_000  # 2 minutes for integration tests
+  # 2 minutes for integration tests
+  @moduletag timeout: 120_000
 
   # ============================================================================
   # Setup
@@ -78,7 +77,8 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
 
       # Verify compression ratio
       compression_ratio = byte_size(summary) / byte_size(markdown)
-      assert compression_ratio < 0.3  # At least 70% compression
+      # At least 70% compression
+      assert compression_ratio < 0.3
 
       # Step 3: Generate IR from markdown
       {:ok, ir} = IRGenerator.generate_from_markdown(markdown)
@@ -110,7 +110,7 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       assert is_binary(replay_id)
 
       # Wait for replay to complete
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Verify replay state
       {:ok, state} = ReplayEngine.get_replay_state(replay_id)
@@ -122,7 +122,8 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       large_session = create_large_session(test_dir)
 
       {:ok, markdown} = File.read(large_session.path)
-      assert byte_size(markdown) > 50_000  # At least 50KB
+      # At least 50KB
+      assert byte_size(markdown) > 50_000
 
       # Compress
       start_time = System.monotonic_time(:millisecond)
@@ -141,7 +142,8 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       assert ir_time < 10_000
 
       # Verify IR is well-formed
-      assert length(ir.nodes) > 50  # Large session should have many nodes
+      # Large session should have many nodes
+      assert length(ir.nodes) > 50
       assert length(ir.edges) > 50
 
       # Compile to PVM
@@ -176,7 +178,7 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
 
       # Verify data integrity at each level
       assert String.contains?(summary, session_data.session_id)
-      assert Enum.any?(summary |> String.split("\n"), &String.contains?(&1, "test.ex"))
+      assert summary |> String.split("\n") |> Enum.any?(&String.contains?(&1, "test.ex"))
 
       # IR should contain all actions
       action_nodes = Enum.filter(ir.nodes, fn node -> node.type == :action end)
@@ -211,9 +213,10 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       :ok = Storage.store_ir(s3.id, ir)
 
       # Query should find all sessions regardless of compression level
-      {:ok, results} = QueryEngine.query(%{
-        tags: ["testing"]
-      })
+      {:ok, results} =
+        QueryEngine.query(%{
+          tags: ["testing"]
+        })
 
       # Should find all three sessions
       session_ids = Enum.map(results, & &1.session_id)
@@ -252,10 +255,11 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       create_sessions_with_patterns(sessions)
 
       # Detect patterns
-      {:ok, patterns} = PatternDetector.detect_patterns(
-        pattern_type: :workflow,
-        min_frequency: 2
-      )
+      {:ok, patterns} =
+        PatternDetector.detect_patterns(
+          pattern_type: :workflow,
+          min_frequency: 2
+        )
 
       # Should find common patterns
       assert length(patterns) > 0
@@ -303,9 +307,10 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
     end
 
     test "handles missing files in query" do
-      {:ok, results} = QueryEngine.query(%{
-        files_modified: ["nonexistent/file.ex"]
-      })
+      {:ok, results} =
+        QueryEngine.query(%{
+          files_modified: ["nonexistent/file.ex"]
+        })
 
       # Should return empty results, not error
       assert results == []
@@ -324,7 +329,8 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
 
       # Knowledge graph should handle circular refs
       # (implementation should detect and handle cycles)
-      assert true  # Placeholder - actual implementation would test cycle handling
+      # Placeholder - actual implementation would test cycle handling
+      assert true
     end
   end
 
@@ -335,20 +341,21 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
   describe "Concurrent Operations" do
     test "multiple compressions can run concurrently", %{sessions: sessions} do
       # Spawn multiple compression tasks
-      tasks = Enum.map(Enum.take(sessions, 5), fn session ->
-        Task.async(fn ->
-          {:ok, markdown} = File.read(session.path)
-          Compressor.compress(markdown)
+      tasks =
+        Enum.map(Enum.take(sessions, 5), fn session ->
+          Task.async(fn ->
+            {:ok, markdown} = File.read(session.path)
+            Compressor.compress(markdown)
+          end)
         end)
-      end)
 
       # Wait for all to complete
       results = Task.await_many(tasks, 30_000)
 
       # All should succeed
       assert Enum.all?(results, fn result ->
-        match?({:ok, _}, result)
-      end)
+               match?({:ok, _}, result)
+             end)
     end
 
     test "concurrent query operations work correctly", %{sessions: sessions} do
@@ -360,25 +367,27 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       end)
 
       # Spawn concurrent queries
-      tasks = for _ <- 1..10 do
-        Task.async(fn ->
-          QueryEngine.query(%{tags: ["testing"]})
-        end)
-      end
+      tasks =
+        for _ <- 1..10 do
+          Task.async(fn ->
+            QueryEngine.query(%{tags: ["testing"]})
+          end)
+        end
 
       # Wait for all to complete
       results = Task.await_many(tasks, 30_000)
 
       # All should succeed with same results
       assert Enum.all?(results, fn result ->
-        match?({:ok, _}, result)
-      end)
+               match?({:ok, _}, result)
+             end)
 
       # Results should be consistent
       first_result = elem(hd(results), 1)
+
       assert Enum.all?(results, fn {:ok, result} ->
-        length(result) == length(first_result)
-      end)
+               length(result) == length(first_result)
+             end)
     end
 
     test "concurrent replay operations work correctly" do
@@ -393,19 +402,20 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       PVMStorage.store(session_id, pvm)
 
       # Spawn multiple replay tasks
-      tasks = for _ <- 1..5 do
-        Task.async(fn ->
-          ReplayEngine.replay(session_id, mode: :fast_forward)
-        end)
-      end
+      tasks =
+        for _ <- 1..5 do
+          Task.async(fn ->
+            ReplayEngine.replay(session_id, mode: :fast_forward)
+          end)
+        end
 
       # Wait for all to complete
       results = Task.await_many(tasks, 30_000)
 
       # All should succeed with unique replay IDs
       assert Enum.all?(results, fn result ->
-        match?({:ok, _}, result)
-      end)
+               match?({:ok, _}, result)
+             end)
 
       replay_ids = Enum.map(results, fn {:ok, id} -> id end)
       assert length(Enum.uniq(replay_ids)) == length(replay_ids)
@@ -420,27 +430,31 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
     @tag :performance
     test "compression performance meets requirements" do
       # Create sessions of various sizes
-      sizes = [1_000, 5_000, 10_000, 50_000]  # bytes
+      # bytes
+      sizes = [1_000, 5_000, 10_000, 50_000]
 
-      results = Enum.map(sizes, fn size ->
-        markdown = create_session_of_size(size)
+      results =
+        Enum.map(sizes, fn size ->
+          markdown = create_session_of_size(size)
 
-        start_time = System.monotonic_time(:microsecond)
-        {:ok, _summary} = Compressor.compress(markdown)
-        duration = System.monotonic_time(:microsecond) - start_time
+          start_time = System.monotonic_time(:microsecond)
+          {:ok, _summary} = Compressor.compress(markdown)
+          duration = System.monotonic_time(:microsecond) - start_time
 
-        %{size: size, duration_us: duration}
-      end)
+          %{size: size, duration_us: duration}
+        end)
 
       # Log performance
       IO.puts("\n=== Compression Performance ===")
+
       Enum.each(results, fn result ->
         IO.puts("#{result.size} bytes: #{result.duration_us / 1000}ms")
       end)
 
       # Verify performance (should be < 100ms for 50KB)
       largest = Enum.max_by(results, & &1.size)
-      assert largest.duration_us < 100_000  # 100ms
+      # 100ms
+      assert largest.duration_us < 100_000
     end
 
     @tag :performance
@@ -452,31 +466,35 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
         %{nodes: 100, edges: 150}
       ]
 
-      results = Enum.map(complexities, fn complexity ->
-        markdown = create_session_with_complexity(complexity)
+      results =
+        Enum.map(complexities, fn complexity ->
+          markdown = create_session_with_complexity(complexity)
 
-        start_time = System.monotonic_time(:microsecond)
-        {:ok, _ir} = IRGenerator.generate_from_markdown(markdown)
-        duration = System.monotonic_time(:microsecond) - start_time
+          start_time = System.monotonic_time(:microsecond)
+          {:ok, _ir} = IRGenerator.generate_from_markdown(markdown)
+          duration = System.monotonic_time(:microsecond) - start_time
 
-        %{complexity: complexity, duration_us: duration}
-      end)
+          %{complexity: complexity, duration_us: duration}
+        end)
 
       # Log performance
       IO.puts("\n=== IR Generation Performance ===")
+
       Enum.each(results, fn result ->
         IO.puts("#{result.complexity.nodes} nodes: #{result.duration_us / 1000}ms")
       end)
 
       # Verify performance (should be < 500ms for 100 nodes)
       largest = Enum.max_by(results, fn r -> r.complexity.nodes end)
-      assert largest.duration_us < 500_000  # 500ms
+      # 500ms
+      assert largest.duration_us < 500_000
     end
 
     @tag :performance
     test "query performance meets requirements" do
       # Create test dataset
-      _sessions = create_test_dataset(100)  # 100 sessions
+      # 100 sessions
+      _sessions = create_test_dataset(100)
 
       # Test different query types
       queries = [
@@ -486,16 +504,18 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
         %{type: "full_text", query: %{search: "integration"}}
       ]
 
-      results = Enum.map(queries, fn q ->
-        start_time = System.monotonic_time(:microsecond)
-        {:ok, _results} = QueryEngine.query(q.query)
-        duration = System.monotonic_time(:microsecond) - start_time
+      results =
+        Enum.map(queries, fn q ->
+          start_time = System.monotonic_time(:microsecond)
+          {:ok, _results} = QueryEngine.query(q.query)
+          duration = System.monotonic_time(:microsecond) - start_time
 
-        %{type: q.type, duration_us: duration}
-      end)
+          %{type: q.type, duration_us: duration}
+        end)
 
       # Log performance
       IO.puts("\n=== Query Performance (100 sessions) ===")
+
       Enum.each(results, fn result ->
         IO.puts("#{result.type}: #{result.duration_us / 1000}ms")
       end)
@@ -673,13 +693,13 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
     # #{data.session_id}
 
     ## Actions
-    #{Enum.map(data.actions, fn a -> "- #{a}" end) |> Enum.join("\n")}
+    #{Enum.map_join(data.actions, "\n", fn a -> "- #{a}" end)}
 
     ## Files Modified
-    #{Enum.map(data.files_modified, fn f -> "- #{f}" end) |> Enum.join("\n")}
+    #{Enum.map_join(data.files_modified, "\n", fn f -> "- #{f}" end)}
 
     ## Decisions
-    #{Enum.map(data.decisions, fn d -> "- #{d.description}" end) |> Enum.join("\n")}
+    #{Enum.map_join(data.decisions, "\n", fn d -> "- #{d.description}" end)}
     """
   end
 
@@ -690,7 +710,8 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
 
   defp create_session_of_size(size) do
     # Create markdown of approximately size bytes
-    content = String.duplicate("x", size - 100)  # Account for headers
+    # Account for headers
+    content = String.duplicate("x", size - 100)
 
     """
     # Test Session
@@ -720,7 +741,8 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
   end
 
   defp get_compressed_path(original_path) do
-    String.replace(original_path, ".md", ".summary.md")
+    original_path
+    |> String.replace(".md", ".summary.md")
     |> String.replace("test-session-context", "test-session-context/compressed")
   end
 end

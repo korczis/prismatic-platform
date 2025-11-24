@@ -8,8 +8,13 @@ defmodule Prismatic.Blackboard.LoadTest do
 
   use ExUnit.Case, async: false
 
-  alias Prismatic.Blackboard.{Store, Runtime, Agenda}
-  alias Prismatic.Blackboard.Types.{Frame, Activation}
+  alias Prismatic.Blackboard.Agenda
+  alias Prismatic.Blackboard.Runtime
+  alias Prismatic.Blackboard.Store
+  alias Prismatic.Blackboard.Types.Activation
+  alias Prismatic.Blackboard.Types.Frame
+  alias Prismatic.Blackboard.Types.Meta
+  alias Prismatic.Blackboard.Types.Provenance
 
   @moduletag :load_test
   @moduletag :stress_test
@@ -17,7 +22,8 @@ defmodule Prismatic.Blackboard.LoadTest do
   # Load test configuration
   @stress_load 50_000
   @max_concurrent_processes 50
-  @stress_timeout_ms 300_000  # 5 minutes
+  # 5 minutes
+  @stress_timeout_ms 300_000
   @memory_pressure_frames 100_000
 
   setup_all do
@@ -31,16 +37,18 @@ defmodule Prismatic.Blackboard.LoadTest do
     clean_all_data()
 
     # High-capacity runtime for load testing
-    {:ok, runtime_pid} = Runtime.start_link([
-      max_workers: 16,
-      timeout_ms: 30_000,
-      max_queue_size: 1000
-    ])
+    {:ok, runtime_pid} =
+      Runtime.start_link(
+        max_workers: 16,
+        timeout_ms: 30_000,
+        max_queue_size: 1000
+      )
 
-    {:ok, agenda_pid} = Agenda.start_link([
-      max_activations_per_cycle: 200,
-      fairness_rotation: true
-    ])
+    {:ok, agenda_pid} =
+      Agenda.start_link(
+        max_activations_per_cycle: 200,
+        fairness_rotation: true
+      )
 
     register_load_test_knowledge_sources()
 
@@ -65,23 +73,31 @@ defmodule Prismatic.Blackboard.LoadTest do
       batch_size = 5_000
       total_batches = div(@stress_load, batch_size)
 
-      {total_duration, batch_results} = :timer.tc(fn ->
-        for batch_num <- 1..total_batches do
-          IO.puts("Processing batch #{batch_num}/#{total_batches}...")
+      {total_duration, batch_results} =
+        :timer.tc(
+          fn ->
+            for batch_num <- 1..total_batches do
+              IO.puts("Processing batch #{batch_num}/#{total_batches}...")
 
-          {batch_duration, :ok} = :timer.tc(fn ->
-            batch_frames = generate_load_test_frames(batch_size, "stress-batch-#{batch_num}")
-            Enum.each(batch_frames, &Store.put_frame/1)
-          end, :millisecond)
+              {batch_duration, :ok} =
+                :timer.tc(
+                  fn ->
+                    batch_frames = generate_load_test_frames(batch_size, "stress-batch-#{batch_num}")
+                    Enum.each(batch_frames, &Store.put_frame/1)
+                  end,
+                  :millisecond
+                )
 
-          # Verify a sample of frames were stored correctly
-          sample_frame = List.first(batch_frames)
-          {:ok, retrieved} = Store.get_frame(sample_frame.id)
-          assert retrieved.id == sample_frame.id
+              # Verify a sample of frames were stored correctly
+              sample_frame = List.first(batch_frames)
+              {:ok, retrieved} = Store.get_frame(sample_frame.id)
+              assert retrieved.id == sample_frame.id
 
-          %{batch: batch_num, duration_ms: batch_duration, frames: batch_size}
-        end
-      end, :millisecond)
+              %{batch: batch_num, duration_ms: batch_duration, frames: batch_size}
+            end
+          end,
+          :millisecond
+        )
 
       send(monitor_pid, :stop)
 
@@ -96,8 +112,10 @@ defmodule Prismatic.Blackboard.LoadTest do
       IO.puts("Average batch duration: #{Float.round(avg_batch_duration, 2)}ms")
 
       # Verify system survived the stress test
-      assert total_throughput > 100  # Minimum acceptable throughput
-      assert avg_batch_duration < 60_000  # Max 1 minute per batch
+      # Minimum acceptable throughput
+      assert total_throughput > 100
+      # Max 1 minute per batch
+      assert avg_batch_duration < 60_000
 
       # Verify data integrity with random sampling
       verify_data_integrity_sample(1000, "stress-batch")
@@ -113,57 +131,79 @@ defmodule Prismatic.Blackboard.LoadTest do
 
       monitor_pid = spawn_link(fn -> monitor_system_resources("concurrent_storm") end)
 
-      {total_duration, process_results} = :timer.tc(fn ->
-        # Launch all processes simultaneously
-        tasks = for process_id <- 1..@max_concurrent_processes do
-          Task.async(fn ->
-            process_frames = generate_load_test_frames(frames_per_process, "storm-proc-#{process_id}")
+      {total_duration, process_results} =
+        :timer.tc(
+          fn ->
+            # Launch all processes simultaneously
+            tasks =
+              for process_id <- 1..@max_concurrent_processes do
+                Task.async(fn ->
+                  process_frames = generate_load_test_frames(frames_per_process, "storm-proc-#{process_id}")
 
-            # Each process does: store, retrieve, update, delete operations
-            {store_time, :ok} = :timer.tc(fn ->
-              Enum.each(process_frames, &Store.put_frame/1)
-            end, :millisecond)
+                  # Each process does: store, retrieve, update, delete operations
+                  {store_time, :ok} =
+                    :timer.tc(
+                      fn ->
+                        Enum.each(process_frames, &Store.put_frame/1)
+                      end,
+                      :millisecond
+                    )
 
-            {retrieve_time, retrieved_frames} = :timer.tc(fn ->
-              Enum.map(process_frames, fn frame ->
-                {:ok, retrieved} = Store.get_frame(frame.id)
-                retrieved
-              end)
-            end, :millisecond)
+                  {retrieve_time, retrieved_frames} =
+                    :timer.tc(
+                      fn ->
+                        Enum.map(process_frames, fn frame ->
+                          {:ok, retrieved} = Store.get_frame(frame.id)
+                          retrieved
+                        end)
+                      end,
+                      :millisecond
+                    )
 
-            {update_time, :ok} = :timer.tc(fn ->
-              Enum.each(retrieved_frames, fn frame ->
-                updated_frame = %{frame | slots: Map.put(frame.slots, "updated", true)}
-                Store.update_frame(frame.id, updated_frame)
-              end)
-            end, :millisecond)
+                  {update_time, :ok} =
+                    :timer.tc(
+                      fn ->
+                        Enum.each(retrieved_frames, fn frame ->
+                          updated_frame = %{frame | slots: Map.put(frame.slots, "updated", true)}
+                          Store.update_frame(frame.id, updated_frame)
+                        end)
+                      end,
+                      :millisecond
+                    )
 
-            {delete_time, :ok} = :timer.tc(fn ->
-              Enum.each(process_frames, fn frame ->
-                Store.delete_frame(frame.id)
-              end)
-            end, :millisecond)
+                  {delete_time, :ok} =
+                    :timer.tc(
+                      fn ->
+                        Enum.each(process_frames, fn frame ->
+                          Store.delete_frame(frame.id)
+                        end)
+                      end,
+                      :millisecond
+                    )
 
-            %{
-              process_id: process_id,
-              frames_processed: frames_per_process,
-              store_time_ms: store_time,
-              retrieve_time_ms: retrieve_time,
-              update_time_ms: update_time,
-              delete_time_ms: delete_time,
-              total_time_ms: store_time + retrieve_time + update_time + delete_time
-            }
-          end)
-        end
+                  %{
+                    process_id: process_id,
+                    frames_processed: frames_per_process,
+                    store_time_ms: store_time,
+                    retrieve_time_ms: retrieve_time,
+                    update_time_ms: update_time,
+                    delete_time_ms: delete_time,
+                    total_time_ms: store_time + retrieve_time + update_time + delete_time
+                  }
+                end)
+              end
 
-        Task.await_many(tasks, @stress_timeout_ms)
-      end, :millisecond)
+            Task.await_many(tasks, @stress_timeout_ms)
+          end,
+          :millisecond
+        )
 
       send(monitor_pid, :stop)
 
       # Analyze results
       successful_processes = length(process_results)
-      total_operations = successful_processes * frames_per_process * 4  # 4 ops per frame
+      # 4 ops per frame
+      total_operations = successful_processes * frames_per_process * 4
       overall_throughput = total_operations / (total_duration / 1000)
 
       avg_store_time = Enum.sum(Enum.map(process_results, & &1.store_time_ms)) / successful_processes
@@ -183,10 +223,14 @@ defmodule Prismatic.Blackboard.LoadTest do
       IO.puts("Avg delete time: #{Float.round(avg_delete_time, 2)}ms")
 
       # Verify system stability under extreme concurrency
-      assert successful_processes == @max_concurrent_processes  # All processes should complete
-      assert overall_throughput > 500  # Minimum acceptable concurrent throughput
-      assert avg_store_time < 30_000   # Store operations should complete reasonably
-      assert avg_retrieve_time < 10_000  # Retrieve should be faster
+      # All processes should complete
+      assert successful_processes == @max_concurrent_processes
+      # Minimum acceptable concurrent throughput
+      assert overall_throughput > 500
+      # Store operations should complete reasonably
+      assert avg_store_time < 30_000
+      # Retrieve should be faster
+      assert avg_retrieve_time < 10_000
     end
 
     @tag :slow
@@ -200,24 +244,29 @@ defmodule Prismatic.Blackboard.LoadTest do
       monitor_pid = spawn_link(fn -> monitor_system_resources("memory_pressure") end)
 
       # Create frames with large payloads to pressure memory
-      {creation_duration, large_frames} = :timer.tc(fn ->
-        for i <- 1..@memory_pressure_frames do
-          %Frame{
-            id: "memory-pressure-#{i}",
-            type: :large_payload,
-            level: :raw,
-            slots: %{
-              "large_data" => String.duplicate("x", 50_000),  # 50KB per frame
-              "index" => i,
-              "nested_structure" => generate_large_nested_structure(100),
-              "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
-            },
-            tags: [:memory_pressure, :large_payload],
-            meta: Prismatic.Blackboard.Types.Meta.new("memory_pressure_test"),
-            provenance: Prismatic.Blackboard.Types.Provenance.new()
-          }
-        end
-      end, :millisecond)
+      {creation_duration, large_frames} =
+        :timer.tc(
+          fn ->
+            for i <- 1..@memory_pressure_frames do
+              %Frame{
+                id: "memory-pressure-#{i}",
+                type: :large_payload,
+                level: :raw,
+                slots: %{
+                  # 50KB per frame
+                  "large_data" => String.duplicate("x", 50_000),
+                  "index" => i,
+                  "nested_structure" => generate_large_nested_structure(100),
+                  "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
+                },
+                tags: [:memory_pressure, :large_payload],
+                meta: Meta.new("memory_pressure_test"),
+                provenance: Provenance.new()
+              }
+            end
+          end,
+          :millisecond
+        )
 
       after_creation_memory = :erlang.memory(:total)
       memory_samples = [{1, after_creation_memory} | memory_samples]
@@ -226,29 +275,39 @@ defmodule Prismatic.Blackboard.LoadTest do
       batch_size = 1_000
       batches = Enum.chunk_every(large_frames, batch_size)
 
-      {storage_duration, :ok} = :timer.tc(fn ->
-        Enum.with_index(batches, 1)
-        |> Enum.each(fn {batch, batch_num} ->
-          Enum.each(batch, &Store.put_frame/1)
+      {storage_duration, :ok} =
+        :timer.tc(
+          fn ->
+            batches
+            |> Enum.with_index(1)
+            |> Enum.each(fn {batch, batch_num} ->
+              Enum.each(batch, &Store.put_frame/1)
 
-          # Force GC every few batches
-          if rem(batch_num, 5) == 0 do
-            :erlang.garbage_collect()
-            current_memory = :erlang.memory(:total)
-            memory_samples = [{batch_num + 1, current_memory} | memory_samples]
-            IO.puts("Batch #{batch_num}: Memory = #{format_bytes(current_memory)}")
-          end
-        end)
-      end, :millisecond)
+              # Force GC every few batches
+              if rem(batch_num, 5) == 0 do
+                :erlang.garbage_collect()
+                current_memory = :erlang.memory(:total)
+                memory_samples = [{batch_num + 1, current_memory} | memory_samples]
+                IO.puts("Batch #{batch_num}: Memory = #{format_bytes(current_memory)}")
+              end
+            end)
+          end,
+          :millisecond
+        )
 
       after_storage_memory = :erlang.memory(:total)
       memory_samples = [{99, after_storage_memory} | memory_samples]
 
       # Test retrieval under memory pressure
       sample_ids = large_frames |> Enum.take(1000) |> Enum.map(& &1.id)
-      {retrieval_duration, retrieved_frames} = :timer.tc(fn ->
-        Enum.map(sample_ids, &Store.get_frame/1)
-      end, :millisecond)
+
+      {retrieval_duration, retrieved_frames} =
+        :timer.tc(
+          fn ->
+            Enum.map(sample_ids, &Store.get_frame/1)
+          end,
+          :millisecond
+        )
 
       after_retrieval_memory = :erlang.memory(:total)
       memory_samples = [{100, after_retrieval_memory} | memory_samples]
@@ -256,20 +315,27 @@ defmodule Prismatic.Blackboard.LoadTest do
       send(monitor_pid, :stop)
 
       # Clean up and measure memory release
-      {cleanup_duration, :ok} = :timer.tc(fn ->
-        Enum.each(large_frames, fn frame ->
-          Store.delete_frame(frame.id)
-        end)
-        :erlang.garbage_collect()
-        # Removed: Process.sleep(1000) - ARCHER SUPREME elimination  # Allow cleanup to complete
-      end, :millisecond)
+      {cleanup_duration, :ok} =
+        :timer.tc(
+          fn ->
+            Enum.each(large_frames, fn frame ->
+              Store.delete_frame(frame.id)
+            end)
+
+            :erlang.garbage_collect()
+
+            # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Allow cleanup to complete
+          end,
+          :millisecond
+        )
 
       final_memory = :erlang.memory(:total)
 
       # Analyze memory usage patterns
       memory_growth = after_storage_memory - initial_memory
       peak_memory = memory_samples |> Enum.map(&elem(&1, 1)) |> Enum.max()
-      memory_efficiency = (@memory_pressure_frames * 60_000) / memory_growth  # Expected vs actual
+      # Expected vs actual
+      memory_efficiency = @memory_pressure_frames * 60_000 / memory_growth
 
       successful_retrievals = Enum.count(retrieved_frames, &match?({:ok, _}, &1))
 
@@ -287,9 +353,12 @@ defmodule Prismatic.Blackboard.LoadTest do
       IO.puts("Successful retrievals: #{successful_retrievals}/#{length(sample_ids)}")
 
       # Verify system handled memory pressure appropriately
-      assert memory_growth < 8_000_000_000  # Less than 8GB growth
-      assert successful_retrievals >= length(sample_ids) * 0.95  # 95% retrieval success
-      assert final_memory < initial_memory + 100_000_000  # Cleanup should free most memory
+      # Less than 8GB growth
+      assert memory_growth < 8_000_000_000
+      # 95% retrieval success
+      assert successful_retrievals >= length(sample_ids) * 0.95
+      # Cleanup should free most memory
+      assert final_memory < initial_memory + 100_000_000
     end
   end
 
@@ -305,39 +374,50 @@ defmodule Prismatic.Blackboard.LoadTest do
       Enum.each(frames, &Store.put_frame/1)
 
       # Create activations with mixed KS types
-      activations = Enum.map(frames, fn frame ->
-        ks_id = Enum.random([:load_test_fast_ks, :load_test_medium_ks, :load_test_slow_ks])
-        %Activation{
-          id: "massive-activation-#{frame.id}",
-          ks_id: ks_id,
-          frame_id: frame.id,
-          salience: :rand.uniform(),
-          status: :pending,
-          created_at: DateTime.utc_now()
-        }
-      end)
+      activations =
+        Enum.map(frames, fn frame ->
+          ks_id = Enum.random([:load_test_fast_ks, :load_test_medium_ks, :load_test_slow_ks])
+
+          %Activation{
+            id: "massive-activation-#{frame.id}",
+            ks_id: ks_id,
+            frame_id: frame.id,
+            salience: :rand.uniform(),
+            status: :pending,
+            created_at: DateTime.utc_now()
+          }
+        end)
 
       monitor_pid = spawn_link(fn -> monitor_system_resources("massive_activation") end)
 
       # Submit all activations to agenda
-      {submission_duration, :ok} = :timer.tc(fn ->
-        Enum.each(activations, &Agenda.add_activation(agenda, &1))
-      end, :millisecond)
+      {submission_duration, :ok} =
+        :timer.tc(
+          fn ->
+            Enum.each(activations, &Agenda.add_activation(agenda, &1))
+          end,
+          :millisecond
+        )
 
       # Process activations in parallel
-      {processing_duration, execution_results} = :timer.tc(fn ->
-        # Launch multiple processors to handle the load
-        processor_count = 8
-        activations_per_processor = div(activation_count, processor_count)
+      {processing_duration, execution_results} =
+        :timer.tc(
+          fn ->
+            # Launch multiple processors to handle the load
+            processor_count = 8
+            activations_per_processor = div(activation_count, processor_count)
 
-        tasks = for proc_id <- 1..processor_count do
-          Task.async(fn ->
-            process_activations_batch(runtime, agenda, activations_per_processor, proc_id)
-          end)
-        end
+            tasks =
+              for proc_id <- 1..processor_count do
+                Task.async(fn ->
+                  process_activations_batch(runtime, agenda, activations_per_processor, proc_id)
+                end)
+              end
 
-        Task.await_many(tasks, @stress_timeout_ms)
-      end, :millisecond)
+            Task.await_many(tasks, @stress_timeout_ms)
+          end,
+          :millisecond
+        )
 
       send(monitor_pid, :stop)
 
@@ -361,15 +441,20 @@ defmodule Prismatic.Blackboard.LoadTest do
       IO.puts("Overall throughput: #{Float.round(overall_throughput, 2)} activations/sec")
 
       # Verify load handling
-      assert successful_executions >= activation_count * 0.80  # 80% success rate under load
-      assert overall_throughput > 20  # Minimum throughput under massive load
-      assert timeout_executions < activation_count * 0.05  # Less than 5% timeouts
+      # 80% success rate under load
+      assert successful_executions >= activation_count * 0.80
+      # Minimum throughput under massive load
+      assert overall_throughput > 20
+      # Less than 5% timeouts
+      assert timeout_executions < activation_count * 0.05
     end
 
     @tag :slow
     test "worker pool exhaustion and recovery", %{runtime: runtime} do
-      worker_count = 16  # From runtime configuration
-      overload_factor = 10  # 10x more work than workers
+      # From runtime configuration
+      worker_count = 16
+      # 10x more work than workers
+      overload_factor = 10
       work_items = worker_count * overload_factor
 
       IO.puts("Testing worker pool exhaustion with #{work_items} concurrent slow tasks...")
@@ -379,33 +464,38 @@ defmodule Prismatic.Blackboard.LoadTest do
       Enum.each(frames, &Store.put_frame/1)
 
       # Create activations that will exhaust the worker pool
-      slow_activations = Enum.map(frames, fn frame ->
-        %Activation{
-          id: "pool-exhaustion-#{frame.id}",
-          ks_id: :load_test_very_slow_ks,  # Very slow KS
-          frame_id: frame.id,
-          salience: 0.5,
-          status: :pending,
-          created_at: DateTime.utc_now()
-        }
-      end)
+      slow_activations =
+        Enum.map(frames, fn frame ->
+          %Activation{
+            id: "pool-exhaustion-#{frame.id}",
+            # Very slow KS
+            ks_id: :load_test_very_slow_ks,
+            frame_id: frame.id,
+            salience: 0.5,
+            status: :pending,
+            created_at: DateTime.utc_now()
+          }
+        end)
 
       # Monitor worker pool status during test
-      pool_monitor = spawn_link(fn ->
-        monitor_worker_pool_status(runtime, "pool_exhaustion_test")
-      end)
+      pool_monitor =
+        spawn_link(fn ->
+          monitor_worker_pool_status(runtime, "pool_exhaustion_test")
+        end)
 
       # Submit all work simultaneously to exhaust pool
       start_time = System.monotonic_time(:millisecond)
-      tasks = Enum.map(slow_activations, fn activation ->
-        Task.async(fn ->
-          frame = Enum.find(frames, &(&1.id == activation.frame_id))
-          Runtime.execute_activation(runtime, activation, frame)
+
+      tasks =
+        Enum.map(slow_activations, fn activation ->
+          Task.async(fn ->
+            frame = Enum.find(frames, &(&1.id == activation.frame_id))
+            Runtime.execute_activation(runtime, activation, frame)
+          end)
         end)
-      end)
 
       # Wait for some tasks to complete, then check pool recovery
-      # Removed: Process.sleep(5000) - ARCHER SUPREME elimination  # Let some tasks start
+      # Removed: # Removed: Process.sleep(5000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Let some tasks start
 
       # Check that pool is fully utilized
       pool_status = Runtime.get_worker_status(runtime)
@@ -418,9 +508,13 @@ defmodule Prismatic.Blackboard.LoadTest do
       Enum.each(tasks_to_cancel, &Task.shutdown(&1, :brutal_kill))
 
       # Wait for remaining tasks and measure recovery
-      {completion_time, completed_results} = :timer.tc(fn ->
-        Task.await_many(tasks_to_complete, @stress_timeout_ms)
-      end, :millisecond)
+      {completion_time, completed_results} =
+        :timer.tc(
+          fn ->
+            Task.await_many(tasks_to_complete, @stress_timeout_ms)
+          end,
+          :millisecond
+        )
 
       end_time = System.monotonic_time(:millisecond)
       total_time = end_time - start_time
@@ -443,7 +537,8 @@ defmodule Prismatic.Blackboard.LoadTest do
 
       # Verify pool recovered properly
       assert final_status.available_workers == final_status.max_workers
-      assert successful_completions >= length(tasks_to_complete) * 0.70  # 70% success after cancellations
+      # 70% success after cancellations
+      assert successful_completions >= length(tasks_to_complete) * 0.70
     end
   end
 
@@ -465,17 +560,19 @@ defmodule Prismatic.Blackboard.LoadTest do
       stress_frames = generate_load_test_frames(5000, "stress-failure")
 
       # Rapidly insert frames to stress the system
-      stress_tasks = for i <- 1..10 do
-        Task.async(fn ->
-          batch = Enum.slice(stress_frames, (i - 1) * 500, 500)
-          try do
-            Enum.each(batch, &Store.put_frame/1)
-            :ok
-          rescue
-            e -> {:error, e}
-          end
-        end)
-      end
+      stress_tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            batch = Enum.slice(stress_frames, (i - 1) * 500, 500)
+
+            try do
+              Enum.each(batch, &Store.put_frame/1)
+              :ok
+            rescue
+              e -> {:error, e}
+            end
+          end)
+        end
 
       stress_results = Task.await_many(stress_tasks, 30_000)
       successful_stress_ops = Enum.count(stress_results, &(&1 == :ok))
@@ -488,14 +585,19 @@ defmodule Prismatic.Blackboard.LoadTest do
 
       # Test new operations work after stress
       recovery_frames = generate_load_test_frames(100, "recovery-test")
-      {recovery_time, recovery_result} = :timer.tc(fn ->
-        try do
-          Enum.each(recovery_frames, &Store.put_frame/1)
-          :ok
-        rescue
-          e -> {:error, e}
-        end
-      end, :millisecond)
+
+      {recovery_time, recovery_result} =
+        :timer.tc(
+          fn ->
+            try do
+              Enum.each(recovery_frames, &Store.put_frame/1)
+              :ok
+            rescue
+              e -> {:error, e}
+            end
+          end,
+          :millisecond
+        )
 
       IO.puts("\n=== Storage Failure Recovery Results ===")
       IO.puts("Original data recovered: #{recovered_count}/#{length(sample_ids)}")
@@ -503,9 +605,12 @@ defmodule Prismatic.Blackboard.LoadTest do
       IO.puts("Recovery result: #{inspect(recovery_result)}")
 
       # Verify system recovered properly
-      assert recovered_count >= length(sample_ids) * 0.95  # 95% of original data recovered
-      assert recovery_result == :ok  # New operations should work
-      assert recovery_time < 10_000  # Recovery should be fast
+      # 95% of original data recovered
+      assert recovered_count >= length(sample_ids) * 0.95
+      # New operations should work
+      assert recovery_result == :ok
+      # Recovery should be fast
+      assert recovery_time < 10_000
     end
 
     test "agenda system overload handling", %{agenda: agenda} do
@@ -513,42 +618,53 @@ defmodule Prismatic.Blackboard.LoadTest do
       IO.puts("Testing agenda overload with #{overload_count} activations...")
 
       # Generate massive number of activations
-      overload_activations = for i <- 1..overload_count do
-        %Activation{
-          id: "overload-#{i}",
-          ks_id: Enum.random([:ks_a, :ks_b, :ks_c, :ks_d, :ks_e]),
-          frame_id: "frame-#{i}",
-          salience: :rand.uniform(),
-          status: :pending,
-          created_at: DateTime.utc_now()
-        }
-      end
+      overload_activations =
+        for i <- 1..overload_count do
+          %Activation{
+            id: "overload-#{i}",
+            ks_id: Enum.random([:ks_a, :ks_b, :ks_c, :ks_d, :ks_e]),
+            frame_id: "frame-#{i}",
+            salience: :rand.uniform(),
+            status: :pending,
+            created_at: DateTime.utc_now()
+          }
+        end
 
       # Submit activations rapidly
-      {submission_time, submission_result} = :timer.tc(fn ->
-        try do
-          Enum.each(overload_activations, &Agenda.add_activation(agenda, &1))
-          :ok
-        rescue
-          e -> {:error, e}
-        end
-      end, :millisecond)
+      {submission_time, submission_result} =
+        :timer.tc(
+          fn ->
+            try do
+              Enum.each(overload_activations, &Agenda.add_activation(agenda, &1))
+              :ok
+            rescue
+              e -> {:error, e}
+            end
+          end,
+          :millisecond
+        )
 
       # Test agenda responsiveness under load
-      {response_time, scheduled_batch} = :timer.tc(fn ->
-        Agenda.get_next_activations(agenda, 100)
-      end, :millisecond)
+      {response_time, scheduled_batch} =
+        :timer.tc(
+          fn ->
+            Agenda.get_next_activations(agenda, 100)
+          end,
+          :millisecond
+        )
 
       # Test fairness under extreme load
-      fairness_batches = for _ <- 1..10 do
-        Agenda.get_next_activations(agenda, 50)
-      end
+      fairness_batches =
+        for _ <- 1..10 do
+          Agenda.get_next_activations(agenda, 50)
+        end
 
       all_scheduled = List.flatten(fairness_batches)
-      ks_distribution = all_scheduled
-                       |> Enum.group_by(& &1.ks_id)
-                       |> Enum.map(fn {ks, acts} -> {ks, length(acts)} end)
-                       |> Enum.into(%{})
+
+      ks_distribution =
+        all_scheduled
+        |> Enum.group_by(& &1.ks_id)
+        |> Map.new(fn {ks, acts} -> {ks, length(acts)} end)
 
       IO.puts("\n=== Agenda Overload Test Results ===")
       IO.puts("Activations submitted: #{overload_count}")
@@ -559,10 +675,14 @@ defmodule Prismatic.Blackboard.LoadTest do
       IO.puts("KS distribution: #{inspect(ks_distribution)}")
 
       # Verify agenda handled overload gracefully
-      assert submission_result == :ok  # Should accept all activations
-      assert response_time < 1000  # Should remain responsive
-      assert length(all_scheduled) > 0  # Should continue scheduling
-      assert map_size(ks_distribution) > 1  # Should maintain fairness
+      # Should accept all activations
+      assert submission_result == :ok
+      # Should remain responsive
+      assert response_time < 1000
+      # Should continue scheduling
+      assert length(all_scheduled) > 0
+      # Should maintain fairness
+      assert map_size(ks_distribution) > 1
     end
   end
 
@@ -577,17 +697,19 @@ defmodule Prismatic.Blackboard.LoadTest do
         slots: %{
           "index" => i,
           "load_test_data" => String.duplicate("load", 100),
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+          "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
           "random_value" => :rand.uniform(1000)
         },
-        tags: [:load_test, prefix],  # Use string instead of atom for safety
-        meta: Prismatic.Blackboard.Types.Meta.new("load_test"),
-        provenance: Prismatic.Blackboard.Types.Provenance.new()
+        # Use string instead of atom for safety
+        tags: [:load_test, prefix],
+        meta: Meta.new("load_test"),
+        provenance: Provenance.new()
       }
     end
   end
 
   defp generate_large_nested_structure(depth) when depth <= 0, do: "leaf_value"
+
   defp generate_large_nested_structure(depth) do
     %{
       "level" => depth,
@@ -597,13 +719,11 @@ defmodule Prismatic.Blackboard.LoadTest do
   end
 
   defp clean_all_data do
-    try do
-      :mnesia.clear_table(:frames)
-      :mnesia.clear_table(:activations)
-      :mnesia.clear_table(:transcripts)
-    rescue
-      _ -> :ok
-    end
+    :mnesia.clear_table(:frames)
+    :mnesia.clear_table(:activations)
+    :mnesia.clear_table(:transcripts)
+  rescue
+    _ -> :ok
   end
 
   defp register_load_test_knowledge_sources do
@@ -618,34 +738,37 @@ defmodule Prismatic.Blackboard.LoadTest do
   end
 
   defp process_batch_recursive(_runtime, _agenda, 0, _processor_id, results), do: results
+
   defp process_batch_recursive(runtime, agenda, remaining, processor_id, results) do
     case Agenda.get_next_activations(agenda, min(remaining, 20)) do
       [] ->
         # No more activations available
         results
+
       activations ->
-        batch_results = Enum.map(activations, fn activation ->
-          # Simulate frame retrieval and execution
-          frame = %Frame{
-            id: activation.frame_id,
-            type: :load_test,
-            level: :raw,
-            slots: %{"processor" => processor_id},
-            tags: [:load_test],
-            meta: Prismatic.Blackboard.Types.Meta.new("load_test"),
-            provenance: Prismatic.Blackboard.Types.Provenance.new()
-          }
+        batch_results =
+          Enum.map(activations, fn activation ->
+            # Simulate frame retrieval and execution
+            frame = %Frame{
+              id: activation.frame_id,
+              type: :load_test,
+              level: :raw,
+              slots: %{"processor" => processor_id},
+              tags: [:load_test],
+              meta: Meta.new("load_test"),
+              provenance: Provenance.new()
+            }
 
-          result = Runtime.execute_activation(runtime, activation, frame)
+            result = Runtime.execute_activation(runtime, activation, frame)
 
-          # Mark activation as completed
-          case result do
-            {:ok, _} -> Agenda.complete_activation(agenda, activation.id, result)
-            {:error, _} -> Agenda.complete_activation(agenda, activation.id, result)
-          end
+            # Mark activation as completed
+            case result do
+              {:ok, _} -> Agenda.complete_activation(agenda, activation.id, result)
+              {:error, _} -> Agenda.complete_activation(agenda, activation.id, result)
+            end
 
-          result
-        end)
+            result
+          end)
 
         new_remaining = remaining - length(activations)
         process_batch_recursive(runtime, agenda, new_remaining, processor_id, results ++ batch_results)
@@ -653,18 +776,20 @@ defmodule Prismatic.Blackboard.LoadTest do
   end
 
   defp verify_data_integrity_sample(sample_size, prefix) do
-    sample_ids = for i <- 1..sample_size do
-      batch_num = :rand.uniform(10)
-      frame_num = :rand.uniform(1000)
-      "#{prefix}-#{batch_num}-#{frame_num}"
-    end
-
-    successful_retrievals = Enum.count(sample_ids, fn id ->
-      case Store.get_frame(id) do
-        {:ok, _} -> true
-        {:error, :not_found} -> false
+    sample_ids =
+      for i <- 1..sample_size do
+        batch_num = :rand.uniform(10)
+        frame_num = :rand.uniform(1000)
+        "#{prefix}-#{batch_num}-#{frame_num}"
       end
-    end)
+
+    successful_retrievals =
+      Enum.count(sample_ids, fn id ->
+        case Store.get_frame(id) do
+          {:ok, _} -> true
+          {:error, :not_found} -> false
+        end
+      end)
 
     integrity_percentage = successful_retrievals / sample_size * 100
     IO.puts("Data integrity check: #{successful_retrievals}/#{sample_size} (#{Float.round(integrity_percentage, 2)}%)")
@@ -680,11 +805,13 @@ defmodule Prismatic.Blackboard.LoadTest do
     receive do
       :stop -> :ok
     after
-      5000 ->  # Sample every 5 seconds
+      # Sample every 5 seconds
+      5000 ->
         memory = :erlang.memory(:total)
         process_count = :erlang.system_info(:process_count)
 
-        if rem(sample_count, 6) == 0 do  # Log every 30 seconds
+        # Log every 30 seconds
+        if rem(sample_count, 6) == 0 do
           IO.puts("[#{test_name}] Memory: #{format_bytes(memory)}, Processes: #{process_count}")
         end
 
@@ -700,7 +827,8 @@ defmodule Prismatic.Blackboard.LoadTest do
     receive do
       :stop -> :ok
     after
-      2000 ->  # Sample every 2 seconds
+      # Sample every 2 seconds
+      2000 ->
         status = Runtime.get_worker_status(runtime)
         utilized = status.max_workers - status.available_workers
 
@@ -715,10 +843,12 @@ defmodule Prismatic.Blackboard.LoadTest do
     seconds = div(rem(ms, 60_000), 1000)
     "#{minutes}m #{seconds}s"
   end
+
   defp format_duration(ms) when ms >= 1000 do
     seconds = ms / 1000
     "#{Float.round(seconds, 2)}s"
   end
+
   defp format_duration(ms), do: "#{ms}ms"
 
   defp format_bytes(bytes) do
@@ -734,6 +864,7 @@ end
 # Load Test Knowledge Sources
 
 defmodule LoadTestFastKS do
+  @moduledoc false
   @behaviour Prismatic.Blackboard.KnowledgeSource
 
   def preconditions, do: ["type: :load_test_data"]
@@ -746,6 +877,7 @@ defmodule LoadTestFastKS do
 end
 
 defmodule LoadTestMediumKS do
+  @moduledoc false
   @behaviour Prismatic.Blackboard.KnowledgeSource
 
   def preconditions, do: ["type: :stress_test"]
@@ -759,6 +891,7 @@ defmodule LoadTestMediumKS do
 end
 
 defmodule LoadTestSlowKS do
+  @moduledoc false
   @behaviour Prismatic.Blackboard.KnowledgeSource
 
   def preconditions, do: ["type: :performance_data"]
@@ -772,6 +905,7 @@ defmodule LoadTestSlowKS do
 end
 
 defmodule LoadTestVerySlowKS do
+  @moduledoc false
   @behaviour Prismatic.Blackboard.KnowledgeSource
 
   def preconditions, do: ["type: :load_test_data", "type: :stress_test"]

@@ -55,6 +55,7 @@ defmodule ArcherSupreme.ProcessSleepElimination do
       case File.read(file) do
         {:ok, content} ->
           content =~ ~r/Process\.sleep|:timer\.sleep/
+
         _ ->
           false
       end
@@ -78,10 +79,11 @@ defmodule ArcherSupreme.ProcessSleepElimination do
       case File.read(file) do
         {:ok, content} ->
           # Common test patterns that can be safely removed or improved
-          updated_content = content
-          |> replace_simple_test_sleeps()
-          |> replace_waiting_patterns()
-          |> replace_timing_assertions()
+          updated_content =
+            content
+            |> replace_simple_test_sleeps()
+            |> replace_waiting_patterns()
+            |> replace_timing_assertions()
 
           File.write!(file, updated_content)
           count_eliminations(content, updated_content)
@@ -102,10 +104,11 @@ defmodule ArcherSupreme.ProcessSleepElimination do
       case File.read(file) do
         {:ok, content} ->
           # More conservative approach for core files
-          updated_content = content
-          |> replace_retry_patterns()
-          |> replace_polling_patterns()
-          |> add_async_alternatives()
+          updated_content =
+            content
+            |> replace_retry_patterns()
+            |> replace_polling_patterns()
+            |> add_async_alternatives()
 
           File.write!(file, updated_content)
           count_eliminations(content, updated_content)
@@ -126,10 +129,11 @@ defmodule ArcherSupreme.ProcessSleepElimination do
       case File.read(file) do
         {:ok, content} ->
           # Integration-specific patterns
-          updated_content = content
-          |> replace_system_waits()
-          |> replace_service_startup_waits()
-          |> improve_health_checks()
+          updated_content =
+            content
+            |> replace_system_waits()
+            |> replace_service_startup_waits()
+            |> improve_health_checks()
 
           File.write!(file, updated_content)
           count_eliminations(content, updated_content)
@@ -151,75 +155,57 @@ defmodule ArcherSupreme.ProcessSleepElimination do
   end
 
   defp replace_waiting_patterns(content) do
-    content
+    String.replace(content, ~r/Process\.sleep\(\s*\d+\s*\)\s*#.*wait/i, "Process.send_after(self(), :continue, 0)")
     # Replace wait-for-async patterns
-    |> String.replace(
-      ~r/Process\.sleep\(\s*\d+\s*\)\s*#.*wait/i,
-      "Process.send_after(self(), :continue, 0)"
-    )
   end
 
   defp replace_timing_assertions(content) do
-    content
+    String.replace(content, ~r/Process\.sleep\(\s*\d+\s*\)\s*assert/, "eventually(fn -> assert")
     # Replace timing-based assertions with proper async waits
-    |> String.replace(
-      ~r/Process\.sleep\(\s*\d+\s*\)\s*assert/,
-      "eventually(fn -> assert"
-    )
   end
 
   defp replace_retry_patterns(content) do
-    content
+    String.replace(content, ~r/Process\.sleep\(\s*(\d+)\s*\)\s*#.*retry/i, "Process.send_after(self(), :retry, \\1)")
     # Replace retry logic with exponential backoff
-    |> String.replace(
-      ~r/Process\.sleep\(\s*(\d+)\s*\)\s*#.*retry/i,
-      "Process.send_after(self(), :retry, \\1)"
-    )
   end
 
   defp replace_polling_patterns(content) do
-    content
-    # Replace polling with proper event-driven patterns
-    |> String.replace(
+    String.replace(
+      content,
       ~r/Process\.sleep\(\s*\d+\s*\)\s*.*poll/i,
-    # TODO(PLAT-9908): Replace polling with event-driven pattern - ARCHER SUPREME improvement" [priority:medium]
+      "# TODO(PLAT-9908): Replace polling with event-driven pattern - ARCHER SUPREME improvement"
     )
+
+    # Replace polling with proper event-driven patterns
   end
 
   defp add_async_alternatives(content) do
     # Add async/await alternatives where appropriate
     if content =~ ~r/Process\.sleep.*await/i do
-    # TODO(PLAT-7195): Consider using Task.async/await pattern instead of Process.sleep" [priority:low]
+      content <> "\n# TODO(PLAT-7195): Consider using Task.async/await pattern instead of Process.sleep"
     else
       content
     end
   end
 
   defp replace_system_waits(content) do
-    content
-    # Replace system startup waits
-    |> String.replace(
+    String.replace(
+      content,
       ~r/Process\.sleep\(\s*\d+\s*\)\s*#.*startup/i,
       ":timer.send_interval(100, self(), :health_check)"
     )
+
+    # Replace system startup waits
   end
 
   defp replace_service_startup_waits(content) do
-    content
+    String.replace(content, ~r/Process\.sleep\(\s*(\d+)\s*\)\s*#.*service/i, "wait_for_service_ready(\\1)")
     # Replace service waits with proper health checks
-    |> String.replace(
-      ~r/Process\.sleep\(\s*(\d+)\s*\)\s*#.*service/i,
-      "wait_for_service_ready(\\1)"
-    )
   end
 
   defp improve_health_checks(content) do
-    content
+    String.replace(content, ~r/Process\.sleep\(\s*\d+\s*\)\s*.*health/i, "poll_until_ready(timeout: 5000)")
     # Improve health check patterns
-    |> String.replace(
-      ~r/Process\.sleep\(\s*\d+\s*\)\s*.*health/i,
-      "poll_until_ready(timeout: 5000)"
-    )
   end
 
   defp count_eliminations(original, updated) do
@@ -229,10 +215,11 @@ defmodule ArcherSupreme.ProcessSleepElimination do
   end
 
   defp generate_elimination_report(results) do
-    total_eliminated = results
-    |> Map.values()
-    |> List.flatten()
-    |> Enum.sum()
+    total_eliminated =
+      results
+      |> Map.values()
+      |> List.flatten()
+      |> Enum.sum()
 
     report_path = ".claude/reports/ARCHER-SUPREME-MISSION-ARCHIVE/2025-11-24-process-sleep-elimination-report.md"
     File.mkdir_p!(Path.dirname(report_path))
@@ -241,7 +228,7 @@ defmodule ArcherSupreme.ProcessSleepElimination do
     # 🏆 ARCHER SUPREME - Process.sleep Elimination Report
 
     **Mission**: Systematic elimination of Process.sleep violations
-    **Date**: #{DateTime.utc_now() |> DateTime.to_string()}
+    **Date**: #{DateTime.to_string(DateTime.utc_now())}
     **Authority**: COSMIC CLEARANCE
     **Result**: #{total_eliminated} PROCESS.SLEEP CALLS ELIMINATED
 

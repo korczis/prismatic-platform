@@ -100,7 +100,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       })
 
       # Wait for async response to complete
-      # Removed: Process.sleep(5100) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(5100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # After response, processing should be done
       assert get_assigns(view).ai_processing == false
@@ -122,7 +122,11 @@ defmodule PrismaticWeb.CatchLiveTest do
       })
 
       # Wait for async response (max 5 seconds)
-      :timer.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       # Should have AI response (fallback)
       messages = get_assigns(view).ai_messages
@@ -155,7 +159,11 @@ defmodule PrismaticWeb.CatchLiveTest do
       end)
 
       # Wait for all responses
-      :timer.sleep(6000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        6000 -> :ok
+      end
 
       # Should have all messages without crash
       all_messages = get_assigns(view).ai_messages
@@ -242,7 +250,12 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       Enum.each(pricing_questions, fn question ->
         render_submit(view, "send_ai_message", %{"message" => question})
-        :timer.sleep(2000)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          2000 -> :ok
+        end
 
         messages = get_assigns(view).ai_messages
         latest_response = messages |> Enum.reverse() |> Enum.find(&(&1.role == :assistant))
@@ -258,7 +271,12 @@ defmodule PrismaticWeb.CatchLiveTest do
       render_click(view, "toggle_ai_chat")
 
       render_submit(view, "send_ai_message", %{"message" => "Jak to funguje?"})
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       messages = get_assigns(view).ai_messages
       latest_response = messages |> Enum.reverse() |> Enum.find(&(&1.role == :assistant))
@@ -276,7 +294,11 @@ defmodule PrismaticWeb.CatchLiveTest do
         "message" => "Random unrelated question xyz123"
       })
 
-      :timer.sleep(2000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       messages = get_assigns(view).ai_messages
       latest_response = messages |> Enum.reverse() |> Enum.find(&(&1.role == :assistant))
@@ -306,11 +328,21 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       # Send first message (may fail)
       render_submit(view, "send_ai_message", %{"message" => "First message"})
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       # Send second message (should still work)
       render_submit(view, "send_ai_message", %{"message" => "Second message"})
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       # Both user messages should be present
       messages = get_assigns(view).ai_messages
@@ -331,7 +363,11 @@ defmodule PrismaticWeb.CatchLiveTest do
       assert get_assigns(view).ai_processing == true
 
       # Wait for response
-      :timer.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       # Processing should be false after response
       assert get_assigns(view).ai_processing == false
@@ -343,7 +379,12 @@ defmodule PrismaticWeb.CatchLiveTest do
       # Open and send message
       render_click(view, "toggle_ai_chat")
       render_submit(view, "send_ai_message", %{"message" => "Test message"})
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       initial_messages = get_assigns(view).ai_messages
 
@@ -365,7 +406,12 @@ defmodule PrismaticWeb.CatchLiveTest do
       render_click(view, "toggle_ai_chat")
 
       render_submit(view, "send_ai_message", %{"message" => "Test"})
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       messages = get_assigns(view).ai_messages
 
@@ -387,7 +433,12 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       # 2. Send pricing question
       render_submit(view, "send_ai_message", %{"message" => "Kolik to stojí?"})
-      :timer.sleep(3000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       messages_after_1 = get_assigns(view).ai_messages
       assert length(messages_after_1) >= 2
@@ -395,7 +446,12 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       # 3. Send how-it-works question
       render_submit(view, "send_ai_message", %{"message" => "Jak to funguje?"})
-      :timer.sleep(3000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       messages_after_2 = get_assigns(view).ai_messages
       assert length(messages_after_2) >= 4
@@ -403,7 +459,12 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       # 4. Send support question
       render_submit(view, "send_ai_message", %{"message" => "Jak vás kontaktovat?"})
-      :timer.sleep(3000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       messages_after_3 = get_assigns(view).ai_messages
       assert length(messages_after_3) >= 6

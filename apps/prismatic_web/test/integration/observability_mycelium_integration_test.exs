@@ -92,7 +92,7 @@ defmodule PrismaticWeb.ObservabilityMyceliumIntegrationTest do
       end)
 
       # LiveView should receive PubSub update
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Verify the view is still alive and responsive
       assert render(view) =~ "Observability"

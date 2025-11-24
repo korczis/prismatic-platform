@@ -101,7 +101,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
             {:ok, _assignment} = GenServer.call(engine_pid, {:assign, task, []})
 
             # Allow time for telemetry propagation
-            # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+            # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
           end
         )
 
@@ -172,7 +172,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
       # Step 4: Wait for executions and observe results
       # Allow time for async executions
-      # Removed: Process.sleep(2000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(2000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Step 5: Verify learning occurred
       final_state = :sys.get_state(engine_pid)
@@ -271,7 +271,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       inject_failure(engine_pid, :high_cpu, 0)
 
       # Wait for health propagation
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Health score should reflect degradation
       updated_health = GenServer.call(health_pid, :get_health_assessment)
@@ -613,7 +613,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       GenServer.cast(telemetry_pid, {:record_gauge, "system.health.score", 25.0})
 
       # Wait for alert processing
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Check for active alerts
       active_alerts = GenServer.call(telemetry_pid, :get_active_alerts)
@@ -646,7 +646,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
     end)
 
     # Allow time for inter-component discovery and registration
-    # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+    # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
     components
   end

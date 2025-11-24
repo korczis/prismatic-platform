@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutLoadTest do
 
       # Force garbage collection
       :erlang.garbage_collect()
-      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Get final memory
       final_memory = :erlang.memory(:total)

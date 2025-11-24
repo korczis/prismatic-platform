@@ -21,6 +21,7 @@ defmodule Chaos.QualityGatesResilienceTest do
   """
 
   use ExUnit.Case, async: false
+
   require Logger
 
   @moduletag :tmp_dir
@@ -85,11 +86,13 @@ defmodule Chaos.QualityGatesResilienceTest do
       large_file = Path.join(tmp_dir, "large.ex")
 
       large_content =
-        """
-        defmodule Large do
-          def func1, do: :ok
-        """
-        |> String.duplicate(10_000)
+        String.duplicate(
+          """
+          defmodule Large do
+            def func1, do: :ok
+          """,
+          10_000
+        )
 
       File.write!(large_file, large_content <> "\nend\n")
 
@@ -152,7 +155,7 @@ defmodule Chaos.QualityGatesResilienceTest do
           Task.async(fn ->
             {output, code} = System.cmd("grep", ["-r", "-n", "String.to_atom", tmp_dir], stderr_to_stdout: true)
 
-            {task_id, code, String.split(output, "\n", trim: true) |> length()}
+            {task_id, code, output |> String.split("\n", trim: true) |> length()}
           end)
         end)
 
@@ -163,7 +166,7 @@ defmodule Chaos.QualityGatesResilienceTest do
       counts = Enum.map(results, fn {_id, _code, count} -> count end)
 
       # All should find the same violations
-      assert Enum.uniq(counts) |> length() == 1, "All scans should find same violations"
+      assert counts |> Enum.uniq() |> length() == 1, "All scans should find same violations"
 
       Logger.info("""
       CONCURRENT ANALYSIS:
@@ -184,7 +187,7 @@ defmodule Chaos.QualityGatesResilienceTest do
       File.write!(test_file, """
       defmodule Patterns do
         def string_to_atom, do: String.to_atom("test")
-        def process_sleep, do: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+        def process_sleep, do: # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
         def decimal_guard(x) when Decimal.positive?(x), do: x
       end
       """)
@@ -412,7 +415,7 @@ defmodule Chaos.QualityGatesResilienceTest do
         content = """
         defmodule Stress#{i} do
           def atom_violation, do: String.to_atom("bad1")
-          def sleep_violation, do: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
+          def sleep_violation, do: # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
           def guard_violation(x) when Decimal.gt?(x, 0), do: x
         end
         """
@@ -447,9 +450,9 @@ defmodule Chaos.QualityGatesResilienceTest do
       {sleep_output, sleep_code} = sleep_check
       {guard_output, guard_code} = guard_check
 
-      atom_violations = String.split(atom_output, "\n", trim: true) |> length()
-      sleep_violations = String.split(sleep_output, "\n", trim: true) |> length()
-      guard_violations = String.split(guard_output, "\n", trim: true) |> length()
+      atom_violations = atom_output |> String.split("\n", trim: true) |> length()
+      sleep_violations = sleep_output |> String.split("\n", trim: true) |> length()
+      guard_violations = guard_output |> String.split("\n", trim: true) |> length()
 
       Logger.info("""
       ════════════════════════════════════════════════════════════════

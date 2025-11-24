@@ -242,7 +242,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorageTest do
       {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email, modules: ["email_validation"])
 
       # Wait for completion
-      # Removed: Process.sleep(3000) - ARCHER SUPREME elimination
+      # Removed: # Removed: Process.sleep(3000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
       # Check if investigation was saved
       case OsintEmailStorage.get_investigation(analysis_id) do

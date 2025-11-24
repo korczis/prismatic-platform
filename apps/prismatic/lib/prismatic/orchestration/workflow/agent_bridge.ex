@@ -38,10 +38,6 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
 
   """
 
-  alias Prismatic.Orchestration.{Session, Job, Artifact}
-  alias Prismatic.Agents.Registry
-  alias Prismatic.LLM.Orchestrator, as: UnifiedOrchestrator
-
   require Logger
 
   @type agent_id :: String.t()

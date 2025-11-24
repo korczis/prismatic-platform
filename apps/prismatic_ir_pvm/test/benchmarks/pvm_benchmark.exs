@@ -132,6 +132,7 @@ defmodule PVM.Benchmark do
     Enum.each(instruction_types, fn {op, label} ->
       {exec_time, _} =
         :timer.tc(fn ->
+          nil
           # Simulated execution
         end)
 
@@ -197,9 +198,10 @@ defmodule PVM.Benchmark do
     # Benchmark complete pipeline (simulated)
     {pipeline_time, _} =
       :timer.tc(fn ->
+        nil
         # Simulated full pipeline execution
-        # Removed: Process.sleep(100) - ARCHER SUPREME elimination  # Compilation
-        # Removed: Process.sleep(200) - ARCHER SUPREME elimination  # Execution
+        # Removed: # Removed: Process.sleep(100) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Compilation
+        # Removed: # Removed: Process.sleep(200) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # Execution
       end)
 
     IO.puts("  Complete pipeline (100 instructions): #{pipeline_time / 1000}ms")

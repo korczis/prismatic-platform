@@ -8,8 +8,13 @@ defmodule PVM.ProcessPoolTest do
 
   use ExUnit.Case, async: true
 
-  alias PVM.{ProcessPool, Runtime, Instruction, Program}
-  alias PVM.ProcessPool.{Worker, ResourceManager, Stats}
+  alias PVM.Instruction
+  alias PVM.ProcessPool
+  alias PVM.ProcessPool.ResourceManager
+  alias PVM.ProcessPool.Stats
+  alias PVM.ProcessPool.Worker
+  alias PVM.Program
+  alias PVM.Runtime
 
   require Logger
 
@@ -74,10 +79,12 @@ defmodule PVM.ProcessPoolTest do
 
       # Create test runtime
       {:ok, runtime} = Runtime.new()
-      runtime = runtime
-      |> Runtime.put_register(:input1, "data1")
-      |> Runtime.put_register(:input2, "data2")
-      |> Runtime.put_register(:input3, "data3")
+
+      runtime =
+        runtime
+        |> Runtime.put_register(:input1, "data1")
+        |> Runtime.put_register(:input2, "data2")
+        |> Runtime.put_register(:input3, "data3")
 
       # Create batch instructions
       instructions = [
@@ -103,6 +110,7 @@ defmodule PVM.ProcessPoolTest do
 
       # Verify all instructions succeeded
       assert length(results) == 3
+
       Enum.each(results, fn result ->
         assert match?({:ok, %Runtime{}}, result)
       end)
@@ -121,8 +129,7 @@ defmodule PVM.ProcessPoolTest do
 
       # Create test runtime
       {:ok, runtime} = Runtime.new()
-      runtime = runtime
-      |> Runtime.put_register(:base_data, 100)
+      runtime = Runtime.put_register(runtime, :base_data, 100)
 
       # Create pipeline instructions
       instructions = [
@@ -245,35 +252,42 @@ defmodule PVM.ProcessPoolTest do
 
       # Create test data
       {:ok, runtime} = Runtime.new()
-      runtime = Enum.reduce(1..100, runtime, fn i, acc ->
-        Runtime.put_register(acc, :"input#{i}", "data#{i}")
-      end)
+
+      runtime =
+        Enum.reduce(1..100, runtime, fn i, acc ->
+          Runtime.put_register(acc, :"input#{i}", "data#{i}")
+        end)
 
       # Create batch instructions
-      instructions = Enum.map(1..100, fn i ->
-        %Instruction{
-          id: "perf_test_#{i}",
-          op: :transform,
-          args: %{
-            "input" => "input#{i}",
-            "output" => "output#{i}",
-            "function" => "uppercase"
+      instructions =
+        Enum.map(1..100, fn i ->
+          %Instruction{
+            id: "perf_test_#{i}",
+            op: :transform,
+            args: %{
+              "input" => "input#{i}",
+              "output" => "output#{i}",
+              "function" => "uppercase"
+            }
           }
-        }
-      end)
+        end)
 
       # Benchmark sequential execution (simulated)
-      sequential_time = benchmark_execution(fn ->
-        # Simulate sequential execution time
-        Enum.each(instructions, fn _instruction ->
-          # Removed: Process.sleep(1) - ARCHER SUPREME elimination  # 1ms per instruction
+      sequential_time =
+        benchmark_execution(fn ->
+          # Simulate sequential execution time
+          Enum.each(instructions, fn _instruction ->
+            nil
+
+            # Removed: # Removed: Process.sleep(1) - ARCHER SUPREME elimination - ARCHER SUPREME elimination  # 1ms per instruction
+          end)
         end)
-      end)
 
       # Benchmark pool execution
-      pool_time = benchmark_execution(fn ->
-        ProcessPool.execute_batch(:test_pool_performance, runtime, instructions)
-      end)
+      pool_time =
+        benchmark_execution(fn ->
+          ProcessPool.execute_batch(:test_pool_performance, runtime, instructions)
+        end)
 
       Logger.info("Sequential execution: #{sequential_time}ms")
       Logger.info("Pool execution: #{pool_time}ms")
@@ -307,14 +321,16 @@ defmodule PVM.ProcessPoolTest do
       }
 
       # First execution (cold)
-      cold_time = benchmark_execution(fn ->
-        ProcessPool.execute(:test_pool_caching, runtime, instruction)
-      end)
+      cold_time =
+        benchmark_execution(fn ->
+          ProcessPool.execute(:test_pool_caching, runtime, instruction)
+        end)
 
       # Second execution (should be cached)
-      warm_time = benchmark_execution(fn ->
-        ProcessPool.execute(:test_pool_caching, runtime, instruction)
-      end)
+      warm_time =
+        benchmark_execution(fn ->
+          ProcessPool.execute(:test_pool_caching, runtime, instruction)
+        end)
 
       Logger.info("Cold execution: #{cold_time}ms")
       Logger.info("Warm execution: #{warm_time}ms")
@@ -351,11 +367,13 @@ defmodule PVM.ProcessPoolTest do
       {:ok, _pool} = ProcessPool.start_link(pool_config)
 
       # Test resource acquisition
-      resource_time = benchmark_execution(fn ->
-        ResourceManager.with_resource(:test_pool_resources, :database, fn _resource ->
-          # Simulate database operation
+      resource_time =
+        benchmark_execution(fn ->
+          ResourceManager.with_resource(:test_pool_resources, :database, fn _resource ->
+            nil
+            # Simulate database operation
+          end)
         end)
-      end)
 
       Logger.info("Resource operation: #{resource_time}ms")
 
@@ -406,7 +424,8 @@ defmodule PVM.ProcessPoolTest do
       pool_config = [
         name: :test_pool_exhaustion,
         pool_size: 1,
-        max_overflow: 1  # Very small pool
+        # Very small pool
+        max_overflow: 1
       ]
 
       {:ok, _pool} = ProcessPool.start_link(pool_config)
@@ -422,11 +441,12 @@ defmodule PVM.ProcessPoolTest do
       }
 
       # Start multiple concurrent executions to exhaust pool
-      tasks = Enum.map(1..5, fn _i ->
-        Task.async(fn ->
-          ProcessPool.execute(:test_pool_exhaustion, runtime, slow_instruction)
+      tasks =
+        Enum.map(1..5, fn _i ->
+          Task.async(fn ->
+            ProcessPool.execute(:test_pool_exhaustion, runtime, slow_instruction)
+          end)
         end)
-      end)
 
       # Collect results
       results = Task.await_many(tasks, 10_000)
