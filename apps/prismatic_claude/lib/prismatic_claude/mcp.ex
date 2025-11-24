@@ -556,29 +556,9 @@ defmodule PrismaticClaude.MCP do
       })
 
       # Execute through the proper agent system - use registry to find agent process
+      # Note: Currently returns {:error, :not_implemented} (stub implementation)
+      # Future: Restore {:ok, result} clause when agent runtime is fully implemented
       case find_and_execute_agent(agent_spec.id, agent_request) do
-        {:ok, result} ->
-          # Broadcast success event
-          Phoenix.PubSub.broadcast(
-            Prismatic.PubSub,
-            "mcp:agent_coordination",
-            {:task_complete, %{
-              task_id: task_id,
-              agent_id: agent_spec.id,
-              result: result,
-              timestamp: DateTime.utc_now()
-            }}
-          )
-
-          # Update blackboard
-          update_blackboard_task_state(task_id, :completed, %{
-            agent_id: agent_spec.id,
-            completed_at: DateTime.utc_now(),
-            result: result
-          })
-
-          {:ok, result}
-
         {:error, reason} ->
           # Broadcast failure event
           Phoenix.PubSub.broadcast(
@@ -634,24 +614,18 @@ defmodule PrismaticClaude.MCP do
       case Registry.lookup(Prismatic.Agents.Registry, agent_id) do
         [{agent_pid, _metadata}] when is_pid(agent_pid) ->
           # Agent process exists - execute task directly
-          # EnhancedAgent.execute_task/2 always returns {:error, :not_implemented}
-          # Future: When agent runtime is implemented, this will support {:ok, result}
-          case Prismatic.Agents.Runtime.EnhancedAgent.execute_task(agent_pid, agent_request) do
-            result when is_map(result) -> {:ok, result}
-            error -> error
-          end
+          # EnhancedAgent.execute_task/2 currently stub (always returns {:error, :not_implemented})
+          # Future: When agent runtime is implemented, restore pattern matching for {:ok, result}
+          Prismatic.Agents.Runtime.EnhancedAgent.execute_task(agent_pid, agent_request)
 
         [] ->
           # Agent not running - start it dynamically via agent coordinator
           case start_agent_dynamically(agent_id) do
             {:ok, agent_pid} ->
               # Execute task on newly started agent
-              # EnhancedAgent.execute_task/2 always returns {:error, :not_implemented}
-              # Future: When agent runtime is implemented, this will support {:ok, result}
-              case Prismatic.Agents.Runtime.EnhancedAgent.execute_task(agent_pid, agent_request) do
-                result when is_map(result) -> {:ok, result}
-                error -> error
-              end
+              # EnhancedAgent.execute_task/2 currently stub (always returns {:error, :not_implemented})
+              # Future: When agent runtime is implemented, restore pattern matching for {:ok, result}
+              Prismatic.Agents.Runtime.EnhancedAgent.execute_task(agent_pid, agent_request)
 
             error ->
               {:error, {:agent_start_failed, error}}

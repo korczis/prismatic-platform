@@ -521,11 +521,11 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraph do
       """
     ]
 
+    # KuzuDB stub currently returns {:ok, []} for all queries
+    # Future: Restore error handling when real KuzuDB integration is implemented
     Enum.each(schemas, fn schema ->
-      case KuzuDBAdapter.query(adapter, %{cypher: schema}) do
-        {:ok, _} -> :ok
-        {:error, reason} -> Logger.warning("Schema creation warning: #{inspect(reason)}")
-      end
+      {:ok, _} = KuzuDBAdapter.query(adapter, %{cypher: schema})
+      :ok
     end)
 
     :ok

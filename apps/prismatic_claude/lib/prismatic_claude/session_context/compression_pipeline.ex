@@ -86,7 +86,7 @@ defmodule PrismaticClaude.SessionContext.CompressionPipeline do
   @ir_dir ".claude/session-context/ir"
   @pvm_dir ".claude/session-context/pvm"
 
-  @type compression_level :: 1..4
+  @type compression_level :: 1..3
   @type compression_result :: %{
           successful: non_neg_integer(),
           failed: non_neg_integer(),
@@ -332,17 +332,14 @@ defmodule PrismaticClaude.SessionContext.CompressionPipeline do
   defp find_sessions_by_level(level, age_days) do
     cutoff_date = Date.add(Date.utc_today(), -age_days)
 
+    # compression_level type is 1..3, so all cases are covered
     {dir, pattern} = case level do
       1 -> {@base_dir, ~r/-session\.md$/}
       2 -> {@compressed_dir, ~r/\.summary\.md$/}
       3 -> {@ir_dir, ~r/\.ir\.json$/}
-      _ -> {:error, :invalid_level}
     end
 
-    case dir do
-      {:error, _} = error -> error
-      _ -> find_old_files(dir, pattern, cutoff_date)
-    end
+    find_old_files(dir, pattern, cutoff_date)
   end
 
   @spec find_old_files(String.t(), Regex.t(), Date.t()) :: {:ok, [String.t()]} | {:error, any()}
