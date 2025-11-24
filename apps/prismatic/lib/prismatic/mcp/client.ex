@@ -1,19 +1,19 @@
-defmodule Prismatic.MCP.Client do
+defmodule Prismatic.MCP.ClientStub do
   @moduledoc """
-  MCP Client stub for Blackboard integration.
+  MCP Client stub for Blackboard integration (local stub).
 
   This is a temporary stub implementation to allow compilation during the
   mycelial intelligence integration phase. Full MCP client implementation
-  will be provided in a future phase.
+  is available in prismatic_mcp/lib/prismatic/mcp/client.ex.
 
   ## Status
 
-  **STUB IMPLEMENTATION** - Returns mock data for testing
+  **STUB IMPLEMENTATION** - Returns mock data for testing locally
 
   ## Production Implementation
 
-  The production implementation will connect to the actual MCP Blackboard
-  server and provide real distributed state management.
+  The production implementation is available via Prismatic.MCP.Client
+  in the prismatic_mcp application.
   """
 
   @doc """

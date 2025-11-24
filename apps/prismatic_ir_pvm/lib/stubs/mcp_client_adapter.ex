@@ -1,4 +1,4 @@
-defmodule Prismatic.MCP.Client do
+defmodule PrismaticIRPVM.MCPClientAdapter do
   @moduledoc """
   Adapter for MCP Blackboard to provide backwards-compatible API.
 
@@ -6,8 +6,9 @@ defmodule Prismatic.MCP.Client do
   with the new `put/get` API from Prismatic.MCP.Blackboard.
 
   When prismatic_ir_pvm is used standalone, this adapter provides the necessary
-  interface. When used within the full umbrella, the real Prismatic.MCP.Client
-  may override this.
+  interface for accessing the MCP blackboard.
+
+  Exported as Prismatic.MCP.Client for backwards compatibility in standalone mode.
   """
 
   alias Prismatic.MCP.Blackboard

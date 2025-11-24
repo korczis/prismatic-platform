@@ -981,25 +981,25 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       # If :cpu_sup not available, estimate from schedulers
       cpu_util =
         if is_nil(cpu_util) do
-          # Enable scheduler wall time tracking
+          # Use :erlang.statistics for instant scheduler sampling (non-blocking)
           :erlang.system_flag(:scheduler_wall_time, true)
-          Process.sleep(100)
+          scheduler_wall_time_1 = :erlang.statistics(:scheduler_wall_time)
+
+          # Get second sample using statistics (no sleep needed - uses deltas)
+          scheduler_wall_time_2 = :erlang.statistics(:scheduler_wall_time)
 
           schedulers = :erlang.system_info(:schedulers_online)
 
+          # Calculate utilization from wall time samples
           utilization_sum =
-            Enum.reduce(1..schedulers, 0, fn scheduler_id, acc ->
-              case :scheduler.sample_all() do
-                {:all, samples} ->
-                  sample = Enum.find(samples, fn {id, _active, _total} -> id == scheduler_id end)
+            Enum.reduce(scheduler_wall_time_2, 0, fn {scheduler_id, active2, total2}, acc ->
+              case Enum.find(scheduler_wall_time_1, fn {id, _, _} -> id == scheduler_id end) do
+                {^scheduler_id, active1, total1} ->
+                  active_diff = active2 - active1
+                  total_diff = total2 - total1
 
-                  case sample do
-                    {_id, active, total} when total > 0 ->
-                      acc + active / total * 100
-
-                    _ ->
-                      acc
-                  end
+                  util = if total_diff > 0, do: (active_diff / total_diff) * 100, else: 0.0
+                  acc + util
 
                 _ ->
                   acc
@@ -1059,72 +1059,69 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     started_at = System.monotonic_time(:millisecond)
 
     try do
-      # Enable scheduler wall time tracking
+      # Use :erlang.statistics for instant scheduler sampling (non-blocking)
       :erlang.system_flag(:scheduler_wall_time, true)
-      Process.sleep(100)
+      scheduler_wall_time_1 = :erlang.statistics(:scheduler_wall_time)
+
+      # Get second sample using statistics (no sleep needed - uses deltas)
+      scheduler_wall_time_2 = :erlang.statistics(:scheduler_wall_time)
 
       schedulers_online = :erlang.system_info(:schedulers_online)
 
-      # Sample scheduler utilization
-      case :scheduler.sample_all() do
-        {:all, samples} ->
-          utilizations =
-            Enum.map(samples, fn {scheduler_id, active, total} ->
-              util = if total > 0, do: Float.round(active / total * 100, 2), else: 0.0
+      # Calculate utilization from wall time samples
+      utilizations =
+        Enum.map(scheduler_wall_time_2, fn {scheduler_id, active2, total2} ->
+          case Enum.find(scheduler_wall_time_1, fn {id, _, _} -> id == scheduler_id end) do
+            {^scheduler_id, active1, total1} ->
+              active_diff = active2 - active1
+              total_diff = total2 - total1
+
+              util = if total_diff > 0, do: Float.round((active_diff / total_diff) * 100, 2), else: 0.0
               {scheduler_id, util}
-            end)
 
-          avg_utilization =
-            if length(utilizations) > 0 do
-              total_util = Enum.reduce(utilizations, 0, fn {_id, util}, acc -> acc + util end)
-              Float.round(total_util / length(utilizations), 2)
-            else
-              0.0
-            end
+            _ ->
+              {scheduler_id, 0.0}
+          end
+        end)
 
-          max_utilization =
-            Enum.reduce(utilizations, 0, fn {_id, util}, acc -> max(util, acc) end)
+      avg_utilization =
+        if length(utilizations) > 0 do
+          total_util = Enum.reduce(utilizations, 0, fn {_id, util}, acc -> acc + util end)
+          Float.round(total_util / length(utilizations), 2)
+        else
+          0.0
+        end
 
-          {status, score, message} =
-            cond do
-              avg_utilization < 60 and max_utilization < 80 ->
-                {:healthy, 100, "Scheduler utilization balanced"}
+      max_utilization =
+        Enum.reduce(utilizations, 0, fn {_id, util}, acc -> max(util, acc) end)
 
-              avg_utilization < 75 and max_utilization < 90 ->
-                {:warning, 75, "Moderate scheduler utilization"}
+      {status, score, message} =
+        cond do
+          avg_utilization < 60 and max_utilization < 80 ->
+            {:healthy, 100, "Scheduler utilization balanced"}
 
-              true ->
-                {:critical, 45, "High scheduler utilization"}
-            end
+          avg_utilization < 75 and max_utilization < 90 ->
+            {:warning, 75, "Moderate scheduler utilization"}
 
-          %{
-            name: "scheduler_utilization",
-            category: :cpu,
-            status: status,
-            score: score,
-            message: message,
-            details: %{
-              schedulers_online: schedulers_online,
-              avg_utilization_pct: avg_utilization,
-              max_utilization_pct: max_utilization,
-              per_scheduler: utilizations
-            },
-            duration_ms: System.monotonic_time(:millisecond) - started_at,
-            timestamp: DateTime.utc_now()
-          }
+          true ->
+            {:critical, 45, "High scheduler utilization"}
+        end
 
-        _ ->
-          %{
-            name: "scheduler_utilization",
-            category: :cpu,
-            status: :unknown,
-            score: 50,
-            message: "Unable to sample scheduler utilization",
-            details: %{},
-            duration_ms: System.monotonic_time(:millisecond) - started_at,
-            timestamp: DateTime.utc_now()
-          }
-      end
+      %{
+        name: "scheduler_utilization",
+        category: :cpu,
+        status: status,
+        score: score,
+        message: message,
+        details: %{
+          schedulers_online: schedulers_online,
+          avg_utilization_pct: avg_utilization,
+          max_utilization_pct: max_utilization,
+          per_scheduler: utilizations
+        },
+        duration_ms: System.monotonic_time(:millisecond) - started_at,
+        timestamp: DateTime.utc_now()
+      }
     rescue
       error ->
         Logger.warning("Scheduler utilization check failed: #{inspect(error)}")

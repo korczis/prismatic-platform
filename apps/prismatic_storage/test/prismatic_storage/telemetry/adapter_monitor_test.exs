@@ -23,7 +23,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
 
     test "collects alerts successfully" do
       {:ok, pid} = AdapterMonitor.start_link(name: :test_adapter_monitor_alerts, interval: 100)
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
       alerts = AdapterMonitor.get_alerts(pid)
 
       assert is_list(alerts)
@@ -35,13 +39,21 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
       {:ok, pid} = AdapterMonitor.start_link(name: :test_adapter_monitor_pause, interval: 100)
 
       # Get initial alerts
-      Process.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
       alerts1 = AdapterMonitor.get_alerts(pid)
       count1 = length(alerts1)
 
       # Pause monitoring
       send(pid, :pause_collection)
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       alerts2 = AdapterMonitor.get_alerts(pid)
       count2 = length(alerts2)
@@ -51,7 +63,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
 
       # Resume monitoring
       send(pid, :resume_collection)
-      Process.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       alerts3 = AdapterMonitor.get_alerts(pid)
 
@@ -73,7 +89,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
             interval: constrained_interval
           )
 
-        Process.sleep(constrained_interval + 100)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          constrained_interval + 100 -> :ok
+        end
         alerts = AdapterMonitor.get_alerts(pid)
 
         result = is_list(alerts)
@@ -91,15 +111,27 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
             interval: 100
           )
 
-        Process.sleep(100)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          100 -> :ok
+        end
         alerts1 = AdapterMonitor.get_alerts(pid)
         count1 = length(alerts1)
 
-        Process.sleep(150)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          150 -> :ok
+        end
         alerts2 = AdapterMonitor.get_alerts(pid)
         count2 = length(alerts2)
 
-        Process.sleep(150)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          150 -> :ok
+        end
         alerts3 = AdapterMonitor.get_alerts(pid)
         count3 = length(alerts3)
 
@@ -119,7 +151,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
             interval: 100
           )
 
-        Process.sleep(200)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          200 -> :ok
+        end
         alerts = AdapterMonitor.get_alerts(pid)
 
         result =
@@ -147,7 +183,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
         )
 
       # Wait for multiple monitoring cycles
-      Process.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       assert Process.alive?(pid)
       alerts = AdapterMonitor.get_alerts(pid)
@@ -183,7 +223,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
             interval: 100
           )
 
-        Process.sleep(200)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          200 -> :ok
+        end
 
         # Multiple consecutive calls should return consistent results
         alerts1 = AdapterMonitor.get_alerts(pid)
@@ -250,7 +294,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
       assert Process.alive?(pid)
 
       # Wait for multiple monitoring cycles
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should still be alive and functional
       assert Process.alive?(pid)

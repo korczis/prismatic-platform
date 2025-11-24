@@ -341,7 +341,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     {:ok, enqueued_jobs}
   end
 
-  defp create_domain_investigation_jobs(domain, agents, session_id) do
+  defp create_domain_investigation_jobs(domain, agents, _session_id) do
     base_jobs = [
       %{
         kind: :osint_collection,
@@ -420,7 +420,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     base_jobs ++ analysis_jobs
   end
 
-  defp create_email_investigation_jobs(email, agents, session_id) do
+  defp create_email_investigation_jobs(email, agents, _session_id) do
     [
       %{
         kind: :email_intelligence,
@@ -467,7 +467,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     ]
   end
 
-  defp create_ico_investigation_jobs(ico, agents, session_id) do
+  defp create_ico_investigation_jobs(ico, agents, _session_id) do
     [
       %{
         kind: :business_intelligence,
@@ -514,7 +514,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     ]
   end
 
-  defp create_ip_investigation_jobs(ip, agents, session_id) do
+  defp create_ip_investigation_jobs(ip, agents, _session_id) do
     [
       %{
         kind: :osint_collection,
@@ -546,7 +546,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     ]
   end
 
-  defp create_generic_investigation_jobs(target, agents, session_id) do
+  defp create_generic_investigation_jobs(target, agents, _session_id) do
     agents
     |> Enum.with_index(1)
     |> Enum.map(fn {agent_id, index} ->
@@ -588,7 +588,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     {:ok, executed_jobs, all_artifacts}
   end
 
-  defp execute_osint_collection_job(job, session, context) do
+  defp execute_osint_collection_job(job, _session, context) do
     Logger.debug("Executing OSINT collection job: #{job.spec["job_type"]}")
 
     # Extract job parameters
@@ -662,7 +662,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     {[report_artifact], report}
   end
 
-  defp execute_email_intelligence_job(job, session, context) do
+  defp execute_email_intelligence_job(job, _session, context) do
     Logger.debug("Executing email intelligence job: #{job.spec["job_type"]}")
 
     email = job.spec["target"]
@@ -686,7 +686,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     {artifacts, email_intel}
   end
 
-  defp execute_business_intelligence_job(job, session, context) do
+  defp execute_business_intelligence_job(job, _session, context) do
     Logger.debug("Executing business intelligence job: #{job.spec["job_type"]}")
 
     target = job.spec["target"]
@@ -710,7 +710,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     {artifacts, business_intel}
   end
 
-  defp execute_generic_osint_job(job, session, context) do
+  defp execute_generic_osint_job(job, _session, context) do
     Logger.debug("Executing generic OSINT job: #{job.spec["job_type"]}")
 
     # Generic OSINT execution

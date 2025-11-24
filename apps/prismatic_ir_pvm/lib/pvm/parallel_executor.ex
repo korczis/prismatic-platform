@@ -364,9 +364,6 @@ defmodule PVM.ParallelExecutor do
 
   ## Private Functions
 
-  @doc """
-  Executes all parallel groups sequentially.
-  """
   @spec execute_parallel_groups(execution_state(), [map()], keyword()) :: {:ok, execution_state()} | {:error, term()}
   defp execute_parallel_groups(state, instructions, opts) do
     Enum.reduce_while(state.parallel_groups, {:ok, state}, fn group, {:ok, current_state} ->
@@ -413,9 +410,6 @@ defmodule PVM.ParallelExecutor do
     end)
   end
 
-  @doc """
-  Executes a single parallel group.
-  """
   @spec execute_parallel_group(
           execution_state(),
           [instruction_index()],
@@ -458,9 +452,6 @@ defmodule PVM.ParallelExecutor do
     end
   end
 
-  @doc """
-  Launches a task for a single instruction.
-  """
   @spec launch_instruction_task(execution_state(), instruction_index(), map(), keyword()) ::
           {instruction_index(), Task.t()}
   defp launch_instruction_task(state, instruction_index, instruction, _opts) do
@@ -529,9 +520,6 @@ defmodule PVM.ParallelExecutor do
     {instruction_index, task}
   end
 
-  @doc """
-  Executes a single instruction through appropriate handler.
-  """
   @spec execute_single_instruction(execution_id(), instruction_index(), map()) :: term()
   defp execute_single_instruction(execution_id, instruction_index, instruction) do
     case instruction.op do
@@ -559,9 +547,6 @@ defmodule PVM.ParallelExecutor do
     end
   end
 
-  @doc """
-  Load instruction: load value into register.
-  """
   @spec execute_load_instruction(execution_id(), map()) :: {:ok, term()} | {:error, term()}
   defp execute_load_instruction(execution_id, instruction) do
     register = instruction.register || instruction.output
@@ -573,9 +558,6 @@ defmodule PVM.ParallelExecutor do
     end
   end
 
-  @doc """
-  Store instruction: store register value.
-  """
   @spec execute_store_instruction(execution_id(), map()) :: {:ok, term()} | {:error, term()}
   defp execute_store_instruction(execution_id, instruction) do
     source_register = instruction.source || instruction.input
@@ -588,9 +570,6 @@ defmodule PVM.ParallelExecutor do
     end
   end
 
-  @doc """
-  Add instruction: add two values.
-  """
   @spec execute_add_instruction(execution_id(), map()) :: {:ok, term()} | {:error, term()}
   defp execute_add_instruction(execution_id, instruction) do
     case {instruction.inputs, instruction.input, instruction.left, instruction.right} do
@@ -623,9 +602,6 @@ defmodule PVM.ParallelExecutor do
     end
   end
 
-  @doc """
-  Subtract instruction: subtract two values.
-  """
   @spec execute_subtract_instruction(execution_id(), map()) :: {:ok, term()} | {:error, term()}
   defp execute_subtract_instruction(execution_id, instruction) do
     case instruction.inputs do
@@ -641,9 +617,6 @@ defmodule PVM.ParallelExecutor do
     end
   end
 
-  @doc """
-  Multiply instruction: multiply two values.
-  """
   @spec execute_multiply_instruction(execution_id(), map()) :: {:ok, term()} | {:error, term()}
   defp execute_multiply_instruction(execution_id, instruction) do
     case instruction.inputs do
@@ -659,9 +632,6 @@ defmodule PVM.ParallelExecutor do
     end
   end
 
-  @doc """
-  Divide instruction: divide two values.
-  """
   @spec execute_divide_instruction(execution_id(), map()) :: {:ok, term()} | {:error, term()}
   defp execute_divide_instruction(execution_id, instruction) do
     case instruction.inputs do
@@ -681,17 +651,11 @@ defmodule PVM.ParallelExecutor do
     end
   end
 
-  @doc """
-  No-operation instruction: does nothing.
-  """
   @spec execute_nop_instruction(execution_id(), map()) :: {:ok, :nop}
   defp execute_nop_instruction(_execution_id, _instruction) do
     {:ok, :nop}
   end
 
-  @doc """
-  Awaits completion of all tasks in a group.
-  """
   @spec await_task_completion(execution_state(), [{instruction_index(), Task.t()}]) ::
           {:ok, [{instruction_index(), term()}]} | {:error, term()}
   defp await_task_completion(state, task_list) do
@@ -719,9 +683,6 @@ defmodule PVM.ParallelExecutor do
     end
   end
 
-  @doc """
-  Creates an execution checkpoint.
-  """
   @spec checkpoint_execution(execution_state()) :: :ok | {:error, term()}
   defp checkpoint_execution(state) do
     Logger.debug("Creating execution checkpoint",
@@ -744,9 +705,6 @@ defmodule PVM.ParallelExecutor do
     end
   end
 
-  @doc """
-  Builds execution result from final state.
-  """
   @spec build_execution_result(execution_state()) :: execution_result()
   defp build_execution_result(state) do
     duration_ms = if state.execution_start do
@@ -773,9 +731,6 @@ defmodule PVM.ParallelExecutor do
     }
   end
 
-  @doc """
-  Calculates parallel efficiency metric.
-  """
   @spec calculate_parallel_efficiency(execution_state()) :: float()
   defp calculate_parallel_efficiency(state) do
     if length(state.parallel_groups) > 0 do

@@ -520,12 +520,12 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
     }
   end
 
-  defp calculate_agent_error_rate(agent_id) do
+  defp calculate_agent_error_rate(_agent_id) do
     # Mock implementation
     :rand.uniform() * 0.1
   end
 
-  defp calculate_agent_availability(agent_id) do
+  defp calculate_agent_availability(_agent_id) do
     # Mock implementation
     # 95-100% availability
     0.95 + :rand.uniform() * 0.05

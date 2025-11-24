@@ -18,7 +18,11 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
       GenServer.cast(collector, {:record_latency, operation, duration_ms, metadata})
 
       # Give it a moment to process
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       metrics = GenServer.call(collector, :get_latency_metrics)
       assert metrics.avg > 0
@@ -34,7 +38,11 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         GenServer.cast(collector, {:record_latency, operation, duration, %{}})
       end)
 
-      :timer.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = GenServer.call(collector, :get_latency_metrics)
 
@@ -50,7 +58,11 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
       GenServer.cast(collector, {:record_latency, operation, 100, %{}})
       GenServer.cast(collector, {:record_latency, operation, 200, %{}})
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       metrics = GenServer.call(collector, :get_latency_metrics)
       assert length(metrics.history) > 0
@@ -65,7 +77,11 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
 
       GenServer.cast(collector, {:record_throughput, operation, count, %{}})
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       metrics = GenServer.call(collector, :get_throughput_metrics)
       assert metrics.current >= 0
@@ -80,7 +96,11 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
         GenServer.cast(collector, {:record_throughput, operation, 1, %{}})
       end)
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       metrics = GenServer.call(collector, :get_throughput_metrics)
       assert metrics.current > 0
@@ -93,7 +113,11 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
       # not 0 (integer), to avoid FunctionClauseError in Float.round/2
 
       # Don't record any throughput measurements - start with empty state
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # This should not crash with FunctionClauseError
       metrics = GenServer.call(collector, :get_throughput_metrics)
@@ -113,7 +137,11 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
 
       GenServer.cast(collector, {:record_error, operation, error_type, %{}})
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       metrics = GenServer.call(collector, :get_error_metrics)
       assert metrics.total >= 1
@@ -127,7 +155,11 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
       GenServer.cast(collector, {:record_error, operation, "http_500", %{}})
       GenServer.cast(collector, {:record_error, operation, "http_404", %{}})
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       metrics = GenServer.call(collector, :get_error_metrics)
       assert metrics.rate >= 0
@@ -143,7 +175,11 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
 
       GenServer.cast(collector, {:update_circuit_breaker, breaker_name, state, metadata})
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       status = GenServer.call(collector, :get_circuit_breaker_status)
       assert status.total_count >= 1
@@ -156,7 +192,11 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
       GenServer.cast(collector, {:update_circuit_breaker, "healthy_breaker", "closed", %{}})
       GenServer.cast(collector, {:update_circuit_breaker, "unhealthy_breaker", "open", %{}})
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       status = GenServer.call(collector, :get_circuit_breaker_status)
       assert status.healthy_count >= 1
@@ -172,7 +212,11 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
       GenServer.cast(collector, {:record_error, "test_op", "http_500", %{}})
       GenServer.cast(collector, {:update_circuit_breaker, "test_breaker", "closed", %{}})
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       metrics = GenServer.call(collector, :get_all_metrics)
 

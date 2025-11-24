@@ -57,7 +57,7 @@ defmodule PVM.MCPBridge do
 
   @http_timeout 30_000
   @browser_timeout 60_000
-  @default_retry_attempts 3
+  # @default_retry_attempts 3  # Future use
 
   # ============================================================================
   # Public API - Category A: IO/Crawling
@@ -82,7 +82,7 @@ defmodule PVM.MCPBridge do
   """
   def execute_http_fetch(url, opts \\ []) do
     method = Keyword.get(opts, :method, "GET")
-    timeout = Keyword.get(opts, :timeout, @http_timeout)
+    _timeout = Keyword.get(opts, :timeout, @http_timeout)
     exec_id = Keyword.get(opts, :execution_id)
 
     Logger.info("[PVM.MCPBridge] HTTP #{method} #{url}")

@@ -7,6 +7,9 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
   - :assert_knowledge - Add facts/rules to KB
   - :retract_knowledge - Remove facts from KB
   - :list_facts - List all facts in KB
+
+  This module uses PrismaticAgents.Agent as the base GenServer implementation,
+  so no direct GenServer usage is needed.
   """
 
   use PrismaticAgents.Agent

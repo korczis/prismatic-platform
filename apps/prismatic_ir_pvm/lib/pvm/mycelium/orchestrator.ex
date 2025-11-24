@@ -68,8 +68,8 @@ defmodule PVM.Mycelium.Orchestrator do
   # Mycelium submodules would be aliased here when implemented
 
   @max_parallel_instructions 10
-  @signal_propagation_delay 100
-  @progress_update_interval 1000
+  # @signal_propagation_delay 100  # Future use
+  # @progress_update_interval 1000  # Future use
 
   # ============================================================================
   # Public API - Execution

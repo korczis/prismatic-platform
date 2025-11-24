@@ -37,7 +37,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
       )
 
       # Give GenServer time to process
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify metrics were recorded
       metrics = Analytics.get_current_metrics()
@@ -60,7 +64,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
         )
       end)
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = Analytics.get_current_metrics()
       assert metrics.operations_per_second >= 0
@@ -82,7 +90,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
                  metadata
                )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # GenServer should still be alive
       assert Process.alive?(Process.whereis(Analytics))
@@ -100,7 +112,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
                  metadata
                )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
       assert Process.alive?(Process.whereis(Analytics))
     end
 
@@ -115,7 +131,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
         %{}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Operations per second should not be affected significantly by ignored events
       new_metrics = Analytics.get_current_metrics()
@@ -141,7 +161,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
         metadata
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = Analytics.get_current_metrics()
       # Should record failed operation - check error rate
@@ -163,7 +187,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
         %{adapter: :ets, operation: :get}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       metrics = Analytics.get_current_metrics()
       # Check that metrics are being tracked
@@ -190,7 +218,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
                  metadata
                )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
       assert Process.alive?(Process.whereis(Analytics))
     end
 
@@ -205,7 +237,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
                  metadata
                )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
       assert Process.alive?(Process.whereis(Analytics))
     end
   end
@@ -224,7 +260,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
         }
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
       assert Process.alive?(Process.whereis(Analytics))
     end
 
@@ -240,7 +280,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
         }
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
       assert Process.alive?(Process.whereis(Analytics))
     end
 
@@ -271,7 +315,11 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
         )
       end)
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # GenServer should still be alive and responding
       assert Process.alive?(Process.whereis(Analytics))

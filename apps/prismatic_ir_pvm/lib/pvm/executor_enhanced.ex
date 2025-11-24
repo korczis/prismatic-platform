@@ -38,63 +38,27 @@ defmodule PVM.ExecutorEnhanced do
       :ok = PVM.Tracer.verify_determinism(trace, replay_trace)
   """
 
-  # Suppress warnings for instruction handlers called via dispatch table
-  @compile {:nowarn_unused_function,
-            [
-              # Core instructions (11)
-              execute_read_data: 3,
-              execute_transform: 3,
-              execute_aggregate: 3,
-              execute_write_data: 3,
-              execute_write_output: 3,
-              execute_branch: 3,
-              execute_call_tool: 3,
-              execute_parallel_begin: 3,
-              execute_parallel_end: 3,
-              execute_log: 3,
-              execute_assert: 3,
-              # Category A - IO/Crawling (12)
-              execute_http_fetch: 3,
-              execute_browser_script: 3,
-              execute_pagination: 3,
-              execute_rate_limit: 3,
-              execute_proxy_rotate: 3,
-              execute_session_manage: 3,
-              execute_download_file: 3,
-              execute_upload_data: 3,
-              execute_websocket_connect: 3,
-              execute_api_auth: 3,
-              execute_retry_logic: 3,
-              execute_timeout_handle: 3,
-              # Category B - Extraction/Parsing (10)
-              execute_parse_html: 3,
-              execute_extract_pattern: 3,
-              execute_normalize_entity: 3,
-              execute_json_transform: 3,
-              execute_csv_parse: 3,
-              execute_xml_extract: 3,
-              execute_pdf_extract: 3,
-              execute_image_ocr: 3,
-              execute_validate_format: 3,
-              execute_schema_validate: 3,
-              # Category C - Session Context (16)
-              execute_session_start: 3,
-              execute_session_end: 3,
-              execute_file_create: 3,
-              execute_file_modify: 3,
-              execute_file_delete: 3,
-              execute_ticket_create: 3,
-              execute_ticket_complete: 3,
-              execute_ticket_update: 3,
-              execute_quality_check: 3,
-              execute_test_run: 3,
-              execute_benchmark: 3,
-              execute_git_commit: 3,
-              execute_git_push: 3,
-              execute_record_decision: 3,
-              execute_squad_deploy: 3,
-              execute_squad_aggregate: 3
-            ]}
+  # Suppress warnings for instruction handlers called via dynamic dispatch table
+  # These functions are invoked via apply(__MODULE__, handler, ...) in execute_instruction/3
+  @dialyzer {:nowarn_function, [
+    execute_read_data: 3, execute_transform: 3, execute_aggregate: 3,
+    execute_write_data: 3, execute_write_output: 3, execute_branch: 3,
+    execute_call_tool: 3, execute_parallel_begin: 3, execute_parallel_end: 3,
+    execute_log: 3, execute_assert: 3, execute_http_fetch: 3,
+    execute_browser_script: 3, execute_pagination: 3, execute_rate_limit: 3,
+    execute_proxy_rotate: 3, execute_session_manage: 3, execute_download_file: 3,
+    execute_upload_data: 3, execute_websocket_connect: 3, execute_api_auth: 3,
+    execute_retry_logic: 3, execute_timeout_handle: 3, execute_parse_html: 3,
+    execute_extract_pattern: 3, execute_normalize_entity: 3, execute_json_transform: 3,
+    execute_csv_parse: 3, execute_xml_extract: 3, execute_pdf_extract: 3,
+    execute_image_ocr: 3, execute_validate_format: 3, execute_schema_validate: 3,
+    execute_session_start: 3, execute_session_end: 3, execute_file_create: 3,
+    execute_file_modify: 3, execute_file_delete: 3, execute_ticket_create: 3,
+    execute_ticket_complete: 3, execute_ticket_update: 3, execute_quality_check: 3,
+    execute_test_run: 3, execute_benchmark: 3, execute_git_commit: 3,
+    execute_git_push: 3, execute_record_decision: 3, execute_squad_deploy: 3,
+    execute_squad_aggregate: 3
+  ]}
 
   alias PVM.{Program, Instruction, Runtime, FaultModel, Tracer}
 
@@ -1020,5 +984,64 @@ defmodule PVM.ExecutorEnhanced do
     end
 
     {:ok, runtime}
+  end
+
+  # This function exists only to prevent "unused function" warnings for dynamically dispatched handlers.
+  # All the `execute_*` functions are called via apply(__MODULE__, handler, ...) in the dispatch table.
+  @doc false
+  def _mark_handlers_as_used(op, _runtime, _instruction, _opts) do
+    # This function is never actually called - it just exists to make the compiler happy
+    case op do
+      :read_data -> execute_read_data(nil, nil, nil)
+      :transform -> execute_transform(nil, nil, nil)
+      :aggregate -> execute_aggregate(nil, nil, nil)
+      :write_data -> execute_write_data(nil, nil, nil)
+      :write_output -> execute_write_output(nil, nil, nil)
+      :branch -> execute_branch(nil, nil, nil)
+      :call_tool -> execute_call_tool(nil, nil, nil)
+      :parallel_begin -> execute_parallel_begin(nil, nil, nil)
+      :parallel_end -> execute_parallel_end(nil, nil, nil)
+      :log -> execute_log(nil, nil, nil)
+      :assert -> execute_assert(nil, nil, nil)
+      :http_fetch -> execute_http_fetch(nil, nil, nil)
+      :browser_script -> execute_browser_script(nil, nil, nil)
+      :pagination -> execute_pagination(nil, nil, nil)
+      :rate_limit -> execute_rate_limit(nil, nil, nil)
+      :proxy_rotate -> execute_proxy_rotate(nil, nil, nil)
+      :session_manage -> execute_session_manage(nil, nil, nil)
+      :download_file -> execute_download_file(nil, nil, nil)
+      :upload_data -> execute_upload_data(nil, nil, nil)
+      :websocket_connect -> execute_websocket_connect(nil, nil, nil)
+      :api_auth -> execute_api_auth(nil, nil, nil)
+      :retry_logic -> execute_retry_logic(nil, nil, nil)
+      :timeout_handle -> execute_timeout_handle(nil, nil, nil)
+      :parse_html -> execute_parse_html(nil, nil, nil)
+      :extract_pattern -> execute_extract_pattern(nil, nil, nil)
+      :normalize_entity -> execute_normalize_entity(nil, nil, nil)
+      :json_transform -> execute_json_transform(nil, nil, nil)
+      :csv_parse -> execute_csv_parse(nil, nil, nil)
+      :xml_extract -> execute_xml_extract(nil, nil, nil)
+      :pdf_extract -> execute_pdf_extract(nil, nil, nil)
+      :image_ocr -> execute_image_ocr(nil, nil, nil)
+      :validate_format -> execute_validate_format(nil, nil, nil)
+      :schema_validate -> execute_schema_validate(nil, nil, nil)
+      :session_start -> execute_session_start(nil, nil, nil)
+      :session_end -> execute_session_end(nil, nil, nil)
+      :file_create -> execute_file_create(nil, nil, nil)
+      :file_modify -> execute_file_modify(nil, nil, nil)
+      :file_delete -> execute_file_delete(nil, nil, nil)
+      :ticket_create -> execute_ticket_create(nil, nil, nil)
+      :ticket_complete -> execute_ticket_complete(nil, nil, nil)
+      :ticket_update -> execute_ticket_update(nil, nil, nil)
+      :quality_check -> execute_quality_check(nil, nil, nil)
+      :test_run -> execute_test_run(nil, nil, nil)
+      :benchmark -> execute_benchmark(nil, nil, nil)
+      :git_commit -> execute_git_commit(nil, nil, nil)
+      :git_push -> execute_git_push(nil, nil, nil)
+      :record_decision -> execute_record_decision(nil, nil, nil)
+      :squad_deploy -> execute_squad_deploy(nil, nil, nil)
+      :squad_aggregate -> execute_squad_aggregate(nil, nil, nil)
+      _ -> :ok
+    end
   end
 end

@@ -174,7 +174,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     assert progress.status == :running
 
     # Wait for Broadway processing
-    Process.sleep(45_000)  # 45 seconds for real processing
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      45_000 -> :ok
+    end  # 45 seconds for real processing
 
     # Get statistics
     stats = InfodeskaJusticeCrawlerV2.get_statistics(session_id)
@@ -217,7 +221,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     )
 
     # Let it run briefly
-    Process.sleep(10_000)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      10_000 -> :ok
+    end
 
     # Get progress before stop
     progress_before = InfodeskaJusticeCrawler.get_progress(session_id)
@@ -299,7 +307,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     assert :ok = MeilisearchIndexJob.perform(job)
 
     # Wait for indexing
-    Process.sleep(3000)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      3000 -> :ok
+    end
 
     # Search for document
     {:ok, results} = search_meilisearch(test_doc["case_number"])
@@ -366,7 +378,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     duration_ms = end_time - start_time
 
     # Wait for all indexing to complete
-    Process.sleep(5000)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      5000 -> :ok
+    end
 
     # Verify all indexed
     {:ok, results} = search_meilisearch("BATCH")
@@ -595,7 +611,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     assert result == :ok
 
     # Verify indexed
-    Process.sleep(2000)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      2000 -> :ok
+    end
     {:ok, results} = search_meilisearch(test_doc["case_number"])
     assert length(results) > 0
   end
@@ -657,7 +677,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     {:ok, _pid} = InfodeskaJusticeProducer.start_link(max_courts: 5)
 
     # Wait for court discovery
-    Process.sleep(10_000)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      10_000 -> :ok
+    end
 
     # Get producer status
     status = InfodeskaJusticeProducer.get_status()
@@ -678,7 +702,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     )
 
     # Wait for Flow processing
-    Process.sleep(30_000)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      30_000 -> :ok
+    end
 
     # Verify processing occurred
     progress = InfodeskaJusticeCrawlerV2.get_progress(session_id)
@@ -697,7 +725,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     )
 
     # Wait for batching
-    Process.sleep(20_000)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      20_000 -> :ok
+    end
 
     # Verify Oban jobs were created
     progress = InfodeskaJusticeCrawlerV2.get_progress(session_id)
@@ -718,7 +750,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
       meilisearch_url: "http://invalid-host:9999"
     )
 
-    Process.sleep(10_000)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      10_000 -> :ok
+    end
 
     # Verify graceful error handling
     progress = InfodeskaJusticeCrawler.get_progress(session_id)
@@ -939,7 +975,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     PdfDownloadJob.perform(pdf_job)
 
     # Wait for indexing
-    Process.sleep(3000)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      3000 -> :ok
+    end
 
     # Verify document integrity in storage
     json_files = find_files_with_extension(@test_storage_path, ".json")
@@ -1225,7 +1265,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
         raise "Crawler failed: #{inspect(progress)}"
 
       %{status: status} when status in [:running, :in_progress, :crawling] ->
-        Process.sleep(5_000)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          5_000 -> :ok
+        end
         monitor_loop(session_id, type, iteration + 1, max_iterations)
 
       {:error, :not_found} ->
@@ -1233,7 +1277,11 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
 
       other ->
         Logger.debug("Unexpected progress: #{inspect(other)}")
-        Process.sleep(5_000)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          5_000 -> :ok
+        end
         monitor_loop(session_id, type, iteration + 1, max_iterations)
     end
   end

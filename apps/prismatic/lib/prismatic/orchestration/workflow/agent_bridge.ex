@@ -401,7 +401,7 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
 
       {:error, :no_fallback} ->
         # Strategy 2: Queue for retry
-        session_id = Keyword.get(opts, :session_id)
+        _session_id = Keyword.get(opts, :session_id)
         Logger.warning("No fallback available for #{agent_id}, queuing for retry")
 
         {:error, :agent_unavailable_queued}
