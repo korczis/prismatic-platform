@@ -44,7 +44,7 @@ defmodule Prismatic.OSINT.SyncValidator do
 
   require Logger
   import Ecto.Query, only: [from: 2]
-  alias PrismaticStorageMeilisearch
+  alias Prismatic.Storage.Meilisearch.Adapter, as: PrismaticStorageMeilisearch
 
   @index_name "osint_sources"
   @sample_size 100

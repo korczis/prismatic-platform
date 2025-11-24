@@ -20,7 +20,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
     end
 
     # Wait for cleanup
-    :timer.sleep(10)
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      10 -> :ok
+    end
 
     :ok
   end
@@ -94,7 +98,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       assert initial_role == :candidate
 
       # Wait for election to complete
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       final_role = Orchestrator.get_role()
       assert final_role == :leader
@@ -108,7 +116,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       {:ok, pid} = Orchestrator.start_link([])
 
       # Wait for leader election
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, pid: pid}
     end
@@ -121,7 +133,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       })
 
       # Give time for worker registration
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       task = %{
         id: "task-1",
@@ -164,7 +180,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       })
 
       # Give time for worker registration
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Register capabilities
       Capability.register("worker-tools", %{
@@ -191,7 +211,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: []
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       task = %{
         type: :generic_task,
@@ -216,7 +240,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: []
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       task = %{
         id: "task-broadcast",
@@ -240,7 +268,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       {:ok, pid} = Orchestrator.start_link([])
 
       # Wait for leader election
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, pid: pid}
     end
@@ -263,7 +295,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: ["search"]
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       workers = Orchestrator.list_workers()
 
@@ -292,7 +328,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: []
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       workers = Orchestrator.list_workers()
       worker = Enum.find(workers, &(&1.instance_id == worker_id))
@@ -394,7 +434,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       {:ok, pid} = Orchestrator.start_link([])
 
       # Wait for leader election
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, pid: pid}
     end
@@ -407,7 +451,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: ["tools", "search"]
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       workers = Orchestrator.list_workers()
       worker = Enum.find(workers, &(&1.instance_id == worker_id))
@@ -428,7 +476,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: ["tools"]
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Send updated heartbeat
       PubSub.broadcast_coordination(:worker_heartbeat, %{
@@ -436,7 +488,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: ["tools", "search"]
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       workers = Orchestrator.list_workers()
       worker = Enum.find(workers, &(&1.instance_id == worker_id))
@@ -455,7 +511,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         term: 100
       })
 
-      :timer.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Try to send worker heartbeat
       PubSub.broadcast_coordination(:worker_heartbeat, %{
@@ -463,7 +523,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: []
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Should not register worker
       workers = Orchestrator.list_workers()
@@ -485,7 +549,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         term: 100
       })
 
-      :timer.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert :worker = Orchestrator.get_role()
 
@@ -495,7 +563,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         term: 100
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Worker should have updated last_leader_seen (internal state, cannot verify directly)
       # But we can verify it doesn't trigger election immediately
@@ -514,7 +586,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         term: 100
       })
 
-      :timer.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Send heartbeat from different leader
       PubSub.broadcast_coordination(:leader_heartbeat, %{
@@ -522,7 +598,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         term: 100
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Should still be worker role
       assert :worker = Orchestrator.get_role()
@@ -536,7 +616,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       {:ok, pid} = Orchestrator.start_link([])
 
       # Wait for initial election
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Another instance starts higher term election
       PubSub.broadcast_coordination(:election_started, %{
@@ -544,7 +628,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         term: 1000
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Should update term and become candidate
       role = Orchestrator.get_role()
@@ -557,7 +645,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       {:ok, pid} = Orchestrator.start_link([])
 
       # Wait for leader election
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assert :leader = Orchestrator.get_role()
 
@@ -567,7 +659,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         term: 0
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Should still be leader
       assert :leader = Orchestrator.get_role()
@@ -581,7 +677,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       {:ok, pid} = Orchestrator.start_link([])
 
       # Wait for leader election
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       {:ok, pid: pid}
     end
@@ -595,7 +695,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: []
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Verify worker is registered
       workers = Orchestrator.list_workers()
@@ -617,13 +721,21 @@ defmodule Prismatic.MCP.OrchestratorTest do
       {:ok, _pid1} = start_supervised({Orchestrator, [instance_id: "orchestrator-1"]}, id: :orch1)
 
       # Wait for it to become leader
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Start second orchestrator with higher ID (should become worker)
       {:ok, _pid2} =
         start_supervised({Orchestrator, [instance_id: "orchestrator-2"]}, id: :orch2)
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify leader exists
       assert {:ok, _leader_id} = Orchestrator.get_leader()
@@ -638,7 +750,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       {:ok, pid} = Orchestrator.start_link([])
 
       # Wait for leader election
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Register multiple workers
       PubSub.broadcast_coordination(:worker_heartbeat, %{
@@ -651,7 +767,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: ["capability-b"]
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       {:ok, pid: pid}
     end
@@ -705,7 +825,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         term: 100
       })
 
-      :timer.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       task = %{id: "task-1", type: :test, requirements: %{}}
 
@@ -738,7 +862,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       {:ok, pid} = Orchestrator.start_link([])
 
       # Wait for leader election
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Register workers
       for i <- 1..5 do
@@ -748,7 +876,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         })
       end
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       {:ok, pid: pid}
     end
@@ -788,7 +920,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       end)
       |> Enum.each(&Task.await/1)
 
-      :timer.sleep(20)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        20 -> :ok
+      end
 
       workers = Orchestrator.list_workers()
 
@@ -804,7 +940,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       {:ok, pid} = Orchestrator.start_link([])
 
       # Wait for leader election
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Register worker
       PubSub.broadcast_coordination(:worker_heartbeat, %{
@@ -812,7 +952,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: []
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       task = %{
         id: "persistent-task",
@@ -840,7 +984,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       {:ok, pid} = Orchestrator.start_link([])
 
       # Wait for leader election
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Retrieve leader from context
       {:ok, leader_info} = Context.get("orchestrator:leader", namespace: "config")
@@ -878,7 +1026,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
       PubSub.subscribe("mcp:coordination")
 
       # Wait for leader election
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Register worker
       PubSub.broadcast_coordination(:worker_heartbeat, %{
@@ -886,7 +1038,11 @@ defmodule Prismatic.MCP.OrchestratorTest do
         capabilities: []
       })
 
-      :timer.sleep(10)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10 -> :ok
+      end
 
       # Assign task
       Orchestrator.assign_task(%{

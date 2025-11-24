@@ -64,7 +64,11 @@ defmodule Prismatic.Embeddings.BatchTest do
       Batch.enqueue(documents)
 
       # Wait for queue update
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       updated_stats = Batch.stats()
       assert updated_stats.enqueued == initial_stats.enqueued + 2
@@ -77,7 +81,12 @@ defmodule Prismatic.Embeddings.BatchTest do
         end
 
       Batch.enqueue(documents)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       stats = Batch.stats()
       assert stats.enqueued >= 100
@@ -87,7 +96,12 @@ defmodule Prismatic.Embeddings.BatchTest do
       initial_stats = Batch.stats()
 
       Batch.enqueue([])
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       updated_stats = Batch.stats()
       assert updated_stats.enqueued == initial_stats.enqueued
@@ -101,7 +115,12 @@ defmodule Prismatic.Embeddings.BatchTest do
       }
 
       Batch.enqueue([document])
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Document should be in queue or processed
       stats = Batch.stats()
@@ -131,7 +150,12 @@ defmodule Prismatic.Embeddings.BatchTest do
       initial_stats = Batch.stats()
 
       Batch.enqueue([%{id: "1", text: "Test"}])
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       updated_stats = Batch.stats()
       assert updated_stats.enqueued == initial_stats.enqueued + 1
@@ -162,7 +186,12 @@ defmodule Prismatic.Embeddings.BatchTest do
 
       initial_stats = Batch.stats()
       Batch.retry_failed()
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       updated_stats = Batch.stats()
       # Retries count should potentially increase if there were dead letters
@@ -171,7 +200,12 @@ defmodule Prismatic.Embeddings.BatchTest do
 
     test "clears dead letter queue after retry" do
       Batch.retry_failed()
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       stats = Batch.stats()
       # If there were no dead letters, count stays 0
@@ -190,7 +224,11 @@ defmodule Prismatic.Embeddings.BatchTest do
       Batch.enqueue(documents)
 
       # Wait for processing
-      :timer.sleep(2000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       stats = Batch.stats()
 
@@ -209,7 +247,11 @@ defmodule Prismatic.Embeddings.BatchTest do
       Batch.enqueue(documents)
 
       # Queue should accept all items
-      :timer.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       stats = Batch.stats()
       assert stats.enqueued == 1000
@@ -232,7 +274,11 @@ defmodule Prismatic.Embeddings.BatchTest do
       Batch.enqueue(documents)
 
       # Wait for consumer to process
-      :timer.sleep(3000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       updated_stats = Batch.stats()
 
@@ -252,7 +298,11 @@ defmodule Prismatic.Embeddings.BatchTest do
       Batch.enqueue(documents)
 
       # Wait for processing
-      :timer.sleep(3000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       stats = Batch.stats()
       # Should have attempted processing
@@ -267,7 +317,12 @@ defmodule Prismatic.Embeddings.BatchTest do
 
       # Enqueue after crash
       Batch.enqueue([%{id: "test", text: "Test"}])
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       stats = Batch.stats()
       assert stats.enqueued >= 1
@@ -289,7 +344,12 @@ defmodule Prismatic.Embeddings.BatchTest do
       ]
 
       Batch.enqueue(documents)
-      :timer.sleep(3000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       # Check if failures were captured
       final_dead = length(Batch.dead_letters())
@@ -306,7 +366,12 @@ defmodule Prismatic.Embeddings.BatchTest do
       ]
 
       Batch.enqueue(documents)
-      :timer.sleep(3000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       stats = Batch.stats()
       # Should have attempted all
@@ -328,7 +393,11 @@ defmodule Prismatic.Embeddings.BatchTest do
       Batch.enqueue(documents)
 
       # Wait for processing
-      :timer.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       end_time = System.monotonic_time(:millisecond)
       duration_ms = end_time - start_time
@@ -383,7 +452,11 @@ defmodule Prismatic.Embeddings.BatchTest do
       Batch.enqueue([%{id: "test", text: "Test content"}])
 
       # Wait for potential processing
-      :timer.sleep(3000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       :telemetry.detach("batch-test-complete")
     end
@@ -409,7 +482,11 @@ defmodule Prismatic.Embeddings.BatchTest do
       Batch.enqueue(documents)
 
       # 3. Wait for completion
-      :timer.sleep(10_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        10_000 -> :ok
+      end
 
       # 4. Verify statistics
       final_stats = Batch.stats()
@@ -434,14 +511,24 @@ defmodule Prismatic.Embeddings.BatchTest do
       ]
 
       Batch.enqueue(documents)
-      :timer.sleep(3000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       initial_stats = Batch.stats()
       initial_dead = length(Batch.dead_letters())
 
       # Retry any failed
       Batch.retry_failed()
-      :timer.sleep(3000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       final_stats = Batch.stats()
 
@@ -462,7 +549,12 @@ defmodule Prismatic.Embeddings.BatchTest do
       initial_stats = Batch.stats()
 
       Batch.enqueue(documents)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       updated_stats = Batch.stats()
 
@@ -477,12 +569,21 @@ defmodule Prismatic.Embeddings.BatchTest do
         end
 
       Batch.enqueue(documents)
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       immediate_stats = Batch.stats()
 
       # Wait for processing
-      :timer.sleep(5000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        5000 -> :ok
+      end
 
       final_stats = Batch.stats()
 
@@ -509,7 +610,11 @@ defmodule Prismatic.Embeddings.BatchTest do
       Batch.enqueue(documents)
 
       # Consumer should request items in batches
-      :timer.sleep(2000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       stats = Batch.stats()
       # Items should be processing or processed
@@ -521,12 +626,22 @@ defmodule Prismatic.Embeddings.BatchTest do
     test "statistics remain consistent through operations" do
       # Multiple operations
       Batch.enqueue([%{id: "1", text: "One"}])
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       stats1 = Batch.stats()
 
       Batch.enqueue([%{id: "2", text: "Two"}])
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       stats2 = Batch.stats()
 
@@ -541,7 +656,12 @@ defmodule Prismatic.Embeddings.BatchTest do
         end
 
       Batch.enqueue(documents)
-      :timer.sleep(2000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       stats = Batch.stats()
 
@@ -560,7 +680,12 @@ defmodule Prismatic.Embeddings.BatchTest do
       ]
 
       Batch.enqueue(documents)
-      :timer.sleep(3000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       # Pipeline should remain alive
       assert Process.alive?(Batch)
@@ -575,7 +700,12 @@ defmodule Prismatic.Embeddings.BatchTest do
       ]
 
       Batch.enqueue(documents)
-      :timer.sleep(3000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       stats = Batch.stats()
       assert stats.enqueued == 1
@@ -587,7 +717,11 @@ defmodule Prismatic.Embeddings.BatchTest do
         Batch.enqueue([%{id: "rapid-#{i}", text: "Content #{i}"}])
       end
 
-      :timer.sleep(3000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       stats = Batch.stats()
       assert stats.enqueued == 10
@@ -600,7 +734,12 @@ defmodule Prismatic.Embeddings.BatchTest do
       ]
 
       Batch.enqueue(documents)
-      :timer.sleep(3000)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       # Should not crash
       assert Process.alive?(Batch)

@@ -14,6 +14,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.LiveView.Socket
+  alias Prismatic.Storage.Meilisearch.Adapter, as: PrismaticStorageMeilisearch
 
   require Logger
 

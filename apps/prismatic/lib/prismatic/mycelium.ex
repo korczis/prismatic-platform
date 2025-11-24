@@ -154,6 +154,8 @@ defmodule Prismatic.Mycelium do
         emergence_enabled: true
       )
   """
+  require Logger
+
   @spec start(keyword()) :: {:ok, pid()} | {:error, term()}
   def start(opts \\ []) do
     case Supervisor.start_link(opts) do

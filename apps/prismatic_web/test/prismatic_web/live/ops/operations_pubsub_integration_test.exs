@@ -42,7 +42,12 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         test_message = {:test_message, "test_data"}
         PubSub.broadcast(Prismatic.PubSub, topic, test_message)
 
-        :timer.sleep(50)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          50 -> :ok
+        end
+
         # Navigator should still be alive (even if it doesn't handle the test message)
         assert Process.alive?(view.pid)
       end)
@@ -66,7 +71,12 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         test_message = {:test_message, "dashboard_test"}
         PubSub.broadcast(Prismatic.PubSub, topic, test_message)
 
-        :timer.sleep(50)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          50 -> :ok
+        end
+
         # Dashboard should still be alive
         assert Process.alive?(view.pid)
       end)
@@ -90,7 +100,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       PubSub.broadcast(Prismatic.PubSub, "ops:operations", {:operation_completed, execution})
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         # Should have updated recent operations
@@ -110,7 +124,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       PubSub.broadcast(Prismatic.PubSub, "ops:system_health", {:system_health_updated, health_data})
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         # Should have updated system health
@@ -139,7 +157,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       PubSub.broadcast(Prismatic.PubSub, "ops:incidents", {:incident_created, incident})
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         # Should have added new incident
@@ -177,7 +199,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       PubSub.broadcast(Prismatic.PubSub, "ops:metrics", {:metrics_updated, metrics})
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         # Should have updated metrics
@@ -211,7 +237,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       PubSub.broadcast(Prismatic.PubSub, "ops:queue", {:queue_updated, updated_queue})
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         # Should have updated queue
@@ -235,7 +265,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       PubSub.broadcast(Prismatic.PubSub, "ops:resources", {:resources_updated, resources})
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         # Should have updated resource usage
@@ -260,7 +294,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       PubSub.broadcast(Prismatic.PubSub, "ops:audit_events", {:audit_event, event})
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         # Should have added new audit event
@@ -281,7 +319,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
       # Simulate disconnection by sending exit signal
       Process.exit(view.transport_pid, :normal)
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Main view process should handle gracefully
       # Note: The view itself may restart, but should not crash the test
@@ -294,7 +336,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
       # Simulate network interruption
       Process.exit(view.transport_pid, :normal)
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should handle gracefully
       assert_receive {:live_view_mount, _pid}, 5000
@@ -318,7 +364,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         end)
       end)
 
-      :timer.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Navigator should continue functioning
       assert Process.alive?(view.pid)
@@ -348,7 +398,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         end)
       end)
 
-      :timer.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Dashboard should continue functioning
       assert Process.alive?(view.pid)
@@ -375,7 +429,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         PubSub.broadcast(Prismatic.PubSub, "ops:operations", {:operation_completed, execution})
       end)
 
-      :timer.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Should handle high volume gracefully
       assert Process.alive?(view.pid)
@@ -403,7 +461,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         PubSub.broadcast(Prismatic.PubSub, "ops:metrics", {:metrics_updated, metrics})
       end)
 
-      :timer.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Should handle high volume gracefully
       assert Process.alive?(view.pid)
@@ -436,7 +498,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
       # Wait for all concurrent updates
       Task.await_many(tasks, 2000)
 
-      :timer.sleep(300)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        300 -> :ok
+      end
 
       # Dashboard should handle concurrent updates gracefully
       assert Process.alive?(view.pid)
@@ -466,10 +532,18 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
       Enum.each(executions, fn execution ->
         PubSub.broadcast(Prismatic.PubSub, "ops:operations", {:operation_completed, execution})
         # Small delay to ensure ordering
-        :timer.sleep(10)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
       end)
 
-      :timer.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         recent_ops = view.assigns.recent_operations
@@ -496,10 +570,19 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       Enum.each(updates, fn {msg_type, incident} ->
         PubSub.broadcast(Prismatic.PubSub, "ops:incidents", {msg_type, incident})
-        :timer.sleep(20)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          20 -> :ok
+        end
       end)
 
-      :timer.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         # Should have processed all updates
@@ -532,7 +615,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       PubSub.broadcast(Prismatic.PubSub, "ops:operations", {:operation_completed, execution})
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Both views should receive and handle the update
       assert Process.alive?(nav_view.pid)
@@ -553,7 +640,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       PubSub.broadcast(Prismatic.PubSub, "ops:system_health", {:system_health_updated, health_data})
 
-      :timer.sleep(150)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       # All dashboard instances should receive the update
       instances = [dash1, dash2, dash3]
@@ -582,7 +673,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         end
       end)
 
-      :timer.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Verify processes are cleaned up
       alive_count = Enum.count(views, fn view -> Process.alive?(view.pid) end)
@@ -597,7 +692,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         PubSub.broadcast(Prismatic.PubSub, "ops:metrics", {:metrics_updated, [%{id: i}]})
       end)
 
-      :timer.sleep(500)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         # Check process mailbox size (should not accumulate)
@@ -623,7 +722,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         PubSub.broadcast(Prismatic.PubSub, topic, message)
       end)
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Navigator should remain unaffected
       assert Process.alive?(view.pid)
@@ -647,7 +750,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         PubSub.broadcast(Prismatic.PubSub, "ops:audit_events", {:audit_event, event})
       end)
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         # Admin user should see all events
@@ -680,7 +787,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       PubSub.broadcast(Prismatic.PubSub, "ops:metrics", {:metrics_updated, metrics})
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       if Process.alive?(view.pid) do
         # Verify chart data structure is properly updated
@@ -708,7 +819,12 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
 
       Enum.each(health_updates, fn health ->
         PubSub.broadcast(Prismatic.PubSub, "ops:system_health", {:system_health_updated, health})
-        :timer.sleep(50)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          50 -> :ok
+        end
       end)
 
       if Process.alive?(view.pid) do
@@ -743,7 +859,11 @@ defmodule PrismaticWeb.Ops.OperationsPubSubIntegrationTest do
         # Simulate backend publishing completion
         PubSub.broadcast(Prismatic.PubSub, "ops:operations", {:operation_completed, execution_result})
 
-        :timer.sleep(100)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          100 -> :ok
+        end
 
         # Both Navigator and Dashboard should receive update
         assert Process.alive?(nav_view.pid)

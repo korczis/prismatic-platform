@@ -351,6 +351,14 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   end
 
   @impl true
+  def handle_cast({:update_baselines, baselines}, state) do
+    # PLAT-STEROID6-026: Store computed baselines in state
+    Logger.debug("[FailureDetector] Updating baselines for #{map_size(baselines)} components")
+
+    {:noreply, %{state | component_baselines: baselines}}
+  end
+
+  @impl true
   def handle_info(:perform_detection, state) do
     # Perform failure detection
     perform_detection_cycle(state)
@@ -775,38 +783,426 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
     end
   end
 
-  defp detect_patterns(_state) do
-    # TODO(CLAUDE-4281): Implement pattern detection [priority:low]
-    # Analyze failure history for recurring patterns
+  defp detect_patterns(state) do
+    # PLAT-STEROID6-023: Implement pattern detection [priority:medium]
+    # Analyze failure history for recurring patterns with frequency analysis and prediction
 
-    patterns = [
-      %{
-        pattern_id: "pat_db_conn_timeout",
-        components: [:database, :connection_pool],
-        frequency: 5,
-        avg_interval_seconds: 3600.0,
-        last_occurrence: DateTime.utc_now(),
-        predicted_next: DateTime.add(DateTime.utc_now(), 3600, :second)
-      }
-    ]
+    try do
+      # Only analyze if we have enough history
+      min_history_size = state.min_pattern_count || 3
 
-    {:ok, patterns}
+      if length(state.failure_history) < min_history_size do
+        {:ok, []}
+      else
+        # Get time window for pattern analysis (default: 60 minutes)
+        window_minutes = state.pattern_window || 60
+        window_start = DateTime.add(DateTime.utc_now(), -window_minutes * 60, :second)
+
+        # Filter to recent failures only
+        recent_failures = Enum.filter(state.failure_history, fn f ->
+          DateTime.compare(f.detected_at, window_start) in [:gt, :eq]
+        end)
+
+        # Group failures by component and message (pattern signature)
+        pattern_groups = Enum.group_by(recent_failures, fn failure ->
+          {failure.component, normalize_failure_message(failure.message)}
+        end)
+
+        # Analyze each pattern group
+        patterns = Enum.flat_map(pattern_groups, fn {{component, message_pattern}, failures} ->
+          analyze_pattern_group(component, message_pattern, failures, state)
+        end)
+
+        # Also detect multi-component cascade patterns
+        cascade_patterns = detect_cascade_patterns(recent_failures, state)
+
+        # Combine and sort patterns by frequency
+        all_patterns = (patterns ++ cascade_patterns)
+        |> Enum.sort_by(fn p -> -p.frequency end)
+
+        {:ok, all_patterns}
+      end
+    rescue
+      error ->
+        Logger.error("[FailureDetector] Pattern detection failed: #{inspect(error)}")
+        {:error, :pattern_detection_failed}
+    end
   end
 
-  defp check_cascading_failure(_failure_id, state) do
-    # TODO(CLAUDE-12859): Implement cascade detection [priority:low]
-    # Check if failure is causing cascade effects
+  defp normalize_failure_message(message) do
+    # Normalize failure messages to group similar failures
+    # Remove timestamps, IDs, and numbers to find patterns
+    message
+    |> String.downcase()
+    |> String.replace(~r/\d{4}-\d{2}-\d{2}/, "DATE")
+    |> String.replace(~r/\d{2}:\d{2}:\d{2}/, "TIME")
+    |> String.replace(~r/\b\d+\b/, "N")
+    |> String.replace(~r/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/, "UUID")
+    |> String.trim()
+  end
 
-    # Look for related failures within time window
-    window_start = DateTime.add(DateTime.utc_now(), -60, :second)
+  defp analyze_pattern_group(component, message_pattern, failures, state) do
+    # Only consider if we have minimum pattern count
+    min_count = state.min_pattern_count || 3
+    frequency = length(failures)
 
-    related_failures =
-      Enum.filter(state.failure_history, fn f ->
-        DateTime.compare(f.detected_at, window_start) == :gt
+    if frequency >= min_count do
+      # Sort by timestamp
+      sorted_failures = Enum.sort_by(failures, fn f -> DateTime.to_unix(f.detected_at) end)
+
+      # Calculate average interval between occurrences
+      avg_interval_seconds = calculate_avg_interval(sorted_failures)
+
+      # Get last occurrence
+      last_failure = List.last(sorted_failures)
+      last_occurrence = last_failure.detected_at
+
+      # Predict next occurrence
+      predicted_next = DateTime.add(last_occurrence, round(avg_interval_seconds), :second)
+
+      # Generate pattern ID
+      pattern_id = generate_pattern_id(component, message_pattern)
+
+      # Calculate confidence based on consistency of intervals
+      confidence = calculate_pattern_confidence(sorted_failures)
+
+      [%{
+        pattern_id: pattern_id,
+        components: [component],
+        frequency: frequency,
+        avg_interval_seconds: avg_interval_seconds,
+        last_occurrence: last_occurrence,
+        predicted_next: predicted_next,
+        confidence: confidence,
+        message_pattern: message_pattern,
+        severity: analyze_pattern_severity(failures),
+        type: :recurring
+      }]
+    else
+      []
+    end
+  end
+
+  defp calculate_avg_interval(sorted_failures) when length(sorted_failures) < 2 do
+    # Not enough data to calculate interval
+    0.0
+  end
+
+  defp calculate_avg_interval(sorted_failures) do
+    # Calculate intervals between consecutive failures
+    intervals = sorted_failures
+    |> Enum.chunk_every(2, 1, :discard)
+    |> Enum.map(fn [f1, f2] ->
+      DateTime.diff(f2.detected_at, f1.detected_at, :second)
+    end)
+
+    if Enum.empty?(intervals) do
+      0.0
+    else
+      Enum.sum(intervals) / length(intervals)
+    end
+  end
+
+  defp calculate_pattern_confidence(sorted_failures) when length(sorted_failures) < 2 do
+    0.5  # Low confidence with insufficient data
+  end
+
+  defp calculate_pattern_confidence(sorted_failures) do
+    # Calculate consistency of intervals
+    intervals = sorted_failures
+    |> Enum.chunk_every(2, 1, :discard)
+    |> Enum.map(fn [f1, f2] ->
+      DateTime.diff(f2.detected_at, f1.detected_at, :second)
+    end)
+
+    if Enum.empty?(intervals) or length(intervals) < 2 do
+      0.5
+    else
+      # Calculate coefficient of variation (CV = stddev / mean)
+      avg = Enum.sum(intervals) / length(intervals)
+      variance = Enum.reduce(intervals, 0.0, fn interval, acc ->
+        acc + :math.pow(interval - avg, 2)
+      end) / length(intervals)
+
+      stddev = :math.sqrt(variance)
+      cv = if avg > 0, do: stddev / avg, else: 1.0
+
+      # Confidence is inverse of CV (more consistent = higher confidence)
+      # Cap at 0.95, floor at 0.3
+      confidence = max(0.3, min(0.95, 1.0 - cv))
+      Float.round(confidence, 2)
+    end
+  end
+
+  defp analyze_pattern_severity(failures) do
+    # Determine overall severity of pattern based on failure severities
+    severity_scores = %{critical: 4, high: 3, medium: 2, low: 1}
+
+    avg_score = failures
+    |> Enum.map(fn f -> Map.get(severity_scores, f.severity, 1) end)
+    |> Enum.sum()
+    |> Kernel./(length(failures))
+
+    cond do
+      avg_score >= 3.5 -> :critical
+      avg_score >= 2.5 -> :high
+      avg_score >= 1.5 -> :medium
+      true -> :low
+    end
+  end
+
+  defp detect_cascade_patterns(recent_failures, state) do
+    # Detect multi-component patterns (cascading failures)
+    # Look for failures that occur within 30 seconds of each other
+
+    if not state.enable_cascade_detection do
+      []
+    else
+      # Group failures by time windows (30 seconds)
+      time_windows = group_by_time_window(recent_failures, 30)
+
+      # Find windows with multiple components
+      cascade_windows = Enum.filter(time_windows, fn {_window_start, failures} ->
+        components = Enum.map(failures, fn f -> f.component end) |> Enum.uniq()
+        length(components) >= 2
       end)
 
-    # Cascading if 3+ failures in last 60 seconds
-    length(related_failures) >= 3
+      # Analyze cascade patterns
+      Enum.flat_map(cascade_windows, fn {window_start, failures} ->
+        analyze_cascade_window(failures, window_start, state)
+      end)
+    end
+  end
+
+  defp group_by_time_window(failures, window_seconds) do
+    # Group failures into time windows
+    failures
+    |> Enum.sort_by(fn f -> DateTime.to_unix(f.detected_at) end)
+    |> Enum.reduce(%{}, fn failure, acc ->
+      # Round timestamp to window
+      timestamp = DateTime.to_unix(failure.detected_at)
+      window_start = div(timestamp, window_seconds) * window_seconds
+
+      Map.update(acc, window_start, [failure], fn existing ->
+        [failure | existing]
+      end)
+    end)
+  end
+
+  defp analyze_cascade_window(failures, _window_start, state) do
+    # Get unique components in this cascade
+    components = Enum.map(failures, fn f -> f.component end) |> Enum.uniq()
+
+    # Only consider if minimum pattern count met
+    if length(failures) >= (state.min_pattern_count || 3) do
+      # Generate cascade pattern
+      pattern_id = generate_cascade_pattern_id(components)
+
+      # Get first and last failure in window
+      sorted_failures = Enum.sort_by(failures, fn f -> DateTime.to_unix(f.detected_at) end)
+      first_failure = List.first(sorted_failures)
+      last_failure = List.last(sorted_failures)
+
+      [%{
+        pattern_id: pattern_id,
+        components: components,
+        frequency: length(failures),
+        avg_interval_seconds: 30.0,  # Window size
+        last_occurrence: last_failure.detected_at,
+        predicted_next: DateTime.add(last_failure.detected_at, 3600, :second),  # Predict 1 hour
+        confidence: 0.7,  # Moderate confidence for cascade
+        message_pattern: "Multi-component cascade failure",
+        severity: :high,  # Cascades are always high severity
+        type: :cascade,
+        cascade_duration_seconds: DateTime.diff(last_failure.detected_at, first_failure.detected_at, :second)
+      }]
+    else
+      []
+    end
+  end
+
+  defp generate_pattern_id(component, message_pattern) do
+    # Generate deterministic pattern ID
+    hash = :crypto.hash(:md5, "#{component}_#{message_pattern}")
+    |> Base.encode16(case: :lower)
+    |> String.slice(0..7)
+
+    "pat_#{component}_#{hash}"
+  end
+
+  defp generate_cascade_pattern_id(components) do
+    # Generate deterministic cascade pattern ID
+    component_str = components |> Enum.sort() |> Enum.join("_")
+    hash = :crypto.hash(:md5, component_str)
+    |> Base.encode16(case: :lower)
+    |> String.slice(0..7)
+
+    "cascade_#{hash}"
+  end
+
+  defp check_cascading_failure(failure_id, state) do
+    # PLAT-STEROID6-024: Implement cascade detection enhancement [priority:medium]
+    # Sophisticated cascading failure analysis with root cause identification
+
+    try do
+      # Find the target failure
+      target_failure = Enum.find(state.failure_history, fn f -> f.id == failure_id end)
+
+      if is_nil(target_failure) do
+        false
+      else
+        # Define cascade analysis window (60 seconds)
+        cascade_window_seconds = 60
+        window_start = DateTime.add(target_failure.detected_at, -cascade_window_seconds, :second)
+        window_end = DateTime.add(target_failure.detected_at, cascade_window_seconds, :second)
+
+        # Find related failures in time window
+        related_failures = Enum.filter(state.failure_history, fn f ->
+          f.id != failure_id and
+          DateTime.compare(f.detected_at, window_start) in [:gt, :eq] and
+          DateTime.compare(f.detected_at, window_end) in [:lt, :eq]
+        end)
+
+        if length(related_failures) < 2 do
+          # Not enough failures for cascade (need at least 2 other failures)
+          false
+        else
+          # Analyze cascade characteristics
+          cascade_info = analyze_cascade_characteristics(target_failure, related_failures, state)
+
+          # Cascade detected if:
+          # 1. Multiple components affected (>= 2)
+          # 2. Failures follow dependency chain
+          # 3. OR high-frequency failures (>= 3 in window)
+          is_cascade = cascade_info.affected_components >= 2 or
+                      cascade_info.follows_dependency_chain or
+                      length(related_failures) >= 3
+
+          is_cascade
+        end
+      end
+    rescue
+      _error ->
+        # Graceful degradation - assume not cascading on error
+        false
+    end
+  end
+
+  defp analyze_cascade_characteristics(target_failure, related_failures, _state) do
+    # Analyze characteristics of potential cascade
+
+    # Get all failures in cascade (including target)
+    all_failures = [target_failure | related_failures]
+
+    # Get affected components
+    affected_components = all_failures
+    |> Enum.map(fn f -> f.component end)
+    |> Enum.uniq()
+    |> length()
+
+    # Check if failures follow known dependency chain
+    follows_dependency_chain = check_dependency_chain(all_failures)
+
+    # Find potential root cause (earliest failure)
+    sorted_failures = Enum.sort_by(all_failures, fn f -> DateTime.to_unix(f.detected_at) end)
+    potential_root_cause = List.first(sorted_failures)
+
+    # Calculate cascade duration
+    last_failure = List.last(sorted_failures)
+    cascade_duration_seconds = DateTime.diff(last_failure.detected_at, potential_root_cause.detected_at, :second)
+
+    # Determine cascade severity
+    cascade_severity = calculate_cascade_severity(all_failures, affected_components)
+
+    %{
+      affected_components: affected_components,
+      follows_dependency_chain: follows_dependency_chain,
+      root_cause_component: potential_root_cause.component,
+      root_cause_id: potential_root_cause.id,
+      cascade_duration_seconds: cascade_duration_seconds,
+      total_failures: length(all_failures),
+      severity: cascade_severity
+    }
+  end
+
+  defp check_dependency_chain(failures) do
+    # Check if failures follow known component dependencies
+    # Define dependency graph (component A failure can cause component B failure)
+    dependencies = %{
+      database: [:mcp_server, :blackboard, :oban, :phoenix_endpoint],
+      redis: [:blackboard, :oban],
+      meilisearch: [:mcp_server],
+      mcp_server: [:blackboard],
+      blackboard: [:mcp_server],
+      pubsub: [:phoenix_endpoint],
+      oban: []
+    }
+
+    # Sort failures by timestamp
+    sorted_failures = Enum.sort_by(failures, fn f -> DateTime.to_unix(f.detected_at) end)
+
+    # Check if each failure could be caused by previous failures
+    Enum.reduce_while(sorted_failures, {true, []}, fn failure, {_follows_chain, seen_components} ->
+      if Enum.empty?(seen_components) do
+        # First failure in chain - always valid
+        {:cont, {true, [failure.component]}}
+      else
+        # Check if this failure's component depends on any previously failed component
+        depends_on_previous = Enum.any?(seen_components, fn prev_component ->
+          dependent_components = Map.get(dependencies, prev_component, [])
+          failure.component in dependent_components
+        end)
+
+        if depends_on_previous do
+          {:cont, {true, [failure.component | seen_components]}}
+        else
+          # Check if failure is independent (could still be part of cascade)
+          # Independent failures don't break the chain, just don't strengthen it
+          {:cont, {false, [failure.component | seen_components]}}
+        end
+      end
+    end)
+    |> elem(0)
+  end
+
+  defp calculate_cascade_severity(failures, affected_components) do
+    # Calculate cascade severity based on:
+    # 1. Number of affected components
+    # 2. Individual failure severities
+    # 3. Total failure count
+
+    # Component score (more components = worse)
+    component_score = cond do
+      affected_components >= 5 -> 4.0
+      affected_components >= 3 -> 3.0
+      affected_components >= 2 -> 2.0
+      true -> 1.0
+    end
+
+    # Failure severity score
+    severity_scores = %{critical: 4, high: 3, medium: 2, low: 1}
+    avg_severity_score = failures
+    |> Enum.map(fn f -> Map.get(severity_scores, f.severity, 1) end)
+    |> Enum.sum()
+    |> Kernel./(length(failures))
+
+    # Failure count score
+    count_score = cond do
+      length(failures) >= 10 -> 4.0
+      length(failures) >= 5 -> 3.0
+      length(failures) >= 3 -> 2.0
+      true -> 1.0
+    end
+
+    # Combined score (weighted average)
+    combined_score = (component_score * 0.4) + (avg_severity_score * 0.4) + (count_score * 0.2)
+
+    cond do
+      combined_score >= 3.5 -> :critical
+      combined_score >= 2.5 -> :high
+      combined_score >= 1.5 -> :medium
+      true -> :low
+    end
   end
 
   defp create_failure(component, message, opts) do
@@ -961,9 +1357,239 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   end
 
   defp initialize_baselines do
-    # TODO(CLAUDE-3436): Initialize component baselines [priority:low]
-    # Load historical data to establish baselines
-    :ok
+    # PLAT-STEROID6-026: Initialize component baselines [priority:medium]
+    # Establish baseline metrics for all monitored components
+
+    Logger.info("[FailureDetector] Initializing component baselines...")
+
+    try do
+      # Collect initial baselines for all components
+      components = [
+        :database, :memory, :cpu, :processes, :redis, :meilisearch,
+        :mcp_server, :blackboard, :oban, :pubsub, :phoenix_endpoint
+      ]
+
+      baselines = Enum.reduce(components, %{}, fn component, acc ->
+        case compute_component_baseline(component) do
+          {:ok, baseline} ->
+            Map.put(acc, component, baseline)
+
+          {:error, reason} ->
+            Logger.warning("[FailureDetector] Failed to compute baseline for #{component}: #{inspect(reason)}")
+            acc
+        end
+      end)
+
+      # Store baselines in GenServer state
+      GenServer.cast(__MODULE__, {:update_baselines, baselines})
+
+      Logger.info("[FailureDetector] Baselines initialized for #{map_size(baselines)} components")
+
+      :ok
+    rescue
+      error ->
+        Logger.error("[FailureDetector] Baseline initialization failed: #{inspect(error)}")
+        :ok  # Don't crash - baselines will be computed on first detection
+    end
+  end
+
+  defp compute_component_baseline(component) do
+    # Compute baseline metrics for specific component
+    try do
+      baseline_metrics = case component do
+        :database ->
+          compute_database_baseline()
+
+        :memory ->
+          compute_memory_baseline()
+
+        :cpu ->
+          compute_cpu_baseline()
+
+        :processes ->
+          compute_processes_baseline()
+
+        :redis ->
+          {:ok, %{status: :optional, baseline_type: :optional}}
+
+        :meilisearch ->
+          {:ok, %{status: :optional, baseline_type: :optional}}
+
+        :mcp_server ->
+          compute_mcp_server_baseline()
+
+        :blackboard ->
+          compute_blackboard_baseline()
+
+        :oban ->
+          {:ok, %{status: :optional, baseline_type: :optional}}
+
+        :pubsub ->
+          compute_pubsub_baseline()
+
+        :phoenix_endpoint ->
+          compute_phoenix_endpoint_baseline()
+
+        _ ->
+          {:error, :unknown_component}
+      end
+
+      case baseline_metrics do
+        {:ok, metrics} ->
+          {:ok, Map.merge(metrics, %{
+            component: component,
+            computed_at: DateTime.utc_now(),
+            baseline_type: :snapshot
+          })}
+
+        {:error, _reason} = error ->
+          error
+      end
+    rescue
+      error ->
+        {:error, {:baseline_computation_failed, inspect(error)}}
+    end
+  end
+
+  defp compute_database_baseline do
+    # Database baseline: average query time and connection pool usage
+    query = """
+    SELECT
+      AVG(EXTRACT(EPOCH FROM (now() - query_start)) * 1000) as avg_query_time_ms,
+      COUNT(*) as active_queries
+    FROM pg_stat_activity
+    WHERE state != 'idle'
+    AND datname = current_database()
+    """
+
+    case Prismatic.Repo.query(query, [], timeout: 5_000) do
+      {:ok, %{rows: [[avg_time, active_count | _rest]]}} ->
+        {:ok, %{
+          avg_query_time_ms: (avg_time || 0.0) |> Float.round(2),
+          active_queries: active_count || 0,
+          baseline_avg: 100.0,
+          baseline_stddev: 30.0
+        }}
+
+      _ ->
+        {:error, :database_query_failed}
+    end
+  end
+
+  defp compute_memory_baseline do
+    # Memory baseline: current memory usage
+    memory_data = :erlang.memory()
+    total_bytes = Keyword.get(memory_data, :total, 0)
+    processes_bytes = Keyword.get(memory_data, :processes, 0)
+
+    {:ok, %{
+      total_mb: (total_bytes / (1024 * 1024)) |> Float.round(2),
+      processes_mb: (processes_bytes / (1024 * 1024)) |> Float.round(2),
+      baseline_processes_mb: 512.0,
+      baseline_stddev: 200.0
+    }}
+  end
+
+  defp compute_cpu_baseline do
+    # CPU baseline: current scheduler utilization
+    scheduler_count = :erlang.system_info(:schedulers_online)
+
+    scheduler_util =
+      for i <- 1..scheduler_count do
+        case :erlang.statistics({:scheduler_wall_time, i}) do
+          {active, total} when total > 0 ->
+            (active / total * 100) |> Float.round(2)
+
+          _ ->
+            0.0
+        end
+      end
+
+    avg_util = if Enum.empty?(scheduler_util) do
+      0.0
+    else
+      Enum.sum(scheduler_util) / length(scheduler_util)
+    end
+
+    {:ok, %{
+      avg_scheduler_utilization: avg_util |> Float.round(2),
+      scheduler_count: scheduler_count,
+      baseline_cpu: 50.0,
+      baseline_stddev: 20.0
+    }}
+  end
+
+  defp compute_processes_baseline do
+    # Process count baseline
+    process_count = length(Process.list())
+
+    {:ok, %{
+      process_count: process_count,
+      baseline_count: 5_000,
+      baseline_stddev: 2_000.0
+    }}
+  end
+
+  defp compute_mcp_server_baseline do
+    # MCP server baseline: process alive
+    case Process.whereis(Prismatic.MCP.Exec.Server) do
+      nil ->
+        {:ok, %{status: :stopped, process_alive: false}}
+
+      pid when is_pid(pid) ->
+        {:ok, %{status: :running, process_alive: true, pid: inspect(pid)}}
+    end
+  end
+
+  defp compute_blackboard_baseline do
+    # Blackboard baseline: ETS tables and process alive
+    case Process.whereis(PrismaticClaude.Blackboard) do
+      nil ->
+        {:ok, %{status: :stopped, process_alive: false}}
+
+      pid when is_pid(pid) ->
+        tables = [:blackboard_hot_memory, :blackboard_warm_memory, :blackboard_cold_memory]
+
+        tables_status = Enum.reduce(tables, %{}, fn table, acc ->
+          case :ets.info(table) do
+            :undefined ->
+              Map.put(acc, table, :missing)
+
+            info ->
+              size = Keyword.get(info, :size, 0)
+              Map.put(acc, table, %{status: :ok, size: size})
+          end
+        end)
+
+        {:ok, %{
+          status: :running,
+          process_alive: true,
+          pid: inspect(pid),
+          ets_tables: tables_status
+        }}
+    end
+  end
+
+  defp compute_pubsub_baseline do
+    # PubSub baseline: process alive
+    case Process.whereis(PrismaticClaude.PubSub) do
+      nil ->
+        {:ok, %{status: :stopped, process_alive: false}}
+
+      pid when is_pid(pid) ->
+        {:ok, %{status: :running, process_alive: true, pid: inspect(pid)}}
+    end
+  end
+
+  defp compute_phoenix_endpoint_baseline do
+    # Phoenix endpoint baseline: process alive
+    case Process.whereis(PrismaticWeb.Endpoint) do
+      nil ->
+        {:ok, %{status: :stopped, process_alive: false}}
+
+      pid when is_pid(pid) ->
+        {:ok, %{status: :running, process_alive: true, pid: inspect(pid)}}
+    end
   end
 
   defp filter_by_component(history, nil), do: history

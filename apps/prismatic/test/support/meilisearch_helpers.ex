@@ -21,7 +21,7 @@ defmodule PrismaticTest.MeilisearchHelpers do
       end
   """
 
-  alias PrismaticStorageMeilisearch
+  alias Prismatic.Storage.Meilisearch.Adapter, as: PrismaticStorageMeilisearch
 
   @default_config [
     host: "http://localhost:7700",

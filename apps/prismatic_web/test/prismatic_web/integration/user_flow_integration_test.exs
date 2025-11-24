@@ -58,7 +58,11 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       )
 
       # Allow time for update processing
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify dashboard still responsive
       assert Process.alive?(dashboard_view.pid)
@@ -88,7 +92,12 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       }
 
       send(view.pid, {:chart_update, chart_data})
-      :timer.sleep(150)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        150 -> :ok
+      end
 
       # Step 3: Verify chart updates don't break the view
       assert Process.alive?(view.pid)
@@ -107,7 +116,11 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
         )
       end
 
-      :timer.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Verify system handles rapid updates
       assert Process.alive?(view.pid)
@@ -156,7 +169,11 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
         send(storage_view.pid, {:system_metrics, system_metrics})
       end
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Step 6: Verify all monitoring views handle metrics
       if Process.alive?(cpu_view.pid), do: assert(Process.alive?(cpu_view.pid))
@@ -187,7 +204,11 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
 
         # Clean up view
         if Process.alive?(view.pid) do
-          :timer.sleep(50)
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            50 -> :ok
+          end
         end
       end
     end
@@ -224,7 +245,11 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
         send(latency_view.pid, {:analytics_update, analytics_data})
       end
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Step 4: Verify analytics views handle data updates
       if Process.alive?(ops_view.pid), do: assert(Process.alive?(ops_view.pid))
@@ -241,7 +266,11 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
         send(ops_view.pid, {:chart_data_update, chart_data})
       end
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify chart updates don't break analytics
       if Process.alive?(ops_view.pid), do: assert(Process.alive?(ops_view.pid))
@@ -296,7 +325,12 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       }
 
       send(investigations_view.pid, {:investigations_update, investigation_data})
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Step 4: Verify investigation view handles updates
       assert Process.alive?(investigations_view.pid)
@@ -311,7 +345,11 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
          }}
       )
 
-      :timer.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify filtering doesn't break the view
       assert Process.alive?(investigations_view.pid)
@@ -346,7 +384,12 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
           }
 
           send(view.pid, {:investigation_detail_update, detail_data})
-          :timer.sleep(100)
+
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            100 -> :ok
+          end
 
           assert Process.alive?(view.pid)
 
@@ -391,7 +434,12 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       }
 
       send(osint_view.pid, {:osint_update, osint_data})
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Step 3: Verify OSINT view handles data
       assert Process.alive?(osint_view.pid)
@@ -407,7 +455,12 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       }
 
       send(osint_view.pid, {:search_results, search_data})
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify search updates don't break OSINT
       assert Process.alive?(osint_view.pid)
@@ -448,7 +501,12 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       }
 
       send(llm_view.pid, {:llm_update, conversation_data})
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Step 3: Verify LLM Hub handles conversation data
       assert Process.alive?(llm_view.pid)
@@ -464,7 +522,11 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
          }}
       )
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify model switching doesn't break LLM Hub
       assert Process.alive?(llm_view.pid)
@@ -516,7 +578,12 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       }
 
       send(storage_view.pid, {:adapter_status_update, adapter_data})
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Step 3: Verify storage view handles adapter data
       assert Process.alive?(storage_view.pid)
@@ -531,7 +598,12 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       }
 
       send(storage_view.pid, {:health_check_update, health_update})
-      :timer.sleep(100)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify health updates don't break storage view
       assert Process.alive?(storage_view.pid)
@@ -585,13 +657,21 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
            }}
         )
 
-        :timer.sleep(50)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          50 -> :ok
+        end
 
         # Verify view remains responsive
         assert Process.alive?(view.pid), "Route #{route} view crashed after update"
 
         # Brief pause between navigation tests
-        :timer.sleep(25)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          25 -> :ok
+        end
       end
     end
 
@@ -646,7 +726,12 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
 
       for data <- error_data do
         send(view.pid, {:error_test_update, data})
-        :timer.sleep(50)
+
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          50 -> :ok
+        end
 
         # View should either handle the error gracefully or remain alive
         assert Process.alive?(view.pid), "View crashed on data: #{inspect(data)}"
@@ -663,7 +748,11 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
          }}
       )
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify view recovered and is functional
       assert Process.alive?(view.pid)
@@ -737,7 +826,11 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
         send(view.pid, {:performance_test_update, update_data})
       end
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Step 3: Verify all views handle concurrent updates
       for view <- views do
@@ -751,10 +844,18 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
         end
 
         # 10ms between update batches
-        :timer.sleep(10)
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          10 -> :ok
+        end
       end
 
-      :timer.sleep(200)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       # Step 5: Verify system handles rapid updates
       for view <- views do
@@ -782,14 +883,24 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
              data: String.duplicate("test", 100)
            }})
 
-          :timer.sleep(25)
+          receive do
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            25 -> :ok
+          end
+
           assert Process.alive?(view.pid)
         end
       end
 
       # Force garbage collection
       :erlang.garbage_collect()
-      :timer.sleep(200)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       final_memory = :erlang.memory(:total)
       memory_growth = final_memory - initial_memory

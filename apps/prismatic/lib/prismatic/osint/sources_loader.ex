@@ -52,7 +52,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
   """
 
   require Logger
-  alias PrismaticStorageMeilisearch
+  alias Prismatic.Storage.Meilisearch.Adapter, as: PrismaticStorageMeilisearch
   alias Prismatic.Utils.DeterministicUUID
 
   @sources_dir ".claude/knowledge/06-osint/27k-sources"
