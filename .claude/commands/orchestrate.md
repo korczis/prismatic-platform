@@ -28,6 +28,8 @@ Central command for complex multi-domain operations requiring coordinated agent 
 
 ## Command Workflow
 
+**Enhanced with Wave 3 Revolutionary Patterns** (Sub-Item Tracking, Frequent Integration, Granular Commits)
+
 ```
 USER INPUT (Complex Mission)
     ↓
@@ -39,6 +41,7 @@ PHASE 1: MISSION ANALYSIS & COMMAND STRUCTURE
     │   ├── Strategic Command (for planning)
     │   └── Tactical Command (for execution)
     ├── Auto-discover required agent teams
+    ├── [NEW] Initialize sub-item tracking system
     └── Present command structure to user
     ↓
 PHASE 2: STRATEGIC PLANNING
@@ -49,20 +52,26 @@ PHASE 2: STRATEGIC PLANNING
     │   └── Resource allocation
     ├── Multi-agent strategic planning
     ├── Cross-domain integration design
+    ├── [NEW] Intelligence Verification (multi-source validation)
+    ├── [NEW] Checkpoint: Validate strategic plan integrity
     └── Present strategic plan to user
     ↓
 PHASE 3: TACTICAL PLANNING
     ├── Tactical Command Planning
-    │   ├── Squad assignments
+    │   ├── Squad assignments (ALPHA/BRAVO/CHARLIE/DELTA)
     │   ├── Task decomposition
     │   ├── Dependency mapping
     │   └── Execution sequencing
+    ├── [NEW] Resource allocation map (disjoint file sets)
+    ├── [NEW] Squad coordination protocol initialization
     ├── Agent team coordination
     ├── Quality gate planning
+    ├── [NEW] Checkpoint: Validate tactical plan feasibility
     └── Present tactical plan to user
     ↓
 PHASE 4: INTERACTIVE VALIDATION
     ├── Display complete mission plan
+    ├── [NEW] Display sub-item tracking dashboard
     ├── Present coordination options:
     │   ├── [C] Continue - Proceed with plan
     │   ├── [R] Refine - Adjust strategic approach
@@ -74,21 +83,38 @@ PHASE 4: INTERACTIVE VALIDATION
 PHASE 5: UNIFIED EXECUTION
     ├── Strategic Phase Execution
     │   ├── Intelligence gathering
+    │   │   └── [NEW] Track sub-item: Intelligence source 1, 2, 3...
     │   ├── Architecture design
+    │   │   └── [NEW] Track sub-item: Component 1, 2, 3...
     │   ├── Solution planning
+    │   │   └── [NEW] Track sub-item: Plan step 1, 2, 3...
+    │   ├── [NEW] Checkpoint: Validate strategic deliverables
+    │   ├── [NEW] Granular Commit: Strategic phase complete
     │   └── Strategic deliverables
     ├── Tactical Phase Execution
-    │   ├── Squad deployment
-    │   ├── Parallel operations
-    │   ├── Real-time coordination
+    │   ├── Squad deployment (with real-time progress tracking)
+    │   │   ├── ALPHA Squad → [NEW] Track each task with progress %
+    │   │   ├── BRAVO Squad → [NEW] Track each task with progress %
+    │   │   ├── CHARLIE Squad → [NEW] Track each task with progress %
+    │   │   └── DELTA Squad → [NEW] Track each task with progress %
+    │   ├── Parallel operations (with coordination protocol)
+    │   ├── [NEW] Frequent Integration: After each squad task
+    │   │   ├── Compilation check
+    │   │   ├── Affected tests
+    │   │   └── Quality gates
+    │   ├── Real-time coordination (via MCP Blackboard)
+    │   ├── [NEW] Granular Commits: After each major task completion
+    │   ├── [NEW] Quality Integration: Opportunistic improvements during operations
     │   └── Quality validation
     └── Continuous monitoring and reporting
     ↓
 PHASE 6: MISSION COMPLETION
     ├── Success validation
+    ├── [NEW] Final Checkpoint: Complete platform health validation
     ├── Deliverable compilation
     ├── After-action review
     ├── Lessons learned
+    ├── [NEW] Evolution opportunity identification (for /evolve command)
     └── Next-mission readiness
 ```
 

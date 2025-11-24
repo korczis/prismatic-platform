@@ -168,7 +168,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
     with {:ok, features} <- extract_features(session_context),
          {:ok, model} <- get_deployed_model(:session_success),
          {:ok, prediction} <- run_prediction(model, features),
-         {:ok, result} <- store_prediction_result(model, prediction, features) do
+         {:ok, _result} <- store_prediction_result(model, prediction, features) do
       {:ok, format_success_prediction(prediction)}
     end
   end

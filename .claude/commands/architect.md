@@ -46,6 +46,8 @@ Strategic architecture decisions with comprehensive design analysis, option eval
 
 ## Command Workflow
 
+**Enhanced with Wave 3 Patterns** (Granular Commits, Frequent Checkpoints, Intelligence Verification)
+
 ```
 USER INPUT: /architect "multi-tenant-isolation" "enterprise"
     ↓
@@ -54,41 +56,59 @@ PHASE 1: CHALLENGE ANALYSIS
     ├── Identify stakeholder concerns
     ├── Define success criteria
     ├── Assess constraints and requirements
-    └── Scope the decision
+    ├── [NEW] Intelligence Verification: Infrastructure health check
+    ├── [NEW] Checkpoint: Validate challenge definition completeness
+    ├── Scope the decision
+    └── [NEW] Granular Commit: Challenge analysis complete
     ↓
 PHASE 2: ARCHITECTURE COUNCIL ASSEMBLY
-    ├── Discover architecture experts
-    ├── Select domain specialists
+    ├── Discover architecture experts (BRAVO Squad - Intelligence)
+    ├── Select domain specialists (ALPHA Squad - Critical decisions)
     ├── Include security advisors
     ├── Add performance experts
-    └── Assemble decision council
+    ├── [NEW] Checkpoint: Validate council composition adequacy
+    ├── Assemble decision council
+    └── [NEW] Granular Commit: Council assembly complete
     ↓
 PHASE 3: DESIGN SPACE EXPLORATION
     ├── Generate design alternatives
     ├── Research architectural patterns
     ├── Analyze trade-offs
+    ├── [NEW] Infrastructure-First Assessment: ROI calculation for each option
     ├── Evaluate options against criteria
-    └── Document design rationale
+    ├── [NEW] Checkpoint: Validate design options feasibility
+    ├── Document design rationale
+    └── [NEW] Granular Commit: Design exploration complete
     ↓
 PHASE 4: CONSENSUS BUILDING
     ├── Present options to council
     ├── Gather expert opinions
     ├── Identify concerns and risks
+    ├── [NEW] DELTA-FORCE Risk Assessment: Critical failure scenarios
     ├── Build consensus on approach
-    └── Make final recommendation
+    ├── [NEW] Checkpoint: Validate consensus alignment
+    ├── Make final recommendation
+    └── [NEW] Granular Commit: Consensus decision complete
     ↓
 PHASE 5: DECISION DOCUMENTATION
     ├── Generate ADR document
     ├── Document decision rationale
     ├── Record alternatives considered
     ├── List consequences and risks
-    └── Create implementation guidance
+    ├── [NEW] Quality Integration: Cross-reference validation in ADR
+    ├── [NEW] Checkpoint: Validate ADR completeness and accuracy
+    ├── Create implementation guidance
+    └── [NEW] Granular Commit: ADR documentation complete
     ↓
 PHASE 6: DELIVERABLE GENERATION
     ├── Architecture diagrams
     ├── Implementation roadmap
     ├── Risk mitigation plan
     ├── Validation checklist
+    ├── [NEW] Final Checkpoint: Complete deliverable validation
+    │   ├── ADR quality check
+    │   ├── Implementation guidance clarity
+    │   └── Risk mitigation completeness
     └── Deliverable: Complete architecture package
 ```
 
