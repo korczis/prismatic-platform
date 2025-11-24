@@ -312,10 +312,10 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   @impl true
   def handle_call(:get_system_health, _from, state) do
-    # NOTE: compute_system_health/1 always returns {:ok, health}
+    # NOTE: compute_system_health/1 always returns {:ok, health, updated_state}
     # The health computation internally handles all edge cases
-    {:ok, health} = compute_system_health(state)
-    {:reply, {:ok, health}, state}
+    {:ok, health, updated_state} = compute_system_health(state)
+    {:reply, {:ok, health}, updated_state}
   end
 
   @impl true
@@ -708,30 +708,6 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
         )
 
         {:ok, health, updated_state}
-
-      {:error, reason} ->
-        Logger.error("[HealingEngine] Failed to execute health checks for system health calculation: #{inspect(reason)}")
-
-        # Fallback health status when checks fail
-        fallback_health = %{
-          overall_status: :unknown,
-          health_score: 0,
-          checks_passed: 0,
-          checks_failed: 0,
-          checks_warning: 0,
-          critical_issues: ["Health check system failure: #{inspect(reason)}"],
-          degraded_components: [],
-          circuit_breaker_health: %{},
-          reliability_metrics: %{},
-          health_trends: %{},
-          check_details: %{},
-          recent_incidents: Enum.take(state.incident_history, 10),
-          last_check_at: DateTime.utc_now(),
-          next_check_scheduled: DateTime.add(DateTime.utc_now(), 60, :second),
-          recommendations: ["Investigate health check system failure", "Manual system inspection required"]
-        }
-
-        {:error, reason, fallback_health}
     end
   end
 

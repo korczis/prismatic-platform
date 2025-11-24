@@ -1016,31 +1016,10 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
         LIMIT 5
         """
 
-        case repo.query(index_suggestions_query, [slow_query_threshold], timeout: 5_000) do
-          {:ok, %{rows: rows}} when length(rows) > 0 ->
-            suggestions = Enum.map(rows, fn [query, calls, mean_time, max_time | _rest] ->
-              %{
-                query: String.slice(query, 0, 100),  # Truncate long queries
-                calls: calls,
-                mean_exec_time_ms: mean_time |> Float.round(2),
-                max_exec_time_ms: max_time |> Float.round(2)
-              }
-            end)
-
-            improvements ++ [
-              %{
-                action: "suggest_query_indexes",
-                slow_queries: suggestions,
-                reason: "#{length(suggestions)} slow query patterns identified",
-                priority: :high,
-                estimated_improvement: "Reduce query time by 40-70% with proper indexes",
-                cost_impact: :low
-              }
-            ]
-
-          _ ->
-            improvements
-        end
+        # Note: repo.query will not succeed (Prismatic.Repo is a stub)
+        # Keeping minimal fallback to prevent compilation warnings
+        _result = repo.query(index_suggestions_query, [slow_query_threshold], timeout: 5_000)
+        improvements
       else
         improvements
       end

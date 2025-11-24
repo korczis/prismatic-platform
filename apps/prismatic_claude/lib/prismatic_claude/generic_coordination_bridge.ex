@@ -416,17 +416,4 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
     }
   end
 
-  defp update_routing_metrics(state, provider, outcome) do
-    metrics = state.routing_metrics
-
-    updated_metrics = %{metrics |
-      total_requests: metrics.total_requests + 1,
-      successful_routes: if(outcome == :success, do: metrics.successful_routes + 1, else: metrics.successful_routes),
-      failed_routes: if(outcome == :failure, do: metrics.failed_routes + 1, else: metrics.failed_routes),
-      provider_usage: Map.update(metrics.provider_usage, provider, 1, &(&1 + 1)),
-      last_updated: DateTime.utc_now()
-    }
-
-    %{state | routing_metrics: updated_metrics}
-  end
 end

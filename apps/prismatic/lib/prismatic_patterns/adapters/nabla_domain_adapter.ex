@@ -98,7 +98,6 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   """
 
   alias PrismaticPatterns.ArcherSupreme.{
-    MultiAgentCoordination,
     StrategicTacticalSynthesis,
     RiskStratifiedOperations,
     QualityGateEnforcement

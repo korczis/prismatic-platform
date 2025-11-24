@@ -599,10 +599,6 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
     {:error, :not_implemented}
   end
 
-  @spec update_partition_map(map(), session_id(), node_id()) :: map()
-  defp update_partition_map(partition_map, session_id, target_node) do
-    Map.put(partition_map, session_id, target_node)
-  end
 
   @spec fetch_cluster_status() :: {:ok, cluster_status()} | {:error, term()}
   defp fetch_cluster_status do

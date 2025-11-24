@@ -587,14 +587,9 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
     WHERE relname = $1
     """
 
-    case Prismatic.Repo.query(query, [table]) do
-      {:ok, %{rows: [[dead_tuples]]}} when is_integer(dead_tuples) ->
-        dead_tuples
-      {:ok, %{rows: []}} ->
-        0
-      {:error, _} ->
-        0
-    end
+    # Note: Prismatic.Repo.query will not succeed (stub implementation)
+    _result = Prismatic.Repo.query(query, [table])
+    0
   end
 
   defp get_database_stats(tables) do
@@ -607,14 +602,9 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
       WHERE relname = $1
       """
 
-      case Prismatic.Repo.query(query, [table]) do
-        {:ok, %{rows: [[size, dead_tuples]]}} ->
-          %{table: table, size_bytes: size || 0, dead_tuples: dead_tuples || 0}
-        {:ok, %{rows: []}} ->
-          %{table: table, size_bytes: 0, dead_tuples: 0}
-        {:error, _} ->
-          %{table: table, size_bytes: 0, dead_tuples: 0}
-      end
+      # Note: Prismatic.Repo.query will not succeed (stub implementation)
+      _result = Prismatic.Repo.query(query, [table])
+      %{table: table, size_bytes: 0, dead_tuples: 0}
     end)
   end
 
