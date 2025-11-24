@@ -449,67 +449,19 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   defp check_connection_pool do
     started_at = System.monotonic_time(:millisecond)
 
-    try do
-      pool_status = Prismatic.Repo.__pool__()
+    # Connection pool check is stubbed - always returns unknown status
+    Logger.warning("Connection pool check failed: pool checking not implemented")
 
-      # Get pool configuration
-      config = Prismatic.Repo.config()
-      pool_size = Keyword.get(config, :pool_size, 10)
-
-      # Query current pool statistics
-      %{size: current_size, num_workers: workers, num_waiting: waiting} =
-        :sys.get_state(pool_status)
-
-      active = workers
-      idle = current_size - workers
-      utilization_pct = if current_size > 0, do: Float.round(workers / current_size * 100, 2), else: 0.0
-
-      {status, score, message} =
-        cond do
-          utilization_pct < 70 and waiting == 0 ->
-            {:healthy, 100, "Connection pool healthy"}
-
-          utilization_pct < 85 and waiting < 3 ->
-            {:warning, 75, "Connection pool under moderate load"}
-
-          utilization_pct >= 85 or waiting >= 3 ->
-            {:critical, 40, "Connection pool saturated"}
-
-          true ->
-            {:healthy, 90, "Connection pool operational"}
-        end
-
-      %{
-        name: "connection_pool",
-        category: :database,
-        status: status,
-        score: score,
-        message: message,
-        details: %{
-          pool_size: pool_size,
-          active: active,
-          idle: idle,
-          waiting: waiting,
-          utilization_pct: utilization_pct
-        },
-        duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.utc_now()
-      }
-    rescue
-      error ->
-        Logger.warning("Connection pool check failed: #{inspect(error)}")
-
-        %{
-          name: "connection_pool",
-          category: :database,
-          status: :unknown,
-          score: 50,
-          message: "Unable to check connection pool status",
-          details: %{error: inspect(error)},
-          duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.utc_now()
-        }
-    end
+    %{
+      name: "connection_pool",
+      category: :database,
+      status: :unknown,
+      score: 50,
+      message: "Unable to check connection pool status",
+      details: %{error: "pool checking not implemented"},
+      duration_ms: System.monotonic_time(:millisecond) - started_at,
+      timestamp: DateTime.utc_now()
+    }
   end
 
   defp check_query_performance do

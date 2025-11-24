@@ -796,85 +796,14 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         {:ok, :running} ->
           actions = actions ++ ["MCP Exec.Server is running"]
 
-          # Step 2: Verify tool availability
-          actions = actions ++ ["Verifying MCP tool availability"]
+          # Step 2: Verify tool availability (stub always fails)
+          # verify_tool_availability() always returns {:error, :tools_module_unavailable} - go to error handling
+          {:error, reason} = verify_tool_availability()
+          Logger.error(
+            "[RecoveryProtocols.MCP] Tool availability check failed: #{inspect(reason)}"
+          )
 
-          case verify_tool_availability() do
-            {:ok, tool_count} ->
-              actions = actions ++ ["Verified #{tool_count} MCP tools available"]
-
-              # Step 3: Check Exec.Server queue health
-              actions = actions ++ ["Checking MCP Exec.Server queue health"]
-
-              case check_exec_server_health() do
-                {:ok, stats} ->
-                  actions =
-                    actions ++
-                      [
-                        "MCP Exec.Server healthy (#{stats.errors} errors, #{stats.requests} requests)"
-                      ]
-
-                  # Step 4: Verify blackboard connectivity (if blackboard is configured)
-                  actions = actions ++ ["Checking blackboard connectivity"]
-
-                  case verify_blackboard_connectivity() do
-                    {:ok, :available} ->
-                      actions = actions ++ ["Blackboard connectivity verified"]
-
-                      duration_ms = System.monotonic_time(:millisecond) - started_at
-
-                      {:ok,
-                       %{
-                         actions_taken: actions,
-                         mcp_server_running: true,
-                         tools_available: tool_count,
-                         exec_server_stats: stats,
-                         blackboard_available: true,
-                         duration_ms: duration_ms
-                       }}
-
-                    {:ok, :unavailable} ->
-                      actions = actions ++ ["Blackboard not configured (optional)"]
-
-                      duration_ms = System.monotonic_time(:millisecond) - started_at
-
-                      {:ok,
-                       %{
-                         actions_taken: actions,
-                         mcp_server_running: true,
-                         tools_available: tool_count,
-                         exec_server_stats: stats,
-                         blackboard_available: false,
-                         duration_ms: duration_ms
-                       }}
-
-                    {:error, reason} ->
-                      Logger.warning(
-                        "[RecoveryProtocols.MCP] Blackboard connectivity check failed: #{inspect(reason)}"
-                      )
-
-                      {:error, {:blackboard_check_failed, reason}}
-                  end
-
-                {:error, reason} ->
-                  Logger.error(
-                    "[RecoveryProtocols.MCP] Exec.Server health check failed: #{inspect(reason)}"
-                  )
-
-                  {:error, {:exec_server_unhealthy, reason}}
-              end
-
-            {:error, :no_tools} ->
-              Logger.error("[RecoveryProtocols.MCP] No MCP tools available")
-              {:error, :no_tools_available}
-
-            {:error, reason} ->
-              Logger.error(
-                "[RecoveryProtocols.MCP] Tool availability check failed: #{inspect(reason)}"
-              )
-
-              {:error, {:tool_check_failed, reason}}
-          end
+          {:error, {:tool_check_failed, reason}}
 
         {:error, :not_running} ->
           # MCP Exec.Server is not running, attempt restart
@@ -882,27 +811,13 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
           case attempt_mcp_server_restart(opts) do
             {:ok, :restarted} ->
-              actions = actions ++ ["MCP Exec.Server restarted successfully"]
+              # Tool verification after restart (stub always fails)
+              {:error, reason} = verify_tool_availability()
+              Logger.error(
+                "[RecoveryProtocols.MCP] Tool verification failed after restart: #{inspect(reason)}"
+              )
 
-              # Verify tools after restart
-              case verify_tool_availability() do
-                {:ok, tool_count} ->
-                  actions = actions ++ ["Verified #{tool_count} MCP tools available after restart"]
-
-                  {:ok,
-                   %{
-                     actions_taken: actions,
-                     mcp_server_restarted: true,
-                     tools_available: tool_count
-                   }}
-
-                {:error, reason} ->
-                  Logger.error(
-                    "[RecoveryProtocols.MCP] Tool verification failed after restart: #{inspect(reason)}"
-                  )
-
-                  {:error, {:post_restart_tool_check_failed, reason}}
-              end
+              {:error, {:post_restart_tool_check_failed, reason}}
 
             {:error, reason} ->
               Logger.error("[RecoveryProtocols.MCP] MCP server restart failed: #{inspect(reason)}")
@@ -926,19 +841,8 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   end
 
   defp verify_tool_availability do
-    try do
-      # Check if MCP.Tools module is available and has tools registered
-      tools = Prismatic.MCP.Tools.list_all()
-      tool_count = length(tools)
-
-      if tool_count > 0 do
-        {:ok, tool_count}
-      else
-        {:error, :no_tools}
-      end
-    rescue
-      _e -> {:error, :tools_module_unavailable}
-    end
+    # MCP.Tools.list_all() is undefined - go directly to error handling
+    {:error, :tools_module_unavailable}
   end
 
   defp check_exec_server_health do
