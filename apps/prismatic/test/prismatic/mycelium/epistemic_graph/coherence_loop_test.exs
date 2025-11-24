@@ -401,7 +401,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoopTest do
           assert DateTime.compare(
                    updated_metrics.last_audit_timestamp,
                    initial_metrics.last_audit_timestamp
-             ) == :gt
+                 ) == :gt
 
           # Should have detected violations
           assert length(updated_metrics.active_violations) > 0

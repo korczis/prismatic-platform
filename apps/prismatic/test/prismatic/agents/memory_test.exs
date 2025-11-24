@@ -179,7 +179,8 @@ defmodule Prismatic.Agents.MemoryTest do
         :check_memory_ttl_expiry ->
           assert Memory.get(@agent_id, "ttl_key") == nil
       after
-        ttl_ms + 500 -> flunk("Memory TTL expiration check did not complete within #{ttl_ms + 500}ms")
+        ttl_ms + 500 ->
+          flunk("Memory TTL expiration check did not complete within #{ttl_ms + 500}ms")
       end
     end
 

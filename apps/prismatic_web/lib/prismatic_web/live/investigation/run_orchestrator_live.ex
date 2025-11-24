@@ -105,35 +105,35 @@ defmodule PrismaticWeb.RunOrchestratorLive do
 
       # Create new run
       case Investigations.start_epistemic_run(case_record) do
-          {:ok, run} ->
-            # Start coordinator
-            case RunCoordinator.start_link(run_id: run.id) do
-              {:ok, _pid} ->
-                # Initialize run
-                case RunCoordinator.start_run(run.id) do
-                  {:ok, _result} ->
-                    socket =
-                      socket
-                      |> load_cases_and_runs()
-                      |> put_flash(:info, "Run started successfully for case #{case_record.identifier}")
-                      |> push_navigate(to: ~p"/investigations/runs/#{run.id}")
+        {:ok, run} ->
+          # Start coordinator
+          case RunCoordinator.start_link(run_id: run.id) do
+            {:ok, _pid} ->
+              # Initialize run
+              case RunCoordinator.start_run(run.id) do
+                {:ok, _result} ->
+                  socket =
+                    socket
+                    |> load_cases_and_runs()
+                    |> put_flash(:info, "Run started successfully for case #{case_record.identifier}")
+                    |> push_navigate(to: ~p"/investigations/runs/#{run.id}")
 
-                    {:noreply, socket}
+                  {:noreply, socket}
 
-                  {:error, reason} ->
-                    Logger.error("Failed to initialize run: #{inspect(reason)}")
-                    {:noreply, put_flash(socket, :error, "Failed to start run: #{inspect(reason)}")}
-                end
+                {:error, reason} ->
+                  Logger.error("Failed to initialize run: #{inspect(reason)}")
+                  {:noreply, put_flash(socket, :error, "Failed to start run: #{inspect(reason)}")}
+              end
 
-              {:error, reason} ->
-                Logger.error("Failed to start coordinator: #{inspect(reason)}")
-                {:noreply, put_flash(socket, :error, "Failed to start coordinator: #{inspect(reason)}")}
-            end
+            {:error, reason} ->
+              Logger.error("Failed to start coordinator: #{inspect(reason)}")
+              {:noreply, put_flash(socket, :error, "Failed to start coordinator: #{inspect(reason)}")}
+          end
 
-          {:error, reason} ->
-            Logger.error("Failed to create run: #{inspect(reason)}")
-            {:noreply, put_flash(socket, :error, "Failed to create run: #{inspect(reason)}")}
-        end
+        {:error, reason} ->
+          Logger.error("Failed to create run: #{inspect(reason)}")
+          {:noreply, put_flash(socket, :error, "Failed to create run: #{inspect(reason)}")}
+      end
     rescue
       e ->
         Logger.error("Case not found or error fetching case: #{inspect(e)}")

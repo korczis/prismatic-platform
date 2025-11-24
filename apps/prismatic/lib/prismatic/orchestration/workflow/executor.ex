@@ -348,9 +348,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
             # Note: ErrorHandler.handle_job_failure/4 always succeeds with {:ok, action}
             # See ErrorHandler.handle_job_failure/4 - all branches return {:ok, _}
             {:ok, recovery_action} =
-              ErrorHandler.handle_job_failure(job_id, reason, run,
-                retry_attempt: retry_attempt
-              )
+              ErrorHandler.handle_job_failure(job_id, reason, run, retry_attempt: retry_attempt)
 
             case recovery_action do
               :retry ->
