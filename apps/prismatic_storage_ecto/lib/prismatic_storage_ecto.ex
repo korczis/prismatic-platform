@@ -181,21 +181,25 @@ defmodule PrismaticStorageEcto do
 
     try do
       now = DateTime.utc_now()
+      table = storage_schema(config)
 
-      repo.insert!(
-        storage_struct(config, %{
-          key: key,
-          value: serialized_value,
-          inserted_at: now,
-          updated_at: now
-        }),
-        timeout: timeout,
-        on_conflict: [set: [value: serialized_value, updated_at: now]],
-        conflict_target: :key
-      )
+      # Use raw SQL INSERT with ON CONFLICT for upsert behavior
+      query = """
+      INSERT INTO #{table} (key, value, inserted_at, updated_at)
+      VALUES ($1, $2, $3, $4)
+      ON CONFLICT (key)
+      DO UPDATE SET value = $2, updated_at = $4
+      """
 
-      update_metrics(adapter, :operation)
-      :ok
+      case repo.query(query, [key, serialized_value, now, now], timeout: timeout) do
+        {:ok, _} ->
+          update_metrics(adapter, :operation)
+          :ok
+
+        {:error, error} ->
+          update_metrics(adapter, :error)
+          {:error, error}
+      end
     rescue
       error ->
         update_metrics(adapter, :error)
