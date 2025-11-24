@@ -70,7 +70,7 @@ defmodule PrismaticTooling.Quality do
   # Critical violation patterns
   @memory_safety_pattern ~r/String\.to_atom\(/
   @timing_pattern ~r/Process\.sleep\(|:timer\.sleep\(/
-    # TODO(PLAT-7606): / [priority:low]
+  @todo_pattern ~r/# TODO(?!\([A-Z]+-\d+\))/
 
   # File patterns
   @lib_files "apps/*/lib/**/*.ex"

@@ -577,8 +577,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
     # PLAT-STEROID6-022: Implement ML-based anomaly detection [priority:high]
     # Statistical anomaly detection using Z-score and moving averages
 
-    anomalies = []
-
     try do
       # Collect current metrics from diagnostics
       components_to_check = [:database, :memory, :cpu, :processes]
@@ -825,49 +823,141 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   end
 
   defp perform_detection_cycle(state) do
-    # TODO(CLAUDE-9032): Implement detection cycle [priority:low]
-    # Monitor all components and detect failures
+    # PLAT-STEROID6-025: Implement detection cycle [priority:high]
+    # Production-ready detection cycle with telemetry and comprehensive monitoring
 
-    # Check each monitored component
-    components = [:database, :redis, :meilisearch, :mcp_server, :blackboard, :oban]
+    started_at = System.monotonic_time(:millisecond)
 
-    Enum.each(components, fn component ->
-      case perform_component_check(component, state) do
-        {:ok, health} ->
-          if health.status != :healthy do
-            report_failure(component, "Health check failed: #{health.status}")
-          end
+    # Emit telemetry start event
+    :telemetry.execute(
+      [:prismatic_claude, :auto_healing, :failure_detector, :detection_cycle, :start],
+      %{system_time: System.system_time()},
+      %{}
+    )
 
-        {:error, reason} ->
-          report_failure(component, "Health check error: #{inspect(reason)}", severity: :high)
+    try do
+      # Phase 1: Component Health Checks
+      components = [:database, :redis, :meilisearch, :mcp_server, :blackboard, :oban, :pubsub, :phoenix_endpoint]
+
+      {healthy_count, unhealthy_count} = Enum.reduce(components, {0, 0}, fn component, {healthy, unhealthy} ->
+        case perform_component_check(component, state) do
+          {:ok, health} ->
+            case health[:status] do
+              :healthy ->
+                {healthy + 1, unhealthy}
+
+              :optional ->
+                # Optional components don't count
+                {healthy, unhealthy}
+
+              status ->
+                # Unhealthy status - report failure
+                report_failure(component, "Health check failed: #{status}", severity: :high)
+                {healthy, unhealthy + 1}
+            end
+
+          {:error, error_info} ->
+            # Health check error - report failure
+            reason = error_info[:reason] || inspect(error_info)
+            report_failure(component, "Health check error: #{inspect(reason)}", severity: :high)
+            {healthy, unhealthy + 1}
+        end
+      end)
+
+      Logger.debug("[FailureDetector] Component checks: #{healthy_count} healthy, #{unhealthy_count} unhealthy")
+
+      # Phase 2: Anomaly Detection (if enabled)
+      anomaly_count = if state.enable_ml_detection do
+        case perform_anomaly_detection(state) do
+          {:ok, anomalies} ->
+            Enum.each(anomalies, fn anomaly ->
+              severity = Map.get(anomaly, :severity, :medium)
+
+              report_failure(
+                anomaly.component,
+                anomaly.message,
+                severity: severity,
+                type: :degradation,
+                metadata: %{
+                  metric: anomaly.metric,
+                  value: anomaly.value,
+                  expected: anomaly.expected,
+                  deviation: anomaly.deviation,
+                  confidence: anomaly.confidence
+                }
+              )
+            end)
+
+            length(anomalies)
+
+          {:error, _reason} ->
+            0
+        end
+      else
+        0
       end
-    end)
 
-    # Perform anomaly detection
-    if state.enable_ml_detection do
-      case perform_anomaly_detection(state) do
-        {:ok, anomalies} ->
-          Enum.each(anomalies, fn anomaly ->
-            report_failure(
-              anomaly.component,
-              "Anomaly detected: #{anomaly.metric} = #{anomaly.value} (expected #{anomaly.expected})",
-              severity: :medium,
-              type: :degradation
-            )
-          end)
+      Logger.debug("[FailureDetector] Anomaly detection: #{anomaly_count} anomalies detected")
 
-        {:error, _reason} ->
-          :ok
+      # Phase 3: Cascade Detection (if enabled)
+      cascade_detected = if state.enable_cascade_detection do
+        # Check if multiple failures in short time window
+        window_start = DateTime.add(DateTime.utc_now(), -60, :second)
+
+        recent_failures = Enum.filter(state.failure_history, fn f ->
+          DateTime.compare(f.detected_at, window_start) == :gt
+        end)
+
+        if length(recent_failures) >= 3 do
+          Logger.warning("[FailureDetector] Cascading failure detected: #{length(recent_failures)} failures in last 60s")
+
+          # Emit cascade telemetry
+          :telemetry.execute(
+            [:prismatic_claude, :auto_healing, :failure_detector, :cascade_detected],
+            %{failure_count: length(recent_failures)},
+            %{}
+          )
+
+          true
+        else
+          false
+        end
+      else
+        false
       end
-    end
 
-    # Check for cascading failures
-    if state.enable_cascade_detection do
-      # Detection logic in check_cascading_failure/2
+      duration_ms = System.monotonic_time(:millisecond) - started_at
+
+      # Emit telemetry stop event
+      :telemetry.execute(
+        [:prismatic_claude, :auto_healing, :failure_detector, :detection_cycle, :stop],
+        %{
+          duration: duration_ms,
+          healthy_count: healthy_count,
+          unhealthy_count: unhealthy_count,
+          anomaly_count: anomaly_count
+        },
+        %{cascade_detected: cascade_detected}
+      )
+
+      Logger.info("[FailureDetector] Detection cycle complete: #{duration_ms}ms, #{healthy_count}/#{healthy_count + unhealthy_count} healthy, #{anomaly_count} anomalies")
+
       :ok
-    end
+    rescue
+      error ->
+        duration_ms = System.monotonic_time(:millisecond) - started_at
 
-    :ok
+        Logger.error("[FailureDetector] Detection cycle failed: #{inspect(error)}")
+
+        # Emit telemetry exception event
+        :telemetry.execute(
+          [:prismatic_claude, :auto_healing, :failure_detector, :detection_cycle, :exception],
+          %{duration: duration_ms},
+          %{error: inspect(error)}
+        )
+
+        :ok  # Don't crash the detector - continue monitoring
+    end
   end
 
   defp initialize_baselines do
