@@ -100,13 +100,11 @@ defmodule PrismaticWeb.RunOrchestratorLive do
   def handle_event("start_run", %{"case_id" => case_id}, socket) do
     Logger.info("Starting new run for case: #{case_id}")
 
-    case Investigations.get_case!(case_id) do
-      nil ->
-        {:noreply, put_flash(socket, :error, "Case not found")}
+    try do
+      case_record = Investigations.get_case!(case_id)
 
-      case_record ->
-        # Create new run
-        case Investigations.start_epistemic_run(case_record) do
+      # Create new run
+      case Investigations.start_epistemic_run(case_record) do
           {:ok, run} ->
             # Start coordinator
             case RunCoordinator.start_link(run_id: run.id) do
@@ -136,6 +134,10 @@ defmodule PrismaticWeb.RunOrchestratorLive do
             Logger.error("Failed to create run: #{inspect(reason)}")
             {:noreply, put_flash(socket, :error, "Failed to create run: #{inspect(reason)}")}
         end
+    rescue
+      e ->
+        Logger.error("Case not found or error fetching case: #{inspect(e)}")
+        {:noreply, put_flash(socket, :error, "Case not found")}
     end
   end
 

@@ -86,7 +86,7 @@ defmodule PrismaticClaude.SessionContext.CompressionPipeline do
   @ir_dir ".claude/session-context/ir"
   @pvm_dir ".claude/session-context/pvm"
 
-  @type compression_level :: 1..3
+  @type compression_level :: 1..4
   @type compression_result :: %{
           successful: non_neg_integer(),
           failed: non_neg_integer(),

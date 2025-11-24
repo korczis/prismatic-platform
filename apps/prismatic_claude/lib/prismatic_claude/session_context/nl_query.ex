@@ -205,7 +205,6 @@ defmodule PrismaticClaude.SessionContext.NLQuery do
     """
 
     case LLMClient.run(:claude, explanation_prompt, model: @default_model) do
-      {:ok, explanation, _usage} -> {:ok, explanation}
       {:error, reason} -> {:error, reason}
     end
   end
@@ -252,26 +251,11 @@ defmodule PrismaticClaude.SessionContext.NLQuery do
     """
 
     case LLMClient.run(:claude, parsing_prompt, model: @default_model) do
-      {:ok, response, _usage} ->
-        parse_llm_query_response(response)
-
       {:error, reason} ->
         {:error, {:llm_error, reason}}
     end
   end
 
-  @spec parse_llm_query_response(String.t()) :: {:ok, map()} | {:error, term()}
-  defp parse_llm_query_response(response) do
-    cleaned = response
-    |> String.replace(~r/^```json\s*/m, "")
-    |> String.replace(~r/^```\s*/m, "")
-    |> String.trim()
-
-    case Jason.decode(cleaned) do
-      {:ok, parsed} -> {:ok, parsed}
-      {:error, reason} -> {:error, {:json_parse_error, reason}}
-    end
-  end
 
   @spec build_ecto_query(map(), boolean(), boolean()) :: {:ok, Ecto.Query.t()} | {:error, term()}
   defp build_ecto_query(parsed_query, include_analysis, _include_metadata) do

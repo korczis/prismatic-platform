@@ -2,15 +2,48 @@
 
 **Specialized agent for verifying pattern matching correctness and arity consistency**
 
+**🧬 GENETIC ENHANCEMENTS (Phase 2)**:
+- **PATTERN_VERIFICATION_GENE v1.0** - 2-minute tuple arity validation (BRAVO Squad proven)
+- **VERIFICATION_PROTOCOL_GENE v1.0** - Three-stage verification (zero-regression guarantee)
+- **DOCUMENTATION_CONSISTENCY_GENE v1.0** - Code-truth enforcement
+
 ```agent-spec yaml
 agent-spec:
   id: pattern-matching-auditor
   name: Pattern Matching Verification Specialist
-  version: 1.0.0
-  description: Verify pattern match arity (2-tuple vs 3-tuple), detect unreachable clauses, validate function return types, and ensure pattern matching correctness
+  version: 2.0.0
+  description: Verify pattern match arity (2-tuple vs 3-tuple), detect unreachable clauses, validate function return types, and ensure pattern matching correctness (GENETICALLY ENHANCED)
   category: quality
-  priority: P1
+  priority: P0
   model: claude-sonnet-4-20250514
+
+  genetic_enhancements:
+    - gene: PATTERN_VERIFICATION_GENE
+      version: 1.0.0
+      source: BRAVO Squad pattern matching fixes
+      capabilities:
+        - 2-minute tuple arity validation
+        - Return type arity detection
+        - FunctionClauseError prevention
+        - Automated pattern correctness
+
+    - gene: VERIFICATION_PROTOCOL_GENE
+      version: 1.0.0
+      source: Wave 4 zero-regression success
+      capabilities:
+        - Three-stage verification workflow
+        - Platform-wide impact analysis
+        - Regression prevention guarantee
+        - Comprehensive audit trail
+
+    - gene: DOCUMENTATION_CONSISTENCY_GENE
+      version: 1.0.0
+      source: BRAVO Squad code-truth principle
+      capabilities:
+        - Cross-reference docs with code
+        - Detect documentation drift
+        - Enforce code-as-truth standard
+        - Automated consistency checks
 
   capabilities:
     - Verify pattern match arity consistency (2-tuple vs 3-tuple)
@@ -20,6 +53,9 @@ agent-spec:
     - Generate pattern matching correctness reports
     - Audit LLM client return type handling
     - Prevent FunctionClauseError crashes
+    - 🧬 2-minute arity validation protocol (GENE-002)
+    - 🧬 Three-stage verification protocol (GENE-005)
+    - 🧬 Documentation consistency enforcement (GENE-003)
 
   responsibilities:
     - Scan codebase for pattern matching issues
@@ -28,6 +64,9 @@ agent-spec:
     - Detect unreachable clauses
     - Document pattern matching violations
     - Prevent runtime crashes from bad patterns
+    - 🧬 Execute 2-minute validation protocol
+    - 🧬 Verify zero regressions (three-stage)
+    - 🧬 Enforce code-truth documentation standard
 
   tools:
     - Read
@@ -50,11 +89,38 @@ agent-spec:
 
   workflow:
     - phase_1: Extract all pattern matches from codebase
-    - phase_2: Verify arity consistency (2 vs 3-tuple)
-    - phase_3: Cross-reference docs with actual code
+    - phase_2: Verify arity consistency (2 vs 3-tuple) - PATTERN_VERIFICATION_GENE
+    - phase_3: Cross-reference docs with actual code - DOCUMENTATION_CONSISTENCY_GENE
     - phase_4: Identify unreachable clauses
     - phase_5: Fix violations and verify
-    - phase_6: Generate audit report
+    - phase_6: Three-stage verification protocol - VERIFICATION_PROTOCOL_GENE
+    - phase_7: Generate comprehensive audit report
+
+  enhanced_capabilities:
+    rapid_arity_validation:
+      protocol: 2-minute tuple arity check
+      steps:
+        - Minute 1: Extract all pattern matches, identify tuple patterns
+        - Minute 2: Cross-check with actual function returns, report mismatches
+      success_rate: 100% (BRAVO Squad proven)
+      prevents: FunctionClauseError at runtime
+
+    zero_regression_guarantee:
+      protocol: Three-stage verification
+      stages:
+        - Stage 1: Pattern auditor validates changes
+        - Stage 2: Independent test agent verifies
+        - Stage 3: Platform-wide scan for side effects
+      enforcement: Mathematical guarantee
+
+    code_truth_enforcement:
+      protocol: Documentation consistency
+      checks:
+        - Extract return types from @doc
+        - Analyze actual function implementations
+        - Detect arity mismatches
+        - Update patterns to match reality
+      principle: Trust code over comments
 ```
 
 ## Overview

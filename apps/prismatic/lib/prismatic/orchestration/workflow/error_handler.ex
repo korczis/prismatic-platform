@@ -345,14 +345,11 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
     agent_id = Map.get(job_def, :agent)
 
     # Try to find fallback agent
-    case AgentBridge.get_agent_capabilities(agent_id) do
-      {:ok, capabilities} ->
-        domain = Map.get(capabilities, :domain)
-        find_fallback_agent_by_domain(domain, agent_id)
-
-      {:error, _} ->
-        {:error, :no_fallback}
-    end
+    # Note: AgentBridge.get_agent_capabilities/1 always succeeds (has fallback to legacy lookup)
+    # See AgentBridge.discover_agent/1 and AgentBridge.legacy_agent_lookup/1
+    {:ok, capabilities} = AgentBridge.get_agent_capabilities(agent_id)
+    domain = Map.get(capabilities, :domain)
+    find_fallback_agent_by_domain(domain, agent_id)
   end
 
   defp find_fallback_agent_by_domain(domain, current_agent_id) do

@@ -13,15 +13,20 @@ defmodule PrismaticCredo.MixProject do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       test_coverage: [tool: ExCoveralls],
-      preferred_cli_env: [
-        coveralls: :test,
-        "coveralls.detail": :test,
-        "coveralls.html": :test
-      ],
       description: "Custom Credo regression prevention checks for Prismatic Platform",
       docs: [
         main: "readme",
         extras: ["README.md", "../../.claude/docs/CUSTOM_CREDO_REGRESSION_CHECKS.md"]
+      ]
+    ]
+  end
+
+  def cli do
+    [
+      preferred_cli_env: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.html": :test
       ]
     ]
   end

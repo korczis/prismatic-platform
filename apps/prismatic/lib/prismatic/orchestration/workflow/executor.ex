@@ -345,10 +345,15 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
             # Job failed - use ErrorHandler for intelligent recovery
             retry_attempt = State.get_job_retry_count(run, job_id)
 
-            case ErrorHandler.handle_job_failure(job_id, reason, run,
-                   retry_attempt: retry_attempt
-                 ) do
-              {:ok, :retry} ->
+            # Note: ErrorHandler.handle_job_failure/4 always succeeds with {:ok, action}
+            # See ErrorHandler.handle_job_failure/4 - all branches return {:ok, _}
+            {:ok, recovery_action} =
+              ErrorHandler.handle_job_failure(job_id, reason, run,
+                retry_attempt: retry_attempt
+              )
+
+            case recovery_action do
+              :retry ->
                 Logger.info("ErrorHandler recommends retry for job: #{job_id}")
                 # Broadcast job failure with retry recovery action
                 PubSubEvents.emit_job_failed(run.session_id, job_id, agent_id, reason, :retry)
@@ -358,7 +363,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
                 run = State.increment_job_retry_count(run, job_id)
                 execute_job(run, job_def)
 
-              {:ok, :fallback} ->
+              :fallback ->
                 Logger.info("ErrorHandler recommends fallback for job: #{job_id}")
                 # Broadcast job failure with fallback recovery action
                 PubSubEvents.emit_job_failed(run.session_id, job_id, agent_id, reason, :fallback)
@@ -373,7 +378,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
                 {:ok, _job} = Job.fail(job, reason)
                 run
 
-              {:ok, :skip} ->
+              :skip ->
                 Logger.info("ErrorHandler recommends skipping job: #{job_id}")
                 # Broadcast job failure with skip recovery action
                 PubSubEvents.emit_job_failed(run.session_id, job_id, agent_id, reason, :skip)
@@ -385,7 +390,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
                 {:ok, _job} = Job.complete(job, %{skipped: true, reason: reason})
                 run
 
-              {:ok, :fail_workflow} ->
+              :fail_workflow ->
                 Logger.error(
                   "ErrorHandler recommends failing workflow due to critical job: #{job_id}"
                 )
@@ -396,22 +401,13 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
                 {:ok, _job} = Job.fail(job, reason)
                 State.fail_workflow(run, "Critical job failed: #{job_id} - #{reason}")
 
-              {:ok, :circuit_open} ->
+              :circuit_open ->
                 Logger.warning("Circuit breaker open for job agent: #{job_id}")
                 run = State.record_job_error(run, job_id, "Circuit breaker open: #{reason}")
                 updated_plan = Scheduler.mark_job_failed(run.execution_plan, job_id, reason)
                 run = %{run | execution_plan: updated_plan}
                 {:ok, _job} = Job.fail(job, "Circuit breaker open")
                 run
-
-              {:error, handler_error} ->
-                Logger.error("ErrorHandler failed for job #{job_id}: #{inspect(handler_error)}")
-                # Fallback to original behavior
-                run = State.record_job_error(run, job_id, reason)
-                updated_plan = Scheduler.mark_job_failed(run.execution_plan, job_id, reason)
-                run = %{run | execution_plan: updated_plan}
-                {:ok, _job} = Job.fail(job, reason)
-                State.fail_workflow(run, "Job #{job_id} failed and error handler failed")
             end
         end
 

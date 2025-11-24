@@ -131,6 +131,8 @@ defmodule PrismaticClaude.SessionContext.Predictor do
          training_size: stored_model.training_dataset_size,
          status: stored_model.status
        }}
+    else
+      {:error, _reason} = error -> error
     end
   end
 
@@ -170,6 +172,8 @@ defmodule PrismaticClaude.SessionContext.Predictor do
          {:ok, prediction} <- run_prediction(model, features),
          {:ok, _result} <- store_prediction_result(model, prediction, features) do
       {:ok, format_success_prediction(prediction)}
+    else
+      {:error, _reason} = error -> error
     end
   end
 
@@ -282,9 +286,6 @@ defmodule PrismaticClaude.SessionContext.Predictor do
               features: [features | acc.features],
               labels: [label | acc.labels]
             }
-
-          {:error, _reason} ->
-            acc
         end
       end)
 

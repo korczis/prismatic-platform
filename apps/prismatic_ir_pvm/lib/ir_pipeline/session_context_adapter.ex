@@ -143,10 +143,10 @@ defmodule IRPipeline.SessionContextAdapter do
     # Load SessionContext (currently always succeeds with stub)
     {:ok, ctx} = load_session_context(session_id)
 
-    case PrismaticCore.SessionContext.IRBridge.update_reasoning_progress(ctx, reasoning_step) do
-      {:ok, _updated_ctx} -> :ok
-      {:error, reason} -> {:error, reason}
-    end
+    # update_reasoning_progress is a pure data transformation that always succeeds
+    # (see PrismaticCore.SessionContext.IRBridge.update_reasoning_progress/2)
+    {:ok, _updated_ctx} = PrismaticCore.SessionContext.IRBridge.update_reasoning_progress(ctx, reasoning_step)
+    :ok
   end
 
   # ============================================================================

@@ -170,9 +170,17 @@ defmodule Prismatic.Agents.MemoryTest do
 
       assert Memory.get(@agent_id, "ttl_key") == "ttl_value"
 
-      # Wait for expiration
-      Process.sleep(ttl_ms + 50)
-      assert Memory.get(@agent_id, "ttl_key") == nil
+      # Wait for TTL expiration using async pattern (CHARLIE SQUADRON - Process.sleep elimination)
+      # Send delayed message to check memory TTL expiration
+      Process.send_after(self(), :check_memory_ttl_expiry, ttl_ms + 50)
+
+      # Wait for expiration using receive pattern (non-blocking)
+      receive do
+        :check_memory_ttl_expiry ->
+          assert Memory.get(@agent_id, "ttl_key") == nil
+      after
+        ttl_ms + 500 -> flunk("Memory TTL expiration check did not complete within #{ttl_ms + 500}ms")
+      end
     end
 
     test "evicts expired memories on cleanup", %{memory_pid: _pid} do

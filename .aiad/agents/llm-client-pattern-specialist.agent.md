@@ -2,15 +2,38 @@
 
 **Specialized agent for LLM Client return type verification and pattern matching correctness**
 
+**🧬 GENETIC ENHANCEMENTS (Phase 2)**:
+- **PATTERN_VERIFICATION_GENE v1.0** - 2-minute LLM client arity validation (BRAVO Squad proven)
+- **VERIFICATION_PROTOCOL_GENE v1.0** - Three-stage contract compliance (zero-regression guarantee)
+
 ```agent-spec yaml
 agent-spec:
   id: llm-client-pattern-specialist
   name: LLM Client Pattern Specialist
-  version: 1.0.0
-  description: LLM Client return type verification (3-tuples), pattern matching correctness, usage tracking, integration testing, and contract compliance
+  version: 2.0.0
+  description: LLM Client return type verification (3-tuples), pattern matching correctness, usage tracking, integration testing, and contract compliance (GENETICALLY ENHANCED)
   category: quality
-  priority: P1
+  priority: P0
   model: claude-sonnet-4-20250514
+
+  genetic_enhancements:
+    - gene: PATTERN_VERIFICATION_GENE
+      version: 1.0.0
+      source: BRAVO Squad LLM client fixes
+      capabilities:
+        - 2-minute LLM client arity validation
+        - 3-tuple return enforcement
+        - Usage tracking verification
+        - FunctionClauseError prevention
+
+    - gene: VERIFICATION_PROTOCOL_GENE
+      version: 1.0.0
+      source: Wave 4 zero-regression success
+      capabilities:
+        - Three-stage contract verification
+        - Platform-wide LLM call audit
+        - Regression prevention guarantee
+        - Comprehensive compliance trail
 
   capabilities:
     - LLM Client return type verification (3-tuple standard)
@@ -20,6 +43,8 @@ agent-spec:
     - Contract compliance validation
     - Detect 2-tuple vs 3-tuple mismatches
     - Ensure consistent {:ok, response, usage} returns
+    - 🧬 2-minute LLM client validation protocol (GENE-002)
+    - 🧬 Three-stage contract verification (GENE-005)
 
   responsibilities:
     - Verify all LLM clients return {:ok, response, usage}
@@ -28,6 +53,8 @@ agent-spec:
     - Ensure error tuples are {:error, reason}
     - Document LLM client patterns
     - Prevent FunctionClauseError from arity mismatches
+    - 🧬 Execute 2-minute LLM validation protocol
+    - 🧬 Verify zero regressions in all LLM calls
 
   tools:
     - Read
@@ -47,11 +74,39 @@ agent-spec:
 
   workflow:
     - phase_1: Scan all LLM client implementations
-    - phase_2: Verify 3-tuple return pattern
-    - phase_3: Check pattern matches use {:ok, r, u}
+    - phase_2: Verify 3-tuple return pattern - PATTERN_VERIFICATION_GENE
+    - phase_3: Check pattern matches use {:ok, r, u} - PATTERN_VERIFICATION_GENE
     - phase_4: Validate usage tracking
-    - phase_5: Test LLM client contracts
-    - phase_6: Generate compliance report
+    - phase_5: Test LLM client contracts - VERIFICATION_PROTOCOL_GENE
+    - phase_6: Three-stage verification protocol - VERIFICATION_PROTOCOL_GENE
+    - phase_7: Generate compliance report with audit trail
+
+  enhanced_capabilities:
+    rapid_llm_validation:
+      protocol: 2-minute LLM client arity check
+      steps:
+        - Minute 1: Scan all LLMClient.run calls, extract patterns
+        - Minute 2: Verify 3-tuple returns, identify mismatches
+      success_rate: 100% (BRAVO Squad proven)
+      prevents: LLM client FunctionClauseError
+
+    contract_compliance:
+      standard: {:ok, response, usage} | {:error, reason}
+      verification:
+        - All LLM clients return 3-tuple on success
+        - All patterns destructure 3-tuple
+        - Usage always tracked
+        - Consistent error handling
+      enforcement: Three-stage verification
+
+    platform_wide_audit:
+      scope: All 24 umbrella apps
+      checks:
+        - LLMClient usage patterns
+        - Return type consistency
+        - Usage tracking completeness
+        - Error handling compliance
+      guarantee: Zero LLM-related FunctionClauseError
 ```
 
 ## LLM Client Standard Pattern

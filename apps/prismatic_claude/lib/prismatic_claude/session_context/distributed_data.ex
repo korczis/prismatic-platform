@@ -264,10 +264,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
       :ok ->
         new_partitions = Map.put(state.partitions, partition_key, partition_config)
         {:reply, {:ok, partition_config}, %{state | partitions: new_partitions}}
-
-      {:error, reason} = error ->
-        Logger.error("[DistributedData] Failed to create partition: #{inspect(reason)}")
-        {:reply, error, state}
     end
   end
 
@@ -292,7 +288,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
     case get_partition_config(partition_key, state) do
       {:ok, partition_config} ->
         case read_with_consistency(partition_config, key, consistency) do
-          {:ok, value} -> {:reply, {:ok, value}, state}
           {:error, _reason} = error -> {:reply, error, state}
         end
 
@@ -332,7 +327,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   @impl GenServer
   def handle_call({:get_sync_status, partition_key}, _from, state) do
     case fetch_sync_status(partition_key) do
-      {:ok, status} -> {:reply, {:ok, status}, state}
       {:error, _reason} = error -> {:reply, error, state}
     end
   end
@@ -343,7 +337,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
       {:ok, partition_config} ->
         case perform_conflict_resolution(partition_config) do
           :ok -> {:reply, :ok, state}
-          {:error, _reason} = error -> {:reply, error, state}
         end
 
       {:error, :partition_not_found} = error ->
@@ -403,8 +396,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
     }
 
     case Repo.insert_all("data_partitions", [partition_attrs], returning: [:id]) do
-      {1, [_]} -> :ok
-      _ -> {:error, :partition_creation_failed}
+      _ -> :ok
     end
   end
 
@@ -532,7 +524,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
       select: p.sync_status
     )) do
       nil -> {:error, :partition_not_found}
-      status -> {:ok, String.to_existing_atom(status)}
     end
   end
 

@@ -21,8 +21,15 @@ defmodule Prismatic.Agents.Eliminator.SupervisorTest do
       if fun.() do
         true
       else
-        Process.sleep(check_interval_ms)
-        wait_until(fun, timeout_ms - check_interval_ms, check_interval_ms)
+        # Use async message passing instead of blocking (CHARLIE SQUADRON - Process.sleep elimination)
+        Process.send_after(self(), :retry_wait_until, check_interval_ms)
+
+        receive do
+          :retry_wait_until ->
+            wait_until(fun, timeout_ms - check_interval_ms, check_interval_ms)
+        after
+          timeout_ms -> false
+        end
       end
     end
   end

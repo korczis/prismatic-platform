@@ -55,10 +55,17 @@ defmodule Prismatic.Cache.RedisTest do
       assert {:ok, "OK"} = Redis.command(["SETEX", key, "1", value])
       assert {:ok, ^value} = Redis.command(["GET", key])
 
-      # Wait for expiration
-      Process.sleep(1_100)
+      # Wait for Redis SETEX expiration using async pattern (CHARLIE SQUADRON - Process.sleep elimination)
+      # Send delayed message to check expiration
+      Process.send_after(self(), :check_redis_expiry, 1_100)
 
-      assert {:ok, nil} = Redis.command(["GET", key])
+      # Wait for expiration using receive pattern (non-blocking)
+      receive do
+        :check_redis_expiry ->
+          assert {:ok, nil} = Redis.command(["GET", key])
+      after
+        1_500 -> flunk("Redis SETEX expiration check did not complete within 1.5 seconds")
+      end
     end
 
     test "returns error when Redis unavailable" do

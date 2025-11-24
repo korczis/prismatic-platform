@@ -83,11 +83,18 @@ defmodule Prismatic.Embeddings.CacheTest do
       # Should be available immediately
       assert {:ok, ^embedding} = Cache.get(text)
 
-      # Wait for expiration
-      Process.sleep(1_100)
+      # Wait for expiration using async pattern (BRAVO SQUADRON - Process.sleep elimination)
+      # Send delayed message to check cache expiration
+      Process.send_after(self(), :check_cache_expiry, 1_100)
 
-      # Should be expired
-      assert {:error, :not_found} = Cache.get(text)
+      # Wait for expiration using receive pattern (non-blocking)
+      receive do
+        :check_cache_expiry ->
+          # Should be expired
+          assert {:error, :not_found} = Cache.get(text)
+      after
+        1_500 -> flunk("Cache expiration check did not complete within 1.5 seconds")
+      end
     end
 
     test "default TTL allows retrieval" do
@@ -234,10 +241,19 @@ defmodule Prismatic.Embeddings.CacheTest do
 
     test "uptime increases over time" do
       info1 = Cache.info()
-      Process.sleep(1_000)
-      info2 = Cache.info()
 
-      assert info2.uptime_seconds > info1.uptime_seconds
+      # Wait for uptime increase using async pattern (BRAVO SQUADRON - Process.sleep elimination)
+      # Send delayed message to check uptime
+      Process.send_after(self(), :check_uptime, 1_000)
+
+      # Wait using receive pattern (non-blocking)
+      receive do
+        :check_uptime ->
+          info2 = Cache.info()
+          assert info2.uptime_seconds > info1.uptime_seconds
+      after
+        1_500 -> flunk("Uptime check did not complete within 1.5 seconds")
+      end
     end
   end
 

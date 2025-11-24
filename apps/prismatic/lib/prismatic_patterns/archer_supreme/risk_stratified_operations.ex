@@ -255,7 +255,6 @@ defmodule PrismaticPatterns.ArcherSupreme.RiskStratifiedOperations do
   defp risk_to_score(:critical), do: 15
 
   @spec impact_to_score(atom()) :: integer()
-  defp impact_to_score(:none), do: 0
   defp impact_to_score(:low), do: 2
   defp impact_to_score(:medium), do: 5
   defp impact_to_score(:high), do: 10
