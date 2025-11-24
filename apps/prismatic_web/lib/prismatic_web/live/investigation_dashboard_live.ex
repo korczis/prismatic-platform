@@ -36,6 +36,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
       |> assign(:agents, get_agent_status())
       |> assign(:quick_actions, get_quick_actions())
       |> assign(:show_modal, false)
+      |> assign(:show_ai_chat, false)
       |> assign(:form, to_form(Case.changeset(%Case{}, %{})))
 
     {:ok, socket}
@@ -99,6 +100,12 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("view_case", %{"case_id" => case_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/investigations/cases/#{case_id}")}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("toggle_ai_chat", _params, socket) do
+    {:noreply, assign(socket, :show_ai_chat, !socket.assigns[:show_ai_chat])}
   end
 
   @impl true
