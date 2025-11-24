@@ -30,9 +30,27 @@ Prismatic Platform is an enterprise-grade AI-orchestrated development and intell
 ## ⚡ Quickstart (5 Minutes)
 
 ### Prerequisites
-- **Elixir 1.19+** | **OTP 25+** | **PostgreSQL 14+** | **Node.js 18+**
+- **Elixir 1.19+** | **OTP 25+** | **PostgreSQL 14+** | **Node.js 18+** | **Docker**
 
-### Installation
+### Installation (Recommended - Using Just)
+
+```bash
+# Clone repository
+git clone https://gitlab.com/korczis/prismatic-platform.git
+cd prismatic-platform
+
+# Install Just command runner (one-time)
+brew install just           # macOS
+# or: cargo install just    # Linux/Windows
+
+# Complete environment setup (services, deps, database, MCP)
+just setup
+
+# Start development server
+just serve
+```
+
+### Alternative Installation (Manual)
 
 ```bash
 # Clone and setup
