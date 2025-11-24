@@ -3,8 +3,6 @@ defmodule AIAD.Builder do
   Builds registry.jsonl files from validated specs with stable sorting.
   """
 
-  alias Jason, as: JSON
-
   @doc """
   Build a registry from a list of specs and write to JSONL file.
 
@@ -21,7 +19,7 @@ defmodule AIAD.Builder do
       |> Enum.map(&to_registry_entry/1)
       |> stable_sort()
 
-    lines = Enum.map(entries, &JSON.encode!/1)
+    lines = Enum.map(entries, &Jason.encode!/1)
     content = Enum.join(lines, "\n")
 
     File.write!(output_path, content <> "\n")
@@ -122,7 +120,7 @@ defmodule AIAD.Builder do
 
   # Generate cache key for a single entry
   defp generate_entry_cache_key(spec, source) do
-    content = JSON.encode!(spec)
+    content = Jason.encode!(spec)
     source_str = source || ""
 
     :crypto.hash(:sha256, content <> source_str)
@@ -159,7 +157,7 @@ defmodule AIAD.Builder do
           |> String.split("\n")
           |> Enum.reject(&(&1 == ""))
           |> Enum.map(fn line ->
-            case JSON.decode(line) do
+            case Jason.decode(line) do
               {:ok, decoded} -> decoded
               _ -> %{}
             end

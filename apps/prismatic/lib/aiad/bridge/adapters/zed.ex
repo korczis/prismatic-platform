@@ -135,7 +135,7 @@ defmodule AIAD.Bridge.Adapters.Zed do
     updated_settings = Map.put(current_settings, "aiad", aiad_config)
 
     # Write back
-    case JSON.encode(updated_settings, pretty: true) do
+    case Jason.encode(updated_settings, pretty: true) do
       {:ok, json} ->
         File.write(settings_path, json)
 

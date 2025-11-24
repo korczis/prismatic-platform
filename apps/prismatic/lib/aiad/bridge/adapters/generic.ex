@@ -162,7 +162,7 @@ defmodule AIAD.Bridge.Adapters.Generic do
   # Private functions
 
   defp encode_json(data, pretty) do
-    case JSON.encode(data, pretty: pretty) do
+    case Jason.encode(data, pretty: pretty) do
       {:ok, json} -> {:ok, json}
       error -> error
     end
