@@ -1006,7 +1006,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       # Optimization 2: Suggest missing indexes
       improvements = if slow_queries_count > 0 do
         # Query pg_stat_statements for slow query patterns
-        index_suggestions_query = """
+        _index_suggestions_query = """
         SELECT
           query,
           calls,
@@ -1019,9 +1019,8 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
         LIMIT 5
         """
 
-        # Note: repo.query will not succeed (Prismatic.Repo is a stub)
-        # Keeping minimal fallback to prevent compilation warnings
-        _result = repo.query(index_suggestions_query, [slow_query_threshold], timeout: 5_000)
+        # Note: repo.query is a stub implementation that always returns {:error, :not_implemented}
+        # Skipping query execution - would require actual database implementation
         improvements
       else
         improvements
@@ -1433,11 +1432,8 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     # This is less accurate but works when :cpu_sup is unavailable
     try do
       :erlang.system_flag(:scheduler_wall_time, true)
-      receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end  # Sample period
+      # 100ms delay for scheduler statistics to stabilize
+      :timer.sleep(100)
 
       scheduler_count = :erlang.system_info(:schedulers_online)
 

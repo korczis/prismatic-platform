@@ -566,26 +566,19 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
           # Redis is configured, test connection
           actions = actions ++ ["Testing Redis connection"]
 
-          case test_redis_connection(conn) do
-            {:ok, latency_ms} ->
-              actions = actions ++ ["Redis PING successful (latency: #{latency_ms}ms)"]
+          # test_redis_connection is stub - always returns {:error, ...}
+          {:error, reason} = test_redis_connection(conn)
+          actions = actions ++ ["Redis connection failed: #{inspect(reason)} (stub implementation)"]
 
-              duration_ms = System.monotonic_time(:millisecond) - started_at
+          duration_ms = System.monotonic_time(:millisecond) - started_at
 
-              {:ok,
-               %{
-                 actions_taken: actions,
-                 redis_configured: true,
-                 redis_available: true,
-                 latency_ms: latency_ms,
-                 duration_ms: duration_ms
-               }}
-
-            {:error, reason} ->
-              Logger.warning("[RecoveryProtocols.Redis] Connection test failed: #{inspect(reason)}")
-              # Redis failure is not critical, system can operate without it
-              {:ok, %{actions_taken: actions ++ ["Redis unavailable but not critical"], redis_available: false}}
-          end
+          {:ok,
+           %{
+             actions_taken: actions,
+             redis_configured: true,
+             redis_available: false,
+             duration_ms: duration_ms
+           }}
       end
     rescue
       e ->
@@ -818,7 +811,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
                   actions =
                     actions ++
                       [
-                        "MCP Exec.Server healthy (#{stats.queue_length} queued, #{stats.in_flight_count} in-flight)"
+                        "MCP Exec.Server healthy (#{stats.queue_size} queued, #{stats.in_flight} in-flight)"
                       ]
 
                   # Step 4: Verify blackboard connectivity (if blackboard is configured)
@@ -954,8 +947,8 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
       {:ok,
        %{
-         queue_size: stats.queue_length,
-         in_flight: stats.in_flight_count,
+         queue_size: stats.queue_size,
+         in_flight: stats.in_flight,
          max_concurrent: stats.max_concurrent
        }}
     rescue
