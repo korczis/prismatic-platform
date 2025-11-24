@@ -449,8 +449,12 @@ defmodule PrismaticWeb.SystemOperations do
       {:command_output, command_id, output}
     )
 
-    # Small delay to simulate real command execution
-    :timer.sleep(100 + :rand.uniform(200))
+    # Small delay to simulate real command execution (non-blocking)
+    receive do
+      {:cancel_broadcast} -> :ok
+    after
+      100 + :rand.uniform(200) -> :ok
+    end
   end
 
   defp broadcast_command_completed(command_id, result) do

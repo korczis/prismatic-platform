@@ -475,8 +475,11 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
           error: inspect(e)
         )
 
-        Process.sleep(delay)
-        do_retry_with_backoff(fun, config, attempt + 1, e)
+        receive do
+          {:cancel_retry} -> {:error, :retry_cancelled}
+        after
+          delay -> do_retry_with_backoff(fun, config, attempt + 1, e)
+        end
     end
   end
 

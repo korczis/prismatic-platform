@@ -599,8 +599,16 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     # Mock connection for now - in production this would connect to actual MCP tools
     try do
       # Simulate connection process
-      Process.sleep(10) # Simulate connection time
-      client_pid = spawn(fn -> Process.sleep(:infinity) end)
+      receive do
+        {:cancel} -> {:error, :cancelled}
+      after
+        10 -> :ok  # Simulate connection time
+      end
+      client_pid = spawn(fn ->
+        receive do
+          {:stop} -> :ok
+        end
+      end)
       {:ok, client_pid}
     catch
       :exit, reason -> {:error, reason}

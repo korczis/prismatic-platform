@@ -417,7 +417,11 @@ defmodule PrismaticClaude.MCP do
       # Simulate slow execution for slow_agent (for cancel testing)
       agent_id_str == "slow_agent" or Map.get(context, "simulate") == "slow" ->
         # Sleep for 5 seconds to allow cancellation
-        Process.sleep(5000)
+        receive do
+          {:cancel_execution} -> {:error, :cancelled}
+        after
+          5000 -> :ok
+        end
         result = %{
           status: :success,
           agent_id: agent_id,

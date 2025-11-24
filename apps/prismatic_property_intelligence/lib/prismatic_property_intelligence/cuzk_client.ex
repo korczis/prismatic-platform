@@ -106,8 +106,11 @@ defmodule PrismaticPropertyIntelligence.CUZKClient do
     else
       {:error, :rate_limit_exceeded} ->
         Logger.warning("ČÚZK rate limit exceeded, retrying after delay")
-        Process.sleep(2_000)
-        search_owner(opts)
+        receive do
+          {:cancel_retry} -> {:error, :retry_cancelled}
+        after
+          2_000 -> search_owner(opts)
+        end
 
       {:error, reason} = error ->
         Logger.error("ČÚZK owner search failed: #{inspect(reason)}")
@@ -142,8 +145,11 @@ defmodule PrismaticPropertyIntelligence.CUZKClient do
       {:ok, properties}
     else
       {:error, :rate_limit_exceeded} ->
-        Process.sleep(2_000)
-        search_address(opts)
+        receive do
+          {:cancel_retry} -> {:error, :retry_cancelled}
+        after
+          2_000 -> search_address(opts)
+        end
 
       {:error, reason} = error ->
         Logger.error("ČÚZK address search failed: #{inspect(reason)}")

@@ -433,13 +433,21 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
     adjusted_delay = trunc(delay_ms / state.speed)
 
     if adjusted_delay > 0 do
-      Process.sleep(adjusted_delay)
+      receive do
+        {:cancel_replay} -> throw(:cancelled)
+      after
+        adjusted_delay -> :ok
+      end
     end
   end
 
   defp apply_timing(%{mode: :step_by_step}, _instruction) do
     # Small delay for visual feedback
-    Process.sleep(100)
+    receive do
+      {:cancel_replay} -> throw(:cancelled)
+    after
+      100 -> :ok
+    end
   end
 
   defp apply_timing(_, _), do: :ok

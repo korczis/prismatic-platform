@@ -419,8 +419,11 @@ defmodule PrismaticClaude.McpAutoLoader do
         backoff = @retry_backoff_base * :math.pow(2, attempt - 1) |> round()
         Logger.warning("[McpAutoLoader] Failed to load '#{name}': #{inspect(reason)}, retrying in #{backoff}ms...")
 
-        Process.sleep(backoff)
-        load_with_retry(name, server_config, state, attempt + 1)
+        receive do
+          {:cancel_retry} -> {:error, :retry_cancelled}
+        after
+          backoff -> load_with_retry(name, server_config, state, attempt + 1)
+        end
 
       {:error, reason} ->
         Logger.error("[McpAutoLoader] ✗ Failed to load server '#{name}' after #{@retry_max_attempts} attempts: #{inspect(reason)}")

@@ -477,7 +477,11 @@ defmodule PrismaticStorage.Metrics do
   end
 
   defp metrics_collection_loop(interval, reporters) do
-    :timer.sleep(interval)
+    receive do
+      {:stop_collection} -> :ok
+    after
+      interval -> :ok
+    end
 
     case get_system_metrics() do
       {:ok, metrics} ->

@@ -482,7 +482,11 @@ defmodule PrismaticStorage.Health do
   end
 
   defp health_monitor_loop(check_interval, alert_callback, last_health_state) do
-    :timer.sleep(check_interval)
+    receive do
+      {:stop_monitor} -> :ok
+    after
+      check_interval -> :ok
+    end
 
     case check_all_adapters() do
       {:ok, current_health} ->

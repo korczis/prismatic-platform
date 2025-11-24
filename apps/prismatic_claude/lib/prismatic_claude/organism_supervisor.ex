@@ -147,7 +147,11 @@ defmodule PrismaticClaude.OrganismSupervisor do
     broadcast_shutdown_signal()
 
     # Allow time for graceful cleanup
-    Process.sleep(2000)
+    receive do
+      {:shutdown_complete} -> :ok
+    after
+      2000 -> :ok
+    end
 
     # Stop supervisor
     Supervisor.stop(__MODULE__)

@@ -360,7 +360,11 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
     else
       # Fallback implementation - simulate deployment
       Logger.warning("RuntimeSupervisor not available, using fallback deployment")
-      {:ok, spawn(fn -> Process.sleep(:infinity) end)}
+      {:ok, spawn(fn ->
+        receive do
+          {:stop} -> :ok
+        end
+      end)}
     end
   end
 

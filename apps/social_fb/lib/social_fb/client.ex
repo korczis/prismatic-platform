@@ -243,8 +243,14 @@ defmodule SocialFb.Client do
             "Facebook API server error, retrying... (#{retry_count + 1}/#{client.max_retries})"
           )
 
-          :timer.sleep((:math.pow(2, retry_count) * 1000) |> round())
-          do_request(client, method, url, params, retry_count + 1)
+          # Non-blocking exponential backoff
+          backoff_ms = (:math.pow(2, retry_count) * 1000) |> round()
+
+          receive do
+            {:cancel_retry} -> {:error, :retry_cancelled}
+          after
+            backoff_ms -> do_request(client, method, url, params, retry_count + 1)
+          end
         else
           handle_error(body)
         end
@@ -255,8 +261,14 @@ defmodule SocialFb.Client do
             "Facebook API request failed, retrying... (#{retry_count + 1}/#{client.max_retries})"
           )
 
-          :timer.sleep((:math.pow(2, retry_count) * 1000) |> round())
-          do_request(client, method, url, params, retry_count + 1)
+          # Non-blocking exponential backoff
+          backoff_ms = (:math.pow(2, retry_count) * 1000) |> round()
+
+          receive do
+            {:cancel_retry} -> {:error, :retry_cancelled}
+          after
+            backoff_ms -> do_request(client, method, url, params, retry_count + 1)
+          end
         else
           {:error, reason}
         end
@@ -288,8 +300,14 @@ defmodule SocialFb.Client do
             "Facebook API server error, retrying... (#{retry_count + 1}/#{client.max_retries})"
           )
 
-          :timer.sleep((:math.pow(2, retry_count) * 1000) |> round())
-          do_request_url(client, method, url, retry_count + 1)
+          # Non-blocking exponential backoff
+          backoff_ms = (:math.pow(2, retry_count) * 1000) |> round()
+
+          receive do
+            {:cancel_retry} -> {:error, :retry_cancelled}
+          after
+            backoff_ms -> do_request_url(client, method, url, retry_count + 1)
+          end
         else
           handle_error(body)
         end
@@ -300,8 +318,14 @@ defmodule SocialFb.Client do
             "Facebook API request failed, retrying... (#{retry_count + 1}/#{client.max_retries})"
           )
 
-          :timer.sleep((:math.pow(2, retry_count) * 1000) |> round())
-          do_request_url(client, method, url, retry_count + 1)
+          # Non-blocking exponential backoff
+          backoff_ms = (:math.pow(2, retry_count) * 1000) |> round()
+
+          receive do
+            {:cancel_retry} -> {:error, :retry_cancelled}
+          after
+            backoff_ms -> do_request_url(client, method, url, retry_count + 1)
+          end
         else
           {:error, reason}
         end
