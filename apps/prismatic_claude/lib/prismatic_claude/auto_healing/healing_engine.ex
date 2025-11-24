@@ -1467,7 +1467,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     )
 
     # Open circuit breaker with exponential cooldown
-    will_retry_at = DateTime.add(DateTime.utc_now(), cooldown_ms, :millisecond)
+    _will_retry_at = DateTime.add(DateTime.utc_now(), cooldown_ms, :millisecond)
 
     # Update circuit breaker state (this will be picked up by the GenServer state)
     :ok = record_failure(component, :healing_escalation)
@@ -2381,7 +2381,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp check_database_pool_health do
     try do
       pool_status = Ecto.Adapters.SQL.Sandbox.pool_status(Prismatic.Repo)
-      %{size: size, overflow: overflow, waiting: waiting} = pool_status
+      %{size: size, overflow: _overflow, waiting: waiting} = pool_status
 
       cond do
         waiting > size ->
@@ -2724,7 +2724,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp check_phoenix_pubsub do
     try do
       # Test Phoenix PubSub subscription/broadcast
-      test_topic = "health_check_#{System.unique_integer([:positive])}"
+      _test_topic = "health_check_#{System.unique_integer([:positive])}"
 
       # Simple check - verify PubSub server is running
       case Process.whereis(PrismaticWeb.PubSub) do

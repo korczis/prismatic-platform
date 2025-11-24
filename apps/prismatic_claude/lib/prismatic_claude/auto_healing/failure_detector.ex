@@ -635,7 +635,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       """
 
       case Prismatic.Repo.query(query, [], timeout: 5_000) do
-        {:ok, %{rows: [[avg_time, active_count | _rest]]}} when not is_nil(avg_time) ->
+        {:ok, %{rows: [[avg_time, _active_count | _rest]]}} when not is_nil(avg_time) ->
           # Simple baseline: queries should be <100ms on average
           baseline_avg = 100.0
           baseline_stddev = 30.0  # Estimated standard deviation
@@ -674,7 +674,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       total_bytes = Keyword.get(memory_data, :total, 0)
       processes_bytes = Keyword.get(memory_data, :processes, 0)
 
-      total_mb = total_bytes / (1024 * 1024)
+      _total_mb = total_bytes / (1024 * 1024)
       processes_mb = processes_bytes / (1024 * 1024)
 
       # Simple baseline: processes should use <1GB normally

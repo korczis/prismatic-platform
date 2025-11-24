@@ -810,7 +810,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       # Get GC statistics from all schedulers
       schedulers_online = :erlang.system_info(:schedulers_online)
 
-      gc_stats =
+      _gc_stats =
         for scheduler_id <- 1..schedulers_online do
           :erlang.statistics({:scheduler_wall_time, scheduler_id})
         end

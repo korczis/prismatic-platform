@@ -498,7 +498,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     end
   end
 
-  defp perform_optimization_for_type(:database_pool, state) do
+  defp perform_optimization_for_type(:database_pool, _state) do
     # PLAT-STEROID6-011: Implement database pool optimization [priority:high]
     # Analyze pool usage and optimize dynamically
 
@@ -876,7 +876,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
         min_util = Enum.min(scheduler_util)
         util_variance = max_util - min_util
 
-        improvements = if util_variance > 30.0 do
+        _improvements = if util_variance > 30.0 do
           # Uneven scheduler utilization (>30% variance)
           improvements ++ [
             %{

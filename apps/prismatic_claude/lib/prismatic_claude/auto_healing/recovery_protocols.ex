@@ -558,7 +558,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     end
   end
 
-  defp recover_redis(opts) do
+  defp recover_redis(_opts) do
     # PLAT-STEROID6-031: Implement Redis recovery [priority:high]
     # - Check Redis connection
     # - Reconnect if disconnected
@@ -651,7 +651,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     end
   end
 
-  defp recover_meilisearch(opts) do
+  defp recover_meilisearch(_opts) do
     # PLAT-STEROID6-032: Implement Meilisearch recovery [priority:medium]
     # - Check Meilisearch service
     # - Verify indexes exist
@@ -1039,7 +1039,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     end
   end
 
-  defp recover_blackboard(opts) do
+  defp recover_blackboard(_opts) do
     # PLAT-STEROID6-034: Implement Blackboard recovery [priority:high]
     # - Check ETS tables
     # - Verify read/write operations
@@ -1109,7 +1109,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
         {:error, :tables_missing} ->
           # ETS tables missing, blackboard needs restart
           Logger.warning("[RecoveryProtocols.Blackboard] ETS tables missing, restarting Blackboard")
-          actions = actions ++ ["ETS tables missing, restarting Blackboard"]
+          _actions = actions ++ ["ETS tables missing, restarting Blackboard"]
 
           {:error, :tables_missing_restart_needed}
       end
@@ -1679,7 +1679,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       # Step 1: Check if cache module/adapter is available
       actions = actions ++ ["Checking cache configuration"]
 
-      cache_adapter = Keyword.get(opts, :cache_adapter, :default)
+      _cache_adapter = Keyword.get(opts, :cache_adapter, :default)
 
       # For this implementation, we check ETS-based caching (most common in Elixir)
       cache_tables = Keyword.get(opts, :cache_tables, [])
@@ -1789,9 +1789,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       end
 
       if terminated_count > 0 do
-        actions = actions ++ ["Terminated #{terminated_count} stuck processes"]
+        _actions = actions ++ ["Terminated #{terminated_count} stuck processes"]
       else
-        actions = actions ++ ["No processes terminated (terminate_stuck option disabled)"]
+        _actions = actions ++ ["No processes terminated (terminate_stuck option disabled)"]
       end
 
       duration_ms = System.monotonic_time(:millisecond) - started_at

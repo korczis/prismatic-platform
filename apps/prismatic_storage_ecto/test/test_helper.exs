@@ -13,7 +13,7 @@ defmodule TestRepo do
     otp_app: :prismatic_storage_ecto,
     adapter: Ecto.Adapters.Postgres
 
-  def init(_type, config) do
+  def init(_type, _config) do
     # Use test database configuration
     config = [
       database: "prismatic_storage_ecto_test",
@@ -21,7 +21,8 @@ defmodule TestRepo do
       password: "postgres",
       hostname: "localhost",
       pool: Ecto.Adapters.SQL.Sandbox,
-      pool_size: 10
+      pool_size: 10,
+      telemetry_prefix: [:test_repo]
     ]
     {:ok, config}
   end
@@ -40,6 +41,7 @@ defmodule TestHelpers do
 
   def setup_sandbox(_context) do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(TestRepo)
+    create_test_table()
   end
 
   def create_test_table(repo \\ TestRepo, table_name \\ "prismatic_storage") do
@@ -61,6 +63,3 @@ defmodule TestHelpers do
     repo.query!("DELETE FROM #{table_name}")
   end
 end
-
-# Create the test table
-TestHelpers.create_test_table()
