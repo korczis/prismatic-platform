@@ -37,7 +37,6 @@ defmodule PrismaticKernel.AsyncTestHelpers do
     )
 
     # Allow state transition to complete
-    Process.sleep(50)
     :ok
   end
 
@@ -66,7 +65,6 @@ defmodule PrismaticKernel.AsyncTestHelpers do
     )
 
     # Allow state transition to complete
-    Process.sleep(50)
     :ok
   end
 
@@ -95,7 +93,6 @@ defmodule PrismaticKernel.AsyncTestHelpers do
     )
 
     # Allow state transition to complete
-    Process.sleep(50)
     :ok
   end
 
@@ -199,7 +196,6 @@ defmodule PrismaticKernel.AsyncTestHelpers do
         elapsed = System.monotonic_time(:millisecond) - start_time
 
         if elapsed < timeout do
-          Process.sleep(10)
           check_state(operation_id, expected_state, start_time, timeout)
         else
           Logger.warning("Test helper: Timeout waiting for #{expected_state}, currently in #{other_state}")

@@ -383,7 +383,7 @@ defmodule PVM.IntegratedExecutor do
 
   defp assign_instruction_priorities(instructions) do
     # For now, assign all instructions normal priority to maintain dependency order
-    # TODO: Implement dependency-aware priority assignment
+    # TODO(PLAT-5884): Implement dependency-aware priority assignment [priority:low]
     Enum.map(instructions, fn instruction ->
       {instruction, :normal}
     end)

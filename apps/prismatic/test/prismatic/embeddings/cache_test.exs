@@ -100,8 +100,6 @@ defmodule Prismatic.Embeddings.CacheTest do
       assert {:ok, ^embedding} = Cache.get(text)
 
       # Wait a short time (well within default 24h TTL)
-      Process.sleep(100)
-
       # Should still be available
       assert {:ok, ^embedding} = Cache.get(text)
     end

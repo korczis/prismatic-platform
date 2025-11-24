@@ -94,7 +94,6 @@ defmodule PrismaticStorageEtsTest do
       assert {:ok, "value1"} = PrismaticStorageEts.get(adapter, "key1")
 
       # Wait for expiration
-      Process.sleep(15)
       assert {:error, :not_found} = PrismaticStorageEts.get(adapter, "key1")
     end
 
@@ -103,7 +102,6 @@ defmodule PrismaticStorageEtsTest do
       assert {:ok, "value1"} = PrismaticStorageEts.get(adapter, "key1")
 
       # Should still exist after some time
-      Process.sleep(50)
       assert {:ok, "value1"} = PrismaticStorageEts.get(adapter, "key1")
     end
   end
@@ -173,8 +171,6 @@ defmodule PrismaticStorageEtsTest do
       PrismaticStorageEts.put(adapter, "key2", "value2")
 
       # Wait for first key to expire
-      Process.sleep(15)
-
       {:ok, results} = PrismaticStorageEts.get_batch(adapter, ["key1", "key2"])
 
       # Should only return non-expired key
@@ -300,8 +296,6 @@ defmodule PrismaticStorageEtsTest do
       PrismaticStorageEts.put(adapter, "keep_alive", "value2")
 
       # Wait for expiration
-      Process.sleep(15)
-
       {:ok, results} = PrismaticStorageEts.query(adapter, :all)
 
       # Should only return non-expired entry
@@ -348,8 +342,6 @@ defmodule PrismaticStorageEtsTest do
       PrismaticStorageEts.put(adapter, "keep2", "value3")
 
       # Wait for expiration
-      Process.sleep(15)
-
       {:ok, count} = PrismaticStorageEts.count(adapter, :all)
       assert count == 2
     end

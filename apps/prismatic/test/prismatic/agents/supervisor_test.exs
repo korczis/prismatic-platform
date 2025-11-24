@@ -388,8 +388,6 @@ defmodule Prismatic.Agents.SupervisorTest do
 
       # Agent should be gone (transient restart means no restart on normal/crash)
       # Wait a bit for cleanup
-      Process.sleep(100)
-
       # Verify agent is no longer registered
       assert {:error, :not_found} = Supervisor.agent_status(agent_id)
     end

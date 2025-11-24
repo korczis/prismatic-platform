@@ -231,6 +231,21 @@ defmodule PVM.ExecutionCoordinator do
     GenServer.call(coordinator, :health_check)
   end
 
+  @doc """
+  Stops the execution coordinator gracefully.
+
+  Cancels all active and queued executions, releases resources,
+  and terminates the coordinator process.
+
+  ## Examples
+
+      :ok = ExecutionCoordinator.stop(coordinator)
+  """
+  @spec stop(GenServer.server()) :: :ok
+  def stop(coordinator) do
+    GenServer.stop(coordinator, :normal, 5000)
+  end
+
   # GenServer implementation
 
   @impl true

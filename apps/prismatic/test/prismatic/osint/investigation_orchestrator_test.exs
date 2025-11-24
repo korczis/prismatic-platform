@@ -56,8 +56,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestratorTest do
           profile: :stealth
         })
 
-      Process.sleep(100)
-
       {:ok, investigation} = InvestigationOrchestrator.get_status(id)
 
       assert investigation.operation_profile == :balanced or
@@ -71,8 +69,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestratorTest do
           target: "test@example.com",
           profile: :stealth
         })
-
-      Process.sleep(100)
 
       {:ok, investigation} = InvestigationOrchestrator.get_status(id)
 
@@ -92,8 +88,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestratorTest do
           target: "test@example.com",
           profile: :stealth
         })
-
-      Process.sleep(100)
 
       assert {:ok, investigation} = InvestigationOrchestrator.get_status(id)
       assert investigation.investigation_id == id
@@ -121,8 +115,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestratorTest do
           profile: :stealth
         })
 
-      Process.sleep(100)
-
       {:ok, investigations} = InvestigationOrchestrator.list_active_investigations()
 
       # investigations is a list of tuples: {id, state, progress, type, target}
@@ -138,8 +130,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestratorTest do
           target: "test@example.com",
           profile: :stealth
         })
-
-      Process.sleep(100)
 
       {:ok, investigations} = InvestigationOrchestrator.list_active_investigations()
 
@@ -219,8 +209,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestratorTest do
           profile: :comprehensive
         })
 
-      Process.sleep(100)
-
       assert :ok = InvestigationOrchestrator.stop_investigation(id)
 
       {:ok, investigation} = InvestigationOrchestrator.get_status(id)
@@ -239,8 +227,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestratorTest do
 
       # Wait for completion (stealth profile with 5 sources, 5s delay each = ~25s max)
       # For testing, we'll just check if results are available
-      Process.sleep(200)
-
       result = InvestigationOrchestrator.get_results(id)
       # Should either have results, still be processing, or error
       assert match?({:ok, _}, result) or

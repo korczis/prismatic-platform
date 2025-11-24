@@ -41,7 +41,7 @@ defmodule PrismaticClaude.SessionContext.CompressorTest do
   - `apps/prismatic_claude/lib/prismatic_claude/session_context/compressor/formatter.ex`
   - `apps/prismatic_claude/test/prismatic_claude/session_context/compressor_test.exs`
 
-  ## TODO Tickets
+    # TODO(CLAUDE-6932): Tickets [priority:low]
 
   - PLAT-101 (implemented in this session)
   - PLAT-102 (next phase - CLI integration)

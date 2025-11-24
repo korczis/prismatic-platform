@@ -305,8 +305,8 @@ defmodule PVM.ExecutorPool.Worker do
     # Optimized read_data with connection pooling and caching
     Logger.debug("Worker optimized read_data: source=#{instruction.args.source}")
 
-    # TODO: Implement connection pooling for external data sources
-    # TODO: Add result caching for repeated reads
+    # TODO(PLAT-6399): Implement connection pooling for external data sources [priority:low]
+    # TODO(PLAT-10566): Add result caching for repeated reads [priority:low]
 
     # For now, use standard implementation with optimizations
     data = %{
@@ -403,8 +403,8 @@ defmodule PVM.ExecutorPool.Worker do
     input_register = hd(instruction.inputs)
     {:ok, data} = PVM.Runtime.get_register(runtime, input_register)
 
-    # TODO: Implement write batching for better throughput
-    # TODO: Add async I/O for non-blocking writes
+    # TODO(PLAT-4618): Implement write batching for better throughput [priority:low]
+    # TODO(PLAT-3608): Add async I/O for non-blocking writes [priority:low]
 
     Logger.info("Worker optimized write to #{instruction.args.destination}: #{inspect(data)}")
 
@@ -415,8 +415,8 @@ defmodule PVM.ExecutorPool.Worker do
     # Optimized tool calls with connection pooling
     Logger.debug("Worker optimized call_tool: #{instruction.args.server}.#{instruction.args.tool}")
 
-    # TODO: Implement connection pooling for MCP servers
-    # TODO: Add response caching for idempotent calls
+    # TODO(PLAT-10880): Implement connection pooling for MCP servers [priority:low]
+    # TODO(PLAT-5049): Add response caching for idempotent calls [priority:low]
 
     result = %{
       server: instruction.args.server,
@@ -436,9 +436,9 @@ defmodule PVM.ExecutorPool.Worker do
     # Optimized MCP calls with advanced caching and connection reuse
     Logger.debug("Worker optimized mcp_call: #{instruction.id}")
 
-    # TODO: Implement MCP connection pooling
-    # TODO: Add intelligent caching based on call semantics
-    # TODO: Implement parallel MCP calls where safe
+    # TODO(PLAT-11789): Implement MCP connection pooling [priority:low]
+    # TODO(PLAT-11281): Add intelligent caching based on call semantics [priority:low]
+    # TODO(PLAT-8550): Implement parallel MCP calls where safe [priority:low]
 
     # For now, delegate to standard implementation
     case PVM.Executor.execute_mcp_call(runtime, instruction, []) do

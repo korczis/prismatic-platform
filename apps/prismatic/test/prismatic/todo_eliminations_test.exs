@@ -47,8 +47,6 @@ defmodule Prismatic.TodoEliminationsTest do
     test "get_registry_count/1 handles invalid pid gracefully" do
       invalid_pid = spawn(fn -> exit(:normal) end)
       # Ensure process is dead
-      Process.sleep(10)
-
       count =
         call_private_function(
           Prismatic.RealtimeIntelligenceGenerator,

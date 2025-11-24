@@ -411,8 +411,6 @@ defmodule PrismaticBlackboardComprehensiveTest do
       :ok = PrismaticBlackboard.breathe(pid)
 
       # Allow async processing
-      Process.sleep(50)
-
       stats_after = PrismaticBlackboard.memory_stats(pid)
 
       # Breathing cycles should have incremented
@@ -423,8 +421,6 @@ defmodule PrismaticBlackboardComprehensiveTest do
       for _ <- 1..3 do
         assert :ok = PrismaticBlackboard.breathe(pid)
       end
-
-      Process.sleep(100)
 
       stats = PrismaticBlackboard.memory_stats(pid)
       assert stats.breathing_cycles_completed >= 3

@@ -170,7 +170,11 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
 
       # The view should receive the broadcast and update
       # Give it a moment to process
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Re-render to see updated content
       html = render(view)
@@ -183,7 +187,11 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
       # Record a storage operation
       Metrics.record_storage_op(:write, "test", 5.0)
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       html = render(view)
       # Should now show storage performance metrics
@@ -196,7 +204,11 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
       # Record an A/B test result
       Metrics.record_ab_result("run_live", "experimental", 0.92)
 
-      :timer.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       html = render(view)
       assert html =~ "Total Runs"
@@ -297,7 +309,11 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
       )
 
       # Allow time for message processing
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify the view was updated
       html = render(view)
@@ -314,7 +330,11 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
         {:storage_op_recorded, %{operation: :write, key: "test", latency: 3.5, timestamp: DateTime.utc_now()}}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       html = render(view)
       assert html =~ "Storage Performance"
@@ -331,7 +351,11 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
          %{run_id: "run_123", cohort: "experimental", fitness_score: 0.93, timestamp: DateTime.utc_now()}}
       )
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       html = render(view)
       assert html =~ "A/B Test Statistics"
@@ -346,7 +370,11 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
       # Record a violation (triggers PubSub broadcast)
       Metrics.record_violation(:irc, "Connection status test")
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Re-render and verify connection status is still shown
       html = render(view)
@@ -361,7 +389,11 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
         Metrics.record_violation(:irc, "Rapid event #{i}")
       end
 
-      Process.sleep(100)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Verify view is still functional
       html = render(view)
@@ -394,7 +426,11 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
       # Trigger an event to update timestamp
       Metrics.record_violation(:irc, "Heartbeat update test")
 
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Render again and verify last_updated changed
       updated_html = render(view)
@@ -510,7 +546,11 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
       |> render_click()
 
       # Wait a moment
-      Process.sleep(50)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # View should still be functional
       html = render(view)
@@ -540,21 +580,36 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
 
       # Update only violations
       Metrics.record_violation(:irc, "Component independence test")
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       html = render(view)
       assert html =~ "Component independence test"
 
       # Update only storage performance
       Metrics.record_storage_op(:read, "test_key", 1.5)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       html = render(view)
       assert html =~ "Storage Performance"
 
       # Update only A/B statistics
       Metrics.record_ab_result("run_002", "control", 0.85)
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       html = render(view)
       assert html =~ "A/B Test Statistics"
@@ -570,7 +625,12 @@ defmodule PrismaticWeb.TelemetryMetricsLiveTest do
 
       # Now send a PubSub event
       Metrics.record_violation(:mcp, "PubSub after interval change")
-      Process.sleep(50)
+
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Verify both features work
       html = render(view)

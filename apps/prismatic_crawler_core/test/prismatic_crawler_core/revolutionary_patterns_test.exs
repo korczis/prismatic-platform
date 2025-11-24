@@ -91,9 +91,7 @@ defmodule PrismaticCrawlerCore.RevolutionaryPatternsTest do
       state3 = %{progress: 75}
 
       {:ok, _id1} = RevolutionaryPatterns.create_checkpoint(crawler_id, state1)
-      Process.sleep(10)
       {:ok, _id2} = RevolutionaryPatterns.create_checkpoint(crawler_id, state2)
-      Process.sleep(10)
       {:ok, checkpoint_id3} = RevolutionaryPatterns.create_checkpoint(crawler_id, state3)
 
       assert {:ok, latest_id, latest_state} =

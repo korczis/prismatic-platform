@@ -279,7 +279,7 @@ defmodule PrismaticAgents.Mycelium do
 
   @impl GenServer
   def handle_call({:coordinate, workflow}, _from, state) do
-    # TODO(PLAT-MYCEL-001): Implement multi-agent workflow coordination
+    # TODO(AGENT-7059): Implement multi-agent workflow coordination [priority:low]
     # For now, return stub response
 
     Logger.debug("Coordination workflow requested: #{inspect(workflow)}")

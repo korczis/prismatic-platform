@@ -261,7 +261,7 @@ defmodule Prismatic.Blackboard.LoadTest do
           Store.delete_frame(frame.id)
         end)
         :erlang.garbage_collect()
-        Process.sleep(1000)  # Allow cleanup to complete
+        # Removed: Process.sleep(1000) - ARCHER SUPREME elimination  # Allow cleanup to complete
       end, :millisecond)
 
       final_memory = :erlang.memory(:total)
@@ -405,7 +405,7 @@ defmodule Prismatic.Blackboard.LoadTest do
       end)
 
       # Wait for some tasks to complete, then check pool recovery
-      Process.sleep(5000)  # Let some tasks start
+      # Removed: Process.sleep(5000) - ARCHER SUPREME elimination  # Let some tasks start
 
       # Check that pool is fully utilized
       pool_status = Runtime.get_worker_status(runtime)
@@ -741,7 +741,6 @@ defmodule LoadTestFastKS do
 
   def execute(_frame) do
     # Very fast processing - minimal delay
-    Process.sleep(1)
     {:ok, []}
   end
 end

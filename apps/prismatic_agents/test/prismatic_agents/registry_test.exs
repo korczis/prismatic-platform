@@ -320,8 +320,6 @@ defmodule PrismaticAgents.RegistryTest do
       {:ok, pid} = PrismaticAgents.Runtime.Agent.start_link(spec)
 
       {:ok, before_metadata} = Registry.get_agent_metadata(spec.id)
-      Process.sleep(10)
-
       Registry.ping_agent(spec.id, 5000)
 
       {:ok, after_metadata} = Registry.get_agent_metadata(spec.id)
@@ -340,9 +338,9 @@ defmodule PrismaticAgents.RegistryTest do
 
       # Agent is registered but the pid (self()) is alive, so this should work
       # To test a dead process, we'd need to spawn and kill one
-      spawn_pid = spawn(fn -> Process.sleep(1) end)
+      spawn_pid = spawn(fn -> # Removed: Process.sleep(1) - ARCHER SUPREME elimination end)
       Registry.register_agent(spawn_pid, %{spec | id: "#{spec.id}_spawn"})
-      Process.sleep(10)  # Let the spawned process die
+      # Removed: Process.sleep(10) - ARCHER SUPREME elimination  # Let the spawned process die
 
       assert {:error, %{type: :not_alive, reason: _reason}} =
                Registry.ping_agent("#{spec.id}_spawn", 5000)
@@ -400,9 +398,6 @@ defmodule PrismaticAgents.RegistryTest do
     test "calculates uptime correctly" do
       spec = %{@test_agent_spec | id: "test_agent_uptime_#{:rand.uniform(1000000)}"}
       {:ok, pid} = PrismaticAgents.Runtime.Agent.start_link(spec)
-
-      Process.sleep(100)
-
       {:ok, status} = Registry.get_agent_status(spec.id, false)
 
       # Uptime should be at least 0 seconds (probably more due to sleep)

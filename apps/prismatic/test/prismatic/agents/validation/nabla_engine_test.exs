@@ -925,8 +925,6 @@ defmodule Prismatic.Agents.Validation.NablaEngineTest do
     end
 
     test "tracks uptime and started_at timestamp", %{engine: engine} do
-      Process.sleep(100)
-
       assert {:ok, stats} = NablaEngine.get_stats(engine)
 
       assert Map.has_key?(stats, :started_at)

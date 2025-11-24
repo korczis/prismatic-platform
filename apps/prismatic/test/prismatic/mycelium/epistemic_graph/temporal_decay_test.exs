@@ -240,8 +240,6 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
       :ok = TemporalDecay.set_decay_constant(:belief, new_constant)
 
       # Wait for cast to process
-      Process.sleep(100)
-
       # Verify update
       updated_config = TemporalDecay.get_decay_config(:belief)
       assert updated_config.decay_constant == new_constant
@@ -273,7 +271,6 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
         capture_log(fn ->
           :ok = TemporalDecay.set_decay_constant(:unknown_type, 0.1)
           # Allow cast to process
-          Process.sleep(100)
         end)
 
       assert log_output =~ "Unknown node type: unknown_type"

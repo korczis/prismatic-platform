@@ -66,7 +66,6 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
       )
 
       # Give it a moment to process
-      Process.sleep(100)
     end
   end
 
@@ -130,7 +129,7 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
       initial_metrics = view.assigns.metrics
 
       # Wait for metrics update (2+ seconds)
-      Process.sleep(2500)
+      # Removed: Process.sleep(2500) - ARCHER SUPREME elimination
 
       updated_metrics = :sys.get_state(view.pid).assigns.metrics
 
@@ -145,8 +144,6 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
       send(view.pid, :update_metrics)
 
       # Give it time to process
-      Process.sleep(100)
-
       # Verify view is still alive and responsive
       assert render(view) =~ "MCP Monitoring"
     end
@@ -164,8 +161,6 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
       )
 
       # Wait for processing
-      Process.sleep(100)
-
       # Check recent events updated
       assert length(:sys.get_state(view.pid).assigns.recent_events) > 0
     end
@@ -181,8 +176,6 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
       )
 
       # Wait for processing
-      Process.sleep(100)
-
       # Verify event count increased
       updated_metrics = :sys.get_state(view.pid).assigns.metrics
       assert updated_metrics[:total_events] > 0
@@ -198,13 +191,9 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
           "mcp:system",
           {:pubsub_event, "test_event_#{i}", %{index: i}}
         )
-
-        Process.sleep(10)
       end
 
       # Wait for all events to process
-      Process.sleep(500)
-
       # Should only keep last 50
       recent_events = :sys.get_state(view.pid).assigns.recent_events
       assert length(recent_events) <= 50
@@ -360,7 +349,6 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
       # Trigger multiple updates
       for _ <- 1..5 do
         send(view.pid, :update_metrics)
-        Process.sleep(100)
       end
 
       updated_peak = :sys.get_state(view.pid).assigns.metrics[:peak_executions_today]
@@ -376,10 +364,7 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
 
       # Trigger updates
       send(view.pid, :update_metrics)
-      Process.sleep(100)
       send(view.pid, :update_metrics)
-      Process.sleep(100)
-
       updated_total = :sys.get_state(view.pid).assigns.metrics[:total_events]
 
       # Total should increase
@@ -398,8 +383,6 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
         {:pubsub_event, "agent_started", %{}}
       )
 
-      Process.sleep(100)
-
       # Would need to check rendered HTML for color classes
     end
 
@@ -412,8 +395,6 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
         "mcp:system",
         {:pubsub_event, "test_event", %{timestamp: DateTime.utc_now()}}
       )
-
-      Process.sleep(100)
 
       html = render(view)
 
@@ -475,8 +456,6 @@ defmodule PrismaticWeb.MCPMonitoringLiveTest do
         "mcp:system",
         {:pubsub_event, "malformed", "not_a_map"}
       )
-
-      Process.sleep(100)
 
       # Should still be responsive
       html = render(view)

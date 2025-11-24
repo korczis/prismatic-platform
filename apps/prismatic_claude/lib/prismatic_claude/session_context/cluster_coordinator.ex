@@ -358,7 +358,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
       case state.leader_id do
         nil -> {:reply, {:error, :no_leader}, state}
         _leader_id ->
-          # TODO(PLAT-STEROID4-029): Implement leader forwarding [priority:high]
+    # TODO(CLAUDE-8334): Implement leader forwarding [priority:low]
           {:reply, {:error, :not_implemented}, state}
       end
     end
@@ -572,13 +572,13 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
     # In full implementation, would send heartbeat to all followers
     Logger.debug("[ClusterCoordinator] Broadcasting heartbeat from leader")
 
-    # TODO(PLAT-STEROID4-030): Implement heartbeat broadcast [priority:high]
+    # TODO(CLAUDE-6180): Implement heartbeat broadcast [priority:low]
     :ok
   end
 
   @spec notify_new_leader(node_id()) :: :ok
   defp notify_new_leader(_target_node_id) do
-    # TODO(PLAT-STEROID4-031): Implement new leader notification [priority:high]
+    # TODO(CLAUDE-12542): Implement new leader notification [priority:low]
     :ok
   end
 
@@ -588,7 +588,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
     case select_target_node_for_work(work_item, state) do
       {:ok, target_node_id} ->
         Logger.debug("[ClusterCoordinator] Routing work #{work_item.id} to #{target_node_id}")
-        # TODO(PLAT-STEROID4-032): Implement work routing [priority:high]
+    # TODO(CLAUDE-11787): Implement work routing [priority:low]
         :ok
 
       {:error, :no_available_nodes} = error ->
@@ -665,13 +665,13 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
 
   @spec broadcast_topology(state()) :: :ok
   defp broadcast_topology(_state) do
-    # TODO(PLAT-STEROID4-033): Implement topology broadcast [priority:medium]
+    # TODO(CLAUDE-5150): Implement topology broadcast [priority:low]
     :ok
   end
 
   @spec detect_split_brain(topology()) :: boolean()
   defp detect_split_brain(_topology) do
-    # TODO(PLAT-STEROID4-034): Implement split-brain detection [priority:high]
+    # TODO(CLAUDE-10255): Implement split-brain detection [priority:low]
     false
   end
 
@@ -716,7 +716,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   @spec perform_work_rebalancing(state()) :: :ok | {:error, term()}
   defp perform_work_rebalancing(_state) do
     Logger.info("[ClusterCoordinator] Performing work rebalancing")
-    # TODO(PLAT-STEROID4-035): Implement work rebalancing [priority:medium]
+    # TODO(CLAUDE-7966): Implement work rebalancing [priority:low]
     :ok
   end
 end

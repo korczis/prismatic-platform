@@ -322,8 +322,6 @@ defmodule PrismaticClaude.Telemetry.MetricsTest do
 
     test "updates started_at timestamp" do
       before_reset = DateTime.utc_now()
-      Process.sleep(10)
-
       Metrics.reset()
 
       # After reset, new operations should be tracked from new timestamp

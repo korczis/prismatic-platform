@@ -168,8 +168,6 @@ defmodule Prismatic.Orchestration.Workflow.StateTest do
       run = create_test_run()
 
       # Simulate execution time
-      Process.sleep(10)
-
       run = State.complete_workflow(run)
 
       assert run.finished_at != nil
@@ -223,8 +221,6 @@ defmodule Prismatic.Orchestration.Workflow.StateTest do
 
     test "includes duration when workflow complete" do
       run = create_test_run()
-
-      Process.sleep(10)
       run = State.complete_workflow(run)
 
       summary = State.get_summary(run)

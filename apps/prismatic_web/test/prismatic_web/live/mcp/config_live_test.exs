@@ -776,7 +776,6 @@ defmodule PrismaticWeb.Mcp.ConfigLiveTest do
 
       expect(McpAutoLoader, :test_connection, fn _ ->
         # Simulate very slow response
-        Process.sleep(100)
         {:error, %{code: "TIMEOUT", message: "Request timed out"}}
       end)
 

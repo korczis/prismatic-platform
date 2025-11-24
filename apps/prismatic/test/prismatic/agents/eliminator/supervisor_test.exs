@@ -40,8 +40,6 @@ defmodule Prismatic.Agents.Eliminator.SupervisorTest do
       end)
 
       # Give agents time to stop
-      Process.sleep(200)
-
       # Stop supervisor
       if Process.alive?(supervisor) do
         DynamicSupervisor.stop(supervisor)

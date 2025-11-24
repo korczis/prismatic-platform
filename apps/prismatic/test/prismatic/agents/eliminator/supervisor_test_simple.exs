@@ -59,7 +59,6 @@ defmodule Prismatic.Agents.Eliminator.SupervisorSimpleTest do
       {:ok, pid} = EliminatorSupervisor.start_agent(agent_id)
 
       assert :ok = EliminatorSupervisor.stop_agent(agent_id)
-      Process.sleep(100)
       refute Process.alive?(pid)
     end
 
@@ -128,8 +127,6 @@ defmodule Prismatic.Agents.Eliminator.SupervisorSimpleTest do
 
       # Kill the agent
       Process.exit(pid, :kill)
-      Process.sleep(100)
-
       # Health check should show agent as missing
       agents = EliminatorSupervisor.list_agents()
       agent_ids = Enum.map(agents, fn {id, _pid, _metadata} -> id end)
@@ -149,8 +146,6 @@ defmodule Prismatic.Agents.Eliminator.SupervisorSimpleTest do
 
       # Kill the agent process
       Process.exit(old_pid, :kill)
-      Process.sleep(200)
-
       # Supervisor should have restarted it (check via registry)
       case Registry.lookup(Prismatic.Agents.Eliminator.Registry, agent_id) do
         [{new_pid, _}] ->

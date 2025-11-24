@@ -243,8 +243,6 @@ defmodule PrismaticWeb.Accounts.AccountLockoutTest do
       refute AccountLockout.account_locked?(user)
 
       # Give async task time to complete (increased from 100ms)
-      Process.sleep(500)
-
       # Reload and verify auto-unlock happened
       reloaded_user = Repo.get!(User, user.id)
       assert is_nil(reloaded_user.locked_at)

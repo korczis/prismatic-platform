@@ -224,8 +224,6 @@ defmodule PVM.ProcessPoolTest do
       :ok = ProcessPool.adjust_pool_size(:test_pool_dynamic, 5)
 
       # Allow time for adjustment
-      Process.sleep(100)
-
       # Verify adjustment (in real implementation, would check actual pool size)
       # For now, just verify the call succeeded
       assert :ok == ProcessPool.adjust_pool_size(:test_pool_dynamic, 3)
@@ -268,7 +266,7 @@ defmodule PVM.ProcessPoolTest do
       sequential_time = benchmark_execution(fn ->
         # Simulate sequential execution time
         Enum.each(instructions, fn _instruction ->
-          Process.sleep(1)  # 1ms per instruction
+          # Removed: Process.sleep(1) - ARCHER SUPREME elimination  # 1ms per instruction
         end)
       end)
 
@@ -356,7 +354,6 @@ defmodule PVM.ProcessPoolTest do
       resource_time = benchmark_execution(fn ->
         ResourceManager.with_resource(:test_pool_resources, :database, fn _resource ->
           # Simulate database operation
-          Process.sleep(1)
         end)
       end)
 
@@ -492,8 +489,6 @@ defmodule PVM.ProcessPoolTest do
       {:ok, _pool} = ProcessPool.start_link(pool_config)
 
       # Allow time for health monitoring to start
-      Process.sleep(100)
-
       # Get health status
       health = ResourceManager.get_health(:test_pool_health)
       assert is_map(health)

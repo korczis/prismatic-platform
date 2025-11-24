@@ -73,8 +73,6 @@ defmodule PrismaticDetectionEngine.TelemetryTest do
         assert result == {:ok, "test_result"}
 
         # Give time for telemetry events to be processed
-        Process.sleep(10)
-
         # Verify events were emitted (we'll check logs for now)
       after
         :telemetry.detach(ref)

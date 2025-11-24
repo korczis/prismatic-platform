@@ -437,8 +437,6 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
       # but we verify the page doesn't crash
 
       # Wait a bit for async updates
-      Process.sleep(100)
-
       # Verify view still alive
       assert Process.alive?(view.pid)
 

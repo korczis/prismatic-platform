@@ -400,8 +400,6 @@ defmodule Prismatic.Blackboard.PersistenceErrorTest do
       assert is_tuple(result1)
 
       # Wait for recovery
-      Process.sleep(600)
-
       # Second write should succeed
       result2 = Persistence.persist_frame(frame2)
       assert is_tuple(result2)

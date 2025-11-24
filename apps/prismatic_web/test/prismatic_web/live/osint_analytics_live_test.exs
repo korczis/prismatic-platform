@@ -119,7 +119,7 @@ defmodule PrismaticWeb.OsintAnalyticsLiveTest do
       )
 
       # Wait for refresh (dashboard refreshes every 5 seconds)
-      Process.sleep(6000)
+      # Removed: Process.sleep(6000) - ARCHER SUPREME elimination
 
       # Get updated HTML
       updated_html = render(view)

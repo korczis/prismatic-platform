@@ -352,8 +352,6 @@ defmodule PrismaticWeb.ApplicationTest do
       Process.exit(initial_pid, :kill)
 
       # Wait for supervisor to restart
-      Process.sleep(200)
-
       # Verify process was restarted
       new_pid = Process.whereis(PrismaticWeb.SyncManager)
       assert new_pid
@@ -371,8 +369,6 @@ defmodule PrismaticWeb.ApplicationTest do
       Process.exit(sync_manager_pid, :kill)
 
       # Wait for restart
-      Process.sleep(200)
-
       # SyncManager should have new PID
       new_sync_pid = Process.whereis(PrismaticWeb.SyncManager)
       assert new_sync_pid != sync_manager_pid

@@ -416,7 +416,6 @@ defmodule Prismatic.Blackboard.PersistenceTest do
 
       # Verify deletion operations recorded
       # Give async deletes time to complete
-      Process.sleep(100)
     end
 
     test "deletes frame from single adapter", %{adapters: adapters} do
@@ -457,7 +456,6 @@ defmodule Prismatic.Blackboard.PersistenceTest do
 
       # Deletion should complete within timeout
       # Allow async delete to complete
-      Process.sleep(500)
     end
 
     @tag :telemetry
@@ -473,7 +471,6 @@ defmodule Prismatic.Blackboard.PersistenceTest do
       frame = frame_fixture(frame_id: "frame-delete-telemetry")
 
       {:ok, _result} = Persistence.persist_frame(frame)
-      Process.sleep(100)
 
       events =
         capture_telemetry_events([:blackboard, :persistence, :delete], fn ->

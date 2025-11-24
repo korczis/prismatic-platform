@@ -22,7 +22,7 @@ case OsintEmailAnalysis.analyze_email("test@example.com", operation_profile: "co
     IO.puts("✅ Analysis started with ID: #{analysis_id}")
     
     # Wait for some progress
-    Process.sleep(2000)
+    # Removed: Process.sleep(2000) - ARCHER SUPREME elimination
     
     case OsintEmailAnalysis.get_analysis_status(analysis_id) do
       {:ok, status} ->

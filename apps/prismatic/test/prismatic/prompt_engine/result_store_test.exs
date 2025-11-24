@@ -127,7 +127,6 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
 
         :ok = ResultStore.put("prompt", %{i: i}, result)
         # Small delay to ensure different timestamps
-        Process.sleep(10)
       end
 
       {:ok, history} = ResultStore.get_history("prompt")

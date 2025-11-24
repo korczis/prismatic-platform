@@ -300,7 +300,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp aggregate_sessions_impl(time_range, _state) do
-    # TODO(PLAT-STEROID5-012): Implement real session aggregation [priority:high]
+    # TODO(CLAUDE-4562): Implement real session aggregation [priority:low]
     # Query session_analytics table with time range
     # Calculate: total, completed, failed, avg_duration, success_rate
 
@@ -336,7 +336,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp aggregate_agents_impl(time_range, _state) do
-    # TODO(PLAT-STEROID5-013): Implement agent aggregation [priority:high]
+    # TODO(CLAUDE-12080): Implement agent aggregation [priority:low]
     # Query agent_analytics table
 
     {since, _until} = time_range_to_datetime(time_range)
@@ -370,7 +370,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp aggregate_quality_debt_impl(_state) do
-    # TODO(PLAT-STEROID5-014): Implement quality debt aggregation [priority:high]
+    # TODO(CLAUDE-4550): Implement quality debt aggregation [priority:low]
     # Query quality_debt_metrics table
 
     result = %{
@@ -401,7 +401,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp get_time_series_impl(metric, interval, range, _state) do
-    # TODO(PLAT-STEROID5-015): Implement time-series data retrieval [priority:high]
+    # TODO(CLAUDE-8554): Implement time-series data retrieval [priority:low]
     # Query appropriate time-series table based on interval
 
     {since, until} = time_range_to_datetime(range)
@@ -411,7 +411,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp aggregate_custom_impl(opts, _state) do
-    # TODO(PLAT-STEROID5-016): Implement custom aggregation [priority:medium]
+    # TODO(CLAUDE-10857): Implement custom aggregation [priority:low]
 
     source = Keyword.fetch!(opts, :source)
     aggregation = Keyword.fetch!(opts, :aggregation)
@@ -435,7 +435,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp generate_time_series_points(metric, interval, since, until) do
-    # TODO(PLAT-STEROID5-017): Implement real time-series generation [priority:medium]
+    # TODO(CLAUDE-5605): Implement real time-series generation [priority:low]
 
     step_ms = interval_to_milliseconds(interval)
     since_ms = DateTime.to_unix(since, :millisecond)

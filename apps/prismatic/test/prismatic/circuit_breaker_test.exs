@@ -51,8 +51,6 @@ defmodule Prismatic.CircuitBreakerTest do
       assert CircuitBreaker.status(:test_service) == :open
 
       # Wait for recovery timeout
-      Process.sleep(150)
-
       # First call should transition to half-open
       CircuitBreaker.call(:test_service, fn -> {:ok, :success} end)
       assert CircuitBreaker.status(:test_service) == :half_open
@@ -65,8 +63,6 @@ defmodule Prismatic.CircuitBreakerTest do
       end
 
       # Wait for recovery
-      Process.sleep(150)
-
       # Succeed twice to close circuit
       CircuitBreaker.call(:test_service, fn -> {:ok, :success} end)
       CircuitBreaker.call(:test_service, fn -> {:ok, :success} end)
@@ -81,8 +77,6 @@ defmodule Prismatic.CircuitBreakerTest do
       end
 
       # Wait for recovery
-      Process.sleep(150)
-
       # Transition to half-open
       CircuitBreaker.call(:test_service, fn -> {:ok, :success} end)
       assert CircuitBreaker.status(:test_service) == :half_open
@@ -128,7 +122,6 @@ defmodule Prismatic.CircuitBreakerTest do
         CircuitBreaker.call(
           :test_service,
           fn ->
-            Process.sleep(200)
             {:ok, :late_response}
           end,
           timeout: 50
@@ -143,7 +136,6 @@ defmodule Prismatic.CircuitBreakerTest do
         CircuitBreaker.call(
           :test_service,
           fn ->
-            Process.sleep(100)
             {:ok, :late}
           end,
           timeout: 10

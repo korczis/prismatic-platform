@@ -494,8 +494,6 @@ defmodule Prismatic.E2E.InvestigationLifecycleTest do
       assert start_time != nil
 
       # Simulate some work (sleep to ensure duration > 0)
-      Process.sleep(100)
-
       # Complete the run
       {:ok, run} = Investigations.complete_run(run)
 

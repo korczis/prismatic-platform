@@ -230,8 +230,6 @@ defmodule PrismaticAgents.Coordination.LoadBalancerTest do
       LoadBalancer.record_completion("agent-1", false, 100)
 
       # Give time for async cast to process
-      Process.sleep(50)
-
       {:ok, stats} = LoadBalancer.get_load_stats()
       agent_stats = Enum.find(stats, fn s -> s.agent_id == "agent-1" end)
 
@@ -245,8 +243,6 @@ defmodule PrismaticAgents.Coordination.LoadBalancerTest do
       LoadBalancer.record_completion("agent-1", true, 300)
 
       # Give time for async cast to process
-      Process.sleep(50)
-
       {:ok, stats} = LoadBalancer.get_load_stats()
       agent_stats = Enum.find(stats, fn s -> s.agent_id == "agent-1" end)
 
@@ -270,8 +266,6 @@ defmodule PrismaticAgents.Coordination.LoadBalancerTest do
       Task.await_many(tasks)
 
       # Give time for all casts to process
-      Process.sleep(100)
-
       {:ok, stats} = LoadBalancer.get_load_stats()
       agent_stats = Enum.find(stats, fn s -> s.agent_id == "agent-1" end)
 
@@ -288,8 +282,6 @@ defmodule PrismaticAgents.Coordination.LoadBalancerTest do
       end
 
       Task.await_many(tasks)
-      Process.sleep(100)
-
       {:ok, stats} = LoadBalancer.get_load_stats()
       agent_stats = Enum.find(stats, fn s -> s.agent_id == "agent-concurrent" end)
 

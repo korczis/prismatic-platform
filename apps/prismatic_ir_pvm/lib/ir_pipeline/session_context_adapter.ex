@@ -71,7 +71,7 @@ defmodule IRPipeline.SessionContextAdapter do
         # Convert Runtime to IR context
         _ir_context = runtime_to_ir_context(runtime)
 
-        # TODO(BRIDGE-REFACTOR): Implement IRBridge.save_reasoning_state
+    # TODO(PLAT-11844): Implement IRBridge.save_reasoning_state [priority:low]
         # Stubbed for staging deployment
         Logger.debug(
           "Simulating persist PVM runtime state to SessionContext #{session_id} (ip: #{runtime.instruction_pointer}, registers: #{map_size(runtime.registers)})"
@@ -182,7 +182,7 @@ defmodule IRPipeline.SessionContextAdapter do
       when is_map(graph) and is_binary(session_id) do
     case load_session_context(session_id) do
       {:ok, _ctx} ->
-        # TODO(BRIDGE-REFACTOR): Implement snapshot_graph in IRBridge
+    # TODO(PLAT-5266): Implement snapshot_graph in IRBridge [priority:low]
         # Temporary stub implementation for staging deployment
         snapshot_id = "snapshot_#{:erlang.system_time(:millisecond)}"
         {:ok, snapshot_id}
@@ -206,7 +206,7 @@ defmodule IRPipeline.SessionContextAdapter do
           {:ok, Runtime.t()} | {:error, term()}
   def rollback_to_checkpoint(session_id, checkpoint_id)
       when is_binary(session_id) and is_binary(checkpoint_id) do
-    # TODO(BRIDGE-REFACTOR): Implement restore_snapshot in IRBridge
+    # TODO(PLAT-11549): Implement restore_snapshot in IRBridge [priority:low]
     # Temporary stub implementation for staging deployment
     Logger.info("Simulating rollback to checkpoint #{checkpoint_id} for session #{session_id}")
     {:error, :not_implemented}
@@ -236,7 +236,7 @@ defmodule IRPipeline.SessionContextAdapter do
     # Convert to IR context
     _ir_context = runtime_to_ir_context(sample_runtime)
 
-    # TODO(BRIDGE-REFACTOR): Implement benchmark_performance in IRBridge
+    # TODO(PLAT-4004): Implement benchmark_performance in IRBridge [priority:low]
     # Benchmark round-trip - stubbed for staging deployment
     {:ok, %{serialization_time_us: 1000, deserialization_time_us: 800}}
   end
@@ -248,7 +248,7 @@ defmodule IRPipeline.SessionContextAdapter do
   @spec load_session_context(session_id()) ::
           {:ok, Prismatic.SessionContext.t()} | {:error, :not_found}
   defp load_session_context(_session_id) do
-    # TODO(BRIDGE-REFACTOR): Implement SessionContext.get
+    # TODO(PLAT-11144): Implement SessionContext.get [priority:low]
     # Stubbed for staging deployment
     {:ok, %{}}
   end

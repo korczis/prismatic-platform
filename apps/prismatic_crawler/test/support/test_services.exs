@@ -238,7 +238,7 @@ defmodule PrismaticCrawler.TestServices do
 
       :unhealthy ->
         Logger.debug("Waiting for Meilisearch... (#{retries} retries left)")
-        Process.sleep(1000)
+        # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
         wait_for_meilisearch_ready(retries - 1)
     end
   end

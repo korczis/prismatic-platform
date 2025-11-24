@@ -85,8 +85,6 @@ defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
       end
 
       # Small delay for async processing
-      Process.sleep(100)
-
       status = MCPClient.circuit_status()
       assert status.status == :open
       assert status.failure_count >= 5
@@ -99,8 +97,6 @@ defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
       for _i <- 1..5 do
         GenServer.cast(CircuitBreaker, {:failure, :timeout})
       end
-
-      Process.sleep(100)
 
       # Verify open
       status = MCPClient.circuit_status()
@@ -154,8 +150,6 @@ defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
 
       # Give time for initialization
-      Process.sleep(500)
-
       # Verify coordinator state includes MCP context
       {:ok, state} = RunCoordinator.get_run_status(coordinator_pid)
       assert is_map(state.mcp_context)
@@ -181,13 +175,8 @@ defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
         GenServer.cast(CircuitBreaker, {:failure, :connection_refused})
       end
 
-      Process.sleep(100)
-
       # Start coordinator - should handle gracefully
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
-
-      Process.sleep(300)
-
       # Coordinator should still be alive despite MCP issues
       assert Process.alive?(coordinator_pid)
 
@@ -257,8 +246,6 @@ defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
       GenServer.cast(CircuitBreaker, {:failure, :timeout})
 
       # Wait for async processing
-      Process.sleep(100)
-
       # Check if telemetry was received
       receive do
         {:telemetry_event, event_name, measurements, metadata} ->
@@ -344,8 +331,6 @@ defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
         GenServer.cast(CircuitBreaker, {:failure, :timeout})
       end
 
-      Process.sleep(100)
-
       # Subsequent requests should be rejected immediately
       status = MCPClient.circuit_status()
       assert status.status == :open
@@ -369,13 +354,8 @@ defmodule Prismatic.Investigations.MCPHealthIntegrationTest do
         GenServer.cast(CircuitBreaker, {:failure, :connection_refused})
       end
 
-      Process.sleep(100)
-
       # Start coordinator
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
-
-      Process.sleep(500)
-
       # Coordinator should still be operational
       assert Process.alive?(coordinator_pid)
 

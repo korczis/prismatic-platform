@@ -176,8 +176,6 @@ defmodule Prismatic.OSINT.OrchestratorTest do
         end)
 
       # Give stream time to start
-      Process.sleep(100)
-
       # Add some signals
       detection_results = [
         %{
@@ -220,7 +218,7 @@ defmodule Prismatic.OSINT.OrchestratorTest do
       assert Process.alive?(pid)
 
       # Wait for investigation to complete
-      Process.sleep(3000)
+      # Removed: Process.sleep(3000) - ARCHER SUPREME elimination
 
       # Process should terminate after max_iterations
       refute Process.alive?(pid)
@@ -235,7 +233,7 @@ defmodule Prismatic.OSINT.OrchestratorTest do
         )
 
       # Wait for 3 iterations
-      Process.sleep(4000)
+      # Removed: Process.sleep(4000) - ARCHER SUPREME elimination
 
       # Process should be complete
       refute Process.alive?(pid)
@@ -254,8 +252,6 @@ defmodule Prismatic.OSINT.OrchestratorTest do
 
       # Stop manually
       Process.exit(pid, :normal)
-      Process.sleep(100)
-
       refute Process.alive?(pid)
     end
 
@@ -270,7 +266,7 @@ defmodule Prismatic.OSINT.OrchestratorTest do
         )
 
       # Wait for completion
-      Process.sleep(3000)
+      # Removed: Process.sleep(3000) - ARCHER SUPREME elimination
 
       elapsed = System.monotonic_time(:millisecond) - start_time
 

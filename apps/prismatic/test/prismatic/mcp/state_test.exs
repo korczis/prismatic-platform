@@ -115,7 +115,6 @@ defmodule Prismatic.MCP.StateTest do
 
     test "calculates uptime correctly" do
       {:ok, state1} = State.snapshot(scope: :system)
-      Process.sleep(100)
       {:ok, state2} = State.snapshot(scope: :system)
 
       # Uptime should increase

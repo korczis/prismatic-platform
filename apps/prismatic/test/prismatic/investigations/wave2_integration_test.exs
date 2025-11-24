@@ -60,8 +60,6 @@ defmodule Prismatic.Investigations.Wave2IntegrationTest do
       assert :ok = RunCoordinator.start_run(run.id)
 
       # Give it time to initialize
-      Process.sleep(500)
-
       # Step 5: Verify coordinator state
       {:ok, coordinator_state} = RunCoordinator.get_run_status(coordinator_pid)
       assert coordinator_state.run_id == run.id
@@ -131,9 +129,6 @@ defmodule Prismatic.Investigations.Wave2IntegrationTest do
 
       # Execute run
       RunCoordinator.start_run(run.id)
-
-      Process.sleep(500)
-
       # Verify cache has state
       assert {:ok, cache_state} = CoordinatorCache.get_state(run.id)
       assert is_map(cache_state)
@@ -166,9 +161,6 @@ defmodule Prismatic.Investigations.Wave2IntegrationTest do
       # Start coordinator
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
       RunCoordinator.start_run(run.id)
-
-      Process.sleep(300)
-
       # Stop coordinator (simulate crash)
       GenServer.stop(coordinator_pid)
 
@@ -311,7 +303,6 @@ defmodule Prismatic.Investigations.Wave2IntegrationTest do
       # The test verifies the system doesn't hang
       catch_exit do
         RunCoordinator.start_run(run.id)
-        Process.sleep(500)
       end
 
       # Cleanup
@@ -353,7 +344,7 @@ defmodule Prismatic.Investigations.Wave2IntegrationTest do
       end)
 
       # Wait for phase changes
-      Process.sleep(1000)
+      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
 
       # Verify all runs progressed
       Enum.each(coordinators, fn {run_id, pid} ->

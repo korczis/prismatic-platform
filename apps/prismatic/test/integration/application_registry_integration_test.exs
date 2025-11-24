@@ -242,8 +242,6 @@ defmodule Integration.ApplicationRegistryTest do
       ApplicationRegistry.register(WebApp)
 
       # Give MCP sync time to complete
-      Process.sleep(100)
-
       # Verify data in Blackboard
       {:ok, blackboard_data} = KernelBlackboard.get("applications", "web_app")
 
@@ -255,12 +253,8 @@ defmodule Integration.ApplicationRegistryTest do
 
     test "updates MCP Blackboard when health changes" do
       ApplicationRegistry.register(WebApp)
-      Process.sleep(50)
-
       # Update health
       ApplicationRegistry.update_health(:web_app, :healthy, %{latency_ms: 10})
-      Process.sleep(50)
-
       # Verify updated in Blackboard
       {:ok, blackboard_data} = KernelBlackboard.get("applications", "web_app")
       assert blackboard_data["status"] == :healthy
@@ -268,15 +262,11 @@ defmodule Integration.ApplicationRegistryTest do
 
     test "removes application from MCP Blackboard on unregister" do
       ApplicationRegistry.register(WebApp)
-      Process.sleep(50)
-
       # Verify exists
       {:ok, _} = KernelBlackboard.get("applications", "web_app")
 
       # Unregister
       ApplicationRegistry.unregister(:web_app)
-      Process.sleep(50)
-
       # Verify removed
       assert {:error, :not_found} = KernelBlackboard.get("applications", "web_app")
     end
@@ -287,8 +277,6 @@ defmodule Integration.ApplicationRegistryTest do
       initial_count = length(initial_frames)
 
       ApplicationRegistry.register(WebApp)
-      Process.sleep(100)
-
       # Verify new frame posted
       {:ok, frames} = Prismatic.Blackboard.get_all_frames()
       assert length(frames) > initial_count
@@ -520,11 +508,7 @@ defmodule Integration.ApplicationRegistryTest do
 
     test "metadata updates sync to MCP" do
       ApplicationRegistry.register(WebApp)
-      Process.sleep(50)
-
       ApplicationRegistry.update_metadata(:web_app, %{processes: 200})
-      Process.sleep(50)
-
       {:ok, blackboard_data} = KernelBlackboard.get("applications", "web_app")
       assert blackboard_data["runtime"]["processes"] == 200
     end
@@ -580,7 +564,6 @@ defmodule Integration.ApplicationRegistryTest do
         for _ <- 1..10 do
           Task.async(fn ->
             ApplicationRegistry.register(WebApp)
-            Process.sleep(5)
             ApplicationRegistry.unregister(:web_app)
           end)
         end

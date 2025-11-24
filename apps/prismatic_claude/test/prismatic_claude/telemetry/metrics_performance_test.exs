@@ -301,7 +301,6 @@ defmodule PrismaticClaude.Telemetry.MetricsPerformanceTest do
 
         # Trigger cleanup check every 100 metrics
         if rem(i, 100) == 0 do
-          Process.sleep(1)
         end
       end
 
@@ -366,8 +365,6 @@ defmodule PrismaticClaude.Telemetry.MetricsPerformanceTest do
       end
 
       # Give time for any crashes to propagate
-      Process.sleep(100)
-
       # Verify no EXIT messages received
       refute_receive {:EXIT, _pid, _reason}, 100
 

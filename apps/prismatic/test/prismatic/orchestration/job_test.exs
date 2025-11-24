@@ -158,11 +158,9 @@ defmodule Prismatic.Orchestration.JobTest do
     test "orders jobs by started_at descending" do
       {:ok, job1} = Job.enqueue("session-1", :test1, %{})
       # Ensure different timestamps
-      Process.sleep(1)
       {:ok, job2} = Job.enqueue("session-1", :test2, %{})
 
       {:ok, _} = Job.start(job1)
-      Process.sleep(1)
       {:ok, _} = Job.start(job2)
 
       jobs = Job.list_for_session("session-1")

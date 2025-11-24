@@ -33,7 +33,6 @@ defmodule Prismatic.Test.OrchestratorCaseTest do
 
       # Schedule state change after 200ms
       spawn(fn ->
-        Process.sleep(200)
         TestServer.update_status(pid, :running)
       end)
 
@@ -89,7 +88,6 @@ defmodule Prismatic.Test.OrchestratorCaseTest do
 
       # Kill the process
       Process.exit(pid, :kill)
-      Process.sleep(10)
 
       result =
         OrchestratorCase.wait_for_state(
@@ -128,11 +126,8 @@ defmodule Prismatic.Test.OrchestratorCaseTest do
 
       # Schedule multiple state changes
       spawn(fn ->
-        Process.sleep(50)
         TestServer.update_status(pid, :starting)
-        Process.sleep(50)
         TestServer.update_status(pid, :running)
-        Process.sleep(50)
         TestServer.update_status(pid, :completed)
       end)
 
@@ -198,7 +193,6 @@ defmodule Prismatic.Test.OrchestratorCaseTest do
     test "measures execution time accurately" do
       {duration_ms, result} =
         OrchestratorCase.measure(fn ->
-          Process.sleep(100)
           :test_result
         end)
 

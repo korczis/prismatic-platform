@@ -85,8 +85,6 @@ defmodule PrismaticWeb.LlmHubLiveTest do
 
       # Wait a moment for async response (in real implementation)
       # For demo provider, response should be immediate
-      Process.sleep(100)
-
       # Should have both user and assistant messages
       assert has_element?(view, "[data-test='user-message']")
       # Note: Demo response handling would need to be implemented in the LiveView
@@ -407,8 +405,6 @@ defmodule PrismaticWeb.LlmHubLiveTest do
 
       # Memory stats should update
       # Implementation specific - might need to wait for async updates
-      Process.sleep(100)
-
       updated_stats =
         view
         |> element("[data-test='memory-stats']")
@@ -432,8 +428,6 @@ defmodule PrismaticWeb.LlmHubLiveTest do
       |> render_submit()
 
       # Token count should update
-      Process.sleep(100)
-
       updated_count =
         view
         |> element("[data-test='token-count']")

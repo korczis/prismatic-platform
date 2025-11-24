@@ -132,8 +132,6 @@ defmodule Prismatic.Catch.Processing.OCRTest do
       _result = OCR.extract_from_binary(binary, format: :jpeg)
 
       # Wait a bit for cleanup
-      Process.sleep(100)
-
       tmp_count_after = count_tmp_files()
 
       # Should not accumulate temp files

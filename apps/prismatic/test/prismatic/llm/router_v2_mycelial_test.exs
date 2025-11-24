@@ -67,8 +67,6 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
       :ok = RouterV2.record_response_performance(request_id, performance_data)
 
       # Give it time to process
-      Process.sleep(50)
-
       {:ok, stats} = RouterV2.get_mycelial_stats()
       assert stats.performance_window_size == 1
     end
@@ -86,8 +84,6 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
           complexity: :simple
         })
       end
-
-      Process.sleep(100)
 
       {:ok, stats} = RouterV2.get_mycelial_stats()
       assert stats.performance_window_size == 10
@@ -109,8 +105,6 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
           complexity: :moderate
         })
       end
-
-      Process.sleep(100)
 
       # Trigger evolution
       {:ok, result} = RouterV2.evolve_configuration()
@@ -140,8 +134,6 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
         })
       end
 
-      Process.sleep(100)
-
       # First evolution
       {:ok, gen1} = RouterV2.evolve_configuration()
       fitness1 = gen1.fitness
@@ -160,8 +152,6 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
           complexity: :simple
         })
       end
-
-      Process.sleep(100)
 
       # Second evolution
       {:ok, gen2} = RouterV2.evolve_configuration()
@@ -187,12 +177,9 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
         })
       end
 
-      Process.sleep(100)
-
       # Trigger multiple evolutions
       for _gen <- 1..5 do
         {:ok, _result} = RouterV2.evolve_configuration()
-        Process.sleep(10)
       end
 
       # Check that config parameters stayed within reasonable bounds
@@ -232,14 +219,11 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
         })
       end
 
-      Process.sleep(100)
-
       {:ok, perfect_result} = RouterV2.evolve_configuration()
       perfect_fitness = perfect_result.fitness
 
       # Stop and restart router
       GenServer.stop(RouterV2)
-      Process.sleep(100)
 
       {:ok, _pid} =
         RouterV2.start_link(
@@ -260,8 +244,6 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
           complexity: :simple
         })
       end
-
-      Process.sleep(100)
 
       {:ok, half_result} = RouterV2.evolve_configuration()
       half_fitness = half_result.fitness
@@ -285,14 +267,11 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
         })
       end
 
-      Process.sleep(100)
-
       {:ok, fast_result} = RouterV2.evolve_configuration()
       fast_fitness = fast_result.fitness
 
       # Stop and restart router
       GenServer.stop(RouterV2)
-      Process.sleep(100)
 
       {:ok, _pid} =
         RouterV2.start_link(
@@ -313,8 +292,6 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
           complexity: :simple
         })
       end
-
-      Process.sleep(100)
 
       {:ok, slow_result} = RouterV2.evolve_configuration()
       slow_fitness = slow_result.fitness
@@ -338,14 +315,11 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
         })
       end
 
-      Process.sleep(100)
-
       {:ok, cheap_result} = RouterV2.evolve_configuration()
       cheap_fitness = cheap_result.fitness
 
       # Stop and restart router
       GenServer.stop(RouterV2)
-      Process.sleep(100)
 
       {:ok, _pid} =
         RouterV2.start_link(
@@ -366,8 +340,6 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
           complexity: :simple
         })
       end
-
-      Process.sleep(100)
 
       {:ok, expensive_result} = RouterV2.evolve_configuration()
       expensive_fitness = expensive_result.fitness
@@ -468,8 +440,6 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
       end
 
       # Wait for processing
-      Process.sleep(100)
-
       duration = System.monotonic_time(:millisecond) - start_time
 
       # Average overhead should be < 5ms per record
@@ -492,8 +462,6 @@ defmodule Prismatic.LLM.RouterV2MycelialTest do
           complexity: :moderate
         })
       end
-
-      Process.sleep(100)
 
       # Measure evolution time
       start_time = System.monotonic_time(:millisecond)

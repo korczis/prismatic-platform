@@ -295,8 +295,6 @@ defmodule Prismatic.ApplicationTest do
       Process.exit(initial_pid, :kill)
 
       # Wait for supervisor to restart
-      Process.sleep(200)
-
       # Verify process was restarted
       new_pid = Process.whereis(Prismatic.MCP.RateLimiter)
       assert new_pid != nil
@@ -314,8 +312,6 @@ defmodule Prismatic.ApplicationTest do
       Process.exit(mcp_session_pid, :kill)
 
       # Wait for restart
-      Process.sleep(200)
-
       # MCP.Session should have new PID
       new_session_pid = Process.whereis(Prismatic.MCP.Session)
       assert new_session_pid != mcp_session_pid
@@ -347,8 +343,6 @@ defmodule Prismatic.ApplicationTest do
   describe "application registration" do
     test "application registers with ApplicationRegistry" do
       # Give time for async registration
-      Process.sleep(200)
-
       # Verify registration completed
       case Prismatic.ApplicationRegistry.get_application(:core) do
         {:ok, app_info} ->

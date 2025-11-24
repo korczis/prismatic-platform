@@ -246,8 +246,6 @@ defmodule Prismatic.Consciousness.RecursionGuardsTest do
       :ok = RecursionGuards.clear_chain(request_id)
 
       # Give async cast time to process
-      Process.sleep(10)
-
       stats_after = RecursionGuards.stats()
       assert stats_after.active_validation_chains == 0
     end

@@ -89,7 +89,7 @@ defmodule SocietiesOrchestratorMycelialTest do
         # The :process_tasks message is scheduled automatically every 5 seconds,
         # but we can also trigger execution manually
         spawn(fn ->
-          Process.sleep(1000)
+          # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
           send(Prismatic.Societies.Orchestrator, :process_tasks)
         end)
 

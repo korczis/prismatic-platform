@@ -24,7 +24,6 @@ defmodule PVM.StateManagerTest do
       :ok = StateManager.stop(manager)
 
       # Give it a moment to shut down
-      Process.sleep(10)
       refute Process.alive?(manager)
     end
 

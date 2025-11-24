@@ -587,14 +587,14 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
 
   @spec add_impact_edges([IR.Edge.t()], [IR.Node.t()], [node_context()]) :: [IR.Edge.t()]
   defp add_impact_edges(edges, _nodes, _contexts) do
-    # TODO: Infer impact edges from decisions → actions
+    # TODO(CLAUDE-3076): Infer impact edges from decisions → actions [priority:low]
     # For Phase 1, we only use sequence edges
     edges
   end
 
   @spec add_validation_edges([IR.Edge.t()], [IR.Node.t()], [node_context()]) :: [IR.Edge.t()]
   defp add_validation_edges(edges, _nodes, _contexts) do
-    # TODO: Infer validation edges from quality_checks → file_changes
+    # TODO(CLAUDE-12671): Infer validation edges from quality_checks → file_changes [priority:low]
     # For Phase 1, we only use sequence edges
     edges
   end
@@ -685,7 +685,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
 
   @spec extract_timestamp(String.t()) :: DateTime.t() | nil
   defp extract_timestamp(_action_str) do
-    # TODO: Extract timestamp from action description if present
+    # TODO(CLAUDE-3940): Extract timestamp from action description if present [priority:low]
     # For now, return nil
     nil
   end

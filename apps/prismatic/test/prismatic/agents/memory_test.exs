@@ -178,8 +178,6 @@ defmodule Prismatic.Agents.MemoryTest do
     test "evicts expired memories on cleanup", %{memory_pid: _pid} do
       Memory.store(@agent_id, "expire1", "val1", %{ttl: 50})
       Memory.store(@agent_id, "persist", "val2")
-
-      Process.sleep(100)
       Memory.cleanup_expired(@agent_id)
 
       assert Memory.get(@agent_id, "expire1") == nil

@@ -18,8 +18,6 @@ defmodule RealtimeTest do
       }}
     )
     IO.puts("   ✅ Broadcasted to mcp:broadcast")
-    Process.sleep(300)
-
     # Test 2: Chat Messages
     IO.puts("\n2️⃣  Testing chat messages...")
     Phoenix.PubSub.broadcast(
@@ -34,8 +32,6 @@ defmodule RealtimeTest do
       }}
     )
     IO.puts("   ✅ Broadcasted chat message")
-    Process.sleep(300)
-
     # Test 3: Agent Progress
     IO.puts("\n3️⃣  Testing agent progress updates...")
     for progress <- [25, 50, 75, 100] do
@@ -51,7 +47,6 @@ defmodule RealtimeTest do
         }}
       )
       IO.puts("   ✅ Progress: #{progress}%")
-      Process.sleep(200)
     end
 
     # Test 4: Blackboard Frames
@@ -68,8 +63,6 @@ defmodule RealtimeTest do
       }}
     )
     IO.puts("   ✅ Broadcasted blackboard frame")
-    Process.sleep(300)
-
     # Test 5: Activations
     IO.puts("\n5️⃣  Testing activation events...")
     Phoenix.PubSub.broadcast(

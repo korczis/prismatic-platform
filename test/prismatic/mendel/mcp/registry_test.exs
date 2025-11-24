@@ -476,8 +476,6 @@ defmodule Prismatic.Mendel.MCP.RegistryTest do
       Registry.force_discovery()
 
       # Wait briefly for discovery to complete
-      Process.sleep(50)
-
       stats_after = Registry.get_statistics()
       assert stats_after.discovery_count > stats_before.discovery_count
     end
@@ -492,8 +490,6 @@ defmodule Prismatic.Mendel.MCP.RegistryTest do
       assert :ok = Registry.force_discovery()
 
       # Wait for discovery to complete
-      Process.sleep(50)
-
       stats_after = Registry.get_statistics()
       # Discovery count should increment
       assert stats_after.discovery_count >= stats_before.discovery_count
@@ -503,8 +499,6 @@ defmodule Prismatic.Mendel.MCP.RegistryTest do
       Registry.force_discovery()
 
       # Wait for discovery
-      Process.sleep(50)
-
       # Should find mendel tools
       {:ok, planner} = Registry.get_tool("mendel_planner")
       assert planner.name == "mendel_planner"
@@ -705,8 +699,6 @@ defmodule Prismatic.Mendel.MCP.RegistryTest do
       send(registry, :unexpected_message)
 
       # Wait briefly
-      Process.sleep(10)
-
       # Should still be alive
       assert Process.alive?(registry)
     end

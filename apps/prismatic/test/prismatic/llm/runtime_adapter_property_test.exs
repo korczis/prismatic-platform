@@ -40,8 +40,6 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
     end
 
     # Wait for cleanup
-    Process.sleep(10)
-
     :ok
   end
 
@@ -278,8 +276,6 @@ defmodule Prismatic.LLM.RuntimeAdapterPropertyTest do
       {:ok, _} = KnowledgeSaver.start_session(%{session_id: session_id})
 
       # Simulate some work
-      Process.sleep(50)
-
       {:ok, summary} = KnowledgeSaver.complete_session(session_id)
 
       # Assert: Duration should be > 50ms and reasonable (< 5000ms)

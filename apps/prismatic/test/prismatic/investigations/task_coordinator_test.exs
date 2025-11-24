@@ -409,8 +409,6 @@ defmodule Prismatic.Investigations.TaskCoordinatorTest do
       {:ok, coordinator} = TaskCoordinator.start_coordination(state)
 
       # Wait a bit
-      Process.sleep(10)
-
       summary = TaskCoordinator.execution_summary(coordinator)
 
       assert summary.elapsed_ms >= 10

@@ -41,7 +41,6 @@ defmodule PrismaticCore.TestHelpers do
       if now - start_time >= timeout do
         :timeout
       else
-        Process.sleep(10)
         wait_until(fun, timeout, start_time)
       end
     end

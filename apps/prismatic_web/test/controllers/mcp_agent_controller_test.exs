@@ -561,8 +561,6 @@ defmodule PrismaticWeb.MCPAgentControllerTest do
       uptime1 = response1["uptime_seconds"]
 
       # Small delay
-      Process.sleep(10)
-
       conn2 = get(build_conn(), ~p"/api/mcp/agents/health")
       response2 = json_response(conn2, 200)
       uptime2 = response2["uptime_seconds"]

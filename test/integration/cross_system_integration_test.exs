@@ -314,7 +314,6 @@ defmodule PrismaticWeb.CrossSystemIntegrationTest do
       blackboard_pid = Process.whereis(Prismatic.Blackboard)
       if blackboard_pid do
         Process.exit(blackboard_pid, :kill)
-        Process.sleep(100)
       end
 
       # 3. Attempt operations that depend on Blackboard
@@ -489,7 +488,6 @@ defmodule PrismaticWeb.CrossSystemIntegrationTest do
 
         # Brief pause to prevent overwhelming
         if rem(i, 10) == 0 do
-          Process.sleep(100)
         end
       end
 
@@ -529,8 +527,6 @@ defmodule PrismaticWeb.CrossSystemIntegrationTest do
         Task.async(fn ->
           # Rapid AI Platform sync calls
           :ok = AiPlatform.auto_sync_systems()
-          Process.sleep(50)
-
           # Rapid Blackboard operations
           frame = create_test_frame(:stress_test, %{iteration: i})
           :ok = Blackboard.post_frame(frame)

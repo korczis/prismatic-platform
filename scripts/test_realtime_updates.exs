@@ -107,24 +107,15 @@ end
 # Test 1: Broadcast system events
 IO.puts("1️⃣  Broadcasting MCP system events...")
 RealtimeTestHelper.broadcast_mcp_event("system_startup", "Test system event - Real-time updates verified")
-Process.sleep(500)
-
 # Test 2: Broadcast chat messages
 IO.puts("2️⃣  Broadcasting chat messages...")
 RealtimeTestHelper.broadcast_chat_message("ARCHER SUPREME", "🏹 Testing real-time chat - Message 1")
-Process.sleep(300)
 RealtimeTestHelper.broadcast_chat_message("Test Agent", "Real-time updates are working! Message 2")
-Process.sleep(300)
 RealtimeTestHelper.broadcast_chat_message("System", "This message should appear instantly in the UI!")
-Process.sleep(500)
-
 # Test 3: Broadcast coordination messages
 IO.puts("3️⃣  Broadcasting coordination messages...")
 RealtimeTestHelper.broadcast_coordination_message("Agent A", "Agent B", "Coordinating task execution")
-Process.sleep(300)
 RealtimeTestHelper.broadcast_coordination_message("Agent B", "Agent A", "Task acknowledged, proceeding")
-Process.sleep(500)
-
 # Test 4: Broadcast agent progress
 IO.puts("4️⃣  Broadcasting agent progress updates...")
 for progress <- [10, 25, 50, 75, 90, 100] do
@@ -133,7 +124,6 @@ for progress <- [10, 25, 50, 75, 90, 100] do
     "Test ARCHER Agent #{:rand.uniform(10)}",
     progress
   )
-  Process.sleep(200)
 end
 
 # Test 5: Broadcast artifacts
@@ -146,7 +136,6 @@ artifacts = [
 
 for {artifact_name, agent} <- artifacts do
   RealtimeTestHelper.broadcast_artifact_created(artifact_name, agent)
-  Process.sleep(300)
 end
 
 # Test 6: Broadcast blackboard events
@@ -155,8 +144,6 @@ RealtimeTestHelper.broadcast_blackboard_event("agents", "test_frame", %{
   test: "blackboard real-time update",
   message: "This should appear on /blackboard route"
 })
-Process.sleep(500)
-
 IO.puts("")
 IO.puts("✅ Real-time update test complete!")
 IO.puts("")

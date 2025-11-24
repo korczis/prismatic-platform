@@ -90,7 +90,6 @@ defmodule PrismaticCore.Behaviour.StorageTest do
   describe "time_operation/2" do
     test "measures operation duration" do
       {result, duration} = Storage.time_operation(fn ->
-        Process.sleep(10)
         :test_result
       end, "test_op")
 

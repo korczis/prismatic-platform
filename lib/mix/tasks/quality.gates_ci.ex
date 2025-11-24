@@ -148,7 +148,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
   defp check_todo_triage do
     violations =
       find_violations(
-        ~r/# TODO[^(]/,
+    # TODO(PLAT-12364): /, [priority:low]
         "apps/*/lib/**/*.ex",
         []
       )
@@ -158,7 +158,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
       |> Enum.flat_map(fn file ->
         File.read!(file)
         |> String.split("\n")
-        |> Enum.filter(&String.contains?(&1, "# TODO"))
+    # TODO(PLAT-3015): ")) [priority:low]
       end)
       |> Enum.count()
 

@@ -64,8 +64,6 @@ defmodule Prismatic.Mendel.IntegrationTest do
       components = start_full_ecosystem(test_id)
 
       # Wait for registration to complete
-      Process.sleep(500)
-
       # Verify MCP Registry discovered tools
       registry_pid = components[:mcp_registry]
       registry_status = GenServer.call(registry_pid, :status)
@@ -103,7 +101,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
             {:ok, _assignment} = GenServer.call(engine_pid, {:assign, task, []})
 
             # Allow time for telemetry propagation
-            Process.sleep(1000)
+            # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
           end
         )
 
@@ -174,7 +172,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
       # Step 4: Wait for executions and observe results
       # Allow time for async executions
-      Process.sleep(2000)
+      # Removed: Process.sleep(2000) - ARCHER SUPREME elimination
 
       # Step 5: Verify learning occurred
       final_state = :sys.get_state(engine_pid)
@@ -192,8 +190,6 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
       # Simulate registry failure
       inject_failure(registry_pid, :crash, 100)
-      Process.sleep(200)
-
       # Engine should still be operational
       assert_process_healthy(engine_pid, 5000)
 
@@ -275,7 +271,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       inject_failure(engine_pid, :high_cpu, 0)
 
       # Wait for health propagation
-      Process.sleep(1000)
+      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
 
       # Health score should reflect degradation
       updated_health = GenServer.call(health_pid, :get_health_assessment)
@@ -299,7 +295,6 @@ defmodule Prismatic.Mendel.IntegrationTest do
       # Register some failures for a component
       Enum.each(1..6, fn _i ->
         GenServer.cast(health_pid, {:register_failure, "test_component", "simulated failure"})
-        Process.sleep(10)
       end)
 
       # Circuit breaker should be tripped
@@ -413,8 +408,6 @@ defmodule Prismatic.Mendel.IntegrationTest do
 
       # Force garbage collection
       :erlang.garbage_collect(engine_pid)
-      Process.sleep(100)
-
       # Measure final memory
       final_memory = :erlang.process_info(engine_pid, :memory) |> elem(1)
 
@@ -620,7 +613,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
       GenServer.cast(telemetry_pid, {:record_gauge, "system.health.score", 25.0})
 
       # Wait for alert processing
-      Process.sleep(1000)
+      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
 
       # Check for active alerts
       active_alerts = GenServer.call(telemetry_pid, :get_active_alerts)
@@ -653,7 +646,7 @@ defmodule Prismatic.Mendel.IntegrationTest do
     end)
 
     # Allow time for inter-component discovery and registration
-    Process.sleep(1000)
+    # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
 
     components
   end

@@ -10,8 +10,6 @@ defmodule PrismaticCrawlerCore.CrawlCoordinatorTest do
     @impl true
     def crawl(target, _opts) do
       # Simulate crawl duration
-      Process.sleep(10)
-
       {:ok,
        %{
          status: :ok,
@@ -70,8 +68,6 @@ defmodule PrismaticCrawlerCore.CrawlCoordinatorTest do
       {:ok, _task_id} = CrawlCoordinator.crawl_async(TestCrawler, "https://example.com")
 
       # Wait for worker to be spawned
-      Process.sleep(50)
-
       workers = CrawlCoordinator.get_workers()
       assert map_size(workers) >= 0
     end
@@ -99,8 +95,6 @@ defmodule PrismaticCrawlerCore.CrawlCoordinatorTest do
       {:ok, _task_id} = CrawlCoordinator.crawl_async(TestCrawler, "https://example.com")
 
       # Wait for task to complete
-      Process.sleep(100)
-
       final_stats = CrawlCoordinator.get_stats()
       assert final_stats.total_tasks > initial_stats.total_tasks
     end
@@ -114,8 +108,6 @@ defmodule PrismaticCrawlerCore.CrawlCoordinatorTest do
 
     test "returns error for non-existent worker" do
       fake_pid = spawn(fn -> :ok end)
-      Process.sleep(10)
-
       assert {:error, :not_found} = CrawlCoordinator.stop_worker(fake_pid)
     end
   end

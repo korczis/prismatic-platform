@@ -19,8 +19,6 @@ defmodule Prismatic.TacticalOps.CommanderTest do
     {:ok, supervisor_pid} = start_supervised(TacticalSupervisor)
 
     # Wait for initialization
-    Process.sleep(100)
-
     on_exit(fn ->
       # Cleanup ETS table if it exists
       case :ets.whereis(:tactical_ops_metrics) do
@@ -58,7 +56,7 @@ defmodule Prismatic.TacticalOps.CommanderTest do
 
     test "includes uptime tracking" do
       {:ok, health1} = Commander.health_check()
-      Process.sleep(1000)
+      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
       {:ok, health2} = Commander.health_check()
 
       assert health2.uptime_seconds >= health1.uptime_seconds
@@ -262,7 +260,6 @@ defmodule Prismatic.TacticalOps.CommanderTest do
         end)
 
       # Check active operations (might be 0 or 1 depending on timing)
-      Process.sleep(100)
       {:ok, health} = Commander.health_check()
       assert health.active_operations >= 0
 

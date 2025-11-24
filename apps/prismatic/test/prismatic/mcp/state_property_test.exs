@@ -304,8 +304,6 @@ defmodule Prismatic.MCP.StatePropertyTest do
       uptime1 = state1.system.uptime_seconds
 
       # Wait a bit
-      Process.sleep(100)
-
       {:ok, state2} = State.snapshot(scope: :system, detail: :summary)
       uptime2 = state2.system.uptime_seconds
 

@@ -72,16 +72,12 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
 
       # Record success - should reset failures to 0 in closed state
       CircuitBreaker.record_success(:ollama)
-      Process.sleep(50)
-
       state_after = CircuitBreaker.get_state(:ollama)
       assert state_after.failures == 0
     end
 
     test "success in closed state keeps circuit closed" do
       CircuitBreaker.record_success(:ollama)
-      Process.sleep(50)
-
       state = CircuitBreaker.get_state(:ollama)
       assert state.state == :closed
     end
@@ -90,8 +86,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
   describe "record_failure/1 - failure handling" do
     test "increments failure count" do
       CircuitBreaker.record_failure(:ollama)
-      Process.sleep(50)
-
       state = CircuitBreaker.get_state(:ollama)
       assert state.failures == 1
     end
@@ -101,8 +95,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
       for _ <- 1..5 do
         CircuitBreaker.record_failure(:ollama)
       end
-
-      Process.sleep(100)
 
       state = CircuitBreaker.get_state(:ollama)
       assert state.state == :open
@@ -114,8 +106,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
       for _ <- 1..4 do
         CircuitBreaker.record_failure(:ollama)
       end
-
-      Process.sleep(50)
 
       state = CircuitBreaker.get_state(:ollama)
       assert state.state == :closed
@@ -133,8 +123,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
         CircuitBreaker.record_failure(:ollama)
       end
 
-      Process.sleep(100)
-
       final_state = CircuitBreaker.get_state(:ollama)
       assert final_state.state == :open
     end
@@ -143,8 +131,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
       for _ <- 1..5 do
         CircuitBreaker.record_failure(:ollama)
       end
-
-      Process.sleep(100)
 
       state = CircuitBreaker.get_state(:ollama)
       assert state.state == :open
@@ -161,8 +147,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
         CircuitBreaker.record_failure(:ollama)
       end
 
-      Process.sleep(100)
-
       ollama_state = CircuitBreaker.get_state(:ollama)
       lmstudio_state = CircuitBreaker.get_state(:lmstudio)
 
@@ -175,9 +159,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
       CircuitBreaker.record_failure(:ollama)
 
       CircuitBreaker.record_failure(:lmstudio)
-
-      Process.sleep(50)
-
       ollama_state = CircuitBreaker.get_state(:ollama)
       lmstudio_state = CircuitBreaker.get_state(:lmstudio)
 
@@ -196,8 +177,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
 
       # Reset
       CircuitBreaker.reset(:ollama)
-      Process.sleep(50)
-
       state_after = CircuitBreaker.get_state(:ollama)
       assert state_after.state == :closed
       assert state_after.failures == 0
@@ -206,22 +185,14 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
     test "reset clears failure count" do
       CircuitBreaker.record_failure(:ollama)
       CircuitBreaker.record_failure(:ollama)
-      Process.sleep(50)
-
       CircuitBreaker.reset(:ollama)
-      Process.sleep(50)
-
       state = CircuitBreaker.get_state(:ollama)
       assert state.failures == 0
     end
 
     test "reset clears opened_at timestamp" do
       CircuitBreaker.force_open(:ollama)
-      Process.sleep(50)
-
       CircuitBreaker.reset(:ollama)
-      Process.sleep(50)
-
       state = CircuitBreaker.get_state(:ollama)
       assert state.opened_at == nil
     end
@@ -233,16 +204,12 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
       assert initial_state.state == :closed
 
       CircuitBreaker.force_open(:ollama)
-      Process.sleep(50)
-
       state = CircuitBreaker.get_state(:ollama)
       assert state.state == :open
     end
 
     test "forced open circuit rejects requests" do
       CircuitBreaker.force_open(:ollama)
-      Process.sleep(50)
-
       assert {:error, :circuit_open} == CircuitBreaker.check(:ollama)
     end
   end
@@ -257,8 +224,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
         end
 
       Task.await_many(tasks)
-      Process.sleep(100)
-
       state = CircuitBreaker.get_state(:ollama)
       # Circuit should be open after 10 failures (threshold is 5)
       assert state.state == :open
@@ -271,8 +236,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
         CircuitBreaker.record_failure(:ollama)
       end
 
-      Process.sleep(50)
-
       tasks =
         for _ <- 1..3 do
           Task.async(fn ->
@@ -281,8 +244,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
         end
 
       Task.await_many(tasks)
-      Process.sleep(100)
-
       state = CircuitBreaker.get_state(:ollama)
       # All failures should be cleared
       assert state.failures == 0
@@ -305,7 +266,6 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
 
     test "concurrent checks on open circuit all fail" do
       CircuitBreaker.force_open(:ollama)
-      Process.sleep(50)
 
       tasks =
         for _ <- 1..10 do
@@ -355,9 +315,7 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
       # Rapidly cycle through operations
       for _ <- 1..3 do
         CircuitBreaker.force_open(:ollama)
-        Process.sleep(10)
         CircuitBreaker.reset(:ollama)
-        Process.sleep(10)
       end
 
       # Should end in valid state
@@ -377,20 +335,15 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
         CircuitBreaker.record_failure(:ollama)
       end
 
-      Process.sleep(100)
-
       state = CircuitBreaker.get_state(:ollama)
       assert state.state == :open
 
       # Reset and try one less than threshold
       CircuitBreaker.reset(:ollama)
-      Process.sleep(50)
 
       for _ <- 1..4 do
         CircuitBreaker.record_failure(:ollama)
       end
-
-      Process.sleep(100)
 
       state = CircuitBreaker.get_state(:ollama)
       assert state.state == :closed
@@ -405,12 +358,8 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
         CircuitBreaker.record_failure(:ollama)
       end
 
-      Process.sleep(50)
-
       # Single success resets all failures in closed state
       CircuitBreaker.record_success(:ollama)
-      Process.sleep(50)
-
       state = CircuitBreaker.get_state(:ollama)
       assert state.failures == 0
       assert state.state == :closed
@@ -421,10 +370,8 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreakerTest do
       for _ <- 1..3 do
         CircuitBreaker.record_failure(:ollama)
         CircuitBreaker.record_failure(:ollama)
-        Process.sleep(20)
         # Success resets all failures
         CircuitBreaker.record_success(:ollama)
-        Process.sleep(20)
       end
 
       state = CircuitBreaker.get_state(:ollama)

@@ -83,8 +83,6 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       {:ok, orchestrator} =
         ValidationOrchestrator.start_link(agent_id: "lifecycle_test_3_blackboard")
 
-      Process.sleep(100)
-
       # Verify registration frame exists
       frames = Blackboard.get_frames()
       registration_frame = Enum.find(frames, fn frame -> frame.type == :agent_registration end)
@@ -687,8 +685,6 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       ValidationOrchestrator.health_check(orchestrator)
 
       # Wait for periodic health check
-      Process.sleep(100)
-
       {:ok, health} = ValidationOrchestrator.health_check(orchestrator)
       assert Map.has_key?(health, :validation_agents_health)
     end
@@ -1056,8 +1052,6 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
     test "performs periodic health checks", %{orchestrator: orchestrator} do
       # Wait for periodic health check to execute
-      Process.sleep(150)
-
       {:ok, health} = ValidationOrchestrator.health_check(orchestrator)
 
       # Health check should have been performed
@@ -1375,8 +1369,6 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
       {:ok, orchestrator} =
         ValidationOrchestrator.start_link(agent_id: "blackboard_registration_test")
-
-      Process.sleep(100)
 
       frames = Blackboard.get_frames()
       registration = Enum.find(frames, &(&1.type == :agent_registration))

@@ -75,7 +75,6 @@ defmodule Prismatic.MycelialCase do
         if Process.alive?(pid) do
           # Coordinator is running and healthy
           # Give it a moment to fully initialize if just started
-          Process.sleep(50)
           :ok
         else
           raise "Prismatic.Runtime.Coordinator process exists but is not alive"

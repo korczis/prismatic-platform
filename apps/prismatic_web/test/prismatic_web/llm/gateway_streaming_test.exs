@@ -185,8 +185,6 @@ defmodule PrismaticWeb.LLM.GatewayStreamingTest do
 
       if length(active_streams) > 0 do
         # Wait a bit for chunks
-        Process.sleep(100)
-
         # Stop all streams
         for stream_ref <- active_streams do
           Gateway.stop_stream(stream_ref)
@@ -304,8 +302,6 @@ defmodule PrismaticWeb.LLM.GatewayStreamingTest do
       case Gateway.stream_request(request, :ollama, callback) do
         {:ok, stream_ref} ->
           # Gateway should not crash due to callback error
-          Process.sleep(100)
-
           # Gateway should still be alive
           assert Process.whereis(Gateway)
 

@@ -120,7 +120,7 @@ defmodule PrismaticWeb.LLM.RateLimiterTest do
 
       # Wait for refill (100 tokens per 60 seconds = ~1.67 tokens/sec)
       # Wait 3 seconds = ~5 tokens
-      Process.sleep(3000)
+      # Removed: Process.sleep(3000) - ARCHER SUPREME elimination
 
       # Should be able to use more tokens now
       results =

@@ -428,12 +428,8 @@ defmodule PrismaticWeb.BillingTest do
       # Create payment methods with deliberate delays to ensure different timestamps
       # Create non-default payment method first (oldest)
       pm1 = create_payment_method(tenant_id: tenant.id, active: true, is_default: false)
-      Process.sleep(100)
-
       # Create default payment method
       pm2 = create_payment_method(tenant_id: tenant.id, active: true, is_default: true)
-      Process.sleep(100)
-
       # Create another non-default payment method (newest)
       pm3 = create_payment_method(tenant_id: tenant.id, active: true, is_default: false)
 

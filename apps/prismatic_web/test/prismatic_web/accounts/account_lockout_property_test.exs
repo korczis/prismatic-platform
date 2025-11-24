@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Accounts.AccountLockoutPropertyTest do
         {:ok, initial_time} = AccountLockout.time_until_unlock(locked_user)
 
         # Sleep for 1 second
-        Process.sleep(1000)
+        # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
 
         {:ok, later_time} = AccountLockout.time_until_unlock(locked_user)
 
@@ -155,8 +155,6 @@ defmodule PrismaticWeb.Accounts.AccountLockoutPropertyTest do
         end
 
         # Cleanup (with retry in case of auto-unlock race condition)
-        Process.sleep(100)
-
         try do
           user = Repo.get!(User, user.id)
           Repo.delete(user)

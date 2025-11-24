@@ -30,8 +30,6 @@ defmodule PrismaticAudio.SessionTest do
       Session.process_audio(session_id, audio_data)
 
       # Wait a bit for async processing
-      Process.sleep(10)
-
       stats = Session.get_stats(session_id)
       assert stats.buffer_size > 0
     end

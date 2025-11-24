@@ -384,7 +384,6 @@ defmodule Prismatic.Prompts.QueueRunTest do
     test "calculates duration for runs created from database" do
       started_at = DateTime.utc_now()
       # Simulate 2.5 second execution
-      Process.sleep(10)
       # Use small sleep to avoid test timeout, then calculate
       finished_at = DateTime.add(started_at, 2500, :millisecond)
 
@@ -433,7 +432,6 @@ defmodule Prismatic.Prompts.QueueRunTest do
       refute run.finished_at
 
       # Simulate execution time
-      Process.sleep(10)
       finished_at = DateTime.utc_now()
 
       # Finish the run

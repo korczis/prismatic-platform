@@ -38,8 +38,6 @@ defmodule Prismatic.OSINT.GraphTest do
           assert storage_result.backend == :in_memory
 
           # Wait a bit more for ETS consistency
-          Process.sleep(200)
-
           # Try to retrieve - if it fails, test is still valid as storage is async
           case retrieve_stored_graph(ctx.id) do
             {:ok, graph_data} ->
@@ -77,8 +75,6 @@ defmodule Prismatic.OSINT.GraphTest do
       assert {:ok, _storage_result} = result
 
       # Small delay to ensure ETS write completes
-      Process.sleep(100)
-
       {:ok, graph_data} = retrieve_stored_graph(ctx.id)
 
       # Should have GENERATES edges
@@ -96,8 +92,6 @@ defmodule Prismatic.OSINT.GraphTest do
       assert {:ok, _storage_result} = result
 
       # Small delay to ensure ETS write completes
-      Process.sleep(100)
-
       # Analyze network
       assert {:ok, analysis} = Graph.analyze_investigation_network(ctx.id)
 
@@ -134,8 +128,6 @@ defmodule Prismatic.OSINT.GraphTest do
       assert {:ok, _storage_result} = result
 
       # Small delay to ensure ETS write completes
-      Process.sleep(100)
-
       # Get entity ID from graph
       {:ok, graph_data} = retrieve_stored_graph(ctx.id)
       entity_node = Enum.find(graph_data.nodes, fn node -> node.type == "entity" end)
@@ -153,8 +145,6 @@ defmodule Prismatic.OSINT.GraphTest do
       assert {:ok, _storage_result} = result
 
       # Small delay to ensure ETS write completes
-      Process.sleep(100)
-
       {:ok, graph_data} = retrieve_stored_graph(ctx.id)
       entity_node = Enum.find(graph_data.nodes, fn node -> node.type == "entity" end)
 
@@ -171,8 +161,6 @@ defmodule Prismatic.OSINT.GraphTest do
       assert {:ok, _storage_result} = result
 
       # Small delay to ensure ETS write completes
-      Process.sleep(100)
-
       {:ok, graph_data} = retrieve_stored_graph(ctx.id)
       entity_node = Enum.find(graph_data.nodes, fn node -> node.type == "entity" end)
 
@@ -201,8 +189,6 @@ defmodule Prismatic.OSINT.GraphTest do
       assert {:ok, _storage_result} = result
 
       # Small delay to ensure ETS write completes
-      Process.sleep(100)
-
       # Export visualization
       assert {:ok, viz_data} = Graph.export_graph_visualization(ctx.id)
 

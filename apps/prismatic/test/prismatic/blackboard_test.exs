@@ -216,7 +216,6 @@ defmodule Prismatic.BlackboardTest do
       Blackboard.set_control_strategy(:fifo)
 
       Blackboard.post_frame(%{id: "first", type: :task})
-      Process.sleep(10)
       Blackboard.post_frame(%{id: "second", type: :task})
 
       next_frame = Blackboard.get_next_frame()
@@ -575,9 +574,7 @@ defmodule Prismatic.BlackboardTest do
 
     test "messages are sorted by timestamp descending" do
       {:ok, id1} = Blackboard.post("sorted", %{order: 1}, %{})
-      Process.sleep(10)
       {:ok, id2} = Blackboard.post("sorted", %{order: 2}, %{})
-      Process.sleep(10)
       {:ok, id3} = Blackboard.post("sorted", %{order: 3}, %{})
 
       messages = Blackboard.list_messages("sorted")

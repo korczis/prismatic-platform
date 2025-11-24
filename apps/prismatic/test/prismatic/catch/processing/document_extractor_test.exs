@@ -264,9 +264,6 @@ defmodule Prismatic.Catch.Processing.DocumentExtractorTest do
       tmp_count_before = count_doc_tmp_files()
 
       _result = DocumentExtractor.extract_from_binary(content, "text/plain")
-
-      Process.sleep(100)
-
       tmp_count_after = count_doc_tmp_files()
 
       # Should not accumulate temp files

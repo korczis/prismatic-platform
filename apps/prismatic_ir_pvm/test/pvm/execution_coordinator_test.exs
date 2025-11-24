@@ -98,8 +98,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       end)
 
       # Give it a moment to process
-      Process.sleep(50)
-
       stats = ExecutionCoordinator.get_stats(coordinator)
       # Some should be active, rest should be queued
       assert stats.active_executions + stats.queued_executions >= length(execution_ids)
@@ -187,8 +185,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       {:ok, queued_exec} = ExecutionCoordinator.submit_execution(coordinator, simple_program)
 
       # Give it time to queue
-      Process.sleep(50)
-
       # Verify it's queued
       {:ok, status} = ExecutionCoordinator.get_execution_status(coordinator, queued_exec)
       assert status == :queued
@@ -211,8 +207,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       {:ok, execution_id} = ExecutionCoordinator.submit_execution(coordinator, program)
 
       # Give it time to start
-      Process.sleep(10)
-
       # Try to cancel (may succeed or may have already completed)
       result = ExecutionCoordinator.cancel_execution(coordinator, execution_id)
       assert result == :ok or result == {:error, :cannot_cancel}
@@ -245,8 +239,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       end)
 
       # Give them time to register
-      Process.sleep(50)
-
       {:ok, executions} = ExecutionCoordinator.list_executions(coordinator)
       assert is_list(executions)
       assert length(executions) >= 1
@@ -260,8 +252,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       }
 
       {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
-      Process.sleep(50)
-
       {:ok, [execution | _]} = ExecutionCoordinator.list_executions(coordinator)
 
       assert Map.has_key?(execution, :execution_id)
@@ -311,8 +301,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       }
 
       {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
-      Process.sleep(50)
-
       updated_stats = ExecutionCoordinator.get_stats(coordinator)
       assert updated_stats.total_executions >= 1
     end
@@ -361,8 +349,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       }
 
       {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
-      Process.sleep(50)
-
       {:ok, health_info} = ExecutionCoordinator.health_check(coordinator)
       assert is_list(health_info.executions_health)
     end
@@ -392,8 +378,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       initial_available = initial_stats.available_resources
 
       {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
-      Process.sleep(50)
-
       updated_stats = ExecutionCoordinator.get_stats(coordinator)
 
       # Resources should be allocated (available decreases or allocated increases)
@@ -411,12 +395,8 @@ defmodule PVM.ExecutionCoordinatorTest do
       {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
 
       # Wait for execution to complete
-      Process.sleep(200)
-
       # Force cleanup
       ExecutionCoordinator.force_cleanup(coordinator)
-      Process.sleep(50)
-
       stats = ExecutionCoordinator.get_stats(coordinator)
       # Should have resources available again
       assert stats.available_resources > 0
@@ -450,8 +430,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       end)
 
       # Give time for processing
-      Process.sleep(100)
-
       stats = ExecutionCoordinator.get_stats(coordinator)
 
       # Should not exceed max concurrent (2)
@@ -478,8 +456,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       initial_stats = ExecutionCoordinator.get_stats(coordinator)
 
       # Wait for queue processing
-      Process.sleep(800)
-
       final_stats = ExecutionCoordinator.get_stats(coordinator)
 
       # Queue should have been processed (at least one execution should have completed)
@@ -511,13 +487,8 @@ defmodule PVM.ExecutionCoordinatorTest do
       {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
 
       # Wait for completion
-      Process.sleep(200)
-
       # Force cleanup
       :ok = ExecutionCoordinator.force_cleanup(coordinator)
-
-      Process.sleep(50)
-
       # Completed executions should be cleaned up eventually
       # (but may still be present if not old enough)
       stats = ExecutionCoordinator.get_stats(coordinator)
@@ -534,8 +505,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
 
       # Wait for execution and automatic cleanup cycle
-      Process.sleep(300)
-
       # Should have run at least one cleanup cycle
       stats = ExecutionCoordinator.get_stats(coordinator)
       assert is_map(stats)
@@ -643,8 +612,6 @@ defmodule PVM.ExecutionCoordinatorTest do
       {:ok, _exec_id} = ExecutionCoordinator.submit_execution(coordinator, program)
 
       # Wait for potential failure
-      Process.sleep(200)
-
       updated_stats = ExecutionCoordinator.get_stats(coordinator)
 
       # Failed count might have increased

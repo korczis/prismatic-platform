@@ -32,12 +32,15 @@ defmodule Prismatic.Search.IntegrationTest do
     }
 
     case MeiliAdapter.create_index(@test_index, settings) do
-      {:ok, _} -> receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        1000 -> :ok
-      end
-      {:error, _} -> :ok
+      {:ok, _} ->
+        receive do
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          1000 -> :ok
+        end
+
+      {:error, _} ->
+        :ok
     end
 
     # User contexts for RBAC testing
@@ -239,6 +242,7 @@ defmodule Prismatic.Search.IntegrationTest do
       ]
 
       Enum.each(messages, &Events.publish_mcp_blackboard_update/1)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -283,6 +287,7 @@ defmodule Prismatic.Search.IntegrationTest do
       }
 
       Events.publish_society_completion(society)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -319,6 +324,7 @@ defmodule Prismatic.Search.IntegrationTest do
       ]
 
       Enum.each(societies, &Events.publish_society_completion/1)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -358,6 +364,7 @@ defmodule Prismatic.Search.IntegrationTest do
       }
 
       Events.publish_llm_turn(turn)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -399,6 +406,7 @@ defmodule Prismatic.Search.IntegrationTest do
         end
 
       Enum.each(turns, &Events.publish_llm_turn/1)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -433,6 +441,7 @@ defmodule Prismatic.Search.IntegrationTest do
       }
 
       Events.publish_mcp_blackboard_update(message1)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -473,6 +482,7 @@ defmodule Prismatic.Search.IntegrationTest do
       }
 
       Events.publish_mcp_blackboard_update(message)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -536,7 +546,11 @@ defmodule Prismatic.Search.IntegrationTest do
       Enum.each(messages, &Events.publish_mcp_blackboard_update/1)
 
       # Wait for processing
-      :timer.sleep(30_000)
+      receive do
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        30_000 -> :ok
+      end
 
       end_time = System.monotonic_time(:millisecond)
       duration_ms = end_time - start_time
@@ -589,6 +603,7 @@ defmodule Prismatic.Search.IntegrationTest do
       ]
 
       Enum.each(messages, &Events.publish_mcp_blackboard_update/1)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -627,10 +642,10 @@ defmodule Prismatic.Search.IntegrationTest do
       searchable =
         Enum.reduce_while(1..10, false, fn attempt, _acc ->
           receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        1000 -> :ok
-      end
+            {:cancel_operation} -> {:error, :operation_cancelled}
+          after
+            1000 -> :ok
+          end
 
           case Service.search("mcp_blackboard", unique_term, user_context) do
             {:ok, results} when length(results) > 0 ->

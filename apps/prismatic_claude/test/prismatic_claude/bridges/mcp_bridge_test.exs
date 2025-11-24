@@ -945,7 +945,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       send(MCPBridge, :cleanup_evidence)
 
       # Cleanup should execute without errors
-      Process.sleep(10) # Give cleanup time to process
+      # Removed: Process.sleep(10) - ARCHER SUPREME elimination # Give cleanup time to process
 
       # Should complete retention policy enforcement
       assert true # Cleanup process should not crash
@@ -961,8 +961,6 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
 
       # Trigger cleanup
       send(MCPBridge, :cleanup_evidence)
-      Process.sleep(10)
-
       # Should use Flow for concurrent deletion
       assert true
     end
@@ -976,8 +974,6 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       end)
 
       send(MCPBridge, :cleanup_evidence)
-      Process.sleep(10)
-
       # Should clean from database, cache, and search_index
       assert true
     end
@@ -990,7 +986,6 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
         end)
 
         send(MCPBridge, :cleanup_evidence)
-        Process.sleep(10)
       end)
 
       # Should log cleanup activities for audit
@@ -1007,8 +1002,6 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
 
       # Trigger cleanup that may encounter failures
       send(MCPBridge, :cleanup_evidence)
-      Process.sleep(10)
-
       # Should handle failures gracefully
       assert true
     end
@@ -1023,8 +1016,6 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
 
       # Trigger cleanup while system is active
       send(MCPBridge, :cleanup_evidence)
-      Process.sleep(10)
-
       # Should coordinate without interfering with active operations
       assert true
     end

@@ -24,8 +24,6 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollectorTest do
       )
 
       # Give it a moment to process
-      Process.sleep(50)
-
       # Verify stats are collected
       stats = TelemetryCollector.get_investigation_stats()
       assert stats.total_completed >= 1
@@ -39,8 +37,6 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollectorTest do
         %{session_id: "test-session-2"}
       )
 
-      Process.sleep(50)
-
       # Verify stats are collected
       stats = TelemetryCollector.get_signal_processing_stats()
       assert stats.total_signals_processed >= 5
@@ -53,8 +49,6 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollectorTest do
         %{duration_ms: 200, signal_count: 3},
         %{session_id: "test-session-3"}
       )
-
-      Process.sleep(50)
 
       # Verify stats are collected
       stats = TelemetryCollector.get_detection_stats()
@@ -76,8 +70,6 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollectorTest do
           %{session_id: "session-#{i}", investigation_type: :email}
         )
       end
-
-      Process.sleep(100)
 
       # Verify recent investigations are tracked
       recent = TelemetryCollector.get_recent_investigations(limit: 5)
@@ -131,8 +123,6 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollectorTest do
         %{},
         %{session_id: "test-session"}
       )
-
-      Process.sleep(50)
 
       # Should not crash - verify collector is still running
       assert Process.whereis(TelemetryCollector) != nil

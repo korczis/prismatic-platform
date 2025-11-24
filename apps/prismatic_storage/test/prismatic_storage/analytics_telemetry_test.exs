@@ -117,6 +117,7 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
       after
         50 -> :ok
       end
+
       assert Process.alive?(Process.whereis(Analytics))
     end
 
@@ -223,6 +224,7 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
       after
         50 -> :ok
       end
+
       assert Process.alive?(Process.whereis(Analytics))
     end
 
@@ -242,6 +244,7 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
       after
         50 -> :ok
       end
+
       assert Process.alive?(Process.whereis(Analytics))
     end
   end
@@ -265,6 +268,7 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
       after
         50 -> :ok
       end
+
       assert Process.alive?(Process.whereis(Analytics))
     end
 
@@ -285,6 +289,7 @@ defmodule PrismaticStorage.AnalyticsTelemetryTest do
       after
         50 -> :ok
       end
+
       assert Process.alive?(Process.whereis(Analytics))
     end
 

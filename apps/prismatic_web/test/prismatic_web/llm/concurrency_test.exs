@@ -164,7 +164,6 @@ defmodule PrismaticWeb.LLM.ConcurrencyTest do
       end)
 
     # Check message queue depth during load
-    Process.sleep(100)
     {:message_queue_len, queue_depth} = Process.info(gateway_pid, :message_queue_len)
 
     # Assert queue never exceeds 100 messages
@@ -292,7 +291,6 @@ defmodule PrismaticWeb.LLM.ConcurrencyTest do
 
       # Allow garbage collection
       :erlang.garbage_collect()
-      Process.sleep(100)
     end)
 
     Logger.info("✅ Memory stayed under 1GB during 10 stress cycles")
@@ -322,7 +320,6 @@ defmodule PrismaticWeb.LLM.ConcurrencyTest do
 
       # Force garbage collection
       :erlang.garbage_collect()
-      Process.sleep(50)
     end)
 
     # Final memory check

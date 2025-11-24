@@ -128,8 +128,6 @@ defmodule PrismaticWeb.LLM.OrchestratorTest do
       assert_receive {:llm_response, "req_stats", _}, 1000
 
       # Give a moment for stats to update
-      Process.sleep(10)
-
       updated_stats = Orchestrator.get_stats(orchestrator)
       assert updated_stats.total_requests > initial_total
     end

@@ -145,8 +145,6 @@ defmodule Prismatic.Investigations.QueueRegistryTest do
       :ok = QueueRegistry.stop_queue("to-stop-agent")
 
       # Give it a moment to terminate
-      Process.sleep(10)
-
       refute Process.alive?(pid)
     end
 
@@ -354,8 +352,6 @@ defmodule Prismatic.Investigations.QueueRegistryTest do
       Process.exit(pid1, :kill)
 
       # Give supervisor time to restart
-      Process.sleep(50)
-
       # Queue should be restarted (transient restart strategy)
       # However, it won't be in registry after crash with :transient
       # So we need to restart it manually
@@ -373,8 +369,6 @@ defmodule Prismatic.Investigations.QueueRegistryTest do
       Process.exit(pid2, :kill)
 
       # Give time for cleanup
-      Process.sleep(50)
-
       # Other queue should still work
       AgentTaskQueue.enqueue("independent-1", %{}, "task-1")
       {:ok, status} = AgentTaskQueue.get_status("independent-1")

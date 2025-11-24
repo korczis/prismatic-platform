@@ -178,8 +178,6 @@ defmodule Prismatic.MCP.RateLimiterTest do
       end)
 
       # Wait for window to pass
-      Process.sleep(150)
-
       # Old requests should be outside window now
       {:ok, count} = RateLimiter.get_request_count(identifier)
 

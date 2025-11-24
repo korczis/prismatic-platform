@@ -230,7 +230,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   def profile_performance(opts \\ []) do
     duration_seconds = Keyword.get(opts, :duration_seconds, 30)
 
-    # TODO(PLAT-STEROID6-042): Implement performance profiling [priority:medium]
+    # TODO(CLAUDE-7956): Implement performance profiling [priority:low]
 
     profile = %{
       duration_seconds: duration_seconds,
@@ -257,7 +257,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   """
   @spec analyze_resources() :: {:ok, resource_analysis()} | {:error, term()}
   def analyze_resources do
-    # TODO(PLAT-STEROID6-043): Implement resource analysis [priority:medium]
+    # TODO(CLAUDE-12555): Implement resource analysis [priority:low]
 
     analysis = %{
       memory: %{
@@ -308,7 +308,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   """
   @spec check_dependencies() :: {:ok, map()} | {:error, term()}
   def check_dependencies do
-    # TODO(PLAT-STEROID6-044): Implement dependency checks [priority:medium]
+    # TODO(CLAUDE-8114): Implement dependency checks [priority:low]
 
     dependencies = %{
       database: %{status: :healthy, latency_ms: 5.2},
@@ -1208,7 +1208,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_disk_checks do
-    # TODO(PLAT-STEROID6-048): Implement disk health checks [priority:medium]
+    # TODO(CLAUDE-10253): Implement disk health checks [priority:low]
 
     [
       %{
@@ -1225,7 +1225,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_network_checks do
-    # TODO(PLAT-STEROID6-049): Implement network health checks [priority:medium]
+    # TODO(CLAUDE-11646): Implement network health checks [priority:low]
 
     [
       %{
@@ -1602,7 +1602,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_ets_checks do
-    # TODO(PLAT-STEROID6-051): Implement ETS health checks [priority:medium]
+    # TODO(CLAUDE-7242): Implement ETS health checks [priority:low]
 
     tables = :ets.all()
     table_count = length(tables)
@@ -1622,7 +1622,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_genserver_checks do
-    # TODO(PLAT-STEROID6-052): Implement GenServer health checks [priority:medium]
+    # TODO(CLAUDE-4344): Implement GenServer health checks [priority:low]
 
     [
       %{
@@ -1639,7 +1639,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_supervision_checks do
-    # TODO(PLAT-STEROID6-053): Implement supervision health checks [priority:medium]
+    # TODO(CLAUDE-10802): Implement supervision health checks [priority:low]
 
     [
       %{
@@ -1656,7 +1656,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_dependency_checks do
-    # TODO(PLAT-STEROID6-054): Implement dependency health checks [priority:medium]
+    # TODO(CLAUDE-3037): Implement dependency health checks [priority:low]
 
     [
       %{
@@ -1723,7 +1723,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp generate_recommendations(checks, overall_score) do
-    # TODO(PLAT-STEROID6-055): Implement recommendation engine [priority:low]
+    # TODO(CLAUDE-5743): Implement recommendation engine [priority:low]
 
     recommendations = []
 

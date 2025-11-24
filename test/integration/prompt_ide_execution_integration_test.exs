@@ -244,7 +244,6 @@ defmodule PrismaticWeb.PromptIdeExecutionIntegrationTest do
       end
 
       # 3. Verify executions are tracked
-      Process.sleep(100)
       active_stats = ExecutionSupervisor.get_execution_stats()
       assert active_stats.active_executions > initial_count
 
@@ -280,7 +279,6 @@ defmodule PrismaticWeb.PromptIdeExecutionIntegrationTest do
         if now - start_time > timeout do
           flunk("Element #{selector} not found after #{timeout}ms")
         else
-          Process.sleep(50)
           render(view)
           wait_fn.(wait_fn)
         end

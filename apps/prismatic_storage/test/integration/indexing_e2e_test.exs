@@ -165,6 +165,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
       # Store original
       assert :ok = PrismaticStorage.put(:ets_cache, "product:2001", original)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:2001", original)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -174,6 +175,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
       # Update
       assert :ok = PrismaticStorage.put(:ets_cache, "product:2001", updated)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:2001", updated)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -212,6 +214,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
       # Store and index
       assert :ok = PrismaticStorage.put(:ets_cache, "product:czech:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:czech:1", document)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -241,6 +244,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "product:jp:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:jp:1", document)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -267,6 +271,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "product:emoji:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:emoji:1", document)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -294,6 +299,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "product:ru:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:ru:1", document)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -320,6 +326,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "product:mixed:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "product:mixed:1", document)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -466,6 +473,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "large:doc:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "large:doc:1", document)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -493,6 +501,7 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
 
       assert :ok = PrismaticStorage.put(:ets_cache, "special:1", document)
       assert :ok = PrismaticStorage.put(:meilisearch_search, "special:1", document)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -641,18 +650,20 @@ defmodule PrismaticStorage.Integration.IndexingE2ETest do
           case Jason.decode(to_string(body)) do
             {:ok, %{"isIndexing" => false}} ->
               receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        100 -> :ok
-      end
+                {:cancel_operation} -> {:error, :operation_cancelled}
+              after
+                100 -> :ok
+              end
+
               :ok
 
             {:ok, %{"isIndexing" => true}} ->
               receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        200 -> :ok
-      end
+                {:cancel_operation} -> {:error, :operation_cancelled}
+              after
+                200 -> :ok
+              end
+
               wait_loop_fn.(wait_loop_fn)
 
             _ ->

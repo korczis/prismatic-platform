@@ -70,8 +70,6 @@ defmodule PrismaticCore.ApplicationTest do
 
       # Kill the process
       Process.exit(pid, :kill)
-      Process.sleep(10)
-
       # Registration should be gone
       assert [] = Registry.lookup(CoreApp.registry(), test_key)
     end
@@ -122,8 +120,6 @@ defmodule PrismaticCore.ApplicationTest do
             send(parent, {:registered, i})
 
             # Keep process alive briefly
-            Process.sleep(50)
-
             :ok
           end)
         end

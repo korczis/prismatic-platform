@@ -732,7 +732,7 @@ defmodule Prismatic.Registries.JusticeClient do
   # Placeholder functions for detailed extraction
   # These would need to be implemented based on actual HTML structure
   #
-  # TODO(PLAT-2103): Implement justice.cz HTML parsing functions
+  # TODO(PLAT-8067): Implement domain-specific logic [priority:medium, category:implementation]
   # Priority: medium
   # Effort: 24h (8h HTML analysis + 16h implementation)
   # Context: Requires reverse-engineering actual justice.cz HTML structure

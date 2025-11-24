@@ -255,7 +255,6 @@ defmodule PrismaticWeb.PromptIdeLiveGatewayIntegrationTest do
         |> render_change(%{value: runtime})
 
         # Small delay to simulate real user
-        Process.sleep(10)
       end
 
       # LiveView should still be functional

@@ -16,8 +16,6 @@ unless Process.whereis(PrismaticKernel.PubSub) do
 
   # Wait for both the PubSub supervisor and Registry to fully initialize
   # The Registry is created as a child of Phoenix.PubSub.Supervisor
-  Process.sleep(150)
-
   # Verify both PubSub and Registry are running
   unless Process.whereis(PrismaticKernel.PubSub) do
     raise "Failed to start PrismaticKernel.PubSub Registry for tests"

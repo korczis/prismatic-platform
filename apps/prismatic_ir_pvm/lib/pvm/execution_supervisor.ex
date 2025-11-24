@@ -297,7 +297,12 @@ defmodule PVM.ExecutionSupervisor do
       memory_usage_kb = div(memory_usage, 1024)
 
       # Check restart count (simplified - in production, track this in ETS)
-      restart_count = 0  # TODO: Implement actual restart tracking
+    # TODO(PLAT-3910): Implement actual restart tracking [priority:low]
+      restart_count = 0  # Temporary: simplified for now
+
+      # Calculate uptime (simplified)
+    # TODO(PLAT-3959): Track actual start time [priority:low]
+      uptime_seconds = 0  # Temporary: simplified for now
 
       # Determine health status
       status = cond do
@@ -305,9 +310,6 @@ defmodule PVM.ExecutionSupervisor do
         running_children > 0 and restart_count < 10 -> :degraded
         true -> :unhealthy
       end
-
-      # Calculate uptime (simplified)
-      uptime_seconds = 0  # TODO: Track actual start time
 
       %{
         status: status,

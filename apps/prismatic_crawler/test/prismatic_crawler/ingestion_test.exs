@@ -45,8 +45,6 @@ defmodule PrismaticCrawler.IngestionTest do
       {:ok, job_id} = Ingestion.start_ingestion("https://example.com")
 
       # Give it a moment to process
-      Process.sleep(100)
-
       assert {:ok, job} = Ingestion.get_status(job_id)
       assert job.id == job_id
       assert job.url == "https://example.com"
@@ -60,9 +58,6 @@ defmodule PrismaticCrawler.IngestionTest do
     test "list_pending/0 returns pending and processing jobs" do
       {:ok, _job_id1} = Ingestion.start_ingestion("https://example.com")
       {:ok, _job_id2} = Ingestion.start_ingestion("https://test.com")
-
-      Process.sleep(50)
-
       pending = Ingestion.list_pending()
       assert is_list(pending)
       # At least one should be in pending or processing state
@@ -74,9 +69,6 @@ defmodule PrismaticCrawler.IngestionTest do
 
       # Cancel it immediately
       :ok = Ingestion.cancel_job(job_id)
-
-      Process.sleep(50)
-
       failed_jobs = Ingestion.list_by_status(:failed)
       assert Enum.any?(failed_jobs, fn job -> job.id == job_id end)
     end
@@ -345,7 +337,7 @@ defmodule PrismaticCrawler.IngestionTest do
       {:ok, _job_id} = Ingestion.start_ingestion(url)
 
       # Wait a bit for telemetry events
-      Process.sleep(1000)
+      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
 
       # Check if we received any telemetry events
       events = collect_telemetry_events(500)
@@ -374,7 +366,6 @@ defmodule PrismaticCrawler.IngestionTest do
           {:ok, job}
 
         {:ok, _job} ->
-          Process.sleep(100)
           wait_for_job_completion_loop(job_id, start_time, timeout)
 
         {:error, reason} ->

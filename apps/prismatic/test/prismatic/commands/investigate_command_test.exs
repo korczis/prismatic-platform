@@ -124,8 +124,6 @@ defmodule Prismatic.Commands.InvestigateCommandTest do
       investigation_id = response.investigation_id
 
       # Wait a bit for async providers to complete
-      Process.sleep(100)
-
       # Verify investigation exists
       assert {:ok, _summary} =
                Prismatic.Agents.Societies.DueDiligenceSociety.get_status(investigation_id)
@@ -147,7 +145,6 @@ defmodule Prismatic.Commands.InvestigateCommandTest do
 
       # All should be retrievable
       for id <- results do
-        Process.sleep(50)
         assert {:ok, _} = Prismatic.Agents.Societies.DueDiligenceSociety.get_status(id)
       end
     end

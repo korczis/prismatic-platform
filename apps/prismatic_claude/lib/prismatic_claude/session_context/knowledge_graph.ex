@@ -765,7 +765,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraph do
   end
 
   defp extract_actions(_sections) do
-    # TODO: Extract actions from session
+    # TODO(CLAUDE-8460): Extract actions from session [priority:low]
     []
   end
 

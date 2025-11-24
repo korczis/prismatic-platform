@@ -131,8 +131,6 @@ defmodule Prismatic.Integration.BlackboardMyceliumEndToEndTest do
       {:ok, initial_ticket_count} = RepairQueue.get_queue_stats()
 
       # Wait briefly for async processing
-      Process.sleep(100)
-
       {:ok, updated_ticket_count} = RepairQueue.get_queue_stats()
 
       # Verify repair queue is functioning
@@ -254,8 +252,6 @@ defmodule Prismatic.Integration.BlackboardMyceliumEndToEndTest do
       {:ok, _violations} = CoherenceLoop.check_coherence()
 
       # Give async processing time
-      Process.sleep(200)
-
       # STEP 3: Verify repair queue prioritization
       {:ok, pending_tickets} = RepairQueue.list_tickets(status: :pending)
 

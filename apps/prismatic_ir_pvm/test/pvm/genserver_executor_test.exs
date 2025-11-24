@@ -20,7 +20,6 @@ defmodule PVM.GenServerExecutorTest do
       :ok = GenServerExecutor.stop(executor)
 
       # Give it a moment to shut down
-      Process.sleep(10)
       refute Process.alive?(executor)
     end
 

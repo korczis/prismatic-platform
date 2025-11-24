@@ -142,8 +142,6 @@ defmodule PrismaticWeb.OsintInvestigateLiveTest do
       )
 
       # Allow LiveView to process message
-      Process.sleep(50)
-
       # View should still be responsive
       assert render(view) =~ "OSINT Investigations"
     end
@@ -167,8 +165,6 @@ defmodule PrismaticWeb.OsintInvestigateLiveTest do
       )
 
       # Allow LiveView to process message
-      Process.sleep(50)
-
       # Should show completion flash
       assert render(view) =~ "completed" || true
     end

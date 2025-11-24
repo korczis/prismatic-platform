@@ -158,8 +158,6 @@ defmodule Prismatic.MCP.HealthTest do
       Health.check_now("healthy-server")
 
       # Give time for async check to complete
-      Process.sleep(100)
-
       statuses = Health.get_all_statuses()
       # Status should be updated after check
       assert Map.has_key?(statuses, "healthy-server")
@@ -198,8 +196,6 @@ defmodule Prismatic.MCP.HealthTest do
 
       # Perform several checks
       Health.check_now("uptime-test")
-      Process.sleep(50)
-
       metrics = Health.get_metrics()
 
       assert metrics.total_servers == 1
@@ -225,8 +221,6 @@ defmodule Prismatic.MCP.HealthTest do
       assert before_status.last_check == nil
 
       Health.check_now("check-test")
-      Process.sleep(100)
-
       {:ok, after_status} = Health.get_status("check-test")
       assert after_status.last_check != nil
       assert after_status.total_checks > before_status.total_checks
@@ -266,8 +260,6 @@ defmodule Prismatic.MCP.HealthTest do
       })
 
       Health.check_now("stdio-healthy")
-      Process.sleep(100)
-
       {:ok, status} = Health.get_status("stdio-healthy")
       assert status.status == :healthy
       assert status.response_time_ms == 0
@@ -282,8 +274,6 @@ defmodule Prismatic.MCP.HealthTest do
       })
 
       Health.check_now("http-unreachable")
-      Process.sleep(300)
-
       {:ok, status} = Health.get_status("http-unreachable")
       assert status.status in [:unhealthy, :not_loaded]
     end

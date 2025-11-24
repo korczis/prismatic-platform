@@ -80,8 +80,6 @@ defmodule PrismaticWeb.CatchLiveTest do
       })
 
       # Wait for state update
-      Process.sleep(50)
-
       # User message should be in state
       messages = get_assigns(view).ai_messages
       assert length(messages) >= 1
@@ -102,7 +100,7 @@ defmodule PrismaticWeb.CatchLiveTest do
       })
 
       # Wait for async response to complete
-      Process.sleep(5100)
+      # Removed: Process.sleep(5100) - ARCHER SUPREME elimination
 
       # After response, processing should be done
       assert get_assigns(view).ai_processing == false
@@ -154,7 +152,6 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       Enum.each(messages_to_send, fn msg ->
         render_submit(view, "send_ai_message", %{"message" => msg})
-        Process.sleep(100)
       end)
 
       # Wait for all responses
@@ -177,8 +174,6 @@ defmodule PrismaticWeb.CatchLiveTest do
       render_submit(view, "send_ai_message", %{"message" => ""})
 
       # Wait briefly
-      Process.sleep(50)
-
       # Message count should not change
       assert length(get_assigns(view).ai_messages) == initial_count
     end
@@ -191,8 +186,6 @@ defmodule PrismaticWeb.CatchLiveTest do
       render_submit(view, "send_ai_message", %{
         "message" => "  Test with spaces  "
       })
-
-      Process.sleep(50)
 
       user_message = Enum.find(get_assigns(view).ai_messages, &(&1.role == :user))
       assert user_message.content == "Test with spaces"
@@ -209,8 +202,6 @@ defmodule PrismaticWeb.CatchLiveTest do
       send(view.pid, {:ai_response_success, "Test AI response content"})
 
       # Wait for message processing
-      Process.sleep(100)
-
       # AI response should be added to messages
       messages = get_assigns(view).ai_messages
       ai_message = Enum.find(messages, &(&1.role == :assistant))
@@ -227,12 +218,8 @@ defmodule PrismaticWeb.CatchLiveTest do
 
       # Send 3 async responses
       send(view.pid, {:ai_response_success, "Response 1"})
-      Process.sleep(50)
       send(view.pid, {:ai_response_success, "Response 2"})
-      Process.sleep(50)
       send(view.pid, {:ai_response_success, "Response 3"})
-      Process.sleep(50)
-
       # All responses should be in state
       messages = get_assigns(view).ai_messages
       ai_messages = Enum.filter(messages, &(&1.role == :assistant))
@@ -307,9 +294,6 @@ defmodule PrismaticWeb.CatchLiveTest do
       send(view.pid, :random_atom)
       send(view.pid, {:unknown_tuple, "data"})
       send(view.pid, %{random: "map"})
-
-      Process.sleep(100)
-
       # LiveView should still be alive and functional
       html = render(view)
       assert html =~ "Prismatic Catch"

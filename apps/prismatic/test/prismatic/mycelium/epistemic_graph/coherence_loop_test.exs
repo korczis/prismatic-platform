@@ -299,8 +299,6 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoopTest do
       :ok = CoherenceLoop.mark_violation_resolved(violation.id, "Manual resolution for test")
 
       # Allow cast to process
-      Process.sleep(100)
-
       # Check active violations
       {:ok, active_violations} = CoherenceLoop.get_active_violations()
 
@@ -327,8 +325,6 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoopTest do
 
       # Mark as resolved
       :ok = CoherenceLoop.mark_violation_resolved(violation.id, "Test resolution")
-      Process.sleep(100)
-
       # Get updated metrics
       {:ok, updated_metrics} = CoherenceLoop.get_health_metrics()
 
@@ -563,8 +559,6 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoopTest do
       end
 
       # Allow processing
-      Process.sleep(200)
-
       # Check that all were resolved
       {:ok, remaining_violations} = CoherenceLoop.get_active_violations()
       resolved_count = initial_count - length(remaining_violations)

@@ -193,8 +193,6 @@ defmodule PrismaticClaude.MCPIntegrationTest do
 
       # Trigger cleanup procedures
       send(bridge_pid, :cleanup_evidence)
-      Process.sleep(10)
-
       # Verify bridge is still responsive after cleanup
       status = MCPBridge.get_evidence_status(session_id)
       assert {:ok, _status} = status

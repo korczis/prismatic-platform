@@ -67,8 +67,6 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
 
       # Coordinator transitions to :initializing on init
       # Give coordinator time to initialize
-      Process.sleep(100)
-
       # Verify coordinator transitioned to collecting phase
       run = Investigations.get_run!(run.id)
       assert run.status in [:initializing, :collecting]
@@ -142,8 +140,6 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
       :ok = RunCoordinator.complete(coordinator_pid)
 
       # Wait for coordinator to stop
-      Process.sleep(100)
-
       # Verify run marked as completed
       completed_run = Investigations.get_run!(run.id)
       assert completed_run.status == :completed
@@ -162,9 +158,6 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
     test "handles agent failures gracefully", %{case: case} do
       {:ok, run} = Investigations.start_epistemic_run(case)
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
-
-      Process.sleep(100)
-
       # Mock partial OSINT collection (only 2 out of 3 agents respond)
       partial_results = mock_partial_osint_collection(run.id, 2)
       assert length(partial_results) == 2
@@ -182,8 +175,6 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
       assert report.confidence_score < 0.85
 
       :ok = RunCoordinator.complete(coordinator_pid)
-      Process.sleep(100)
-
       completed_run = Investigations.get_run!(run.id)
       assert completed_run.status == :completed
     end
@@ -195,14 +186,10 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
       # Mock slow agent response (should timeout after 30s in production)
       # For testing, we just verify timeout handling exists
       # Simulate slight delay
-      Process.sleep(100)
-
       _osint_results = mock_osint_collection(run.id)
       _ir_results = mock_ir_analysis(run.id, [])
 
       :ok = RunCoordinator.complete(coordinator_pid)
-      Process.sleep(100)
-
       completed_run = Investigations.get_run!(run.id)
       assert completed_run.status == :completed
     end
@@ -275,9 +262,6 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
     test "transitions through valid states", %{case: case} do
       {:ok, run} = Investigations.start_epistemic_run(case)
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
-
-      Process.sleep(100)
-
       # Verify transitions via RunCoordinator
       :ok = RunCoordinator.execute_phase(coordinator_pid, :collecting)
       run = Investigations.get_run!(run.id)
@@ -288,8 +272,6 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
       assert run.status in [:collecting, :analyzing]
 
       :ok = RunCoordinator.complete(coordinator_pid)
-      Process.sleep(100)
-
       completed_run = Investigations.get_run!(run.id)
       assert completed_run.status == :completed
     end
@@ -297,14 +279,8 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
     test "handles failure state transitions", %{case: case} do
       {:ok, run} = Investigations.start_epistemic_run(case)
       {:ok, coordinator_pid} = RunCoordinator.start_link(run_id: run.id)
-
-      Process.sleep(100)
-
       # Simulate failure via RunCoordinator
       RunCoordinator.fail(coordinator_pid, "Agent timeout")
-
-      Process.sleep(100)
-
       # Verify run can be failed via context API
       {:ok, failed_run} = Investigations.fail_run(run, "Agent timeout")
 
@@ -349,8 +325,6 @@ defmodule Prismatic.Investigations.RunCoordinatorIntegrationTest do
       end)
 
       # Wait for completion
-      Process.sleep(500)
-
       # Verify both completed independently
       completed1 = Investigations.get_run!(run1.id)
       completed2 = Investigations.get_run!(run2.id)

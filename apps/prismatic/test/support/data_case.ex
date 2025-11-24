@@ -143,7 +143,6 @@ defmodule Prismatic.DataCase do
 
           :retry ->
             if attempt < 30 do
-              Process.sleep(50)
               {:cont, nil}
             else
               # Final attempt failed - raise clear error

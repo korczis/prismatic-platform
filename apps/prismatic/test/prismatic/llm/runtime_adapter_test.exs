@@ -668,12 +668,10 @@ defmodule Prismatic.LLM.RuntimeAdapterTest do
         case Keyword.get(opts, :provider) do
           :ollama ->
             # Simulate 10ms response time
-            Process.sleep(10)
             {:ok, "Fast response"}
 
           :openai ->
             # Simulate 50ms response time
-            Process.sleep(50)
             {:ok, "Slower response"}
         end
       end)

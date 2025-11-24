@@ -9,9 +9,8 @@ defmodule Prismatic.MCP.Tools.BlackboardTest do
     case Process.whereis(Blackboard) do
       nil ->
         {:ok, _pid} = start_supervised(Blackboard)
-        # Give it time to create ETS table
-        Process.sleep(10)
 
+      # Give it time to create ETS table
       _pid ->
         :ok
     end

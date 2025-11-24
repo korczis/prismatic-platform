@@ -173,8 +173,6 @@ defmodule Prismatic.Test.EventCaptureHelper do
     result = fun.()
 
     # Wait a bit for async events to arrive
-    Process.sleep(100)
-
     # Collect all events from mailbox
     events = collect_all_events([])
 

@@ -32,8 +32,6 @@ defmodule Prismatic.NanoPubSubTest do
       :ok = NanoPubSub.send_direct(:agent_a, :agent_b, {:hello, "world"}, :normal)
 
       # Give worker time to process (normal queue: 10ms interval)
-      Process.sleep(20)
-
       # Verify agent received message
       send(agent_b, {:get_messages, self()})
 
@@ -47,8 +45,6 @@ defmodule Prismatic.NanoPubSubTest do
 
       # Critical messages deliver immediately (<500μs)
       # No need to wait for worker
-      Process.sleep(1)
-
       # Check queue depths - critical should be empty
       depths = NanoPubSub.queue_depths()
       assert depths.critical == 0
@@ -120,8 +116,6 @@ defmodule Prismatic.NanoPubSubTest do
       :ok = NanoPubSub.send_large_payload(:agent_a, :agent_b, large_data, :normal)
 
       # Wait for worker to process
-      Process.sleep(20)
-
       # Agent should receive reference
       send(Process.whereis(Prismatic.Agents.Registry), {:lookup, :agent_b, self()})
 
@@ -137,8 +131,6 @@ defmodule Prismatic.NanoPubSubTest do
       :ok = NanoPubSub.send_large_payload(:agent_a, :agent_b, payload, :normal)
 
       # Wait for storage
-      Process.sleep(5)
-
       # Directly test payload retrieval (bypassing agent)
       # In real scenario, agent would call get_large_payload with received ref
       # For now, just verify API works
@@ -163,9 +155,6 @@ defmodule Prismatic.NanoPubSubTest do
       # Send low priority messages (won't be processed immediately)
       :ok = NanoPubSub.send_direct(:agent_a, :agent_b, {:msg1}, :low)
       :ok = NanoPubSub.send_direct(:agent_a, :agent_b, {:msg2}, :low)
-
-      Process.sleep(5)
-
       new_depths = NanoPubSub.queue_depths()
       assert new_depths.low >= initial_depths.low
     end
@@ -240,8 +229,6 @@ defmodule Prismatic.NanoPubSubTest do
       end)
 
       # Wait for all workers to process
-      Process.sleep(100)
-
       # Verify all queues are empty (all messages delivered)
       depths = NanoPubSub.queue_depths()
       assert depths.critical == 0
@@ -269,8 +256,6 @@ defmodule Prismatic.NanoPubSubTest do
       end
 
       # Critical messages should be processed first (immediate delivery)
-      Process.sleep(5)
-
       depths = NanoPubSub.queue_depths()
       # Critical queue should be empty (immediate processing)
       assert depths.critical == 0

@@ -1479,7 +1479,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       %{component: component, attempt_id: attempt.id}
     )
 
-    # TODO(PLAT-STEROID6-042): Send escalation alert to operations team [priority:medium]
+    # TODO(CLAUDE-11915): Send escalation alert to operations team [priority:low]
     # - Send PagerDuty/Slack alert
     # - Create incident ticket
     # - Notify on-call engineer
@@ -2345,17 +2345,17 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   end
 
   defp broadcast_healing_success(attempt) do
-    # TODO(PLAT-STEROID6-007): Broadcast healing success [priority:low]
+    # TODO(CLAUDE-11242): Broadcast healing success [priority:low]
     Logger.info("[HealingEngine] Healing successful: #{attempt.component} (#{attempt.duration_ms}ms)")
   end
 
   defp broadcast_healing_failure(attempt) do
-    # TODO(PLAT-STEROID6-008): Broadcast healing failure [priority:low]
+    # TODO(CLAUDE-12570): Broadcast healing failure [priority:low]
     Logger.warning("[HealingEngine] Healing failed: #{attempt.component}")
   end
 
   defp broadcast_circuit_breaker_opened(service, failure_count) do
-    # TODO(PLAT-STEROID6-009): Broadcast circuit breaker events [priority:medium]
+    # TODO(CLAUDE-6667): Broadcast circuit breaker events [priority:low]
     Logger.warning("[HealingEngine] Circuit breaker opened: #{service} (#{failure_count} failures)")
   end
 

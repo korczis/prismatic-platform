@@ -371,8 +371,6 @@ defmodule Prismatic.WebCrawl.WebDocumentTest do
           status_code: 200
         })
 
-      Process.sleep(100)
-
       {:ok, second} =
         WebDocument.create(%{
           url: "https://example.com/second",

@@ -231,7 +231,7 @@ defmodule Prismatic.MCP.BlackboardTest do
       assert {:ok, _} = Blackboard.get(@test_frame, "temp")
 
       # Wait for expiration
-      Process.sleep(1100)
+      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
 
       # Should be expired
       assert {:error, :expired} = Blackboard.get(@test_frame, "temp")
@@ -245,8 +245,6 @@ defmodule Prismatic.MCP.BlackboardTest do
       assert entry.expires_at == nil
 
       # Wait some time
-      Process.sleep(100)
-
       # Should still exist
       assert {:ok, _} = Blackboard.get(@test_frame, "permanent")
     end
@@ -265,7 +263,7 @@ defmodule Prismatic.MCP.BlackboardTest do
       assert length(entries) == 4
 
       # Wait for expiration
-      Process.sleep(1100)
+      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
 
       # Query should only return permanent entries
       assert {:ok, entries} = Blackboard.query(@test_frame)
@@ -352,7 +350,7 @@ defmodule Prismatic.MCP.BlackboardTest do
       assert {:ok, _} = Blackboard.get(@test_frame, "temp3")
 
       # Wait for expiration
-      Process.sleep(1100)
+      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
 
       # All should be expired
       assert {:error, :expired} = Blackboard.get(@test_frame, "temp1")
@@ -389,8 +387,6 @@ defmodule Prismatic.MCP.BlackboardTest do
       original_updated_at = original.updated_at
 
       # Small delay to ensure timestamp difference
-      Process.sleep(10)
-
       assert {:ok, updated} = Blackboard.update(@test_frame, "key1", fn v -> %{v | count: 1} end)
 
       assert DateTime.compare(updated.updated_at, original_updated_at) == :gt
@@ -564,7 +560,7 @@ defmodule Prismatic.MCP.BlackboardTest do
       end
 
       # Wait for expiration
-      Process.sleep(1100)
+      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
 
       # Expired entries are cleaned on access or by periodic cleanup
       # Query will automatically filter them

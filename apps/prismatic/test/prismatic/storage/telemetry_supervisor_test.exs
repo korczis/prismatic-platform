@@ -40,8 +40,6 @@ defmodule Prismatic.Storage.TelemetrySupervisorTest do
       {:ok, supervisor_pid} = TelemetrySupervisor.start_link(opts)
 
       # Small delay to ensure children are fully started
-      Process.sleep(100)
-
       # Get health status (we need to call it on the specific supervisor)
       # Since health_status uses __MODULE__, we need to test differently
       children = Supervisor.which_children(supervisor_pid)
@@ -76,8 +74,6 @@ defmodule Prismatic.Storage.TelemetrySupervisorTest do
       Process.exit(collector_pid, :kill)
 
       # Give supervisor time to restart the child
-      Process.sleep(100)
-
       # Verify supervisor is still alive
       assert Process.alive?(supervisor_pid)
 

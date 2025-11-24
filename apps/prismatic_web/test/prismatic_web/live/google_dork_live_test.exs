@@ -506,8 +506,6 @@ defmodule PrismaticWeb.GoogleDorkLiveTest do
       send(detail_live.pid, {:search_results, mock_results})
 
       # Wait a bit for message processing
-      Process.sleep(10)
-
       html = render(detail_live)
 
       # Should display results
@@ -527,8 +525,6 @@ defmodule PrismaticWeb.GoogleDorkLiveTest do
       send(detail_live.pid, {:search_error, "API rate limit exceeded"})
 
       # Wait for message processing
-      Process.sleep(10)
-
       html = render(detail_live)
 
       # Should display error

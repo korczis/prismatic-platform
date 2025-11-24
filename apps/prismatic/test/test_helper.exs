@@ -19,7 +19,6 @@ case Application.ensure_all_started(:prismatic) do
       Enum.reduce_while(1..50, false, fn _attempt, _acc ->
         case Process.whereis(Prismatic.Repo) do
           nil ->
-            Process.sleep(100)
             {:cont, false}
 
           _pid ->
@@ -29,7 +28,6 @@ case Application.ensure_all_started(:prismatic) do
               {:halt, true}
             rescue
               _ ->
-                Process.sleep(100)
                 {:cont, false}
             end
         end

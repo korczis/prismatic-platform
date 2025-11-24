@@ -313,7 +313,6 @@ defmodule PrismaticTest.MeilisearchHelpers do
     case Req.request(request_opts) do
       {:ok, %{status: status}} when status in [200, 201, 202] ->
         # Wait a bit for index to be ready
-        Process.sleep(500)
         :ok
 
       {:ok, %{status: 400}} ->
@@ -349,7 +348,7 @@ defmodule PrismaticTest.MeilisearchHelpers do
     #     end
     #
     #     # Wait for settings to be applied
-    #     Process.sleep(500)
+    #
     #     :ok
     #   end
     #
@@ -439,7 +438,6 @@ defmodule PrismaticTest.MeilisearchHelpers do
       case check_indexing_status(adapter) do
         {:ok, :complete} ->
           # Give it one more moment to settle
-          Process.sleep(100)
           {:ok, :complete}
 
         {:ok, :processing} ->
@@ -477,7 +475,7 @@ defmodule PrismaticTest.MeilisearchHelpers do
   #         wait_loop(adapter, deadline, interval)
   #       else
   #         # Give it one more moment to settle
-  #         Process.sleep(100)
+  #
   #         :ok
   #       end
   #     end

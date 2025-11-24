@@ -102,8 +102,6 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       assert GenServer.call(pid, :check_state) == :open
 
       # Wait for recovery time
-      Process.sleep(60)
-
       # Circuit should now allow attempts (half-open)
       assert GenServer.call(pid, :check_state) == :half_open
     end
@@ -116,7 +114,6 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
       ProductionErrorHandling.call_with_circuit_breaker(pid, fn -> raise "error" end)
 
       # Wait and make successful call
-      Process.sleep(20)
       result = ProductionErrorHandling.call_with_circuit_breaker(pid, fn -> :success end)
 
       assert result == {:ok, :success}
@@ -371,7 +368,6 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
 
     test "measures operation durations" do
       start_time = Telemetry.start_timer()
-      Process.sleep(100)
       Telemetry.stop_timer(start_time, [:test, :operation])
 
       # Should not crash and complete successfully
@@ -380,7 +376,6 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandlingTest do
 
     test "measures function execution with telemetry" do
       result = Telemetry.measure([:test, :function], fn ->
-        Process.sleep(50)
         :measured_result
       end, %{test: true})
 

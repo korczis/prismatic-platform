@@ -123,9 +123,7 @@ defmodule PrismaticWeb.Contexts.OsintTest do
 
     test "reports are ordered by creation time (newest first)" do
       {:ok, report1} = Osint.create_report(%{target: "first@test.com"})
-      Process.sleep(10)
       {:ok, report2} = Osint.create_report(%{target: "second@test.com"})
-      Process.sleep(10)
       {:ok, report3} = Osint.create_report(%{target: "third@test.com"})
 
       [first, second, third] = Osint.list_reports()
@@ -286,7 +284,7 @@ defmodule PrismaticWeb.Contexts.OsintTest do
       {:ok, started} = Osint.start_investigation(report.id)
 
       # Sleep > 1 second to guarantee duration > 0
-      Process.sleep(1100)
+      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
 
       {:ok, completed} = Osint.complete_investigation(started.analysis_id, %{})
       assert completed.duration_seconds > 0

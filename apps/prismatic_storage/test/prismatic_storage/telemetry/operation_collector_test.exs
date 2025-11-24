@@ -27,7 +27,6 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
       {:ok, pid} =
         OperationCollector.start_link(name: :test_operation_collector_metrics, interval: 100)
 
-      Process.sleep(150)
       metrics = OperationCollector.get_metrics(pid)
 
       assert is_map(metrics)
@@ -42,14 +41,11 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
         OperationCollector.start_link(name: :test_operation_collector_pause, interval: 100)
 
       # Get initial metrics
-      Process.sleep(150)
       metrics1 = OperationCollector.get_metrics(pid)
       collection_count1 = metrics1.collection_count
 
       # Pause collection
       send(pid, :pause_collection)
-      Process.sleep(300)
-
       metrics2 = OperationCollector.get_metrics(pid)
       collection_count2 = metrics2.collection_count
 
@@ -58,8 +54,6 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
 
       # Resume collection
       send(pid, :resume_collection)
-      Process.sleep(300)
-
       metrics3 = OperationCollector.get_metrics(pid)
       collection_count3 = metrics3.collection_count
 
@@ -102,7 +96,6 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
         metrics = OperationCollector.get_metrics(pid)
 
         operation_counts = Map.get(metrics, :operation_counts, %{})
@@ -121,7 +114,6 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
         metrics = OperationCollector.get_metrics(pid)
 
         collection_count = Map.get(metrics, :collection_count, 0)
@@ -143,15 +135,10 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
             interval: 100
           )
 
-        Process.sleep(100)
         metrics1 = OperationCollector.get_metrics(pid)
         count1 = Map.get(metrics1, :collection_count, 0)
-
-        Process.sleep(150)
         metrics2 = OperationCollector.get_metrics(pid)
         count2 = Map.get(metrics2, :collection_count, 0)
-
-        Process.sleep(150)
         metrics3 = OperationCollector.get_metrics(pid)
         count3 = Map.get(metrics3, :collection_count, 0)
 
@@ -170,7 +157,6 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
         metrics = OperationCollector.get_metrics(pid)
 
         operation_counts = Map.get(metrics, :operation_counts, %{})

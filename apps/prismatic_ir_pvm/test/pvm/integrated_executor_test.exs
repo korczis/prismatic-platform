@@ -199,8 +199,6 @@ defmodule PVM.IntegratedExecutorTest do
       end)
 
       # Wait a bit to ensure uptime is non-zero
-      Process.sleep(100)
-
       stats = IntegratedExecutor.get_stats(executor)
 
       assert stats.throughput_per_second > 0

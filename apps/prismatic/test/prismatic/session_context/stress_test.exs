@@ -47,7 +47,6 @@ defmodule Prismatic.SessionContext.StressTest do
     test "1000 concurrent investigations without memory leaks" do
       # Force garbage collection to get baseline
       :erlang.garbage_collect()
-      Process.sleep(100)
       memory_before = :erlang.memory(:total)
 
       # Create 1000 concurrent investigations
@@ -97,7 +96,6 @@ defmodule Prismatic.SessionContext.StressTest do
 
       # Force garbage collection and check memory
       :erlang.garbage_collect()
-      Process.sleep(100)
       memory_after = :erlang.memory(:total)
 
       memory_increase_mb = (memory_after - memory_before) / (1024 * 1024)

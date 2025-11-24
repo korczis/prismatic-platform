@@ -191,8 +191,6 @@ defmodule PrismaticWeb.API.ValidationControllerTest do
       %{"session_id" => session_id} = json_response(response, 200)
 
       # Wait briefly for processing
-      Process.sleep(200)
-
       # Retrieve result
       conn = get(conn, "/api/validation/#{session_id}")
 
@@ -339,8 +337,6 @@ defmodule PrismaticWeb.API.ValidationControllerTest do
       assert session_id in sessions
 
       # Step 4: Wait for completion
-      Process.sleep(300)
-
       # Step 5: Retrieve final result
       result_response = get(conn, "/api/validation/#{session_id}")
 

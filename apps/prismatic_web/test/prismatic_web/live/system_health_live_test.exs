@@ -62,7 +62,6 @@ defmodule PrismaticWeb.SystemHealthLiveTest do
     if fun.() do
       true
     else
-      Process.sleep(100)
       eventually(fun, retries - 1)
     end
   end

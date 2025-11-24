@@ -244,7 +244,6 @@ defmodule PrismaticWeb.McpLiveHelpersTest do
       )
 
       # View should handle the broadcast without crashing
-      Process.sleep(50)
       assert render(view) =~ "MCP"
     end
 
@@ -259,7 +258,6 @@ defmodule PrismaticWeb.McpLiveHelpersTest do
         {:agent_deployed, %{agent_name: "test-agent", status: "active"}}
       )
 
-      Process.sleep(50)
       assert render(view) =~ "MCP"
     end
 
@@ -274,7 +272,6 @@ defmodule PrismaticWeb.McpLiveHelpersTest do
         {:coordination_message, %{from: "agent-a", to: "agent-b", message: "test"}}
       )
 
-      Process.sleep(50)
       assert render(view) =~ "MCP"
     end
 
@@ -289,7 +286,6 @@ defmodule PrismaticWeb.McpLiveHelpersTest do
         {:artifact_created, %{agent: "test-agent", path: "lib/test.ex"}}
       )
 
-      Process.sleep(50)
       assert render(view) =~ "MCP"
     end
   end
@@ -320,9 +316,6 @@ defmodule PrismaticWeb.McpLiveHelpersTest do
 
       # Send invalid message
       send(view.pid, :invalid_message)
-
-      Process.sleep(50)
-
       # View should still be alive
       assert Process.alive?(view.pid)
       assert render(view) =~ "MCP"

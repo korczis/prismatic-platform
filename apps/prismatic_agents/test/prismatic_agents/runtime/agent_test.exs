@@ -172,8 +172,6 @@ defmodule PrismaticAgents.Runtime.AgentTest do
       GenServer.stop(pid)
 
       # Small delay for cleanup
-      Process.sleep(100)
-
       # Verify agent is unregistered
       assert {:error, :not_found} = Registry.get_agent_metadata(spec.id)
     end

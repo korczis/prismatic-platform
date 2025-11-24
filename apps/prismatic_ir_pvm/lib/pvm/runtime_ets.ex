@@ -287,6 +287,40 @@ defmodule PVM.RuntimeETS do
   end
 
   @doc """
+  Creates a named checkpoint of the current runtime state.
+
+  Similar to `checkpoint/1` but allows providing a custom checkpoint name
+  for identification and management purposes.
+
+  ## Parameters
+
+  - `execution_id` - The execution identifier
+  - `checkpoint_name` - Custom name for this checkpoint
+
+  ## Examples
+
+      {:ok, checkpoint} = PVM.RuntimeETS.create_checkpoint("exec-123", "parallel_execution")
+      {:ok, checkpoint} = PVM.RuntimeETS.create_checkpoint("exec-123", "before_critical_section")
+  """
+  @spec create_checkpoint(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  def create_checkpoint(execution_id, checkpoint_name) when is_binary(execution_id) and is_binary(checkpoint_name) do
+    start_time = System.monotonic_time(:microsecond)
+
+    result = GenServer.call(via_name(execution_id), {:create_checkpoint, checkpoint_name})
+
+    duration = System.monotonic_time(:microsecond) - start_time
+
+    :telemetry.execute(@checkpoint_event, %{duration_microseconds: duration}, %{
+      execution_id: execution_id,
+      checkpoint_name: checkpoint_name
+    })
+
+    result
+  catch
+    :exit, _ -> {:error, :process_not_found}
+  end
+
+  @doc """
   Restores runtime state from a checkpoint.
 
   Replaces all current state with checkpoint data.
@@ -350,6 +384,49 @@ defmodule PVM.RuntimeETS do
   def get_stats(execution_id) do
     try do
       GenServer.call(via_name(execution_id), :get_stats)
+    catch
+      :exit, _ -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Sets a register value (alias for `put_register/3`).
+
+  This is a convenience function that delegates to `put_register/3`.
+  Provided for API compatibility with existing code.
+
+  ## Examples
+
+      :ok = PVM.RuntimeETS.set_register("exec-123", :r1, 42)
+      :ok = PVM.RuntimeETS.set_register("exec-123", "custom_reg", %{data: true})
+  """
+  @spec set_register(String.t(), term(), term()) :: :ok | {:error, :not_found}
+  def set_register(execution_id, register, value) do
+    put_register(execution_id, register, value)
+  end
+
+  @doc """
+  Stops the RuntimeETS process for the given execution.
+
+  Gracefully terminates the GenServer, which will clean up all ETS tables
+  through the `terminate/2` callback.
+
+  ## Examples
+
+      :ok = PVM.RuntimeETS.stop("exec-123")
+      {:error, :not_found} = PVM.RuntimeETS.stop("nonexistent")
+  """
+  @spec stop(String.t()) :: :ok | {:error, :not_found}
+  def stop(execution_id) when is_binary(execution_id) do
+    try do
+      case Registry.lookup(PVM.ExecutionRegistry, {:runtime_ets, execution_id}) do
+        [{pid, _}] when is_pid(pid) ->
+          GenServer.stop(pid, :normal, 5000)
+          :ok
+
+        [] ->
+          {:error, :not_found}
+      end
     catch
       :exit, _ -> {:error, :not_found}
     end
@@ -452,6 +529,31 @@ defmodule PVM.RuntimeETS do
     if state.checkpoints_table do
       checkpoint_id = System.unique_integer()
       :ets.insert(state.checkpoints_table, {checkpoint_id, checkpoint})
+    end
+
+    {:reply, {:ok, checkpoint}, state}
+  end
+
+  @impl GenServer
+  def handle_call({:create_checkpoint, checkpoint_name}, _from, state) do
+    %{registers_table: registers_table, metadata_table: metadata_table} = state
+
+    # Capture all registers
+    registers = :ets.tab2list(registers_table) |> Enum.into(%{})
+
+    # Capture metadata
+    metadata = :ets.tab2list(metadata_table) |> Enum.into(%{})
+
+    checkpoint = %{
+      name: checkpoint_name,
+      registers: registers,
+      metadata: metadata,
+      timestamp: DateTime.utc_now()
+    }
+
+    # Store checkpoint if table exists with the provided name
+    if state.checkpoints_table do
+      :ets.insert(state.checkpoints_table, {checkpoint_name, checkpoint})
     end
 
     {:reply, {:ok, checkpoint}, state}

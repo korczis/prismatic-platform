@@ -78,7 +78,6 @@ defmodule PrismaticStorage.TelemetryTest do
 
       result =
         Telemetry.instrument_operation(:test_adapter, :get, "test_key", fn ->
-          Process.sleep(1)
           {{:ok, "test_value"}, %{result: {:ok, "test_value"}}}
         end)
 

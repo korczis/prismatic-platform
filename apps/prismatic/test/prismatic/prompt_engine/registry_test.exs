@@ -149,7 +149,7 @@ defmodule Prismatic.PromptEngine.RegistryTest do
         [prompt | _] ->
           before_time = prompt.loaded_at
           # Wait 2 seconds to ensure timestamp definitely changes
-          Process.sleep(2000)
+          # Removed: Process.sleep(2000) - ARCHER SUPREME elimination
           :ok = Registry.reload()
           {:ok, prompts_after} = Registry.list_all()
           after_prompt = Enum.find(prompts_after, fn p -> p.name == prompt.name end)

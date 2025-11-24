@@ -54,7 +54,6 @@ defmodule PrismaticAudio.STT.RouterTest do
     test "tracks health status for providers" do
       start_supervised!({Router, providers: [:test_provider], policy: :latency})
       # Give it time to perform initial health check
-      Process.sleep(100)
       health = Router.health_status()
       assert is_map(health)
     end

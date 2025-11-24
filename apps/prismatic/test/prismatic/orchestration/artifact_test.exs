@@ -100,7 +100,6 @@ defmodule Prismatic.Orchestration.ArtifactTest do
     test "orders artifacts by timestamp descending" do
       {:ok, artifact1} = Artifact.emit("session-1", nil, :test1, %{})
       # Ensure different timestamps
-      Process.sleep(1)
       {:ok, artifact2} = Artifact.emit("session-1", nil, :test2, %{})
 
       artifacts = Artifact.list_for_session("session-1")

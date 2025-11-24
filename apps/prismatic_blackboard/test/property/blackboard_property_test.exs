@@ -325,12 +325,9 @@ defmodule PrismaticBlackboard.PropertyTest do
         for _ <- 1..trigger_count do
           PrismaticBlackboard.Memory.trigger_breathing_cycle(blackboard)
           # Allow async processing
-          Process.sleep(10)
         end
 
         # Wait for cycles to complete
-        Process.sleep(100)
-
         final_stats = PrismaticBlackboard.Memory.get_statistics(blackboard)
 
         # Cycles should have incremented (at least by 1, might be more due to timing)
@@ -396,8 +393,6 @@ defmodule PrismaticBlackboard.PropertyTest do
         GenServer.stop(blackboard)
 
         # Wait for termination
-        Process.sleep(50)
-
         # Operations should fail gracefully
         result = catch_exit(PrismaticBlackboard.Memory.put(blackboard, frame))
         assert result != nil

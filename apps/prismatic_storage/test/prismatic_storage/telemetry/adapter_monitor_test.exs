@@ -23,11 +23,13 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
 
     test "collects alerts successfully" do
       {:ok, pid} = AdapterMonitor.start_link(name: :test_adapter_monitor_alerts, interval: 100)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
         150 -> :ok
       end
+
       alerts = AdapterMonitor.get_alerts(pid)
 
       assert is_list(alerts)
@@ -44,11 +46,13 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
       after
         150 -> :ok
       end
+
       alerts1 = AdapterMonitor.get_alerts(pid)
       count1 = length(alerts1)
 
       # Pause monitoring
       send(pid, :pause_collection)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -63,6 +67,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
 
       # Resume monitoring
       send(pid, :resume_collection)
+
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -94,6 +99,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
         after
           constrained_interval + 100 -> :ok
         end
+
         alerts = AdapterMonitor.get_alerts(pid)
 
         result = is_list(alerts)
@@ -116,6 +122,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
         after
           100 -> :ok
         end
+
         alerts1 = AdapterMonitor.get_alerts(pid)
         count1 = length(alerts1)
 
@@ -124,6 +131,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
         after
           150 -> :ok
         end
+
         alerts2 = AdapterMonitor.get_alerts(pid)
         count2 = length(alerts2)
 
@@ -132,6 +140,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
         after
           150 -> :ok
         end
+
         alerts3 = AdapterMonitor.get_alerts(pid)
         count3 = length(alerts3)
 
@@ -156,6 +165,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
         after
           200 -> :ok
         end
+
         alerts = AdapterMonitor.get_alerts(pid)
 
         result =

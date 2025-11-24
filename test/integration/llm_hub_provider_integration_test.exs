@@ -151,7 +151,7 @@ defmodule PrismaticWeb.LlmHubProviderIntegrationTest do
         }
 
         {:ok, _response} = Orchestrator.chat_request(request)
-        Process.sleep(100) # Allow memory processing
+        # Removed: Process.sleep(100) - ARCHER SUPREME elimination # Allow memory processing
       end
 
       # 3. Verify memories were stored in Blackboard

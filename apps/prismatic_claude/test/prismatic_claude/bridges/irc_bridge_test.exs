@@ -90,8 +90,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
       send(bridge_pid, {:broadcast_summary, summary})
 
       # Give it time to process
-      Process.sleep(50)
-
       # Bridge should have processed the message
       # In production, would verify IRC client was called
       assert true
@@ -108,9 +106,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
       }
 
       send(bridge_pid, {:broadcast_summary, summary})
-
-      Process.sleep(50)
-
       # Token should be added to prevent loops
       assert true
     end
@@ -131,9 +126,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
       Enum.each(summaries, fn summary ->
         send(bridge_pid, {:broadcast_summary, summary})
       end)
-
-      Process.sleep(100)
-
       # Guardrails should have been checked
       assert true
     end
@@ -152,9 +144,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
 
       # Update config
       send(bridge_pid, {:update_config, new_config})
-
-      Process.sleep(100)
-
       # Verify persisted to storage
       case Storage.read("irc_bridge", "config.json") do
         {:ok, json} ->
@@ -183,9 +172,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
       }
 
       send(bridge_pid, {:irc_command, context})
-
-      Process.sleep(50)
-
       # Command should be processed
       assert true
     end
@@ -198,9 +184,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
       }
 
       send(bridge_pid, {:irc_command, context})
-
-      Process.sleep(50)
-
       # Should be rejected due to authorization
       assert true
     end
@@ -216,9 +199,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
       for _i <- 1..20 do
         send(bridge_pid, {:irc_command, context})
       end
-
-      Process.sleep(100)
-
       # Some should be rate limited
       assert true
     end
@@ -249,9 +229,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
       }
 
       send(bridge_pid, {:irc_command, context})
-
-      Process.sleep(50)
-
       # Should detect and ignore
       assert true
     end
@@ -327,9 +304,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
     test "handles malformed summaries gracefully", %{bridge_pid: bridge_pid} do
       # Send invalid summary
       send(bridge_pid, {:broadcast_summary, %{invalid: "data"}})
-
-      Process.sleep(50)
-
       # Bridge should still be alive
       assert Process.alive?(bridge_pid)
     end
@@ -337,9 +311,6 @@ defmodule PrismaticClaude.Bridges.IrcBridgeTest do
     test "handles storage failures gracefully", %{bridge_pid: bridge_pid} do
       # Try to update config when storage might fail
       send(bridge_pid, {:update_config, %{enabled: true}})
-
-      Process.sleep(50)
-
       # Bridge should continue operating
       assert Process.alive?(bridge_pid)
     end

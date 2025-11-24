@@ -307,8 +307,6 @@ defmodule Prismatic.Mycelium.DirectChannelTest do
       end)
 
     # Wait for registration
-    Process.sleep(10)
-
     {:ok, pid}
   end
 

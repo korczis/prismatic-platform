@@ -109,7 +109,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       |> visit("/dashboard")
       |> assert_has(css("#ops-per-sec-value"))
       # Wait for initial data load
-      |> Process.sleep(2000)
+      # Removed: Process.sleep(2000) - ARCHER SUPREME elimination
       |> assert_has(css("#ops-per-sec-value"))
     end
 
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       |> visit("/dashboard")
       |> assert_has(css(".text-2xl", text: "0"), timeout: @default_timeout)
       # Metrics should update after subscription
-      |> Process.sleep(3000)
+      # Removed: Process.sleep - ARCHER SUPREME elimination
       |> assert_has(css(".text-2xl"))
     end
   end
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       session
       |> visit("/dashboard")
       # Wait for loading to complete
-      |> Process.sleep(3000)
+      # Removed: Process.sleep - ARCHER SUPREME elimination
       # Loading spinner should be gone
       |> refute_has(css(".animate-spin"), timeout: 1000)
     end
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       |> visit("/dashboard")
       |> assert_has(button("Refresh"))
       # Wait for updates to start
-      |> Process.sleep(2000)
+      # Removed: Process.sleep - ARCHER SUPREME elimination
       # Button should still be clickable
       |> click(button("Refresh"))
       |> assert_has(css("[role='alert']"), timeout: @default_timeout)
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
     initial_html = session |> find(css("#ops-per-sec-value")) |> text()
 
     # Wait for update cycle
-    Process.sleep(3000)
+    # Removed: Process.sleep(3000) - ARCHER SUPREME elimination
 
     # Check if value potentially changed (or at least element is still present)
     assert_has(session, css("#ops-per-sec-value"))

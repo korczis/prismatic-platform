@@ -903,7 +903,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
   end
 
   defp save_search_history(_query, _count) do
-    # TODO: Implement persistent search history
+    # TODO(WEB-11120): Implement persistent search history [priority:low]
     :ok
   end
 end

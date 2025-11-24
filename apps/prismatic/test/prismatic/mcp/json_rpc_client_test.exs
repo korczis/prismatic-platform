@@ -66,9 +66,6 @@ defmodule Prismatic.MCP.JsonRpcClientTest do
       # Add some executions
       Session.add_execution(session_id, "exec_1", "tool_1", {:ok, "result1"})
       Session.add_execution(session_id, "exec_2", "tool_2", {:ok, "result2"})
-
-      Process.sleep(50)
-
       {:ok, history} = Client.get_execution_history(session_id)
       assert is_list(history)
       assert length(history) == 2
@@ -85,8 +82,6 @@ defmodule Prismatic.MCP.JsonRpcClientTest do
 
     test "history includes execution details", %{session_id: session_id} do
       Session.add_execution(session_id, "exec_test", "system.health", {:ok, %{status: "healthy"}})
-      Process.sleep(50)
-
       {:ok, [execution]} = Client.get_execution_history(session_id)
 
       assert execution.id == "exec_test"
@@ -136,8 +131,6 @@ defmodule Prismatic.MCP.JsonRpcClientTest do
         )
 
       # Give time for context update
-      Process.sleep(50)
-
       {:ok, session} = Session.get(session_id)
       subscriptions = Map.get(session.context, :subscriptions, [])
       assert ref in subscriptions

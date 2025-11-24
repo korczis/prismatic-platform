@@ -177,7 +177,6 @@ defmodule Prismatic.Prompts.PromptQueueTest do
 
       :ok = PromptQueue.enqueue(run_id_1)
       # Small delay to ensure different timestamps
-      Process.sleep(1)
       :ok = PromptQueue.enqueue(run_id_2)
 
       list = PromptQueue.list()

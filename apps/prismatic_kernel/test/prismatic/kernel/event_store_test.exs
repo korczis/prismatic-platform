@@ -95,9 +95,7 @@ defmodule Prismatic.Kernel.EventStoreTest do
 
       # Add events
       GenServer.call(store, {:append, :health_check, %{score: 95}, %{}})
-      Process.sleep(10)
       GenServer.call(store, {:append, :healing_started, %{component: "storage"}, %{}})
-      Process.sleep(10)
       GenServer.call(store, {:append, :diagnostic_run, %{result: "ok"}, %{}})
 
       # Get events since past (should get all)
@@ -123,9 +121,7 @@ defmodule Prismatic.Kernel.EventStoreTest do
 
     test "returns events in chronological order", %{store: store} do
       {:ok, id1} = GenServer.call(store, {:append, :health_check, %{num: 1}, %{}})
-      Process.sleep(10)
       {:ok, id2} = GenServer.call(store, {:append, :health_check, %{num: 2}, %{}})
-      Process.sleep(10)
       {:ok, id3} = GenServer.call(store, {:append, :health_check, %{num: 3}, %{}})
 
       {:ok, events} = GenServer.call(store, {:get_events, :all})

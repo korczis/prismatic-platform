@@ -120,7 +120,6 @@ defmodule Prismatic.Evidence.VaultTest do
       evidence = %{type: :data, content: %{value: 1}, source: "Test"}
 
       {:ok, entry1} = Vault.store_evidence(vault, evidence)
-      Process.sleep(10)
       {:ok, entry2} = Vault.store_evidence(vault, evidence)
 
       assert DateTime.compare(entry1.timestamp, entry2.timestamp) == :lt

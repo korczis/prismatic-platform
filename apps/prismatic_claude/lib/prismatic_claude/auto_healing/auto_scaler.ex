@@ -378,7 +378,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   end
 
   defp initialize_current_state do
-    # TODO(PLAT-STEROID6-064): Initialize from actual resource states [priority:medium]
+    # TODO(CLAUDE-12280): Initialize from actual resource states [priority:low]
 
     %{
       database_pool: 10,
@@ -1085,7 +1085,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   defp calculate_memory_cost_impact(_), do: 0.0
 
   defp predictive_scaling_decisions(_state) do
-    # TODO(PLAT-STEROID6-069): Use ML for predictive scaling [priority:medium]
+    # TODO(CLAUDE-8855): Use ML for predictive scaling [priority:low]
     # Use Predictor from STEROID 3 to forecast load and scale proactively
     []
   end
@@ -1318,7 +1318,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   end
 
   defp generate_scaling_recommendations(_state) do
-    # TODO(PLAT-STEROID6-071): Generate recommendations [priority:medium]
+    # TODO(CLAUDE-8486): Generate recommendations [priority:low]
 
     recommendations = [
       %{
@@ -1353,13 +1353,13 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   end
 
   defp persist_scaling_event(event) do
-    # TODO(PLAT-STEROID6-072): Persist scaling event to database [priority:low]
+    # TODO(CLAUDE-4604): Persist scaling event to database [priority:low]
     Logger.debug("[AutoScaler] Scaling event: #{event.resource} #{event.direction} (#{event.from_value} -> #{event.to_value})")
     :ok
   end
 
   defp broadcast_scaling_event(event) do
-    # TODO(PLAT-STEROID6-073): Broadcast scaling event via PubSub [priority:low]
+    # TODO(CLAUDE-12285): Broadcast scaling event via PubSub [priority:low]
     # Phoenix.PubSub.broadcast(PrismaticClaude.PubSub, "auto_healing:scaling", {:scaling_event, event})
     Logger.debug("[AutoScaler] Scaling event broadcast: #{event.resource}")
   end

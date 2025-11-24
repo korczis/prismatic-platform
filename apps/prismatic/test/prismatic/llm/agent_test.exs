@@ -237,7 +237,6 @@ defmodule Prismatic.LLM.AgentTest do
       Process.exit(agent, :normal)
 
       # Wait a bit for process to terminate
-      Process.sleep(10)
       refute Process.alive?(agent)
     end
 

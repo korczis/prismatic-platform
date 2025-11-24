@@ -99,7 +99,6 @@ defmodule Prismatic.Chaos.Injectors.ProcessKillTest do
       assert result.recovered
 
       # Verify new process started
-      Process.sleep(50)
       new_children = Supervisor.which_children(TestSupervisor)
       assert length(new_children) == 1
       [{Agent, new_pid, :worker, [Agent]}] = new_children
@@ -205,7 +204,6 @@ defmodule Prismatic.Chaos.Injectors.ProcessKillTest do
       # Arrange
       {:ok, target_pid} = start_test_process()
       Process.exit(target_pid, :kill)
-      Process.sleep(10)
 
       request = %{
         target: target_pid,
@@ -270,7 +268,6 @@ defmodule Prismatic.Chaos.Injectors.ProcessKillTest do
       {:ok, result} = ProcessKill.inject(request, blackboard: blackboard)
 
       # Assert
-      Process.sleep(50)
       refute Process.alive?(parent_pid)
       refute Process.alive?(child1_pid)
       refute Process.alive?(child2_pid)

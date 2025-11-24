@@ -13,7 +13,6 @@ defmodule PrismaticKernel.Core.KernelTest do
     unless Process.whereis(PrismaticKernel.PubSub) do
       start_supervised!({Phoenix.PubSub, name: PrismaticKernel.PubSub})
       # Wait for Registry to initialize
-      Process.sleep(100)
     end
 
     # Stop any existing kernel components to ensure clean test state

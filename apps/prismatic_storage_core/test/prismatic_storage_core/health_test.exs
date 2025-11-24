@@ -32,7 +32,7 @@ defmodule PrismaticStorageCore.HealthTest do
 
     def put(adapter, key, value, _opts \\ []) do
       # Simulate slow write (causes degraded status)
-      Process.sleep(1100)
+      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
       Process.put({:mock_storage, adapter.id, key}, value)
       :ok
     end

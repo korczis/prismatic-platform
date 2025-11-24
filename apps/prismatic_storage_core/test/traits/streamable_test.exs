@@ -431,8 +431,7 @@ defmodule PrismaticStorageCore.Traits.StreamableTest do
         1..1000
         |> Stream.map(fn i ->
           # Simulate slow data generation
-          if rem(i, 100) == 0, do: Process.sleep(1)
-          {"key#{i}", "value#{i}"}
+          if rem(i, 100) == 0, do: {"key#{i}", "value#{i}"}
         end)
 
       {time_us, {:ok, updated_adapter}} =

@@ -22,7 +22,6 @@ defmodule Prismatic.MCP.PerformanceTest do
 
     # Mark instance as online
     send(Discovery, {:health_check_result, instance_id, :ok})
-    Process.sleep(100)
 
     on_exit(fn ->
       # Cleanup
@@ -135,8 +134,6 @@ defmodule Prismatic.MCP.PerformanceTest do
             url: "http://localhost:#{5000 + i}/mcp"
           })
       end
-
-      Process.sleep(100)
 
       # Measure round-robin performance
       duration =

@@ -125,8 +125,6 @@ defmodule Prismatic.Storage.SupervisorTest do
       Process.exit(initial_pid, :kill)
 
       # Wait for supervisor to restart it (should be very fast)
-      Process.sleep(100)
-
       # Verify Registry was restarted with new PID
       new_pid = Process.whereis(PrismaticStorage.Registry)
       assert new_pid != nil
@@ -147,8 +145,6 @@ defmodule Prismatic.Storage.SupervisorTest do
       Process.exit(registry_pid, :kill)
 
       # Wait for restart and recovery
-      Process.sleep(200)
-
       # Verify adapter count matches (state recovered)
       recovered_count = PrismaticStorage.Registry.adapter_count()
 
@@ -175,8 +171,6 @@ defmodule Prismatic.Storage.SupervisorTest do
       Process.exit(initial_pid, :kill)
 
       # Wait for supervisor to restart
-      Process.sleep(100)
-
       # Verify Analytics was restarted
       children = Supervisor.which_children(StorageSupervisor)
 
@@ -205,8 +199,6 @@ defmodule Prismatic.Storage.SupervisorTest do
       Process.exit(analytics_pid, :kill)
 
       # Wait for restart
-      Process.sleep(100)
-
       # Get new PIDs
       new_children = Supervisor.which_children(StorageSupervisor)
 
@@ -295,8 +287,6 @@ defmodule Prismatic.Storage.SupervisorTest do
       assert :ok == StorageSupervisor.recover_registry()
 
       # Wait for restart
-      Process.sleep(200)
-
       # Registry should be restarted with new PID
       new_pid = Process.whereis(PrismaticStorage.Registry)
       assert new_pid != initial_pid

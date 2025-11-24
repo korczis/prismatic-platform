@@ -482,7 +482,6 @@ defmodule PrismaticIrPvm.Performance.WorkflowPerformanceTest do
       fallback = fn ->
         :counters.add(fallback_called, 1, 1)
         # Simulate database query (50ms)
-        Process.sleep(50)
         "computed_value"
       end
 

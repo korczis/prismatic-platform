@@ -25,8 +25,6 @@ defmodule PrismaticWeb.ObservabilityMyceliumIntegrationTest do
       _response3 = get(conn, ~p"/observability")
 
       # Small delay to allow telemetry events to be processed
-      Process.sleep(100)
-
       # Verify Collector has captured real metrics
       metrics = Collector.get_all_metrics()
 
@@ -61,8 +59,6 @@ defmodule PrismaticWeb.ObservabilityMyceliumIntegrationTest do
     test "admin observability live displays real collector data", %{conn: conn} do
       # Generate traffic
       _response = get(conn, ~p"/dashboard")
-      Process.sleep(100)
-
       # Mount the admin observability dashboard
       {:ok, view, html} = live(conn, ~p"/admin/observability")
 
@@ -87,7 +83,6 @@ defmodule PrismaticWeb.ObservabilityMyceliumIntegrationTest do
 
       # Generate more traffic in background
       spawn(fn ->
-        Process.sleep(500)
         # This will trigger telemetry events
         :telemetry.execute(
           [:prismatic_web, :request, :duration],
@@ -97,7 +92,7 @@ defmodule PrismaticWeb.ObservabilityMyceliumIntegrationTest do
       end)
 
       # LiveView should receive PubSub update
-      Process.sleep(1000)
+      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
 
       # Verify the view is still alive and responsive
       assert render(view) =~ "Observability"
@@ -118,7 +113,6 @@ defmodule PrismaticWeb.ObservabilityMyceliumIntegrationTest do
       # Generate several requests to build history
       for _i <- 1..5 do
         get(conn, ~p"/")
-        Process.sleep(50)
       end
 
       metrics = Collector.get_all_metrics()

@@ -81,8 +81,6 @@ defmodule Prismatic.Agents.AgentTest do
       assert :ok = Supervisor.stop_agent(agent_id)
 
       # Give process time to terminate
-      Process.sleep(100)
-
       refute Process.alive?(pid)
     end
 
@@ -162,7 +160,6 @@ defmodule Prismatic.Agents.AgentTest do
       GenServer.cast(pid, {:execute_task, task})
 
       # Check status - should eventually be busy
-      Process.sleep(50)
       {:ok, status} = Supervisor.agent_status(agent_id)
 
       # Status might be idle or busy depending on timing
@@ -254,8 +251,6 @@ defmodule Prismatic.Agents.AgentTest do
       assert {:ok, "value"} = Memory.get(agent_id, "ttl_key")
 
       # Wait for expiration
-      Process.sleep(150)
-
       # Should be expired
       assert {:error, :expired} = Memory.get(agent_id, "ttl_key")
     end

@@ -361,8 +361,6 @@ defmodule PrismaticWeb.SocietyCoordinatorIntegrationTest do
         {:ok, started_task} = SocietyTask.start_task(task)
 
         # Simulate work
-        Process.sleep(100)
-
         # Complete task
         {:ok, completed_task} = SocietyTask.complete_task(started_task, %{
           result: "Task #{i} completed successfully",
@@ -476,7 +474,6 @@ defmodule PrismaticWeb.SocietyCoordinatorIntegrationTest do
         })
 
         {:ok, started_task} = SocietyTask.start_task(task)
-        Process.sleep(50)
         {:ok, _} = SocietyTask.complete_task(started_task, %{
           performance_metrics: %{
             execution_time_ms: 100 + i * 20,
@@ -576,7 +573,6 @@ defmodule PrismaticWeb.SocietyCoordinatorIntegrationTest do
         if now - start_time > timeout do
           flunk("Element #{selector} not found after #{timeout}ms")
         else
-          Process.sleep(50)
           render(view)
           wait_fn.(wait_fn)
         end

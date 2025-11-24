@@ -128,8 +128,6 @@ defmodule Prismatic.MCP.Exec.ServerTest do
       _result3 = GenServer.call(pid, {:execute, "tool3", %{}, []}, 5000)
 
       # Wait a bit for processing
-      Process.sleep(100)
-
       # Check that queue is being processed
       stats = GenServer.call(pid, :stats)
       # All requests should have been attempted
@@ -164,8 +162,6 @@ defmodule Prismatic.MCP.Exec.ServerTest do
       _result = Server.execute("blackboard_get_all_frames", %{})
 
       # Wait for completion
-      Process.sleep(200)
-
       # Check stats
       stats = Server.stats()
 
@@ -221,8 +217,6 @@ defmodule Prismatic.MCP.Exec.ServerTest do
       spawn(fn ->
         GenServer.call(pid, {:execute, "long_running_tool", %{}, []}, 30_000)
       end)
-
-      Process.sleep(50)
 
       # Terminate server
       GenServer.stop(pid, :normal)
@@ -356,8 +350,6 @@ defmodule Prismatic.MCP.Exec.ServerTest do
         end)
       end
 
-      Process.sleep(100)
-
       stats = GenServer.call(pid, :stats)
 
       # Should never exceed max_concurrent
@@ -378,8 +370,6 @@ defmodule Prismatic.MCP.Exec.ServerTest do
       initial_stats = GenServer.call(pid, :stats)
 
       # Wait for some processing
-      Process.sleep(200)
-
       final_stats = GenServer.call(pid, :stats)
 
       # Queue should be reducing over time
@@ -500,9 +490,6 @@ defmodule Prismatic.MCP.Exec.ServerTest do
     test "server survives individual task crashes" do
       # Submit request that may fail
       _result = Server.execute("failing_tool", %{})
-
-      Process.sleep(100)
-
       # Server should still be responsive
       stats = Server.stats()
       assert stats != nil
@@ -511,9 +498,6 @@ defmodule Prismatic.MCP.Exec.ServerTest do
     test "server continues processing after task timeout" do
       # Execute with timeout
       _result = Server.execute("tool", %{}, timeout: 10)
-
-      Process.sleep(100)
-
       # Server should still be responsive
       stats = Server.stats()
       assert stats != nil

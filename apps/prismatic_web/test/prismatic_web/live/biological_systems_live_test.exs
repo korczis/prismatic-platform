@@ -37,9 +37,8 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
       nil ->
         # GenServer not running - start it manually
         {:ok, _pid} = module.start_link([])
-        # Wait for it to be ready
-        Process.sleep(50)
 
+      # Wait for it to be ready
       _pid ->
         # Already running
         :ok
@@ -270,8 +269,6 @@ defmodule PrismaticWeb.BiologicalSystemsLiveTest do
       {:ok, view, initial_html} = live(conn, ~p"/biological-systems")
 
       # Wait a moment
-      Process.sleep(100)
-
       # Click refresh
       view
       |> element("button", "Refresh")

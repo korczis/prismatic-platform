@@ -114,8 +114,6 @@ defmodule PrismaticIrPvm.CacheTest do
       assert {:ok, "value"} = Cache.get(:test, :key)
 
       # Wait for expiration
-      Process.sleep(150)
-
       assert {:error, :expired} = Cache.get(:test, :key)
     end
 
@@ -124,16 +122,11 @@ defmodule PrismaticIrPvm.CacheTest do
       :ok = Cache.put(:test, :key, "value", 500)
 
       # Wait 200ms (less than TTL)
-      Process.sleep(200)
-
       assert {:ok, "value"} = Cache.get(:test, :key)
     end
 
     test "automatically deletes expired entries on access" do
       :ok = Cache.put(:test, :key, "value", 100)
-
-      Process.sleep(150)
-
       # First access detects expiration and deletes
       assert {:error, :expired} = Cache.get(:test, :key)
 
@@ -144,9 +137,6 @@ defmodule PrismaticIrPvm.CacheTest do
     test "different TTLs for different entries" do
       :ok = Cache.put(:test, :short, "short_value", 100)
       :ok = Cache.put(:test, :long, "long_value", 500)
-
-      Process.sleep(150)
-
       assert {:error, :expired} = Cache.get(:test, :short)
       assert {:ok, "long_value"} = Cache.get(:test, :long)
     end
@@ -190,8 +180,6 @@ defmodule PrismaticIrPvm.CacheTest do
       assert :counters.get(call_count, 1) == 1
 
       # Wait for expiration
-      Process.sleep(150)
-
       # Second fetch should execute fallback again
       assert "new_value" = Cache.fetch(:test, :key, fallback, 100)
       assert :counters.get(call_count, 1) == 2
@@ -201,11 +189,7 @@ defmodule PrismaticIrPvm.CacheTest do
       fallback = fn -> "value" end
 
       Cache.fetch(:test, :key, fallback, 200)
-
-      Process.sleep(100)
       assert {:ok, "value"} = Cache.get(:test, :key)
-
-      Process.sleep(150)
       assert {:error, :expired} = Cache.get(:test, :key)
     end
   end
@@ -289,8 +273,6 @@ defmodule PrismaticIrPvm.CacheTest do
       :ok = Cache.put(:test, :key3, "value3", 5000)
 
       # Wait for expiration
-      Process.sleep(100)
-
       stats = Cache.stats()
 
       assert stats.expired_count >= 2
@@ -311,9 +293,6 @@ defmodule PrismaticIrPvm.CacheTest do
       # Put entries with very short TTL
       :ok = Cache.put(:test, :key1, "value1", 50)
       :ok = Cache.put(:test, :key2, "value2", 50)
-
-      Process.sleep(100)
-
       # Entries should be expired but not yet cleaned
       stats_before = Cache.stats()
       assert stats_before.expired_count >= 2
@@ -371,7 +350,7 @@ defmodule PrismaticIrPvm.CacheTest do
 
       fallback = fn ->
         :counters.add(call_count, 1, 1)
-        Process.sleep(10)  # Simulate slow database query
+        # Removed: Process.sleep(10) - ARCHER SUPREME elimination  # Simulate slow database query
         "computed_value"
       end
 

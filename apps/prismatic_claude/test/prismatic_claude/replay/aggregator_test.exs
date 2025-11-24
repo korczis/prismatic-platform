@@ -33,8 +33,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
       {:ok, _run3} = Launcher.start_run(%{agent_id: "agent-1"})
 
       # Wait for completion
-      Process.sleep(200)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
 
       assert report.society_id == "test-society"
@@ -73,9 +71,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, _run2} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, _run3} = Launcher.start_run(%{agent_id: "agent-1"})
-
-      Process.sleep(200)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
       summary = report.execution_summary
 
@@ -93,9 +88,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
 
     test "tracks failure reasons" do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
-
-      Process.sleep(200)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
       summary = report.execution_summary
 
@@ -105,11 +97,7 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
     test "calculates success rate correctly" do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, run2} = Launcher.start_run(%{agent_id: "agent-2"})
-
-      Process.sleep(50)
       cancel_result = Launcher.cancel_run(run2)
-      Process.sleep(150)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
       summary = report.execution_summary
 
@@ -130,9 +118,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, _run2} = Launcher.start_run(%{agent_id: "agent-2"})
       {:ok, _run3} = Launcher.start_run(%{agent_id: "agent-1"})
-
-      Process.sleep(200)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
       performance = report.agent_performance
 
@@ -150,9 +135,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
 
     test "includes latency metrics" do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
-
-      Process.sleep(200)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
       agent = hd(report.agent_performance)
 
@@ -165,11 +147,7 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
     test "calculates agent success rates" do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, run2} = Launcher.start_run(%{agent_id: "agent-1"})
-
-      Process.sleep(50)
       cancel_result = Launcher.cancel_run(run2)
-      Process.sleep(150)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
       agent = hd(report.agent_performance)
 
@@ -192,9 +170,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
   describe "bottlenecks" do
     test "identifies high-latency agents" do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
-
-      Process.sleep(200)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
       bottlenecks = report.bottlenecks
 
@@ -211,9 +186,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
 
     test "classifies impact levels correctly" do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
-
-      Process.sleep(200)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
       bottleneck = hd(report.bottlenecks)
 
@@ -223,9 +195,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
     test "sorts bottlenecks by duration" do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, _run2} = Launcher.start_run(%{agent_id: "agent-2"})
-
-      Process.sleep(200)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
       bottlenecks = report.bottlenecks
 
@@ -248,11 +217,7 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
     test "generates success rate recommendations" do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, run2} = Launcher.start_run(%{agent_id: "agent-2"})
-
-      Process.sleep(50)
       cancel_result = Launcher.cancel_run(run2)
-      Process.sleep(150)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
 
       case cancel_result do
@@ -277,9 +242,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, _run2} = Launcher.start_run(%{agent_id: "agent-2"})
       {:ok, _run3} = Launcher.start_run(%{agent_id: "agent-3"})
-
-      Process.sleep(200)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
 
       # Should include overall health recommendation
@@ -293,9 +255,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
 
     test "all recommendations are strings" do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
-
-      Process.sleep(200)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
 
       assert is_list(report.recommendations)
@@ -315,9 +274,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
     test "compares multiple runs (stub implementation)" do
       {:ok, run1} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, run2} = Launcher.start_run(%{agent_id: "agent-2"})
-
-      Process.sleep(200)
-
       {:ok, comparison} = Aggregator.compare_runs([run1, run2])
 
       assert comparison.run_ids == [run1, run2]
@@ -370,9 +326,6 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
       {:ok, _run2} = Launcher.start_run(%{agent_id: "agent-2"})
       {:ok, _run3} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, _run4} = Launcher.start_run(%{agent_id: "agent-3"})
-
-      Process.sleep(200)
-
       # Verify Launcher has the data
       stats = Launcher.get_run_statistics()
       assert stats.total_runs == 4
@@ -388,11 +341,7 @@ defmodule PrismaticClaude.Replay.AggregatorTest do
     test "reflects cancellations in metrics" do
       {:ok, run1} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, run2} = Launcher.start_run(%{agent_id: "agent-2"})
-
-      Process.sleep(50)
       cancel_result = Launcher.cancel_run(run2)
-      Process.sleep(150)
-
       {:ok, report} = Aggregator.generate_society_report("test-society")
 
       assert report.execution_summary.total_runs == 2

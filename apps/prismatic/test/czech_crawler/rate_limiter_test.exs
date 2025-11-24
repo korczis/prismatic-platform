@@ -172,8 +172,6 @@ defmodule Prismatic.CzechCrawler.RateLimiterTest do
       assert consumed_tokens < initial_tokens
 
       # Wait a short time for refill (in real implementation would be longer)
-      Process.sleep(100)
-
       # Tokens should start refilling (this is simplified for test)
       {:ok, after_wait} = RateLimiter.get_status()
       wait_tokens = after_wait[source].available_tokens

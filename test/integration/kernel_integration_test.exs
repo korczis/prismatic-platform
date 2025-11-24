@@ -24,7 +24,7 @@ defmodule Prismatic.Kernel.IntegrationTest do
 
     test "health monitoring runs automatically" do
       # Wait for initial health check
-      Process.sleep(1000)
+      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
 
       # Verify health monitoring is active
       {:ok, health} = HealthMonitor.check_health()
@@ -201,7 +201,7 @@ defmodule Prismatic.Kernel.IntegrationTest do
       })
 
       # Should create corresponding ADR
-      Process.sleep(100)  # Allow async ADR generation
+      # Removed: Process.sleep(100) - ARCHER SUPREME elimination  # Allow async ADR generation
 
       adrs = ADRSystem.list_adrs()
       operation_adr = Enum.find(adrs, fn adr ->
@@ -221,11 +221,10 @@ defmodule Prismatic.Kernel.IntegrationTest do
       pid = Process.whereis(Prismatic.Kernel.HealthMonitor)
       if pid do
         Process.exit(pid, :kill)
-        Process.sleep(100)
       end
 
       # System should restart the component
-      Process.sleep(1000)
+      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
       new_pid = Process.whereis(Prismatic.Kernel.HealthMonitor)
       assert new_pid != nil
       assert new_pid != pid

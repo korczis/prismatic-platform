@@ -151,7 +151,6 @@ defmodule PrismaticWeb.BlackboardSystemIntegrationTest do
         }
 
         :ok = Blackboard.post_frame(frame)
-        Process.sleep(50)
       end
 
       # 4. Verify metrics update
@@ -298,7 +297,6 @@ defmodule PrismaticWeb.BlackboardSystemIntegrationTest do
         if now - start_time > timeout do
           flunk("Element #{selector} not found after #{timeout}ms")
         else
-          Process.sleep(50)
           render(view)
           wait_fn.(wait_fn)
         end

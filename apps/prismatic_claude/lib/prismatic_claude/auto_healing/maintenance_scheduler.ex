@@ -627,7 +627,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_reindex_database(_opts) do
-    # TODO(PLAT-STEROID6-057): Implement database REINDEX [priority:medium]
+    # TODO(CLAUDE-5174): Implement database REINDEX [priority:low]
     # - REINDEX fragmented indexes
     # - Monitor index bloat
     # - Report rebuild times
@@ -643,7 +643,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_log_cleanup(opts) do
-    # TODO(PLAT-STEROID6-058): Implement log cleanup [priority:medium]
+    # TODO(CLAUDE-3179): Implement log cleanup [priority:low]
     # - Delete logs older than retention period
     # - Compress old logs
     # - Archive to S3
@@ -663,7 +663,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_log_rotation(_opts) do
-    # TODO(PLAT-STEROID6-059): Implement log rotation [priority:low]
+    # TODO(CLAUDE-8939): Implement log rotation [priority:low]
     # - Rotate current log files
     # - Compress rotated logs
     # - Maintain log file count
@@ -945,7 +945,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_cache_warming(_opts) do
-    # TODO(PLAT-STEROID6-061): Implement cache warming [priority:medium]
+    # TODO(CLAUDE-5733): Implement cache warming [priority:low]
     # - Identify frequently accessed data
     # - Preload into cache
     # - Measure hit rate improvement
@@ -962,7 +962,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_cache_eviction(_opts) do
-    # TODO(PLAT-STEROID6-062): Implement cache eviction [priority:low]
+    # TODO(CLAUDE-7311): Implement cache eviction [priority:low]
     # - Evict stale entries
     # - Evict rarely accessed entries
     # - Report memory freed
@@ -978,7 +978,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_performance_tuning(_opts) do
-    # TODO(PLAT-STEROID6-063): Implement performance tuning [priority:medium]
+    # TODO(CLAUDE-5291): Implement performance tuning [priority:low]
     # - Use Optimizer for performance tuning
     # - Adjust connection pools
     # - Optimize queries

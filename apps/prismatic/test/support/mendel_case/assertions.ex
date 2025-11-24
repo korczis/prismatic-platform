@@ -85,20 +85,16 @@ defmodule Prismatic.MendelCase.Assertions do
               health
 
             %{status: _status} ->
-              Process.sleep(100)
               loop.(loop)
 
             _ ->
-              Process.sleep(100)
               loop.(loop)
           end
         rescue
           _ ->
-            Process.sleep(100)
             loop.(loop)
         catch
           :exit, _ ->
-            Process.sleep(100)
             loop.(loop)
         end
       end
@@ -625,16 +621,13 @@ defmodule Prismatic.MendelCase.Assertions do
           if state_matches?(state, expected_state) do
             {:ok, state}
           else
-            Process.sleep(50)
             loop.(loop)
           end
         rescue
           _ ->
-            Process.sleep(50)
             loop.(loop)
         catch
           :exit, _ ->
-            Process.sleep(50)
             loop.(loop)
         end
       end

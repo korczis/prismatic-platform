@@ -144,8 +144,6 @@ defmodule Prismatic.Storage.Telemetry.HeartbeatEmitterTest do
       uptime1 = metadata1.uptime_seconds
 
       # Wait a bit
-      Process.sleep(200)
-
       # Second heartbeat
       assert_receive {:heartbeat, metadata2}, 500
       uptime2 = metadata2.uptime_seconds

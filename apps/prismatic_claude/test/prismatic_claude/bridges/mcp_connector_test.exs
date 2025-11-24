@@ -73,7 +73,7 @@ defmodule PrismaticClaude.Bridges.McpConnectorTest do
       log_output = capture_log(fn ->
         # Force reconnection to test timeout handling
         McpConnector.reconnect()
-        Process.sleep(10) # Allow reconnection attempt
+        # Removed: Process.sleep(10) - ARCHER SUPREME elimination # Allow reconnection attempt
       end)
 
       # Should handle timeouts without crashing

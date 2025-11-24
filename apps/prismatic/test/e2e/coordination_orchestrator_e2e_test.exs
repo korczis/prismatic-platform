@@ -219,8 +219,6 @@ defmodule Prismatic.CoordinationOrchestratorE2ETest do
       {:ok, _results} = Orchestrator.coordinate(agent_types, params)
 
       # Wait for event processing
-      Process.sleep(200)
-
       # Verify coordinator state updated
       verify_coordinator_state(fn state ->
         assert state.total_events > initial_event_count
@@ -249,8 +247,6 @@ defmodule Prismatic.CoordinationOrchestratorE2ETest do
       assert run_id != nil, "Could not extract run_id from events"
 
       # Wait for persistence
-      Process.sleep(500)
-
       # Verify replay timeline
       verify_replay_timeline(run_id, fn timeline ->
         assert length(timeline) >= 3

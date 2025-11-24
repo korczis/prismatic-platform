@@ -308,7 +308,6 @@ defmodule Prismatic.MCP.ExecTest do
           Task.async(fn ->
             # Slow operation to hold execution slot
             send(parent, {:started, i})
-            Process.sleep(100)
             Exec.execute("blackboard.list", %{})
           end)
         end
@@ -408,7 +407,6 @@ defmodule Prismatic.MCP.ExecTest do
       task =
         Task.async(fn ->
           send(parent, :started)
-          Process.sleep(100)
           Exec.execute("blackboard.list", %{})
         end)
 

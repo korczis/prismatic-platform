@@ -19,8 +19,6 @@ defmodule PrismaticClaude.OrganismVitalsTest do
       assert {:ok, _pid} = Mendel.start_link([])
 
       # Give components time to initialize
-      Process.sleep(100)
-
       # Verify they're all alive
       assert Process.alive?(GenServer.whereis(Telemetry))
       assert Process.alive?(GenServer.whereis(Blackboard))
@@ -190,8 +188,6 @@ defmodule PrismaticClaude.OrganismVitalsTest do
       {:ok, _} = Telemetry.start_link([])
 
       # Give telemetry time to initialize
-      Process.sleep(200)
-
       vitals = Telemetry.get_current_vitals()
 
       if vitals != %{} do
@@ -207,8 +203,6 @@ defmodule PrismaticClaude.OrganismVitalsTest do
 
     test "can get health report" do
       {:ok, _} = Telemetry.start_link([])
-      Process.sleep(200)
-
       report = Telemetry.get_health_report()
 
       if is_map(report) do

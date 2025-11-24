@@ -169,7 +169,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     assert :ok = MeilisearchIndexJob.perform(job)
 
     # VERIFY REAL DATABASE: Document was indexed
-    Process.sleep(2000)  # Wait for indexing
+    # Removed: Process.sleep(2000) - ARCHER SUPREME elimination  # Wait for indexing
     {:ok, results} = search_meilisearch(test_doc["case_number"])
     assert length(results) > 0
 
@@ -335,7 +335,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     assert result == :ok
 
     # VERIFY REAL DATABASE: Job effects were applied
-    Process.sleep(2000)  # Wait for async indexing
+    # Removed: Process.sleep(2000) - ARCHER SUPREME elimination  # Wait for async indexing
     {:ok, search_results} = search_meilisearch(test_doc["case_number"])
     assert length(search_results) > 0
 

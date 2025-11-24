@@ -160,8 +160,6 @@ defmodule PrismaticWeb.LLM.Client.HealthCheckIntegrationTest do
         Client.ask("test")
       end
 
-      Process.sleep(100)
-
       # Circuit should be open
       circuit_state = CircuitBreaker.get_state(:ollama)
       assert circuit_state.state == :open
@@ -194,12 +192,8 @@ defmodule PrismaticWeb.LLM.Client.HealthCheckIntegrationTest do
         :ok ->
           # Transition to half-open
           send(CircuitBreaker, {:transition_to_half_open, :ollama})
-          Process.sleep(50)
-
           # Successful request should close circuit
           CircuitBreaker.record_success(:ollama)
-          Process.sleep(50)
-
           circuit_state_after = CircuitBreaker.get_state(:ollama)
           assert circuit_state_after.state == :closed
 

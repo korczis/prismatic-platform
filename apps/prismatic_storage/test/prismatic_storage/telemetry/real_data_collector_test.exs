@@ -26,7 +26,6 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
       {:ok, pid} =
         RealDataCollector.start_link(name: :test_real_data_collector_snapshot, interval: 100)
 
-      Process.sleep(150)
       snapshot = RealDataCollector.get_snapshot(pid)
 
       assert is_map(snapshot)
@@ -44,14 +43,11 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
         RealDataCollector.start_link(name: :test_real_data_collector_pause, interval: 100)
 
       # Get initial snapshot
-      Process.sleep(150)
       snapshot1 = RealDataCollector.get_snapshot(pid)
       timestamp1 = snapshot1.timestamp
 
       # Pause collection
       send(pid, :pause_collection)
-      Process.sleep(300)
-
       snapshot2 = RealDataCollector.get_snapshot(pid)
       timestamp2 = snapshot2.timestamp
 
@@ -60,8 +56,6 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
       # Resume collection
       send(pid, :resume_collection)
-      Process.sleep(300)
-
       snapshot3 = RealDataCollector.get_snapshot(pid)
       timestamp3 = snapshot3.timestamp
 
@@ -107,7 +101,6 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
         snapshot = RealDataCollector.get_snapshot(pid)
 
         timestamp = Map.get(snapshot, :timestamp, 0)
@@ -129,7 +122,6 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
         snapshot = RealDataCollector.get_snapshot(pid)
 
         memory_total = Map.get(snapshot, :memory_total, 0)
@@ -151,7 +143,6 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
         snapshot = RealDataCollector.get_snapshot(pid)
 
         process_count = Map.get(snapshot, :process_count, 0)
@@ -175,7 +166,6 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
         snapshot = RealDataCollector.get_snapshot(pid)
 
         active_adapters = Map.get(snapshot, :active_adapters, 0)
@@ -197,7 +187,6 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
             interval: 100
           )
 
-        Process.sleep(200)
         snapshot = RealDataCollector.get_snapshot(pid)
 
         ops_per_second = Map.get(snapshot, :ops_per_second, 0.0)
@@ -219,15 +208,10 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
             interval: 100
           )
 
-        Process.sleep(100)
         snapshot1 = RealDataCollector.get_snapshot(pid)
         timestamp1 = Map.get(snapshot1, :timestamp, 0)
-
-        Process.sleep(150)
         snapshot2 = RealDataCollector.get_snapshot(pid)
         timestamp2 = Map.get(snapshot2, :timestamp, 0)
-
-        Process.sleep(150)
         snapshot3 = RealDataCollector.get_snapshot(pid)
         timestamp3 = Map.get(snapshot3, :timestamp, 0)
 
@@ -337,8 +321,6 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
       assert Process.alive?(pid)
 
       # Wait for multiple collection cycles
-      Process.sleep(100)
-
       # Should still be alive and functional
       assert Process.alive?(pid)
       snapshot = RealDataCollector.get_snapshot(pid)

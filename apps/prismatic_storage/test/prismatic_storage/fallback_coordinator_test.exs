@@ -19,19 +19,16 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
   describe "adapter_available?/1" do
     test "returns true for healthy adapters" do
       FallbackCoordinator.report_health(:meilisearch, :healthy)
-      Process.sleep(50)
       assert FallbackCoordinator.adapter_available?(:meilisearch)
     end
 
     test "returns false for unavailable adapters" do
       FallbackCoordinator.report_health(:kuzudb, :unavailable)
-      Process.sleep(50)
       refute FallbackCoordinator.adapter_available?(:kuzudb)
     end
 
     test "returns false for degraded adapters" do
       FallbackCoordinator.report_health(:redis, :degraded)
-      Process.sleep(50)
       refute FallbackCoordinator.adapter_available?(:redis)
     end
   end
@@ -61,7 +58,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
   describe "route_operation/2" do
     test "routes to primary adapter when healthy" do
       FallbackCoordinator.report_health(:meilisearch, :healthy)
-      Process.sleep(50)
 
       assert {:ok, :meilisearch} =
                FallbackCoordinator.route_operation(:search, :meilisearch)
@@ -69,7 +65,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
 
     test "routes to fallback when adapter unavailable" do
       FallbackCoordinator.report_health(:meilisearch, :unavailable)
-      Process.sleep(50)
 
       assert {:fallback, :ets, _reason} =
                FallbackCoordinator.route_operation(:search, :meilisearch)
@@ -77,7 +72,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
 
     test "routes to fallback when adapter degraded" do
       FallbackCoordinator.report_health(:kuzudb, :degraded)
-      Process.sleep(50)
 
       assert {:fallback, :ets, _reason} =
                FallbackCoordinator.route_operation(:graph_query, :kuzudb)
@@ -97,8 +91,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
       )
 
       FallbackCoordinator.report_health(:redis, :unavailable)
-      Process.sleep(50)
-
       FallbackCoordinator.route_operation(:cache, :redis)
 
       assert_receive {:telemetry, measurements, metadata}, 1000
@@ -113,7 +105,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
 
     test "returns error when no fallback available" do
       FallbackCoordinator.report_health(:ets, :unavailable)
-      Process.sleep(50)
 
       assert {:error, :no_fallback_available} =
                FallbackCoordinator.route_operation(:read, :ets)
@@ -123,8 +114,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
   describe "report_health/2" do
     test "updates adapter status" do
       FallbackCoordinator.report_health(:meilisearch, :degraded)
-      Process.sleep(50)
-
       health = FallbackCoordinator.get_health_status()
       assert health[:meilisearch] == :degraded
     end
@@ -142,10 +131,7 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
       )
 
       FallbackCoordinator.report_health(:meilisearch, :healthy)
-      Process.sleep(50)
       FallbackCoordinator.report_health(:meilisearch, :unavailable)
-      Process.sleep(50)
-
       assert_receive {:status_change, metadata}, 1000
       assert metadata.adapter == :meilisearch
       assert metadata.old_status == :healthy
@@ -159,8 +145,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
         status = if rem(i, 2) == 0, do: :healthy, else: :degraded
         FallbackCoordinator.report_health(:kuzudb, status)
       end
-
-      Process.sleep(100)
 
       # Should have the last status
       health = FallbackCoordinator.get_health_status()
@@ -183,8 +167,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
     test "returns updated statuses" do
       FallbackCoordinator.report_health(:meilisearch, :unavailable)
       FallbackCoordinator.report_health(:kuzudb, :healthy)
-      Process.sleep(50)
-
       health = FallbackCoordinator.get_health_status()
 
       assert health[:meilisearch] == :unavailable
@@ -199,8 +181,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
 
       # Manually trigger a health check by sending the message
       send(Process.whereis(FallbackCoordinator), :health_check)
-      Process.sleep(100)
-
       health = FallbackCoordinator.get_health_status()
 
       # All adapters should have some status
@@ -217,8 +197,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
     test "routes search operations to ETS when Meilisearch unavailable" do
       # Simulate Meilisearch being down
       FallbackCoordinator.report_health(:meilisearch, :unavailable)
-      Process.sleep(50)
-
       # Attempt search operation
       result = FallbackCoordinator.route_operation(:search, :meilisearch)
 
@@ -232,8 +210,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
     test "routes graph queries to ETS when KuzuDB unavailable" do
       # Simulate KuzuDB being down
       FallbackCoordinator.report_health(:kuzudb, :unavailable)
-      Process.sleep(50)
-
       # Attempt graph query
       result = FallbackCoordinator.route_operation(:graph_query, :kuzudb)
 
@@ -245,8 +221,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
     test "routes cache operations to ETS when Redis unavailable" do
       # Simulate Redis being down
       FallbackCoordinator.report_health(:redis, :unavailable)
-      Process.sleep(50)
-
       # Attempt cache operation
       result = FallbackCoordinator.route_operation(:cache, :redis)
 
@@ -266,8 +240,6 @@ defmodule PrismaticStorage.FallbackCoordinatorTest do
         end
 
       Task.await_many(tasks)
-      Process.sleep(100)
-
       # Should still be able to get health status
       health = FallbackCoordinator.get_health_status()
       assert is_map(health)

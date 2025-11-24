@@ -178,7 +178,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
          {:ok, anomalies} <- AnalyticsEngine.detect_anomalies() do
       forecasts =
         if include_forecasts do
-          # TODO(PLAT-STEROID5-029): Generate forecasts [priority:medium]
+    # TODO(CLAUDE-7858): Generate forecasts [priority:low]
           %{}
         else
           %{}
@@ -217,7 +217,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   def generate_predictive_report(opts \\ []) do
     horizon = Keyword.get(opts, :horizon, :next_30d)
 
-    # TODO(PLAT-STEROID5-030): Implement predictive report generation [priority:medium]
+    # TODO(CLAUDE-3076): Implement predictive report generation [priority:low]
 
     report = %{
       type: :predictive,
@@ -279,7 +279,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec export_to_html(report()) :: {:ok, String.t()} | {:error, term()}
   def export_to_html(report) do
-    # TODO(PLAT-STEROID5-031): Implement HTML export [priority:high]
+    # TODO(CLAUDE-5216): Implement HTML export [priority:low]
 
     html = """
     <!DOCTYPE html>
@@ -320,7 +320,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec export_to_pdf(report()) :: {:ok, binary()} | {:error, term()}
   def export_to_pdf(report) do
-    # TODO(PLAT-STEROID5-032): Implement PDF export using Puppeteer or similar [priority:low]
+    # TODO(CLAUDE-10802): Implement PDF export using Puppeteer or similar [priority:low]
 
     with {:ok, html} <- export_to_html(report) do
       # For now, return HTML wrapped in error
@@ -333,7 +333,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec export_to_csv(report()) :: {:ok, String.t()} | {:error, term()}
   def export_to_csv(report) do
-    # TODO(PLAT-STEROID5-033): Implement CSV export [priority:low]
+    # TODO(CLAUDE-5375): Implement CSV export [priority:low]
 
     csv = """
     Report Type,#{report.type}
@@ -355,7 +355,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec schedule_report(keyword()) :: {:ok, term()} | {:error, term()}
   def schedule_report(opts) do
-    # TODO(PLAT-STEROID5-034): Implement Oban-based report scheduling [priority:medium]
+    # TODO(CLAUDE-9811): Implement Oban-based report scheduling [priority:low]
 
     type = Keyword.fetch!(opts, :type)
     frequency = Keyword.fetch!(opts, :frequency)

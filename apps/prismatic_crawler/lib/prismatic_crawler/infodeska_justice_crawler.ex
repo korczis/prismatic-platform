@@ -231,7 +231,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawler do
   @impl true
   def handle_call(:get_documents, _from, state) do
     # Retrieve documents from ETS storage using session_id
-    # TODO(PLAT-####): Implement document retrieval from persistent storage [priority:high]
+    # TODO(PLAT-4219): ####): Implement document retrieval from persistent storage [priority:low]
     # For now, return empty list as documents are indexed to Meilisearch
     Logger.warning("Document retrieval from session state not yet implemented")
     {:reply, {:ok, []}, state}
@@ -425,7 +425,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawler do
   end
 
   # Document Processing
-  # TODO(PLAT-CRAWL): Refactor to async processing to prevent GenServer blocking [priority:medium]
+    # TODO(PLAT-10872): Refactor to async processing to prevent GenServer blocking [priority:low]
   # Current implementation blocks GenServer message queue during document processing.
   # Consider using Task.async_stream or spawning separate processes for each document.
 
@@ -783,7 +783,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawler do
 
     # Check if we have the necessary ViewState data
     if pagination_info.viewstate do
-      # TODO(PLAT-####): Implement ASP.NET postback for pagination [priority:low]
+    # TODO(PLAT-10618): ####): Implement ASP.NET postback for pagination [priority:low]
       # This requires understanding the exact event target and argument structure
       Logger.warning("ASP.NET postback pagination not yet implemented")
       {:error, :postback_not_implemented}

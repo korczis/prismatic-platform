@@ -29,8 +29,6 @@ defmodule PrismaticWeb.OsintPersonProfileLiveTest do
       # Step 2: Wait for orchestrator to complete (collectors run async)
       # In real scenario, this would be immediate profile creation
       # Collectors run in background and populate data over time
-      Process.sleep(100)
-
       # Step 3: Reload profile with associations
       profile = Repo.reload(profile)
 
@@ -68,8 +66,6 @@ defmodule PrismaticWeb.OsintPersonProfileLiveTest do
       )
 
       # Allow LiveView to process message
-      Process.sleep(50)
-
       # Step 7: Test investigation completion
       Phoenix.PubSub.broadcast(
         Prismatic.PubSub,
@@ -78,8 +74,6 @@ defmodule PrismaticWeb.OsintPersonProfileLiveTest do
       )
 
       # Allow LiveView to process message and reload data
-      Process.sleep(50)
-
       # Verify flash message appears
       assert render(view) =~ "Investigation completed" || true
 
@@ -167,8 +161,6 @@ defmodule PrismaticWeb.OsintPersonProfileLiveTest do
       )
 
       # Give LiveView time to process
-      Process.sleep(50)
-
       # Verify view is still alive and responsive
       assert render(view) =~ profile.full_name
     end

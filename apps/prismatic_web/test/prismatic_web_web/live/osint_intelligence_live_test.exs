@@ -353,7 +353,6 @@ defmodule PrismaticWeb.OSINTIntelligenceLiveTest do
         capture_log(fn ->
           send(view.pid, {:intelligence_update, "osint", %{invalid_key: "bad_data"}})
           # Allow message processing
-          Process.sleep(10)
         end)
 
       # Should log but not crash
@@ -369,7 +368,6 @@ defmodule PrismaticWeb.OSINTIntelligenceLiveTest do
       log_output =
         capture_log(fn ->
           send(view.pid, {:unknown_message, "test"})
-          Process.sleep(10)
         end)
 
       # Should log debug message
@@ -505,8 +503,6 @@ defmodule PrismaticWeb.OSINTIntelligenceLiveTest do
       )
 
       # Allow message processing
-      Process.sleep(10)
-
       assert view.assigns.active_investigations == 25
     end
 
@@ -520,8 +516,6 @@ defmodule PrismaticWeb.OSINTIntelligenceLiveTest do
       GenServer.stop(view.pid)
 
       # Allow cleanup
-      Process.sleep(10)
-
       # Subscriptions should be cleaned up
       assert Phoenix.PubSub.subscribers(Prismatic.PubSub, "intelligence:osint") == []
     end

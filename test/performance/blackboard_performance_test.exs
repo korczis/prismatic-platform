@@ -291,7 +291,6 @@ defmodule Prismatic.Blackboard.PerformanceTest do
       pool_status_samples = []
       monitor_task = Task.async(fn ->
         for _ <- 1..10 do
-          Process.sleep(200)
           status = Runtime.get_worker_status(runtime)
           [{System.monotonic_time(:millisecond), status} | pool_status_samples]
         end
@@ -473,7 +472,7 @@ defmodule Prismatic.Blackboard.PerformanceTest do
       # Clean up and force garbage collection
       clean_all_data()
       :erlang.garbage_collect()
-      Process.sleep(100)  # Allow cleanup to complete
+      # Removed: Process.sleep(100) - ARCHER SUPREME elimination  # Allow cleanup to complete
       after_cleanup_memory = :erlang.memory(:total)
 
       # Calculate memory usage
@@ -520,8 +519,6 @@ defmodule Prismatic.Blackboard.PerformanceTest do
 
         # Force garbage collection
         :erlang.garbage_collect()
-        Process.sleep(50)
-
         # Sample memory usage
         current_memory = :erlang.memory(:total)
         memory_samples = [current_memory | memory_samples]

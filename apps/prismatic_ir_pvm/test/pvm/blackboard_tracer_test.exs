@@ -108,7 +108,6 @@ defmodule PVM.BlackboardTracerTest do
         })
 
         # Small delay to ensure distinct timestamps
-        Process.sleep(10)
       end
 
       :ok = BlackboardTracer.flush(tracer)
@@ -264,8 +263,6 @@ defmodule PVM.BlackboardTracerTest do
       end
 
       # Wait for auto-flush
-      Process.sleep(100)
-
       # Should have at least 100 traces flushed
       {:ok, traces} = BlackboardTracer.get_traces(session_id)
       assert length(traces) >= 100
@@ -402,8 +399,6 @@ defmodule PVM.BlackboardTracerTest do
       Process.exit(pid, :normal)
 
       # Wait for termination
-      Process.sleep(100)
-
       # Traces should be flushed
       {:ok, traces} = BlackboardTracer.get_traces(session_id)
       assert length(traces) >= 10
@@ -426,8 +421,6 @@ defmodule PVM.BlackboardTracerTest do
 
       # Simulate crash
       Process.exit(pid1, :kill)
-      Process.sleep(50)
-
       # Start new tracer with same session
       {:ok, pid2} = BlackboardTracer.start_link(session_id: session_id)
 

@@ -211,10 +211,7 @@ defmodule PVM.CircuitBreakerIntegrationTest do
       assert CircuitBreaker.get_state(breaker) == :open
 
       # Wait for recovery
-      Process.sleep(200)
       send(breaker, :health_check_timer)
-      Process.sleep(10)
-
       assert CircuitBreaker.get_state(breaker) == :half_open
 
       # Execute successful program to close circuit
@@ -306,9 +303,6 @@ defmodule PVM.CircuitBreakerIntegrationTest do
           _, _ -> false
         end
       end)
-
-      Process.sleep(10)
-
       assert CircuitBreaker.get_state(breaker) == :half_open
     end
 

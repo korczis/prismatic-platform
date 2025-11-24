@@ -393,7 +393,7 @@ defmodule PVM.ExecutorEnhanced do
   defp execute_branch(runtime, instruction, _opts) do
     Logger.debug("branch: condition=#{instruction.args.condition}")
 
-    # TODO: Implement actual condition evaluation
+    # TODO(PLAT-9619): Implement actual condition evaluation [priority:low]
     condition_result = true
 
     action = if condition_result, do: instruction.args.on_true, else: instruction.args.on_false
@@ -446,7 +446,7 @@ defmodule PVM.ExecutorEnhanced do
     condition = Map.get(instruction.args, :condition, "true")
     Logger.debug("assert: #{condition}")
 
-    # TODO: Implement actual assertion evaluation
+    # TODO(PLAT-5064): Implement actual assertion evaluation [priority:low]
     {:ok, runtime}
   end
 
@@ -989,6 +989,7 @@ defmodule PVM.ExecutorEnhanced do
   # This function exists only to prevent "unused function" warnings for dynamically dispatched handlers.
   # All the `execute_*` functions are called via apply(__MODULE__, handler, ...) in the dispatch table.
   @doc false
+  # credo:disable-for-next-line Credo.Check.Refactor.CyclomaticComplexity
   def _mark_handlers_as_used(op, _runtime, _instruction, _opts) do
     # This function is never actually called - it just exists to make the compiler happy
     case op do

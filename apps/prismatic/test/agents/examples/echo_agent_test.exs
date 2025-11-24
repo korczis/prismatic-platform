@@ -87,7 +87,6 @@ defmodule Prismatic.Agents.Examples.EchoAgentTest do
 
     test "tracks uptime correctly", %{agent_id: agent_id} do
       {:ok, health1} = Supervisor.agent_health(agent_id)
-      Process.sleep(100)
       {:ok, health2} = Supervisor.agent_health(agent_id)
 
       assert health2.uptime_seconds >= health1.uptime_seconds

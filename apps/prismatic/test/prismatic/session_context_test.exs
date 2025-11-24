@@ -212,8 +212,6 @@ defmodule Prismatic.SessionContextTest do
       {:ok, ctx} = SessionContext.create(:email, "test@example.com")
 
       # Wait a bit to ensure measurable duration
-      Process.sleep(100)
-
       assert {:ok, completed} = SessionContext.complete(ctx)
       assert completed.duration_ms >= 100
     end

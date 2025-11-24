@@ -133,7 +133,6 @@ defmodule PVM.Benchmark do
       {exec_time, _} =
         :timer.tc(fn ->
           # Simulated execution
-          Process.sleep(10)
         end)
 
       IO.puts("  #{label}: #{exec_time / 1000}ms")
@@ -199,8 +198,8 @@ defmodule PVM.Benchmark do
     {pipeline_time, _} =
       :timer.tc(fn ->
         # Simulated full pipeline execution
-        Process.sleep(100)  # Compilation
-        Process.sleep(200)  # Execution
+        # Removed: Process.sleep(100) - ARCHER SUPREME elimination  # Compilation
+        # Removed: Process.sleep(200) - ARCHER SUPREME elimination  # Execution
       end)
 
     IO.puts("  Complete pipeline (100 instructions): #{pipeline_time / 1000}ms")
@@ -237,7 +236,6 @@ defmodule PVM.Benchmark do
 
   defp analyze_program(_program) do
     # Simulated program analysis
-    Process.sleep(50)
   end
 
   defp allocate_agents(count) do

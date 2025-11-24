@@ -66,7 +66,6 @@ defmodule Prismatic.Mendel.EngineTest do
           fn ->
             {:ok, _pid} = start_supervised({Mendel, opts})
             # Allow telemetry to be emitted
-            Process.sleep(100)
           end
         )
 
@@ -383,8 +382,6 @@ defmodule Prismatic.Mendel.EngineTest do
 
       # Wait for a few automatic ticks
       # Allow 3+ ticks at 100ms interval
-      Process.sleep(350)
-
       # Verify execution progressed
       state = :sys.get_state(engine_name)
       assert state.current_plan != nil
@@ -440,8 +437,6 @@ defmodule Prismatic.Mendel.EngineTest do
       inject_failure(engine_name, :high_cpu, 0)
 
       # Give it time to process
-      Process.sleep(100)
-
       # Engine should recover and remain functional
       assert_process_healthy(engine_name, 10000)
 

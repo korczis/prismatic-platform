@@ -58,7 +58,6 @@ defmodule PrismaticWeb.EnterpriseLoadTest do
         })
 
         # Small delay to simulate real-world frequency
-        Process.sleep(50)
       end
 
       end_time = System.monotonic_time(:millisecond)
@@ -81,7 +80,6 @@ defmodule PrismaticWeb.EnterpriseLoadTest do
       Enum.each(views, fn view ->
         for _j <- 1..10 do
           render_hook(view, "refresh_data", %{})
-          Process.sleep(10)
         end
       end)
 
@@ -230,7 +228,6 @@ defmodule PrismaticWeb.EnterpriseLoadTest do
         response_times = [action_end - action_start | response_times]
 
         # Small delay between actions
-        Process.sleep(100)
       end
 
       end_time = System.monotonic_time(:millisecond)

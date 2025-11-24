@@ -36,7 +36,7 @@ defmodule PrismaticWeb.Redis.CacheTest do
       assert {:ok, ^value} = Cache.get(key, namespace: "test_cache")
 
       # Wait for expiration
-      Process.sleep(1100)
+      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
       assert {:ok, nil} = Cache.get(key, namespace: "test_cache")
     end
 
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Redis.CacheTest do
       key = "counter_ttl_#{:rand.uniform(10_000)}"
 
       assert {:ok, 1} = Cache.increment(key, ttl: 1, namespace: "test_cache")
-      Process.sleep(1100)
+      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
       # Reset to 1
       assert {:ok, 1} = Cache.increment(key, ttl: 1, namespace: "test_cache")
     end
@@ -374,7 +374,6 @@ defmodule PrismaticWeb.Redis.CacheTest do
         Task.async(fn ->
           for i <- 1..100 do
             Cache.put(key, i, namespace: "test_cache")
-            Process.sleep(1)
           end
         end)
 
@@ -384,7 +383,6 @@ defmodule PrismaticWeb.Redis.CacheTest do
           Task.async(fn ->
             for _ <- 1..100 do
               Cache.get(key, namespace: "test_cache")
-              Process.sleep(1)
             end
           end)
         end

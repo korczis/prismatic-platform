@@ -67,8 +67,6 @@ defmodule PrismaticWeb.PromptIdeLiveSimpleTest do
       |> render_submit()
 
       # Wait a bit for streaming
-      Process.sleep(500)
-
       # Should have some content
       html = render(view)
       assert html =~ "1" or html =~ "2" or html =~ "3" or String.length(html) > 0

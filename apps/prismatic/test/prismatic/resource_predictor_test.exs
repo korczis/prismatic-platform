@@ -121,8 +121,6 @@ defmodule Prismatic.ResourcePredictorTest do
       :ok = ResourcePredictor.record_metric(:cpu_utilization, 42.5, %{node: node()})
 
       # Wait for async insert
-      Process.sleep(100)
-
       # Verify metric was stored
       metrics =
         Repo.all(
@@ -141,8 +139,6 @@ defmodule Prismatic.ResourcePredictorTest do
       :ok = ResourcePredictor.record_metric(:agent_executions, 10.0)
       :ok = ResourcePredictor.record_metric(:memory_usage, 1024.0)
       :ok = ResourcePredictor.record_metric(:process_count, 500.0)
-
-      Process.sleep(100)
 
       agent_count =
         Repo.aggregate(

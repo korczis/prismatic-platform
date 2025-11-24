@@ -127,7 +127,7 @@ defmodule Prismatic.MCP.Tools.BlackboardTest do
       {:ok, _} = Blackboard.put(@test_frame, @test_key, @test_value, ttl: 1)
 
       # Wait for expiration
-      Process.sleep(1100)
+      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
 
       {:error, error} =
         BlackboardTools.execute_tool("blackboard.get", %{
@@ -660,7 +660,6 @@ defmodule Prismatic.MCP.Tools.BlackboardTest do
     test "query with all sort options" do
       # Test sort_by created_at
       {:ok, _} = Blackboard.put(@test_frame, "key1", %{"v" => 1})
-      Process.sleep(10)
       {:ok, _} = Blackboard.put(@test_frame, "key2", %{"v" => 2})
 
       {:ok, result} =

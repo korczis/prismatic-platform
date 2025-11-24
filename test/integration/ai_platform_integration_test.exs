@@ -83,7 +83,6 @@ defmodule Prismatic.Kernel.AiPlatformIntegrationTest do
       tasks = for _i <- 1..5 do
         Task.async(fn ->
           :ok = AiPlatform.auto_sync_systems()
-          Process.sleep(100)
           AiPlatform.get_status()
         end)
       end

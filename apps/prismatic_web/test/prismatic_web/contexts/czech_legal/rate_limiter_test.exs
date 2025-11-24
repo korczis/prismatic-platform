@@ -42,8 +42,6 @@ defmodule PrismaticWeb.Contexts.CzechLegal.RateLimiterTest do
       _result1 = RateLimiter.check_rate_limit(source, identifier)
 
       # Wait for window reset (if implemented)
-      Process.sleep(100)
-
       # Should work again
       result2 = RateLimiter.check_rate_limit(source, identifier)
 

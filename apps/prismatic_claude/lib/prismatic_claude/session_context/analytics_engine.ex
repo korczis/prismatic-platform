@@ -461,7 +461,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp compute_platform_health(_state) do
-    # TODO(PLAT-STEROID5-001): Implement real platform health calculation [priority:high]
+    # TODO(CLAUDE-6365): Implement real platform health calculation [priority:low]
     # This should aggregate data from:
     # - Active sessions (from distributed_sessions table)
     # - Quality debt (from quality_debt_metrics table)
@@ -491,7 +491,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp compute_quality_debt_analysis(_state) do
-    # TODO(PLAT-STEROID5-002): Implement quality debt analysis [priority:high]
+    # TODO(CLAUDE-7202): Implement quality debt analysis [priority:low]
     # Query quality_debt_metrics table and calculate trends
 
     analysis = %{
@@ -517,7 +517,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp compute_session_analytics(time_range, _state) do
-    # TODO(PLAT-STEROID5-003): Implement session analytics [priority:high]
+    # TODO(CLAUDE-3360): Implement session analytics [priority:low]
     # Query session_analytics table with time range filter
 
     hours = time_range_to_hours(time_range)
@@ -553,7 +553,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp compute_agent_performance(_state) do
-    # TODO(PLAT-STEROID5-004): Implement agent performance calculation [priority:high]
+    # TODO(CLAUDE-10460): Implement agent performance calculation [priority:low]
     # Query agent_analytics table
 
     performance = [
@@ -583,7 +583,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp compute_forecast(metric, horizon, _state) do
-    # TODO(PLAT-STEROID5-005): Implement ML-based forecasting [priority:medium]
+    # TODO(CLAUDE-9250): Implement ML-based forecasting [priority:low]
     # Use Predictor from STEROID 3 for ML predictions
 
     forecast = %{
@@ -602,7 +602,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp detect_platform_anomalies(_threshold, _state) do
-    # TODO(PLAT-STEROID5-006): Implement anomaly detection [priority:high]
+    # TODO(CLAUDE-7637): Implement anomaly detection [priority:low]
     # Statistical analysis + pattern detection
 
     anomalies = [
@@ -622,7 +622,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp generate_report(period, state) do
-    # TODO(PLAT-STEROID5-007): Implement comprehensive report generation [priority:high]
+    # TODO(CLAUDE-9787): Implement comprehensive report generation [priority:low]
 
     with {:ok, health} <- compute_platform_health(state),
          {:ok, debt} <- compute_quality_debt_analysis(state),
@@ -647,7 +647,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp generate_insights(health, debt, sessions, agents) do
-    # TODO(PLAT-STEROID5-008): Implement AI-powered insight generation [priority:medium]
+    # TODO(CLAUDE-4191): Implement AI-powered insight generation [priority:low]
 
     [
       "Platform health score: #{health.score}/100 (#{health.status})",
@@ -658,7 +658,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp generate_recommendations(health, debt, _sessions, _agents) do
-    # TODO(PLAT-STEROID5-009): Implement recommendation engine [priority:medium]
+    # TODO(CLAUDE-6409): Implement recommendation engine [priority:low]
 
     recommendations = []
 
@@ -680,13 +680,13 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp collect_analytics_data(_state) do
-    # TODO(PLAT-STEROID5-010): Implement periodic data collection [priority:high]
+    # TODO(CLAUDE-3528): Implement periodic data collection [priority:low]
     # Collect and persist metrics to analytics tables
     :ok
   end
 
   defp broadcast_anomalies(anomalies) do
-    # TODO(PLAT-STEROID5-011): Implement PubSub broadcasting [priority:medium]
+    # TODO(CLAUDE-6651): Implement PubSub broadcasting [priority:low]
     # Phoenix.PubSub.broadcast(PrismaticClaude.PubSub, "analytics:anomalies", {:anomalies, anomalies})
     Logger.warning("[AnalyticsEngine] Anomalies detected: #{length(anomalies)}")
   end

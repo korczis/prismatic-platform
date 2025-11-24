@@ -413,7 +413,6 @@ defmodule Prismatic.Investigations.OsintEnrichmentComprehensiveTest do
       # Fetch 3 times
       for _i <- 1..3 do
         {:ok, _result} = OsintEnrichment.enrich_with_ares(case_record.id, "12345678")
-        Process.sleep(10)
       end
 
       {:ok, status} = OsintEnrichment.get_ares_status(case_record.id)
@@ -529,9 +528,6 @@ defmodule Prismatic.Investigations.OsintEnrichmentComprehensiveTest do
       {:ok, result1} = OsintEnrichment.enrich_with_ares(case_record.id, "12345678")
       inserted_at_1 = result1.entity.inserted_at
       updated_at_1 = result1.entity.updated_at
-
-      Process.sleep(100)
-
       # Second enrichment (update)
       {:ok, result2} = OsintEnrichment.enrich_with_ares(case_record.id, "12345678")
       updated_at_2 = result2.entity.updated_at

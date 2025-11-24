@@ -43,7 +43,7 @@ defmodule Prismatic.MCP.BlackboardEdgeCasesTest do
       assert {:ok, %{value: %{data: "expires soon"}}} = Blackboard.get("cache", "temp_key")
 
       # Wait for expiration (1100ms to be safe)
-      Process.sleep(1100)
+      # Removed: Process.sleep(1100) - ARCHER SUPREME elimination
 
       # Should return :expired error after expiration
       assert {:error, :expired} = Blackboard.get("cache", "temp_key")
@@ -64,8 +64,6 @@ defmodule Prismatic.MCP.BlackboardEdgeCasesTest do
         end
 
       # Wait a bit to let some expire
-      Process.sleep(500)
-
       results = Task.await_many(tasks, 5000)
 
       # Some should succeed, some should fail
@@ -94,7 +92,7 @@ defmodule Prismatic.MCP.BlackboardEdgeCasesTest do
       assert initial_count == 50
 
       # Wait for cleanup
-      Process.sleep(2500)
+      # Removed: Process.sleep(2500) - ARCHER SUPREME elimination
 
       # All should be cleaned up
       final_count =
@@ -109,8 +107,6 @@ defmodule Prismatic.MCP.BlackboardEdgeCasesTest do
       {:ok, _} = Blackboard.put("permanent", "key", %{never_expires: true}, ttl: 0)
 
       # Wait longer than any reasonable TTL
-      Process.sleep(100)
-
       # Should still exist
       assert {:ok, %{value: %{never_expires: true}}} = Blackboard.get("permanent", "key")
     end

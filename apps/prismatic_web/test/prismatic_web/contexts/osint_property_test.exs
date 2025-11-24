@@ -136,7 +136,6 @@ defmodule PrismaticWeb.Contexts.OsintPropertyTest do
     property "updated_at is always >= created_at" do
       check all(attrs <- report_attrs_generator()) do
         {:ok, report} = Osint.create_report(attrs)
-        Process.sleep(1)
         {:ok, updated} = Osint.update_report(report, %{status: "running"})
 
         assert DateTime.compare(updated.updated_at, report.created_at) in [:gt, :eq]

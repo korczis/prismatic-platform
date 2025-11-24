@@ -527,8 +527,6 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
 
   defp get_blackboard_events(listener_id) do
     # Allow time for events to propagate
-    Process.sleep(500)
-
     case Application.get_env(:prismatic_web, :mcp_blackboard_adapter) do
       :production ->
         # Retrieve events from production Blackboard

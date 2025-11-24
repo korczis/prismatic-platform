@@ -43,8 +43,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
       )
 
       # Wait for LiveView to process event
-      Process.sleep(500)
-
       # Verify flash message appears
       html = render(view)
       assert html =~ "New investigation started"
@@ -67,8 +65,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
           "investigation_event",
           %{event: {:progress_update, investigation_id, progress, %{sources_active: 2}}}
         )
-
-        Process.sleep(100)
       end
 
       # Verify progress bar updates
@@ -92,15 +88,11 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
         %{event: {:source_started, investigation_id, "czech_ares"}}
       )
 
-      Process.sleep(100)
-
       PrismaticWeb.Endpoint.broadcast!(
         "osint:investigation:#{investigation_id}",
         "investigation_event",
         %{event: {:source_started, investigation_id, "czech_justice"}}
       )
-
-      Process.sleep(100)
 
       # Broadcast source_completed event
       PrismaticWeb.Endpoint.broadcast!(
@@ -108,8 +100,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
         "investigation_event",
         %{event: {:source_completed, investigation_id, "czech_ares", {:ok, %{}}}}
       )
-
-      Process.sleep(100)
 
       # Verify source tracking updated (event handlers executed)
       html = render(view)
@@ -131,8 +121,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
         %{event: {:source_failed, investigation_id, "czech_ares", {:error, :timeout}}}
       )
 
-      Process.sleep(100)
-
       # Verify error handling (no crash)
       html = render(view)
       assert html =~ "Investigations Dashboard"
@@ -153,8 +141,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
         %{event: {:investigation_completed, investigation_id}}
       )
 
-      Process.sleep(500)
-
       # Verify completion flash message
       html = render(view)
       assert html =~ "Investigation completed" or html =~ "Investigations Dashboard"
@@ -174,8 +160,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
         "investigation_event",
         %{event: {:investigation_stopped, investigation_id}}
       )
-
-      Process.sleep(500)
 
       # Verify stopped notification
       html = render(view)
@@ -281,8 +265,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
           "investigation_event",
           %{event: {:progress_update, investigation_id, progress, %{}}}
         )
-
-        Process.sleep(100)
       end
 
       # Verify final render
@@ -307,8 +289,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
           "investigation_event",
           %{event: {:source_started, investigation_id, source}}
         )
-
-        Process.sleep(50)
       end
 
       # Verify source tracking state updated
@@ -322,8 +302,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
         "investigation_event",
         %{event: {:source_completed, investigation_id, "czech_ares", {:ok, %{}}}}
       )
-
-      Process.sleep(100)
 
       # Verify still functional
       html = render(view)
@@ -372,8 +350,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
         %{event: {:progress_update, id2, 75, %{}}}
       )
 
-      Process.sleep(200)
-
       # Verify dashboard processed both events without error
       html = render(view)
       assert html =~ "Investigations Dashboard"
@@ -393,8 +369,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
         "investigation_event",
         %{event: {:progress_update, fake_id, 50, %{}}}
       )
-
-      Process.sleep(200)
 
       # Verify no crash
       html = render(view)
@@ -418,8 +392,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
         %{event: {:investigation_completed, investigation_id}}
       )
 
-      Process.sleep(500)
-
       # Verify flash message rendered
       html = render(view)
 
@@ -442,8 +414,6 @@ defmodule PrismaticWeb.InvestigationsDashboardRealtimeTest do
         "investigation_event",
         %{event: :invalid_format}
       )
-
-      Process.sleep(200)
 
       # Verify dashboard still functional
       html = render(view)

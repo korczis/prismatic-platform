@@ -61,8 +61,6 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       {:ok, session_id} = Orchestrator.launch_society(plan)
 
       # Wait for orchestration to start
-      Process.sleep(200)
-
       {:ok, status} = Orchestrator.get_status(session_id)
 
       # Should have limited active runs based on max_concurrent_runs
@@ -78,8 +76,6 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       )
 
       {:ok, session_id} = Orchestrator.launch_society(plan)
-      Process.sleep(200)
-
       {:ok, status} = Orchestrator.get_status(session_id)
 
       # Should have a run queue for excess runs
@@ -101,7 +97,6 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       {:ok, session_id} = Orchestrator.launch_society(plan)
 
       # Initial state - 1 active run
-      Process.sleep(100)
       {:ok, initial_status} = Orchestrator.get_status(session_id)
       initial_active = length(initial_status["active_runs"] || [])
 
@@ -226,8 +221,6 @@ defmodule PrismaticClaude.Societies.OrchestratorTest do
       plan = build_valid_plan(max_concurrent_runs: 0)
 
       {:ok, session_id} = Orchestrator.launch_society(plan)
-      Process.sleep(100)
-
       {:ok, status} = Orchestrator.get_status(session_id)
 
       # Should handle gracefully (either use default or no active runs)

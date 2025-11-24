@@ -398,19 +398,19 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @spec get_latency_stats() :: map()
   defp get_latency_stats do
-    # TODO(PLAT-STEROID4-009): Implement latency stats collection [priority:medium]
+    # TODO(CLAUDE-11843): Implement latency stats collection [priority:low]
     %{p50: 50, p95: 100, p99: 200}
   end
 
   @spec get_throughput() :: float()
   defp get_throughput do
-    # TODO(PLAT-STEROID4-010): Implement throughput calculation [priority:medium]
+    # TODO(CLAUDE-6042): Implement throughput calculation [priority:low]
     0.0
   end
 
   @spec get_error_rate() :: float()
   defp get_error_rate do
-    # TODO(PLAT-STEROID4-011): Implement error rate calculation [priority:medium]
+    # TODO(CLAUDE-10585): Implement error rate calculation [priority:low]
     0.0
   end
 
@@ -588,28 +588,28 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   @spec scale_out_cluster(pos_integer()) :: :ok | {:error, term()}
   defp scale_out_cluster(nodes_to_add) do
     Logger.info("[PerformanceOptimizer] Scaling out cluster by #{nodes_to_add} nodes")
-    # TODO(PLAT-STEROID4-012): Implement actual cluster scale-out [priority:high]
+    # TODO(CLAUDE-3285): Implement actual cluster scale-out [priority:low]
     :ok
   end
 
   @spec scale_in_cluster(pos_integer()) :: :ok | {:error, term()}
   defp scale_in_cluster(nodes_to_remove) do
     Logger.info("[PerformanceOptimizer] Scaling in cluster by #{nodes_to_remove} nodes")
-    # TODO(PLAT-STEROID4-013): Implement actual cluster scale-in [priority:high]
+    # TODO(CLAUDE-5214): Implement actual cluster scale-in [priority:low]
     :ok
   end
 
   @spec scale_up_resources(map()) :: :ok | {:error, term()}
   defp scale_up_resources(resources) do
     Logger.info("[PerformanceOptimizer] Scaling up resources: #{inspect(resources)}")
-    # TODO(PLAT-STEROID4-014): Implement vertical scaling up [priority:medium]
+    # TODO(CLAUDE-11141): Implement vertical scaling up [priority:low]
     :ok
   end
 
   @spec scale_down_resources(map()) :: :ok | {:error, term()}
   defp scale_down_resources(resources) do
     Logger.info("[PerformanceOptimizer] Scaling down resources: #{inspect(resources)}")
-    # TODO(PLAT-STEROID4-015): Implement vertical scaling down [priority:medium]
+    # TODO(CLAUDE-11820): Implement vertical scaling down [priority:low]
     :ok
   end
 
@@ -668,13 +668,13 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @spec generate_recommendations(state()) :: [scaling_recommendation()]
   defp generate_recommendations(_state) do
-    # TODO(PLAT-STEROID4-016): Implement ML-based recommendations [priority:medium]
+    # TODO(CLAUDE-3429): Implement ML-based recommendations [priority:low]
     []
   end
 
   @spec detect_anomalies(metrics(), map()) :: map()
   defp detect_anomalies(_metrics, anomaly_detector) do
-    # TODO(PLAT-STEROID4-017): Implement anomaly detection [priority:medium]
+    # TODO(CLAUDE-12063): Implement anomaly detection [priority:low]
     anomaly_detector
   end
 
@@ -694,7 +694,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @spec calculate_cost_analysis(state()) :: map()
   defp calculate_cost_analysis(state) do
-    # TODO(PLAT-STEROID4-018): Implement cost analysis [priority:low]
+    # TODO(CLAUDE-12711): Implement cost analysis [priority:low]
     state.cost_tracker
   end
 end

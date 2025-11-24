@@ -186,8 +186,6 @@ defmodule PrismaticBlackboard.IntegrationTest do
       :ok = PrismaticBlackboard.breathe(pid)
 
       # Wait for breathing cycle to complete
-      Process.sleep(100)
-
       # Check that breathing cycle completed
       stats_after = PrismaticBlackboard.memory_stats(pid)
       assert stats_after.breathing_cycles_completed > stats_initial.breathing_cycles_completed
@@ -481,7 +479,6 @@ defmodule PrismaticBlackboard.IntegrationTest do
       # Check health throughout
       health_checks =
         for _ <- 1..5 do
-          Process.sleep(10)
           PrismaticBlackboard.health(pid)
         end
 

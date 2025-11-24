@@ -644,9 +644,6 @@ defmodule Prismatic.ApplicationRegistryTest do
       # Simulate concurrent unregister
       Task.async(fn -> ApplicationRegistry.unregister(:test_app) end)
       Task.async(fn -> ApplicationRegistry.unregister(:test_app) end)
-
-      Process.sleep(10)
-
       # Should not crash
       refute ApplicationRegistry.registered?(:test_app)
     end

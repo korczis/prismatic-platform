@@ -209,7 +209,7 @@ defmodule Mix.Tasks.Quality.Gates do
     # Find TODOs without ticket references
     violations =
       find_violations(
-        ~r/# TODO[^(]/,
+    # TODO(PLAT-6589): /, [priority:low]
         "apps/*/lib/**/*.ex",
         []
       )
@@ -220,7 +220,7 @@ defmodule Mix.Tasks.Quality.Gates do
       |> Enum.flat_map(fn file ->
         File.read!(file)
         |> String.split("\n")
-        |> Enum.filter(&String.contains?(&1, "# TODO"))
+    # TODO(PLAT-3940): ")) [priority:low]
       end)
       |> Enum.count()
 

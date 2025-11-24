@@ -487,8 +487,6 @@ defmodule Prismatic.Agents.EliminatorTest do
       task = Task.async(fn -> Eliminator.execute_audit(agent, input) end)
 
       # Brief delay to let execution start
-      Process.sleep(10)
-
       # Agent should be busy during execution
       assert {:ok, status} = Eliminator.get_status(agent)
       # Note: Due to fast execution, might be :idle by time we check
@@ -531,8 +529,6 @@ defmodule Prismatic.Agents.EliminatorTest do
       {:ok, agent} = Eliminator.start_link(agent_id: "eliminator-uptime-test")
 
       # Brief delay
-      Process.sleep(50)
-
       assert {:ok, health} = Eliminator.health_check(agent)
       assert health.uptime_seconds >= 0
       assert is_integer(health.uptime_seconds)

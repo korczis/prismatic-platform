@@ -461,19 +461,19 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
   @spec write_to_quorum(partition_config(), String.t(), term()) :: :ok | {:error, term()}
   defp write_to_quorum(_partition_config, _key, _value) do
-    # TODO(PLAT-STEROID4-019): Implement quorum write [priority:high]
+    # TODO(CLAUDE-7192): Implement quorum write [priority:low]
     :ok
   end
 
   @spec write_to_primary(partition_config(), String.t(), term()) :: :ok | {:error, term()}
   defp write_to_primary(_partition_config, _key, _value) do
-    # TODO(PLAT-STEROID4-020): Implement primary write with async replication [priority:high]
+    # TODO(CLAUDE-10528): Implement primary write with async replication [priority:low]
     :ok
   end
 
   @spec write_with_vector_clock(partition_config(), String.t(), term()) :: :ok | {:error, term()}
   defp write_with_vector_clock(_partition_config, _key, _value) do
-    # TODO(PLAT-STEROID4-021): Implement vector clock write [priority:medium]
+    # TODO(CLAUDE-7647): Implement vector clock write [priority:low]
     :ok
   end
 
@@ -497,37 +497,37 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
   @spec read_from_quorum(partition_config(), String.t()) :: {:ok, term()} | {:error, term()}
   defp read_from_quorum(_partition_config, _key) do
-    # TODO(PLAT-STEROID4-022): Implement quorum read [priority:high]
+    # TODO(CLAUDE-7603): Implement quorum read [priority:low]
     {:error, :not_found}
   end
 
   @spec read_from_any(partition_config(), String.t()) :: {:ok, term()} | {:error, term()}
   defp read_from_any(_partition_config, _key) do
-    # TODO(PLAT-STEROID4-023): Implement any-replica read [priority:high]
+    # TODO(CLAUDE-8501): Implement any-replica read [priority:low]
     {:error, :not_found}
   end
 
   @spec read_with_vector_clock(partition_config(), String.t()) :: {:ok, term()} | {:error, term()}
   defp read_with_vector_clock(_partition_config, _key) do
-    # TODO(PLAT-STEROID4-024): Implement vector clock read [priority:medium]
+    # TODO(CLAUDE-3618): Implement vector clock read [priority:low]
     {:error, :not_found}
   end
 
   @spec delete_from_partition(partition_config(), String.t()) :: :ok | {:error, term()}
   defp delete_from_partition(_partition_config, _key) do
-    # TODO(PLAT-STEROID4-025): Implement deletion with tombstones [priority:medium]
+    # TODO(CLAUDE-6129): Implement deletion with tombstones [priority:low]
     :ok
   end
 
   @spec perform_replication(partition_key(), String.t()) :: :ok | {:error, term()}
   defp perform_replication(_partition_key, _region) do
-    # TODO(PLAT-STEROID4-026): Implement cross-region replication [priority:high]
+    # TODO(CLAUDE-7583): Implement cross-region replication [priority:low]
     :ok
   end
 
   @spec perform_partition_sync(partition_key(), partition_key()) :: :ok | {:error, term()}
   defp perform_partition_sync(_source, _target) do
-    # TODO(PLAT-STEROID4-027): Implement delta sync between partitions [priority:high]
+    # TODO(CLAUDE-6438): Implement delta sync between partitions [priority:low]
     :ok
   end
 
@@ -548,7 +548,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   defp perform_conflict_resolution(partition_config) do
     Logger.info("[DistributedData] Resolving conflicts for partition #{partition_config.partition_key}")
 
-    # TODO(PLAT-STEROID4-028): Implement conflict resolution strategies [priority:high]
+    # TODO(CLAUDE-10656): Implement conflict resolution strategies [priority:low]
     :ok
   end
 

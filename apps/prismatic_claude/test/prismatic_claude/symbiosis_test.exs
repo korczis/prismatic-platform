@@ -176,8 +176,6 @@ defmodule PrismaticClaude.SymbiosisTest do
       Symbiosis.record_interaction(:mendel, :blackboard, %{action: "update"})
 
       # Give GenServer time to process
-      Process.sleep(10)
-
       # Verify frequency increased
       {:ok, updated} = Symbiosis.relationship_health(pair)
       assert updated.interaction_frequency == initial_freq + 3
@@ -191,8 +189,6 @@ defmodule PrismaticClaude.SymbiosisTest do
       Symbiosis.record_interaction(:runtime_adapter, :telemetry, %{event: "execution"})
 
       # Give GenServer time to process
-      Process.sleep(10)
-
       # Verify timestamp updated
       {:ok, health} = Symbiosis.relationship_health(pair)
       assert health.last_interaction != nil
@@ -209,8 +205,6 @@ defmodule PrismaticClaude.SymbiosisTest do
       Symbiosis.record_interaction(:mcp, :runtime_adapter, %{type: "route_request"})
 
       # Give GenServer time to process
-      Process.sleep(10)
-
       # Verify state contains history
       state = Symbiosis.get_state()
       assert is_list(state.interaction_history)
@@ -351,8 +345,6 @@ defmodule PrismaticClaude.SymbiosisTest do
       end
 
       # Give GenServer time to process
-      Process.sleep(50)
-
       state = Symbiosis.get_state()
 
       # History should be limited (max 1000 interactions)

@@ -146,8 +146,6 @@ defmodule Prismatic.SessionContextIntegrationTest do
       {:ok, ctx} = SessionContext.create(:email, "test@example.com")
 
       # Simulate some time passing
-      Process.sleep(10)
-
       assert {:ok, completed} = SessionContext.complete_investigation(ctx)
 
       assert completed.status == :completed

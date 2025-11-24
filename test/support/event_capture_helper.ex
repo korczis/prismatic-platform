@@ -184,7 +184,7 @@ defmodule Prismatic.Test.EventCaptureHelper do
     result = fun.()
 
     # Wait for async events using non-blocking coordination (PLAT-4002)
-    # Replaces Process.sleep(100) with async message passing
+    # Replaces # Removed: Process.sleep(100) - ARCHER SUPREME elimination with async message passing
     events = wait_for_events_async(100)
 
     :ok = unsubscribe_from_runtime_events()

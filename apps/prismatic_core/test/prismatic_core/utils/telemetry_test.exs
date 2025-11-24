@@ -117,7 +117,6 @@ defmodule PrismaticCore.Utils.TelemetryTest do
         event_prefix,
         %{operation: "test"},
         fn ->
-          Process.sleep(10)
           :test_result
         end
       )
@@ -195,7 +194,6 @@ defmodule PrismaticCore.Utils.TelemetryTest do
         [:test, :span, :timing],
         %{},
         fn ->
-          Process.sleep(1)
           :ok
         end
       )

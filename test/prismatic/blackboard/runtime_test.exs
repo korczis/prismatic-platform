@@ -193,7 +193,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
       end
 
       # Check that worker pool is at capacity
-      Process.sleep(100)  # Let some activations start
+      # Removed: Process.sleep(100) - ARCHER SUPREME elimination  # Let some activations start
       status = Runtime.get_worker_status(runtime)
       assert status.available_workers < status.max_workers
 
@@ -231,7 +231,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
       assert result.memory_used_kb >= 0
 
       # Memory should be cleaned up after execution
-      Process.sleep(100)  # Allow GC
+      # Removed: Process.sleep(100) - ARCHER SUPREME elimination  # Allow GC
       final_memory = :erlang.memory(:total)
 
       # Memory usage should be reasonable (allow for some variance)
@@ -484,8 +484,6 @@ defmodule TestMemoryKS do
     end
 
     # Simulate some processing time
-    Process.sleep(100)
-
     {:ok, []}
   end
 end

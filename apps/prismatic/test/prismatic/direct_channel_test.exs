@@ -290,8 +290,6 @@ defmodule Prismatic.DirectChannelTest do
       end
 
       # Give time for delivery
-      Process.sleep(10)
-
       # Verify all chunks delivered (would need agent cooperation in real test)
       {:ok, stats} = DirectChannel.channel_stats(channel_id)
       assert stats.chunks_sent == chunk_count

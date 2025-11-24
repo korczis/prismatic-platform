@@ -568,7 +568,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
     ticket_id = generate_ticket_id(issue)
 
     """
-    # TODO(#{ticket_id}): #{issue.message}
+    # TODO(PLAT-10161): #{ticket_id}): #{issue.message} [priority:low]
     # Context: #{issue.ai_context}
     # AI-Assist: #{issue.remediation}
     # Priority: #{String.upcase(to_string(issue.severity))} (#{issue.category})

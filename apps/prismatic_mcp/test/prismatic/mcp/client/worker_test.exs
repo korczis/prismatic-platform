@@ -155,8 +155,6 @@ defmodule Prismatic.MCP.Client.WorkerTest do
       end
 
       # Give circuit breaker a moment to process
-      Process.sleep(50)
-
       # Circuit should now be blown (open)
       assert :fuse.ask(fuse, :sync) == :blown
     end
@@ -168,8 +166,6 @@ defmodule Prismatic.MCP.Client.WorkerTest do
       end
 
       # Give circuit breaker a moment to process
-      Process.sleep(50)
-
       # Verify circuit is blown
       assert :fuse.ask(fuse, :sync) == :blown
 
@@ -252,8 +248,6 @@ defmodule Prismatic.MCP.Client.WorkerTest do
         Worker.request(worker, :get, "http://invalid-domain-12345.com", %{}, timeout: 100)
       end
 
-      Process.sleep(50)
-
       # Make one more request to trigger the open telemetry event
       Worker.request(worker, :get, "http://any-url.com", %{})
 
@@ -287,8 +281,6 @@ defmodule Prismatic.MCP.Client.WorkerTest do
       for _ <- 1..6 do
         Worker.request(worker1, :get, "http://invalid-domain-12345.com", %{}, timeout: 100)
       end
-
-      Process.sleep(50)
 
       # Worker1 circuit should be blown
       assert :fuse.ask(state1.fuse, :sync) == :blown

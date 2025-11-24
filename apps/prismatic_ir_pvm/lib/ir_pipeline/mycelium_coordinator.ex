@@ -48,7 +48,7 @@ defmodule IRPipeline.MyceliumCoordinator do
 
   require Logger
 
-  # TODO(MYCELIUM-INTEGRATION): Implement missing mycelium modules for production
+    # TODO(PLAT-9487): Implement missing mycelium modules for production [priority:low]
   # alias Prismatic.Mycelium.AgentSociety
   # alias Prismatic.Mycelium.MCPBridge
   # alias Prismatic.Mycelium.ResourceOptimizer
@@ -90,7 +90,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    # TODO(MYCELIUM-INTEGRATION): Implement Signals.emit
+    # TODO(PLAT-3092): Implement Signals.emit [priority:low]
     # case Signals.emit(:investigation_init, :normal, metadata) do
     case :ok do
       :ok ->
@@ -135,7 +135,7 @@ defmodule IRPipeline.MyceliumCoordinator do
     # Request agents from AgentSociety
     allocations =
       Enum.reduce(agent_requirements, %{}, fn req, acc ->
-        # TODO(MYCELIUM-INTEGRATION): Implement AgentSociety.claim_agent
+    # TODO(PLAT-5303): Implement AgentSociety.claim_agent [priority:low]
         # For now, return stub data - in future this will call AgentSociety.claim_agent(req)
         # Note: Stub always returns {:ok, ...}, error cases will be handled in production
         {:ok, agent_data} = {:ok, %{agent_id: "stub_agent_#{req.operation_id}", agent_data: %{}}}
@@ -196,7 +196,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    # TODO(MYCELIUM-INTEGRATION): Implement Signals.emit for investigation_complete
+    # TODO(PLAT-3092): Implement Signals.emit [priority:low] for investigation_complete
     # Signals.emit(:investigation_complete, :normal, metadata)
 
     # Release all agents claimed by this investigation
@@ -217,7 +217,7 @@ defmodule IRPipeline.MyceliumCoordinator do
   """
   @spec get_resource_allocation(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_resource_allocation(_coordination_id) do
-    # TODO(MYCELIUM-INTEGRATION): Implement ResourceOptimizer.get_investigation_resources
+    # TODO(PLAT-11426): Implement ResourceOptimizer.get_investigation_resources [priority:medium]
     case {:error, :not_implemented} do
       {:ok, resources} -> {:ok, resources}
       _ -> {:error, :not_found}
@@ -272,7 +272,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    # TODO(MYCELIUM-INTEGRATION): Implement Signals.emit for agent_required
+    # TODO(PLAT-3092): Implement Signals.emit [priority:low] for agent_required
     # Signals.emit(:agent_required, :normal, metadata)
   end
 
@@ -286,7 +286,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.utc_now()
     }
 
-    # TODO(MYCELIUM-INTEGRATION): Implement Signals.emit for data_discovered
+    # TODO(PLAT-3092): Implement Signals.emit [priority:low] for data_discovered
     # Signals.emit(:data_discovered, :normal, metadata)
   end
 

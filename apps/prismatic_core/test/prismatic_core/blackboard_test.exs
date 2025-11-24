@@ -444,16 +444,12 @@ defmodule Prismatic.BlackboardTest do
   describe "handle_cast/2 - GenServer callbacks" do
     test "handle_cast with unknown request doesn't crash", %{pid: pid} do
       GenServer.cast(pid, :unknown_cast)
-      Process.sleep(10)
-
       # Verify process still alive
       assert Process.alive?(pid)
     end
 
     test "handle_cast with custom request is handled gracefully", %{pid: pid} do
       GenServer.cast(pid, {:custom, :cast})
-      Process.sleep(10)
-
       assert Process.alive?(pid)
     end
   end
@@ -461,15 +457,11 @@ defmodule Prismatic.BlackboardTest do
   describe "handle_info/2 - GenServer callbacks" do
     test "handle_info with unknown message doesn't crash", %{pid: pid} do
       send(pid, :unknown_info)
-      Process.sleep(10)
-
       assert Process.alive?(pid)
     end
 
     test "handle_info with custom message is handled gracefully", %{pid: pid} do
       send(pid, {:custom, :info})
-      Process.sleep(10)
-
       assert Process.alive?(pid)
     end
   end

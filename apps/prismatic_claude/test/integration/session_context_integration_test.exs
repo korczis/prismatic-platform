@@ -110,7 +110,7 @@ defmodule PrismaticClaude.Integration.SessionContextIntegrationTest do
       assert is_binary(replay_id)
 
       # Wait for replay to complete
-      Process.sleep(1000)
+      # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
 
       # Verify replay state
       {:ok, state} = ReplayEngine.get_replay_state(replay_id)

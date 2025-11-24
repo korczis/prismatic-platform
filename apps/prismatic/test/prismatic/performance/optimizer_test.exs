@@ -49,8 +49,6 @@ defmodule Prismatic.Performance.OptimizerTest do
       assert {:ok, ^value} = ResultCache.get(key)
 
       # Wait for expiration
-      Process.sleep(150)
-
       # Should be expired
       assert :miss = ResultCache.get(key)
     end

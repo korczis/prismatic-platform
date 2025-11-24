@@ -86,8 +86,6 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
       assert has_element?(view, "[data-test='user-message']")
 
       # Wait for response (demo provider should respond quickly)
-      Process.sleep(100)
-
       # Should have assistant response (implementation dependent)
       # For demo provider, this would be a mock response
 
@@ -141,7 +139,6 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
         |> render_submit()
 
         # Brief pause between messages
-        Process.sleep(50)
       end)
 
       # All messages should be visible
@@ -265,7 +262,6 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
         |> render_submit()
 
         # Allow time for memory processing
-        Process.sleep(100)
       end)
 
       # Switch to memory panel
@@ -310,7 +306,6 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
 
         # Memory statistics should update
         # Allow time for consolidation
-        Process.sleep(500)
       end
     end
 
@@ -576,7 +571,6 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
                 |> render_submit()
 
                 # Brief pause between messages
-                Process.sleep(50)
               end
 
               # Switch between panels
@@ -641,7 +635,6 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
 
         # Occasional brief pause to prevent overwhelming
         if rem(i, 10) == 0 do
-          Process.sleep(10)
         end
       end
 

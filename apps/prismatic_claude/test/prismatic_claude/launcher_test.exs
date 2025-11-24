@@ -43,8 +43,6 @@ defmodule PrismaticClaude.LauncherTest do
       {:ok, run_id} = Launcher.start_run(config)
 
       # Wait a moment for async task to start
-      Process.sleep(50)
-
       assert [{^run_id, metadata}] = :ets.lookup(:launcher_runs, run_id)
       assert metadata.run_id == run_id
       assert metadata.status in [:running, :completed]
@@ -83,8 +81,6 @@ defmodule PrismaticClaude.LauncherTest do
       {:ok, run_id} = Launcher.start_run(%{agent_id: "test-agent"})
 
       # Wait for completion
-      Process.sleep(200)
-
       # Verify run exists and is completed
       case Launcher.get_run_status(run_id) do
         {:ok, status} ->
@@ -131,9 +127,6 @@ defmodule PrismaticClaude.LauncherTest do
     test "returns only active runs" do
       {:ok, run1} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, run2} = Launcher.start_run(%{agent_id: "agent-2"})
-
-      Process.sleep(50)
-
       active = Launcher.list_active_runs()
 
       # Some or all may have completed quickly, but all should be tracked
@@ -144,8 +137,6 @@ defmodule PrismaticClaude.LauncherTest do
       {:ok, run1} = Launcher.start_run(%{agent_id: "agent-1"})
 
       # Wait for completion
-      Process.sleep(150)
-
       active = Launcher.list_active_runs()
 
       # Should not include completed run
@@ -163,8 +154,6 @@ defmodule PrismaticClaude.LauncherTest do
       {:ok, run2} = Launcher.start_run(%{agent_id: "agent-2"})
 
       # Wait for some to complete
-      Process.sleep(150)
-
       all_runs = Launcher.list_all_runs()
 
       assert length(all_runs) == 2
@@ -180,8 +169,6 @@ defmodule PrismaticClaude.LauncherTest do
       {:ok, run2} = Launcher.start_run(%{agent_id: "agent-2"})
 
       # Wait for completion
-      Process.sleep(150)
-
       completed = Launcher.list_runs_by_status(:completed)
 
       assert length(completed) == 2
@@ -190,9 +177,6 @@ defmodule PrismaticClaude.LauncherTest do
 
     test "returns empty list when no matches" do
       {:ok, _run1} = Launcher.start_run(%{agent_id: "agent-1"})
-
-      Process.sleep(150)
-
       failed = Launcher.list_runs_by_status(:failed)
 
       assert [] = failed
@@ -220,9 +204,6 @@ defmodule PrismaticClaude.LauncherTest do
       {:ok, run1} = Launcher.start_run(%{agent_id: "agent-1"})
       {:ok, run2} = Launcher.start_run(%{agent_id: "agent-2"})
       {:ok, run3} = Launcher.start_run(%{agent_id: "agent-1"})
-
-      Process.sleep(150)
-
       agent1_runs = Launcher.list_runs_by_agent("agent-1")
 
       assert length(agent1_runs) == 2
@@ -242,9 +223,6 @@ defmodule PrismaticClaude.LauncherTest do
 
     test "works with string key agent_id" do
       {:ok, run1} = Launcher.start_run(%{"agent_id" => "agent-string"})
-
-      Process.sleep(150)
-
       agent_runs = Launcher.list_runs_by_agent("agent-string")
 
       assert length(agent_runs) == 1
@@ -268,8 +246,6 @@ defmodule PrismaticClaude.LauncherTest do
       {:ok, run3} = Launcher.start_run(%{agent_id: "agent-1"})
 
       # Wait for completion
-      Process.sleep(150)
-
       stats = Launcher.get_run_statistics()
 
       assert stats.total_runs == 3
@@ -286,14 +262,12 @@ defmodule PrismaticClaude.LauncherTest do
       # Try to cancel one run
       case Launcher.cancel_run(run2) do
         :ok ->
-          Process.sleep(100)
           stats = Launcher.get_run_statistics()
           assert stats.total_runs == 2
           assert stats.success_rate == 0.5
 
         {:error, :already_completed} ->
           # Both completed - success rate is 1.0
-          Process.sleep(100)
           stats = Launcher.get_run_statistics()
           assert stats.total_runs == 2
           assert stats.success_rate == 1.0
@@ -307,8 +281,6 @@ defmodule PrismaticClaude.LauncherTest do
 
       # Try to cancel one run
       cancel_result = Launcher.cancel_run(run3)
-      Process.sleep(150)
-
       stats = Launcher.get_run_statistics()
 
       case cancel_result do
@@ -330,8 +302,6 @@ defmodule PrismaticClaude.LauncherTest do
       {:ok, run_id} = Launcher.start_run(%{agent_id: "test-agent"})
 
       # Wait for completion
-      Process.sleep(150)
-
       {:ok, status} = Launcher.get_run_status(run_id)
 
       assert status.status == :completed
@@ -347,8 +317,6 @@ defmodule PrismaticClaude.LauncherTest do
         end
 
       # Wait for all to complete
-      Process.sleep(200)
-
       stats = Launcher.get_run_statistics()
 
       assert stats.total_runs == 5
@@ -384,8 +352,6 @@ defmodule PrismaticClaude.LauncherTest do
       assert metadata.agent_id == "telemetry-test"
 
       # Wait for completion
-      Process.sleep(150)
-
       # Should receive completed event
       assert_receive {:telemetry_event, [:prismatic_claude, :launcher, :run_completed],
                       measurements, metadata},

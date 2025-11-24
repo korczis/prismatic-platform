@@ -92,8 +92,6 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiterTest do
       RateLimiter.handle_rate_limit_hit(__MODULE__)
 
       # Give the async cast time to process
-      Process.sleep(10)
-
       {:ok, stats_after} = RateLimiter.get_stats(__MODULE__)
 
       # Rate should be reduced by 20%

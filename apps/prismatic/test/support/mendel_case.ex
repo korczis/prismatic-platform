@@ -211,12 +211,10 @@ defmodule Prismatic.MendelCase do
           if state_matches?(state, expected_state) do
             {:ok, state}
           else
-            Process.sleep(10)
             loop.(loop)
           end
         rescue
           _ ->
-            Process.sleep(10)
             loop.(loop)
         end
       end

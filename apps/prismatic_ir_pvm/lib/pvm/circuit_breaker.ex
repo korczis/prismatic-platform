@@ -207,6 +207,21 @@ defmodule PVM.CircuitBreaker do
     GenServer.cast(breaker, {:health_check, health_check_fun})
   end
 
+  @doc """
+  Stops the circuit breaker gracefully.
+
+  Terminates the circuit breaker process, which will stop
+  health checking and cleanup timers.
+
+  ## Examples
+
+      :ok = CircuitBreaker.stop(breaker)
+  """
+  @spec stop(GenServer.server()) :: :ok
+  def stop(breaker) do
+    GenServer.stop(breaker, :normal, 5000)
+  end
+
   # GenServer implementation
 
   @impl true

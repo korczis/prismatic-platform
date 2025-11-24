@@ -81,7 +81,6 @@ defmodule PrismaticWeb.CatchLiveAccessibilityTest do
       click_demo_button(view)
 
       # Wait a moment for state update
-      Process.sleep(50)
       html = render(view)
 
       # Running state should have different label
@@ -116,8 +115,6 @@ defmodule PrismaticWeb.CatchLiveAccessibilityTest do
       |> render_submit(%{message: "Test message"})
 
       # Wait for message to appear
-      Process.sleep(100)
-
       # Messages should have article role
       assert has_element?(view, "[role=article]")
     end
@@ -130,7 +127,6 @@ defmodule PrismaticWeb.CatchLiveAccessibilityTest do
       |> element("form[phx-submit=send_message]")
       |> render_submit(%{message: "Accessibility test"})
 
-      Process.sleep(100)
       html = render(view)
 
       # Should have Czech labels for message types
@@ -216,8 +212,6 @@ defmodule PrismaticWeb.CatchLiveAccessibilityTest do
       view
       |> element("form[phx-submit=send_message]")
       |> render_submit(%{message: "Test"})
-
-      Process.sleep(100)
 
       # Should have time element with datetime attribute
       assert has_element?(view, "time[datetime]")
@@ -500,8 +494,6 @@ defmodule PrismaticWeb.CatchLiveAccessibilityTest do
       assert html =~ "role=" or html =~ "aria-"
 
       # 5. Wait for response
-      Process.sleep(100)
-
       # 6. Check message appears with proper markup
       assert has_element?(view, "[role=article]")
 

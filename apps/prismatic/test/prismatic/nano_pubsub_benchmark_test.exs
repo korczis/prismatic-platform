@@ -58,8 +58,6 @@ defmodule Prismatic.NanoPubSubBenchmarkTest do
           )
 
           # Simulate processing time (includes network serialization overhead)
-          Process.sleep(50)
-
           end_time = System.monotonic_time(:microsecond)
           end_time - start_time
         end
@@ -155,7 +153,6 @@ defmodule Prismatic.NanoPubSubBenchmarkTest do
         for _i <- 1..50 do
           start_time = System.monotonic_time(:microsecond)
           Phoenix.PubSub.broadcast(Prismatic.PubSub, "agent:#{@agent_to}", {:test})
-          Process.sleep(50)
           end_time = System.monotonic_time(:microsecond)
           end_time - start_time
         end
@@ -262,8 +259,6 @@ defmodule Prismatic.NanoPubSubBenchmarkTest do
       NanoPubSub.send_direct(@agent_from, :priority_test_receiver, %{order: 1}, :critical)
 
       # Allow priority queue processing
-      Process.sleep(100)
-
       # Messages should be processed in priority order (critical first)
       # Note: This is a basic test - full priority queue testing would need more sophisticated setup
 

@@ -184,7 +184,7 @@ defmodule Chaos.QualityGatesResilienceTest do
       File.write!(test_file, """
       defmodule Patterns do
         def string_to_atom, do: String.to_atom("test")
-        def process_sleep, do: Process.sleep(1000)
+        def process_sleep, do: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
         def decimal_guard(x) when Decimal.positive?(x), do: x
       end
       """)
@@ -412,7 +412,7 @@ defmodule Chaos.QualityGatesResilienceTest do
         content = """
         defmodule Stress#{i} do
           def atom_violation, do: String.to_atom("bad1")
-          def sleep_violation, do: Process.sleep(1000)
+          def sleep_violation, do: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination
           def guard_violation(x) when Decimal.gt?(x, 0), do: x
         end
         """
