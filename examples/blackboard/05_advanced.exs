@@ -35,9 +35,7 @@ Blackboard.clear()
 Blackboard.set_control_strategy(:fifo)
 
 Blackboard.post_frame(%{id: "first", type: :task, content: %{order: 1}})
-Process.sleep(10)
 Blackboard.post_frame(%{id: "second", type: :task, content: %{order: 2}})
-Process.sleep(10)
 Blackboard.post_frame(%{id: "third", type: :task, content: %{order: 3}})
 
 next_frame = Blackboard.get_next_frame()
@@ -78,8 +76,6 @@ Blackboard.post_frame(%{
 Blackboard.update_frame("evolving_hypothesis", %{
   content: %{description: "Refined hypothesis", confidence: 0.7, version: 2}
 })
-
-Process.sleep(10)
 
 Blackboard.update_frame("evolving_hypothesis", %{
   content: %{description: "Final hypothesis", confidence: 0.95, version: 3}

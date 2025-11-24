@@ -19,7 +19,6 @@ IO.puts("✓ Blackboard started")
 defmodule SearchAgent do
   def execute(query) do
     IO.puts("  🔍 SearchAgent: Analyzing query '#{query}'")
-    Process.sleep(100)
 
     Prismatic.Blackboard.post_frame(%{
       id: "search_analysis_#{:rand.uniform(1000)}",
@@ -54,7 +53,6 @@ end
 defmodule PlanningAgent do
   def execute(hypothesis) do
     IO.puts("  📋 PlanningAgent: Creating plan for #{hypothesis.content.intent}")
-    Process.sleep(150)
 
     steps = case hypothesis.content.intent do
       :find_restaurant ->
@@ -85,7 +83,6 @@ defmodule ExecutionAgent do
     IO.puts("  ⚙️  ExecutionAgent: Executing plan with #{length(plan.content.steps)} steps")
 
     results = Enum.map(plan.content.steps, fn step ->
-      Process.sleep(50)
       IO.puts("     → #{step}")
       %{step: step, status: :completed, duration_ms: 50}
     end)
@@ -159,7 +156,6 @@ IO.puts("✓ Registered 3 agents")
 IO.puts("\n2. Starting monitoring agent...")
 parent = self()
 MonitorAgent.start_monitoring(parent)
-Process.sleep(50)
 
 # 3. Execute workflow
 IO.puts("\n3. Starting workflow: User query -> Analysis -> Plan -> Execute\n")
@@ -169,7 +165,6 @@ IO.puts("📝 User query: '#{query}'\n")
 
 # Search agent analyzes query
 SearchAgent.execute(query)
-Process.sleep(200)
 
 # Get the hypothesis
 hypotheses = Blackboard.get_frames_by_type(:hypothesis)
@@ -182,7 +177,6 @@ if hypothesis do
 
   # Planning agent creates plan
   PlanningAgent.execute(hypothesis)
-  Process.sleep(200)
 
   # Get the plan
   plans = Blackboard.get_frames_by_type(:plan)

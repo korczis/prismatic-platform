@@ -122,6 +122,14 @@ defmodule Prismatic.Umbrella.MixProject do
       # Mocking for tests
       {:mock, "~> 0.3.8", only: :test},
 
+      # ✨ NEW: Real backend integration testing (ARCHER SUPREME)
+      # Docker containers for real backends
+      {:testcontainers, "~> 1.8", only: :test},
+      # Temporary files
+      {:briefly, "~> 0.4", only: :test},
+      # Realistic test data
+      {:faker, "~> 0.17", only: :test},
+
       # Security audit
       {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false},

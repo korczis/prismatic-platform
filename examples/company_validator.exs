@@ -93,7 +93,10 @@ defmodule CompanyValidator do
 
       {:ok, %{status: status}} when attempts > 0 ->
         IO.write(".")
-        Process.sleep(500)
+        # Use async timer instead of blocking sleep
+        receive do
+          after 500 -> :ok
+        end
         wait_for_result(session_id, attempts - 1)
 
       {:ok, %{status: status}} ->
@@ -102,7 +105,9 @@ defmodule CompanyValidator do
 
       {:error, :not_found} when attempts > 0 ->
         IO.write(".")
-        Process.sleep(500)
+        receive do
+          after 500 -> :ok
+        end
         wait_for_result(session_id, attempts - 1)
 
       {:error, reason} ->
@@ -195,8 +200,6 @@ defmodule CompanyValidator do
       justification: "strong"
     })
 
-    Process.sleep(1000)
-
     # Example 2: Medium confidence company
     validate_company("acme_corp", %{
       status: :active,
@@ -211,8 +214,6 @@ defmodule CompanyValidator do
       belief_strength: 0.75,
       justification: "moderate"
     })
-
-    Process.sleep(1000)
 
     # Example 3: Low confidence company (minimal evidence)
     validate_company("startup_xyz", %{

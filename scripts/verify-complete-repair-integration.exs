@@ -88,7 +88,6 @@ IO.puts(" ✅ PASS (processed: #{processed_count})")
 
 # Test 6: Verify ticket was assigned to society
 IO.write("  Test 6: Verify ticket assignment to RepairSociety...")
-Process.sleep(200)  # Allow for async processing
 {:ok, updated_ticket} = Prismatic.Societies.RepairQueue.get_repair_status(ticket_id)
 
 case updated_ticket.status do
@@ -131,7 +130,6 @@ end
 # Test 9: Update ticket status manually (simulate completion)
 IO.write("  Test 9: Simulate ticket completion...")
 :ok = Prismatic.Societies.RepairQueue.update_ticket_status(ticket_id, :completed, "Integration test completed")
-Process.sleep(100)
 {:ok, final_ticket} = Prismatic.Societies.RepairQueue.get_repair_status(ticket_id)
 
 if final_ticket.status == :completed do

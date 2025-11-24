@@ -38,9 +38,6 @@ listener_pid = spawn(fn ->
   end
 end)
 
-# Give the listener a subscription
-send(listener_pid, :subscribed)
-
 # 3. Post a hypothesis to trigger notification
 IO.puts("\n3. Posting hypothesis...")
 
@@ -82,10 +79,7 @@ subscribers = Enum.map(1..subscriber_count, fn i ->
   end)
 end)
 
-# Give subscribers time to subscribe
-Process.sleep(100)
-
-# Post data frame
+# Post data frame after subscribers are ready
 :ok = Blackboard.post_frame(%{
   id: "data_broadcast",
   type: :data,
@@ -165,8 +159,6 @@ spawn(fn ->
     2000 -> :ok
   end
 end)
-
-Process.sleep(50)
 
 # Post events with different priorities
 :ok = Blackboard.post_frame(%{

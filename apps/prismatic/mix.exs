@@ -43,10 +43,15 @@ defmodule Prismatic.MixProject do
       # Kernel and Web dependencies (required for EventStore, ValidationSession, etc.)
       {:prismatic_kernel, in_umbrella: true},
 
-      # Storage system
+      # Storage system - 6-ADAPTER POLYGLOT ECOSYSTEM (ARCHER SUPREME)
       {:prismatic_storage, in_umbrella: true},
-      # {:prismatic_storage_meilisearch, in_umbrella: true},  # Temporarily disabled
-      # {:prismatic_storage_kuzudb, in_umbrella: true},  # Temporarily disabled
+      {:prismatic_storage_core, in_umbrella: true},
+      {:prismatic_storage_ets, in_umbrella: true},
+      {:prismatic_storage_duckdb, in_umbrella: true},
+      {:prismatic_storage_ecto, in_umbrella: true},
+      {:prismatic_storage_meilisearch, in_umbrella: true},
+      {:prismatic_storage_kuzudb, in_umbrella: true},
+      {:prismatic_storage_redis, in_umbrella: true},
 
       # Agent system
       {:prismatic_agents, in_umbrella: true},

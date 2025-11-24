@@ -76,7 +76,6 @@ IO.puts(" ✅ PASS (processed: #{processed_count})")
 
 # Test 5: Check if ticket was assigned
 IO.write("  Test 5: Verify ticket assignment status...")
-Process.sleep(100)
 {:ok, updated_ticket} = Prismatic.Societies.RepairQueue.get_repair_status(ticket_id)
 
 case updated_ticket.status do
@@ -93,7 +92,6 @@ end
 # Test 6: Update ticket status
 IO.write("  Test 6: Update ticket status...")
 :ok = Prismatic.Societies.RepairQueue.update_ticket_status(ticket_id, :in_progress, "Working on repair")
-Process.sleep(100)
 {:ok, in_progress_ticket} = Prismatic.Societies.RepairQueue.get_repair_status(ticket_id)
 
 if in_progress_ticket.status == :in_progress do
