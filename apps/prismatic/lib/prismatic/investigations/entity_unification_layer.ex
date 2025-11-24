@@ -191,10 +191,13 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
   ## Parameters
   - `unified_entity` - Existing unified entity
   - `new_entity` - New entity data to integrate
-  - `opts` - Update options
+  - `opts` - Update options including:
+    - `:confidence_strategy` - How to merge confidence scores (default: :weighted)
 
   ## Returns
-  - Updated unified entity
+  - `{:ok, updated_unified_entity}` - Successfully updated entity
+  - `{:error, {:similarity_too_low, similarity}}` - New entity not similar enough
+  - `{:error, {:update_failed, message}}` - Update operation failed
   """
   @spec update_unified_entity(unified_entity(), map(), keyword()) ::
           {:ok, unified_entity()} | {:error, term()}

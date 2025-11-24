@@ -67,26 +67,6 @@ defmodule PrismaticPatterns.ArcherSupreme.CrisisRecoveryProtocols do
 
   require Logger
 
-  @crisis_types [
-    :trait_compliance,
-    :dependency_resolution,
-    :module_structure,
-    :runtime_integration,
-    :compilation_failure,
-    :service_discovery,
-    :process_supervision
-  ]
-
-  @specialist_agents %{
-    trait_compliance: ["storage-core-architect", "trait-system-specialist"],
-    dependency_resolution: ["database-core-specialist", "dependency-management-expert"],
-    module_structure: ["elixir-core-specialist", "module-architecture-expert"],
-    runtime_integration: ["system-integration-specialist", "runtime-coordination-expert"],
-    compilation_failure: ["compiler-specialist", "build-system-expert"],
-    service_discovery: ["service-mesh-specialist", "discovery-protocol-expert"],
-    process_supervision: ["otp-supervisor-specialist", "process-lifecycle-expert"]
-  }
-
   @doc """
   Execute Crisis Recovery Protocols for critical system failure resolution.
 

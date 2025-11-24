@@ -112,15 +112,11 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
   def handle_event("select_agent", %{"agent_id" => agent_id}, socket) do
     agent = Enum.find(socket.assigns.agent_network.nodes, fn node -> node.id == agent_id end)
 
-    {:noreply,
-     socket
-     |> assign(:selected_agent, agent)}
+    {:noreply, assign(socket, :selected_agent, agent)}
   end
 
   def handle_event("clear_selection", _params, socket) do
-    {:noreply,
-     socket
-     |> assign(:selected_agent, nil)}
+    {:noreply, assign(socket, :selected_agent, nil)}
   end
 
   def handle_event("filter_by_phase", %{"phase" => phase}, socket) do
@@ -146,6 +142,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
     # Start coordination asynchronously
     Task.start(fn ->
       {:ok, coordination_id} = start_coordination(mission_spec)
+
       Phoenix.PubSub.broadcast(
         Prismatic.PubSub,
         "archer_supreme:multi_agent_coordination",
@@ -153,9 +150,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
       )
     end)
 
-    {:noreply,
-     socket
-     |> put_flash(:info, "Starting multi-agent coordination")}
+    {:noreply, put_flash(socket, :info, "Starting multi-agent coordination")}
   end
 
   # Private functions
@@ -432,15 +427,20 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
         <nav class="flex" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-3">
             <li class="inline-flex items-center">
-              <.link navigate="/" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
-                <.icon name="hero-home" class="w-4 h-4 mr-2" />
-                Home
+              <.link
+                navigate="/"
+                class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+              >
+                <.icon name="hero-home" class="w-4 h-4 mr-2" /> Home
               </.link>
             </li>
             <li>
               <div class="flex items-center">
                 <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-400" />
-                <.link navigate="/archer-supreme" class="ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2 dark:text-gray-400 dark:hover:text-white">
+                <.link
+                  navigate="/archer-supreme"
+                  class="ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+                >
                   ARCHER SUPREME
                 </.link>
               </div>
@@ -456,8 +456,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
           </ol>
         </nav>
       </div>
-
-      <!-- PAGE HEADER -->
+      
+    <!-- PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="md:flex md:items-center md:justify-between">
           <div class="flex-1 min-w-0">
@@ -473,14 +473,13 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
               phx-click="refresh"
               class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
             >
-              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-              Refresh
+              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
           </div>
         </div>
       </div>
-
-      <!-- LIVE STATUS INDICATOR -->
+      
+    <!-- LIVE STATUS INDICATOR -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
         <div class="flex items-center space-x-2">
           <div class="flex h-2 w-2 items-center">
@@ -489,8 +488,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
           <span class="text-sm text-gray-600 dark:text-gray-400">Live network updates every 1.5 seconds</span>
         </div>
       </div>
-
-      <!-- MAIN CONTENT -->
+      
+    <!-- MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- COORDINATION OVERVIEW -->
         <%= if @active_coordination do %>
@@ -526,8 +525,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
                   </p>
                 </div>
               </div>
-
-              <!-- Phase Progress -->
+              
+    <!-- Phase Progress -->
               <div>
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -548,8 +547,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
             </div>
           </div>
         <% end %>
-
-        <!-- PHASE FILTER -->
+        
+    <!-- PHASE FILTER -->
         <div class="mb-6">
           <label class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
             Filter by Phase:
@@ -593,22 +592,27 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                 Agent Network Topology
               </h3>
-
-              <!-- Network Canvas -->
-              <div class="bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-4" style="height: 500px;">
+              
+    <!-- Network Canvas -->
+              <div
+                class="bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-4"
+                style="height: 500px;"
+              >
                 <div id="agent-network-canvas" phx-hook="AgentNetworkVisualization" class="w-full h-full">
                   <!-- D3.js or Cytoscape.js visualization will be injected here -->
                   <div class="flex items-center justify-center h-full text-gray-500 dark:text-gray-400">
                     <div class="text-center">
                       <.icon name="hero-cpu-chip" class="w-16 h-16 mx-auto mb-4" />
                       <p class="text-sm">Network visualization loading...</p>
-                      <p class="text-xs mt-2">{length(@agent_network.nodes)} agents, {length(@agent_network.edges)} connections</p>
+                      <p class="text-xs mt-2">
+                        {length(@agent_network.nodes)} agents, {length(@agent_network.edges)} connections
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
-
-              <!-- Legend -->
+              
+    <!-- Legend -->
               <div class="mt-4 flex items-center justify-center space-x-6">
                 <div class="flex items-center space-x-2">
                   <div class="w-3 h-3 rounded-full bg-blue-500"></div>
@@ -625,8 +629,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
               </div>
             </div>
           </div>
-
-          <!-- AGENT DETAILS (Right - 1/3 width) -->
+          
+    <!-- AGENT DETAILS (Right - 1/3 width) -->
           <div class="lg:col-span-1">
             <%= if @selected_agent do %>
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
@@ -715,8 +719,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
             <% end %>
           </div>
         </div>
-
-        <!-- COORDINATION METRICS -->
+        
+    <!-- COORDINATION METRICS -->
         <div class="mt-8">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             Coordination Metrics
@@ -772,8 +776,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
             </div>
           </div>
         </div>
-
-        <!-- RECENT COMMUNICATION FLOWS -->
+        
+    <!-- RECENT COMMUNICATION FLOWS -->
         <div class="mt-8">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             Recent Communication Flows
@@ -783,19 +787,34 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
               <thead class="bg-gray-50 dark:bg-gray-700">
                 <tr>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                  >
                     From
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                  >
                     To
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                  >
                     Message Type
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                  >
                     Size
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                  >
                     Timestamp
                   </th>
                 </tr>

@@ -56,7 +56,6 @@ defmodule Prismatic.OSINT.FeedbackLoopControls do
   @rate_limit_window_ms 60_000
   @max_signals_per_minute 100
   @max_depth 5
-  @circuit_breaker_failure_threshold 5
   @circuit_breaker_reset_timeout :timer.minutes(5)
 
   @type loop_state :: %{

@@ -515,13 +515,20 @@ defmodule Prismatic.Runtime.Coordinator do
   end
 
   defp get_cpu_usage do
-    # Get CPU usage (simplified - in production would use proper monitoring)
-    case :cpu_sup.util() do
-      {usage, _} when is_number(usage) -> Float.round(usage, 1)
-      _ -> 0.0
+    # Get CPU usage (requires os_mon application)
+    if Code.ensure_loaded?(:cpu_sup) do
+      try do
+        case :cpu_sup.util() do
+          {usage, _} when is_number(usage) -> Float.round(usage, 1)
+          _ -> 0.0
+        end
+      rescue
+        _ -> 0.0
+      end
+    else
+      # Default if os_mon not available
+      0.0
     end
-  rescue
-    _ -> 0.0
   end
 
   defp calculate_health_status(state) do

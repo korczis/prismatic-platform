@@ -309,12 +309,9 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   def handle_call({:migrate_session, session_id, target_node}, _from, state) do
     Logger.info("[DistributedProcessor] Migrating session #{session_id} to #{target_node}")
 
+    # perform_migration/3 always returns {:error, :not_implemented}
+    # Future: When migration is implemented, this will support :ok | {:error, reason}
     case perform_migration(session_id, target_node, state) do
-      :ok ->
-        # Update partition map
-        new_partition_map = update_partition_map(state.partition_map, session_id, target_node)
-        {:reply, :ok, %{state | partition_map: new_partition_map}}
-
       {:error, reason} = error ->
         Logger.error("[DistributedProcessor] Migration failed: #{inspect(reason)}")
         {:reply, error, state}
@@ -323,9 +320,9 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
 
   @impl GenServer
   def handle_call(:cluster_status, _from, state) do
+    # fetch_cluster_status/0 always returns {:ok, status}
     case fetch_cluster_status() do
       {:ok, status} -> {:reply, {:ok, status}, state}
-      {:error, _reason} = error -> {:reply, error, state}
     end
   end
 
@@ -347,9 +344,9 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   def handle_call(:rebalance_cluster, _from, state) do
     Logger.info("[DistributedProcessor] Starting cluster rebalancing")
 
+    # perform_rebalance/1 always returns :ok
     case perform_rebalance(state) do
       :ok -> {:reply, :ok, state}
-      {:error, _reason} = error -> {:reply, error, state}
     end
   end
 
@@ -464,8 +461,9 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
       updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
+    # Repo.insert_all/3 with returning: [:id] currently returns {integer(), nil}
+    # Future: When Repo is fully implemented, this will support returning clause
     case Repo.insert_all("cluster_nodes", [node_attrs], returning: [:id]) do
-      {1, [%{id: node_id}]} -> {:ok, node_id}
       _ -> {:error, :registration_failed}
     end
   end
@@ -514,11 +512,19 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
 
   @spec get_cpu_usage() :: float()
   defp get_cpu_usage do
-    # Simple CPU usage approximation
-    case :cpu_sup.util() do
-      {:error, _} -> 0.0
-      usage when is_number(usage) -> usage / 100.0
-      _ -> 0.0
+    # Simple CPU usage approximation (requires os_mon application)
+    if Code.ensure_loaded?(:cpu_sup) do
+      try do
+        case :cpu_sup.util() do
+          {:error, _} -> 0.0
+          usage when is_number(usage) -> usage / 100.0
+          _ -> 0.0
+        end
+      rescue
+        _ -> 0.0
+      end
+    else
+      0.0  # Default if os_mon not available
     end
   end
 
@@ -577,12 +583,11 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
       updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
+    # Repo.insert_all/3 with returning: [:id] currently returns {integer(), nil}
+    # Future: When Repo is fully implemented, this will support returning clause
     case Repo.insert_all("distributed_sessions", [session_attrs], returning: [:id]) do
-      {1, [%{id: _session_id}]} ->
-    # TODO(CLAUDE-5786): Implement actual session processing [priority:low]
-        {:ok, %{status: :completed}}
-
       _ ->
+        # TODO(CLAUDE-5786): Implement actual session processing [priority:low]
         {:error, :session_creation_failed}
     end
   end

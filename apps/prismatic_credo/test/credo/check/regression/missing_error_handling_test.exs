@@ -321,8 +321,10 @@ defmodule Credo.Check.Regression.MissingErrorHandlingTest do
       issues1 = run_check(MissingErrorHandling, code_with_issue)
       issues2 = run_check(MissingErrorHandling, code_without_issue)
 
-      assert length(issues1) == 0  # Should be 1 when enabled
-      assert length(issues2) == 0  # Should remain 0 when enabled
+      # Should be 1 when enabled
+      assert length(issues1) == 0
+      # Should remain 0 when enabled
+      assert length(issues2) == 0
     end
   end
 

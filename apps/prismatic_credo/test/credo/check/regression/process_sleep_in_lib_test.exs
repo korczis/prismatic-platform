@@ -30,10 +30,10 @@ defmodule Credo.Check.Regression.ProcessSleepInLibTest do
       defmodule MyLib do
         def wait do
           receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-500 -> :ok
-end
+      {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+      500 -> :ok
+      end
         end
       end
       """
@@ -51,10 +51,10 @@ end
         def retry do
           Process.sleep(100)
           receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-200 -> :ok
-end
+      {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+      200 -> :ok
+      end
         end
       end
       """

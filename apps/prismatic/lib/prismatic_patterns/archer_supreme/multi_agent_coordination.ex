@@ -40,8 +40,6 @@ defmodule PrismaticPatterns.ArcherSupreme.MultiAgentCoordination do
 
   require Logger
 
-  alias PrismaticPatterns.ArcherSupreme.AgentOrchestrator
-
   @agent_registry %{
     reconnaissance: [
       "search-and-destroy-commando",

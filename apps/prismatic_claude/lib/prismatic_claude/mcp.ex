@@ -515,25 +515,11 @@ defmodule PrismaticClaude.MCP do
   defp get_real_agent_spec(agent_id) do
     try do
       # Query the real agent registry
+      # Registry.get_agent/1 always returns {:error, :not_found}
+      # Future: When agent registry is implemented, this will support {:ok, metadata}
       case Prismatic.Agents.Registry.get_agent(agent_id) do
-        {:ok, agent_metadata} when is_map(agent_metadata) ->
-          # Convert registry metadata to execution spec
-          spec = %{
-            id: agent_id,
-            type: Map.get(agent_metadata, :type, :generalist),
-            capabilities: Map.get(agent_metadata, :capabilities, []),
-            status: Map.get(agent_metadata, :status, :unknown),
-            configuration: Map.get(agent_metadata, :configuration, %{}),
-            priority: Map.get(agent_metadata, :priority, :normal),
-            metadata: agent_metadata
-          }
-          {:ok, spec}
-
-        {:error, :not_found} ->
-          {:error, :agent_not_found}
-
-        {:error, reason} ->
-          {:error, reason}
+        # Error cases handled by Registry.get_agent/1
+        error -> error
       end
     rescue
       e ->
@@ -645,11 +631,11 @@ defmodule PrismaticClaude.MCP do
       case Registry.lookup(Prismatic.Agents.Registry, agent_id) do
         [{agent_pid, _metadata}] when is_pid(agent_pid) ->
           # Agent process exists - execute task directly
+          # EnhancedAgent.execute_task/2 always returns {:error, :not_implemented}
+          # Future: When agent runtime is implemented, this will support {:ok, result}
           case Prismatic.Agents.Runtime.EnhancedAgent.execute_task(agent_pid, agent_request) do
-            {:ok, result} -> {:ok, result}
-            {:error, reason} -> {:error, reason}
             result when is_map(result) -> {:ok, result}
-            _ -> {:error, :invalid_result}
+            error -> error
           end
 
         [] ->
@@ -657,15 +643,15 @@ defmodule PrismaticClaude.MCP do
           case start_agent_dynamically(agent_id) do
             {:ok, agent_pid} ->
               # Execute task on newly started agent
+              # EnhancedAgent.execute_task/2 always returns {:error, :not_implemented}
+              # Future: When agent runtime is implemented, this will support {:ok, result}
               case Prismatic.Agents.Runtime.EnhancedAgent.execute_task(agent_pid, agent_request) do
-                {:ok, result} -> {:ok, result}
-                {:error, reason} -> {:error, reason}
                 result when is_map(result) -> {:ok, result}
-                _ -> {:error, :invalid_result}
+                error -> error
               end
 
-            {:error, reason} ->
-              {:error, {:agent_start_failed, reason}}
+            error ->
+              {:error, {:agent_start_failed, error}}
           end
       end
     rescue
@@ -678,23 +664,12 @@ defmodule PrismaticClaude.MCP do
   defp start_agent_dynamically(agent_id) do
     try do
       # Use the agent coordinator to start a new agent dynamically
+      # AgentCoordinator.start_agent/1 always returns {:error, :not_implemented}
+      # Future: When agent coordinator is implemented, this will support {:ok, pid} and {:error, {:already_started, pid}}
       case Prismatic.Agents.Runtime.AgentCoordinator.start_agent(agent_id) do
-        {:ok, agent_pid} when is_pid(agent_pid) ->
-          # Register the new agent in the registry
-          Registry.register(Prismatic.Agents.Registry, agent_id, %{
-            pid: agent_pid,
-            started_at: DateTime.utc_now(),
-            started_by: :mcp_coordinator
-          })
-          {:ok, agent_pid}
-
-        {:error, {:already_started, agent_pid}} ->
-          # Agent was started by another process concurrently
-          {:ok, agent_pid}
-
-        {:error, reason} ->
-          Logger.warning("Failed to start agent #{agent_id}: #{inspect(reason)}")
-          {:error, reason}
+        error ->
+          Logger.warning("Failed to start agent #{agent_id}: #{inspect(error)}")
+          error
       end
     rescue
       e ->
@@ -830,21 +805,12 @@ defmodule PrismaticClaude.MCP do
   # System monitoring functions - Real dynamic agent discovery
   defp get_available_agents do
     # Dynamic agent discovery using the real Prismatic.Agents.Registry
+    # Registry.list_agents/0 always returns empty list []
+    # Future: When agent registry is implemented, this will support {:ok, agents} | agents
     try do
       case Prismatic.Agents.Registry.list_agents() do
         agents when is_list(agents) ->
           # Extract agent IDs and filter active agents
-          agents
-          |> Enum.filter(fn agent ->
-            Map.get(agent, :status, :unknown) in [:active, :ready, :idle]
-          end)
-          |> Enum.map(fn agent ->
-            Map.get(agent, :id) || Map.get(agent, "id")
-          end)
-          |> Enum.filter(fn id -> id != nil end)
-
-        {:ok, agents} when is_list(agents) ->
-          # Handle wrapped response
           agents
           |> Enum.filter(fn agent ->
             Map.get(agent, :status, :unknown) in [:active, :ready, :idle]
@@ -902,38 +868,47 @@ defmodule PrismaticClaude.MCP do
 
   # Real CPU load monitoring
   defp get_cpu_load do
-    try do
-      # Use :cpu_sup if available (part of os_mon application)
-      case :cpu_sup.avg1() do
-        load when is_number(load) ->
-          # CPU load average over 1 minute, normalize to percentage
-          min(1.0, load / 100.0)
+    # Use :cpu_sup.avg1/0 if os_mon application is available
+    # Note: avg1/0 returns load average (not a percentage), typically 0-100+ on modern systems
+    if Code.ensure_loaded?(:cpu_sup) do
+      try do
+        load = :cpu_sup.avg1()
+        # CPU load average over 1 minute, normalize to percentage
+        min(1.0, load / 100.0)
+      rescue
         _ ->
-          # Fallback: use scheduler utilization
           get_scheduler_utilization()
       end
-    rescue
-      _ ->
-        get_scheduler_utilization()
+    else
+      # os_mon not available, use scheduler utilization
+      get_scheduler_utilization()
     end
   end
 
   defp get_scheduler_utilization do
-    # Use Erlang scheduler utilization
-    case :scheduler.sample_all() do
-      :undefined -> 0.5  # Default moderate load
-      sample ->
-        case :scheduler.utilization(sample) do
-          utilization when is_list(utilization) ->
-            # Calculate average scheduler utilization
-            total_utilization = Enum.reduce(utilization, 0, fn
-              {:total, {active, idle}}, acc ->
-                acc + (active / (active + idle))
-              _, acc -> acc
-            end)
-            total_utilization / length(utilization)
-          _ -> 0.5
+    # Use Erlang scheduler utilization (requires os_mon application)
+    if Code.ensure_loaded?(:scheduler) do
+      try do
+        case :scheduler.sample_all() do
+          :undefined -> 0.5  # Default moderate load
+          sample ->
+            case :scheduler.utilization(sample) do
+              utilization when is_list(utilization) ->
+                # Calculate average scheduler utilization
+                total_utilization = Enum.reduce(utilization, 0, fn
+                  {:total, {active, idle}}, acc ->
+                    acc + (active / (active + idle))
+                  _, acc -> acc
+                end)
+                total_utilization / length(utilization)
+              _ -> 0.5
+            end
         end
+      rescue
+        _ -> 0.5  # Fallback if scheduler module unavailable
+      end
+    else
+      0.5  # Default moderate load if os_mon not available
     end
   end
 

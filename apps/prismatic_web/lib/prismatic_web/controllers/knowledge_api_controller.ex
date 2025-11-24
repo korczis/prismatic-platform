@@ -498,7 +498,7 @@ defmodule PrismaticWeb.KnowledgeApiController do
     LIMIT ? OFFSET ?
     """
 
-    {conditions, values} = filters
+    {_conditions, values} = filters
 
     case ConnectionPool.query(sql, values ++ [params.per_page, offset]) do
       {:ok, %{rows: rows}} ->

@@ -51,10 +51,10 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
 
       # Wait for providers to load
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Filter by Germany
       view
@@ -70,10 +70,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Filter by Tier 1
       view
@@ -89,10 +89,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Filter by business registry
       view
@@ -107,10 +107,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Filter by healthy status
       view
@@ -126,10 +126,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Search for "Germany"
       view
@@ -145,10 +145,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Apply multiple filters
       view
@@ -169,10 +169,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Apply some filters
       view
@@ -195,10 +195,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assert has_element?(view, "[data-test='pagination']")
       assert has_element?(view, "[data-test='page-info']")
@@ -208,10 +208,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Click next page if available
       if has_element?(view, "[data-test='next-page']") do
@@ -228,10 +228,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers?page=2")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Should show page 2
       assert has_element?(view, "[data-test='current-page']", text: "2")
@@ -241,10 +241,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       html = render(view)
       assert html =~ ~r/Showing \d+-\d+ of/
@@ -257,10 +257,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Default should be grid view
       assert has_element?(view, "[data-test='view-toggle'][data-current='grid']")
@@ -277,10 +277,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       assert has_element?(view, "[data-test='providers-grid']")
       assert has_element?(view, "[data-test='provider-card']")
@@ -292,10 +292,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Get first provider
       provider_card = element(view, "[data-test='provider-card']:first-child")
@@ -311,10 +311,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Find a provider with test button
       if has_element?(view, "[data-test='test-provider']") do
@@ -333,10 +333,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Simulate provider update
       send(view.pid, {:provider_update, "test_provider_123", :test_started})
@@ -351,10 +351,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Simulate metrics update
       send(view.pid, {:providers_updated, :metrics_refresh})
@@ -371,10 +371,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Trigger focus search event
       view
@@ -401,10 +401,10 @@ end
 
       # Wait for full load
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-200 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        200 -> :ok
+      end
 
       end_time = System.monotonic_time(:millisecond)
       load_time = end_time - start_time
@@ -417,10 +417,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Count provider cards on page
       provider_count =
@@ -448,10 +448,10 @@ end
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       # Apply filter that returns no results
       view

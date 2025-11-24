@@ -1,6 +1,6 @@
 # PrismaticStorageKuzudb
 
-Graph database storage adapter for Prismatic Storage system using KuzuDB.
+Graph database storage adapter for Prismatic Storage system using KuzuDB. For example, it's ideal for social networks, fraud detection, and knowledge graphs.
 
 ## Quick Start
 

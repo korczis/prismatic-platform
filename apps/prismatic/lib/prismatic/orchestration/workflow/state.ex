@@ -79,7 +79,6 @@ defmodule Prismatic.Orchestration.Workflow.State do
           metadata: map()
         }
 
-  @enforce_keys [:id, :status]
   defmodule JobState do
     @moduledoc """
     Individual job execution state.

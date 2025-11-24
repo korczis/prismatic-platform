@@ -90,10 +90,11 @@ defmodule PrismaticBlackboard.TestHelpers do
         {:error, :timeout}
       else
         receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-interval -> :ok
-end
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          interval -> :ok
+        end
+
         wait_until(fun, timeout, interval, start_time)
       end
     end

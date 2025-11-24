@@ -70,31 +70,6 @@ defmodule Prismatic.Mycelium.Signals do
     critical: 1.0
   }
 
-  @propagation_matrix %{
-    # Network topology for signal propagation
-    # Each node can propagate to connected nodes with different efficiencies
-    mcp_channels: [
-      "context7",
-      "filesystem",
-      "github",
-      "postgres",
-      "memory",
-      "prismatic-mcp"
-    ],
-    blackboard_frames: [
-      "agents",
-      "tasks",
-      "workflows",
-      "coordination",
-      "mycelium_signals"
-    ],
-    agent_clusters: [
-      "intelligence_agents",
-      "development_agents",
-      "coordination_agents"
-    ]
-  }
-
   ## Client API
 
   @doc "Start the signal propagation system"

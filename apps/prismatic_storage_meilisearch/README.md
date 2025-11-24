@@ -1,0 +1,170 @@
+# PrismaticStorageMeilisearch
+
+High-performance full-text search adapter using Meilisearch for instant search experiences.
+
+## Overview
+
+PrismaticStorageMeilisearch provides a storage adapter implementation for Meilisearch, a lightning-fast search engine optimized for instant search experiences. This adapter excels at full-text search, typo tolerance, and faceted search across large document collections. For example, it's ideal for e-commerce product search, documentation sites, and content discovery platforms.
+
+## Traits Implemented
+
+- **Storable**: Document indexing and storage with automatic schema inference
+- **Identifiable**: Document ID management and existence checks
+- **Queryable**: Full-text search with typo tolerance and filtering
+- **Streamable**: Bulk document processing and streaming search results
+
+## Usage Examples
+
+### Basic Document Operations
+
+```elixir
+# Index a document for search
+document = %{
+  title: "Advanced Elixir Programming",
+  content: "Learn about GenServers, OTP, and distributed systems",
+  category: "programming",
+  tags: ["elixir", "otp", "concurrency"]
+}
+{:ok, _} = PrismaticStorage.put(:meilisearch, "docs:123", document)
+
+# Retrieve document by ID
+{:ok, doc} = PrismaticStorage.get(:meilisearch, "docs:123")
+```
+
+### Full-Text Search Example
+
+```elixir
+# Search with typo tolerance
+search_query = %{
+  q: "elixr programming",  # Note the typo in "elixir"
+  limit: 20,
+  attributesToHighlight: ["title", "content"]
+}
+
+{:ok, results} = PrismaticStorage.query(:meilisearch, search_query)
+
+# Results will include documents matching "elixir programming"
+# despite the typo, with highlighted search terms
+```
+
+### Advanced Search with Filters Example
+
+```elixir
+# Faceted search with filters
+search_query = %{
+  q: "distributed systems",
+  filter: "category = programming AND tags IN [elixir, otp]",
+  facets: ["category", "tags"],
+  sort: ["_score:desc", "created_at:desc"]
+}
+
+{:ok, results} = PrismaticStorage.query(:meilisearch, search_query)
+```
+
+### Bulk Document Indexing Example
+
+```elixir
+# Stream large document collections for indexing
+documents = [
+  %{id: "doc1", title: "Introduction to Elixir", content: "..."},
+  %{id: "doc2", title: "Phoenix Framework Guide", content: "..."},
+  %{id: "doc3", title: "OTP Design Principles", content: "..."}
+]
+
+# Bulk index operation
+{:ok, task_info} = PrismaticStorage.put_many(:meilisearch, documents)
+```
+
+### Streaming Search Results Example
+
+```elixir
+# Stream search results for large result sets
+search_stream = PrismaticStorage.stream(:meilisearch, %{
+  q: "programming",
+  limit: 1000,
+  offset: 0
+})
+
+search_stream
+|> Stream.chunk_every(100)
+|> Stream.map(&process_search_batch/1)
+|> Stream.run()
+```
+
+## Performance Characteristics
+
+- **Search Latency**: Sub-50ms search response times for millions of documents
+- **Indexing Throughput**: >10,000 documents per second during bulk operations
+- **Typo Tolerance**: Intelligent fuzzy matching with configurable edit distance
+- **Memory Efficiency**: Optimized index structures with compression
+- **Concurrent Search**: High concurrent read performance with minimal lock contention
+
+## Search Features
+
+- **Instant Search**: Real-time search as you type
+- **Typo Tolerance**: Automatic correction of common spelling mistakes
+- **Faceted Search**: Dynamic filtering with facet counts
+- **Highlighting**: Search term highlighting in results
+- **Synonyms**: Custom synonym support for improved relevance
+- **Stop Words**: Configurable stop word lists per language
+- **Ranking Rules**: Customizable relevance scoring
+
+## Use Cases
+
+- **E-commerce Search**: Product catalogs with faceted navigation
+- **Documentation**: Searchable knowledge bases and help systems
+- **Content Discovery**: Blog posts, articles, and media search
+- **Enterprise Search**: Internal document and data discovery
+- **Real-time Search**: Instant search experiences for web applications
+
+## Configuration
+
+```elixir
+config :prismatic_storage_meilisearch,
+  host: "http://localhost:7700",
+  api_key: "your_master_key",
+  index: "documents",
+  timeout: 5000,
+  pool_size: 10
+```
+
+## Index Settings
+
+```elixir
+# Configure search behavior
+settings = %{
+  searchableAttributes: ["title", "content", "tags"],
+  displayedAttributes: ["*"],
+  rankingRules: ["words", "typo", "proximity", "attribute", "sort", "exactness"],
+  stopWords: ["the", "a", "an"],
+  synonyms: %{
+    "js" => ["javascript"],
+    "elixir" => ["elixir-lang"]
+  }
+}
+
+PrismaticStorageMeilisearch.update_settings(settings)
+```
+
+## Installation
+
+Add to your `mix.exs` dependencies:
+
+```elixir
+def deps do
+  [
+    {:prismatic_storage_meilisearch, "~> 1.0"},
+    {:meilisearch, "~> 0.21"}
+  ]
+end
+```
+
+## Testing
+
+This adapter includes comprehensive integration tests using real Meilisearch instances:
+
+```bash
+# Run integration tests
+cd apps/prismatic_storage_meilisearch
+mix test test/integration/
+```

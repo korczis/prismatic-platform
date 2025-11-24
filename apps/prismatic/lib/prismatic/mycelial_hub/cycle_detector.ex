@@ -66,7 +66,6 @@ defmodule Prismatic.MycelialHub.CycleDetector do
   @ets_table :mycelial_cycle_detector
   @cleanup_interval_ms 30_000
   @default_ttl_seconds 300
-  @default_max_hops 10
   @max_tracked_events 10_000
 
   ## Client API

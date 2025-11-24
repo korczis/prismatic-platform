@@ -1128,13 +1128,20 @@ defmodule Prismatic.Analytics do
   defp calculate_resource_trend(_, _), do: :stable
 
   defp get_cpu_usage do
-    # Get actual CPU usage
-    case :cpu_sup.avg1() do
-      usage when is_number(usage) -> min(usage / 256 * 100, 100)
-      _ -> 25.0
+    # Get actual CPU usage (requires os_mon application)
+    if Code.ensure_loaded?(:cpu_sup) do
+      try do
+        case :cpu_sup.avg1() do
+          usage when is_number(usage) -> min(usage / 256 * 100, 100)
+          _ -> 25.0
+        end
+      rescue
+        _ -> 25.0
+      end
+    else
+      # Default if os_mon not available
+      25.0
     end
-  rescue
-    _ -> 25.0
   end
 
   defp get_memory_usage do

@@ -1,6 +1,6 @@
 # PrismaticStorageRedis
 
-High-performance in-memory cache and pub/sub storage adapter for Prismatic Storage system using Redis.
+High-performance in-memory cache and pub/sub storage adapter for Prismatic Storage system using Redis. For example, it's perfect for session caching, real-time messaging, and distributed locks.
 
 ## Quick Start
 

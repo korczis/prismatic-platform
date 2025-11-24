@@ -350,13 +350,6 @@ defmodule Prismatic.MCP.Resources do
   end
 
   # SECURITY: Whitelist of allowed configuration keys to prevent atom table exhaustion
-  @allowed_config_keys ~w(
-    repo endpoint finch telemetry phoenix live_view error_handler
-    pubsub_server instrumenters secret_key_base live_view_signing_salt
-    log_level logger ecto_repos generators code_reloader
-    mcp osint storage crawlers agents investigations
-    blackboard prompt_library embedding_cache
-  )
 
   # SECURITY: Atom map with compile-time atoms (zero runtime memory leak risk)
   # Using atoms directly instead of String.to_atom to satisfy static analysis

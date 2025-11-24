@@ -380,10 +380,19 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @spec get_cpu_usage() :: float()
   defp get_cpu_usage do
-    case :cpu_sup.util() do
-      {:error, _} -> 0.0
-      usage when is_number(usage) -> usage / 100.0
-      _ -> 0.0
+    # Requires os_mon application
+    if Code.ensure_loaded?(:cpu_sup) do
+      try do
+        case :cpu_sup.util() do
+          {:error, _} -> 0.0
+          usage when is_number(usage) -> usage / 100.0
+          _ -> 0.0
+        end
+      rescue
+        _ -> 0.0
+      end
+    else
+      0.0  # Default if os_mon not available
     end
   end
 

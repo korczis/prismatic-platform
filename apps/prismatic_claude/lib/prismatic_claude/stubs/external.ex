@@ -1,0 +1,27 @@
+# Stub modules for external dependencies
+
+defmodule Redix do
+  @moduledoc """
+  Stub implementation for Redix (Redis client).
+
+  This stub exists to resolve compilation warnings when Redix is not available.
+  """
+
+  @compile {:autoload, false}
+
+  def command(_conn, _command) do
+    {:error, :not_implemented}
+  end
+
+  def command!(_conn, _command) do
+    raise "Redix.command!/2 is not implemented in prismatic_claude (stub)"
+  end
+
+  def pipeline(_conn, _commands) do
+    {:error, :not_implemented}
+  end
+
+  def start_link(_opts \\ []) do
+    {:error, :not_implemented}
+  end
+end

@@ -43,7 +43,6 @@ defmodule PrismaticPatterns.ArcherSupreme.RiskStratifiedOperations do
   require Logger
 
   @risk_levels [:none, :low, :medium, :high, :critical]
-  @impact_levels [:none, :low, :medium, :high, :critical]
 
   @doc """
   Execute Risk-Stratified Operations pattern for systematic elimination.

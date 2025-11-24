@@ -419,13 +419,20 @@ defmodule Prismatic.Upgrades.Safety do
   end
 
   defp get_cpu_usage do
-    # Simplified: would use :cpu_sup in production
-    case :cpu_sup.avg1() do
-      cpu when is_integer(cpu) -> cpu / 256 * 100
-      _ -> 0.0
+    # Requires os_mon application
+    if Code.ensure_loaded?(:cpu_sup) do
+      try do
+        case :cpu_sup.avg1() do
+          cpu when is_integer(cpu) -> cpu / 256 * 100
+          _ -> 0.0
+        end
+      rescue
+        _ -> 0.0
+      end
+    else
+      # Default if os_mon not available
+      0.0
     end
-  rescue
-    _ -> 0.0
   end
 
   defp calculate_gc_pressure do

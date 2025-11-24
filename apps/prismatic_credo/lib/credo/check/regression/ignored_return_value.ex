@@ -45,6 +45,8 @@ defmodule Credo.Check.Regression.IgnoredReturnValue do
 
   use Credo.Check, category: :warning, base_priority: :normal
 
+  alias Credo.Check.Params
+
   @doc false
   @impl true
   def run(source_file, params \\ []) do
@@ -60,7 +62,7 @@ defmodule Credo.Check.Regression.IgnoredReturnValue do
          issue_meta,
          dangerous_fns
        ) do
-    function_name = "#{inspect(module)}.#{function}"
+    function_name = format_function_name(module, function)
 
     if function_name in dangerous_fns do
       {ast, [issue_for(issue_meta, meta[:line], function_name) | issues]}
@@ -71,6 +73,27 @@ defmodule Credo.Check.Regression.IgnoredReturnValue do
 
   defp traverse(ast, issues, _issue_meta, _dangerous_fns) do
     {ast, issues}
+  end
+
+  defp format_function_name(module, function) do
+    module_name =
+      case module do
+        {:__aliases__, _, aliases} ->
+          aliases
+          |> Enum.map(fn
+            atom when is_atom(atom) -> Atom.to_string(atom)
+            other -> inspect(other)
+          end)
+          |> Enum.join(".")
+
+        atom when is_atom(atom) ->
+          Atom.to_string(atom)
+
+        other ->
+          inspect(other)
+      end
+
+    "#{module_name}.#{function}"
   end
 
   defp issue_for(issue_meta, line_no, function_name) do

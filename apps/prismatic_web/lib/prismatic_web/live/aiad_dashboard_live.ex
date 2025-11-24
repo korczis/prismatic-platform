@@ -32,7 +32,6 @@ defmodule PrismaticWeb.AiadDashboardLive do
   end
 
   # Valid tabs whitelist for memory safety
-  @valid_tabs ~w(overview agents sync performance settings)a
 
   @spec handle_params(term(), term(), term()) :: term()
   def handle_params(%{"tab" => tab}, _url, socket) do

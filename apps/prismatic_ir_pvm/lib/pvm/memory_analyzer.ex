@@ -342,7 +342,7 @@ defmodule PVM.MemoryAnalyzer do
   end
 
   @impl GenServer
-  def handle_call({:detect_leaks, opts}, _from, state) do
+  def handle_call({:detect_leaks, opts}, from, state) do
     duration = Keyword.get(opts, :duration, 10_000)
     interval = Keyword.get(opts, :interval, 500)
     growth_threshold_kb = Keyword.get(opts, :growth_threshold_kb, 1024)
@@ -353,22 +353,78 @@ defmodule PVM.MemoryAnalyzer do
     # Take initial snapshot
     initial_processes = get_all_process_memory()
 
-    # Monitor memory over time
+    # Schedule asynchronous sampling instead of blocking
     num_samples = div(duration, interval)
 
-    samples =
-      Enum.map(1..num_samples, fn i ->
-        Process.sleep(interval)
-        Logger.debug("Memory leak detection: sample #{i}/#{num_samples}")
-        get_all_process_memory()
-      end)
+    # Store detection state and schedule samples
+    detection_state = %{
+      from: from,
+      initial_processes: initial_processes,
+      samples: [],
+      num_samples: num_samples,
+      current_sample: 0,
+      duration: duration,
+      interval: interval,
+      growth_threshold_kb: growth_threshold_kb,
+      growth_rate_threshold: growth_rate_threshold,
+      started_at: System.monotonic_time(:millisecond)
+    }
 
-    # Analyze for leaks
-    leaks = analyze_for_leaks(initial_processes, samples, duration, growth_threshold_kb, growth_rate_threshold)
+    # Schedule first sample
+    Process.send_after(self(), :collect_leak_detection_sample, interval)
 
-    Logger.info("Memory leak detection complete. Found #{length(leaks)} potential leaks")
+    new_state = Map.put(state, :leak_detection, detection_state)
 
-    {:reply, {:ok, leaks}, state}
+    {:noreply, new_state}
+  end
+
+  @impl GenServer
+  def handle_info(:collect_leak_detection_sample, state) do
+    case Map.get(state, :leak_detection) do
+      nil ->
+        {:noreply, state}
+
+      detection ->
+        # Collect current sample
+        sample = get_all_process_memory()
+        current_sample = detection.current_sample + 1
+        samples = [sample | detection.samples]
+
+        Logger.debug("Memory leak detection: sample #{current_sample}/#{detection.num_samples}")
+
+        if current_sample >= detection.num_samples do
+          # All samples collected, analyze for leaks
+          samples_reversed = Enum.reverse(samples)
+          leaks = analyze_for_leaks(
+            detection.initial_processes,
+            samples_reversed,
+            detection.duration,
+            detection.growth_threshold_kb,
+            detection.growth_rate_threshold
+          )
+
+          Logger.info("Memory leak detection complete. Found #{length(leaks)} potential leaks")
+
+          # Reply to original caller
+          GenServer.reply(detection.from, {:ok, leaks})
+
+          # Clear detection state
+          new_state = Map.delete(state, :leak_detection)
+          {:noreply, new_state}
+        else
+          # Schedule next sample
+          Process.send_after(self(), :collect_leak_detection_sample, detection.interval)
+
+          # Update detection state
+          updated_detection = %{detection |
+            samples: samples,
+            current_sample: current_sample
+          }
+          new_state = Map.put(state, :leak_detection, updated_detection)
+
+          {:noreply, new_state}
+        end
+    end
   end
 
   @impl GenServer

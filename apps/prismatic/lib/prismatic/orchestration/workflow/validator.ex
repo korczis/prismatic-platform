@@ -54,7 +54,7 @@ defmodule Prismatic.Orchestration.Workflow.Validator do
     # Check circular dependencies
     case check_circular_dependencies(workflow) do
       :ok -> errors
-      {:error, cycle_errors} -> errors = errors ++ cycle_errors
+      {:error, cycle_errors} -> _errors = errors ++ cycle_errors
     end
 
     # Validate timeouts
@@ -247,7 +247,7 @@ defmodule Prismatic.Orchestration.Workflow.Validator do
 
   @spec kahn_sort(dependency_graph(), map(), [String.t()], [String.t()]) ::
           {:ok, [String.t()]} | {:error, :cycle_detected}
-  defp kahn_sort(graph, in_degrees, [], sorted) do
+  defp kahn_sort(graph, _in_degrees, [], sorted) do
     # No more nodes with in-degree 0
     if length(sorted) == map_size(graph) do
       {:ok, Enum.reverse(sorted)}

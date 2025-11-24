@@ -132,20 +132,45 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   }
 
   @nabla_operations %{
-    gradient_optimization: %{impact: :high, risk: :low, duration: "2-6 hours", complexity: :medium},
-    neural_network_tuning: %{impact: :critical, risk: :medium, duration: "4-12 hours", complexity: :high},
+    gradient_optimization: %{
+      impact: :high,
+      risk: :low,
+      duration: "2-6 hours",
+      complexity: :medium
+    },
+    neural_network_tuning: %{
+      impact: :critical,
+      risk: :medium,
+      duration: "4-12 hours",
+      complexity: :high
+    },
     numerical_computation: %{impact: :medium, risk: :low, duration: "1-3 hours", complexity: :low},
     statistical_modeling: %{impact: :high, risk: :low, duration: "3-8 hours", complexity: :medium},
-    algorithm_optimization: %{impact: :critical, risk: :medium, duration: "6-24 hours", complexity: :high},
-    convergence_analysis: %{impact: :medium, risk: :low, duration: "2-4 hours", complexity: :medium}
+    algorithm_optimization: %{
+      impact: :critical,
+      risk: :medium,
+      duration: "6-24 hours",
+      complexity: :high
+    },
+    convergence_analysis: %{
+      impact: :medium,
+      risk: :low,
+      duration: "2-4 hours",
+      complexity: :medium
+    }
   }
 
   @convergence_criteria %{
-    gradient_norm: 1.0e-6,        # ||∇f(x)|| < ε
-    function_change: 1.0e-8,      # |f(x_{k+1}) - f(x_k)| < ε
-    parameter_change: 1.0e-6,     # ||x_{k+1} - x_k|| < ε
-    max_iterations: 10_000,       # Prevent infinite loops
-    relative_tolerance: 1.0e-4    # Relative convergence criterion
+    # ||∇f(x)|| < ε
+    gradient_norm: 1.0e-6,
+    # |f(x_{k+1}) - f(x_k)| < ε
+    function_change: 1.0e-8,
+    # ||x_{k+1} - x_k|| < ε
+    parameter_change: 1.0e-6,
+    # Prevent infinite loops
+    max_iterations: 10_000,
+    # Relative convergence criterion
+    relative_tolerance: 1.0e-4
   }
 
   @doc """
@@ -189,7 +214,6 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
          {:ok, optimization_strategy} <- develop_optimization_strategy(mathematical_formulation),
          {:ok, computation_results} <- execute_mathematical_computation(optimization_strategy),
          {:ok, verification_results} <- verify_mathematical_solution(computation_results, opts) do
-
       mission_result = %{
         mission_type: nabla_mission.type,
         status: determine_convergence_status(computation_results),
@@ -223,7 +247,8 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
       objective_function: optimization_spec.objective_function,
       gradient_function: Map.get(optimization_spec, :gradient_function),
       initial_point: optimization_spec.initial_point,
-      convergence_criteria: Map.get(optimization_spec, :convergence_criteria, @convergence_criteria),
+      convergence_criteria:
+        Map.get(optimization_spec, :convergence_criteria, @convergence_criteria),
       constraints: Map.get(optimization_spec, :constraints, %{})
     }
 
@@ -231,15 +256,15 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
     with {:ok, optimization_coordination} <- coordinate_gradient_optimization(mission_spec),
          {:ok, iterative_optimization} <- execute_gradient_iterations(optimization_coordination),
          {:ok, convergence_verification} <- verify_gradient_convergence(iterative_optimization) do
-
-      {:ok, %{
-        optimal_point: convergence_verification.optimal_point,
-        objective_value: convergence_verification.objective_value,
-        gradient_norm: convergence_verification.gradient_norm,
-        iterations: convergence_verification.iterations,
-        convergence_status: convergence_verification.status,
-        computational_cost: iterative_optimization.computational_cost
-      }}
+      {:ok,
+       %{
+         optimal_point: convergence_verification.optimal_point,
+         objective_value: convergence_verification.objective_value,
+         gradient_norm: convergence_verification.gradient_norm,
+         iterations: convergence_verification.iterations,
+         convergence_status: convergence_verification.status,
+         computational_cost: iterative_optimization.computational_cost
+       }}
     end
   end
 
@@ -266,15 +291,15 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
     with {:ok, enhancement_strategy} <- develop_model_enhancement_strategy(mission_spec),
          {:ok, tuning_execution} <- execute_model_tuning(enhancement_strategy),
          {:ok, validation_results} <- validate_model_enhancement(tuning_execution) do
-
-      {:ok, %{
-        enhanced_model: validation_results.enhanced_model,
-        performance_improvement: validation_results.performance_metrics,
-        hyperparameter_optimization: tuning_execution.hyperparameters,
-        validation_accuracy: validation_results.accuracy,
-        training_statistics: tuning_execution.training_stats,
-        enhancement_verified: validation_results.enhancement_verified
-      }}
+      {:ok,
+       %{
+         enhanced_model: validation_results.enhanced_model,
+         performance_improvement: validation_results.performance_metrics,
+         hyperparameter_optimization: tuning_execution.hyperparameters,
+         validation_accuracy: validation_results.accuracy,
+         training_statistics: tuning_execution.training_stats,
+         enhancement_verified: validation_results.enhancement_verified
+       }}
     end
   end
 
@@ -344,9 +369,13 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
     case nabla_mission.type do
       :gradient_optimization ->
         length(Map.get(nabla_mission, :initial_point, []))
+
       :neural_network_tuning ->
         estimate_model_parameters(Map.get(nabla_mission, :model))
-      _ -> 1  # Default for scalar problems
+
+      # Default for scalar problems
+      _ ->
+        1
     end
   end
 
@@ -367,9 +396,21 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
     constraints = Map.get(nabla_mission, :constraints, %{})
 
     constraint_types = []
-    constraint_types = if Map.has_key?(constraints, :bounds), do: [:box_constraints | constraint_types], else: constraint_types
-    constraint_types = if Map.has_key?(constraints, :equality), do: [:equality_constraints | constraint_types], else: constraint_types
-    constraint_types = if Map.has_key?(constraints, :inequality), do: [:inequality_constraints | constraint_types], else: constraint_types
+
+    constraint_types =
+      if Map.has_key?(constraints, :bounds),
+        do: [:box_constraints | constraint_types],
+        else: constraint_types
+
+    constraint_types =
+      if Map.has_key?(constraints, :equality),
+        do: [:equality_constraints | constraint_types],
+        else: constraint_types
+
+    constraint_types =
+      if Map.has_key?(constraints, :inequality),
+        do: [:inequality_constraints | constraint_types],
+        else: constraint_types
 
     if constraint_types == [], do: [:unconstrained], else: constraint_types
   end
@@ -421,10 +462,13 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
           :non_convex -> %{primary: :adam, secondary: :lbfgs}
           _ -> %{primary: :gradient_descent, secondary: :conjugate_gradient}
         end
+
       :neural_network_tuning ->
         %{primary: :adam, secondary: :rmsprop, tertiary: :sgd_momentum}
+
       :statistical_modeling ->
         %{primary: :newton_raphson, secondary: :gradient_descent}
+
       _ ->
         %{primary: :gradient_descent, secondary: :nelder_mead}
     end
@@ -444,7 +488,8 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   defp establish_convergence_monitoring(_mathematical_formulation) do
     %{
       convergence_criteria: @convergence_criteria,
-      monitoring_frequency: 10,  # Check every 10 iterations
+      # Check every 10 iterations
+      monitoring_frequency: 10,
       early_stopping: %{patience: 100, min_delta: 1.0e-8},
       progress_logging: true
     }
@@ -532,8 +577,10 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   defp verify_mathematical_solution(computation_results, opts) do
     # Adapt Quality Gate Enforcement for mathematical verification
     mathematical_context = %{
-      convergence_verified: computation_results.convergence_history.convergence_achieved_at != nil,
-      numerical_stability: computation_results.numerical_stability.stability_assessment == :stable,
+      convergence_verified:
+        computation_results.convergence_history.convergence_achieved_at != nil,
+      numerical_stability:
+        computation_results.numerical_stability.stability_assessment == :stable,
       solution_quality: assess_solution_quality(computation_results)
     }
 
@@ -556,9 +603,13 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
 
     %{
       gradient_norm_satisfied: final_gradient_norm < @convergence_criteria.gradient_norm,
-      function_change_satisfied: true,  # Based on simulation
-      parameter_change_satisfied: true, # Based on simulation
-      max_iterations_respected: computation_results.computational_statistics.total_iterations <= @convergence_criteria.max_iterations,
+      # Based on simulation
+      function_change_satisfied: true,
+      # Based on simulation
+      parameter_change_satisfied: true,
+      max_iterations_respected:
+        computation_results.computational_statistics.total_iterations <=
+          @convergence_criteria.max_iterations,
       overall_convergence: :verified
     }
   end
@@ -744,7 +795,9 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
 
   ## Private Helper Functions
 
-  defp adapt_formulation_strategy(_synthesis_result), do: %{approach: :analytical, precision: :high}
+  defp adapt_formulation_strategy(_synthesis_result),
+    do: %{approach: :analytical, precision: :high}
+
   defp select_algorithmic_approach(_mission), do: :gradient_based
   defp establish_convergence_framework(_mission), do: @convergence_criteria
   defp define_mathematical_success_criteria(_mission), do: %{convergence: true, accuracy: 1.0e-6}
@@ -752,18 +805,23 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   defp extract_mathematical_constraints(_mission), do: %{}
   defp define_performance_objectives(_mission), do: %{minimize: :objective, constraints: :satisfy}
 
-  defp estimate_model_parameters(_model), do: 10_000  # Simulated parameter count
+  # Simulated parameter count
+  defp estimate_model_parameters(_model), do: 10_000
   defp estimate_memory_requirements(_mission), do: "512 MB"
   defp estimate_cpu_requirements(_mission), do: "4 cores"
   defp estimate_convergence_time(_mission), do: "2-4 hours"
   defp assess_parallelization_potential(_mission), do: :high
 
-  defp optimize_computational_performance(_formulation), do: %{vectorization: true, parallel: true}
+  defp optimize_computational_performance(_formulation),
+    do: %{vectorization: true, parallel: true}
+
   defp establish_numerical_risk_mitigation(_formulation), do: %{stability_monitoring: true}
 
-  defp simulate_point_at_iteration(iteration), do: [2.0 + iteration/1000.0, 1.5 + iteration/800.0, 3.0 - iteration/1200.0]
-  defp simulate_objective_value(iteration), do: :math.exp(-iteration/50.0) + 0.002
-  defp simulate_gradient_norm(iteration), do: :math.exp(-iteration/30.0) + 1.0e-8
+  defp simulate_point_at_iteration(iteration),
+    do: [2.0 + iteration / 1000.0, 1.5 + iteration / 800.0, 3.0 - iteration / 1200.0]
+
+  defp simulate_objective_value(iteration), do: :math.exp(-iteration / 50.0) + 0.002
+  defp simulate_gradient_norm(iteration), do: :math.exp(-iteration / 30.0) + 1.0e-8
   defp simulate_parameter_change(iteration), do: 1.0 / (iteration + 1)
 
   defp assess_solution_quality(_results), do: :high
@@ -775,19 +833,32 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
   defp calculate_convergence_metrics(), do: %{}
 
   defp analyze_model_architecture(_model), do: %{layers: 5, parameters: 10_000}
-  defp define_hyperparameter_space(_mission), do: %{learning_rate: {0.001, 0.1}, batch_size: {16, 256}}
+
+  defp define_hyperparameter_space(_mission),
+    do: %{learning_rate: {0.001, 0.1}, batch_size: {16, 256}}
+
   defp design_validation_strategy(_mission), do: %{method: :k_fold, k: 5}
 
-  defp simulate_hyperparameter_optimization(), do: %{iterations: 50, best_config: %{learning_rate: 0.01, batch_size: 64}}
+  defp simulate_hyperparameter_optimization(),
+    do: %{iterations: 50, best_config: %{learning_rate: 0.01, batch_size: 64}}
+
   defp simulate_validation_performance(), do: %{accuracy: 0.947, loss: 0.053}
   defp extract_optimal_hyperparameters(), do: %{learning_rate: 0.01, batch_size: 64, epochs: 100}
   defp compile_training_statistics(), do: %{final_loss: 0.053, training_time: "2.5 hours"}
 
   defp determine_next_optimization_steps(verification_results) do
     if verification_results.quality_gates.mission_achieved do
-      ["Deploy optimized solution to production", "Monitor performance in live environment", "Document optimization patterns"]
+      [
+        "Deploy optimized solution to production",
+        "Monitor performance in live environment",
+        "Document optimization patterns"
+      ]
     else
-      ["Investigate convergence failures", "Adjust algorithmic parameters", "Deploy numerical stability enhancements"]
+      [
+        "Investigate convergence failures",
+        "Adjust algorithmic parameters",
+        "Deploy numerical stability enhancements"
+      ]
     end
   end
 end

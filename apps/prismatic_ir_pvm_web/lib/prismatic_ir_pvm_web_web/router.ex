@@ -18,7 +18,16 @@ defmodule PrismaticIrPvmWebWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :index
+
+    # Workflow routes
+    live "/workflows", WorkflowLive.Index, :index
+    live "/workflows/new", WorkflowLive.New, :new
     live "/workflows/:id", WorkflowLive, :show
+    live "/workflows/:id/edit", WorkflowLive.Edit, :edit
+
+    # Execution routes
+    live "/executions", ExecutionLive.Index, :index
+    live "/executions/:id", ExecutionLive.Show, :show
   end
 
   scope "/api", PrismaticIrPvmWebWeb do

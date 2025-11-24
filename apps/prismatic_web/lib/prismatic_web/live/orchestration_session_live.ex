@@ -868,7 +868,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   # PubSub Event Handlers
 
   @impl true
-  def handle_info({:workflow_update, session_id, update_data}, socket) do
+  def handle_info({:workflow_update, session_id, _update_data}, socket) do
     if session_id == socket.assigns.session_id do
       Logger.debug("Received workflow update for session #{session_id}")
 
@@ -892,7 +892,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     end
   end
 
-  def handle_info({:job_update, session_id, job_id, job_data}, socket) do
+  def handle_info({:job_update, session_id, job_id, _job_data}, socket) do
     if session_id == socket.assigns.session_id do
       Logger.debug("Received job update for job #{job_id}")
 
@@ -910,7 +910,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     end
   end
 
-  def handle_info({:artifact_created, session_id, artifact_id, artifact_data}, socket) do
+  def handle_info({:artifact_created, session_id, artifact_id, _artifact_data}, socket) do
     if session_id == socket.assigns.session_id do
       Logger.debug("Received artifact created notification for #{artifact_id}")
 

@@ -57,8 +57,22 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
 
   defp fetch_operations do
     [
-      %{id: "op1", name: "Fix critical compiler error", impact: :critical, risk: :none, priority: "P0", status: :completed},
-      %{id: "op2", name: "Update deprecated function calls", impact: :critical, risk: :low, priority: "P1", status: :completed},
+      %{
+        id: "op1",
+        name: "Fix critical compiler error",
+        impact: :critical,
+        risk: :none,
+        priority: "P0",
+        status: :completed
+      },
+      %{
+        id: "op2",
+        name: "Update deprecated function calls",
+        impact: :critical,
+        risk: :low,
+        priority: "P1",
+        status: :completed
+      },
       %{id: "op3", name: "Refactor complex module", impact: :high, risk: :medium, priority: "P4", status: :in_progress},
       %{id: "op4", name: "Add documentation", impact: :low, risk: :none, priority: "P6", status: :pending},
       %{id: "op5", name: "Optimize query performance", impact: :high, risk: :low, priority: "P3", status: :pending}
@@ -100,8 +114,8 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
       <h1 class="text-3xl font-bold mb-8 text-gray-900 dark:text-white">
         Risk Matrix Dashboard
       </h1>
-
-      <!-- Risk Matrix Visualization -->
+      
+    <!-- Risk Matrix Visualization -->
       <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-8">
         <h2 class="text-xl font-semibold mb-6 text-gray-900 dark:text-white">Risk / Impact Matrix</h2>
         <div class="grid grid-cols-4 gap-4">
@@ -110,8 +124,8 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
           <div class="text-center font-semibold text-gray-700 dark:text-gray-300">No Risk</div>
           <div class="text-center font-semibold text-gray-700 dark:text-gray-300">Low Risk</div>
           <div class="text-center font-semibold text-gray-700 dark:text-gray-300">High Risk</div>
-
-          <!-- Critical Impact Row -->
+          
+    <!-- Critical Impact Row -->
           <div class="font-semibold text-right pr-4 text-gray-700 dark:text-gray-300">Critical</div>
           <div class="bg-green-100 dark:bg-green-900 p-4 rounded text-center">
             <p class="text-2xl font-bold text-green-800 dark:text-green-200">{@risk_matrix.critical_none}</p>
@@ -125,8 +139,8 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
             <p class="text-2xl font-bold text-red-800 dark:text-red-200">{@risk_matrix.critical_high}</p>
             <p class="text-xs text-gray-600 dark:text-gray-400">P2</p>
           </div>
-
-          <!-- High Impact Row -->
+          
+    <!-- High Impact Row -->
           <div class="font-semibold text-right pr-4 text-gray-700 dark:text-gray-300">High</div>
           <div class="bg-green-100 dark:bg-green-900 p-4 rounded text-center">
             <p class="text-2xl font-bold text-green-800 dark:text-green-200">{@risk_matrix.high_none}</p>
@@ -140,8 +154,8 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
             <p class="text-2xl font-bold text-orange-800 dark:text-orange-200">{@risk_matrix.high_high}</p>
             <p class="text-xs text-gray-600 dark:text-gray-400">P5</p>
           </div>
-
-          <!-- Low Impact Row -->
+          
+    <!-- Low Impact Row -->
           <div class="font-semibold text-right pr-4 text-gray-700 dark:text-gray-300">Low</div>
           <div class="bg-blue-100 dark:bg-blue-900 p-4 rounded text-center">
             <p class="text-2xl font-bold text-blue-800 dark:text-blue-200">{@risk_matrix.low_none}</p>
@@ -157,8 +171,8 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
           </div>
         </div>
       </div>
-
-      <!-- Operations List -->
+      
+    <!-- Operations List -->
       <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
         <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Operations by Priority</h2>
         <div class="space-y-3">

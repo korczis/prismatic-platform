@@ -162,10 +162,11 @@ defmodule Prismatic.Blackboard.Test.Helpers do
         :ok
       else
         receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-poll_interval -> :ok
-end
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          poll_interval -> :ok
+        end
+
         do_wait_for_persistence(adapter, frame_id, deadline, poll_interval)
       end
     end
@@ -214,10 +215,10 @@ end
 
       spawn(fn ->
         receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-duration -> :ok
-end
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          duration -> :ok
+        end
 
         if Process.alive?(adapter) do
           MockAdapter.set_mode(adapter, original_mode)

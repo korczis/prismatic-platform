@@ -464,7 +464,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
   end
 
   @spec build_source_rationale(String.t(), float()) :: String.t()
-  defp build_source_rationale(source, effectiveness) do
+  defp build_source_rationale(_source, effectiveness) do
     "#{trunc(effectiveness * 100)}% effectiveness rate in historical investigations"
   end
 

@@ -81,8 +81,8 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLive do
       <h1 class="text-3xl font-bold mb-8 text-gray-900 dark:text-white">
         Crisis Management Dashboard
       </h1>
-
-      <!-- Active Crises -->
+      
+    <!-- Active Crises -->
       <div class="space-y-4 mb-8">
         <%= for crisis <- @active_crises do %>
           <div class="bg-red-50 dark:bg-red-900/20 border-2 border-red-300 dark:border-red-700 rounded-lg p-6">
@@ -103,8 +103,8 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Specialists Deployed -->
+      
+    <!-- Specialists Deployed -->
       <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-8">
         <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Specialists Deployed</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -120,8 +120,8 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Recovery Operations -->
+      
+    <!-- Recovery Operations -->
       <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
         <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Recovery Operations</h2>
         <div class="space-y-4">

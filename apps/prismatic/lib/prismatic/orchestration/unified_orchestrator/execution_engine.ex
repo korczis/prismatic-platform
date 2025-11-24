@@ -38,7 +38,6 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
     Session,
     Job,
     Artifact,
-    OrchestrationAdapter,
     OSINTOrchestrationAdapter,
     IRExecutor
   }

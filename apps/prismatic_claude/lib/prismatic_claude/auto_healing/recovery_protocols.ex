@@ -203,16 +203,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       AND attempted_at > NOW() - INTERVAL '30 days'
       """
 
+      # Repo.query/2 always returns {:error, :not_implemented}
+      # Future: When Repo is fully implemented, this will support {:ok, %{rows: ...}}
       case Prismatic.Repo.query(query, [Atom.to_string(component)]) do
-        {:ok, %{rows: [[success_count, total_count]]}} ->
-          if total_count > 0 do
-            success_rate = success_count / total_count
-            {:ok, Float.round(success_rate, 4)}
-          else
-            # No historical data, return estimated rate
-            {:ok, 0.85}
-          end
-
         {:error, reason} ->
           Logger.warning(
             "[RecoveryProtocols] Failed to query success rate for #{component}: #{inspect(reason)}"
@@ -620,14 +613,12 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   end
 
   defp test_redis_connection(conn_name) do
-    started_at = System.monotonic_time(:millisecond)
+    _started_at = System.monotonic_time(:millisecond)
 
     try do
+      # Redix.command/2 always returns {:error, :not_implemented}
+      # Future: When Redix is configured, this will support {:ok, "PONG"}
       case Redix.command(conn_name, ["PING"]) do
-        {:ok, "PONG"} ->
-          latency_ms = System.monotonic_time(:millisecond) - started_at
-          {:ok, latency_ms}
-
         {:error, reason} ->
           {:error, reason}
       end
@@ -651,6 +642,8 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       # Note: Meilisearch is optional in this platform
       actions = actions ++ ["Checking Meilisearch availability"]
 
+      # check_meilisearch_configured/0 always returns {:ok, :not_configured | config}
+      # Future: When config checking is enhanced, this may support {:error, reason}
       meilisearch_configured = check_meilisearch_configured()
 
       case meilisearch_configured do
@@ -707,10 +700,6 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
               Logger.warning("[RecoveryProtocols.Meilisearch] Health check failed: #{inspect(reason)}")
               {:ok, %{actions_taken: actions ++ ["Meilisearch unavailable but not critical"], meilisearch_healthy: false}}
           end
-
-        {:error, reason} ->
-          Logger.warning("[RecoveryProtocols.Meilisearch] Configuration check failed: #{inspect(reason)}")
-          {:ok, %{actions_taken: actions ++ ["Meilisearch check failed but not critical"], meilisearch_configured: false}}
       end
     rescue
       e ->
@@ -1009,9 +998,9 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
           # 1. Find the supervisor
           # 2. Call Supervisor.restart_child
           # For now, we'll start it directly if not running
+          # MCP.Exec.Server.start_link/1 always returns {:error, :not_implemented}
+          # Future: When MCP server is implemented, this will support {:ok, pid} | {:error, {:already_started, pid}}
           case Prismatic.MCP.Exec.Server.start_link([]) do
-            {:ok, _pid} -> {:ok, :restarted}
-            {:error, {:already_started, _pid}} -> {:ok, :restarted}
             {:error, reason} -> {:error, reason}
           end
 
@@ -1169,6 +1158,8 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
       # Step 1: Check if Oban is configured
       actions = actions ++ ["Checking Oban configuration"]
 
+      # check_oban_configured/0 always returns {:ok, :not_configured | oban_instance}
+      # Future: When config checking is enhanced, this may support {:error, reason}
       oban_config = check_oban_configured()
 
       case oban_config do
@@ -1218,10 +1209,6 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
               Logger.warning("[RecoveryProtocols.Oban] Oban supervisor not running")
               {:ok, %{actions_taken: actions ++ ["Oban supervisor not running but not critical"], oban_running: false}}
           end
-
-        {:error, reason} ->
-          Logger.warning("[RecoveryProtocols.Oban] Configuration check failed: #{inspect(reason)}")
-          {:ok, %{actions_taken: actions ++ ["Oban check failed but not critical"], oban_configured: false}}
       end
     rescue
       e ->

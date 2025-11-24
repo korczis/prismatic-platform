@@ -72,7 +72,11 @@ defmodule PrismaticWeb.ArcherSupreme.OsintDashboardLive do
                 <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">{report.target}</td>
                 <td class="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">{report.sources}</td>
                 <td class="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">{trunc(report.confidence * 100)}%</td>
-                <td class="px-6 py-4 text-sm"><span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs rounded">{String.upcase(to_string(report.level))}</span></td>
+                <td class="px-6 py-4 text-sm">
+                  <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs rounded">
+                    {String.upcase(to_string(report.level))}
+                  </span>
+                </td>
               </tr>
             <% end %>
           </tbody>

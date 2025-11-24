@@ -522,19 +522,6 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
   defp resolve_template_value(value, _run), do: value
 
-  defp calculate_backoff(run, job_id, retry_policy) do
-    job_state = Map.get(run.job_states, job_id)
-    retry_count = if job_state, do: job_state.retry_count, else: 0
-
-    base_backoff = Map.get(retry_policy, :backoff_ms, 1000)
-
-    # Exponential backoff: base * 2^(retry_count)
-    backoff = (base_backoff * :math.pow(2, retry_count)) |> round()
-
-    # Cap at 30 seconds
-    min(backoff, 30_000)
-  end
-
   defp get_error_handling_strategy(run) do
     error_handling = Map.get(run.execution_plan.workflow, :error_handling, %{})
 

@@ -188,10 +188,37 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   end
 
   @doc """
-  Handle session content edits from users.
+  Handle inbound channel events from clients.
 
-  Processes edit, detects conflicts, applies merge strategies, and broadcasts
-  updates to other participants.
+  ## Event Types
+
+  ### "session:edit"
+  Processes session content edits from users, detects conflicts, applies merge
+  strategies, and broadcasts updates to other participants.
+
+  ### "cursor:move"
+  Handles cursor position updates with throttling to maintain performance.
+  Broadcasts cursor movements to other users (throttled to 100ms intervals).
+
+  ### "decision:propose"
+  Creates new collaborative decisions for team voting.
+
+  ### "decision:vote"
+  Processes votes on decisions, checks for consensus, and auto-finalizes
+  if criteria are met.
+
+  ### "annotation:add"
+  Adds comments/annotations to specific lines or sections of session content.
+
+  ### "lock:request"
+  Grants exclusive edit rights for specific sections to prevent conflicts.
+  Locks expire after 5 minutes.
+
+  ### "lock:release"
+  Releases exclusive edit locks when user finishes editing section.
+
+  ### "conflict:resolve"
+  Applies chosen conflict resolution strategy and updates session content.
   """
   def handle_in("session:edit", %{"content" => content} = payload, socket) do
     session_id = socket.assigns.session_id
@@ -260,11 +287,6 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     end
   end
 
-  @doc """
-  Handle cursor position updates.
-
-  Broadcasts cursor movements to other users with throttling to maintain performance.
-  """
   def handle_in("cursor:move", %{"position" => position}, socket) do
     user_id = socket.assigns.user_id
     user_name = socket.assigns.user_name
@@ -289,11 +311,6 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     {:noreply, socket}
   end
 
-  @doc """
-  Handle decision proposals.
-
-  Creates new collaborative decisions for team voting.
-  """
   def handle_in("decision:propose", %{"decision" => decision_data}, socket) do
     session_id = socket.assigns.session_id
     user_id = socket.assigns.user_id
@@ -325,11 +342,6 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     end
   end
 
-  @doc """
-  Handle votes on decisions.
-
-  Processes vote, checks for consensus, and auto-finalizes if criteria met.
-  """
   def handle_in("decision:vote", %{"decision_id" => decision_id, "vote" => vote}, socket) do
     session_id = socket.assigns.session_id
     user_id = socket.assigns.user_id
@@ -363,11 +375,6 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     end
   end
 
-  @doc """
-  Handle annotation/comment additions.
-
-  Adds comments to specific lines or sections of the session content.
-  """
   def handle_in("annotation:add", %{"annotation" => annotation_data}, socket) do
     session_id = socket.assigns.session_id
     user_id = socket.assigns.user_id
@@ -391,11 +398,6 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     end
   end
 
-  @doc """
-  Handle section lock requests.
-
-  Grants exclusive edit rights for specific sections to prevent conflicts.
-  """
   def handle_in("lock:request", %{"section" => section_data}, socket) do
     session_id = socket.assigns.session_id
     user_id = socket.assigns.user_id
@@ -430,11 +432,6 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     end
   end
 
-  @doc """
-  Handle section lock releases.
-
-  Releases exclusive edit locks when user is done editing section.
-  """
   def handle_in("lock:release", %{"lock_id" => lock_id}, socket) do
     session_id = socket.assigns.session_id
     user_id = socket.assigns.user_id
@@ -455,11 +452,6 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     end
   end
 
-  @doc """
-  Handle conflict resolution choices from users.
-
-  Applies chosen resolution strategy and updates session content.
-  """
   def handle_in("conflict:resolve", %{"conflict_id" => conflict_id, "strategy" => strategy}, socket) do
     session_id = socket.assigns.session_id
 
@@ -482,9 +474,15 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   end
 
   @doc """
-  Handle after join actions.
+  Handle asynchronous events.
 
-  Announces new user to existing participants.
+  ## Event Types
+
+  ### :after_join
+  Announces new user to existing participants after successful channel join.
+
+  ### %{event: "presence_diff"}
+  Forwards presence state changes (user joins/leaves) to clients.
   """
   def handle_info(:after_join, socket) do
     # Get current presence list
@@ -504,11 +502,6 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     {:noreply, socket}
   end
 
-  @doc """
-  Handle presence state changes.
-
-  Forwards presence updates to clients.
-  """
   def handle_info(%{event: "presence_diff", payload: diff}, socket) do
     push(socket, "presence:diff", diff)
     {:noreply, socket}

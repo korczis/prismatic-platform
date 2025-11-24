@@ -51,8 +51,6 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
 
   use Phoenix.Component
 
-  import PrismaticWeb.CoreComponents
-
   @doc """
   Renders a line chart for time-series data.
 

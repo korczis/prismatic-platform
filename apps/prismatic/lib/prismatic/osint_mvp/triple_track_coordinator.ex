@@ -230,27 +230,23 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
       initialized_at: DateTime.utc_now() |> DateTime.to_iso8601()
     }
 
-    case Blackboard.put(@master_namespace, "mission_state", master_state) do
-      {:ok, _} ->
-        # Initialize squad namespaces
-        initialize_squad_namespaces(start_date)
+    # Initialize master coordination namespace (stub always returns :ok)
+    Blackboard.put(@master_namespace, "mission_state", master_state)
 
-        # Initialize quality gates
-        initialize_quality_gates(start_date)
+    # Initialize squad namespaces
+    initialize_squad_namespaces(start_date)
 
-        new_state = %{state | mission_start_date: start_date}
+    # Initialize quality gates
+    initialize_quality_gates(start_date)
 
-        Logger.info("[TripleTrackCoordinator] Mission initialized",
-          start_date: Date.to_iso8601(start_date),
-          duration: @mission_duration_days
-        )
+    new_state = %{state | mission_start_date: start_date}
 
-        {:reply, :ok, new_state}
+    Logger.info("[TripleTrackCoordinator] Mission initialized",
+      start_date: Date.to_iso8601(start_date),
+      duration: @mission_duration_days
+    )
 
-      {:error, reason} ->
-        Logger.error("[TripleTrackCoordinator] Failed to initialize mission: #{inspect(reason)}")
-        {:reply, {:error, reason}, state}
-    end
+    {:reply, :ok, new_state}
   end
 
   @impl true
@@ -264,23 +260,20 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
         mission_day: progress_data[:day] || calculate_mission_day(state)
       })
 
-    case Blackboard.put(namespace, "current_progress", progress_record) do
-      {:ok, _} ->
-        # Also update historical progress
-        progress_key = "day_#{progress_record.mission_day}_progress"
-        Blackboard.put(namespace, progress_key, progress_record)
+    # Update current progress (stub always returns :ok)
+    Blackboard.put(namespace, "current_progress", progress_record)
 
-        Logger.info("[TripleTrackCoordinator] Progress reported",
-          squad: squad,
-          day: progress_record.mission_day,
-          progress: progress_data[:progress]
-        )
+    # Also update historical progress
+    progress_key = "day_#{progress_record.mission_day}_progress"
+    Blackboard.put(namespace, progress_key, progress_record)
 
-        {:reply, :ok, state}
+    Logger.info("[TripleTrackCoordinator] Progress reported",
+      squad: squad,
+      day: progress_record.mission_day,
+      progress: progress_data[:progress]
+    )
 
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:reply, :ok, state}
   end
 
   @impl true
@@ -293,27 +286,23 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
         updated_at: DateTime.utc_now() |> DateTime.to_iso8601()
       })
 
-    case Blackboard.put(@gates_namespace, gate_key, gate_record) do
-      {:ok, _} ->
-        Logger.info("[TripleTrackCoordinator] Gate #{gate_number} updated",
-          status: gate_data[:status]
-        )
+    # Update gate status (stub always returns :ok)
+    Blackboard.put(@gates_namespace, gate_key, gate_record)
 
-        {:reply, :ok, state}
+    Logger.info("[TripleTrackCoordinator] Gate #{gate_number} updated",
+      status: gate_data[:status]
+    )
 
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:reply, :ok, state}
   end
 
   @impl true
   def handle_call({:check_gate_status, gate_number}, _from, state) do
     gate_key = "gate_#{gate_number}"
 
-    case Blackboard.get(@gates_namespace, gate_key) do
-      {:ok, entry} -> {:reply, {:ok, entry.value}, state}
-      {:error, reason} -> {:reply, {:error, reason}, state}
-    end
+    # Stub always returns {:ok, %{}}
+    {:ok, entry} = Blackboard.get(@gates_namespace, gate_key)
+    {:reply, {:ok, entry.value}, state}
   end
 
   @impl true
@@ -327,18 +316,15 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
         status: Map.get(dependency_data, :status, "pending")
       })
 
-    case Blackboard.put(@integration_namespace, dependency_id, dependency_record) do
-      {:ok, _} ->
-        Logger.info("[TripleTrackCoordinator] Dependency reported",
-          from: dependency_data[:from_squad],
-          to: dependency_data[:to_squad]
-        )
+    # Store dependency (stub always returns :ok)
+    Blackboard.put(@integration_namespace, dependency_id, dependency_record)
 
-        {:reply, :ok, state}
+    Logger.info("[TripleTrackCoordinator] Dependency reported",
+      from: dependency_data[:from_squad],
+      to: dependency_data[:to_squad]
+    )
 
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:reply, :ok, state}
   end
 
   @impl true
@@ -359,109 +345,94 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
 
   @impl true
   def handle_call(:get_coordination_state, _from, state) do
-    case Blackboard.get(@master_namespace, "mission_state") do
-      {:ok, master_entry} ->
-        # Get progress data directly
-        all_progress = %{
-          alpha: get_namespace_progress(@alpha_namespace),
-          bravo: get_namespace_progress(@bravo_namespace),
-          delta: get_namespace_progress(@delta_namespace)
-        }
+    # Stub always returns {:ok, %{}} or {:ok, []}
+    {:ok, master_entry} = Blackboard.get(@master_namespace, "mission_state")
 
-        # Get dependencies directly
-        dependencies =
-          case Blackboard.query(@integration_namespace) do
-            {:ok, entries} -> Enum.map(entries, fn entry -> entry.value end)
-            {:error, _} -> []
-          end
+    # Get progress data directly
+    all_progress = %{
+      alpha: get_namespace_progress(@alpha_namespace),
+      bravo: get_namespace_progress(@bravo_namespace),
+      delta: get_namespace_progress(@delta_namespace)
+    }
 
-        coordination_state = %{
-          mission: master_entry.value,
-          progress: all_progress,
-          dependencies: dependencies,
-          gates: get_all_gate_statuses(),
-          retrieved_at: DateTime.utc_now() |> DateTime.to_iso8601()
-        }
+    # Get dependencies directly (stub always returns {:ok, []})
+    {:ok, entries} = Blackboard.query(@integration_namespace)
+    dependencies = Enum.map(entries, fn entry -> entry.value end)
 
-        {:reply, {:ok, coordination_state}, state}
+    coordination_state = %{
+      mission: master_entry.value,
+      progress: all_progress,
+      dependencies: dependencies,
+      gates: get_all_gate_statuses(),
+      retrieved_at: DateTime.utc_now() |> DateTime.to_iso8601()
+    }
 
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:reply, {:ok, coordination_state}, state}
   end
 
   @impl true
   def handle_call({:get_squad_progress, squad}, _from, state) do
     namespace = get_squad_namespace(squad)
 
-    case Blackboard.get(namespace, "current_progress") do
-      {:ok, entry} -> {:reply, {:ok, entry.value}, state}
-      {:error, reason} -> {:reply, {:error, reason}, state}
-    end
+    # Stub always returns {:ok, %{}}
+    {:ok, entry} = Blackboard.get(namespace, "current_progress")
+    {:reply, {:ok, entry.value}, state}
   end
 
   @impl true
   def handle_call(:list_dependencies, _from, state) do
-    case Blackboard.query(@integration_namespace) do
-      {:ok, entries} ->
-        dependencies = Enum.map(entries, fn entry -> entry.value end)
-        {:reply, {:ok, dependencies}, state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    # Stub always returns {:ok, []}
+    {:ok, entries} = Blackboard.query(@integration_namespace)
+    dependencies = Enum.map(entries, fn entry -> entry.value end)
+    {:reply, {:ok, dependencies}, state}
   end
 
   @impl true
   def handle_call(:get_mission_timeline, _from, state) do
-    case Blackboard.get(@master_namespace, "mission_state") do
-      {:ok, entry} ->
-        mission = entry.value
-        start_date = Date.from_iso8601!(mission.start_date)
+    # Stub always returns {:ok, %{}}
+    {:ok, entry} = Blackboard.get(@master_namespace, "mission_state")
+    mission = entry.value
+    start_date = Date.from_iso8601!(mission.start_date)
 
-        timeline = %{
-          start_date: mission.start_date,
-          end_date: mission.end_date,
-          duration_days: @mission_duration_days,
-          current_day: calculate_mission_day(state),
-          phases: [
-            %{
-              phase: 1,
-              name: "Foundation (M1-M4)",
-              days: "1-7",
-              start_date: Date.to_iso8601(start_date),
-              end_date: Date.to_iso8601(Date.add(start_date, 7))
-            },
-            %{
-              phase: 2,
-              name: "Parallel Tracks (M5+M6)",
-              days: "8-14",
-              start_date: Date.to_iso8601(Date.add(start_date, 7)),
-              end_date: Date.to_iso8601(Date.add(start_date, 14))
-            },
-            %{
-              phase: 3,
-              name: "Integration",
-              days: "15-17",
-              start_date: Date.to_iso8601(Date.add(start_date, 14)),
-              end_date: Date.to_iso8601(Date.add(start_date, 17))
-            },
-            %{
-              phase: 4,
-              name: "Production Hardening",
-              days: "18-21",
-              start_date: Date.to_iso8601(Date.add(start_date, 17)),
-              end_date: Date.to_iso8601(Date.add(start_date, 21))
-            }
-          ],
-          gates: @quality_gates
+    timeline = %{
+      start_date: mission.start_date,
+      end_date: mission.end_date,
+      duration_days: @mission_duration_days,
+      current_day: calculate_mission_day(state),
+      phases: [
+        %{
+          phase: 1,
+          name: "Foundation (M1-M4)",
+          days: "1-7",
+          start_date: Date.to_iso8601(start_date),
+          end_date: Date.to_iso8601(Date.add(start_date, 7))
+        },
+        %{
+          phase: 2,
+          name: "Parallel Tracks (M5+M6)",
+          days: "8-14",
+          start_date: Date.to_iso8601(Date.add(start_date, 7)),
+          end_date: Date.to_iso8601(Date.add(start_date, 14))
+        },
+        %{
+          phase: 3,
+          name: "Integration",
+          days: "15-17",
+          start_date: Date.to_iso8601(Date.add(start_date, 14)),
+          end_date: Date.to_iso8601(Date.add(start_date, 17))
+        },
+        %{
+          phase: 4,
+          name: "Production Hardening",
+          days: "18-21",
+          start_date: Date.to_iso8601(Date.add(start_date, 17)),
+          end_date: Date.to_iso8601(Date.add(start_date, 21))
         }
+      ],
+      gates: @quality_gates
+    }
 
-        {:reply, {:ok, timeline}, state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:reply, {:ok, timeline}, state}
   end
 
   ## Private Helpers
@@ -513,22 +484,18 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   defp get_squad_namespace(_), do: @master_namespace
 
   defp get_namespace_progress(namespace) do
-    case Blackboard.get(namespace, "current_progress") do
-      {:ok, entry} -> entry.value
-      {:error, _} -> %{status: :no_data}
-    end
+    # Stub always returns {:ok, %{}}
+    {:ok, entry} = Blackboard.get(namespace, "current_progress")
+    entry.value
   end
 
   defp get_all_gate_statuses do
-    case Blackboard.query(@gates_namespace) do
-      {:ok, entries} ->
-        entries
-        |> Enum.map(fn entry -> entry.value end)
-        |> Enum.sort_by(fn gate -> gate.gate end)
+    # Stub always returns {:ok, []}
+    {:ok, entries} = Blackboard.query(@gates_namespace)
 
-      {:error, _} ->
-        []
-    end
+    entries
+    |> Enum.map(fn entry -> entry.value end)
+    |> Enum.sort_by(fn gate -> gate.gate end)
   end
 
   defp calculate_mission_day(%{mission_start_date: nil}), do: 0

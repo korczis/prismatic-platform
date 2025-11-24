@@ -41,7 +41,7 @@ defmodule PrismaticWeb.ArcherSupreme.QualityGatesLive do
 
   defp calculate_quality_score do
     gates = fetch_quality_gates()
-    passed = Enum.count(gates, & &1.status == :passed)
+    passed = Enum.count(gates, &(&1.status == :passed))
     trunc(passed / length(gates) * 100)
   end
 

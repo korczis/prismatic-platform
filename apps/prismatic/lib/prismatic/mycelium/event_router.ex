@@ -58,16 +58,6 @@ defmodule Prismatic.Mycelium.EventRouter do
 
   # Priority queue configuration
   @priority_levels [:critical, :high, :normal, :low]
-  @priority_processing_intervals %{
-    critical: 0,
-    # immediate
-    high: 100,
-    # 100ms max
-    normal: 500,
-    # 500ms max
-    low: 5000
-    # 5s max
-  }
 
   # State structure
   defstruct [

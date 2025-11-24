@@ -115,12 +115,19 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
   # ===========================================================================
 
   @doc """
-  Index a single WebDocument into Meilisearch.
+  Index a document into Meilisearch.
+
+  Handles two types of documents:
+  1. WebDocument structs - Fully validated documents from the crawler pipeline
+  2. Plain maps - Direct document maps from crawlers that don't use WebDocument schema
 
   ## Parameters
 
-  - `document` - WebDocument struct to index
-  - `opts` - Indexing options (optional)
+  - `document` - WebDocument struct OR plain map with document data
+  - `opts` - Indexing options (optional):
+    - `:index_name` - Override default index (required for plain maps)
+    - `:timeout` - Request timeout in milliseconds
+    - `:retry_attempts` - Number of retry attempts on failure
 
   ## Returns
 
@@ -129,27 +136,18 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
 
   ## Examples
 
+      # Index WebDocument struct
       {:ok, document} = WebDocument.create(%{url: "https://example.com", ...})
       {:ok, task_uid} = MeilisearchIndexer.index_document(document)
-      # => {:ok, 42}
+
+      # Index plain map
+      document_map = %{id: "123", url: "https://example.com", content: "..."}
+      {:ok, task_uid} = MeilisearchIndexer.index_document(document_map, index_name: "custom_index")
   """
   @spec index_document(WebDocument.t(), index_options()) ::
           {:ok, String.t() | integer()} | {:error, term()}
   @spec index_document(term(), term()) :: term()
 
-  @doc """
-  Index a plain document map into Meilisearch (for crawlers that don't use WebDocument schema).
-
-  ## Parameters
-
-  - `document_map` - Plain map with document data
-  - `opts` - Indexing options including :index_name
-
-  ## Returns
-
-  - `{:ok, task_uid}` - Meilisearch task UID for tracking indexing progress
-  - `{:error, reason}` - Error details
-  """
   def index_document(document_map, opts)
       when is_map(document_map) and is_list(opts) and not is_struct(document_map) do
     start_time = System.monotonic_time()

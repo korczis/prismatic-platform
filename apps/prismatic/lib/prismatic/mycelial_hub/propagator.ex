@@ -62,7 +62,6 @@ defmodule Prismatic.MycelialHub.Propagator do
   alias PrismaticBlackboard.MCP.Client, as: MCPClient
 
   @propagation_timeout_ms 30_000
-  @batch_size 10
 
   ## Client API
 

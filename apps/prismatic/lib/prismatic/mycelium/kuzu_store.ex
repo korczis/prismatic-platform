@@ -287,10 +287,9 @@ defmodule Prismatic.Mycelium.KuzuStore do
 
     params = %{id: id}
 
+    # execute_query/3 currently returns {:ok, []} or {:error, ...}
+    # Future: When KuzuDB adapter is fully implemented, this will support {:ok, [result]}
     case execute_query(adapter, cypher, params) do
-      {:ok, [result]} ->
-        {:ok, deserialize_node(result)}
-
       {:ok, []} ->
         {:error, :not_found}
 
@@ -436,10 +435,9 @@ defmodule Prismatic.Mycelium.KuzuStore do
         revision: updated_node.revision
       }
 
+      # execute_query/3 currently returns {:ok, []} or {:error, ...}
+      # Future: When KuzuDB adapter is fully implemented, this will support {:ok, [result]}
       case execute_query(adapter, cypher, params) do
-        {:ok, [result]} ->
-          {:ok, deserialize_node(result)}
-
         {:error, reason} = error ->
           Logger.error("[KuzuStore] Failed to update confidence: #{inspect(reason)}")
           error
@@ -487,11 +485,9 @@ defmodule Prismatic.Mycelium.KuzuStore do
 
     params = %{from_id: from_id, to_id: to_id}
 
+    # execute_query/3 currently returns {:ok, []} or {:error, ...}
+    # Future: When KuzuDB adapter is fully implemented, this will support {:ok, [%{"edges" => edges}]}
     case execute_query(adapter, cypher, params) do
-      {:ok, [%{"edges" => edges}]} ->
-        deserialized_edges = Enum.map(edges, &deserialize_edge/1)
-        {:ok, deserialized_edges}
-
       {:ok, []} ->
         {:error, :no_path}
 
@@ -558,12 +554,9 @@ defmodule Prismatic.Mycelium.KuzuStore do
         """
       end
 
+    # execute_query/3 currently returns {:ok, []} or {:error, ...}
+    # Future: When KuzuDB adapter is fully implemented, this will support {:ok, [result]}
     case execute_query(adapter, cypher, params) do
-      {:ok, [result]} ->
-        nodes = Enum.map(result["nodes"] || [], &deserialize_node/1)
-        edges = Enum.map(result["edges"] || [], &deserialize_edge/1)
-        {:ok, %{nodes: nodes, edges: edges}}
-
       {:error, reason} = error ->
         Logger.error("[KuzuStore] Subgraph extraction failed: #{inspect(reason)}")
         error

@@ -22,11 +22,12 @@ defmodule Prismatic.Mycelium.IntegrationTest do
     # Ensure clean state
     if Mycelium.running?() do
       Mycelium.stop()
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
     end
 
     on_exit(fn ->
@@ -46,10 +47,10 @@ end
 
       # Wait for initialization
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-2000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       # Verify components are running
       assert {:ok, health} = Mycelium.network_health()
@@ -87,10 +88,11 @@ end
       {:ok, _pid} = Mycelium.start()
       # Wait for initialization
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
+
       :ok
     end
 
@@ -106,10 +108,10 @@ end
 
       # Wait for signal propagation
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Verify signal concentration exists
       assert {:ok, concentration} =
@@ -121,11 +123,12 @@ end
     test "can get signal gradients for routing" do
       # Emit multiple signals to create gradients
       assert :ok = Mycelium.emit_signal(:nutrient_flow, :moderate, %{source: "test_source"})
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-500 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       # Get gradients
       assert {:ok, gradients} = Mycelium.signal_gradients(:nutrient_flow, "network_general")
@@ -141,20 +144,20 @@ end
 
       # Check initial concentration
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-500 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        500 -> :ok
+      end
 
       assert {:ok, initial_concentration} =
                Mycelium.signal_concentration(:network_stress, "network_general")
 
       # Wait for decay and check again
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-3000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        3000 -> :ok
+      end
 
       assert {:ok, decayed_concentration} =
                Mycelium.signal_concentration(:network_stress, "network_general")
@@ -167,11 +170,13 @@ end
   describe "emergent behavior detection" do
     setup do
       {:ok, _pid} = Mycelium.start()
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
+
       :ok
     end
 
@@ -181,10 +186,10 @@ end
 
       # Wait for analysis
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-2000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       # Get detected patterns
       assert {:ok, patterns} = Mycelium.emergent_patterns()
@@ -208,10 +213,10 @@ end
 
       # Wait for adaptation
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Verify state may have changed
       assert {:ok, new_state} = Mycelium.network_state()
@@ -231,11 +236,13 @@ end
   describe "network coordination scenarios" do
     setup do
       {:ok, _pid} = Mycelium.start()
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
+
       :ok
     end
 
@@ -265,18 +272,19 @@ end
 
       # 3. Wait for signal propagation and processing
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-2000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
 
       # 4. Trigger emergent behavior analysis
       assert :ok = Mycelium.analyze_patterns()
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # 5. Check for emergent coordination patterns
       assert {:ok, patterns} = Mycelium.emergent_patterns()
@@ -317,10 +325,10 @@ end
 
       # 2. Wait for stress response propagation
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # 3. Trigger resource optimization in response
       assert :ok = Mycelium.optimize_resources()
@@ -335,10 +343,10 @@ end
 
       # 5. Wait for healing response
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1500 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       # 6. Verify network health
       assert {:ok, health} = Mycelium.network_health()
@@ -379,18 +387,19 @@ end
 
       # 3. Wait for coordination
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1500 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1500 -> :ok
+      end
 
       # 4. Force pattern detection
       assert :ok = Mycelium.analyze_patterns()
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # 5. Check for distributed coordination patterns
       assert {:ok, patterns} = Mycelium.emergent_patterns()
@@ -415,10 +424,11 @@ end
       {:ok, _pid} = Mycelium.start()
       # Extra time for integration
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-2000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2000 -> :ok
+      end
+
       :ok
     end
 
@@ -440,10 +450,10 @@ end
                  })
 
         receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-500 -> :ok
-end
+          {:cancel_operation} -> {:error, :operation_cancelled}
+        after
+          500 -> :ok
+        end
 
         # Verify signal was processed
         assert {:ok, concentration} =
@@ -491,11 +501,12 @@ end
 
     test "continues operating with partial component failures" do
       assert {:ok, _pid} = Mycelium.start()
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-1000 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        1000 -> :ok
+      end
 
       # Even if some integrations fail, basic operations should work
       assert {:ok, _health} = Mycelium.network_health()

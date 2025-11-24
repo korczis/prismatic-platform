@@ -157,7 +157,7 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
     {:noreply, assign(socket, :runs, runs)}
   end
 
-  def handle_info({:phase_change, %{_run_id: run_id}}, socket) do
+  def handle_info({:phase_change, %{_run_id: _run_id}}, socket) do
     # Reload runs to show updated status
     runs = Investigations.list_runs_for_case(socket.assigns.case.id)
     {:noreply, assign(socket, :runs, runs)}

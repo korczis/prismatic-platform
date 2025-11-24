@@ -48,15 +48,21 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLive do
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
             <p class="text-sm text-gray-600 dark:text-gray-400">Gradient Norm</p>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">{:erlang.float_to_binary(@convergence_metrics.gradient_norm, [decimals: 8])}</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              {:erlang.float_to_binary(@convergence_metrics.gradient_norm, decimals: 8)}
+            </p>
           </div>
           <div>
             <p class="text-sm text-gray-600 dark:text-gray-400">Function Change</p>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">{:erlang.float_to_binary(@convergence_metrics.function_change, [decimals: 8])}</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              {:erlang.float_to_binary(@convergence_metrics.function_change, decimals: 8)}
+            </p>
           </div>
           <div>
             <p class="text-sm text-gray-600 dark:text-gray-400">Parameter Change</p>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">{:erlang.float_to_binary(@convergence_metrics.parameter_change, [decimals: 8])}</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              {:erlang.float_to_binary(@convergence_metrics.parameter_change, decimals: 8)}
+            </p>
           </div>
           <div>
             <p class="text-sm text-gray-600 dark:text-gray-400">Iterations</p>
@@ -64,7 +70,9 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLive do
           </div>
         </div>
         <div class="mt-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-          <p class="text-green-800 dark:text-green-200 font-semibold">Status: {String.upcase(to_string(@convergence_metrics.convergence_status))}</p>
+          <p class="text-green-800 dark:text-green-200 font-semibold">
+            Status: {String.upcase(to_string(@convergence_metrics.convergence_status))}
+          </p>
         </div>
       </div>
       <div class="space-y-4">
@@ -73,7 +81,9 @@ defmodule PrismaticWeb.ArcherSupreme.OptimizationDashboardLive do
             <div class="flex justify-between items-center mb-4">
               <div>
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{opt.name}</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400">{String.replace(to_string(opt.type), "_", " ") |> String.capitalize()}</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                  {String.replace(to_string(opt.type), "_", " ") |> String.capitalize()}
+                </p>
               </div>
               <span class="text-2xl font-bold text-blue-600">{opt.progress}%</span>
             </div>

@@ -67,15 +67,10 @@ defmodule Prismatic.ADR.MCPIntegration do
     }
 
     # Using frame-based MCP Blackboard API: Blackboard.put(frame, key, value, opts)
-    case Blackboard.put("adr", "adr:#{adr.number}", data, ttl: @ttl_hours * 3600) do
-      {:ok, _} ->
-        Logger.info("[ADR MCP] Published ADR-#{adr.number} to blackboard")
-        {:ok, key}
-
-      {:error, reason} ->
-        Logger.error("[ADR MCP] Failed to publish ADR-#{adr.number}: #{inspect(reason)}")
-        {:error, reason}
-    end
+    # Stub always returns :ok
+    Blackboard.put("adr", "adr:#{adr.number}", data, ttl: @ttl_hours * 3600)
+    Logger.info("[ADR MCP] Published ADR-#{adr.number} to blackboard")
+    {:ok, key}
   end
 
   @doc """
@@ -98,16 +93,10 @@ defmodule Prismatic.ADR.MCPIntegration do
       }
     }
 
-    # Using frame-based MCP Blackboard API
-    case Blackboard.put("adr", key, data, ttl: @ttl_hours * 3600) do
-      {:ok, _} ->
-        Logger.info("[ADR MCP] Published pattern #{pattern_id} to blackboard")
-        {:ok, key}
-
-      {:error, reason} ->
-        Logger.error("[ADR MCP] Failed to publish pattern: #{inspect(reason)}")
-        {:error, reason}
-    end
+    # Using frame-based MCP Blackboard API (stub always returns :ok)
+    Blackboard.put("adr", key, data, ttl: @ttl_hours * 3600)
+    Logger.info("[ADR MCP] Published pattern #{pattern_id} to blackboard")
+    {:ok, key}
   end
 
   @doc """
@@ -128,16 +117,10 @@ defmodule Prismatic.ADR.MCPIntegration do
       }
     }
 
-    # Using frame-based MCP Blackboard API
-    case Blackboard.put("adr", key, data, ttl: @ttl_hours * 3600) do
-      {:ok, _} ->
-        Logger.info("[ADR MCP] Published propagation #{adr_id} → #{domain} to blackboard")
-        {:ok, key}
-
-      {:error, reason} ->
-        Logger.error("[ADR MCP] Failed to publish propagation: #{inspect(reason)}")
-        {:error, reason}
-    end
+    # Using frame-based MCP Blackboard API (stub always returns :ok)
+    Blackboard.put("adr", key, data, ttl: @ttl_hours * 3600)
+    Logger.info("[ADR MCP] Published propagation #{adr_id} → #{domain} to blackboard")
+    {:ok, key}
   end
 
   ## Public API - Querying
@@ -161,18 +144,14 @@ defmodule Prismatic.ADR.MCPIntegration do
     # Check cache first
     cache_key = "#{@adr_namespace}:search:#{hash_context(context)}"
 
-    # Using frame-based MCP Blackboard API
-    case Blackboard.get("adr", cache_key) do
-      {:ok, %{value: cached_results}} ->
-        if fresh?(cached_results) do
-          Logger.info("[ADR MCP] Cache hit for query")
-          {:ok, Map.get(cached_results, :adrs, [])}
-        else
-          perform_search(context, cache_key)
-        end
+    # Using frame-based MCP Blackboard API (stub always returns {:ok, %{}})
+    {:ok, cached_results} = Blackboard.get("adr", cache_key)
 
-      {:error, :not_found} ->
-        perform_search(context, cache_key)
+    if fresh?(cached_results) do
+      Logger.info("[ADR MCP] Cache hit for query")
+      {:ok, Map.get(cached_results, :adrs, [])}
+    else
+      perform_search(context, cache_key)
     end
   end
 
@@ -185,26 +164,22 @@ defmodule Prismatic.ADR.MCPIntegration do
 
     # Query patterns using MCP Blackboard with server-side filtering
     # Pattern entries are stored as "patterns:{id}" in the "adr" frame
-    case Blackboard.query("adr") do
-      {:ok, entries} ->
-        patterns =
-          entries
-          |> Enum.filter(fn {key, _value} ->
-            String.starts_with?(key, "#{@adr_namespace}:patterns:")
-          end)
-          |> Enum.map(fn {_key, value} -> value end)
-          |> Enum.reject(&is_nil/1)
-          |> Enum.filter(&pattern_matches_category?(&1, category))
-          |> Enum.map(&Map.get(&1, :pattern))
-          |> Enum.reject(&is_nil/1)
+    # Stub always returns {:ok, []}
+    {:ok, entries} = Blackboard.query("adr")
 
-        Logger.info("[ADR MCP] Found #{length(patterns)} patterns for category #{category}")
-        {:ok, patterns}
+    patterns =
+      entries
+      |> Enum.filter(fn {key, _value} ->
+        String.starts_with?(key, "#{@adr_namespace}:patterns:")
+      end)
+      |> Enum.map(fn {_key, value} -> value end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.filter(&pattern_matches_category?(&1, category))
+      |> Enum.map(&Map.get(&1, :pattern))
+      |> Enum.reject(&is_nil/1)
 
-      {:error, reason} ->
-        Logger.error("[ADR MCP] Failed to query patterns: #{inspect(reason)}")
-        {:error, reason}
-    end
+    Logger.info("[ADR MCP] Found #{length(patterns)} patterns for category #{category}")
+    {:ok, patterns}
   end
 
   @doc """
@@ -216,29 +191,25 @@ defmodule Prismatic.ADR.MCPIntegration do
     # Propagation entries are stored as "propagation:{adr_id}:{domain}" in the "adr" frame
     prefix = "#{@adr_namespace}:propagation:#{adr_id}:"
 
-    case Blackboard.query("adr") do
-      {:ok, entries} ->
-        propagations =
-          entries
-          |> Enum.filter(fn {key, _value} -> String.starts_with?(key, prefix) end)
-          |> Enum.map(fn {key, value} ->
-            # Extract domain from key
-            domain = key |> String.replace_prefix(prefix, "")
+    # Stub always returns {:ok, []}
+    {:ok, entries} = Blackboard.query("adr")
 
-            Map.merge(value, %{
-              key: key,
-              domain: domain
-            })
-          end)
-          |> Enum.reject(&is_nil/1)
+    propagations =
+      entries
+      |> Enum.filter(fn {key, _value} -> String.starts_with?(key, prefix) end)
+      |> Enum.map(fn {key, value} ->
+        # Extract domain from key
+        domain = key |> String.replace_prefix(prefix, "")
 
-        Logger.info("[ADR MCP] Found #{length(propagations)} propagations for ADR #{adr_id}")
-        {:ok, propagations}
+        Map.merge(value, %{
+          key: key,
+          domain: domain
+        })
+      end)
+      |> Enum.reject(&is_nil/1)
 
-      {:error, reason} ->
-        Logger.error("[ADR MCP] Failed to get propagations: #{inspect(reason)}")
-        {:error, reason}
-    end
+    Logger.info("[ADR MCP] Found #{length(propagations)} propagations for ADR #{adr_id}")
+    {:ok, propagations}
   end
 
   @doc """

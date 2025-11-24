@@ -76,10 +76,11 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
 
       # Message should be broadcast and appear
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
+
       assert render(view) =~ "Hello, world!"
     end
 
@@ -105,10 +106,10 @@ end
       |> render_submit()
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Should display help message
       assert render(view) =~ "Available commands"
@@ -124,10 +125,10 @@ end
 
       # Wait for AI response (stub has delay)
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-2500 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2500 -> :ok
+      end
 
       # Should have AI response
       assert render(view) =~ "AI Assistant"
@@ -143,10 +144,10 @@ end
       |> render_submit()
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       result = render(view)
       assert result =~ "/agents"
@@ -163,10 +164,10 @@ end
       |> render_submit()
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       result = render(view)
       assert result =~ "Active agents"
@@ -192,10 +193,10 @@ end
       |> render_submit()
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert render(view) =~ "Nickname changed"
     end
@@ -208,10 +209,10 @@ end
       |> render_submit()
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert render(view) =~ "Switched to model"
     end
@@ -228,10 +229,10 @@ end
       |> render_submit()
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Messages should be cleared
       result = render(view)
@@ -257,10 +258,10 @@ end
       |> render_submit()
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert render(view) =~ "Unknown command"
     end
@@ -330,10 +331,10 @@ end
       )
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert render(view) =~ "New message from another user"
     end
@@ -348,11 +349,12 @@ end
       }
 
       send(view.pid, {:user_typing, typing_user})
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       assert render(view) =~ "Typing User is typing"
     end
@@ -363,19 +365,21 @@ end
       # Add typing user
       typing_user = %{id: "user_typing", name: "Typing User"}
       send(view.pid, {:user_typing, typing_user})
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       # Remove typing user
       send(view.pid, {:user_stopped_typing, typing_user})
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       refute render(view) =~ "Typing User is typing"
     end
@@ -390,11 +394,12 @@ end
       ]
 
       send(view.pid, {:presence_update, online_users})
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       result = render(view)
       assert result =~ "2 online" or result =~ "User 1" or result =~ "User 2"
@@ -418,10 +423,10 @@ end
       |> render_submit()
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-2500 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        2500 -> :ok
+      end
 
       result = render(view)
       assert result =~ "AI Assistant"
@@ -436,10 +441,10 @@ end
       |> render_submit()
 
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-50 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        50 -> :ok
+      end
 
       result = render(view)
       assert result =~ "System" or result =~ "Available commands"
@@ -497,18 +502,20 @@ end
 
       # Send multiple messages
       view |> form("form", %{"content" => "Message 1"}) |> render_submit()
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       view |> form("form", %{"content" => "Message 2"}) |> render_submit()
+
       receive do
-{:cancel_operation} -> {:error, :operation_cancelled}
-after
-100 -> :ok
-end
+        {:cancel_operation} -> {:error, :operation_cancelled}
+      after
+        100 -> :ok
+      end
 
       result = render(view)
 

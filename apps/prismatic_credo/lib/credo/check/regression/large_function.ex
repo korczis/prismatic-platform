@@ -55,8 +55,7 @@ defmodule Credo.Check.Regression.LargeFunction do
     String.ends_with?(source_file.filename, "_test.exs")
   end
 
-  defp traverse({:def, meta, [{name, _, args}, body]} = ast, issues, issue_meta, max_lines)
-       when is_list(args) do
+  defp traverse({:def, meta, [{name, _, _args}, body]} = ast, issues, issue_meta, max_lines) do
     line_count = count_lines(body)
 
     if line_count > max_lines do
@@ -66,8 +65,7 @@ defmodule Credo.Check.Regression.LargeFunction do
     end
   end
 
-  defp traverse({:defp, meta, [{name, _, args}, body]} = ast, issues, issue_meta, max_lines)
-       when is_list(args) do
+  defp traverse({:defp, meta, [{name, _, _args}, body]} = ast, issues, issue_meta, max_lines) do
     line_count = count_lines(body)
 
     if line_count > max_lines do

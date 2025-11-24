@@ -342,21 +342,19 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     check_database_health()
   end
 
-  @doc """
-  Comprehensive database health checks.
-
-  Monitors:
-  - Database connectivity and response time
-  - Connection pool status (active, idle, waiting)
-  - Slow query analysis and long-running queries
-  - Database size and growth trends
-  - Replication lag (if applicable)
-
-  Returns structured health report with severity levels:
-  - healthy: All metrics within normal thresholds
-  - warning: Some metrics approaching limits (70-85%)
-  - critical: Metrics exceeding safe thresholds (>85%)
-  """
+  # Comprehensive database health checks.
+  #
+  # Monitors:
+  # - Database connectivity and response time
+  # - Connection pool status (active, idle, waiting)
+  # - Slow query analysis and long-running queries
+  # - Database size and growth trends
+  # - Replication lag (if applicable)
+  #
+  # Returns structured health report with severity levels:
+  # - healthy: All metrics within normal thresholds
+  # - warning: Some metrics approaching limits (70-85%)
+  # - critical: Metrics exceeding safe thresholds (>85%)
   defp check_database_health do
     started_at = System.monotonic_time(:millisecond)
 
@@ -586,21 +584,19 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     check_memory_health()
   end
 
-  @doc """
-  Comprehensive Erlang VM memory health checks.
-
-  Monitors:
-  - Detailed memory breakdown (processes, binary, atom, ETS, code)
-  - Memory utilization percentage and allocation patterns
-  - Memory leak detection and unusual growth patterns
-  - Garbage collection statistics and efficiency
-  - Binary heap analysis
-
-  Returns health status with thresholds:
-  - healthy: <70% utilization, normal GC patterns
-  - warning: 70-85% utilization, moderate GC pressure
-  - critical: >85% utilization, high GC pressure or suspected leaks
-  """
+  # Comprehensive Erlang VM memory health checks.
+  #
+  # Monitors:
+  # - Detailed memory breakdown (processes, binary, atom, ETS, code)
+  # - Memory utilization percentage and allocation patterns
+  # - Memory leak detection and unusual growth patterns
+  # - Garbage collection statistics and efficiency
+  # - Binary heap analysis
+  #
+  # Returns health status with thresholds:
+  # - healthy: <70% utilization, normal GC patterns
+  # - warning: 70-85% utilization, moderate GC pressure
+  # - critical: >85% utilization, high GC pressure or suspected leaks
   defp check_memory_health do
     started_at = System.monotonic_time(:millisecond)
 
@@ -897,21 +893,19 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     check_cpu_health()
   end
 
-  @doc """
-  Comprehensive CPU health checks.
-
-  Monitors:
-  - CPU utilization via :cpu_sup (if available)
-  - Scheduler utilization across all cores
-  - Run queue lengths (process scheduling backlog)
-  - CPU-bound processes detection
-  - Average and peak CPU usage
-
-  Returns health status with thresholds:
-  - healthy: <60% utilization, low run queues
-  - warning: 60-80% utilization, moderate run queues
-  - critical: >80% utilization, high run queues
-  """
+  # Comprehensive CPU health checks.
+  #
+  # Monitors:
+  # - CPU utilization via :cpu_sup (if available)
+  # - Scheduler utilization across all cores
+  # - Run queue lengths (process scheduling backlog)
+  # - CPU-bound processes detection
+  # - Average and peak CPU usage
+  #
+  # Returns health status with thresholds:
+  # - healthy: <60% utilization, low run queues
+  # - warning: 60-80% utilization, moderate run queues
+  # - critical: >80% utilization, high run queues
   defp check_cpu_health do
     started_at = System.monotonic_time(:millisecond)
 
@@ -1242,21 +1236,19 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
     check_process_health()
   end
 
-  @doc """
-  Comprehensive Erlang process health checks.
-
-  Monitors:
-  - Total process count vs system limit
-  - Top processes by memory usage
-  - Top processes by reductions (CPU work)
-  - Processes with large message queues
-  - Detection of stuck or zombie processes
-
-  Returns health status with process count thresholds:
-  - healthy: <60% of process limit, normal queues
-  - warning: 60-80% of process limit, some large queues
-  - critical: >80% of process limit, many large queues or stuck processes
-  """
+  # Comprehensive Erlang process health checks.
+  #
+  # Monitors:
+  # - Total process count vs system limit
+  # - Top processes by memory usage
+  # - Top processes by reductions (CPU work)
+  # - Processes with large message queues
+  # - Detection of stuck or zombie processes
+  #
+  # Returns health status with process count thresholds:
+  # - healthy: <60% of process limit, normal queues
+  # - warning: 60-80% of process limit, some large queues
+  # - critical: >80% of process limit, many large queues or stuck processes
   defp check_process_health do
     started_at = System.monotonic_time(:millisecond)
 

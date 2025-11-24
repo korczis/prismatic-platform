@@ -411,7 +411,7 @@ defmodule Prismatic.Orchestration.Workflow.DSL do
   end
 
   @spec validate_jobs(workflow(), [String.t()]) :: [String.t()]
-  defp validate_jobs(%{jobs: jobs} = workflow, errors) when is_list(jobs) do
+  defp validate_jobs(%{jobs: jobs} = _workflow, errors) when is_list(jobs) do
     job_ids = Enum.map(jobs, & &1.id)
 
     # Check for duplicate job IDs
