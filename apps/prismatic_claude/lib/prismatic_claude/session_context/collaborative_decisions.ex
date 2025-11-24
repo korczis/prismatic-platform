@@ -64,7 +64,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
   """
 
   alias PrismaticIrPvm.Schemas.SessionCollaboration
-  alias Ecto.UUID
 
   require Logger
 
@@ -634,7 +633,7 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
 
     # TODO(PLAT-TBD): Implement decision creation logic
     decision = %{
-      id: UUID.uuid4(),
+      id: Ecto.UUID.generate(),
       session_id: session_id,
       title: title,
       description: description,

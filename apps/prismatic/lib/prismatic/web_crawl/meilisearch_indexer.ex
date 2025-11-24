@@ -148,6 +148,9 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
           {:ok, String.t() | integer()} | {:error, term()}
   @spec index_document(term(), term()) :: term()
 
+  # Header clause for multiple implementations with defaults
+  def index_document(document, opts \\ [])
+
   def index_document(document_map, opts)
       when is_map(document_map) and is_list(opts) and not is_struct(document_map) do
     start_time = System.monotonic_time()
@@ -203,7 +206,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
     result
   end
 
-  def index_document(%WebDocument{} = document, opts \\ []) do
+  def index_document(%WebDocument{} = document, opts) do
     start_time = System.monotonic_time()
     metadata = %{operation: :index_document, document_id: document.id}
 

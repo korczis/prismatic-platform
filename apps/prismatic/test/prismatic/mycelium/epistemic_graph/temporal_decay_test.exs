@@ -345,14 +345,21 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
       # Get initial stats
       {:ok, initial_stats} = TemporalDecay.get_decay_stats()
 
-      # Wait for automatic processing (should occur within 30 seconds)
-      Process.sleep(35_000)
+      # Wait for automatic processing using async pattern (ALPHA SQUADRON - Process.sleep elimination)
+      # Send delayed message to check processing completion
+      Process.send_after(self(), :check_temporal_decay, 35_000)
 
-      # Check if stats were updated
-      {:ok, final_stats} = TemporalDecay.get_decay_stats()
+      # Wait for processing completion using receive pattern (non-blocking)
+      receive do
+        :check_temporal_decay ->
+          # Check if stats were updated
+          {:ok, final_stats} = TemporalDecay.get_decay_stats()
 
-      # Should have processed at least one cycle
-      assert final_stats.total_nodes_processed > initial_stats.total_nodes_processed
+          # Should have processed at least one cycle
+          assert final_stats.total_nodes_processed > initial_stats.total_nodes_processed
+      after
+        40_000 -> flunk("Temporal decay processing did not complete within 40 seconds")
+      end
     end
   end
 

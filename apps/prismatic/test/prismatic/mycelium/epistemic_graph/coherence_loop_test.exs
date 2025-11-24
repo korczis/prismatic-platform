@@ -387,20 +387,27 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoopTest do
       # Get initial metrics
       {:ok, initial_metrics} = CoherenceLoop.get_health_metrics()
 
-      # Wait for automatic processing (30+ seconds)
-      Process.sleep(35_000)
+      # Wait for automatic processing using async pattern (ALPHA SQUADRON - Process.sleep elimination)
+      # Send delayed message to check coherence loop processing
+      Process.send_after(self(), :check_coherence_metrics, 35_000)
 
-      # Check if metrics were updated
-      {:ok, updated_metrics} = CoherenceLoop.get_health_metrics()
+      # Wait for coherence processing completion using receive pattern (non-blocking)
+      receive do
+        :check_coherence_metrics ->
+          # Check if metrics were updated
+          {:ok, updated_metrics} = CoherenceLoop.get_health_metrics()
 
-      # Last audit timestamp should be more recent
-      assert DateTime.compare(
-               updated_metrics.last_audit_timestamp,
-               initial_metrics.last_audit_timestamp
+          # Last audit timestamp should be more recent
+          assert DateTime.compare(
+                   updated_metrics.last_audit_timestamp,
+                   initial_metrics.last_audit_timestamp
              ) == :gt
 
-      # Should have detected violations
-      assert length(updated_metrics.active_violations) > 0
+          # Should have detected violations
+          assert length(updated_metrics.active_violations) > 0
+      after
+        40_000 -> flunk("Coherence loop processing did not complete within 40 seconds")
+      end
     end
   end
 

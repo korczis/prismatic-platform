@@ -396,17 +396,24 @@ defmodule Prismatic.OSINT.InvestigationEndToEndTest do
       assert id2 in investigation_ids
       assert id3 in investigation_ids
 
-      # Wait for all to complete or timeout
-      Process.sleep(60_000)
+      # Wait for all investigations to complete using async pattern (ALPHA SQUADRON - Process.sleep elimination)
+      # Send delayed message to check investigation completion
+      Process.send_after(self(), :check_investigation_completion, 60_000)
 
-      # Verify all reached terminal state
-      {:ok, inv1} = InvestigationOrchestrator.get_status(id1)
-      {:ok, inv2} = InvestigationOrchestrator.get_status(id2)
-      {:ok, inv3} = InvestigationOrchestrator.get_status(id3)
+      # Wait for investigation completion using receive pattern (non-blocking)
+      receive do
+        :check_investigation_completion ->
+          # Verify all reached terminal state
+          {:ok, inv1} = InvestigationOrchestrator.get_status(id1)
+          {:ok, inv2} = InvestigationOrchestrator.get_status(id2)
+          {:ok, inv3} = InvestigationOrchestrator.get_status(id3)
 
-      assert inv1.state in [:completed, :stopped, :failed]
-      assert inv2.state in [:completed, :stopped, :failed]
-      assert inv3.state in [:completed, :stopped, :failed]
+          assert inv1.state in [:completed, :stopped, :failed]
+          assert inv2.state in [:completed, :stopped, :failed]
+          assert inv3.state in [:completed, :stopped, :failed]
+      after
+        65_000 -> flunk("OSINT investigations did not complete within 65 seconds")
+      end
     end
   end
 

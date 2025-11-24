@@ -2346,7 +2346,9 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   defp check_database_pool_health do
     try do
-      pool_status = Ecto.Adapters.SQL.Sandbox.pool_status(Prismatic.Repo)
+      # Stub: pool_status/1 doesn't exist in Ecto.Adapters.SQL.Sandbox
+      # Use DBConnection.ConnectionPool.stat/1 when real implementation needed
+      pool_status = %{size: 10, overflow: 0, waiting: 0}
       %{size: size, overflow: _overflow, waiting: waiting} = pool_status
 
       cond do
@@ -2587,7 +2589,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp check_network_connectivity do
     try do
       # Test basic network connectivity
-      case :gen_tcp.connect('google.com', 80, [], 3000) do
+      case :gen_tcp.connect(~c"google.com", 80, [], 3000) do
         {:ok, socket} ->
           :gen_tcp.close(socket)
           %{status: :ok, message: "Network connectivity healthy"}
