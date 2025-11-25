@@ -287,10 +287,8 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
     # Test signal correlation (if multiple signals exist)
     correlation_result =
       if initial_signal_count > 1 do
-        case Prismatic.OSINT.SignalProcessor.correlate_signals(ctx) do
-          {:ok, correlations} -> {:ok, correlations}
-          {:error, reason} -> {:error, reason}
-        end
+        {:ok, correlations} = Prismatic.OSINT.SignalProcessor.correlate_signals(ctx)
+        {:ok, correlations}
       else
         {:ok, []}
       end

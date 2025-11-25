@@ -171,22 +171,28 @@ defmodule PrismaticStorageEctoTest do
   end
 
   describe "streaming" do
-    test "stream returns enumerable of all data", %{adapter: adapter} do
+    test "stream returns enumerable of all data", %{adapter: adapter, repo: repo} do
       for i <- 1..5, do: PrismaticStorageEcto.put(adapter, "key#{i}", %{value: i})
 
-      stream = PrismaticStorageEcto.stream(adapter)
-      results = Enum.to_list(stream)
+      results = repo.transaction(fn ->
+        stream = PrismaticStorageEcto.stream(adapter)
+        Enum.to_list(stream)
+      end)
 
-      assert length(results) == 5
+      assert {:ok, data} = results
+      assert length(data) == 5
     end
 
-    test "stream with batch_size option", %{adapter: adapter} do
+    test "stream with batch_size option", %{adapter: adapter, repo: repo} do
       for i <- 1..10, do: PrismaticStorageEcto.put(adapter, "key#{i}", %{value: i})
 
-      stream = PrismaticStorageEcto.stream(adapter, batch_size: 3)
-      results = Enum.to_list(stream)
+      results = repo.transaction(fn ->
+        stream = PrismaticStorageEcto.stream(adapter, batch_size: 3)
+        Enum.to_list(stream)
+      end)
 
-      assert length(results) == 10
+      assert {:ok, data} = results
+      assert length(data) == 10
     end
 
     test "stream_into bulk inserts data", %{adapter: adapter} do

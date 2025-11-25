@@ -903,19 +903,9 @@ defmodule Prismatic.OSINT.Core do
     Logger.info("[OSINT.Core] Triggering storage integration", session_id: ctx.id)
 
     # Trigger fulltext indexing (async)
-    fulltext_result =
-      case Fulltext.index_investigation(ctx) do
-        {:ok, _task} ->
-          true
-
-        {:error, reason} ->
-          Logger.warning("[OSINT.Core] Fulltext indexing failed (non-fatal)",
-            session_id: ctx.id,
-            error: inspect(reason)
-          )
-
-          false
-      end
+    # Fulltext.index_investigation always returns {:ok, _task}
+    {:ok, _task} = Fulltext.index_investigation(ctx)
+    fulltext_result = true
 
     # Trigger graph storage (async)
     graph_result =

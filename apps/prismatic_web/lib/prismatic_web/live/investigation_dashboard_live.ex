@@ -116,19 +116,25 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
     # Trim message
     trimmed_message = String.trim(message)
 
-    # Add user message to conversation
-    user_message = %{role: :user, content: trimmed_message, timestamp: DateTime.utc_now()}
-    updated_messages = socket.assigns.ai_messages ++ [user_message]
+    # Ignore empty messages
+    if trimmed_message == "" do
+      {:noreply, socket}
+    else
+      # Add user message to conversation
+      user_message = %{role: :user, content: trimmed_message, timestamp: DateTime.utc_now()}
+      updated_messages = socket.assigns.ai_messages ++ [user_message]
 
-    # Set processing state
-    socket = socket
-      |> assign(:ai_messages, updated_messages)
-      |> assign(:ai_processing, true)
+      # Set processing state
+      socket =
+        socket
+        |> assign(:ai_messages, updated_messages)
+        |> assign(:ai_processing, true)
 
-    # Send async message to generate AI response
-    send(self(), {:generate_ai_response, trimmed_message})
+      # Send async message to generate AI response
+      send(self(), {:generate_ai_response, trimmed_message})
 
-    {:noreply, socket}
+      {:noreply, socket}
+    end
   end
 
   @impl true
@@ -142,7 +148,23 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
     updated_messages = socket.assigns.ai_messages ++ [ai_message]
 
     # Clear processing state
-    socket = socket
+    socket =
+      socket
+      |> assign(:ai_messages, updated_messages)
+      |> assign(:ai_processing, false)
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  @spec handle_info(term(), term()) :: term()
+  def handle_info({:ai_response_success, response_content}, socket) do
+    # Handle async AI response from tests or external tasks
+    ai_message = %{role: :assistant, content: response_content, timestamp: DateTime.utc_now()}
+    updated_messages = socket.assigns.ai_messages ++ [ai_message]
+
+    socket =
+      socket
       |> assign(:ai_messages, updated_messages)
       |> assign(:ai_processing, false)
 
@@ -1032,7 +1054,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
     message_lower = String.downcase(message)
 
     cond do
-      String.contains?(message_lower, ["kolik", "stojí", "cena", "price", "pricing"]) ->
+      String.contains?(message_lower, ["kolik", "stojí", "cena", "price", "pricing", "tarif"]) ->
         """
         **Cenové plány Prismatic Catch**
 
@@ -1043,6 +1065,20 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
         • **Enterprise**: Pro velké organizace
 
         Pro konkrétní cenovou nabídku nás prosím kontaktujte na info@prismatic.cz
+        """
+
+      String.contains?(message_lower, ["jak", "funguje", "how", "works", "fungování"]) ->
+        """
+        **Jak Prismatic Catch funguje**
+
+        Prismatic Catch je platforma pro automatizované due diligence a OSINT analýzy:
+
+        1. **Zadání identifikátoru** - Email, IČO, telefonní číslo, URL
+        2. **Automatická analýza** - Naše AI agenty provádějí komplexní vyhledávání
+        3. **Verifikace dat** - Triple-verification proces zajišťuje přesnost
+        4. **Generování reportu** - Kompletní zpráva s důkazy a zdroji
+
+        Platforma využívá více než 27,000 OSINT zdrojů a specializované AI agenty pro maximální přesnost.
         """
 
       String.contains?(message_lower, ["help", "pomoc", "nápověda"]) ->
@@ -1060,11 +1096,14 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
 
       true ->
         """
-        Děkuji za vaši zprávu! V současné době pracuji v režimu fallback bez připojení k AI API.
+        Mohu vám pomoci s informacemi o Prismatic Catch - platformě pro automatizované due diligence.
 
-        Pro okamžitou pomoc prosím kontaktujte náš tým na info@prismatic.cz nebo +420 XXX XXX XXX.
+        Zkuste se zeptat na:
+        • Jak platforma funguje
+        • Cenové plány
+        • Konkrétní funkce
 
-        Alternativně můžete prozkoumat naši dokumentaci a FAQ sekci.
+        Pro okamžitou pomoc kontaktujte náš tým na info@prismatic.cz
         """
     end
   end

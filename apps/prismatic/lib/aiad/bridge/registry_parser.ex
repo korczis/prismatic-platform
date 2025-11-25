@@ -372,7 +372,7 @@ defmodule AIAD.Bridge.RegistryParser do
   defp extract_examples(section) do
     # Find code blocks after "**Examples**:" or "**Usage**:"
     case Regex.scan(~r/```(?:\w+)?\n(.+?)\n```/s, section) do
-      matches when length(matches) > 0 ->
+      [_ | _] = matches ->
         Enum.map(matches, fn [_, code] -> String.trim(code) end)
 
       _ ->

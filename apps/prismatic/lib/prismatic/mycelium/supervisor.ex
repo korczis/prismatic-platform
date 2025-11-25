@@ -158,20 +158,16 @@ defmodule Prismatic.Mycelium.Supervisor do
       max_seconds: 30
     ]
 
-    case Supervisor.init(children, opts) do
-      {:ok, {sup_flags, child_specs}} ->
-        Logger.info("🧬 Mycelial Network started successfully")
-        Logger.info("🧬 Active components: #{length(child_specs)}")
+    # Supervisor.init always returns {:ok, {sup_flags, child_specs}}
+    {:ok, {sup_flags, child_specs}} = Supervisor.init(children, opts)
 
-        # Initialize network integration
-        :timer.apply_after(1_000, __MODULE__, :initialize_network_integration, [])
+    Logger.info("🧬 Mycelial Network started successfully")
+    Logger.info("🧬 Active components: #{length(child_specs)}")
 
-        {:ok, {sup_flags, child_specs}}
+    # Initialize network integration
+    :timer.apply_after(1_000, __MODULE__, :initialize_network_integration, [])
 
-      {:error, reason} ->
-        Logger.error("🧬 Failed to start Mycelial Network: #{inspect(reason)}")
-        {:stop, {:supervisor_init_failed, reason}}
-    end
+    {:ok, {sup_flags, child_specs}}
   end
 
   ## Integration and Health Functions

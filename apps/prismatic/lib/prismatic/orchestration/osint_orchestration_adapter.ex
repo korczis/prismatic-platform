@@ -618,7 +618,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     Logger.debug("Executing risk analysis job: #{job.spec["job_type"]}")
 
     # Collect previous OSINT artifacts for analysis
-    osint_artifacts = Artifact.list_for_session(session.id, kind: :osint_data)
+    osint_artifacts = Artifact.list_for_session(session.id)
 
     # Perform risk analysis on collected data
     risk_analysis = perform_risk_analysis(job.spec, osint_artifacts, context)

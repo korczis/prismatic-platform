@@ -47,7 +47,8 @@ defmodule PrismaticStorageEcto.MixProject do
       # Development and testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
       {:excoveralls, "~> 0.18", only: :test},
-      {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:propcheck, "~> 1.4", only: :test}
     ]
   end
 end

@@ -294,20 +294,17 @@ defmodule Prismatic.MycelialHub.Propagator do
     agent_spec_content = generate_aiad_agent_spec(agent_id, tool_name, description, capabilities)
 
     # Write agent spec to file (would be actual file write in production)
-    case write_aiad_agent_spec(agent_spec_path, agent_spec_content) do
-      :ok ->
-        {:ok,
-         %{
-           agent_spec_path: agent_spec_path,
-           agent_id: agent_id,
-           tool_name: tool_name,
-           capabilities: capabilities,
-           propagation_type: :mcp_to_aiad
-         }}
+    # write_aiad_agent_spec currently always returns :ok (stub implementation)
+    :ok = write_aiad_agent_spec(agent_spec_path, agent_spec_content)
 
-      {:error, reason} ->
-        {:error, {:aiad_write_failed, reason}}
-    end
+    {:ok,
+     %{
+       agent_spec_path: agent_spec_path,
+       agent_id: agent_id,
+       tool_name: tool_name,
+       capabilities: capabilities,
+       propagation_type: :mcp_to_aiad
+     }}
   end
 
   defp perform_propagation(%Events{type: :aiad_agent_created, target: :claude} = event) do
@@ -327,20 +324,17 @@ defmodule Prismatic.MycelialHub.Propagator do
     command_content = generate_claude_command_spec(command_name, agent_name, capabilities)
 
     # Write command spec to file (would be actual file write in production)
-    case write_claude_command_spec(command_path, command_content) do
-      :ok ->
-        {:ok,
-         %{
-           command_path: command_path,
-           command_name: command_name,
-           agent_id: agent_id,
-           capabilities: capabilities,
-           propagation_type: :aiad_to_claude
-         }}
+    # write_claude_command_spec currently always returns :ok (stub implementation)
+    :ok = write_claude_command_spec(command_path, command_content)
 
-      {:error, reason} ->
-        {:error, {:claude_write_failed, reason}}
-    end
+    {:ok,
+     %{
+       command_path: command_path,
+       command_name: command_name,
+       agent_id: agent_id,
+       capabilities: capabilities,
+       propagation_type: :aiad_to_claude
+     }}
   end
 
   defp perform_propagation(%Events{type: :claude_command_executed, target: :mcp} = event) do

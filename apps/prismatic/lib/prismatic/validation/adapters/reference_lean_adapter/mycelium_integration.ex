@@ -227,20 +227,16 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
 
     key = "lean4_result_#{validation_result.theorem_hash}"
 
-    case Blackboard.put(@blackboard_frame, key, validation_result) do
-      :ok ->
-        Logger.debug(
-          "Published Lean4 validation result to Blackboard: #{String.slice(theorem, 0..50)}..."
-        )
+    # Blackboard.put always returns :ok (no error case)
+    :ok = Blackboard.put(@blackboard_frame, key, validation_result)
 
-        # Emit mycelial signal for successful validation
-        emit_validation_signal(validation_result)
-        :ok
+    Logger.debug(
+      "Published Lean4 validation result to Blackboard: #{String.slice(theorem, 0..50)}..."
+    )
 
-      {:error, reason} ->
-        Logger.warning("Failed to publish Lean4 result to Blackboard: #{inspect(reason)}")
-        {:error, reason}
-    end
+    # Emit mycelial signal for successful validation
+    emit_validation_signal(validation_result)
+    :ok
   end
 
   @doc """
@@ -317,15 +313,11 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
         adapter: :lean4
       })
 
-    case Blackboard.put(@blackboard_frame, "health_#{@service_name}", health_record) do
-      :ok ->
-        Logger.debug("Reported Lean4 validator health: #{health_status.status}")
-        :ok
+    # Blackboard.put always returns :ok (no error case)
+    :ok = Blackboard.put(@blackboard_frame, "health_#{@service_name}", health_record)
 
-      {:error, reason} ->
-        Logger.warning("Failed to report health status: #{inspect(reason)}")
-        {:error, reason}
-    end
+    Logger.debug("Reported Lean4 validator health: #{health_status.status}")
+    :ok
   end
 
   @doc """
@@ -371,15 +363,11 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
       "lean4-#{validation_id}"
     )
 
-    case Blackboard.put(@blackboard_frame, "coordination_#{validation_id}", coordination_request) do
-      :ok ->
-        Logger.info("Initiated validation coordination: #{validation_id}")
-        :ok
+    # Blackboard.put always returns :ok (no error case)
+    :ok = Blackboard.put(@blackboard_frame, "coordination_#{validation_id}", coordination_request)
 
-      {:error, reason} ->
-        Logger.warning("Failed to coordinate validation: #{inspect(reason)}")
-        {:error, reason}
-    end
+    Logger.info("Initiated validation coordination: #{validation_id}")
+    :ok
   end
 
   @doc """

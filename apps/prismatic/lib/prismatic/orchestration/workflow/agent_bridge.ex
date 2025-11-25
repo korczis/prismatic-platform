@@ -212,25 +212,17 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
   """
   @spec check_agent_status(agent_id()) :: map()
   def check_agent_status(agent_id) do
-    case discover_agent(agent_id) do
-      {:ok, agent_info} ->
-        %{
-          status: check_agent_availability(agent_info),
-          load: get_agent_load(agent_id),
-          active_jobs: get_active_jobs_count(agent_id),
-          avg_response_time: get_avg_response_time(agent_id),
-          last_health_check: get_last_health_check(agent_id),
-          squad: Map.get(agent_info, :squad, "UNASSIGNED")
-        }
+    # discover_agent always returns {:ok, agent_info}
+    {:ok, agent_info} = discover_agent(agent_id)
 
-      {:error, _} ->
-        %{
-          status: :unavailable,
-          error: :not_found,
-          load: nil,
-          active_jobs: 0
-        }
-    end
+    %{
+      status: check_agent_availability(agent_info),
+      load: get_agent_load(agent_id),
+      active_jobs: get_active_jobs_count(agent_id),
+      avg_response_time: get_avg_response_time(agent_id),
+      last_health_check: get_last_health_check(agent_id),
+      squad: Map.get(agent_info, :squad, "UNASSIGNED")
+    }
   end
 
   # Private Implementation

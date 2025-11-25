@@ -600,7 +600,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
     results =
       Enum.map(sources, fn source ->
         case PrismaticStorageMeilisearch.put(adapter, source.id, source) do
-          :ok ->
+          {:ok, _response} ->
             {:ok, source}
 
           {:error, reason} = _err ->

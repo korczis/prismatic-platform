@@ -680,10 +680,6 @@ defmodule Mix.Tasks.Aiad.Sync do
         end
 
         :ok
-
-      {:error, reason} ->
-        Mix.shell().error("Failed to detect tools: #{inspect(reason)}")
-        System.halt(1)
     end
   end
 
