@@ -206,22 +206,15 @@ defmodule Prismatic.Investigations.PhaseExecutor do
       })
 
       # NEW: Analyze OSINT findings with Detection Engine
-      detection_result =
-        case analyze_with_detection_engine(osint_results, identifier, identifier_type) do
-          {:ok, analysis} ->
-            Logger.info(
-              "Detection Engine analysis complete: #{length(analysis.patterns)} patterns, confidence=#{analysis.overall_confidence}"
-            )
+      # Detection Engine always returns error (stub implementation)
+      {:error, reason} =
+        analyze_with_detection_engine(osint_results, identifier, identifier_type)
 
-            analysis
+      Logger.warning(
+        "Detection Engine analysis failed: #{inspect(reason)}, continuing without it"
+      )
 
-          {:error, reason} ->
-            Logger.warning(
-              "Detection Engine analysis failed: #{inspect(reason)}, continuing without it"
-            )
-
-            nil
-        end
+      detection_result = nil
 
       # Generate reasoning agent responses
       analysis_responses = MockAgents.generate_batch(reasoning_agents, identifier, delay_ms: 150)
@@ -505,12 +498,12 @@ defmodule Prismatic.Investigations.PhaseExecutor do
   # Private helper functions for Detection Engine integration
 
   @spec analyze_with_detection_engine(ir_results(), String.t(), atom()) ::
-          {:ok, map()} | {:error, term()}
-  defp analyze_with_detection_engine(osint_results, identifier, identifier_type) do
+          {:error, :detection_engine_not_implemented}
+  defp analyze_with_detection_engine(osint_results, _identifier, _identifier_type) do
     Logger.info("Analyzing #{length(osint_results)} OSINT results with Detection Engine")
 
     # Convert IRResults to findings format expected by Detection Engine
-    findings =
+    _findings =
       Enum.map(osint_results, fn result ->
         %{
           source: result.agent_id,
