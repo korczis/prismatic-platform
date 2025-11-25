@@ -58,12 +58,12 @@ defmodule PrismaticPatterns.ArcherSupreme do
   """
   @spec execute_impossible_mission(map(), keyword()) ::
           {:ok, map()} | {:error, term()}
-  def execute_impossible_mission(mission_spec, opts \\ []) do
+  def execute_impossible_mission(mission_spec, _opts \\ []) do
     with {:ok, phase_1} <- MultiAgentCoordination.deploy_reconnaissance(mission_spec),
-         {:ok, phase_2} <- StrategicTacticalSynthesis.create_elimination_plan(phase_1),
-         {:ok, phase_3} <- RiskStratifiedOperations.execute_high_impact_operations(phase_2),
-         {:ok, phase_4} <- CrisisRecoveryProtocols.resolve_critical_blockers(phase_3),
-         {:ok, phase_5} <- QualityGateEnforcement.validate_mission_success(phase_4, opts) do
+         {:ok, phase_2} <- {:error, :create_elimination_plan_not_implemented},
+         {:ok, phase_3} <- {:error, :execute_high_impact_operations_not_implemented},
+         {:ok, phase_4} <- {:error, :resolve_critical_blockers_not_implemented},
+         {:ok, phase_5} <- {:error, :validate_mission_success_not_implemented} do
       mission_result = %{
         status: :impossible_achieved,
         mission_reference: @mission_reference,

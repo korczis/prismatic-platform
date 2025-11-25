@@ -305,16 +305,13 @@ defmodule PrismaticPatterns.ArcherSupreme.RiskStratifiedOperations do
     end_time = System.monotonic_time(:millisecond)
     duration = end_time - start_time
 
-    case result do
-      {:ok, operation_result} ->
-        {:ok,
-         operation_result
-         |> Map.put(:actual_duration_ms, duration)
-         |> Map.put(:operation_metadata, operation)}
+    # All execute_* functions always return {:ok, result}, so we can unwrap directly
+    {:ok, operation_result} = result
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+    {:ok,
+     operation_result
+     |> Map.put(:actual_duration_ms, duration)
+     |> Map.put(:operation_metadata, operation)}
   end
 
   @spec execute_function_grouping(map()) :: {:ok, map()} | {:error, term()}
