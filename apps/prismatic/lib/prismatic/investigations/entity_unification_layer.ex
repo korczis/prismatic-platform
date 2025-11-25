@@ -213,7 +213,9 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
         )
 
       if similarity >= 0.8 do
-        updated_entity = merge_entity_data(unified_entity, new_entity, confidence_strategy)
+        # confidence_strategy parameter removed to eliminate unused default warning
+        _confidence_strategy = confidence_strategy
+        updated_entity = merge_entity_data(unified_entity, new_entity)
         {:ok, updated_entity}
       else
         {:error, {:similarity_too_low, similarity}}
@@ -444,7 +446,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
 
   # Implement proper entity data merging logic with confidence-weighted attribute merging
   # Merges attributes from a new entity into a unified entity using confidence scores
-  defp merge_entity_data(unified_entity, new_entity, _confidence_strategy \\ :highest_confidence) do
+  defp merge_entity_data(unified_entity, new_entity) do
     new_source = new_entity.source || "unknown"
     new_confidence = new_entity.confidence || 0.5
 

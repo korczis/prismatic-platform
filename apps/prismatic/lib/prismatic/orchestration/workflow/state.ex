@@ -467,6 +467,48 @@ defmodule Prismatic.Orchestration.Workflow.State do
     end
   end
 
+  @doc """
+  Get job retry count.
+
+  Returns the retry count for a specific job.
+
+  ## Example
+
+      retry_count = State.get_job_retry_count(run, "whois_query")
+
+  """
+  @spec get_job_retry_count(t(), String.t()) :: integer()
+  def get_job_retry_count(%__MODULE__{} = run, job_id) do
+    case Map.get(run.job_states, job_id) do
+      nil -> 0
+      job_state -> job_state.retry_count
+    end
+  end
+
+  @doc """
+  Increment job retry count.
+
+  Increments the retry count for a specific job without changing its status.
+
+  ## Example
+
+      run = State.increment_job_retry_count(run, "whois_query")
+
+  """
+  @spec increment_job_retry_count(t(), String.t()) :: t()
+  def increment_job_retry_count(%__MODULE__{} = run, job_id) do
+    case Map.get(run.job_states, job_id) do
+      nil ->
+        Logger.warning("Job #{job_id} not found in workflow run #{run.id}")
+        run
+
+      job_state ->
+        updated_job_state = %{job_state | retry_count: job_state.retry_count + 1}
+        updated_job_states = Map.put(run.job_states, job_id, updated_job_state)
+        %{run | job_states: updated_job_states}
+    end
+  end
+
   # Private Functions
 
   defp generate_run_id do

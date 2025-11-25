@@ -60,26 +60,10 @@ defmodule PrismaticDetectionEngine do
 
     try do
       # 1. Pattern Detection - identify patterns across findings
-      patterns =
-        case detect_patterns(findings) do
-          {:ok, detected} ->
-            detected
-
-          {:error, reason} ->
-            Logger.warning("Pattern detection failed: #{inspect(reason)}")
-            []
-        end
+      {:ok, patterns} = detect_patterns(findings)
 
       # 2. Threat Analysis - assess security risks
-      threat_assessment =
-        case analyze_threats(findings, patterns) do
-          {:ok, threats} ->
-            threats
-
-          {:error, reason} ->
-            Logger.warning("Threat analysis failed: #{inspect(reason)}")
-            %{overall_risk: :unknown, factors: []}
-        end
+      {:ok, threat_assessment} = analyze_threats(findings, patterns)
 
       # 3. Entity Correlation - link related entities
       correlations =

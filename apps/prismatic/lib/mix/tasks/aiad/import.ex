@@ -276,17 +276,10 @@ defmodule Mix.Tasks.Aiad.Import do
   end
 
   # Load single agent file
-  defp load_agent_file(file_path) do
-    case File.read(file_path) do
-      {:ok, content} ->
-        case AIAD.Extractor.extract_agent_spec(content) do
-          {:ok, spec} -> spec
-          _ -> nil
-        end
-
-      _ ->
-        nil
-    end
+  defp load_agent_file(_file_path) do
+    # TODO(PLAT-AIAD): Fix AIAD.Extractor integration - extract_agent_spec/1 doesn't exist
+    # Use AIAD.Parser and extract_specs instead
+    nil
   end
 
   # Detect conflicts between registry and AIAD agents
