@@ -22,13 +22,14 @@ defmodule Prismatic.CrossDomain.WorkflowEngineTest do
 
   setup do
     # Start Registry if not already started
-    registry_pid = case Registry.start_link(keys: :unique, name: @registry_name) do
-      {:ok, pid} -> pid
-      {:error, {:already_started, pid}} -> pid
-    end
+    registry_pid =
+      case Registry.start_link(keys: :unique, name: @registry_name) do
+        {:ok, pid} -> pid
+        {:error, {:already_started, pid}} -> pid
+      end
 
     # Subscribe to workflow events for testing
-    workflow_id = "test-workflow-#{:rand.uniform(1000000)}"
+    workflow_id = "test-workflow-#{:rand.uniform(1_000_000)}"
     WebBridge.subscribe_to_workflow(workflow_id)
 
     on_exit(fn ->
@@ -36,7 +37,9 @@ defmodule Prismatic.CrossDomain.WorkflowEngineTest do
       case Registry.lookup(@registry_name, workflow_id) do
         [{pid, _}] when is_pid(pid) and node(pid) == node() ->
           if Process.alive?(pid), do: Process.exit(pid, :kill)
-        _ -> :ok
+
+        _ ->
+          :ok
       end
     end)
 
@@ -96,7 +99,9 @@ defmodule Prismatic.CrossDomain.WorkflowEngineTest do
         status: :pending
       }
 
-      assert {:error, {:validation_failed, errors}} = WorkflowEngine.start_workflow(invalid_workflow)
+      assert {:error, {:validation_failed, errors}} =
+               WorkflowEngine.start_workflow(invalid_workflow)
+
       assert is_list(errors)
       assert Enum.any?(errors, &String.contains?(&1, "agent_requirements"))
     end
@@ -259,10 +264,11 @@ defmodule Prismatic.CrossDomain.WorkflowEngineTest do
       assert_receive {:workflow_event, :workflow_started, _}, 1000
 
       # All parallel steps should complete (order not guaranteed)
-      step_ids = for _ <- 1..3 do
-        assert_receive {:workflow_event, :workflow_step_completed, %{step_id: step_id}}, 2000
-        step_id
-      end
+      step_ids =
+        for _ <- 1..3 do
+          assert_receive {:workflow_event, :workflow_step_completed, %{step_id: step_id}}, 2000
+          step_id
+        end
 
       assert "parallel-1" in step_ids
       assert "parallel-2" in step_ids
@@ -313,10 +319,11 @@ defmodule Prismatic.CrossDomain.WorkflowEngineTest do
       assert_receive {:workflow_event, :workflow_started, _}, 1000
 
       # Phase 1 steps complete (parallel, order not guaranteed)
-      phase1_steps = for _ <- 1..2 do
-        assert_receive {:workflow_event, :workflow_step_completed, %{step_id: step_id}}, 2000
-        step_id
-      end
+      phase1_steps =
+        for _ <- 1..2 do
+          assert_receive {:workflow_event, :workflow_step_completed, %{step_id: step_id}}, 2000
+          step_id
+        end
 
       assert "phase1-step1" in phase1_steps
       assert "phase1-step2" in phase1_steps
@@ -403,7 +410,7 @@ defmodule Prismatic.CrossDomain.WorkflowEngineTest do
     test "handles step failure gracefully" do
       # Note: Current implementation treats all step failures as critical
       # This test validates the failure path works correctly
-      workflow_id = "failure-test-#{:rand.uniform(1000000)}"
+      workflow_id = "failure-test-#{:rand.uniform(1_000_000)}"
       WebBridge.subscribe_to_workflow(workflow_id)
 
       workflow = %Workflow{

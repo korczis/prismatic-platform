@@ -337,7 +337,10 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
             PubSubEvents.emit_job_completed(run.session_id, job_id, agent_id, output, duration_ms)
 
             # Emit artifact
-            Artifact.emit(run.session_id, running_job.id, :agent_result, output, ["workflow", job_id])
+            Artifact.emit(run.session_id, running_job.id, :agent_result, output, [
+              "workflow",
+              job_id
+            ])
 
             # Complete job
             {:ok, _completed_job} = Job.complete(running_job, %{output: output})

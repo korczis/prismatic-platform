@@ -261,7 +261,8 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
       # Set login time to be close to expiration (290 seconds ago, 10 seconds left)
       near_expiry_time = System.system_time(:second) - 290
 
-      conn = Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => near_expiry_time})
+      conn =
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => near_expiry_time})
 
       {:ok, _view, html} = live(conn, ~p"/auth/mfa/verify")
 

@@ -24,6 +24,7 @@ defmodule Prismatic.CrossDomain.AgentBridgeTest do
 
     test "passes correct inputs to agent" do
       agent_id = "input-test-agent"
+
       inputs = %{
         domain: "example.com",
         depth: 3,
@@ -35,6 +36,7 @@ defmodule Prismatic.CrossDomain.AgentBridgeTest do
       case result do
         {:ok, agent_result} ->
           assert is_map(agent_result)
+
         {:error, _reason} ->
           # Expected for non-existent test agent
           assert true
@@ -50,8 +52,9 @@ defmodule Prismatic.CrossDomain.AgentBridgeTest do
       case result do
         {:ok, agent_result} ->
           assert Map.has_key?(agent_result, :output) or
-                 Map.has_key?(agent_result, :result) or
-                 Map.has_key?(agent_result, :data)
+                   Map.has_key?(agent_result, :result) or
+                   Map.has_key?(agent_result, :data)
+
         {:error, _reason} ->
           # Expected for mock execution
           assert true
@@ -103,6 +106,7 @@ defmodule Prismatic.CrossDomain.AgentBridgeTest do
       case result do
         {:error, reason} ->
           assert is_binary(reason) or is_atom(reason) or is_tuple(reason)
+
         {:ok, _} ->
           # Mock execution succeeded
           assert true
@@ -180,16 +184,18 @@ defmodule Prismatic.CrossDomain.AgentBridgeTest do
         "agent-parallel-3"
       ]
 
-      tasks = Enum.map(agents, fn agent_id ->
-        Task.async(fn ->
-          AgentBridge.execute_agent(agent_id, %{test: true}, timeout: 5000)
+      tasks =
+        Enum.map(agents, fn agent_id ->
+          Task.async(fn ->
+            AgentBridge.execute_agent(agent_id, %{test: true}, timeout: 5000)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 10_000)
 
       # All should complete
       assert length(results) == 3
+
       Enum.each(results, fn result ->
         assert is_tuple(result) and (elem(result, 0) == :ok or elem(result, 0) == :error)
       end)
@@ -265,6 +271,7 @@ defmodule Prismatic.CrossDomain.AgentBridgeTest do
         {:ok, agent_result} ->
           # Result should be structured
           assert is_map(agent_result)
+
         {:error, _} ->
           assert true
       end

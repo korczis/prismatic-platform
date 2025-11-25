@@ -26,7 +26,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
       {:error, {:already_started, _pid}} -> :ok
     end
 
-    workflow_id = "integration-test-#{:rand.uniform(1000000)}"
+    workflow_id = "integration-test-#{:rand.uniform(1_000_000)}"
     WebBridge.subscribe_to_workflow(workflow_id)
 
     on_exit(fn ->
@@ -50,7 +50,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
             data: %{
               operation: :put,
               adapter: :ets,
-              key: "test-key-#{:rand.uniform(1000000)}",
+              key: "test-key-#{:rand.uniform(1_000_000)}",
               value: %{message: "integration test data"}
             },
             dependencies: [],
@@ -83,6 +83,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
       receive do
         {:workflow_event, :workflow_step_completed, %{step_id: "store-data"}} ->
           assert true
+
         {:workflow_event, :workflow_failed, _} ->
           assert true
       after
@@ -93,6 +94,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
       receive do
         {:workflow_event, :workflow_step_completed, %{step_id: "broadcast-success"}} ->
           assert true
+
         {:workflow_event, :workflow_failed, _} ->
           # Storage adapter not initialized - expected in test environment
           assert true
@@ -102,7 +104,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
     end
 
     test "handles multiple storage operations in sequence", %{workflow_id: workflow_id} do
-      test_key = "multi-storage-#{:rand.uniform(1000000)}"
+      test_key = "multi-storage-#{:rand.uniform(1_000_000)}"
 
       workflow = %Workflow{
         id: workflow_id,
@@ -158,6 +160,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
           assert "put-data" in final_result.completed_steps
           assert "get-data" in final_result.completed_steps
           assert "delete-data" in final_result.completed_steps
+
         {:workflow_event, :workflow_failed, _error} ->
           # Expected if storage adapter not initialized
           assert true
@@ -234,17 +237,19 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
       topic = "concurrent-subscriptions"
 
       # Create multiple subscriber processes
-      subscribers = for i <- 1..5 do
-        spawn_link(fn ->
-          Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
-          receive do
-            {:test_event, data} ->
-              send(self(), {:received, data})
-          after
-            5000 -> :timeout
-          end
-        end)
-      end
+      subscribers =
+        for i <- 1..5 do
+          spawn_link(fn ->
+            Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
+
+            receive do
+              {:test_event, data} ->
+                send(self(), {:received, data})
+            after
+              5000 -> :timeout
+            end
+          end)
+        end
 
       workflow = %Workflow{
         id: workflow_id,
@@ -304,7 +309,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
             data: %{
               operation: :put,
               adapter: :ets,
-              key: "context-test-#{:rand.uniform(1000000)}",
+              key: "context-test-#{:rand.uniform(1_000_000)}",
               value: %{from_context: true}
             },
             dependencies: ["create-context"],
@@ -320,7 +325,8 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
       # Wait for completion
       receive do
         {:workflow_event, :workflow_completed, _} -> assert true
-        {:workflow_event, :workflow_failed, _} -> assert true # Expected if storage not initialized
+        # Expected if storage not initialized
+        {:workflow_event, :workflow_failed, _} -> assert true
       after
         3000 -> flunk("Workflow did not complete")
       end
@@ -329,6 +335,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
       case WorkflowEngine.get_workflow_status(workflow_id) do
         {:ok, status} ->
           assert status.workflow.context == %{initial_context: true}
+
         {:error, :not_found} ->
           # Workflow already completed and cleaned up
           assert true
@@ -377,7 +384,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
             data: %{
               operation: :put,
               adapter: :ets,
-              key: "osint-results-#{:rand.uniform(1000000)}",
+              key: "osint-results-#{:rand.uniform(1_000_000)}",
               value: %{
                 domain_info: %{},
                 social_profiles: []
@@ -413,7 +420,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
       # Phase 1 should complete (parallel)
       receive do
         {:workflow_event, :workflow_step_completed, %{step_id: id}}
-          when id in ["collect-domain-info", "collect-social-profiles"] ->
+        when id in ["collect-domain-info", "collect-social-profiles"] ->
           assert true
       after
         3000 -> flunk("Phase 1 did not complete")
@@ -424,6 +431,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
         {:workflow_event, :workflow_completed, final_result} ->
           # Verify all phases completed
           assert length(final_result.completed_steps) > 0
+
         {:workflow_event, :workflow_failed, _} ->
           # Expected if storage adapter not initialized
           assert true
@@ -483,7 +491,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
             data: %{
               operation: :put,
               adapter: :ets,
-              key: "pipeline-results-#{:rand.uniform(1000000)}",
+              key: "pipeline-results-#{:rand.uniform(1_000_000)}",
               value: %{valid_records: 95}
             },
             dependencies: ["validate-data"],
@@ -512,7 +520,7 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
     test "continues workflow after non-critical step failure" do
       # Note: Current implementation treats all failures as critical
       # This test documents expected behavior for future enhancement
-      workflow_id = "resilience-test-#{:rand.uniform(1000000)}"
+      workflow_id = "resilience-test-#{:rand.uniform(1_000_000)}"
       WebBridge.subscribe_to_workflow(workflow_id)
 
       workflow = %Workflow{

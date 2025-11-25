@@ -158,9 +158,30 @@ defmodule Prismatic.CrossDomain.WorkflowTest do
         id: "wf-5",
         name: "parallel-steps",
         steps: [
-          %Step{id: "step-1", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :pending},
-          %Step{id: "step-2", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :pending},
-          %Step{id: "step-3", type: :storage, domain: :persistence, data: %{}, dependencies: ["step-1"], status: :pending}
+          %Step{
+            id: "step-1",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :pending
+          },
+          %Step{
+            id: "step-2",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :pending
+          },
+          %Step{
+            id: "step-3",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: ["step-1"],
+            status: :pending
+          }
         ],
         status: :pending
       }
@@ -178,9 +199,30 @@ defmodule Prismatic.CrossDomain.WorkflowTest do
         id: "wf-6",
         name: "sequential-steps",
         steps: [
-          %Step{id: "step-1", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :pending},
-          %Step{id: "step-2", type: :storage, domain: :persistence, data: %{}, dependencies: ["step-1"], status: :pending},
-          %Step{id: "step-3", type: :storage, domain: :persistence, data: %{}, dependencies: ["step-1", "step-2"], status: :pending}
+          %Step{
+            id: "step-1",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :pending
+          },
+          %Step{
+            id: "step-2",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: ["step-1"],
+            status: :pending
+          },
+          %Step{
+            id: "step-3",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: ["step-1", "step-2"],
+            status: :pending
+          }
         ],
         status: :pending
       }
@@ -199,9 +241,30 @@ defmodule Prismatic.CrossDomain.WorkflowTest do
         id: "wf-7",
         name: "blocked-steps",
         steps: [
-          %Step{id: "step-1", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :completed},
-          %Step{id: "step-2", type: :storage, domain: :persistence, data: %{}, dependencies: ["step-1"], status: :running},
-          %Step{id: "step-3", type: :storage, domain: :persistence, data: %{}, dependencies: ["step-2"], status: :pending}
+          %Step{
+            id: "step-1",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :completed
+          },
+          %Step{
+            id: "step-2",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: ["step-1"],
+            status: :running
+          },
+          %Step{
+            id: "step-3",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: ["step-2"],
+            status: :pending
+          }
         ],
         status: :running
       }
@@ -219,7 +282,14 @@ defmodule Prismatic.CrossDomain.WorkflowTest do
         id: "wf-8",
         name: "status-update",
         steps: [
-          %Step{id: "step-1", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :pending}
+          %Step{
+            id: "step-1",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :pending
+          }
         ],
         status: :pending
       }
@@ -235,8 +305,22 @@ defmodule Prismatic.CrossDomain.WorkflowTest do
         id: "wf-9",
         name: "selective-update",
         steps: [
-          %Step{id: "step-1", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :pending},
-          %Step{id: "step-2", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :pending}
+          %Step{
+            id: "step-1",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :pending
+          },
+          %Step{
+            id: "step-2",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :pending
+          }
         ],
         status: :pending
       }
@@ -267,10 +351,38 @@ defmodule Prismatic.CrossDomain.WorkflowTest do
         id: "wf-11",
         name: "partial",
         steps: [
-          %Step{id: "step-1", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :completed},
-          %Step{id: "step-2", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :completed},
-          %Step{id: "step-3", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :pending},
-          %Step{id: "step-4", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :pending}
+          %Step{
+            id: "step-1",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :completed
+          },
+          %Step{
+            id: "step-2",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :completed
+          },
+          %Step{
+            id: "step-3",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :pending
+          },
+          %Step{
+            id: "step-4",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :pending
+          }
         ],
         status: :running
       }
@@ -283,10 +395,38 @@ defmodule Prismatic.CrossDomain.WorkflowTest do
         id: "wf-12",
         name: "mixed-status",
         steps: [
-          %Step{id: "step-1", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :completed},
-          %Step{id: "step-2", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :failed},
-          %Step{id: "step-3", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :cancelled},
-          %Step{id: "step-4", type: :storage, domain: :persistence, data: %{}, dependencies: [], status: :pending}
+          %Step{
+            id: "step-1",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :completed
+          },
+          %Step{
+            id: "step-2",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :failed
+          },
+          %Step{
+            id: "step-3",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :cancelled
+          },
+          %Step{
+            id: "step-4",
+            type: :storage,
+            domain: :persistence,
+            data: %{},
+            dependencies: [],
+            status: :pending
+          }
         ],
         status: :running
       }

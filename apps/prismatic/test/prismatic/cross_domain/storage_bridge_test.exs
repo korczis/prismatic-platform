@@ -34,9 +34,11 @@ defmodule Prismatic.CrossDomain.StorageBridgeTest do
         {:ok, result_data} ->
           assert result_data.operation == :put
           assert result_data.adapter == :ets
+
         {:error, {:storage_put_failed, _adapter, :adapter_not_found}} ->
           # Expected in test environment without full adapter setup
           assert true
+
         other ->
           flunk("Unexpected result: #{inspect(other)}")
       end
@@ -64,12 +66,15 @@ defmodule Prismatic.CrossDomain.StorageBridgeTest do
         {:ok, result_data} ->
           assert result_data.operation == :get
           assert result_data.adapter == :ets
+
         {:error, :adapter_not_found} ->
           # Expected in test environment without full adapter setup
           assert true
+
         {:error, {:storage_get_failed, _adapter, :adapter_not_found}} ->
           # Expected in test environment without full adapter setup
           assert true
+
         other ->
           flunk("Unexpected result: #{inspect(other)}")
       end
@@ -97,9 +102,11 @@ defmodule Prismatic.CrossDomain.StorageBridgeTest do
         {:ok, result_data} ->
           assert result_data.operation == :delete
           assert result_data.adapter == :ets
+
         {:error, {:storage_delete_failed, _adapter, :adapter_not_found}} ->
           # Expected in test environment without full adapter setup
           assert true
+
         other ->
           flunk("Unexpected result: #{inspect(other)}")
       end
@@ -133,9 +140,11 @@ defmodule Prismatic.CrossDomain.StorageBridgeTest do
         {:ok, result_data} ->
           assert result_data.operation == :batch_put
           assert result_data.count == 3
+
         {:error, {:storage_batch_put_failed, _adapter, :adapter_not_found}} ->
           # Expected in test environment without full adapter setup
           assert true
+
         other ->
           flunk("Unexpected result: #{inspect(other)}")
       end
@@ -166,12 +175,15 @@ defmodule Prismatic.CrossDomain.StorageBridgeTest do
         {:ok, result_data} ->
           assert result_data.operation == :put_all
           assert is_list(result_data.results)
+
         {:error, {:partial_failure, _failures}} ->
           # Expected in test environment without full adapter setup
           assert true
+
         {:error, {:storage_put_all_failed, _adapters, :adapter_not_found}} ->
           # Expected in test environment without full adapter setup
           assert true
+
         other ->
           flunk("Unexpected result: #{inspect(other)}")
       end
@@ -225,9 +237,11 @@ defmodule Prismatic.CrossDomain.StorageBridgeTest do
         {:ok, result_data} ->
           # Transaction function returned successfully
           assert result_data.committed == true or result_data[:transaction] == :committed
+
         {:error, {:storage_transaction_failed, _adapter, :adapter_not_found}} ->
           # Expected in test environment without full adapter setup
           assert true
+
         other ->
           flunk("Unexpected result: #{inspect(other)}")
       end
@@ -252,6 +266,7 @@ defmodule Prismatic.CrossDomain.StorageBridgeTest do
       context = %{}
 
       result = StorageBridge.execute_step(step, context)
+
       case result do
         {:error, _} -> assert true
         {:ok, result_data} -> assert result_data[:transaction] == :rolled_back

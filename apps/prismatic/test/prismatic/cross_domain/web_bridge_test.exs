@@ -79,11 +79,12 @@ defmodule Prismatic.CrossDomain.WebBridgeTest do
     test "broadcasts event to workflow topic" do
       workflow_id = "wf-test-#{System.unique_integer([:positive])}"
 
-      assert :ok = WebBridge.broadcast_workflow_event(
-        workflow_id,
-        :workflow_started,
-        %{name: "test"}
-      )
+      assert :ok =
+               WebBridge.broadcast_workflow_event(
+                 workflow_id,
+                 :workflow_started,
+                 %{name: "test"}
+               )
     end
 
     test "broadcasts multiple event types" do
@@ -98,11 +99,12 @@ defmodule Prismatic.CrossDomain.WebBridgeTest do
       ]
 
       for event_type <- event_types do
-        assert :ok = WebBridge.broadcast_workflow_event(
-          workflow_id,
-          event_type,
-          %{test: true}
-        )
+        assert :ok =
+                 WebBridge.broadcast_workflow_event(
+                   workflow_id,
+                   event_type,
+                   %{test: true}
+                 )
       end
     end
   end
@@ -121,11 +123,12 @@ defmodule Prismatic.CrossDomain.WebBridgeTest do
       :ok = WebBridge.subscribe_to_workflow(workflow_id)
 
       # Broadcast event
-      :ok = WebBridge.broadcast_workflow_event(
-        workflow_id,
-        :workflow_started,
-        %{test_data: "hello"}
-      )
+      :ok =
+        WebBridge.broadcast_workflow_event(
+          workflow_id,
+          :workflow_started,
+          %{test_data: "hello"}
+        )
 
       # Should receive the event
       assert_receive {:workflow_event, :workflow_started, %{test_data: "hello"}}, 1000
@@ -139,27 +142,30 @@ defmodule Prismatic.CrossDomain.WebBridgeTest do
 
       # Second subscriber (spawned process)
       test_pid = self()
-      {:ok, sub2} = Task.start(fn ->
-        :ok = WebBridge.subscribe_to_workflow(workflow_id)
 
-        # Wait for event and forward to test process
-        receive do
-          {:workflow_event, event_type, data} ->
-            send(test_pid, {:sub2_received, event_type, data})
-        after
-          2000 -> send(test_pid, {:sub2_timeout})
-        end
-      end)
+      {:ok, sub2} =
+        Task.start(fn ->
+          :ok = WebBridge.subscribe_to_workflow(workflow_id)
+
+          # Wait for event and forward to test process
+          receive do
+            {:workflow_event, event_type, data} ->
+              send(test_pid, {:sub2_received, event_type, data})
+          after
+            2000 -> send(test_pid, {:sub2_timeout})
+          end
+        end)
 
       # Give subscriber time to set up
       Process.sleep(50)
 
       # Broadcast event
-      :ok = WebBridge.broadcast_workflow_event(
-        workflow_id,
-        :workflow_completed,
-        %{success: true}
-      )
+      :ok =
+        WebBridge.broadcast_workflow_event(
+          workflow_id,
+          :workflow_completed,
+          %{success: true}
+        )
 
       # Both should receive
       assert_receive {:workflow_event, :workflow_completed, %{success: true}}, 1000
@@ -181,11 +187,12 @@ defmodule Prismatic.CrossDomain.WebBridgeTest do
       assert :ok = WebBridge.unsubscribe_from_workflow(workflow_id)
 
       # Broadcast event
-      :ok = WebBridge.broadcast_workflow_event(
-        workflow_id,
-        :workflow_started,
-        %{}
-      )
+      :ok =
+        WebBridge.broadcast_workflow_event(
+          workflow_id,
+          :workflow_started,
+          %{}
+        )
 
       # Should NOT receive after unsubscribe
       refute_receive {:workflow_event, :workflow_started, _}, 500

@@ -34,9 +34,10 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
   describe "concurrent workflow execution" do
     @tag timeout: 30_000
     test "handles 10 concurrent workflows" do
-      workflow_ids = for i <- 1..@concurrent_workflows_small do
-        "concurrent-workflow-#{i}-#{:rand.uniform(1000000)}"
-      end
+      workflow_ids =
+        for i <- 1..@concurrent_workflows_small do
+          "concurrent-workflow-#{i}-#{:rand.uniform(1_000_000)}"
+        end
 
       # Subscribe to all workflows
       Enum.each(workflow_ids, &WebBridge.subscribe_to_workflow/1)
@@ -44,20 +45,21 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
       # Start all workflows concurrently
       start_time = System.monotonic_time(:millisecond)
 
-      results = workflow_ids
-      |> Enum.map(fn workflow_id ->
-        Task.async(fn ->
-          workflow = create_test_workflow(workflow_id, step_count: 3)
-          WorkflowEngine.start_workflow(workflow)
+      results =
+        workflow_ids
+        |> Enum.map(fn workflow_id ->
+          Task.async(fn ->
+            workflow = create_test_workflow(workflow_id, step_count: 3)
+            WorkflowEngine.start_workflow(workflow)
+          end)
         end)
-      end)
-      |> Enum.map(&Task.await(&1, 10_000))
+        |> Enum.map(&Task.await(&1, 10_000))
 
       # Verify all started successfully
       assert Enum.all?(results, fn
-        {:ok, _pid} -> true
-        _ -> false
-      end)
+               {:ok, _pid} -> true
+               _ -> false
+             end)
 
       # Wait for all workflows to complete
       for workflow_id <- workflow_ids do
@@ -69,7 +71,7 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
 
       # Verify reasonable performance (should complete in < 10 seconds)
       assert total_duration < 10_000,
-        "10 concurrent workflows took #{total_duration}ms (expected < 10000ms)"
+             "10 concurrent workflows took #{total_duration}ms (expected < 10000ms)"
 
       # Cleanup
       cleanup_workflows(workflow_ids)
@@ -78,9 +80,10 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
     @tag :performance_intensive
     @tag timeout: 60_000
     test "handles 100 concurrent workflows" do
-      workflow_ids = for i <- 1..@concurrent_workflows_large do
-        "large-concurrent-#{i}-#{:rand.uniform(1000000)}"
-      end
+      workflow_ids =
+        for i <- 1..@concurrent_workflows_large do
+          "large-concurrent-#{i}-#{:rand.uniform(1_000_000)}"
+        end
 
       # Start workflows in batches to avoid overwhelming system
       batch_size = 20
@@ -107,7 +110,7 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
 
       # Verify startup completed in reasonable time (< 30 seconds)
       assert startup_duration < 30_000,
-        "100 workflow startups took #{startup_duration}ms (expected < 30000ms)"
+             "100 workflow startups took #{startup_duration}ms (expected < 30000ms)"
 
       # Cleanup
       cleanup_workflows(workflow_ids)
@@ -116,25 +119,26 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
 
   describe "parallel step execution" do
     test "executes independent steps in parallel efficiently" do
-      workflow_id = "parallel-perf-#{:rand.uniform(1000000)}"
+      workflow_id = "parallel-perf-#{:rand.uniform(1_000_000)}"
       WebBridge.subscribe_to_workflow(workflow_id)
 
       # Create workflow with 10 parallel steps
-      parallel_steps = for i <- 1..10 do
-        %Step{
-          id: "parallel-step-#{i}",
-          type: :web,
-          domain: :notification,
-          data: %{
-            operation: :broadcast,
-            topic: "test",
-            event: :parallel_test,
-            data: %{index: i}
-          },
-          dependencies: [],
-          status: :pending
-        }
-      end
+      parallel_steps =
+        for i <- 1..10 do
+          %Step{
+            id: "parallel-step-#{i}",
+            type: :web,
+            domain: :notification,
+            data: %{
+              operation: :broadcast,
+              topic: "test",
+              event: :parallel_test,
+              data: %{index: i}
+            },
+            dependencies: [],
+            status: :pending
+          }
+        end
 
       workflow = %Workflow{
         id: workflow_id,
@@ -158,15 +162,15 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
 
       # Parallel execution should be efficient (< 5 seconds for 10 steps)
       assert duration < 5000,
-        "10 parallel steps took #{duration}ms (expected < 5000ms)"
+             "10 parallel steps took #{duration}ms (expected < 5000ms)"
 
       cleanup_workflows([workflow_id])
     end
 
     test "measures parallelization benefit vs sequential" do
       # Create two workflows: one parallel, one sequential
-      parallel_id = "parallel-benefit-#{:rand.uniform(1000000)}"
-      sequential_id = "sequential-benefit-#{:rand.uniform(1000000)}"
+      parallel_id = "parallel-benefit-#{:rand.uniform(1_000_000)}"
+      sequential_id = "sequential-benefit-#{:rand.uniform(1_000_000)}"
 
       WebBridge.subscribe_to_workflow(parallel_id)
       WebBridge.subscribe_to_workflow(sequential_id)
@@ -174,16 +178,17 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
       step_count = 5
 
       # Parallel workflow
-      parallel_steps = for i <- 1..step_count do
-        %Step{
-          id: "p-step-#{i}",
-          type: :web,
-          domain: :notification,
-          data: %{operation: :broadcast, topic: "test", event: :test, data: %{}},
-          dependencies: [],
-          status: :pending
-        }
-      end
+      parallel_steps =
+        for i <- 1..step_count do
+          %Step{
+            id: "p-step-#{i}",
+            type: :web,
+            domain: :notification,
+            data: %{operation: :broadcast, topic: "test", event: :test, data: %{}},
+            dependencies: [],
+            status: :pending
+          }
+        end
 
       parallel_workflow = %Workflow{
         id: parallel_id,
@@ -193,17 +198,19 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
       }
 
       # Sequential workflow
-      sequential_steps = for i <- 1..step_count do
-        deps = if i == 1, do: [], else: ["s-step-#{i-1}"]
-        %Step{
-          id: "s-step-#{i}",
-          type: :web,
-          domain: :notification,
-          data: %{operation: :broadcast, topic: "test", event: :test, data: %{}},
-          dependencies: deps,
-          status: :pending
-        }
-      end
+      sequential_steps =
+        for i <- 1..step_count do
+          deps = if i == 1, do: [], else: ["s-step-#{i - 1}"]
+
+          %Step{
+            id: "s-step-#{i}",
+            type: :web,
+            domain: :notification,
+            data: %{operation: :broadcast, topic: "test", event: :test, data: %{}},
+            dependencies: deps,
+            status: :pending
+          }
+        end
 
       sequential_workflow = %Workflow{
         id: sequential_id,
@@ -226,7 +233,7 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
 
       # Parallel should be faster (or at least not slower)
       assert parallel_duration <= sequential_duration * 1.5,
-        "Parallel (#{parallel_duration}ms) should be faster than sequential (#{sequential_duration}ms)"
+             "Parallel (#{parallel_duration}ms) should be faster than sequential (#{sequential_duration}ms)"
 
       cleanup_workflows([parallel_id, sequential_id])
     end
@@ -235,7 +242,7 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
   describe "memory and resource usage" do
     @tag :memory_intensive
     test "maintains stable memory usage during workflow execution" do
-      workflow_id = "memory-test-#{:rand.uniform(1000000)}"
+      workflow_id = "memory-test-#{:rand.uniform(1_000_000)}"
       WebBridge.subscribe_to_workflow(workflow_id)
 
       # Measure baseline memory
@@ -264,7 +271,7 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
       memory_growth = execution_memory - baseline_memory
 
       assert memory_growth < max_growth,
-        "Memory grew by #{div(memory_growth, 1024 * 1024)}MB (max allowed: 50MB)"
+             "Memory grew by #{div(memory_growth, 1024 * 1024)}MB (max allowed: 50MB)"
 
       # Memory should return to near baseline after completion
       # Allow 10MB permanent growth
@@ -272,16 +279,18 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
       max_permanent_growth = 10 * 1024 * 1024
 
       assert permanent_growth < max_permanent_growth,
-        "Permanent memory growth: #{div(permanent_growth, 1024 * 1024)}MB (max: 10MB)"
+             "Permanent memory growth: #{div(permanent_growth, 1024 * 1024)}MB (max: 10MB)"
 
       cleanup_workflows([workflow_id])
     end
 
     test "handles process registry efficiently" do
       workflow_count = 20
-      workflow_ids = for i <- 1..workflow_count do
-        "registry-test-#{i}-#{:rand.uniform(1000000)}"
-      end
+
+      workflow_ids =
+        for i <- 1..workflow_count do
+          "registry-test-#{i}-#{:rand.uniform(1_000_000)}"
+        end
 
       # Start all workflows
       for workflow_id <- workflow_ids do
@@ -290,15 +299,16 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
       end
 
       # Verify all workflows registered
-      registered_count = workflow_ids
-      |> Enum.map(fn id -> Registry.lookup(@registry_name, id) end)
-      |> Enum.count(fn
-        [{_pid, _}] -> true
-        [] -> false
-      end)
+      registered_count =
+        workflow_ids
+        |> Enum.map(fn id -> Registry.lookup(@registry_name, id) end)
+        |> Enum.count(fn
+          [{_pid, _}] -> true
+          [] -> false
+        end)
 
       assert registered_count == workflow_count,
-        "Expected #{workflow_count} workflows registered, got #{registered_count}"
+             "Expected #{workflow_count} workflows registered, got #{registered_count}"
 
       # Cleanup
       cleanup_workflows(workflow_ids)
@@ -307,7 +317,7 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
 
   describe "latency characteristics" do
     test "measures workflow startup latency" do
-      workflow_id = "latency-test-#{:rand.uniform(1000000)}"
+      workflow_id = "latency-test-#{:rand.uniform(1_000_000)}"
 
       workflow = create_test_workflow(workflow_id, step_count: 1)
 
@@ -317,13 +327,13 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
 
       # Workflow should start quickly (< 100ms)
       assert startup_latency < 100,
-        "Workflow startup took #{startup_latency}ms (expected < 100ms)"
+             "Workflow startup took #{startup_latency}ms (expected < 100ms)"
 
       cleanup_workflows([workflow_id])
     end
 
     test "measures step execution latency" do
-      workflow_id = "step-latency-#{:rand.uniform(1000000)}"
+      workflow_id = "step-latency-#{:rand.uniform(1_000_000)}"
       WebBridge.subscribe_to_workflow(workflow_id)
 
       workflow = create_test_workflow(workflow_id, step_count: 1)
@@ -339,7 +349,7 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
 
       # Step should execute quickly (< 1 second)
       assert step_latency < 1000,
-        "Step execution took #{step_latency}ms (expected < 1000ms)"
+             "Step execution took #{step_latency}ms (expected < 1000ms)"
 
       cleanup_workflows([workflow_id])
     end
@@ -349,7 +359,8 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
     @tag :throughput_test
     test "measures workflow throughput over time" do
       workflow_count = 50
-      duration_ms = 10_000 # 10 seconds
+      # 10 seconds
+      duration_ms = 10_000
 
       start_time = System.monotonic_time(:millisecond)
       completed_count = spawn_workflows_until_timeout(workflow_count, duration_ms)
@@ -359,7 +370,7 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
 
       # Should handle at least 2 workflows per second
       assert workflows_per_second >= 2.0,
-        "Throughput: #{Float.round(workflows_per_second, 2)} workflows/sec (expected >= 2.0)"
+             "Throughput: #{Float.round(workflows_per_second, 2)} workflows/sec (expected >= 2.0)"
     end
   end
 
@@ -368,21 +379,22 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
   defp create_test_workflow(workflow_id, opts \\ []) do
     step_count = Keyword.get(opts, :step_count, 1)
 
-    steps = for i <- 1..step_count do
-      %Step{
-        id: "step-#{i}",
-        type: :web,
-        domain: :notification,
-        data: %{
-          operation: :broadcast,
-          topic: "test",
-          event: :test_event,
-          data: %{index: i}
-        },
-        dependencies: [],
-        status: :pending
-      }
-    end
+    steps =
+      for i <- 1..step_count do
+        %Step{
+          id: "step-#{i}",
+          type: :web,
+          domain: :notification,
+          data: %{
+            operation: :broadcast,
+            topic: "test",
+            event: :test_event,
+            data: %{index: i}
+          },
+          dependencies: [],
+          status: :pending
+        }
+      end
 
     %Workflow{
       id: workflow_id,
@@ -419,12 +431,13 @@ defmodule Prismatic.CrossDomain.WorkflowPerformanceTest do
     if current_time >= end_time do
       count
     else
-      workflow_id = "throughput-#{count}-#{:rand.uniform(1000000)}"
+      workflow_id = "throughput-#{count}-#{:rand.uniform(1_000_000)}"
       workflow = create_test_workflow(workflow_id, step_count: 1)
 
       case WorkflowEngine.start_workflow(workflow) do
         {:ok, _pid} ->
           spawn_workflows_loop(count + 1, max_count, end_time)
+
         _ ->
           spawn_workflows_loop(count, max_count, end_time)
       end

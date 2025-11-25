@@ -27,7 +27,7 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
       {:error, {:already_started, _pid}} -> :ok
     end
 
-    workflow_id = "recovery-test-#{:rand.uniform(1000000)}"
+    workflow_id = "recovery-test-#{:rand.uniform(1_000_000)}"
     WebBridge.subscribe_to_workflow(workflow_id)
 
     on_exit(fn ->
@@ -71,7 +71,8 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
       {:ok, _pid} = WorkflowEngine.start_workflow(workflow)
 
       # First step should complete successfully
-      assert_receive {:workflow_event, :workflow_step_completed, %{step_id: "success-step-1"}}, 3000
+      assert_receive {:workflow_event, :workflow_step_completed, %{step_id: "success-step-1"}},
+                     3000
 
       # Workflow should fail due to second step
       assert_receive {:workflow_event, :workflow_failed, error_info}, 3000
@@ -173,6 +174,7 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
           assert is_list(status.completed_steps)
           assert is_list(status.failed_steps)
           assert length(status.completed_steps) + length(status.failed_steps) > 0
+
         {:error, :not_found} ->
           # Workflow already terminated - acceptable
           assert true
@@ -219,7 +221,10 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
 
       # Verify partial completion tracked
       assert length(error_info.completed_steps) >= 2
-      assert "success-1" in error_info.completed_steps or "success-2" in error_info.completed_steps
+
+      assert "success-1" in error_info.completed_steps or
+               "success-2" in error_info.completed_steps
+
       assert "failure-step" in error_info.failed_steps
     end
   end
@@ -381,6 +386,7 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
         [] ->
           # Process cleaned up
           assert true
+
         [{pid, _}] ->
           # Process may still be alive briefly during termination
           refute Process.alive?(pid) or true
@@ -391,7 +397,7 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
   describe "timeout and latency handling" do
     test "workflow completes even with slow steps" do
       # Note: This test validates that the workflow engine handles steps that take time
-      workflow_id = "slow-step-test-#{:rand.uniform(1000000)}"
+      workflow_id = "slow-step-test-#{:rand.uniform(1_000_000)}"
       WebBridge.subscribe_to_workflow(workflow_id)
 
       workflow = %Workflow{
@@ -421,9 +427,10 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
 
   describe "concurrent failure scenarios" do
     test "handles multiple workflow failures simultaneously" do
-      workflow_ids = for i <- 1..5 do
-        "concurrent-failure-#{i}-#{:rand.uniform(1000000)}"
-      end
+      workflow_ids =
+        for i <- 1..5 do
+          "concurrent-failure-#{i}-#{:rand.uniform(1_000_000)}"
+        end
 
       # Subscribe to all workflows
       Enum.each(workflow_ids, &WebBridge.subscribe_to_workflow/1)
@@ -461,7 +468,7 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
 
   describe "error message quality" do
     test "provides actionable error messages" do
-      workflow_id = "error-message-test-#{:rand.uniform(1000000)}"
+      workflow_id = "error-message-test-#{:rand.uniform(1_000_000)}"
       WebBridge.subscribe_to_workflow(workflow_id)
 
       workflow = %Workflow{
@@ -486,7 +493,8 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
       assert_receive {:workflow_event, :workflow_failed, error_info}, 3000
 
       # Error should provide useful information
-      assert is_tuple(error_info.reason) or is_atom(error_info.reason) or is_binary(error_info.reason)
+      assert is_tuple(error_info.reason) or is_atom(error_info.reason) or
+               is_binary(error_info.reason)
 
       cleanup_workflow(workflow_id)
     end
@@ -520,6 +528,7 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
         {:ok, status} ->
           # Status available
           assert status.workflow.id == workflow_id
+
         {:error, :not_found} ->
           # Process already terminated - acceptable
           assert true
