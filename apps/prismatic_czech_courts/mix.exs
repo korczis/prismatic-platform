@@ -47,8 +47,7 @@ defmodule PrismaticCzechCourts.MixProject do
       {:telemetry_metrics, "~> 1.0"},
 
       # Umbrella deps
-      # REMOVED: Circular dependency - prismatic is top-level orchestrator
-      # {:prismatic, in_umbrella: true},
+      {:prismatic, in_umbrella: true},  # Required for Prismatic.Repo in Oban config
       {:prismatic_storage_core, in_umbrella: true},
 
       # Testing

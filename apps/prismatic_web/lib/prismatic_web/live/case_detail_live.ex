@@ -40,7 +40,6 @@ defmodule PrismaticWeb.CaseDetailLive do
 
   alias Prismatic.Investigations
   alias Prismatic.Investigations.OsintEnrichment
-  alias Prismatic.Investigations.RunCoordinator
 
   require Logger
 
