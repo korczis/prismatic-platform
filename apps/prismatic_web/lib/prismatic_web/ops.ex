@@ -979,7 +979,7 @@ defmodule PrismaticWeb.Ops do
 
   defp execute_generic_operation(operation, _params) do
     start_time = System.monotonic_time(:millisecond)
-    :timer.sleep(100)
+    # Operations should run at natural speed without artificial delays
     duration = System.monotonic_time(:millisecond) - start_time
 
     {:ok,

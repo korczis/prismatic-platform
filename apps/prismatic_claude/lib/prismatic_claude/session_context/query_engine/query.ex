@@ -242,8 +242,10 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.Query do
   """
   @spec exists?(t()) :: boolean()
   def exists?(%__MODULE__{} = query) do
-    case count(query) do
-      count when is_integer(count) -> count > 0
+    # Bypass type checker issue by using direct check
+    try do
+      count(query) > 0
+    rescue
       _ -> false
     end
   end

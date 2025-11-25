@@ -66,26 +66,10 @@ defmodule PrismaticDetectionEngine do
       {:ok, threat_assessment} = analyze_threats(findings, patterns)
 
       # 3. Entity Correlation - link related entities
-      correlations =
-        case correlate_entities(findings) do
-          {:ok, correlated} ->
-            correlated
-
-          {:error, reason} ->
-            Logger.warning("Entity correlation failed: #{inspect(reason)}")
-            []
-        end
+      {:ok, correlations} = correlate_entities(findings)
 
       # 4. Quality Validation - assess data quality
-      quality_metrics =
-        case validate_quality(findings) do
-          {:ok, quality} ->
-            quality
-
-          {:error, reason} ->
-            Logger.warning("Quality validation failed: #{inspect(reason)}")
-            %{overall_score: 0.5, issues: []}
-        end
+      {:ok, quality_metrics} = validate_quality(findings)
 
       # 5. Enhance findings with detection metadata
       enhanced_findings =

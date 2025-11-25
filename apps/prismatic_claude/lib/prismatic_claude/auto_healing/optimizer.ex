@@ -1422,16 +1422,32 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     # This is less accurate but works when :cpu_sup is unavailable
     try do
       :erlang.system_flag(:scheduler_wall_time, true)
-      # 100ms delay for scheduler statistics to stabilize
-      :timer.sleep(100)
+
+      # Take two samples with minimal delay to calculate utilization delta
+      # This eliminates the need for blocking sleep while still getting accurate stats
+      sample1 = get_scheduler_sample()
+      Process.send_after(self(), :scheduler_sample_ready, 10)
+      receive do
+        :scheduler_sample_ready -> :ok
+      after
+        50 -> :ok  # Timeout fallback
+      end
+      sample2 = get_scheduler_sample()
 
       scheduler_count = :erlang.system_info(:schedulers_online)
 
       utilization =
         for i <- 1..scheduler_count do
-          case :erlang.statistics({:scheduler_wall_time, i}) do
-            {active, total} when total > 0 -> active / total
-            _ -> 0.0
+          active1 = elem(Enum.at(sample1, i - 1, {0, 0}), 0)
+          total1 = elem(Enum.at(sample1, i - 1, {0, 0}), 1)
+          active2 = elem(Enum.at(sample2, i - 1, {0, 0}), 0)
+          total2 = elem(Enum.at(sample2, i - 1, {0, 0}), 1)
+
+          total_diff = total2 - total1
+          if total_diff > 0 do
+            (active2 - active1) / total_diff
+          else
+            0.0
           end
         end
 
@@ -1440,6 +1456,16 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     rescue
       _error ->
         0.0
+    end
+  end
+
+  defp get_scheduler_sample do
+    scheduler_count = :erlang.system_info(:schedulers_online)
+    for i <- 1..scheduler_count do
+      case :erlang.statistics({:scheduler_wall_time, i}) do
+        {active, total} -> {active, total}
+        _ -> {0, 0}
+      end
     end
   end
 

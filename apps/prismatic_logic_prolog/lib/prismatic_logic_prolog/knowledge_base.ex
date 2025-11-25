@@ -224,15 +224,17 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
           0
 
         results ->
-          results
-          |> Enum.filter(fn
-            {_key, {:fact, fact}} -> Term.equal?(fact, normalized_term)
-            {_key, {:rule, head, _body}} -> Term.equal?(head, normalized_term)
-          end)
-          |> Enum.each(fn clause ->
+          matching_clauses =
+            Enum.filter(results, fn
+              {_key, {:fact, fact}} -> Term.equal?(fact, normalized_term)
+              {_key, {:rule, head, _body}} -> Term.equal?(head, normalized_term)
+            end)
+
+          Enum.each(matching_clauses, fn clause ->
             :ets.delete_object(state.table, clause)
           end)
-          |> length()
+
+          length(matching_clauses)
       end
 
     new_state = %{state | clause_count: max(0, state.clause_count - deleted_count)}

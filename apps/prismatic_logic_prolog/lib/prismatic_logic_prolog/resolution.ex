@@ -81,7 +81,9 @@ defmodule PrismaticLogicProlog.Resolution do
 
               [{[], sub, _depth} | rest] ->
                 # Success - all goals satisfied
-                {[sub], {rest, solution_count + 1, start_time}}
+                # Normalize substitution to resolve variable chains
+                normalized_sub = normalize_substitution(sub)
+                {[normalized_sub], {rest, solution_count + 1, start_time}}
 
               [{[goal | remaining_goals], sub, depth} | rest] ->
                 if depth >= max_depth do
@@ -243,5 +245,15 @@ defmodule PrismaticLogicProlog.Resolution do
 
   defp extract_functor_arity(_term) do
     {:unknown, 0}
+  end
+
+  # Normalize substitution by resolving all variable chains
+  defp normalize_substitution(sub) do
+    # Apply substitution to all values to resolve variable chains
+    sub
+    |> Enum.map(fn {var, value} ->
+      {var, Unification.apply_substitution(sub, value)}
+    end)
+    |> Map.new()
   end
 end
