@@ -211,7 +211,7 @@ defmodule AIAD.Bridge.Sync do
                 {:error, "Agent count mismatch: expected #{expected_count}, got #{length(current_agents)}"}
               end
             {:error, reason} ->
-              {:error, "Failed to parse registry: #{reason}"}
+              {:error, "Failed to parse registry: #{inspect(reason)}"}
           end
         end
       end

@@ -442,19 +442,14 @@ defmodule AIAD.Bootstrap do
   def plan(context, opts \\ []) do
     log(:debug, "Phase 4: Planning starting")
 
-    case Loader.build_merge_plan(context, opts) do
-      {:ok, plan} ->
-        log(
-          :debug,
-          "Merge plan: #{length(plan.agents)} agents, #{length(plan.commands)} commands, #{length(plan.pipelines)} pipelines"
-        )
+    {:ok, plan} = Loader.build_merge_plan(context, opts)
 
-        {:ok, plan}
+    log(
+      :debug,
+      "Merge plan: #{length(plan.agents)} agents, #{length(plan.commands)} commands, #{length(plan.pipelines)} pipelines"
+    )
 
-      {:error, reason} ->
-        log(:error, "Planning failed: #{inspect(reason)}")
-        {:error, reason}
-    end
+    {:ok, plan}
   end
 
   @doc """
