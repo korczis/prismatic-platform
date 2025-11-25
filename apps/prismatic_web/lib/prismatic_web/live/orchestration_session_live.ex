@@ -281,14 +281,14 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   slot(:inner_block, required: true)
 
   def tab_button(assigns) do
-    is_selected = assigns.tab == assigns.selected
+    assigns = assign(assigns, :is_selected, assigns.tab == assigns.selected)
 
     ~H"""
     <button
       type="button"
       class={[
         "whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm",
-        if(is_selected,
+        if(@is_selected,
           do: "border-blue-500 text-blue-600",
           else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
         )

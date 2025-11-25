@@ -63,45 +63,27 @@ defmodule PrismaticWeb.OsintCaseDetailLive do
         # Start RunCoordinator
         case RunCoordinator.start_link(run_id: run.id) do
           {:ok, _pid} ->
-            # Trigger the run
-            case RunCoordinator.start_run(run.id) do
-              {:ok, _result} ->
-                socket =
-                  socket
-                  |> assign(:starting_run, false)
-                  |> put_flash(:info, "Investigation run started successfully")
-                  |> push_navigate(to: ~p"/osint/runs/#{run.id}/progress")
+            # Trigger the run - always returns {:ok, ...}
+            {:ok, _result} = RunCoordinator.start_run(run.id)
 
-                {:noreply, socket}
+            socket =
+              socket
+              |> assign(:starting_run, false)
+              |> put_flash(:info, "Investigation run started successfully")
+              |> push_navigate(to: ~p"/osint/runs/#{run.id}/progress")
 
-              {:error, reason} ->
-                socket =
-                  socket
-                  |> assign(:starting_run, false)
-                  |> put_flash(:error, "Failed to start run: #{inspect(reason)}")
-
-                {:noreply, socket}
-            end
+            {:noreply, socket}
 
           {:error, {:already_started, _pid}} ->
-            # RunCoordinator already exists, just start it
-            case RunCoordinator.start_run(run.id) do
-              {:ok, _result} ->
-                socket =
-                  socket
-                  |> assign(:starting_run, false)
-                  |> push_navigate(to: ~p"/osint/runs/#{run.id}/progress")
+            # RunCoordinator already exists, just start it - always returns {:ok, ...}
+            {:ok, _result} = RunCoordinator.start_run(run.id)
 
-                {:noreply, socket}
+            socket =
+              socket
+              |> assign(:starting_run, false)
+              |> push_navigate(to: ~p"/osint/runs/#{run.id}/progress")
 
-              {:error, reason} ->
-                socket =
-                  socket
-                  |> assign(:starting_run, false)
-                  |> put_flash(:error, "Failed to start run: #{inspect(reason)}")
-
-                {:noreply, socket}
-            end
+            {:noreply, socket}
 
           {:error, reason} ->
             socket =

@@ -118,21 +118,13 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
 
     # Start mission asynchronously
     Task.start(fn ->
-      case start_mission(mission_spec) do
-        {:ok, mission_id} ->
-          Phoenix.PubSub.broadcast(
-            Prismatic.PubSub,
-            "archer_supreme:missions",
-            {:mission_started, mission_id}
-          )
+      {:ok, mission_id} = start_mission(mission_spec)
 
-        {:error, reason} ->
-          Phoenix.PubSub.broadcast(
-            Prismatic.PubSub,
-            "archer_supreme:missions",
-            {:mission_error, reason}
-          )
-      end
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "archer_supreme:missions",
+        {:mission_started, mission_id}
+      )
     end)
 
     {:noreply,
@@ -160,16 +152,12 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
   end
 
   def handle_event("cancel_mission", %{"mission_id" => mission_id}, socket) do
-    case cancel_mission(mission_id) do
-      :ok ->
-        {:noreply,
-         socket
-         |> assign(:active_mission, nil)
-         |> put_flash(:info, "Mission #{mission_id} cancelled")}
+    :ok = cancel_mission(mission_id)
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to cancel mission: #{reason}")}
-    end
+    {:noreply,
+     socket
+     |> assign(:active_mission, nil)
+     |> put_flash(:info, "Mission #{mission_id} cancelled")}
   end
 
   # Private functions

@@ -184,7 +184,7 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
                     <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs font-bold rounded">
                       {op.priority}
                     </span>
-                    <span class={"px-2 py-1 text-xs font-medium rounded #{if op.status == :completed, do: "bg-green-100 text-green-800", else: if op.status == :in_progress, do: "bg-yellow-100 text-yellow-800", else: "bg-gray-100 text-gray-800"}"}>
+                    <span class={"px-2 py-1 text-xs font-medium rounded #{if(op.status == :completed, do: "bg-green-100 text-green-800", else: if(op.status == :in_progress, do: "bg-yellow-100 text-yellow-800", else: "bg-gray-100 text-gray-800"))}"}>
                       {String.upcase(to_string(op.status))}
                     </span>
                   </div>

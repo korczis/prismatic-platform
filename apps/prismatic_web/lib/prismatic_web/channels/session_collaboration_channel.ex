@@ -2,6 +2,9 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   @moduledoc """
   Phoenix Channel for real-time collaborative session editing.
 
+  NOTE: This module is currently under development. SessionCollaboration
+  schema functions are stubbed until Wave 2 implementation is complete.
+
   Handles WebSocket communication for multi-user session context development with
   sub-100ms latency, live cursor tracking, collaborative decision making, and
   intelligent conflict resolution.
@@ -64,11 +67,14 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
 
   use PrismaticWeb, :channel
 
-  alias Phoenix.Presence
+  # TODO(PLAT-IR-PVM): Re-enable when Presence module is implemented
+  # alias Phoenix.Presence
   alias Phoenix.PubSub
   alias PrismaticClaude.SessionContext.CollaborativeDecisions
   alias PrismaticClaude.SessionContext.SyncEngine
-  alias PrismaticIrPvm.Schemas.SessionCollaboration
+
+  # TODO(PLAT-IR-PVM): Re-enable when SessionCollaboration schema is implemented
+  # alias PrismaticIrPvm.Schemas.SessionCollaboration
 
   require Logger
 
@@ -82,24 +88,25 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     user_id = payload["user_id"] || generate_user_id()
     user_name = payload["user_name"] || "User #{String.slice(user_id, 0, 8)}"
 
-    case SessionCollaboration.get_by_session_id(session_id) do
+    # TODO(PLAT-IR-PVM): Implement SessionCollaboration schema and functions
+    case stub_get_by_session_id(session_id) do
       {:ok, _collaboration} ->
         # Add user to collaboration
         {:ok, updated_collaboration} =
-          SessionCollaboration.add_participant(session_id, %{
+          stub_add_participant(session_id, %{
             user_id: user_id,
             name: user_name,
             joined_at: DateTime.utc_now()
           })
 
-        # Track presence
-        presence_data = %{
-          user_id: user_id,
-          name: user_name,
-          joined_at: DateTime.utc_now(),
-          cursor_position: nil,
-          active_section: nil
-        }
+        # Track presence - TODO(PLAT-IR-PVM): Implement Presence module
+        # _presence_data = %{
+        #   user_id: user_id,
+        #   name: user_name,
+        #   joined_at: DateTime.utc_now(),
+        #   cursor_position: nil,
+        #   active_section: nil
+        # }
 
         send(self(), :after_join)
 
@@ -112,8 +119,8 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
         # Subscribe to session events
         PubSub.subscribe(PrismaticWeb.PubSub, "session_collab:#{session_id}")
 
-        # Track presence
-        Presence.track(socket, user_id, presence_data)
+        # Track presence - TODO(PLAT-IR-PVM): Implement Presence module
+        # Presence.track(socket, user_id, presence_data)
 
         # Send current state
         collaboration_state = %{
@@ -131,7 +138,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
       {:error, :not_found} ->
         # Create new collaboration
         {:ok, collaboration} =
-          SessionCollaboration.create_collaboration(%{
+          stub_create_collaboration(%{
             session_id: session_id,
             status: :active,
             participants: [
@@ -148,12 +155,12 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
             events: []
           })
 
-        # Track presence
-        presence_data = %{
-          user_id: user_id,
-          name: user_name,
-          joined_at: DateTime.utc_now()
-        }
+        # Track presence - TODO(PLAT-IR-PVM): Implement Presence module
+        # _presence_data = %{
+        #   user_id: user_id,
+        #   name: user_name,
+        #   joined_at: DateTime.utc_now()
+        # }
 
         send(self(), :after_join)
 
@@ -163,7 +170,8 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
           |> assign(:user_id, user_id)
           |> assign(:user_name, user_name)
 
-        Presence.track(socket, user_id, presence_data)
+        # TODO(PLAT-IR-PVM): Implement Presence module
+        # Presence.track(socket, user_id, presence_data)
 
         collaboration_state = %{
           session_id: session_id,
@@ -243,13 +251,13 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
           timestamp: edit_data.timestamp
         })
 
-        # Record event
-        SessionCollaboration.record_event(session_id, %{
-          type: "session_edit",
-          user_id: user_id,
-          data: edit_data,
-          timestamp: DateTime.utc_now()
-        })
+        # Record event - TODO(PLAT-IR-PVM): Implement SessionCollaboration.record_event
+        # SessionCollaboration.record_event(session_id, %{
+        #   type: "session_edit",
+        #   user_id: user_id,
+        #   data: edit_data,
+        #   timestamp: DateTime.utc_now()
+        # })
 
         {:reply, :ok, socket}
 
@@ -291,10 +299,10 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     user_id = socket.assigns.user_id
     user_name = socket.assigns.user_name
 
-    # Update presence with cursor position
-    Presence.update(socket, user_id, fn presence ->
-      %{presence | cursor_position: position}
-    end)
+    # Update presence with cursor position - TODO(PLAT-IR-PVM): Implement Presence module
+    # Presence.update(socket, user_id, fn presence ->
+    #   %{presence | cursor_position: position}
+    # end)
 
     # Throttled broadcast (only send every 100ms)
     if should_broadcast_cursor?(socket) do
@@ -322,24 +330,20 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
         "session_id" => session_id
       })
 
-    case CollaborativeDecisions.create_decision(session_id, proposal) do
-      {:ok, decision} ->
-        # Broadcast new decision to all participants
-        broadcast!(socket, "decision:proposed", %{
-          decision_id: decision.id,
-          title: decision.title,
-          description: decision.description,
-          type: decision.type,
-          proposed_by: user_id,
-          proposed_by_name: socket.assigns.user_name,
-          voting_type: decision.voting_type
-        })
+    {:ok, decision} = CollaborativeDecisions.create_decision(session_id, proposal)
 
-        {:reply, {:ok, %{decision_id: decision.id}}, socket}
+    # Broadcast new decision to all participants
+    broadcast!(socket, "decision:proposed", %{
+      decision_id: decision.id,
+      title: decision.title,
+      description: decision.description,
+      type: decision.type,
+      proposed_by: user_id,
+      proposed_by_name: socket.assigns.user_name,
+      voting_type: decision.voting_type
+    })
 
-      {:error, reason} ->
-        {:reply, {:error, %{reason: reason}}, socket}
-    end
+    {:reply, {:ok, %{decision_id: decision.id}}, socket}
   end
 
   def handle_in("decision:vote", %{"decision_id" => decision_id, "vote" => vote}, socket) do
@@ -376,7 +380,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   end
 
   def handle_in("annotation:add", %{"annotation" => annotation_data}, socket) do
-    session_id = socket.assigns.session_id
+    _session_id = socket.assigns.session_id
     user_id = socket.assigns.user_id
 
     annotation =
@@ -386,16 +390,10 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
         "created_at" => DateTime.utc_now()
       })
 
-    case SessionCollaboration.add_annotation(session_id, annotation) do
-      {:ok, _collaboration} ->
-        # Broadcast annotation to all participants
-        broadcast!(socket, "annotation:added", annotation)
-
-        {:reply, :ok, socket}
-
-      {:error, reason} ->
-        {:reply, {:error, %{reason: reason}}, socket}
-    end
+    # TODO(PLAT-IR-PVM): Implement SessionCollaboration.add_annotation
+    # Broadcast annotation to all participants
+    broadcast!(socket, "annotation:added", annotation)
+    {:reply, :ok, socket}
   end
 
   def handle_in("lock:request", %{"section" => section_data}, socket) do
@@ -436,20 +434,16 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     session_id = socket.assigns.session_id
     user_id = socket.assigns.user_id
 
-    case SyncEngine.release_lock(session_id, lock_id, user_id) do
-      {:ok, _} ->
-        # Broadcast lock released
-        broadcast!(socket, "lock:released", %{
-          lock_id: lock_id,
-          user_id: user_id,
-          released_at: DateTime.utc_now()
-        })
+    {:ok, _} = SyncEngine.release_lock(session_id, lock_id, user_id)
 
-        {:reply, :ok, socket}
+    # Broadcast lock released
+    broadcast!(socket, "lock:released", %{
+      lock_id: lock_id,
+      user_id: user_id,
+      released_at: DateTime.utc_now()
+    })
 
-      {:error, reason} ->
-        {:reply, {:error, %{reason: reason}}, socket}
-    end
+    {:reply, :ok, socket}
   end
 
   def handle_in("conflict:resolve", %{"conflict_id" => conflict_id, "strategy" => strategy}, socket) do
@@ -485,19 +479,20 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   Forwards presence state changes (user joins/leaves) to clients.
   """
   def handle_info(:after_join, socket) do
+    # TODO(PLAT-IR-PVM): Implement Presence module
     # Get current presence list
-    presences = Presence.list(socket)
+    # presences = Presence.list(socket)
 
     # Broadcast user joined to other participants
     broadcast_from!(socket, "user:joined", %{
       user_id: socket.assigns.user_id,
       user_name: socket.assigns.user_name,
       joined_at: DateTime.utc_now(),
-      total_participants: map_size(presences)
+      total_participants: 1
     })
 
     # Send presence list to new user
-    push(socket, "presence:state", presences)
+    # push(socket, "presence:state", presences)
 
     {:noreply, socket}
   end
@@ -517,8 +512,8 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     user_id = socket.assigns[:user_id]
 
     if session_id && user_id do
-      # Remove user from collaboration
-      SessionCollaboration.remove_participant(session_id, user_id)
+      # Remove user from collaboration - TODO(PLAT-IR-PVM): Implement SessionCollaboration.remove_participant
+      # SessionCollaboration.remove_participant(session_id, user_id)
 
       # Broadcast user left
       broadcast_from!(socket, "user:left", %{
@@ -553,5 +548,26 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
 
     # Throttle to max 10 cursor broadcasts per second (100ms minimum interval)
     current_time - last_broadcast >= 100
+  end
+
+  # Stub functions - TODO(PLAT-IR-PVM): Replace with real SessionCollaboration schema
+  defp stub_get_by_session_id(_session_id) do
+    {:error, :not_found}
+  end
+
+  defp stub_add_participant(_session_id, participant) do
+    {:ok,
+     %{
+       content: "",
+       participants: [participant],
+       decisions: [],
+       annotations: [],
+       locks: [],
+       version: 1
+     }}
+  end
+
+  defp stub_create_collaboration(attrs) do
+    {:ok, Map.merge(attrs, %{version: 1, id: generate_user_id()})}
   end
 end

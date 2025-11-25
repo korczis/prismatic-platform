@@ -53,23 +53,13 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
       case Investigations.start_epistemic_run(case_record) do
         {:ok, run} ->
           # Start run coordinator
-          case RunCoordinator.start_run(run) do
-            {:ok, _coordinator_state} ->
-              Phoenix.PubSub.broadcast(
-                Prismatic.PubSub,
-                "investigation_case:#{case_record.id}",
-                {:run_started, run}
-              )
+          {:ok, _coordinator_state} = RunCoordinator.start_run(run)
 
-            {:error, reason} ->
-              Logger.error("Failed to start run coordinator: #{inspect(reason)}")
-
-              Phoenix.PubSub.broadcast(
-                Prismatic.PubSub,
-                "investigation_case:#{case_record.id}",
-                {:run_failed, run.id, reason}
-              )
-          end
+          Phoenix.PubSub.broadcast(
+            Prismatic.PubSub,
+            "investigation_case:#{case_record.id}",
+            {:run_started, run}
+          )
 
         {:error, reason} ->
           Logger.error("Failed to create epistemic run: #{inspect(reason)}")

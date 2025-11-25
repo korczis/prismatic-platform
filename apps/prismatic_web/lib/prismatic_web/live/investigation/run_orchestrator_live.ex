@@ -109,21 +109,16 @@ defmodule PrismaticWeb.RunOrchestratorLive do
           # Start coordinator
           case RunCoordinator.start_link(run_id: run.id) do
             {:ok, _pid} ->
-              # Initialize run
-              case RunCoordinator.start_run(run.id) do
-                {:ok, _result} ->
-                  socket =
-                    socket
-                    |> load_cases_and_runs()
-                    |> put_flash(:info, "Run started successfully for case #{case_record.identifier}")
-                    |> push_navigate(to: ~p"/investigations/runs/#{run.id}")
+              # Initialize run - always returns {:ok, ...}
+              {:ok, _result} = RunCoordinator.start_run(run.id)
 
-                  {:noreply, socket}
+              socket =
+                socket
+                |> load_cases_and_runs()
+                |> put_flash(:info, "Run started successfully for case #{case_record.identifier}")
+                |> push_navigate(to: ~p"/investigations/runs/#{run.id}")
 
-                {:error, reason} ->
-                  Logger.error("Failed to initialize run: #{inspect(reason)}")
-                  {:noreply, put_flash(socket, :error, "Failed to start run: #{inspect(reason)}")}
-              end
+              {:noreply, socket}
 
             {:error, reason} ->
               Logger.error("Failed to start coordinator: #{inspect(reason)}")
