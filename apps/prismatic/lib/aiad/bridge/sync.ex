@@ -46,115 +46,140 @@ defmodule AIAD.Bridge.Sync do
   """
   @spec sync(opts :: keyword()) :: {:ok, map()} | {:error, term()}
   def sync(opts \\ []) do
-    _from = Keyword.get(opts, :from, :aiad)
-    to = Keyword.fetch!(opts, :to)
-    dry_run = Keyword.get(opts, :dry_run, false)
-    backup = Keyword.get(opts, :backup, true)
-    validate_first = Keyword.get(opts, :validate_first, true)
-    save_history = Keyword.get(opts, :save_history, true)
-    base_path = Keyword.get(opts, :base_path, ".")
+    config = parse_sync_options(opts)
 
-    try do
-      # Step 1: Load current state
-      {:ok, aiad_context} = AIAD.Loader.build_runtime_context(base_path)
-
-      # Step 2: Validate sync state (if requested)
-      validation_result =
-        if validate_first do
-          case Validator.validate_sync(aiad_context, to) do
-            {:ok, report} ->
-              if report.status == :invalid do
-                {:error, "Validation failed: #{inspect(report.recommendations)}"}
-              else
-                {:ok, report}
-              end
-
-            error ->
-              error
-          end
-        else
-          {:ok, :skipped}
-        end
-
-      case validation_result do
-        {:ok, validation_report} ->
-          # Step 3: Detect changes
-          {:ok, previous_state} = load_previous_state()
-          {:ok, changes} = ChangeDetector.detect_changes(aiad_context, previous_state)
-
-          # Step 4: Export to registry format
-          {:ok, content} = Exporter.export_to_registry(aiad_context)
-
-          # Step 5: Write to file (unless dry run)
-          write_result =
-            if dry_run do
-              {:ok,
-               %{
-                 dry_run: true,
-                 preview: String.slice(content, 0, 500) <> "...",
-                 size: byte_size(content)
-               }}
-            else
-              Exporter.write_registry(content, to, backup: backup)
-            end
-
-          case write_result do
-            {:ok, write_info} ->
-              # Step 6: Save sync history
-              sync_id = generate_sync_id()
-
-              history_entry =
-                if save_history and not dry_run do
-                  {:ok, history_path} =
-                    save_sync_history(%{
-                      sync_id: sync_id,
-                      timestamp: DateTime.utc_now(),
-                      direction: "aiad_to_registry",
-                      strategy: :aiad_wins,
-                      validation: validation_report,
-                      changes: changes,
-                      write_info: write_info,
-                      dry_run: dry_run
-                    })
-
-                  history_path
-                else
-                  nil
-                end
-
-              # Step 7: Save current state for next sync
-              unless dry_run do
-                save_current_state(aiad_context)
-              end
-
-              # Build result
-              result = %{
-                sync_id: sync_id,
-                timestamp: DateTime.utc_now(),
-                dry_run: dry_run,
-                changes: %{
-                  added: length(changes.added),
-                  removed: length(changes.removed),
-                  modified: length(changes.modified),
-                  unchanged: changes.unchanged
-                },
-                validation: validation_report,
-                write_info: write_info,
-                history: history_entry
-              }
-
-              {:ok, result}
-
-            {:error, reason} ->
-              {:error, "Write failed: #{reason}"}
-          end
-
-        {:error, reason} ->
-          {:error, reason}
-      end
-    rescue
-      e -> {:error, Exception.message(e)}
+    with {:ok, aiad_context} <- load_aiad_context(config.base_path),
+         {:ok, validation_report} <- perform_validation(aiad_context, config),
+         {:ok, changes} <- detect_changes(aiad_context),
+         {:ok, content} <- export_content(aiad_context),
+         {:ok, write_info} <- perform_write(content, config),
+         {:ok, result} <-
+           finalize_sync(aiad_context, validation_report, changes, write_info, config) do
+      {:ok, result}
+    else
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    e -> {:error, Exception.message(e)}
+  end
+
+  defp parse_sync_options(opts) do
+    %{
+      from: Keyword.get(opts, :from, :aiad),
+      to: Keyword.fetch!(opts, :to),
+      dry_run: Keyword.get(opts, :dry_run, false),
+      backup: Keyword.get(opts, :backup, true),
+      validate_first: Keyword.get(opts, :validate_first, true),
+      save_history: Keyword.get(opts, :save_history, true),
+      base_path: Keyword.get(opts, :base_path, ".")
+    }
+  end
+
+  defp load_aiad_context(base_path) do
+    AIAD.Loader.build_runtime_context(base_path)
+  end
+
+  defp perform_validation(aiad_context, config) do
+    if config.validate_first do
+      case Validator.validate_sync(aiad_context, config.to) do
+        {:ok, report} ->
+          if report.status == :invalid do
+            {:error, "Validation failed: #{inspect(report.recommendations)}"}
+          else
+            {:ok, report}
+          end
+
+        error ->
+          error
+      end
+    else
+      {:ok, :skipped}
+    end
+  end
+
+  defp detect_changes(aiad_context) do
+    with {:ok, previous_state} <- load_previous_state() do
+      ChangeDetector.detect_changes(aiad_context, previous_state)
+    end
+  end
+
+  defp export_content(aiad_context) do
+    Exporter.export_to_registry(aiad_context)
+  end
+
+  defp perform_write(content, config) do
+    if config.dry_run do
+      {:ok,
+       %{
+         dry_run: true,
+         preview: String.slice(content, 0, 500) <> "...",
+         size: byte_size(content)
+       }}
+    else
+      Exporter.write_registry(content, config.to, backup: config.backup)
+    end
+  end
+
+  defp finalize_sync(aiad_context, validation_report, changes, write_info, config) do
+    sync_id = generate_sync_id()
+
+    with {:ok, history_entry} <-
+           save_history_if_needed(sync_id, validation_report, changes, write_info, config),
+         :ok <- save_state_if_needed(aiad_context, config) do
+      result =
+        build_sync_result(
+          sync_id,
+          changes,
+          validation_report,
+          write_info,
+          history_entry,
+          config.dry_run
+        )
+
+      {:ok, result}
+    end
+  end
+
+  defp save_history_if_needed(sync_id, validation_report, changes, write_info, config) do
+    if config.save_history and not config.dry_run do
+      save_sync_history(%{
+        sync_id: sync_id,
+        timestamp: DateTime.utc_now(),
+        direction: "aiad_to_registry",
+        strategy: :aiad_wins,
+        validation: validation_report,
+        changes: changes,
+        write_info: write_info,
+        dry_run: config.dry_run
+      })
+    else
+      {:ok, nil}
+    end
+  end
+
+  defp save_state_if_needed(aiad_context, config) do
+    unless config.dry_run do
+      save_current_state(aiad_context)
+    end
+
+    :ok
+  end
+
+  defp build_sync_result(sync_id, changes, validation_report, write_info, history_entry, dry_run) do
+    %{
+      sync_id: sync_id,
+      timestamp: DateTime.utc_now(),
+      dry_run: dry_run,
+      changes: %{
+        added: length(changes.added),
+        removed: length(changes.removed),
+        modified: length(changes.modified),
+        unchanged: changes.unchanged
+      },
+      validation: validation_report,
+      write_info: write_info,
+      history: history_entry
+    }
   end
 
   @doc """

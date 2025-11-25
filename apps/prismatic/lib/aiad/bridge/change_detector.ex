@@ -311,66 +311,66 @@ defmodule AIAD.Bridge.ChangeDetector do
   end
 
   defp format_changes(changes) do
-    parts = []
+    [
+      format_version_change(changes),
+      format_roles_change(changes),
+      format_capabilities_change(changes),
+      format_description_change(changes),
+      format_metadata_change(changes)
+    ]
+    |> Enum.reject(&is_nil/1)
+    |> case do
+      [] -> "unknown changes"
+      parts -> Enum.join(parts, ", ")
+    end
+  end
 
-    parts =
-      if Map.has_key?(changes, :version) do
-        v = changes.version
-        ["version #{v.old} → #{v.new}" | parts]
-      else
-        parts
+  defp format_version_change(changes) do
+    if Map.has_key?(changes, :version) do
+      v = changes.version
+      "version #{v.old} → #{v.new}"
+    end
+  end
+
+  defp format_roles_change(changes) do
+    if Map.has_key?(changes, :roles) do
+      r = changes.roles
+
+      [
+        if(r.added != [], do: "+#{length(r.added)} roles"),
+        if(r.removed != [], do: "-#{length(r.removed)} roles")
+      ]
+      |> Enum.reject(&is_nil/1)
+      |> case do
+        [] -> nil
+        parts -> Enum.join(parts, ", ")
       end
+    end
+  end
 
-    parts =
-      if Map.has_key?(changes, :roles) do
-        r = changes.roles
-        added_str = if r.added != [], do: "+#{length(r.added)} roles", else: nil
-        removed_str = if r.removed != [], do: "-#{length(r.removed)} roles", else: nil
-        role_parts = Enum.reject([added_str, removed_str], &is_nil/1)
+  defp format_capabilities_change(changes) do
+    if Map.has_key?(changes, :capabilities) do
+      c = changes.capabilities
 
-        if role_parts != [] do
-          [Enum.join(role_parts, ", ") | parts]
-        else
-          parts
-        end
-      else
-        parts
+      [
+        if(c.added != [], do: "+#{length(c.added)} caps"),
+        if(c.removed != [], do: "-#{length(c.removed)} caps")
+      ]
+      |> Enum.reject(&is_nil/1)
+      |> case do
+        [] -> nil
+        parts -> Enum.join(parts, ", ")
       end
+    end
+  end
 
-    parts =
-      if Map.has_key?(changes, :capabilities) do
-        c = changes.capabilities
-        added_str = if c.added != [], do: "+#{length(c.added)} caps", else: nil
-        removed_str = if c.removed != [], do: "-#{length(c.removed)} caps", else: nil
-        cap_parts = Enum.reject([added_str, removed_str], &is_nil/1)
+  defp format_description_change(changes) do
+    if Map.has_key?(changes, :description), do: "description changed"
+  end
 
-        if cap_parts != [] do
-          [Enum.join(cap_parts, ", ") | parts]
-        else
-          parts
-        end
-      else
-        parts
-      end
-
-    parts =
-      if Map.has_key?(changes, :description) do
-        ["description changed" | parts]
-      else
-        parts
-      end
-
-    parts =
-      if Map.has_key?(changes, :metadata) and map_size(changes.metadata) > 0 do
-        ["metadata updated" | parts]
-      else
-        parts
-      end
-
-    if parts == [] do
-      "unknown changes"
-    else
-      Enum.join(parts, ", ")
+  defp format_metadata_change(changes) do
+    if Map.has_key?(changes, :metadata) and map_size(changes.metadata) > 0 do
+      "metadata updated"
     end
   end
 

@@ -50,6 +50,23 @@ defmodule AIAD.TemplateGenerator do
   end
 
   defp build_claude_md(analysis, components) do
+    [
+      build_header(analysis, components),
+      build_overview(components, analysis),
+      build_mandatory_requirements(components, analysis),
+      build_agent_documentation(components.agents),
+      build_command_documentation(components.commands),
+      build_workflow_documentation(analysis.language),
+      build_quality_gates_documentation(analysis.language),
+      build_testing_documentation(analysis.language),
+      build_project_structure(analysis, components),
+      build_next_steps(components),
+      build_footer()
+    ]
+    |> Enum.join("\n\n---\n\n")
+  end
+
+  defp build_header(analysis, _components) do
     project_name = extract_project_name(System.get_env("PWD") || "Project")
 
     """
@@ -59,9 +76,11 @@ defmodule AIAD.TemplateGenerator do
     **Date**: #{DateTime.utc_now() |> DateTime.to_date()}
     **Stack**: #{format_language(analysis.language)} / #{format_framework(analysis.framework)}
     **AIAD Version**: 1.0.0
+    """
+  end
 
-    ---
-
+  defp build_overview(components, analysis) do
+    """
     ## Overview
 
     This project uses the AIAD (AI-Assisted Development) standard for AI agent behaviors
@@ -72,9 +91,11 @@ defmodule AIAD.TemplateGenerator do
     - **#{length(components.workflows)} Workflows** - Standard operating procedures
     - **Session Context Management** - Automatic context tracking and restoration
     - **Quality Gates** - Automated code quality enforcement
+    """
+  end
 
-    ---
-
+  defp build_mandatory_requirements(components, analysis) do
+    """
     ## Mandatory Requirements
 
     ### 1. Context Management (P0 - ABSOLUTE)
@@ -98,39 +119,53 @@ defmodule AIAD.TemplateGenerator do
     # Mandatory verification
     #{generate_quality_check_commands(analysis.language)}
     ```
+    """
+  end
 
-    ---
-
+  defp build_agent_documentation(agents) do
+    """
     ## Available Agents
 
-    #{generate_agent_documentation(components.agents)}
+    #{generate_agent_documentation(agents)}
+    """
+  end
 
-    ---
-
+  defp build_command_documentation(commands) do
+    """
     ## Slash Commands
 
-    #{generate_command_documentation(components.commands)}
+    #{generate_command_documentation(commands)}
+    """
+  end
 
-    ---
-
+  defp build_workflow_documentation(language) do
+    """
     ## Development Workflow
 
-    #{generate_workflow_documentation(analysis.language)}
+    #{generate_workflow_documentation(language)}
+    """
+  end
 
-    ---
-
+  defp build_quality_gates_documentation(language) do
+    """
     ## Quality Gates
 
-    #{generate_quality_gates_documentation(analysis.language)}
+    #{generate_quality_gates_documentation(language)}
+    """
+  end
 
-    ---
-
+  defp build_testing_documentation(language) do
+    """
     ## Testing Strategy
 
-    #{generate_testing_documentation(analysis.language)}
+    #{generate_testing_documentation(language)}
+    """
+  end
 
-    ---
+  defp build_project_structure(analysis, _components) do
+    project_name = extract_project_name(System.get_env("PWD") || "Project")
 
+    """
     ## Project Structure
 
     ```
@@ -140,20 +175,22 @@ defmodule AIAD.TemplateGenerator do
     ├── .claude/            # Claude Code infrastructure
     └── CLAUDE.md           # This file
     ```
+    """
+  end
 
-    ---
-
+  defp build_next_steps(components) do
+    """
     ## Next Steps
 
     1. Review this file for project-specific customization
     2. Run AIAD indexer: `./.aiad/bin/aiad index`
     3. Enable git hooks: `git config core.hooksPath .githooks`
     4. Start using: #{Enum.join(Enum.take(components.commands, 3), ", ")}
-
-    ---
-
-    **Built with AIAD standard. Designed for excellence.** 🚀
     """
+  end
+
+  defp build_footer do
+    "**Built with AIAD standard. Designed for excellence.** 🚀"
   end
 
   defp extract_project_name(path) do

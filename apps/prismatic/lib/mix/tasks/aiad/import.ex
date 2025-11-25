@@ -153,113 +153,157 @@ defmodule Mix.Tasks.Aiad.Import do
 
   # Perform import from registry to AIAD
   defp perform_import(opts) do
-    from = Keyword.get(opts, :from, ".claude/AGENT_REGISTRY.md")
-    to = Keyword.get(opts, :to, ".aiad/agents/")
-    strategy_str = Keyword.get(opts, :strategy, "manual")
-    strategy = normalize_strategy(strategy_str)
-    dry_run = Keyword.get(opts, :dry_run, false)
-    validate_first = Keyword.get(opts, :validate, true)
-    backup = Keyword.get(opts, :backup, true)
-    only_agents = parse_agent_list(Keyword.get(opts, :only))
-    skip_agents = parse_agent_list(Keyword.get(opts, :skip))
+    config = parse_import_config(opts)
+    print_import_banner(config)
 
+    with {:ok, registry_agents} <- parse_registry_file(config.from),
+         {:ok, filtered_agents} <- filter_and_validate_agents(registry_agents, config),
+         {:ok, existing_agents} <- load_existing_agents_map(config.to),
+         :ok <- check_conflicts(filtered_agents, existing_agents, config.strategy),
+         {:ok, write_results} <- write_all_agents(filtered_agents, existing_agents, config) do
+      build_import_result(write_results, filtered_agents, config)
+    end
+  end
+
+  defp parse_import_config(opts) do
+    %{
+      from: Keyword.get(opts, :from, ".claude/AGENT_REGISTRY.md"),
+      to: Keyword.get(opts, :to, ".aiad/agents/"),
+      strategy: normalize_strategy(Keyword.get(opts, :strategy, "manual")),
+      dry_run: Keyword.get(opts, :dry_run, false),
+      validate_first: Keyword.get(opts, :validate, true),
+      backup: Keyword.get(opts, :backup, true),
+      only_agents: parse_agent_list(Keyword.get(opts, :only)),
+      skip_agents: parse_agent_list(Keyword.get(opts, :skip))
+    }
+  end
+
+  defp print_import_banner(config) do
     Mix.shell().info("\n=== AIAD Import (Registry → AIAD) ===")
-    Mix.shell().info("From: #{from}")
-    Mix.shell().info("To: #{to}")
-    Mix.shell().info("Strategy: #{strategy}")
-    Mix.shell().info("Mode: #{if dry_run, do: "DRY RUN", else: "LIVE"}")
+    Mix.shell().info("From: #{config.from}")
+    Mix.shell().info("To: #{config.to}")
+    Mix.shell().info("Strategy: #{config.strategy}")
+    Mix.shell().info("Mode: #{if config.dry_run, do: "DRY RUN", else: "LIVE"}")
     Mix.shell().info("")
+  end
 
-    # Step 1: Parse registry file
+  defp parse_registry_file(from) do
     Mix.shell().info("Parsing registry...")
 
     case Parser.parse_agent_registry(from) do
       {:ok, registry_agents} ->
         Mix.shell().info("✓ Parsed #{length(registry_agents)} agents from registry")
-
-        # Step 2: Filter agents if requested
-        filtered_agents =
-          registry_agents
-          |> filter_agents(only_agents, skip_agents)
-
-        Mix.shell().info("✓ Processing #{length(filtered_agents)} agents")
-
-        # Step 3: Load existing AIAD agents
-        existing_agents = load_existing_agents(to)
-        Mix.shell().info("✓ Found #{map_size(existing_agents)} existing AIAD agents")
-
-        # Step 4: Detect conflicts
-        conflicts = detect_conflicts(filtered_agents, existing_agents, strategy)
-
-        if conflicts != [] and strategy == :manual do
-          Mix.shell().info("")
-          Mix.shell().error("⚠️  Conflicts detected (#{length(conflicts)} agents)")
-
-          Mix.shell().info(
-            "\nUse --strategy registry-wins or --strategy aiad-wins to auto-resolve"
-          )
-
-          Mix.shell().info("Or manually resolve conflicts in .aiad/agents/")
-          Mix.shell().info("")
-
-          Enum.each(conflicts, fn conflict ->
-            Mix.shell().info("  - #{conflict.agent_id}")
-          end)
-
-          exit({:shutdown, 3})
-        end
-
-        # Step 5: Validate agents if requested
-        if validate_first do
-          Mix.shell().info("\nValidating agents...")
-          validation_errors = validate_agents(filtered_agents)
-
-          if validation_errors != [] do
-            Mix.shell().error("⚠️  Validation failed for #{length(validation_errors)} agents")
-
-            Enum.each(validation_errors, fn {id, errors} ->
-              Mix.shell().info("  #{id}:")
-
-              Enum.each(errors, fn error ->
-                Mix.shell().info("    - #{error}")
-              end)
-            end)
-
-            exit({:shutdown, 2})
-          end
-
-          Mix.shell().info("✓ All agents valid")
-        end
-
-        # Step 6: Convert to AIAD format and write
-        Mix.shell().info("\nWriting agents to #{to}...")
-
-        write_results =
-          filtered_agents
-          |> Enum.map(fn agent ->
-            write_agent_file(agent, to, strategy, existing_agents, dry_run, backup)
-          end)
-
-        # Step 7: Analyze results
-        results = analyze_write_results(write_results)
-
-        {:ok,
-         %{
-           registry_file: from,
-           aiad_directory: to,
-           strategy: strategy,
-           dry_run: dry_run,
-           agents_processed: length(filtered_agents),
-           agents_written: results.written,
-           agents_skipped: results.skipped,
-           agents_failed: results.failed,
-           conflicts_detected: length(conflicts),
-           conflicts_resolved: if(conflicts != [], do: length(conflicts), else: 0)
-         }}
+        {:ok, registry_agents}
 
       {:error, reason} ->
         {:error, "Failed to parse registry: #{inspect(reason)}"}
     end
+  end
+
+  defp filter_and_validate_agents(registry_agents, config) do
+    # Filter agents
+    filtered_agents = filter_agents(registry_agents, config.only_agents, config.skip_agents)
+    Mix.shell().info("✓ Processing #{length(filtered_agents)} agents")
+
+    # Validate if requested
+    if config.validate_first do
+      validate_filtered_agents(filtered_agents)
+    else
+      {:ok, filtered_agents}
+    end
+  end
+
+  defp validate_filtered_agents(filtered_agents) do
+    Mix.shell().info("\nValidating agents...")
+    validation_errors = validate_agents(filtered_agents)
+
+    if validation_errors != [] do
+      print_validation_errors(validation_errors)
+      exit({:shutdown, 2})
+    end
+
+    Mix.shell().info("✓ All agents valid")
+    {:ok, filtered_agents}
+  end
+
+  defp print_validation_errors(validation_errors) do
+    Mix.shell().error("⚠️  Validation failed for #{length(validation_errors)} agents")
+
+    Enum.each(validation_errors, fn {id, errors} ->
+      Mix.shell().info("  #{id}:")
+
+      Enum.each(errors, fn error ->
+        Mix.shell().info("    - #{error}")
+      end)
+    end)
+  end
+
+  defp load_existing_agents_map(to) do
+    existing_agents = load_existing_agents(to)
+    Mix.shell().info("✓ Found #{map_size(existing_agents)} existing AIAD agents")
+    {:ok, existing_agents}
+  end
+
+  defp check_conflicts(filtered_agents, existing_agents, strategy) do
+    conflicts = detect_conflicts(filtered_agents, existing_agents, strategy)
+
+    if conflicts != [] and strategy == :manual do
+      print_conflicts_and_exit(conflicts)
+    end
+
+    :ok
+  end
+
+  defp print_conflicts_and_exit(conflicts) do
+    Mix.shell().info("")
+    Mix.shell().error("⚠️  Conflicts detected (#{length(conflicts)} agents)")
+    Mix.shell().info("\nUse --strategy registry-wins or --strategy aiad-wins to auto-resolve")
+    Mix.shell().info("Or manually resolve conflicts in .aiad/agents/")
+    Mix.shell().info("")
+
+    Enum.each(conflicts, fn conflict ->
+      Mix.shell().info("  - #{conflict.agent_id}")
+    end)
+
+    exit({:shutdown, 3})
+  end
+
+  defp write_all_agents(filtered_agents, existing_agents, config) do
+    Mix.shell().info("\nWriting agents to #{config.to}...")
+
+    write_results =
+      filtered_agents
+      |> Enum.map(fn agent ->
+        write_agent_file(
+          agent,
+          config.to,
+          config.strategy,
+          existing_agents,
+          config.dry_run,
+          config.backup
+        )
+      end)
+
+    {:ok, write_results}
+  end
+
+  defp build_import_result(write_results, filtered_agents, config) do
+    results = analyze_write_results(write_results)
+    conflicts_count = length(detect_conflicts(filtered_agents, %{}, config.strategy))
+
+    {:ok,
+     %{
+       registry_file: config.from,
+       aiad_directory: config.to,
+       strategy: config.strategy,
+       dry_run: config.dry_run,
+       agents_processed: length(filtered_agents),
+       agents_written: results.written,
+       agents_skipped: results.skipped,
+       agents_failed: results.failed,
+       conflicts_detected: conflicts_count,
+       conflicts_resolved: if(conflicts_count != 0, do: conflicts_count, else: 0)
+     }}
   end
 
   # Load existing AIAD agents
