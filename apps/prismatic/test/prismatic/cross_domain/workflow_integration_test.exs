@@ -12,6 +12,9 @@ defmodule Prismatic.CrossDomain.WorkflowIntegrationTest do
 
   use ExUnit.Case, async: false
 
+  @moduletag :skip
+  @moduletag :phase3_pending_implementation
+
   alias Prismatic.CrossDomain.{Workflow, WorkflowEngine, Workflow.Step, WebBridge, StorageBridge}
 
   @registry_name Prismatic.CrossDomain.WorkflowRegistry

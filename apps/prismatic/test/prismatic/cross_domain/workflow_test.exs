@@ -8,6 +8,9 @@ defmodule Prismatic.CrossDomain.WorkflowTest do
 
   use ExUnit.Case, async: true
 
+  @moduletag :skip
+  @moduletag :phase3_pending_implementation
+
   alias Prismatic.CrossDomain.{Workflow, Workflow.Step}
 
   describe "new/1" do

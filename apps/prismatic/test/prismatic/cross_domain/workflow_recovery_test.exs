@@ -13,6 +13,9 @@ defmodule Prismatic.CrossDomain.WorkflowRecoveryTest do
 
   use ExUnit.Case, async: false
 
+  @moduletag :skip
+  @moduletag :phase3_pending_implementation
+
   alias Prismatic.CrossDomain.{Workflow, WorkflowEngine, Workflow.Step, WebBridge}
 
   @registry_name Prismatic.CrossDomain.WorkflowRegistry

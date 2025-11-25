@@ -809,7 +809,8 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
   @spec estimate_remaining_duration(SessionContext.t(), map()) :: non_neg_integer()
   defp estimate_remaining_duration(ctx, _patterns) do
     # InvestigationPredictor.estimate_duration/2 is undefined - use stub value
-    total_estimate = 1800000  # 30 minutes in milliseconds
+    # 30 minutes in milliseconds
+    total_estimate = 1_800_000
 
     current_duration = calculate_current_duration(ctx)
     max(0, total_estimate - current_duration)

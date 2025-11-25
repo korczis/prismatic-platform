@@ -137,17 +137,23 @@ defmodule PrismaticClaude.Tickets.CompressionWorker do
       timestamp: DateTime.utc_now()
     }
 
-    case Code.ensure_loaded?(Prismatic.Mycelium.DirectChannel) do
-      true ->
-        try do
-          Prismatic.Mycelium.DirectChannel.broadcast("session_compression", message)
-        rescue
-          e ->
-            Logger.warning("[CompressionWorker] Mycelium broadcast failed: #{inspect(e)}")
-        end
+    # NOTE: DirectChannel.broadcast/2 doesn't exist - only send/5 is available
+    # Commenting out until proper DirectChannel.send/5 integration is implemented
+    # See: apps/prismatic/lib/prismatic/mycelium/direct_channel.ex for API
+    #
+    # case Code.ensure_loaded?(Prismatic.Mycelium.DirectChannel) do
+    #   true ->
+    #     try do
+    #       Prismatic.Mycelium.DirectChannel.broadcast("session_compression", message)
+    #     rescue
+    #       e ->
+    #         Logger.warning("[CompressionWorker] Mycelium broadcast failed: #{inspect(e)}")
+    #     end
+    #
+    #   false ->
+    #     Logger.debug("[CompressionWorker] Mycelium not available")
+    # end
 
-      false ->
-        Logger.debug("[CompressionWorker] Mycelium not available")
-    end
+    Logger.debug("[CompressionWorker] Compression results: #{inspect(results)}")
   end
 end

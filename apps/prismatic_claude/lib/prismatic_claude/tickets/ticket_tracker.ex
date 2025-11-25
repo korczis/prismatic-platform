@@ -488,19 +488,24 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
       timestamp: DateTime.utc_now()
     }
 
-    # Use Mycelium.DirectChannel for system-wide broadcast
-    case Code.ensure_loaded?(Prismatic.Mycelium.DirectChannel) do
-      true ->
-        try do
-          Prismatic.Mycelium.DirectChannel.broadcast("tickets", message)
-        rescue
-          e ->
-            Logger.warning("[TicketTracker] Mycelium broadcast failed: #{inspect(e)}")
-        end
+    # NOTE: DirectChannel.broadcast/2 doesn't exist - only send/5 is available
+    # Commenting out until proper DirectChannel.send/5 integration is implemented
+    # See: apps/prismatic/lib/prismatic/mycelium/direct_channel.ex for API
+    #
+    # case Code.ensure_loaded?(Prismatic.Mycelium.DirectChannel) do
+    #   true ->
+    #     try do
+    #       Prismatic.Mycelium.DirectChannel.broadcast("tickets", message)
+    #     rescue
+    #       e ->
+    #         Logger.warning("[TicketTracker] Mycelium broadcast failed: #{inspect(e)}")
+    #     end
+    #
+    #   false ->
+    #     Logger.debug("[TicketTracker] Mycelium not available, skipping broadcast")
+    # end
 
-      false ->
-        Logger.debug("[TicketTracker] Mycelium not available, skipping broadcast")
-    end
+    Logger.debug("[TicketTracker] Ticket event: #{event_type} for #{ticket_id}")
   end
 
   defp reload_tickets(state) do
