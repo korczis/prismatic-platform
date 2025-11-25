@@ -47,7 +47,8 @@ defmodule PrismaticCzechCourts.MixProject do
       {:telemetry_metrics, "~> 1.0"},
 
       # Umbrella deps
-      {:prismatic, in_umbrella: true},  # Required for Prismatic.Repo in Oban config
+      # Required for Prismatic.Repo in Oban config
+      {:prismatic, in_umbrella: true},
       {:prismatic_storage_core, in_umbrella: true},
 
       # Testing

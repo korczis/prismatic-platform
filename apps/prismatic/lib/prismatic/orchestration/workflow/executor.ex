@@ -349,7 +349,8 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
           {:error, reason} ->
             # Job failed - use ErrorHandler for intelligent recovery
-            retry_attempt = Prismatic.Orchestration.Workflow.State.get_job_retry_count(run, job_id)
+            retry_attempt =
+              Prismatic.Orchestration.Workflow.State.get_job_retry_count(run, job_id)
 
             # Note: ErrorHandler.handle_job_failure/4 always succeeds with {:ok, action}
             # See ErrorHandler.handle_job_failure/4 - all branches return {:ok, _}
@@ -364,7 +365,10 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
                 # Reset job state for retry (ErrorHandler handles backoff)
                 run = State.update_job_state(run, job_id, :pending)
-                run = Prismatic.Orchestration.Workflow.State.increment_job_retry_count(run, job_id)
+
+                run =
+                  Prismatic.Orchestration.Workflow.State.increment_job_retry_count(run, job_id)
+
                 execute_job(run, job_def)
 
               :fallback ->
