@@ -775,6 +775,9 @@ defmodule Prismatic.SessionContext do
       nil -> {:error, :not_found}
       session_context -> {:ok, session_context}
     end
+  rescue
+    # Handle invalid UUID format gracefully
+    Ecto.Query.CastError -> {:error, :not_found}
   end
 
   @doc """

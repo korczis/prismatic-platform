@@ -71,6 +71,18 @@ defmodule Prismatic.Orchestration.Session do
         }
 
   @doc """
+  Initialize session storage.
+
+  This is a no-op for Session module since it uses SessionContext.Store
+  which manages its own storage initialization. Provided for test compatibility.
+  """
+  @spec init_storage() :: :ok
+  def init_storage do
+    # No-op: SessionContext.Store handles its own initialization
+    :ok
+  end
+
+  @doc """
   Start a session and persist it to storage.
 
   Transitions status from `:new` to `:running` and emits telemetry.
@@ -112,6 +124,10 @@ defmodule Prismatic.Orchestration.Session do
       {:error, :not_found} = error ->
         error
     end
+  rescue
+    # Handle invalid UUID format or database errors gracefully
+    Ecto.Query.CastError ->
+      {:error, :not_found}
   end
 
   @doc """
