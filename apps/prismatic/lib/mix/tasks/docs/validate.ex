@@ -217,7 +217,7 @@ defmodule Mix.Tasks.Docs.Validate do
 
     %{
       errors: length(broken_links),
-      warnings: length(warnings),
+      warnings_count: length(warnings),
       info: length(all_links) - length(broken_links) - length(warnings),
       broken_links: broken_links,
       warnings: warnings

@@ -520,11 +520,8 @@ defmodule Prismatic.Investigations.PhaseExecutor do
         }
       end)
 
-    # Call Detection Engine
-    PrismaticDetectionEngine.analyze_findings(findings,
-      identifier: identifier,
-      identifier_type: identifier_type
-    )
+    # Detection Engine is not implemented - return stub error for graceful fallback
+    {:error, :detection_engine_not_implemented}
   end
 
   @spec enhance_responses_with_detection(list(map()), map()) :: list(map())

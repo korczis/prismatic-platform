@@ -121,6 +121,11 @@ defmodule Prismatic.Application do
           # Multi-domain mission orchestration with hierarchical agent coordination
           Prismatic.Orchestration.UnifiedOrchestrator,
 
+          # CROSS-DOMAIN INTEGRATION: Unified Workflow Engine & Bridge Infrastructure
+          # Coordinates Storage, Web, and Agent domains with dependency-aware execution
+          # Registry-based process discovery for running workflows
+          Prismatic.CrossDomain.Supervisor,
+
           # INVESTIGATIONS: OSINT-only E2E MVP - Epistemic Investigation Pipeline
           Prismatic.Investigations.Supervisor,
 

@@ -9,13 +9,17 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
 
   setup do
     # Create a test user with MFA enabled
+    # Generate unique email to prevent duplicate key violations
+    unique_id = System.unique_integer([:positive])
+    email = "test_mfa_#{unique_id}@example.com"
+
     secret = MFA.generate_secret()
     backup_codes = MFA.generate_backup_codes()
 
     {:ok, user} =
       %User{}
       |> User.changeset(%{
-        email: "test@example.com",
+        email: email,
         name: "Test User",
         mfa_enabled: true,
         mfa_secret: secret,

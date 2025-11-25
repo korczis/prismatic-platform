@@ -27,7 +27,7 @@ defmodule PrismaticStorage.Test.RealBackends do
   def setup_postgres do
     Logger.info("[RealBackends] Starting PostgreSQL container...")
 
-    config = [
+    container_config = %{
       image: "postgres:16-alpine",
       environment: %{
         "POSTGRES_DB" => "prismatic_test",
@@ -35,9 +35,12 @@ defmodule PrismaticStorage.Test.RealBackends do
         "POSTGRES_PASSWORD" => "prismatic_test_pass"
       },
       wait_strategy: [:log, :port]
-    ]
+    }
 
-    case PostgresContainer.new(config) |> Container.start() do
+    case PostgresContainer.new()
+         |> PostgresContainer.with_image(container_config.image)
+         |> PostgresContainer.with_environment(container_config.environment)
+         |> Container.start() do
       {:ok, container} ->
         connection_params = [
           hostname: Container.get_host(container),
@@ -111,17 +114,14 @@ defmodule PrismaticStorage.Test.RealBackends do
   def setup_meilisearch do
     Logger.info("[RealBackends] Starting Meilisearch container...")
 
-    config = [
-      image: "getmeili/meilisearch:v1.5",
-      environment: %{
-        "MEILI_ENV" => "development",
-        "MEILI_NO_ANALYTICS" => "true"
-      },
-      exposed_ports: [7700],
-      wait_strategy: [:port, :http]
-    ]
-
-    case GenericContainer.new(config) |> Container.start() do
+    case GenericContainer.new("getmeili/meilisearch:v1.5")
+         |> GenericContainer.with_environment(%{
+           "MEILI_ENV" => "development",
+           "MEILI_NO_ANALYTICS" => "true"
+         })
+         |> GenericContainer.with_exposed_port(7700)
+         |> GenericContainer.with_wait_strategy(:port)
+         |> Container.start() do
       {:ok, container} ->
         host = Container.get_host(container)
         port = Container.get_mapped_port(container, 7700)

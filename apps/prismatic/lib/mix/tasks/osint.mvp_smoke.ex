@@ -298,39 +298,35 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
     duration_per_signal_us =
       if initial_signal_count > 0, do: div(duration_us, initial_signal_count), else: 0
 
-    case correlation_result do
-      {:ok, correlations} ->
-        status_emoji =
-          if duration_per_signal_us < 50_000 do
-            "✅"
-          else
-            "⚠️"
-          end
+    # correlation_result is always {:ok, _} - either {:ok, correlations} or {:ok, []}
+    {:ok, correlations} = correlation_result
 
-        Logger.info("""
-        #{status_emoji} Step 3 COMPLETED: Signal processing validated
-           - Signals processed: #{initial_signal_count}
-           - Total duration: #{div(duration_us, 1000)}ms
-           - Per-signal: #{div(duration_per_signal_us, 1000)}ms (Target: <50ms)
-           - Aggregation: #{inspect(Map.take(aggregation, [:total_signals, :average_score]))}
-           - Correlations found: #{length(correlations)}
-        """)
+    status_emoji =
+      if duration_per_signal_us < 50_000 do
+        "✅"
+      else
+        "⚠️"
+      end
 
-        {:ok, ctx,
-         %{
-           passed: true,
-           duration_us: duration_us,
-           duration_per_signal_us: duration_per_signal_us,
-           signal_count: initial_signal_count,
-           correlations: length(correlations),
-           aggregation: aggregation,
-           meets_target: duration_per_signal_us < 50_000
-         }}
+    Logger.info("""
+    #{status_emoji} Step 3 COMPLETED: Signal processing validated
+       - Signals processed: #{initial_signal_count}
+       - Total duration: #{div(duration_us, 1000)}ms
+       - Per-signal: #{div(duration_per_signal_us, 1000)}ms (Target: <50ms)
+       - Aggregation: #{inspect(Map.take(aggregation, [:total_signals, :average_score]))}
+       - Correlations found: #{length(correlations)}
+    """)
 
-      {:error, reason} ->
-        Logger.error("❌ Step 3 FAILED: Signal processing error: #{inspect(reason)}")
-        {:error, :step3_signal_processing, reason, ctx}
-    end
+    {:ok, ctx,
+     %{
+       passed: true,
+       duration_us: duration_us,
+       duration_per_signal_us: duration_per_signal_us,
+       signal_count: initial_signal_count,
+       correlations: length(correlations),
+       aggregation: aggregation,
+       meets_target: duration_per_signal_us < 50_000
+     }}
   end
 
   # ----------------------------------------------------------------------------

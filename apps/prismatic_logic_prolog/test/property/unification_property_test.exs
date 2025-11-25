@@ -9,6 +9,7 @@ defmodule PrismaticLogicProlog.Property.UnificationPropertyTest do
   """
   use ExUnit.Case, async: true
   use PropCheck
+  import PropCheck.BasicTypes
 
   alias PrismaticLogicProlog.{Unification, Term}
 

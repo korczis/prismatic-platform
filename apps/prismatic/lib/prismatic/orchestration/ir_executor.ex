@@ -97,7 +97,9 @@ defmodule Prismatic.Orchestration.IRExecutor do
 
   """
   @spec execute_ir_job(Job.t(), map()) :: {:ok, Job.t(), [Artifact.t()]} | {:error, term()}
-  def execute_ir_job(%Job{kind: :ir_eval, status: :running} = job, context \\ %{}) do
+  def execute_ir_job(job, context \\ %{})
+
+  def execute_ir_job(%Job{kind: :ir_eval, status: :running} = job, context) do
     Logger.info("🎯 Executing IR/PVM job #{job.id} via canonical IRExecutor")
 
     # Enforce: Session context MUST exist
