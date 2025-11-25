@@ -119,16 +119,19 @@ defmodule Prismatic.CrossDomain.WebBridge do
     result =
       case data[:operation] do
         :broadcast ->
-          broadcast(data[:topic], data[:event], data[:data])
+          :ok = broadcast(data[:topic], data[:event], data[:data])
+          {:ok, %{operation: :broadcast, topic: data[:topic], event: data[:event]}}
 
         :broadcast_workflow_event ->
-          broadcast_workflow_event(data[:workflow_id], data[:event_type], data[:data])
+          :ok = broadcast_workflow_event(data[:workflow_id], data[:event_type], data[:data])
+          {:ok, %{operation: :broadcast_workflow_event, workflow_id: data[:workflow_id]}}
 
         :update_dashboard ->
           update_dashboard(data[:dashboard_type], data[:metrics])
 
         :subscribe ->
-          subscribe_to_topic(data[:topic])
+          :ok = subscribe_to_topic(data[:topic])
+          {:ok, %{operation: :subscribe, topic: data[:topic]}}
 
         op ->
           {:error, {:unsupported_operation, op}}
@@ -278,7 +281,7 @@ defmodule Prismatic.CrossDomain.WebBridge do
   @spec update_dashboard(atom(), map()) :: {:ok, map()} | {:error, term()}
   def update_dashboard(dashboard_type, metrics) do
     topic = "dashboard:#{dashboard_type}"
-    event = %{type: :metrics_update, metrics: metrics, timestamp: DateTime.utc_now()}
+    _event = %{type: :metrics_update, metrics: metrics, timestamp: DateTime.utc_now()}
 
     Phoenix.PubSub.broadcast(@pubsub_name, topic, {:dashboard_update, metrics})
 

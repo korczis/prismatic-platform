@@ -424,11 +424,16 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   """
   @spec get_subscriber_counts :: map()
   def get_subscriber_counts do
+    # Note: Phoenix.PubSub.subscribers/2 is private - using registry lookup instead
     %{
-      global_workflows:
-        Phoenix.PubSub.subscribers(@pubsub_server, @global_workflow_topic) |> length(),
-      global_agents: Phoenix.PubSub.subscribers(@pubsub_server, @global_agent_topic) |> length()
+      global_workflows: count_subscribers(@global_workflow_topic),
+      global_agents: count_subscribers(@global_agent_topic)
     }
+  end
+
+  defp count_subscribers(topic) do
+    # Registry-based subscriber count (more reliable than using private API)
+    Registry.count_match(Phoenix.PubSub, topic, :_)
   end
 
   @doc """

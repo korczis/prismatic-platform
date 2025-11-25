@@ -317,6 +317,9 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
 
     case Job.enqueue(run.session_id, :agent_execution, job_spec) do
       {:ok, job} ->
+        # Start job (transition from :queued to :running)
+        {:ok, running_job} = Job.start(job)
+
         # Execute job logic (MVP: mock execution)
         case execute_job_logic(job_id, job_spec, run) do
           {:ok, output} ->
@@ -334,10 +337,10 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
             PubSubEvents.emit_job_completed(run.session_id, job_id, agent_id, output, duration_ms)
 
             # Emit artifact
-            Artifact.emit(run.session_id, job.id, :agent_result, output, ["workflow", job_id])
+            Artifact.emit(run.session_id, running_job.id, :agent_result, output, ["workflow", job_id])
 
             # Complete job
-            {:ok, _job} = Job.complete(job, %{output: output})
+            {:ok, _completed_job} = Job.complete(running_job, %{output: output})
 
             run
 
@@ -373,7 +376,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
                 # Mark as failed for now - full fallback implementation in future iteration
                 updated_plan = Scheduler.mark_job_failed(run.execution_plan, job_id, reason)
                 run = %{run | execution_plan: updated_plan}
-                {:ok, _job} = Job.fail(job, reason)
+                {:ok, _failed_job} = Job.fail(running_job, reason)
                 run
 
               :skip ->
@@ -385,7 +388,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
                 run = State.record_job_error(run, job_id, "Skipped: #{reason}")
                 updated_plan = Scheduler.mark_job_skipped(run.execution_plan, job_id)
                 run = %{run | execution_plan: updated_plan}
-                {:ok, _job} = Job.complete(job, %{skipped: true, reason: reason})
+                {:ok, _skipped_job} = Job.complete(running_job, %{skipped: true, reason: reason})
                 run
 
               :fail_workflow ->
@@ -396,7 +399,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
                 run = State.record_job_error(run, job_id, reason)
                 updated_plan = Scheduler.mark_job_failed(run.execution_plan, job_id, reason)
                 run = %{run | execution_plan: updated_plan}
-                {:ok, _job} = Job.fail(job, reason)
+                {:ok, _failed_job} = Job.fail(running_job, reason)
                 State.fail_workflow(run, "Critical job failed: #{job_id} - #{reason}")
 
               :circuit_open ->
@@ -404,7 +407,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
                 run = State.record_job_error(run, job_id, "Circuit breaker open: #{reason}")
                 updated_plan = Scheduler.mark_job_failed(run.execution_plan, job_id, reason)
                 run = %{run | execution_plan: updated_plan}
-                {:ok, _job} = Job.fail(job, "Circuit breaker open")
+                {:ok, _failed_job} = Job.fail(running_job, "Circuit breaker open")
                 run
             end
         end

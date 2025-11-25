@@ -90,15 +90,20 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
     session_id = Keyword.get(opts, :session_id)
     priority = Keyword.get(opts, :priority, :normal)
 
+    # ARCHER SUPREME BRAVO SQUAD FIX: Handle nil inputs gracefully
+    # Prevents BadMapError when inputs are nil (test validation scenarios)
+    safe_inputs = inputs || %{}
+    inputs_keys = if is_map(safe_inputs), do: Map.keys(safe_inputs), else: []
+
     Logger.info("AgentBridge executing agent: #{agent_id}", %{
       session_id: session_id,
-      inputs_keys: Map.keys(inputs),
+      inputs_keys: inputs_keys,
       timeout: timeout
     })
 
     with {:ok, agent_info} <- discover_agent(agent_id),
          :available <- check_agent_availability(agent_info),
-         {:ok, execution_result} <- execute_via_orchestrator(agent_id, inputs, timeout, opts) do
+         {:ok, execution_result} <- execute_via_orchestrator(agent_id, safe_inputs, timeout, opts) do
       end_time = System.monotonic_time(:millisecond)
       duration_ms = end_time - start_time
 
@@ -128,10 +133,24 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
         emit_agent_telemetry(:agent_execution_error, %{agent_id: agent_id, error: :not_found})
         error
 
+      # ARCHER SUPREME BRAVO SQUAD FIX: Handle :busy and :unavailable agent statuses
+      # Prevents WithClauseError when agent availability check returns unexpected status
+      :busy ->
+        Logger.warning("Agent busy: #{agent_id}, attempting fallback")
+        attempt_fallback_execution(agent_id, safe_inputs, opts)
+
+      :unavailable ->
+        Logger.warning("Agent unavailable: #{agent_id}, attempting fallback")
+        attempt_fallback_execution(agent_id, safe_inputs, opts)
+
+      :error ->
+        Logger.error("Agent error state: #{agent_id}")
+        {:error, :agent_error}
+
       {:error, :agent_unavailable} = _error ->
         Logger.warning("Agent unavailable: #{agent_id}, attempting fallback")
         # Try fallback execution or queue for later
-        attempt_fallback_execution(agent_id, inputs, opts)
+        attempt_fallback_execution(agent_id, safe_inputs, opts)
 
       {:error, reason} = error ->
         Logger.error("Agent execution failed: #{agent_id}, reason: #{inspect(reason)}")

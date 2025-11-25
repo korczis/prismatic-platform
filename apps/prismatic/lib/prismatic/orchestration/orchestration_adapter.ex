@@ -308,7 +308,9 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
 
   """
   @spec execute_ir_job(Job.t(), map()) :: {:ok, Job.t()} | {:error, term()}
-  def execute_ir_job(%Job{kind: :ir_eval} = job, context \\ %{}) do
+  def execute_ir_job(job, context \\ %{})
+
+  def execute_ir_job(%Job{kind: :ir_eval} = job, context) do
     Logger.info("Executing IR/PVM job #{job.id} with full IR Bridge integration")
 
     case Job.start(job) do
@@ -346,18 +348,13 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
             graph_snapshots_created: if(execution_result.graph_snapshot_created, do: 1, else: 0)
           }
 
-          case Job.complete(running_job, completion_metadata) do
-            {:ok, completed_job} ->
-              Logger.info(
-                "IR/PVM job #{job.id} completed successfully with #{length(artifacts)} artifacts"
-              )
+          {:ok, completed_job} = Job.complete(running_job, completion_metadata)
 
-              {:ok, completed_job}
+          Logger.info(
+            "IR/PVM job #{job.id} completed successfully with #{length(artifacts)} artifacts"
+          )
 
-            {:error, reason} = error ->
-              Logger.error("Failed to complete IR job: #{inspect(reason)}")
-              error
-          end
+          {:ok, completed_job}
         rescue
           error ->
             Logger.error("IR/PVM job execution failed: #{inspect(error)}")
@@ -368,10 +365,6 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
               error_type: :execution_failure
             })
         end
-
-      {:error, reason} = error ->
-        Logger.error("Failed to start IR job: #{inspect(reason)}")
-        error
     end
   end
 
@@ -545,8 +538,9 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
         }
 
         {:ok, job} = Job.enqueue(session_id, :agent_execution, job_spec)
-        # Mark as completed since IR result exists
-        {:ok, completed_job} = Job.complete(job, %{ir_result_id: ir_result.id})
+        # Start and immediately complete since IR result already exists
+        {:ok, running_job} = Job.start(job)
+        {:ok, completed_job} = Job.complete(running_job, %{ir_result_id: ir_result.id})
         completed_job
       end)
 
@@ -721,44 +715,40 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
 
   defp save_ir_execution_results(session_context, updated_ir_context, execution_result) do
     # Save updated IR state to SessionContext
-    case PrismaticCore.SessionContext.IRBridge.save_reasoning_state(
-           session_context,
-           updated_ir_context
-         ) do
-      {:ok, updated_context} ->
-        # Add execution trace
-        trace_data = %{
-          instruction_id: "ir_reasoning_execution",
-          job_id: execution_result.job_id,
-          analysis_type: execution_result.analysis_type,
-          duration_ms: execution_result.execution_duration_ms,
-          status: "completed",
-          confidence_score: execution_result.confidence_score
-        }
+    {:ok, updated_context} =
+      PrismaticCore.SessionContext.IRBridge.save_reasoning_state(
+        session_context,
+        updated_ir_context
+      )
 
-        # Note: add_execution_trace always succeeds
-        {:ok, final_context} =
-          PrismaticCore.SessionContext.IRBridge.add_execution_trace(
-            updated_context,
-            trace_data
-          )
+    # Add execution trace
+    trace_data = %{
+      instruction_id: "ir_reasoning_execution",
+      job_id: execution_result.job_id,
+      analysis_type: execution_result.analysis_type,
+      duration_ms: execution_result.execution_duration_ms,
+      status: "completed",
+      confidence_score: execution_result.confidence_score
+    }
 
-        # Create graph snapshot if significant reasoning occurred
-        if execution_result.graph_snapshot_created do
-          snapshot_label = "ir_job_#{execution_result.job_id}_complete"
+    # Note: add_execution_trace always succeeds
+    {:ok, final_context} =
+      PrismaticCore.SessionContext.IRBridge.add_execution_trace(
+        updated_context,
+        trace_data
+      )
 
-          PrismaticCore.SessionContext.IRBridge.snapshot_graph(
-            final_context,
-            updated_ir_context.graph,
-            snapshot_label
-          )
-        else
-          {:ok, final_context}
-        end
+    # Create graph snapshot if significant reasoning occurred
+    if execution_result.graph_snapshot_created do
+      snapshot_label = "ir_job_#{execution_result.job_id}_complete"
 
-      {:error, reason} = _error ->
-        Logger.error("Failed to save IR state: #{inspect(reason)}")
-        {:error, reason}
+      PrismaticCore.SessionContext.IRBridge.snapshot_graph(
+        final_context,
+        updated_ir_context.graph,
+        snapshot_label
+      )
+    else
+      {:ok, final_context}
     end
   end
 
