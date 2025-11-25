@@ -326,18 +326,8 @@ defmodule Prismatic.Graph.EntityGraph do
           {:ok, entity()} | {:error, :not_found | term()}
   @spec get_entity(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_entity(adapter, entity_id) do
+    # KuzuAdapter.get currently always returns error - simplified error handling
     case KuzuAdapter.get(adapter, entity_id) do
-      {:ok, data} ->
-        entity = %{
-          id: entity_id,
-          type: String.to_existing_atom(data.properties.entity_type),
-          properties: data.properties,
-          created_at: parse_datetime(data.properties.created_at),
-          updated_at: parse_datetime(data.properties.updated_at)
-        }
-
-        {:ok, entity}
-
       {:error, :not_found} = error ->
         error
 

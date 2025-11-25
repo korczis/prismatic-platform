@@ -398,8 +398,8 @@ defmodule Prismatic.Intelligence.PatternExtractor do
   defp normalize_session_inputs(inputs) do
     normalized =
       Enum.flat_map(inputs, fn
-        ctx -> [ctx]
         path when is_binary(path) -> load_session_from_file(path)
+        ctx -> [ctx]
       end)
 
     {:ok, normalized}

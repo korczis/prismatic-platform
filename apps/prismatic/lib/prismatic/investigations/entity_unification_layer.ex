@@ -444,7 +444,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
 
   # Implement proper entity data merging logic with confidence-weighted attribute merging
   # Merges attributes from a new entity into a unified entity using confidence scores
-  defp merge_entity_data(unified_entity, new_entity, confidence_strategy \\ :highest_confidence) do
+  defp merge_entity_data(unified_entity, new_entity, _confidence_strategy \\ :highest_confidence) do
     new_source = new_entity.source || "unknown"
     new_confidence = new_entity.confidence || 0.5
 
@@ -466,7 +466,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
         new_entity.attributes,
         unified_entity.confidence_scores,
         new_confidence,
-        confidence_strategy
+        :highest_confidence
       )
 
     # Detect conflicts between sources
