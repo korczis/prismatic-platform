@@ -496,18 +496,6 @@ defmodule PrismaticStorageEcto do
     end
   end
 
-  defp storage_struct(config, attrs) do
-    %{
-      __meta__: %Ecto.Schema.Metadata{
-        source: config.table_name,
-        prefix: config.schema_prefix
-      },
-      key: Map.get(attrs, :key),
-      value: Map.get(attrs, :value),
-      inserted_at: Map.get(attrs, :inserted_at),
-      updated_at: Map.get(attrs, :updated_at)
-    }
-  end
 
   defp serialize_value(value, serializer) do
     case serializer.encode(value) do
