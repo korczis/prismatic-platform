@@ -229,7 +229,11 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.Query do
       query.base_query
       |> apply_filters(query.filters)
 
-    PrismaticClaude.Repo.aggregate(ecto_query, :count)
+    # Repo.aggregate can return nil if no rows, coerce to 0
+    case PrismaticClaude.Repo.aggregate(ecto_query, :count) do
+      nil -> 0
+      count -> count
+    end
   end
 
   @doc """
@@ -242,12 +246,14 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.Query do
   """
   @spec exists?(t()) :: boolean()
   def exists?(%__MODULE__{} = query) do
-    # Bypass type checker issue by using direct check
-    try do
-      count(query) > 0
-    rescue
+    # Use count with explicit nil handling for type safety
+    case count(query) do
+      nil -> false
+      n when is_integer(n) and n > 0 -> true
       _ -> false
     end
+  rescue
+    _ -> false
   end
 
   # === Private Functions ===

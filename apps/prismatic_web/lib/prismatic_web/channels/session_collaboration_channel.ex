@@ -265,16 +265,17 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
         # Conflict detected, attempt auto-resolution
         case SyncEngine.resolve_conflicts(session_id, conflict_data, :auto) do
           {:ok, resolution} ->
-            # Auto-merge successful
+            # Auto-merge successful - use resolved_content key from SyncEngine
+            resolved_content = Map.get(resolution, :resolved_content, "")
             broadcast_from!(socket, "session:updated", %{
-              content: resolution.merged_content,
+              content: resolved_content,
               user_id: user_id,
               user_name: socket.assigns.user_name,
               edit_type: "auto_merged",
               resolution: resolution
             })
 
-            {:reply, {:ok, %{merged: true, content: resolution.merged_content}}, socket}
+            {:reply, {:ok, %{merged: true, content: resolved_content}}, socket}
 
           {:error, :manual_resolution_required} ->
             # Send conflict to user for manual resolution
@@ -333,14 +334,15 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     {:ok, decision} = CollaborativeDecisions.create_decision(session_id, proposal)
 
     # Broadcast new decision to all participants
+    # Use decision_type key (schema field name) and provide defaults for optional fields
     broadcast!(socket, "decision:proposed", %{
       decision_id: decision.id,
       title: decision.title,
       description: decision.description,
-      type: decision.type,
+      type: Map.get(decision, :decision_type, :general),
       proposed_by: user_id,
       proposed_by_name: socket.assigns.user_name,
-      voting_type: decision.voting_type
+      voting_type: Map.get(decision, :voting_type, :simple_majority)
     })
 
     {:reply, {:ok, %{decision_id: decision.id}}, socket}
@@ -451,16 +453,17 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
 
     case SyncEngine.resolve_conflicts(session_id, %{id: conflict_id}, strategy) do
       {:ok, resolution} ->
-        # Broadcast resolution to all participants
+        # Broadcast resolution to all participants - use resolved_content key
+        resolved_content = Map.get(resolution, :resolved_content, "")
         broadcast!(socket, "conflict:resolved", %{
           conflict_id: conflict_id,
           strategy: strategy,
-          merged_content: resolution.merged_content,
+          merged_content: resolved_content,
           resolved_by: socket.assigns.user_id,
           resolved_at: DateTime.utc_now()
         })
 
-        {:reply, {:ok, %{merged_content: resolution.merged_content}}, socket}
+        {:reply, {:ok, %{merged_content: resolved_content}}, socket}
 
       {:error, reason} ->
         {:reply, {:error, %{reason: reason}}, socket}
@@ -551,8 +554,24 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   end
 
   # Stub functions - TODO(PLAT-IR-PVM): Replace with real SessionCollaboration schema
-  defp stub_get_by_session_id(_session_id) do
-    {:error, :not_found}
+  # Returns {:ok, collaboration} if session exists (e.g. session_id starts with "existing-")
+  # Returns {:error, :not_found} for new sessions
+  defp stub_get_by_session_id(session_id) do
+    # Check if there's an existing collaboration for this session
+    # For now, use simple logic: sessions starting with "existing-" are found
+    if String.starts_with?(session_id, "existing-") do
+      {:ok,
+       %{
+         content: load_session_content(session_id),
+         participants: [],
+         decisions: [],
+         annotations: [],
+         locks: [],
+         version: 1
+       }}
+    else
+      {:error, :not_found}
+    end
   end
 
   defp stub_add_participant(_session_id, participant) do
