@@ -283,4 +283,7 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
   end
 
   defp format_term(term), do: inspect(term)
+
+  # Override default terminate to resolve clause matching
+  def terminate(_reason, _state), do: :ok
 end
