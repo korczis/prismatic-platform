@@ -277,7 +277,7 @@ defmodule Mix.Tasks.Aiad.Import do
 
   # Load single agent file
   defp load_agent_file(_file_path) do
-    # TODO(PLAT-AIAD): Fix AIAD.Extractor integration - extract_agent_spec/1 doesn't exist
+    # TODO(PLAT-13010): Fix AIAD.Extractor integration - extract_agent_spec/1 doesn't exist [priority:medium]
     # Use AIAD.Parser and extract_specs instead
     nil
   end

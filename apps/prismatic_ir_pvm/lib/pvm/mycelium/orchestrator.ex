@@ -187,7 +187,7 @@ defmodule PVM.Mycelium.Orchestrator do
   Release agents back to the mycelium network.
   """
   def release_agents(_exec_id) do
-    # TODO(PLAT-MYCELIUM-042): Implement agent release via AgentSociety [priority:low]
+    # TODO(PLAT-13011): Implement agent release via AgentSociety [priority:low]
     # Currently: Blackboard.get_progress/1 returns progress metadata without agent allocations
     Logger.debug("[PVM.Mycelium] Agent release not yet implemented")
     :ok

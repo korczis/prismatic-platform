@@ -420,7 +420,7 @@ defmodule PrismaticWeb.Router do
     live "/investigations/reports/:id", Investigation.ReportDetailLive, :show
 
     # Workflow Orchestration - Real-time workflow monitoring and control
-    # TODO(PLAT-TBD): Implement WorkflowMonitorLive module
+    # TODO(PLAT-13007): Implement WorkflowMonitorLive module [priority:low]
     # live "/workflows/monitor", WorkflowMonitorLive, :index
     # live "/workflows/:session_id/monitor", WorkflowMonitorLive, :show
 
@@ -908,7 +908,7 @@ defmodule PrismaticWeb.Router do
     live "/intelligence-export/preview/:export_id", IntelligenceExportLive, :preview
 
     # OSINT Analytics Dashboard - Real-time operational metrics
-    # live "/osint-analytics", PrismaticWeb.OsintAnalyticsLive, :index  # TODO: Implement OsintAnalyticsLive module
+    # live "/osint-analytics", PrismaticWeb.OsintAnalyticsLive, :index  # TODO(PLAT-13008): Implement OsintAnalyticsLive module [priority:low]
   end
 
   # OpenAPI Documentation routes

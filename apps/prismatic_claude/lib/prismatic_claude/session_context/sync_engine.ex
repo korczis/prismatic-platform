@@ -718,7 +718,7 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   """
   @spec release_lock(String.t(), String.t(), String.t()) :: {:ok, map()} | {:error, atom()}
   def release_lock(session_id, section, user_id) do
-    # TODO(PLAT-TBD): Implement lock release logic
+    # TODO(PLAT-13003): Implement lock release logic [priority:medium]
     Logger.info("Releasing lock for session #{session_id}, section #{section}, user #{user_id}")
     {:ok, %{session_id: session_id, section: section, user_id: user_id, released_at: DateTime.utc_now()}}
   end
@@ -738,7 +738,7 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   """
   @spec release_user_locks(String.t(), String.t()) :: {:ok, non_neg_integer()} | {:error, atom()}
   def release_user_locks(session_id, user_id) do
-    # TODO(PLAT-TBD): Implement bulk lock release logic
+    # TODO(PLAT-13004): Implement bulk lock release logic [priority:medium]
     Logger.info("Releasing all locks for session #{session_id}, user #{user_id}")
     {:ok, 0}
   end

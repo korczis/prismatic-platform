@@ -67,13 +67,13 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
 
   use PrismaticWeb, :channel
 
-  # TODO(PLAT-IR-PVM): Re-enable when Presence module is implemented
+  # TODO(PLAT-13014): Re-enable when Presence module is implemented [priority:medium]
   # alias Phoenix.Presence
   alias Phoenix.PubSub
   alias PrismaticClaude.SessionContext.CollaborativeDecisions
   alias PrismaticClaude.SessionContext.SyncEngine
 
-  # TODO(PLAT-IR-PVM): Re-enable when SessionCollaboration schema is implemented
+  # TODO(PLAT-13015): Re-enable when SessionCollaboration schema is implemented [priority:medium]
   # alias PrismaticIrPvm.Schemas.SessionCollaboration
 
   require Logger
@@ -88,7 +88,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     user_id = payload["user_id"] || generate_user_id()
     user_name = payload["user_name"] || "User #{String.slice(user_id, 0, 8)}"
 
-    # TODO(PLAT-IR-PVM): Implement SessionCollaboration schema and functions
+    # TODO(PLAT-13016): Implement SessionCollaboration schema and functions [priority:medium]
     case stub_get_by_session_id(session_id) do
       {:ok, _collaboration} ->
         # Add user to collaboration
@@ -170,7 +170,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
           |> assign(:user_id, user_id)
           |> assign(:user_name, user_name)
 
-        # TODO(PLAT-IR-PVM): Implement Presence module
+        # TODO(PLAT-13017): Implement Presence module [priority:medium]
         # Presence.track(socket, user_id, presence_data)
 
         collaboration_state = %{
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
         "created_at" => DateTime.utc_now()
       })
 
-    # TODO(PLAT-IR-PVM): Implement SessionCollaboration.add_annotation
+    # TODO(PLAT-13018): Implement SessionCollaboration.add_annotation [priority:low]
     # Broadcast annotation to all participants
     broadcast!(socket, "annotation:added", annotation)
     {:reply, :ok, socket}
@@ -479,7 +479,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   Forwards presence state changes (user joins/leaves) to clients.
   """
   def handle_info(:after_join, socket) do
-    # TODO(PLAT-IR-PVM): Implement Presence module
+    # TODO(PLAT-13019): Implement Presence module [priority:medium]
     # Get current presence list
     # presences = Presence.list(socket)
 

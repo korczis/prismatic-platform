@@ -87,9 +87,14 @@ defmodule PrismaticLogicProlog.Unification do
     {:compound, functor, Enum.map(args, &apply_substitution(sub, &1))}
   end
 
-  def apply_substitution(sub, list) when is_list(list) do
-    Enum.map(list, &apply_substitution(sub, &1))
+  # Handle all list structures (proper and improper) with manual recursion
+  # This avoids Enum.map which can't handle improper lists
+  def apply_substitution(sub, [head | tail]) do
+    [apply_substitution(sub, head) | apply_substitution(sub, tail)]
   end
+
+  # Handle empty list
+  def apply_substitution(_sub, []), do: []
 
   def apply_substitution(_sub, term), do: term
 
@@ -146,6 +151,12 @@ defmodule PrismaticLogicProlog.Unification do
     Enum.any?(args, &occurs?(var_name, &1))
   end
 
+  # Handle improper lists (cons cells)
+  def occurs?(var_name, [head | tail]) when not is_list(tail) do
+    occurs?(var_name, head) or occurs?(var_name, tail)
+  end
+
+  # Handle proper lists
   def occurs?(var_name, list) when is_list(list) do
     Enum.any?(list, &occurs?(var_name, &1))
   end
@@ -179,13 +190,21 @@ defmodule PrismaticLogicProlog.Unification do
     unify_list(args1, args2, sub)
   end
 
-  defp unify_impl(list1, list2, sub) when is_list(list1) and is_list(list2) do
-    if length(list1) == length(list2) do
-      unify_list(list1, list2, sub)
-    else
-      {:error, :no_unification}
+  # Handle list unification - use structural approach that works for both proper and improper lists
+  defp unify_impl([h1 | t1], [h2 | t2], sub) do
+    # Unify head first
+    case unify_impl(h1, h2, sub) do
+      {:ok, new_sub} -> unify_impl(t1, t2, new_sub)
+      error -> error
     end
   end
+
+  # Handle empty lists
+  defp unify_impl([], [], sub), do: {:ok, sub}
+
+  # Handle list vs non-list mismatch
+  defp unify_impl(list, _non_list, _sub) when is_list(list), do: {:error, :no_unification}
+  defp unify_impl(_non_list, list, _sub) when is_list(list), do: {:error, :no_unification}
 
   defp unify_impl(_term1, _term2, _sub), do: {:error, :no_unification}
 

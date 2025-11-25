@@ -37,7 +37,7 @@ defmodule Prismatic.Investigations.Storage.CaseStorage do
     case result do
       {:ok, case} ->
         # Index in Meilisearch for full-text search (uses defensive stub if not configured)
-        # TODO(PLAT-MEILISEARCH): Implement PrismaticMeilisearch.Indexer.index_document/2
+        # TODO(PLAT-13009): Implement PrismaticMeilisearch.Indexer.index_document/2 [priority:medium]
         # _case_doc = %{
         #   id: case.id,
         #   identifier: case.identifier,

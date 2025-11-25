@@ -232,6 +232,13 @@ defmodule PrismaticLogicProlog.Term do
   def normalize({:compound, functor, args}),
     do: {:compound, functor, Enum.map(args, &normalize/1)}
 
+  # Handle improper lists (cons cells) - e.g., [H|T] where T is a variable
+  # This pattern MUST come before the proper list pattern to catch cons cells
+  def normalize([head | tail]) when not is_list(tail) do
+    [normalize(head) | normalize(tail)]
+  end
+
+  # Handle proper lists with standard Enum.map
   def normalize(list) when is_list(list), do: Enum.map(list, &normalize/1)
   def normalize(atom) when is_atom(atom), do: {:atom, atom}
   def normalize(num) when is_number(num), do: {:number, num}

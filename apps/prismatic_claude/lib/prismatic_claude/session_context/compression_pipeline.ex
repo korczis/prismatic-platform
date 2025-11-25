@@ -642,7 +642,7 @@ defmodule PrismaticClaude.SessionContext.CompressionPipeline do
 
   @spec broadcast_compression_results(atom(), compression_result()) :: :ok
   defp broadcast_compression_results(_compression_type, _results) do
-    # TODO(PLAT-MYCELIUM): Implement Prismatic.Mycelium.DirectChannel.broadcast/2
+    # TODO(PLAT-13013): Implement Prismatic.Mycelium.DirectChannel.broadcast/2 [priority:medium]
     # message = %{
     #   source: :compression_pipeline,
     #   event: compression_type,

@@ -525,7 +525,7 @@ defmodule PrismaticClaude.SessionContext.Storage do
     # Write to filesystem
     case File.write(file_path, json_content) do
       :ok ->
-        # TODO(PLAT-TBD): Update SessionMetadata with IR file path
+        # TODO(PLAT-13006): Update SessionMetadata with IR file path [priority:medium]
         {:ok, file_path}
 
       {:error, reason} ->

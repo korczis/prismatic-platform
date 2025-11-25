@@ -631,7 +631,7 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
     description = Keyword.get(opts, :description)
     decision_type = Keyword.get(opts, :decision_type, :general)
 
-    # TODO(PLAT-TBD): Implement decision creation logic
+    # TODO(PLAT-13005): Implement decision creation logic [priority:medium]
     decision = %{
       id: Ecto.UUID.generate(),
       session_id: session_id,

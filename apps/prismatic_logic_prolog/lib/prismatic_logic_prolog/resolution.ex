@@ -150,10 +150,23 @@ defmodule PrismaticLogicProlog.Resolution do
 
   defp try_clause({:rule, head, body}, goal, remaining_goals, sub, _depth) do
     # Rename variables in rule to avoid conflicts with goal and substitution
+    # CRITICAL: Use the SAME make_ref() for the entire clause to ensure
+    # consistent variable renaming across head and body
     goal_vars = extract_variables(goal)
     all_existing_vars = Map.keys(sub) ++ goal_vars |> Enum.uniq()
-    renamed_head = rename_variables_with_existing(head, all_existing_vars)
-    renamed_body = Enum.map(body, &rename_variables_with_existing(&1, all_existing_vars))
+    clause_ref = make_ref()  # Single ref for the entire clause
+
+    renamed_head = rename_variables_impl(head, all_existing_vars, %{}, clause_ref)
+
+    # Rename all body goals with the same ref and accumulated renames
+    # to ensure variable consistency across the clause
+    {renamed_body, _final_renames} =
+      Enum.map_reduce(body, %{}, fn goal, renames ->
+        renamed_goal = rename_variables_impl(goal, all_existing_vars, renames, clause_ref)
+        # Extract new renames from this goal
+        new_renames = extract_renames(goal, renamed_goal, renames)
+        {renamed_goal, new_renames}
+      end)
 
     case Unification.unify(goal, renamed_head) do
       {:ok, unifier} ->
@@ -167,6 +180,31 @@ defmodule PrismaticLogicProlog.Resolution do
         :fail
     end
   end
+
+  # Extract renames that occurred during variable renaming
+  defp extract_renames({:var, old_name}, {:var, new_name}, renames) do
+    if old_name == new_name do
+      renames
+    else
+      Map.put(renames, old_name, new_name)
+    end
+  end
+
+  defp extract_renames({:compound, functor, old_args}, {:compound, functor, new_args}, renames) do
+    Enum.zip(old_args, new_args)
+    |> Enum.reduce(renames, fn {old_arg, new_arg}, acc ->
+      extract_renames(old_arg, new_arg, acc)
+    end)
+  end
+
+  defp extract_renames(old_list, new_list, renames) when is_list(old_list) and is_list(new_list) do
+    Enum.zip(old_list, new_list)
+    |> Enum.reduce(renames, fn {old_elem, new_elem}, acc ->
+      extract_renames(old_elem, new_elem, acc)
+    end)
+  end
+
+  defp extract_renames(_old_term, _new_term, renames), do: renames
 
   # Rename variables to avoid conflicts with existing substitution
   defp rename_variables(term, sub) do
@@ -203,6 +241,15 @@ defmodule PrismaticLogicProlog.Resolution do
     {:compound, functor, new_args}
   end
 
+  # Handle improper lists (cons cells) first - e.g., [H|T] where T is a variable
+  defp rename_variables_impl([head | tail], existing_vars, renames, ref)
+       when not is_list(tail) do
+    new_head = rename_variables_impl(head, existing_vars, renames, ref)
+    new_tail = rename_variables_impl(tail, existing_vars, renames, ref)
+    [new_head | new_tail]
+  end
+
+  # Handle proper lists with Enum.map_reduce
   defp rename_variables_impl(list, existing_vars, renames, ref) when is_list(list) do
     {new_list, _} =
       Enum.map_reduce(list, renames, fn elem, acc ->
@@ -259,18 +306,72 @@ defmodule PrismaticLogicProlog.Resolution do
   end
   defp extract_variables(_), do: []
 
-  # Rename variables with explicit existing variable list
-  defp rename_variables_with_existing(term, existing_vars) do
-    rename_variables_impl(term, existing_vars, %{}, make_ref())
-  end
-
   # Normalize substitution by resolving all variable chains
   defp normalize_substitution(sub) do
-    # Apply substitution to all values to resolve variable chains
-    sub
-    |> Enum.map(fn {var, value} ->
-      {var, Unification.apply_substitution(sub, value)}
-    end)
-    |> Map.new()
+    # Recursively resolve each variable to its final ground term
+    # We need to do this iteratively until no more changes occur
+    # to handle multi-level variable chains: X -> Y -> Z -> :atom
+    normalize_until_stable(sub, sub)
+  end
+
+  # Recursively apply substitution until it stabilizes (no more changes)
+  defp normalize_until_stable(sub, current_result) do
+    # Apply one round of normalization
+    next_result =
+      current_result
+      |> Enum.map(fn {var, value} ->
+        {var, fully_resolve_value(value, sub, MapSet.new())}
+      end)
+      |> Map.new()
+
+    # Check if anything changed
+    if next_result == current_result do
+      # Stabilized - return result
+      next_result
+    else
+      # Keep going
+      normalize_until_stable(sub, next_result)
+    end
+  end
+
+  # Fully resolve a value by following variable chains to ground terms
+  # Track visited variables to prevent infinite loops
+  defp fully_resolve_value({:var, name}, sub, visited) do
+    if MapSet.member?(visited, name) do
+      # Cycle detected - return the variable as-is
+      {:var, name}
+    else
+      case Map.get(sub, name) do
+        nil ->
+          # Variable not in substitution - it's unbound, keep as-is
+          {:var, name}
+
+        value ->
+          # Follow the chain
+          fully_resolve_value(value, sub, MapSet.put(visited, name))
+      end
+    end
+  end
+
+  defp fully_resolve_value({:compound, functor, args}, sub, visited) do
+    # Recursively resolve arguments
+    resolved_args = Enum.map(args, &fully_resolve_value(&1, sub, visited))
+    {:compound, functor, resolved_args}
+  end
+
+  # Handle improper lists (cons cells)
+  defp fully_resolve_value([head | tail], sub, visited) when not is_list(tail) do
+    [fully_resolve_value(head, sub, visited) | fully_resolve_value(tail, sub, visited)]
+  end
+
+  # Handle proper lists
+  defp fully_resolve_value(list, sub, visited) when is_list(list) do
+    # Recursively resolve list elements
+    Enum.map(list, &fully_resolve_value(&1, sub, visited))
+  end
+
+  defp fully_resolve_value(term, _sub, _visited) do
+    # Ground term (atom, number, etc.) - return as-is
+    term
   end
 end

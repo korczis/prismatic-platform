@@ -819,7 +819,7 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
   """
   @spec new(keyword()) :: {:ok, map()} | {:error, term()}
   def new(opts \\ []) do
-    # TODO(PLAT-TBD): Implement proper adapter initialization
+    # TODO(PLAT-13001): Implement proper adapter initialization [priority:medium]
     {:ok, %{config: opts, type: :meilisearch}}
   end
 
