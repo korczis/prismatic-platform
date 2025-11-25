@@ -432,7 +432,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
 
   @spec build_strategy_rationale(PatternExtractor.investigation_type(), float(), map()) ::
           String.t()
-  defp build_strategy_rationale(type, success_rate, patterns) do
+  defp build_strategy_rationale(type, success_rate, _patterns) do
     # InvestigationPredictor.get_pattern_sample_size/2 is undefined - use stub value
     sample_size = 100
 
@@ -475,7 +475,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
 
   @spec generate_risk_assessment(PatternExtractor.investigation_type(), String.t(), map()) ::
           {:ok, map()} | {:error, term()}
-  defp generate_risk_assessment(investigation_type, identifier, patterns) do
+  defp generate_risk_assessment(_investigation_type, _identifier, _patterns) do
     # InvestigationPredictor.calculate_risk_score/3 is undefined - use stub value
     risk_score = 0.5
 
@@ -807,7 +807,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
   end
 
   @spec estimate_remaining_duration(SessionContext.t(), map()) :: non_neg_integer()
-  defp estimate_remaining_duration(ctx, patterns) do
+  defp estimate_remaining_duration(ctx, _patterns) do
     # InvestigationPredictor.estimate_duration/2 is undefined - use stub value
     total_estimate = 1800000  # 30 minutes in milliseconds
 
