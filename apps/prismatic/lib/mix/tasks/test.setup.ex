@@ -54,7 +54,7 @@ defmodule Mix.Tasks.Test.Setup do
   defp reset_databases(quiet) do
     unless quiet, do: Mix.shell().info("Dropping existing test databases...")
     Mix.Task.run("ecto.drop", ["--quiet"])
-    :timer.sleep(1000)
+    # No delay needed - ecto.drop is synchronous and blocks until complete
   end
 
   defp ensure_databases_exist(quiet) do

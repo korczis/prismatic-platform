@@ -149,9 +149,11 @@ defmodule PrismaticLogicProlog.Resolution do
   end
 
   defp try_clause({:rule, head, body}, goal, remaining_goals, sub, _depth) do
-    # Rename variables in rule to avoid conflicts
-    renamed_head = rename_variables(head, sub)
-    renamed_body = Enum.map(body, &rename_variables(&1, sub))
+    # Rename variables in rule to avoid conflicts with goal and substitution
+    goal_vars = extract_variables(goal)
+    all_existing_vars = Map.keys(sub) ++ goal_vars |> Enum.uniq()
+    renamed_head = rename_variables_with_existing(head, all_existing_vars)
+    renamed_body = Enum.map(body, &rename_variables_with_existing(&1, all_existing_vars))
 
     case Unification.unify(goal, renamed_head) do
       {:ok, unifier} ->
@@ -245,6 +247,21 @@ defmodule PrismaticLogicProlog.Resolution do
 
   defp extract_functor_arity(_term) do
     {:unknown, 0}
+  end
+
+  # Extract all variable names from a term
+  defp extract_variables({:var, name}), do: [name]
+  defp extract_variables({:compound, _functor, args}) do
+    args |> Enum.flat_map(&extract_variables/1) |> Enum.uniq()
+  end
+  defp extract_variables(list) when is_list(list) do
+    list |> Enum.flat_map(&extract_variables/1) |> Enum.uniq()
+  end
+  defp extract_variables(_), do: []
+
+  # Rename variables with explicit existing variable list
+  defp rename_variables_with_existing(term, existing_vars) do
+    rename_variables_impl(term, existing_vars, %{}, make_ref())
   end
 
   # Normalize substitution by resolving all variable chains

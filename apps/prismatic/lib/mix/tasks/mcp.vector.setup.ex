@@ -203,8 +203,8 @@ defmodule Mix.Tasks.Mcp.Vector.Setup do
       {:ok, _} ->
         Mix.shell().info("✅ Index created successfully")
 
-        # Wait for index to be ready
-        :timer.sleep(1000)
+        # Wait for index to be ready with health checks
+        wait_for_index_ready(index_name, max_attempts: 20, delay: 100)
 
         # Configure index settings
         case MeiliAdapter.update_settings(index_name, settings) do
@@ -254,6 +254,36 @@ defmodule Mix.Tasks.Mcp.Vector.Setup do
 
       {:error, reason} ->
         Mix.shell().error("❌ Verification failed: #{inspect(reason)}")
+    end
+  end
+
+  defp wait_for_index_ready(index_name, opts) do
+    max_attempts = Keyword.get(opts, :max_attempts, 20)
+    delay = Keyword.get(opts, :delay, 100)
+
+    wait_for_index_ready(index_name, max_attempts, delay, 0)
+  end
+
+  defp wait_for_index_ready(_index_name, max_attempts, _delay, attempt) when attempt >= max_attempts do
+    Mix.shell().error("⚠️  Index did not become ready within #{max_attempts} attempts")
+    :timeout
+  end
+
+  defp wait_for_index_ready(index_name, max_attempts, delay, attempt) do
+    case MeiliAdapter.get_index(index_name) do
+      {:ok, _index_info} ->
+        Mix.shell().info("✅ Index ready after #{attempt + 1} attempts")
+        :ok
+
+      {:error, _reason} ->
+        # Use Process.send_after for non-blocking delay
+        Process.send_after(self(), :continue_wait, delay)
+        receive do
+          :continue_wait -> :ok
+        after
+          delay + 50 -> :ok  # Timeout fallback
+        end
+        wait_for_index_ready(index_name, max_attempts, delay, attempt + 1)
     end
   end
 end

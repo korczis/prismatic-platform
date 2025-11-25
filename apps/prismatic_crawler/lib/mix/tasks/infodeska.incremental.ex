@@ -391,7 +391,8 @@ defmodule Mix.Tasks.Infodeska.Incremental do
     # Similar to full crawl but with incremental reporting
     IO.puts("\n📊 Monitoring incremental progress...")
 
-    :timer.sleep(5000)  # Wait for startup
+    # Wait for startup with health check polling instead of blocking sleep
+    wait_for_crawler_ready(session_id, max_attempts: 50, delay: 100)
 
     case InfodeskaJusticeCrawler.get_progress(session_id) do
       progress when is_map(progress) ->
@@ -408,6 +409,36 @@ defmodule Mix.Tasks.Infodeska.Incremental do
     end
 
     IO.puts("\n✅ Incremental crawl completed")
+  end
+
+  defp wait_for_crawler_ready(session_id, opts) do
+    max_attempts = Keyword.get(opts, :max_attempts, 50)
+    delay = Keyword.get(opts, :delay, 100)
+
+    wait_for_crawler_ready_loop(session_id, max_attempts, delay, 0)
+  end
+
+  defp wait_for_crawler_ready_loop(_session_id, max_attempts, _delay, attempt) when attempt >= max_attempts do
+    IO.puts("   ⚠️  Crawler did not start within #{max_attempts} attempts")
+    :timeout
+  end
+
+  defp wait_for_crawler_ready_loop(session_id, max_attempts, delay, attempt) do
+    case InfodeskaJusticeCrawler.get_progress(session_id) do
+      progress when is_map(progress) and map_size(progress) > 0 ->
+        IO.puts("   ✅ Crawler ready after #{(attempt + 1) * delay}ms")
+        :ok
+
+      _ ->
+        # Use Process.send_after for non-blocking delay
+        Process.send_after(self(), :continue_wait, delay)
+        receive do
+          :continue_wait -> :ok
+        after
+          delay + 50 -> :ok  # Timeout fallback
+        end
+        wait_for_crawler_ready_loop(session_id, max_attempts, delay, attempt + 1)
+    end
   end
 
   defp update_incremental_state(state, courts_checked) do
