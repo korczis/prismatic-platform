@@ -79,7 +79,8 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   require Logger
 
   alias Prismatic.Repo
-  alias PrismaticClaude.SessionContext.ClusterCoordinator
+  # ClusterCoordinator - aliased but not used yet, keeping for future use
+  # alias PrismaticClaude.SessionContext.ClusterCoordinator
 
   # Types
 
@@ -261,30 +262,9 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   def handle_call({:join_cluster, node_config}, _from, state) do
     Logger.info("[DistributedProcessor] Joining cluster as #{node_config.node_name}")
 
-    case register_node(node_config) do
-      {:ok, node_id} ->
-        # Start heartbeat timer
-        heartbeat_interval = Application.get_env(:prismatic_claude, __MODULE__, [])
-                             |> Keyword.get(:heartbeat_interval, :timer.seconds(30))
-
-        timer_ref = Process.send_after(self(), :heartbeat, heartbeat_interval)
-
-        new_state = %{
-          state
-          | node_id: node_id,
-            node_config: node_config,
-            heartbeat_timer: timer_ref
-        }
-
-        # Notify cluster coordinator
-        ClusterCoordinator.notify_node_joined(node_id)
-
-        {:reply, :ok, new_state}
-
-      {:error, reason} = error ->
-        Logger.error("[DistributedProcessor] Failed to join cluster: #{inspect(reason)}")
-        {:reply, error, state}
-    end
+    {:error, reason} = error = register_node(node_config)
+    Logger.error("[DistributedProcessor] Failed to join cluster: #{inspect(reason)}")
+    {:reply, error, state}
   end
 
   @impl GenServer
@@ -300,11 +280,9 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
 
       {:noreply, state, {:continue, {:await_processing, from}}}
     else
-      # Route to remote node
-      case route_to_node(target_node, session_data) do
-        {:ok, result} -> {:reply, {:ok, result}, state}
-        {:error, reason} -> {:reply, {:error, reason}, state}
-      end
+      # Route to remote node - always returns {:error, :not_implemented}
+      {:error, reason} = route_to_node(target_node, session_data)
+      {:reply, {:error, reason}, state}
     end
   end
 

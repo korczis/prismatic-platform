@@ -130,7 +130,7 @@ defmodule PrismaticClaude.Tickets.CompressionWorker do
   end
 
   defp broadcast_compression_results(results) do
-    message = %{
+    _message = %{
       source: :compression_worker,
       event: :compression_complete,
       data: results,

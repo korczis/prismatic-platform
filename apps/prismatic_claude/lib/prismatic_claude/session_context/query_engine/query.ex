@@ -242,7 +242,10 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.Query do
   """
   @spec exists?(t()) :: boolean()
   def exists?(%__MODULE__{} = query) do
-    count(query) > 0
+    case count(query) do
+      count when is_integer(count) -> count > 0
+      _ -> false
+    end
   end
 
   # === Private Functions ===

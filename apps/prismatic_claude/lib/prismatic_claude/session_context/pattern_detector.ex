@@ -573,7 +573,6 @@ defmodule PrismaticClaude.SessionContext.PatternDetector do
         :high -> 3.0
         :medium -> 2.0
         :low -> 1.0
-        :none -> 0.0
       end
 
     %{

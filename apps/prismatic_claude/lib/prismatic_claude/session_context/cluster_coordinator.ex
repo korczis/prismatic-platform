@@ -373,10 +373,8 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   @impl GenServer
   def handle_call(:rebalance_work, _from, state) do
     if state.role == :leader do
-      case perform_work_rebalancing(state) do
-        :ok -> {:reply, :ok, state}
-        {:error, _reason} = error -> {:reply, error, state}
-      end
+      :ok = perform_work_rebalancing(state)
+      {:reply, :ok, state}
     else
       {:reply, {:error, :not_leader}, state}
     end

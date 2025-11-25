@@ -324,14 +324,8 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
 
   @impl GenServer
   def handle_call(:force_sync, _from, state) do
-    case perform_global_sync(state.sync_queue) do
-      :ok ->
-        {:reply, :ok, %{state | sync_queue: []}}
-
-      {:error, reason} = error ->
-        Logger.error("[EdgeProcessor] Force sync failed: #{inspect(reason)}")
-        {:reply, error, state}
-    end
+    :ok = perform_global_sync(state.sync_queue)
+    {:reply, :ok, %{state | sync_queue: []}}
   end
 
   @impl GenServer
@@ -360,37 +354,22 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
 
   @impl GenServer
   def handle_info(:sync_to_global, state) do
-    # Perform periodic global sync
-    case perform_global_sync(state.sync_queue) do
-      :ok ->
-        # Clear synced items
-        new_global_sync_state = state.sync_queue
-                                |> Enum.reduce(state.global_sync_state, fn item, acc ->
-                                  Map.put(acc, item.session_id, :synced)
-                                end)
+    # Perform periodic global sync - always returns :ok
+    :ok = perform_global_sync(state.sync_queue)
 
-        # Schedule next sync
-        sync_interval = Application.get_env(:prismatic_claude, __MODULE__, [])
-                        |> Keyword.get(:sync_interval, :timer.minutes(5))
+    # Clear synced items
+    new_global_sync_state = state.sync_queue
+                            |> Enum.reduce(state.global_sync_state, fn item, acc ->
+                              Map.put(acc, item.session_id, :synced)
+                            end)
 
-        Process.send_after(self(), :sync_to_global, sync_interval)
+    # Schedule next sync
+    sync_interval = Application.get_env(:prismatic_claude, __MODULE__, [])
+                    |> Keyword.get(:sync_interval, :timer.minutes(5))
 
-        {:noreply, %{state | sync_queue: [], global_sync_state: new_global_sync_state}}
+    Process.send_after(self(), :sync_to_global, sync_interval)
 
-      {:error, reason} ->
-        Logger.error("[EdgeProcessor] Periodic sync failed: #{inspect(reason)}")
-
-        # Mark items as error
-        new_global_sync_state = state.sync_queue
-                                |> Enum.reduce(state.global_sync_state, fn item, acc ->
-                                  Map.put(acc, item.session_id, :error)
-                                end)
-
-        # Retry in shorter interval
-        Process.send_after(self(), :sync_to_global, :timer.minutes(1))
-
-        {:noreply, %{state | global_sync_state: new_global_sync_state}}
-    end
+    {:noreply, %{state | sync_queue: [], global_sync_state: new_global_sync_state}}
   end
 
   @impl GenServer

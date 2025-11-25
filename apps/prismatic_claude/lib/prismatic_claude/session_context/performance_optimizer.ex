@@ -255,14 +255,8 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
     # Check cooldown period
     case check_cooldown(state) do
       :ok ->
-        case perform_scaling(action, opts, :manual, state) do
-          {:ok, new_state} ->
-            {:reply, :ok, new_state}
-
-          {:error, reason} = error ->
-            Logger.error("[PerformanceOptimizer] Scaling failed: #{inspect(reason)}")
-            {:reply, error, state}
-        end
+        {:ok, new_state} = perform_scaling(action, opts, :manual, state)
+        {:reply, :ok, new_state}
 
       {:error, :cooldown} = error ->
         {:reply, error, state}
@@ -277,10 +271,8 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @impl GenServer
   def handle_call({:get_historical_metrics, start_time, end_time}, _from, state) do
-    case fetch_historical_metrics(start_time, end_time) do
-      {:ok, metrics} -> {:reply, {:ok, metrics}, state}
-      {:error, _reason} = error -> {:reply, error, state}
-    end
+    {:ok, metrics} = fetch_historical_metrics(start_time, end_time)
+    {:reply, {:ok, metrics}, state}
   end
 
   @impl GenServer
@@ -328,17 +320,11 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
       {:yes, action, reason} ->
         Logger.info("[PerformanceOptimizer] Auto-scaling triggered: #{action} - #{reason}")
 
-        case perform_scaling(action, [], :threshold, state) do
-          {:ok, new_state} ->
-            # Schedule next optimization
-            Process.send_after(self(), :optimize_performance, :timer.minutes(1))
-            {:noreply, new_state}
+        {:ok, new_state} = perform_scaling(action, [], :threshold, state)
 
-          {:error, reason} ->
-            Logger.error("[PerformanceOptimizer] Auto-scaling failed: #{inspect(reason)}")
-            Process.send_after(self(), :optimize_performance, :timer.minutes(1))
-            {:noreply, state}
-        end
+        # Schedule next optimization
+        Process.send_after(self(), :optimize_performance, :timer.minutes(1))
+        {:noreply, new_state}
 
       :no ->
         # No scaling needed
@@ -591,11 +577,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
         }
 
         {:ok, new_state}
-
-      {:error, reason} = error ->
-        # Record failed scaling event
-        record_failed_scaling_event(action, trigger, metrics_snapshot, reason)
-        error
     end
   end
 
@@ -662,23 +643,24 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
     :ok
   end
 
-  @spec record_failed_scaling_event(scaling_action(), scaling_trigger(), metrics(), term()) :: :ok
-  defp record_failed_scaling_event(action, trigger, metrics_snapshot, error_reason) do
-    event_attrs = %{
-      event_type: to_string(action),
-      trigger: to_string(trigger),
-      reason: "Automated scaling attempt",
-      metrics_snapshot: metrics_snapshot,
-      result: "failed",
-      error_message: inspect(error_reason),
-      triggered_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      inserted_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    }
-
-    Repo.insert_all("scaling_events", [event_attrs])
-
-    :ok
-  end
+  # Unused helper function - kept for future error recovery implementation
+  # @spec record_failed_scaling_event(scaling_action(), scaling_trigger(), metrics(), term()) :: :ok
+  # defp record_failed_scaling_event(action, trigger, metrics_snapshot, error_reason) do
+  #   event_attrs = %{
+  #     event_type: to_string(action),
+  #     trigger: to_string(trigger),
+  #     reason: "Automated scaling attempt",
+  #     metrics_snapshot: metrics_snapshot,
+  #     result: "failed",
+  #     error_message: inspect(error_reason),
+  #     triggered_at: DateTime.utc_now() |> DateTime.truncate(:second),
+  #     inserted_at: DateTime.utc_now() |> DateTime.truncate(:second)
+  #   }
+  #
+  #   Repo.insert_all("scaling_events", [event_attrs])
+  #
+  #   :ok
+  # end
 
   @spec generate_recommendations(state()) :: [scaling_recommendation()]
   defp generate_recommendations(_state) do

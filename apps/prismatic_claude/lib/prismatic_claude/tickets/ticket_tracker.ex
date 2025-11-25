@@ -480,7 +480,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
 
   defp broadcast_to_mycelium(ticket_id, event_type, data) do
     # Broadcast to Mycelium network
-    message = %{
+    _message = %{
       source: :ticket_tracker,
       ticket_id: ticket_id,
       event: event_type,

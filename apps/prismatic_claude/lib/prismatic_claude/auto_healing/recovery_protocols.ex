@@ -783,18 +783,19 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     # - Verify tool availability
     # - Check blackboard connectivity
 
-    started_at = System.monotonic_time(:millisecond)
-    actions = []
+    # Track recovery actions for logging (not currently used but preserved for future debugging)
+    # started_at = System.monotonic_time(:millisecond)
+    # actions = []
 
     try do
       # Step 1: Check MCP Exec.Server process health
-      actions = actions ++ ["Checking MCP Exec.Server process health"]
+      # actions = actions ++ ["Checking MCP Exec.Server process health"]
 
       mcp_server_status = check_mcp_server_process()
 
       case mcp_server_status do
         {:ok, :running} ->
-          actions = actions ++ ["MCP Exec.Server is running"]
+          # actions = actions ++ ["MCP Exec.Server is running"]
 
           # Step 2: Verify tool availability (stub always fails)
           # verify_tool_availability() always returns {:error, :tools_module_unavailable} - go to error handling
@@ -807,7 +808,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
 
         {:error, :not_running} ->
           # MCP Exec.Server is not running, attempt restart
-          actions = actions ++ ["MCP Exec.Server not running, attempting restart"]
+          # actions = actions ++ ["MCP Exec.Server not running, attempting restart"]
 
           case attempt_mcp_server_restart(opts) do
             {:ok, :restarted} ->
@@ -845,42 +846,43 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
     {:error, :tools_module_unavailable}
   end
 
-  defp check_exec_server_health do
-    try do
-      stats = Prismatic.MCP.Exec.Server.stats()
+  # Unused helper functions - kept for future recovery protocols
+  # defp check_exec_server_health do
+  #   try do
+  #     stats = Prismatic.MCP.Exec.Server.stats()
+  #
+  #     # stats map only has: :errors, :requests, :uptime (no queue_size, in_flight, max_concurrent)
+  #     {:ok,
+  #      %{
+  #        errors: stats.errors,
+  #        requests: stats.requests,
+  #        uptime: stats.uptime
+  #      }}
+  #   rescue
+  #     _e -> {:error, :stats_unavailable}
+  #   end
+  # end
 
-      # stats map only has: :errors, :requests, :uptime (no queue_size, in_flight, max_concurrent)
-      {:ok,
-       %{
-         errors: stats.errors,
-         requests: stats.requests,
-         uptime: stats.uptime
-       }}
-    rescue
-      _e -> {:error, :stats_unavailable}
-    end
-  end
-
-  defp verify_blackboard_connectivity do
-    try do
-      # Check if blackboard process is running
-      case Process.whereis(Prismatic.MCP.Blackboard.Server) do
-        nil ->
-          # Blackboard is optional, not an error
-          {:ok, :unavailable}
-
-        _pid ->
-          # Try a simple ping operation
-          case Prismatic.MCP.Blackboard.ping() do
-            :pong -> {:ok, :available}
-            _ -> {:error, :ping_failed}
-          end
-      end
-    rescue
-      # Blackboard module might not exist
-      _e -> {:ok, :unavailable}
-    end
-  end
+  # defp verify_blackboard_connectivity do
+  #   try do
+  #     # Check if blackboard process is running
+  #     case Process.whereis(Prismatic.MCP.Blackboard.Server) do
+  #       nil ->
+  #         # Blackboard is optional, not an error
+  #         {:ok, :unavailable}
+  #
+  #       _pid ->
+  #         # Try a simple ping operation
+  #         case Prismatic.MCP.Blackboard.ping() do
+  #           :pong -> {:ok, :available}
+  #           _ -> {:error, :ping_failed}
+  #         end
+  #     end
+  #   rescue
+  #     # Blackboard module might not exist
+  #     _e -> {:ok, :unavailable}
+  #   end
+  # end
 
   defp attempt_mcp_server_restart(_opts) do
     try do
