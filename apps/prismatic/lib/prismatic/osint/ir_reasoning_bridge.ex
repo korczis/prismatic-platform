@@ -197,37 +197,27 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
     # Execute reasoning (mock for now - would call actual IR.Pipeline)
     result = execute_reasoning_pipeline(reasoning_input, timeout)
 
-    case result do
-      {:ok, graph} ->
-        duration_ms = System.monotonic_time(:millisecond) - start_time
+    {:ok, graph} = result
+    duration_ms = System.monotonic_time(:millisecond) - start_time
 
-        Logger.info("[IRReasoningBridge] Reasoning completed",
-          task_id: task_id,
-          duration_ms: duration_ms,
-          node_count: length(Map.get(graph, :nodes, []))
-        )
+    Logger.info("[IRReasoningBridge] Reasoning completed",
+      task_id: task_id,
+      duration_ms: duration_ms,
+      node_count: length(Map.get(graph, :nodes, []))
+    )
 
-        emit_telemetry(
-          [:reasoning, :completed],
-          %{
-            duration_ms: duration_ms,
-            node_count: length(Map.get(graph, :nodes, []))
-          },
-          %{
-            task_type: task.type
-          }
-        )
+    emit_telemetry(
+      [:reasoning, :completed],
+      %{
+        duration_ms: duration_ms,
+        node_count: length(Map.get(graph, :nodes, []))
+      },
+      %{
+        task_type: task.type
+      }
+    )
 
-        {:ok, graph}
-
-      {:error, reason} = error ->
-        Logger.error("[IRReasoningBridge] Reasoning failed",
-          task_id: task_id,
-          error: inspect(reason)
-        )
-
-        error
-    end
+    {:ok, graph}
   end
 
   ## ============================================================================
@@ -586,13 +576,8 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
 
       true ->
         # Execute next iteration
-        case execute_single_iteration(state, opts, session_id) do
-          {:ok, next_state} ->
-            execute_feedback_iterations(next_state, opts, session_id)
-
-          {:error, reason} ->
-            {:error, reason}
-        end
+        {:ok, next_state} = execute_single_iteration(state, opts, session_id)
+        execute_feedback_iterations(next_state, opts, session_id)
     end
   end
 
@@ -604,41 +589,37 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
     # Execute reasoning on first task (simplified - would run all tasks in production)
     task = List.first(tasks)
 
-    case execute_reasoning(task, opts) do
-      {:ok, graph} ->
-        # Convert reasoning results to new signals
-        {:ok, new_signals} = reasoning_results_to_signals(graph)
+    {:ok, graph} = execute_reasoning(task, opts)
 
-        # Deduplicate signals
-        unique_signals = FeedbackLoopControls.deduplicate_signals(new_signals)
+    # Convert reasoning results to new signals
+    {:ok, new_signals} = reasoning_results_to_signals(graph)
 
-        # Log signal generation for rate limiting
-        Enum.each(unique_signals, fn _signal ->
-          FeedbackLoopControls.log_signal_generation(session_id)
-        end)
+    # Deduplicate signals
+    unique_signals = FeedbackLoopControls.deduplicate_signals(new_signals)
 
-        # Propagate signals via MycelialCoordinator (if session available)
-        if Map.has_key?(opts, :session_context) do
-          ctx = Map.get(opts, :session_context)
-          MycelialCoordinator.propagate_signals(ctx, unique_signals)
-        end
+    # Log signal generation for rate limiting
+    Enum.each(unique_signals, fn _signal ->
+      FeedbackLoopControls.log_signal_generation(session_id)
+    end)
 
-        # Update state
-        next_state = %{
-          state
-          | iteration: state.iteration + 1,
-            current_signals: unique_signals,
-            signal_history: [unique_signals | state.signal_history],
-            graph_history: [graph | state.graph_history],
-            last_progress: DateTime.utc_now(),
-            all_signals: state.all_signals ++ unique_signals
-        }
-
-        {:ok, next_state}
-
-      {:error, reason} ->
-        {:error, reason}
+    # Propagate signals via MycelialCoordinator (if session available)
+    if Map.has_key?(opts, :session_context) do
+      ctx = Map.get(opts, :session_context)
+      MycelialCoordinator.propagate_signals(ctx, unique_signals)
     end
+
+    # Update state
+    next_state = %{
+      state
+      | iteration: state.iteration + 1,
+        current_signals: unique_signals,
+        signal_history: [unique_signals | state.signal_history],
+        graph_history: [graph | state.graph_history],
+        last_progress: DateTime.utc_now(),
+        all_signals: state.all_signals ++ unique_signals
+    }
+
+    {:ok, next_state}
   end
 
   ## ============================================================================

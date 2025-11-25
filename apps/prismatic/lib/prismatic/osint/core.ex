@@ -908,19 +908,10 @@ defmodule Prismatic.OSINT.Core do
     fulltext_result = true
 
     # Trigger graph storage (async)
-    graph_result =
-      case Graph.store_investigation_graph(ctx) do
-        {:ok, _task} ->
-          true
-
-        {:error, reason} ->
-          Logger.warning("[OSINT.Core] Graph storage failed (non-fatal)",
-            session_id: ctx.id,
-            error: inspect(reason)
-          )
-
-          false
-      end
+    # Graph.store_investigation_graph always returns {:ok, _task}
+    # (errors occur inside the async task, not at call site)
+    {:ok, _task} = Graph.store_investigation_graph(ctx)
+    graph_result = true
 
     %{
       fulltext_indexed: fulltext_result,
