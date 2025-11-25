@@ -7,6 +7,10 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
   alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Repo
 
+  # Helper to get valid login time (with buffer for slow tests)
+  # Login happened 30 seconds ago, leaving 270 seconds (4.5 minutes) before expiration
+  defp valid_login_time, do: System.system_time(:second) - 30
+
   setup do
     # Create a test user with MFA enabled
     # Generate unique email to prevent duplicate key violations
@@ -53,7 +57,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
 
     test "successfully mounts with valid pending session", %{conn: conn, user: user} do
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -67,7 +71,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
       {:ok, _updated_user} = MFA.disable_mfa(user)
 
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, _view, html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -81,7 +85,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
       valid_code = NimbleTOTP.verification_code(secret)
 
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, _html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -98,7 +102,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
       invalid_code = "000000"
 
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, _html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -116,7 +120,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
       valid_code = NimbleTOTP.verification_code(secret)
 
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, _html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -135,7 +139,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
       backup_code = List.first(backup_codes)
 
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, _html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -161,7 +165,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
       invalid_backup = "INVALID1"
 
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, _html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -181,7 +185,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
 
     test "toggles between TOTP and backup code modes", %{conn: conn, user: user} do
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -211,7 +215,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
       invalid_code = "000000"
 
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, _html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -236,7 +240,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
       invalid_code = "000000"
 
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, _html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -268,7 +272,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
   describe "UI elements" do
     test "displays proper input attributes for TOTP mode", %{conn: conn, user: user} do
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, _html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -280,7 +284,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
 
     test "displays proper input attributes for backup code mode", %{conn: conn, user: user} do
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, _html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -296,7 +300,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
 
     test "shows loading state during verification", %{conn: conn, user: user} do
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, _html} = live(conn, ~p"/auth/mfa/verify")
 
@@ -311,7 +315,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLiveTest do
 
     test "displays help links", %{conn: conn, user: user} do
       conn =
-        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => System.system_time(:second)})
+        Plug.Test.init_test_session(conn, %{"mfa_pending_user_id" => user.id, "mfa_login_time" => valid_login_time()})
 
       {:ok, view, html} = live(conn, ~p"/auth/mfa/verify")
 
