@@ -223,7 +223,7 @@ defmodule AIAD.Bridge.Sync do
               end
 
             {:error, reason} ->
-              {:error, "Failed to parse registry: #{reason}"}
+              {:error, "Failed to parse registry: #{inspect(reason)}"}
           end
         end
       end

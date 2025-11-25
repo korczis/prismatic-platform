@@ -195,7 +195,9 @@ defmodule Mix.Tasks.Aiad.Status do
 
   # Load AIAD context
   defp load_aiad_context do
-    case AIAD.Bootstrap.load_and_merge() do
+    # Stub implementation - gracefully return empty context
+    # TODO(PLAT-####): Implement AIAD.Bootstrap.load_and_merge/0 when bootstrap module is ready
+    case {:error, :load_and_merge_not_implemented} do
       {:ok, context} -> context
       {:error, _reason} -> %{agents: %{}}
     end

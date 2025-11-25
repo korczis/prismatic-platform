@@ -202,23 +202,19 @@ defmodule AIAD.Bridge.WriteBackEngine do
     case File.read(agent_path) do
       {:ok, content} ->
         # Parse updated content
-        case parse_agent_file(content) do
-          {:ok, parsed} ->
-            # Verify each expected change is present
-            verification_results =
-              Enum.map(expected_changes, fn {field, new_value} ->
-                actual_value = Map.get(parsed, field)
-                normalize_value(actual_value) == normalize_value(new_value)
-              end)
+        {:ok, parsed} = parse_agent_file(content)
 
-            if Enum.all?(verification_results) do
-              :ok
-            else
-              {:error, :validation_mismatch}
-            end
+        # Verify each expected change is present
+        verification_results =
+          Enum.map(expected_changes, fn {field, new_value} ->
+            actual_value = Map.get(parsed, field)
+            normalize_value(actual_value) == normalize_value(new_value)
+          end)
 
-          {:error, reason} ->
-            {:error, {:parse_failed, reason}}
+        if Enum.all?(verification_results) do
+          :ok
+        else
+          {:error, :validation_mismatch}
         end
 
       {:error, reason} ->

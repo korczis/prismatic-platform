@@ -270,18 +270,14 @@ defmodule AIAD.InjectionCoordinator do
   defp step_adaptation(selection, analysis, _opts, progress_fn) do
     progress_fn.(:adaptation, 0, %{stage: "Adapting components for target stack"})
 
-    case AdaptationEngine.adapt_components(selection, analysis) do
-      {:ok, adapted} ->
-        progress_fn.(:adaptation, 100, %{
-          references_removed: adapted.total_references_removed,
-          quality_score: adapted.average_quality_score
-        })
+    {:ok, adapted} = AdaptationEngine.adapt_components(selection, analysis)
 
-        {:ok, adapted}
+    progress_fn.(:adaptation, 100, %{
+      references_removed: adapted.total_references_removed,
+      quality_score: adapted.average_quality_score
+    })
 
-      {:error, reason} ->
-        {:error, {:adaptation, reason}}
-    end
+    {:ok, adapted}
   end
 
   # Step 5: Generation (15%)
@@ -357,21 +353,17 @@ defmodule AIAD.InjectionCoordinator do
   defp step_verification(target_path, _opts, false = _dry_run, progress_fn) do
     progress_fn.(:verification, 0, %{stage: "Verifying installation"})
 
-    case VerificationEngine.verify_installation(target_path) do
-      {:ok, verification_report} ->
-        progress_fn.(:verification, 100, %{
-          health_score: verification_report.health_score,
-          all_checks_passed: verification_report.all_checks_passed
-        })
+    {:ok, verification_report} = VerificationEngine.verify_installation(target_path)
 
-        if verification_report.all_checks_passed do
-          {:ok, verification_report}
-        else
-          {:error, {:verification, {:checks_failed, verification_report.failures}}}
-        end
+    progress_fn.(:verification, 100, %{
+      health_score: verification_report.health_score,
+      all_checks_passed: verification_report.all_checks_passed
+    })
 
-      {:error, reason} ->
-        {:error, {:verification, reason}}
+    if verification_report.all_checks_passed do
+      {:ok, verification_report}
+    else
+      {:error, {:verification, {:checks_failed, verification_report.failures}}}
     end
   end
 

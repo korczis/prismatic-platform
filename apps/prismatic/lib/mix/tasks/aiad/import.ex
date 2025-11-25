@@ -258,7 +258,7 @@ defmodule Mix.Tasks.Aiad.Import do
          }}
 
       {:error, reason} ->
-        {:error, "Failed to parse registry: #{reason}"}
+        {:error, "Failed to parse registry: #{inspect(reason)}"}
     end
   end
 
