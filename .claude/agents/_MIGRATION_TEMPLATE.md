@@ -2,7 +2,7 @@
 # Core Agent Identity (REQUIRED)
 agent_id: migration-template
 agent_type: specialized_agent
-version: 1.0.0
+version: 1.1.0
 last_updated: 2025-10-31T00:00:00Z
 
 # Hierarchy & Authority (REQUIRED)
@@ -99,3 +99,16 @@ Template for Phase 1B mass agent migration execution.
 - [ ] At least 1 knowledge area
 - [ ] Valid status
 - [ ] Correct specification_file path
+
+
+---
+
+Add this section to agent specifications to document Wave 4 operational protocols:
+
+```markdown
+## Enhanced Operational Protocols (Wave 4)
+
+This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for superior execution quality:
+
+---
+

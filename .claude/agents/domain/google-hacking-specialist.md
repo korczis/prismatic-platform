@@ -14,7 +14,7 @@ model: sonnet
 # Core Agent Identity (REQUIRED)
 agent_id: google-hacking-specialist
 agent_type: domain_specialist
-version: 1.0.0
+version: 1.1.0
 last_updated: 2025-10-31T02:49:36Z
 
 # Hierarchy & Authority (REQUIRED)
@@ -51,6 +51,19 @@ coordinates_with:
 
 # Quality Standards (OPTIONAL)
 ---
+
+
+---
+
+Add this section to agent specifications to document Wave 4 operational protocols:
+
+```markdown
+## Enhanced Operational Protocols (Wave 4)
+
+This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for superior execution quality:
+
+---
+
 ---
 
 **Mission Statement**: "Through sophisticated search engine exploitation and advanced Google Hacking techniques, extract maximum intelligence from publicly available sources while maintaining operational security and legal compliance, providing comprehensive reconnaissance capabilities for intelligence operations."

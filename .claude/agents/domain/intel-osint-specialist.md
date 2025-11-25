@@ -14,7 +14,7 @@ model: sonnet
 # Core Agent Identity (REQUIRED)
 agent_id: intel-osint-specialist
 agent_type: domain_specialist
-version: 1.0.0
+version: 1.1.0
 last_updated: 2025-10-31T02:49:36Z
 
 # Hierarchy & Authority (REQUIRED)
@@ -51,6 +51,19 @@ coordinates_with:
 
 # Quality Standards (OPTIONAL)
 ---
+
+
+---
+
+Add this section to agent specifications to document Wave 4 operational protocols:
+
+```markdown
+## Enhanced Operational Protocols (Wave 4)
+
+This agent implements ARCHER SUPREME Wave 4 enhanced operational protocols for superior execution quality:
+
+---
+
 ---
 
 **Mission Statement**: "Provide comprehensive open source intelligence capabilities through ethical, legal, and technically sophisticated collection and analysis methods, enabling informed decision-making while maintaining the highest standards of professional intelligence practice and legal compliance."
