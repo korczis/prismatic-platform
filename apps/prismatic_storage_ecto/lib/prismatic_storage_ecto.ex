@@ -445,7 +445,8 @@ defmodule PrismaticStorageEcto do
 
   defp check_write_read_operations(adapter) do
     test_key = "health_check_#{:erlang.system_time(:millisecond)}"
-    test_value = %{check: :health, value: 42}
+    # Use only string/integer values to avoid atom serialization issues
+    test_value = %{check: "health", value: 42}
 
     try do
       case put(adapter, test_key, test_value, timeout: 5_000) do
@@ -455,6 +456,7 @@ defmodule PrismaticStorageEcto do
               delete(adapter, test_key, timeout: 5_000)
 
               # Check if the retrieved value matches what we stored
+              # Map keys will be atoms due to Jason.decode with keys: :atoms!
               if retrieved_value == test_value do
                 :ok
               else

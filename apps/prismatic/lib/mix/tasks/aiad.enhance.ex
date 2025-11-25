@@ -249,7 +249,7 @@ defmodule Mix.Tasks.Aiad.Enhance do
   # Determine which enhancements to apply based on agent type
   defp determine_enhancements(agent_metadata, _template) do
     # All agents get Enhanced Operational Protocols
-    enhancements = [:operational_protocols]
+    _enhancements = [:operational_protocols]
 
     # Determine other enhancements based on agent type
     enhancements =
@@ -280,7 +280,7 @@ defmodule Mix.Tasks.Aiad.Enhance do
   end
 
   # Conditionally validate enhanced content
-  defp maybe_validate(content, %{skip_validation: true}) do
+  defp maybe_validate(_content, %{skip_validation: true}) do
     {:ok, %{skipped: true}}
   end
 

@@ -87,7 +87,7 @@ defmodule Prismatic.Societies.InteractionLayer do
 
     # Get society members for targeted delivery
     case get_society_members(society_id) do
-      {:ok, member_ids} when length(member_ids) > 0 ->
+      {:ok, [_ | _] = member_ids} ->
         # Multicast to all society members (parallel direct sends)
         DirectChannel.multicast(
           from_agent_id,

@@ -475,7 +475,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
 
   @spec generate_risk_assessment(PatternExtractor.investigation_type(), String.t(), map()) ::
           {:ok, map()} | {:error, term()}
-  defp generate_risk_assessment(_investigation_type, _identifier, _patterns) do
+  defp generate_risk_assessment(_investigation_type, identifier, _patterns) do
     # InvestigationPredictor.calculate_risk_score/3 is undefined - use stub value
     risk_score = 0.5
 

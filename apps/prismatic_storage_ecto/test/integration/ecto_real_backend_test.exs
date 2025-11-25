@@ -18,7 +18,23 @@ defmodule PrismaticStorageEcto.Integration.RealBackendTest do
 
   use ExUnit.Case, async: false  # Real backends require sequential execution
 
+  # Check if required dependencies are available at compile time
+  @testcontainers_available Code.ensure_loaded?(Testcontainers.PostgresContainer)
+  @exmachina_available Code.ensure_loaded?(ExMachina)
+  @dependencies_available @testcontainers_available and @exmachina_available
+
+  # Module tags - must be set BEFORE contract test import
+  @moduletag :integration
+  @moduletag :real_backend
+  @moduletag timeout: 60_000  # Real backends may be slower
+
+  # Skip all tests in this module if dependencies not available
+  if not @dependencies_available do
+    @moduletag :skip
+  end
+
   # Import contract test framework for trait validation
+  # This MUST come after @moduletag definitions
   use PrismaticStorageCore.ContractTest,
     adapter_module: PrismaticStorageEcto,
     traits: [
@@ -32,36 +48,44 @@ defmodule PrismaticStorageEcto.Integration.RealBackendTest do
   alias PrismaticStorage.Test.{RealBackends, StorageFactory}
   alias PrismaticStorageEcto
 
-  @moduletag :integration
-  @moduletag :real_backend
-  @moduletag timeout: 60_000  # Real backends may be slower
-
   # Module-level setup for PostgreSQL container
   setup_all do
-    {:ok, connection_params} = RealBackends.setup_postgres()
+    # Skip setup if dependencies not available
+    if not @dependencies_available do
+      :ok
+    else
+      {:ok, connection_params} = RealBackends.setup_postgres()
 
-    # Create test repository
-    {:ok, repo} = start_test_repo(connection_params)
+      # Create test repository
+      {:ok, repo} = start_test_repo(connection_params)
 
-    # Create storage table
-    create_storage_table(repo)
+      # Create storage table
+      create_storage_table(repo)
 
-    on_exit(fn ->
-      if Process.alive?(repo), do: GenServer.stop(repo)
-      RealBackends.cleanup_all()
-    end)
+      on_exit(fn ->
+        if Process.alive?(repo), do: GenServer.stop(repo)
+        RealBackends.cleanup_all()
+      end)
 
-    {:ok, repo: repo, connection_params: connection_params}
+      {:ok, repo: repo, connection_params: connection_params}
+    end
   end
 
   # Test-level setup for adapter
-  setup %{repo: repo} do
-    # Clean table before each test
-    Ecto.Adapters.SQL.query!(repo, "TRUNCATE TABLE prismatic_storage", [])
+  setup context do
+    # Skip setup if dependencies not available or repo not present
+    if not @dependencies_available or not Map.has_key?(context, :repo) do
+      :ok
+    else
+      repo = context.repo
 
-    adapter = PrismaticStorageEcto.new(repo: repo)
+      # Clean table before each test
+      Ecto.Adapters.SQL.query!(repo, "TRUNCATE TABLE prismatic_storage", [])
 
-    {:ok, adapter: adapter}
+      adapter = PrismaticStorageEcto.new(repo: repo)
+
+      {:ok, adapter: adapter}
+    end
   end
 
   # ============================================================================

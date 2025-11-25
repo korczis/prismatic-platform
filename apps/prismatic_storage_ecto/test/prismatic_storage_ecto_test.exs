@@ -8,7 +8,7 @@ defmodule PrismaticStorageEctoTest do
     TestHelpers.setup_sandbox(nil)
     TestHelpers.clean_test_table()
     adapter = PrismaticStorageEcto.new(repo: TestRepo)
-    {:ok, adapter: adapter}
+    {:ok, adapter: adapter, repo: TestRepo}
   end
 
   describe "adapter creation" do
@@ -245,7 +245,7 @@ defmodule PrismaticStorageEctoTest do
     end
 
     test "metrics are updated on operations", %{adapter: adapter} do
-      initial_metrics = PrismaticStorageEcto.get_metrics(adapter)
+      _initial_metrics = PrismaticStorageEcto.get_metrics(adapter)
 
       :ok = PrismaticStorageEcto.put(adapter, "key", %{value: "test"})
 
