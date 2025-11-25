@@ -897,6 +897,96 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
           </div>
         </div>
       <% end %>
+
+      <!-- AI Chat Panel (conditional rendering) -->
+      <%= if @ai_chat_open do %>
+        <div class="fixed bottom-4 right-4 z-50">
+          <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden w-96 h-96">
+            <!-- Chat Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-4 flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-bold text-white">AI Asistent</h3>
+                <p class="text-blue-100 text-sm">Prismatic Investigation Assistant</p>
+              </div>
+              <button
+                phx-click="toggle_ai_chat"
+                class="text-white hover:text-gray-200 transition-colors"
+                title="Close AI Chat"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="flex-1 p-4 h-64 overflow-y-auto bg-gray-50 dark:bg-gray-900">
+              <%= if Enum.empty?(@ai_messages) do %>
+                <div class="text-center text-gray-500 dark:text-gray-400 mt-8">
+                  <svg class="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-3.582 8-8 8a8.013 8.013 0 01-7-4L3 20l4-4a8.014 8.014 0 01-4-7c0-4.418 3.582-8 8-8s8 3.582 8 8z"></path>
+                  </svg>
+                  <p class="text-sm">Start a conversation...</p>
+                </div>
+              <% else %>
+                <%= for message <- @ai_messages do %>
+                  <div class={["mb-4", if(message.role == :user, do: "text-right", else: "text-left")]}>
+                    <div class={[
+                      "inline-block px-4 py-2 rounded-lg max-w-xs",
+                      if(message.role == :user,
+                        do: "bg-blue-600 text-white",
+                        else: "bg-white dark:bg-gray-800 text-gray-800 dark:text-white border border-gray-200 dark:border-gray-600")
+                    ]}>
+                      <p class="text-sm"><%= message.content %></p>
+                      <p class="text-xs opacity-70 mt-1">
+                        <%= if message.timestamp, do: Calendar.strftime(message.timestamp, "%H:%M"), else: "" %>
+                      </p>
+                    </div>
+                  </div>
+                <% end %>
+              <% end %>
+
+              <!-- Processing Indicator -->
+              <%= if @ai_processing do %>
+                <div class="text-left mb-4">
+                  <div class="inline-block px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700">
+                    <div class="flex items-center">
+                      <div class="animate-pulse flex space-x-1">
+                        <div class="w-2 h-2 bg-gray-500 rounded-full"></div>
+                        <div class="w-2 h-2 bg-gray-500 rounded-full"></div>
+                        <div class="w-2 h-2 bg-gray-500 rounded-full"></div>
+                      </div>
+                      <span class="ml-2 text-xs text-gray-600 dark:text-gray-300">Typing...</span>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+              <form phx-submit="send_ai_message" class="flex">
+                <input
+                  type="text"
+                  name="message"
+                  placeholder="Ask me anything..."
+                  class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-l-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+                  autocomplete="off"
+                />
+                <button
+                  type="submit"
+                  disabled={@ai_processing}
+                  class="px-4 py-2 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed focus:ring-2 focus:ring-blue-500"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      <% end %>
     </div>
     """
   end
