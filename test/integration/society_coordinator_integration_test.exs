@@ -341,7 +341,7 @@ defmodule PrismaticWeb.SocietyCoordinatorIntegrationTest do
         society_id: society.id,
         workflow_id: workflow.id,
         status: "running",
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       # 3. Create and execute tasks
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.SocietyCoordinatorIntegrationTest do
       # 4. Complete execution
       {:ok, _} = SocietyExecution.update_society_execution(execution, %{
         status: "completed",
-        completed_at: DateTime.utc_now(),
+        completed_at: DateTime.truncate(DateTime.utc_now(), :second),
         result: %{
           total_tasks: task_count,
           success_rate: 1.0,

@@ -324,7 +324,7 @@ defmodule PrismaticCrawlerCore.CrawlStrategyTest do
 
     test "zero depth limit prevents crawling" do
       urls = ["https://example.com"]
-      assert {:ok, state} = CrawlStrategy.breadth_first_crawl(urls, depth_limit: 0)
+      assert {:ok, _state} = CrawlStrategy.breadth_first_crawl(urls, depth_limit: 0)
       # Implementation should handle depth_limit: 0 gracefully
     end
 

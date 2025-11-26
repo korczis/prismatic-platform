@@ -17,7 +17,7 @@ defmodule CompileScan do
         result = %{
           compile_warnings: count,
           warnings: warnings,
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
           status: "success"
         }
 
@@ -30,7 +30,7 @@ defmodule CompileScan do
         result = %{
           compile_warnings: 0,
           errors: errors,
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
           status: "failed",
           exit_code: exit_code
         }

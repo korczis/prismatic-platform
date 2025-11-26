@@ -542,7 +542,7 @@ defmodule Prismatic.Mendel.MCP.RegistryTest do
     end
 
     test "last_seen timestamp updates on registration", %{registry: _registry} do
-      before_register = DateTime.utc_now()
+      before_register = DateTime.truncate(DateTime.utc_now(), :second)
 
       Registry.register_tool("timestamped_tool", %{
         name: "timestamped_tool",

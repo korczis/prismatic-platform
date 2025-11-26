@@ -417,7 +417,7 @@ defmodule PrismaticPlatform.OsintMvpE2ETest do
         url: "http://test-#{i}.example.com",
         content: "Test content for artifact #{i} with entities like John Doe and Example Corp.",
         status: :success,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         metadata: %{
           content_type: "text/html",
           size_bytes: 1024 * i

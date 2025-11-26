@@ -354,7 +354,7 @@ defmodule MycelialIntelligenceQualityTest do
           id: "with-metadata",
           nodes: [%{id: "n1", type: :test}],
           edges: [],
-          metadata: %{created_at: DateTime.utc_now()}
+          metadata: %{created_at: DateTime.truncate(DateTime.utc_now(), :second)}
         }
       ]
 
@@ -475,7 +475,7 @@ defmodule MycelialIntelligenceQualityTest do
       ],
       edges: [],
       metadata: %{
-        created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        created_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
         complexity: :simple,
         tags: ["test", "metadata"],
         version: "1.0.0"

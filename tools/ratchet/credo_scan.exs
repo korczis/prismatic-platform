@@ -21,7 +21,7 @@ defmodule CredoScan do
           %{
             credo_issues: 0,
             issues: [],
-            timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
             status: "failed",
             exit_code: exit_code,
             error: "Failed to run credo: #{output}"
@@ -46,7 +46,7 @@ defmodule CredoScan do
           credo_issues: length(issues),
           issues: categorized_issues,
           categories: count_by_category(categorized_issues),
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
           status: status
         }
 
@@ -57,7 +57,7 @@ defmodule CredoScan do
         result = %{
           credo_issues: 0,
           issues: [],
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
           status: "no_json_output",
           raw_output: output
         }
@@ -88,7 +88,7 @@ defmodule CredoScan do
     result = %{
       credo_issues: issue_count,
       issues: [],
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
       status: "#{status}_fallback_count",
       note: "Used fallback counting method"
     }

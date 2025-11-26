@@ -142,20 +142,17 @@ defmodule PrismaticCrawlerCoreASTHelper do
         false
     end
 
-    case assert_extraction_pattern(code, fn ast ->
-           find_extraction_patterns(ast, pattern_fn) |> length() > 0
-         end) do
-      ast ->
-        found_functions = find_extraction_patterns(ast, pattern_fn)
+    ast =
+      assert_extraction_pattern(code, fn ast ->
+        find_extraction_patterns(ast, pattern_fn) |> length() > 0
+      end)
 
-        assert length(found_functions) > 0,
-               "Selector function #{expected_function_name}/#{expected_arity || "?"} not found in AST"
+    found_functions = find_extraction_patterns(ast, pattern_fn)
 
-        found_functions
+    assert length(found_functions) > 0,
+           "Selector function #{expected_function_name}/#{expected_arity || "?"} not found in AST"
 
-      error ->
-        error
-    end
+    found_functions
   end
 
   @doc """
@@ -353,7 +350,7 @@ defmodule PrismaticCrawlerCoreASTHelper do
 
   Generates dynamic parsing rules based on sample HTML structure.
   """
-  def generate_extraction_rules(html_content, field_mappings) do
+  def generate_extraction_rules(_html_content, field_mappings) do
     rules =
       Enum.map(field_mappings, fn {field_name, css_selector} ->
         """

@@ -91,7 +91,7 @@ defmodule MycelialIntelligenceIntegrationTest do
       edges: edges,
       metadata: %{
         complexity: complexity,
-        created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        created_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
         test: true
       }
     }

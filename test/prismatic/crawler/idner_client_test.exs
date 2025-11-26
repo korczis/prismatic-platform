@@ -73,7 +73,7 @@ defmodule Prismatic.Crawler.IdnerClientTest do
   describe "fetch_articles_since/1" do
     test "fetches articles since given timestamp" do
       # Fetch articles from last 7 days
-      since = DateTime.add(DateTime.utc_now(), -7 * 24 * 3600, :second)
+      since = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -7 * 24 * 3600, :second)
 
       result = IdnerClient.fetch_articles_since(since)
 
@@ -100,7 +100,7 @@ defmodule Prismatic.Crawler.IdnerClientTest do
       # In real scenario, this would test network failures
 
       # Valid DateTime always succeeds structurally
-      since = DateTime.utc_now()
+      since = DateTime.truncate(DateTime.utc_now(), :second)
       result = IdnerClient.fetch_articles_since(since)
 
       assert {:ok, _articles} = result or {:error, _reason} = result
@@ -116,7 +116,7 @@ defmodule Prismatic.Crawler.IdnerClientTest do
         nil
       )
 
-      since = DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+      since = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -24 * 3600, :second)
       IdnerClient.fetch_articles_since(since)
 
       receive do
@@ -206,7 +206,7 @@ defmodule Prismatic.Crawler.IdnerClientTest do
       # Verify rate limiting is present (checks for Process.sleep calls)
       # This is a structural test - actual timing would be integration test
 
-      since = DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+      since = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -24 * 3600, :second)
 
       start_time = System.monotonic_time(:millisecond)
       {:ok, _articles} = IdnerClient.fetch_articles_since(since)
@@ -226,7 +226,7 @@ defmodule Prismatic.Crawler.IdnerClientTest do
     test "handles network timeout gracefully" do
       # Network errors should return error tuple, not raise
       # Test with very recent timestamp (likely few/no articles)
-      since = DateTime.utc_now()
+      since = DateTime.truncate(DateTime.utc_now(), :second)
 
       result = IdnerClient.fetch_articles_since(since)
 

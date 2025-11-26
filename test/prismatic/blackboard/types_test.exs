@@ -118,7 +118,7 @@ defmodule Prismatic.Blackboard.TypesTest do
         activation_id: "act-001",
         frames_before: [],
         frames_after: [],
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         duration_ms: 100,
         checksum: "abc123"
       }

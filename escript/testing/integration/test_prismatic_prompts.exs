@@ -24,7 +24,7 @@ try do
 
   alias Prismatic.Prompts.Core.Types.Prompt
 
-  now = DateTime.utc_now()
+  now = DateTime.truncate(DateTime.utc_now(), :second)
 
   test_prompt = %Prompt{
     id: "test-welcome-prompt",
