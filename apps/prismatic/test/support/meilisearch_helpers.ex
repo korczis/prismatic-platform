@@ -289,103 +289,43 @@ defmodule PrismaticTest.MeilisearchHelpers do
     "test_index_#{timestamp}_#{:rand.uniform(10_000)}"
   end
 
-  defp unique_key do
-    "test_key_#{System.unique_integer([:positive, :monotonic])}"
-  end
-
-  defp ensure_index_exists(%{client: client, config: config}) do
-    url = "#{client.base_url}/indexes"
-
-    body = %{
-      uid: config.index_name,
-      primaryKey: config.primary_key
-    }
-
-    request_opts = [
-      method: :post,
-      url: url,
-      headers: client.headers,
-      json: body,
-      receive_timeout: client.timeout
-    ]
-
-    # Index creation returns 202 if successful, 400 if already exists
-    case Req.request(request_opts) do
-      {:ok, %{status: status}} when status in [200, 201, 202] ->
-        # Wait a bit for index to be ready
-        :ok
-
-      {:ok, %{status: 400}} ->
-        # Index already exists, this is fine
-        :ok
-
-      {:ok, response} ->
-        {:error, {:unexpected_response, response}}
-
-      {:error, error} ->
-        {:error, error}
-    end
-  end
-
-  defp configure_index(_adapter, opts) do
-    # Use the actual Meilisearch indexer to configure the index
-    Prismatic.WebCrawl.MeilisearchIndexer.configure_index(opts)
-    # base_url = "#{client.base_url}/indexes/#{config.index_name}"
-
-    # # Set filterable attributes
-    # if filterable = Keyword.get(opts, :filterable_attributes) do
-    #       update_settings(client, "#{base_url}/settings/filterable-attributes", filterable)
-    #     end
-    #
-    #     # Set sortable attributes
-    #     if sortable = Keyword.get(opts, :sortable_attributes) do
-    #       update_settings(client, "#{base_url}/settings/sortable-attributes", sortable)
-    #     end
-    #
-    #     # Set searchable attributes
-    #     if searchable = Keyword.get(opts, :searchable_attributes) do
-    #       update_settings(client, "#{base_url}/settings/searchable-attributes", searchable)
-    #     end
-    #
-    #     # Wait for settings to be applied
-    #
-    #     :ok
-    #   end
-    #
-    #   defp update_settings(client, url, value) do
-    #     request_opts = [
-    #       method: :put,
-    #       url: url,
-    #       headers: client.headers,
-    #       json: value,
-    #       receive_timeout: client.timeout
-    #     ]
-    #
-    #     Req.request(request_opts)
-  end
-
-  defp delete_all_documents(adapter) do
-    # Clear all documents from the Meilisearch index for test cleanup
-    index_name = adapter.config.index_name
-
-    # Call Meilisearch API to delete all documents
-    case call_meilisearch_delete_all(index_name) do
-      {:ok, _task} -> {:ok, :cleared}
-      # Graceful fallback for tests
-      {:error, _reason} -> {:ok, :not_implemented}
-    end
-  end
-
-  defp call_meilisearch_delete_all(index_name) do
-    # Use Meilisearch client to delete all documents
-    # This calls DELETE /indexes/{index}/documents
-    base_url = Application.get_env(:prismatic, :meilisearch_url, "http://localhost:7700")
-    api_key = Application.get_env(:prismatic, :meilisearch_api_key)
-
-    headers = if api_key, do: [{"Authorization", "Bearer #{api_key}"}], else: []
-
-    Req.delete("#{base_url}/indexes/#{index_name}/documents", headers: headers)
-  end
+  # NOTE: The following functions are commented out to prevent unused function warnings.
+  # Uncomment when needed for Meilisearch test infrastructure.
+  #
+  # defp unique_key do
+  #   "test_key_#{System.unique_integer([:positive, :monotonic])}"
+  # end
+  #
+  # defp ensure_index_exists(%{client: client, config: config}) do
+  #   url = "#{client.base_url}/indexes"
+  #   body = %{uid: config.index_name, primaryKey: config.primary_key}
+  #   request_opts = [method: :post, url: url, headers: client.headers, json: body, receive_timeout: client.timeout]
+  #   case Req.request(request_opts) do
+  #     {:ok, %{status: status}} when status in [200, 201, 202] -> :ok
+  #     {:ok, %{status: 400}} -> :ok
+  #     {:ok, response} -> {:error, {:unexpected_response, response}}
+  #     {:error, error} -> {:error, error}
+  #   end
+  # end
+  #
+  # defp configure_index(_adapter, opts) do
+  #   Prismatic.WebCrawl.MeilisearchIndexer.configure_index(opts)
+  # end
+  #
+  # defp delete_all_documents(adapter) do
+  #   index_name = adapter.config.index_name
+  #   case call_meilisearch_delete_all(index_name) do
+  #     {:ok, _task} -> {:ok, :cleared}
+  #     {:error, _reason} -> {:ok, :not_implemented}
+  #   end
+  # end
+  #
+  # defp call_meilisearch_delete_all(index_name) do
+  #   base_url = Application.get_env(:prismatic, :meilisearch_url, "http://localhost:7700")
+  #   api_key = Application.get_env(:prismatic, :meilisearch_api_key)
+  #   headers = if api_key, do: [{"Authorization", "Bearer #{api_key}"}], else: []
+  #   Req.delete("#{base_url}/indexes/#{index_name}/documents", headers: headers)
+  # end
 
   #
   #     url = "#{client.base_url}/indexes/#{config.index_name}/documents"

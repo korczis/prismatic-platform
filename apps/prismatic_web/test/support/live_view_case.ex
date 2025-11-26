@@ -44,7 +44,7 @@ defmodule PrismaticWeb.LiveViewCase do
   use ExUnit.CaseTemplate
 
   import ExUnit.Assertions
-  import Phoenix.LiveViewTest
+  # Phoenix.LiveViewTest is imported in the `using` block below
 
   using do
     quote do

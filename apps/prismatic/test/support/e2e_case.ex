@@ -102,7 +102,7 @@ defmodule Prismatic.E2ECase do
 
     attrs = Map.merge(default_attrs, attrs)
 
-    case Investigations.create_case(attrs) do
+    case Prismatic.Investigations.create_case(attrs) do
       {:ok, case} ->
         case
 
@@ -122,18 +122,10 @@ defmodule Prismatic.E2ECase do
       :pending
 
   """
-  def create_test_run(case, attrs \\ %{}) do
-    default_attrs = %{
-      agents_used: ["test-agent-1", "test-agent-2"],
-      metadata: %{
-        test_mode: true,
-        test_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-    }
-
-    attrs = Map.merge(default_attrs, attrs)
-
-    case Investigations.start_epistemic_run(case, attrs) do
+  def create_test_run(test_case, _attrs \\ %{}) do
+    # Note: start_epistemic_run/1 only takes the case record
+    # Additional attrs would need to be handled separately
+    case Prismatic.Investigations.start_epistemic_run(test_case) do
       {:ok, run} ->
         run
 
@@ -171,7 +163,7 @@ defmodule Prismatic.E2ECase do
 
     attrs = Map.merge(default_attrs, attrs)
 
-    case Investigations.create_ir_result(attrs) do
+    case Prismatic.Investigations.create_ir_result(attrs) do
       {:ok, result} ->
         result
 
