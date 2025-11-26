@@ -68,12 +68,15 @@ config :quality_gates, :sleep_whitelist, [
   ~r{^apps/.*/test/.*_test\.exs$}
 ]
 
-# TODO(PLAT-6846): format requirements - enforces proper ticket references and priority levels [priority:low]
-# Format: # TODO(TICKET-123): Description [priority:level, category]
-# TODO(PLAT-4817): regex pattern for validation [priority:critical]
-# Pattern: \(+-\d+\):.+\[priority:(low|medium|high|critical)/
+# TODO format requirements - enforces proper ticket references and priority levels
+# Required format: # TODO(TICKET-123): Description [priority:level]
+# Valid priorities: low, medium, high, critical
+config :quality_gates, :todo_format,
+  pattern: ~r/# TODO\([A-Z]+-\d+\):.+\[priority:(low|medium|high|critical)\]/,
+  required_ticket: true,
+  required_priority: true
 
-# TODO(PLAT-11414): limits - maximum allowed TODOs per file and platform-wide [priority:low]
+# TODO limits - maximum allowed TODOs per file and platform-wide
 config :quality_gates, :todo_limits,
   per_file: 5,
   platform_wide: 50

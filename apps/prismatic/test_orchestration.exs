@@ -29,7 +29,7 @@ IO.puts("2. Creating session...")
 session = %Session{
   id: "test-session-1",
   status: :new,
-  started_at: DateTime.utc_now(),
+  started_at: DateTime.truncate(DateTime.utc_now(), :second),
   metadata: %{operation: "test", target: "example.com"}
 }
 
