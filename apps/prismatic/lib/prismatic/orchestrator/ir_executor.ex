@@ -237,8 +237,24 @@ defmodule Prismatic.Orchestrator.IRExecutor do
   end
 
   defp process_ir_result(ir_result, execution_time_ms) when is_map(ir_result) do
+    # Ensure the result is JSON-encodable by converting to string representation
+    # for complex nested structures that might contain tuples or non-encodable types
+    serialized_result =
+      try do
+        # Try to convert to JSON and back to ensure it's encodable
+        Jason.encode!(ir_result) |> Jason.decode!()
+      rescue
+        Protocol.UndefinedError ->
+          # If Jason encoding fails, convert to a simpler representation
+          # This handles cases where IR result contains non-encodable data (like tuples)
+          %{
+            summary: inspect(ir_result, limit: 500, pretty: true),
+            serialization_note: "Original result contained non-JSON encodable data"
+          }
+      end
+
     # Add execution metadata to IR result
-    Map.merge(ir_result, %{
+    Map.merge(serialized_result, %{
       execution_metadata: %{
         execution_time_ms: execution_time_ms,
         executed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
@@ -250,8 +266,9 @@ defmodule Prismatic.Orchestrator.IRExecutor do
 
   defp process_ir_result(ir_result, execution_time_ms) do
     # Wrap non-map results in standard structure
+    # Convert to string representation for non-map types
     %{
-      raw_result: ir_result,
+      raw_result: inspect(ir_result, limit: 500, pretty: true),
       execution_metadata: %{
         execution_time_ms: execution_time_ms,
         executed_at: DateTime.utc_now() |> DateTime.to_iso8601(),

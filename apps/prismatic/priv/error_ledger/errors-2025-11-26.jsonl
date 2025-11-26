@@ -1,0 +1,134 @@
+{"id":"evt_8fe5485d8cca093b","message":"Test error message","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.018822Z","component":"TestModule"}
+{"id":"evt_4445e71c2db9ca3b","message":"Test error message","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.023468Z","component":"TestModule"}
+{"id":"evt_be9448fd41c00cc3","message":"Event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.026910Z","component":"TestModule"}
+{"id":"evt_50f9a31ae561dcef","message":"Event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.027347Z","component":"TestModule"}
+{"id":"evt_cc5526feefcd4abb","message":"Event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.027426Z","component":"TestModule"}
+{"id":"evt_4620e893cc62de88","message":"Event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.027521Z","component":"TestModule"}
+{"id":"evt_bcc7e15e4f53a99d","message":"Event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.027243Z","component":"TestModule"}
+{"id":"evt_ef0b37af4e3fe48e","message":"Test error message","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.028677Z","component":"TestModule"}
+{"id":"evt_28cad5105aa94515","message":"Event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.029326Z","component":"TestModule"}
+{"id":"evt_5cbb95e89980b4c5","message":"Event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.029328Z","component":"TestModule"}
+{"id":"evt_162f82c1f1c39ffc","message":"Event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.029329Z","component":"TestModule"}
+{"id":"evt_ac365692723ecff6","message":"Event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.029330Z","component":"TestModule"}
+{"id":"evt_bc13005315c535ae","message":"Event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.029330Z","component":"TestModule"}
+{"id":"evt_20e3b4b45bf2649f","message":"Event 6","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.029331Z","component":"TestModule"}
+{"id":"evt_53203b0b4bc3df18","message":"Event 7","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.029333Z","component":"TestModule"}
+{"id":"evt_e44f6f50930f7556","message":"Event 8","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.029333Z","component":"TestModule"}
+{"id":"evt_1d66a53774ce5423","message":"Event 9","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.029334Z","component":"TestModule"}
+{"id":"evt_d6eeb915423e0522","message":"Event 10","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.029334Z","component":"TestModule"}
+{"id":"evt_aad2d8627fb196f0","message":"Test error message","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.031756Z","component":"TestModule"}
+{"id":"evt_7331e572adaac8e7","message":"Concurrent event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034270Z","component":"TestModule"}
+{"id":"evt_9e41615569622c5b","message":"Concurrent event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034417Z","component":"TestModule"}
+{"id":"evt_258c93c489fa73e9","message":"Concurrent event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034422Z","component":"TestModule"}
+{"id":"evt_a8c445bf085df9b6","message":"Concurrent event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034425Z","component":"TestModule"}
+{"id":"evt_692a4574cd73eec6","message":"Concurrent event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034427Z","component":"TestModule"}
+{"id":"evt_8b52ca2b3555ecaf","message":"Concurrent event 6","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034430Z","component":"TestModule"}
+{"id":"evt_3df946ca5085e8fd","message":"Concurrent event 7","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034435Z","component":"TestModule"}
+{"id":"evt_f6085f024a50a366","message":"Concurrent event 8","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034449Z","component":"TestModule"}
+{"id":"evt_3f248b8d7e10b818","message":"Concurrent event 9","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034453Z","component":"TestModule"}
+{"id":"evt_b9ebe50a8dd42825","message":"Concurrent event 10","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034456Z","component":"TestModule"}
+{"id":"evt_a43f0a9aee9a7f94","message":"Concurrent event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034279Z","component":"TestModule"}
+{"id":"evt_51b8579d30380ae9","message":"Concurrent event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034464Z","component":"TestModule"}
+{"id":"evt_577308880e15d5a5","message":"Concurrent event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034467Z","component":"TestModule"}
+{"id":"evt_0b21d5511409336c","message":"Concurrent event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034470Z","component":"TestModule"}
+{"id":"evt_0d9408fcb0ea2588","message":"Concurrent event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034472Z","component":"TestModule"}
+{"id":"evt_d75d816bdc78f9a9","message":"Concurrent event 6","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034474Z","component":"TestModule"}
+{"id":"evt_51e41885ab70dfdf","message":"Concurrent event 7","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034479Z","component":"TestModule"}
+{"id":"evt_79e722ab32bd7b29","message":"Concurrent event 8","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034493Z","component":"TestModule"}
+{"id":"evt_758e483ff6bf2d27","message":"Concurrent event 9","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034497Z","component":"TestModule"}
+{"id":"evt_f0cb11146d886d5d","message":"Concurrent event 10","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034500Z","component":"TestModule"}
+{"id":"evt_d35fe69d791bb696","message":"Concurrent event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034290Z","component":"TestModule"}
+{"id":"evt_bacb5c207cc2a3d8","message":"Concurrent event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034506Z","component":"TestModule"}
+{"id":"evt_f005ea6e091e684e","message":"Concurrent event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034509Z","component":"TestModule"}
+{"id":"evt_50d9a5164505d2f1","message":"Concurrent event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034511Z","component":"TestModule"}
+{"id":"evt_ec0663af3469a241","message":"Concurrent event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034514Z","component":"TestModule"}
+{"id":"evt_5cd52f4cae6cc75d","message":"Concurrent event 6","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034516Z","component":"TestModule"}
+{"id":"evt_c2f9e99520a0cf26","message":"Concurrent event 7","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034520Z","component":"TestModule"}
+{"id":"evt_4d0eb574a90475d8","message":"Concurrent event 8","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034524Z","component":"TestModule"}
+{"id":"evt_4c176c95a9937227","message":"Concurrent event 9","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034527Z","component":"TestModule"}
+{"id":"evt_00560ece6e29ba97","message":"Concurrent event 10","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034529Z","component":"TestModule"}
+{"id":"evt_ae155ea2df0ef3ed","message":"Concurrent event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034324Z","component":"TestModule"}
+{"id":"evt_0d3b90c58e393ca4","message":"Concurrent event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034658Z","component":"TestModule"}
+{"id":"evt_b8b32c33ff08b2c8","message":"Concurrent event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034665Z","component":"TestModule"}
+{"id":"evt_4aae5f72e84491ec","message":"Concurrent event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034668Z","component":"TestModule"}
+{"id":"evt_f43bc08794d206e1","message":"Concurrent event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034670Z","component":"TestModule"}
+{"id":"evt_c7a57361895192c3","message":"Concurrent event 6","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034673Z","component":"TestModule"}
+{"id":"evt_8c644e8070ab996f","message":"Concurrent event 7","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034679Z","component":"TestModule"}
+{"id":"evt_3384a8a1f935d723","message":"Concurrent event 8","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034687Z","component":"TestModule"}
+{"id":"evt_cd7056fdddfc1f21","message":"Concurrent event 9","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034691Z","component":"TestModule"}
+{"id":"evt_73d7db3b4fa137bc","message":"Concurrent event 10","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034693Z","component":"TestModule"}
+{"id":"evt_d559d2aecc15ea6b","message":"Concurrent event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034335Z","component":"TestModule"}
+{"id":"evt_b1fd0bfab07e07be","message":"Concurrent event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034713Z","component":"TestModule"}
+{"id":"evt_85b5a01c51340f4d","message":"Concurrent event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034717Z","component":"TestModule"}
+{"id":"evt_f983795f50b13c27","message":"Concurrent event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034720Z","component":"TestModule"}
+{"id":"evt_f0698ef8f36b2be8","message":"Concurrent event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034722Z","component":"TestModule"}
+{"id":"evt_28cc9bd64c189641","message":"Concurrent event 6","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034724Z","component":"TestModule"}
+{"id":"evt_d5f663f40508cd1d","message":"Concurrent event 7","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034729Z","component":"TestModule"}
+{"id":"evt_82e9a7397e0e182f","message":"Concurrent event 8","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034740Z","component":"TestModule"}
+{"id":"evt_1f765ea3f313a388","message":"Concurrent event 9","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034744Z","component":"TestModule"}
+{"id":"evt_690d638ddeb4cc4c","message":"Concurrent event 10","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034746Z","component":"TestModule"}
+{"id":"evt_b3528665b1bc3e29","message":"Concurrent event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034314Z","component":"TestModule"}
+{"id":"evt_6d3d18a0cfbf37b2","message":"Concurrent event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034678Z","component":"TestModule"}
+{"id":"evt_351493aa0a2997bc","message":"Concurrent event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034684Z","component":"TestModule"}
+{"id":"evt_86a42b7395da52be","message":"Concurrent event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034686Z","component":"TestModule"}
+{"id":"evt_5ca3c54c87dcce76","message":"Concurrent event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034689Z","component":"TestModule"}
+{"id":"evt_716f9e329614280e","message":"Concurrent event 6","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034691Z","component":"TestModule"}
+{"id":"evt_7aec935631d1de8a","message":"Concurrent event 7","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034697Z","component":"TestModule"}
+{"id":"evt_2e28e67949e697de","message":"Concurrent event 8","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034725Z","component":"TestModule"}
+{"id":"evt_d33d99d7b3a8b955","message":"Concurrent event 9","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034728Z","component":"TestModule"}
+{"id":"evt_d190418da18f7979","message":"Concurrent event 10","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034730Z","component":"TestModule"}
+{"id":"evt_f0289a1036f8914a","message":"Concurrent event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034301Z","component":"TestModule"}
+{"id":"evt_3d32c3d41b78848d","message":"Concurrent event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034707Z","component":"TestModule"}
+{"id":"evt_d9bbe7af5e87c319","message":"Concurrent event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034711Z","component":"TestModule"}
+{"id":"evt_544c936ef8296612","message":"Concurrent event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034713Z","component":"TestModule"}
+{"id":"evt_bc23ac1d0ed6d869","message":"Concurrent event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034715Z","component":"TestModule"}
+{"id":"evt_c52873196eba4444","message":"Concurrent event 6","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034717Z","component":"TestModule"}
+{"id":"evt_b03b1ae14dfae57c","message":"Concurrent event 7","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034722Z","component":"TestModule"}
+{"id":"evt_53cfe8f6b762ea02","message":"Concurrent event 8","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034736Z","component":"TestModule"}
+{"id":"evt_00963f95c48413e9","message":"Concurrent event 9","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034739Z","component":"TestModule"}
+{"id":"evt_2dffa0d9c0b75367","message":"Concurrent event 10","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034741Z","component":"TestModule"}
+{"id":"evt_feb70784eba38f0b","message":"Concurrent event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034347Z","component":"TestModule"}
+{"id":"evt_9e11160569e9aac0","message":"Concurrent event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035477Z","component":"TestModule"}
+{"id":"evt_232490a5cad89a17","message":"Concurrent event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035481Z","component":"TestModule"}
+{"id":"evt_e8801f4f9e1e035c","message":"Concurrent event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035483Z","component":"TestModule"}
+{"id":"evt_74f20e6dc1ccd03b","message":"Concurrent event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035486Z","component":"TestModule"}
+{"id":"evt_b48d9fbaf27c7ddf","message":"Concurrent event 6","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035488Z","component":"TestModule"}
+{"id":"evt_1292a6ad648fe60a","message":"Concurrent event 7","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035493Z","component":"TestModule"}
+{"id":"evt_5da9042eba4e7a59","message":"Concurrent event 8","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035502Z","component":"TestModule"}
+{"id":"evt_e659b809e95ecd54","message":"Concurrent event 9","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035505Z","component":"TestModule"}
+{"id":"evt_fed29d81ec4b4b5f","message":"Concurrent event 10","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035507Z","component":"TestModule"}
+{"id":"evt_3584d88ed45c4416","message":"Concurrent event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034370Z","component":"TestModule"}
+{"id":"evt_a693c9e340320ad5","message":"Concurrent event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035430Z","component":"TestModule"}
+{"id":"evt_d8609d651e8494a5","message":"Concurrent event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035436Z","component":"TestModule"}
+{"id":"evt_668c593adfdfe147","message":"Concurrent event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035439Z","component":"TestModule"}
+{"id":"evt_ae036a7e823cfdcc","message":"Concurrent event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035441Z","component":"TestModule"}
+{"id":"evt_0c3239e9de3b1863","message":"Concurrent event 6","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035443Z","component":"TestModule"}
+{"id":"evt_42331c95b185b3ee","message":"Concurrent event 7","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035449Z","component":"TestModule"}
+{"id":"evt_282db60531a74c3b","message":"Concurrent event 8","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035462Z","component":"TestModule"}
+{"id":"evt_a199a8c2c862b72e","message":"Concurrent event 9","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035466Z","component":"TestModule"}
+{"id":"evt_df4936aa730c550f","message":"Concurrent event 10","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035468Z","component":"TestModule"}
+{"id":"evt_d093eae7548cda81","message":"Concurrent event 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.034358Z","component":"TestModule"}
+{"id":"evt_fc1b0a6d1aafbe61","message":"Concurrent event 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035470Z","component":"TestModule"}
+{"id":"evt_cdaef8dfbc0ca79a","message":"Concurrent event 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035475Z","component":"TestModule"}
+{"id":"evt_b903d649adad0bca","message":"Concurrent event 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035477Z","component":"TestModule"}
+{"id":"evt_eb2be27364febbf3","message":"Concurrent event 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035479Z","component":"TestModule"}
+{"id":"evt_64c7d34a2696426d","message":"Concurrent event 6","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035482Z","component":"TestModule"}
+{"id":"evt_a60b161b55236bd1","message":"Concurrent event 7","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035505Z","component":"TestModule"}
+{"id":"evt_bd69967396f4ebe1","message":"Concurrent event 8","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035522Z","component":"TestModule"}
+{"id":"evt_e715550e7a5a3e12","message":"Concurrent event 9","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035527Z","component":"TestModule"}
+{"id":"evt_ac8efc2ba5048a52","message":"Concurrent event 10","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.035530Z","component":"TestModule"}
+{"id":"evt_dca05b7eb0df582a","message":"Test error message","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.037806Z","component":"TestModule"}
+{"id":"evt_3041ad0947a8568e","message":"First event","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.039397Z","component":"TestModule"}
+{"id":"evt_a96c06ae455af47b","message":"Second event","node":"nonode@nohost","level":"error","ts":"2025-11-26T00:34:54.040133Z","component":"TestModule"}
+{"id":"evt_29538d7a25de369d","message":"Test message","node":"nonode@nohost","level":"error","ts":"2025-11-26T10:30:00Z"}
+{"id":"evt_45f897b6efe5b266","message":"Test message","node":"nonode@nohost","level":"error","ts":"2025-11-26T10:30:00Z"}
+{"id":"evt_8653dacaa374cc8a","message":"Test message","node":"nonode@nohost","level":"error","ts":"2025-11-26T10:30:00Z"}
+{"id":"evt_b7c959c52896b22a","message":"Test message","node":"nonode@nohost","level":"error","metadata":{"weird_key":{"nested":{"deep":"value"}}},"ts":"2025-11-26T10:30:00Z"}
+{"function":"test_function","id":"evt_575ede0d4293b924","line":42,"message":"Test error message","node":"nonode@nohost","level":"error","session_id":"session_test_123","ts":"2025-11-26T10:30:00Z","component":"Prismatic.TestModule"}
+{"id":"evt_4696e8144e840874","message":"Error 1","node":"nonode@nohost","level":"error","ts":"2025-11-26T10:30:01Z"}
+{"id":"evt_144dea7cc22f1086","message":"Error 2","node":"nonode@nohost","level":"error","ts":"2025-11-26T10:30:02Z"}
+{"id":"evt_b0e0e308fbd550ef","message":"Error 3","node":"nonode@nohost","level":"error","ts":"2025-11-26T10:30:03Z"}
+{"id":"evt_ec6ae4b1a8d2a93d","message":"Error 4","node":"nonode@nohost","level":"error","ts":"2025-11-26T10:30:04Z"}
+{"id":"evt_5a810b42e343fda5","message":"Error 5","node":"nonode@nohost","level":"error","ts":"2025-11-26T10:30:05Z"}
+{"function":"process","id":"evt_9134d50bc54bcf3d","line":42,"message":"Roundtrip test","node":"nonode@nohost","level":"error","metadata":{"custom_field":"custom_value"},"session_id":"session_roundtrip","ts":"2025-11-26T10:30:00Z","component":"Prismatic.TestModule","job_id":"job_123","artifact_id":"artifact_456"}
+{"id":"evt_770f9c739cc27812","message":"Error message","node":"nonode@nohost","level":"error","ts":"2025-11-26T10:30:00Z"}

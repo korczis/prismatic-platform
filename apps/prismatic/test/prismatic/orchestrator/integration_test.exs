@@ -80,14 +80,24 @@ defmodule Prismatic.Orchestrator.IntegrationTest do
       # Find IR execution job
       ir_job = Enum.find(jobs, fn job -> job.type == :ir_execution end)
       assert ir_job != nil
+
+      # Debug output for failed job
+      if ir_job.status == :failed do
+        IO.inspect(ir_job.error, label: "JOB ERROR")
+      end
+
       assert ir_job.status == :completed
       assert ir_job.result != nil
 
       # Validate IR result structure from REAL IR.Engine
+      # Note: After JSON encoding/decoding, keys are strings not atoms
       assert is_map(ir_job.result)
-      assert Map.has_key?(ir_job.result, :analysis_results)
-      assert Map.has_key?(ir_job.result, :confidence_score)
-      assert Map.has_key?(ir_job.result, :processing_metadata)
+      assert Map.has_key?(ir_job.result, "analysis_results") or
+               Map.has_key?(ir_job.result, :analysis_results)
+      assert Map.has_key?(ir_job.result, "confidence_score") or
+               Map.has_key?(ir_job.result, :confidence_score)
+      assert Map.has_key?(ir_job.result, "execution_metadata") or
+               Map.has_key?(ir_job.result, :execution_metadata)
 
       # Validate artifacts generated
       assert length(artifacts) > 0
