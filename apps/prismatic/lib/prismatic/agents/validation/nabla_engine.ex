@@ -323,7 +323,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
       uncertainty_count: 0,
       bayesian_update_count: 0,
       meta_analysis_count: 0,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       performance_stats: initialize_performance_stats()
     }
 
@@ -448,7 +448,8 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
 
   @impl true
   def handle_call(:get_stats, _from, state) do
-    uptime_seconds = DateTime.diff(DateTime.utc_now(), state.started_at)
+    uptime_seconds =
+      DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), state.started_at)
 
     stats = %{
       computation_count: state.computation_count,
@@ -522,7 +523,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
         meta_confidence: meta_confidence,
         network_complexity: network.node_count,
         posterior_distribution: posterior,
-        computed_at: DateTime.utc_now()
+        computed_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, result}
@@ -559,7 +560,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
       overall_confidence: overall_confidence,
       individual_scores: confidence_scores,
       historical_data_points: length(historical_data),
-      computed_at: DateTime.utc_now()
+      computed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, result}
@@ -602,7 +603,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
       overall_confidence: overall_confidence,
       individual_scores: confidence_scores,
       fuzzy_rules_applied: length(fuzzy_rules),
-      computed_at: DateTime.utc_now()
+      computed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, result}
@@ -639,7 +640,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
       method: :dempster_shafer,
       overall_confidence: overall_confidence,
       individual_scores: confidence_scores,
-      computed_at: DateTime.utc_now()
+      computed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, result}
@@ -673,7 +674,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
       method: :information_theoretic,
       overall_confidence: overall_confidence,
       individual_scores: confidence_scores,
-      computed_at: DateTime.utc_now()
+      computed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, result}
@@ -767,7 +768,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
       propagation_method: propagation_method,
       confidence_intervals: intervals,
       samples_used: samples,
-      computed_at: DateTime.utc_now()
+      computed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, result}
@@ -823,7 +824,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
         update_method: update_method,
         evidence_weight: evidence_weight,
         temporal_factor: temporal_factor,
-        updated_at: DateTime.utc_now()
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, result}
@@ -890,7 +891,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
         brier_score: brier_score,
         data_points: length(confidence_scores),
         analysis_types: analysis_types,
-        computed_at: DateTime.utc_now()
+        computed_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
     {:ok, final_result}
@@ -935,7 +936,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
       conflicts_detected: length(conflicts),
       conflicts_resolved: conflicts,
       source_contributions: calculate_source_contributions(resolved_sources, source_weights),
-      computed_at: DateTime.utc_now()
+      computed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, result}
@@ -1144,8 +1145,8 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
 
   defp assess_temporal_freshness(finding) do
     # Simplified temporal freshness assessment
-    created_at = Map.get(finding, :created_at, DateTime.utc_now())
-    age_hours = DateTime.diff(DateTime.utc_now(), created_at, :hour)
+    created_at = Map.get(finding, :created_at, DateTime.truncate(DateTime.utc_now(), :second))
+    age_hours = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), created_at, :hour)
 
     cond do
       age_hours < 1 -> 1.0

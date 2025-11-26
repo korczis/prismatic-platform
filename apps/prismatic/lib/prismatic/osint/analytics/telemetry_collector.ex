@@ -156,7 +156,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
     {:ok,
      %{
        attached: true,
-       start_time: DateTime.utc_now()
+       start_time: DateTime.truncate(DateTime.utc_now(), :second)
      }}
   end
 
@@ -239,7 +239,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           session_id: metadata.session_id,
           investigation_type: metadata.investigation_type,
           duration_ms: measurements.duration_ms,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       [:prismatic, :osint, :core, :investigation, :completed] ->
@@ -249,7 +249,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           investigation_type: metadata.investigation_type,
           duration_ms: measurements.duration_ms,
           signal_count: Map.get(measurements, :signal_count, 0),
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       [:prismatic, :osint, :core, :investigation, :failed] ->
@@ -259,7 +259,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           investigation_type: metadata.investigation_type,
           duration_ms: measurements.duration_ms,
           error: metadata.error,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       [:prismatic, :osint, :core, :detection, :completed] ->
@@ -268,7 +268,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           session_id: metadata.session_id,
           duration_ms: measurements.duration_ms,
           signal_count: measurements.signal_count,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       [:prismatic, :osint, :core, :reasoning, :completed] ->
@@ -276,7 +276,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           event: :reasoning_completed,
           session_id: metadata.session_id,
           duration_ms: measurements.duration_ms,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       _ ->
@@ -292,7 +292,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           session_id: metadata.session_id,
           duration_ms: measurements.duration_ms,
           signal_count: measurements.signal_count,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       [:prismatic, :osint, :signal_processor, :blackboard_ingestion, :completed] ->
@@ -301,7 +301,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           session_id: metadata.session_id,
           duration_ms: measurements.duration_ms,
           signal_count: measurements.signal_count,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       [:prismatic, :osint, :signal_processor, :batch_processing, :completed] ->
@@ -311,7 +311,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           duration_ms: measurements.duration_ms,
           signal_count: measurements.signal_count,
           throughput: measurements.throughput,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       _ ->
@@ -326,7 +326,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           event: :investigation_started,
           session_id: metadata.session_id,
           investigation_type: metadata.investigation_type,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       [:prismatic, :session_context, :mycelial_coordinator, :investigation, :progress] ->
@@ -335,7 +335,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           session_id: metadata.session_id,
           progress_percentage: measurements.progress_percentage,
           phase: metadata.phase,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       [:prismatic, :session_context, :mycelial_coordinator, :investigation, :completed] ->
@@ -343,7 +343,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           event: :investigation_completed,
           session_id: metadata.session_id,
           duration_ms: measurements.duration_ms,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       [:prismatic, :session_context, :mycelial_coordinator, :signals, :propagated] ->
@@ -351,7 +351,7 @@ defmodule Prismatic.OSINT.Analytics.TelemetryCollector do
           event: :signals_propagated,
           session_id: metadata.session_id,
           signal_count: Map.get(measurements, :count, Map.get(measurements, :signal_count, 1)),
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       _ ->

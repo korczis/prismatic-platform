@@ -133,7 +133,7 @@ defmodule PrismaticAgents.McpCoordinator do
         coordinations: 0,
         sync_operations: 0
       },
-      started_at: DateTime.utc_now()
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Register coordinator itself in MCP Blackboard (graceful failure)
@@ -162,8 +162,8 @@ defmodule PrismaticAgents.McpCoordinator do
       capabilities: capabilities,
       metadata: metadata,
       status: :active,
-      registered_at: DateTime.utc_now(),
-      last_heartbeat: DateTime.utc_now(),
+      registered_at: DateTime.truncate(DateTime.utc_now(), :second),
+      last_heartbeat: DateTime.truncate(DateTime.utc_now(), :second),
       metrics: %{
         tasks_completed: 0,
         total_duration_ms: 0,
@@ -224,7 +224,7 @@ defmodule PrismaticAgents.McpCoordinator do
       agents: agents,
       priority: priority,
       status: :initializing,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       mcp_tracking: mcp_tracking,
       results: %{},
       errors: []
@@ -276,7 +276,7 @@ defmodule PrismaticAgents.McpCoordinator do
   def handle_call({:sync_workflow_state, workflow_id, workflow_state}, _from, state) do
     workflow_data = Map.merge(workflow_state, %{
       workflow_id: workflow_id,
-      synchronized_at: DateTime.utc_now(),
+      synchronized_at: DateTime.truncate(DateTime.utc_now(), :second),
       coordinator_id: state.coordinator_id
     })
 
@@ -302,7 +302,7 @@ defmodule PrismaticAgents.McpCoordinator do
       active_coordinations: map_size(state.active_coordinations),
       metrics: state.metrics,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second),
+      uptime_seconds: DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), state.started_at, :second),
       mcp_blackboard_status: get_mcp_blackboard_health(),
       frames: %{
         agents: get_frame_count(@blackboard_agents_frame),
@@ -320,7 +320,7 @@ defmodule PrismaticAgents.McpCoordinator do
     if MapSet.member?(state.registered_agents, agent_id) do
       case update_agent_in_mcp(agent_id, %{
         metrics: metrics,
-        last_heartbeat: DateTime.utc_now()
+        last_heartbeat: DateTime.truncate(DateTime.utc_now(), :second)
       }) do
         :ok ->
           Logger.debug("Agent metrics updated in MCP: #{agent_id}")
@@ -348,7 +348,7 @@ defmodule PrismaticAgents.McpCoordinator do
       type: "mcp_coordinator",
       status: :active,
       capabilities: ["agent_registration", "task_coordination", "workflow_synchronization"],
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       registered_agents: 0,
       active_coordinations: 0
     }
@@ -399,8 +399,8 @@ defmodule PrismaticAgents.McpCoordinator do
 
   defp update_coordination_status(coordination_id, status, result \\ nil) do
     updates = case result do
-      nil -> %{status: status, updated_at: DateTime.utc_now()}
-      _ -> %{status: status, updated_at: DateTime.utc_now(), result: result}
+      nil -> %{status: status, updated_at: DateTime.truncate(DateTime.utc_now(), :second)}
+      _ -> %{status: status, updated_at: DateTime.truncate(DateTime.utc_now(), :second), result: result}
     end
 
     update_in_mcp_blackboard(@blackboard_coordination_frame, coordination_id, updates)
@@ -414,7 +414,7 @@ defmodule PrismaticAgents.McpCoordinator do
     # Update coordinator status in MCP
     coordinator_data = %{
       status: :active,
-      last_heartbeat: DateTime.utc_now(),
+      last_heartbeat: DateTime.truncate(DateTime.utc_now(), :second),
       registered_agents: MapSet.size(state.registered_agents),
       active_coordinations: map_size(state.active_coordinations),
       metrics: state.metrics

@@ -89,7 +89,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
         %{
           status: status,
           session_id: session_id,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         metadata
       )
@@ -130,7 +130,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
           progress_percent: progress_percent,
           current_phase: current_phase,
           session_id: session_id,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         metadata
       )
@@ -170,7 +170,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
           status: status,
           job_id: job_id,
           session_id: session_id,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         metadata
       )
@@ -212,8 +212,8 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
         %{
           status: final_status,
           session_id: session_id,
-          completed_at: DateTime.utc_now(),
-          timestamp: DateTime.utc_now()
+          completed_at: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         metadata
       )
@@ -252,7 +252,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
           type: error_type,
           error: error_details,
           session_id: session_id,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         metadata
       )
@@ -294,7 +294,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
         %{
           status: status,
           agent_id: agent_id,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         metadata
       )
@@ -326,8 +326,8 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
         %{
           artifact_id: artifact_id,
           session_id: session_id,
-          created_at: DateTime.utc_now(),
-          timestamp: DateTime.utc_now()
+          created_at: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         metadata
       )
@@ -446,7 +446,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
     metrics_data =
       Map.merge(
         %{
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           type: :workflow_metrics
         },
         metrics
@@ -488,7 +488,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
     broadcast_workflow_status(session_id, :running, %{
       progress_percent: 0,
       current_phase: :initialization,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       total_jobs: count_jobs(workflow_spec)
     })
   end
@@ -496,7 +496,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   @spec emit_workflow_phase_change(String.t(), atom(), integer()) :: :ok
   def emit_workflow_phase_change(session_id, new_phase, progress_percent) do
     broadcast_workflow_progress(session_id, progress_percent, new_phase, %{
-      phase_changed_at: DateTime.utc_now()
+      phase_changed_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 
@@ -504,7 +504,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
   def emit_job_started(session_id, job_id, agent_id) do
     broadcast_job_update(session_id, job_id, :running, %{
       agent_id: agent_id,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 
@@ -514,7 +514,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
       agent_id: agent_id,
       output: output,
       duration_ms: duration_ms,
-      completed_at: DateTime.utc_now()
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 
@@ -524,7 +524,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
       agent_id: agent_id,
       error_message: format_error(error),
       recovery_action: recovery_action,
-      failed_at: DateTime.utc_now()
+      failed_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
 
     broadcast_error(session_id, :job_failure, error, %{
@@ -541,7 +541,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
       final_status,
       Map.merge(summary, %{
         final_status: final_status,
-        completed_at: DateTime.utc_now()
+        completed_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
     )
 
@@ -563,7 +563,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
     })
 
     emit_agent_status_change(agent_id, :circuit_open, %{
-      circuit_opened_at: DateTime.utc_now()
+      circuit_opened_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 

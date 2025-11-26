@@ -86,7 +86,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
 
       iex> TicketTracker.complete("PLAT-101",
       ...>   verified_by: :quality_gates,
-      ...>   merged_at: DateTime.utc_now()
+      ...>   merged_at: DateTime.truncate(DateTime.utc_now(), :second)
       ...> )
       {:ok, %{ticket: "PLAT-101", status: :complete}}
   """
@@ -125,7 +125,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
     state = %{
       tickets: tickets,
       watchers: %{},
-      last_update: DateTime.utc_now()
+      last_update: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Logger.info("[TicketTracker] Initialized with #{map_size(tickets)} tickets")
@@ -263,7 +263,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
       priority: parse_priority(priority),
       est_hours: parse_hours(est_hours),
       actual_hours: parse_hours(actual_hours),
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -306,7 +306,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
     with {:ok, ticket} <- get_ticket(ticket_id, state),
          {:ok, updated_content} <- add_commit_to_ticket(ticket, commit_message) do
       write_ticket(ticket_id, updated_content)
-      {:ok, %{ticket | last_updated: DateTime.utc_now()}}
+      {:ok, %{ticket | last_updated: DateTime.truncate(DateTime.utc_now(), :second)}}
     end
   end
 
@@ -314,7 +314,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
     with {:ok, ticket} <- get_ticket(ticket_id, state),
          {:ok, updated_content} <- update_ticket_metrics(ticket, metrics) do
       write_ticket(ticket_id, updated_content)
-      {:ok, %{ticket | last_updated: DateTime.utc_now()}}
+      {:ok, %{ticket | last_updated: DateTime.truncate(DateTime.utc_now(), :second)}}
     end
   end
 
@@ -322,7 +322,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
     with {:ok, ticket} <- get_ticket(ticket_id, state),
          {:ok, updated_content} <- mark_ticket_complete(ticket, opts) do
       write_ticket(ticket_id, updated_content)
-      {:ok, %{ticket | status: :complete, last_updated: DateTime.utc_now()}}
+      {:ok, %{ticket | status: :complete, last_updated: DateTime.truncate(DateTime.utc_now(), :second)}}
     end
   end
 
@@ -399,7 +399,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   end
 
   defp add_to_changelog(content, commit_message) do
-    date = DateTime.utc_now() |> DateTime.to_date() |> Date.to_string()
+    date = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_date() |> Date.to_string()
     changelog_entry = "| #{date} | Commit: #{String.slice(commit_message, 0, 60)} | Claude |"
 
     String.replace(
@@ -410,7 +410,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   end
 
   defp add_metrics_to_changelog(content, metrics) do
-    date = DateTime.utc_now() |> DateTime.to_date() |> Date.to_string()
+    date = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_date() |> Date.to_string()
     metrics_str = inspect(metrics, limit: 50)
     changelog_entry = "| #{date} | Progress: #{metrics_str} | Claude |"
 
@@ -422,7 +422,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   end
 
   defp add_completion_to_changelog(content, opts) do
-    date = DateTime.utc_now() |> DateTime.to_date() |> Date.to_string()
+    date = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_date() |> Date.to_string()
     verified_by = Keyword.get(opts, :verified_by, "unknown")
     changelog_entry = "| #{date} | Completed (verified by: #{verified_by}) | Claude |"
 
@@ -469,7 +469,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   end
 
   defp update_timestamp(content) do
-    now = DateTime.utc_now() |> DateTime.to_date() |> Date.to_string()
+    now = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_date() |> Date.to_string()
 
     Regex.replace(
       ~r/\*\*Updated\*\*:\s*.+/,
@@ -485,7 +485,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
       ticket_id: ticket_id,
       event: event_type,
       data: data,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # NOTE: DirectChannel.broadcast/2 doesn't exist - only send/5 is available
@@ -509,7 +509,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   end
 
   defp reload_tickets(state) do
-    %{state | tickets: load_all_tickets(), last_update: DateTime.utc_now()}
+    %{state | tickets: load_all_tickets(), last_update: DateTime.truncate(DateTime.utc_now(), :second)}
   end
 
   defp run_health_check(tickets) do
@@ -526,7 +526,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
 
       issues =
         if ticket.status == :in_progress &&
-             DateTime.diff(DateTime.utc_now(), ticket.last_updated, :day) > 7 do
+             DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), ticket.last_updated, :day) > 7 do
           ["#{id}: In progress for >7 days without update" | issues]
         else
           issues

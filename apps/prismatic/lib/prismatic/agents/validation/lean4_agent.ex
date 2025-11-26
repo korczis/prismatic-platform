@@ -242,7 +242,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
       updated_custom_state = %{
         custom_state
         | verification_count: custom_state.verification_count + 1,
-          last_verification_at: DateTime.utc_now(),
+          last_verification_at: DateTime.truncate(DateTime.utc_now(), :second),
           performance_metrics: updated_metrics
       }
 
@@ -253,7 +253,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         proof_certificate: verification_result.proof_certificate,
         verification_time_ms: verification_result.verification_time_ms,
         domain: domain,
-        verified_at: DateTime.utc_now()
+        verified_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -304,7 +304,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         search_depth: synthesis_result.search_depth,
         synthesis_time_ms: synthesis_result.synthesis_time_ms,
         domain: domain,
-        synthesized_at: DateTime.utc_now()
+        synthesized_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -347,7 +347,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
           expected_type: Map.get(type_result, :expected_type),
           type_matches: Map.get(type_result, :type_matches, true),
           type_check_time_ms: type_check_time,
-          checked_at: DateTime.utc_now()
+          checked_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -391,7 +391,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         violations: validation_result.violations,
         confidence: validation_result.confidence,
         validation_time_ms: validation_time,
-        validated_at: DateTime.utc_now()
+        validated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Store compliance validation result
@@ -437,7 +437,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
             domain: domain,
             status: :loaded,
             theorem_count: theorem_count,
-            loaded_at: DateTime.utc_now()
+            loaded_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
 
           {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -467,7 +467,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
       updated_custom_state = %{
         custom_state
         | verification_count: custom_state.verification_count + 1,
-          last_verification_at: DateTime.utc_now()
+          last_verification_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       result = %{
@@ -479,7 +479,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         verified_assertions: verification_results.verified_count,
         failed_assertions: verification_results.failed_count,
         verification_details: verification_results.details,
-        verified_at: DateTime.utc_now()
+        verified_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -499,7 +499,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
     result = %{
       theorem_name: theorem_name,
       certificate: certificate,
-      generated_at: DateTime.utc_now()
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, result, state}
@@ -694,7 +694,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
       verification_status: verification_result.status,
       type_signature: verification_result.type_signature,
       proof_hash: generate_proof_hash(verification_result),
-      verification_timestamp: DateTime.utc_now(),
+      verification_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       agent_id: "lean4_validator",
       certificate_version: "1.0",
       lean4_version: get_lean4_version()
@@ -762,7 +762,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
           agent_type: "lean4_formal_verification",
           capabilities: @agent_capabilities,
           consciousness_level: consciousness_level,
-          registered_at: DateTime.utc_now()
+          registered_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
       }
@@ -784,7 +784,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         result: verification_result,
         # Lean 4 proofs are either valid or invalid
         confidence: 1.0,
-        validated_at: DateTime.utc_now()
+        validated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Logger.info("Stored Lean 4 verification result")
@@ -825,7 +825,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         confidence: verification_results.confidence,
         verified_count: verification_results.verified_count,
         failed_count: verification_results.failed_count,
-        verified_at: DateTime.utc_now()
+        verified_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Logger.info("Stored investigation verification for #{investigation_id}")
@@ -853,7 +853,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         },
         metadata: %{
           agent_type: "lean4_formal_verification",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       }
 
@@ -881,7 +881,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         },
         metadata: %{
           agent_type: "lean4_compliance_verification",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       }
 
@@ -910,7 +910,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         },
         metadata: %{
           agent_type: "lean4_investigation_verification",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       }
 

@@ -144,7 +144,7 @@ defmodule PVM do
         payload_type: Map.get(ir_result, :payload_type),
         ir_confidence: Map.get(ir_result, :confidence_score),
         context: session_context,
-        started_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
       }
     )
 
@@ -299,7 +299,7 @@ defmodule PVM do
        progress: 100.0,
        steps_completed: 5,
        steps_total: 5,
-       last_update: DateTime.utc_now()
+       last_update: DateTime.truncate(DateTime.utc_now(), :second)
      }}
   end
 
@@ -351,7 +351,7 @@ defmodule PVM do
       pvm_id: pvm_id,
       workflow_id: generate_workflow_id(workflow_definition),
       session_context: session_context,
-      execution_started_at: DateTime.utc_now(),
+      execution_started_at: DateTime.truncate(DateTime.utc_now(), :second),
       coordinator_pid: self(),
       step_results: %{},
       process_registry: %{},
@@ -552,7 +552,7 @@ defmodule PVM do
               step_name: step_name,
               step_type: step_type,
               execution_time_ms: execution_time,
-              executed_at: DateTime.utc_now()
+              executed_at: DateTime.truncate(DateTime.utc_now(), :second)
             })
 
           Logger.debug("PVM: Step #{step_name} completed in #{execution_time}ms")
@@ -823,7 +823,7 @@ defmodule PVM do
       metadata_artifacts: %{
         total_steps: workflow_result.steps_completed,
         execution_path: workflow_result.execution_path,
-        aggregation_timestamp: DateTime.utc_now()
+        aggregation_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     }
 
@@ -846,7 +846,7 @@ defmodule PVM do
   defp add_execution_metadata(result, execution_time_ms, execution_context) do
     metadata = %{
       execution_time_ms: execution_time_ms,
-      executed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      executed_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
       processor: "PVM",
       version: "1.0.0",
       memory_used_mb: estimate_memory_usage(result),
@@ -1158,9 +1158,9 @@ defmodule PVM do
       %{
         ir_id: Map.get(ir_result, :ir_id),
         session_id: Map.get(session_context, :session_id),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       },
-      DateTime.utc_now()
+      DateTime.truncate(DateTime.utc_now(), :second)
     )
   end
 
@@ -1170,15 +1170,15 @@ defmodule PVM do
       %{
         name: workflow_definition.name,
         steps: Enum.map(workflow_definition.steps, & &1.name),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       },
-      DateTime.utc_now()
+      DateTime.truncate(DateTime.utc_now(), :second)
     )
   end
 
   defp calculate_execution_duration(execution_context) do
     started_at = Map.get(execution_context, :execution_started_at)
-    DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
+    DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), started_at, :millisecond)
   end
 
   defp compute_final_state(step_results) do
@@ -1220,7 +1220,7 @@ defmodule PVM do
   defp enhance_metadata(_ir_result, sources) do
     %{
       enhancement_sources: sources,
-      enhancement_timestamp: DateTime.utc_now(),
+      enhancement_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       enhancement_quality: :high
     }
   end
@@ -1457,7 +1457,7 @@ defmodule PVM do
 
     Enum.with_index(execution_path)
     |> Enum.map(fn {step, index} ->
-      %{step: step, sync_point: index, timestamp: DateTime.utc_now()}
+      %{step: step, sync_point: index, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
     end)
   end
 
@@ -1478,7 +1478,8 @@ defmodule PVM do
             source_step: step_name,
             artifact_type: :step_result,
             data: result,
-            timestamp: Map.get(result, :executed_at, DateTime.utc_now())
+            timestamp:
+              Map.get(result, :executed_at, DateTime.truncate(DateTime.utc_now(), :second))
           }
         ]
       end)
@@ -1487,7 +1488,7 @@ defmodule PVM do
       %{
         artifact_type: :execution_metadata,
         data: %{step_count: map_size(step_results)},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     ]
 
@@ -1499,7 +1500,7 @@ defmodule PVM do
       %{
         artifact_type: :coordination_summary,
         data: coordination_results,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     ]
   end

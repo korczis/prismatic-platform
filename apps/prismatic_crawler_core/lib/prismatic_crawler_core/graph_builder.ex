@@ -61,18 +61,17 @@ defmodule PrismaticCrawlerCore.GraphBuilder do
   - `{:error, reason}` if graph construction fails
 
   ## Example
-      iex> GraphBuilder.build_osint_graph(artifacts,
-      ...>   confidence_threshold: 0.7
-      ...> )
-      {:ok, %{
-        entities: %{
-          "person_123" => %{type: :person, attributes: %{name: "John Doe"}},
-          "company_456" => %{type: :company, attributes: %{name: "Acme Corp"}}
-        },
-        relationships: [
-          %{from_id: "person_123", to_id: "company_456", type: :works_at}
-        ]
-      }}
+      iex> artifacts = [
+      ...>   %{type: :text, content: "John Doe works at Acme Corp", url: "http://example.com"},
+      ...>   %{type: :html, content: "<p>Contact: john@acme.com</p>", url: "http://example.com/contact"}
+      ...> ]
+      iex> {:ok, graph} = GraphBuilder.build_osint_graph(artifacts, confidence_threshold: 0.7)
+      iex> is_map(graph)
+      true
+      iex> Map.has_key?(graph, :entities)
+      true
+      iex> Map.has_key?(graph, :relationships)
+      true
   """
   @spec build_osint_graph([map()], keyword()) :: {:ok, graph()} | {:error, term()}
   def build_osint_graph(artifacts, opts \\ []) when is_list(artifacts) do

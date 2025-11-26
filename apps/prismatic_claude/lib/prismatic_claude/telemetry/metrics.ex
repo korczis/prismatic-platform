@@ -76,7 +76,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
   """
   @spec record_violation(atom(), String.t()) :: :ok
   def record_violation(channel, reason) when is_atom(channel) and is_binary(reason) do
-    GenServer.cast(__MODULE__, {:violation, channel, reason, DateTime.utc_now()})
+    GenServer.cast(__MODULE__, {:violation, channel, reason, DateTime.truncate(DateTime.utc_now(), :second)})
   end
 
   @doc """
@@ -90,7 +90,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
   @spec record_storage_op(atom(), String.t(), float()) :: :ok
   def record_storage_op(operation, scope, latency_ms)
       when is_atom(operation) and is_binary(scope) and is_number(latency_ms) do
-    GenServer.cast(__MODULE__, {:storage_op, operation, scope, latency_ms, DateTime.utc_now()})
+    GenServer.cast(__MODULE__, {:storage_op, operation, scope, latency_ms, DateTime.truncate(DateTime.utc_now(), :second)})
   end
 
   @doc """
@@ -107,7 +107,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
       when is_binary(run_id) and is_binary(cohort) and is_number(primary_metric) do
     GenServer.cast(
       __MODULE__,
-      {:ab_result, run_id, cohort, primary_metric, metadata, DateTime.utc_now()}
+      {:ab_result, run_id, cohort, primary_metric, metadata, DateTime.truncate(DateTime.utc_now(), :second)}
     )
   end
 
@@ -187,7 +187,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
       violations: [],
       storage_ops: [],
       ab_results: [],
-      started_at: DateTime.utc_now()
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Schedule periodic cleanup of stale metrics (every 5 minutes)
@@ -285,7 +285,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
         storage_performance: calculate_storage_performance(state.storage_ops),
         ab_statistics: calculate_ab_statistics(state.ab_results)
       },
-      exported_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
     }
 
     case Jason.encode(export_data, pretty: true) do
@@ -304,7 +304,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
       violations: [],
       storage_ops: [],
       ab_results: [],
-      started_at: DateTime.utc_now()
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Logger.info("Telemetry.Metrics: Metrics reset")
@@ -321,7 +321,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
   end
 
   defp calculate_violation_trend(violations) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     one_hour_ago = DateTime.add(now, -3600, :second)
 
     recent_violations =
@@ -344,7 +344,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
 
   defp calculate_storage_performance(storage_ops) do
     # Calculate time window
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     window_start = DateTime.add(now, -@window_size_seconds, :second)
 
     recent_ops =
@@ -448,7 +448,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
     """
     # Telemetry Metrics Report
 
-    Generated: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    Generated: #{DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()}
     Collection started: #{state.started_at |> DateTime.to_iso8601()}
 
     ## Guardrails Violations
@@ -542,7 +542,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
 
   @impl true
   def handle_info(:cleanup_stale_metrics, state) do
-    cutoff = DateTime.add(DateTime.utc_now(), -@window_size_seconds * 60, :second)
+    cutoff = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -@window_size_seconds * 60, :second)
 
     cleaned_state = %{
       state

@@ -202,8 +202,8 @@ defmodule Prismatic.Modalities do
         dtype: parse_dtype(attrs[:dtype] || attrs["dtype"] || :scalar),
         domain_spec: attrs[:domain_spec] || attrs["domain_spec"] || %{},
         metadata: attrs[:metadata] || attrs["metadata"] || %{},
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Emit telemetry
@@ -374,7 +374,7 @@ defmodule Prismatic.Modalities do
               modality_id: modality_def.id,
               value: value,
               metadata: meta,
-              updated_at: DateTime.utc_now()
+              updated_at: DateTime.truncate(DateTime.utc_now(), :second)
             }
 
             # Create audit event
@@ -387,7 +387,7 @@ defmodule Prismatic.Modalities do
               new_value: value,
               cause: meta[:reason] || "manual_update",
               actor: meta[:actor] || "system",
-              inserted_at: DateTime.utc_now()
+              inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
             }
 
             # Emit telemetry
@@ -500,7 +500,7 @@ defmodule Prismatic.Modalities do
         new_value: 0.7,
         cause: "task_assignment",
         actor: "system",
-        inserted_at: DateTime.add(DateTime.utc_now(), -3600, :second)
+        inserted_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600, :second)
       },
       %ModalityEvent{
         id: Ecto.UUID.generate(),
@@ -511,7 +511,7 @@ defmodule Prismatic.Modalities do
         new_value: 0.8,
         cause: "performance_boost",
         actor: "coordinator",
-        inserted_at: DateTime.add(DateTime.utc_now(), -1800, :second)
+        inserted_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second)
       }
     ]
 
@@ -587,7 +587,7 @@ defmodule Prismatic.Modalities do
       bin_size: bin_size,
       time_bins: time_bins,
       heatmap_data: heatmap_data,
-      generated_at: DateTime.utc_now()
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -700,7 +700,12 @@ defmodule Prismatic.Modalities do
   defp calculate_modality_volatility(entity_type, entity_id, timeframe) do
     # Calculate volatility as standard deviation of modality values over timeframe
     try do
-      cutoff_time = DateTime.add(DateTime.utc_now(), -duration_to_seconds(timeframe), :second)
+      cutoff_time =
+        DateTime.add(
+          DateTime.truncate(DateTime.utc_now(), :second),
+          -duration_to_seconds(timeframe),
+          :second
+        )
 
       # Query modality events for this entity
       events =
@@ -763,7 +768,7 @@ defmodule Prismatic.Modalities do
         :undefined ->
           # Engine not started or ETS table doesn't exist
           # Return default (30 minutes ago)
-          DateTime.add(DateTime.utc_now(), -1800, :second)
+          DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second)
 
         _table_ref ->
           # Lookup modalities for the entity
@@ -782,7 +787,7 @@ defmodule Prismatic.Modalities do
               case timestamps do
                 [] ->
                   # No timestamps found, return default
-                  DateTime.add(DateTime.utc_now(), -1800, :second)
+                  DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second)
 
                 timestamps ->
                   # Return the most recent timestamp
@@ -791,20 +796,25 @@ defmodule Prismatic.Modalities do
 
             [] ->
               # Entity not found in ETS, return default
-              DateTime.add(DateTime.utc_now(), -1800, :second)
+              DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second)
           end
       end
     rescue
       _error ->
         # Fallback on any error
-        DateTime.add(DateTime.utc_now(), -1800, :second)
+        DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second)
     end
   end
 
   defp calculate_change_frequency(entity_type, entity_id, timeframe) do
     # Calculate how many modality changes occurred per hour
     try do
-      cutoff_time = DateTime.add(DateTime.utc_now(), -duration_to_seconds(timeframe), :second)
+      cutoff_time =
+        DateTime.add(
+          DateTime.truncate(DateTime.utc_now(), :second),
+          -duration_to_seconds(timeframe),
+          :second
+        )
 
       # Count modality events for this entity in timeframe
       event_count =
@@ -851,7 +861,7 @@ defmodule Prismatic.Modalities do
   end
 
   defp generate_time_bins(timeframe, bin_size) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     start_time = DateTime.add(now, -duration_to_seconds(timeframe), :second)
     bin_duration = duration_to_seconds(bin_size)
 
@@ -869,7 +879,7 @@ defmodule Prismatic.Modalities do
       else
         # Get time range
         start_time = List.first(time_bins)
-        end_time = DateTime.utc_now()
+        end_time = DateTime.truncate(DateTime.utc_now(), :second)
 
         # Query all events in the time range for this entity and modality
         events =

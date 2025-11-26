@@ -328,12 +328,16 @@ defmodule Prismatic.Orchestrator.IRExecutor do
   @doc false
   @spec process_ir_result(map(), non_neg_integer()) :: map()
   defp process_ir_result(ir_result, execution_time_ms) when is_map(ir_result) do
+    # Recursively clean the IR result to ensure it's JSON-encodable
+    # by removing tuples and other non-encodable types
+    cleaned_result = deeply_clean_for_json(ir_result)
+
     # Ensure the result is JSON-encodable by converting to string representation
     # for complex nested structures that might contain tuples or non-encodable types
     serialized_result =
       try do
         # Try to convert to JSON and back to ensure it's encodable
-        Jason.encode!(ir_result) |> Jason.decode!()
+        Jason.encode!(cleaned_result) |> Jason.decode!()
       rescue
         # Catch all JSON encoding errors (Protocol.UndefinedError, Jason.EncodeError, etc.)
         _error ->
@@ -359,7 +363,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
 
   @doc false
   @spec process_ir_result(term(), non_neg_integer()) :: map()
-  defp process_ir_result(ir_result, execution_time_ms) do
+  defp process_ir_result(ir_result, execution_time_ms) when not is_map(ir_result) do
     # Wrap non-map results in standard structure
     # Convert to string representation for non-map types
     %{
@@ -371,6 +375,53 @@ defmodule Prismatic.Orchestrator.IRExecutor do
         version: "1.0.0"
       }
     }
+  end
+
+  @doc false
+  @spec deeply_clean_for_json(term()) :: term()
+  defp deeply_clean_for_json(data) when is_map(data) do
+    data
+    |> Enum.map(fn {k, v} -> {k, deeply_clean_for_json(v)} end)
+    |> Enum.into(%{})
+  end
+
+  defp deeply_clean_for_json(data) when is_list(data) do
+    Enum.map(data, &deeply_clean_for_json/1)
+  end
+
+  defp deeply_clean_for_json({:ok, value}) do
+    # Convert {:ok, value} tuples to just the value
+    deeply_clean_for_json(value)
+  end
+
+  defp deeply_clean_for_json({:error, reason}) do
+    # Convert {:error, reason} tuples to map representation
+    %{"error" => inspect(reason)}
+  end
+
+  defp deeply_clean_for_json(tuple) when is_tuple(tuple) do
+    # Convert other tuples to string representation
+    inspect(tuple)
+  end
+
+  defp deeply_clean_for_json(pid) when is_pid(pid) do
+    # Convert PIDs to string representation
+    inspect(pid)
+  end
+
+  defp deeply_clean_for_json(ref) when is_reference(ref) do
+    # Convert references to string representation
+    inspect(ref)
+  end
+
+  defp deeply_clean_for_json(fun) when is_function(fun) do
+    # Convert functions to string representation
+    inspect(fun)
+  end
+
+  defp deeply_clean_for_json(data) do
+    # Return atoms, strings, numbers, booleans as-is
+    data
   end
 
   @doc false

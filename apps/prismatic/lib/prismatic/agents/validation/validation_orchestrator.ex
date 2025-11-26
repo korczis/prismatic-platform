@@ -315,7 +315,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
       updated_custom_state = %{
         custom_state
         | orchestration_count: custom_state.orchestration_count + 1,
-          last_orchestration_at: DateTime.utc_now(),
+          last_orchestration_at: DateTime.truncate(DateTime.utc_now(), :second),
           performance_metrics: updated_metrics,
           active_sessions: Map.delete(custom_state.active_sessions, session.id)
       }
@@ -331,7 +331,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
         agent_results: aggregated_result.agent_results,
         execution_time_ms: orchestration_time,
         findings_validated: length(findings),
-        orchestrated_at: DateTime.utc_now()
+        orchestrated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -376,7 +376,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
           completed_validations: session_status.completed_validations,
           failed_validations: session_status.failed_validations,
           estimated_completion: estimate_completion_time(session_status),
-          retrieved_at: DateTime.utc_now()
+          retrieved_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         {:ok, result, state}
@@ -405,7 +405,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
         session_id: session_id,
         status: :cancelled,
         reason: reason,
-        cancelled_at: DateTime.utc_now()
+        cancelled_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -434,7 +434,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
         retried_agents: failed_agent_types,
         retry_results: retry_results,
         updated_aggregation: updated_aggregation,
-        retried_at: DateTime.utc_now()
+        retried_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, result, state}
@@ -482,7 +482,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
         conflict_resolution: aggregated_result.conflict_resolution,
         agent_contributions: aggregated_result.agent_contributions,
         aggregation_time_ms: aggregation_time,
-        aggregated_at: DateTime.utc_now()
+        aggregated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -532,7 +532,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
         workflow_name: workflow_name,
         status: :updated,
         validation_steps: length(validated_workflow.steps),
-        updated_at: DateTime.utc_now()
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -940,7 +940,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
         agent_results: agent_results,
         failed_validations: failed_validations,
         aggregation_method: aggregation_method,
-        aggregated_at: DateTime.utc_now()
+        aggregated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, aggregated_result}
@@ -1347,7 +1347,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
           agent_type: "validation_orchestrator",
           capabilities: @agent_capabilities,
           consciousness_level: consciousness_level,
-          registered_at: DateTime.utc_now()
+          registered_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
       }
@@ -1496,11 +1496,12 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
       ],
       failed_validations: [],
       # 1 hour ago
-      created_at: DateTime.utc_now() |> DateTime.add(-3600, :second),
-      updated_at: DateTime.utc_now(),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.add(-3600, :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second),
       progress_percentage: 33.0,
       # 2 hours from now
-      estimated_completion: DateTime.utc_now() |> DateTime.add(7200, :second)
+      estimated_completion:
+        DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.add(7200, :second)
     }
 
     {:ok, session_status}
@@ -1539,7 +1540,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
   defp estimate_completion_time(session_status) do
     # Calculate estimated completion based on current progress and elapsed time
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     elapsed_seconds = DateTime.diff(now, session_status.created_at, :second)
     progress = calculate_session_progress(session_status)
 
@@ -1612,7 +1613,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
       prolog: check_agent_health("prolog_validator_orchestrated", custom_state),
       lean4: check_agent_health("lean4_validator_orchestrated", custom_state),
       nabla: check_agent_health("nabla_validator_orchestrated", custom_state),
-      last_check: DateTime.utc_now()
+      last_check: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     updated_custom_state = %{custom_state | agent_health_cache: updated_health_cache}

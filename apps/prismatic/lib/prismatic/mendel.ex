@@ -328,7 +328,11 @@ defmodule Prismatic.Mendel do
       end
 
     # Update last tick time in statistics
-    updated_state = put_in(updated_state.statistics[:last_tick_time], DateTime.utc_now())
+    updated_state =
+      put_in(
+        updated_state.statistics[:last_tick_time],
+        DateTime.truncate(DateTime.utc_now(), :second)
+      )
 
     schedule_tick()
     {:noreply, updated_state}
@@ -381,7 +385,7 @@ defmodule Prismatic.Mendel do
       bandit_state: %{},
       genetic_state: %{},
       learning_rate: config.learning_rate,
-      last_evolution: DateTime.utc_now(),
+      last_evolution: DateTime.truncate(DateTime.utc_now(), :second),
       genetic_generation: 0
     }
   end
@@ -389,7 +393,7 @@ defmodule Prismatic.Mendel do
   defp init_health_monitor(_config) do
     %{
       status: :healthy,
-      last_check: DateTime.utc_now(),
+      last_check: DateTime.truncate(DateTime.utc_now(), :second),
       circuit_breakers: %{},
       error_counts: %{}
     }
@@ -398,13 +402,13 @@ defmodule Prismatic.Mendel do
   defp init_decision_log(config) do
     %{
       enabled: config.blackboard_integration,
-      last_log: DateTime.utc_now(),
+      last_log: DateTime.truncate(DateTime.utc_now(), :second),
       log_count: 0
     }
   end
 
   defp init_statistics do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     %{
       plans_generated: 0,
@@ -536,7 +540,7 @@ defmodule Prismatic.Mendel do
       decision_entry = %{
         type: decision_type,
         data: data,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         mendel_cycle: Map.get(state.statistics, :cycles_completed, 0)
       }
 
@@ -569,7 +573,7 @@ defmodule Prismatic.Mendel do
       # Update decision log statistics
       updated_log = %{
         state.decision_log
-        | last_log: DateTime.utc_now(),
+        | last_log: DateTime.truncate(DateTime.utc_now(), :second),
           log_count: state.decision_log.log_count + 1
       }
 
@@ -607,7 +611,11 @@ defmodule Prismatic.Mendel do
 
     # Check if evolution cycle is needed
     time_since_evolution =
-      DateTime.diff(DateTime.utc_now(), learning_engine.last_evolution, :second)
+      DateTime.diff(
+        DateTime.truncate(DateTime.utc_now(), :second),
+        learning_engine.last_evolution,
+        :second
+      )
 
     evolution_interval_s = div(Map.get(learning_engine, :evolution_cycle_interval, 300_000), 1000)
 
@@ -617,7 +625,8 @@ defmodule Prismatic.Mendel do
         new_genetic_state =
           evolve_genetic_population(learning_engine.genetic_state, updated_bandit_state)
 
-        {new_genetic_state, learning_engine.genetic_generation + 1, DateTime.utc_now()}
+        {new_genetic_state, learning_engine.genetic_generation + 1,
+         DateTime.truncate(DateTime.utc_now(), :second)}
       else
         {learning_engine.genetic_state, learning_engine.genetic_generation,
          learning_engine.last_evolution}
@@ -653,7 +662,7 @@ defmodule Prismatic.Mendel do
       pulls: current_arm.pulls + 1,
       total_reward: current_arm.total_reward + reward,
       avg_reward: (current_arm.total_reward + reward) / (current_arm.pulls + 1),
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Map.put(bandit_state, arm_key, updated_arm)
@@ -741,13 +750,13 @@ defmodule Prismatic.Mendel do
         0
 
       uptime_start ->
-        DateTime.diff(DateTime.utc_now(), uptime_start, :second)
+        DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), uptime_start, :second)
     end
   end
 
   defp get_last_tick_time(state) do
     # Return tracked last tick time from statistics
-    Map.get(state.statistics, :last_tick_time, DateTime.utc_now())
+    Map.get(state.statistics, :last_tick_time, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp force_evolution_cycle(learning_engine) do
@@ -775,7 +784,7 @@ defmodule Prismatic.Mendel do
       new_genetic_state
       |> Map.put(:population, all_patterns)
       |> Map.put(:generation, Map.get(new_genetic_state, :generation, 0) + 1)
-      |> Map.put(:last_evolution, DateTime.utc_now())
+      |> Map.put(:last_evolution, DateTime.truncate(DateTime.utc_now(), :second))
 
     # Emit telemetry for evolution cycle
     :telemetry.execute(
@@ -787,7 +796,7 @@ defmodule Prismatic.Mendel do
     %{
       learning_engine
       | genetic_state: updated_genetic_state,
-        last_evolution: DateTime.utc_now(),
+        last_evolution: DateTime.truncate(DateTime.utc_now(), :second),
         genetic_generation: learning_engine.genetic_generation + 1
     }
   end
@@ -820,6 +829,10 @@ defmodule Prismatic.Mendel do
   end
 
   defp perform_health_check(health_monitor) do
-    %{health_monitor | last_check: DateTime.utc_now(), status: :healthy}
+    %{
+      health_monitor
+      | last_check: DateTime.truncate(DateTime.utc_now(), :second),
+        status: :healthy
+    }
   end
 end

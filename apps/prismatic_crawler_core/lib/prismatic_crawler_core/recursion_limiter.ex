@@ -69,11 +69,10 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
 
   ## Example
       iex> state = RecursionLimiter.init(max_depth: 2)
-      iex> RecursionLimiter.check_cycle(state, "https://example.com", 0)
-      {:ok, state}
+      iex> {:ok, _updated_state} = RecursionLimiter.check_cycle(state, "https://example.com", 0)
 
-      iex> RecursionLimiter.check_cycle(state, "https://example.com", 5)
-      {:error, :depth_limit_exceeded, state}
+      iex> state = RecursionLimiter.init(max_depth: 2)
+      iex> {:error, :depth_limit_exceeded, _state} = RecursionLimiter.check_cycle(state, "https://example.com", 5)
   """
   @spec check_cycle(limiter_state(), url(), non_neg_integer()) ::
           {:ok, limiter_state()} | {:error, atom(), limiter_state()}
@@ -145,6 +144,7 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
       iex> RecursionLimiter.enforce_depth_limit(state, 2)
       :ok
 
+      iex> state = RecursionLimiter.init(max_depth: 3)
       iex> RecursionLimiter.enforce_depth_limit(state, 5)
       {:error, :depth_limit_exceeded}
   """
@@ -177,6 +177,7 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
       iex> RecursionLimiter.visited?(state, "https://example.com")
       true
 
+      iex> state = RecursionLimiter.init()
       iex> RecursionLimiter.visited?(state, "https://other.com")
       false
   """

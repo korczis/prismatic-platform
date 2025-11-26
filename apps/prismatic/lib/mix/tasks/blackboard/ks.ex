@@ -185,7 +185,7 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
           successes: 228,
           failures: 6,
           avg_duration_ms: 45.2,
-          last_execution: DateTime.add(DateTime.utc_now(), -120)
+          last_execution: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -120)
         },
         config: %{
           enabled: true,
@@ -206,7 +206,7 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
           successes: 151,
           failures: 5,
           avg_duration_ms: 112.7,
-          last_execution: DateTime.add(DateTime.utc_now(), -60)
+          last_execution: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60)
         },
         config: %{
           enabled: true,
@@ -227,7 +227,7 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
           successes: 32,
           failures: 13,
           avg_duration_ms: 23.1,
-          last_execution: DateTime.add(DateTime.utc_now(), -1800)
+          last_execution: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800)
         },
         config: %{
           enabled: false,
@@ -315,7 +315,7 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
   end
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86400 -> "#{div(diff, 3600)}h ago"
@@ -889,7 +889,10 @@ defmodule Mix.Tasks.Blackboard.Ks.Test do
               %{
                 type: :generic_analysis,
                 level: :features,
-                slots: %{"processed" => true, "timestamp" => DateTime.utc_now()}
+                slots: %{
+                  "processed" => true,
+                  "timestamp" => DateTime.truncate(DateTime.utc_now(), :second)
+                }
               }
             ],
             salience: 0.5,
@@ -1276,8 +1279,9 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
              avg_duration_ms: 234.7,
              p95_duration_ms: 456.2,
              p99_duration_ms: 892.1,
-             last_execution: DateTime.add(DateTime.utc_now(), -45),
-             first_execution: DateTime.add(DateTime.utc_now(), -86400 * 30)
+             last_execution: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -45),
+             first_execution:
+               DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -86400 * 30)
            },
            config: %{
              enabled: true,
@@ -1288,8 +1292,9 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
              cache_duration_seconds: 300
            },
            metadata: %{
-             created_at: DateTime.add(DateTime.utc_now(), -86400 * 30),
-             updated_at: DateTime.add(DateTime.utc_now(), -3600),
+             created_at:
+               DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -86400 * 30),
+             updated_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600),
              version: "1.2.1",
              author: "Weather Team",
              dependencies: ["HTTPoison", "Jason", "Cachex"]
@@ -1314,8 +1319,9 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
              avg_duration_ms: 67.3,
              p95_duration_ms: 123.5,
              p99_duration_ms: 234.8,
-             last_execution: DateTime.add(DateTime.utc_now(), -120),
-             first_execution: DateTime.add(DateTime.utc_now(), -86400 * 7)
+             last_execution: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -120),
+             first_execution:
+               DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -86400 * 7)
            },
            config: %{
              enabled: true,
@@ -1323,8 +1329,8 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
              timeout_ms: 5000
            },
            metadata: %{
-             created_at: DateTime.add(DateTime.utc_now(), -86400 * 7),
-             updated_at: DateTime.add(DateTime.utc_now(), -1800),
+             created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -86400 * 7),
+             updated_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800),
              version: "1.0.0",
              author: "Development Team"
            }
@@ -1458,7 +1464,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
   end
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86400 -> "#{div(diff, 3600)}h ago"

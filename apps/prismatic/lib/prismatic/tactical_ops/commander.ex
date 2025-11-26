@@ -179,7 +179,7 @@ defmodule Prismatic.TacticalOps.Commander do
 
     state = %{
       supervisor_pid: Process.whereis(Prismatic.TacticalOps.TaskSupervisor),
-      started_at: DateTime.utc_now()
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, state}
@@ -214,8 +214,9 @@ defmodule Prismatic.TacticalOps.Commander do
       supervisor_status: supervisor_status,
       metrics_table: metrics_status,
       active_operations: active_ops,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second),
-      last_check: DateTime.utc_now()
+      uptime_seconds:
+        DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), state.started_at, :second),
+      last_check: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:reply, {:ok, health}, state}
@@ -324,7 +325,7 @@ defmodule Prismatic.TacticalOps.Commander do
     # Update metrics
     increment_metric(:operations_count)
     add_to_metric(:total_duration_ms, trunc(duration_ms))
-    :ets.insert(@ets_table, {:last_operation_at, DateTime.utc_now()})
+    :ets.insert(@ets_table, {:last_operation_at, DateTime.truncate(DateTime.utc_now(), :second)})
 
     case task_result do
       {:ok, result} ->
@@ -373,7 +374,7 @@ defmodule Prismatic.TacticalOps.Commander do
             threat_level: assess_threat_level(target),
             sources_queried: query_intelligence_sources(target),
             confidence: calculate_confidence(target),
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         }
       end)
@@ -423,7 +424,7 @@ defmodule Prismatic.TacticalOps.Commander do
          agents_succeeded: length(results),
          success_rate: success_rate,
          objectives_completed: length(results),
-         timestamp: DateTime.utc_now()
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }
      }}
   end
@@ -444,7 +445,7 @@ defmodule Prismatic.TacticalOps.Commander do
             detection_risk: :low,
             data_collected_mb: data_size,
             stealth_score: :rand.uniform(),
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         }
       end)
@@ -474,7 +475,7 @@ defmodule Prismatic.TacticalOps.Commander do
             response_time_ms: response_time_ms,
             status: :contained,
             threat_neutralized: true,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         }
       end)
@@ -502,7 +503,7 @@ defmodule Prismatic.TacticalOps.Commander do
             data_size_mb: data_size,
             encryption: :aes256,
             transfer_complete: true,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         }
       end)
@@ -529,7 +530,7 @@ defmodule Prismatic.TacticalOps.Commander do
             attack_vectors: Enum.random(1..10),
             mitigation_available: true,
             confidence: :rand.uniform(),
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         }
       end)
@@ -570,7 +571,7 @@ defmodule Prismatic.TacticalOps.Commander do
       agent_id: agent_id,
       target: target,
       status: :success,
-      completion_time: DateTime.utc_now()
+      completion_time: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

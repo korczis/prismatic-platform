@@ -382,7 +382,7 @@ defmodule Prismatic.Mendel.Health do
     # Emit emergency telemetry
     :telemetry.execute([:mendel, :health, :emergency, :triggered], %{}, %{
       reason: reason,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
 
     {:noreply, updated_state}
@@ -455,7 +455,7 @@ defmodule Prismatic.Mendel.Health do
       disk_usage_percent: 0.0,
       load_average: 0.0,
       uptime_seconds: 0,
-      last_check: DateTime.utc_now(),
+      last_check: DateTime.truncate(DateTime.utc_now(), :second),
       status: :healthy
     }
   end
@@ -557,7 +557,7 @@ defmodule Prismatic.Mendel.Health do
       circuit_breakers: state.circuit_breakers,
       performance_metrics: summarize_performance_metrics(state.performance_metrics),
       recommendations: recommendations,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -726,7 +726,7 @@ defmodule Prismatic.Mendel.Health do
 
       %{
         status: status,
-        last_check: DateTime.utc_now(),
+        last_check: DateTime.truncate(DateTime.utc_now(), :second),
         response_time_ms: response_time_ms
       }
     rescue
@@ -739,7 +739,7 @@ defmodule Prismatic.Mendel.Health do
 
         %{
           status: :unhealthy,
-          last_check: DateTime.utc_now(),
+          last_check: DateTime.truncate(DateTime.utc_now(), :second),
           response_time_ms: response_time_ms,
           error: inspect(error)
         }
@@ -822,7 +822,7 @@ defmodule Prismatic.Mendel.Health do
     updated_breaker = %{
       breaker
       | failure_count: breaker.failure_count + 1,
-        last_failure_time: DateTime.utc_now(),
+        last_failure_time: DateTime.truncate(DateTime.utc_now(), :second),
         last_failure_error: inspect(error)
     }
 
@@ -846,7 +846,7 @@ defmodule Prismatic.Mendel.Health do
           %{
             breaker
             | success_count: breaker.success_count + 1,
-              last_success_time: DateTime.utc_now()
+              last_success_time: DateTime.truncate(DateTime.utc_now(), :second)
           }
 
         _ ->
@@ -855,7 +855,7 @@ defmodule Prismatic.Mendel.Health do
             | success_count: breaker.success_count + 1,
               # Decay failures on success
               failure_count: max(0, breaker.failure_count - 1),
-              last_success_time: DateTime.utc_now()
+              last_success_time: DateTime.truncate(DateTime.utc_now(), :second)
           }
       end
 
@@ -865,7 +865,11 @@ defmodule Prismatic.Mendel.Health do
   defp trip_circuit_breaker(component, circuit_breakers) do
     breaker = Map.get(circuit_breakers, component)
 
-    updated_breaker = %{breaker | state: :open, open_time: DateTime.utc_now()}
+    updated_breaker = %{
+      breaker
+      | state: :open,
+        open_time: DateTime.truncate(DateTime.utc_now(), :second)
+    }
 
     Map.put(circuit_breakers, component, updated_breaker)
   end
@@ -901,7 +905,7 @@ defmodule Prismatic.Mendel.Health do
           %{
             breaker
             | state: :half_open,
-              half_open_start_time: DateTime.utc_now(),
+              half_open_start_time: DateTime.truncate(DateTime.utc_now(), :second),
               success_count: 0
           }
 
@@ -981,7 +985,7 @@ defmodule Prismatic.Mendel.Health do
       # Placeholder
       load_average: 0.5,
       uptime_seconds: get_uptime_seconds(),
-      last_check: DateTime.utc_now(),
+      last_check: DateTime.truncate(DateTime.utc_now(), :second),
       status: status
     }
   end
@@ -1088,7 +1092,7 @@ defmodule Prismatic.Mendel.Health do
 
   defp perform_circuit_breaker_checks(state) do
     # Check if any open circuit breakers can be moved to half-open
-    current_time = DateTime.utc_now()
+    current_time = DateTime.truncate(DateTime.utc_now(), :second)
 
     updated_breakers =
       Enum.reduce(state.circuit_breakers, %{}, fn {component, breaker}, acc ->
@@ -1177,7 +1181,12 @@ defmodule Prismatic.Mendel.Health do
   defp trip_all_circuit_breakers(state) do
     updated_breakers =
       Enum.reduce(state.circuit_breakers, %{}, fn {component, breaker}, acc ->
-        tripped_breaker = %{breaker | state: :open, open_time: DateTime.utc_now()}
+        tripped_breaker = %{
+          breaker
+          | state: :open,
+            open_time: DateTime.truncate(DateTime.utc_now(), :second)
+        }
+
         Map.put(acc, component, tripped_breaker)
       end)
 

@@ -349,9 +349,12 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
 
     case result do
       {:ok, job_result} ->
+        # Ensure job result is JSON-encodable by cleaning nested tuples and non-encodable types
+        cleaned_job_result = deeply_clean_for_json(job_result)
+
         enriched_result =
           Map.merge(job, %{
-            result: job_result,
+            result: cleaned_job_result,
             status: :completed,
             duration_ms: job_duration,
             completed_at: DateTime.utc_now()
@@ -509,5 +512,52 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
       end)
 
     Enum.sum(scores) / length(scores)
+  end
+
+  @doc false
+  @spec deeply_clean_for_json(term()) :: term()
+  defp deeply_clean_for_json(data) when is_map(data) do
+    data
+    |> Enum.map(fn {k, v} -> {k, deeply_clean_for_json(v)} end)
+    |> Enum.into(%{})
+  end
+
+  defp deeply_clean_for_json(data) when is_list(data) do
+    Enum.map(data, &deeply_clean_for_json/1)
+  end
+
+  defp deeply_clean_for_json({:ok, value}) do
+    # Convert {:ok, value} tuples to just the value
+    deeply_clean_for_json(value)
+  end
+
+  defp deeply_clean_for_json({:error, reason}) do
+    # Convert {:error, reason} tuples to map representation
+    %{"error" => inspect(reason)}
+  end
+
+  defp deeply_clean_for_json(tuple) when is_tuple(tuple) do
+    # Convert other tuples to string representation
+    inspect(tuple)
+  end
+
+  defp deeply_clean_for_json(pid) when is_pid(pid) do
+    # Convert PIDs to string representation
+    inspect(pid)
+  end
+
+  defp deeply_clean_for_json(ref) when is_reference(ref) do
+    # Convert references to string representation
+    inspect(ref)
+  end
+
+  defp deeply_clean_for_json(fun) when is_function(fun) do
+    # Convert functions to string representation
+    inspect(fun)
+  end
+
+  defp deeply_clean_for_json(data) do
+    # Return atoms, strings, numbers, booleans as-is
+    data
   end
 end

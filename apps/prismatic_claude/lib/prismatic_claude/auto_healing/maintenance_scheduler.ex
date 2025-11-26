@@ -272,9 +272,9 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
           id: generate_task_id(),
           type: type,
           status: :completed,
-          scheduled_at: DateTime.utc_now(),
-          started_at: DateTime.utc_now(),
-          completed_at: DateTime.utc_now(),
+          scheduled_at: DateTime.truncate(DateTime.utc_now(), :second),
+          started_at: DateTime.truncate(DateTime.utc_now(), :second),
+          completed_at: DateTime.truncate(DateTime.utc_now(), :second),
           duration_ms: result.duration_ms,
           result: result,
           error: nil
@@ -331,7 +331,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
       case execute_task(task.type, []) do
         {:ok, result} ->
           # Update task history
-          updated_task = %{task | status: :completed, result: result, completed_at: DateTime.utc_now()}
+          updated_task = %{task | status: :completed, result: result, completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
           task_history = [updated_task | Enum.take(state.task_history, 999)]
 
           # Remove from scheduled tasks
@@ -343,7 +343,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
           Logger.error("[MaintenanceScheduler] Task execution failed: #{task.type} - #{inspect(reason)}")
 
           # Update task as failed
-          updated_task = %{task | status: :failed, error: inspect(reason), completed_at: DateTime.utc_now()}
+          updated_task = %{task | status: :failed, error: inspect(reason), completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
           task_history = [updated_task | Enum.take(state.task_history, 999)]
 
           # Remove from scheduled tasks
@@ -380,13 +380,13 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
     # Schedule memory cleanup
     if state.enable_memory_cleanup do
       # Every 6 hours
-      schedule_task(:memory_cleanup, at: DateTime.add(DateTime.utc_now(), state.memory_cleanup_interval_hours * 3600, :second))
+      schedule_task(:memory_cleanup, at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), state.memory_cleanup_interval_hours * 3600, :second))
     end
 
     # Schedule cache optimization
     if state.enable_cache_optimization do
       # Hourly cache warming
-      schedule_task(:cache_warming, at: DateTime.add(DateTime.utc_now(), 3600, :second))
+      schedule_task(:cache_warming, at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 3600, :second))
     end
   end
 
@@ -985,7 +985,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp create_task(type, opts) do
-    scheduled_at = Keyword.get(opts, :at, DateTime.utc_now())
+    scheduled_at = Keyword.get(opts, :at, DateTime.truncate(DateTime.utc_now(), :second))
 
     task = %{
       id: generate_task_id(),
@@ -1000,7 +1000,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
     }
 
     # Schedule execution
-    delay_ms = DateTime.diff(scheduled_at, DateTime.utc_now(), :millisecond)
+    delay_ms = DateTime.diff(scheduled_at, DateTime.truncate(DateTime.utc_now(), :second), :millisecond)
 
     if delay_ms > 0 do
       Process.send_after(self(), {:execute_task, task.id}, delay_ms)
@@ -1013,7 +1013,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp next_maintenance_window({start_hour, _end_hour}) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     current_hour = now.hour
 
     # Calculate next occurrence of start_hour
@@ -1034,6 +1034,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp generate_task_id do
-    "maint_#{System.unique_integer([:positive])}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "maint_#{System.unique_integer([:positive])}_#{DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()}"
   end
 end

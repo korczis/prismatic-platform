@@ -158,7 +158,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
       aggregation_window: aggregation_window,
       max_batch_size: max_batch_size,
       broadcast_interval: broadcast_interval,
-      window_start_time: DateTime.utc_now()
+      window_start_time: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Schedule first broadcast
@@ -190,7 +190,12 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
       current_window_size: map_size(state.current_window),
       historical_windows_count: length(state.historical_windows),
       aggregation_window_ms: state.aggregation_window,
-      last_broadcast: DateTime.add(DateTime.utc_now(), -state.broadcast_interval, :millisecond)
+      last_broadcast:
+        DateTime.add(
+          DateTime.truncate(DateTime.utc_now(), :second),
+          -state.broadcast_interval,
+          :millisecond
+        )
     }
 
     {:reply, stats, [], state}
@@ -235,7 +240,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
       name: event_name,
       measurements: measurements,
       metadata: metadata,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     new_state = process_single_event(state, telemetry_event)
@@ -298,7 +303,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
         count: current_count + 1,
         total_duration_us: current_total_duration + duration_us,
         errors: current_errors + if(is_error, do: 1, else: 0),
-        last_updated: event.timestamp || DateTime.utc_now()
+        last_updated: event.timestamp || DateTime.truncate(DateTime.utc_now(), :second)
       })
 
     # Update adapter-specific metrics
@@ -355,7 +360,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
     updated_window =
       put_in(state.current_window, [window_key], %{
         latest_metrics: metrics,
-        last_updated: event.timestamp || DateTime.utc_now()
+        last_updated: event.timestamp || DateTime.truncate(DateTime.utc_now(), :second)
       })
 
     # Update real-time system health score if available
@@ -396,7 +401,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
     updated_window =
       put_in(state.current_window, [window_key], %{
         latest_metrics: metrics,
-        last_updated: event.timestamp || DateTime.utc_now()
+        last_updated: event.timestamp || DateTime.truncate(DateTime.utc_now(), :second)
       })
 
     %{state | current_window: updated_window}
@@ -412,7 +417,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
       put_in(state.current_window, [window_key], %{
         aggregated_metrics: metrics,
         metadata: event.metadata || %{},
-        last_updated: event.timestamp || DateTime.utc_now()
+        last_updated: event.timestamp || DateTime.truncate(DateTime.utc_now(), :second)
       })
 
     # Update real-time dashboard metrics
@@ -459,7 +464,12 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
   ## Private Functions - Window Management
 
   defp maybe_rotate_window(state) do
-    window_age = DateTime.diff(DateTime.utc_now(), state.window_start_time, :millisecond)
+    window_age =
+      DateTime.diff(
+        DateTime.truncate(DateTime.utc_now(), :second),
+        state.window_start_time,
+        :millisecond
+      )
 
     if window_age >= state.aggregation_window do
       rotate_aggregation_window(state)
@@ -475,7 +485,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
     # Add to historical windows
     historical_entry = %{
       window_start: state.window_start_time,
-      window_end: DateTime.utc_now(),
+      window_end: DateTime.truncate(DateTime.utc_now(), :second),
       aggregations: finalized_window,
       adapter_summaries: summarize_adapter_metrics(state.adapter_metrics)
     }
@@ -489,7 +499,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
       state
       | current_window: %{},
         adapter_metrics: %{},
-        window_start_time: DateTime.utc_now(),
+        window_start_time: DateTime.truncate(DateTime.utc_now(), :second),
         historical_windows: new_historical,
         events_aggregated: state.events_aggregated + map_size(state.current_window)
     }
@@ -652,7 +662,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
       active_adapters: map_size(state.adapter_metrics),
       events_processed: state.events_processed,
       window_start: state.window_start_time,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

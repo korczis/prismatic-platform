@@ -126,7 +126,7 @@ defmodule PrismaticClaude.MCP do
         system_load: system_load,
         suggested_count: length(suggested_agents),
         available_count: length(available_agents),
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     }
   end
@@ -429,7 +429,7 @@ defmodule PrismaticClaude.MCP do
           status: :success,
           agent_id: agent_id,
           context: context,
-          executed_at: DateTime.utc_now(),
+          executed_at: DateTime.truncate(DateTime.utc_now(), :second),
           duration_ms: 5000,
           metadata: %{
             agent_type: Map.get(agent_metadata, :type, "unknown"),
@@ -457,7 +457,7 @@ defmodule PrismaticClaude.MCP do
             status: :success,
             agent_id: agent_id,
             context: context,
-            executed_at: DateTime.utc_now(),
+            executed_at: DateTime.truncate(DateTime.utc_now(), :second),
             duration_ms: 10,
             metadata: %{
               agent_type: Map.get(agent_metadata, :type, "unknown"),
@@ -473,7 +473,7 @@ defmodule PrismaticClaude.MCP do
           status: :success,
           agent_id: agent_id,
           context: context,
-          executed_at: DateTime.utc_now(),
+          executed_at: DateTime.truncate(DateTime.utc_now(), :second),
           duration_ms: 10,  # Simulated duration
           metadata: %{
             agent_type: Map.get(agent_metadata, :type, "unknown"),
@@ -543,7 +543,7 @@ defmodule PrismaticClaude.MCP do
         {:task_start, %{
           task_id: task_id,
           agent_id: agent_spec.id,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           context: context
         }}
       )
@@ -551,7 +551,7 @@ defmodule PrismaticClaude.MCP do
       # Update blackboard with task state
       update_blackboard_task_state(task_id, :executing, %{
         agent_id: agent_spec.id,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         request: agent_request
       })
 
@@ -568,14 +568,14 @@ defmodule PrismaticClaude.MCP do
               task_id: task_id,
               agent_id: agent_spec.id,
               reason: reason,
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }}
           )
 
           # Update blackboard
           update_blackboard_task_state(task_id, :failed, %{
             agent_id: agent_spec.id,
-            failed_at: DateTime.utc_now(),
+            failed_at: DateTime.truncate(DateTime.utc_now(), :second),
             reason: reason
           })
 
@@ -595,7 +595,7 @@ defmodule PrismaticClaude.MCP do
       task_state = %{
         task_id: task_id,
         status: status,
-        updated_at: DateTime.utc_now()
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
       |> Map.merge(data)
 
@@ -748,7 +748,7 @@ defmodule PrismaticClaude.MCP do
       output_tokens: Enum.sum(Enum.map(responses, &(&1.output_tokens || 0))),
       latency_ms: Enum.max(Enum.map(responses, &(&1.latency_ms || 0))),
       metadata: %{
-        processed_at: DateTime.utc_now(),
+        processed_at: DateTime.truncate(DateTime.utc_now(), :second),
         result_type: :ensemble,
         agent_count: length(responses),
         agents: agents
@@ -775,7 +775,7 @@ defmodule PrismaticClaude.MCP do
       context_uuid: context.uuid,
       processing_time: TaskContext.processing_time(context),
       entropy: TaskContext.entropy(context),
-      enriched_at: DateTime.utc_now()
+      enriched_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 

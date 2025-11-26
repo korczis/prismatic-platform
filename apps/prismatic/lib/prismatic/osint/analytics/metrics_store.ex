@@ -55,7 +55,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
   """
   @spec store_investigation_metric(map()) :: :ok
   def store_investigation_metric(metric) do
-    timestamp = Map.get(metric, :timestamp, DateTime.utc_now())
+    timestamp = Map.get(metric, :timestamp, DateTime.truncate(DateTime.utc_now(), :second))
     key = {metric.event, metric.session_id, DateTime.to_unix(timestamp, :microsecond)}
 
     :ets.insert(@investigation_table, {key, Map.put(metric, :timestamp, timestamp)})
@@ -78,7 +78,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
   """
   @spec store_signal_processing_metric(map()) :: :ok
   def store_signal_processing_metric(metric) do
-    timestamp = Map.get(metric, :timestamp, DateTime.utc_now())
+    timestamp = Map.get(metric, :timestamp, DateTime.truncate(DateTime.utc_now(), :second))
     key = {metric.event, metric.session_id, DateTime.to_unix(timestamp, :microsecond)}
 
     :ets.insert(@signal_processing_table, {key, Map.put(metric, :timestamp, timestamp)})
@@ -96,7 +96,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
   """
   @spec store_detection_metric(map()) :: :ok
   def store_detection_metric(metric) do
-    timestamp = Map.get(metric, :timestamp, DateTime.utc_now())
+    timestamp = Map.get(metric, :timestamp, DateTime.truncate(DateTime.utc_now(), :second))
     key = {metric.event, metric.session_id, DateTime.to_unix(timestamp, :microsecond)}
 
     :ets.insert(@detection_table, {key, Map.put(metric, :timestamp, timestamp)})
@@ -114,7 +114,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
   """
   @spec store_coordination_metric(map()) :: :ok
   def store_coordination_metric(metric) do
-    timestamp = Map.get(metric, :timestamp, DateTime.utc_now())
+    timestamp = Map.get(metric, :timestamp, DateTime.truncate(DateTime.utc_now(), :second))
     key = {metric.event, metric.session_id, DateTime.to_unix(timestamp, :microsecond)}
 
     :ets.insert(@coordination_table, {key, Map.put(metric, :timestamp, timestamp)})
@@ -132,7 +132,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
   """
   @spec query_investigation_stats() :: map()
   def query_investigation_stats do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     one_hour_ago = DateTime.add(now, -3600, :second)
 
     # Get all investigation metrics from last hour
@@ -177,7 +177,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
       total_completed: total_completed,
       total_failed: total_failed,
       investigations_per_hour: total_investigations,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -186,7 +186,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
   """
   @spec query_signal_processing_stats() :: map()
   def query_signal_processing_stats do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     one_hour_ago = DateTime.add(now, -3600, :second)
 
     # Get signal processing metrics from last hour
@@ -242,7 +242,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
       batch_success_rate: batch_success_rate,
       total_signals_processed: total_signals,
       total_batches: batch_operations,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -251,7 +251,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
   """
   @spec query_detection_stats() :: map()
   def query_detection_stats do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     one_hour_ago = DateTime.add(now, -3600, :second)
 
     # Get detection metrics from last hour
@@ -280,7 +280,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
       high_confidence_count: high_confidence_count,
       avg_confidence: avg_confidence,
       total_detections: total_detections,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -305,7 +305,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
   """
   @spec query_coordination_stats() :: map()
   def query_coordination_stats do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     one_hour_ago = DateTime.add(now, -3600, :second)
 
     # Get coordination metrics from last hour
@@ -333,7 +333,7 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
       active_coordination_sessions: active_sessions,
       propagations_per_hour: signals_propagated,
       avg_propagation_latency_ms: 50,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -379,7 +379,12 @@ defmodule Prismatic.OSINT.Analytics.MetricsStore do
   end
 
   defp cleanup_old_metrics(table_name) do
-    cutoff_time = DateTime.add(DateTime.utc_now(), -@metrics_ttl_hours * 3600, :second)
+    cutoff_time =
+      DateTime.add(
+        DateTime.truncate(DateTime.utc_now(), :second),
+        -@metrics_ttl_hours * 3600,
+        :second
+      )
 
     # Delete metrics older than TTL
     deleted_count =

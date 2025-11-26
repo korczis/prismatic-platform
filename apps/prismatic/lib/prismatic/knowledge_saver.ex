@@ -49,7 +49,7 @@ defmodule Prismatic.KnowledgeSaver do
       # Record events during session
       KnowledgeSaver.record_event(session_id, :user_message, %{
         content: "Hello, AI!",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       KnowledgeSaver.record_event(session_id, :llm_response, %{
@@ -223,7 +223,7 @@ defmodule Prismatic.KnowledgeSaver do
         events_file: events_file,
         metadata: session_metadata,
         format: config.format,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ets.insert(:knowledge_saver_sessions, {session_id, session_state})
@@ -266,7 +266,7 @@ defmodule Prismatic.KnowledgeSaver do
 
       KnowledgeSaver.record_event(session_id, :user_message, %{
         content: "Hello, world!",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         metadata: %{tokens: 3}
       })
 
@@ -285,7 +285,7 @@ defmodule Prismatic.KnowledgeSaver do
           id: generate_event_id(),
           type: event_type,
           data: event_data,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           sequence: session_state.events_count + 1
         }
 
@@ -353,7 +353,7 @@ defmodule Prismatic.KnowledgeSaver do
   def record_events(session_id, events) when is_list(events) do
     case :ets.lookup(:knowledge_saver_sessions, session_id) do
       [{^session_id, session_state}] ->
-        timestamp = DateTime.utc_now()
+        timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
         enriched_events =
           events
@@ -438,7 +438,7 @@ defmodule Prismatic.KnowledgeSaver do
           id: snapshot_id,
           session_id: session_id,
           sequence: session_state.events_count,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           state: state_data,
           metadata: %{
             events_count: session_state.events_count,
@@ -509,7 +509,7 @@ defmodule Prismatic.KnowledgeSaver do
   def complete_session(session_id, completion_data \\ %{}) do
     case :ets.lookup(:knowledge_saver_sessions, session_id) do
       [{^session_id, session_state}] ->
-        completed_at = DateTime.utc_now()
+        completed_at = DateTime.truncate(DateTime.utc_now(), :second)
         duration_ms = calculate_duration(session_state)
 
         # Create final summary
@@ -583,7 +583,7 @@ defmodule Prismatic.KnowledgeSaver do
       )
 
       {:ok, recent} = KnowledgeSaver.list_sessions(
-        date_from: DateTime.add(DateTime.utc_now(), -86400, :second)
+        date_from: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -86400, :second)
       )
   """
   @spec list_sessions(keyword()) :: {:ok, [map()]} | {:error, term()}
@@ -730,7 +730,7 @@ defmodule Prismatic.KnowledgeSaver do
     metadata = %{
       session_id: session_id,
       version: "1.0",
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       user_id: Map.get(input_metadata, :user_id),
       session_type: Map.get(input_metadata, :session_type, :unknown),
       platform_info: %{
@@ -827,7 +827,7 @@ defmodule Prismatic.KnowledgeSaver do
       # For now, we'll create a basic snapshot
       state_data = %{
         events_count: session_state.events_count,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         session_info: %{
           duration_ms: calculate_duration(session_state)
         }
@@ -911,7 +911,7 @@ defmodule Prismatic.KnowledgeSaver do
       if session_state.started_at do
         session_state.started_at
       else
-        DateTime.utc_now()
+        DateTime.truncate(DateTime.utc_now(), :second)
       end
 
     year = date.year |> Integer.to_string()
@@ -981,7 +981,11 @@ defmodule Prismatic.KnowledgeSaver do
 
   defp calculate_duration(session_state) do
     if session_state.started_at do
-      DateTime.diff(DateTime.utc_now(), session_state.started_at, :millisecond)
+      DateTime.diff(
+        DateTime.truncate(DateTime.utc_now(), :second),
+        session_state.started_at,
+        :millisecond
+      )
     else
       0
     end

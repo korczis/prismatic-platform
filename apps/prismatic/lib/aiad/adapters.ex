@@ -284,13 +284,13 @@ defmodule AIAD.Adapters.Zed do
   defp format_pipelines(context, plan) do
     plan.pipelines
     |> Enum.map(fn id ->
-      pipeline = context.pipelines[id]
+      pipeline = Map.get(context.pipelines, id)
 
       {id,
        %{
          "id" => id,
-         "name" => pipeline["name"] || id,
-         "steps" => pipeline["steps"] || []
+         "name" => Map.get(pipeline, "name", id),
+         "steps" => Map.get(pipeline, "steps", [])
        }}
     end)
     |> Enum.into(%{})
@@ -300,13 +300,13 @@ defmodule AIAD.Adapters.Zed do
     Enum.into(params, %{}, fn param ->
       case param do
         param when is_map(param) ->
-          name = param["name"] || "param"
+          name = Map.get(param, "name", "param")
 
           {name,
            %{
-             "type" => param["type"] || "string",
-             "required" => param["required"] || false,
-             "description" => param["description"] || ""
+             "type" => Map.get(param, "type", "string"),
+             "required" => Map.get(param, "required", false),
+             "description" => Map.get(param, "description", "")
            }}
 
         param when is_binary(param) ->

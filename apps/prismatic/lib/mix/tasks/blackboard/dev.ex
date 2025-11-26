@@ -95,7 +95,7 @@ defmodule Mix.Tasks.Blackboard.Debug do
     Mix.shell().info("🔍 Running Blackboard system debug analysis...")
 
     results = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       node: Node.self(),
       sections: %{}
     }
@@ -255,7 +255,7 @@ defmodule Mix.Tasks.Blackboard.Debug do
     # Mock recent GC activity - in real implementation would track over time
     Enum.map(1..5, fn i ->
       %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 60),
+        timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i * 60),
         gc_count: :rand.uniform(50),
         words_reclaimed: :rand.uniform(10_000)
       }
@@ -287,7 +287,7 @@ defmodule Mix.Tasks.Blackboard.Debug do
       %{
         id: "frame-#{1000 - i}",
         type: Enum.random([:user_input, :sensor_data, :analysis]),
-        created_at: DateTime.add(DateTime.utc_now(), -i * 30),
+        created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i * 30),
         size_bytes: :rand.uniform(1000) + 100
       }
     end)
@@ -318,12 +318,20 @@ defmodule Mix.Tasks.Blackboard.Debug do
 
   defp get_registered_ks_debug do
     [
-      %{id: :weather_ks, status: :active, last_execution: DateTime.add(DateTime.utc_now(), -60)},
-      %{id: :example_ks, status: :active, last_execution: DateTime.add(DateTime.utc_now(), -120)},
+      %{
+        id: :weather_ks,
+        status: :active,
+        last_execution: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60)
+      },
+      %{
+        id: :example_ks,
+        status: :active,
+        last_execution: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -120)
+      },
       %{
         id: :analysis_ks,
         status: :inactive,
-        last_execution: DateTime.add(DateTime.utc_now(), -3600)
+        last_execution: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600)
       }
     ]
   end
@@ -392,7 +400,7 @@ defmodule Mix.Tasks.Blackboard.Debug do
         id: "transcript-#{100 - i}",
         session_id: "session-#{:rand.uniform(20)}",
         activations_count: :rand.uniform(5) + 1,
-        created_at: DateTime.add(DateTime.utc_now(), -i * 120),
+        created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i * 120),
         status: Enum.random([:completed, :error, :timeout])
       }
     end)
@@ -419,7 +427,7 @@ defmodule Mix.Tasks.Blackboard.Debug do
   defp get_execution_timeline do
     Enum.map(1..10, fn i ->
       %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 300),
+        timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i * 300),
         activations: :rand.uniform(8) + 2,
         avg_duration_ms: :rand.uniform(200) + 50
       }
@@ -459,7 +467,9 @@ defmodule Mix.Tasks.Blackboard.Debug do
   defp get_transaction_statistics, do: %{commits: 1234, rollbacks: 5, aborts: 1}
   defp get_cache_performance_metrics, do: %{hit_rate: 89.2, evictions: 45}
   defp measure_storage_latency, do: %{read_ms: 1.2, write_ms: 2.8, query_ms: 5.6}
-  defp check_data_consistency, do: %{status: :consistent, last_check: DateTime.utc_now()}
+
+  defp check_data_consistency,
+    do: %{status: :consistent, last_check: DateTime.truncate(DateTime.utc_now(), :second)}
 
   defp get_worker_pool_status, do: %{active_workers: 6, idle_workers: 2, max_workers: 8}
   defp get_active_executions, do: :rand.uniform(5) + 1
@@ -741,7 +751,7 @@ defmodule Mix.Tasks.Blackboard.Validate do
       sections: sections,
       deep: opts[:deep] || false,
       fix_issues: opts[:fix_issues] || false,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -979,7 +989,7 @@ defmodule Mix.Tasks.Blackboard.Validate do
       status: :passed,
       message: "Backup integrity verified",
       details: %{
-        last_backup: DateTime.add(DateTime.utc_now(), -3600),
+        last_backup: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600),
         backup_completeness: 100.0,
         restoration_tested: true
       }
@@ -1366,7 +1376,7 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
     %{
       suites: suite,
       iterations: opts[:iterations] || 100,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

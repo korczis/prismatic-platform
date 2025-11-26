@@ -307,7 +307,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
       slots: params.slots,
       tags: params.tags,
       meta: %{
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.truncate(DateTime.utc_now(), :second),
         version: 1,
         source: "cli"
       }
@@ -318,7 +318,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
   end
 
   defp generate_frame_id do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(:millisecond)
     "frame-#{timestamp}-#{:rand.uniform(1000)}"
   end
 
@@ -482,7 +482,7 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
         level: :raw,
         slots: %{"text" => "What is the weather in Prague?", "user_id" => "alice"},
         tags: [:weather, :query],
-        meta: %{created_at: DateTime.utc_now(), version: 1}
+        meta: %{created_at: DateTime.truncate(DateTime.utc_now(), :second), version: 1}
       },
       %{
         id: "analysis-001",
@@ -490,7 +490,10 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
         level: :features,
         slots: %{"intent" => "weather_query", "entities" => ["Prague"], "confidence" => 0.95},
         tags: [:analysis, :nlp],
-        meta: %{created_at: DateTime.add(DateTime.utc_now(), -60), version: 1}
+        meta: %{
+          created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60),
+          version: 1
+        }
       },
       %{
         id: "weather-result-001",
@@ -498,7 +501,10 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
         level: :analysis,
         slots: %{"location" => "Prague", "temperature" => 22, "condition" => "sunny"},
         tags: [:weather, :response],
-        meta: %{created_at: DateTime.add(DateTime.utc_now(), -30), version: 1}
+        meta: %{
+          created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -30),
+          version: 1
+        }
       }
     ]
 
@@ -588,7 +594,7 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
   end
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86400 -> "#{div(diff, 3600)}h ago"
@@ -679,8 +685,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Show do
            },
            tags: [:weather, :query, :user],
            meta: %{
-             created_at: DateTime.utc_now(),
-             updated_at: DateTime.utc_now(),
+             created_at: DateTime.truncate(DateTime.utc_now(), :second),
+             updated_at: DateTime.truncate(DateTime.utc_now(), :second),
              version: 1,
              source: "web_interface",
              provenance: %{
@@ -1093,7 +1099,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
         level: :raw,
         slots: %{"text" => "What is the weather?", "user_id" => "alice"},
         tags: [:weather, :query],
-        meta: %{created_at: DateTime.utc_now(), version: 1}
+        meta: %{created_at: DateTime.truncate(DateTime.utc_now(), :second), version: 1}
       },
       %{
         id: "analysis-001",
@@ -1101,7 +1107,10 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
         level: :features,
         slots: %{"intent" => "weather_query", "confidence" => 0.95},
         tags: [:analysis, :nlp],
-        meta: %{created_at: DateTime.add(DateTime.utc_now(), -300), version: 1}
+        meta: %{
+          created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -300),
+          version: 1
+        }
       }
     ]
 
@@ -1404,7 +1413,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
         level: :raw,
         slots: %{"text" => "What is the weather in Prague today?", "user_id" => "alice"},
         tags: [:weather, :query, :prague],
-        meta: %{created_at: DateTime.utc_now(), version: 1},
+        meta: %{created_at: DateTime.truncate(DateTime.utc_now(), :second), version: 1},
         relevance_score: 0.95
       },
       %{
@@ -1418,7 +1427,10 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
           "forecast" => "Clear skies"
         },
         tags: [:weather, :response, :prague],
-        meta: %{created_at: DateTime.add(DateTime.utc_now(), -120), version: 1},
+        meta: %{
+          created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -120),
+          version: 1
+        },
         relevance_score: 0.87
       },
       %{
@@ -1427,7 +1439,10 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
         level: :features,
         slots: %{"intent" => "weather_query", "entities" => ["Prague"], "confidence" => 0.95},
         tags: [:analysis, :nlp, :weather],
-        meta: %{created_at: DateTime.add(DateTime.utc_now(), -180), version: 1},
+        meta: %{
+          created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -180),
+          version: 1
+        },
         relevance_score: 0.73
       }
     ]
@@ -1556,7 +1571,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
   end
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86400 -> "#{div(diff, 3600)}h ago"
