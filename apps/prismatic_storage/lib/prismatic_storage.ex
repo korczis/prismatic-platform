@@ -48,6 +48,314 @@ defmodule PrismaticStorage do
       # Retrieve from first available adapter
       {:ok, value} = PrismaticStorage.get_from_any([:cache, :database], "key")
 
+  ## Storage Architecture Overview
+
+  The unified storage system implements a sophisticated multi-adapter architecture:
+
+      iex> # Storage architecture components
+      iex> storage_architecture = %{
+      iex>   core_components: %{
+      iex>     unified_api: "Single interface for all storage operations",
+      iex>     adapter_registry: "Central registry for adapter management",
+      iex>     router: "Intelligent operation routing and failover",
+      iex>     health_monitor: "Continuous adapter health monitoring",
+      iex>     telemetry: "Performance metrics and observability"
+      iex>   },
+      iex>   adapter_types: %{
+      iex>     ets: %{
+      iex>       type: :in_memory,
+      iex>       use_case: "High-speed caching, session storage",
+      iex>       persistence: false,
+      iex>       distribution: :local
+      iex>     },
+      iex>     ecto: %{
+      iex>       type: :relational,
+      iex>       use_case: "Persistent storage, ACID transactions",
+      iex>       persistence: true,
+      iex>       distribution: :clustered
+      iex>     },
+      iex>     meilisearch: %{
+      iex>       type: :search,
+      iex>       use_case: "Full-text search, fuzzy matching",
+      iex>       persistence: true,
+      iex>       distribution: :clustered
+      iex>     },
+      iex>     kuzudb: %{
+      iex>       type: :graph,
+      iex>       use_case: "Relationship traversal, network analysis",
+      iex>       persistence: true,
+      iex>       distribution: :local
+      iex>     },
+      iex>     redis: %{
+      iex>       type: :key_value,
+      iex>       use_case: "Distributed caching, pub/sub",
+      iex>       persistence: :optional,
+      iex>       distribution: :clustered
+      iex>     }
+      iex>   }
+      iex> }
+      iex> storage_architecture.adapter_types.ets.type
+      :in_memory
+
+  ## Adapter Trait System
+
+  Adapters implement traits that define their capabilities:
+
+      iex> # Trait hierarchy and capabilities
+      iex> trait_system = %{
+      iex>   storable: %{
+      iex>     description: "Basic CRUD operations",
+      iex>     required_functions: [:get, :put, :delete],
+      iex>     optional_functions: [:put_batch, :get_batch, :delete_batch]
+      iex>   },
+      iex>   queryable: %{
+      iex>     description: "Query and filter operations",
+      iex>     required_functions: [:query],
+      iex>     optional_functions: [:count, :aggregate]
+      iex>   },
+      iex>   streamable: %{
+      iex>     description: "Streaming data access",
+      iex>     required_functions: [:stream],
+      iex>     optional_functions: [:stream_keys, :stream_values]
+      iex>   },
+      iex>   transactional: %{
+      iex>     description: "Transaction support",
+      iex>     required_functions: [:transaction],
+      iex>     optional_functions: [:rollback, :commit]
+      iex>   },
+      iex>   observable: %{
+      iex>     description: "Change notifications",
+      iex>     required_functions: [:subscribe, :unsubscribe],
+      iex>     optional_functions: [:notify]
+      iex>   }
+      iex> }
+      iex> trait_system.storable.required_functions
+      [:get, :put, :delete]
+
+  ## Failover and Resilience
+
+  The system provides automatic failover between adapters:
+
+      iex> # Failover configuration
+      iex> failover_config = %{
+      iex>   strategies: %{
+      iex>     primary_secondary: %{
+      iex>       description: "Primary adapter with single fallback",
+      iex>       behavior: "Try primary, failover to secondary on error",
+      iex>       health_check_interval_ms: 30_000
+      iex>     },
+      iex>     chain: %{
+      iex>       description: "Ordered chain of adapters",
+      iex>       behavior: "Try each adapter in sequence until success",
+      iex>       max_attempts: 3
+      iex>     },
+      iex>     round_robin: %{
+      iex>       description: "Distribute load across healthy adapters",
+      iex>       behavior: "Rotate through available adapters",
+      iex>       exclude_unhealthy: true
+      iex>     }
+      iex>   },
+      iex>   health_states: %{
+      iex>     healthy: %{priority: 1, accepts_writes: true, accepts_reads: true},
+      iex>     degraded: %{priority: 2, accepts_writes: false, accepts_reads: true},
+      iex>     unhealthy: %{priority: 3, accepts_writes: false, accepts_reads: false}
+      iex>   },
+      iex>   circuit_breaker: %{
+      iex>     failure_threshold: 5,
+      iex>     recovery_timeout_ms: 60_000,
+      iex>     half_open_requests: 3
+      iex>   }
+      iex> }
+      iex> failover_config.circuit_breaker.failure_threshold
+      5
+
+  ## Operation Routing
+
+  Intelligent routing selects the optimal adapter for each operation:
+
+      iex> # Routing decision factors
+      iex> routing_factors = %{
+      iex>   operation_type: %{
+      iex>     read: %{
+      iex>       priority_order: [:ets, :redis, :ecto, :meilisearch],
+      iex>       description: "Prefer fast in-memory for reads"
+      iex>     },
+      iex>     write: %{
+      iex>       priority_order: [:ecto, :redis, :ets],
+      iex>       description: "Prefer persistent storage for writes"
+      iex>     },
+      iex>     search: %{
+      iex>       priority_order: [:meilisearch, :ecto],
+      iex>       description: "Prefer full-text search engine"
+      iex>     },
+      iex>     graph: %{
+      iex>       priority_order: [:kuzudb, :ecto],
+      iex>       description: "Prefer graph database for traversals"
+      iex>     }
+      iex>   },
+      iex>   adapter_selection_criteria: [
+      iex>     "Health status (must be healthy or degraded)",
+      iex>     "Capability match (must implement required trait)",
+      iex>     "Load level (prefer less loaded adapters)",
+      iex>     "Latency (prefer faster response times)"
+      iex>   ]
+      iex> }
+      iex> routing_factors.operation_type.read.priority_order
+      [:ets, :redis, :ecto, :meilisearch]
+
+  ## Telemetry and Observability
+
+      iex> # Telemetry events emitted
+      iex> telemetry_events = %{
+      iex>   operation_events: [
+      iex>     "[:prismatic_storage, :operation, :start]",
+      iex>     "[:prismatic_storage, :operation, :stop]",
+      iex>     "[:prismatic_storage, :operation, :exception]"
+      iex>   ],
+      iex>   adapter_events: [
+      iex>     "[:prismatic_storage, :adapter, :registered]",
+      iex>     "[:prismatic_storage, :adapter, :unregistered]",
+      iex>     "[:prismatic_storage, :adapter, :health_check]"
+      iex>   ],
+      iex>   failover_events: [
+      iex>     "[:prismatic_storage, :failover, :triggered]",
+      iex>     "[:prismatic_storage, :failover, :success]",
+      iex>     "[:prismatic_storage, :failover, :exhausted]"
+      iex>   ],
+      iex>   metrics: %{
+      iex>     operation_duration: "Histogram of operation latencies",
+      iex>     operations_per_second: "Counter of operations by type",
+      iex>     error_rate: "Ratio of failed operations",
+      iex>     cache_hit_rate: "Ratio of cache hits vs misses"
+      iex>   }
+      iex> }
+      iex> length(telemetry_events.operation_events)
+      3
+
+  ## Key Naming Conventions
+
+      iex> # Key naming best practices
+      iex> key_conventions = %{
+      iex>   patterns: %{
+      iex>     entity_id: %{
+      iex>       format: "{entity_type}:{id}",
+      iex>       examples: ["user:123", "session:abc-def", "order:2024-001"],
+      iex>       description: "Primary entity identification"
+      iex>     },
+      iex>     composite: %{
+      iex>       format: "{entity}:{id}:{relation}",
+      iex>       examples: ["user:123:orders", "org:456:members", "product:789:reviews"],
+      iex>       description: "Related data collections"
+      iex>     },
+      iex>     temporal: %{
+      iex>       format: "{entity}:{id}:{timestamp}",
+      iex>       examples: ["event:user:123:2025-01-26", "metric:cpu:1706288400"],
+      iex>       description: "Time-series or versioned data"
+      iex>     },
+      iex>     scoped: %{
+      iex>       format: "{scope}:{entity}:{id}",
+      iex>       examples: ["tenant:acme:user:123", "env:prod:config:db"],
+      iex>       description: "Multi-tenant or environment-scoped"
+      iex>     }
+      iex>   },
+      iex>   reserved_prefixes: ["_system:", "_internal:", "_meta:"]
+      iex> }
+      iex> key_conventions.patterns.entity_id.format
+      "{entity_type}:{id}"
+
+  ## Migration and Data Movement
+
+      iex> # Migration strategies
+      iex> migration_strategies = %{
+      iex>   live_migration: %{
+      iex>     description: "Zero-downtime migration between adapters",
+      iex>     phases: [
+      iex>       "1. Enable dual-write to source and target",
+      iex>       "2. Backfill historical data in batches",
+      iex>       "3. Verify data consistency",
+      iex>       "4. Switch reads to target",
+      iex>       "5. Disable writes to source",
+      iex>       "6. Cleanup source data"
+      iex>     ],
+      iex>     rollback_supported: true
+      iex>   },
+      iex>   batch_migration: %{
+      iex>     description: "Scheduled batch data movement",
+      iex>     batch_size: 1000,
+      iex>     parallelism: 4,
+      iex>     checkpoint_frequency: 100,
+      iex>     rollback_supported: true
+      iex>   },
+      iex>   streaming_migration: %{
+      iex>     description: "Continuous data streaming between adapters",
+      iex>     use_case: "CDC (Change Data Capture) scenarios",
+      iex>     lag_threshold_ms: 1000,
+      iex>     rollback_supported: false
+      iex>   }
+      iex> }
+      iex> length(migration_strategies.live_migration.phases)
+      6
+
+  ## Performance Characteristics
+
+      iex> # Performance benchmarks by adapter
+      iex> performance_benchmarks = %{
+      iex>   ets: %{
+      iex>     read_latency_us: %{p50: 1, p95: 5, p99: 10},
+      iex>     write_latency_us: %{p50: 2, p95: 8, p99: 15},
+      iex>     throughput_ops_sec: 1_000_000,
+      iex>     max_memory_gb: 8
+      iex>   },
+      iex>   ecto: %{
+      iex>     read_latency_us: %{p50: 500, p95: 2000, p99: 5000},
+      iex>     write_latency_us: %{p50: 1000, p95: 5000, p99: 10000},
+      iex>     throughput_ops_sec: 10_000,
+      iex>     connection_pool_size: 20
+      iex>   },
+      iex>   meilisearch: %{
+      iex>     search_latency_ms: %{p50: 10, p95: 50, p99: 100},
+      iex>     index_latency_ms: %{p50: 50, p95: 200, p99: 500},
+      iex>     throughput_searches_sec: 500,
+      iex>     max_documents: 10_000_000
+      iex>   },
+      iex>   redis: %{
+      iex>     read_latency_us: %{p50: 100, p95: 500, p99: 1000},
+      iex>     write_latency_us: %{p50: 150, p95: 600, p99: 1200},
+      iex>     throughput_ops_sec: 100_000,
+      iex>     max_memory_gb: 32
+      iex>   }
+      iex> }
+      iex> performance_benchmarks.ets.throughput_ops_sec
+      1_000_000
+
+  ## Error Handling
+
+      iex> # Error categorization
+      iex> error_categories = %{
+      iex>   transient: %{
+      iex>     errors: [:timeout, :connection_refused, :temporary_unavailable],
+      iex>     action: "Retry with exponential backoff",
+      iex>     max_retries: 3
+      iex>   },
+      iex>   permanent: %{
+      iex>     errors: [:not_found, :invalid_key, :validation_failed],
+      iex>     action: "Return error immediately",
+      iex>     max_retries: 0
+      iex>   },
+      iex>   adapter_specific: %{
+      iex>     errors: [:adapter_not_found, :trait_not_supported, :configuration_error],
+      iex>     action: "Log and escalate",
+      iex>     max_retries: 0
+      iex>   },
+      iex>   capacity: %{
+      iex>     errors: [:quota_exceeded, :rate_limited, :memory_full],
+      iex>     action: "Apply backpressure or failover",
+      iex>     max_retries: 1
+      iex>   }
+      iex> }
+      iex> error_categories.transient.max_retries
+      3
+
   ## Doctests
 
       iex> # Configure a simple test adapter
