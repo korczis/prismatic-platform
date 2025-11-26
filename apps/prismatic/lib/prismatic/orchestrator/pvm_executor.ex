@@ -410,7 +410,7 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
 
   require Logger
 
-  alias Prismatic.Orchestrator.EventWriter
+  alias Prismatic.Orchestrator.EventStreamingAdapter
 
   @doc """
   Execute PVM with IR result and session context.
@@ -467,7 +467,7 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     Logger.info("PVMExecutor: Starting PVM execution for session #{session_id}")
 
     # Log PVM execution start
-    EventWriter.write_event(
+    EventStreamingAdapter.write_event(
       :pvm_executed,
       session_id,
       %{
@@ -508,7 +508,7 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
         Logger.error("PVMExecutor: PVM execution failed: #{inspect(error)}")
 
         # Log PVM execution failure
-        EventWriter.write_event(
+        EventStreamingAdapter.write_event(
           :error_occurred,
           session_id,
           %{error: inspect(error), ir_result_summary: summarize_ir_result(ir_result)}

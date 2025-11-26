@@ -56,7 +56,7 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
 
   require Logger
 
-  alias Prismatic.Orchestrator.{DependencyGraph, EventWriter, Job}
+  alias Prismatic.Orchestrator.{DependencyGraph, EventStreamingAdapter, Job}
   # Note: TelemetryBroadcaster removed from alias - not used
 
   @type execution_state :: %{
@@ -273,7 +273,7 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
     started_job = %{job | status: :running, started_at: DateTime.utc_now()}
 
     # Log job start
-    EventWriter.write_event(
+    EventStreamingAdapter.write_event(
       :job_started,
       job.session_id,
       %{
@@ -297,7 +297,7 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
       }
 
       # Log job completion
-      EventWriter.write_event(
+      EventStreamingAdapter.write_event(
         :job_completed,
         job.session_id,
         %{
@@ -313,7 +313,7 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
         Logger.error("Job #{job.id} failed with error: #{inspect(error)}")
 
         # Log job failure
-        EventWriter.write_event(
+        EventStreamingAdapter.write_event(
           :job_failed,
           job.session_id,
           %{

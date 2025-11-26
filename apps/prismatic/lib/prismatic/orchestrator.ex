@@ -57,7 +57,7 @@ defmodule Prismatic.Orchestrator do
   alias Prismatic.Orchestrator.{
     Artifact,
     ErrorHandler,
-    EventWriter,
+    EventStreamingAdapter,
     IRExecutor,
     Job,
     PVMExecutor,
@@ -174,7 +174,7 @@ defmodule Prismatic.Orchestrator do
 
     # Log session creation with EventWriter (PUEL integration)
     # This automatically creates Blackboard frames for real-time coordination
-    EventWriter.write_event(
+    EventStreamingAdapter.write_event(
       :session_started,
       session.id,
       %{metadata: session.metadata, context: session.context}
@@ -199,7 +199,7 @@ defmodule Prismatic.Orchestrator do
     completed_session = complete_session(final_state.session)
 
     # Log session completion with EventWriter
-    EventWriter.write_event(
+    EventStreamingAdapter.write_event(
       :session_completed,
       session.id,
       %{
@@ -210,7 +210,7 @@ defmodule Prismatic.Orchestrator do
     )
 
     # Step 6: Create snapshot if needed
-    current_sequence = EventWriter.get_event_count(session.id)
+    current_sequence = EventStreamingAdapter.get_event_count(session.id)
 
     if SnapshotManager.should_snapshot?(current_sequence) do
       SnapshotManager.create_snapshot(session.id, final_state, current_sequence)
@@ -319,7 +319,7 @@ defmodule Prismatic.Orchestrator do
     started_job = %{job | status: :running, started_at: DateTime.utc_now()}
 
     # Log job start with EventWriter
-    EventWriter.write_event(
+    EventStreamingAdapter.write_event(
       :job_started,
       job.session_id,
       %{
@@ -345,7 +345,7 @@ defmodule Prismatic.Orchestrator do
       }
 
       # Log job completion with EventWriter
-      EventWriter.write_event(
+      EventStreamingAdapter.write_event(
         :job_completed,
         job.session_id,
         %{
@@ -366,7 +366,7 @@ defmodule Prismatic.Orchestrator do
         Logger.error("Job #{job.id} failed: #{inspect(error)}")
 
         # Log job failure with EventWriter
-        EventWriter.write_event(
+        EventStreamingAdapter.write_event(
           :job_failed,
           job.session_id,
           %{
@@ -430,7 +430,7 @@ defmodule Prismatic.Orchestrator do
     artifact = Artifact.new(job_id, seq, type, data, metadata)
 
     # Log artifact creation with EventWriter
-    EventWriter.write_event(
+    EventStreamingAdapter.write_event(
       :artifact_created,
       session_id,
       %{

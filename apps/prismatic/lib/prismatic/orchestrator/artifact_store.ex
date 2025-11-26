@@ -42,7 +42,7 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
   use GenServer
   require Logger
 
-  alias Prismatic.Orchestrator.{Artifact, EventWriter}
+  alias Prismatic.Orchestrator.{Artifact, EventStreamingAdapter}
 
   @ets_table :orchestrator_artifacts
   @storage_adapter :ets
@@ -304,7 +304,7 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
       # Write to persistent storage (async via EventWriter)
       # Note: EventWriter.write_event/3 expects (event_type, session_id, data)
       # We'll use job_id as pseudo-session for now
-      EventWriter.write_event(
+      EventStreamingAdapter.write_event(
         :artifact_created,
         artifact.job_id,
         %{
@@ -417,7 +417,7 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
         :ets.delete(state.ets_table, artifact_id)
 
         # Log deletion event
-        EventWriter.write_event(
+        EventStreamingAdapter.write_event(
           :artifact_deleted,
           artifact_id,
           %{artifact_id: artifact_id}

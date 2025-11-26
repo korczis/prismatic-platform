@@ -259,6 +259,8 @@ defmodule Prismatic.Mycelium.PatternEncoder do
     end
   end
 
+  defp infer_pattern_type(_), do: {:error, :missing_success_metrics}
+
   defp normalize_success_metrics(%{success_metrics: metrics}, domain) do
     normalized = %{
       accuracy: normalize_accuracy(metrics, domain),

@@ -636,10 +636,20 @@ defmodule Prismatic.LLM.RuntimeAdapter do
       provider = Map.get(response_data, :provider)
       content = Map.get(response_data, :content)
       duration_ms = Map.get(response_data, :duration_ms, 0)
+      usage = Map.get(response_data, :usage, %{})
+      cost = Map.get(response_data, :cost, 0.0)
 
       # Store response to Blackboard if enabled
       if state.config.blackboard_enabled and request_id do
-        store_response_to_blackboard(request_id, content, session_id, provider, duration_ms)
+        store_response_to_blackboard(
+          request_id,
+          content,
+          session_id,
+          provider,
+          duration_ms,
+          usage,
+          cost
+        )
       end
 
       # Broadcast to UI if enabled
@@ -730,22 +740,33 @@ defmodule Prismatic.LLM.RuntimeAdapter do
       |> Keyword.put(:provider, provider)
 
     case LLM.chat(prompt, context, llm_opts) do
-      {:ok, response} ->
+      {:ok, %{content: content, usage: usage}} ->
         duration = System.monotonic_time(:millisecond) - start_time
+        cost = calculate_cost(provider, usage)
 
         # Create response structure
         response_data = %{
           request_id: request_id,
           session_id: session_id,
           provider: provider,
-          content: response,
+          content: content,
+          usage: usage,
+          cost: cost,
           timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           duration_ms: duration
         }
 
         # Store response to Blackboard if enabled
         if state.config.blackboard_enabled do
-          store_response_to_blackboard(request_id, response, session_id, provider, duration)
+          store_response_to_blackboard(
+            request_id,
+            content,
+            session_id,
+            provider,
+            duration,
+            usage,
+            cost
+          )
         end
 
         # Broadcast to UI if enabled
@@ -941,7 +962,15 @@ defmodule Prismatic.LLM.RuntimeAdapter do
     end
   end
 
-  defp store_response_to_blackboard(request_id, response, session_id, provider, duration_ms) do
+  defp store_response_to_blackboard(
+         request_id,
+         response,
+         session_id,
+         provider,
+         duration_ms,
+         usage,
+         cost
+       ) do
     try do
       frame = %{
         id: "response_#{request_id}",
@@ -951,13 +980,19 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           session_id: session_id,
           provider: provider,
           duration_ms: duration_ms,
+          usage: usage,
+          cost: cost,
           type: :llm_response
         },
         source: "runtime_adapter",
         metadata: %{
           timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           request_id: request_id,
-          performance: %{duration_ms: duration_ms}
+          performance: %{
+            duration_ms: duration_ms,
+            token_usage: usage,
+            cost: cost
+          }
         }
       }
 
@@ -1151,5 +1186,33 @@ defmodule Prismatic.LLM.RuntimeAdapter do
 
   defp generate_request_id do
     :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+  end
+
+  defp calculate_cost(provider, usage) do
+    # Default to 0 cost if usage is not a map or is missing
+    if not is_map(usage) do
+      0.0
+    else
+      prompt_tokens = Map.get(usage, :prompt_tokens, 0)
+      completion_tokens = Map.get(usage, :completion_tokens, 0)
+
+      case provider do
+        # Example rates for paid providers (per million tokens)
+        :anthropic ->
+          # Example: Opus model - $15/M input, $75/M output
+          (prompt_tokens / 1_000_000) * 15.0 + (completion_tokens / 1_000_000) * 75.0
+
+        :openai ->
+          # Example: GPT-4 Turbo - $10/M input, $30/M output
+          (prompt_tokens / 1_000_000) * 10.0 + (completion_tokens / 1_000_000) * 30.0
+
+        # Local/free providers
+        :ollama -> 0.0
+        :lm_studio -> 0.0
+
+        # Default for unknown providers
+        _ -> 0.0
+      end
+    end
   end
 end

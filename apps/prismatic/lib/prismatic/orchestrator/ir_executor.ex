@@ -94,7 +94,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
 
   require Logger
 
-  alias Prismatic.Orchestrator.{BlackboardCoordinator, EventWriter}
+  alias Prismatic.Orchestrator.{BlackboardCoordinator, EventStreamingAdapter}
 
   @doc """
   Execute IR Engine with payload and context.
@@ -145,7 +145,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
     Logger.info("IRExecutor: Starting IR execution for session #{session_id}")
 
     # Log IR execution start
-    EventWriter.write_event(
+    EventStreamingAdapter.write_event(
       :ir_executed,
       session_id,
       %{
@@ -206,7 +206,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
         Logger.error("IRExecutor: IR execution failed: #{inspect(error)}")
 
         # Log IR execution failure
-        EventWriter.write_event(
+        EventStreamingAdapter.write_event(
           :error_occurred,
           session_id,
           %{error: inspect(error), payload: ir_payload}

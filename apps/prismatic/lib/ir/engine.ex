@@ -45,7 +45,7 @@ defmodule IR.Engine do
 
   require Logger
 
-  alias Prismatic.Orchestrator.{DeterministicUUID, EventWriter}
+  alias Prismatic.Orchestrator.{DeterministicUUID, EventStreamingAdapter}
 
   @doc """
   Execute IR processing on payload with context.
@@ -126,7 +126,7 @@ defmodule IR.Engine do
     Logger.info("IR.Engine: Starting IR processing for session #{session_id}, IR #{ir_id}")
 
     # Log IR execution start
-    EventWriter.write_event(
+    EventStreamingAdapter.write_event(
       :ir_executed,
       session_id,
       %{
@@ -167,7 +167,7 @@ defmodule IR.Engine do
         Logger.error("IR.Engine: IR processing failed for #{ir_id}: #{inspect(error)}")
 
         # Log IR execution failure
-        EventWriter.write_event(
+        EventStreamingAdapter.write_event(
           :error_occurred,
           session_id,
           %{

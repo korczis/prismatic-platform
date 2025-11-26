@@ -275,7 +275,7 @@ defmodule Prismatic.LLM do
           Map.put(telemetry_metadata, :status, :success)
         )
 
-        {:ok, response.content}
+        {:ok, response}
 
       {:error, reason} ->
         :telemetry.execute(
@@ -319,16 +319,14 @@ defmodule Prismatic.LLM do
 
     case get_client_module(provider) do
       {:ok, client} ->
-        case client.stream_chat(messages, opts) do
-          {:ok, stream} ->
-            # Transform stream to return just content
-            content_stream = Stream.map(stream, fn chunk -> chunk.content end)
-            {:ok, content_stream}
-
-          {:error, reason} ->
-            {:error, {:provider_error, provider, reason}}
-        end
-
+            case client.stream_chat(messages, opts) do
+              {:ok, stream} ->
+                # Return the original stream of response chunks
+                {:ok, stream}
+        
+              {:error, reason} ->
+                {:error, {:provider_error, provider, reason}}
+            end
       {:error, reason} ->
         {:error, reason}
     end
