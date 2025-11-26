@@ -67,7 +67,7 @@ defmodule PrismaticAgents.Orchestrator do
     # Build payload matching Runtime.Event.build_payload/1 + step/4 format
     payload = %{
       "v" => "1.0",
-      "t" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "t" => DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
       "run_id" => task_id,
       "step_id" => task_id,
       "data" =>
@@ -339,7 +339,7 @@ defmodule PrismaticAgents.Orchestrator do
     Logger.info("🧬 Agent Orchestrator started - Prismatic is coming alive!")
 
     # Publish startup event
-    publish_event(:orchestrator_started, %{timestamp: DateTime.utc_now()})
+    publish_event(:orchestrator_started, %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
 
     {:ok, state}
   end
@@ -365,7 +365,7 @@ defmodule PrismaticAgents.Orchestrator do
       dependencies: opts[:dependencies] || [],
       fallback_strategy: opts[:fallback_strategy] || :retry,
       state: :queued,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
       started_at: nil,
       completed_at: nil,
       from: from,
@@ -432,7 +432,7 @@ defmodule PrismaticAgents.Orchestrator do
 
       task when task.state in [:queued, :waiting] ->
         # Remove from queue and mark as cancelled
-        updated_task = %{task | state: :cancelled, completed_at: DateTime.utc_now()}
+        updated_task = %{task | state: :cancelled, completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
         updated_tasks = Map.put(state.tasks, task_id, updated_task)
 
         # Remove from queue (this is complex, for now we'll mark and skip)
@@ -488,7 +488,7 @@ defmodule PrismaticAgents.Orchestrator do
       society: society,
       dependencies: dependencies,
       steps: %{},
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
       state: :active
     }
 
@@ -542,7 +542,7 @@ defmodule PrismaticAgents.Orchestrator do
               id: step_id,
               agent_spec: agent_spec,
               input: input,
-              created_at: DateTime.utc_now(),
+              created_at: DateTime.truncate(DateTime.utc_now(), :second),
               state: :queued
             }
 
@@ -618,7 +618,7 @@ defmodule PrismaticAgents.Orchestrator do
         end)
 
         # Update run state to cancelled
-        updated_run = %{run | state: :cancelled, completed_at: DateTime.utc_now()}
+        updated_run = %{run | state: :cancelled, completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
         updated_runs = Map.put(new_state.runs, run_id, updated_run)
         final_state = %{new_state | runs: updated_runs}
 
@@ -639,7 +639,7 @@ defmodule PrismaticAgents.Orchestrator do
   def handle_info(:heartbeat, state) do
     # Send heartbeat pulse
     publish_event(:heartbeat, %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       active_tasks: count_active_tasks(state.tasks),
       agent_count: map_size(state.agents),
       health: :healthy
@@ -673,7 +673,7 @@ defmodule PrismaticAgents.Orchestrator do
 
         updated_task = %{task |
           state: :cancelled,
-          completed_at: DateTime.utc_now()
+          completed_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         updated_tasks = Map.put(state.tasks, task_id, updated_task)
@@ -695,7 +695,7 @@ defmodule PrismaticAgents.Orchestrator do
         # Update task as completed
         updated_task = %{task |
           state: :complete,
-          completed_at: DateTime.utc_now(),
+          completed_at: DateTime.truncate(DateTime.utc_now(), :second),
           result: result
         }
 
@@ -819,7 +819,7 @@ defmodule PrismaticAgents.Orchestrator do
     # Check if circuit breaker is open
     case Map.get(state.circuit_breakers, agent_id) do
       %{state: :open, opens_at: opens_at} ->
-        if DateTime.diff(DateTime.utc_now(), opens_at, :millisecond) > 30_000 do
+        if DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), opens_at, :millisecond) > 30_000 do
           # Try half-open state
           :ok
         else
@@ -885,7 +885,7 @@ defmodule PrismaticAgents.Orchestrator do
     # Update task state to active
     updated_task = %{task |
       state: :active,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     updated_tasks = Map.put(state.tasks, task.id, updated_task)
@@ -1013,7 +1013,7 @@ defmodule PrismaticAgents.Orchestrator do
       # Max retries exceeded - mark as failed
       failed_task = %{task |
         state: :error,
-        completed_at: DateTime.utc_now(),
+        completed_at: DateTime.truncate(DateTime.utc_now(), :second),
         error: error
       }
 
@@ -1062,13 +1062,13 @@ defmodule PrismaticAgents.Orchestrator do
   defp update_agent_state(agents, agent_id, new_state) do
     current_agent = Map.get(agents, agent_id, %{
       state: :idle,
-      last_activity: DateTime.utc_now(),
+      last_activity: DateTime.truncate(DateTime.utc_now(), :second),
       metrics: %{total_tasks: 0, successful_tasks: 0, failed_tasks: 0}
     })
 
     updated_agent = %{current_agent |
       state: new_state,
-      last_activity: DateTime.utc_now()
+      last_activity: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Map.put(agents, agent_id, updated_agent)
@@ -1110,7 +1110,7 @@ defmodule PrismaticAgents.Orchestrator do
       Map.put(circuit_breakers, agent_id, %{
         failures: new_failures,
         state: :open,
-        opens_at: DateTime.utc_now()
+        opens_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
     else
       Map.put(circuit_breakers, agent_id, %{current_breaker | failures: new_failures})
@@ -1118,7 +1118,7 @@ defmodule PrismaticAgents.Orchestrator do
   end
 
   defp check_timeouts(state) do
-    current_time = DateTime.utc_now()
+    current_time = DateTime.truncate(DateTime.utc_now(), :second)
 
     Enum.reduce(state.tasks, state, fn {_task_id, task}, acc_state ->
       if task.state == :active and task.started_at do
@@ -1146,7 +1146,7 @@ defmodule PrismaticAgents.Orchestrator do
   defp publish_event(event_type, data) do
     event = %{
       type: event_type,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       data: data
     }
 
@@ -1236,7 +1236,7 @@ defmodule PrismaticAgents.Orchestrator do
         # Mark task as cancelling
         updated_task = %{task |
           state: :cancelling,
-          completed_at: DateTime.utc_now()
+          completed_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         updated_tasks = Map.put(state.tasks, task_id, updated_task)
@@ -1253,7 +1253,7 @@ defmodule PrismaticAgents.Orchestrator do
     # Build payload matching Runtime.Event format
     payload = %{
       "v" => "1.0",
-      "t" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "t" => DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
       "run_id" => run_id,
       "data" => Map.merge(data, %{"event" => to_string(event_type)})
     }
@@ -1293,7 +1293,7 @@ defmodule PrismaticAgents.Orchestrator do
 
           all_complete and has_failures ->
             # Some steps failed - mark run as failed
-            updated_run = %{run | state: :failed, completed_at: DateTime.utc_now()}
+            updated_run = %{run | state: :failed, completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
             updated_runs = Map.put(state.runs, run_id, updated_run)
 
             emit_run_event(:run_failed, run_id, %{
@@ -1309,7 +1309,7 @@ defmodule PrismaticAgents.Orchestrator do
 
           all_complete ->
             # All steps complete and successful - mark run as completed
-            updated_run = %{run | state: :completed, completed_at: DateTime.utc_now()}
+            updated_run = %{run | state: :completed, completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
             updated_runs = Map.put(state.runs, run_id, updated_run)
 
             duration = DateTime.diff(updated_run.completed_at, run.created_at, :millisecond)

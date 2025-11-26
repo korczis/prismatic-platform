@@ -45,6 +45,426 @@ defmodule PrismaticAgents do
   See `PrismaticAgents.Registry` for agent management.
   See `PrismaticAgents.Runtime.Agent` for agent implementation.
   See `PrismaticAgents.Coordination` for multi-agent workflows.
+
+  ## Agent Hierarchy Architecture
+
+  The platform implements a military-inspired hierarchical command structure:
+
+      iex> # Agent hierarchy levels and authority
+      iex> agent_hierarchy = %{
+      iex>   supreme_command: %{
+      iex>     level: 1,
+      iex>     authority: "platform_wide",
+      iex>     examples: ["archer_supreme", "prismatic_supreme_commander"],
+      iex>     capabilities: ["full_platform_control", "mission_override", "resource_allocation"],
+      iex>     max_direct_reports: 10,
+      iex>     escalation_target: nil
+      iex>   },
+      iex>   strategic_command: %{
+      iex>     level: 2,
+      iex>     authority: "multi_domain",
+      iex>     examples: ["tactical_command", "strategic_coordinator"],
+      iex>     capabilities: ["cross_domain_coordination", "mission_planning", "resource_request"],
+      iex>     max_direct_reports: 15,
+      iex>     escalation_target: "supreme_command"
+      iex>   },
+      iex>   domain_coordinators: %{
+      iex>     level: 3,
+      iex>     authority: "domain_specific",
+      iex>     examples: ["osint_coordinator", "financial_coordinator", "legal_coordinator"],
+      iex>     capabilities: ["domain_orchestration", "specialist_assignment", "quality_gates"],
+      iex>     max_direct_reports: 20,
+      iex>     escalation_target: "strategic_command"
+      iex>   },
+      iex>   specialized_agents: %{
+      iex>     level: 4,
+      iex>     authority: "task_specific",
+      iex>     examples: ["osint_specialist", "code_reviewer", "threat_analyst"],
+      iex>     capabilities: ["task_execution", "reporting", "collaboration"],
+      iex>     max_direct_reports: 0,
+      iex>     escalation_target: "domain_coordinators"
+      iex>   }
+      iex> }
+      iex> agent_hierarchy.supreme_command.level
+      1
+
+      iex> # Command chain for task escalation
+      iex> escalation_chain = %{
+      iex>   levels: ["specialized_agents", "domain_coordinators", "strategic_command", "supreme_command"],
+      iex>   escalation_triggers: %{
+      iex>     resource_exhaustion: "Request additional resources from higher level",
+      iex>     cross_domain_conflict: "Coordinate with peer domains via strategic command",
+      iex>     mission_critical_failure: "Immediate escalation to supreme command",
+      iex>     authority_exceeded: "Request authorization from appropriate level"
+      iex>   },
+      iex>   response_sla_ms: %{
+      iex>     normal: 5000,
+      iex>     urgent: 1000,
+      iex>     critical: 100
+      iex>   }
+      iex> }
+      iex> escalation_chain.response_sla_ms.critical
+      100
+
+  ## Coordination Strategies
+
+  Multi-agent coordination supports various execution strategies:
+
+      iex> # Coordination strategy comparison
+      iex> coordination_strategies = %{
+      iex>   parallel: %{
+      iex>     description: "Execute tasks simultaneously across multiple agents",
+      iex>     use_case: "Independent subtasks with no dependencies",
+      iex>     advantages: ["Maximum throughput", "Minimal latency", "Resource utilization"],
+      iex>     disadvantages: ["Higher resource consumption", "Complex error handling"],
+      iex>     timeout_handling: "Cancel remaining on first failure or await all",
+      iex>     example: "OSINT reconnaissance across multiple data sources"
+      iex>   },
+      iex>   sequential: %{
+      iex>     description: "Execute tasks one after another in defined order",
+      iex>     use_case: "Tasks with dependencies or state requirements",
+      iex>     advantages: ["Predictable execution", "Simple error handling", "Low resource usage"],
+      iex>     disadvantages: ["Higher latency", "No parallelism benefit"],
+      iex>     timeout_handling: "Fail fast on any task timeout",
+      iex>     example: "Data enrichment pipeline with validation stages"
+      iex>   },
+      iex>   competitive: %{
+      iex>     description: "Race multiple agents to complete same task",
+      iex>     use_case: "Time-critical tasks with uncertain agent availability",
+      iex>     advantages: ["Fastest possible result", "Automatic fallback"],
+      iex>     disadvantages: ["Wasted computation", "Higher resource usage"],
+      iex>     timeout_handling: "Return first successful result, cancel others",
+      iex>     example: "Critical threat detection across specialist agents"
+      iex>   },
+      iex>   consensus: %{
+      iex>     description: "Require agreement from multiple agents",
+      iex>     use_case: "High-stakes decisions requiring validation",
+      iex>     advantages: ["Higher confidence", "Error detection", "Bias reduction"],
+      iex>     disadvantages: ["Higher latency", "Conflict resolution needed"],
+      iex>     timeout_handling: "Require minimum quorum for valid result",
+      iex>     example: "Risk assessment requiring multiple analyst agreement"
+      iex>   }
+      iex> }
+      iex> coordination_strategies.competitive.timeout_handling
+      "Return first successful result, cancel others"
+
+      iex> # Consensus algorithm parameters
+      iex> consensus_config = %{
+      iex>   quorum_types: %{
+      iex>     simple_majority: %{
+      iex>       threshold: 0.51,
+      iex>       description: "More than half must agree"
+      iex>     },
+      iex>     supermajority: %{
+      iex>       threshold: 0.67,
+      iex>       description: "Two-thirds must agree"
+      iex>     },
+      iex>     unanimous: %{
+      iex>       threshold: 1.0,
+      iex>       description: "All participants must agree"
+      iex>     }
+      iex>   },
+      iex>   conflict_resolution: %{
+      iex>     voting: "Each agent gets one vote, majority wins",
+      iex>     weighted: "Votes weighted by agent expertise/confidence",
+      iex>     arbitration: "Escalate to higher authority for decision",
+      iex>     merge: "Attempt to merge non-conflicting results"
+      iex>   }
+      iex> }
+      iex> consensus_config.quorum_types.supermajority.threshold
+      0.67
+
+  ## Task Routing Algorithms
+
+  Intelligent routing selects optimal agents for task execution:
+
+      iex> # Task routing factors and weights
+      iex> routing_factors = %{
+      iex>   capability_match: %{
+      iex>     weight: 0.35,
+      iex>     description: "Agent has all required capabilities",
+      iex>     calculation: "required_caps ⊆ agent_caps → 1.0, else 0.0"
+      iex>   },
+      iex>   current_load: %{
+      iex>     weight: 0.25,
+      iex>     description: "Agent's current task queue depth",
+      iex>     calculation: "1.0 - (current_tasks / max_concurrent_tasks)"
+      iex>   },
+      iex>   historical_performance: %{
+      iex>     weight: 0.20,
+      iex>     description: "Agent's success rate and average duration",
+      iex>     calculation: "success_rate * (1.0 - normalized_duration)"
+      iex>   },
+      iex>   affinity: %{
+      iex>     weight: 0.10,
+      iex>     description: "Previous successful tasks of same type",
+      iex>     calculation: "similar_task_count / total_task_count"
+      iex>   },
+      iex>   freshness: %{
+      iex>     weight: 0.10,
+      iex>     description: "Time since last task (prevents starvation)",
+      iex>     calculation: "min(1.0, idle_time / max_idle_threshold)"
+      iex>   }
+      iex> }
+      iex> Enum.reduce(routing_factors, 0, fn {_, %{weight: w}}, acc -> acc + w end)
+      1.0
+
+      iex> # Load balancing strategies
+      iex> load_balancing = %{
+      iex>   round_robin: %{
+      iex>     algorithm: "Rotate through agents sequentially",
+      iex>     complexity: "O(1)",
+      iex>     fairness: "Equal distribution over time",
+      iex>     best_for: "Homogeneous agents with similar capabilities"
+      iex>   },
+      iex>   least_connections: %{
+      iex>     algorithm: "Route to agent with fewest active tasks",
+      iex>     complexity: "O(n) or O(log n) with heap",
+      iex>     fairness: "Load-aware distribution",
+      iex>     best_for: "Variable task durations"
+      iex>   },
+      iex>   weighted_random: %{
+      iex>     algorithm: "Random selection with capability weights",
+      iex>     complexity: "O(n) or O(log n) with binary search",
+      iex>     fairness: "Probabilistic based on weights",
+      iex>     best_for: "Heterogeneous agents with different capacities"
+      iex>   },
+      iex>   consistent_hashing: %{
+      iex>     algorithm: "Hash-based routing for cache locality",
+      iex>     complexity: "O(log n) with ring",
+      iex>     fairness: "Deterministic for same input",
+      iex>     best_for: "Tasks benefiting from agent-local state"
+      iex>   }
+      iex> }
+      iex> load_balancing.least_connections.complexity
+      "O(n) or O(log n) with heap"
+
+  ## Agent State Machine
+
+  Agents transition through well-defined states:
+
+      iex> # Agent state machine
+      iex> agent_states = %{
+      iex>   initializing: %{
+      iex>     description: "Agent is starting up and registering",
+      iex>     allowed_transitions: [:idle, :error],
+      iex>     timeout_ms: 30_000,
+      iex>     on_timeout: :error
+      iex>   },
+      iex>   idle: %{
+      iex>     description: "Agent is ready to accept tasks",
+      iex>     allowed_transitions: [:busy, :maintenance, :stopping],
+      iex>     timeout_ms: nil,
+      iex>     on_timeout: nil
+      iex>   },
+      iex>   busy: %{
+      iex>     description: "Agent is executing a task",
+      iex>     allowed_transitions: [:idle, :error, :stopping],
+      iex>     timeout_ms: 300_000,
+      iex>     on_timeout: :error
+      iex>   },
+      iex>   error: %{
+      iex>     description: "Agent encountered an error",
+      iex>     allowed_transitions: [:recovering, :stopping],
+      iex>     timeout_ms: 60_000,
+      iex>     on_timeout: :stopping
+      iex>   },
+      iex>   recovering: %{
+      iex>     description: "Agent is recovering from error",
+      iex>     allowed_transitions: [:idle, :error, :stopping],
+      iex>     timeout_ms: 120_000,
+      iex>     on_timeout: :stopping
+      iex>   },
+      iex>   maintenance: %{
+      iex>     description: "Agent is in maintenance mode",
+      iex>     allowed_transitions: [:idle, :stopping],
+      iex>     timeout_ms: 3_600_000,
+      iex>     on_timeout: :idle
+      iex>   },
+      iex>   stopping: %{
+      iex>     description: "Agent is shutting down gracefully",
+      iex>     allowed_transitions: [:stopped],
+      iex>     timeout_ms: 10_000,
+      iex>     on_timeout: :stopped
+      iex>   },
+      iex>   stopped: %{
+      iex>     description: "Agent has stopped",
+      iex>     allowed_transitions: [],
+      iex>     timeout_ms: nil,
+      iex>     on_timeout: nil
+      iex>   }
+      iex> }
+      iex> agent_states.busy.timeout_ms
+      300_000
+
+  ## Health Monitoring Framework
+
+  Comprehensive health checks ensure system reliability:
+
+      iex> # Health check dimensions
+      iex> health_dimensions = %{
+      iex>   heartbeat: %{
+      iex>     check_interval_ms: 30_000,
+      iex>     stale_threshold_ms: 90_000,
+      iex>     critical_threshold_ms: 180_000,
+      iex>     weight: 0.30
+      iex>   },
+      iex>   error_rate: %{
+      iex>     window_size: 100,
+      iex>     warning_threshold: 0.05,
+      iex>     critical_threshold: 0.15,
+      iex>     weight: 0.25
+      iex>   },
+      iex>   latency: %{
+      iex>     p50_warning_ms: 1000,
+      iex>     p95_warning_ms: 5000,
+      iex>     p99_critical_ms: 10_000,
+      iex>     weight: 0.20
+      iex>   },
+      iex>   resource_usage: %{
+      iex>     memory_warning_mb: 500,
+      iex>     memory_critical_mb: 1000,
+      iex>     queue_depth_warning: 50,
+      iex>     queue_depth_critical: 100,
+      iex>     weight: 0.15
+      iex>   },
+      iex>   availability: %{
+      iex>     uptime_target: 0.999,
+      iex>     mttr_target_minutes: 5,
+      iex>     mtbf_target_hours: 720,
+      iex>     weight: 0.10
+      iex>   }
+      iex> }
+      iex> health_dimensions.heartbeat.stale_threshold_ms
+      90_000
+
+      iex> # Health status classification
+      iex> health_classification = %{
+      iex>   healthy: %{
+      iex>     score_range: {0.9, 1.0},
+      iex>     color: "green",
+      iex>     action: "No action required",
+      iex>     http_status: 200
+      iex>   },
+      iex>   degraded: %{
+      iex>     score_range: {0.7, 0.9},
+      iex>     color: "yellow",
+      iex>     action: "Monitor closely, investigate if persists",
+      iex>     http_status: 429
+      iex>   },
+      iex>   unhealthy: %{
+      iex>     score_range: {0.5, 0.7},
+      iex>     color: "orange",
+      iex>     action: "Immediate investigation required",
+      iex>     http_status: 503
+      iex>   },
+      iex>   critical: %{
+      iex>     score_range: {0.0, 0.5},
+      iex>     color: "red",
+      iex>     action: "Emergency response, possible failover",
+      iex>     http_status: 503
+      iex>   }
+      iex> }
+      iex> health_classification.degraded.http_status
+      429
+
+  ## Telemetry Events
+
+  The agent system emits comprehensive telemetry:
+
+      iex> # Telemetry event catalog
+      iex> telemetry_events = %{
+      iex>   agent_lifecycle: [
+      iex>     "[:prismatic_agents, :agent, :registered]",
+      iex>     "[:prismatic_agents, :agent, :started]",
+      iex>     "[:prismatic_agents, :agent, :stopped]",
+      iex>     "[:prismatic_agents, :agent, :heartbeat]"
+      iex>   ],
+      iex>   task_execution: [
+      iex>     "[:prismatic_agents, :task, :start]",
+      iex>     "[:prismatic_agents, :task, :stop]",
+      iex>     "[:prismatic_agents, :task, :exception]",
+      iex>     "[:prismatic_agents, :task, :timeout]"
+      iex>   ],
+      iex>   routing: [
+      iex>     "[:prismatic_agents, :routing, :start]",
+      iex>     "[:prismatic_agents, :routing, :stop]",
+      iex>     "[:prismatic_agents, :routing, :no_agents]"
+      iex>   ],
+      iex>   health: [
+      iex>     "[:prismatic_agents, :health, :check]",
+      iex>     "[:prismatic_agents, :health, :alert]",
+      iex>     "[:prismatic_agents, :health, :recovery]"
+      iex>   ]
+      iex> }
+      iex> length(telemetry_events.task_execution)
+      4
+
+  ## Performance Characteristics
+
+      iex> # Performance benchmarks and targets
+      iex> performance_targets = %{
+      iex>   agent_startup: %{
+      iex>     target_ms: 50,
+      iex>     p99_ms: 200,
+      iex>     includes: ["GenServer init", "Registry registration", "ETS setup"]
+      iex>   },
+      iex>   task_routing: %{
+      iex>     target_ms: 5,
+      iex>     p99_ms: 20,
+      iex>     includes: ["Capability matching", "Load scoring", "Agent selection"]
+      iex>   },
+      iex>   health_check: %{
+      iex>     target_ms: 10,
+      iex>     p99_ms: 50,
+      iex>     includes: ["State inspection", "Metric calculation", "Status determination"]
+      iex>   },
+      iex>   registry_lookup: %{
+      iex>     target_us: 10,
+      iex>     p99_us: 100,
+      iex>     includes: ["ETS lookup", "Process alive check"]
+      iex>   },
+      iex>   system_throughput: %{
+      iex>     tasks_per_second: 1000,
+      iex>     concurrent_agents: 500,
+      iex>     memory_per_agent_kb: 100
+      iex>   }
+      iex> }
+      iex> performance_targets.task_routing.target_ms
+      5
+
+  ## Agent Capabilities Taxonomy
+
+      iex> # Capability categories and examples
+      iex> capability_taxonomy = %{
+      iex>   intelligence: %{
+      iex>     description: "Information gathering and analysis",
+      iex>     capabilities: ["osint", "humint", "sigint", "geoint", "cybint"],
+      iex>     typical_agents: ["osint_specialist", "threat_analyst", "intel_coordinator"]
+      iex>   },
+      iex>   security: %{
+      iex>     description: "Security testing and assessment",
+      iex>     capabilities: ["pentest", "vuln_scan", "threat_model", "incident_response"],
+      iex>     typical_agents: ["security_specialist", "pen_tester", "incident_handler"]
+      iex>   },
+      iex>   analysis: %{
+      iex>     description: "Data processing and analysis",
+      iex>     capabilities: ["data_analysis", "ml_inference", "pattern_recognition", "correlation"],
+      iex>     typical_agents: ["data_analyst", "ml_specialist", "pattern_detector"]
+      iex>   },
+      iex>   development: %{
+      iex>     description: "Software development and review",
+      iex>     capabilities: ["code_review", "refactoring", "testing", "documentation"],
+      iex>     typical_agents: ["code_reviewer", "test_specialist", "doc_generator"]
+      iex>   },
+      iex>   operations: %{
+      iex>     description: "System operations and management",
+      iex>     capabilities: ["deployment", "monitoring", "scaling", "recovery"],
+      iex>     typical_agents: ["deployment_agent", "monitor_agent", "ops_coordinator"]
+      iex>   }
+      iex> }
+      iex> capability_taxonomy.intelligence.capabilities
+      ["osint", "humint", "sigint", "geoint", "cybint"]
   """
 
   alias PrismaticAgents.{Registry, Runtime, Health, Coordination}

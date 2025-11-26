@@ -32,6 +32,459 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
         strategy: :parallel,
         timeout: :timer.minutes(5)
       )
+
+  ## Orchestration Architecture
+
+  The orchestrator implements a sophisticated multi-agent coordination system:
+
+      iex> # Orchestration architecture overview
+      iex> orchestration_architecture = %{
+      iex>   core_components: %{
+      iex>     task_router: "Routes tasks to optimal agents based on capabilities",
+      iex>     agent_registry: "Maintains registry of available agents and their status",
+      iex>     execution_engine: "Manages task execution across coordination strategies",
+      iex>     result_aggregator: "Combines results from multiple agents",
+      iex>     health_monitor: "Tracks agent health and availability"
+      iex>   },
+      iex>   data_flow: [
+      iex>     "1. Task received by orchestrator",
+      iex>     "2. Agent discovery and capability matching",
+      iex>     "3. Strategy selection (parallel/sequential/competitive/consensus)",
+      iex>     "4. Task distribution to selected agents",
+      iex>     "5. Execution monitoring with timeout handling",
+      iex>     "6. Result collection and validation",
+      iex>     "7. Aggregation and response"
+      iex>   ],
+      iex>   integration_points: ["MCP Blackboard", "Telemetry", "Phoenix PubSub"]
+      iex> }
+      iex> length(orchestration_architecture.data_flow)
+      7
+
+  ## Coordination Strategy Deep Dive
+
+      iex> # Strategy selection decision matrix
+      iex> strategy_decision_matrix = %{
+      iex>   parallel: %{
+      iex>     when_to_use: [
+      iex>       "Tasks are independent (no shared state)",
+      iex>       "Time is critical and throughput matters",
+      iex>       "Agents have similar capability levels",
+      iex>       "Results can be simply merged"
+      iex>     ],
+      iex>     implementation: %{
+      iex>       concurrency: "Task.async_stream with max_concurrency = agent_count",
+      iex>       timeout_handling: "Per-task timeout with overall deadline",
+      iex>       error_isolation: "Individual failures don't affect others"
+      iex>     },
+      iex>     metrics: %{
+      iex>       expected_duration: "max(individual_task_durations)",
+      iex>       resource_usage: "high (parallel execution)",
+      iex>       result_completeness: "all_or_partial depending on config"
+      iex>     }
+      iex>   },
+      iex>   sequential: %{
+      iex>     when_to_use: [
+      iex>       "Tasks have dependencies",
+      iex>       "Order matters for correctness",
+      iex>       "Each step needs previous result",
+      iex>       "Resource constraints require serialization"
+      iex>     ],
+      iex>     implementation: %{
+      iex>       concurrency: "Enum.reduce_while for ordered execution",
+      iex>       timeout_handling: "Cumulative timeout across all tasks",
+      iex>       error_isolation: "Fail-fast on first error (configurable)"
+      iex>     },
+      iex>     metrics: %{
+      iex>       expected_duration: "sum(individual_task_durations)",
+      iex>       resource_usage: "low (one agent at a time)",
+      iex>       result_completeness: "all_or_nothing"
+      iex>     }
+      iex>   },
+      iex>   competitive: %{
+      iex>     when_to_use: [
+      iex>       "First result wins scenario",
+      iex>       "Agent availability uncertain",
+      iex>       "Redundancy for critical tasks",
+      iex>       "Speed more important than efficiency"
+      iex>     ],
+      iex>     implementation: %{
+      iex>       concurrency: "Race condition with first-success termination",
+      iex>       timeout_handling: "Overall timeout, cancel losers",
+      iex>       error_isolation: "Continue until one succeeds"
+      iex>     },
+      iex>     metrics: %{
+      iex>       expected_duration: "min(individual_task_durations)",
+      iex>       resource_usage: "very_high (redundant work)",
+      iex>       result_completeness: "single_best_result"
+      iex>     }
+      iex>   },
+      iex>   consensus: %{
+      iex>     when_to_use: [
+      iex>       "High-stakes decisions need validation",
+      iex>       "Multiple perspectives required",
+      iex>       "Error detection through redundancy",
+      iex>       "Regulatory compliance requires agreement"
+      iex>     ],
+      iex>     implementation: %{
+      iex>       concurrency: "All agents execute, then vote",
+      iex>       timeout_handling: "Wait for quorum or timeout",
+      iex>       error_isolation: "Exclude failed agents from voting"
+      iex>     },
+      iex>     metrics: %{
+      iex>       expected_duration: "max(individual_task_durations) + consensus_time",
+      iex>       resource_usage: "high (all agents must complete)",
+      iex>       result_completeness: "majority_agreement"
+      iex>     }
+      iex>   }
+      iex> }
+      iex> strategy_decision_matrix.parallel.metrics.expected_duration
+      "max(individual_task_durations)"
+
+  ## Agent Discovery and Selection
+
+      iex> # Agent discovery algorithm
+      iex> agent_discovery = %{
+      iex>   phases: %{
+      iex>     capability_matching: %{
+      iex>       description: "Find agents with required capabilities",
+      iex>       algorithm: "Set intersection of required vs available capabilities",
+      iex>       complexity: "O(n × m) where n=agents, m=capabilities"
+      iex>     },
+      iex>     availability_filtering: %{
+      iex>       description: "Filter out unavailable or unhealthy agents",
+      iex>       filters: ["status == :idle", "health_score >= threshold", "queue_depth < limit"],
+      iex>       complexity: "O(n)"
+      iex>     },
+      iex>     scoring_and_ranking: %{
+      iex>       description: "Score agents by fitness for task",
+      iex>       factors: ["capability_coverage", "current_load", "historical_performance", "affinity"],
+      iex>       complexity: "O(n log n) for sorting"
+      iex>     },
+      iex>     selection: %{
+      iex>       description: "Select top K agents based on strategy",
+      iex>       strategies: ["top_k", "threshold", "all_capable"],
+      iex>       complexity: "O(k)"
+      iex>     }
+      iex>   },
+      iex>   total_complexity: "O(n × m + n log n)"
+      iex> }
+      iex> agent_discovery.phases.capability_matching.algorithm
+      "Set intersection of required vs available capabilities"
+
+      iex> # Capability matching rules
+      iex> capability_matching_rules = %{
+      iex>   exact_match: %{
+      iex>     description: "Agent capability exactly matches requirement",
+      iex>     score: 1.0,
+      iex>     example: ~s(required: "code_review", agent_cap: "code_review")
+      iex>   },
+      iex>   partial_match: %{
+      iex>     description: "Agent capability contains or is contained by requirement",
+      iex>     score: 0.7,
+      iex>     example: ~s(required: "security", agent_cap: "security_audit")
+      iex>   },
+      iex>   semantic_match: %{
+      iex>     description: "Capabilities are semantically related",
+      iex>     score: 0.5,
+      iex>     example: ~s(required: "vulnerability_scan", agent_cap: "pentest")
+      iex>   },
+      iex>   no_match: %{
+      iex>     description: "No relationship between capabilities",
+      iex>     score: 0.0,
+      iex>     example: ~s(required: "code_review", agent_cap: "data_analysis")
+      iex>   }
+      iex> }
+      iex> capability_matching_rules.partial_match.score
+      0.7
+
+  ## MCP Blackboard Integration
+
+  The orchestrator integrates with MCP Blackboard for coordination state:
+
+      iex> # MCP Blackboard data model
+      iex> blackboard_data_model = %{
+      iex>   namespaces: %{
+      iex>     agents: %{
+      iex>       description: "Agent registration and status",
+      iex>       key_pattern: "agent_id",
+      iex>       ttl: 86400,
+      iex>       data_fields: ["type", "status", "capabilities", "started_at", "metrics"]
+      iex>     },
+      iex>     coordinations: %{
+      iex>       description: "Active coordination sessions",
+      iex>       key_pattern: "coord-{random_id}",
+      iex>       ttl: 3600,
+      iex>       data_fields: ["agent_types", "task", "strategy", "status", "results", "errors"]
+      iex>     },
+      iex>     tasks: %{
+      iex>       description: "Individual task execution records",
+      iex>       key_pattern: "task-{agent_id}-{timestamp}",
+      iex>       ttl: 7200,
+      iex>       data_fields: ["task_type", "params", "status", "result", "duration_ms"]
+      iex>     }
+      iex>   },
+      iex>   operations: %{
+      iex>     put: "Store with optional TTL",
+      iex>     get: "Retrieve by key",
+      iex>     update: "Atomic update with function",
+      iex>     delete: "Remove entry",
+      iex>     query: "Search by namespace/pattern"
+      iex>   }
+      iex> }
+      iex> blackboard_data_model.namespaces.coordinations.ttl
+      3600
+
+  ## Task Definition Structure
+
+      iex> # Task definition schema
+      iex> task_definition_schema = %{
+      iex>   required_fields: %{
+      iex>     type: %{
+      iex>       type: :atom,
+      iex>       description: "Task type identifier",
+      iex>       examples: [:code_review, :security_audit, :data_analysis]
+      iex>     },
+      iex>     params: %{
+      iex>       type: :map,
+      iex>       description: "Task-specific parameters",
+      iex>       examples: ["%{target: 'file.ex', depth: 3}"]
+      iex>     }
+      iex>   },
+      iex>   optional_fields: %{
+      iex>     priority: %{
+      iex>       type: :atom,
+      iex>       default: :normal,
+      iex>       values: [:critical, :high, :normal, :low],
+      iex>       description: "Task execution priority"
+      iex>     },
+      iex>     timeout: %{
+      iex>       type: :integer,
+      iex>       default: 300_000,
+      iex>       unit: :milliseconds,
+      iex>       description: "Task execution timeout"
+      iex>     },
+      iex>     retries: %{
+      iex>       type: :integer,
+      iex>       default: 0,
+      iex>       description: "Number of retry attempts on failure"
+      iex>     },
+      iex>     metadata: %{
+      iex>       type: :map,
+      iex>       default: %{},
+      iex>       description: "Additional context and tracking data"
+      iex>     }
+      iex>   }
+      iex> }
+      iex> task_definition_schema.optional_fields.priority.default
+      :normal
+
+  ## Error Handling and Recovery
+
+      iex> # Error handling strategies
+      iex> error_handling_strategies = %{
+      iex>   agent_timeout: %{
+      iex>     detection: "Task.async_stream timeout or GenServer.call timeout",
+      iex>     handling: [
+      iex>       "Log timeout event",
+      iex>       "Mark agent as potentially degraded",
+      iex>       "Return partial results if available",
+      iex>       "Optionally retry with different agent"
+      iex>     ],
+      iex>     recovery: "Agent health check triggers automatic recovery"
+      iex>   },
+      iex>   agent_crash: %{
+      iex>     detection: "Process exit signal caught in catch clause",
+      iex>     handling: [
+      iex>       "Log crash with stacktrace",
+      iex>       "Isolate failure from other agents",
+      iex>       "Record in coordination results",
+      iex>       "Continue with remaining agents if partial results OK"
+      iex>     ],
+      iex>     recovery: "DynamicSupervisor restarts crashed agents"
+      iex>   },
+      iex>   no_capable_agents: %{
+      iex>     detection: "Empty agent list after discovery",
+      iex>     handling: [
+      iex>       "Return {:error, :no_capable_agents}",
+      iex>       "Log capability requirements vs available",
+      iex>       "Suggest alternative capabilities"
+      iex>     ],
+      iex>     recovery: "User must start agents or adjust requirements"
+      iex>   },
+      iex>   consensus_failure: %{
+      iex>     detection: "No majority agreement in consensus strategy",
+      iex>     handling: [
+      iex>       "Return {:error, :no_consensus}",
+      iex>       "Log all agent results for analysis",
+      iex>       "Optionally escalate to human decision"
+      iex>     ],
+      iex>     recovery: "Retry with additional agents or relax quorum"
+      iex>   }
+      iex> }
+      iex> error_handling_strategies.agent_timeout.recovery
+      "Agent health check triggers automatic recovery"
+
+  ## Consensus Algorithms
+
+      iex> # Consensus implementation details
+      iex> consensus_algorithms = %{
+      iex>   simple_majority: %{
+      iex>     description: "Most common result wins",
+      iex>     algorithm: "Enum.frequencies |> Enum.max_by(count)",
+      iex>     quorum: "n/2 + 1 where n = total_agents",
+      iex>     tie_breaking: "First received wins",
+      iex>     complexity: "O(n)"
+      iex>   },
+      iex>   weighted_voting: %{
+      iex>     description: "Votes weighted by agent expertise",
+      iex>     algorithm: "Sum weights per result, highest wins",
+      iex>     weight_factors: ["confidence_score", "historical_accuracy", "specialization_match"],
+      iex>     tie_breaking: "Highest confidence agent wins",
+      iex>     complexity: "O(n)"
+      iex>   },
+      iex>   byzantine_fault_tolerant: %{
+      iex>     description: "Tolerates malicious/faulty agents",
+      iex>     algorithm: "PBFT-inspired multi-phase commit",
+      iex>     quorum: "2f + 1 where f = max_faulty_agents",
+      iex>     tie_breaking: "Leader decides",
+      iex>     complexity: "O(n²)"
+      iex>   },
+      iex>   raft_inspired: %{
+      iex>     description: "Leader-based consensus with log replication",
+      iex>     algorithm: "Elect leader, replicate decision to followers",
+      iex>     quorum: "n/2 + 1",
+      iex>     tie_breaking: "Leader term resolution",
+      iex>     complexity: "O(n) per decision"
+      iex>   }
+      iex> }
+      iex> consensus_algorithms.simple_majority.quorum
+      "n/2 + 1 where n = total_agents"
+
+  ## Performance Metrics
+
+      iex> # Orchestrator performance tracking
+      iex> orchestrator_metrics = %{
+      iex>   coordination_metrics: %{
+      iex>     total_coordinations: "Count of all coordination attempts",
+      iex>     successful_coordinations: "Count of successful completions",
+      iex>     failed_coordinations: "Count of failed attempts",
+      iex>     success_rate: "successful / total",
+      iex>     avg_duration_ms: "Rolling average of coordination duration"
+      iex>   },
+      iex>   agent_metrics: %{
+      iex>     agents_utilized: "Unique agents used in coordinations",
+      iex>     avg_agents_per_coordination: "Average agent count per task",
+      iex>     agent_failure_rate: "Per-agent failure statistics"
+      iex>   },
+      iex>   strategy_metrics: %{
+      iex>     strategy_usage: "Count by strategy type",
+      iex>     strategy_success_rate: "Success rate by strategy",
+      iex>     strategy_avg_duration: "Average duration by strategy"
+      iex>   },
+      iex>   resource_metrics: %{
+      iex>     concurrent_coordinations: "Currently active coordinations",
+      iex>     queue_depth: "Pending coordination requests",
+      iex>     memory_usage_bytes: "Orchestrator process memory"
+      iex>   }
+      iex> }
+      iex> orchestrator_metrics.coordination_metrics.success_rate
+      "successful / total"
+
+  ## Telemetry Events Emitted
+
+      iex> # Orchestrator telemetry events
+      iex> telemetry_events = %{
+      iex>   coordination_start: %{
+      iex>     event: "[:prismatic_agents, :coordination, :start]",
+      iex>     measurements: ["system_time"],
+      iex>     metadata: ["coordination_id", "strategy", "agent_count", "task_type"]
+      iex>   },
+      iex>   coordination_stop: %{
+      iex>     event: "[:prismatic_agents, :coordination, :stop]",
+      iex>     measurements: ["duration_ms", "agent_results_count"],
+      iex>     metadata: ["coordination_id", "strategy", "success", "errors"]
+      iex>   },
+      iex>   agent_task_start: %{
+      iex>     event: "[:prismatic_agents, :agent_task, :start]",
+      iex>     measurements: ["system_time"],
+      iex>     metadata: ["coordination_id", "agent_id", "task_type"]
+      iex>   },
+      iex>   agent_task_stop: %{
+      iex>     event: "[:prismatic_agents, :agent_task, :stop]",
+      iex>     measurements: ["duration_ms"],
+      iex>     metadata: ["coordination_id", "agent_id", "status"]
+      iex>   },
+      iex>   consensus_vote: %{
+      iex>     event: "[:prismatic_agents, :consensus, :vote]",
+      iex>     measurements: ["vote_count", "agreement_score"],
+      iex>     metadata: ["coordination_id", "quorum_reached", "winning_result"]
+      iex>   }
+      iex> }
+      iex> telemetry_events.coordination_stop.measurements
+      ["duration_ms", "agent_results_count"]
+
+  ## Configuration Options
+
+      iex> # Orchestrator configuration
+      iex> orchestrator_config = %{
+      iex>   timeouts: %{
+      iex>     default_coordination_timeout: 600_000,
+      iex>     default_task_timeout: 300_000,
+      iex>     agent_call_timeout: 30_000,
+      iex>     discovery_timeout: 5_000
+      iex>   },
+      iex>   limits: %{
+      iex>     max_concurrent_coordinations: 100,
+      iex>     max_agents_per_coordination: 50,
+      iex>     max_retries_per_agent: 3,
+      iex>     max_queue_depth: 1000
+      iex>   },
+      iex>   defaults: %{
+      iex>     strategy: :parallel,
+      iex>     priority: :normal,
+      iex>     consensus_quorum: 0.51,
+      iex>     partial_results_ok: true
+      iex>   },
+      iex>   monitoring: %{
+      iex>     health_check_interval_ms: 30_000,
+      iex>     metrics_collection_interval_ms: 10_000,
+      iex>     history_retention_count: 1000
+      iex>   }
+      iex> }
+      iex> orchestrator_config.timeouts.default_coordination_timeout
+      600_000
+
+  ## Integration Examples
+
+      iex> # Common coordination patterns
+      iex> coordination_patterns = %{
+      iex>   code_review_workflow: %{
+      iex>     description: "Multi-perspective code review",
+      iex>     agents: [:qa_review, :security_audit, :performance_check],
+      iex>     strategy: :parallel,
+      iex>     result_aggregation: "Merge all findings into unified report"
+      iex>   },
+      iex>   threat_assessment_workflow: %{
+      iex>     description: "Comprehensive threat analysis",
+      iex>     agents: [:threat_intel, :vulnerability_scanner, :risk_assessor],
+      iex>     strategy: :sequential,
+      iex>     result_aggregation: "Chain results with enrichment"
+      iex>   },
+      iex>   critical_decision_workflow: %{
+      iex>     description: "High-stakes decision requiring validation",
+      iex>     agents: [:analyst_1, :analyst_2, :analyst_3, :senior_analyst],
+      iex>     strategy: :consensus,
+      iex>     result_aggregation: "Majority vote with confidence score"
+      iex>   },
+      iex>   failover_workflow: %{
+      iex>     description: "Time-critical with redundancy",
+      iex>     agents: [:primary_agent, :backup_agent_1, :backup_agent_2],
+      iex>     strategy: :competitive,
+      iex>     result_aggregation: "First successful result"
+      iex>   }
+      iex> }
+      iex> coordination_patterns.code_review_workflow.strategy
+      :parallel
   """
 
   use GenServer
