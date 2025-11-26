@@ -3,7 +3,8 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
   Error handling with retry, circuit breaker, and rollback for orchestrator.
 
   Provides robust error handling mechanisms to ensure orchestrator reliability
-  and deterministic recovery from failures.
+  and deterministic recovery from failures. Implements proven resilience patterns
+  for distributed systems.
 
   ## Features
 
@@ -13,18 +14,60 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
   - Error classification and handling strategies
   - Comprehensive error logging
 
-  ## Usage
+  ## Usage Examples
 
-      # Execute with retry policy
-      result = ErrorHandler.with_retry(fn ->
-        potentially_failing_operation()
-      end)
+      iex> # Basic retry with defaults (3 attempts, exponential backoff)
+      iex> result = ErrorHandler.with_retry(fn ->
+      iex>   {:ok, "success"}
+      iex> end)
+      iex> result
+      {:ok, "success"}
 
-      # Execute with circuit breaker protection
-      result = ErrorHandler.with_circuit_breaker("service_name", fn ->
-        external_service_call()
-      end)
+      iex> # Custom retry policy with linear backoff
+      iex> result = ErrorHandler.with_retry(fn ->
+      iex>   {:error, :transient}
+      iex> end, max_retries: 2, backoff_strategy: :linear)
+      iex> match?({:error, _}, result)
+      true
 
+      iex> # Circuit breaker pattern for external services
+      iex> result = ErrorHandler.with_circuit_breaker("test_service", fn ->
+      iex>   {:ok, "api_response"}
+      iex> end, failure_threshold: 3)
+      iex> result
+      {:ok, "api_response"}
+
+      iex> # Error classification system
+      iex> strategy = ErrorHandler.handle_error({:error, :timeout}, %{session_id: "session-123"})
+      iex> match?({:retry, _}, strategy)
+      true
+
+      iex> # Critical error handling
+      iex> strategy = ErrorHandler.handle_error(%RuntimeError{}, %{session_id: "session-456"})
+      iex> match?({:rollback, _}, strategy)
+      true
+
+      iex> # Circuit breaker struct creation
+      iex> cb = %ErrorHandler{name: "test", failure_threshold: 5, recovery_time_ms: 60000, timeout_ms: 30000}
+      iex> cb.state
+      :closed
+
+  ## Error Classification
+
+  Errors are automatically classified into categories:
+  - **:transient** - Temporary failures (retry with short delay)
+  - **:timeout** - Timeout errors (retry with medium delay)
+  - **:network** - Network connectivity issues (retry with backoff)
+  - **:resource** - Resource exhaustion (may trigger rollback)
+  - **:critical** - Critical system errors (immediate rollback)
+  - **:permanent** - Permanent failures (no retry, fail fast)
+  - **:unknown** - Unclassified errors (conservative retry once)
+
+  ## Circuit Breaker States
+
+  - **:closed** - Normal operation, requests pass through
+  - **:open** - Circuit is open, requests fail immediately
+  - **:half_open** - Testing recovery, limited requests allowed
   """
 
   require Logger
@@ -302,6 +345,15 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
 
   # Private functions
 
+  @doc false
+  @spec execute_with_retry(
+          (-> any()),
+          non_neg_integer(),
+          pos_integer(),
+          :linear | :exponential,
+          :all | [term()],
+          non_neg_integer()
+        ) :: any()
   defp execute_with_retry(
          fun,
          max_retries,
@@ -352,6 +404,16 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
     end
   end
 
+  @doc false
+  @spec handle_retry_error(
+          term(),
+          (-> any()),
+          non_neg_integer(),
+          pos_integer(),
+          :linear | :exponential,
+          :all | [term()],
+          non_neg_integer()
+        ) :: any()
   defp handle_retry_error(
          error,
          fun,
@@ -387,8 +449,12 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
     end
   end
 
+  @doc false
+  @spec should_retry_error?(term(), :all | [term()]) :: boolean()
   defp should_retry_error?(_error, :all), do: true
 
+  @doc false
+  @spec should_retry_error?(term(), [term()]) :: boolean()
   defp should_retry_error?(error, retriable_patterns) when is_list(retriable_patterns) do
     Enum.any?(retriable_patterns, fn pattern ->
       case pattern do
@@ -399,16 +465,24 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
     end)
   end
 
+  @doc false
+  @spec should_retry_error?(term(), term()) :: boolean()
   defp should_retry_error?(_, _), do: false
 
+  @doc false
+  @spec calculate_retry_delay(pos_integer(), :linear, non_neg_integer()) :: pos_integer()
   defp calculate_retry_delay(base_delay, :linear, attempt) do
     base_delay * (attempt + 1)
   end
 
+  @doc false
+  @spec calculate_retry_delay(pos_integer(), :exponential, non_neg_integer()) :: pos_integer()
   defp calculate_retry_delay(base_delay, :exponential, attempt) do
     (base_delay * :math.pow(2, attempt)) |> round()
   end
 
+  @doc false
+  @spec get_or_create_circuit_breaker(String.t(), keyword()) :: circuit_breaker()
   defp get_or_create_circuit_breaker(name, options) do
     case :ets.lookup(:orchestrator_circuit_breakers, name) do
       [{^name, circuit_breaker}] ->
@@ -434,6 +508,8 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
     end
   end
 
+  @doc false
+  @spec ensure_circuit_breaker_table() :: :ok
   defp ensure_circuit_breaker_table do
     case :ets.info(:orchestrator_circuit_breakers) do
       :undefined ->
@@ -444,10 +520,14 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
     end
   end
 
+  @doc false
+  @spec store_circuit_breaker(String.t(), circuit_breaker()) :: true
   defp store_circuit_breaker(name, circuit_breaker) do
     :ets.insert(:orchestrator_circuit_breakers, {name, circuit_breaker})
   end
 
+  @doc false
+  @spec can_attempt_recovery?(circuit_breaker()) :: boolean()
   defp can_attempt_recovery?(circuit_breaker) do
     case circuit_breaker.last_failure do
       nil ->
@@ -459,6 +539,8 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
     end
   end
 
+  @doc false
+  @spec execute_with_circuit_breaker(String.t(), (-> any()), circuit_breaker()) :: any()
   defp execute_with_circuit_breaker(circuit_name, fun, circuit_breaker) do
     try do
       # Execute with timeout
@@ -486,6 +568,8 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
     end
   end
 
+  @doc false
+  @spec handle_circuit_breaker_failure(String.t(), circuit_breaker(), term()) :: {:error, term()}
   defp handle_circuit_breaker_failure(circuit_name, circuit_breaker, error) do
     failures = circuit_breaker.failures + 1
     last_failure = DateTime.utc_now()
@@ -513,6 +597,9 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
     {:error, error}
   end
 
+  @doc false
+  @spec classify_error(term()) ::
+    :timeout | :network | :transient | :resource | :critical | :permanent | :unknown
   defp classify_error(error) do
     case error do
       {:error, :timeout} -> :timeout

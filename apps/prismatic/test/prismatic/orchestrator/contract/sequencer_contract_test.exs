@@ -51,17 +51,21 @@ defmodule Prismatic.Orchestrator.Contract.SequencerContractTest do
       assert :ets.whereis(:orchestrator_sequences) != :undefined
     end
 
-    test "resets all sequences to zero" do
+    test "preserves sequences when tables already exist" do
       # Generate some sequences
       Sequencer.next_session()
       Sequencer.next_job("session-1")
 
-      # Call init to reset
+      # Save current values
+      session_count = Sequencer.current_session()
+      job_count = Sequencer.current_job("session-1")
+
+      # Call init (tables already exist, should be idempotent)
       :ok = Sequencer.init()
 
-      # Contract: All sequences reset
-      assert Sequencer.current_session() == 0
-      assert Sequencer.current_job("session-1") == 0
+      # Contract: Sequences preserved when tables exist
+      assert Sequencer.current_session() == session_count
+      assert Sequencer.current_job("session-1") == job_count
     end
   end
 

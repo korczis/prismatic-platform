@@ -30,26 +30,59 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   Events stored in `.orchestrator/events/{session_id}/events.jsonl` format.
 
-  ## Usage
+  ## Usage Examples
 
-      # Initialize (automatic on supervisor start)
-      {:ok, pid} = EventWriter.start_link([])
+      iex> # Initialize (automatic on supervisor start)
+      iex> {:ok, pid} = EventWriter.start_link([])
+      iex> is_pid(pid)
+      true
 
-      # Write event
-      :ok = EventWriter.write_event(
-        :session_started,
-        "session-123",
-        %{metadata: %{}, context: %{}}
-      )
+      iex> # Write session event
+      iex> EventWriter.write_event(:session_started, "session-123", %{user: "test"})
+      :ok
 
-      # Get events for session
-      {:ok, events} = EventWriter.get_events("session-123")
+      iex> # Write job events
+      iex> EventWriter.write_event(:job_started, "session-123", %{job_id: "job-456", type: :ir})
+      :ok
+      iex> EventWriter.write_event(:job_completed, "session-123", %{job_id: "job-456", result: "success"})
+      :ok
 
-      # Get event count
-      count = EventWriter.get_event_count("session-123")
+      iex> # Get event count
+      iex> count = EventWriter.get_event_count("session-123")
+      iex> is_integer(count) and count >= 0
+      true
 
-      # Load events from disk
-      {:ok, events} = EventWriter.load_events("session-123")
+      iex> # Get all events
+      iex> {:ok, events} = EventWriter.get_events("session-123")
+      iex> is_list(events)
+      true
+
+  ## Batch Operations
+
+      iex> # Write multiple events efficiently
+      iex> events = [
+      iex>   {:job_started, %{job_id: "job-1"}},
+      iex>   {:ir_executed, %{result: "completed"}},
+      iex>   {:job_completed, %{job_id: "job-1", status: :success}}
+      iex> ]
+      iex> {:ok, count} = EventWriter.write_event_batch("session-batch-123", events)
+      iex> count
+      3
+
+  ## Error Handling
+
+      iex> # Invalid event type
+      iex> EventWriter.write_event(:invalid_event, "session-123", %{})
+      ** (FunctionClauseError) no function clause matching in Prismatic.Orchestrator.EventWriter.write_event/3
+
+  ## Log Validation
+
+      iex> # Validate event log integrity
+      iex> {:ok, stats} = EventWriter.validate_event_log("session-123")
+      iex> Map.has_key?(stats, :valid)
+      true
+      iex> Map.has_key?(stats, :event_count)
+      true
 
   ## PUEL Event Structure
 
@@ -163,16 +196,30 @@ defmodule Prismatic.Orchestrator.EventWriter do
   ## Examples
 
       iex> EventWriter.write_event(:session_started, "session-123", %{
-      ...>   metadata: %{type: "ir_analysis"},
-      ...>   context: %{user: "test"}
-      ...> })
+      iex>   metadata: %{type: "ir_analysis"},
+      iex>   context: %{user: "test"}
+      iex> })
       :ok
 
-      iex> EventWriter.write_event(:job_started, "session-123", %{
-      ...>   job_id: "job-456",
-      ...>   type: :ir_execution,
-      ...>   payload: %{target: "example.com"}
-      ...> })
+      iex> EventWriter.write_event(:job_started, "session-456", %{
+      iex>   job_id: "job-789",
+      iex>   type: :ir_execution,
+      iex>   payload: %{target: "example.com"}
+      iex> })
+      :ok
+
+      iex> EventWriter.write_event(:artifact_created, "session-789", %{
+      iex>   artifact_id: "artifact-123",
+      iex>   size_bytes: 1024,
+      iex>   type: :ir_result
+      iex> })
+      :ok
+
+      iex> EventWriter.write_event(:error_occurred, "session-error", %{
+      iex>   error_type: "timeout",
+      iex>   message: "Job execution timeout",
+      iex>   job_id: "job-failed"
+      iex> })
       :ok
 
   """
@@ -200,12 +247,22 @@ defmodule Prismatic.Orchestrator.EventWriter do
   ## Examples
 
       iex> events = [
-      ...>   {:job_started, %{job_id: "job-1", type: :ir_execution}},
-      ...>   {:ir_executed, %{ir_id: "ir-1", result: "success"}},
-      ...>   {:job_completed, %{job_id: "job-1", status: :success}}
-      ...> ]
-      iex> EventWriter.write_event_batch("session-123", events)
-      {:ok, 3}
+      iex>   {:job_started, %{job_id: "job-1", type: :ir_execution}},
+      iex>   {:ir_executed, %{ir_id: "ir-1", result: "success"}},
+      iex>   {:job_completed, %{job_id: "job-1", status: :success}}
+      iex> ]
+      iex> {:ok, count} = EventWriter.write_event_batch("session-batch-456", events)
+      iex> count
+      3
+
+      iex> # Empty batch
+      iex> {:ok, count} = EventWriter.write_event_batch("session-empty", [])
+      iex> count
+      0
+
+      iex> # Single event batch
+      iex> EventWriter.write_event_batch("session-single", [{:session_started, %{user: "test"}}])
+      {:ok, 1}
 
   """
   @spec write_event_batch(String.t(), [{event_type(), event_data()}]) ::
@@ -234,13 +291,22 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   ## Examples
 
-      iex> {:ok, stats} = EventWriter.validate_event_log("session-123")
+      iex> {:ok, stats} = EventWriter.validate_event_log("session-validation")
+      iex> Map.has_key?(stats, :valid)
+      true
+      iex> Map.has_key?(stats, :event_count)
+      true
+      iex> Map.has_key?(stats, :sequence_range)
+      true
+
+      iex> # Non-existent session (should return valid with 0 events)
+      iex> {:ok, stats} = EventWriter.validate_event_log("non-existent-session")
       iex> stats.valid
       true
       iex> stats.event_count
-      42
+      0
       iex> stats.sequence_range
-      {1, 42}
+      {0, 0}
 
   """
   @spec validate_event_log(String.t()) :: {:ok, map()} | {:error, term()}
@@ -268,11 +334,22 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   ## Examples
 
-      iex> {:ok, stats} = EventWriter.compact_event_log("session-123")
-      iex> stats.events_removed
-      150
-      iex> stats.events_remaining
-      25
+      iex> {:ok, stats} = EventWriter.compact_event_log("session-compact")
+      iex> Map.has_key?(stats, :events_removed)
+      true
+      iex> Map.has_key?(stats, :events_remaining)
+      true
+      iex> Map.has_key?(stats, :bytes_freed)
+      true
+
+      iex> # Dry run
+      iex> {:ok, stats} = EventWriter.compact_event_log("session-dry-run", dry_run: true)
+      iex> Map.get(stats, :dry_run)
+      true
+
+      iex> # Custom keep count
+      iex> {:ok, _stats} = EventWriter.compact_event_log("session-keep-50", keep_count: 50)
+      :ok
 
   """
   @spec compact_event_log(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
@@ -292,11 +369,14 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   ## Examples
 
-      iex> EventWriter.update_session_state("session-123", %{
-      ...>   session: %{id: "session-123"},
-      ...>   jobs: %{},
-      ...>   artifacts: %{}
-      ...> })
+      iex> EventWriter.update_session_state("session-state-123", %{
+      iex>   session: %{id: "session-state-123"},
+      iex>   jobs: %{},
+      iex>   artifacts: %{}
+      iex> })
+      :ok
+
+      iex> EventWriter.update_session_state("session-minimal", %{status: :running})
       :ok
 
   """
@@ -319,9 +399,14 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   ## Examples
 
-      iex> {:ok, events} = EventWriter.get_events("session-123")
-      iex> length(events)
-      15
+      iex> {:ok, events} = EventWriter.get_events("session-get-events")
+      iex> is_list(events)
+      true
+
+      iex> # Non-existent session
+      iex> {:ok, events} = EventWriter.get_events("non-existent-session")
+      iex> events
+      []
 
   """
   @spec get_events(String.t()) :: {:ok, [Event.t()]} | {:error, term()}
@@ -362,8 +447,13 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   ## Examples
 
-      iex> EventWriter.get_event_count("session-123")
-      42
+      iex> count = EventWriter.get_event_count("session-count")
+      iex> is_integer(count) and count >= 0
+      true
+
+      iex> # Non-existent session should return 0
+      iex> EventWriter.get_event_count("non-existent-count")
+      0
 
   """
   @spec get_event_count(String.t()) :: non_neg_integer()
@@ -602,8 +692,11 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   # === Private Functions ===
 
+  # === Private Functions ===
+
   # Batch write operations
 
+  @doc false
   @spec write_events_batch_to_file(:file.io_device(), String.t(), non_neg_integer(), [
           {event_type(), event_data()}
         ]) ::
@@ -648,6 +741,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   # Event log validation
 
+  @doc false
   @spec validate_event_log_file(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   defp validate_event_log_file(file_path, _session_id) do
     try do
@@ -712,6 +806,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
     end
   end
 
+  @doc false
   @spec validate_sequence_continuity([non_neg_integer()]) :: :ok | {:error, [{integer(), integer()}]}
   defp validate_sequence_continuity([]), do: :ok
 
@@ -726,6 +821,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
     end
   end
 
+  @doc false
   @spec find_sequence_gaps([non_neg_integer()]) :: [{integer(), integer()}]
   defp find_sequence_gaps([_single]), do: []
   defp find_sequence_gaps([]), do: []
@@ -739,6 +835,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   # Event log compaction
 
+  @doc false
   @spec compact_event_log_file(String.t(), String.t(), non_neg_integer(), boolean()) ::
           {:ok, map()} | {:error, term()}
   defp compact_event_log_file(session_id, storage_base_dir, keep_count, dry_run) do
@@ -816,6 +913,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   # Event creation
 
+  @doc false
   @spec create_orchestrator_event(event_type(), String.t(), non_neg_integer(), event_data()) ::
           Event.t()
   defp create_orchestrator_event(event_type, session_id, seq, data) do
@@ -842,6 +940,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
     )
   end
 
+  @doc false
   @spec ensure_session_file_open(t(), String.t()) ::
           {:ok, :file.io_device(), t()} | {:error, term()}
   defp ensure_session_file_open(state, session_id) do
@@ -866,6 +965,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
     end
   end
 
+  @doc false
   @spec open_session_file(String.t()) :: {:ok, :file.io_device()} | {:error, term()}
   defp open_session_file(file_path) do
     # Open with delayed_write for performance, append for concurrent safety
@@ -878,6 +978,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
     end
   end
 
+  @doc false
   @spec write_event_to_file(:file.io_device(), Event.t()) :: :ok | {:error, term()}
   defp write_event_to_file(file_handle, event) do
     case Event.to_jsonl(event) do
@@ -895,12 +996,14 @@ defmodule Prismatic.Orchestrator.EventWriter do
     end
   end
 
+  @doc false
   @spec session_directory(String.t(), String.t()) :: String.t()
   defp session_directory(base_dir, session_id) do
     sanitized_id = String.replace(session_id, ["/", "\\", ":"], "_")
     Path.join(base_dir, sanitized_id)
   end
 
+  @doc false
   @spec session_file_path(String.t(), String.t()) :: String.t()
   defp session_file_path(base_dir, session_id) do
     session_dir = session_directory(base_dir, session_id)

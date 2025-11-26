@@ -60,26 +60,69 @@ defmodule Credo.Check.Regression.MissingSpec do
 
   # Collect all @spec declarations
   defp collect_specs(source_file) do
-    {_, specs} = Credo.Code.prewalk(source_file, MapSet.new(), fn ast, specs ->
-      case ast do
-        {:@, _meta, [{:spec, _, [{:"::", _, [{name, _, _args}, _return_type]}]}]} ->
-          {ast, MapSet.put(specs, name)}
-
-        _ ->
-          {ast, specs}
-      end
-    end)
-
-    specs
+    try do
+      specs = Credo.Code.prewalk(source_file, &collect_spec_from_ast/2, MapSet.new())
+      specs
+    rescue
+      e ->
+        # Log error but don't crash - return empty set
+        require Logger
+        Logger.warning("Failed to collect specs from #{source_file.filename}: #{inspect(e)}")
+        MapSet.new()
+    end
   end
+
+  # Pattern match @spec declarations and extract function names
+  defp collect_spec_from_ast(ast, specs) do
+    case ast do
+      # Standard @spec: @spec foo(arg) :: return_type
+      {:@, _, [{:spec, _, [{:"::", _, [{name, _, _args}, _return_type]}]}]} when is_atom(name) ->
+        {ast, MapSet.put(specs, name)}
+
+      # @spec with when: @spec foo(x) :: ret when x: type
+      {:@, _, [{:spec, _, [{:when, _, [{:"::", _, [{name, _, _args}, _return_type]}, _guards]}]}]} when is_atom(name) ->
+        {ast, MapSet.put(specs, name)}
+
+      # @callback declarations (also define contracts)
+      {:@, _, [{:callback, _, [{:"::", _, [{name, _, _args}, _return_type]}]}]} when is_atom(name) ->
+        {ast, MapSet.put(specs, name)}
+
+      {:@, _, [{:callback, _, [{:when, _, [{:"::", _, [{name, _, _args}, _return_type]}, _guards]}]}]} when is_atom(name) ->
+        {ast, MapSet.put(specs, name)}
+
+      # Generic @spec with complex AST - try to extract name safely
+      {:@, _, [{:spec, _, spec_content}]} ->
+        names = safe_extract_names(spec_content)
+        {ast, Enum.reduce(names, specs, &MapSet.put(&2, &1))}
+
+      # Generic @callback with complex AST
+      {:@, _, [{:callback, _, callback_content}]} ->
+        names = safe_extract_names(callback_content)
+        {ast, Enum.reduce(names, specs, &MapSet.put(&2, &1))}
+
+      # Catch-all - don't fail on unexpected structures
+      _ ->
+        {ast, specs}
+    end
+  end
+
+  # Safely extract function names from complex spec/callback AST
+  defp safe_extract_names(content) when is_list(content) do
+    Enum.flat_map(content, &safe_extract_names/1)
+  end
+
+  defp safe_extract_names({:"::", _, [{name, _, _}, _]}) when is_atom(name), do: [name]
+  defp safe_extract_names({:when, _, [{:"::", _, [{name, _, _}, _]}, _]}) when is_atom(name), do: [name]
+  defp safe_extract_names({name, _, _}) when is_atom(name), do: [name]
+  defp safe_extract_names(_), do: []
 
   # Check function definitions for missing @spec
   defp check_functions(source_file, specs, issue_meta, params) do
-    {_, issues} = Credo.Code.prewalk(source_file, [], fn ast, issues ->
+    ignore_private = Params.get(params, :ignore_private, @default_params)
+
+    issues = Credo.Code.prewalk(source_file, fn ast, issues ->
       case ast do
         {:def, meta, [{name, _, args}, _body]} when is_list(args) ->
-          ignore_private = Params.get(params, :ignore_private, @default_params)
-
           if (not ignore_private or is_public_function?(name)) and not has_spec_for_function?(specs, name) do
             issue = issue_for(issue_meta, meta[:line], name, length(args))
             {ast, [issue | issues]}
@@ -90,7 +133,7 @@ defmodule Credo.Check.Regression.MissingSpec do
         _ ->
           {ast, issues}
       end
-    end)
+    end, [])
 
     issues
   end

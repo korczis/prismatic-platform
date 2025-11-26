@@ -45,25 +45,47 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
   - Memory usage: O(n) where n = number of active sessions
   - No persistence: Frames are ephemeral coordination data
 
-  ## Usage
+  ## Usage Examples
 
-      # Create session frame
-      :ok = BlackboardFrames.create_session_frame(session, :session_started, %{
-        metadata: session.metadata,
-        context: session.context
-      })
+      iex> # Create session frame
+      iex> session = %Prismatic.Orchestrator.Session{id: "session-123", sequence: 1, status: :pending, job_count: 0, artifact_count: 0}
+      iex> BlackboardFrames.create_session_frame(session, :session_started, %{user: "test"})
+      :ok
 
-      # Create job frame
-      :ok = BlackboardFrames.create_job_frame(job, :job_started, %{
-        type: job.type,
-        payload: job.payload
-      })
+      iex> # Create job frame
+      iex> job = %Prismatic.Orchestrator.Job{id: "job-456", session_id: "session-123", seq: 1, type: :ir_analysis, status: :pending, priority: :normal}
+      iex> BlackboardFrames.create_job_frame(job, :job_started, %{payload: %{target: "example.com"}})
+      :ok
 
-      # Query session frames
-      {:ok, frames} = BlackboardFrames.get_session_frames(session_id)
+      iex> # Create artifact frame
+      iex> artifact = %Prismatic.Orchestrator.Artifact{id: "artifact-789", job_id: "job-456", seq: 1, type: :ir_result, data: %{result: "success"}, metadata: %{}}
+      iex> BlackboardFrames.create_artifact_frame(artifact, :artifact_created)
+      :ok
 
-      # Get latest frame
-      {:ok, frame} = BlackboardFrames.get_latest_frame(session_id)
+      iex> # Query session frames
+      iex> {:ok, frames} = BlackboardFrames.get_session_frames("session-get-test")
+      iex> is_list(frames)
+      true
+
+      iex> # Get latest frame (non-existent session)
+      iex> BlackboardFrames.get_latest_frame("non-existent-session")
+      {:error, :not_found}
+
+      iex> # Subscribe to updates
+      iex> BlackboardFrames.subscribe_to_session_frames("session-subscribe-123")
+      :ok
+
+  ## Real-time Updates
+
+      iex> # Put raw frame
+      iex> frame = %{frame_id: "test-frame", session_id: "session-raw", seq: 1, event_type: :session_started, timestamp: DateTime.utc_now(), data: %{}}
+      iex> BlackboardFrames.put_frame(frame)
+      :ok
+
+      iex> # Broadcast update
+      iex> frame = %{frame_id: "test-broadcast", session_id: "session-broadcast", seq: 1, event_type: :session_started, timestamp: DateTime.utc_now(), data: %{}}
+      iex> BlackboardFrames.broadcast_frame_update(frame)
+      :ok
 
   """
 
@@ -116,14 +138,17 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
 
   ## Examples
 
-      session = Session.new(request, metadata, context)
-      :ok = BlackboardFrames.create_session_frame(session, :session_started)
+      iex> session = %Session{id: "session-create-123", sequence: 1, status: :pending, job_count: 0, artifact_count: 0}
+      iex> BlackboardFrames.create_session_frame(session, :session_started)
+      :ok
 
-      :ok = BlackboardFrames.create_session_frame(
-        session,
-        :session_completed,
-        %{duration_ms: 1234, jobs_completed: 5}
-      )
+      iex> session = %Session{id: "session-create-456", sequence: 5, status: :completed, job_count: 3, artifact_count: 8}
+      iex> BlackboardFrames.create_session_frame(session, :session_completed, %{duration_ms: 1234, jobs_completed: 5})
+      :ok
+
+      iex> session = %Session{id: "session-create-789", sequence: 2, status: :failed, job_count: 1, artifact_count: 0}
+      iex> BlackboardFrames.create_session_frame(session, :session_failed, %{error: "timeout"})
+      :ok
 
   """
   @spec create_session_frame(Session.t(), event_type(), map()) :: :ok
@@ -173,14 +198,17 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
 
   ## Examples
 
-      job = Job.new(session_id, 1, :ir_analysis, payload)
-      :ok = BlackboardFrames.create_job_frame(job, :job_started)
+      iex> job = %Job{id: "job-create-123", session_id: "session-123", seq: 1, type: :ir_analysis, status: :pending, priority: :normal}
+      iex> BlackboardFrames.create_job_frame(job, :job_started)
+      :ok
 
-      :ok = BlackboardFrames.create_job_frame(
-        job,
-        :job_completed,
-        %{duration_ms: 500, artifacts: 3}
-      )
+      iex> job = %Job{id: "job-create-456", session_id: "session-456", seq: 2, type: :pvm_execution, status: :completed, priority: :high}
+      iex> BlackboardFrames.create_job_frame(job, :job_completed, %{duration_ms: 500, artifacts: 3})
+      :ok
+
+      iex> job = %Job{id: "job-create-789", session_id: "session-789", seq: 1, type: :ir_analysis, status: :failed, priority: :normal}
+      iex> BlackboardFrames.create_job_frame(job, :job_failed, %{error: "execution timeout"})
+      :ok
 
   """
   @spec create_job_frame(Job.t(), event_type(), map()) :: :ok
@@ -229,8 +257,13 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
 
   ## Examples
 
-      artifact = Artifact.new(job_id, 1, :ir_result, result_data, metadata)
-      :ok = BlackboardFrames.create_artifact_frame(artifact, :artifact_created)
+      iex> artifact = %Artifact{id: "artifact-create-123", job_id: "job-123", seq: 1, type: :ir_result, data: %{result: "success"}, metadata: %{}}
+      iex> BlackboardFrames.create_artifact_frame(artifact, :artifact_created)
+      :ok
+
+      iex> artifact = %Artifact{id: "artifact-create-456", job_id: "job-456", seq: 2, type: :pvm_result, data: %{output: "completed"}, metadata: %{}}
+      iex> BlackboardFrames.create_artifact_frame(artifact, :artifact_created, %{source: "PVM engine"})
+      :ok
 
   """
   @spec create_artifact_frame(Artifact.t(), event_type(), map()) :: :ok
@@ -275,8 +308,14 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
 
   ## Examples
 
-      {:ok, frames} = BlackboardFrames.get_session_frames("session-123")
-      # => {:ok, [%{frame_id: "...", seq: 1, ...}, ...]}
+      iex> {:ok, frames} = BlackboardFrames.get_session_frames("session-frames-123")
+      iex> is_list(frames)
+      true
+
+      iex> # Empty result for non-existent session
+      iex> {:ok, frames} = BlackboardFrames.get_session_frames("non-existent-session")
+      iex> frames
+      []
 
   """
   @spec get_session_frames(String.t()) :: {:ok, [frame()]}
@@ -298,7 +337,13 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
 
   ## Examples
 
-      {:ok, frames} = BlackboardFrames.get_job_frames("job-456")
+      iex> {:ok, frames} = BlackboardFrames.get_job_frames("job-frames-456")
+      iex> is_list(frames)
+      true
+
+      iex> {:ok, frames} = BlackboardFrames.get_job_frames("non-existent-job")
+      iex> frames
+      []
 
   """
   @spec get_job_frames(String.t()) :: {:ok, [frame()]}
@@ -321,8 +366,16 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
 
   ## Examples
 
-      {:ok, frame} = BlackboardFrames.get_latest_frame("session-123")
-      # => {:ok, %{event_type: :job_completed, timestamp: ~U[...], ...}}
+      iex> # Get latest frame - none exists
+      iex> BlackboardFrames.get_latest_frame("session-latest-123")
+      {:error, :not_found}
+
+      iex> # After creating a frame, it becomes available
+      iex> frame = %{frame_id: "latest-test", session_id: "session-latest-456", seq: 1, event_type: :session_started, timestamp: DateTime.utc_now(), data: %{}}
+      iex> BlackboardFrames.put_frame(frame)
+      iex> {:ok, latest} = BlackboardFrames.get_latest_frame("session-latest-456")
+      iex> latest.event_type
+      :session_started
 
   """
   @spec get_latest_frame(String.t()) :: {:ok, frame()} | {:error, :not_found}
@@ -376,13 +429,11 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
 
   ## Examples
 
-      :ok = BlackboardFrames.subscribe_to_session_frames("session-123")
+      iex> BlackboardFrames.subscribe_to_session_frames("session-subscribe-456")
+      :ok
 
-      # Receive messages in process:
-      receive do
-        {:frame_update, frame} ->
-          IO.inspect(frame.event_type)
-      end
+      iex> BlackboardFrames.subscribe_to_session_frames("session-monitor-789")
+      :ok
 
   """
   @spec subscribe_to_session_frames(String.t()) :: :ok
@@ -413,21 +464,25 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
 
   # === Private Functions ===
 
+  @doc false
   @spec generate_session_frame_id(String.t(), non_neg_integer()) :: frame_id()
   defp generate_session_frame_id(session_id, seq) do
     "orchestrator:session:#{session_id}:#{seq}"
   end
 
+  @doc false
   @spec generate_job_frame_id(String.t(), non_neg_integer()) :: frame_id()
   defp generate_job_frame_id(job_id, seq) do
     "orchestrator:job:#{job_id}:#{seq}"
   end
 
+  @doc false
   @spec generate_artifact_frame_id(String.t(), non_neg_integer()) :: frame_id()
   defp generate_artifact_frame_id(artifact_id, seq) do
     "orchestrator:artifact:#{artifact_id}:#{seq}"
   end
 
+  @doc false
   @spec store_frame(String.t(), String.t(), non_neg_integer(), frame()) :: :ok
   defp store_frame(frames_key, entity_id, seq, frame) do
     # Store frame indexed by entity_id and sequence number
@@ -436,6 +491,7 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
     :ok
   end
 
+  @doc false
   @spec get_frames_for_entity(String.t(), String.t()) :: [frame()]
   defp get_frames_for_entity(frames_key, entity_id) do
     # Scan all frames for entity and collect them
@@ -444,6 +500,7 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
     |> Enum.sort_by(& &1.seq)
   end
 
+  @doc false
   @spec all_frames_for_entity(String.t(), String.t()) :: [frame()]
   defp all_frames_for_entity(frames_key, entity_id) do
     # Get all frames by scanning ETS table
@@ -469,12 +526,14 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
     end
   end
 
+  @doc false
   @spec update_latest_frame(String.t(), frame()) :: :ok
   defp update_latest_frame(session_id, frame) do
     Blackboard.put(@latest_frame_key, session_id, frame)
     :ok
   end
 
+  @doc false
   @spec calculate_data_size(term()) :: non_neg_integer()
   defp calculate_data_size(data) do
     try do

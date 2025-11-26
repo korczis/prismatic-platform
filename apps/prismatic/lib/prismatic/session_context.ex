@@ -261,6 +261,7 @@ defmodule Prismatic.SessionContext do
     end
   end
 
+  @spec get(binary()) :: {:ok, t()} | {:error, :not_found}
   @doc """
   Alias for `load/1` - get SessionContext by ID.
 
@@ -272,7 +273,6 @@ defmodule Prismatic.SessionContext do
       {:ok, %SessionContext{...}}
 
   """
-  @spec get(binary()) :: {:ok, t()} | {:error, :not_found}
   defdelegate get(session_id), to: __MODULE__, as: :load
 
   @doc """
@@ -769,29 +769,6 @@ defmodule Prismatic.SessionContext do
     session_context
     |> changeset(attrs)
     |> Prismatic.Repo.update()
-  end
-
-  @doc """
-  Retrieves SessionContext by ID.
-
-  ## Examples
-
-      iex> SessionContext.get(ctx.id)
-      {:ok, %SessionContext{}}
-
-      iex> SessionContext.get("nonexistent-id")
-      {:error, :not_found}
-
-  """
-  @spec get(binary()) :: {:ok, t()} | {:error, :not_found}
-  def get(id) when is_binary(id) do
-    case Prismatic.Repo.get(__MODULE__, id) do
-      nil -> {:error, :not_found}
-      session_context -> {:ok, session_context}
-    end
-  rescue
-    # Handle invalid UUID format gracefully
-    Ecto.Query.CastError -> {:error, :not_found}
   end
 
   @doc """

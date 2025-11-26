@@ -22,13 +22,49 @@ defmodule Prismatic.Orchestrator.Artifact do
   - Timestamps are truncated to seconds for consistency
   - Metadata contains processing provenance
 
-  ## Usage
+  ## Usage Examples
 
-      # Create new artifact
-      artifact = Artifact.new(job_id, seq, :ir_result, data, metadata)
+      iex> data = %{results: ["finding1", "finding2"], score: 0.95}
+      iex> metadata = %{execution_time: 1200, processor: "test"}
+      iex> artifact = Artifact.new("job-abc", 1, :ir_result, data, metadata)
+      iex> artifact.seq
+      1
+      iex> artifact.type
+      :ir_result
 
-      # Validate artifact
-      :ok = Artifact.validate(artifact)
+      iex> Artifact.validate(artifact)
+      :ok
+
+      iex> Artifact.summary(artifact) |> Map.keys() |> Enum.sort()
+      [:created_at, :data_size_bytes, :id, :job_id, :metadata_keys, :seq, :type]
+
+      iex> artifact_types = Artifact.artifact_types()
+      iex> Enum.member?(artifact_types, :ir_result)
+      true
+      iex> Enum.member?(artifact_types, :audit_trail)
+      true
+
+  ## Error Handling
+
+      iex> try do
+      iex>   Artifact.new("job-1", 0, :invalid_type, %{}, %{})
+      iex> rescue
+      iex>   ArgumentError -> :error_caught
+      iex> end
+      :error_caught
+
+  ## JSON Safety Examples
+
+      iex> # JSON-safe data works fine
+      iex> artifact = Artifact.new("job-1", 1, :ir_result, %{list: [1, 2, 3]}, %{})
+      iex> artifact.data.list
+      [1, 2, 3]
+
+      iex> # Non-JSON data gets converted safely
+      iex> pid_data = %{process: self()}
+      iex> artifact = Artifact.new("job-2", 1, :error_context, pid_data, %{})
+      iex> artifact.data.data_type
+      "non_json_encodable"
 
   """
 
@@ -104,11 +140,25 @@ defmodule Prismatic.Orchestrator.Artifact do
 
   ## Examples
 
-      data = %{analysis_results: [...], confidence_score: 0.87}
-      metadata = %{execution_time_ms: 1234, processor: "IR.Engine"}
+      iex> data = %{analysis_results: ["finding1", "finding2"], confidence_score: 0.87}
+      iex> metadata = %{execution_time_ms: 1234, processor: "IR.Engine"}
+      iex> artifact = Artifact.new("job-123", 1, :ir_result, data, metadata)
+      iex> artifact.job_id
+      "job-123"
+      iex> artifact.seq
+      1
+      iex> artifact.type
+      :ir_result
+      iex> artifact.data.confidence_score
+      0.87
 
-      artifact = Artifact.new("job-123", 1, :ir_result, data, metadata)
-      # => %Artifact{id: "artifact-550e8400...", type: :ir_result, ...}
+      iex> Artifact.new("job-456", 2, :pvm_result, %{status: "completed"}, %{stage: "final"})
+      iex> |> Map.get(:type)
+      :pvm_result
+
+      iex> Artifact.new("job-789", 0, :session_metadata, %{user_id: "user-1"}, %{session_type: "analysis"})
+      iex> |> Map.get(:seq)
+      0
 
   """
   @spec new(String.t(), non_neg_integer(), artifact_type(), term(), map()) :: t()
@@ -151,6 +201,23 @@ defmodule Prismatic.Orchestrator.Artifact do
   Create artifact from IR.Engine result.
 
   Specialized constructor for IR execution artifacts with proper metadata.
+
+  ## Examples
+
+      iex> ir_result = %{analysis: "threat detected", confidence: 0.95}
+      iex> exec_meta = %{execution_time_ms: 2500, memory_mb: 45}
+      iex> artifact = Artifact.from_ir_result("job-ir-123", 1, ir_result, exec_meta)
+      iex> artifact.type
+      :ir_result
+      iex> artifact.metadata.artifact_source
+      "IR.Engine"
+      iex> artifact.metadata.data_type
+      "ir_analysis_result"
+
+      iex> Artifact.from_ir_result("job-456", 3, %{findings: []}, %{duration: 100})
+      iex> |> Map.get(:seq)
+      3
+
   """
   @spec from_ir_result(String.t(), non_neg_integer(), term(), map()) :: t()
   def from_ir_result(job_id, seq, ir_result, execution_metadata) do
@@ -168,6 +235,23 @@ defmodule Prismatic.Orchestrator.Artifact do
   Create artifact from PVM execution result.
 
   Specialized constructor for PVM workflow artifacts with proper metadata.
+
+  ## Examples
+
+      iex> pvm_result = %{workflow_status: "completed", steps_executed: 5}
+      iex> exec_meta = %{total_time_ms: 1800, memory_peak_mb: 32}
+      iex> artifact = Artifact.from_pvm_result("job-pvm-456", 2, pvm_result, exec_meta)
+      iex> artifact.type
+      :pvm_result
+      iex> artifact.metadata.artifact_source
+      "PVM"
+      iex> artifact.metadata.data_type
+      "workflow_execution_result"
+
+      iex> Artifact.from_pvm_result("job-789", 4, %{success: true}, %{duration: 500})
+      iex> |> Map.get(:seq)
+      4
+
   """
   @spec from_pvm_result(String.t(), non_neg_integer(), term(), map()) :: t()
   def from_pvm_result(job_id, seq, pvm_result, execution_metadata) do
@@ -183,6 +267,26 @@ defmodule Prismatic.Orchestrator.Artifact do
 
   @doc """
   Get artifact summary for logging and debugging.
+
+  Returns a concise overview of artifact properties for monitoring and debugging.
+
+  ## Examples
+
+      iex> artifact = Artifact.new("job-123", 1, :ir_result, %{data: "test"}, %{source: "test"})
+      iex> summary = Artifact.summary(artifact)
+      iex> summary.job_id
+      "job-123"
+      iex> summary.seq
+      1
+      iex> summary.type
+      :ir_result
+      iex> is_integer(summary.data_size_bytes)
+      true
+
+      iex> artifact = Artifact.new("job-456", 5, :audit_trail, %{events: []}, %{})
+      iex> Artifact.summary(artifact) |> Map.get(:type)
+      :audit_trail
+
   """
   @spec summary(t()) :: map()
   def summary(%__MODULE__{} = artifact) do
@@ -199,6 +303,24 @@ defmodule Prismatic.Orchestrator.Artifact do
 
   @doc """
   Validate artifact structure and data consistency.
+
+  Performs comprehensive validation including required fields, type validation,
+  JSON safety, and metadata completeness.
+
+  ## Examples
+
+      iex> artifact = Artifact.new("job-123", 1, :ir_result, %{valid: "data"}, %{processor: "test"})
+      iex> Artifact.validate(artifact)
+      :ok
+
+      iex> bad_artifact = %Artifact{id: "test", job_id: "job-1", seq: 0, type: :invalid_type, data: %{}, metadata: %{}}
+      iex> Artifact.validate(bad_artifact)
+      {:error, {:invalid_artifact_type, :invalid_type}}
+
+      iex> incomplete_artifact = %Artifact{id: nil, job_id: "job-1", seq: 0, type: :ir_result, data: %{}, metadata: %{}}
+      iex> Artifact.validate(incomplete_artifact)
+      {:error, :missing_required_fields}
+
   """
   @spec validate(t()) :: :ok | {:error, term()}
   def validate(%__MODULE__{} = artifact) do
@@ -212,12 +334,31 @@ defmodule Prismatic.Orchestrator.Artifact do
 
   @doc """
   Get all supported artifact types.
+
+  Returns the complete list of valid artifact types that can be used
+  with the orchestrator.
+
+  ## Examples
+
+      iex> types = Artifact.artifact_types()
+      iex> :ir_result in types
+      true
+      iex> :pvm_result in types
+      true
+      iex> :session_metadata in types
+      true
+
+      iex> Artifact.artifact_types() |> Enum.count() >= 8
+      true
+
   """
   @spec artifact_types() :: [artifact_type()]
   def artifact_types, do: @artifact_types
 
   # === Private Functions ===
 
+  @doc false
+  @spec ensure_json_safe(term()) :: term()
   defp ensure_json_safe(data) do
     try do
       # Test JSON encoding and decode back for consistency
@@ -241,6 +382,8 @@ defmodule Prismatic.Orchestrator.Artifact do
     end
   end
 
+  @doc false
+  @spec calculate_data_size(term()) :: non_neg_integer()
   defp calculate_data_size(data) do
     try do
       byte_size(Jason.encode!(data))
@@ -250,6 +393,8 @@ defmodule Prismatic.Orchestrator.Artifact do
     end
   end
 
+  @doc false
+  @spec validate_required_fields(map()) :: :ok | {:error, :missing_required_fields}
   defp validate_required_fields(%{
          id: id,
          job_id: job_id,
@@ -265,6 +410,8 @@ defmodule Prismatic.Orchestrator.Artifact do
 
   defp validate_required_fields(_), do: {:error, :missing_required_fields}
 
+  @doc false
+  @spec validate_artifact_type(map()) :: :ok | {:error, {:invalid_artifact_type, atom()}}
   defp validate_artifact_type(%{type: type}) do
     if type in @artifact_types do
       :ok
@@ -273,6 +420,8 @@ defmodule Prismatic.Orchestrator.Artifact do
     end
   end
 
+  @doc false
+  @spec validate_json_safety(map()) :: :ok | {:error, :data_not_json_safe}
   defp validate_json_safety(%{data: data}) do
     try do
       Jason.encode!(data)
@@ -283,6 +432,8 @@ defmodule Prismatic.Orchestrator.Artifact do
     end
   end
 
+  @doc false
+  @spec validate_metadata(map()) :: :ok | {:error, {:missing_metadata_keys, [atom()]}}
   defp validate_metadata(%{metadata: metadata}) when is_map(metadata) do
     required_keys = [:created_at, :artifact_type, :sequence]
     missing_keys = Enum.filter(required_keys, fn key -> not Map.has_key?(metadata, key) end)

@@ -315,14 +315,10 @@ defmodule IRPipeline.Examples.EndToEndExample do
         Logger.info("Results: #{inspect(results, limit: 3)}")
 
         # Get resource allocation report
-        case IRPipeline.MyceliumCoordinator.get_resource_allocation(coord_id) do
-          {:ok, resources} ->
-            Logger.info("Resource Allocation:")
-            Logger.info("  #{inspect(resources, limit: 5)}")
-
-          {:error, :not_found} ->
-            Logger.warning("Resource allocation not available")
-        end
+        # Note: Current stub implementation always returns {:ok, resources}
+        {:ok, resources} = IRPipeline.MyceliumCoordinator.get_resource_allocation(coord_id)
+        Logger.info("Resource Allocation:")
+        Logger.info("  #{inspect(resources, limit: 5)}")
 
         {:ok, %{results: results, coordination_id: coord_id}}
 

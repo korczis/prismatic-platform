@@ -27,21 +27,76 @@ defmodule Prismatic.Orchestrator.BlackboardCoordinator do
   4. **IR Executed**: IR.Engine execution completed
   5. **PVM Executed**: PVM workflow execution completed
 
-  ## Usage
+  ## Usage Examples
 
-      # Session started frame
-      :ok = BlackboardCoordinator.create_frame(
-        :session_started,
-        session_id,
-        %{metadata: session.metadata, context: session.context}
-      )
+      iex> # Create session started frame
+      iex> result = BlackboardCoordinator.create_frame(
+      iex>   :session_started,
+      iex>   "session-123",
+      iex>   %{metadata: %{type: "analysis"}, context: %{user: "test"}}
+      iex> )
+      iex> result
+      :ok
 
-      # Job started frame
-      :ok = BlackboardCoordinator.create_frame(
-        :job_started,
-        session_id,
-        %{job_id: job.id, type: job.type, payload: job.payload}
-      )
+      iex> # Get supported frame types
+      iex> types = BlackboardCoordinator.frame_types()
+      iex> :session_started in types
+      true
+      iex> :job_started in types
+      true
+      iex> length(types)
+      5
+
+      iex> # Health check always succeeds in test
+      iex> BlackboardCoordinator.health_check()
+      :ok
+
+      iex> # Frame type validation
+      iex> Enum.all?(BlackboardCoordinator.frame_types(), &is_atom/1)
+      true
+
+      iex> # Frame key building (private function concept)
+      iex> # Demonstrates the key format: session_id:frame_type:sequence
+      iex> test_key = "test-session:session_started:1"
+      iex> String.contains?(test_key, ":")
+      true
+
+  ## Frame Structure Examples
+
+      iex> # Session frame example structure
+      iex> session_frame = %{
+      iex>   frame_type: :session_started,
+      iex>   session_id: "session-123",
+      iex>   sequence: 1,
+      iex>   created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      iex>   data: %{metadata: %{type: "analysis"}},
+      iex>   metadata: %{orchestrator_version: "1.0.0"}
+      iex> }
+      iex> session_frame.frame_type
+      :session_started
+
+      iex> # Job frame example structure
+      iex> job_frame = %{
+      iex>   frame_type: :job_started,
+      iex>   session_id: "session-456",
+      iex>   sequence: 2,
+      iex>   data: %{job_id: "job-789", type: :ir_execution}
+      iex> }
+      iex> job_frame.frame_type
+      :job_started
+
+  ## Error Handling Examples
+
+      iex> # Invalid frame type handling (would fail with guard)
+      iex> invalid_types = [:invalid_frame, :unknown_type]
+      iex> valid_types = BlackboardCoordinator.frame_types()
+      iex> Enum.any?(invalid_types, fn type -> type in valid_types end)
+      false
+
+      iex> # Frame data structure validation
+      iex> frame_data = %{job_id: "test", payload: %{target: "example.com"}}
+      iex> is_map(frame_data)
+      true
 
   ## Integration
 
@@ -49,6 +104,7 @@ defmodule Prismatic.Orchestrator.BlackboardCoordinator do
   - High-performance ETS-based storage
   - Multi-agent coordination
   - Frame querying and lifecycle management
+  - Real-time frame updates across distributed agents
   """
 
   require Logger
@@ -337,10 +393,14 @@ defmodule Prismatic.Orchestrator.BlackboardCoordinator do
 
   # === Private Functions ===
 
+  @doc false
+  @spec build_frame_key(String.t(), atom(), non_neg_integer()) :: String.t()
   defp build_frame_key(session_id, frame_type, sequence) do
     "#{session_id}:#{frame_type}:#{sequence}"
   end
 
+  @doc false
+  @spec get_next_sequence(String.t(), atom()) :: pos_integer()
   defp get_next_sequence(session_id, frame_type) do
     case get_frames(session_id, frame_type: frame_type) do
       {:ok, frames} ->

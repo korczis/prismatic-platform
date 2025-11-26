@@ -242,38 +242,37 @@ defmodule IRPipeline.MyceliumCoordinator do
   @spec get_resource_allocation(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_resource_allocation(coordination_id) do
     # Look up investigation state from ETS or Registry
-    case lookup_investigation_state(coordination_id) do
-      {:ok, state} ->
-        # Build resource allocation snapshot from current state
-        resources = %{
-          coordination_id: coordination_id,
-          agents: %{
-            claimed: length(Map.get(state, :claimed_agents, [])),
-            available: count_available_agents(),
-            capabilities: extract_agent_capabilities_from_list(Map.get(state, :claimed_agents, []))
-          },
-          compute: %{
-            cpu_cores: estimate_cpu_cores(state),
-            memory_mb: estimate_memory_mb(state),
-            agent_slots: length(Map.get(state, :claimed_agents, []))
-          },
-          priority: Map.get(state, :priority, :normal),
-          runtime_ms: calculate_runtime_ms(state),
-          pool_health: check_resource_pool_health(),
-          timestamp: DateTime.utc_now()
-        }
+    # Note: Current stub implementation always returns {:ok, state}
+    # In production, this may return {:error, :not_found} for invalid coordination_ids
+    {:ok, state} = lookup_investigation_state(coordination_id)
 
-        {:ok, resources}
+    # Build resource allocation snapshot from current state
+    resources = %{
+      coordination_id: coordination_id,
+      agents: %{
+        claimed: length(Map.get(state, :claimed_agents, [])),
+        available: count_available_agents(),
+        capabilities: extract_agent_capabilities_from_list(Map.get(state, :claimed_agents, []))
+      },
+      compute: %{
+        cpu_cores: estimate_cpu_cores(state),
+        memory_mb: estimate_memory_mb(state),
+        agent_slots: length(Map.get(state, :claimed_agents, []))
+      },
+      priority: Map.get(state, :priority, :normal),
+      runtime_ms: calculate_runtime_ms(state),
+      pool_health: check_resource_pool_health(),
+      timestamp: DateTime.utc_now()
+    }
 
-      {:error, :not_found} ->
-        {:error, :not_found}
-    end
+    {:ok, resources}
   end
 
   # Lookup investigation state (stub - would query actual registry/ETS)
   defp lookup_investigation_state(_coordination_id) do
     # Stub: Return mock state for now
-    # Production: Query from Registry or ETS table
+    # Production: Query from Registry or ETS table which may return {:error, :not_found}
+    # Note: Stub always returns {:ok, ...}, error handling will be added in production
     {:ok,
      %{
        claimed_agents: [],

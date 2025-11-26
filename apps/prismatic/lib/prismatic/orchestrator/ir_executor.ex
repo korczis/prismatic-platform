@@ -13,13 +13,80 @@ defmodule Prismatic.Orchestrator.IRExecutor do
   - Artifact generation
   - Context management
 
-  ## Usage
+  ## Usage Examples
 
-      # Execute IR analysis
-      ir_payload = %{target: "example.com", analysis_depth: :deep}
-      context = %{session_id: "session-123", user: "analyst"}
+      iex> # Basic payload validation
+      iex> IRExecutor.validate_payload(%{target: "example.com"})
+      :ok
 
-      {:ok, result} = IRExecutor.execute(ir_payload, context)
+      iex> # Validation with missing required field
+      iex> IRExecutor.validate_payload(%{})
+      {:error, {:missing_required_field, :target}}
+
+      iex> # Invalid payload type
+      iex> IRExecutor.validate_payload("not a map")
+      {:error, :invalid_payload_type}
+
+      iex> # Valid payload with optional fields
+      iex> payload = %{
+      iex>   target: "test-domain.com",
+      iex>   analysis_depth: :deep,
+      iex>   sources: [:threat_intel, :reputation]
+      iex> }
+      iex> IRExecutor.validate_payload(payload)
+      :ok
+
+      iex> # Invalid analysis depth
+      iex> bad_payload = %{target: "test.com", analysis_depth: :invalid}
+      iex> IRExecutor.validate_payload(bad_payload)
+      {:error, {:invalid_field_type, :analysis_depth}}
+
+      iex> # Empty target validation
+      iex> empty_target = %{target: ""}
+      iex> IRExecutor.validate_payload(empty_target)
+      {:error, {:invalid_field_value, :target, "cannot be empty"}}
+
+      iex> # Valid analysis depths
+      iex> depths = [:shallow, :standard, :deep]
+      iex> Enum.all?(depths, fn depth ->
+      iex>   match?(:ok, IRExecutor.validate_payload(%{target: "test.com", analysis_depth: depth}))
+      iex> end)
+      true
+
+  ## Context Normalization Examples
+
+      iex> # String session ID normalization (conceptual)
+      iex> session_id = "session-123"
+      iex> is_binary(session_id)
+      true
+
+      iex> # Map context handling (conceptual)
+      iex> context = %{session_id: "session-456", user: "analyst"}
+      iex> context.session_id
+      "session-456"
+
+  ## Error Classification Examples
+
+      iex> # Retriable error examples (internal logic)
+      iex> timeout_error = {:error, :timeout}
+      iex> network_error = {:error, :network_error}
+      iex> temp_error = {:error, :temporary_failure}
+      iex> # These would be retriable in the retry logic
+
+      iex> # Non-retriable error example
+      iex> permanent_error = {:error, :invalid_credentials}
+      iex> # This would not be retried
+
+  ## Result Processing Examples
+
+      iex> # IR result structure example
+      iex> sample_result = %{
+      iex>   analysis_results: [%{source: "test", findings: []}],
+      iex>   confidence_score: 0.85,
+      iex>   metadata: %{target: "example.com"}
+      iex> }
+      iex> sample_result.confidence_score
+      0.85
 
   """
 
@@ -190,18 +257,32 @@ defmodule Prismatic.Orchestrator.IRExecutor do
 
   # Private functions
 
+  @doc false
+  @spec normalize_context(String.t()) :: map()
   defp normalize_context(session_id) when is_binary(session_id) do
     %{session_id: session_id}
   end
 
+  @doc false
+  @spec normalize_context(map()) :: map()
   defp normalize_context(context) when is_map(context) do
     context
   end
 
+  @doc false
+  @spec extract_session_id(map()) :: String.t()
   defp extract_session_id(%{session_id: session_id}), do: session_id
+
+  @doc false
+  @spec extract_session_id(String.t()) :: String.t()
   defp extract_session_id(session_id) when is_binary(session_id), do: session_id
+
+  @doc false
+  @spec extract_session_id(term()) :: String.t()
   defp extract_session_id(_), do: "unknown-session"
 
+  @doc false
+  @spec execute_ir_stub(map(), map()) :: map()
   defp execute_ir_stub(ir_payload, context) do
     # Stub implementation for when IR.Engine is not available
     Logger.info("IRExecutor: Using stub IR implementation")
@@ -244,6 +325,8 @@ defmodule Prismatic.Orchestrator.IRExecutor do
     }
   end
 
+  @doc false
+  @spec process_ir_result(map(), non_neg_integer()) :: map()
   defp process_ir_result(ir_result, execution_time_ms) when is_map(ir_result) do
     # Ensure the result is JSON-encodable by converting to string representation
     # for complex nested structures that might contain tuples or non-encodable types
@@ -274,6 +357,8 @@ defmodule Prismatic.Orchestrator.IRExecutor do
     })
   end
 
+  @doc false
+  @spec process_ir_result(term(), non_neg_integer()) :: map()
   defp process_ir_result(ir_result, execution_time_ms) do
     # Wrap non-map results in standard structure
     # Convert to string representation for non-map types
@@ -288,6 +373,15 @@ defmodule Prismatic.Orchestrator.IRExecutor do
     }
   end
 
+  @doc false
+  @spec execute_with_retry_loop(
+          map(),
+          String.t() | map(),
+          non_neg_integer(),
+          pos_integer(),
+          pos_integer(),
+          non_neg_integer()
+        ) :: {:ok, map()} | {:error, term()}
   defp execute_with_retry_loop(
          ir_payload,
          session_context,
@@ -364,6 +458,8 @@ defmodule Prismatic.Orchestrator.IRExecutor do
     end
   end
 
+  @doc false
+  @spec retriable_error?(term()) :: boolean()
   defp retriable_error?({:error, :timeout}), do: true
   defp retriable_error?({:error, :network_error}), do: true
   defp retriable_error?({:error, :temporary_failure}), do: true
@@ -400,6 +496,8 @@ defmodule Prismatic.Orchestrator.IRExecutor do
 
   def validate_payload(_), do: {:error, :invalid_payload_type}
 
+  @doc false
+  @spec check_required_fields(map()) :: :ok | {:error, {:missing_required_field, atom()}}
   defp check_required_fields(payload) do
     required_fields = [:target]
 
@@ -409,6 +507,8 @@ defmodule Prismatic.Orchestrator.IRExecutor do
     end
   end
 
+  @doc false
+  @spec validate_field_types(map()) :: :ok | {:error, {:invalid_field_type, atom()}}
   defp validate_field_types(payload) do
     type_validations = [
       {:target, &is_binary/1},
@@ -424,6 +524,8 @@ defmodule Prismatic.Orchestrator.IRExecutor do
     end
   end
 
+  @doc false
+  @spec validate_field_values(map()) :: :ok | {:error, {:invalid_field_value, atom(), String.t()}}
   defp validate_field_values(payload) do
     target = Map.get(payload, :target)
 
