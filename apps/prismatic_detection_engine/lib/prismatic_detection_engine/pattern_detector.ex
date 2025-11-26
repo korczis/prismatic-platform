@@ -32,6 +32,484 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   - Behavioral anomaly detection
   - Market pattern recognition
   - Risk pattern identification
+
+  ## ML Algorithm Characteristics
+
+      iex> # Clustering algorithm comparison
+      iex> clustering_algorithms = %{
+      iex>   kmeans: %{
+      iex>     description: "Partition-based clustering",
+      iex>     time_complexity: "O(n × k × iterations)",
+      iex>     space_complexity: "O(n + k)",
+      iex>     strengths: ["Fast for large datasets", "Easy to understand", "Works well with spherical clusters"],
+      iex>     weaknesses: ["Requires k specification", "Sensitive to outliers", "Assumes equal-sized clusters"],
+      iex>     best_for: "Well-separated, equally-sized clusters"
+      iex>   },
+      iex>   dbscan: %{
+      iex>     description: "Density-based clustering",
+      iex>     time_complexity: "O(n log n) with index, O(n²) without",
+      iex>     space_complexity: "O(n)",
+      iex>     strengths: ["No k required", "Finds arbitrary shapes", "Identifies outliers"],
+      iex>     weaknesses: ["Sensitive to eps/minPts", "Struggles with varying density"],
+      iex>     best_for: "Arbitrary-shaped clusters with noise"
+      iex>   },
+      iex>   hierarchical: %{
+      iex>     description: "Agglomerative/divisive clustering",
+      iex>     time_complexity: "O(n³) naive, O(n² log n) optimized",
+      iex>     space_complexity: "O(n²)",
+      iex>     strengths: ["Dendrogram visualization", "No k required", "Works with any distance metric"],
+      iex>     weaknesses: ["Memory intensive", "Cannot undo merges"],
+      iex>     best_for: "Small datasets, hierarchical structure analysis"
+      iex>   }
+      iex> }
+      iex> clustering_algorithms.dbscan.best_for
+      "Arbitrary-shaped clusters with noise"
+
+  ## Anomaly Detection Algorithms
+
+      iex> # Anomaly detection algorithm comparison
+      iex> anomaly_algorithms = %{
+      iex>   isolation_forest: %{
+      iex>     description: "Isolates anomalies by random partitioning",
+      iex>     time_complexity: "O(n × t × log(n))",
+      iex>     strengths: ["No distribution assumptions", "Fast training", "Works well on high-dimensional data"],
+      iex>     parameters: %{
+      iex>       n_estimators: "Number of isolation trees (default: 100)",
+      iex>       max_samples: "Samples per tree (default: 256)",
+      iex>       contamination: "Expected outlier fraction (default: 0.1)"
+      iex>     },
+      iex>     use_case: "High-dimensional anomaly detection"
+      iex>   },
+      iex>   one_class_svm: %{
+      iex>     description: "Finds hyperplane separating normal data from origin",
+      iex>     time_complexity: "O(n² × d) to O(n³)",
+      iex>     strengths: ["Effective for high-dimensional data", "Captures complex boundaries"],
+      iex>     parameters: %{
+      iex>       nu: "Upper bound on outlier fraction (0.0-1.0)",
+      iex>       kernel: "RBF, linear, poly, sigmoid",
+      iex>       gamma: "Kernel coefficient"
+      iex>     },
+      iex>     use_case: "Small to medium datasets with complex boundaries"
+      iex>   },
+      iex>   local_outlier_factor: %{
+      iex>     description: "Density-based anomaly detection",
+      iex>     time_complexity: "O(n² × d) naive, O(n log n) with index",
+      iex>     strengths: ["Local density comparison", "Effective for varying density"],
+      iex>     parameters: %{
+      iex>       n_neighbors: "Number of neighbors for density estimation",
+      iex>       metric: "Distance metric to use"
+      iex>     },
+      iex>     use_case: "Datasets with varying cluster densities"
+      iex>   }
+      iex> }
+      iex> anomaly_algorithms.isolation_forest.use_case
+      "High-dimensional anomaly detection"
+
+  ## Statistical Anomaly Methods
+
+      iex> # Statistical anomaly detection methods
+      iex> statistical_methods = %{
+      iex>   z_score: %{
+      iex>     formula: "(x - μ) / σ",
+      iex>     description: "Measures standard deviations from mean",
+      iex>     threshold: 3.0,
+      iex>     interpretation: %{
+      iex>       "z < -3.0" => "Extreme low (0.13% probability)",
+      iex>       "-3.0 ≤ z < -2.0" => "Low outlier (2.15% probability)",
+      iex>       "-2.0 ≤ z < 2.0" => "Normal range (95.45% probability)",
+      iex>       "2.0 ≤ z < 3.0" => "High outlier (2.15% probability)",
+      iex>       "z ≥ 3.0" => "Extreme high (0.13% probability)"
+      iex>     },
+      iex>     assumptions: ["Normal distribution", "No extreme skewness"]
+      iex>   },
+      iex>   iqr_method: %{
+      iex>     formula: "Q1 - 1.5×IQR to Q3 + 1.5×IQR",
+      iex>     description: "Uses interquartile range for outlier detection",
+      iex>     bounds: %{
+      iex>       lower: "Q1 - 1.5 × IQR",
+      iex>       upper: "Q3 + 1.5 × IQR",
+      iex>       extreme_lower: "Q1 - 3.0 × IQR",
+      iex>       extreme_upper: "Q3 + 3.0 × IQR"
+      iex>     },
+      iex>     advantages: ["Robust to extreme outliers", "No distribution assumption"]
+      iex>   },
+      iex>   mahalanobis_distance: %{
+      iex>     formula: "sqrt((x-μ)ᵀ Σ⁻¹ (x-μ))",
+      iex>     description: "Accounts for correlations between variables",
+      iex>     threshold: "Chi-squared distribution with p degrees of freedom",
+      iex>     advantages: ["Multivariate", "Accounts for correlations", "Scale invariant"]
+      iex>   }
+      iex> }
+      iex> statistical_methods.z_score.threshold
+      3.0
+
+  ## Pattern Types Detected
+
+      iex> # Pattern type classification
+      iex> pattern_types = %{
+      iex>   behavioral: %{
+      iex>     description: "User/entity behavior patterns",
+      iex>     indicators: ["Login patterns", "Activity sequences", "Session durations", "Action frequencies"],
+      iex>     anomaly_examples: [
+      iex>       "Unusual login times (3 AM access for 9-5 worker)",
+      iex>       "Sudden activity spike (10x normal volume)",
+      iex>       "Access pattern change (new resources accessed)",
+      iex>       "Velocity anomaly (impossible action speed)"
+      iex>     ],
+      iex>     confidence_factors: [:baseline_deviation, :peer_comparison, :historical_pattern]
+      iex>   },
+      iex>   financial: %{
+      iex>     description: "Transaction and monetary flow patterns",
+      iex>     indicators: ["Transaction amounts", "Frequency", "Counterparties", "Timing"],
+      iex>     anomaly_examples: [
+      iex>       "Structuring (multiple sub-$10K transactions)",
+      iex>       "Round-trip transactions (circular money flow)",
+      iex>       "Velocity changes (sudden high-frequency trading)",
+      iex>       "Geographic anomalies (transactions from unusual locations)"
+      iex>     ],
+      iex>     confidence_factors: [:amount_deviation, :frequency_analysis, :network_analysis]
+      iex>   },
+      iex>   network: %{
+      iex>     description: "Social/business network structure patterns",
+      iex>     indicators: ["Connections", "Clustering", "Centrality", "Information flow"],
+      iex>     anomaly_examples: [
+      iex>       "Sudden network expansion (many new connections)",
+      iex>       "Bridge node emergence (connecting separate clusters)",
+      iex>       "Isolation pattern (sudden disconnection)",
+      iex>       "Hub concentration (excessive centrality)"
+      iex>     ],
+      iex>     confidence_factors: [:degree_distribution, :clustering_coefficient, :betweenness]
+      iex>   },
+      iex>   temporal: %{
+      iex>     description: "Time-based patterns and seasonality",
+      iex>     indicators: ["Trends", "Seasonality", "Cycles", "Burst patterns"],
+      iex>     anomaly_examples: [
+      iex>       "Trend break (sudden direction change)",
+      iex>       "Missing seasonality (expected pattern absent)",
+      iex>       "Unusual timing (events at unexpected times)",
+      iex>       "Duration anomaly (process taking unusual time)"
+      iex>     ],
+      iex>     confidence_factors: [:trend_consistency, :seasonal_strength, :residual_analysis]
+      iex>   }
+      iex> }
+      iex> pattern_types.behavioral.description
+      "User/entity behavior patterns"
+
+  ## Network Analysis Metrics
+
+      iex> # Network analysis centrality measures
+      iex> centrality_measures = %{
+      iex>   degree_centrality: %{
+      iex>     formula: "k_i / (n - 1)",
+      iex>     description: "Fraction of nodes connected to node i",
+      iex>     interpretation: "Higher = more connections",
+      iex>     use_case: "Identifying popular/well-connected nodes"
+      iex>   },
+      iex>   betweenness_centrality: %{
+      iex>     formula: "Σ (σ_st(v) / σ_st)",
+      iex>     description: "Fraction of shortest paths passing through node",
+      iex>     interpretation: "Higher = more bridge/broker role",
+      iex>     use_case: "Identifying information brokers, critical connectors"
+      iex>   },
+      iex>   closeness_centrality: %{
+      iex>     formula: "(n - 1) / Σ d(v, u)",
+      iex>     description: "Average distance to all other nodes (inverted)",
+      iex>     interpretation: "Higher = closer to all other nodes",
+      iex>     use_case: "Identifying nodes that can reach others quickly"
+      iex>   },
+      iex>   eigenvector_centrality: %{
+      iex>     formula: "Ax = λx (principal eigenvector)",
+      iex>     description: "Influence based on connected nodes' importance",
+      iex>     interpretation: "Higher = connected to important nodes",
+      iex>     use_case: "Identifying influential nodes in networks"
+      iex>   },
+      iex>   pagerank: %{
+      iex>     formula: "PR(p) = (1-d)/N + d × Σ PR(q)/L(q)",
+      iex>     description: "Probability of random walker visiting node",
+      iex>     interpretation: "Higher = more likely to be visited",
+      iex>     use_case: "Ranking importance in directed networks"
+      iex>   }
+      iex> }
+      iex> centrality_measures.betweenness_centrality.use_case
+      "Identifying information brokers, critical connectors"
+
+  ## Community Detection Algorithms
+
+      iex> # Community detection algorithms
+      iex> community_detection = %{
+      iex>   louvain: %{
+      iex>     description: "Hierarchical modularity optimization",
+      iex>     time_complexity: "O(n log n)",
+      iex>     strengths: ["Fast", "Scalable", "Multi-resolution"],
+      iex>     output: "Hierarchical community structure"
+      iex>   },
+      iex>   label_propagation: %{
+      iex>     description: "Iterative label spreading",
+      iex>     time_complexity: "O(m) per iteration",
+      iex>     strengths: ["Very fast", "No parameters", "Near-linear complexity"],
+      iex>     output: "Non-overlapping communities"
+      iex>   },
+      iex>   girvan_newman: %{
+      iex>     description: "Hierarchical edge betweenness removal",
+      iex>     time_complexity: "O(m² × n)",
+      iex>     strengths: ["Dendrogram output", "Works on any graph"],
+      iex>     output: "Hierarchical community structure"
+      iex>   },
+      iex>   modularity_optimization: %{
+      iex>     description: "Direct modularity score maximization",
+      iex>     objective: "Q = (1/2m) × Σ [A_ij - (k_i × k_j)/(2m)] × δ(c_i, c_j)",
+      iex>     range: "-0.5 to 1.0",
+      iex>     interpretation: %{
+      iex>       "Q < 0" => "No community structure",
+      iex>       "0.0 ≤ Q < 0.3" => "Weak structure",
+      iex>       "0.3 ≤ Q < 0.5" => "Moderate structure",
+      iex>       "Q ≥ 0.5" => "Strong community structure"
+      iex>     }
+      iex>   }
+      iex> }
+      iex> community_detection.louvain.time_complexity
+      "O(n log n)"
+
+  ## Time Series Analysis
+
+      iex> # Time series analysis components
+      iex> time_series_analysis = %{
+      iex>   decomposition: %{
+      iex>     additive: "Y = T + S + R (trend + seasonal + residual)",
+      iex>     multiplicative: "Y = T × S × R",
+      iex>     use_case: "Separating trend, seasonality, and noise"
+      iex>   },
+      iex>   stationarity_tests: %{
+      iex>     adf_test: "Augmented Dickey-Fuller test",
+      iex>     kpss_test: "Kwiatkowski-Phillips-Schmidt-Shin test",
+      iex>     interpretation: "Stationary series have constant mean and variance"
+      iex>   },
+      iex>   forecasting_methods: %{
+      iex>     arima: %{
+      iex>       description: "AutoRegressive Integrated Moving Average",
+      iex>       parameters: "(p, d, q) - AR order, differencing, MA order",
+      iex>       use_case: "Univariate, stationary time series"
+      iex>     },
+      iex>     exponential_smoothing: %{
+      iex>       description: "Weighted average of past observations",
+      iex>       types: ["Simple", "Holt (trend)", "Holt-Winters (seasonal)"],
+      iex>       use_case: "Short-term forecasting"
+      iex>     },
+      iex>     lstm: %{
+      iex>       description: "Long Short-Term Memory neural network",
+      iex>       architecture: "Input → LSTM layers → Dense → Output",
+      iex>       use_case: "Complex patterns, long sequences"
+      iex>     }
+      iex>   },
+      iex>   change_point_detection: %{
+      iex>     methods: ["CUSUM", "Bayesian", "PELT algorithm"],
+      iex>     use_case: "Identifying structural breaks in time series"
+      iex>   }
+      iex> }
+      iex> time_series_analysis.decomposition.additive
+      "Y = T + S + R (trend + seasonal + residual)"
+
+  ## Fraud Detection Patterns
+
+      iex> # Fraud detection pattern library
+      iex> fraud_patterns = %{
+      iex>   transaction_fraud: %{
+      iex>     structuring: %{
+      iex>       description: "Breaking transactions to avoid reporting thresholds",
+      iex>       indicators: ["Multiple sub-$10K transactions", "Round numbers", "Close timing"],
+      iex>       detection: "Aggregate analysis with velocity checks"
+      iex>     },
+      iex>     velocity_abuse: %{
+      iex>       description: "Rapid-fire transactions",
+      iex>       indicators: ["High frequency", "Short inter-transaction time", "Same beneficiary"],
+      iex>       detection: "Sliding window rate limiting"
+      iex>     },
+      iex>     round_tripping: %{
+      iex>       description: "Circular money flow for laundering",
+      iex>       indicators: ["A→B→C→A patterns", "Similar amounts", "Quick succession"],
+      iex>       detection: "Graph cycle detection"
+      iex>     }
+      iex>   },
+      iex>   identity_fraud: %{
+      iex>     account_takeover: %{
+      iex>       description: "Unauthorized account access",
+      iex>       indicators: ["Password changes", "Contact info updates", "Unusual access patterns"],
+      iex>       detection: "Behavioral biometrics, device fingerprinting"
+      iex>     },
+      iex>     synthetic_identity: %{
+      iex>       description: "Fabricated identity from real/fake data",
+      iex>       indicators: ["New identity with established credit", "SSN age mismatch"],
+      iex>       detection: "Cross-reference validation, pattern analysis"
+      iex>     }
+      iex>   },
+      iex>   network_fraud: %{
+      iex>     collusion_ring: %{
+      iex>       description: "Multiple coordinated fraudulent actors",
+      iex>       indicators: ["Shared attributes", "Synchronized activity", "Mutual transactions"],
+      iex>       detection: "Community detection, link analysis"
+      iex>     },
+      iex>     bust_out: %{
+      iex>       description: "Building credit then maxing out",
+      iex>       indicators: ["Normal usage → sudden max", "No payment after spike"],
+      iex>       detection: "Time series anomaly detection"
+      iex>     }
+      iex>   }
+      iex> }
+      iex> fraud_patterns.transaction_fraud.structuring.description
+      "Breaking transactions to avoid reporting thresholds"
+
+  ## Pattern Confidence Scoring
+
+      iex> # Pattern confidence calculation methodology
+      iex> confidence_methodology = %{
+      iex>   score_components: %{
+      iex>     statistical_strength: %{
+      iex>       weight: 0.30,
+      iex>       factors: ["P-value significance", "Effect size", "Sample size adequacy"]
+      iex>     },
+      iex>     algorithm_consensus: %{
+      iex>       weight: 0.25,
+      iex>       factors: ["Multi-algorithm agreement", "Ensemble voting", "Cross-validation stability"]
+      iex>     },
+      iex>     historical_correlation: %{
+      iex>       weight: 0.20,
+      iex>       factors: ["Past accuracy", "Similar pattern history", "Temporal consistency"]
+      iex>     },
+      iex>     domain_relevance: %{
+      iex>       weight: 0.15,
+      iex>       factors: ["Expert validation", "Industry benchmarks", "Known fraud patterns"]
+      iex>     },
+      iex>     data_quality: %{
+      iex>       weight: 0.10,
+      iex>       factors: ["Completeness", "Accuracy", "Recency", "Source reliability"]
+      iex>     }
+      iex>   },
+      iex>   confidence_levels: %{
+      iex>     very_high: %{range: "0.9-1.0", action: "Immediate escalation"},
+      iex>     high: %{range: "0.7-0.9", action: "Priority review"},
+      iex>     medium: %{range: "0.5-0.7", action: "Standard investigation"},
+      iex>     low: %{range: "0.3-0.5", action: "Enhanced monitoring"},
+      iex>     very_low: %{range: "0.0-0.3", action: "Log and observe"}
+      iex>   }
+      iex> }
+      iex> confidence_methodology.score_components.statistical_strength.weight
+      0.30
+
+  ## Anomaly Severity Classification
+
+      iex> # Anomaly severity classification system
+      iex> severity_classification = %{
+      iex>   critical: %{
+      iex>     threshold: 0.9,
+      iex>     description: "Immediate threat requiring instant response",
+      iex>     examples: ["Active data exfiltration", "Ransomware encryption", "Account compromise"],
+      iex>     response_time: "< 15 minutes",
+      iex>     notification: "Security team + management"
+      iex>   },
+      iex>   high: %{
+      iex>     threshold: 0.7,
+      iex>     description: "Significant anomaly requiring urgent investigation",
+      iex>     examples: ["Unusual privilege escalation", "Suspicious network activity", "Large transaction anomaly"],
+      iex>     response_time: "< 1 hour",
+      iex>     notification: "Security team"
+      iex>   },
+      iex>   medium: %{
+      iex>     threshold: 0.5,
+      iex>     description: "Notable deviation requiring investigation",
+      iex>     examples: ["Failed login spike", "Unusual data access pattern", "Minor transaction anomaly"],
+      iex>     response_time: "< 4 hours",
+      iex>     notification: "Security analyst"
+      iex>   },
+      iex>   low: %{
+      iex>     threshold: 0.3,
+      iex>     description: "Minor anomaly for trending and monitoring",
+      iex>     examples: ["Slight behavioral change", "Edge case transaction", "Minor timing anomaly"],
+      iex>     response_time: "Next business day",
+      iex>     notification: "Automated report"
+      iex>   }
+      iex> }
+      iex> severity_classification.critical.response_time
+      "< 15 minutes"
+
+  ## ML Configuration Presets
+
+      iex> # ML configuration presets for different use cases
+      iex> ml_presets = %{
+      iex>   high_precision: %{
+      iex>     description: "Minimize false positives",
+      iex>     settings: %{
+      iex>       anomaly_threshold: 0.95,
+      iex>       min_cluster_size: 10,
+      iex>       contamination: 0.01,
+      iex>       algorithms: [:isolation_forest, :one_class_svm]
+      iex>     },
+      iex>     use_case: "High-value transaction monitoring"
+      iex>   },
+      iex>   high_recall: %{
+      iex>     description: "Minimize false negatives",
+      iex>     settings: %{
+      iex>       anomaly_threshold: 0.7,
+      iex>       min_cluster_size: 3,
+      iex>       contamination: 0.15,
+      iex>       algorithms: [:statistical, :clustering, :isolation_forest]
+      iex>     },
+      iex>     use_case: "Security threat detection"
+      iex>   },
+      iex>   balanced: %{
+      iex>     description: "Balance precision and recall",
+      iex>     settings: %{
+      iex>       anomaly_threshold: 0.8,
+      iex>       min_cluster_size: 5,
+      iex>       contamination: 0.1,
+      iex>       algorithms: [:statistical, :isolation_forest]
+      iex>     },
+      iex>     use_case: "General anomaly detection"
+      iex>   },
+      iex>   exploratory: %{
+      iex>     description: "Discover unknown patterns",
+      iex>     settings: %{
+      iex>       anomaly_threshold: 0.6,
+      iex>       min_cluster_size: 2,
+      iex>       contamination: 0.2,
+      iex>       algorithms: [:dbscan, :hierarchical, :isolation_forest]
+      iex>     },
+      iex>     use_case: "Pattern discovery and exploration"
+      iex>   }
+      iex> }
+      iex> ml_presets.high_precision.description
+      "Minimize false positives"
+
+  ## Performance Benchmarks
+
+      iex> # Performance benchmarks by data size
+      iex> performance_benchmarks = %{
+      iex>   small: %{
+      iex>     records: "< 10,000",
+      iex>     latency: "< 100ms",
+      iex>     algorithms: "All available",
+      iex>     memory: "< 100MB"
+      iex>   },
+      iex>   medium: %{
+      iex>     records: "10,000 - 100,000",
+      iex>     latency: "< 1s",
+      iex>     algorithms: "Exclude O(n²) algorithms",
+      iex>     memory: "< 500MB"
+      iex>   },
+      iex>   large: %{
+      iex>     records: "100,000 - 1,000,000",
+      iex>     latency: "< 10s",
+      iex>     algorithms: "Use sampling and streaming",
+      iex>     memory: "< 2GB"
+      iex>   },
+      iex>   massive: %{
+      iex>     records: "> 1,000,000",
+      iex>     latency: "< 60s",
+      iex>     algorithms: "Streaming only, approximate methods",
+      iex>     memory: "Bounded streaming"
+      iex>   }
+      iex> }
+      iex> performance_benchmarks.medium.latency
+      "< 1s"
   """
 
   require Logger

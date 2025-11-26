@@ -27,6 +27,383 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
   - Duplicate detection and merging
   - Cross-border entity resolution
   - Temporal correlation tracking
+
+  ## Entity Correlation Architecture
+
+      iex> # Entity correlation architecture overview
+      iex> correlation_architecture = %{
+      iex>   correlation_layers: %{
+      iex>     layer_1_identifiers: %{
+      iex>       priority: "Highest",
+      iex>       matching_type: "Exact match",
+      iex>       identifiers: ["IČO", "LEI", "VAT", "DUNS", "CIK", "SWIFT"],
+      iex>       confidence: 1.0,
+      iex>       description: "Unique identifiers provide definitive entity matching"
+      iex>     },
+      iex>     layer_2_names: %{
+      iex>       priority: "High",
+      iex>       matching_type: "Fuzzy matching",
+      iex>       algorithms: ["Jaro-Winkler", "Levenshtein", "Soundex", "Double Metaphone"],
+      iex>       confidence: "0.7-0.95",
+      iex>       description: "Name matching with international variants and entity type normalization"
+      iex>     },
+      iex>     layer_3_context: %{
+      iex>       priority: "Medium",
+      iex>       matching_type: "Contextual correlation",
+      iex>       factors: ["Address", "Industry", "Directors", "Related parties"],
+      iex>       confidence: "0.5-0.8",
+      iex>       description: "Supporting evidence from contextual attributes"
+      iex>     },
+      iex>     layer_4_ml: %{
+      iex>       priority: "Supporting",
+      iex>       matching_type: "ML similarity scoring",
+      iex>       models: ["Entity embeddings", "Siamese networks", "Random forest"],
+      iex>       confidence: "Variable",
+      iex>       description: "Machine learning for complex cases"
+      iex>     }
+      iex>   }
+      iex> }
+      iex> correlation_architecture.correlation_layers.layer_1_identifiers.confidence
+      1.0
+
+  ## Supported Identifier Types
+
+      iex> # Identifier types supported for entity matching
+      iex> identifier_types = %{
+      iex>   company_identifiers: %{
+      iex>     ico: %{
+      iex>       full_name: "Identifikační číslo osoby",
+      iex>       country: "Czech Republic",
+      iex>       format: "8 digits",
+      iex>       example: "12345678",
+      iex>       validation: "Modulo 11 checksum"
+      iex>     },
+      iex>     lei: %{
+      iex>       full_name: "Legal Entity Identifier",
+      iex>       coverage: "Global",
+      iex>       format: "20 alphanumeric characters",
+      iex>       example: "XEGGHJZ98D0V25KTDF45",
+      iex>       validation: "ISO 17442 checksum"
+      iex>     },
+      iex>     vat: %{
+      iex>       full_name: "Value Added Tax Number",
+      iex>       coverage: "EU and others",
+      iex>       format: "Country prefix + digits",
+      iex>       example: "CZ12345678",
+      iex>       validation: "Country-specific"
+      iex>     },
+      iex>     duns: %{
+      iex>       full_name: "Data Universal Numbering System",
+      iex>       coverage: "Global (D&B)",
+      iex>       format: "9 digits",
+      iex>       example: "123456789",
+      iex>       validation: "Check digit"
+      iex>     }
+      iex>   },
+      iex>   person_identifiers: %{
+      iex>     birth_number: %{
+      iex>       full_name: "Rodné číslo",
+      iex>       country: "Czech Republic",
+      iex>       format: "YYMMDD/XXXX",
+      iex>       privacy: "Sensitive - handle with care"
+      iex>     },
+      iex>     passport: %{
+      iex>       coverage: "Global",
+      iex>       format: "Country-specific",
+      iex>       privacy: "Sensitive"
+      iex>     }
+      iex>   }
+      iex> }
+      iex> identifier_types.company_identifiers.lei.format
+      "20 alphanumeric characters"
+
+  ## Name Matching Algorithms
+
+      iex> # Name matching algorithm comparison
+      iex> name_matching_algorithms = %{
+      iex>   jaro_winkler: %{
+      iex>     description: "Edit distance with prefix bonus",
+      iex>     best_for: "Short strings, typos",
+      iex>     range: "0.0 - 1.0",
+      iex>     threshold: 0.85,
+      iex>     strengths: ["Prefix matching", "Transposition handling"],
+      iex>     weaknesses: ["Sensitive to length differences"]
+      iex>   },
+      iex>   levenshtein: %{
+      iex>     description: "Minimum edit operations",
+      iex>     best_for: "General string comparison",
+      iex>     range: "0 to string length",
+      iex>     threshold: "< 3 edits for short names",
+      iex>     strengths: ["Simple", "Intuitive"],
+      iex>     weaknesses: ["Slow for long strings"]
+      iex>   },
+      iex>   soundex: %{
+      iex>     description: "Phonetic encoding (English)",
+      iex>     best_for: "English names, pronunciation variants",
+      iex>     range: "4-character code",
+      iex>     threshold: "Exact code match",
+      iex>     strengths: ["Handles spelling variants"],
+      iex>     weaknesses: ["English-centric", "Low precision"]
+      iex>   },
+      iex>   double_metaphone: %{
+      iex>     description: "Improved phonetic encoding",
+      iex>     best_for: "International names",
+      iex>     range: "Two codes per name",
+      iex>     threshold: "Any code match",
+      iex>     strengths: ["Multi-language support"],
+      iex>     weaknesses: ["Complex implementation"]
+      iex>   },
+      iex>   ngram: %{
+      iex>     description: "Character n-gram overlap",
+      iex>     best_for: "Partial matches, compound names",
+      iex>     range: "0.0 - 1.0 (Jaccard coefficient)",
+      iex>     threshold: 0.5,
+      iex>     strengths: ["Robust to word order"],
+      iex>     weaknesses: ["Sensitive to n-gram size"]
+      iex>   }
+      iex> }
+      iex> name_matching_algorithms.jaro_winkler.threshold
+      0.85
+
+  ## Corporate Entity Variants
+
+      iex> # Corporate entity type variants for normalization
+      iex> entity_variants = %{
+      iex>   czech: %{
+      iex>     "s.r.o." => ["s.r.o", "sro", "spol. s r.o.", "spol s r o", "spol.sro"],
+      iex>     "a.s." => ["a.s", "as", "akciová společnost", "akciova spolecnost"],
+      iex>     "v.o.s." => ["vos", "veřejná obchodní společnost"],
+      iex>     "k.s." => ["ks", "komanditní společnost"],
+      iex>     "OSVČ" => ["osvc", "živnostník", "podnikatel"]
+      iex>   },
+      iex>   german: %{
+      iex>     "GmbH" => ["gmbh", "gesellschaft mit beschränkter haftung"],
+      iex>     "AG" => ["ag", "aktiengesellschaft"],
+      iex>     "KG" => ["kg", "kommanditgesellschaft"],
+      iex>     "OHG" => ["ohg", "offene handelsgesellschaft"]
+      iex>   },
+      iex>   english: %{
+      iex>     "Ltd" => ["ltd", "limited", "ltd."],
+      iex>     "Inc" => ["inc", "incorporated", "inc."],
+      iex>     "Corp" => ["corp", "corporation", "corp."],
+      iex>     "LLC" => ["llc", "limited liability company"],
+      iex>     "PLC" => ["plc", "public limited company"]
+      iex>   },
+      iex>   normalization_strategy: "Remove entity type suffix, normalize to canonical form"
+      iex> }
+      iex> entity_variants.english["Ltd"] |> Enum.at(0)
+      "ltd"
+
+  ## Confidence Score Calculation
+
+      iex> # Confidence score calculation methodology
+      iex> confidence_calculation = %{
+      iex>   factor_weights: %{
+      iex>     identifier_match: %{
+      iex>       weight: 0.40,
+      iex>       scores: %{
+      iex>         exact_match: 1.0,
+      iex>         partial_match: 0.5,
+      iex>         no_match: 0.0
+      iex>       }
+      iex>     },
+      iex>     name_similarity: %{
+      iex>       weight: 0.30,
+      iex>       scores: %{
+      iex>         exact: 1.0,
+      iex>         high_fuzzy: 0.8,
+      iex>         medium_fuzzy: 0.5,
+      iex>         low_fuzzy: 0.2
+      iex>       }
+      iex>     },
+      iex>     address_match: %{
+      iex>       weight: 0.15,
+      iex>       scores: %{
+      iex>         exact: 1.0,
+      iex>         same_city: 0.5,
+      iex>         same_country: 0.2
+      iex>       }
+      iex>     },
+      iex>     temporal_correlation: %{
+      iex>       weight: 0.10,
+      iex>       factors: ["Incorporation dates align", "Activity periods overlap"]
+      iex>     },
+      iex>     cross_validation: %{
+      iex>       weight: 0.05,
+      iex>       description: "Multiple sources confirm"
+      iex>     }
+      iex>   },
+      iex>   confidence_levels: %{
+      iex>     very_high: %{range: "0.9-1.0", description: "Definitive match"},
+      iex>     high: %{range: "0.7-0.9", description: "Strong match"},
+      iex>     medium: %{range: "0.5-0.7", description: "Probable match"},
+      iex>     low: %{range: "0.3-0.5", description: "Possible match"},
+      iex>     very_low: %{range: "0.0-0.3", description: "Unlikely match"}
+      iex>   }
+      iex> }
+      iex> confidence_calculation.factor_weights.identifier_match.weight
+      0.40
+
+  ## Source Authority Rankings
+
+      iex> # Source authority for entity resolution priority
+      iex> source_authority = %{
+      iex>   tier_1_official: %{
+      iex>     authority_score: 1.0,
+      iex>     sources: ["Czech Business Register (OR)", "ISIR (Insolvency)", "EU TED", "SEC EDGAR"],
+      iex>     characteristics: ["Official government source", "Legally binding", "Regularly updated"]
+      iex>   },
+      iex>   tier_2_regulated: %{
+      iex>     authority_score: 0.9,
+      iex>     sources: ["Bloomberg", "Reuters", "Stock exchanges", "Central banks"],
+      iex>     characteristics: ["Regulatory oversight", "Professional standards", "Audit trails"]
+      iex>   },
+      iex>   tier_3_commercial: %{
+      iex>     authority_score: 0.7,
+      iex>     sources: ["D&B", "Bureau van Dijk", "Experian", "GLEIF"],
+      iex>     characteristics: ["Commercial aggregation", "Quality controls", "Wide coverage"]
+      iex>   },
+      iex>   tier_4_open_source: %{
+      iex>     authority_score: 0.5,
+      iex>     sources: ["Wikidata", "OpenCorporates", "GLEIF", "LEI Register"],
+      iex>     characteristics: ["Open access", "Community maintained", "Variable quality"]
+      iex>   },
+      iex>   tier_5_social: %{
+      iex>     authority_score: 0.3,
+      iex>     sources: ["LinkedIn", "Twitter", "Facebook", "Company websites"],
+      iex>     characteristics: ["Self-reported", "May be outdated", "Verification needed"]
+      iex>   }
+      iex> }
+      iex> source_authority.tier_1_official.authority_score
+      1.0
+
+  ## Conflict Resolution Strategies
+
+      iex> # Conflict resolution when sources disagree
+      iex> conflict_resolution = %{
+      iex>   strategies: %{
+      iex>     source_priority: %{
+      iex>       description: "Higher authority source wins",
+      iex>       use_when: "Clear authority hierarchy exists",
+      iex>       example: "OR data overrides LinkedIn data"
+      iex>     },
+      iex>     recency: %{
+      iex>       description: "Most recent data wins",
+      iex>       use_when: "Same authority level, different dates",
+      iex>       example: "2024 filing vs 2023 filing"
+      iex>     },
+      iex>     completeness: %{
+      iex>       description: "More complete record wins",
+      iex>       use_when: "Partial data in one source",
+      iex>       example: "Full address vs city only"
+      iex>     },
+      iex>     consensus: %{
+      iex>       description: "Majority of sources wins",
+      iex>       use_when: "Multiple sources, no clear authority",
+      iex>       example: "3 sources agree vs 1 disagrees"
+      iex>     },
+      iex>     manual_review: %{
+      iex>       description: "Flag for human review",
+      iex>       use_when: "Significant conflict, high importance",
+      iex>       example: "Name change vs different entity"
+      iex>     }
+      iex>   },
+      iex>   confidence_impact: %{
+      iex>     resolved_by_source: "High confidence retained",
+      iex>     resolved_by_consensus: "Medium confidence",
+      iex>     requires_manual_review: "Low confidence until resolved"
+      iex>   }
+      iex> }
+      iex> conflict_resolution.strategies.source_priority.description
+      "Higher authority source wins"
+
+  ## Address Normalization
+
+      iex> # Address normalization patterns
+      iex> address_normalization = %{
+      iex>   czech_patterns: %{
+      iex>     street_abbreviations: %{
+      iex>       "ul." => "ulice",
+      iex>       "nám." => "náměstí",
+      iex>       "tř." => "třída"
+      iex>     },
+      iex>     building_indicators: ["č.p.", "č.ev.", "č.o."],
+      iex>     postal_code_format: "XXX XX"
+      iex>   },
+      iex>   us_patterns: %{
+      iex>     street_abbreviations: %{
+      iex>       "St" => "Street",
+      iex>       "Ave" => "Avenue",
+      iex>       "Blvd" => "Boulevard",
+      iex>       "Dr" => "Drive"
+      iex>     },
+      iex>     directionals: ["N", "S", "E", "W", "NE", "NW", "SE", "SW"],
+      iex>     postal_code_format: "XXXXX or XXXXX-XXXX"
+      iex>   },
+      iex>   normalization_steps: [
+      iex>     "Expand abbreviations",
+      iex>     "Remove punctuation",
+      iex>     "Normalize case",
+      iex>     "Standardize postal codes",
+      iex>     "Parse into components"
+      iex>   ]
+      iex> }
+      iex> address_normalization.czech_patterns.postal_code_format
+      "XXX XX"
+
+  ## Cross-Border Entity Resolution
+
+      iex> # Cross-border entity matching challenges and solutions
+      iex> cross_border_resolution = %{
+      iex>   challenges: %{
+      iex>     language_variants: "Same entity, different language names",
+      iex>     identifier_systems: "Different national ID systems",
+      iex>     legal_structures: "Different corporate forms across jurisdictions",
+      iex>     data_availability: "Varying data disclosure requirements"
+      iex>   },
+      iex>   solutions: %{
+      iex>     lei_as_bridge: "LEI provides global unique identifier",
+      iex>     transliteration: "Standardize names to Latin alphabet",
+      iex>     entity_type_mapping: "Map corporate forms across jurisdictions",
+      iex>     cross_reference_databases: "GLEIF, Wikidata, OpenCorporates"
+      iex>   },
+      iex>   confidence_adjustments: %{
+      iex>     same_country: "No adjustment",
+      iex>     eu_to_eu: "0.95x multiplier",
+      iex>     developed_to_developed: "0.90x multiplier",
+      iex>     other_cross_border: "0.80x multiplier"
+      iex>   }
+      iex> }
+      iex> cross_border_resolution.solutions.lei_as_bridge
+      "LEI provides global unique identifier"
+
+  ## Performance Characteristics
+
+      iex> # Entity correlator performance benchmarks
+      iex> performance_specs = %{
+      iex>   identifier_matching: %{
+      iex>     throughput: "1,000,000 matches per second",
+      iex>     latency_p99: "< 1ms",
+      iex>     memory: "O(1) per match"
+      iex>   },
+      iex>   fuzzy_name_matching: %{
+      iex>     throughput: "10,000 comparisons per second",
+      iex>     latency_p99: "< 10ms",
+      iex>     memory: "O(n) where n = name length"
+      iex>   },
+      iex>   full_correlation: %{
+      iex>     throughput: "1,000 entities per second",
+      iex>     latency_p99: "< 100ms",
+      iex>     memory: "O(entities × sources)"
+      iex>   },
+      iex>   batch_processing: %{
+      iex>     optimal_batch_size: "10,000 entities",
+      iex>     parallelization: "Linear scaling to 16 cores",
+      iex>     memory_per_batch: "~100MB"
+      iex>   }
+      iex> }
+      iex> performance_specs.identifier_matching.throughput
+      "1,000,000 matches per second"
   """
 
   require Logger

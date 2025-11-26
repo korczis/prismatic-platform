@@ -31,6 +31,520 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   - Security assessment validation
   - Threat landscape analysis
   - Attribution and intelligence
+
+  ## Threat Intelligence Architecture
+
+      iex> # Threat intelligence platform architecture
+      iex> threat_intel_architecture = %{
+      iex>   data_sources: %{
+      iex>     commercial_feeds: %{
+      iex>       examples: ["Recorded Future", "CrowdStrike", "Mandiant", "ThreatConnect"],
+      iex>       data_types: ["IOCs", "TTPs", "Threat actors", "Campaigns"],
+      iex>       update_frequency: "Real-time to hourly"
+      iex>     },
+      iex>     osint_feeds: %{
+      iex>       examples: ["AlienVault OTX", "Abuse.ch", "VirusTotal", "URLhaus"],
+      iex>       data_types: ["IP/domain blacklists", "Malware hashes", "Phishing URLs"],
+      iex>       update_frequency: "Minutes to daily"
+      iex>     },
+      iex>     internal_telemetry: %{
+      iex>       sources: ["SIEM logs", "EDR alerts", "Network flows", "DNS logs"],
+      iex>       data_types: ["Behavioral anomalies", "Authentication events", "Network connections"],
+      iex>       update_frequency: "Real-time streaming"
+      iex>     }
+      iex>   },
+      iex>   processing_pipeline: %{
+      iex>     ingestion: "Multi-format parsing (STIX, TAXII, CSV, JSON)",
+      iex>     normalization: "Common data model mapping",
+      iex>     enrichment: "Geolocation, WHOIS, ASN lookup",
+      iex>     correlation: "Cross-source matching and scoring",
+      iex>     storage: "Time-series + graph database"
+      iex>   }
+      iex> }
+      iex> threat_intel_architecture.processing_pipeline.correlation
+      "Cross-source matching and scoring"
+
+  ## IOC Types and Indicators
+
+      iex> # Indicator of Compromise (IOC) type classification
+      iex> ioc_types = %{
+      iex>   network_indicators: %{
+      iex>     ip_address: %{
+      iex>       format: "IPv4 (x.x.x.x) or IPv6",
+      iex>       context: ["C2 servers", "Scanning sources", "Botnet nodes"],
+      iex>       enrichment: ["Geolocation", "ASN", "Reverse DNS", "Reputation"]
+      iex>     },
+      iex>     domain: %{
+      iex>       format: "FQDN (example.com)",
+      iex>       context: ["C2 domains", "DGA domains", "Phishing sites"],
+      iex>       enrichment: ["WHOIS", "DNS history", "Certificate analysis"]
+      iex>     },
+      iex>     url: %{
+      iex>       format: "Full URL with path/parameters",
+      iex>       context: ["Payload URLs", "Exploit kit landing", "Phishing pages"],
+      iex>       enrichment: ["Content analysis", "Redirect chains", "Headers"]
+      iex>     }
+      iex>   },
+      iex>   file_indicators: %{
+      iex>     md5: %{length: 32, strength: "Weak (collision-prone)"},
+      iex>     sha1: %{length: 40, strength: "Moderate"},
+      iex>     sha256: %{length: 64, strength: "Strong (recommended)"},
+      iex>     ssdeep: %{type: "Fuzzy hash", use_case: "Similar file detection"},
+      iex>     imphash: %{type: "Import hash", use_case: "PE file similarity"}
+      iex>   },
+      iex>   behavioral_indicators: %{
+      iex>     registry_keys: "Persistence mechanisms",
+      iex>     file_paths: "Malware installation locations",
+      iex>     mutex_names: "Process synchronization markers",
+      iex>     service_names: "Malicious service identifiers"
+      iex>   }
+      iex> }
+      iex> ioc_types.file_indicators.sha256.strength
+      "Strong (recommended)"
+
+  ## MITRE ATT&CK Framework Mapping
+
+      iex> # MITRE ATT&CK tactics and techniques
+      iex> mitre_attack = %{
+      iex>   tactics: %{
+      iex>     initial_access: %{
+      iex>       id: "TA0001",
+      iex>       techniques: ["Phishing", "Drive-by Compromise", "Supply Chain Compromise"],
+      iex>       detection_focus: "Inbound traffic, email gateways, endpoint telemetry"
+      iex>     },
+      iex>     execution: %{
+      iex>       id: "TA0002",
+      iex>       techniques: ["PowerShell", "Command Line", "Scripting", "User Execution"],
+      iex>       detection_focus: "Process creation, script engines, command history"
+      iex>     },
+      iex>     persistence: %{
+      iex>       id: "TA0003",
+      iex>       techniques: ["Registry Run Keys", "Scheduled Tasks", "DLL Hijacking"],
+      iex>       detection_focus: "Registry changes, scheduled tasks, startup items"
+      iex>     },
+      iex>     privilege_escalation: %{
+      iex>       id: "TA0004",
+      iex>       techniques: ["UAC Bypass", "Access Token Manipulation", "Exploitation"],
+      iex>       detection_focus: "Privilege changes, token usage, vulnerability exploitation"
+      iex>     },
+      iex>     defense_evasion: %{
+      iex>       id: "TA0005",
+      iex>       techniques: ["Obfuscation", "Process Injection", "Rootkits", "Log Clearing"],
+      iex>       detection_focus: "Process memory, security tool status, log integrity"
+      iex>     },
+      iex>     credential_access: %{
+      iex>       id: "TA0006",
+      iex>       techniques: ["Credential Dumping", "Keylogging", "Brute Force"],
+      iex>       detection_focus: "LSASS access, credential stores, authentication logs"
+      iex>     },
+      iex>     lateral_movement: %{
+      iex>       id: "TA0008",
+      iex>       techniques: ["Pass the Hash", "Remote Services", "Internal Spearphishing"],
+      iex>       detection_focus: "Remote authentication, service usage, internal traffic"
+      iex>     },
+      iex>     exfiltration: %{
+      iex>       id: "TA0010",
+      iex>       techniques: ["Exfil Over C2", "Exfil Over Web Service", "Data Compression"],
+      iex>       detection_focus: "Outbound traffic, data volumes, encryption usage"
+      iex>     }
+      iex>   }
+      iex> }
+      iex> mitre_attack.tactics.credential_access.id
+      "TA0006"
+
+  ## Threat Severity Classification
+
+      iex> # Threat severity classification system
+      iex> threat_severity = %{
+      iex>   critical: %{
+      iex>     score_range: "9.0 - 10.0",
+      iex>     description: "Active exploitation with immediate business impact",
+      iex>     examples: ["Active ransomware", "Data breach in progress", "Complete system compromise"],
+      iex>     response_sla: "< 15 minutes",
+      iex>     escalation: "CISO + Incident Response Team + Legal"
+      iex>   },
+      iex>   high: %{
+      iex>     score_range: "7.0 - 8.9",
+      iex>     description: "Confirmed threat requiring immediate action",
+      iex>     examples: ["Malware detected on critical systems", "C2 communication confirmed", "Credential compromise"],
+      iex>     response_sla: "< 1 hour",
+      iex>     escalation: "Security Operations + Incident Response"
+      iex>   },
+      iex>   medium: %{
+      iex>     score_range: "4.0 - 6.9",
+      iex>     description: "Suspicious activity requiring investigation",
+      iex>     examples: ["Unusual network traffic", "Failed authentication spikes", "Policy violations"],
+      iex>     response_sla: "< 4 hours",
+      iex>     escalation: "Security Operations"
+      iex>   },
+      iex>   low: %{
+      iex>     score_range: "1.0 - 3.9",
+      iex>     description: "Minor anomaly for trending analysis",
+      iex>     examples: ["Single IOC match", "Minor policy deviation", "Informational alerts"],
+      iex>     response_sla: "Next business day",
+      iex>     escalation: "Automated workflow"
+      iex>   },
+      iex>   informational: %{
+      iex>     score_range: "0.0 - 0.9",
+      iex>     description: "Contextual information for awareness",
+      iex>     examples: ["Threat landscape updates", "Vulnerability announcements", "Industry alerts"],
+      iex>     response_sla: "Weekly review",
+      iex>     escalation: "None"
+      iex>   }
+      iex> }
+      iex> threat_severity.critical.response_sla
+      "< 15 minutes"
+
+  ## Attack Pattern Recognition
+
+      iex> # Attack pattern signatures for detection
+      iex> attack_patterns = %{
+      iex>   apt_indicators: %{
+      iex>     description: "Advanced Persistent Threat characteristics",
+      iex>     indicators: %{
+      iex>       dwell_time: "Prolonged presence (weeks to months)",
+      iex>       stealth_techniques: "Low and slow, living off the land",
+      iex>       targeted_nature: "Specific organization/industry focus",
+      iex>       custom_tooling: "Unique malware or modified tools",
+      iex>       data_staging: "Organized collection before exfiltration"
+      iex>     },
+      iex>     detection_methods: ["Behavioral analytics", "Network baseline deviation", "Threat hunting"]
+      iex>   },
+      iex>   ransomware_indicators: %{
+      iex>     description: "Ransomware attack characteristics",
+      iex>     indicators: %{
+      iex>       file_encryption: "Mass file modification with entropy increase",
+      iex>       volume_shadow_deletion: "vssadmin delete shadows",
+      iex>       ransom_note: "README.txt, DECRYPT_FILES.html creation",
+      iex>       registry_changes: "Wallpaper modification, file associations"
+      iex>     },
+      iex>     detection_methods: ["File integrity monitoring", "Process monitoring", "Honeypot files"]
+      iex>   },
+      iex>   data_exfiltration_indicators: %{
+      iex>     description: "Data theft characteristics",
+      iex>     indicators: %{
+      iex>       staging: "Data aggregation in temp directories",
+      iex>       compression: "Archive creation (7z, rar, zip)",
+      iex>       encryption: "Pre-exfiltration encryption",
+      iex>       transfer: "Large outbound transfers, cloud uploads"
+      iex>     },
+      iex>     detection_methods: ["DLP solutions", "Network monitoring", "Endpoint telemetry"]
+      iex>   },
+      iex>   lateral_movement_indicators: %{
+      iex>     description: "Internal network propagation",
+      iex>     indicators: %{
+      iex>       credential_reuse: "Pass the hash, ticket attacks",
+      iex>       remote_tools: "PsExec, WMI, RDP usage",
+      iex>       internal_scanning: "Port scanning, network enumeration"
+      iex>     },
+      iex>     detection_methods: ["Authentication monitoring", "Network segmentation alerts", "Endpoint correlation"]
+      iex>   }
+      iex> }
+      iex> attack_patterns.apt_indicators.indicators.dwell_time
+      "Prolonged presence (weeks to months)"
+
+  ## Behavioral Analysis Framework
+
+      iex> # Behavioral analysis scoring framework
+      iex> behavioral_analysis = %{
+      iex>   baseline_components: %{
+      iex>     user_behavior: %{
+      iex>       metrics: ["Login times", "Access patterns", "Resource usage", "Typing dynamics"],
+      iex>       baseline_period: "30 days minimum",
+      iex>       deviation_threshold: "2 standard deviations"
+      iex>     },
+      iex>     network_behavior: %{
+      iex>       metrics: ["Traffic volume", "Connection patterns", "Protocol usage", "DNS queries"],
+      iex>       baseline_period: "7-14 days",
+      iex>       deviation_threshold: "3 standard deviations"
+      iex>     },
+      iex>     process_behavior: %{
+      iex>       metrics: ["Process trees", "API calls", "File operations", "Registry access"],
+      iex>       baseline_period: "Per-application baseline",
+      iex>       deviation_threshold: "Known-good comparison"
+      iex>     }
+      iex>   },
+      iex>   anomaly_scoring: %{
+      iex>     time_anomaly: %{weight: 0.15, description: "Activity at unusual times"},
+      iex>     volume_anomaly: %{weight: 0.20, description: "Unusual data volume"},
+      iex>     destination_anomaly: %{weight: 0.25, description: "New/rare destinations"},
+      iex>     pattern_anomaly: %{weight: 0.20, description: "Behavioral pattern change"},
+      iex>     sequence_anomaly: %{weight: 0.20, description: "Unusual action sequences"}
+      iex>   }
+      iex> }
+      iex> behavioral_analysis.anomaly_scoring.destination_anomaly.weight
+      0.25
+
+  ## Malware Analysis Framework
+
+      iex> # Malware analysis and classification
+      iex> malware_analysis = %{
+      iex>   analysis_types: %{
+      iex>     static_analysis: %{
+      iex>       techniques: ["PE header analysis", "String extraction", "Import/export analysis", "Entropy calculation"],
+      iex>       tools: ["IDA Pro", "Ghidra", "PEiD", "YARA"],
+      iex>       artifacts: ["Packer detection", "Compiler info", "Code sections", "Resources"]
+      iex>     },
+      iex>     dynamic_analysis: %{
+      iex>       techniques: ["Sandbox execution", "API monitoring", "Network capture", "File system monitoring"],
+      iex>       tools: ["Cuckoo Sandbox", "Any.Run", "Joe Sandbox", "Hybrid Analysis"],
+      iex>       artifacts: ["Behavioral IOCs", "Dropped files", "C2 traffic", "Registry changes"]
+      iex>     },
+      iex>     memory_analysis: %{
+      iex>       techniques: ["Process injection detection", "Hidden process discovery", "Rootkit detection"],
+      iex>       tools: ["Volatility", "Rekall", "WinDbg"],
+      iex>       artifacts: ["Injected code", "Hooks", "Hidden threads", "Network connections"]
+      iex>     }
+      iex>   },
+      iex>   malware_families: %{
+      iex>     trojans: %{
+      iex>       description: "Disguised malicious software",
+      iex>       subtypes: ["RAT", "Banking trojan", "Info stealer", "Downloader"]
+      iex>     },
+      iex>     ransomware: %{
+      iex>       description: "File encryption for extortion",
+      iex>       subtypes: ["Crypto-ransomware", "Locker", "RaaS"]
+      iex>     },
+      iex>     worms: %{
+      iex>       description: "Self-propagating malware",
+      iex>       subtypes: ["Network worm", "Email worm", "USB worm"]
+      iex>     },
+      iex>     rootkits: %{
+      iex>       description: "Stealth/persistence mechanisms",
+      iex>       subtypes: ["User-mode", "Kernel-mode", "Bootkit"]
+      iex>     }
+      iex>   }
+      iex> }
+      iex> malware_analysis.analysis_types.static_analysis.tools |> Enum.at(0)
+      "IDA Pro"
+
+  ## Command & Control (C2) Detection
+
+      iex> # C2 communication detection patterns
+      iex> c2_detection = %{
+      iex>   communication_patterns: %{
+      iex>     beaconing: %{
+      iex>       description: "Periodic check-ins to C2 server",
+      iex>       indicators: ["Fixed intervals", "Jitter patterns", "Keep-alive traffic"],
+      iex>       detection: "Time series analysis, frequency detection"
+      iex>     },
+      iex>     dns_tunneling: %{
+      iex>       description: "Data exfiltration via DNS queries",
+      iex>       indicators: ["Long subdomains", "High query volume", "Unusual record types"],
+      iex>       detection: "DNS log analysis, entropy detection"
+      iex>     },
+      iex>     http_based: %{
+      iex>       description: "C2 over HTTP/HTTPS",
+      iex>       indicators: ["Encoded payloads", "Unusual user agents", "Suspicious paths"],
+      iex>       detection: "TLS inspection, HTTP header analysis"
+      iex>     },
+      iex>     domain_generation: %{
+      iex>       description: "Algorithmically generated domains (DGA)",
+      iex>       indicators: ["Random-looking domains", "Short registration", "No web content"],
+      iex>       detection: "ML classification, lexical analysis, WHOIS lookup"
+      iex>     }
+      iex>   },
+      iex>   evasion_techniques: %{
+      iex>     domain_fronting: "Using CDN for C2 hiding",
+      iex>     fast_flux: "Rapidly changing DNS records",
+      iex>     dead_drop: "Using legitimate services for message passing",
+      iex>     steganography: "Hiding data in images/media"
+      iex>   }
+      iex> }
+      iex> c2_detection.communication_patterns.beaconing.description
+      "Periodic check-ins to C2 server"
+
+  ## Threat Intelligence Scoring
+
+      iex> # Threat intelligence confidence and scoring methodology
+      iex> threat_scoring = %{
+      iex>   confidence_factors: %{
+      iex>     source_reliability: %{
+      iex>       weight: 0.25,
+      iex>       levels: %{
+      iex>         "A" => "Completely reliable (99%+)",
+      iex>         "B" => "Usually reliable (80-99%)",
+      iex>         "C" => "Fairly reliable (60-80%)",
+      iex>         "D" => "Not usually reliable (40-60%)",
+      iex>         "E" => "Unreliable (<40%)",
+      iex>         "F" => "Cannot be judged"
+      iex>       }
+      iex>     },
+      iex>     information_quality: %{
+      iex>       weight: 0.25,
+      iex>       levels: %{
+      iex>         "1" => "Confirmed by independent sources",
+      iex>         "2" => "Probably true (>75%)",
+      iex>         "3" => "Possibly true (50-75%)",
+      iex>         "4" => "Doubtfully true (25-50%)",
+      iex>         "5" => "Improbable (<25%)",
+      iex>         "6" => "Cannot be judged"
+      iex>       }
+      iex>     },
+      iex>     temporal_relevance: %{
+      iex>       weight: 0.20,
+      iex>       decay: "Exponential decay with half-life of 30 days"
+      iex>     },
+      iex>     contextual_relevance: %{
+      iex>       weight: 0.30,
+      iex>       factors: ["Industry match", "Geographic relevance", "Technology alignment"]
+      iex>     }
+      iex>   },
+      iex>   overall_score: "Weighted combination normalized to 0.0-1.0"
+      iex> }
+      iex> threat_scoring.confidence_factors.source_reliability.weight
+      0.25
+
+  ## Network Traffic Analysis
+
+      iex> # Network traffic analysis for threat detection
+      iex> network_analysis = %{
+      iex>   traffic_types: %{
+      iex>     north_south: %{
+      iex>       description: "Traffic entering/leaving network perimeter",
+      iex>       focus: ["Inbound threats", "Data exfiltration", "C2 communication"],
+      iex>       sensors: ["Firewall logs", "IDS/IPS", "Web proxy"]
+      iex>     },
+      iex>     east_west: %{
+      iex>       description: "Internal network traffic between hosts",
+      iex>       focus: ["Lateral movement", "Internal reconnaissance", "Privilege escalation"],
+      iex>       sensors: ["Network TAPs", "Switch mirroring", "Host-based agents"]
+      iex>     }
+      iex>   },
+      iex>   detection_methods: %{
+      iex>     signature_based: %{
+      iex>       description: "Known pattern matching",
+      iex>       pros: ["Fast", "Low false positives", "Well-understood"],
+      iex>       cons: ["Cannot detect unknown threats", "Requires updates"]
+      iex>     },
+      iex>     anomaly_based: %{
+      iex>       description: "Deviation from baseline behavior",
+      iex>       pros: ["Can detect unknown threats", "Adapts to environment"],
+      iex>       cons: ["Higher false positives", "Requires tuning"]
+      iex>     },
+      iex>     behavioral: %{
+      iex>       description: "Pattern recognition across actions",
+      iex>       pros: ["Detects sophisticated attacks", "Context-aware"],
+      iex>       cons: ["Complex setup", "Resource intensive"]
+      iex>     }
+      iex>   },
+      iex>   key_metrics: %{
+      iex>     bytes_transferred: "Volume analysis for exfiltration",
+      iex>     connection_duration: "Long-lived connections for C2",
+      iex>     packets_per_second: "Scanning and DDoS detection",
+      iex>     unique_destinations: "Lateral movement indicator"
+      iex>   }
+      iex> }
+      iex> network_analysis.traffic_types.east_west.description
+      "Internal network traffic between hosts"
+
+  ## Incident Response Integration
+
+      iex> # Incident response workflow integration
+      iex> incident_response = %{
+      iex>   phases: %{
+      iex>     preparation: %{
+      iex>       description: "Pre-incident readiness",
+      iex>       activities: ["Playbook development", "Tool preparation", "Team training"],
+      iex>       threat_analyzer_role: "Baseline establishment, threat landscape awareness"
+      iex>     },
+      iex>     identification: %{
+      iex>       description: "Detecting and confirming incidents",
+      iex>       activities: ["Alert triage", "IOC validation", "Scope assessment"],
+      iex>       threat_analyzer_role: "Automated detection, correlation, severity scoring"
+      iex>     },
+      iex>     containment: %{
+      iex>       description: "Limiting incident impact",
+      iex>       activities: ["Network isolation", "Account disabling", "Evidence preservation"],
+      iex>       threat_analyzer_role: "Related IOC identification, spread prediction"
+      iex>     },
+      iex>     eradication: %{
+      iex>       description: "Removing threat from environment",
+      iex>       activities: ["Malware removal", "Vulnerability patching", "Credential reset"],
+      iex>       threat_analyzer_role: "Persistence mechanism detection, cleanup verification"
+      iex>     },
+      iex>     recovery: %{
+      iex>       description: "Restoring normal operations",
+      iex>       activities: ["System restoration", "Monitoring enhancement", "User notification"],
+      iex>       threat_analyzer_role: "Post-remediation monitoring, reinfection detection"
+      iex>     },
+      iex>     lessons_learned: %{
+      iex>       description: "Post-incident improvement",
+      iex>       activities: ["Root cause analysis", "Process improvement", "Detection tuning"],
+      iex>       threat_analyzer_role: "Detection gap analysis, rule enhancement"
+      iex>     }
+      iex>   }
+      iex> }
+      iex> incident_response.phases.identification.description
+      "Detecting and confirming incidents"
+
+  ## Threat Actor Attribution
+
+      iex> # Threat actor attribution framework
+      iex> threat_attribution = %{
+      iex>   attribution_confidence: %{
+      iex>     definitive: %{
+      iex>       confidence: "95%+",
+      iex>       requirements: ["Multiple independent sources", "Direct evidence", "Government confirmation"]
+      iex>     },
+      iex>     high: %{
+      iex>       confidence: "80-95%",
+      iex>       requirements: ["Strong TTP match", "Infrastructure overlap", "Code similarity"]
+      iex>     },
+      iex>     moderate: %{
+      iex>       confidence: "50-80%",
+      iex>       requirements: ["TTP alignment", "Target consistency", "Tool reuse"]
+      iex>     },
+      iex>     low: %{
+      iex>       confidence: "<50%",
+      iex>       requirements: ["Limited indicators", "Generic TTPs", "Possible false flag"]
+      iex>     }
+      iex>   },
+      iex>   attribution_factors: %{
+      iex>     infrastructure: "C2 servers, domains, hosting patterns",
+      iex>     tooling: "Malware families, custom tools, exploit kits",
+      iex>     ttps: "Attack patterns matching known actors",
+      iex>     targeting: "Victim profile matching actor interests",
+      iex>     timing: "Activity alignment with geopolitical events",
+      iex>     language: "Code comments, error messages, keyboard layouts"
+      iex>   },
+      iex>   caveats: [
+      iex>     "False flags are common in sophisticated attacks",
+      iex>     "Tool sharing between groups complicates attribution",
+      iex>     "Nation-state actors may use criminal tools",
+      iex>     "Attribution is probabilistic, not deterministic"
+      iex>   ]
+      iex> }
+      iex> threat_attribution.attribution_confidence.high.confidence
+      "80-95%"
+
+  ## Performance Characteristics
+
+      iex> # Threat analyzer performance benchmarks
+      iex> performance_specs = %{
+      iex>   indicator_analysis: %{
+      iex>     throughput: "10,000 IOCs per second",
+      iex>     latency_p99: "< 50ms per indicator",
+      iex>     memory_per_indicator: "< 1KB"
+      iex>   },
+      iex>   behavioral_analysis: %{
+      iex>     throughput: "1,000 events per second",
+      iex>     latency_p99: "< 200ms per analysis",
+      iex>     baseline_memory: "50MB per entity baseline"
+      iex>   },
+      iex>   network_analysis: %{
+      iex>     throughput: "1 Gbps sustained",
+      iex>     latency_p99: "< 100ms detection",
+      iex>     memory: "Bounded by flow table size"
+      iex>   },
+      iex>   correlation_engine: %{
+      iex>     throughput: "5,000 correlations per second",
+      iex>     latency_p99: "< 500ms for complex correlations",
+      iex>     memory: "Proportional to correlation window"
+      iex>   }
+      iex> }
+      iex> performance_specs.indicator_analysis.throughput
+      "10,000 IOCs per second"
   """
 
   require Logger

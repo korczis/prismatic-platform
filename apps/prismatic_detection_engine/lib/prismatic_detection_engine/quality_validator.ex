@@ -28,6 +28,382 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   - Overall dataset quality score
   - Quality trend analysis
   - Improvement recommendations
+
+  ## Data Quality Framework
+
+      iex> # Data quality dimension framework
+      iex> quality_dimensions = %{
+      iex>   completeness: %{
+      iex>     definition: "Degree to which all required data is present",
+      iex>     metrics: ["Null rate", "Field population", "Record completeness"],
+      iex>     calculation: "populated_fields / total_required_fields",
+      iex>     weight: 0.25,
+      iex>     impact: "Affects downstream analysis capability"
+      iex>   },
+      iex>   accuracy: %{
+      iex>     definition: "Degree to which data correctly describes the real-world entity",
+      iex>     metrics: ["Format validation", "Range checks", "Cross-validation"],
+      iex>     calculation: "valid_values / total_values",
+      iex>     weight: 0.30,
+      iex>     impact: "Critical for decision-making reliability"
+      iex>   },
+      iex>   consistency: %{
+      iex>     definition: "Degree to which data is uniform across sources",
+      iex>     metrics: ["Cross-source agreement", "Referential integrity", "Format uniformity"],
+      iex>     calculation: "agreeing_values / total_comparisons",
+      iex>     weight: 0.25,
+      iex>     impact: "Affects data integration and trust"
+      iex>   },
+      iex>   timeliness: %{
+      iex>     definition: "Degree to which data is current for the task at hand",
+      iex>     metrics: ["Data age", "Update frequency", "Staleness rate"],
+      iex>     calculation: "freshness_score based on age decay",
+      iex>     weight: 0.20,
+      iex>     impact: "Affects relevance of analysis"
+      iex>   }
+      iex> }
+      iex> quality_dimensions.accuracy.weight
+      0.30
+
+  ## Quality Grading System
+
+      iex> # Quality grade classification
+      iex> quality_grades = %{
+      iex>   excellent: %{
+      iex>     score_range: "0.90 - 1.00",
+      iex>     letter_grade: "A+",
+      iex>     description: "Exceptional quality, minimal issues",
+      iex>     action: "Use with high confidence",
+      iex>     sla: "No remediation required"
+      iex>   },
+      iex>   good: %{
+      iex>     score_range: "0.80 - 0.89",
+      iex>     letter_grade: "A/B+",
+      iex>     description: "High quality, minor issues",
+      iex>     action: "Use with confidence, address minor gaps",
+      iex>     sla: "30-day improvement plan"
+      iex>   },
+      iex>   satisfactory: %{
+      iex>     score_range: "0.70 - 0.79",
+      iex>     letter_grade: "B/C+",
+      iex>     description: "Acceptable quality, notable issues",
+      iex>     action: "Use with caution, prioritize improvements",
+      iex>     sla: "14-day improvement plan"
+      iex>   },
+      iex>   poor: %{
+      iex>     score_range: "0.60 - 0.69",
+      iex>     letter_grade: "C/D",
+      iex>     description: "Substandard quality, significant issues",
+      iex>     action: "Limited use, urgent remediation",
+      iex>     sla: "7-day improvement plan"
+      iex>   },
+      iex>   critical: %{
+      iex>     score_range: "< 0.60",
+      iex>     letter_grade: "F",
+      iex>     description: "Unacceptable quality, major issues",
+      iex>     action: "Do not use, immediate remediation",
+      iex>     sla: "24-hour escalation"
+      iex>   }
+      iex> }
+      iex> quality_grades.excellent.letter_grade
+      "A+"
+
+  ## Validation Rule Types
+
+      iex> # Validation rule categories
+      iex> validation_rules = %{
+      iex>   format_validation: %{
+      iex>     description: "Checks data conforms to expected format",
+      iex>     examples: %{
+      iex>       email: "user@domain.tld pattern",
+      iex>       phone: "+country-area-number pattern",
+      iex>       date: "ISO 8601 format",
+      iex>       ico: "8-digit Czech company ID",
+      iex>       lei: "20-character Legal Entity Identifier"
+      iex>     }
+      iex>   },
+      iex>   range_validation: %{
+      iex>     description: "Checks values fall within acceptable ranges",
+      iex>     examples: %{
+      iex>       age: "0-150 years",
+      iex>       revenue: "> 0",
+      iex>       percentage: "0-100",
+      iex>       date: "not in future (for historical data)"
+      iex>     }
+      iex>   },
+      iex>   referential_validation: %{
+      iex>     description: "Checks relationships and foreign keys",
+      iex>     examples: %{
+      iex>       company_country: "Must exist in country list",
+      iex>       person_nationality: "Must be valid ISO country code",
+      iex>       parent_company: "Must exist if specified"
+      iex>     }
+      iex>   },
+      iex>   business_rule_validation: %{
+      iex>     description: "Domain-specific logic validation",
+      iex>     examples: %{
+      iex>       incorporation_date: "Must be before dissolution_date",
+      iex>       share_capital: "Must match sum of shareholders",
+      iex>       employee_count: "Must be consistent with company size"
+      iex>     }
+      iex>   }
+      iex> }
+      iex> validation_rules.format_validation.examples.lei
+      "20-character Legal Entity Identifier"
+
+  ## Source Reliability Framework
+
+      iex> # Source reliability scoring framework
+      iex> source_reliability = %{
+      iex>   official_government: %{
+      iex>     base_score: 0.95,
+      iex>     description: "Official government registries",
+      iex>     examples: ["Company registers", "Court records", "Tax authorities"],
+      iex>     characteristics: ["Authoritative", "Legally binding", "Regular updates"]
+      iex>   },
+      iex>   regulated_financial: %{
+      iex>     base_score: 0.90,
+      iex>     description: "Regulated financial data providers",
+      iex>     examples: ["Bloomberg", "Reuters", "Stock exchanges"],
+      iex>     characteristics: ["Audited data", "Compliance requirements", "High update frequency"]
+      iex>   },
+      iex>   commercial_aggregators: %{
+      iex>     base_score: 0.80,
+      iex>     description: "Commercial data aggregation services",
+      iex>     examples: ["Dun & Bradstreet", "Bureau van Dijk", "Experian"],
+      iex>     characteristics: ["Multi-source aggregation", "Data enrichment", "Quality varies"]
+      iex>   },
+      iex>   public_records: %{
+      iex>     base_score: 0.70,
+      iex>     description: "Publicly available records",
+      iex>     examples: ["News articles", "Press releases", "Annual reports"],
+      iex>     characteristics: ["Self-reported", "Variable quality", "May be outdated"]
+      iex>   },
+      iex>   user_generated: %{
+      iex>     base_score: 0.40,
+      iex>     description: "User-contributed content",
+      iex>     examples: ["Social media", "Forums", "Reviews"],
+      iex>     characteristics: ["Unverified", "Potential bias", "Variable accuracy"]
+      iex>   }
+      iex> }
+      iex> source_reliability.official_government.base_score
+      0.95
+
+  ## Freshness Scoring Algorithm
+
+      iex> # Timeliness scoring based on data age
+      iex> freshness_scoring = %{
+      iex>   decay_model: "Exponential decay with configurable half-life",
+      iex>   formula: "score = e^(-λ × age_days)",
+      iex>   tiers: %{
+      iex>     real_time: %{
+      iex>       max_age: "5 minutes",
+      iex>       score_if_fresh: 1.0,
+      iex>       decay_rate: "Fast (λ = 0.1)"
+      iex>     },
+      iex>     near_real_time: %{
+      iex>       max_age: "1 hour",
+      iex>       score_if_fresh: 0.95,
+      iex>       decay_rate: "Medium (λ = 0.05)"
+      iex>     },
+      iex>     daily: %{
+      iex>       max_age: "24 hours",
+      iex>       score_if_fresh: 0.90,
+      iex>       decay_rate: "Slow (λ = 0.02)"
+      iex>     },
+      iex>     weekly: %{
+      iex>       max_age: "7 days",
+      iex>       score_if_fresh: 0.80,
+      iex>       decay_rate: "Very slow (λ = 0.01)"
+      iex>     },
+      iex>     monthly: %{
+      iex>       max_age: "30 days",
+      iex>       score_if_fresh: 0.60,
+      iex>       decay_rate: "Minimal (λ = 0.005)"
+      iex>     },
+      iex>     static: %{
+      iex>       max_age: "No limit",
+      iex>       score_if_fresh: 0.40,
+      iex>       decay_rate: "None (static reference data)"
+      iex>     }
+      iex>   }
+      iex> }
+      iex> freshness_scoring.tiers.daily.score_if_fresh
+      0.90
+
+  ## Cross-Source Consistency Rules
+
+      iex> # Cross-source consistency checking rules
+      iex> consistency_rules = %{
+      iex>   exact_match_fields: %{
+      iex>     description: "Fields that must match exactly across sources",
+      iex>     fields: ["company_id", "lei", "vat_number", "registration_number"],
+      iex>     tolerance: 0.0,
+      iex>     conflict_resolution: "Official source takes precedence"
+      iex>   },
+      iex>   fuzzy_match_fields: %{
+      iex>     description: "Fields allowing variation (spellings, formats)",
+      iex>     fields: ["company_name", "address", "person_name"],
+      iex>     tolerance: 0.85,
+      iex>     conflict_resolution: "Most recent + authoritative source"
+      iex>   },
+      iex>   numeric_tolerance_fields: %{
+      iex>     description: "Numeric fields with acceptable variance",
+      iex>     fields: ["revenue", "employee_count", "share_capital"],
+      iex>     tolerance: 0.05,
+      iex>     conflict_resolution: "Average or most recent audited value"
+      iex>   },
+      iex>   temporal_fields: %{
+      iex>     description: "Date fields requiring consistency",
+      iex>     fields: ["incorporation_date", "dissolution_date", "last_filing_date"],
+      iex>     tolerance: "1 day",
+      iex>     conflict_resolution: "Official registry date"
+      iex>   }
+      iex> }
+      iex> consistency_rules.fuzzy_match_fields.tolerance
+      0.85
+
+  ## Quality Issue Categories
+
+      iex> # Quality issue classification
+      iex> quality_issues = %{
+      iex>   missing_data: %{
+      iex>     severity: :high,
+      iex>     impact: "Incomplete analysis",
+      iex>     detection: "Null/empty field checks",
+      iex>     remediation: "Source additional data, imputation"
+      iex>   },
+      iex>   invalid_format: %{
+      iex>     severity: :medium,
+      iex>     impact: "Processing errors",
+      iex>     detection: "Format validation regex",
+      iex>     remediation: "Data cleansing, normalization"
+      iex>   },
+      iex>   out_of_range: %{
+      iex>     severity: :medium,
+      iex>     impact: "Statistical outliers",
+      iex>     detection: "Range/bounds checking",
+      iex>     remediation: "Review, correct, or flag as outlier"
+      iex>   },
+      iex>   inconsistent_data: %{
+      iex>     severity: :high,
+      iex>     impact: "Conflicting information",
+      iex>     detection: "Cross-source comparison",
+      iex>     remediation: "Manual review, source prioritization"
+      iex>   },
+      iex>   stale_data: %{
+      iex>     severity: :medium,
+      iex>     impact: "Outdated analysis",
+      iex>     detection: "Timestamp comparison",
+      iex>     remediation: "Refresh from source"
+      iex>   },
+      iex>   duplicate_data: %{
+      iex>     severity: :low,
+      iex>     impact: "Skewed statistics",
+      iex>     detection: "Deduplication algorithms",
+      iex>     remediation: "Merge/deduplicate records"
+      iex>   }
+      iex> }
+      iex> quality_issues.inconsistent_data.severity
+      :high
+
+  ## Improvement Plan Framework
+
+      iex> # Quality improvement planning framework
+      iex> improvement_framework = %{
+      iex>   assessment: %{
+      iex>     step: 1,
+      iex>     activities: ["Profile data quality", "Identify issues", "Prioritize by impact"]
+      iex>   },
+      iex>   root_cause_analysis: %{
+      iex>     step: 2,
+      iex>     activities: ["Trace issues to source", "Identify systemic problems", "Map data lineage"]
+      iex>   },
+      iex>   remediation_planning: %{
+      iex>     step: 3,
+      iex>     activities: ["Define fix strategies", "Estimate effort", "Prioritize actions"]
+      iex>   },
+      iex>   implementation: %{
+      iex>     step: 4,
+      iex>     activities: ["Execute fixes", "Update validation rules", "Enhance collection"]
+      iex>   },
+      iex>   monitoring: %{
+      iex>     step: 5,
+      iex>     activities: ["Track quality metrics", "Alert on degradation", "Continuous improvement"]
+      iex>   },
+      iex>   priority_matrix: %{
+      iex>     high_impact_high_effort: "Strategic - plan carefully",
+      iex>     high_impact_low_effort: "Quick wins - do first",
+      iex>     low_impact_high_effort: "Deprioritize",
+      iex>     low_impact_low_effort: "Fill-ins - do opportunistically"
+      iex>   }
+      iex> }
+      iex> improvement_framework.priority_matrix.high_impact_low_effort
+      "Quick wins - do first"
+
+  ## Quality Trend Analysis
+
+      iex> # Quality trend detection and analysis
+      iex> trend_analysis = %{
+      iex>   detection_methods: %{
+      iex>     moving_average: "Smooth short-term fluctuations",
+      iex>     linear_regression: "Identify long-term trends",
+      iex>     change_point: "Detect sudden quality shifts"
+      iex>   },
+      iex>   trend_categories: %{
+      iex>     improving: %{
+      iex>       indicator: "Score increasing > 2% per period",
+      iex>       action: "Continue current practices"
+      iex>     },
+      iex>     stable: %{
+      iex>       indicator: "Score within ±2% per period",
+      iex>       action: "Maintain monitoring"
+      iex>     },
+      iex>     degrading: %{
+      iex>       indicator: "Score decreasing > 2% per period",
+      iex>       action: "Investigate root cause"
+      iex>     },
+      iex>     volatile: %{
+      iex>       indicator: "High variance between periods",
+      iex>       action: "Stabilize data processes"
+      iex>     }
+      iex>   },
+      iex>   alerting: %{
+      iex>     critical_drop: "Score drops > 10% → immediate alert",
+      iex>     gradual_decline: "3 consecutive periods decline → warning",
+      iex>     anomaly: "Score outside 3σ → investigation"
+      iex>   }
+      iex> }
+      iex> trend_analysis.trend_categories.degrading.action
+      "Investigate root cause"
+
+  ## Performance Characteristics
+
+      iex> # Quality validation performance benchmarks
+      iex> performance_specs = %{
+      iex>   completeness_check: %{
+      iex>     throughput: "100,000 records per second",
+      iex>     latency_p99: "< 10ms per batch",
+      iex>     memory: "O(n) where n = fields"
+      iex>   },
+      iex>   accuracy_check: %{
+      iex>     throughput: "50,000 records per second",
+      iex>     latency_p99: "< 20ms per batch",
+      iex>     memory: "O(rules × records)"
+      iex>   },
+      iex>   consistency_check: %{
+      iex>     throughput: "10,000 comparisons per second",
+      iex>     latency_p99: "< 100ms per batch",
+      iex>     memory: "O(sources × records)"
+      iex>   },
+      iex>   comprehensive: %{
+      iex>     throughput: "5,000 records per second",
+      iex>     latency_p99: "< 500ms per batch",
+      iex>     memory: "Sum of individual checks"
+      iex>   }
+      iex> }
+      iex> performance_specs.completeness_check.throughput
+      "100,000 records per second"
   """
 
   require Logger

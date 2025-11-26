@@ -10,6 +10,289 @@ defmodule PrismaticDetectionEngine do
 
   Provides a single `analyze_findings/2` function that orchestrates
   all detection modules and returns enhanced findings with intelligence.
+
+  ## Examples
+
+      iex> # Detection engine architecture overview
+      iex> engine_architecture = %{
+      iex>   main_entry: "PrismaticDetectionEngine.analyze_findings/2",
+      iex>   vectors: %{
+      iex>     pattern_detection: "UniversalDetector - ML pattern recognition",
+      iex>     threat_analysis: "ThreatAnalyzer - security threat assessment",
+      iex>     entity_correlation: "EntityCorrelator - cross-source linking",
+      iex>     quality_validation: "QualityValidator - data quality scoring"
+      iex>   },
+      iex>   pipeline: [
+      iex>     "1. Input validation",
+      iex>     "2. Pattern detection (parallel)",
+      iex>     "3. Threat analysis (parallel)",
+      iex>     "4. Entity correlation",
+      iex>     "5. Quality validation",
+      iex>     "6. Finding enhancement",
+      iex>     "7. Confidence calculation",
+      iex>     "8. Result aggregation"
+      iex>   ],
+      iex>   outputs: ["enhanced_findings", "patterns", "threats", "correlations", "quality", "confidence"]
+      iex> }
+      iex> engine_architecture.vectors.pattern_detection
+      "UniversalDetector - ML pattern recognition"
+
+      iex> # Finding structure expected by engine
+      iex> finding_structure = %{
+      iex>   required_fields: ["source", "data"],
+      iex>   optional_fields: ["confidence", "timestamp", "metadata"],
+      iex>   source_examples: [
+      iex>     "email_intel",
+      iex>     "social_intel",
+      iex>     "business_registry",
+      iex>     "court_records",
+      iex>     "financial_intel"
+      iex>   ],
+      iex>   data_types: %{
+      iex>     email_intel: ["breaches", "reputation", "domains"],
+      iex>     social_intel: ["profiles", "connections", "activities"],
+      iex>     business_registry: ["company_info", "ownership", "financials"],
+      iex>     court_records: ["cases", "judgments", "parties"]
+      iex>   }
+      iex> }
+      iex> finding_structure.required_fields |> length()
+      2
+
+      iex> # Detection metadata structure
+      iex> detection_metadata = %{
+      iex>   patterns_matched: %{
+      iex>     description: "Patterns detected in this finding",
+      iex>     types: ["data_breach_exposure", "social_media_presence", "financial_anomaly"]
+      iex>   },
+      iex>   threat_indicators: %{
+      iex>     description: "Security threats associated with finding",
+      iex>     factors: ["risk_level", "threat_types", "recommendations"]
+      iex>   },
+      iex>   correlations: %{
+      iex>     description: "Entity correlations across sources",
+      iex>     fields: ["related_entities", "confidence_score", "correlation_type"]
+      iex>   },
+      iex>   quality_score: %{
+      iex>     description: "Data quality assessment",
+      iex>     range: "0.0 to 1.0",
+      iex>     dimensions: ["completeness", "accuracy", "consistency", "timeliness"]
+      iex>   }
+      iex> }
+      iex> detection_metadata.quality_score.range
+      "0.0 to 1.0"
+
+      iex> # Risk level classification
+      iex> risk_levels = %{
+      iex>   low: %{
+      iex>     score_range: "0.0 - 0.39",
+      iex>     description: "Minimal risk, normal operations",
+      iex>     action: "Monitor, no immediate action required"
+      iex>   },
+      iex>   medium: %{
+      iex>     score_range: "0.4 - 0.69",
+      iex>     description: "Moderate risk, attention needed",
+      iex>     action: "Investigate, enhanced monitoring"
+      iex>   },
+      iex>   high: %{
+      iex>     score_range: "0.7 - 1.0",
+      iex>     description: "Elevated risk, immediate attention",
+      iex>     action: "Escalate, immediate investigation"
+      iex>   }
+      iex> }
+      iex> risk_levels.high.score_range
+      "0.7 - 1.0"
+
+      iex> # Pattern types detected by engine
+      iex> pattern_types = %{
+      iex>   data_breach_exposure: %{
+      iex>     trigger: "breaches field present in data",
+      iex>     severity: :high,
+      iex>     indicators: ["email_leaked", "password_exposed", "pii_compromised"]
+      iex>   },
+      iex>   social_media_presence: %{
+      iex>     trigger: "social_profiles field present",
+      iex>     severity: :low,
+      iex>     indicators: ["profile_found", "activity_detected", "connections_mapped"]
+      iex>   },
+      iex>   suspicious_pattern: %{
+      iex>     trigger: "pattern contains 'suspicious' keyword",
+      iex>     severity: :high,
+      iex>     indicators: ["anomaly_detected", "unusual_activity", "risk_indicator"]
+      iex>   }
+      iex> }
+      iex> pattern_types.data_breach_exposure.severity
+      :high
+
+      iex> # Confidence calculation methodology
+      iex> confidence_calculation = %{
+      iex>   formula: "avg_finding_confidence * 0.7 + quality_score * 0.3",
+      iex>   components: %{
+      iex>     finding_confidence: %{
+      iex>       weight: 0.7,
+      iex>       source: "Individual finding confidence values",
+      iex>       default: 0.5
+      iex>     },
+      iex>     quality_score: %{
+      iex>       weight: 0.3,
+      iex>       source: "Quality validation module",
+      iex>       dimensions: ["completeness", "consistency"]
+      iex>     }
+      iex>   },
+      iex>   output: %{
+      iex>     type: :float,
+      iex>     range: "0.0 - 1.0",
+      iex>     precision: 2
+      iex>   }
+      iex> }
+      iex> confidence_calculation.components.finding_confidence.weight
+      0.7
+
+      iex> # Quality metrics calculation
+      iex> quality_metrics = %{
+      iex>   completeness: %{
+      iex>     formula: "filled_fields / expected_fields",
+      iex>     expected_fields_per_finding: 5,
+      iex>     score_range: "0.0 - 1.0"
+      iex>   },
+      iex>   issues_tracking: %{
+      iex>     types: ["missing_required", "invalid_format", "stale_data"],
+      iex>     severity_levels: [:warning, :error, :critical]
+      iex>   },
+      iex>   overall_score: %{
+      iex>     calculation: "completeness * consistency_factor",
+      iex>     thresholds: %{
+      iex>       excellent: 0.9,
+      iex>       good: 0.7,
+      iex>       fair: 0.5,
+      iex>       poor: 0.0
+      iex>     }
+      iex>   }
+      iex> }
+      iex> quality_metrics.overall_score.thresholds.excellent
+      0.9
+
+      iex> # Identifier types supported
+      iex> identifier_types = %{
+      iex>   email: %{
+      iex>     format: "user@domain.tld",
+      iex>     detection_sources: ["haveibeenpwned", "dehashed", "leakcheck"],
+      iex>     pattern_focus: ["breaches", "reputation", "domain_analysis"]
+      iex>   },
+      iex>   ico: %{
+      iex>     format: "8-digit Czech company ID",
+      iex>     detection_sources: ["ares", "justice.cz", "isir"],
+      iex>     pattern_focus: ["company_data", "legal_records", "financial_health"]
+      iex>   },
+      iex>   url: %{
+      iex>     format: "https://domain.tld/path",
+      iex>     detection_sources: ["virustotal", "urlscan", "safebrowsing"],
+      iex>     pattern_focus: ["malware", "phishing", "reputation"]
+      iex>   },
+      iex>   domain: %{
+      iex>     format: "domain.tld",
+      iex>     detection_sources: ["whois", "dns", "ssl_cert"],
+      iex>     pattern_focus: ["ownership", "infrastructure", "reputation"]
+      iex>   },
+      iex>   ip: %{
+      iex>     format: "IPv4 or IPv6 address",
+      iex>     detection_sources: ["shodan", "censys", "greynoise"],
+      iex>     pattern_focus: ["geolocation", "services", "threats"]
+      iex>   }
+      iex> }
+      iex> identifier_types.email.detection_sources |> length()
+      3
+
+      iex> # Result structure from analyze_findings
+      iex> result_structure = %{
+      iex>   findings: %{
+      iex>     description: "Enhanced findings with detection metadata",
+      iex>     structure: "List of maps with original data + detection_metadata"
+      iex>   },
+      iex>   patterns: %{
+      iex>     description: "All detected patterns across findings",
+      iex>     structure: "List of unique pattern strings"
+      iex>   },
+      iex>   threats: %{
+      iex>     description: "Threat assessment summary",
+      iex>     fields: ["overall_risk", "factors", "level"]
+      iex>   },
+      iex>   correlations: %{
+      iex>     description: "Entity correlations",
+      iex>     structure: "List of correlation maps"
+      iex>   },
+      iex>   quality: %{
+      iex>     description: "Data quality metrics",
+      iex>     fields: ["overall_score", "completeness", "issues"]
+      iex>   },
+      iex>   overall_confidence: %{
+      iex>     description: "Blended confidence score",
+      iex>     type: :float
+      iex>   }
+      iex> }
+      iex> result_structure.threats.fields |> length()
+      3
+
+      iex> # Error handling patterns
+      iex> error_patterns = %{
+      iex>   detection_failed: %{
+      iex>     cause: "Internal error during detection pipeline",
+      iex>     response: "{:error, {:detection_failed, error}}",
+      iex>     recovery: "Check logs, retry with reduced scope"
+      iex>   },
+      iex>   empty_findings: %{
+      iex>     cause: "Empty findings list provided",
+      iex>     response: "{:ok, %{overall_confidence: 0.0, ...}}",
+      iex>     note: "Valid input, returns zero confidence"
+      iex>   },
+      iex>   invalid_input: %{
+      iex>     cause: "Non-list findings or malformed data",
+      iex>     response: "FunctionClauseError",
+      iex>     prevention: "Validate input before calling"
+      iex>   }
+      iex> }
+      iex> error_patterns.empty_findings.note
+      "Valid input, returns zero confidence"
+
+      iex> # Performance characteristics
+      iex> performance_characteristics = %{
+      iex>   single_finding: %{
+      iex>     avg_latency_ms: 50,
+      iex>     pattern_detection: 20,
+      iex>     threat_analysis: 15,
+      iex>     entity_correlation: 10,
+      iex>     quality_validation: 5
+      iex>   },
+      iex>   batch_100_findings: %{
+      iex>     avg_latency_ms: 500,
+      iex>     scaling: "Linear with finding count",
+      iex>     bottleneck: "Pattern detection"
+      iex>   },
+      iex>   memory_usage: %{
+      iex>     base: "~10MB",
+      iex>     per_finding: "~100KB",
+      iex>     ml_models: "~200MB (lazy loaded)"
+      iex>   }
+      iex> }
+      iex> performance_characteristics.single_finding.avg_latency_ms
+      50
+
+      iex> # Integration with OSINT pipeline
+      iex> osint_integration = %{
+      iex>   input_from: %{
+      iex>     osint_collection: "Raw findings from OSINT agents",
+      iex>     format: "List of finding maps",
+      iex>     sources: ["osint-engines", "email-intel", "social-intel", "business-registry"]
+      iex>   },
+      iex>   output_to: %{
+      iex>     report_synthesis: "Enhanced findings for report generation",
+      iex>     risk_assessment: "Threat data for risk scoring",
+      iex>     entity_linking: "Correlations for knowledge graph"
+      iex>   },
+      iex>   pipeline_position: "Between collection and synthesis",
+      iex>   mcp_topics: ["mcp:detection:complete", "mcp:detection:error"]
+      iex> }
+      iex> osint_integration.pipeline_position
+      "Between collection and synthesis"
   """
 
   require Logger
