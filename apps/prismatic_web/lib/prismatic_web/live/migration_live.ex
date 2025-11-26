@@ -796,7 +796,7 @@ defmodule PrismaticWeb.MigrationLive do
       [] ->
         [
           %{
-            timestamp: Calendar.strftime(DateTime.utc_now(), "%Y-%m-%d %H:%M:%S"),
+            timestamp: Calendar.strftime(DateTime.truncate(DateTime.utc_now(), :second), "%Y-%m-%d %H:%M:%S"),
             level: "warning",
             message: "Migration #{migration_id} not found"
           }
@@ -808,7 +808,7 @@ defmodule PrismaticWeb.MigrationLive do
 
       [
         %{
-          timestamp: Calendar.strftime(DateTime.utc_now(), "%Y-%m-%d %H:%M:%S"),
+          timestamp: Calendar.strftime(DateTime.truncate(DateTime.utc_now(), :second), "%Y-%m-%d %H:%M:%S"),
           level: "error",
           message: "Failed to retrieve logs: #{inspect(error)}"
         }
@@ -836,13 +836,16 @@ defmodule PrismaticWeb.MigrationLive do
 
     initial_logs = [
       %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         level: :info,
         message: "Migration #{migration_id} initialized: #{initial_state.source} -> #{initial_state.target}"
       }
     ]
 
-    :ets.insert(:prismatic_migrations, {migration_id, initial_state, initial_logs, DateTime.utc_now()})
+    :ets.insert(
+      :prismatic_migrations,
+      {migration_id, initial_state, initial_logs, DateTime.truncate(DateTime.utc_now(), :second)}
+    )
 
     # Start async migration task
     Task.start(fn ->
@@ -874,13 +877,13 @@ defmodule PrismaticWeb.MigrationLive do
           updated_state = %{
             state
             | status: :cancelled,
-              completed_at: DateTime.utc_now(),
+              completed_at: DateTime.truncate(DateTime.utc_now(), :second),
               duration_ms: System.monotonic_time(:millisecond) - state.start_time
           }
 
           # Add cancellation log
           cancel_log = %{
-            timestamp: DateTime.utc_now(),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             level: :warning,
             message: "Migration cancelled by user"
           }
@@ -926,7 +929,7 @@ defmodule PrismaticWeb.MigrationLive do
         if state.status in [:completed, :failed] do
           # Add rollback log
           rollback_log = %{
-            timestamp: DateTime.utc_now(),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             level: :warning,
             message: "Initiating rollback for migration #{migration_id}"
           }
@@ -940,10 +943,10 @@ defmodule PrismaticWeb.MigrationLive do
           Logger.warning("Rollback initiated for #{migration_id} - manual intervention may be required")
 
           # Update state to indicate rollback attempted
-          updated_state = %{state | status: :rolled_back, completed_at: DateTime.utc_now()}
+          updated_state = %{state | status: :rolled_back, completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
 
           completion_log = %{
-            timestamp: DateTime.utc_now(),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             level: :info,
             message: "Rollback completed for migration #{migration_id}"
           }
@@ -1042,7 +1045,7 @@ defmodule PrismaticWeb.MigrationLive do
         updated_state = Map.merge(state, progress_update)
 
         progress_log = %{
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           level: :info,
           message:
             "Progress: #{updated_state.migrated}/#{updated_state.total_records} records (#{calculate_progress(updated_state)}%)"
@@ -1071,12 +1074,12 @@ defmodule PrismaticWeb.MigrationLive do
         updated_state = %{
           state
           | status: final_status,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.truncate(DateTime.utc_now(), :second),
             duration_ms: duration_ms
         }
 
         completion_log = %{
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           level: if(final_status == :completed, do: :info, else: :error),
           message:
             "Migration #{final_status}: #{state.migrated} records migrated, #{state.errors} errors, duration: #{duration_ms}ms"

@@ -211,7 +211,7 @@ defmodule PrismaticWeb.IdeLive do
         # Initialize replay session
         replay_session = %{
           snapshot_id: snapshot_id,
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.truncate(DateTime.utc_now(), :second),
           status: :active,
           current_index: 0,
           total_events: length(snapshot.events),
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.IdeLive do
           data: %{
             type: "replay_session_start",
             snapshot_id: snapshot_id,
-            timestamp: DateTime.utc_now(),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             message: "Starting replay: #{snapshot.name} (#{length(snapshot.events)} events)"
           }
         )
@@ -665,7 +665,7 @@ defmodule PrismaticWeb.IdeLive do
           data: %{
             type: "agent_created",
             agent_id: agent.id,
-            timestamp: DateTime.utc_now(),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             message: "Created agent: #{agent.name} (#{agent.provider}/#{agent.model})"
           }
         )
@@ -718,7 +718,7 @@ defmodule PrismaticWeb.IdeLive do
             type: "conversation_created",
             conversation_id: conversation.id,
             agent_id: agent_id,
-            timestamp: DateTime.utc_now(),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             message: "Created conversation: #{conversation.title}"
           }
         )
@@ -746,7 +746,7 @@ defmodule PrismaticWeb.IdeLive do
         # Start replay session
         replay_session = %{
           turn_id: turn_id,
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.truncate(DateTime.utc_now(), :second),
           status: :replaying,
           original_content: turn.content,
           original_response: turn.response
@@ -759,7 +759,7 @@ defmodule PrismaticWeb.IdeLive do
           data: %{
             type: "replay_start",
             turn_id: turn_id,
-            timestamp: DateTime.utc_now(),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             message: "Replaying turn: #{String.slice(turn.content, 0..50)}..."
           }
         )
@@ -800,7 +800,7 @@ defmodule PrismaticWeb.IdeLive do
                 type: "agent_run_start",
                 agent_id: agent_id,
                 conversation_id: conversation.id,
-                timestamp: DateTime.utc_now(),
+                timestamp: DateTime.truncate(DateTime.utc_now(), :second),
                 message: "Executing agent: #{agent.name} (#{agent.provider}/#{agent.model})"
               }
             )
@@ -857,7 +857,7 @@ defmodule PrismaticWeb.IdeLive do
           data: %{
             type: "prompt_run_start",
             prompt_id: prompt_id,
-            timestamp: DateTime.utc_now(),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             message: "Executing prompt: #{prompt.title}"
           }
         )
@@ -907,7 +907,7 @@ defmodule PrismaticWeb.IdeLive do
             type: "thread_continue_start",
             thread_id: thread_id,
             conversation_id: thread.conversation_id,
-            timestamp: DateTime.utc_now(),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             message: "Continuing thread: #{thread.topic}"
           }
         )
@@ -1088,7 +1088,7 @@ defmodule PrismaticWeb.IdeLive do
     socket
     |> assign(:cost_today, Float.round(new_cost, 4))
     |> assign(:p95_latency, new_p95)
-    |> assign(:last_turn_at, DateTime.utc_now())
+    |> assign(:last_turn_at, DateTime.truncate(DateTime.utc_now(), :second))
   rescue
     error ->
       Logger.error("Stats update failed: #{inspect(error)}")
@@ -1105,10 +1105,14 @@ defmodule PrismaticWeb.IdeLive do
       id: snapshot_id,
       name: "Test Snapshot #{snapshot_id}",
       events: [
-        %{type: "turn", id: "turn-1", timestamp: DateTime.utc_now()},
-        %{type: "turn", id: "turn-2", timestamp: DateTime.add(DateTime.utc_now(), 5, :second)}
+        %{type: "turn", id: "turn-1", timestamp: DateTime.truncate(DateTime.utc_now(), :second)},
+        %{
+          type: "turn",
+          id: "turn-2",
+          timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 5, :second)
+        }
       ],
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, snapshot}
@@ -1165,7 +1169,7 @@ defmodule PrismaticWeb.IdeLive do
         # Create new conversation
         attrs = %{
           agent_id: agent_id,
-          title: "IDE Execution #{DateTime.to_string(DateTime.utc_now())}",
+          title: "IDE Execution #{DateTime.to_string(DateTime.truncate(DateTime.utc_now(), :second))}",
           status: :active,
           created_by: "ide_user"
         }
@@ -1194,7 +1198,7 @@ defmodule PrismaticWeb.IdeLive do
       agent_id: agent.id,
       conversation_id: conversation.id,
       status: :completed,
-      executed_at: DateTime.utc_now()
+      executed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -1232,7 +1236,7 @@ defmodule PrismaticWeb.IdeLive do
       prompt_slug: prompt.slug,
       status: :completed,
       test_output: "Test execution result for: #{prompt.title}",
-      executed_at: DateTime.utc_now()
+      executed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -1265,7 +1269,7 @@ defmodule PrismaticWeb.IdeLive do
       conversation_id: thread.conversation_id,
       status: :continued,
       new_turns: 1,
-      continued_at: DateTime.utc_now()
+      continued_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

@@ -1110,9 +1110,9 @@ defmodule PrismaticWeb.AdapterLive do
       type: adapter_type,
       healthy: true,
       status: "running",
-      inserted_at: DateTime.add(DateTime.utc_now(), -86_400, :second),
-      updated_at: DateTime.utc_now(),
-      last_health_check: DateTime.add(DateTime.utc_now(), -300, :second)
+      inserted_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -86_400, :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second),
+      last_health_check: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -300, :second)
     }
 
     case adapter_type do
@@ -1387,7 +1387,7 @@ defmodule PrismaticWeb.AdapterLive do
     # Mock connection status
     base_status = %{
       connected: true,
-      last_ping: DateTime.add(DateTime.utc_now(), -30, :second),
+      last_ping: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -30, :second),
       ping_latency: "#{:rand.uniform(10) + 1}ms",
       connection_pool: %{
         active: :rand.uniform(8) + 2,
@@ -1418,7 +1418,7 @@ defmodule PrismaticWeb.AdapterLive do
                 # Fallback to static data if real status check fails
                 database_accessible: false,
                 migrations_current: false,
-                vacuum_last_run: DateTime.add(DateTime.utc_now(), -3600, :second),
+                vacuum_last_run: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600, :second),
                 replication_lag: "Unknown"
               }
           end
@@ -1429,7 +1429,7 @@ defmodule PrismaticWeb.AdapterLive do
         Map.merge(base_status, %{
           search_api_accessible: true,
           indexing_queue_size: 0,
-          last_index_update: DateTime.add(DateTime.utc_now(), -600, :second),
+          last_index_update: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -600, :second),
           disk_usage: "1.2GB"
         })
 
@@ -1437,7 +1437,7 @@ defmodule PrismaticWeb.AdapterLive do
         Map.merge(base_status, %{
           database_accessible: true,
           graph_integrity: true,
-          last_checkpoint: DateTime.add(DateTime.utc_now(), -1800, :second),
+          last_checkpoint: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second),
           wal_size: "45MB"
         })
 
@@ -1447,7 +1447,7 @@ defmodule PrismaticWeb.AdapterLive do
           keyspace_hits: 145_623,
           keyspace_misses: 12_456,
           memory_fragmentation: "1.05",
-          last_save: DateTime.add(DateTime.utc_now(), -7200, :second)
+          last_save: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -7200, :second)
         })
 
       _ ->
@@ -1590,7 +1590,7 @@ defmodule PrismaticWeb.AdapterLive do
              %{
                database_accessible: true,
                migrations_current: check_migrations_current(),
-               vacuum_last_run: DateTime.add(DateTime.utc_now(), -3600, :second),
+               vacuum_last_run: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600, :second),
                replication_lag: "0ms",
                connection_utilization: Map.get(conn_metrics, :connection_utilization, 0)
              }}
@@ -1600,7 +1600,7 @@ defmodule PrismaticWeb.AdapterLive do
              %{
                database_accessible: true,
                migrations_current: true,
-               vacuum_last_run: DateTime.add(DateTime.utc_now(), -3600, :second),
+               vacuum_last_run: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600, :second),
                replication_lag: "0ms"
              }}
         end
@@ -1610,7 +1610,7 @@ defmodule PrismaticWeb.AdapterLive do
          %{
            database_accessible: false,
            migrations_current: false,
-           vacuum_last_run: DateTime.add(DateTime.utc_now(), -86_400, :second),
+           vacuum_last_run: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -86_400, :second),
            replication_lag: "Unknown"
          }}
     end
@@ -1755,7 +1755,7 @@ defmodule PrismaticWeb.AdapterLive do
   end
 
   defp calculate_uptime(inserted_at) when is_struct(inserted_at, DateTime) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     diff = DateTime.diff(now, inserted_at, :second)
 
     cond do

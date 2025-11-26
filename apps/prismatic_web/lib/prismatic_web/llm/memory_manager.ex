@@ -206,7 +206,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
   ## Examples
 
-      MemoryManager.clear_memories("agent-123", :short_term, older_than: DateTime.add(DateTime.utc_now(), -3600))
+      MemoryManager.clear_memories("agent-123", :short_term, older_than: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600))
   """
   @spec clear_memories(String.t(), memory_type(), keyword()) :: :ok | {:error, term()}
   def clear_memories(agent_id, memory_type, opts \\ []) do
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
             migrated_item =
               memory_item
               |> Map.put_new(:access_count, 0)
-              |> Map.put_new(:last_accessed, DateTime.utc_now())
+              |> Map.put_new(:last_accessed, DateTime.truncate(DateTime.utc_now(), :second))
               |> Map.put_new(:tags, [])
               |> Map.update(:metadata, %{}, fn meta ->
                 meta
@@ -529,10 +529,17 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
     expires_at =
       case {memory_type, ttl} do
-        {:short_term, nil} -> DateTime.add(DateTime.utc_now(), @short_term_ttl, :millisecond)
-        {:short_term, ttl_ms} -> DateTime.add(DateTime.utc_now(), ttl_ms, :millisecond)
-        {_, nil} -> nil
-        {_, ttl_ms} -> DateTime.add(DateTime.utc_now(), ttl_ms, :millisecond)
+        {:short_term, nil} ->
+          DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), @short_term_ttl, :millisecond)
+
+        {:short_term, ttl_ms} ->
+          DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), ttl_ms, :millisecond)
+
+        {_, nil} ->
+          nil
+
+        {_, ttl_ms} ->
+          DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), ttl_ms, :millisecond)
       end
 
     memory_item = %{
@@ -541,7 +548,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       type: memory_type,
       content: content,
       importance: importance,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
       expires_at: expires_at,
       metadata: metadata
     }
@@ -565,7 +572,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
           content: content,
           importance: importance,
           metadata: metadata,
-          stored_at: DateTime.utc_now()
+          stored_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         case BlackboardBridge.put_fact(scope, fact) do
@@ -583,7 +590,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
           content: content,
           importance: importance,
           metadata: Map.put(metadata, :embedding_required, true),
-          stored_at: DateTime.utc_now()
+          stored_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         case BlackboardBridge.put_fact(scope, fact) do
@@ -601,10 +608,10 @@ defmodule PrismaticWeb.LLM.MemoryManager do
           importance: importance,
           metadata:
             Map.merge(metadata, %{
-              temporal_context: DateTime.utc_now(),
+              temporal_context: DateTime.truncate(DateTime.utc_now(), :second),
               episode_type: "conversation_interaction"
             }),
-          stored_at: DateTime.utc_now()
+          stored_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         case BlackboardBridge.put_fact(scope, fact) do
@@ -729,7 +736,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
         conversation_id: conversation_id,
         user_input: last_user_message.content,
         agent_response: response.content,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       store_memory_impl(agent_id, :short_term, interaction_memory, [importance: 0.6], state)
@@ -755,7 +762,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
             conversation_id: conversation_id,
             interaction: interaction_memory,
             importance: interaction_importance,
-            queued_at: DateTime.utc_now()
+            queued_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
 
           :queue.in(consolidation_item, state.consolidation_queue)
@@ -825,7 +832,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       memories_retrieved: 0,
       consolidations_performed: 0,
       cleanup_cycles: 0,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -991,7 +998,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       not_expired =
         case memory.expires_at do
           nil -> true
-          expires_at -> DateTime.before?(DateTime.utc_now(), expires_at)
+          expires_at -> DateTime.before?(DateTime.truncate(DateTime.utc_now(), :second), expires_at)
         end
 
       importance_ok and since_ok and not_expired
@@ -1005,7 +1012,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       type: convert_fact_type_to_memory_type(fact.type),
       content: fact.content,
       importance: fact.importance || 0.5,
-      created_at: fact.stored_at || DateTime.utc_now(),
+      created_at: fact.stored_at || DateTime.truncate(DateTime.utc_now(), :second),
       expires_at: nil,
       metadata: fact.metadata || %{}
     }
@@ -1136,7 +1143,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     Logger.debug("Starting memory cleanup cycle")
 
     # Clean up expired short-term memories
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     all_memories = :ets.tab2list(state.short_term_memories)
 
     expired_keys =

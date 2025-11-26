@@ -51,7 +51,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
       |> assign(:dashboard_view, :overview)
       |> assign(:auto_refresh, true)
       |> assign(:refresh_interval, 5000)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> load_dashboard_data()
 
     {:ok, socket}
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
       |> assign(:loading, true)
       |> load_dashboard_data()
       |> assign(:loading, false)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     socket =
       socket
       |> assign(:system_health, health_data)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     socket =
       socket
       |> assign(:kpi_metrics, metrics)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
       socket =
         socket
         |> load_dashboard_data()
-        |> assign(:last_updated, DateTime.utc_now())
+        |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
       {:noreply, socket}
     else
@@ -1121,8 +1121,8 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         description: "Multiple external API endpoints experiencing increased timeout rates",
         severity: :critical,
         status: :open,
-        created_at: DateTime.add(DateTime.utc_now(), -3600, :second),
-        sla_deadline: DateTime.add(DateTime.utc_now(), 7200, :second),
+        created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600, :second),
+        sla_deadline: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 7200, :second),
         sla_status: :at_risk,
         sla_progress: 65
       },
@@ -1132,8 +1132,8 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         description: "Storage adapter utilization above 80% threshold",
         severity: :medium,
         status: :investigating,
-        created_at: DateTime.add(DateTime.utc_now(), -1800, :second),
-        sla_deadline: DateTime.add(DateTime.utc_now(), 14_400, :second),
+        created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second),
+        sla_deadline: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 14_400, :second),
         sla_status: :on_track,
         sla_progress: 25
       }
@@ -1294,17 +1294,17 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
       %{
         event_type: "access_granted",
         description: "Admin access granted to Black Ops module",
-        timestamp: DateTime.add(DateTime.utc_now(), -300, :second)
+        timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -300, :second)
       },
       %{
         event_type: "black_ops_execution",
         description: "Authorized Red Team Campaign initiated",
-        timestamp: DateTime.add(DateTime.utc_now(), -900, :second)
+        timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -900, :second)
       },
       %{
         event_type: "permission_denied",
         description: "User attempted access to classified operation",
-        timestamp: DateTime.add(DateTime.utc_now(), -1800, :second)
+        timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second)
       }
     ]
   end
@@ -1408,7 +1408,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   defp format_relative_time(datetime) do
-    diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
+    diff = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), datetime, :second)
 
     cond do
       diff < 60 -> "#{diff}s ago"
@@ -1419,7 +1419,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   end
 
   defp format_sla_countdown(deadline) do
-    diff = DateTime.diff(deadline, DateTime.utc_now(), :second)
+    diff = DateTime.diff(deadline, DateTime.truncate(DateTime.utc_now(), :second), :second)
 
     cond do
       diff <= 0 -> "OVERDUE"

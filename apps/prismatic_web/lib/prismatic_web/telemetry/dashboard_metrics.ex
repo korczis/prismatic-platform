@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
           peak_ops_today: 0,
           best_latency_today: 999_999,
           latency_samples: [],
-          last_reset: DateTime.utc_now(),
+          last_reset: DateTime.truncate(DateTime.utc_now(), :second),
           current_date: today
         }
 
@@ -121,7 +121,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
         #       peak_ops_today: Map.get(content, :peak_ops_today, 0),
         #       best_latency_today: Map.get(content, :best_latency_today, 999_999),
         #       latency_samples: Map.get(content, :latency_samples, []),
-        #       last_reset: Map.get(content, :last_reset, DateTime.utc_now()),
+        #       last_reset: Map.get(content, :last_reset, DateTime.truncate(DateTime.utc_now(), :second)),
         #       current_date: today
         #     }
         #   nil -> %{...defaults...}
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
             peak_ops_today: 0,
             best_latency_today: 999_999,
             latency_samples: [],
-            last_reset: DateTime.utc_now(),
+            last_reset: DateTime.truncate(DateTime.utc_now(), :second),
             current_date: today
           }
       end
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
       %{current_ops: current_ops, peak_ops_today: new_peak},
       %{
         updated_peak: updated,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -176,7 +176,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
       PubSub.broadcast(
         Prismatic.PubSub,
         "dashboard:global",
-        {:peak_ops_updated, %{peak_ops_today: new_peak, timestamp: DateTime.utc_now()}}
+        {:peak_ops_updated, %{peak_ops_today: new_peak, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}}
       )
 
       # Persist to Blackboard
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
       %{
         updated_best: updated,
         trend: trend,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -225,7 +225,8 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
       PubSub.broadcast(
         Prismatic.PubSub,
         "dashboard:global",
-        {:best_latency_updated, %{best_latency_today: new_best, trend: trend, timestamp: DateTime.utc_now()}}
+        {:best_latency_updated,
+         %{best_latency_today: new_best, trend: trend, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}}
       )
 
       # Persist to Blackboard
@@ -285,7 +286,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
     PubSub.broadcast(
       Prismatic.PubSub,
       "dashboard:global",
-      {:daily_metrics_reset, %{date: new_state.current_date, timestamp: DateTime.utc_now()}}
+      {:daily_metrics_reset, %{date: new_state.current_date, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}}
     )
 
     {:noreply, new_state}
@@ -310,7 +311,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
       peak_ops_today: 0,
       best_latency_today: 999_999,
       latency_samples: [],
-      last_reset: DateTime.utc_now(),
+      last_reset: DateTime.truncate(DateTime.utc_now(), :second),
       current_date: Date.utc_today()
     }
   end
@@ -335,7 +336,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
   @spec schedule_midnight_reset() :: reference()
   defp schedule_midnight_reset do
     # Calculate milliseconds until next midnight UTC
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     tomorrow = Date.add(Date.utc_today(), 1)
     midnight = DateTime.new!(tomorrow, ~T[00:00:00], "Etc/UTC")
 
@@ -357,7 +358,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
         latency_samples: state.latency_samples,
         last_reset: state.last_reset,
         date: state.current_date,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     })
   rescue

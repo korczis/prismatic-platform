@@ -340,8 +340,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
         config: %{max_size: 1_000_000, ttl: 3600},
         metrics: %{operations_per_sec: 1500, avg_latency_ms: 2, cache_hit_ratio: 0.85},
         health: :healthy,
-        last_updated: DateTime.utc_now(),
-        created_at: DateTime.add(DateTime.utc_now(), -86_400, :second)
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second),
+        created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -86_400, :second)
       },
       %{
         id: "postgres_main",
@@ -351,8 +351,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
         config: %{pool_size: 20, database: "prismatic_main", timeout: 15_000},
         metrics: %{operations_per_sec: 800, avg_latency_ms: 15, connection_pool_usage: 0.6},
         health: :healthy,
-        last_updated: DateTime.utc_now(),
-        created_at: DateTime.add(DateTime.utc_now(), -172_800, :second)
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second),
+        created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -172_800, :second)
       },
       %{
         id: "search_engine",
@@ -362,8 +362,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
         config: %{host: "localhost:7700", index: "main", api_key: "***"},
         metrics: %{operations_per_sec: 0, avg_latency_ms: 0, index_size: 1_024_000},
         health: :unhealthy,
-        last_updated: DateTime.add(DateTime.utc_now(), -300, :second),
-        created_at: DateTime.add(DateTime.utc_now(), -259_200, :second)
+        last_updated: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -300, :second),
+        created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -259_200, :second)
       }
     ]
 
@@ -391,8 +391,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       config: adapter[:config] || adapter["config"] || %{},
       metrics: adapter[:metrics] || adapter["metrics"] || %{},
       health: adapter[:health] || adapter["health"] || :unknown,
-      last_updated: adapter[:last_updated] || adapter["last_updated"] || DateTime.utc_now(),
-      created_at: adapter[:created_at] || adapter["created_at"] || DateTime.utc_now()
+      last_updated: adapter[:last_updated] || adapter["last_updated"] || DateTime.truncate(DateTime.utc_now(), :second),
+      created_at: adapter[:created_at] || adapter["created_at"] || DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
            config: %{max_size: 1_000_000, ttl: 3600},
            metrics: %{operations_per_sec: 1500, avg_latency_ms: 2},
            health: :healthy,
-           last_updated: DateTime.utc_now()
+           last_updated: DateTime.truncate(DateTime.utc_now(), :second)
          }}
 
       _ ->
@@ -467,8 +467,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
        id: adapter_id,
        status: :active,
        health: :healthy,
-       created_at: DateTime.utc_now(),
-       last_updated: DateTime.utc_now()
+       created_at: DateTime.truncate(DateTime.utc_now(), :second),
+       last_updated: DateTime.truncate(DateTime.utc_now(), :second)
      })}
   end
 
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
   end
 
   defp fallback_update_adapter(adapter_id, updates) do
-    {:ok, Map.merge(%{id: adapter_id, last_updated: DateTime.utc_now()}, updates)}
+    {:ok, Map.merge(%{id: adapter_id, last_updated: DateTime.truncate(DateTime.utc_now(), :second)}, updates)}
   end
 
   # PLAT-120: Actual PrismaticStorage.delete_adapter integration ✅
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
        error_rate: 0.02,
        uptime: 99.9,
        throughput: 2300,
-       last_updated: DateTime.utc_now()
+       last_updated: DateTime.truncate(DateTime.utc_now(), :second)
      }}
   end
 
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
        adapters_total: 3,
        critical_issues: 0,
        warnings: 1,
-       last_check: DateTime.utc_now()
+       last_check: DateTime.truncate(DateTime.utc_now(), :second)
      }}
   end
 
@@ -637,7 +637,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
      %{
        id: adapter_id,
        status: status,
-       last_updated: DateTime.utc_now()
+       last_updated: DateTime.truncate(DateTime.utc_now(), :second)
      }}
   end
 

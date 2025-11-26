@@ -96,14 +96,14 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
           stub_add_participant(session_id, %{
             user_id: user_id,
             name: user_name,
-            joined_at: DateTime.utc_now()
+            joined_at: DateTime.truncate(DateTime.utc_now(), :second)
           })
 
         # Track presence - TODO(PLAT-IR-PVM): Implement Presence module
         # _presence_data = %{
         #   user_id: user_id,
         #   name: user_name,
-        #   joined_at: DateTime.utc_now(),
+        #   joined_at: DateTime.truncate(DateTime.utc_now(), :second),
         #   cursor_position: nil,
         #   active_section: nil
         # }
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
               %{
                 user_id: user_id,
                 name: user_name,
-                joined_at: DateTime.utc_now()
+                joined_at: DateTime.truncate(DateTime.utc_now(), :second)
               }
             ],
             content: load_session_content(session_id),
@@ -159,7 +159,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
         # _presence_data = %{
         #   user_id: user_id,
         #   name: user_name,
-        #   joined_at: DateTime.utc_now()
+        #   joined_at: DateTime.truncate(DateTime.utc_now(), :second)
         # }
 
         send(self(), :after_join)
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
       content: content,
       cursor_position: payload["cursor_position"],
       edit_type: payload["edit_type"] || "update",
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     case SyncEngine.sync_session_changes(session_id, edit_data) do
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
         #   type: "session_edit",
         #   user_id: user_id,
         #   data: edit_data,
-        #   timestamp: DateTime.utc_now()
+        #   timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         # })
 
         {:reply, :ok, socket}
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     proposal =
       Map.merge(decision_data, %{
         "proposed_by" => user_id,
-        "proposed_at" => DateTime.utc_now(),
+        "proposed_at" => DateTime.truncate(DateTime.utc_now(), :second),
         "session_id" => session_id
       })
 
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
       Map.merge(annotation_data, %{
         "user_id" => user_id,
         "user_name" => socket.assigns.user_name,
-        "created_at" => DateTime.utc_now()
+        "created_at" => DateTime.truncate(DateTime.utc_now(), :second)
       })
 
     # TODO(PLAT-13018): Implement SessionCollaboration.add_annotation [priority:low]
@@ -407,9 +407,9 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
       Map.merge(section_data, %{
         "user_id" => user_id,
         "user_name" => socket.assigns.user_name,
-        "requested_at" => DateTime.utc_now(),
+        "requested_at" => DateTime.truncate(DateTime.utc_now(), :second),
         # 5 minute lock
-        "expires_at" => DateTime.add(DateTime.utc_now(), 300, :second)
+        "expires_at" => DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 300, :second)
       })
 
     case SyncEngine.lock_session_section(session_id, lock_request) do
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     broadcast!(socket, "lock:released", %{
       lock_id: lock_id,
       user_id: user_id,
-      released_at: DateTime.utc_now()
+      released_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
 
     {:reply, :ok, socket}
@@ -462,7 +462,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
           strategy: strategy,
           merged_content: resolved_content,
           resolved_by: socket.assigns.user_id,
-          resolved_at: DateTime.utc_now()
+          resolved_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
         {:reply, {:ok, %{merged_content: resolved_content}}, socket}
@@ -492,7 +492,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     broadcast_from!(socket, "user:joined", %{
       user_id: socket.assigns.user_id,
       user_name: socket.assigns.user_name,
-      joined_at: DateTime.utc_now(),
+      joined_at: DateTime.truncate(DateTime.utc_now(), :second),
       total_participants: 1
     })
 
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
       # Broadcast user left
       broadcast_from!(socket, "user:left", %{
         user_id: user_id,
-        left_at: DateTime.utc_now(),
+        left_at: DateTime.truncate(DateTime.utc_now(), :second),
         reason: reason
       })
 

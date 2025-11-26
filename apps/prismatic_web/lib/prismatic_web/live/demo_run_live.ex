@@ -108,7 +108,7 @@ defmodule PrismaticWeb.DemoRunLive do
   def handle_event("run_demo", %{"scenario" => scenario_key}, socket) do
     scenario = Map.get(@demo_scenarios, scenario_key)
     demo_run_id = "demo-run-#{System.unique_integer([:positive])}"
-    start_time = DateTime.utc_now()
+    start_time = DateTime.truncate(DateTime.utc_now(), :second)
 
     Logger.info("Starting demo execution", scenario: scenario.name, run_id: demo_run_id)
 
@@ -159,7 +159,7 @@ defmodule PrismaticWeb.DemoRunLive do
            {:ok, scores_csv} <- Scoring.to_csv(scores) do
         combined_csv = """
         # PRISMATIC DEMO RUN EXPORT
-        # Generated: #{DateTime.to_iso8601(DateTime.utc_now())}
+        # Generated: #{DateTime.to_iso8601(DateTime.truncate(DateTime.utc_now(), :second))}
         # Scenario: #{socket.assigns.selected_scenario}
 
         # TIMELINE DATA
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.DemoRunLive do
 
         {:noreply,
          push_event(socket, "download_csv", %{
-           filename: "prismatic_demo_#{DateTime.to_unix(DateTime.utc_now())}.csv",
+           filename: "prismatic_demo_#{DateTime.to_unix(DateTime.truncate(DateTime.utc_now(), :second))}.csv",
            content: combined_csv
          })}
       else
@@ -195,11 +195,11 @@ defmodule PrismaticWeb.DemoRunLive do
           scenario: socket.assigns.selected_scenario,
           scenario_config: Map.get(@demo_scenarios, socket.assigns.selected_scenario),
           executed_at: socket.assigns.start_time,
-          completed_at: DateTime.utc_now()
+          completed_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         timeline: timeline,
         scores: scores,
-        exported_at: DateTime.utc_now(),
+        exported_at: DateTime.truncate(DateTime.utc_now(), :second),
         version: "1.0.0"
       }
 
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.DemoRunLive do
 
       {:noreply,
        push_event(socket, "download_json", %{
-         filename: "prismatic_demo_#{DateTime.to_unix(DateTime.utc_now())}.json",
+         filename: "prismatic_demo_#{DateTime.to_unix(DateTime.truncate(DateTime.utc_now(), :second))}.json",
          content: json
        })}
     else
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.DemoRunLive do
 
     execution_time =
       if socket.assigns.start_time do
-        DateTime.diff(DateTime.utc_now(), socket.assigns.start_time, :millisecond)
+        DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), socket.assigns.start_time, :millisecond)
       else
         0
       end
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.DemoRunLive do
           correlation_data: correlation_data,
           heatmap_data: heatmap_data,
           execution_logs: socket.assigns.execution_logs ++ [success_log],
-          completed_at: DateTime.utc_now()
+          completed_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       {:error, :not_found} ->
@@ -604,7 +604,7 @@ defmodule PrismaticWeb.DemoRunLive do
 
   # Create aggregate mock timeline from real queue UUIDs
   defp create_aggregate_mock_timeline(uuids, scenario) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     start_time = DateTime.add(now, -scenario.expected_duration_ms, :millisecond)
     run_id = "demo-run-#{System.unique_integer([:positive])}"
 
@@ -679,12 +679,12 @@ defmodule PrismaticWeb.DemoRunLive do
         demo: true,
         prompts: scenario.prompts
       },
-      inserted_at: DateTime.utc_now()
+      inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
   defp create_mock_timeline(run_id, queue_item, scenario) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     start_time = DateTime.add(now, -scenario.expected_duration_ms, :millisecond)
 
     # Create realistic step progression using prompts

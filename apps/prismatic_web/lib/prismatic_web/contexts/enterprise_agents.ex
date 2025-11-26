@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         top_performers: get_top_performing_agents(5),
         recent_executions: get_recent_executions(10),
         health_score: calculate_overall_health(),
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   end
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         revenue_streams: get_revenue_streams(revenue_agents),
         growth_trajectory: calculate_growth_trajectory(revenue_agents),
         forecasts: get_revenue_forecasts(),
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   end
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   defp format_last_sync(nil), do: "Never"
 
   defp format_last_sync(datetime) do
-    seconds_ago = DateTime.diff(DateTime.utc_now(), datetime)
+    seconds_ago = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), datetime)
 
     cond do
       seconds_ago < 60 -> "#{seconds_ago} seconds ago"
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   end
 
   defp count_agent_executions_today(agent_id) do
-    today_start = DateTime.utc_now() |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
+    today_start = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
 
     query =
       from(e in AgentExecution,
@@ -453,7 +453,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   end
 
   defp count_executions_today do
-    today_start = DateTime.utc_now() |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
+    today_start = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
     query = from(e in AgentExecution, where: e.started_at >= ^today_start)
     Repo.aggregate(query, :count, :id)
   end
@@ -696,7 +696,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   # Helper: Get count of successful executions for an agent in the last N days
   defp get_agent_success_count(agent_id, days) do
-    since = DateTime.add(DateTime.utc_now(), -days, :day)
+    since = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -days, :day)
 
     query =
       from(e in AgentExecution,
@@ -723,7 +723,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   # Helper: Count executions in a time period
   defp count_executions_in_period(agent_ids, days_ago, duration \\ 30) do
-    period_start = DateTime.add(DateTime.utc_now(), -days_ago, :day)
+    period_start = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -days_ago, :day)
     period_end = DateTime.add(period_start, duration, :day)
 
     query =
@@ -810,7 +810,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
     try do
       case :ets.lookup(:enterprise_agents_cache_table, cache_key) do
         [{^cache_key, value, expires_at}] ->
-          if DateTime.before?(DateTime.utc_now(), expires_at) do
+          if DateTime.before?(DateTime.truncate(DateTime.utc_now(), :second), expires_at) do
             value
           else
             refresh_cache(cache_key, fun)
@@ -829,7 +829,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   defp refresh_cache(cache_key, fun) do
     value = fun.()
-    expires_at = DateTime.add(DateTime.utc_now(), @cache_ttl, :millisecond)
+    expires_at = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), @cache_ttl, :millisecond)
     :ets.insert(:enterprise_agents_cache_table, {cache_key, value, expires_at})
     value
   end
@@ -875,7 +875,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
       compliance_status: get_compliance_status(),
       timeline_events: [],
       mitigation_strategies: ["Risk monitoring", "Compliance tracking", "Threat assessment"],
-      last_assessment: DateTime.utc_now()
+      last_assessment: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -960,7 +960,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
       opportunities: identify_opportunities([]),
       threats: identify_market_threats([]),
       intelligence_sources: 0,
-      last_intel_update: DateTime.utc_now()
+      last_intel_update: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 end

@@ -239,7 +239,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       resolved_threats: generate_threat_count(:resolved),
       threat_trend: generate_threat_trend(),
       threat_distribution: generate_threat_distribution(),
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     assign(socket, :threat_overview, overview)
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         source: "Source #{i}",
         status: Enum.random([:healthy, :degraded, :offline]),
         uptime: Enum.random(85..99) + Enum.random(0..99) / 100,
-        last_seen: DateTime.add(DateTime.utc_now(), -Enum.random(60..3600), :second)
+        last_seen: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -Enum.random(60..3600), :second)
       }
     end)
   end
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         id: "alert_#{i}",
         severity: Enum.random(@threat_severity_levels),
         message: "Threat detected in #{Enum.random(["Forum Alpha", "Market Beta", "Channel Gamma"])}",
-        timestamp: DateTime.add(DateTime.utc_now(), -Enum.random(300..7200), :second),
+        timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -Enum.random(300..7200), :second),
         source: "Source #{Enum.random(1..10)}"
       }
     end)
@@ -470,7 +470,8 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         alias: "Actor#{i}",
         threat_level: Enum.random(@threat_severity_levels),
         active_campaigns: Enum.random(1..5),
-        last_activity: DateTime.add(DateTime.utc_now(), -Enum.random(3600..86_400), :second),
+        last_activity:
+          DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -Enum.random(3600..86_400), :second),
         attribution_confidence: Enum.random(60..95)
       }
     end)
@@ -483,7 +484,8 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         status: Enum.random([:active, :dormant, :concluded]),
         targets: Enum.random(10..100),
         success_rate: Enum.random(20..80),
-        start_date: DateTime.add(DateTime.utc_now(), -Enum.random(86_400..2_592_000), :second)
+        start_date:
+          DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -Enum.random(86_400..2_592_000), :second)
       }
     end)
   end
@@ -510,7 +512,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         pattern: pattern,
         confidence: Enum.random(60..95),
         matches: Enum.random(5..25),
-        last_seen: DateTime.add(DateTime.utc_now(), -Enum.random(3600..86_400), :second)
+        last_seen: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -Enum.random(3600..86_400), :second)
       }
     end)
   end
@@ -535,7 +537,8 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         domain: domain,
         leaked_accounts: Enum.random(1000..100_000),
         breach_count: Enum.random(1..5),
-        last_breach: DateTime.add(DateTime.utc_now(), -Enum.random(86_400..2_592_000), :second)
+        last_breach:
+          DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -Enum.random(86_400..2_592_000), :second)
       }
     end)
   end
@@ -553,7 +556,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       %{
         source: "Breach Source #{i}",
         accounts: Enum.random(10_000..1_000_000),
-        date: DateTime.add(DateTime.utc_now(), -Enum.random(86_400..2_592_000), :second),
+        date: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -Enum.random(86_400..2_592_000), :second),
         severity: Enum.random(@threat_severity_levels),
         data_types:
           Enum.take_random(
@@ -604,7 +607,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         reputation: Enum.random(1..10),
         posts: Enum.random(100..1000),
         threat_score: Enum.random(30..95),
-        last_activity: DateTime.add(DateTime.utc_now(), -Enum.random(3600..86_400), :second)
+        last_activity: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -Enum.random(3600..86_400), :second)
       }
     end)
   end
@@ -652,7 +655,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     1..24
     |> Enum.map(fn hours_ago ->
       %{
-        time: DateTime.add(DateTime.utc_now(), -hours_ago * 3600, :second),
+        time: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -hours_ago * 3600, :second),
         threats: Enum.random(10..50),
         critical: Enum.random(0..5),
         high: Enum.random(2..12),
@@ -693,7 +696,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     1..24
     |> Enum.map(fn hours_ago ->
       %{
-        time: DateTime.add(DateTime.utc_now(), -hours_ago * 3600, :second),
+        time: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -hours_ago * 3600, :second),
         sources_active: Enum.random(200..250),
         data_collected: Enum.random(1000..5000),
         alerts_generated: Enum.random(10..50)
