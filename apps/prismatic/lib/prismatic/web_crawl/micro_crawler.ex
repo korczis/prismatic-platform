@@ -48,6 +48,242 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
      - Aggregate results with deduplication
 
   Results include full content, metadata, link graph, and crawl statistics.
+
+  ## Examples
+
+      iex> # Crawl configuration options explained
+      iex> crawl_options = %{
+      iex>   domain_scope: %{
+      iex>     same_domain: "Only crawl exact same domain (e.g., example.com)",
+      iex>     same_subdomain: "Include subdomains (e.g., www.example.com, api.example.com)",
+      iex>     same_tld: "Same top-level domain (e.g., .com, .org)",
+      iex>     unrestricted: "Follow all links regardless of domain"
+      iex>   },
+      iex>   concurrency: %{
+      iex>     default_max_concurrent: 5,
+      iex>     default_max_pages_per_domain: 25,
+      iex>     aggressive_max_concurrent: 20,
+      iex>     aggressive_max_pages_per_domain: 100
+      iex>   },
+      iex>   content_extraction: %{
+      iex>     minimal: "Title and basic metadata only",
+      iex>     basic: "Title, metadata, and links",
+      iex>     full: "Complete content extraction with images and tables",
+      iex>     metadata_only: "Skip content, extract only metadata and links"
+      iex>   }
+      iex> }
+      iex> crawl_options.domain_scope.same_domain
+      "Only crawl exact same domain (e.g., example.com)"
+
+      iex> # Gray zone operation modes
+      iex> gray_zone_modes = %{
+      iex>   stealth: %{
+      iex>     user_agent_rotation: true,
+      iex>     gray_zone_ssl: true,
+      iex>     respect_noindex: false,
+      iex>     description: "Maximum stealth for sensitive targets"
+      iex>   },
+      iex>   polite: %{
+      iex>     user_agent_rotation: false,
+      iex>     gray_zone_ssl: false,
+      iex>     respect_noindex: true,
+      iex>     description: "Respectful crawling with proper identification"
+      iex>   },
+      iex>   balanced: %{
+      iex>     user_agent_rotation: true,
+      iex>     gray_zone_ssl: true,
+      iex>     respect_noindex: false,
+      iex>     description: "Balance between stealth and compliance"
+      iex>   }
+      iex> }
+      iex> gray_zone_modes.stealth.user_agent_rotation
+      true
+
+      iex> # Page result structure
+      iex> page_result_structure = %{
+      iex>   core_fields: [
+      iex>     :url,          # Original URL
+      iex>     :canonical_url, # Normalized canonical URL
+      iex>     :status_code,  # HTTP response code
+      iex>     :title,        # Page title
+      iex>     :content,      # Extracted text content
+      iex>     :summary       # Auto-generated summary
+      iex>   ],
+      iex>   metrics: [
+      iex>     :word_count,           # Content word count
+      iex>     :fetch_duration_ms,    # HTTP fetch time
+      iex>     :extraction_duration_ms # Content extraction time
+      iex>   ],
+      iex>   extracted_data: [
+      iex>     :links,     # List of discovered links
+      iex>     :images,    # List of images with metadata
+      iex>     :metadata,  # Page metadata (Open Graph, etc.)
+      iex>     :language   # Detected language
+      iex>   ]
+      iex> }
+      iex> length(page_result_structure.core_fields)
+      6
+
+      iex> # Crawl result aggregation
+      iex> crawl_result_example = %{
+      iex>   summary: %{
+      iex>     starting_url: "https://example.com",
+      iex>     pages_crawled: 26,
+      iex>     pages_failed: 2,
+      iex>     total_links_discovered: 145,
+      iex>     unique_domains: 3,
+      iex>     crawl_duration_ms: 45000
+      iex>   },
+      iex>   detailed: %{
+      iex>     pages: "List of page_result structs",
+      iex>     link_graph: "Map of URL -> [outbound URLs]",
+      iex>     domain_statistics: "Per-domain analytics",
+      iex>     error_summary: "Error categorization and counts"
+      iex>   }
+      iex> }
+      iex> crawl_result_example.summary.pages_crawled
+      26
+
+      iex> # User-Agent rotation pool
+      iex> user_agent_pool = %{
+      iex>   chrome: [
+      iex>     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0",
+      iex>     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120.0.0.0"
+      iex>   ],
+      iex>   firefox: [
+      iex>     "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:120.0) Gecko/20100101 Firefox/120.0",
+      iex>     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:120.0) Gecko/20100101 Firefox/120.0"
+      iex>   ],
+      iex>   rotation_strategy: "random_selection",
+      iex>   total_agents: 5
+      iex> }
+      iex> user_agent_pool.rotation_strategy
+      "random_selection"
+
+      iex> # Error classification taxonomy
+      iex> error_taxonomy = %{
+      iex>   network_errors: %{
+      iex>     timeout: "Request exceeded configured timeout",
+      iex>     dns_failure: "DNS resolution failed for domain",
+      iex>     connection_error: "TCP connection refused or failed"
+      iex>   },
+      iex>   http_errors: %{
+      iex>     "4xx" => "Client errors (404, 403, 401, etc.)",
+      iex>     "5xx" => "Server errors (500, 502, 503, etc.)"
+      iex>   },
+      iex>   ssl_errors: %{
+      iex>     certificate_invalid: "SSL certificate validation failed",
+      iex>     protocol_mismatch: "SSL/TLS protocol version mismatch"
+      iex>   },
+      iex>   extraction_errors: %{
+      iex>     parsing_failed: "HTML parsing failed",
+      iex>     encoding_error: "Character encoding issues"
+      iex>   }
+      iex> }
+      iex> error_taxonomy.network_errors.timeout
+      "Request exceeded configured timeout"
+
+      iex> # Link graph structure
+      iex> link_graph_example = %{
+      iex>   structure: "Map of source_url => [target_urls]",
+      iex>   example: %{
+      iex>     "https://example.com" => [
+      iex>       "https://example.com/about",
+      iex>       "https://example.com/products",
+      iex>       "https://example.com/contact"
+      iex>     ],
+      iex>     "https://example.com/about" => [
+      iex>       "https://example.com",
+      iex>       "https://example.com/team"
+      iex>     ]
+      iex>   },
+      iex>   analytics: %{
+      iex>     internal_links: "Links within same domain",
+      iex>     external_links: "Links to other domains",
+      iex>     orphan_pages: "Pages with no inbound links"
+      iex>   }
+      iex> }
+      iex> link_graph_example.structure
+      "Map of source_url => [target_urls]"
+
+      iex> # Domain statistics tracking
+      iex> domain_stats_example = %{
+      iex>   "example.com" => %{
+      iex>     pages_crawled: 25,
+      iex>     total_words: 45000,
+      iex>     average_fetch_time_ms: 850.5,
+      iex>     languages: ["en", "cs"]
+      iex>   },
+      iex>   "blog.example.com" => %{
+      iex>     pages_crawled: 12,
+      iex>     total_words: 28000,
+      iex>     average_fetch_time_ms: 920.3,
+      iex>     languages: ["en"]
+      iex>   }
+      iex> }
+      iex> domain_stats_example["example.com"].pages_crawled
+      25
+
+      iex> # HTTP headers configuration
+      iex> http_headers = %{
+      iex>   standard: [
+      iex>     {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9"},
+      iex>     {"Accept-Language", "en-US,en;q=0.5"},
+      iex>     {"Accept-Encoding", "gzip, deflate"},
+      iex>     {"Cache-Control", "no-cache"},
+      iex>     {"Connection", "keep-alive"}
+      iex>   ],
+      iex>   browser_emulation: [
+      iex>     {"Upgrade-Insecure-Requests", "1"},
+      iex>     {"Sec-Fetch-Dest", "document"},
+      iex>     {"Sec-Fetch-Mode", "navigate"}
+      iex>   ]
+      iex> }
+      iex> length(http_headers.standard)
+      5
+
+      iex> # Performance benchmarks
+      iex> performance_benchmarks = %{
+      iex>   small_crawl: %{
+      iex>     pages: 10,
+      iex>     concurrent: 5,
+      iex>     expected_duration_ms: 5000,
+      iex>     memory_usage_mb: 50
+      iex>   },
+      iex>   medium_crawl: %{
+      iex>     pages: 50,
+      iex>     concurrent: 10,
+      iex>     expected_duration_ms: 15000,
+      iex>     memory_usage_mb: 150
+      iex>   },
+      iex>   large_crawl: %{
+      iex>     pages: 200,
+      iex>     concurrent: 20,
+      iex>     expected_duration_ms: 45000,
+      iex>     memory_usage_mb: 400
+      iex>   }
+      iex> }
+      iex> performance_benchmarks.medium_crawl.concurrent
+      10
+
+      iex> # Telemetry events emitted
+      iex> telemetry_events = %{
+      iex>   crawl_start: [:prismatic, :web_crawl, :micro_crawler, :crawl_start],
+      iex>   page_crawl: [:prismatic, :web_crawl, :micro_crawler, :page_crawl],
+      iex>   crawl_complete: [:prismatic, :web_crawl, :micro_crawler, :crawl_complete],
+      iex>   measurements: %{
+      iex>     duration: "Time in milliseconds",
+      iex>     page_count: "Number of pages processed",
+      iex>     error_count: "Number of failed pages"
+      iex>   },
+      iex>   metadata: %{
+      iex>     url: "Starting URL",
+      iex>     status: "success | error",
+      iex>     domain_scope: "Crawl scope configuration"
+      iex>   }
+      iex> }
+      iex> telemetry_events.measurements.duration
+      "Time in milliseconds"
   """
 
   use GenServer
