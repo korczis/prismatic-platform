@@ -45,7 +45,8 @@ defmodule PrismaticIrPvmWeb.MixProject do
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
-      {:prismatic_ir_pvm, in_umbrella: true}
+      {:prismatic_ir_pvm, in_umbrella: true},
+      {:prismatic, in_umbrella: true}
     ]
   end
 end
