@@ -264,7 +264,8 @@ defmodule Mix.Tasks.Mcp.Vector.Setup do
     wait_for_index_ready(index_name, max_attempts, delay, 0)
   end
 
-  defp wait_for_index_ready(_index_name, max_attempts, _delay, attempt) when attempt >= max_attempts do
+  defp wait_for_index_ready(_index_name, max_attempts, _delay, attempt)
+       when attempt >= max_attempts do
     Mix.shell().error("⚠️  Index did not become ready within #{max_attempts} attempts")
     :timeout
   end
@@ -278,11 +279,14 @@ defmodule Mix.Tasks.Mcp.Vector.Setup do
       {:error, _reason} ->
         # Use Process.send_after for non-blocking delay
         Process.send_after(self(), :continue_wait, delay)
+
         receive do
           :continue_wait -> :ok
         after
-          delay + 50 -> :ok  # Timeout fallback
+          # Timeout fallback
+          delay + 50 -> :ok
         end
+
         wait_for_index_ready(index_name, max_attempts, delay, attempt + 1)
     end
   end
