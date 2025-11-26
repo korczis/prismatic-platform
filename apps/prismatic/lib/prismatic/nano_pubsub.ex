@@ -68,6 +68,11 @@ defmodule Prismatic.NanoPubSub do
   @normal_worker_interval_ms 10
   @low_worker_interval_ms 50
 
+  # Memory safety limits
+  @max_queue_size 10_000
+  @payload_ttl_ms :timer.minutes(15)
+  @cleanup_interval :timer.minutes(5)
+
   ## Client API
 
   @doc """
@@ -137,8 +142,9 @@ defmodule Prismatic.NanoPubSub do
     # Generate unique reference
     payload_ref = generate_payload_ref()
 
-    # Store payload once in ETS
-    :ets.insert(@large_payloads, {payload_ref, payload})
+    # Store payload once in ETS with timestamp for TTL cleanup
+    timestamp = System.monotonic_time(:millisecond)
+    :ets.insert(@large_payloads, {payload_ref, {payload, timestamp}})
 
     # Send only reference
     send_direct(from_agent, to_agent, {:large_payload_ref, payload_ref}, priority)
@@ -157,7 +163,7 @@ defmodule Prismatic.NanoPubSub do
   @spec get_large_payload(String.t()) :: {:ok, term()} | {:error, :not_found}
   def get_large_payload(payload_ref) do
     case :ets.lookup(@large_payloads, payload_ref) do
-      [{^payload_ref, payload}] ->
+      [{^payload_ref, {payload, _timestamp}}] ->
         # Delete after retrieval (one-time access)
         :ets.delete(@large_payloads, payload_ref)
         {:ok, payload}
@@ -202,13 +208,17 @@ defmodule Prismatic.NanoPubSub do
     schedule_worker(:normal, @normal_worker_interval_ms)
     schedule_worker(:low, @low_worker_interval_ms)
 
+    # Schedule memory safety cleanup
+    schedule_cleanup()
+
     Logger.info("NanoPubSub coordinator started")
 
     state = %{
       started_at: System.monotonic_time(:microsecond),
       messages_sent: 0,
       messages_delivered: 0,
-      version: @vsn
+      version: @vsn,
+      last_cleanup: System.monotonic_time(:millisecond)
     }
 
     {:ok, state}
@@ -271,6 +281,63 @@ defmodule Prismatic.NanoPubSub do
     schedule_worker(priority, interval)
 
     {:noreply, %{state | messages_delivered: state.messages_delivered + delivered_count}}
+  end
+
+  @impl GenServer
+  def handle_info(:cleanup_memory, state) do
+    # Cleanup orphaned large payloads (not retrieved within TTL)
+    cutoff = System.monotonic_time(:millisecond) - @payload_ttl_ms
+
+    orphan_count =
+      :ets.select_delete(@large_payloads, [
+        {{:"$1", {:"$2", :"$3"}}, [{:<, :"$3", cutoff}], [true]}
+      ])
+
+    if orphan_count > 0 do
+      Logger.warning(
+        "NanoPubSub: Cleaned up #{orphan_count} orphaned large payloads (TTL: #{div(@payload_ttl_ms, 60_000)}min)"
+      )
+    end
+
+    # Enforce queue size limits (evict oldest if exceeded)
+    evicted =
+      [@critical_queue, @high_queue, @normal_queue, @low_queue]
+      |> Enum.map(fn queue ->
+        size = :ets.info(queue, :size) || 0
+
+        if size > @max_queue_size do
+          # Evict oldest 10%
+          to_evict = div(size, 10)
+
+          oldest =
+            :ets.tab2list(queue)
+            |> Enum.sort_by(fn {_id, msg} -> msg.timestamp end)
+            |> Enum.take(to_evict)
+
+          Enum.each(oldest, fn {id, _} -> :ets.delete(queue, id) end)
+
+          Logger.warning(
+            "NanoPubSub: Evicted #{to_evict} old messages from #{queue} (size: #{size} > #{@max_queue_size})"
+          )
+
+          {queue, to_evict}
+        else
+          {queue, 0}
+        end
+      end)
+      |> Enum.filter(fn {_queue, count} -> count > 0 end)
+
+    # Emit telemetry for memory safety actions
+    :telemetry.execute(
+      [:prismatic, :nano_pubsub, :memory_cleanup],
+      %{orphan_payloads: orphan_count, evicted_messages: Enum.sum(Enum.map(evicted, &elem(&1, 1)))},
+      %{}
+    )
+
+    # Schedule next cleanup
+    schedule_cleanup()
+
+    {:noreply, %{state | last_cleanup: System.monotonic_time(:millisecond)}}
   end
 
   @impl GenServer
@@ -358,6 +425,10 @@ defmodule Prismatic.NanoPubSub do
 
   defp schedule_worker(priority, interval_ms) do
     Process.send_after(self(), {:deliver_queue, priority}, interval_ms)
+  end
+
+  defp schedule_cleanup do
+    Process.send_after(self(), :cleanup_memory, @cleanup_interval)
   end
 
   defp generate_id do

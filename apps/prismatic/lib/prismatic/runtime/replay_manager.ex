@@ -69,6 +69,7 @@ defmodule Prismatic.Runtime.ReplayManager do
   # Configuration
   # Rotate after this many events
   @max_events_in_memory 100_000
+  @archive_batch_size 10_000
   @pubsub Application.compile_env(:prismatic, :pubsub, Prismatic.PubSub)
 
   ## Client API
@@ -599,10 +600,60 @@ defmodule Prismatic.Runtime.ReplayManager do
     # Keep only recent events, persist old ones to Blackboard if available
     Logger.info("🔄 Rotating event log (#{state.event_count} events)")
 
-    # This would implement rotation logic
-    # For now, just reset counter
-    %{state | event_count: 0}
+    # Get all events sorted by timestamp (oldest first)
+    all_events = :ets.tab2list(@events_table)
+    sorted_events = Enum.sort_by(all_events, fn {_id, event} -> event.timestamp end, DateTime)
+
+    # Archive oldest batch to Blackboard (if available)
+    {to_archive, to_keep} = Enum.split(sorted_events, @archive_batch_size)
+
+    # Persist to Blackboard or log warning
+    archive_count = persist_events_to_blackboard(to_archive)
+
+    # Delete archived events from ETS
+    Enum.each(to_archive, fn {id, _event} -> :ets.delete(@events_table, id) end)
+
+    Logger.info(
+      "🔄 Rotation complete: archived #{archive_count} events, keeping #{length(to_keep)} in memory"
+    )
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic, :runtime, :replay, :rotation],
+      %{archived: archive_count, remaining: length(to_keep)},
+      %{}
+    )
+
+    %{state | event_count: length(to_keep)}
   end
 
   defp maybe_rotate_events(state), do: state
+
+  defp persist_events_to_blackboard(events) do
+    # Archive to Blackboard for durability
+    key = "replay_archive:#{DateTime.utc_now() |> DateTime.to_unix()}"
+    frame_data = %{
+      type: :replay_archive,
+      events: events,
+      count: length(events),
+      archived_at: DateTime.utc_now()
+    }
+
+    case Prismatic.Blackboard.write_frame(key, frame_data) do
+      {:ok, _frame_id} ->
+        Logger.info("✅ Archived #{length(events)} events to Blackboard: #{key}")
+        length(events)
+
+      {:error, reason} ->
+        Logger.error("❌ Failed to archive events to Blackboard: #{inspect(reason)}")
+        0
+    end
+  rescue
+    e ->
+      Logger.warning(
+        "⚠️  Blackboard not available for archival, events lost: #{inspect(e)}"
+      )
+
+      0
+  end
 end
