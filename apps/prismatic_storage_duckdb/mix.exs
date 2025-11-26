@@ -35,6 +35,7 @@ defmodule PrismaticStorage.DuckDB.MixProject do
       # Core dependencies
       {:prismatic_storage_core, in_umbrella: true},
       {:jason, "~> 1.4"},
+      {:uuid, "~> 1.1"},
 
       # Testing
       {:ex_machina, "~> 2.7", only: :test}

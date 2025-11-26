@@ -89,7 +89,8 @@ defmodule Prismatic.StreamProcessing.Supervisor do
         {Prismatic.StreamProcessing.EventConsumer, [pubsub: pubsub]},
 
         # Broadway High-Throughput Pipeline (PLAT-4012)
-        {Prismatic.StreamProcessing.Broadway.Pipeline, [pubsub: pubsub]},
+        # TEMPORARILY DISABLED: Conflicts with EventProcessor subscription to EventProducer
+        # {Prismatic.StreamProcessing.Broadway.Pipeline, [pubsub: pubsub]},
 
         # Flow Backpressure Manager (PLAT-4011)
         {Prismatic.StreamProcessing.BackpressureManager, [pubsub: pubsub]},

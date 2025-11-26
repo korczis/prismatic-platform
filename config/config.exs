@@ -495,7 +495,7 @@ config :prismatic_storage,
     # In-memory cache for hot data (primary cache)
     ets_cache: {PrismaticStorageEts, [table_name: :osint_data, options: [:named_table, :public]]},
     # Analytics warehouse for structured queries
-    knowledge: {PrismaticStorageDuckdb, []},
+    knowledge: {PrismaticStorage.DuckDB.Adapter, []},
     # ACID database for relational data and transactions
     database: {PrismaticStorageEcto, [repo: Prismatic.Repo]},
     # Full-text search engine for content discovery
@@ -826,6 +826,18 @@ config :ueberauth, Ueberauth.Strategy.Microsoft.OAuth,
   # OPS Panel configuration
   client_id: System.get_env("MICROSOFT_CLIENT_ID"),
   client_secret: System.get_env("MICROSOFT_CLIENT_SECRET")
+
+# Configure PrismaticIrPvmWeb Phoenix endpoint (ARCHER SUPREME FIX)
+config :prismatic_ir_pvm_web, PrismaticIrPvmWebWeb.Endpoint,
+  url: [host: "localhost"],
+  adapter: Bandit.PhoenixAdapter,
+  render_errors: [
+    formats: [html: PrismaticIrPvmWebWeb.ErrorHTML, json: PrismaticIrPvmWebWeb.ErrorJSON],
+    layout: false
+  ],
+  pubsub_server: Prismatic.PubSub,
+  live_view: [signing_salt: "emergency_ir_pvm_signing_salt"],
+  secret_key_base: "emergency_ir_pvm_secret_key_base_for_development_only_replace_in_production"
 
 import_config "reference_data.exs"
 import_config "ops.exs"
