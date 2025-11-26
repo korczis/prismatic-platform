@@ -632,6 +632,7 @@ defmodule Prismatic.Runtime.ReplayManager do
   defp persist_events_to_blackboard(events) do
     # Archive to Blackboard for durability
     key = "replay_archive:#{DateTime.utc_now() |> DateTime.to_unix()}"
+
     frame_data = %{
       type: :replay_archive,
       events: events,
@@ -650,9 +651,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     end
   rescue
     e ->
-      Logger.warning(
-        "⚠️  Blackboard not available for archival, events lost: #{inspect(e)}"
-      )
+      Logger.warning("⚠️  Blackboard not available for archival, events lost: #{inspect(e)}")
 
       0
   end

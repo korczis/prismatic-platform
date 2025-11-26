@@ -330,7 +330,10 @@ defmodule Prismatic.NanoPubSub do
     # Emit telemetry for memory safety actions
     :telemetry.execute(
       [:prismatic, :nano_pubsub, :memory_cleanup],
-      %{orphan_payloads: orphan_count, evicted_messages: Enum.sum(Enum.map(evicted, &elem(&1, 1)))},
+      %{
+        orphan_payloads: orphan_count,
+        evicted_messages: Enum.sum(Enum.map(evicted, &elem(&1, 1)))
+      },
       %{}
     )
 
