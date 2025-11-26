@@ -25,7 +25,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
         priority: :high,
         tags: ["osint", "investigation"],
         metadata: %{source: "test", depth: 2},
-        inserted_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Mock Case struct
@@ -46,7 +46,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
         id: "case-minimal",
         identifier: "test",
         identifier_type: :domain,
-        inserted_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       mock_case = struct(:Case, case_data)
@@ -66,8 +66,8 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
         status: :osint_collection,
         progress: %{completion_pct: 45, current_phase: :osint},
         agents_used: ["osint-specialist", "risk-commander"],
-        started_at: DateTime.utc_now(),
-        inserted_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       mock_run = struct(:EpistemicRun, run_data)
@@ -97,7 +97,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
         run_data = %{
           id: "run-status-test",
           status: epistemic_status,
-          inserted_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         mock_run = struct(:EpistemicRun, run_data)
@@ -167,7 +167,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
           score: 0.65
         },
         confidence_score: 0.85,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       session_id = "test-session"
@@ -194,7 +194,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
           emails: ["test@example.com"]
         },
         confidence_score: 0.90,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       artifact = OrchestrationAdapter.ir_result_to_artifact(ir_result, "session", "job")
@@ -228,7 +228,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
           %{priority: "medium", action: "Monitor activity"}
         ],
         confidence_score: 0.88,
-        generated_at: DateTime.utc_now()
+        generated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       session_id = "test-session"
@@ -253,7 +253,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
         id: "report-minimal",
         summary: "Basic report",
         confidence_score: 0.5,
-        generated_at: DateTime.utc_now()
+        generated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       artifact = OrchestrationAdapter.report_to_artifact(report, "session")
@@ -368,7 +368,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
         priority: :high,
         tags: ["integration-test"],
         metadata: %{test: true},
-        inserted_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       mock_case = struct(:Case, case_data)
@@ -485,7 +485,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
         id: "concurrent-case",
         identifier: "concurrent@test.com",
         identifier_type: :email,
-        inserted_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       mock_case = struct(:Case, case_data)
@@ -516,7 +516,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
           id: "perf-case-#{i}",
           identifier: "perf#{i}@test.com",
           identifier_type: :email,
-          inserted_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         mock_case = struct(:Case, case_data)
@@ -540,7 +540,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapterTest do
           identifier: "memory#{i}@test.com",
           identifier_type: :email,
           metadata: %{large_data: String.duplicate("data", 100)},
-          inserted_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         mock_case = struct(:Case, case_data)

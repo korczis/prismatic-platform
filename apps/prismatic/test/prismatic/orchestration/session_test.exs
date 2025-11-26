@@ -8,7 +8,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-1",
         status: :new,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         metadata: %{test: true}
       }
 
@@ -22,7 +22,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-2",
         status: :completed,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:error, {:invalid_transition, :completed, :running}} = Session.start(session)
@@ -34,7 +34,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-3",
         status: :running,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         metadata: %{initial: true}
       }
 
@@ -51,7 +51,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-4",
         status: :new,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:error, {:invalid_transition, :new, :completed}} =
@@ -64,7 +64,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-5",
         status: :running,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       error_metadata = %{error_type: "timeout", details: "Agent failed to respond"}
@@ -79,7 +79,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-6",
         status: :new,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, failed_session} = Session.fail(session, %{reason: "validation_failed"})
@@ -90,7 +90,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-7",
         status: :completed,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:error, {:invalid_transition, :completed, :failed}} =
@@ -103,7 +103,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-8",
         status: :running,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         metadata: %{existing: "value", count: 1}
       }
 
@@ -119,7 +119,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-9",
         status: :running,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         metadata: nil
       }
 
@@ -142,7 +142,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-10",
         status: :running,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, completed_session} = Session.complete(session, %{})
@@ -154,7 +154,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-11",
         status: :running,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, failed_session} = Session.fail(session, %{error: "test"})
@@ -168,7 +168,7 @@ defmodule Prismatic.Orchestration.SessionTest do
       session = %Session{
         id: "test-session-12",
         status: :running,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, jobs} = Session.list_jobs(session)

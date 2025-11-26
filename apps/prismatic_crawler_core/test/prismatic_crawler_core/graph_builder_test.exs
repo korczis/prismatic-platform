@@ -19,7 +19,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         %{
           url: "https://example.com/person",
           content: "John Doe works at Acme Corp",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -43,7 +43,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         %{
           url: "https://company-profile.com",
           content: "Acme Corp is a leading technology company",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -62,7 +62,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         %{
           url: "https://contact.com",
           content: "Contact us at john.doe@example.com or support@company.org",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -85,7 +85,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         %{
           url: "https://contact.com",
           content: "Call us at +1 555-123-4567 or (555) 987-6543",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -104,7 +104,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         %{
           url: "https://page.com",
           content: "Visit https://example.com or check http://demo.org",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -122,7 +122,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         %{
           url: "https://linkedin.com/person",
           content: "John Doe works at Acme Corp as CEO",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -148,7 +148,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         %{
           url: "https://business.com",
           content: "John Doe owns Acme Corp and is the owner of the company",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -169,7 +169,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         %{
           url: "https://company.com/about",
           content: "Acme Corp is located in Prague and based in the city center",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -190,7 +190,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         %{
           url: "https://example.com",
           content: "John Doe works at Acme Corp",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -211,12 +211,12 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         %{
           url: "https://page1.com",
           content: "john.doe@example.com is the email",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           url: "https://page2.com",
           content: "Contact john.doe@example.com for details",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -242,7 +242,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         %{
           url: "https://example.com",
           content: "Some content without clear entities",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -308,7 +308,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       artifact = %{
         url: "https://example.com",
         content: "Contact john.doe@example.com or call +1-555-123-4567",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       entities = GraphBuilder.extract_entities(artifact)
@@ -354,7 +354,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
         Phone: +1-555-123-4567
         Website: https://acme.com
         """,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       entities = GraphBuilder.extract_entities(artifact)
@@ -374,7 +374,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       artifact = %{
         url: "https://example.com",
         content: "John Doe works at Acme Corp and owns the company",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       relationships = GraphBuilder.extract_relationships(artifact)
@@ -407,7 +407,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       artifact = %{
         url: "https://example.com",
         content: "Random text with no clear relationships",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       relationships = GraphBuilder.extract_relationships(artifact)
@@ -509,7 +509,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       artifact = %{
         url: "https://test.com",
         content: "Contact special.email+tag@sub-domain.example.com",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       entities = GraphBuilder.extract_entities(artifact)
@@ -527,7 +527,7 @@ defmodule PrismaticCrawlerCore.GraphBuilderTest do
       artifact = %{
         url: "https://test.com",
         content: "Email: user@sub.example.com",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       entities = GraphBuilder.extract_entities(artifact)

@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
 
   describe "calculate_mrr_growth_rate/0" do
     test "calculates positive growth rate" do
-      thirty_days_ago = DateTime.add(DateTime.utc_now(), -30, :day)
+      thirty_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -30, :day)
 
       # Create subscription from 30 days ago (1 starter = $29)
       create_subscription(
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
     end
 
     test "calculates negative growth rate (churn)" do
-      thirty_days_ago = DateTime.add(DateTime.utc_now(), -30, :day)
+      thirty_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -30, :day)
 
       # Create 3 subscriptions from 30 days ago
       for _ <- 1..3 do
@@ -116,8 +116,8 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
     end
 
     test "calculates growth correctly with mixed subscription ages" do
-      forty_days_ago = DateTime.add(DateTime.utc_now(), -40, :day)
-      twenty_days_ago = DateTime.add(DateTime.utc_now(), -20, :day)
+      forty_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -40, :day)
+      twenty_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -20, :day)
 
       # Old subscription (counted in 30-day-ago baseline)
       create_subscription(
@@ -144,8 +144,8 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
 
   describe "calculate_churn_rate/0" do
     test "calculates churn rate for last 30 days" do
-      forty_days_ago = DateTime.add(DateTime.utc_now(), -40, :day)
-      ten_days_ago = DateTime.add(DateTime.utc_now(), -10, :day)
+      forty_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -40, :day)
+      ten_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -10, :day)
 
       # Create 10 old subscriptions
       for _ <- 1..10 do
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
     end
 
     test "returns zero churn when no cancellations" do
-      forty_days_ago = DateTime.add(DateTime.utc_now(), -40, :day)
+      forty_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -40, :day)
 
       create_subscription(
         tier: "professional",
@@ -222,8 +222,8 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
 
   describe "subscription_growth/1" do
     test "returns subscription growth over time" do
-      fifteen_days_ago = DateTime.add(DateTime.utc_now(), -15, :day)
-      ten_days_ago = DateTime.add(DateTime.utc_now(), -10, :day)
+      fifteen_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -15, :day)
+      ten_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -10, :day)
 
       create_subscription(tier: "starter", status: "active", inserted_at: fifteen_days_ago)
       create_subscription(tier: "professional", status: "active", inserted_at: ten_days_ago)
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
     end
 
     test "respects days parameter" do
-      sixty_days_ago = DateTime.add(DateTime.utc_now(), -60, :day)
+      sixty_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :day)
 
       create_subscription(tier: "professional", status: "active", inserted_at: sixty_days_ago)
 
@@ -250,8 +250,8 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
   describe "calculate_customer_ltv/0" do
     test "calculates LTV from active subscriptions and average lifetime" do
       # Create canceled subscriptions for lifetime calculation
-      ninety_days_ago = DateTime.add(DateTime.utc_now(), -90, :day)
-      thirty_days_ago = DateTime.add(DateTime.utc_now(), -30, :day)
+      ninety_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -90, :day)
+      thirty_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -30, :day)
 
       sub1 =
         create_subscription(
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
 
     test "calculates accurate lifetime from multiple canceled subscriptions" do
       # Create multiple canceled subscriptions with different lifetimes
-      base_time = DateTime.utc_now()
+      base_time = DateTime.truncate(DateTime.utc_now(), :second)
 
       # Subscription 1: 12 months lifetime
       create_subscription(
@@ -362,8 +362,8 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
     end
 
     test "respects days parameter" do
-      sixty_days_ago = DateTime.add(DateTime.utc_now(), -60, :day)
-      ten_days_ago = DateTime.add(DateTime.utc_now(), -10, :day)
+      sixty_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :day)
+      ten_days_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -10, :day)
 
       create_subscription(tier: "professional", status: "active", inserted_at: sixty_days_ago)
       create_subscription(tier: "starter", status: "active", inserted_at: ten_days_ago)
@@ -419,10 +419,10 @@ defmodule PrismaticWeb.Billing.AnalyticsTest do
       tier: "professional",
       status: "active",
       billing_interval: "annual",
-      current_period_start: DateTime.utc_now(),
-      current_period_end: DateTime.add(DateTime.utc_now(), 365, :day),
-      inserted_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      current_period_start: DateTime.truncate(DateTime.utc_now(), :second),
+      current_period_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 365, :day),
+      inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Enum.into(overrides, defaults)

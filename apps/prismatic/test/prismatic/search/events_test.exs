@@ -23,7 +23,7 @@ defmodule Prismatic.Search.EventsTest do
         priority: :high,
         tags: ["execution", "critical"],
         metadata: %{agent_id: "agent-001", user_id: "user-123"},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Events.publish_mcp_blackboard_update(message)
@@ -58,7 +58,7 @@ defmodule Prismatic.Search.EventsTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Events.publish_mcp_blackboard_update(message)
@@ -68,7 +68,7 @@ defmodule Prismatic.Search.EventsTest do
       # Wait a moment and publish again
       :timer.sleep(1000)
 
-      message2 = Map.put(message, :timestamp, DateTime.utc_now())
+      message2 = Map.put(message, :timestamp, DateTime.truncate(DateTime.utc_now(), :second))
       Events.publish_mcp_blackboard_update(message2)
 
       assert_receive {:search_event, event2}, 1000
@@ -143,7 +143,7 @@ defmodule Prismatic.Search.EventsTest do
         status: "success",
         duration_ms: 250,
         user_id: "user-456",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Events.publish_mcp_execution_complete(execution)
@@ -164,7 +164,7 @@ defmodule Prismatic.Search.EventsTest do
         duration_ms: 100,
         user_id: "user-test",
         org_id: "org-test",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Events.publish_mcp_execution_complete(execution)
@@ -332,7 +332,7 @@ defmodule Prismatic.Search.EventsTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       assert_receive {:search_event, _event}, 1000
@@ -360,7 +360,7 @@ defmodule Prismatic.Search.EventsTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       assert_receive {:search_event, event1}, 1000
@@ -391,7 +391,7 @@ defmodule Prismatic.Search.EventsTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       assert_receive {:search_event, event}, 1000
@@ -405,7 +405,7 @@ defmodule Prismatic.Search.EventsTest do
         tool_name: "test",
         status: "success",
         duration_ms: 100,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       assert_receive {:search_event, event}, 1000
@@ -422,7 +422,7 @@ defmodule Prismatic.Search.EventsTest do
         duration_ms: 100,
         user_id: "user-test",
         org_id: "org-test",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       assert_receive {:search_event, event}, 1000
@@ -441,7 +441,7 @@ defmodule Prismatic.Search.EventsTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       assert_receive {:search_event, event}, 1000

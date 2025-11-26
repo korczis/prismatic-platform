@@ -188,7 +188,7 @@ defmodule Prismatic.Blackboard.Store.MnesiaTest do
           frame_id: "frame-1",
           salience: 0.8,
           status: :pending,
-          created_at: DateTime.utc_now()
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %Activation{
           id: "act-2",
@@ -196,7 +196,7 @@ defmodule Prismatic.Blackboard.Store.MnesiaTest do
           frame_id: "frame-2",
           salience: 0.6,
           status: :completed,
-          created_at: DateTime.utc_now()
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -221,7 +221,7 @@ defmodule Prismatic.Blackboard.Store.MnesiaTest do
         frame_id: "test-frame",
         salience: 0.5,
         status: :pending,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Store and update activation
@@ -240,7 +240,7 @@ defmodule Prismatic.Blackboard.Store.MnesiaTest do
         id: "test-transcript",
         session_id: "test-session",
         activations: [],
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.truncate(DateTime.utc_now(), :second),
         metadata: %{}
       }
 
@@ -260,14 +260,14 @@ defmodule Prismatic.Blackboard.Store.MnesiaTest do
           id: "transcript-1",
           session_id: session_id,
           activations: [],
-          created_at: DateTime.utc_now(),
+          created_at: DateTime.truncate(DateTime.utc_now(), :second),
           metadata: %{}
         },
         %Transcript{
           id: "transcript-2",
           session_id: "other-session",
           activations: [],
-          created_at: DateTime.utc_now(),
+          created_at: DateTime.truncate(DateTime.utc_now(), :second),
           metadata: %{}
         }
       ]

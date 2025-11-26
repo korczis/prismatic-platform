@@ -858,8 +858,8 @@ defmodule Prismatic.Mendel.TelemetryTest do
       end
 
       # Query metrics
-      start_time = DateTime.add(DateTime.utc_now(), -60, :second)
-      end_time = DateTime.add(DateTime.utc_now(), 60, :second)
+      start_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :second)
+      end_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 60, :second)
 
       result = Telemetry.query_metrics("test.query.metric", start_time, end_time)
       assert {:ok, events} = result
@@ -867,8 +867,8 @@ defmodule Prismatic.Mendel.TelemetryTest do
     end
 
     test "returns empty list for no matching metrics", %{telemetry: _telemetry} do
-      start_time = DateTime.add(DateTime.utc_now(), -60, :second)
-      end_time = DateTime.add(DateTime.utc_now(), 60, :second)
+      start_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :second)
+      end_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 60, :second)
 
       result = Telemetry.query_metrics("non.existent.metric", start_time, end_time)
       assert {:ok, events} = result
@@ -895,8 +895,8 @@ defmodule Prismatic.Mendel.TelemetryTest do
       end
 
       # Query with narrow time range (future)
-      future_start = DateTime.add(DateTime.utc_now(), 60, :second)
-      future_end = DateTime.add(DateTime.utc_now(), 120, :second)
+      future_start = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 60, :second)
+      future_end = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 120, :second)
 
       result = Telemetry.query_metrics("test.time.filter", future_start, future_end)
       assert {:ok, events} = result
@@ -924,8 +924,8 @@ defmodule Prismatic.Mendel.TelemetryTest do
       end
 
       # Query with partial name
-      start_time = DateTime.add(DateTime.utc_now(), -60, :second)
-      end_time = DateTime.add(DateTime.utc_now(), 60, :second)
+      start_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :second)
+      end_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 60, :second)
 
       result = Telemetry.query_metrics("requests", start_time, end_time)
       assert {:ok, events} = result
@@ -955,8 +955,8 @@ defmodule Prismatic.Mendel.TelemetryTest do
       end
 
       # ETS storage should be working (verified via query)
-      start_time = DateTime.add(DateTime.utc_now(), -60, :second)
-      end_time = DateTime.add(DateTime.utc_now(), 60, :second)
+      start_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :second)
+      end_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 60, :second)
 
       result = Telemetry.query_metrics("test.ets.storage", start_time, end_time)
       assert {:ok, _events} = result
@@ -983,8 +983,8 @@ defmodule Prismatic.Mendel.TelemetryTest do
       end
 
       # Verify storage via query
-      start_time = DateTime.add(DateTime.utc_now(), -60, :second)
-      end_time = DateTime.add(DateTime.utc_now(), 60, :second)
+      start_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :second)
+      end_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 60, :second)
 
       {:ok, events} = Telemetry.query_metrics("test.ets.insert", start_time, end_time)
       assert is_list(events)
@@ -1509,8 +1509,8 @@ defmodule Prismatic.Mendel.TelemetryTest do
         100 -> :ok
       end
 
-      start_time = DateTime.add(DateTime.utc_now(), -60, :second)
-      end_time = DateTime.add(DateTime.utc_now(), 60, :second)
+      start_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :second)
+      end_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 60, :second)
       {:ok, _events} = Telemetry.query_metrics("e2e", start_time, end_time)
 
       # 5. Get dashboard
@@ -1700,8 +1700,8 @@ defmodule Prismatic.Mendel.TelemetryTest do
       end
 
       # 3. Query recent data
-      start_time = DateTime.add(DateTime.utc_now(), -60, :second)
-      end_time = DateTime.add(DateTime.utc_now(), 60, :second)
+      start_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :second)
+      end_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 60, :second)
 
       {:ok, events} = Telemetry.query_metrics("workflow.latency", start_time, end_time)
       assert is_list(events)

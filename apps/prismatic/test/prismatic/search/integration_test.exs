@@ -80,7 +80,7 @@ defmodule Prismatic.Search.IntegrationTest do
           user_id: user_context.user_id,
           org_id: user_context.org_id
         },
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Events.publish_mcp_blackboard_update(message)
@@ -141,7 +141,7 @@ defmodule Prismatic.Search.IntegrationTest do
         duration_ms: 250,
         user_id: user_context.user_id,
         org_id: user_context.org_id,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Events.publish_mcp_execution_complete(execution)
@@ -179,7 +179,7 @@ defmodule Prismatic.Search.IntegrationTest do
           priority: :high,
           tags: ["nlp"],
           metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           frame: "agents",
@@ -188,7 +188,7 @@ defmodule Prismatic.Search.IntegrationTest do
           priority: :normal,
           tags: ["cv"],
           metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           frame: "agents",
@@ -197,7 +197,7 @@ defmodule Prismatic.Search.IntegrationTest do
           priority: :normal,
           tags: ["dl"],
           metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -228,7 +228,7 @@ defmodule Prismatic.Search.IntegrationTest do
           priority: :normal,
           tags: [],
           metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           frame: "tasks",
@@ -237,7 +237,7 @@ defmodule Prismatic.Search.IntegrationTest do
           priority: :normal,
           tags: [],
           metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -437,7 +437,7 @@ defmodule Prismatic.Search.IntegrationTest do
         priority: :normal,
         tags: [],
         metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Events.publish_mcp_blackboard_update(message1)
@@ -478,7 +478,7 @@ defmodule Prismatic.Search.IntegrationTest do
         priority: :normal,
         tags: [],
         metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Events.publish_mcp_blackboard_update(message)
@@ -536,7 +536,7 @@ defmodule Prismatic.Search.IntegrationTest do
               org_id: user_context.org_id,
               test_id: i
             },
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         end
 
@@ -579,7 +579,7 @@ defmodule Prismatic.Search.IntegrationTest do
           priority: :normal,
           tags: [],
           metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           frame: "agents",
@@ -589,7 +589,7 @@ defmodule Prismatic.Search.IntegrationTest do
           priority: :normal,
           tags: [],
           metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           frame: "agents",
@@ -598,7 +598,7 @@ defmodule Prismatic.Search.IntegrationTest do
           priority: :normal,
           tags: [],
           metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -632,7 +632,7 @@ defmodule Prismatic.Search.IntegrationTest do
         priority: :high,
         tags: [],
         metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       publish_time = System.monotonic_time(:millisecond)
@@ -682,7 +682,7 @@ defmodule Prismatic.Search.IntegrationTest do
         priority: :normal,
         tags: [],
         metadata: %{user_id: user_context.user_id, org_id: user_context.org_id},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       Events.publish_society_completion(%{

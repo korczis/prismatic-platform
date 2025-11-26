@@ -114,7 +114,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
           type: :data_collected,
           agent: :email_hunter_agent,
           data: source1_data,
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       {:ok, _} =
@@ -122,7 +122,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
           type: :data_collected,
           agent: :clearbit_agent,
           data: source2_data,
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       {:ok, _} =
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
           type: :data_collected,
           agent: :linkedin_agent,
           data: source3_data,
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       # Step 8: Verify triple-verification consensus
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
             email: "unverified@example.com",
             verified: false
           },
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       # Update status to needs_review
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
               task: "collect_#{agent}_data",
               priority: "high"
             },
-            ts: DateTime.utc_now()
+            ts: DateTime.truncate(DateTime.utc_now(), :second)
           })
       end
 
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
               status: "success",
               data_count: 10
             },
-            ts: DateTime.utc_now()
+            ts: DateTime.truncate(DateTime.utc_now(), :second)
           })
       end
 
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
             verified_sources: 28,
             agents_completed: 3
           },
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       # Step 8: Verify aggregation event recorded
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
             reason: "timeout",
             retry_count: 1
           },
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       # Simulate retry with different agent
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
             retry_agent: :czech_legal_agent_2,
             task: "fetch_legal_data"
           },
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       # Verify retry event recorded
@@ -368,7 +368,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
             type: :data_verified,
             agent: :"#{source}_agent",
             data: Map.put(agreed_data, :source, source),
-            ts: DateTime.utc_now()
+            ts: DateTime.truncate(DateTime.utc_now(), :second)
           })
       end
 
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
             agreement_score: 1.0,
             verified_fields: ["name", "company", "role", "location"]
           },
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       # Update investigation to verified
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
             company: "Company A",
             role: "CTO"
           },
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       {:ok, _} =
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
             # Conflict!
             role: "CEO"
           },
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       {:ok, _} =
@@ -454,7 +454,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
             company: "Company A",
             role: "CTO"
           },
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       # Run consensus check - 2/3 agree on company, 2/3 agree on role
@@ -475,7 +475,7 @@ defmodule PrismaticWeb.InvestigationPlatformCompleteE2ETest do
             agreement_score: 0.67,
             requires_manual_review: true
           },
-          ts: DateTime.utc_now()
+          ts: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       # Update investigation to needs_review

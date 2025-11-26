@@ -17,7 +17,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result = %{
         content: "Analysis complete",
         metadata: %{model: "gpt-4"},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 1500
       }
 
@@ -38,7 +38,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result = %{
         content: "test",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 100
       }
 
@@ -50,7 +50,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result = %{
         content: "test",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 100
       }
 
@@ -64,7 +64,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result = %{
         content: "test",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 100
       }
 
@@ -82,14 +82,14 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result1 = %{
         content: "Result 1",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 100
       }
 
       result2 = %{
         content: "Result 2",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 200
       }
 
@@ -105,7 +105,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
         result = %{
           content: "Result #{i}",
           metadata: %{},
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           execution_time_ms: i * 100
         }
 
@@ -121,7 +121,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
         result = %{
           content: "Result #{i}",
           metadata: %{},
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           execution_time_ms: 100
         }
 
@@ -142,7 +142,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result = %{
         content: "test",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 100
       }
 
@@ -159,7 +159,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result = %{
         content: "test",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 100
       }
 
@@ -176,7 +176,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result = %{
         content: "test",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 100
       }
 
@@ -210,7 +210,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result = %{
         content: "test",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 100
       }
 
@@ -231,14 +231,14 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result1 = %{
         content: "test",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 100
       }
 
       result2 = %{
         content: "test",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 200
       }
 
@@ -256,7 +256,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result = %{
         content: "test",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 100
       }
 
@@ -280,7 +280,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
             result = %{
               content: "Result #{i}",
               metadata: %{},
-              timestamp: DateTime.utc_now(),
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second),
               execution_time_ms: 100
             }
 
@@ -296,7 +296,7 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
       result = %{
         content: "test",
         metadata: %{},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         execution_time_ms: 100
       }
 

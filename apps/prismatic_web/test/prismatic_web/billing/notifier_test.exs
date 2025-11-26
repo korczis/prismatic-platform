@@ -31,9 +31,9 @@ defmodule PrismaticWeb.Billing.NotifierTest do
           stripe_price_id: "price_test123",
           tier: :professional,
           status: :trialing,
-          current_period_start: DateTime.utc_now(),
-          current_period_end: DateTime.add(DateTime.utc_now(), 30, :day),
-          trial_end: DateTime.add(DateTime.utc_now(), 3, :day),
+          current_period_start: DateTime.truncate(DateTime.utc_now(), :second),
+          current_period_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 30, :day),
+          trial_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 3, :day),
           amount_cents: 3_500_000
         })
 
@@ -75,9 +75,9 @@ defmodule PrismaticWeb.Billing.NotifierTest do
           stripe_price_id: "price_starter",
           tier: :starter,
           status: :trialing,
-          current_period_start: DateTime.utc_now(),
-          current_period_end: DateTime.add(DateTime.utc_now(), 30, :day),
-          trial_end: DateTime.add(DateTime.utc_now(), 2, :day),
+          current_period_start: DateTime.truncate(DateTime.utc_now(), :second),
+          current_period_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 30, :day),
+          trial_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 2, :day),
           amount_cents: 2_000_000
         })
 
@@ -98,9 +98,9 @@ defmodule PrismaticWeb.Billing.NotifierTest do
           stripe_price_id: "price_enterprise",
           tier: :enterprise,
           status: :trialing,
-          current_period_start: DateTime.utc_now(),
-          current_period_end: DateTime.add(DateTime.utc_now(), 30, :day),
-          trial_end: DateTime.add(DateTime.utc_now(), 1, :day),
+          current_period_start: DateTime.truncate(DateTime.utc_now(), :second),
+          current_period_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 30, :day),
+          trial_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 1, :day),
           amount_cents: 5_000_000
         })
 
@@ -124,9 +124,9 @@ defmodule PrismaticWeb.Billing.NotifierTest do
           stripe_price_id: "price_test",
           tier: :professional,
           status: :trialing,
-          current_period_start: DateTime.utc_now(),
-          current_period_end: DateTime.add(DateTime.utc_now(), 30, :day),
-          trial_end: DateTime.add(DateTime.utc_now(), 3, :day),
+          current_period_start: DateTime.truncate(DateTime.utc_now(), :second),
+          current_period_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 30, :day),
+          trial_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 3, :day),
           amount_cents: 3_500_000
         })
 
@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Billing.NotifierTest do
     test "returns error when trial already expired", %{subscription: subscription} do
       {:ok, subscription} =
         PrismaticWeb.Billing.update_subscription(subscription, %{
-          trial_end: DateTime.add(DateTime.utc_now(), -1, :day)
+          trial_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1, :day)
         })
 
       assert {:error, :trial_expired} = Notifier.trial_ending_email(subscription)
@@ -186,8 +186,8 @@ defmodule PrismaticWeb.Billing.NotifierTest do
           stripe_price_id: "price_test456",
           tier: :professional,
           status: :past_due,
-          current_period_start: DateTime.utc_now(),
-          current_period_end: DateTime.add(DateTime.utc_now(), 30, :day),
+          current_period_start: DateTime.truncate(DateTime.utc_now(), :second),
+          current_period_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 30, :day),
           amount_cents: 3_500_000
         })
 
@@ -238,8 +238,8 @@ defmodule PrismaticWeb.Billing.NotifierTest do
           stripe_price_id: "price_test789",
           tier: :starter,
           status: :past_due,
-          current_period_start: DateTime.utc_now(),
-          current_period_end: DateTime.add(DateTime.utc_now(), 30, :day),
+          current_period_start: DateTime.truncate(DateTime.utc_now(), :second),
+          current_period_end: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 30, :day),
           amount_cents: 2_000_000
         })
 

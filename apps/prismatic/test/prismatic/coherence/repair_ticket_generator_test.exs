@@ -27,7 +27,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test violation",
         affected_frames: [frame],
         metadata: %{test: true},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -44,7 +44,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Critical → Critical
@@ -74,7 +74,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -90,7 +90,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       custom_ttl = 5000
@@ -116,7 +116,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -141,7 +141,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
           description: "Test 1",
           affected_frames: [],
           metadata: %{},
-          detected_at: DateTime.utc_now()
+          detected_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           id: Ecto.UUID.generate(),
@@ -150,7 +150,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
           description: "Test 2",
           affected_frames: [],
           metadata: %{},
-          detected_at: DateTime.utc_now()
+          detected_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -184,7 +184,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -212,7 +212,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -238,7 +238,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
             description: "Test #{i}",
             affected_frames: [],
             metadata: %{},
-            detected_at: DateTime.utc_now()
+            detected_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
         end)
 
@@ -268,7 +268,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
           description: "Test 1",
           affected_frames: [],
           metadata: %{},
-          detected_at: DateTime.utc_now()
+          detected_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           id: Ecto.UUID.generate(),
@@ -277,7 +277,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
           description: "Test 2",
           affected_frames: [],
           metadata: %{},
-          detected_at: DateTime.utc_now()
+          detected_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -306,7 +306,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -321,7 +321,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -336,7 +336,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -351,7 +351,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -366,7 +366,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -383,7 +383,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -401,7 +401,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)
@@ -419,7 +419,7 @@ defmodule Prismatic.Coherence.RepairTicketGeneratorTest do
         description: "Test",
         affected_frames: [],
         metadata: %{},
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, ticket} = RepairTicketGenerator.generate(violation)

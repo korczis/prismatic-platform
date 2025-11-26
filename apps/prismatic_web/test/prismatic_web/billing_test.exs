@@ -282,8 +282,8 @@ defmodule PrismaticWeb.BillingTest do
 
   describe "list_expiring_trials/1" do
     test "returns trials expiring within specified days" do
-      trial_end_soon = DateTime.add(DateTime.utc_now(), 2, :day)
-      trial_end_later = DateTime.add(DateTime.utc_now(), 5, :day)
+      trial_end_soon = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 2, :day)
+      trial_end_later = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 5, :day)
 
       attrs_soon = valid_subscription_attrs(status: "trialing", trial_end: trial_end_soon)
       attrs_later = valid_subscription_attrs(status: "trialing", trial_end: trial_end_later)
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.BillingTest do
     end
 
     test "does not return expired trials" do
-      trial_end_past = DateTime.add(DateTime.utc_now(), -1, :day)
+      trial_end_past = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1, :day)
       attrs = valid_subscription_attrs(status: "trialing", trial_end: trial_end_past)
 
       {:ok, _expired_sub} = Billing.create_subscription(attrs)
@@ -314,8 +314,17 @@ defmodule PrismaticWeb.BillingTest do
       other_tenant = create_tenant()
 
       # Create invoices for target tenant
-      invoice1 = create_invoice(tenant_id: tenant.id, invoice_date: DateTime.add(DateTime.utc_now(), -5, :day))
-      invoice2 = create_invoice(tenant_id: tenant.id, invoice_date: DateTime.add(DateTime.utc_now(), -2, :day))
+      invoice1 =
+        create_invoice(
+          tenant_id: tenant.id,
+          invoice_date: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -5, :day)
+        )
+
+      invoice2 =
+        create_invoice(
+          tenant_id: tenant.id,
+          invoice_date: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2, :day)
+        )
 
       # Create invoice for different tenant (should not be returned)
       _other_invoice = create_invoice(tenant_id: other_tenant.id)
@@ -331,9 +340,23 @@ defmodule PrismaticWeb.BillingTest do
     test "orders invoices by invoice_date descending (newest first)" do
       tenant = create_tenant()
 
-      oldest = create_invoice(tenant_id: tenant.id, invoice_date: DateTime.add(DateTime.utc_now(), -10, :day))
-      middle = create_invoice(tenant_id: tenant.id, invoice_date: DateTime.add(DateTime.utc_now(), -5, :day))
-      newest = create_invoice(tenant_id: tenant.id, invoice_date: DateTime.add(DateTime.utc_now(), -1, :day))
+      oldest =
+        create_invoice(
+          tenant_id: tenant.id,
+          invoice_date: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -10, :day)
+        )
+
+      middle =
+        create_invoice(
+          tenant_id: tenant.id,
+          invoice_date: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -5, :day)
+        )
+
+      newest =
+        create_invoice(
+          tenant_id: tenant.id,
+          invoice_date: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1, :day)
+        )
 
       invoices = Billing.list_invoices_by_tenant(tenant.id)
 
@@ -347,7 +370,10 @@ defmodule PrismaticWeb.BillingTest do
 
       # Create 10 invoices
       for i <- 1..10 do
-        create_invoice(tenant_id: tenant.id, invoice_date: DateTime.add(DateTime.utc_now(), -i, :day))
+        create_invoice(
+          tenant_id: tenant.id,
+          invoice_date: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i, :day)
+        )
       end
 
       invoices_with_limit = Billing.list_invoices_by_tenant(tenant.id, limit: 5)
@@ -362,7 +388,10 @@ defmodule PrismaticWeb.BillingTest do
 
       # Create 60 invoices
       for i <- 1..60 do
-        create_invoice(tenant_id: tenant.id, invoice_date: DateTime.add(DateTime.utc_now(), -i, :day))
+        create_invoice(
+          tenant_id: tenant.id,
+          invoice_date: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i, :day)
+        )
       end
 
       invoices = Billing.list_invoices_by_tenant(tenant.id)
@@ -514,7 +543,7 @@ defmodule PrismaticWeb.BillingTest do
       tenant_id: tenant.id,
       email: "user#{System.unique_integer([:positive])}@example.com",
       hashed_password: Bcrypt.hash_pwd_salt("TestPassword123!"),
-      confirmed_at: NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+      confirmed_at: NaiveDateTime.truncate(NaiveDateTime.truncate(DateTime.utc_now(), :second), :second)
     }
 
     %User{}
@@ -527,7 +556,7 @@ defmodule PrismaticWeb.BillingTest do
     tenant = create_tenant()
     user = create_user(%{tenant: tenant})
 
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.truncate(DateTime.utc_now(), :second), :second)
     period_end = now |> DateTime.add(365, :day) |> DateTime.truncate(:second)
 
     defaults = %{
@@ -579,7 +608,7 @@ defmodule PrismaticWeb.BillingTest do
           case date do
             %DateTime{} -> date |> DateTime.to_naive() |> NaiveDateTime.truncate(:second)
             %NaiveDateTime{} -> NaiveDateTime.truncate(date, :second)
-            _ -> NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+            _ -> NaiveDateTime.truncate(NaiveDateTime.truncate(DateTime.utc_now(), :second), :second)
           end
 
         overrides_map
@@ -606,7 +635,7 @@ defmodule PrismaticWeb.BillingTest do
           create_tenant().id
       end
 
-    now = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+    now = NaiveDateTime.truncate(NaiveDateTime.truncate(DateTime.utc_now(), :second), :second)
     period_start = Map.get(overrides_map, :period_start, now)
 
     period_end =
@@ -738,7 +767,7 @@ defmodule PrismaticWeb.BillingTest do
       brand: "visa",
       last4: "4242",
       exp_month: 12,
-      exp_year: DateTime.utc_now().year + 2,
+      exp_year: DateTime.truncate(DateTime.utc_now(), :second).year + 2,
       is_verified: false,
       metadata: %{}
     }

@@ -65,7 +65,7 @@ defmodule Prismatic.Search.EventHandlerTest do
         priority: :high,
         tags: ["test"],
         metadata: %{agent_id: "agent-test"},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       # Wait for processing
@@ -89,7 +89,7 @@ defmodule Prismatic.Search.EventHandlerTest do
         response: %{result: "success"},
         status: "success",
         duration_ms: 100,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         user_id: "user-test"
       })
 
@@ -166,7 +166,7 @@ defmodule Prismatic.Search.EventHandlerTest do
         priority: :high,
         tags: ["test"],
         metadata: %{agent_id: "agent-test"},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Events.publish_mcp_blackboard_update(event_data)
@@ -195,7 +195,7 @@ defmodule Prismatic.Search.EventHandlerTest do
           priority: :normal,
           tags: [],
           metadata: %{},
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
       end
 
@@ -248,7 +248,7 @@ defmodule Prismatic.Search.EventHandlerTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       receive do
@@ -287,7 +287,7 @@ defmodule Prismatic.Search.EventHandlerTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       # Publish bad event (might fail)
@@ -299,7 +299,7 @@ defmodule Prismatic.Search.EventHandlerTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       # Publish another good event
@@ -310,7 +310,7 @@ defmodule Prismatic.Search.EventHandlerTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       receive do
@@ -355,7 +355,7 @@ defmodule Prismatic.Search.EventHandlerTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       receive do
@@ -400,7 +400,7 @@ defmodule Prismatic.Search.EventHandlerTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       # Wait for processing (telemetry might not fire if embedding fails)
@@ -430,7 +430,7 @@ defmodule Prismatic.Search.EventHandlerTest do
               priority: :normal,
               tags: [],
               metadata: %{},
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             })
           end)
         end
@@ -462,7 +462,7 @@ defmodule Prismatic.Search.EventHandlerTest do
         priority: :normal,
         tags: [],
         metadata: %{},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       # Execution event
@@ -471,7 +471,7 @@ defmodule Prismatic.Search.EventHandlerTest do
         tool_name: "test",
         status: "success",
         duration_ms: 100,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       # Society event

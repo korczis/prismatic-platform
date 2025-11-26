@@ -45,7 +45,7 @@ defmodule PrismaticTooling.ContextTest do
         investigation_type: "test",
         identifier: "test@example.com",
         status: "active",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, validation} = Context.validate_session(valid_session)
@@ -58,7 +58,7 @@ defmodule PrismaticTooling.ContextTest do
         investigation_type: "email",
         identifier: "user@example.com",
         status: "active",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, validation} = Context.validate_session(session)
@@ -86,7 +86,7 @@ defmodule PrismaticTooling.ContextTest do
         investigation_type: "test",
         identifier: "test@example.com",
         status: "active",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, validation} = Context.validate_session(session_without_id)
@@ -101,7 +101,7 @@ defmodule PrismaticTooling.ContextTest do
         investigation_type: "email_lookup",
         identifier: "test@example.com",
         status: "in_progress",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, validation} = Context.validate_session(valid_session)
@@ -114,14 +114,14 @@ defmodule PrismaticTooling.ContextTest do
 
   describe "check_staleness/1" do
     test "returns context state atom" do
-      context = %{timestamp: DateTime.utc_now()}
+      context = %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
 
       state = Context.check_staleness(context)
       assert state in [:fresh, :stale, :expired, :corrupted]
     end
 
     test "fresh context has recent timestamp" do
-      fresh_context = %{timestamp: DateTime.utc_now()}
+      fresh_context = %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
 
       state = Context.check_staleness(fresh_context)
       assert state == :fresh
@@ -129,7 +129,7 @@ defmodule PrismaticTooling.ContextTest do
 
     test "stale context has old timestamp (30 min - 4 hours)" do
       # Create timestamp 2 hours ago
-      two_hours_ago = DateTime.add(DateTime.utc_now(), -2 * 60 * 60, :second)
+      two_hours_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2 * 60 * 60, :second)
       stale_context = %{timestamp: two_hours_ago}
 
       state = Context.check_staleness(stale_context)
@@ -138,7 +138,7 @@ defmodule PrismaticTooling.ContextTest do
 
     test "expired context has very old timestamp (> 4 hours)" do
       # Create timestamp 6 hours ago
-      six_hours_ago = DateTime.add(DateTime.utc_now(), -6 * 60 * 60, :second)
+      six_hours_ago = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -6 * 60 * 60, :second)
       expired_context = %{timestamp: six_hours_ago}
 
       state = Context.check_staleness(expired_context)
@@ -273,7 +273,7 @@ defmodule PrismaticTooling.ContextTest do
   describe "staleness thresholds" do
     test "fresh threshold is 30 minutes" do
       # Context less than 30 minutes old is fresh
-      recent = DateTime.add(DateTime.utc_now(), -25 * 60, :second)
+      recent = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -25 * 60, :second)
       context = %{timestamp: recent}
 
       assert Context.check_staleness(context) == :fresh
@@ -281,7 +281,7 @@ defmodule PrismaticTooling.ContextTest do
 
     test "stale threshold is 4 hours" do
       # Context between 30 min and 4 hours is stale
-      two_hours = DateTime.add(DateTime.utc_now(), -2 * 60 * 60, :second)
+      two_hours = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2 * 60 * 60, :second)
       context = %{timestamp: two_hours}
 
       assert Context.check_staleness(context) == :stale
@@ -289,7 +289,7 @@ defmodule PrismaticTooling.ContextTest do
 
     test "expiry threshold is 24 hours" do
       # Context older than 24 hours is expired or corrupted
-      one_day = DateTime.add(DateTime.utc_now(), -25 * 60 * 60, :second)
+      one_day = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -25 * 60 * 60, :second)
       context = %{timestamp: one_day}
 
       state = Context.check_staleness(context)

@@ -257,7 +257,7 @@ defmodule Prismatic.Blackboard.LoadTest do
                   "large_data" => String.duplicate("x", 50_000),
                   "index" => i,
                   "nested_structure" => generate_large_nested_structure(100),
-                  "timestamp" => DateTime.to_iso8601(DateTime.utc_now())
+                  "timestamp" => DateTime.to_iso8601(DateTime.truncate(DateTime.utc_now(), :second))
                 },
                 tags: [:memory_pressure, :large_payload],
                 meta: Meta.new("memory_pressure_test"),
@@ -384,7 +384,7 @@ defmodule Prismatic.Blackboard.LoadTest do
             frame_id: frame.id,
             salience: :rand.uniform(),
             status: :pending,
-            created_at: DateTime.utc_now()
+            created_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
         end)
 
@@ -473,7 +473,7 @@ defmodule Prismatic.Blackboard.LoadTest do
             frame_id: frame.id,
             salience: 0.5,
             status: :pending,
-            created_at: DateTime.utc_now()
+            created_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
         end)
 
@@ -626,7 +626,7 @@ defmodule Prismatic.Blackboard.LoadTest do
             frame_id: "frame-#{i}",
             salience: :rand.uniform(),
             status: :pending,
-            created_at: DateTime.utc_now()
+            created_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
         end
 
@@ -697,7 +697,7 @@ defmodule Prismatic.Blackboard.LoadTest do
         slots: %{
           "index" => i,
           "load_test_data" => String.duplicate("load", 100),
-          "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
+          "timestamp" => DateTime.to_iso8601(DateTime.truncate(DateTime.utc_now(), :second)),
           "random_value" => :rand.uniform(1000)
         },
         # Use string instead of atom for safety

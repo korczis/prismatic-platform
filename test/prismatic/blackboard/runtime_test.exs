@@ -58,7 +58,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
         frame_id: frame.id,
         salience: 0.8,
         status: :pending,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Execute activation
@@ -80,7 +80,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
         frame_id: frame.id,
         salience: 0.5,
         status: :pending,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Should timeout and return error
@@ -96,7 +96,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
         frame_id: frame.id,
         salience: 0.3,
         status: :pending,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Should handle error and return structured error
@@ -113,7 +113,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
           frame_id: frame.id,
           salience: 0.5,
           status: :pending,
-          created_at: DateTime.utc_now()
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         case Runtime.execute_activation(self(), activation, frame) do
@@ -143,7 +143,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
             frame_id: frame.id,
             salience: 0.5,
             status: :pending,
-            created_at: DateTime.utc_now()
+            created_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
         end
 
@@ -192,7 +192,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
             frame_id: frame.id,
             salience: 0.5,
             status: :pending,
-            created_at: DateTime.utc_now()
+            created_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
         end
 
@@ -231,7 +231,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
         frame_id: frame.id,
         salience: 0.7,
         status: :pending,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Get initial memory
@@ -264,7 +264,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
         frame_id: frame.id,
         salience: 0.5,
         status: :pending,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Should timeout within configured limit (5000ms)
@@ -290,7 +290,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
         frame_id: frame.id,
         salience: 0.4,
         status: :pending,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # KS should crash but runtime should handle it
@@ -306,7 +306,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
         frame_id: good_frame.id,
         salience: 0.8,
         status: :pending,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, _result} = Runtime.execute_activation(runtime, good_activation, good_frame)
@@ -321,7 +321,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
         frame_id: frame.id,
         salience: 0.5,
         status: :pending,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:error, :ks_not_found} = Runtime.execute_activation(runtime, activation, frame)
@@ -338,7 +338,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
         frame_id: frame.id,
         salience: 0.6,
         status: :pending,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Execute and collect metrics
@@ -372,7 +372,7 @@ defmodule Prismatic.Blackboard.RuntimeTest do
           frame_id: frame.id,
           salience: 0.5,
           status: :pending,
-          created_at: DateTime.utc_now()
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         Runtime.execute_activation(runtime, activation, frame)
@@ -427,7 +427,7 @@ defmodule TestEchoKS do
       id: "echo-#{frame.id}",
       type: :echo_response,
       level: :features,
-      slots: %{"echo" => frame.slots, "processed_at" => DateTime.utc_now()},
+      slots: %{"echo" => frame.slots, "processed_at" => DateTime.truncate(DateTime.utc_now(), :second)},
       tags: [:echo, :response],
       meta: Prismatic.Blackboard.Types.Meta.new("test_echo_ks"),
       provenance: Prismatic.Blackboard.Types.Provenance.new()

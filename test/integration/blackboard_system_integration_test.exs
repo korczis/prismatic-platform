@@ -58,7 +58,7 @@ defmodule PrismaticWeb.BlackboardSystemIntegrationTest do
         },
         metadata: %{
           source: "integration_test",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       }
 
@@ -209,13 +209,13 @@ defmodule PrismaticWeb.BlackboardSystemIntegrationTest do
           type: :personal_info,
           content: "User prefers technical explanations",
           confidence: 0.9,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           type: :preference,
           content: "User works with Elixir and Phoenix",
           confidence: 0.95,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -333,7 +333,7 @@ defmodule TestKnowledgeSource do
       },
       metadata: %{
         knowledge_source: __MODULE__,
-        processed_at: DateTime.utc_now(),
+        processed_at: DateTime.truncate(DateTime.utc_now(), :second),
         activation_trigger: frame.type
       }
     }

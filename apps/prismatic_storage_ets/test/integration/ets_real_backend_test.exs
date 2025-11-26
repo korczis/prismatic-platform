@@ -85,8 +85,8 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
       user_session = %{
         session_id: "sess_123456",
         user_id: 789,
-        login_time: DateTime.utc_now(),
-        last_activity: DateTime.utc_now(),
+        login_time: DateTime.truncate(DateTime.utc_now(), :second),
+        last_activity: DateTime.truncate(DateTime.utc_now(), :second),
         permissions: ["read", "write", "admin"],
         metadata: %{
           ip_address: "192.168.1.100",
@@ -143,8 +143,8 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
         reference: make_ref(),
 
         # DateTime (converted to/from ETS-friendly format)
-        timestamp: DateTime.utc_now(),
-        naive_datetime: NaiveDateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        naive_datetime: NaiveDateTime.truncate(DateTime.utc_now(), :second),
         date: Date.utc_today(),
 
         # Function (if serializable)
@@ -575,7 +575,7 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
   defp verify_ets_table_health(adapter) do
     # Verify ETS table is accessible and functional
     test_key = "health_check_#{System.unique_integer()}"
-    test_value = %{health: :ok, timestamp: DateTime.utc_now()}
+    test_value = %{health: :ok, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
 
     assert :ok = PrismaticStorageEts.put(adapter, test_key, test_value)
     {:ok, retrieved} = PrismaticStorageEts.get(adapter, test_key)
@@ -636,12 +636,14 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
         # Some repetition for realism
         user_id: "user_#{rem(i, 100)}",
         session_data: %{
-          login_time: DateTime.add(DateTime.utc_now(), -i * 60, :second),
-          last_activity: DateTime.add(DateTime.utc_now(), -i * 10, :second),
+          login_time:
+            DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i * 60, :second),
+          last_activity:
+            DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i * 10, :second),
           actions: Enum.random(1..50),
           permissions: Enum.take_random(["read", "write", "admin", "delete"], Enum.random(1..3))
         },
-        cached_at: DateTime.utc_now(),
+        cached_at: DateTime.truncate(DateTime.utc_now(), :second),
         # 5 minutes to 1 hour
         ttl: Enum.random(300..3600)
       }
@@ -658,13 +660,13 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
 
     %{
       id: :large_object,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       large_binary: :crypto.strong_rand_bytes(div(size_kb * 1024, 2)),
       large_list: Enum.map(1..chunk_size, &(&1 * :rand.uniform())),
       large_map: Map.new(1..div(chunk_size, 4), fn i -> {i, "value_#{i}"} end),
       metadata: %{
         size_estimate_kb: size_kb,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     }
   end
@@ -730,7 +732,7 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
         Map.merge(base_object, %{
           id: i,
           unique_field: "unique_#{i}",
-          timestamp: DateTime.add(DateTime.utc_now(), -i, :second),
+          timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i, :second),
           random_value: :rand.uniform(1000)
         })
 
@@ -780,7 +782,13 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
   defp perform_concurrent_writes(adapter, writer_id, count) do
     for i <- 1..count do
       key = "concurrent_#{writer_id}_#{i}"
-      value = %{writer: writer_id, index: i, timestamp: DateTime.utc_now()}
+
+      value = %{
+        writer: writer_id,
+        index: i,
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      }
+
       PrismaticStorageEts.put(adapter, key, value)
     end
   end
@@ -897,7 +905,10 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
         id: i,
         items: Enum.to_list(1..100),
         categories: ["cat1", "cat2", "cat3", "cat4", "cat5"],
-        history: Enum.map(1..50, fn j -> %{event: j, timestamp: DateTime.utc_now()} end)
+        history:
+          Enum.map(1..50, fn j ->
+            %{event: j, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+          end)
       }
     end
   end
@@ -927,7 +938,7 @@ defmodule PrismaticStorageEts.Integration.RealBackendTest do
         binary_field: <<i::32>>,
         map_field: %{nested: true, value: i},
         tuple_field: {:ok, i, "success"},
-        datetime_field: DateTime.utc_now()
+        datetime_field: DateTime.truncate(DateTime.utc_now(), :second)
       }
     end
   end

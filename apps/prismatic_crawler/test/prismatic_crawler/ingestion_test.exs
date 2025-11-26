@@ -132,7 +132,7 @@ defmodule PrismaticCrawler.IngestionTest do
         content_type: "text/html",
         status_code: 200,
         headers: [],
-        fetched_at: DateTime.utc_now()
+        fetched_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, result} = Parse.execute(fetch_result)
@@ -151,7 +151,7 @@ defmodule PrismaticCrawler.IngestionTest do
         content_type: "application/json",
         status_code: 200,
         headers: [],
-        fetched_at: DateTime.utc_now()
+        fetched_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, result} = Parse.execute(fetch_result)
@@ -167,7 +167,7 @@ defmodule PrismaticCrawler.IngestionTest do
         content_type: "text/plain",
         status_code: 200,
         headers: [],
-        fetched_at: DateTime.utc_now()
+        fetched_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, result} = Parse.execute(fetch_result)
@@ -182,7 +182,7 @@ defmodule PrismaticCrawler.IngestionTest do
         content_type: "text/html",
         status_code: 200,
         headers: [],
-        fetched_at: DateTime.utc_now()
+        fetched_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert {:ok, result} = Parse.execute(fetch_result, extract_links: true)
@@ -199,7 +199,7 @@ defmodule PrismaticCrawler.IngestionTest do
         metadata: %{"keywords" => "test, article"},
         links: [],
         images: [],
-        parsed_at: DateTime.utc_now(),
+        parsed_at: DateTime.truncate(DateTime.utc_now(), :second),
         original_url: "https://example.com",
         content_type: "text/html"
       }
@@ -220,7 +220,7 @@ defmodule PrismaticCrawler.IngestionTest do
         metadata: %{},
         links: [],
         images: [],
-        parsed_at: DateTime.utc_now(),
+        parsed_at: DateTime.truncate(DateTime.utc_now(), :second),
         original_url: "https://example.com",
         content_type: "text/html"
       }
@@ -236,7 +236,7 @@ defmodule PrismaticCrawler.IngestionTest do
         metadata: %{},
         links: [],
         images: [],
-        parsed_at: DateTime.utc_now(),
+        parsed_at: DateTime.truncate(DateTime.utc_now(), :second),
         original_url: "https://example.com",
         content_type: "text/html"
       }
@@ -255,7 +255,7 @@ defmodule PrismaticCrawler.IngestionTest do
         topics: ["topic1"],
         sentiment: "neutral",
         language: "en",
-        summarized_at: DateTime.utc_now(),
+        summarized_at: DateTime.truncate(DateTime.utc_now(), :second),
         method: :extraction,
         original_data: %{
           url: "https://example.com",
@@ -263,8 +263,8 @@ defmodule PrismaticCrawler.IngestionTest do
           text_content: "Content",
           content_type: "text/html",
           metadata: %{},
-          fetched_at: DateTime.utc_now(),
-          parsed_at: DateTime.utc_now()
+          fetched_at: DateTime.truncate(DateTime.utc_now(), :second),
+          parsed_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       }
 
@@ -286,7 +286,7 @@ defmodule PrismaticCrawler.IngestionTest do
         topics: [],
         sentiment: "neutral",
         language: "en",
-        summarized_at: DateTime.utc_now(),
+        summarized_at: DateTime.truncate(DateTime.utc_now(), :second),
         method: :extraction,
         original_data: %{
           url: "https://example.com",
@@ -294,8 +294,8 @@ defmodule PrismaticCrawler.IngestionTest do
           text_content: "Content",
           content_type: "text/html",
           metadata: %{},
-          fetched_at: DateTime.utc_now(),
-          parsed_at: DateTime.utc_now()
+          fetched_at: DateTime.truncate(DateTime.utc_now(), :second),
+          parsed_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       }
 
