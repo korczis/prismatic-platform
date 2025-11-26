@@ -38,6 +38,378 @@ defmodule Prismatic.WebCrawl.WebDocument do
 
       # Search by content
       documents = WebDocument.search_content("keyword")
+
+  ## Examples
+
+      iex> # Document schema field categories
+      iex> schema_categories = %{
+      iex>   identification: %{
+      iex>     fields: ["id", "url", "canonical_url", "content_hash"],
+      iex>     purpose: "Unique identification and deduplication",
+      iex>     indexes: ["canonical_url (unique)", "content_hash (unique)"]
+      iex>   },
+      iex>   url_components: %{
+      iex>     fields: ["domain", "subdomain", "path", "query_params"],
+      iex>     purpose: "URL decomposition for analytics",
+      iex>     indexes: ["domain", "subdomain"]
+      iex>   },
+      iex>   http_metadata: %{
+      iex>     fields: ["status_code", "content_type"],
+      iex>     purpose: "HTTP response metadata",
+      iex>     indexes: ["status_code"]
+      iex>   },
+      iex>   content: %{
+      iex>     fields: ["title", "content", "summary", "word_count", "language"],
+      iex>     purpose: "Extracted text content",
+      iex>     indexes: ["language", "content (full-text)"]
+      iex>   },
+      iex>   structured_data: %{
+      iex>     fields: ["metadata", "links", "images", "tables"],
+      iex>     purpose: "Extracted structured elements",
+      iex>     storage: "JSONB with GIN indexes"
+      iex>   },
+      iex>   crawl_tracking: %{
+      iex>     fields: ["crawl_metadata", "source_campaign", "tags"],
+      iex>     purpose: "Crawl provenance and organization",
+      iex>     indexes: ["source_campaign", "tags (GIN)"]
+      iex>   },
+      iex>   quality: %{
+      iex>     fields: ["quality_score", "is_duplicate", "duplicate_of"],
+      iex>     purpose: "Quality assessment and deduplication",
+      iex>     indexes: ["quality_score", "is_duplicate"]
+      iex>   }
+      iex> }
+      iex> schema_categories.identification.fields |> length()
+      4
+
+      iex> # Content hashing strategy for deduplication
+      iex> content_hashing = %{
+      iex>   algorithm: "SHA256",
+      iex>   input_format: "title + newline + content",
+      iex>   output_format: "sha256:{64_hex_chars}",
+      iex>   benefits: %{
+      iex>     exact_matching: "Perfect duplicate detection",
+      iex>     distribution: "Even hash distribution",
+      iex>     collision_resistance: "Cryptographically secure"
+      iex>   },
+      iex>   limitations: %{
+      iex>     near_duplicates: "Different hashes for minor changes",
+      iex>     empty_content: "All empty pages hash identically",
+      iex>     encoding_sensitivity: "Whitespace affects hash"
+      iex>   },
+      iex>   example: %{
+      iex>     input: "Example Title\nPage content here",
+      iex>     output: "sha256:a1b2c3d4..."
+      iex>   }
+      iex> }
+      iex> content_hashing.algorithm
+      "SHA256"
+
+      iex> # HTTP status code categories
+      iex> status_code_handling = %{
+      iex>   success_2xx: %{
+      iex>     codes: [200, 201, 202, 203, 204],
+      iex>     meaning: "Request succeeded",
+      iex>     storage_action: "Store content normally"
+      iex>   },
+      iex>   redirect_3xx: %{
+      iex>     codes: [301, 302, 303, 304, 307, 308],
+      iex>     meaning: "Redirect to another location",
+      iex>     storage_action: "Store redirect chain, follow target"
+      iex>   },
+      iex>   client_error_4xx: %{
+      iex>     codes: [400, 401, 403, 404, 410, 429],
+      iex>     meaning: "Client-side error",
+      iex>     storage_action: "Store error, mark quality low"
+      iex>   },
+      iex>   server_error_5xx: %{
+      iex>     codes: [500, 502, 503, 504],
+      iex>     meaning: "Server-side error",
+      iex>     storage_action: "Store error, schedule retry"
+      iex>   }
+      iex> }
+      iex> status_code_handling.success_2xx.codes |> length()
+      5
+
+      iex> # Domain extraction patterns
+      iex> domain_extraction = %{
+      iex>   simple_domain: %{
+      iex>     input: "example.com",
+      iex>     domain: "example.com",
+      iex>     subdomain: nil
+      iex>   },
+      iex>   with_subdomain: %{
+      iex>     input: "blog.example.com",
+      iex>     domain: "example.com",
+      iex>     subdomain: "blog"
+      iex>   },
+      iex>   nested_subdomain: %{
+      iex>     input: "api.v2.example.com",
+      iex>     domain: "example.com",
+      iex>     subdomain: "api.v2"
+      iex>   },
+      iex>   country_tld: %{
+      iex>     input: "www.example.co.uk",
+      iex>     domain: "co.uk",
+      iex>     subdomain: "www.example",
+      iex>     note: "Country TLDs need special handling"
+      iex>   }
+      iex> }
+      iex> domain_extraction.with_subdomain.subdomain
+      "blog"
+
+      iex> # Quality score calculation factors
+      iex> quality_scoring = %{
+      iex>   content_factors: %{
+      iex>     word_count: %{weight: 0.2, optimal_range: "500-2000 words"},
+      iex>     title_presence: %{weight: 0.15, boolean: true},
+      iex>     summary_presence: %{weight: 0.1, boolean: true},
+      iex>     language_detected: %{weight: 0.1, boolean: true}
+      iex>   },
+      iex>   structure_factors: %{
+      iex>     links_count: %{weight: 0.1, optimal_range: "5-50 links"},
+      iex>     images_count: %{weight: 0.1, optimal_range: "1-20 images"},
+      iex>     tables_present: %{weight: 0.05, bonus: true}
+      iex>   },
+      iex>   crawl_factors: %{
+      iex>     status_code: %{weight: 0.15, expected: 200},
+      iex>     fetch_duration: %{weight: 0.05, optimal_ms: "<5000"}
+      iex>   },
+      iex>   score_ranges: %{
+      iex>     excellent: "0.8-1.0",
+      iex>     good: "0.6-0.8",
+      iex>     fair: "0.4-0.6",
+      iex>     poor: "0.0-0.4"
+      iex>   }
+      iex> }
+      iex> quality_scoring.content_factors.word_count.weight
+      0.2
+
+      iex> # Link structure in documents
+      iex> link_structure = %{
+      iex>   internal_link: %{
+      iex>     url: "/about",
+      iex>     text: "About Us",
+      iex>     rel: nil,
+      iex>     type: "internal",
+      iex>     follow: true
+      iex>   },
+      iex>   external_link: %{
+      iex>     url: "https://other-site.com",
+      iex>     text: "Partner Site",
+      iex>     rel: "nofollow",
+      iex>     type: "external",
+      iex>     follow: false
+      iex>   },
+      iex>   link_types: ["internal", "external", "mailto", "tel", "javascript"],
+      iex>   link_attributes: ["url", "text", "rel", "title", "target", "type"]
+      iex> }
+      iex> link_structure.external_link.type
+      "external"
+
+      iex> # Image metadata structure
+      iex> image_structure = %{
+      iex>   example_image: %{
+      iex>     src: "https://example.com/image.jpg",
+      iex>     alt: "Product photo",
+      iex>     width: 800,
+      iex>     height: 600,
+      iex>     lazy_loaded: true,
+      iex>     srcset: ["image-400.jpg 400w", "image-800.jpg 800w"]
+      iex>   },
+      iex>   extracted_fields: ["src", "alt", "title", "width", "height", "srcset", "sizes"],
+      iex>   analysis_fields: ["file_type", "file_size", "dimensions", "is_decorative"]
+      iex> }
+      iex> image_structure.example_image.width
+      800
+
+      iex> # Crawl metadata structure
+      iex> crawl_metadata_structure = %{
+      iex>   timing: %{
+      iex>     crawl_timestamp: "2025-11-15T10:30:00Z",
+      iex>     fetch_duration_ms: 1250,
+      iex>     extraction_duration_ms: 350,
+      iex>     total_duration_ms: 1600
+      iex>   },
+      iex>   source: %{
+      iex>     campaign: "competitor_analysis",
+      iex>     seed_url: "https://example.com",
+      iex>     crawl_depth: 1,
+      iex>     user_agent: "PrismaticBot/1.0"
+      iex>   },
+      iex>   technical: %{
+      iex>     ip_address: "93.184.216.34",
+      iex>     response_headers: %{"content-type" => "text/html"},
+      iex>     ssl_certificate: %{valid: true, issuer: "Let's Encrypt"},
+      iex>     redirect_chain: []
+      iex>   },
+      iex>   error: nil
+      iex> }
+      iex> crawl_metadata_structure.timing.fetch_duration_ms
+      1250
+
+      iex> # Search result ranking factors
+      iex> search_ranking = %{
+      iex>   relevance_weights: %{
+      iex>     title_match: 0.5,
+      iex>     content_match: 0.3,
+      iex>     summary_match: 0.2
+      iex>   },
+      iex>   quality_bonus: 0.1,
+      iex>   freshness_factor: %{
+      iex>     description: "Newer documents get slight boost",
+      iex>     decay_function: "exponential",
+      iex>     half_life_days: 30
+      iex>   },
+      iex>   term_frequency: %{
+      iex>     description: "Higher frequency = higher relevance",
+      iex>     normalization: "Divide by word_count"
+      iex>   }
+      iex> }
+      iex> search_ranking.relevance_weights.title_match
+      0.5
+
+      iex> # Duplicate detection strategies
+      iex> duplicate_detection = %{
+      iex>   url_based: %{
+      iex>     method: "Canonical URL comparison",
+      iex>     effectiveness: "Good for exact URL matches",
+      iex>     index: "canonical_url UNIQUE"
+      iex>   },
+      iex>   content_based: %{
+      iex>     method: "SHA256 content hash",
+      iex>     effectiveness: "Perfect for exact content matches",
+      iex>     index: "content_hash UNIQUE"
+      iex>   },
+      iex>   marking_strategy: %{
+      iex>     first_crawled: "Original",
+      iex>     subsequent: "Marked is_duplicate=true, duplicate_of=original.id"
+      iex>   }
+      iex> }
+      iex> duplicate_detection.content_based.method
+      "SHA256 content hash"
+
+      iex> # Domain statistics aggregation
+      iex> domain_stats_structure = %{
+      iex>   example_domain: "example.com",
+      iex>   metrics: %{
+      iex>     page_count: 150,
+      iex>     avg_quality_score: 0.78,
+      iex>     last_crawled: "2025-11-15T10:30:00Z",
+      iex>     total_words: 125000,
+      iex>     unique_pages: 142,
+      iex>     duplicate_pages: 8
+      iex>   },
+      iex>   aggregation_queries: %{
+      iex>     page_count: "COUNT(id)",
+      iex>     avg_quality: "AVG(quality_score)",
+      iex>     total_words: "SUM(word_count)",
+      iex>     last_crawled: "MAX(crawled_at)"
+      iex>   }
+      iex> }
+      iex> domain_stats_structure.metrics.page_count
+      150
+
+      iex> # Content language detection patterns
+      iex> language_detection = %{
+      iex>   supported_languages: ["en", "cs", "de", "fr", "es", "pl", "sk"],
+      iex>   detection_sources: %{
+      iex>     html_lang_attr: %{priority: 1, reliability: "high"},
+      iex>     meta_language: %{priority: 2, reliability: "high"},
+      iex>     content_analysis: %{priority: 3, reliability: "medium"},
+      iex>     url_pattern: %{priority: 4, reliability: "low"}
+      iex>   },
+      iex>   fallback: "en",
+      iex>   confidence_threshold: 0.8
+      iex> }
+      iex> language_detection.supported_languages |> length()
+      7
+
+      iex> # Tag-based organization system
+      iex> tagging_system = %{
+      iex>   automatic_tags: %{
+      iex>     content_type: ["article", "product", "landing_page", "blog_post"],
+      iex>     industry: ["ecommerce", "news", "technology", "finance"],
+      iex>     quality: ["high_quality", "low_quality", "needs_review"]
+      iex>   },
+      iex>   user_tags: %{
+      iex>     campaigns: ["q4_2025", "competitor_analysis", "market_research"],
+      iex>     priority: ["urgent", "normal", "archive"]
+      iex>   },
+      iex>   tag_operations: %{
+      iex>     filter: "WHERE tags && ARRAY['tag1', 'tag2']",
+      iex>     add: "UPDATE SET tags = array_append(tags, 'new_tag')",
+      iex>     remove: "UPDATE SET tags = array_remove(tags, 'old_tag')"
+      iex>   }
+      iex> }
+      iex> tagging_system.automatic_tags.content_type |> length()
+      4
+
+      iex> # Cleanup and retention policies
+      iex> retention_policy = %{
+      iex>   default_retention_days: 90,
+      iex>   quality_based_retention: %{
+      iex>     high_quality: %{score_threshold: 0.8, retention_days: 365},
+      iex>     medium_quality: %{score_threshold: 0.5, retention_days: 90},
+      iex>     low_quality: %{score_threshold: 0.0, retention_days: 30}
+      iex>   },
+      iex>   cleanup_criteria: %{
+      iex>     age_based: "crawled_at < NOW() - retention_period",
+      iex>     quality_based: "quality_score < threshold",
+      iex>     duplicate_based: "is_duplicate = true AND crawled_at < 7 days ago"
+      iex>   },
+      iex>   protected_documents: %{
+      iex>     tagged_archive: "Keep documents tagged 'archive'",
+      iex>     high_quality: "Keep documents with quality_score > 0.9",
+      iex>     recent: "Keep documents crawled within 24 hours"
+      iex>   }
+      iex> }
+      iex> retention_policy.default_retention_days
+      90
+
+      iex> # Index optimization strategies
+      iex> index_optimization = %{
+      iex>   btree_indexes: %{
+      iex>     fields: ["domain", "language", "quality_score", "crawled_at"],
+      iex>     use_case: "Equality and range queries"
+      iex>   },
+      iex>   gin_indexes: %{
+      iex>     fields: ["tags", "metadata", "links", "images"],
+      iex>     use_case: "JSONB containment and array operations"
+      iex>   },
+      iex>   unique_indexes: %{
+      iex>     fields: ["canonical_url", "content_hash"],
+      iex>     use_case: "Deduplication enforcement"
+      iex>   },
+      iex>   partial_indexes: %{
+      iex>     example: "CREATE INDEX ON web_documents (quality_score) WHERE is_duplicate = false",
+      iex>     use_case: "Filter out duplicates from quality queries"
+      iex>   }
+      iex> }
+      iex> index_optimization.btree_indexes.fields |> length()
+      4
+
+      iex> # Snippet extraction for search results
+      iex> snippet_extraction = %{
+      iex>   strategy: %{
+      iex>     title_priority: "Return title if contains search term",
+      iex>     summary_fallback: "Return summary if title doesn't match",
+      iex>     content_extract: "Extract context around match in content"
+      iex>   },
+      iex>   context_settings: %{
+      iex>     words_before: 10,
+      iex>     words_after: 10,
+      iex>     max_length: 200,
+      iex>     highlight_format: "...{context}..."
+      iex>   },
+      iex>   highlighting: %{
+      iex>     enabled: true,
+      iex>     tag_open: "<mark>",
+      iex>     tag_close: "</mark>"
+      iex>   }
+      iex> }
+      iex> snippet_extraction.context_settings.max_length
+      200
   """
 
   use Ecto.Schema

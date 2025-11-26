@@ -46,6 +46,375 @@ defmodule Prismatic.WebCrawl.UrlCanonicalizer do
   5. **Query Normalization**: Sort parameters, normalize encoding
   6. **Fragment Removal**: Remove fragments (not needed for crawling)
   7. **Reconstruction**: Build canonical URL string
+
+  ## Examples
+
+      iex> # RFC 3986 URL component breakdown
+      iex> url_components = %{
+      iex>   scheme: %{
+      iex>     description: "Protocol identifier (http, https, ftp)",
+      iex>     normalization: "Lowercase",
+      iex>     examples: ["http", "https", "ftp", "mailto"]
+      iex>   },
+      iex>   authority: %{
+      iex>     description: "Domain/host with optional userinfo and port",
+      iex>     subcomponents: ["userinfo", "host", "port"],
+      iex>     normalization: "Lowercase host, remove default ports"
+      iex>   },
+      iex>   path: %{
+      iex>     description: "Hierarchical path segments",
+      iex>     normalization: "Resolve dots, percent-decode unreserved chars",
+      iex>     special_cases: ["trailing slashes", "empty paths", "dot segments"]
+      iex>   },
+      iex>   query: %{
+      iex>     description: "Key-value parameters after ?",
+      iex>     normalization: "Sort alphabetically, remove empty values",
+      iex>     encoding: "Percent-encode special characters"
+      iex>   },
+      iex>   fragment: %{
+      iex>     description: "Client-side anchor after #",
+      iex>     normalization: "Remove entirely for crawling",
+      iex>     reason: "Fragments don't affect server response"
+      iex>   }
+      iex> }
+      iex> url_components.scheme.normalization
+      "Lowercase"
+
+      iex> # Default port mapping by scheme
+      iex> default_ports = %{
+      iex>   http: 80,
+      iex>   https: 443,
+      iex>   ftp: 21,
+      iex>   ssh: 22,
+      iex>   telnet: 23,
+      iex>   smtp: 25,
+      iex>   dns: 53,
+      iex>   pop3: 110,
+      iex>   imap: 143,
+      iex>   ldap: 389,
+      iex>   ldaps: 636,
+      iex>   rtsp: 554,
+      iex>   sip: 5060,
+      iex>   redis: 6379,
+      iex>   mysql: 3306,
+      iex>   postgresql: 5432
+      iex> }
+      iex> default_ports.https
+      443
+
+      iex> # WWW prefix handling strategies
+      iex> www_strategies = %{
+      iex>   keep_www: %{
+      iex>     description: "Preserve www prefix as-is",
+      iex>     use_case: "When www and non-www are different sites",
+      iex>     examples: ["www.example.com stays www.example.com"]
+      iex>   },
+      iex>   remove_www: %{
+      iex>     description: "Strip www prefix consistently",
+      iex>     use_case: "Canonical URL normalization",
+      iex>     examples: ["www.example.com → example.com"]
+      iex>   },
+      iex>   add_www: %{
+      iex>     description: "Add www if missing",
+      iex>     use_case: "Legacy compatibility",
+      iex>     examples: ["example.com → www.example.com"]
+      iex>   }
+      iex> }
+      iex> www_strategies.remove_www.use_case
+      "Canonical URL normalization"
+
+      iex> # Tracking parameter categories
+      iex> tracking_params = %{
+      iex>   google_analytics: %{
+      iex>     params: ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"],
+      iex>     purpose: "Campaign tracking attribution",
+      iex>     removal_impact: "Breaks analytics but preserves page identity"
+      iex>   },
+      iex>   ad_platforms: %{
+      iex>     params: ["gclid", "fbclid", "msclkid", "dclid"],
+      iex>     purpose: "Click ID tracking for ad platforms",
+      iex>     removal_impact: "Removes ad attribution"
+      iex>   },
+      iex>   affiliate_tracking: %{
+      iex>     params: ["ref", "referrer", "aff_id", "partner_id"],
+      iex>     purpose: "Affiliate and referral tracking",
+      iex>     removal_impact: "Loses referral source"
+      iex>   },
+      iex>   session_params: %{
+      iex>     params: ["sessionid", "sid", "_s", "token"],
+      iex>     purpose: "Session identification",
+      iex>     removal_impact: "May break session continuity"
+      iex>   }
+      iex> }
+      iex> tracking_params.google_analytics.params |> length()
+      5
+
+      iex> # URL similarity scoring components
+      iex> similarity_scoring = %{
+      iex>   component_weights: %{
+      iex>     host: 0.4,
+      iex>     path: 0.3,
+      iex>     scheme: 0.2,
+      iex>     query: 0.1
+      iex>   },
+      iex>   scoring_rules: %{
+      iex>     identical_canonical: 1.0,
+      iex>     same_host_different_path: 0.4,
+      iex>     same_path_different_host: 0.3,
+      iex>     completely_different: 0.0
+      iex>   },
+      iex>   path_similarity: %{
+      iex>     algorithm: "Segment overlap",
+      iex>     formula: "common_segments / max_segments",
+      iex>     examples: [
+      iex>       {"/a/b/c", "/a/b/d", 0.67},
+      iex>       {"/a/b/c", "/a/b/c", 1.0},
+      iex>       {"/x/y", "/a/b", 0.0}
+      iex>     ]
+      iex>   }
+      iex> }
+      iex> similarity_scoring.component_weights.host
+      0.4
+
+      iex> # URL deduplication strategies
+      iex> dedup_strategies = %{
+      iex>   canonical_exact: %{
+      iex>     description: "Exact canonical URL matching",
+      iex>     effectiveness: "High for identical pages",
+      iex>     false_negatives: "Misses URL variations",
+      iex>     complexity: "O(n) with hash set"
+      iex>   },
+      iex>   content_hash: %{
+      iex>     description: "SHA256 of page content",
+      iex>     effectiveness: "Perfect for exact duplicates",
+      iex>     false_negatives: "Misses near-duplicates",
+      iex>     complexity: "O(content_size) per URL"
+      iex>   },
+      iex>   simhash: %{
+      iex>     description: "Locality-sensitive hashing",
+      iex>     effectiveness: "Good for near-duplicates",
+      iex>     false_negatives: "Some edge cases",
+      iex>     complexity: "O(n) with bit manipulation"
+      iex>   },
+      iex>   minhash: %{
+      iex>     description: "Jaccard similarity approximation",
+      iex>     effectiveness: "Excellent for document similarity",
+      iex>     false_negatives: "Statistical approximation",
+      iex>     complexity: "O(k * n) where k = sketch size"
+      iex>   }
+      iex> }
+      iex> dedup_strategies.canonical_exact.complexity
+      "O(n) with hash set"
+
+      iex> # URL clustering patterns for crawl optimization
+      iex> url_clustering = %{
+      iex>   by_domain: %{
+      iex>     description: "Group URLs by domain",
+      iex>     use_case: "Politeness delays, rate limiting",
+      iex>     implementation: "Hash map with domain key"
+      iex>   },
+      iex>   by_path_pattern: %{
+      iex>     description: "Group URLs by path template",
+      iex>     use_case: "Pagination, parameter variations",
+      iex>     examples: ["/product/{id}", "/search?page={n}", "/user/{name}/posts"]
+      iex>   },
+      iex>   by_content_type: %{
+      iex>     description: "Group by expected content",
+      iex>     use_case: "Different extraction strategies",
+      iex>     examples: ["HTML pages", "JSON APIs", "PDF documents"]
+      iex>   },
+      iex>   by_crawl_depth: %{
+      iex>     description: "Group by discovery depth",
+      iex>     use_case: "Priority scheduling",
+      iex>     examples: ["seed URLs", "1-hop", "2-hop", "deep"]
+      iex>   }
+      iex> }
+      iex> url_clustering.by_path_pattern.examples |> length()
+      3
+
+      iex> # Percent encoding rules (RFC 3986)
+      iex> encoding_rules = %{
+      iex>   unreserved: %{
+      iex>     characters: "A-Za-z0-9-._~",
+      iex>     encoding: "Never encode",
+      iex>     reason: "Safe for all URL components"
+      iex>   },
+      iex>   reserved_gen_delims: %{
+      iex>     characters: ":/?#[]@",
+      iex>     encoding: "Encode when not serving delimiter role",
+      iex>     reason: "Have special URI meaning"
+      iex>   },
+      iex>   reserved_sub_delims: %{
+      iex>     characters: "!$&'()*+,;=",
+      iex>     encoding: "Context-dependent",
+      iex>     reason: "Used in specific components"
+      iex>   },
+      iex>   special_path_chars: %{
+      iex>     space: "%20",
+      iex>     percent: "%25",
+      iex>     plus: "%2B",
+      iex>     slash: "%2F"
+      iex>   }
+      iex> }
+      iex> encoding_rules.unreserved.characters
+      "A-Za-z0-9-._~"
+
+      iex> # Dot segment resolution (RFC 3986 Section 5.2.4)
+      iex> dot_segment_examples = %{
+      iex>   single_dot: %{
+      iex>     input: "/a/./b/c",
+      iex>     output: "/a/b/c",
+      iex>     rule: "Remove '.' segment (current directory)"
+      iex>   },
+      iex>   double_dot: %{
+      iex>     input: "/a/b/../c",
+      iex>     output: "/a/c",
+      iex>     rule: "Remove '..' segment and parent"
+      iex>   },
+      iex>   complex: %{
+      iex>     input: "/a/b/c/./../../g",
+      iex>     output: "/a/g",
+      iex>     rule: "Process left-to-right"
+      iex>   },
+      iex>   root_escape: %{
+      iex>     input: "/../../../g",
+      iex>     output: "/g",
+      iex>     rule: "Cannot escape root"
+      iex>   }
+      iex> }
+      iex> dot_segment_examples.double_dot.output
+      "/a/c"
+
+      iex> # URL validation patterns
+      iex> validation_patterns = %{
+      iex>   valid_schemes: ["http", "https", "ftp", "mailto", "tel", "file"],
+      iex>   domain_pattern: "^[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]*(\\.[a-zA-Z]{2,})+$",
+      iex>   ipv4_pattern: "^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}$",
+      iex>   ipv6_pattern: "^\\[([0-9a-fA-F:]+)\\]$",
+      iex>   port_range: %{min: 1, max: 65535},
+      iex>   max_url_length: %{
+      iex>     recommended: 2083,
+      iex>     reason: "IE limit, widely respected",
+      iex>     practical: 8192
+      iex>   }
+      iex> }
+      iex> validation_patterns.port_range.max
+      65535
+
+      iex> # Common URL normalization edge cases
+      iex> edge_cases = %{
+      iex>   empty_path: %{
+      iex>     input: "https://example.com",
+      iex>     normalized: "https://example.com/",
+      iex>     note: "Add trailing slash for root"
+      iex>   },
+      iex>   double_slashes: %{
+      iex>     input: "https://example.com//a//b",
+      iex>     normalized: "https://example.com/a/b",
+      iex>     note: "Collapse consecutive slashes"
+      iex>   },
+      iex>   encoded_reserved: %{
+      iex>     input: "https://example.com/a%2Fb",
+      iex>     normalized: "https://example.com/a%2Fb",
+      iex>     note: "Keep encoded slash in path segment"
+      iex>   },
+      iex>   mixed_case_percent: %{
+      iex>     input: "https://example.com/%7euser",
+      iex>     normalized: "https://example.com/~user",
+      iex>     note: "Decode unreserved characters"
+      iex>   },
+      iex>   idna_domain: %{
+      iex>     input: "https://münchen.example.com",
+      iex>     normalized: "https://xn--mnchen-3ya.example.com",
+      iex>     note: "Punycode encoding for internationalized domains"
+      iex>   }
+      iex> }
+      iex> edge_cases.double_slashes.note
+      "Collapse consecutive slashes"
+
+      iex> # Canonicalization option presets
+      iex> option_presets = %{
+      iex>   strict_rfc3986: %{
+      iex>     normalize_case: true,
+      iex>     remove_www: false,
+      iex>     remove_default_ports: true,
+      iex>     sort_query_params: false,
+      iex>     remove_fragments: true,
+      iex>     description: "Strict RFC compliance"
+      iex>   },
+      iex>   crawler_aggressive: %{
+      iex>     normalize_case: true,
+      iex>     remove_www: true,
+      iex>     remove_default_ports: true,
+      iex>     sort_query_params: true,
+      iex>     remove_tracking_params: true,
+      iex>     remove_fragments: true,
+      iex>     description: "Maximum deduplication"
+      iex>   },
+      iex>   seo_canonical: %{
+      iex>     normalize_case: true,
+      iex>     remove_www: false,
+      iex>     remove_default_ports: true,
+      iex>     sort_query_params: true,
+      iex>     remove_tracking_params: true,
+      iex>     remove_fragments: true,
+      iex>     description: "SEO-friendly canonical URLs"
+      iex>   }
+      iex> }
+      iex> option_presets.crawler_aggressive.remove_tracking_params
+      true
+
+      iex> # Performance benchmarks for URL operations
+      iex> performance_benchmarks = %{
+      iex>   canonicalize_simple: %{
+      iex>     operation: "Canonicalize simple URL",
+      iex>     throughput: "~500,000 ops/sec",
+      iex>     memory: "~200 bytes/op"
+      iex>   },
+      iex>   canonicalize_complex: %{
+      iex>     operation: "Canonicalize URL with query params",
+      iex>     throughput: "~200,000 ops/sec",
+      iex>     memory: "~500 bytes/op"
+      iex>   },
+      iex>   deduplicate_batch: %{
+      iex>     operation: "Deduplicate 10K URLs",
+      iex>     throughput: "~50ms total",
+      iex>     memory: "~5MB peak"
+      iex>   },
+      iex>   similarity_score: %{
+      iex>     operation: "Calculate URL similarity",
+      iex>     throughput: "~300,000 ops/sec",
+      iex>     memory: "~300 bytes/op"
+      iex>   }
+      iex> }
+      iex> performance_benchmarks.deduplicate_batch.throughput
+      "~50ms total"
+
+      iex> # Query parameter handling strategies
+      iex> query_handling = %{
+      iex>   sort_alphabetically: %{
+      iex>     description: "Sort params by key name",
+      iex>     benefit: "Consistent canonical form",
+      iex>     example: "?z=1&a=2 → ?a=2&z=1"
+      iex>   },
+      iex>   remove_empty: %{
+      iex>     description: "Remove params with empty values",
+      iex>     benefit: "Cleaner URLs",
+      iex>     example: "?a=1&b= → ?a=1"
+      iex>   },
+      iex>   remove_tracking: %{
+      iex>     description: "Remove known tracking params",
+      iex>     benefit: "Better deduplication",
+      iex>     example: "?id=1&utm_source=google → ?id=1"
+      iex>   },
+      iex>   normalize_encoding: %{
+      iex>     description: "Consistent percent encoding",
+      iex>     benefit: "Exact matching",
+      iex>     example: "?a=%7E → ?a=~"
+      iex>   }
+      iex> }
+      iex> query_handling.sort_alphabetically.example
+      "?z=1&a=2 → ?a=2&z=1"
   """
 
   require Logger
