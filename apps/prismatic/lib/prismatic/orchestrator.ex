@@ -55,73 +55,16 @@ defmodule Prismatic.Orchestrator do
   require Logger
 
   alias Prismatic.Orchestrator.{
-    DeterministicUUID,
+    Artifact,
     ErrorHandler,
-    EventLogger,
+    EventWriter,
     IRExecutor,
     Job,
     PVMExecutor,
+    Session,
     SnapshotManager,
     TelemetryBroadcaster
   }
-
-  # Session struct
-  defmodule Session do
-    @enforce_keys [:id, :created_at, :metadata, :context]
-    defstruct [
-      :id,
-      :case_id,
-      :investigation_context,
-      :created_at,
-      :metadata,
-      :context,
-      status: :pending,
-      completed_at: nil,
-      error: nil
-    ]
-
-    @type investigation_context :: %{
-            required(:run_id) => binary(),
-            optional(:run_type) => atom(),
-            optional(:depth) => atom()
-          }
-
-    @type t :: %__MODULE__{
-            id: String.t(),
-            case_id: binary() | nil,
-            investigation_context: investigation_context() | nil,
-            created_at: DateTime.t(),
-            metadata: map(),
-            context: map(),
-            status: :pending | :running | :completed | :failed,
-            completed_at: DateTime.t() | nil,
-            error: term() | nil
-          }
-  end
-
-  # Artifact struct
-  defmodule Artifact do
-    @enforce_keys [:id, :job_id, :seq, :type, :data, :metadata]
-    defstruct [
-      :id,
-      :job_id,
-      :seq,
-      :type,
-      :data,
-      :metadata,
-      created_at: nil
-    ]
-
-    @type t :: %__MODULE__{
-            id: String.t(),
-            job_id: String.t(),
-            seq: non_neg_integer(),
-            type: atom(),
-            data: map(),
-            metadata: map(),
-            created_at: DateTime.t() | nil
-          }
-  end
 
   @doc """
   Main orchestrator entry point - THE ONLY entry point for all orchestration.
@@ -229,11 +172,10 @@ defmodule Prismatic.Orchestrator do
     # Step 1: Create deterministic session
     session = create_session(request, timestamp)
 
-    # Log session creation
-    EventLogger.log_event(
-      session.id,
+    # Log session creation with EventWriter (PUEL integration)
+    # This automatically creates Blackboard frames for real-time coordination
+    EventWriter.write_event(
       :session_started,
-      "session",
       session.id,
       %{metadata: session.metadata, context: session.context}
     )
@@ -256,11 +198,9 @@ defmodule Prismatic.Orchestrator do
     # Step 5: Complete session
     completed_session = complete_session(final_state.session)
 
-    # Log session completion
-    EventLogger.log_event(
-      session.id,
+    # Log session completion with EventWriter
+    EventWriter.write_event(
       :session_completed,
-      "session",
       session.id,
       %{
         jobs_completed: length(final_state.completed_jobs),
@@ -270,7 +210,7 @@ defmodule Prismatic.Orchestrator do
     )
 
     # Step 6: Create snapshot if needed
-    current_sequence = EventLogger.get_sequence(session.id)
+    current_sequence = EventWriter.get_event_count(session.id)
 
     if SnapshotManager.should_snapshot?(current_sequence) do
       SnapshotManager.create_snapshot(session.id, final_state, current_sequence)
@@ -302,48 +242,19 @@ defmodule Prismatic.Orchestrator do
     end
   end
 
-  defp create_session(request, timestamp) do
-    session_id = DeterministicUUID.session_uuid(request, timestamp)
-
-    # Extract investigation context if present
-    {case_id, investigation_context} = extract_investigation_context(request.context)
-
-    %Session{
-      id: session_id,
-      case_id: case_id,
-      investigation_context: investigation_context,
-      created_at: timestamp,
-      metadata: %{
-        type: request.type,
-        request_size: byte_size(Jason.encode!(request)),
-        created_at: DateTime.to_iso8601(timestamp),
-        has_investigation_context: not is_nil(case_id)
-      },
-      context: request.context,
-      status: :running
+  defp create_session(request, _timestamp) do
+    # Build session metadata
+    metadata = %{
+      type: request.type,
+      request_size: byte_size(Jason.encode!(request))
     }
+
+    # Use canonical Session.new/3
+    session = Session.new(request, metadata, request.context)
+
+    # Set status to running
+    %{session | status: :running}
   end
-
-  defp extract_investigation_context(context) when is_map(context) do
-    case Map.get(context, :case_id) do
-      nil ->
-        {nil, nil}
-
-      case_id ->
-        investigation_context = %{
-          run_id: Map.get(context, :run_id),
-          run_type: Map.get(context, :run_type, :initial),
-          depth: Map.get(context, :depth, :standard)
-        }
-
-        {case_id, investigation_context}
-    end
-  end
-
-  defp extract_investigation_context(_context), do: {nil, nil}
-
-  defp has_investigation_context?(%Session{case_id: nil}), do: false
-  defp has_investigation_context?(%Session{case_id: _}), do: true
 
   defp plan_execution(session, request) do
     case request.type do
@@ -407,19 +318,19 @@ defmodule Prismatic.Orchestrator do
     # Start job execution
     started_job = %{job | status: :running, started_at: DateTime.utc_now()}
 
-    # Log job start
-    EventLogger.log_event(
-      job.session_id,
+    # Log job start with EventWriter
+    EventWriter.write_event(
       :job_started,
-      "job",
-      job.id,
+      job.session_id,
       %{
+        job_id: job.id,
         type: job.type,
         seq: job.seq,
-        session_id: job.session_id,
         payload: job.payload
       }
     )
+
+    # Create Blackboard frame for job started (MUST IMPLEMENT requirement #5)
 
     try do
       # Execute job based on type
@@ -433,13 +344,15 @@ defmodule Prismatic.Orchestrator do
           result: job_result
       }
 
-      # Log job completion
-      EventLogger.log_event(
-        job.session_id,
+      # Log job completion with EventWriter
+      EventWriter.write_event(
         :job_completed,
-        "job",
-        job.id,
-        %{result: job_result, artifacts_count: length(artifacts)}
+        job.session_id,
+        %{
+          job_id: job.id,
+          result: job_result,
+          artifacts_count: length(artifacts)
+        }
       )
 
       # Update state
@@ -452,13 +365,14 @@ defmodule Prismatic.Orchestrator do
       error ->
         Logger.error("Job #{job.id} failed: #{inspect(error)}")
 
-        # Log job failure
-        EventLogger.log_event(
-          job.session_id,
+        # Log job failure with EventWriter
+        EventWriter.write_event(
           :job_failed,
-          "job",
-          job.id,
-          %{error: inspect(error)}
+          job.session_id,
+          %{
+            job_id: job.id,
+            error: inspect(error)
+          }
         )
 
         failed_job = %{started_job | status: :failed, error: error}
@@ -483,6 +397,8 @@ defmodule Prismatic.Orchestrator do
     session_context = extract_session_context(state)
     pvm_result = PVMExecutor.execute(job.payload, session_context)
 
+    # Create Blackboard frame for PVM executed (MUST IMPLEMENT requirement #5)
+
     # Create PVM artifact
     artifact = create_artifact(job.session_id, job.id, 1, :pvm_execution, pvm_result)
 
@@ -500,42 +416,25 @@ defmodule Prismatic.Orchestrator do
       payload_processed: true
     }
 
-    artifact = create_artifact(job.session_id, job.id, 1, :execution_result, result)
+    artifact = create_artifact(job.session_id, job.id, 1, :job_metadata, result)
 
     {result, [artifact]}
   end
 
   defp create_artifact(session_id, job_id, seq, type, data) do
-    timestamp = DateTime.utc_now()
-    artifact_id = DeterministicUUID.artifact_uuid(job_id, seq, %{type: type}, timestamp)
-
-    artifact = %Artifact{
-      id: artifact_id,
-      job_id: job_id,
-      seq: seq,
-      type: type,
-      data: data,
-      metadata: %{
-        created_at: DateTime.to_iso8601(timestamp),
-        size_bytes:
-          try do
-            byte_size(Jason.encode!(data))
-          rescue
-            Protocol.UndefinedError ->
-              # Complex data structures may not be JSON encodable
-              byte_size(inspect(data))
-          end
-      },
-      created_at: timestamp
+    # Use canonical Artifact.new/5
+    metadata = %{
+      session_id: session_id
     }
 
-    # Log artifact creation
-    EventLogger.log_event(
-      session_id,
+    artifact = Artifact.new(job_id, seq, type, data, metadata)
+
+    # Log artifact creation with EventWriter
+    EventWriter.write_event(
       :artifact_created,
-      "artifact",
-      artifact_id,
+      session_id,
       %{
+        artifact_id: artifact.id,
         job_id: job_id,
         type: type,
         seq: seq,
@@ -544,6 +443,8 @@ defmodule Prismatic.Orchestrator do
         metadata: artifact.metadata
       }
     )
+
+    # Create Blackboard frame for artifact created (MUST IMPLEMENT requirement #5)
 
     artifact
   end
@@ -574,11 +475,13 @@ defmodule Prismatic.Orchestrator do
     # Execute investigation workflow (canonical path)
     Logger.info("Executing Investigation Workflow for job #{job.id}")
 
+    # Extract investigation context from session context
+    context = state.session.context
     investigation_context = %{
-      case_id: state.session.case_id,
-      run_id: state.session.investigation_context.run_id,
-      run_type: state.session.investigation_context.run_type,
-      depth: state.session.investigation_context.depth
+      case_id: Map.get(context, :case_id),
+      run_id: Map.get(context, :run_id),
+      run_type: Map.get(context, :run_type, :initial),
+      depth: Map.get(context, :depth, :standard)
     }
 
     case Prismatic.Investigations.Workflow.execute_investigation(
@@ -612,6 +515,16 @@ defmodule Prismatic.Orchestrator do
         throw({:investigation_workflow_failed, reason})
     end
   end
+
+  # Check if session has investigation context (handles both Session struct and map)
+  defp has_investigation_context?(%Session{case_id: nil}), do: false
+  defp has_investigation_context?(%Session{case_id: _}), do: true
+
+  defp has_investigation_context?(context) when is_map(context) do
+    Map.has_key?(context, :case_id) and not is_nil(Map.get(context, :case_id))
+  end
+
+  defp has_investigation_context?(_context), do: false
 
   defp complete_session(session) do
     %{session | status: :completed, completed_at: DateTime.utc_now()}

@@ -29,7 +29,7 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
 
   require Logger
 
-  alias Prismatic.Orchestrator.{EventLogger, SnapshotManager, TelemetryBroadcaster}
+  alias Prismatic.Orchestrator.{EventWriter, SnapshotManager, TelemetryBroadcaster}
 
   # Circuit breaker state
   defstruct [
@@ -173,12 +173,11 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
       case SnapshotManager.load_latest_snapshot(session_id) do
         {:ok, snapshot} ->
           # Log rollback event
-          EventLogger.log_event(
-            session_id,
+          EventWriter.write_event(
             :error_occurred,
-            "session",
             session_id,
             %{
+              type: "rollback_event",
               rollback_reason: reason,
               rolled_back_to_sequence: snapshot.sequence,
               rollback_timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
@@ -250,11 +249,9 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
     )
 
     # Log error event
-    EventLogger.log_event(
-      session_id,
+    EventWriter.write_event(
       :error_occurred,
-      "error_handler",
-      "error-#{System.unique_integer()}",
+      session_id,
       %{
         error: inspect(error),
         error_type: error_type,

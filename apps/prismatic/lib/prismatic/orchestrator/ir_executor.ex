@@ -27,7 +27,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
 
   require Logger
 
-  alias Prismatic.Orchestrator.EventLogger
+  alias Prismatic.Orchestrator.{BlackboardCoordinator, EventWriter}
 
   @doc """
   Execute IR Engine with payload and context.
@@ -78,11 +78,9 @@ defmodule Prismatic.Orchestrator.IRExecutor do
     Logger.info("IRExecutor: Starting IR execution for session #{session_id}")
 
     # Log IR execution start
-    EventLogger.log_event(
-      session_id,
+    EventWriter.write_event(
       :ir_executed,
-      "ir_execution",
-      "ir-#{System.unique_integer()}",
+      session_id,
       %{
         payload: ir_payload,
         context: context,
@@ -118,6 +116,18 @@ defmodule Prismatic.Orchestrator.IRExecutor do
 
           Logger.info("IRExecutor: IR execution completed in #{execution_time_ms}ms")
 
+          # Create Blackboard frame for IR executed (MUST IMPLEMENT requirement #5)
+          BlackboardCoordinator.create_frame(
+            :ir_executed,
+            session_id,
+            %{
+              execution_time_ms: execution_time_ms,
+              result_summary: inspect(processed_result, limit: 200),
+              payload: ir_payload,
+              context: context
+            }
+          )
+
           {:ok, processed_result}
 
         {:error, reason} ->
@@ -129,11 +139,9 @@ defmodule Prismatic.Orchestrator.IRExecutor do
         Logger.error("IRExecutor: IR execution failed: #{inspect(error)}")
 
         # Log IR execution failure
-        EventLogger.log_event(
-          session_id,
+        EventWriter.write_event(
           :error_occurred,
-          "ir_execution",
-          "ir-#{System.unique_integer()}",
+          session_id,
           %{error: inspect(error), payload: ir_payload}
         )
 
@@ -244,12 +252,14 @@ defmodule Prismatic.Orchestrator.IRExecutor do
         # Try to convert to JSON and back to ensure it's encodable
         Jason.encode!(ir_result) |> Jason.decode!()
       rescue
-        Protocol.UndefinedError ->
+        # Catch all JSON encoding errors (Protocol.UndefinedError, Jason.EncodeError, etc.)
+        _error ->
           # If Jason encoding fails, convert to a simpler representation
           # This handles cases where IR result contains non-encodable data (like tuples)
           %{
             summary: inspect(ir_result, limit: 500, pretty: true),
-            serialization_note: "Original result contained non-JSON encodable data"
+            serialization_note: "Original result contained non-JSON encodable data",
+            original_type: "ir_result_with_tuples"
           }
       end
 

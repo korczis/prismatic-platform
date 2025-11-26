@@ -29,7 +29,7 @@ defmodule Prismatic.Orchestrator.IntegrationTest do
     {:module, IR.Engine} = Code.ensure_loaded(IR.Engine)
 
     # Start required GenServers for orchestrator
-    {:ok, _event_logger} = start_supervised(Prismatic.Orchestrator.EventLogger)
+    {:ok, _event_writer} = start_supervised(Prismatic.Orchestrator.EventWriter)
     {:ok, _snapshot_manager} = start_supervised(Prismatic.Orchestrator.SnapshotManager)
     {:ok, _session_manager} = start_supervised(Prismatic.Orchestrator.SessionManager)
 
