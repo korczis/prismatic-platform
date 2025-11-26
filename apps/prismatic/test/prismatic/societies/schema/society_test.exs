@@ -212,7 +212,11 @@ defmodule Prismatic.Societies.Schema.SocietyTest do
       assert changeset.valid?
       assert changeset.changes.status == :active
       assert changeset.changes.last_active_at
-      assert DateTime.diff(changeset.changes.last_active_at, DateTime.truncate(DateTime.utc_now(), :second)) < 1
+
+      assert DateTime.diff(
+               changeset.changes.last_active_at,
+               DateTime.truncate(DateTime.utc_now(), :second)
+             ) < 1
     end
   end
 

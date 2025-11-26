@@ -533,8 +533,18 @@ defmodule PrismaticWeb.OSINTIntelligenceLiveTest do
         %{name: "ISIR Database", queries: 1203, success_rate: 0.91}
       ],
       recent_discoveries: [
-        %{type: "company", name: "ABC Corp", discovered_at: DateTime.truncate(DateTime.utc_now(), :second), verified: true},
-        %{type: "person", name: "John Doe", discovered_at: DateTime.truncate(DateTime.utc_now(), :second), verified: false}
+        %{
+          type: "company",
+          name: "ABC Corp",
+          discovered_at: DateTime.truncate(DateTime.utc_now(), :second),
+          verified: true
+        },
+        %{
+          type: "person",
+          name: "John Doe",
+          discovered_at: DateTime.truncate(DateTime.utc_now(), :second),
+          verified: false
+        }
       ],
       system_health: %{status: :healthy, score: 98}
     }

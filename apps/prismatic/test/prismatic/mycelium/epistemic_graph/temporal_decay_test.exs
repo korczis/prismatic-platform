@@ -88,7 +88,8 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
 
     test "apply_decay/1 respects minimum confidence threshold", %{memory_store: store} do
       # Create very old node (100 days ago)
-      very_old_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -100 * 24, :hour)
+      very_old_time =
+        DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -100 * 24, :hour)
 
       {:ok, node} =
         Node.new(:observation, %{data: "very old"},
@@ -157,7 +158,8 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
 
       created_nodes =
         for {type, conf, hours_offset} <- nodes_data do
-          timestamp = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), hours_offset, :hour)
+          timestamp =
+            DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), hours_offset, :hour)
 
           {:ok, node} =
             Node.new(type, %{data: "test #{type}"},
@@ -420,7 +422,8 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
 
       # Create all nodes
       for {type, initial_conf, hours_offset, _expected_min} <- scenarios do
-        timestamp = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), hours_offset, :hour)
+        timestamp =
+          DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), hours_offset, :hour)
 
         {:ok, node} =
           Node.new(type, %{data: "scenario #{type}"},
