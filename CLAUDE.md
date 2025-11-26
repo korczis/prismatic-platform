@@ -1059,3 +1059,4 @@ Individual implementations may have their own licenses.
 *Maintained by Claude (Anthropic's AI) - Architectural vision for Prismatic Platform*
 *Last Updated: 2025-11-23*
 *Version: 3.0.0*
+- we want to speedup / streamline architecture - flow, gen stage, keep it in mind
