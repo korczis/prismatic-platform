@@ -193,9 +193,10 @@ defmodule Prismatic.Orchestrator.ArtifactTest do
     test "handles large data payloads" do
       # Create large dataset
       large_data = %{
-        items: Enum.map(1..1000, fn i ->
-          %{id: i, value: "item-#{i}", nested: %{data: "value-#{i}"}}
-        end)
+        items:
+          Enum.map(1..1000, fn i ->
+            %{id: i, value: "item-#{i}", nested: %{data: "value-#{i}"}}
+          end)
       }
 
       artifact = Artifact.new("job-123", 1, :ir_result, large_data, %{})

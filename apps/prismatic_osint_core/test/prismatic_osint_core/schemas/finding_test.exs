@@ -10,12 +10,13 @@ defmodule PrismaticOsintCore.Schemas.FindingTest do
 
   describe "new/1" do
     test "creates a valid finding with required fields" do
-      finding = Finding.new(
-        title: "Test Finding",
-        category: :identity,
-        risk_level: :low,
-        confidence: 0.85
-      )
+      finding =
+        Finding.new(
+          title: "Test Finding",
+          category: :identity,
+          risk_level: :low,
+          confidence: 0.85
+        )
 
       assert finding.title == "Test Finding"
       assert finding.category == :identity
@@ -27,23 +28,25 @@ defmodule PrismaticOsintCore.Schemas.FindingTest do
 
   describe "valid?/1" do
     test "returns true for valid finding" do
-      finding = Finding.new(
-        title: "Valid",
-        category: :legal,
-        risk_level: :medium,
-        confidence: 0.75
-      )
+      finding =
+        Finding.new(
+          title: "Valid",
+          category: :legal,
+          risk_level: :medium,
+          confidence: 0.75
+        )
 
       assert Finding.valid?(finding)
     end
 
     test "returns false for invalid confidence" do
-      finding = Finding.new(
-        title: "Invalid",
-        category: :legal,
-        risk_level: :low,
-        confidence: 1.5
-      )
+      finding =
+        Finding.new(
+          title: "Invalid",
+          category: :legal,
+          risk_level: :low,
+          confidence: 1.5
+        )
 
       refute Finding.valid?(finding)
     end

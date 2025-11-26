@@ -15,7 +15,9 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiterTest do
         on_exit(fn ->
           if Process.alive?(pid), do: GenServer.stop(pid)
         end)
+
         {:ok, pid: pid}
+
       {:error, {:already_started, pid}} ->
         {:ok, pid: pid}
     end

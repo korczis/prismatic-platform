@@ -451,6 +451,18 @@ config :prismatic_core, :rbac,
 config :prismatic_ir_pvm,
   ecto_repos: [PrismaticIrPvm.Repo]
 
+# Configure PrismaticIrPvmWeb Phoenix endpoint (ARCHER SUPREME FIX)
+config :prismatic_ir_pvm_web, PrismaticIrPvmWebWeb.Endpoint,
+  url: [host: "localhost"],
+  adapter: Bandit.PhoenixAdapter,
+  render_errors: [
+    formats: [html: PrismaticIrPvmWebWeb.ErrorHTML, json: PrismaticIrPvmWebWeb.ErrorJSON],
+    layout: false
+  ],
+  pubsub_server: Prismatic.PubSub,
+  live_view: [signing_salt: "emergency_ir_pvm_signing_salt"],
+  secret_key_base: "emergency_ir_pvm_secret_key_base_for_development_only_replace_in_production"
+
 # Configure Prismatic Self-Healing Kernel
 config :prismatic_kernel,
   # Operational mode: :auto, :assist, :drive
@@ -826,18 +838,6 @@ config :ueberauth, Ueberauth.Strategy.Microsoft.OAuth,
   # OPS Panel configuration
   client_id: System.get_env("MICROSOFT_CLIENT_ID"),
   client_secret: System.get_env("MICROSOFT_CLIENT_SECRET")
-
-# Configure PrismaticIrPvmWeb Phoenix endpoint (ARCHER SUPREME FIX)
-config :prismatic_ir_pvm_web, PrismaticIrPvmWebWeb.Endpoint,
-  url: [host: "localhost"],
-  adapter: Bandit.PhoenixAdapter,
-  render_errors: [
-    formats: [html: PrismaticIrPvmWebWeb.ErrorHTML, json: PrismaticIrPvmWebWeb.ErrorJSON],
-    layout: false
-  ],
-  pubsub_server: Prismatic.PubSub,
-  live_view: [signing_salt: "emergency_ir_pvm_signing_salt"],
-  secret_key_base: "emergency_ir_pvm_secret_key_base_for_development_only_replace_in_production"
 
 import_config "reference_data.exs"
 import_config "ops.exs"

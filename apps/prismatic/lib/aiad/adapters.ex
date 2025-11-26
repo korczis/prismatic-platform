@@ -149,11 +149,11 @@ defmodule AIAD.Adapters.Claude do
 
     export_data = %{
       "aiad_version" => "1.0.0",
-      "project" => context.manifest["project"] || %{},
+      "project" => Map.get(context.manifest, "project", %{}),
       "entities" => %{
-        "agents" => Enum.map(plan.agents, fn id -> context.agents[id] end),
-        "commands" => Enum.map(plan.commands, fn id -> context.commands[id] end),
-        "pipelines" => Enum.map(plan.pipelines, fn id -> context.pipelines[id] end)
+        "agents" => Enum.map(plan.agents, fn id -> Map.get(context.agents, id) end),
+        "commands" => Enum.map(plan.commands, fn id -> Map.get(context.commands, id) end),
+        "pipelines" => Enum.map(plan.pipelines, fn id -> Map.get(context.pipelines, id) end)
       },
       "load_order" => load_order_json,
       "metadata" => context.metadata,
@@ -244,21 +244,21 @@ defmodule AIAD.Adapters.Zed do
   defp format_agents(context, plan) do
     plan.agents
     |> Enum.map(fn id ->
-      agent = context.agents[id]
+      agent = Map.get(context.agents, id, %{})
 
       {id,
        %{
          "id" => id,
          "display_name" => format_display_name(id),
          "description" => "Agent: #{id}",
-         "roles" => agent["roles"] || [],
-         "capabilities" => agent["capabilities"] || [],
+         "roles" => Map.get(agent, "roles", []),
+         "capabilities" => Map.get(agent, "capabilities", []),
          "configuration" => %{
            "model" => "claude-sonnet-4",
            "temperature" => 0.7
          },
-         "source_file" => agent["source"],
-         "entrypoint" => agent["entrypoint"]
+         "source_file" => Map.get(agent, "source"),
+         "entrypoint" => Map.get(agent, "entrypoint")
        }}
     end)
     |> Enum.into(%{})
@@ -267,15 +267,15 @@ defmodule AIAD.Adapters.Zed do
   defp format_commands(context, plan) do
     plan.commands
     |> Enum.map(fn id ->
-      command = context.commands[id]
+      command = Map.get(context.commands, id, %{})
 
       {id,
        %{
          "id" => id,
-         "name" => command["name"],
-         "agent" => command["agent"],
-         "description" => "Command: #{command["name"]}",
-         "parameters" => format_parameters(command["parameters"] || [])
+         "name" => Map.get(command, "name"),
+         "agent" => Map.get(command, "agent"),
+         "description" => "Command: #{Map.get(command, "name")}",
+         "parameters" => format_parameters(Map.get(command, "parameters", []))
        }}
     end)
     |> Enum.into(%{})

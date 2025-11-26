@@ -350,7 +350,7 @@ defmodule Prismatic.Orchestrator do
         job.session_id,
         %{
           job_id: job.id,
-          result: job_result,
+          result_summary: inspect(job_result, limit: 200),
           artifacts_count: length(artifacts)
         }
       )

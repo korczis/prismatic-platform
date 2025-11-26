@@ -269,9 +269,10 @@ defmodule Prismatic.OrchestratorIntegrationTest do
         context: %{}
       }
 
-      {time_us, {:ok, _result}} = :timer.tc(fn ->
-        Orchestrator.dispatch(request)
-      end)
+      {time_us, {:ok, _result}} =
+        :timer.tc(fn ->
+          Orchestrator.dispatch(request)
+        end)
 
       time_ms = time_us / 1_000
 

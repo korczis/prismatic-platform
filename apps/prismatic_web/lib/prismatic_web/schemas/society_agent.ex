@@ -140,7 +140,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   """
   @spec create_society_agent(term()) :: {:ok, term()} | {:error, term()}
   def create_society_agent(attrs \\ %{}) do
-    attrs = Map.put_new(attrs, :joined_at, DateTime.utc_now())
+    attrs = Map.put_new(attrs, :joined_at, DateTime.truncate(DateTime.utc_now(), :second))
 
     %__MODULE__{}
     |> changeset(attrs)
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   @spec touch_last_active(term()) :: term()
   def touch_last_active(%__MODULE__{} = society_agent) do
     society_agent
-    |> changeset(%{last_active_at: DateTime.utc_now()})
+    |> changeset(%{last_active_at: DateTime.truncate(DateTime.utc_now(), :second)})
     |> Repo.update()
   end
 
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
     society_agent
     |> changeset(%{
       tasks_completed: society_agent.tasks_completed + 1,
-      last_active_at: DateTime.utc_now()
+      last_active_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
     |> Repo.update()
   end
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
     society_agent
     |> changeset(%{
       tasks_failed: society_agent.tasks_failed + 1,
-      last_active_at: DateTime.utc_now()
+      last_active_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
     |> Repo.update()
   end

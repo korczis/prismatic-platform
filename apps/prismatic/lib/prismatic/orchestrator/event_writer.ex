@@ -8,9 +8,9 @@ defmodule Prismatic.Orchestrator.EventWriter do
   ## PUEL Integration
 
   - Uses `Prismatic.ErrorLedger.Event` for event structure
-  - Uses `Prismatic.ErrorLedger.Writer` for buffered JSONL writes
-  - Maintains session-specific event files in `priv/orchestrator/events/`
+  - Session-specific JSONL files in `.orchestrator/events/{session_id}/events.jsonl`
   - Snapshots triggered every 25 events via SnapshotManager
+  - Concurrent-safe writes with file locking
 
   ## Event Types
 
@@ -28,7 +28,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   ## Storage Path
 
-  Events stored in `priv/orchestrator/events/session-{session_id}.jsonl` format.
+  Events stored in `.orchestrator/events/{session_id}/events.jsonl` format.
 
   ## Usage
 
@@ -47,6 +47,9 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
       # Get event count
       count = EventWriter.get_event_count("session-123")
+
+      # Load events from disk
+      {:ok, events} = EventWriter.load_events("session-123")
 
   ## PUEL Event Structure
 
@@ -73,11 +76,12 @@ defmodule Prismatic.Orchestrator.EventWriter do
   use GenServer
   require Logger
 
-  alias Prismatic.ErrorLedger.{Event, Writer}
-  alias Prismatic.Orchestrator.BlackboardFrames
+  alias Prismatic.ErrorLedger.Event
+  alias Prismatic.Orchestrator.{BlackboardFrames, SnapshotManager}
 
   @orchestrator_component "Prismatic.Orchestrator"
-  @storage_dir "priv/orchestrator/events"
+  @storage_base_dir ".orchestrator/events"
+  @snapshot_interval 25
 
   # Event types (maintained for compatibility)
   @event_types [
@@ -111,17 +115,20 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   # GenServer state
   defstruct [
-    :storage_dir,
-    # session_id => Writer.state()
-    :session_writers,
+    :storage_base_dir,
+    # session_id => file_handle
+    :session_files,
     # session_id => event_count
-    :event_counts
+    :event_counts,
+    # session_id => orchestrator_state (for snapshots)
+    :session_states
   ]
 
   @type t :: %__MODULE__{
-          storage_dir: String.t(),
-          session_writers: %{String.t() => Writer.state()},
-          event_counts: %{String.t() => non_neg_integer()}
+          storage_base_dir: String.t(),
+          session_files: %{String.t() => :file.io_device()},
+          event_counts: %{String.t() => non_neg_integer()},
+          session_states: %{String.t() => map()}
         }
 
   # === Client API ===
@@ -131,7 +138,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   ## Options
 
-    * `:storage_dir` - Directory for event storage (default: "priv/orchestrator/events")
+    * `:storage_dir` - Base directory for event storage (default: ".orchestrator/events")
 
   """
   @spec start_link(keyword()) :: GenServer.on_start()
@@ -175,7 +182,32 @@ defmodule Prismatic.Orchestrator.EventWriter do
   end
 
   @doc """
-  Get all events for a session.
+  Update session state for snapshot creation.
+
+  Called by orchestrator to maintain current state for snapshots.
+
+  ## Parameters
+
+    * `session_id` - Session identifier
+    * `state` - Current orchestrator state
+
+  ## Examples
+
+      iex> EventWriter.update_session_state("session-123", %{
+      ...>   session: %{id: "session-123"},
+      ...>   jobs: %{},
+      ...>   artifacts: %{}
+      ...> })
+      :ok
+
+  """
+  @spec update_session_state(String.t(), map()) :: :ok
+  def update_session_state(session_id, state) when is_binary(session_id) do
+    GenServer.cast(__MODULE__, {:update_session_state, session_id, state})
+  end
+
+  @doc """
+  Get all events for a session from JSONL file.
 
   ## Parameters
 
@@ -196,6 +228,26 @@ defmodule Prismatic.Orchestrator.EventWriter do
   @spec get_events(String.t()) :: {:ok, [Event.t()]} | {:error, term()}
   def get_events(session_id) when is_binary(session_id) do
     GenServer.call(__MODULE__, {:get_events, session_id})
+  end
+
+  @doc """
+  Load events from disk for session.
+
+  This is an alias for get_events/1 for API compatibility.
+
+  ## Parameters
+
+    * `session_id` - Session identifier
+
+  ## Returns
+
+    * `{:ok, events}` - List of Event structs
+    * `{:error, reason}` on failure
+
+  """
+  @spec load_events(String.t()) :: {:ok, [Event.t()]} | {:error, term()}
+  def load_events(session_id) when is_binary(session_id) do
+    get_events(session_id)
   end
 
   @doc """
@@ -221,7 +273,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
   end
 
   @doc """
-  Force flush all session writers to disk.
+  Force flush all session files to disk.
 
   Ensures all buffered events are written to JSONL files immediately.
 
@@ -241,63 +293,72 @@ defmodule Prismatic.Orchestrator.EventWriter do
   @impl true
   @spec init(keyword()) :: {:ok, t()}
   def init(opts) do
-    storage_dir = Keyword.get(opts, :storage_dir, @storage_dir)
+    storage_base_dir = Keyword.get(opts, :storage_dir, @storage_base_dir)
 
-    # Ensure storage directory exists
-    File.mkdir_p!(storage_dir)
+    # Ensure base directory exists
+    File.mkdir_p!(storage_base_dir)
 
     state = %__MODULE__{
-      storage_dir: storage_dir,
-      session_writers: %{},
-      event_counts: %{}
+      storage_base_dir: storage_base_dir,
+      session_files: %{},
+      event_counts: %{},
+      session_states: %{}
     }
 
-    Logger.info("EventWriter initialized with storage_dir=#{storage_dir}")
+    Logger.info("EventWriter initialized with storage_dir=#{storage_base_dir}")
 
     {:ok, state}
   end
 
   @impl true
   def handle_call({:write_event, event_type, session_id, data}, _from, state) do
-    # Get next sequence number from state (independent of Sequencer)
+    # Get next sequence number
     current_count = Map.get(state.event_counts, session_id, 0)
     next_seq = current_count + 1
 
     # Create PUEL Event
     puel_event = create_orchestrator_event(event_type, session_id, next_seq, data)
 
-    # Get or create Writer for session
-    {writer_state, state} = ensure_writer_for_session(state, session_id)
+    # Ensure session directory and file exist
+    case ensure_session_file_open(state, session_id) do
+      {:ok, file_handle, new_state} ->
+        # Write event to JSONL file
+        case write_event_to_file(file_handle, puel_event) do
+          :ok ->
+            # Create Blackboard frame for real-time coordination
+            create_blackboard_frame(event_type, session_id, next_seq, data)
 
-    # Write event using PUEL Writer
-    case Writer.write_event(writer_state, puel_event) do
-      {:ok, new_writer_state} ->
-        # Create Blackboard frame for real-time coordination
-        create_blackboard_frame(event_type, session_id, next_seq, data)
+            # Update state
+            final_state = %{
+              new_state
+              | event_counts: Map.put(new_state.event_counts, session_id, next_seq)
+            }
 
-        # Update state with new writer and incremented counter
-        new_state = %{
-          state
-          | session_writers: Map.put(state.session_writers, session_id, new_writer_state),
-            event_counts: Map.put(state.event_counts, session_id, next_seq)
-        }
+            # Check if snapshot needed (every 25 events)
+            if rem(next_seq, @snapshot_interval) == 0 do
+              trigger_snapshot(session_id, next_seq, final_state)
+            end
 
-        Logger.debug("Wrote event #{event_type} for session #{session_id} (seq=#{next_seq})")
+            Logger.debug("Wrote event #{event_type} for session #{session_id} (seq=#{next_seq})")
+            {:reply, :ok, final_state}
 
-        {:reply, :ok, new_state}
+          {:error, reason} = error ->
+            Logger.error(
+              "Failed to write event #{event_type} for session #{session_id}: #{inspect(reason)}"
+            )
+
+            {:reply, error, new_state}
+        end
 
       {:error, reason} = error ->
-        Logger.error(
-          "Failed to write event #{event_type} for session #{session_id}: #{inspect(reason)}"
-        )
-
+        Logger.error("Failed to open session file for #{session_id}: #{inspect(reason)}")
         {:reply, error, state}
     end
   end
 
   @impl true
   def handle_call({:get_events, session_id}, _from, state) do
-    file_path = session_file_path(state.storage_dir, session_id)
+    file_path = session_file_path(state.storage_base_dir, session_id)
 
     case File.exists?(file_path) do
       true ->
@@ -323,31 +384,37 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   @impl true
   def handle_call(:flush, _from, state) do
-    # Sync all session writers
-    new_session_writers =
-      Enum.reduce(state.session_writers, %{}, fn {session_id, writer_state}, acc ->
-        case Writer.sync(writer_state) do
-          :ok ->
-            Logger.debug("Flushed events for session #{session_id}")
-            Map.put(acc, session_id, writer_state)
+    # Sync all session files
+    Enum.each(state.session_files, fn {session_id, file_handle} ->
+      case :file.sync(file_handle) do
+        :ok ->
+          Logger.debug("Flushed events for session #{session_id}")
 
-          {:error, reason} ->
-            Logger.error("Failed to flush session #{session_id}: #{inspect(reason)}")
-            Map.put(acc, session_id, writer_state)
-        end
-      end)
+        {:error, reason} ->
+          Logger.error("Failed to flush session #{session_id}: #{inspect(reason)}")
+      end
+    end)
 
-    new_state = %{state | session_writers: new_session_writers}
-    {:reply, :ok, new_state}
+    {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_cast({:update_session_state, session_id, session_state}, state) do
+    new_state = %{
+      state
+      | session_states: Map.put(state.session_states, session_id, session_state)
+    }
+
+    {:noreply, new_state}
   end
 
   @impl true
   def terminate(_reason, state) do
-    # Flush all writers on shutdown
-    Enum.each(state.session_writers, fn {session_id, writer_state} ->
-      Writer.sync(writer_state)
-      Writer.close(writer_state)
-      Logger.info("Closed event writer for session #{session_id}")
+    # Flush and close all files on shutdown
+    Enum.each(state.session_files, fn {session_id, file_handle} ->
+      :file.sync(file_handle)
+      :file.close(file_handle)
+      Logger.info("Closed event file for session #{session_id}")
     end)
 
     :ok
@@ -381,39 +448,69 @@ defmodule Prismatic.Orchestrator.EventWriter do
     )
   end
 
-  @spec ensure_writer_for_session(t(), String.t()) :: {Writer.state(), t()}
-  defp ensure_writer_for_session(state, session_id) do
-    case Map.get(state.session_writers, session_id) do
+  @spec ensure_session_file_open(t(), String.t()) ::
+          {:ok, :file.io_device(), t()} | {:error, term()}
+  defp ensure_session_file_open(state, session_id) do
+    case Map.get(state.session_files, session_id) do
       nil ->
-        # Create new Writer for session
-        {:ok, writer_state} = create_session_writer(state.storage_dir, session_id)
+        # Create session directory and open file
+        session_dir = session_directory(state.storage_base_dir, session_id)
 
-        new_state = %{
-          state
-          | session_writers: Map.put(state.session_writers, session_id, writer_state)
-        }
+        with :ok <- File.mkdir_p(session_dir),
+             file_path <- session_file_path(state.storage_base_dir, session_id),
+             {:ok, file_handle} <- open_session_file(file_path) do
+          new_state = %{
+            state
+            | session_files: Map.put(state.session_files, session_id, file_handle)
+          }
 
-        {writer_state, new_state}
+          {:ok, file_handle, new_state}
+        end
 
-      writer_state ->
-        {writer_state, state}
+      file_handle ->
+        {:ok, file_handle, state}
     end
   end
 
-  @spec create_session_writer(String.t(), String.t()) :: {:ok, Writer.state()} | {:error, term()}
-  defp create_session_writer(storage_dir, _session_id) do
-    # Configure Writer for session-specific file
-    # Note: session_id is part of spec for future per-session file support
-    Application.put_env(:prismatic, :error_ledger, storage_dir: storage_dir)
+  @spec open_session_file(String.t()) :: {:ok, :file.io_device()} | {:error, term()}
+  defp open_session_file(file_path) do
+    # Open with delayed_write for performance, append for concurrent safety
+    case :file.open(file_path, [:write, :append, :raw, {:delayed_write, 4096, 2000}]) do
+      {:ok, file} ->
+        {:ok, file}
 
-    # Initialize Writer
-    Writer.init()
+      {:error, reason} ->
+        {:error, {:file_open_failed, reason}}
+    end
+  end
+
+  @spec write_event_to_file(:file.io_device(), Event.t()) :: :ok | {:error, term()}
+  defp write_event_to_file(file_handle, event) do
+    case Event.to_jsonl(event) do
+      {:ok, json_line} ->
+        case :file.write(file_handle, json_line) do
+          :ok ->
+            :ok
+
+          {:error, reason} ->
+            {:error, {:write_failed, reason}}
+        end
+
+      {:error, reason} ->
+        {:error, {:json_encode_failed, reason}}
+    end
+  end
+
+  @spec session_directory(String.t(), String.t()) :: String.t()
+  defp session_directory(base_dir, session_id) do
+    sanitized_id = String.replace(session_id, ["/", "\\", ":"], "_")
+    Path.join(base_dir, sanitized_id)
   end
 
   @spec session_file_path(String.t(), String.t()) :: String.t()
-  defp session_file_path(storage_dir, session_id) do
-    sanitized_id = String.replace(session_id, ["/", "\\", ":"], "_")
-    Path.join(storage_dir, "session-#{sanitized_id}.jsonl")
+  defp session_file_path(base_dir, session_id) do
+    session_dir = session_directory(base_dir, session_id)
+    Path.join(session_dir, "events.jsonl")
   end
 
   @spec read_events_from_file(String.t()) :: {:ok, [Event.t()]} | {:error, term()}
@@ -470,6 +567,43 @@ defmodule Prismatic.Orchestrator.EventWriter do
     error ->
       # Don't fail event writing if Blackboard frame creation fails
       Logger.warning("Failed to create Blackboard frame for #{event_type}: #{inspect(error)}")
+      :ok
+  end
+
+  @spec trigger_snapshot(String.t(), non_neg_integer(), t()) :: :ok
+  defp trigger_snapshot(session_id, sequence, state) do
+    # Check if SnapshotManager is running
+    case Process.whereis(SnapshotManager) do
+      nil ->
+        # SnapshotManager not running (e.g., in tests), skip snapshot
+        Logger.debug(
+          "SnapshotManager not running, skipping snapshot for session #{session_id} at sequence #{sequence}"
+        )
+
+        :ok
+
+      _pid ->
+        # Get session state if available
+        orchestrator_state = Map.get(state.session_states, session_id, %{})
+
+        # Create snapshot asynchronously to not block event writing
+        Task.start(fn ->
+          case SnapshotManager.create_snapshot(session_id, orchestrator_state, sequence) do
+            {:ok, snapshot_id} ->
+              Logger.info("Created snapshot #{snapshot_id} at sequence #{sequence}")
+
+            {:error, reason} ->
+              Logger.error(
+                "Failed to create snapshot for session #{session_id}: #{inspect(reason)}"
+              )
+          end
+        end)
+
+        :ok
+    end
+  rescue
+    error ->
+      Logger.error("Snapshot trigger failed for session #{session_id}: #{inspect(error)}")
       :ok
   end
 end

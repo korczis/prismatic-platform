@@ -146,7 +146,7 @@ defmodule PrismaticStorage.Test.StorageFactory do
   Generates business entity data for testing Czech registry integrations.
   """
   def business_entity_factory do
-    ico = Enum.random(10000000..99999999) |> to_string()
+    ico = Enum.random(10_000_000..99_999_999) |> to_string()
 
     %{
       key: "entity_ico_#{ico}",
@@ -157,13 +157,13 @@ defmodule PrismaticStorage.Test.StorageFactory do
         address: %{
           street: Faker.Address.street_address(),
           city: Faker.Address.city(),
-          zip: Enum.random(10000..99999) |> to_string(),
+          zip: Enum.random(10_000..99_999) |> to_string(),
           country: "Česká republika"
         },
         status: Enum.random(["active", "inactive", "liquidation"]),
         founded: Date.add(Date.utc_today(), -Enum.random(365..7300)),
         capital: %{
-          amount: Enum.random(1..10000000),
+          amount: Enum.random(1..10_000_000),
           currency: "CZK"
         },
         people: [
@@ -214,7 +214,7 @@ defmodule PrismaticStorage.Test.StorageFactory do
           attachments: Enum.map(1..Enum.random(0..3), fn i ->
             %{
               filename: "attachment_#{i}.pdf",
-              size_bytes: Enum.random(1024..1048576),
+              size_bytes: Enum.random(1024..1_048_576),
               mime_type: "application/pdf",
               checksum: :crypto.strong_rand_bytes(32) |> Base.encode16(case: :lower)
             }
