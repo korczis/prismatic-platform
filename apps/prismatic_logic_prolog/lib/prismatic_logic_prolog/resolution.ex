@@ -153,8 +153,9 @@ defmodule PrismaticLogicProlog.Resolution do
     # CRITICAL: Use the SAME make_ref() for the entire clause to ensure
     # consistent variable renaming across head and body
     goal_vars = extract_variables(goal)
-    all_existing_vars = Map.keys(sub) ++ goal_vars |> Enum.uniq()
-    clause_ref = make_ref()  # Single ref for the entire clause
+    all_existing_vars = (Map.keys(sub) ++ goal_vars) |> Enum.uniq()
+    # Single ref for the entire clause
+    clause_ref = make_ref()
 
     renamed_head = rename_variables_impl(head, all_existing_vars, %{}, clause_ref)
 
@@ -197,7 +198,8 @@ defmodule PrismaticLogicProlog.Resolution do
     end)
   end
 
-  defp extract_renames(old_list, new_list, renames) when is_list(old_list) and is_list(new_list) do
+  defp extract_renames(old_list, new_list, renames)
+       when is_list(old_list) and is_list(new_list) do
     Enum.zip(old_list, new_list)
     |> Enum.reduce(renames, fn {old_elem, new_elem}, acc ->
       extract_renames(old_elem, new_elem, acc)
@@ -298,12 +300,15 @@ defmodule PrismaticLogicProlog.Resolution do
 
   # Extract all variable names from a term
   defp extract_variables({:var, name}), do: [name]
+
   defp extract_variables({:compound, _functor, args}) do
     args |> Enum.flat_map(&extract_variables/1) |> Enum.uniq()
   end
+
   defp extract_variables(list) when is_list(list) do
     list |> Enum.flat_map(&extract_variables/1) |> Enum.uniq()
   end
+
   defp extract_variables(_), do: []
 
   # Normalize substitution by resolving all variable chains

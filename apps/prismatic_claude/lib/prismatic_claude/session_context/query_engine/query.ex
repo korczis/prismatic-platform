@@ -246,12 +246,8 @@ defmodule PrismaticClaude.SessionContext.QueryEngine.Query do
   """
   @spec exists?(t()) :: boolean()
   def exists?(%__MODULE__{} = query) do
-    # Use count with explicit nil handling for type safety
-    case count(query) do
-      nil -> false
-      n when is_integer(n) and n > 0 -> true
-      _ -> false
-    end
+    # count/1 now always returns a non-negative integer
+    count(query) > 0
   rescue
     _ -> false
   end
