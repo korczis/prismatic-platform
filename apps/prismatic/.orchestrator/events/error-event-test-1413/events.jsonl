@@ -1,0 +1,1 @@
+{"id":"evt_7a4ab239412912de","message":"orchestrator.error_occurred","node":"nonode@nohost","level":"info","metadata":{"seq":1,"event_type":"error_occurred","event_data":{"error":"{:error, :timeout}","context":{"session_id":"error-event-test-1413"},"error_type":"timeout"},"component":"Prismatic.Orchestrator"},"session_id":"error-event-test-1413","ts":"2025-11-26T15:13:46Z"}

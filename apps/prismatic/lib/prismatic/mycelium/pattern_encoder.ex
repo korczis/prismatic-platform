@@ -229,7 +229,8 @@ defmodule Prismatic.Mycelium.PatternEncoder do
     {:error, :invalid_agent_id}
   end
 
-  defp infer_pattern_type(%{success_metrics: metrics, context: context} = data) do
+  defp infer_pattern_type(%{success_metrics: metrics, context: context} = data)
+       when is_map(metrics) do
     # Infer pattern type based on metrics and context
     cond do
       # Workflow patterns: have processing time and multiple steps
