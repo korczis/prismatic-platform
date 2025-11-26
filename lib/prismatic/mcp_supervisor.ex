@@ -65,7 +65,7 @@ defmodule Prismatic.McpSupervisor do
           autoloader: autoloader_status,
           blackboard: blackboard_status
         },
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     else
       error ->
@@ -74,7 +74,7 @@ defmodule Prismatic.McpSupervisor do
         %{
           status: :unhealthy,
           error: error,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
     end
   end
@@ -163,7 +163,7 @@ defmodule Prismatic.McpSupervisor do
       # Schedule first health check
       schedule_health_check()
 
-      {:ok, Map.put(state, :last_health_check, DateTime.utc_now())}
+      {:ok, Map.put(state, :last_health_check, DateTime.truncate(DateTime.utc_now(), :second))}
     end
 
     @impl true
@@ -201,7 +201,7 @@ defmodule Prismatic.McpSupervisor do
       # Schedule next check
       schedule_health_check()
 
-      {:noreply, Map.put(state, :last_health_check, DateTime.utc_now())}
+      {:noreply, Map.put(state, :last_health_check, DateTime.truncate(DateTime.utc_now(), :second))}
     end
 
     defp schedule_health_check do
@@ -341,7 +341,7 @@ defmodule Prismatic.McpSupervisor do
 
     defp collect_current_state do
       %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         mcp_health: Prismatic.McpSupervisor.health_status(),
         autoloader_status: McpAutoLoader.health_status() |> elem(1)
       }

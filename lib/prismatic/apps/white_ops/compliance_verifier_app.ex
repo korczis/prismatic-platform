@@ -340,7 +340,7 @@ defmodule Prismatic.Apps.WhiteOps.ComplianceVerifierApp do
     result = %{
       organization: organization,
       assessment_type: "GDPR Compliance",
-      assessment_date: DateTime.utc_now(),
+      assessment_date: DateTime.truncate(DateTime.utc_now(), :second),
       overall_compliance_score: calculate_compliance_score(assessment_depth),
       area_scores: assess_compliance_areas(assessment_areas),
       findings: generate_gdpr_findings(assessment_areas, assessment_depth),
@@ -364,7 +364,7 @@ defmodule Prismatic.Apps.WhiteOps.ComplianceVerifierApp do
     result = %{
       organization: organization,
       assessment_type: "Multi-Regulation Compliance",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       jurisdictions_covered: jurisdictions,
       framework_results: assess_multiple_frameworks(frameworks),
       cross_framework_analysis: analyze_cross_framework_requirements(),
@@ -389,7 +389,7 @@ defmodule Prismatic.Apps.WhiteOps.ComplianceVerifierApp do
     result = %{
       organization: organization,
       audit_type: audit_type,
-      assessment_date: DateTime.utc_now(),
+      assessment_date: DateTime.truncate(DateTime.utc_now(), :second),
       overall_readiness_score: calculate_readiness_score(),
       documentation_status: assess_documentation(documentation_types),
       process_maturity: assess_process_maturity(process_areas),

@@ -264,7 +264,7 @@ defmodule Prismatic.OsintMvp do
           mvp_version: @version,
           protocol_version: @protocol_version,
           components_status: check_components_health(),
-          last_check: DateTime.utc_now()
+          last_check: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
         {:ok, enhanced_report}

@@ -142,7 +142,7 @@ defmodule Prismatic.Apps.Behaviour do
           prompt_id: prompt_id,
           params: params,
           result: result,
-          executed_at: DateTime.utc_now(),
+          executed_at: DateTime.truncate(DateTime.utc_now(), :second),
           duration_ms: duration
         }
 
@@ -168,7 +168,7 @@ defmodule Prismatic.Apps.Behaviour do
           type: :json,
           content: result,
           metadata: %{
-            rendered_at: DateTime.utc_now()
+            rendered_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
         }
       end
