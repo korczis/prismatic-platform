@@ -267,6 +267,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
           {:ok, resolution} ->
             # Auto-merge successful - use resolved_content key from SyncEngine
             resolved_content = Map.get(resolution, :resolved_content, "")
+
             broadcast_from!(socket, "session:updated", %{
               content: resolved_content,
               user_id: user_id,
@@ -455,6 +456,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
       {:ok, resolution} ->
         # Broadcast resolution to all participants - use resolved_content key
         resolved_content = Map.get(resolution, :resolved_content, "")
+
         broadcast!(socket, "conflict:resolved", %{
           conflict_id: conflict_id,
           strategy: strategy,
