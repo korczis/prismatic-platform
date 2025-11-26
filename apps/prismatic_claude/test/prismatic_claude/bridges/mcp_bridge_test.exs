@@ -35,7 +35,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       tool: "search",
       source: "mcp_search",
       content: "Test evidence content for validation",
-      metadata: %{collected_at: DateTime.utc_now()},
+      metadata: %{collected_at: DateTime.truncate(DateTime.utc_now(), :second)},
       size: 35
     }
 
@@ -440,7 +440,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
               content_filters: %{exclude_patterns: [], max_content_length: 1000}
             },
             connections: %{"search" => %{tool: "search", status: :connected}},
-            rate_limiter: %{session_id => {DateTime.to_unix(DateTime.utc_now(), :millisecond), 1}}
+            rate_limiter: %{session_id => {DateTime.to_unix(DateTime.truncate(DateTime.utc_now(), :second), :millisecond), 1}}
         }
       end)
 
@@ -498,7 +498,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
                 total_items: 5,
                 total_size: 1024,
                 tools_used: MapSet.new(["search"]),
-                last_collection: DateTime.utc_now()
+                last_collection: DateTime.truncate(DateTime.utc_now(), :second)
               }
             }
         }
@@ -539,9 +539,9 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
 
     test "validates temporal coherence of evidence", %{session_id: session_id} do
       # Test temporal coherence validation
-      future_time = DateTime.add(DateTime.utc_now(), 3600, :second)
+      future_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 3600, :second)
       # > 24 hours ago
-      past_time = DateTime.add(DateTime.utc_now(), -86_500, :second)
+      past_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -86_500, :second)
 
       # Test with valid timing
       :sys.replace_state(MCPBridge, fn state ->
@@ -553,7 +553,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
                 total_size: 100,
                 tools_used: MapSet.new(["search"]),
                 # Valid recent time
-                last_collection: DateTime.utc_now()
+                last_collection: DateTime.truncate(DateTime.utc_now(), :second)
               }
             }
         }
@@ -574,7 +574,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
                 total_items: 2,
                 total_size: 500,
                 tools_used: MapSet.new(["search", "documents"]),
-                last_collection: DateTime.utc_now()
+                last_collection: DateTime.truncate(DateTime.utc_now(), :second)
               }
             }
         }
@@ -627,7 +627,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
                 total_items: 3,
                 total_size: 750,
                 tools_used: MapSet.new(["search"]),
-                last_collection: DateTime.utc_now()
+                last_collection: DateTime.truncate(DateTime.utc_now(), :second)
               }
             }
         }
@@ -654,7 +654,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
                 total_items: 1,
                 total_size: 100,
                 tools_used: MapSet.new(["search"]),
-                last_collection: DateTime.utc_now()
+                last_collection: DateTime.truncate(DateTime.utc_now(), :second)
               }
             }
         }
@@ -691,7 +691,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
                 total_items: 1,
                 total_size: 100,
                 tools_used: MapSet.new(["search"]),
-                last_collection: DateTime.utc_now()
+                last_collection: DateTime.truncate(DateTime.utc_now(), :second)
               }
             }
         }
@@ -711,7 +711,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
       # Test provenance metadata extraction
       evidence_with_provenance =
         Map.put(evidence, :provenance, %{
-          collection_timestamp: DateTime.utc_now(),
+          collection_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           collector: "mcp_bridge",
           integrity_hash: "test_hash_123",
           source_tool: "search",
@@ -816,13 +816,13 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
                 tool: "search",
                 status: :connected,
                 capabilities: ["read", "query"],
-                connected_at: DateTime.utc_now()
+                connected_at: DateTime.truncate(DateTime.utc_now(), :second)
               },
               "documents" => %{
                 tool: "documents",
                 status: :connected,
                 capabilities: ["fetch", "list"],
-                connected_at: DateTime.utc_now()
+                connected_at: DateTime.truncate(DateTime.utc_now(), :second)
               }
             },
             config: %{tool_whitelist: ["search", "documents"]}
@@ -852,7 +852,7 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
                 tool: "advanced_tool",
                 status: :connected,
                 capabilities: ["read", "write", "stream", "batch"],
-                connected_at: DateTime.utc_now(),
+                connected_at: DateTime.truncate(DateTime.utc_now(), :second),
                 version: "2.1.0"
               }
             },
@@ -930,13 +930,13 @@ defmodule PrismaticClaude.Bridges.MCPBridgeTest do
                 tool: "healthy_tool",
                 status: :connected,
                 capabilities: ["read"],
-                last_health_check: DateTime.utc_now()
+                last_health_check: DateTime.truncate(DateTime.utc_now(), :second)
               },
               "unhealthy_tool" => %{
                 tool: "unhealthy_tool",
                 status: :disconnected,
                 capabilities: [],
-                last_health_check: DateTime.add(DateTime.utc_now(), -3600, :second)
+                last_health_check: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600, :second)
               }
             },
             config: %{tool_whitelist: ["healthy_tool", "unhealthy_tool"]}

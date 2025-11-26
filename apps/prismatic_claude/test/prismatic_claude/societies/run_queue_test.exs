@@ -186,7 +186,7 @@ defmodule PrismaticClaude.Societies.RunQueueTest do
       status: "running",
       completed: 0,
       total: 100,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

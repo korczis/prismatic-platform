@@ -115,7 +115,7 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
 
       # Step 4: Store artifacts (logs, configs, etc.)
       log_content = """
-      Run started: #{DateTime.utc_now()}
+      Run started: #{DateTime.truncate(DateTime.utc_now(), :second)}
       Iterations: 100/100
       Final accuracy: 0.96
       Status: SUCCESS
@@ -319,7 +319,7 @@ defmodule PrismaticClaude.Integration.FullWorkflowTest do
       run_id = "integrity_test_#{:rand.uniform(10000)}"
 
       # Create consistent data set
-      timestamp = DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
 
       plan = %{
         agent: "integrity_checker",

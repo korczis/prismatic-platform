@@ -215,7 +215,7 @@ defmodule StorageComprehensiveBenchmark do
         confidence: :rand.uniform() * 0.5 + 0.5,  # 50-100%
         metadata: %{
           source: "benchmark_generator",
-          created: DateTime.utc_now(),
+          created: DateTime.truncate(DateTime.utc_now(), :second),
           language: "en"
         }
       }
@@ -234,7 +234,7 @@ defmodule StorageComprehensiveBenchmark do
         name: "#{String.capitalize(to_string(type))} #{i}",
         risk_score: :rand.uniform(),
         metadata: %{
-          created: DateTime.utc_now(),
+          created: DateTime.truncate(DateTime.utc_now(), :second),
           verified: Enum.random([true, false])
         }
       }
@@ -263,7 +263,7 @@ defmodule StorageComprehensiveBenchmark do
   end
 
   defp generate_time_series_dataset(count) do
-    base_time = DateTime.utc_now()
+    base_time = DateTime.truncate(DateTime.utc_now(), :second)
 
     for i <- 0..(count-1) do
       timestamp = DateTime.add(base_time, -i * 3600, :second)  # Hourly data
@@ -545,7 +545,7 @@ end
   defp generate_benchmark_report(results, analysis, slo_results) do
     report_content = """
     # COMPREHENSIVE STORAGE BENCHMARK REPORT
-    Generated: #{DateTime.utc_now()}
+    Generated: #{DateTime.truncate(DateTime.utc_now(), :second)}
 
     ## Executive Summary
 

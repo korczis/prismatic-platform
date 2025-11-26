@@ -80,7 +80,7 @@ Benchee.run(
               name: "Test",
               email: "test@example.com",
               age: 30,
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }
           ]
         }
@@ -92,7 +92,7 @@ Benchee.run(
           name: "Test #{i}",
           email: "test#{i}@example.com",
           age: 20 + rem(i, 50),
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       end
 
@@ -108,7 +108,7 @@ Benchee.run(
           name: "Test #{i}",
           email: "test#{i}@example.com",
           age: 20 + rem(i, 50),
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       end
 

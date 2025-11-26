@@ -158,7 +158,7 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
         provider: "claude",
         old_status: :healthy,
         new_status: :degraded,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }}
 
       assert match?({:provider_health_changed, _data}, health_event)
@@ -172,7 +172,7 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
         successful_routes: 0,
         failed_routes: 0,
         provider_usage: %{},
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Simulate successful route
@@ -221,7 +221,7 @@ defmodule PrismaticClaude.GenericCoordinationBridgeTest do
       # Test blackboard integration (this can actually work)
       test_data = %{
         test: true,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         coordination_bridge: "generic"
       }
 

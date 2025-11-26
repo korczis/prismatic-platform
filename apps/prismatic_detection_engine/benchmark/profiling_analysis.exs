@@ -47,7 +47,7 @@ test_quality_validation = fn ->
          name: "Test #{i}",
          email: "test#{i}@example.com",
          age: 20 + rem(i, 50),
-         timestamp: DateTime.utc_now()
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     end
 

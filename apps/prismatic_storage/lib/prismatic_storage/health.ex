@@ -122,7 +122,7 @@ defmodule PrismaticStorage.Health do
         status: status,
         response_time: response_time,
         error_rate: error_rate,
-        last_check: DateTime.utc_now(),
+        last_check: DateTime.truncate(DateTime.utc_now(), :second),
         adapter_module: adapter.__struct__,
         details: details
       }
@@ -214,7 +214,7 @@ defmodule PrismaticStorage.Health do
                   Map.put(acc, adapter_name, %{
                     status: :unhealthy,
                     error: reason,
-                    last_check: DateTime.utc_now()
+                    last_check: DateTime.truncate(DateTime.utc_now(), :second)
                   })
               end
 
@@ -222,7 +222,7 @@ defmodule PrismaticStorage.Health do
               Map.put(acc, adapter_name, %{
                 status: :unhealthy,
                 error: :adapter_not_found,
-                last_check: DateTime.utc_now()
+                last_check: DateTime.truncate(DateTime.utc_now(), :second)
               })
           end
         end)
@@ -239,7 +239,7 @@ defmodule PrismaticStorage.Health do
          degraded_adapters: degraded_count,
          unhealthy_adapters: unhealthy_count,
          adapters: adapter_results,
-         last_check: DateTime.utc_now()
+         last_check: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     rescue
       exception ->
