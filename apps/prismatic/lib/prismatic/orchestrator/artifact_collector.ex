@@ -132,7 +132,8 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
       %{
         ir_id: Map.get(ir_result, :ir_id),
         pvm_id: Map.get(pvm_result, :pvm_id),
-        collection_started_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        collection_started_at:
+          DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
       }
     )
 
@@ -439,7 +440,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
         subtype: Map.get(result, :type, :unknown),
         data: result,
         confidence: extract_artifact_confidence(result),
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         provenance: %{
           ir_id: Map.get(ir_result, :ir_id),
           processing_metadata: Map.get(ir_result, :processing_metadata, %{})
@@ -465,7 +466,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
           subtype: Map.get(artifact, :type, :general),
           data: artifact,
           confidence: extract_artifact_confidence(artifact),
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           provenance: %{ir_id: Map.get(ir_result, :ir_id)}
         }
       end)
@@ -480,7 +481,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
           subtype: Map.get(evidence_item, :type, :supporting),
           data: evidence_item,
           confidence: extract_artifact_confidence(evidence_item),
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           provenance: %{ir_id: Map.get(ir_result, :ir_id)}
         }
       end)
@@ -495,7 +496,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
           subtype: Map.get(rec, :priority, :normal),
           data: rec,
           confidence: extract_artifact_confidence(rec),
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           provenance: %{ir_id: Map.get(ir_result, :ir_id)}
         }
       end)
@@ -516,7 +517,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
         subtype: :processing_metadata,
         data: processing_metadata,
         confidence: 1.0,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         provenance: %{
           ir_id: Map.get(ir_result, :ir_id),
           confidence_score: Map.get(ir_result, :confidence_score)
@@ -547,7 +548,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
       subtype: Map.get(workflow_execution, :status, :unknown),
       data: workflow_execution,
       confidence: calculate_workflow_confidence(workflow_execution),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       provenance: %{
         pvm_id: Map.get(pvm_result, :pvm_id),
         workflow_id: Map.get(workflow_execution, :workflow_id)
@@ -564,7 +565,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
           subtype: Map.get(artifact, :type, :general),
           data: artifact,
           confidence: extract_artifact_confidence(artifact),
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           provenance: %{pvm_id: Map.get(pvm_result, :pvm_id)}
         }
       end)
@@ -586,7 +587,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
           subtype: Map.get(coord_result, :type, :general),
           data: coord_result,
           confidence: extract_artifact_confidence(coord_result),
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           provenance: %{pvm_id: Map.get(pvm_result, :pvm_id)}
         }
       end)
@@ -599,7 +600,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
       subtype: :execution_metrics,
       data: performance_metrics,
       confidence: 1.0,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       provenance: %{pvm_id: Map.get(pvm_result, :pvm_id)}
     }
 
@@ -617,7 +618,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
         subtype: :orchestration,
         data: execution_metadata,
         confidence: 1.0,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         provenance: %{
           pvm_id: Map.get(pvm_result, :pvm_id),
           execution_time_ms: Map.get(execution_metadata, :execution_time_ms)
@@ -635,7 +636,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
         subtype: :execution_context,
         data: session_data,
         confidence: 1.0,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         provenance: %{
           session_id: Map.get(session_data, :session_id),
           user_id: Map.get(session_data, :user_id)
@@ -731,7 +732,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
       session_id: Map.get(session_data, :session_id),
       artifacts: enriched_artifacts,
       metadata: %{
-        collection_timestamp: DateTime.utc_now(),
+        collection_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         source_count: count_unique_sources(enriched_artifacts),
         artifact_count: count_total_artifacts(enriched_artifacts),
         quality_score: Map.get(quality_metrics, :overall_quality_score, 0.75),
@@ -746,7 +747,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
     enhanced_metadata =
       Map.merge(collection.metadata, %{
         collection_time_ms: collection_time_ms,
-        collection_completed_at: DateTime.utc_now(),
+        collection_completed_at: DateTime.truncate(DateTime.utc_now(), :second),
         collection_version: "1.0.0",
         collection_processor: "ArtifactCollector"
       })
@@ -863,7 +864,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
       critical_findings: count_critical_findings(key_findings),
       high_priority_recommendations: count_high_priority_recommendations(recommendations),
       completion_status: :complete,
-      aggregation_timestamp: DateTime.utc_now()
+      aggregation_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, summary}
@@ -893,7 +894,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
   defp add_aggregation_metadata(aggregated_output, aggregation_time_ms) do
     metadata = %{
       aggregation_time_ms: aggregation_time_ms,
-      aggregation_completed_at: DateTime.utc_now(),
+      aggregation_completed_at: DateTime.truncate(DateTime.utc_now(), :second),
       aggregation_version: "1.0.0",
       aggregation_processor: "ArtifactCollector"
     }
@@ -934,7 +935,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
 
     **Collection ID**: #{Map.get(artifact_collection, :collection_id)}
     **Session ID**: #{Map.get(artifact_collection, :session_id)}
-    **Generated**: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    **Generated**: #{DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()}
 
     ---
 
@@ -1013,7 +1014,8 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
           Map.get(artifact, :type, ""),
           Map.get(artifact, :subtype, ""),
           Map.get(artifact, :confidence, 0.0),
-          Map.get(artifact, :timestamp, DateTime.utc_now()) |> DateTime.to_iso8601()
+          Map.get(artifact, :timestamp, DateTime.truncate(DateTime.utc_now(), :second))
+          |> DateTime.to_iso8601()
         ]
         |> Enum.join(",")
       end)
@@ -1033,9 +1035,9 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
         ir_id: Map.get(ir_result, :ir_id),
         pvm_id: Map.get(pvm_result, :pvm_id),
         session_id: Map.get(session_data, :session_id),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       },
-      DateTime.utc_now()
+      DateTime.truncate(DateTime.utc_now(), :second)
     )
   end
 
@@ -1045,9 +1047,9 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
       %{
         type: type,
         data_hash: hash_data(data),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       },
-      DateTime.utc_now()
+      DateTime.truncate(DateTime.utc_now(), :second)
     )
   end
 
@@ -1280,7 +1282,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
           quality_score: calculate_individual_quality_score(artifact, quality_metrics),
           relevance_score: calculate_relevance_score(artifact, all_artifacts),
           cross_references: find_artifact_cross_references(artifact, all_artifacts),
-          enrichment_timestamp: DateTime.utc_now()
+          enrichment_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       })
 
@@ -1665,7 +1667,11 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
   end
 
   defp extract_timestamp_range(artifacts) do
-    timestamps = Enum.map(artifacts, &Map.get(&1, :timestamp, DateTime.utc_now()))
+    timestamps =
+      Enum.map(
+        artifacts,
+        &Map.get(&1, :timestamp, DateTime.truncate(DateTime.utc_now(), :second))
+      )
 
     %{
       earliest: Enum.min(timestamps, DateTime),
@@ -1709,7 +1715,7 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
       },
       %{
         stage: "ArtifactCollector",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         artifacts_produced: get_in(artifact_collection, [:metadata, :artifact_count]) || 0
       }
     ]
@@ -1846,10 +1852,10 @@ defmodule Prismatic.Orchestrator.ArtifactCollector do
       end)
 
     if Enum.empty?(source_artifacts) do
-      DateTime.utc_now()
+      DateTime.truncate(DateTime.utc_now(), :second)
     else
       source_artifacts
-      |> Enum.map(&Map.get(&1, :timestamp, DateTime.utc_now()))
+      |> Enum.map(&Map.get(&1, :timestamp, DateTime.truncate(DateTime.utc_now(), :second)))
       |> Enum.min(DateTime)
     end
   end

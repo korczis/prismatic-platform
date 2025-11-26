@@ -176,7 +176,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
             Map.merge(execution_result, %{
               osint_job_executed: true,
               artifacts_created: length(artifacts),
-              execution_timestamp: DateTime.utc_now()
+              execution_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             })
 
           {:ok, completed_job} = Job.complete(running_job, completion_metadata)
@@ -261,7 +261,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         epistemic_run: run_export,
         ir_results: ir_results,
         export_metadata: %{
-          exported_at: DateTime.utc_now(),
+          exported_at: DateTime.truncate(DateTime.utc_now(), :second),
           export_format: "investigations_domain",
           canonical_source: true,
           session_id: session.id
@@ -293,7 +293,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     session_spec = %Session{
       id: session_id,
       status: :new,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: %{
         source: :osint_investigation,
         investigation_type: investigation_type,
@@ -724,7 +724,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         agent_id: job.spec["agent_id"]
       },
       duration_ms: 1000,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Create generic artifact
@@ -751,9 +751,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         job_type: job.spec["job_type"],
         confidence_score: execution_result[:confidence_score] || 0.8,
         sources: execution_result[:sources] || [],
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -773,9 +773,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         agent_id: job.spec["agent_id"],
         assessment_type: job.spec["inputs"]["assessment_type"],
         confidence_score: risk_analysis.confidence_score,
-        analysis_timestamp: DateTime.utc_now()
+        analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -796,10 +796,10 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       metadata: %{
         report_type: job.spec["inputs"]["report_type"],
         artifacts_analyzed: report.artifacts_analyzed_count,
-        generated_at: DateTime.utc_now(),
+        generated_at: DateTime.truncate(DateTime.utc_now(), :second),
         format: "markdown"
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -814,9 +814,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       metadata: %{
         agent_id: job.spec["agent_id"],
         response_type: "raw_agent_output",
-        captured_at: DateTime.utc_now()
+        captured_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -833,7 +833,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         reputation_score: email_intel.reputation_score,
         deliverable: email_intel.deliverable
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -849,7 +849,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         severity_high: Enum.count(breach_data, &(&1.severity == "high")),
         latest_breach: get_latest_breach_date(breach_data)
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -865,7 +865,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         sources_checked: length(reputation_data.sources),
         risk_indicators: reputation_data.risk_indicators
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -882,7 +882,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         court_cases_found: length(business_intel.court_data),
         risk_indicators: business_intel.risk_indicators
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -898,7 +898,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         companies_found: length(registry_data.companies || []),
         updated_at: registry_data.last_updated
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -914,7 +914,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         active_cases: Enum.count(court_data.cases || [], &(&1.status == "active")),
         case_types: Enum.uniq(Enum.map(court_data.cases || [], & &1.type))
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -930,7 +930,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         job_type: job.spec["job_type"],
         execution_duration: execution_result.duration_ms
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -1085,7 +1085,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
             address: "Prague, Czech Republic"
           }
         ],
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       },
       court_data: %{
         cases: [
@@ -1127,7 +1127,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       risk_factors: risk_factors,
       mitigation: generate_mitigation_recommendations(risk_level, risk_factors),
       confidence_score: 0.80,
-      analysis_timestamp: DateTime.utc_now()
+      analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -1163,7 +1163,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       sources: extract_source_list(all_artifacts),
       artifacts_analyzed_count: length(all_artifacts),
       markdown_content: markdown_content,
-      generated_at: DateTime.utc_now()
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -1177,7 +1177,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       failed_jobs: Enum.count(executed_jobs, &(&1.status == :failed)),
       artifacts_created: length(artifacts),
       artifact_types: Enum.uniq(Enum.map(artifacts, & &1.kind)),
-      completion_timestamp: DateTime.utc_now()
+      completion_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Session.complete(session, completion_metadata)
@@ -1423,7 +1423,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
 
     **Target**: #{target}
     **Type**: #{investigation_type}
-    **Generated**: #{DateTime.utc_now()}
+    **Generated**: #{DateTime.truncate(DateTime.utc_now(), :second)}
     **Session ID**: #{session.id}
 
     ## Summary

@@ -149,7 +149,7 @@ defmodule Prismatic.Cognition do
           modalities: get_entity_modalities(:agent, agent_id),
           relationships: get_entity_relationships(:agent, agent_id),
           metadata: agent_state[:metadata] || %{},
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         # Emit telemetry
@@ -199,7 +199,7 @@ defmodule Prismatic.Cognition do
             task_count: length(tasks),
             runtime_status: get_runtime_status(society_id)
           },
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         # Emit telemetry
@@ -232,7 +232,7 @@ defmodule Prismatic.Cognition do
             frame_type: frame[:type],
             content: frame[:content]
           },
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         {:ok, snapshot}
@@ -402,7 +402,7 @@ defmodule Prismatic.Cognition do
       Map.merge(event, %{
         source_type: source_type,
         source_id: source_id,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         propagation_id: Ecto.UUID.generate()
       })
 
@@ -632,7 +632,7 @@ defmodule Prismatic.Cognition do
          healthy: true
        },
        uptime: System.monotonic_time(:second),
-       timestamp: DateTime.utc_now()
+       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
      }}
   end
 
@@ -654,7 +654,7 @@ defmodule Prismatic.Cognition do
          {:ok, system_state} <- safe_get_system_state() do
       snapshot = %{
         snapshot_id: Ecto.UUID.generate(),
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.truncate(DateTime.utc_now(), :second),
         entities: %{},
         system_state: system_state,
         metadata: %{
@@ -945,7 +945,7 @@ defmodule Prismatic.Cognition do
           confidence: confidence,
           source: actor || "system",
           metadata: %{
-            applied_at: DateTime.utc_now(),
+            applied_at: DateTime.truncate(DateTime.utc_now(), :second),
             applied_by: actor
           }
         }
@@ -964,7 +964,7 @@ defmodule Prismatic.Cognition do
           entity_type: entity_type,
           entity_id: entity_id,
           actor: actor,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           result: :success,
           entity_trait_id: entity_trait.id
         }
@@ -975,7 +975,7 @@ defmodule Prismatic.Cognition do
           entity_type: entity_type,
           entity_id: entity_id,
           actor: actor,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           result: :not_found
         }
       end
@@ -1039,10 +1039,10 @@ defmodule Prismatic.Cognition do
           entity_id: entity_id,
           modality_id: modality_id,
           value: normalized_value,
-          last_update: DateTime.utc_now(),
-          last_stimulus: DateTime.utc_now(),
+          last_update: DateTime.truncate(DateTime.utc_now(), :second),
+          last_stimulus: DateTime.truncate(DateTime.utc_now(), :second),
           decay_state: %{
-            last_decay_tick: DateTime.utc_now(),
+            last_decay_tick: DateTime.truncate(DateTime.utc_now(), :second),
             accumulated_decay: 0.0
           },
           metadata: %{
@@ -1071,7 +1071,7 @@ defmodule Prismatic.Cognition do
           cause: "cognition_mutate",
           actor: actor,
           metadata: %{
-            applied_at: DateTime.utc_now()
+            applied_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
         }
 
@@ -1086,7 +1086,7 @@ defmodule Prismatic.Cognition do
           entity_type: entity_type,
           entity_id: entity_id,
           actor: actor,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           result: :success,
           entity_modality_id: entity_modality.id
         }
@@ -1097,7 +1097,7 @@ defmodule Prismatic.Cognition do
           entity_type: entity_type,
           entity_id: entity_id,
           actor: actor,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           result: :not_found
         }
       end
@@ -1111,7 +1111,7 @@ defmodule Prismatic.Cognition do
       entity_id: entity_id,
       actor: actor,
       reason: reason,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Enum.map(changes, fn {change_type, change_data} ->
@@ -1160,7 +1160,7 @@ defmodule Prismatic.Cognition do
         target_id: society_id,
         changes: changes,
         source_agent: agent_id,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   rescue
@@ -1190,7 +1190,7 @@ defmodule Prismatic.Cognition do
   end
 
   defp calculate_time_range(opts) do
-    to_time = Keyword.get(opts, :to, DateTime.utc_now())
+    to_time = Keyword.get(opts, :to, DateTime.truncate(DateTime.utc_now(), :second))
 
     from_time =
       cond do
@@ -1348,7 +1348,7 @@ defmodule Prismatic.Cognition do
         content: frame[:content],
         source: frame[:source]
       },
-      timestamp: frame[:timestamp] || DateTime.utc_now()
+      timestamp: frame[:timestamp] || DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -1359,7 +1359,7 @@ defmodule Prismatic.Cognition do
   defp get_initial_state(entity_type, entity_id, target_time) do
     # Get entity's initial state or earliest known state
     # For replay, we need a baseline state to start from
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     # If target_time is in the future or very recent, use current state
     if DateTime.compare(target_time, DateTime.add(now, -3600, :second)) != :lt do
@@ -1461,7 +1461,7 @@ defmodule Prismatic.Cognition do
        adaptability: adaptability,
        event_count: modality_change_count + length(trait_events),
        unique_modalities: unique_modalities,
-       calculated_at: DateTime.utc_now(),
+       calculated_at: DateTime.truncate(DateTime.utc_now(), :second),
        timeframe: timeframe
      }}
   end
@@ -1533,7 +1533,7 @@ defmodule Prismatic.Cognition do
        collaboration_count: collaboration_count,
        failed_tasks: failed_tasks,
        retried_tasks: retried_tasks,
-       calculated_at: DateTime.utc_now(),
+       calculated_at: DateTime.truncate(DateTime.utc_now(), :second),
        timeframe: timeframe,
        base_stats: stats
      }}
@@ -1563,7 +1563,9 @@ defmodule Prismatic.Cognition do
       knowledge_density = min(entity_events / 30, 1.0)
 
       # Interaction frequency - based on recent activity
-      time_since = DateTime.diff(DateTime.utc_now(), from_time, :second)
+      time_since =
+        DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), from_time, :second)
+
       hours_elapsed = time_since / 3600
       events_per_hour = if hours_elapsed > 0, do: entity_events / hours_elapsed, else: 0
       interaction_frequency = min(events_per_hour / 10, 1.0)
@@ -1574,7 +1576,7 @@ defmodule Prismatic.Cognition do
          knowledge_density: knowledge_density,
          interaction_frequency: interaction_frequency,
          total_events: entity_events,
-         calculated_at: DateTime.utc_now(),
+         calculated_at: DateTime.truncate(DateTime.utc_now(), :second),
          timeframe: timeframe
        }}
     rescue
@@ -1586,7 +1588,7 @@ defmodule Prismatic.Cognition do
            knowledge_density: 0.5,
            interaction_frequency: 0.5,
            total_events: 0,
-           calculated_at: DateTime.utc_now(),
+           calculated_at: DateTime.truncate(DateTime.utc_now(), :second),
            timeframe: timeframe
          }}
     end
@@ -1671,13 +1673,13 @@ defmodule Prismatic.Cognition do
         %{
           frames: frames,
           frame_count: length(frames),
-          captured_at: DateTime.utc_now()
+          captured_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       else
         %{
           frames: [],
           frame_count: 0,
-          captured_at: DateTime.utc_now(),
+          captured_at: DateTime.truncate(DateTime.utc_now(), :second),
           note: "Blackboard module not loaded"
         }
       end
@@ -1686,7 +1688,7 @@ defmodule Prismatic.Cognition do
         %{
           frames: [],
           frame_count: 0,
-          captured_at: DateTime.utc_now(),
+          captured_at: DateTime.truncate(DateTime.utc_now(), :second),
           note: "Blackboard integration pending"
         }
     end
