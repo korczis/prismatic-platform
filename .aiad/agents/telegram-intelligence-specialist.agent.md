@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: telegram-intelligence-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized domain expert in Telegram messaging platform intelligence. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: risk-intelligence-commander
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized domain expert in Risk intelligence command and coordination. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

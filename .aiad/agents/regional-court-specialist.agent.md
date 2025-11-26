@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: regional-court-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized expert in Czech Regional Courts (Krajské soudy) proceedings, regional jurisdiction,
   and serious criminal and civil cases. Expert in first-instance serious cases and appeals from

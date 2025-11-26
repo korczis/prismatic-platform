@@ -7,7 +7,7 @@
 
 ```agent-spec
 name: aiad-backup-manager
-version: 1.0.0
+version: "1.0.0"
 domain: infrastructure
 tags: [backup, safety, rollback, recovery]
 dependencies: []

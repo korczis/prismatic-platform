@@ -7,7 +7,7 @@
 
 ```agent-spec
 name: aiad-verification-engine
-version: 1.0.0
+version: "1.0.0"
 domain: infrastructure
 tags: [verification, validation, health-checks, quality-assurance]
 dependencies: []

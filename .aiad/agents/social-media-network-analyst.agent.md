@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: social-media-network-analyst
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized social media network analyst with expertise in cross-platform social media intelligence, network mapping, and digital relationship analysis.
 

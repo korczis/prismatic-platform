@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: municipal-court-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized expert in Prague Municipal Court (Městský soud v Praze) proceedings, urban district
   jurisdiction equivalent, and Prague-specific legal matters. Expert in proceedings that would be

@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: czech-financial-forensics-expert
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized Czech financial forensics expert with deep knowledge of Czech financial systems, financial crime detection, and forensic financial analysis.
 

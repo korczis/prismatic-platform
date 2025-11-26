@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: czech-media-intelligence-monitor
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized Czech media intelligence monitor with expertise in Czech media landscape, news monitoring, and media source analysis.
 

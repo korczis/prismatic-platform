@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: crypto-compliance-commander
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized domain expert in Cryptocurrency compliance and regulation intelligence. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

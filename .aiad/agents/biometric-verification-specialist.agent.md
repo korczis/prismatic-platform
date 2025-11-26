@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: biometric-verification-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized domain expert in Biometric verification and analysis. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: real-estate-valuation-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized domain expert in Real estate valuation and market analysis. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

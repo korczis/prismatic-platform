@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: constitutional-court-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized expert in Czech Constitutional Court (Ústavní soud) proceedings, constitutional rights,
   fundamental freedoms, and constitutional review. Expert in constitutional complaints, abstract review,

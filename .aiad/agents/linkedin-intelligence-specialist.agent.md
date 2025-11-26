@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: linkedin-intelligence-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized domain expert in LinkedIn professional network intelligence. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: COURT_ID_PLACEHOLDER-court-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized expert in Czech FULL_NAME_PLACEHOLDER (CZECH_NAME_PLACEHOLDER) proceedings, jurisdictions,
   and case law. Expert in CASES_PLACEHOLDER and court procedure intelligence.

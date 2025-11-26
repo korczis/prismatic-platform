@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: district-court-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized expert in Czech District Courts (Okresní soudy) proceedings, general jurisdiction,
   and standard civil and criminal cases. Expert in first-instance general proceedings and

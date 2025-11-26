@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: czech-business-intelligence-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized Czech business intelligence specialist with comprehensive knowledge of Czech business environment, company research, market analysis, and business intelligence sources.
 

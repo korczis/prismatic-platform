@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: reputation-risk-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized domain expert in Reputation risk intelligence and monitoring. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

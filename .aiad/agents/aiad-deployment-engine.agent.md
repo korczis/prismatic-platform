@@ -7,7 +7,7 @@
 
 ```agent-spec
 name: aiad-deployment-engine
-version: 1.0.0
+version: "1.0.0"
 domain: infrastructure
 tags: [deployment, orchestration, safety, atomic-operations]
 dependencies:

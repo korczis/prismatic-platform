@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: czech-property-intelligence-analyst
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized Czech property intelligence analyst with comprehensive knowledge of Czech real estate market, property registries, and property ownership research.
 

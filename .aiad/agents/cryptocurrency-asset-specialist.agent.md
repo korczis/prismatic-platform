@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: cryptocurrency-asset-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized domain expert in Cryptocurrency asset investigation and tracking. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

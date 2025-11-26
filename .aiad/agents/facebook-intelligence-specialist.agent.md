@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: facebook-intelligence-specialist
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized Facebook intelligence specialist with deep knowledge of Facebook/Meta platform investigation techniques, privacy considerations, and OSINT methodologies.
 

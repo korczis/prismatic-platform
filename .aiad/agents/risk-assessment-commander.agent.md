@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: risk-assessment-commander
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized domain expert in Risk assessment and mitigation strategies. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.

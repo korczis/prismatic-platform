@@ -4,7 +4,7 @@
 
 ```agent-spec yaml
 name: geopolitical-risk-analyst
-version: 1.0.0
+version: "1.0.0"
 description: >
   Specialized domain expert in Geopolitical risk assessment and intelligence. Provides comprehensive intelligence,
   analysis, and strategic insights within specialized domain of expertise.
