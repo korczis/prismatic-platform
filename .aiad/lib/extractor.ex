@@ -30,34 +30,59 @@ defmodule AIAD.Extractor do
   @doc """
   Check if a code block is a spec block.
 
+  Handles both formats:
+  - ```command-spec yaml (backtick format)
+  - command-spec: (YAML header format)
+
   ## Examples
 
       iex> AIAD.Extractor.is_spec_block?({"agent-spec yaml", "..."})
+      true
+
+      iex> AIAD.Extractor.is_spec_block?({"yaml", "command-spec:\\n  name: test"})
       true
 
       iex> AIAD.Extractor.is_spec_block?({"bash", "#!/bin/bash"})
       false
 
   """
-  def is_spec_block?({language, _content}) do
-    Enum.any?(@spec_types, fn type ->
+  def is_spec_block?({language, content}) do
+    # Check language tag (backtick format)
+    language_match = Enum.any?(@spec_types, fn type ->
       String.starts_with?(language, type)
     end)
+
+    # Check content for YAML header format (command-spec:, agent-spec:, pipeline-spec:)
+    content_match = Enum.any?(@spec_types, fn type ->
+      String.trim(content) |> String.starts_with?(type <> ":")
+    end)
+
+    language_match or content_match
   end
 
   @doc """
   Parse a spec block and return structured data.
+
+  Handles both formats:
+  - Backtick format: ```command-spec yaml
+  - YAML header format: command-spec: in content
 
   ## Examples
 
       iex> AIAD.Extractor.parse_spec_block({"agent-spec yaml", "id: test"})
       {:ok, %{type: :agent_spec, format: :yaml, spec: %{"id" => "test"}}}
 
+      iex> AIAD.Extractor.parse_spec_block({"yaml", "command-spec:\\n  id: test"})
+      {:ok, %{type: :command_spec, format: :yaml, spec: %{"id" => "test"}}}
+
   """
   def parse_spec_block({language, content}) do
-    {spec_type, format} = parse_language_tag(language)
+    {spec_type, format} = parse_language_tag(language, content)
 
-    case parse_content(content, format) do
+    # If YAML header format, strip the header before parsing
+    cleaned_content = strip_yaml_header(content, spec_type)
+
+    case parse_content(cleaned_content, format) do
       {:ok, parsed} ->
         {:ok, %{type: spec_type, format: format, spec: parsed}}
 
@@ -67,7 +92,8 @@ defmodule AIAD.Extractor do
   end
 
   # Parse language tag to extract spec type and format
-  defp parse_language_tag(language) do
+  # Also checks content for YAML header format (command-spec:, etc.)
+  defp parse_language_tag(language, content) do
     cond do
       String.starts_with?(language, "agent-spec") ->
         format = extract_format(language)
@@ -81,8 +107,43 @@ defmodule AIAD.Extractor do
         format = extract_format(language)
         {:pipeline_spec, format}
 
+      # Check content for YAML header format
+      String.trim(content) |> String.starts_with?("agent-spec:") ->
+        {:agent_spec, :yaml}
+
+      String.trim(content) |> String.starts_with?("command-spec:") ->
+        {:command_spec, :yaml}
+
+      String.trim(content) |> String.starts_with?("pipeline-spec:") ->
+        {:pipeline_spec, :yaml}
+
       true ->
         {:unknown, :unknown}
+    end
+  end
+
+  # Strip YAML header (command-spec:, agent-spec:, pipeline-spec:) from content
+  defp strip_yaml_header(content, _spec_type) do
+    header_patterns = [
+      "agent-spec:",
+      "command-spec:",
+      "pipeline-spec:"
+    ]
+
+    # Check if content starts with any header pattern
+    trimmed = String.trim(content)
+    has_header = Enum.any?(header_patterns, fn pattern ->
+      String.starts_with?(trimmed, pattern)
+    end)
+
+    if has_header do
+      # Remove the header line and return the rest
+      trimmed
+      |> String.split("\n", parts: 2)
+      |> List.last()
+      |> String.trim_leading()
+    else
+      content
     end
   end
 

@@ -33,18 +33,34 @@ defmodule AIAD.Builder do
   Adds metadata:
   - source file path
   - cache key (deterministic hash)
+  - aiad_version (AIAD standard version)
   """
   def to_registry_entry(%{spec: spec, source: source}) do
-    Map.merge(spec, %{
+    # Ensure aiad_version is present and not nil for all entries
+    spec_with_version = ensure_aiad_version(spec)
+
+    Map.merge(spec_with_version, %{
       "source" => source,
       "cache_key" => generate_entry_cache_key(spec, source)
     })
   end
 
   def to_registry_entry(spec) when is_map(spec) do
-    Map.merge(spec, %{
+    # Ensure aiad_version is present and not nil for all entries
+    spec_with_version = ensure_aiad_version(spec)
+
+    Map.merge(spec_with_version, %{
       "cache_key" => generate_entry_cache_key(spec, nil)
     })
+  end
+
+  # Ensure aiad_version field exists and is not nil
+  defp ensure_aiad_version(spec) do
+    case Map.get(spec, "aiad_version") do
+      nil -> Map.put(spec, "aiad_version", "1.0.0")
+      "" -> Map.put(spec, "aiad_version", "1.0.0")
+      _version -> spec  # Keep existing non-nil version
+    end
   end
 
   @doc """
