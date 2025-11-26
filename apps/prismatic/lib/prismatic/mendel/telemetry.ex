@@ -280,7 +280,7 @@ defmodule Prismatic.Mendel.Telemetry do
 
   # ===== GenServer Callbacks =====
 
-  @impl true
+  @impl GenServer
   def init(opts) do
     Logger.info("🧬 Mendel Telemetry: Starting mycelial observability engine")
 
@@ -319,7 +319,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:ok, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:record_metric, metric_name, value, metadata}, state) do
     event =
       create_telemetry_event([:mendel, :custom_metric], %{value: value}, %{
@@ -331,7 +331,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:increment_counter, metric_name, value, metadata}, state) do
     # Update counter in aggregators
     updated_aggregators = update_counter(state.metric_aggregators, metric_name, value, metadata)
@@ -348,7 +348,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:noreply, final_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:record_gauge, metric_name, value, metadata}, state) do
     # Update gauge in aggregators
     updated_aggregators = update_gauge(state.metric_aggregators, metric_name, value, metadata)
@@ -365,7 +365,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:noreply, final_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:record_histogram, metric_name, value, metadata}, state) do
     # Update histogram in aggregators
     updated_aggregators = update_histogram(state.metric_aggregators, metric_name, value, metadata)
@@ -382,7 +382,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:noreply, final_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:set_sampling_rate, event_pattern, rate}, state) do
     updated_sampling_rates = Map.put(state.sampling_rates, event_pattern, rate)
     updated_state = %{state | sampling_rates: updated_sampling_rates}
@@ -392,7 +392,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:add_alert_rule, rule}, state) do
     updated_alert_engine = add_alert_rule_internal(state.alert_engine, rule)
     updated_state = %{state | alert_engine: updated_alert_engine}
@@ -402,7 +402,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:remove_alert_rule, rule_name}, state) do
     updated_alert_engine = remove_alert_rule_internal(state.alert_engine, rule_name)
     updated_state = %{state | alert_engine: updated_alert_engine}
@@ -412,7 +412,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:add_dashboard, dashboard}, state) do
     updated_dashboard_engine = add_dashboard_internal(state.dashboard_engine, dashboard)
     updated_state = %{state | dashboard_engine: updated_dashboard_engine}
@@ -422,31 +422,31 @@ defmodule Prismatic.Mendel.Telemetry do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:get_metric_stats, _from, state) do
     stats = get_aggregator_stats(state.metric_aggregators)
     {:reply, stats, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:query_metrics, metric_name, start_time, end_time}, _from, state) do
     result = query_metrics_internal(state.storage_manager, metric_name, start_time, end_time)
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:get_sampling_rate, event_name}, _from, state) do
     rate = get_sampling_rate_internal(state.sampling_rates, event_name)
     {:reply, rate, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:get_active_alerts, _from, state) do
     alerts = get_active_alerts_internal(state.alert_engine)
     {:reply, alerts, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:get_dashboard_data, dashboard_name}, _from, state) do
     result =
       get_dashboard_data_internal(
@@ -458,7 +458,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:status, _from, state) do
     status = %{
       buffer_size: :queue.len(state.event_buffer),
@@ -475,7 +475,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:reply, status, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:flush_metrics, state) do
     # Flush buffered events to storage
     updated_state = flush_event_buffer(state)
@@ -483,7 +483,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:check_alerts, state) do
     # Check alert conditions
     updated_state = check_alert_conditions(state)
@@ -491,7 +491,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:refresh_dashboards, state) do
     # Refresh dashboard data
     updated_state = refresh_dashboard_data(state)
@@ -499,7 +499,7 @@ defmodule Prismatic.Mendel.Telemetry do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:telemetry_event, event_name, measurements, metadata}, state) do
     # Handle telemetry events from attached handlers
     if should_sample_event?(event_name, state.sampling_rates) do
@@ -511,7 +511,7 @@ defmodule Prismatic.Mendel.Telemetry do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(msg, state) do
     Logger.debug("🧬 Telemetry: Unhandled message - #{inspect(msg)}")
     {:noreply, state}

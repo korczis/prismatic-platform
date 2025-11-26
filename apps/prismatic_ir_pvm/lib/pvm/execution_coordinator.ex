@@ -248,7 +248,7 @@ defmodule PVM.ExecutionCoordinator do
 
   # GenServer implementation
 
-  @impl true
+  @impl GenServer
   def init(opts) do
     name = Keyword.fetch!(opts, :name)
 
@@ -292,7 +292,7 @@ defmodule PVM.ExecutionCoordinator do
     {:ok, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:submit_execution, program, opts}, _from, state) do
     execution_id = generate_execution_id()
     priority = Keyword.get(opts, :priority, :normal)
@@ -320,6 +320,7 @@ defmodule PVM.ExecutionCoordinator do
     end
   end
 
+  @impl GenServer
   def handle_call({:get_execution_status, execution_id}, _from, state) do
     case Map.get(state.active_executions, execution_id) do
       nil ->
@@ -335,6 +336,7 @@ defmodule PVM.ExecutionCoordinator do
     end
   end
 
+  @impl GenServer
   def handle_call({:get_execution_info, execution_id}, _from, state) do
     case Map.get(state.active_executions, execution_id) do
       nil -> {:reply, {:error, :not_found}, state}
@@ -342,6 +344,7 @@ defmodule PVM.ExecutionCoordinator do
     end
   end
 
+  @impl GenServer
   def handle_call({:cancel_execution, execution_id}, _from, state) do
     case Map.get(state.active_executions, execution_id) do
       nil ->
@@ -360,16 +363,19 @@ defmodule PVM.ExecutionCoordinator do
     end
   end
 
+  @impl GenServer
   def handle_call(:list_executions, _from, state) do
     active = Map.values(state.active_executions)
     {:reply, {:ok, active}, state}
   end
 
+  @impl GenServer
   def handle_call(:get_stats, _from, state) do
     stats = calculate_stats(state)
     {:reply, stats, state}
   end
 
+  @impl GenServer
   def handle_call(:health_check, _from, state) do
     health_start = System.monotonic_time(:microsecond)
 
@@ -391,13 +397,13 @@ defmodule PVM.ExecutionCoordinator do
     {:reply, {:ok, health_info}, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast(:force_cleanup, state) do
     new_state = cleanup_resources(state)
     {:noreply, new_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:cleanup_timer, state) do
     new_state = cleanup_resources(state)
 
@@ -408,6 +414,7 @@ defmodule PVM.ExecutionCoordinator do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:health_check_timer, state) do
     # Perform health checks on active executions
     new_state = perform_health_checks(state)
@@ -422,16 +429,19 @@ defmodule PVM.ExecutionCoordinator do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info({:execution_completed, execution_id, result}, state) do
     new_state = handle_execution_completion(execution_id, result, state)
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info({:execution_failed, execution_id, error}, state) do
     new_state = handle_execution_failure(execution_id, error, state)
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info({:DOWN, _ref, :process, pid, reason}, state) do
     # Handle process death
     new_state = handle_process_down(pid, reason, state)

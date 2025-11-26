@@ -496,7 +496,7 @@ defmodule Prismatic.MCP.Blackboard do
 
   ## GenServer Callbacks
 
-  @impl true
+  @impl GenServer
   def init(opts) do
     # Merge configuration
     config = Map.merge(@default_config, Map.new(opts))
@@ -546,7 +546,7 @@ defmodule Prismatic.MCP.Blackboard do
     {:ok, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:put, frame, key, value, opts}, _from, state) do
     start_time = System.monotonic_time()
 
@@ -557,7 +557,7 @@ defmodule Prismatic.MCP.Blackboard do
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:get, frame, key}, _from, state) do
     start_time = System.monotonic_time()
 
@@ -568,7 +568,7 @@ defmodule Prismatic.MCP.Blackboard do
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:query, frame, opts}, _from, state) do
     start_time = System.monotonic_time()
 
@@ -588,60 +588,60 @@ defmodule Prismatic.MCP.Blackboard do
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:delete, frame, key}, _from, state) do
     result = do_delete(state, frame, key)
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:list_frames, _from, state) do
     frames = do_list_frames(state)
     {:reply, frames, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:frame_stats, frame}, _from, state) do
     result = do_frame_stats(state, frame)
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:update, frame, key, update_fn}, _from, state) do
     result = do_update(state, frame, key, update_fn)
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:put_batch, frame, items, opts}, _from, state) do
     result = do_put_batch(state, frame, items, opts)
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:clear_frame, frame}, _from, state) do
     result = do_clear_frame(state, frame)
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:stats, _from, state) do
     stats = do_stats(state)
     {:reply, stats, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:ping, _from, state) do
     {:reply, :pong, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:add_dependency, dependent_key, dependency_key}, _from, state) do
     result = do_add_dependency(state, dependent_key, dependency_key)
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:cleanup, state) do
     start_time = System.monotonic_time()
 
@@ -659,7 +659,7 @@ defmodule Prismatic.MCP.Blackboard do
     {:noreply, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(_msg, state) do
     {:noreply, state}
   end

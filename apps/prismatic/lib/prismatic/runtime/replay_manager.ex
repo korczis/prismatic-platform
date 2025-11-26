@@ -187,6 +187,7 @@ defmodule Prismatic.Runtime.ReplayManager do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl GenServer
   def init(_opts) do
     # Create ETS tables
     :ets.new(@events_table, [:named_table, :ordered_set, :public, read_concurrency: true])
@@ -214,6 +215,7 @@ defmodule Prismatic.Runtime.ReplayManager do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl GenServer
   def handle_call({:start_capture, opts}, _from, state) do
     capture_id = generate_id("capture")
 
@@ -235,7 +237,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     {:reply, {:ok, capture_id}, new_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:stop_capture, capture_id}, _from, state) do
     case Map.get(state.captures, capture_id) do
       nil ->
@@ -254,7 +256,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:start_replay, capture_id, opts}, _from, state) do
     case :ets.lookup(@captures_table, capture_id) do
       [] ->
@@ -294,7 +296,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:pause_replay, replay_id}, _from, state) do
     case Map.get(state.replays, replay_id) do
       nil ->
@@ -312,7 +314,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:resume_replay, replay_id}, _from, state) do
     case Map.get(state.replays, replay_id) do
       nil ->
@@ -335,7 +337,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:stop_replay, replay_id}, _from, state) do
     case Map.pop(state.replays, replay_id) do
       {nil, _} ->
@@ -350,7 +352,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:set_speed, replay_id, speed}, _from, state) do
     case Map.get(state.replays, replay_id) do
       nil ->
@@ -368,13 +370,13 @@ defmodule Prismatic.Runtime.ReplayManager do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:query_events, filters}, _from, state) do
     events = query_events_internal(filters)
     {:reply, events, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:get_capture_stats, capture_id}, _from, state) do
     case :ets.lookup(@captures_table, capture_id) do
       [] -> {:reply, {:error, :not_found}, state}
@@ -382,7 +384,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:get_replay_status, replay_id}, _from, state) do
     case Map.get(state.replays, replay_id) do
       nil -> {:reply, {:error, :not_found}, state}
@@ -390,7 +392,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:list_captures, _from, state) do
     captures =
       :ets.tab2list(@captures_table)
@@ -399,7 +401,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     {:reply, captures, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:list_replays, _from, state) do
     replays =
       Map.values(state.replays)
@@ -414,6 +416,7 @@ defmodule Prismatic.Runtime.ReplayManager do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl GenServer
   def handle_info({:prismatic, topic, payload}, state) do
     if state.auto_capture do
       event = %{
@@ -450,7 +453,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:replay_tick, replay_id}, state) do
     case Map.get(state.replays, replay_id) do
       nil ->
@@ -485,7 +488,7 @@ defmodule Prismatic.Runtime.ReplayManager do
   end
 
   # Catch-all for unexpected messages
-  @impl true
+  @impl GenServer
   def handle_info(msg, state) do
     Logger.debug("ReplayManager received unexpected message: #{inspect(msg)}")
     {:noreply, state}

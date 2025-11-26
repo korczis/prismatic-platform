@@ -60,6 +60,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   # Server Implementation
 
   @impl true
+  @impl GenServer
   def init(opts) do
     # Subscribe to relevant events
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "prompt_library:*")
@@ -91,6 +92,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   end
 
   @impl true
+  @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
       status: state.status,
@@ -103,6 +105,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     {:reply, status, state}
   end
 
+  @impl GenServer
   def handle_call(:get_metrics, _from, state) do
     metrics = %{
       total_prompts: count_total_prompts(),
@@ -118,6 +121,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     {:reply, metrics, %{state | metrics: metrics}}
   end
 
+  @impl GenServer
   def handle_call(:health_check, _from, state) do
     health_status = case state.status do
       :healthy -> :ok
@@ -127,6 +131,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     {:reply, health_status, state}
   end
 
+  @impl GenServer
   def handle_call(:sync_with_prompt_ide, _from, state) do
     Logger.info("PromptGenerator: Starting sync with Prompt IDE")
 
@@ -155,6 +160,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     end
   end
 
+  @impl GenServer
   def handle_call({:generate_category_prompts, category}, _from, state) do
     Logger.info("PromptGenerator: Generating prompts for category: #{category}")
 
@@ -180,6 +186,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     end
   end
 
+  @impl GenServer
   def handle_call(:optimize_prompt_library, _from, state) do
     Logger.info("PromptGenerator: Starting prompt library optimization")
 
@@ -208,6 +215,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     end
   end
 
+  @impl GenServer
   def handle_call({:analyze_prompt_performance, prompt_id}, _from, state) do
     try do
       performance_data = analyze_single_prompt_performance(prompt_id)
@@ -219,6 +227,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   end
 
   @impl true
+  @impl GenServer
   def handle_cast(:emergency_stop, state) do
     Logger.warning("PromptGenerator: Emergency stop received")
 
@@ -233,11 +242,13 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   end
 
   @impl true
+  @impl GenServer
   def handle_info(:generation_cycle, %{status: :emergency_stopped} = state) do
     schedule_generation_cycle()
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_info(:generation_cycle, state) do
     # Process generation queue
     new_state = process_generation_queue(state)
@@ -248,11 +259,13 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:optimization_cycle, %{status: :emergency_stopped} = state) do
     schedule_optimization_cycle()
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_info(:optimization_cycle, state) do
     # Process optimization queue
     new_state = process_optimization_queue(state)
@@ -263,6 +276,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:performance_analysis, state) do
     # Update performance cache
     new_performance_cache = collect_performance_data()
@@ -273,12 +287,14 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     {:noreply, %{state | performance_cache: new_performance_cache}}
   end
 
+  @impl GenServer
   def handle_info({:prompt_executed, execution_data}, state) do
     # Update performance tracking
     updated_cache = update_performance_cache(state.performance_cache, execution_data)
     {:noreply, %{state | performance_cache: updated_cache}}
   end
 
+  @impl GenServer
   def handle_info(msg, state) do
     Logger.debug("PromptGenerator: Received unexpected message: #{inspect(msg)}")
     {:noreply, state}

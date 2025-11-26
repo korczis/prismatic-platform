@@ -212,7 +212,7 @@ defmodule Prismatic.Mendel.Health do
 
   # ===== GenServer Callbacks =====
 
-  @impl true
+  @impl GenServer
   def init(opts) do
     Logger.info("🧬 Mendel Health Monitor: Starting kaktus resilience engine")
 
@@ -250,26 +250,26 @@ defmodule Prismatic.Mendel.Health do
     {:ok, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:get_health_assessment, _from, state) do
     assessment = generate_health_assessment(state)
     {:reply, assessment, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:get_health_score, _from, state) do
     score = calculate_overall_health_score(state)
     {:reply, score, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:get_health_level, _from, state) do
     score = calculate_overall_health_score(state)
     level = score_to_health_level(score)
     {:reply, level, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:check_subsystem_health, subsystem}, _from, state) do
     case Map.get(state.subsystem_health, subsystem) do
       nil ->
@@ -285,7 +285,7 @@ defmodule Prismatic.Mendel.Health do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:get_circuit_breaker_status, component}, _from, state) do
     case Map.get(state.circuit_breakers, component) do
       nil ->
@@ -296,7 +296,7 @@ defmodule Prismatic.Mendel.Health do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:register_failure, component, error}, state) do
     updated_breakers = update_circuit_breaker_failure(component, error, state.circuit_breakers)
     updated_state = %{state | circuit_breakers: updated_breakers}
@@ -330,7 +330,7 @@ defmodule Prismatic.Mendel.Health do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:register_success, component}, state) do
     updated_breakers = update_circuit_breaker_success(component, state.circuit_breakers)
     updated_state = %{state | circuit_breakers: updated_breakers}
@@ -362,7 +362,7 @@ defmodule Prismatic.Mendel.Health do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:set_circuit_breaker_state, component, new_state}, state) do
     updated_breakers = force_circuit_breaker_state(component, new_state, state.circuit_breakers)
     updated_state = %{state | circuit_breakers: updated_breakers}
@@ -372,7 +372,7 @@ defmodule Prismatic.Mendel.Health do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:trigger_emergency_protocols, reason}, state) do
     Logger.error("🧬 Health Monitor: EMERGENCY PROTOCOLS TRIGGERED - #{reason}")
 
@@ -388,7 +388,7 @@ defmodule Prismatic.Mendel.Health do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:system_health_check, state) do
     # Perform comprehensive system health check
     updated_state = perform_system_health_check(state)
@@ -396,7 +396,7 @@ defmodule Prismatic.Mendel.Health do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:subsystem_health_check, state) do
     # Check health of all subsystems
     updated_state = perform_subsystem_health_checks(state)
@@ -404,7 +404,7 @@ defmodule Prismatic.Mendel.Health do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:circuit_breaker_check, state) do
     # Check circuit breaker states and recovery
     updated_state = perform_circuit_breaker_checks(state)
@@ -412,7 +412,7 @@ defmodule Prismatic.Mendel.Health do
     {:noreply, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(msg, state) do
     Logger.debug("🧬 Health Monitor: Unhandled message - #{inspect(msg)}")
     {:noreply, state}

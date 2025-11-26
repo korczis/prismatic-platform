@@ -270,7 +270,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
 
   ## GenServer Implementation
 
-  @impl true
+  @impl GenServer
   def init(_opts) do
     Logger.info("Starting Validation Workflow Engine")
 
@@ -289,7 +289,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     {:ok, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:load_workflow, workflow_name, opts}, _from, state) do
     source = Keyword.get(opts, :source, :registry)
 
@@ -313,7 +313,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(
         {:execute_workflow, workflow_definition, session_id, findings, requirements, opts},
         _from,
@@ -358,7 +358,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:get_workflow_status, workflow_id}, _from, state) do
     case Map.get(state.active_workflows, workflow_id) do
       nil ->
@@ -380,7 +380,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:cancel_workflow, workflow_id, reason}, _from, state) do
     case Map.get(state.active_workflows, workflow_id) do
       nil ->
@@ -408,7 +408,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:list_active_workflows, _from, state) do
     workflows =
       Enum.map(state.active_workflows, fn {workflow_id, context} ->
@@ -424,13 +424,13 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     {:reply, {:ok, workflows}, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:validate_workflow_definition, workflow_definition}, _from, state) do
     result = validate_workflow_definition_internal(workflow_definition)
     {:reply, result, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:register_workflow, workflow_name, workflow_definition}, _from, state) do
     case validate_workflow_definition_internal(workflow_definition) do
       :ok ->
@@ -445,7 +445,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:unregister_workflow, workflow_name}, _from, state) do
     updated_registry = Map.delete(state.workflow_registry, workflow_name)
     updated_state = %{state | workflow_registry: updated_registry}
@@ -454,13 +454,13 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     {:reply, :ok, updated_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:list_workflows, _from, state) do
     workflow_names = Map.keys(state.workflow_registry)
     {:reply, {:ok, workflow_names}, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:workflow_completed, workflow_id, result}, state) do
     case Map.get(state.active_workflows, workflow_id) do
       nil ->
@@ -488,7 +488,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:workflow_failed, workflow_id, error}, state) do
     case Map.get(state.active_workflows, workflow_id) do
       nil ->
@@ -516,7 +516,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:step_completed, workflow_id, step_id, step_result}, state) do
     case Map.get(state.active_workflows, workflow_id) do
       nil ->
@@ -545,7 +545,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:step_failed, workflow_id, step_id, error}, state) do
     case Map.get(state.active_workflows, workflow_id) do
       nil ->
@@ -573,7 +573,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:workflow_state_changed, workflow_id, new_state}, state) do
     case Map.get(state.active_workflows, workflow_id) do
       nil ->

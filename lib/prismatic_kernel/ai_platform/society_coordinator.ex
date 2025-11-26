@@ -147,7 +147,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:ok, %{state | status: :healthy}}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
       status: state.status,
@@ -162,6 +162,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:reply, status, state}
   end
 
+  @impl GenServer
   def handle_call(:get_metrics, _from, state) do
     metrics = %{
       active_societies: count_active_societies(),
@@ -176,6 +177,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:reply, metrics, %{state | metrics: metrics}}
   end
 
+  @impl GenServer
   def handle_call(:health_check, _from, state) do
     health_status = case state.status do
       :healthy -> :ok
@@ -185,6 +187,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:reply, health_status, state}
   end
 
+  @impl GenServer
   def handle_call(:sync_societies, _from, state) do
     Logger.info("SocietyCoordinator: Starting society synchronization")
 
@@ -225,6 +228,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     end
   end
 
+  @impl GenServer
   def handle_call(:optimize_society_structure, _from, state) do
     Logger.info("SocietyCoordinator: Starting society structure optimization")
 
@@ -257,6 +261,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     end
   end
 
+  @impl GenServer
   def handle_call({:create_society, society_params}, _from, state) do
     Logger.info("SocietyCoordinator: Creating new society")
 
@@ -305,6 +310,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     end
   end
 
+  @impl GenServer
   def handle_call({:distribute_task, task_params}, _from, state) do
     Logger.info("SocietyCoordinator: Distributing task")
 
@@ -341,6 +347,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     end
   end
 
+  @impl GenServer
   def handle_call({:coordinate_collaboration, collaboration_params}, _from, state) do
     Logger.info("SocietyCoordinator: Coordinating collaboration")
 
@@ -369,6 +376,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     end
   end
 
+  @impl GenServer
   def handle_call(:get_society_recommendations, _from, state) do
     try do
       recommendations = generate_society_recommendations(state)
@@ -379,7 +387,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast(:emergency_stop, state) do
     Logger.warning("SocietyCoordinator: Emergency stop received")
 
@@ -395,7 +403,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:noreply, new_state}
   end
 
-  @impl true
+  @impl GenServer
   # Event-Driven Coordination Handler
   def handle_info({:coordination_needed, society_id, reason}, state) do
     start_time = System.monotonic_time(:millisecond)
@@ -410,6 +418,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:noreply, %{new_state | coordination_stats: updated_stats}}
   end
 
+  @impl GenServer
   # Performance Degradation Event Handler
   def handle_info({:performance_degraded, metrics}, state) do
     start_time = System.monotonic_time(:millisecond)
@@ -423,6 +432,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:noreply, %{new_state | coordination_stats: updated_stats}}
   end
 
+  @impl GenServer
   # Optimization Trigger Event Handler
   def handle_info({:optimization_trigger, trigger_reason}, state) do
     start_time = System.monotonic_time(:millisecond)
@@ -436,6 +446,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:noreply, %{new_state | coordination_stats: updated_stats}}
   end
 
+  @impl GenServer
   # Society Member Change Event Handlers
   def handle_info({:member_added, society_id, agent_id}, state) do
     Logger.info("SocietyCoordinator: Agent #{agent_id} added to society #{society_id}")
@@ -454,6 +465,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:noreply, %{state | societies: new_societies}}
   end
 
+  @impl GenServer
   def handle_info({:member_removed, society_id, agent_id}, state) do
     Logger.info("SocietyCoordinator: Agent #{agent_id} removed from society #{society_id}")
 
@@ -471,6 +483,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:noreply, %{state | societies: new_societies}}
   end
 
+  @impl GenServer
   # Task Failure Event Handler
   def handle_info({:task_failed, task_id, society_id, reason}, state) do
     Logger.warning("SocietyCoordinator: Task #{task_id} failed in society #{society_id} - reason: #{inspect(reason)}")
@@ -485,6 +498,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:noreply, state}
   end
 
+  @impl GenServer
   # Efficiency Alert Event Handler
   def handle_info({:efficiency_low, society_id, efficiency}, state) do
     Logger.warning("SocietyCoordinator: Low efficiency detected for society #{society_id}: #{efficiency}")
@@ -499,6 +513,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:noreply, state}
   end
 
+  @impl GenServer
   # Resource Threshold Event Handler
   def handle_info({:resource_threshold, resource_type, usage}, state) do
     Logger.warning("SocietyCoordinator: Resource threshold breached - #{resource_type}: #{usage}")
@@ -509,6 +524,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   # Legacy Event Handlers (for backward compatibility)
   def handle_info({:society_status_update, society_id, status}, state) do
     # Update society status
@@ -516,18 +532,21 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:noreply, %{state | societies: new_societies}}
   end
 
+  @impl GenServer
   def handle_info({:task_completed, task_id, result}, state) do
     # Handle task completion
     Logger.info("SocietyCoordinator: Task #{task_id} completed with result: #{inspect(result)}")
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_info({:collaboration_update, collaboration_id, update}, state) do
     # Handle collaboration updates
     Logger.debug("SocietyCoordinator: Collaboration #{collaboration_id} update: #{inspect(update)}")
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_info(msg, state) do
     Logger.debug("SocietyCoordinator: Received unexpected message: #{inspect(msg)}")
     {:noreply, state}

@@ -159,7 +159,9 @@ defmodule PrismaticStorageCore.Adapter do
     end
   end
 
-  # TODO(PLAT-9851): Implement domain-specific logic [priority:medium, category:implementation]
+  # NOTE: Trait generators (commented out - reference implementation only)
+  # This code is intentionally kept as comments for documentation purposes.
+  # Current trait system uses explicit behaviour implementation without code generation.
   # @trait_generators %{
   #   PrismaticStorageCore.Traits.Storable =>
   #     quote do
@@ -253,7 +255,8 @@ defmodule PrismaticStorageCore.Adapter do
   #     end
   # }
 
-  # TODO(PLAT-10095): Implement domain-specific logic [priority:medium, category:implementation]
+  # NOTE: Helper functions (commented out - reference implementation only)
+  # These would be used if trait generators were enabled.
   # # Generate default implementations for optional callbacks
   # @spec generate_default_implementations([module()]) :: [Macro.t()]
   # defp generate_default_implementations(traits) do

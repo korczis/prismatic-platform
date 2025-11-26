@@ -63,6 +63,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   # Server Implementation
 
   @impl true
+  @impl GenServer
   def init(opts) do
     # Subscribe to blackboard events
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
@@ -99,6 +100,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   end
 
   @impl true
+  @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
       status: state.status,
@@ -113,6 +115,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     {:reply, status, state}
   end
 
+  @impl GenServer
   def handle_call(:get_metrics, _from, state) do
     metrics = %{
       total_frames: count_total_frames(),
@@ -126,6 +129,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     {:reply, metrics, %{state | metrics: metrics}}
   end
 
+  @impl GenServer
   def handle_call(:health_check, _from, state) do
     health_status = case state.status do
       :healthy -> :ok
@@ -135,6 +139,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     {:reply, health_status, state}
   end
 
+  @impl GenServer
   def handle_call(:sync_knowledge_base, _from, state) do
     Logger.info("BlackboardSync: Starting knowledge base synchronization")
 
@@ -180,6 +185,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     end
   end
 
+  @impl GenServer
   def handle_call(:optimize_knowledge_structure, _from, state) do
     Logger.info("BlackboardSync: Starting knowledge structure optimization")
 
@@ -205,6 +211,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     end
   end
 
+  @impl GenServer
   def handle_call({:sync_agent_knowledge, agent_id, knowledge_data}, _from, state) do
     Logger.debug("BlackboardSync: Syncing knowledge for agent: #{agent_id}")
 
@@ -234,6 +241,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     end
   end
 
+  @impl GenServer
   def handle_call({:get_knowledge_for_agent, agent_id}, _from, state) do
     try do
       # Get relevant knowledge for agent
@@ -245,6 +253,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     end
   end
 
+  @impl GenServer
   def handle_call({:create_knowledge_frame, frame_data}, _from, state) do
     try do
       # Validate frame data
@@ -279,6 +288,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   end
 
   @impl true
+  @impl GenServer
   def handle_cast(:emergency_stop, state) do
     Logger.warning("BlackboardSync: Emergency stop received")
 
@@ -292,11 +302,13 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   end
 
   @impl true
+  @impl GenServer
   def handle_info(:sync_cycle, %{status: :emergency_stopped} = state) do
     schedule_sync_cycle()
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_info(:sync_cycle, state) do
     # Process sync queue
     new_state = process_sync_queue(state)
@@ -307,11 +319,13 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:optimization_cycle, %{status: :emergency_stopped} = state) do
     schedule_optimization_cycle()
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_info(:optimization_cycle, state) do
     # Process optimization queue
     new_state = process_optimization_queue(state)
@@ -322,6 +336,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:cleanup_cycle, state) do
     # Perform knowledge cleanup
     new_state = perform_knowledge_cleanup(state)
@@ -332,6 +347,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:indexing_cycle, state) do
     # Update knowledge indexing
     new_state = update_knowledge_indexing(state)
@@ -342,6 +358,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info({:blackboard_frame_created, frame_data}, state) do
     # Handle new frame creation
     updated_cache = add_frame_to_cache(state.knowledge_cache, frame_data.id, frame_data)
@@ -353,6 +370,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     }}
   end
 
+  @impl GenServer
   def handle_info({:blackboard_frame_updated, frame_data}, state) do
     # Handle frame updates
     updated_cache = update_frame_in_cache(state.knowledge_cache, frame_data.id, frame_data)
@@ -364,6 +382,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     }}
   end
 
+  @impl GenServer
   def handle_info({:agent_knowledge_request, agent_id, request_data}, state) do
     # Handle agent knowledge requests
     spawn(fn ->
@@ -373,6 +392,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_info(msg, state) do
     Logger.debug("BlackboardSync: Received unexpected message: #{inspect(msg)}")
     {:noreply, state}

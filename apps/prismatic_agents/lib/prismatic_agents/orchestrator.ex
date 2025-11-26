@@ -294,6 +294,7 @@ defmodule PrismaticAgents.Orchestrator do
 
   @impl true
 @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl GenServer
   def init(_opts) do
     # Schedule heartbeat
     Process.send_after(self(), :heartbeat, @heartbeat_interval)
@@ -348,6 +349,7 @@ defmodule PrismaticAgents.Orchestrator do
   @impl true
 @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl GenServer
   def handle_call({:execute_agent, opts}, from, state) do
     agent_id = opts[:agent_id]
     context = opts[:context] || %{}
@@ -408,7 +410,7 @@ defmodule PrismaticAgents.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:get_status, task_id}, _from, state) do
     case Map.get(state.tasks, task_id) do
       nil -> {:reply, {:error, :not_found}, state}
@@ -416,7 +418,7 @@ defmodule PrismaticAgents.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:get_agents_state, _from, state) do
     agents_state = state.agents
     |> Enum.map(fn {agent_id, agent_state} ->
@@ -427,7 +429,7 @@ defmodule PrismaticAgents.Orchestrator do
     {:reply, agents_state, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:cancel_task, task_id}, _from, state) do
     case Map.get(state.tasks, task_id) do
       nil ->
@@ -460,7 +462,7 @@ defmodule PrismaticAgents.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:get_health_metrics, _from, state) do
     current_time = System.system_time(:millisecond)
     uptime = current_time - state.metrics.uptime
@@ -481,7 +483,7 @@ defmodule PrismaticAgents.Orchestrator do
     {:reply, {:ok, health_metrics}, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:start_run, title, society, dependencies}, _from, state) do
     run_id = generate_task_id()
 
@@ -510,7 +512,7 @@ defmodule PrismaticAgents.Orchestrator do
     {:reply, {:ok, run_id}, new_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:enqueue_step, run_id, agent_spec, input, opts}, _from, state) do
     case Map.get(state.runs, run_id) do
       nil ->
@@ -563,7 +565,7 @@ defmodule PrismaticAgents.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:get_run_status, run_id}, _from, state) do
     case Map.get(state.runs, run_id) do
       nil ->
@@ -585,7 +587,7 @@ defmodule PrismaticAgents.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:list_runs, filters}, _from, state) do
     runs = state.runs
     |> Map.values()
@@ -594,7 +596,7 @@ defmodule PrismaticAgents.Orchestrator do
     {:reply, {:ok, runs}, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:cancel_run, run_id}, _from, state) do
     case Map.get(state.runs, run_id) do
       nil ->
@@ -640,6 +642,7 @@ defmodule PrismaticAgents.Orchestrator do
 
   @impl true
 @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl GenServer
   def handle_info(:heartbeat, state) do
     # Send heartbeat pulse
     publish_event(:heartbeat, %{
@@ -664,7 +667,7 @@ defmodule PrismaticAgents.Orchestrator do
     {:noreply, new_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:task_completed, task_id, result}, state) do
     case Map.get(state.tasks, task_id) do
       nil ->
@@ -748,7 +751,7 @@ defmodule PrismaticAgents.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:task_failed, task_id, error}, state) do
     case Map.get(state.tasks, task_id) do
       nil ->
@@ -761,7 +764,7 @@ defmodule PrismaticAgents.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:retry_task, task_id}, state) do
     case Map.get(state.tasks, task_id) do
       nil ->
@@ -797,7 +800,7 @@ defmodule PrismaticAgents.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(_msg, state) do
     # Ignore unexpected messages (like PubSub broadcasts to self)
     {:noreply, state}

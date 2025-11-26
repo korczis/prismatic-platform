@@ -262,6 +262,20 @@ defmodule Prismatic.SessionContext do
   end
 
   @doc """
+  Alias for `load/1` - get SessionContext by ID.
+
+  Provided for compatibility with IR/PVM pipeline code.
+
+  ## Examples
+
+      iex> SessionContext.get("550e8400-e29b-41d4-a716-446655440000")
+      {:ok, %SessionContext{...}}
+
+  """
+  @spec get(binary()) :: {:ok, t()} | {:error, :not_found}
+  defdelegate get(session_id), to: __MODULE__, as: :load
+
+  @doc """
   Save SessionContext to dual-storage (create or update).
 
   Uses Store module for write-through caching (PostgreSQL → ETS).

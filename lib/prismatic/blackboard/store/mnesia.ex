@@ -239,6 +239,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   # GenServer Callbacks
 
   @impl GenServer
+  @impl GenServer
   def init(opts) do
     config = Map.merge(@default_config, Map.new(opts))
 
@@ -280,6 +281,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   end
 
   @impl GenServer
+  @impl GenServer
   def handle_call({:put_frame, frame}, _from, state) do
     case write_frame(frame, state) do
       :ok ->
@@ -293,6 +295,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
     end
   end
 
+  @impl GenServer
   @impl GenServer
   def handle_call({:get_frame, frame_id}, _from, state) do
     case read_frame(frame_id, state) do
@@ -309,6 +312,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   end
 
   @impl GenServer
+  @impl GenServer
   def handle_call({:delete_frame, frame_id}, _from, state) do
     case delete_frame_impl(frame_id, state) do
       :ok ->
@@ -323,6 +327,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   end
 
   @impl GenServer
+  @impl GenServer
   def handle_call({:list_frames, criteria}, _from, state) do
     case list_frames_impl(criteria, state) do
       {:ok, frames} ->
@@ -335,6 +340,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   end
 
   @impl GenServer
+  @impl GenServer
   def handle_call({:scan_frames, query}, _from, state) do
     case scan_frames_impl(query, state) do
       {:ok, frames} ->
@@ -346,6 +352,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
     end
   end
 
+  @impl GenServer
   @impl GenServer
   def handle_call({:watch_frames, pattern}, {pid, _ref}, state) do
     watch_ref = make_ref()
@@ -364,6 +371,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   end
 
   @impl GenServer
+  @impl GenServer
   def handle_call({:unwatch_frames, watch_ref}, _from, state) do
     case Map.pop(state.subscribers, watch_ref) do
       {nil, _} ->
@@ -377,11 +385,13 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   end
 
   @impl GenServer
+  @impl GenServer
   def handle_call({:transaction, fun}, _from, state) do
     result = mnesia_transaction(fun, state)
     {:reply, result, state}
   end
 
+  @impl GenServer
   @impl GenServer
   def handle_call({:set_ttl, frame_id, ttl_seconds}, _from, state) do
     expires_at = System.system_time(:second) + ttl_seconds
@@ -392,6 +402,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
     end
   end
 
+  @impl GenServer
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
     mnesia_stats = get_mnesia_stats()
@@ -408,6 +419,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
 
   # Activation handlers
   @impl GenServer
+  @impl GenServer
   def handle_call({:put_activation, activation}, _from, state) do
     case write_activation(activation, state) do
       :ok -> {:reply, :ok, update_stats(state, :writes, 1)}
@@ -415,6 +427,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
     end
   end
 
+  @impl GenServer
   @impl GenServer
   def handle_call({:get_activation, activation_id}, _from, state) do
     case read_activation(activation_id, state) do
@@ -424,6 +437,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   end
 
   @impl GenServer
+  @impl GenServer
   def handle_call({:list_activations, criteria}, _from, state) do
     case list_activations_impl(criteria, state) do
       {:ok, activations} -> {:reply, {:ok, activations}, state}
@@ -431,6 +445,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
     end
   end
 
+  @impl GenServer
   @impl GenServer
   def handle_call({:update_activation, activation}, _from, state) do
     case update_activation_impl(activation, state) do
@@ -441,6 +456,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
 
   # Transcript handlers
   @impl GenServer
+  @impl GenServer
   def handle_call({:put_transcript, transcript}, _from, state) do
     case write_transcript(transcript, state) do
       :ok -> {:reply, :ok, update_stats(state, :writes, 1)}
@@ -448,6 +464,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
     end
   end
 
+  @impl GenServer
   @impl GenServer
   def handle_call({:get_transcript, transcript_id}, _from, state) do
     case read_transcript(transcript_id, state) do
@@ -457,6 +474,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   end
 
   @impl GenServer
+  @impl GenServer
   def handle_call({:list_transcripts, criteria}, _from, state) do
     case list_transcripts_impl(criteria, state) do
       {:ok, transcripts} -> {:reply, {:ok, transcripts}, state}
@@ -464,6 +482,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
     end
   end
 
+  @impl GenServer
   @impl GenServer
   def handle_info(:cleanup_cache, state) do
     cleaned = cleanup_expired_cache_entries(state)
@@ -476,6 +495,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   @impl GenServer
   def handle_info({:DOWN, monitor_ref, :process, _pid, _reason}, state) do
     # Remove subscriber that went down

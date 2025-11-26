@@ -158,7 +158,7 @@ defmodule PrismaticKernel.Core.Kernel do
 
   ## GenServer Callbacks
 
-  @impl true
+  @impl GenServer
   def init(_opts) do
     Logger.info("Starting PrismaticKernel Core")
 
@@ -181,7 +181,7 @@ defmodule PrismaticKernel.Core.Kernel do
     {:ok, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:heal, diagnostic_results}, _from, state) do
     case state.current_state do
       :idle ->
@@ -196,18 +196,18 @@ defmodule PrismaticKernel.Core.Kernel do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:get_state, _from, state) do
     {:reply, {state.current_state, state.current_context}, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:list_active_operations, _from, state) do
     operations = Map.values(state.active_operations)
     {:reply, operations, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:approve_operation, operation_id, approved_by}, _from, state) do
     case handle_operation_approval(operation_id, approved_by, state) do
       {:ok, new_state} -> {:reply, :ok, new_state}
@@ -215,7 +215,7 @@ defmodule PrismaticKernel.Core.Kernel do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:reject_operation, operation_id, reason}, _from, state) do
     case handle_operation_rejection(operation_id, reason, state) do
       {:ok, new_state} -> {:reply, :ok, new_state}
@@ -223,7 +223,7 @@ defmodule PrismaticKernel.Core.Kernel do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:provide_input, operation_id, input}, _from, state) do
     case handle_user_input(operation_id, input, state) do
       {:ok, new_state} -> {:reply, :ok, new_state}
@@ -231,7 +231,7 @@ defmodule PrismaticKernel.Core.Kernel do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:select_option, operation_id, option_index}, _from, state) do
     case handle_option_selection(operation_id, option_index, state) do
       {:ok, new_state} -> {:reply, :ok, new_state}
@@ -239,7 +239,7 @@ defmodule PrismaticKernel.Core.Kernel do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:cancel_operation, operation_id}, _from, state) do
     case handle_operation_cancellation(operation_id, state) do
       {:ok, new_state} -> {:reply, :ok, new_state}
@@ -247,7 +247,7 @@ defmodule PrismaticKernel.Core.Kernel do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:health_update, health_result}, state) do
     # Health Monitor detected issues
     if health_result.status in [:critical, :error] and auto_heal_enabled?() do
@@ -260,7 +260,7 @@ defmodule PrismaticKernel.Core.Kernel do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:operation_step_completed, operation_id, step_result}, state) do
     case handle_step_completion(operation_id, step_result, state) do
       {:ok, new_state} -> {:noreply, new_state}
@@ -270,7 +270,7 @@ defmodule PrismaticKernel.Core.Kernel do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:operation_timeout, operation_id}, state) do
     Logger.warning("Operation #{operation_id} timed out")
     case handle_operation_timeout(operation_id, state) do
@@ -279,7 +279,7 @@ defmodule PrismaticKernel.Core.Kernel do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:start_detection, operation_id}, state) do
     Logger.debug("Starting detection for operation #{operation_id}")
 
@@ -301,7 +301,7 @@ defmodule PrismaticKernel.Core.Kernel do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:health_check_completed, measurements, metadata}, state) do
     Logger.debug("Health check completed: #{inspect(measurements)} - #{inspect(metadata)}")
 
@@ -322,7 +322,7 @@ defmodule PrismaticKernel.Core.Kernel do
     {:noreply, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(msg, state) do
     Logger.debug("Received unhandled message: #{inspect(msg)}")
     {:noreply, state}

@@ -249,6 +249,7 @@ defmodule PVM.Scheduler do
     end
   end
 
+  @impl GenServer
   def handle_call({:schedule_batch, instructions, priority}, _from, state) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -266,6 +267,7 @@ defmodule PVM.Scheduler do
     {:reply, :ok, updated_state}
   end
 
+  @impl GenServer
   def handle_call({:next, worker_id}, _from, state) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -299,6 +301,7 @@ defmodule PVM.Scheduler do
     end
   end
 
+  @impl GenServer
   def handle_call({:register_worker, worker_id, capabilities, weight}, _from, state) do
     new_worker_registry = Map.put(state.worker_registry, worker_id, %{
       capabilities: capabilities,
@@ -324,6 +327,7 @@ defmodule PVM.Scheduler do
     {:reply, :ok, new_state}
   end
 
+  @impl GenServer
   def handle_call(:get_stats, _from, state) do
     stats = SchedulerStats.get_current(state.stats)
     |> Map.merge(%{
@@ -335,6 +339,7 @@ defmodule PVM.Scheduler do
     {:reply, stats, state}
   end
 
+  @impl GenServer
   def handle_call(:get_queue_info, _from, state) do
     queue_info = %{
       strategy: state.strategy,
@@ -346,6 +351,7 @@ defmodule PVM.Scheduler do
     {:reply, queue_info, state}
   end
 
+  @impl GenServer
   def handle_call({:set_strategy, new_strategy}, _from, state) do
     Logger.info("Changing scheduler strategy from #{state.strategy} to #{new_strategy}")
 
@@ -355,6 +361,7 @@ defmodule PVM.Scheduler do
     {:reply, :ok, new_state}
   end
 
+  @impl GenServer
   def handle_call({:steal_work, thief_worker_id, victim_worker_id}, _from, state) do
     if state.config.work_stealing_enabled do
       case attempt_work_steal(state, thief_worker_id, victim_worker_id) do
@@ -393,6 +400,7 @@ defmodule PVM.Scheduler do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_cast({:unregister_worker, worker_id}, state) do
     new_worker_registry = Map.delete(state.worker_registry, worker_id)
 
@@ -429,6 +437,7 @@ defmodule PVM.Scheduler do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:collect_stats, state) do
     # Periodic stats collection and cleanup
     updated_stats = SchedulerStats.collect_periodic_stats(state.stats)
@@ -440,6 +449,7 @@ defmodule PVM.Scheduler do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(message, state) do
     Logger.debug("Scheduler received unexpected message: #{inspect(message)}")
     {:noreply, state}

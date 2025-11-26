@@ -195,11 +195,70 @@ defmodule Mix.Tasks.Aiad.Status do
 
   # Load AIAD context
   defp load_aiad_context do
-    # Stub implementation - gracefully return empty context
-    # TODO(PLAT-13002): Implement AIAD.Bootstrap.load_and_merge/0 when bootstrap module is ready [priority:medium]
-    case {:error, :load_and_merge_not_implemented} do
-      {:ok, context} -> context
-      {:error, _reason} -> %{agents: %{}}
+    # Load AIAD context from index file or agent directory
+    # This provides a bridge until AIAD.Bootstrap module is fully implemented
+
+    index_file = ".claude/aiad-index.json"
+
+    # Try loading from index file first (fast path)
+    context_from_index =
+      if File.exists?(index_file) do
+        case File.read(index_file) do
+          {:ok, content} ->
+            case JSON.decode(content) do
+              {:ok, data} ->
+                # Convert index format to context format
+                agents =
+                  data
+                  |> Map.get("agents", [])
+                  |> Enum.map(fn agent -> {agent["id"], agent} end)
+                  |> Enum.into(%{})
+
+                %{agents: agents, source: :index}
+
+              {:error, _reason} ->
+                nil
+            end
+
+          {:error, _reason} ->
+            nil
+        end
+      else
+        nil
+      end
+
+    # Fallback: Load from .aiad/agents/ directory (slow path)
+    context_from_index ||
+      %{
+        agents: load_agents_from_directory(".aiad/agents/"),
+        source: :directory
+      }
+  end
+
+  # Load agents directly from .aiad/agents/ directory
+  defp load_agents_from_directory(dir) do
+    if File.dir?(dir) do
+      Path.join(dir, "*.agent.md")
+      |> Path.wildcard()
+      |> Enum.map(&load_single_agent/1)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.into(%{}, fn agent -> {agent["id"], agent} end)
+    else
+      %{}
+    end
+  end
+
+  # Load single agent from file
+  defp load_single_agent(file_path) do
+    case AIAD.Parser.parse_file(file_path) do
+      {:ok, parsed} ->
+        case AIAD.Extractor.extract_specs(parsed) do
+          {:ok, %{"agents" => [agent | _]}} -> agent
+          _ -> nil
+        end
+
+      {:error, _reason} ->
+        nil
     end
   end
 

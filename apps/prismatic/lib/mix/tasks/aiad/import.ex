@@ -81,6 +81,8 @@ defmodule Mix.Tasks.Aiad.Import do
 
   use Mix.Task
 
+  require Logger
+
   @shortdoc "Import agents from Claude Code registry to AIAD format"
 
   @requirements ["app.config"]
@@ -97,9 +99,9 @@ defmodule Mix.Tasks.Aiad.Import do
   Code.require_file(Path.join([@aiad_lib_path, "extractor.ex"]))
   Code.require_file(Path.join([@aiad_lib_path, "builder.ex"]))
 
-  # Bridge modules
-  Code.require_file(Path.join([@aiad_lib_path, "bridge", "parser.ex"]))
-  Code.require_file(Path.join([@aiad_lib_path, "bridge", "merger.ex"]))
+  # Bridge modules - using app-local versions instead of .aiad versions to avoid duplicate module error
+  # Code.require_file(Path.join([@aiad_lib_path, "bridge", "parser.ex"]))
+  # Code.require_file(Path.join([@aiad_lib_path, "bridge", "merger.ex"]))
 
   alias AIAD.Bridge.Parser
 
@@ -320,10 +322,32 @@ defmodule Mix.Tasks.Aiad.Import do
   end
 
   # Load single agent file
-  defp load_agent_file(_file_path) do
-    # TODO(PLAT-13010): Fix AIAD.Extractor integration - extract_agent_spec/1 doesn't exist [priority:medium]
-    # Use AIAD.Parser and extract_specs instead
-    nil
+  defp load_agent_file(file_path) do
+    # Use AIAD.Parser + AIAD.Extractor to extract agent spec from .agent.md files
+    case AIAD.Parser.parse_file(file_path) do
+      {:ok, parsed} ->
+        case AIAD.Extractor.extract_specs(parsed) do
+          {:ok, %{"agents" => [agent_spec | _]}} ->
+            # Successfully extracted agent spec
+            agent_spec
+
+          {:ok, %{"agents" => []}} ->
+            # No agent spec found in file
+            Logger.debug("[AIAD.Import] No agent spec found in #{file_path}")
+            nil
+
+          {:error, reason} ->
+            Logger.warning(
+              "[AIAD.Import] Failed to extract agent spec from #{file_path}: #{inspect(reason)}"
+            )
+
+            nil
+        end
+
+      {:error, reason} ->
+        Logger.warning("[AIAD.Import] Failed to read/parse file #{file_path}: #{inspect(reason)}")
+        nil
+    end
   end
 
   # Detect conflicts between registry and AIAD agents

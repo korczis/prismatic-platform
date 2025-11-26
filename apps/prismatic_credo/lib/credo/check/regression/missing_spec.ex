@@ -43,7 +43,12 @@ defmodule Credo.Check.Regression.MissingSpec do
     ignore_test = Params.get(params, :ignore_test_files, @default_params)
 
     if not (ignore_test and is_test_file?(source_file)) do
-      Credo.Code.prewalk(source_file, &traverse(&1, &2, issue_meta, params))
+      # Use stateful traversal to track @spec attributes
+      # First pass: collect all @spec declarations
+      specs = collect_specs(source_file)
+
+      # Second pass: check function definitions
+      check_functions(source_file, specs, issue_meta, params)
     else
       []
     end
@@ -53,39 +58,55 @@ defmodule Credo.Check.Regression.MissingSpec do
     String.ends_with?(source_file.filename, "_test.exs")
   end
 
-  defp traverse({:def, meta, [{name, _, args}, _body]} = ast, issues, issue_meta, params)
-       when is_list(args) do
-    ignore_private = Params.get(params, :ignore_private, @default_params)
+  # Collect all @spec declarations
+  defp collect_specs(source_file) do
+    {_, specs} = Credo.Code.prewalk(source_file, MapSet.new(), fn ast, specs ->
+      case ast do
+        {:@, _meta, [{:spec, _, [{:"::", _, [{name, _, _args}, _return_type]}]}]} ->
+          {ast, MapSet.put(specs, name)}
 
-    if not ignore_private or is_public_function?(name) do
-      # Check if @spec exists before this def
-      if not has_spec_above?(meta) do
-        {ast, [issue_for(issue_meta, meta[:line], name) | issues]}
-      else
-        {ast, issues}
+        _ ->
+          {ast, specs}
       end
-    else
-      {ast, issues}
-    end
+    end)
+
+    specs
   end
 
-  defp traverse(ast, issues, _issue_meta, _params) do
-    {ast, issues}
+  # Check function definitions for missing @spec
+  defp check_functions(source_file, specs, issue_meta, params) do
+    {_, issues} = Credo.Code.prewalk(source_file, [], fn ast, issues ->
+      case ast do
+        {:def, meta, [{name, _, args}, _body]} when is_list(args) ->
+          ignore_private = Params.get(params, :ignore_private, @default_params)
+
+          if (not ignore_private or is_public_function?(name)) and not has_spec_for_function?(specs, name) do
+            issue = issue_for(issue_meta, meta[:line], name, length(args))
+            {ast, [issue | issues]}
+          else
+            {ast, issues}
+          end
+
+        _ ->
+          {ast, issues}
+      end
+    end)
+
+    issues
   end
 
   defp is_public_function?(name) do
     not String.starts_with?(Atom.to_string(name), "_")
   end
 
-  defp has_spec_above?(meta) do
-    # Simplified check - in real implementation would check AST structure
-    Keyword.get(meta, :spec, false)
+  defp has_spec_for_function?(specs, name) do
+    MapSet.member?(specs, name)
   end
 
-  defp issue_for(issue_meta, line_no, function_name) do
+  defp issue_for(issue_meta, line_no, function_name, arity) do
     format_issue(
       issue_meta,
-      message: "Public function #{function_name}/N is missing @spec typespec annotation",
+      message: "Public function #{function_name}/#{arity} is missing @spec typespec annotation",
       trigger: to_string(function_name),
       line_no: line_no
     )

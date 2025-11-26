@@ -36,22 +36,21 @@ defmodule Prismatic.Investigations.Storage.CaseStorage do
 
     case result do
       {:ok, case} ->
-        # Index in Meilisearch for full-text search (uses defensive stub if not configured)
-        # TODO(PLAT-13009): Implement PrismaticMeilisearch.Indexer.index_document/2 [priority:medium]
-        # _case_doc = %{
-        #   id: case.id,
-        #   identifier: case.identifier,
-        #   identifier_type: to_string(case.identifier_type),
-        #   status: to_string(case.status),
-        #   priority: to_string(case.priority),
-        #   tags: case.tags || [],
-        #   metadata: case.metadata || %{},
-        #   inserted_at: DateTime.to_iso8601(case.inserted_at)
-        # }
-        #
-        # Safe call - stub returns :ok if adapter not configured
-        # _search_result =
-        #   PrismaticMeilisearch.Indexer.index_document("investigation_cases", _case_doc)
+        # Index in Meilisearch for full-text search
+        case_doc = %{
+          id: case.id,
+          identifier: case.identifier,
+          identifier_type: to_string(case.identifier_type),
+          status: to_string(case.status),
+          priority: to_string(case.priority),
+          tags: case.tags || [],
+          metadata: case.metadata || %{},
+          inserted_at: DateTime.to_iso8601(case.inserted_at)
+        }
+
+        # Use PrismaticStorage unified API for search indexing
+        # Safe call - returns :ok if adapter not configured
+        _search_result = PrismaticStorage.put(:search_index, case.id, case_doc)
 
         {:ok, case}
 

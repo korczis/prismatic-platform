@@ -807,20 +807,63 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
   # Storage Adapter API Compatibility Functions
 
   @doc """
-  Create a new adapter instance (compatibility stub).
+  Create a new adapter instance with health check and configuration validation.
 
   ## Parameters
 
-  - `opts` - Configuration options
+  - `opts` - Configuration options (overrides application config)
+    - `:base_url` - Meilisearch server URL
+    - `:api_key` - API authentication key
+    - `:timeout` - Request timeout in milliseconds
+    - `:validate` - Perform health check on initialization (default: true)
 
   ## Returns
 
-  - `{:ok, adapter}` - Adapter instance created
+  - `{:ok, adapter}` - Adapter instance created with validated configuration
+  - `{:error, reason}` - Initialization failed (config invalid or server unreachable)
+
+  ## Examples
+
+      iex> Adapter.new(base_url: "http://localhost:7700")
+      {:ok, %{config: %{...}, type: :meilisearch, healthy: true}}
+
+      iex> Adapter.new(base_url: "http://invalid:9999", validate: true)
+      {:error, :connection_failed}
   """
   @spec new(keyword()) :: {:ok, map()} | {:error, term()}
   def new(opts \\ []) do
-    # TODO(PLAT-13001): Implement proper adapter initialization [priority:medium]
-    {:ok, %{config: opts, type: :meilisearch}}
+    # Merge with application config
+    app_config = config()
+
+    merged_config = %{
+      base_url: Keyword.get(opts, :base_url, Keyword.get(app_config, :base_url, base_url())),
+      api_key: Keyword.get(opts, :api_key, Keyword.get(app_config, :api_key, api_key())),
+      timeout: Keyword.get(opts, :timeout, Keyword.get(app_config, :timeout, timeout()))
+    }
+
+    adapter = %{
+      config: merged_config,
+      type: :meilisearch,
+      healthy: false,
+      initialized_at: DateTime.utc_now()
+    }
+
+    # Optionally validate connection on initialization
+    if Keyword.get(opts, :validate, true) do
+      case health() do
+        :ok ->
+          {:ok, %{adapter | healthy: true}}
+
+        {:error, reason} ->
+          Logger.warning(
+            "[Meilisearch.Adapter] Health check failed during initialization: #{inspect(reason)}"
+          )
+
+          {:error, {:health_check_failed, reason}}
+      end
+    else
+      {:ok, adapter}
+    end
   end
 
   @doc """

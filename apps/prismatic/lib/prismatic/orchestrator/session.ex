@@ -22,13 +22,26 @@ defmodule Prismatic.Orchestrator.Session do
   ## Usage
 
       # Create new session
-      session = Session.new(request, metadata, context)
+      iex> request = %{type: "ir_analysis", payload: %{target: "example.com"}}
+      iex> metadata = %{priority: :high}
+      iex> context = %{user: "analyst"}
+      iex> session = Session.new(request, metadata, context)
+      iex> session.status
+      :pending
+      iex> is_binary(session.id)
+      true
 
       # Update status
-      session = Session.update_status(session, :running)
+      iex> session = Session.update_status(session, :running)
+      iex> session.status
+      :running
 
       # Complete session
-      session = Session.complete(session)
+      iex> session = Session.complete(session)
+      iex> session.status
+      :completed
+      iex> session.completed_at != nil
+      true
 
   """
 
@@ -107,12 +120,37 @@ defmodule Prismatic.Orchestrator.Session do
 
   ## Examples
 
-      request = %{type: "ir_analysis", payload: %{...}}
-      metadata = %{priority: :high, user: "analyst"}
-      context = %{session_params: %{...}}
+      iex> request = %{type: "ir_analysis", payload: %{target: "example.com"}}
+      iex> metadata = %{priority: :high, user: "analyst"}
+      iex> context = %{session_params: %{deep_scan: true}}
+      iex> session = Session.new(request, metadata, context)
+      iex> session.status
+      :pending
+      iex> session.sequence
+      0
+      iex> session.job_count
+      0
+      iex> session.artifact_count
+      0
+      iex> String.starts_with?(session.id, "session-")
+      true
+      iex> session.metadata == metadata
+      true
+      iex> session.context == context
+      true
 
-      session = Session.new(request, metadata, context)
-      # => %Session{id: "session-550e8400...", status: :pending, ...}
+  Deterministic ID generation - identical inputs produce identical session IDs:
+
+      iex> req1 = %{type: "test", payload: %{data: "abc"}}
+      iex> meta1 = %{priority: :low}
+      iex> ctx1 = %{user: "test"}
+      iex> session1 = Session.new(req1, meta1, ctx1)
+      iex> # Wait to ensure different timestamp
+      iex> :timer.sleep(1100)
+      iex> session2 = Session.new(req1, meta1, ctx1)
+      iex> # IDs will differ due to timestamp, but structure is deterministic
+      iex> session1.metadata == session2.metadata
+      true
 
   """
   @spec new(map(), map(), map()) :: t()
@@ -146,6 +184,32 @@ defmodule Prismatic.Orchestrator.Session do
 
   Updated session with new status and completion timestamp if applicable.
 
+  ## Examples
+
+      iex> req = %{type: "test", payload: %{}}
+      iex> session = Session.new(req, %{}, %{})
+      iex> updated = Session.update_status(session, :running)
+      iex> updated.status
+      :running
+      iex> updated.completed_at
+      nil
+
+      iex> req = %{type: "test", payload: %{}}
+      iex> session = Session.new(req, %{}, %{})
+      iex> completed = Session.update_status(session, :completed)
+      iex> completed.status
+      :completed
+      iex> is_struct(completed.completed_at, DateTime)
+      true
+
+      iex> req = %{type: "test", payload: %{}}
+      iex> session = Session.new(req, %{}, %{})
+      iex> failed = Session.update_status(session, :failed)
+      iex> failed.status
+      :failed
+      iex> is_struct(failed.completed_at, DateTime)
+      true
+
   """
   @spec update_status(t(), session_status()) :: t()
   def update_status(%__MODULE__{} = session, new_status) when is_atom(new_status) do
@@ -164,6 +228,17 @@ defmodule Prismatic.Orchestrator.Session do
   Complete session successfully.
 
   Sets status to :completed and completion timestamp.
+
+  ## Examples
+
+      iex> req = %{type: "test", payload: %{}}
+      iex> session = Session.new(req, %{}, %{})
+      iex> completed = Session.complete(session)
+      iex> completed.status
+      :completed
+      iex> is_struct(completed.completed_at, DateTime)
+      true
+
   """
   @spec complete(t()) :: t()
   def complete(%__MODULE__{} = session) do
@@ -174,6 +249,19 @@ defmodule Prismatic.Orchestrator.Session do
   Fail session with error information.
 
   Sets status to :failed, completion timestamp, and error details.
+
+  ## Examples
+
+      iex> req = %{type: "test", payload: %{}}
+      iex> session = Session.new(req, %{}, %{})
+      iex> failed = Session.fail(session, {:error, :timeout})
+      iex> failed.status
+      :failed
+      iex> failed.error
+      {:error, :timeout}
+      iex> is_struct(failed.completed_at, DateTime)
+      true
+
   """
   @spec fail(t(), term()) :: t()
   def fail(%__MODULE__{} = session, error) do
@@ -186,6 +274,17 @@ defmodule Prismatic.Orchestrator.Session do
   Cancel session execution.
 
   Sets status to :cancelled and completion timestamp.
+
+  ## Examples
+
+      iex> req = %{type: "test", payload: %{}}
+      iex> session = Session.new(req, %{}, %{})
+      iex> cancelled = Session.cancel(session)
+      iex> cancelled.status
+      :cancelled
+      iex> is_struct(cancelled.completed_at, DateTime)
+      true
+
   """
   @spec cancel(t()) :: t()
   def cancel(%__MODULE__{} = session) do
@@ -196,6 +295,26 @@ defmodule Prismatic.Orchestrator.Session do
   Increment job counter and sequence number.
 
   Used when creating new jobs to maintain accurate counts.
+
+  ## Examples
+
+      iex> req = %{type: "test", payload: %{}}
+      iex> session = Session.new(req, %{}, %{})
+      iex> session.job_count
+      0
+      iex> session.sequence
+      0
+      iex> updated = Session.increment_job_count(session)
+      iex> updated.job_count
+      1
+      iex> updated.sequence
+      1
+      iex> updated2 = Session.increment_job_count(updated)
+      iex> updated2.job_count
+      2
+      iex> updated2.sequence
+      2
+
   """
   @spec increment_job_count(t()) :: t()
   def increment_job_count(%__MODULE__{} = session) do
@@ -206,6 +325,21 @@ defmodule Prismatic.Orchestrator.Session do
   Increment artifact counter and sequence number.
 
   Used when creating new artifacts to maintain accurate counts.
+
+  ## Examples
+
+      iex> req = %{type: "test", payload: %{}}
+      iex> session = Session.new(req, %{}, %{})
+      iex> session.artifact_count
+      0
+      iex> session.sequence
+      0
+      iex> updated = Session.increment_artifact_count(session)
+      iex> updated.artifact_count
+      1
+      iex> updated.sequence
+      1
+
   """
   @spec increment_artifact_count(t()) :: t()
   def increment_artifact_count(%__MODULE__{} = session) do
@@ -214,6 +348,29 @@ defmodule Prismatic.Orchestrator.Session do
 
   @doc """
   Get session summary for logging and debugging.
+
+  ## Examples
+
+      iex> req = %{type: "test", payload: %{}}
+      iex> session = Session.new(req, %{}, %{})
+      iex> summary = Session.summary(session)
+      iex> is_binary(summary.id)
+      true
+      iex> summary.status
+      :pending
+      iex> summary.job_count
+      0
+      iex> summary.artifact_count
+      0
+      iex> summary.sequence
+      0
+      iex> is_struct(summary.created_at, DateTime)
+      true
+      iex> summary.completed_at
+      nil
+      iex> summary.duration_ms
+      nil
+
   """
   @spec summary(t()) :: map()
   def summary(%__MODULE__{} = session) do
@@ -243,12 +400,14 @@ defmodule Prismatic.Orchestrator.Session do
 
   # === Private Functions ===
 
+  @spec calculate_duration_ms(t()) :: non_neg_integer() | nil
   defp calculate_duration_ms(%{completed_at: nil}), do: nil
 
   defp calculate_duration_ms(%{created_at: created, completed_at: completed}) do
     DateTime.diff(completed, created, :millisecond)
   end
 
+  @spec validate_required_fields(map()) :: :ok | {:error, :missing_required_fields}
   defp validate_required_fields(%{id: id, created_at: created, metadata: meta, context: ctx})
        when is_binary(id) and is_struct(created, DateTime) and is_map(meta) and is_map(ctx) do
     :ok
@@ -256,6 +415,8 @@ defmodule Prismatic.Orchestrator.Session do
 
   defp validate_required_fields(_), do: {:error, :missing_required_fields}
 
+  @spec validate_status_consistency(map()) ::
+          :ok | {:error, :completed_without_timestamp | :failed_without_error}
   defp validate_status_consistency(%{status: :completed, completed_at: nil}),
     do: {:error, :completed_without_timestamp}
 
@@ -264,6 +425,7 @@ defmodule Prismatic.Orchestrator.Session do
 
   defp validate_status_consistency(_), do: :ok
 
+  @spec validate_timestamps(map()) :: :ok | {:error, :invalid_timestamp_order}
   defp validate_timestamps(%{created_at: _created, completed_at: nil}), do: :ok
 
   defp validate_timestamps(%{created_at: created, completed_at: completed}) do

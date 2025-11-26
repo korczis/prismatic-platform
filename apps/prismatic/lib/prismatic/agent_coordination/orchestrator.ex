@@ -241,7 +241,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
 
   # GenServer Callbacks
 
-  @impl true
+  @impl GenServer
   def init(opts) do
     state = %State{
       workflows: %{},
@@ -261,7 +261,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     {:ok, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:submit_workflow, workflow_def, opts}, _from, state) do
     case validate_workflow(workflow_def) do
       :ok ->
@@ -290,7 +290,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:get_workflow_status, workflow_id}, _from, state) do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
@@ -302,7 +302,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:cancel_workflow, workflow_id}, _from, state) do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
@@ -320,7 +320,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:pause_workflow, workflow_id}, _from, state) do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
@@ -338,7 +338,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:resume_workflow, workflow_id}, _from, state) do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
@@ -359,7 +359,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:delegate_task, action, params, opts}, from, state) do
     # Find suitable agent based on capabilities and load
     case LoadBalancer.select_agent_for_task(action, opts) do
@@ -380,7 +380,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:map_reduce, input_data, opts}, _from, state) do
     # Start map-reduce workflow
     map_fn = Keyword.fetch!(opts, :map_fn)
@@ -409,7 +409,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     {:reply, {:ok, final_result}, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:execute_workflow, workflow_id}, state) do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
@@ -444,7 +444,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:task_completed, workflow_id, task_id, {result, execution_time}}, state) do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
@@ -480,7 +480,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:task_failed, workflow_id, task_id, {error, _execution_time}}, state) do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
@@ -536,7 +536,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:process_workflows, state) do
     # Periodic workflow processing
     schedule_workflow_processing()
@@ -547,7 +547,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     {:noreply, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:collect_metrics, state) do
     # Collect and emit metrics
     interval = calculate_metrics_interval(state)
@@ -564,7 +564,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     {:noreply, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:cleanup, state) do
     # Clean up completed/failed workflows older than retention period
     schedule_cleanup()
@@ -574,7 +574,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     {:noreply, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:check_cleanup, state) do
     # Re-evaluate if cleanup is needed and schedule accordingly
     schedule_cleanup_adaptive(state)

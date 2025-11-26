@@ -100,6 +100,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
 
   @impl true
 @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl GenServer
   def init(_opts) do
     Logger.info("[McpConnector] Initializing MCP bridge to Prismatic server...")
 
@@ -125,10 +126,12 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   @impl true
 @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl GenServer
   def handle_call(:describe, _from, %{connected: false} = state) do
     {:reply, {:error, :not_connected}, state}
   end
 
+  @impl GenServer
   def handle_call(:describe, _from, state) do
     case http_get("/describe") do
       {:ok, data} ->
@@ -143,11 +146,12 @@ defmodule PrismaticClaude.Bridges.McpConnector do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:state, _scope}, _from, %{connected: false} = state) do
     {:reply, {:error, :not_connected}, state}
   end
 
+  @impl GenServer
   def handle_call({:state, scope}, _from, state) do
     case http_get("/state?scope=#{scope}") do
       {:ok, data} ->
@@ -158,11 +162,12 @@ defmodule PrismaticClaude.Bridges.McpConnector do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:list_tools, _from, %{connected: false} = state) do
     {:reply, {:error, :not_connected}, state}
   end
 
+  @impl GenServer
   def handle_call(:list_tools, _from, state) do
     case http_get("/tools") do
       {:ok, tools} ->
@@ -173,11 +178,12 @@ defmodule PrismaticClaude.Bridges.McpConnector do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:exec_tool, _tool_name, _args, _dry_run}, _from, %{connected: false} = state) do
     {:reply, {:error, :not_connected}, state}
   end
 
+  @impl GenServer
   def handle_call({:exec_tool, tool_name, args, dry_run}, _from, state) do
     payload = %{
       tool: tool_name,
@@ -196,7 +202,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:subscribe_events, filters}, from, state) do
     # Start SSE stream in background
     Task.start(fn ->
@@ -207,7 +213,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
     {:reply, :ok, %{state | event_subscribers: new_subscribers}}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:status, _from, state) do
     status = %{
       connected: state.connected,
@@ -220,7 +226,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
     {:reply, status, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call(:reconnect, _from, state) do
     send(self(), :connect)
     {:reply, :ok, state}
@@ -228,6 +234,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
 
   @impl true
 @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl GenServer
   def handle_info(:connect, state) do
     case attempt_connection() do
       :ok ->
@@ -254,7 +261,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:fetch_capabilities, state) do
     case http_get("/describe") do
       {:ok, data} ->
@@ -272,7 +279,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
     end
   end
 
-  @impl true
+  @impl GenServer
   def handle_info({:event, event_data}, state) do
     # Broadcast event to subscribers
     Enum.each(state.event_subscribers, fn subscriber ->

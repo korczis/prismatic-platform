@@ -63,6 +63,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   # Server Implementation
 
   @impl true
+  @impl GenServer
   def init(opts) do
     # Subscribe to agent events
     Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
@@ -97,6 +98,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   end
 
   @impl true
+  @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
       status: state.status,
@@ -110,6 +112,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     {:reply, status, state}
   end
 
+  @impl GenServer
   def handle_call(:get_metrics, _from, state) do
     metrics = %{
       total_agents: count_total_agents(),
@@ -123,6 +126,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     {:reply, metrics, %{state | metrics: metrics}}
   end
 
+  @impl GenServer
   def handle_call(:health_check, _from, state) do
     health_status = case state.status do
       :healthy -> :ok
@@ -132,6 +136,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     {:reply, health_status, state}
   end
 
+  @impl GenServer
   def handle_call(:sync_with_agent_registry, _from, state) do
     Logger.info("AgentDeployer: Starting sync with Agent Registry")
 
@@ -163,6 +168,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     end
   end
 
+  @impl GenServer
   def handle_call({:deploy_agent, agent_type, opts}, _from, state) do
     Logger.info("AgentDeployer: Deploying agent of type: #{agent_type}")
 
@@ -215,6 +221,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     end
   end
 
+  @impl GenServer
   def handle_call(:optimize_agent_deployment, _from, state) do
     Logger.info("AgentDeployer: Starting agent deployment optimization")
 
@@ -240,6 +247,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     end
   end
 
+  @impl GenServer
   def handle_call({:scale_agents, scaling_params}, _from, state) do
     Logger.info("AgentDeployer: Scaling agents with params: #{inspect(scaling_params)}")
 
@@ -265,6 +273,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     end
   end
 
+  @impl GenServer
   def handle_call(:get_deployment_recommendations, _from, state) do
     try do
       recommendations = generate_deployment_recommendations(state)
@@ -276,6 +285,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   end
 
   @impl true
+  @impl GenServer
   def handle_cast(:emergency_stop, state) do
     Logger.warning("AgentDeployer: Emergency stop received")
 
@@ -293,11 +303,13 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   end
 
   @impl true
+  @impl GenServer
   def handle_info(:deployment_cycle, %{status: :emergency_stopped} = state) do
     schedule_deployment_cycle()
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_info(:deployment_cycle, state) do
     # Process deployment queue
     new_state = process_deployment_queue(state)
@@ -308,6 +320,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:health_monitoring, state) do
     # Monitor agent health
     new_state = monitor_agent_health(state)
@@ -318,11 +331,13 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:optimization_cycle, %{status: :emergency_stopped} = state) do
     schedule_optimization_cycle()
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_info(:optimization_cycle, state) do
     # Perform periodic optimization
     new_state = perform_periodic_optimization(state)
@@ -333,18 +348,21 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info({:agent_status_update, agent_id, status}, state) do
     # Update agent status
     new_deployed = update_agent_status(state.deployed_agents, agent_id, status)
     {:noreply, %{state | deployed_agents: new_deployed}}
   end
 
+  @impl GenServer
   def handle_info({:agent_performance_update, agent_id, performance_data}, state) do
     # Update agent performance data
     new_performance_cache = update_agent_performance(state.performance_cache, agent_id, performance_data)
     {:noreply, %{state | performance_cache: new_performance_cache}}
   end
 
+  @impl GenServer
   def handle_info(msg, state) do
     Logger.debug("AgentDeployer: Received unexpected message: #{inspect(msg)}")
     {:noreply, state}

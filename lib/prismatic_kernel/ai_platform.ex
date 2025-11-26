@@ -98,6 +98,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   # Server Implementation
 
   @impl true
+  @impl GenServer
   def init(opts) do
     # Subscribe to system events
     Phoenix.PubSub.subscribe(Prismatic.Kernel.PubSub, "kernel:*")
@@ -173,6 +174,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   end
 
   @impl true
+  @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
       platform_status: state.status,
@@ -185,6 +187,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:reply, status, state}
   end
 
+  @impl GenServer
   def handle_call({:set_auto_mode, enabled}, _from, state) do
     Logger.info("AI Platform: Auto mode #{if enabled, do: "enabled", else: "disabled"}")
 
@@ -194,6 +197,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:reply, :ok, new_state}
   end
 
+  @impl GenServer
   def handle_call(:emergency_stop, _from, state) do
     Logger.warning("AI Platform: Emergency stop activated!")
 
@@ -217,6 +221,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:reply, :ok, new_state}
   end
 
+  @impl GenServer
   def handle_call(:get_active_workflows, _from, state) do
     workflows =
       state.workflows
@@ -234,22 +239,26 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:reply, workflows, state}
   end
 
+  @impl GenServer
   def handle_call(:get_system_metrics, _from, state) do
     metrics = collect_comprehensive_metrics()
     {:reply, metrics, %{state | metrics: metrics}}
   end
 
   @impl true
+  @impl GenServer
   def handle_cast(:auto_sync_systems, %{auto_mode: false} = state) do
     Logger.debug("AI Platform: Auto sync skipped - auto mode disabled")
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_cast(:auto_sync_systems, %{emergency_stopped: true} = state) do
     Logger.debug("AI Platform: Auto sync skipped - emergency stopped")
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_cast(:auto_sync_systems, state) do
     Logger.debug("AI Platform: Starting auto sync of all systems")
 
@@ -277,6 +286,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_cast({:trigger_workflow, workflow_type, params}, state) do
     workflow_id = generate_workflow_id(workflow_type)
     workflow = create_workflow(workflow_type, params)
@@ -293,6 +303,7 @@ defmodule Prismatic.Kernel.AiPlatform do
   end
 
   @impl true
+  @impl GenServer
   def handle_info(:health_check, state) do
     Logger.debug("AI Platform: Performing health check")
 
@@ -329,6 +340,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:collect_metrics, state) do
     Logger.debug("AI Platform: Collecting system metrics")
 
@@ -347,6 +359,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:noreply, %{state | metrics: metrics}}
   end
 
+  @impl GenServer
   def handle_info(:auto_sync_trigger, state) do
     if state.auto_mode and not state.emergency_stopped do
       GenServer.cast(__MODULE__, :auto_sync_systems)
@@ -358,6 +371,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_info({:workflow_complete, workflow_id, result}, state) do
     case Map.get(state.workflows, workflow_id) do
       nil ->
@@ -390,11 +404,13 @@ defmodule Prismatic.Kernel.AiPlatform do
     end
   end
 
+  @impl GenServer
   def handle_info({:cleanup_workflow, workflow_id}, state) do
     new_workflows = Map.delete(state.workflows, workflow_id)
     {:noreply, %{state | workflows: new_workflows}}
   end
 
+  @impl GenServer
   def handle_info({:subsystem_status, subsystem, status}, state) do
     Logger.debug("AI Platform: Subsystem #{subsystem} status: #{status}")
 
@@ -413,6 +429,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(msg, state) do
     Logger.debug("AI Platform: Received unexpected message: #{inspect(msg)}")
     {:noreply, state}

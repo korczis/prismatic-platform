@@ -251,7 +251,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
   # GenServer Callbacks
 
-  @impl true
+  @impl GenServer
   def init(_opts) do
     # Create ETS table for short-term memories
     table = :ets.new(:short_term_memories, [:set, :protected, {:read_concurrency, true}])
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     {:ok, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_call({:store_memory, agent_id, memory_type, content, opts}, _from, state) do
     case store_memory_impl(agent_id, memory_type, content, opts, state) do
       {:ok, new_state} ->
@@ -282,37 +282,43 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     end
   end
 
+  @impl GenServer
   def handle_call({:get_memories, agent_id, memory_type, opts}, _from, state) do
     result = get_memories_impl(agent_id, memory_type, opts, state)
     {:reply, result, state}
   end
 
+  @impl GenServer
   def handle_call({:search_memories, agent_id, query, opts}, _from, state) do
     result = search_memories_impl(agent_id, query, opts, state)
     {:reply, result, state}
   end
 
+  @impl GenServer
   def handle_call({:clear_memories, agent_id, memory_type, opts}, _from, state) do
     {:ok, new_state} = clear_memories_impl(agent_id, memory_type, opts, state)
     {:reply, :ok, new_state}
   end
 
+  @impl GenServer
   def handle_call({:get_memory_stats, agent_id}, _from, state) do
     stats = get_memory_stats_impl(agent_id, state)
     {:reply, {:ok, stats}, state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_cast({:process_interaction, agent_id, conversation_id, messages, response}, state) do
     new_state = process_interaction_impl(agent_id, conversation_id, messages, response, state)
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_cast({:consolidate_memories, agent_id}, state) do
     new_state = consolidate_memories_impl(agent_id, state)
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_cast({:configure_agent_memory, agent_id, config}, state) do
     new_configs = Map.put(state.agent_configs, agent_id, config)
     new_state = %{state | agent_configs: new_configs}
@@ -321,13 +327,14 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     {:noreply, new_state}
   end
 
-  @impl true
+  @impl GenServer
   def handle_info(:consolidation_cycle, state) do
     new_state = perform_consolidation_cycle(state)
     schedule_consolidation()
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:cleanup_cycle, state) do
     new_state = perform_cleanup_cycle(state)
     schedule_cleanup()

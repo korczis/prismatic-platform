@@ -60,6 +60,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   # Server Implementation
 
   @impl true
+  @impl GenServer
   def init(opts) do
     # Subscribe to LLM events
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_hub:*")
@@ -96,6 +97,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   end
 
   @impl true
+  @impl GenServer
   def handle_call(:get_status, _from, state) do
     status = %{
       status: state.status,
@@ -110,6 +112,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     {:reply, status, state}
   end
 
+  @impl GenServer
   def handle_call(:get_metrics, _from, state) do
     metrics = %{
       active_providers: count_active_providers(state.providers),
@@ -123,6 +126,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     {:reply, metrics, %{state | metrics: metrics}}
   end
 
+  @impl GenServer
   def handle_call(:health_check, _from, state) do
     health_status = case state.status do
       :healthy -> :ok
@@ -132,6 +136,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     {:reply, health_status, state}
   end
 
+  @impl GenServer
   def handle_call(:sync_providers, _from, state) do
     Logger.info("LlmOptimizer: Starting provider synchronization")
 
@@ -165,6 +170,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     end
   end
 
+  @impl GenServer
   def handle_call(:optimize_provider_allocation, _from, state) do
     Logger.info("LlmOptimizer: Starting provider allocation optimization")
 
@@ -190,6 +196,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     end
   end
 
+  @impl GenServer
   def handle_call({:get_optimal_provider, task_type, requirements}, _from, state) do
     try do
       optimal_provider = select_optimal_provider(task_type, requirements, state)
@@ -200,6 +207,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     end
   end
 
+  @impl GenServer
   def handle_call(:get_provider_recommendations, _from, state) do
     try do
       recommendations = generate_provider_recommendations(state)
@@ -211,6 +219,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   end
 
   @impl true
+  @impl GenServer
   def handle_cast({:report_provider_performance, provider, performance_data}, state) do
     # Update provider performance data
     updated_performance = update_provider_performance(state.provider_performance, provider, performance_data)
@@ -228,6 +237,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     }}
   end
 
+  @impl GenServer
   def handle_cast(:emergency_stop, state) do
     Logger.warning("LlmOptimizer: Emergency stop received")
 
@@ -240,11 +250,13 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   end
 
   @impl true
+  @impl GenServer
   def handle_info(:optimization_cycle, %{status: :emergency_stopped} = state) do
     schedule_optimization_cycle()
     {:noreply, state}
   end
 
+  @impl GenServer
   def handle_info(:optimization_cycle, state) do
     # Process optimization queue
     new_state = process_optimization_queue(state)
@@ -255,6 +267,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:performance_monitoring, state) do
     # Monitor provider performance
     new_state = monitor_provider_performance(state)
@@ -265,6 +278,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:cost_analysis, state) do
     # Perform cost analysis
     new_state = perform_cost_analysis(state)
@@ -275,6 +289,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info(:provider_health_check, state) do
     # Check provider health
     new_state = check_provider_health(state)
@@ -285,6 +300,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     {:noreply, new_state}
   end
 
+  @impl GenServer
   def handle_info({:provider_status_change, provider, status}, state) do
     # Handle provider status changes
     updated_providers = update_provider_status(state.providers, provider, status)
@@ -296,6 +312,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     }}
   end
 
+  @impl GenServer
   def handle_info(msg, state) do
     Logger.debug("LlmOptimizer: Received unexpected message: #{inspect(msg)}")
     {:noreply, state}

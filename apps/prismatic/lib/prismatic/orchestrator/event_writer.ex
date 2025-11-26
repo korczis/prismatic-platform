@@ -182,6 +182,105 @@ defmodule Prismatic.Orchestrator.EventWriter do
   end
 
   @doc """
+  Write multiple orchestrator events in a single batch operation.
+
+  Provides transaction-like semantics - all events written or none.
+  Optimized for performance with single fsync at the end.
+
+  ## Parameters
+
+    * `session_id` - Session identifier
+    * `events` - List of `{event_type, data}` tuples
+
+  ## Returns
+
+    * `{:ok, count}` with number of events written on success
+    * `{:error, reason}` on failure (no events written)
+
+  ## Examples
+
+      iex> events = [
+      ...>   {:job_started, %{job_id: "job-1", type: :ir_execution}},
+      ...>   {:ir_executed, %{ir_id: "ir-1", result: "success"}},
+      ...>   {:job_completed, %{job_id: "job-1", status: :success}}
+      ...> ]
+      iex> EventWriter.write_event_batch("session-123", events)
+      {:ok, 3}
+
+  """
+  @spec write_event_batch(String.t(), [{event_type(), event_data()}]) ::
+          {:ok, non_neg_integer()} | {:error, term()}
+  def write_event_batch(session_id, events)
+      when is_binary(session_id) and is_list(events) do
+    GenServer.call(__MODULE__, {:write_event_batch, session_id, events})
+  end
+
+  @doc """
+  Validate event log integrity for a session.
+
+  Checks for:
+  - Sequence number continuity (no gaps)
+  - Event checksums (no corruption)
+  - Valid event structure
+
+  ## Parameters
+
+    * `session_id` - Session identifier
+
+  ## Returns
+
+    * `{:ok, stats}` with validation statistics on success
+    * `{:error, reason}` if validation fails
+
+  ## Examples
+
+      iex> {:ok, stats} = EventWriter.validate_event_log("session-123")
+      iex> stats.valid
+      true
+      iex> stats.event_count
+      42
+      iex> stats.sequence_range
+      {1, 42}
+
+  """
+  @spec validate_event_log(String.t()) :: {:ok, map()} | {:error, term()}
+  def validate_event_log(session_id) when is_binary(session_id) do
+    GenServer.call(__MODULE__, {:validate_event_log, session_id})
+  end
+
+  @doc """
+  Compact event log by removing events before latest snapshot.
+
+  Removes events that are no longer needed for replay (superseded by snapshot).
+  Keeps snapshot file and events after snapshot sequence.
+
+  ## Parameters
+
+    * `session_id` - Session identifier
+    * `opts` - Options:
+      * `:keep_count` - Minimum events to keep (default: 25)
+      * `:dry_run` - If true, return what would be deleted without deleting (default: false)
+
+  ## Returns
+
+    * `{:ok, stats}` with compaction statistics
+    * `{:error, reason}` on failure
+
+  ## Examples
+
+      iex> {:ok, stats} = EventWriter.compact_event_log("session-123")
+      iex> stats.events_removed
+      150
+      iex> stats.events_remaining
+      25
+
+  """
+  @spec compact_event_log(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def compact_event_log(session_id, opts \\ []) when is_binary(session_id) do
+    GenServer.call(__MODULE__, {:compact_event_log, session_id, opts})
+  end
+
+  @doc """
   Update session state for snapshot creation.
 
   Called by orchestrator to maintain current state for snapshots.
@@ -357,6 +456,87 @@ defmodule Prismatic.Orchestrator.EventWriter do
   end
 
   @impl true
+  def handle_call({:write_event_batch, session_id, events}, _from, state) do
+    # Get current sequence number
+    current_count = Map.get(state.event_counts, session_id, 0)
+
+    # Ensure session directory and file exist
+    case ensure_session_file_open(state, session_id) do
+      {:ok, file_handle, new_state} ->
+        # Write all events in batch
+        case write_events_batch_to_file(file_handle, session_id, current_count, events) do
+          {:ok, puel_events, final_seq} ->
+            # Create Blackboard frames for all events
+            Enum.each(puel_events, fn {event_type, seq, data} ->
+              create_blackboard_frame(event_type, session_id, seq, data)
+            end)
+
+            # Update state
+            final_state = %{
+              new_state
+              | event_counts: Map.put(new_state.event_counts, session_id, final_seq)
+            }
+
+            # Check if snapshot needed
+            if rem(final_seq, @snapshot_interval) == 0 do
+              trigger_snapshot(session_id, final_seq, final_state)
+            end
+
+            event_count = length(events)
+            Logger.info("Wrote #{event_count} events for session #{session_id} (seq=#{current_count + 1}..#{final_seq})")
+            {:reply, {:ok, event_count}, final_state}
+
+          {:error, reason} = error ->
+            Logger.error(
+              "Failed to write event batch for session #{session_id}: #{inspect(reason)}"
+            )
+
+            {:reply, error, new_state}
+        end
+
+      {:error, reason} = error ->
+        Logger.error("Failed to open session file for #{session_id}: #{inspect(reason)}")
+        {:reply, error, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:validate_event_log, session_id}, _from, state) do
+    file_path = session_file_path(state.storage_base_dir, session_id)
+
+    case File.exists?(file_path) do
+      true ->
+        case validate_event_log_file(file_path, session_id) do
+          {:ok, stats} ->
+            {:reply, {:ok, stats}, state}
+
+          {:error, reason} = error ->
+            Logger.error("Failed to validate event log for session #{session_id}: #{inspect(reason)}")
+            {:reply, error, state}
+        end
+
+      false ->
+        {:reply, {:ok, %{valid: true, event_count: 0, sequence_range: {0, 0}}}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:compact_event_log, session_id, opts}, _from, state) do
+    keep_count = Keyword.get(opts, :keep_count, @snapshot_interval)
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    case compact_event_log_file(session_id, state.storage_base_dir, keep_count, dry_run) do
+      {:ok, stats} ->
+        Logger.info("Compacted event log for session #{session_id}: #{inspect(stats)}")
+        {:reply, {:ok, stats}, state}
+
+      {:error, reason} = error ->
+        Logger.error("Failed to compact event log for session #{session_id}: #{inspect(reason)}")
+        {:reply, error, state}
+    end
+  end
+
+  @impl true
   def handle_call({:get_events, session_id}, _from, state) do
     file_path = session_file_path(state.storage_base_dir, session_id)
 
@@ -421,6 +601,220 @@ defmodule Prismatic.Orchestrator.EventWriter do
   end
 
   # === Private Functions ===
+
+  # Batch write operations
+
+  @spec write_events_batch_to_file(:file.io_device(), String.t(), non_neg_integer(), [
+          {event_type(), event_data()}
+        ]) ::
+          {:ok, [{event_type(), non_neg_integer(), event_data()}], non_neg_integer()}
+          | {:error, term()}
+  defp write_events_batch_to_file(file_handle, session_id, start_seq, events) do
+    try do
+      {json_lines, puel_events, final_seq} =
+        Enum.reduce(events, {[], [], start_seq}, fn {event_type, data}, {lines, puel_list, seq} ->
+          next_seq = seq + 1
+          puel_event = create_orchestrator_event(event_type, session_id, next_seq, data)
+
+          case Event.to_jsonl(puel_event) do
+            {:ok, json_line} ->
+              {[json_line | lines], [{event_type, next_seq, data} | puel_list], next_seq}
+
+            {:error, reason} ->
+              throw({:json_encode_failed, reason, event_type})
+          end
+        end)
+
+      # Write all lines in single operation
+      all_lines = Enum.reverse(json_lines) |> Enum.join("")
+
+      case :file.write(file_handle, all_lines) do
+        :ok ->
+          # Sync to ensure durability
+          :file.sync(file_handle)
+          {:ok, Enum.reverse(puel_events), final_seq}
+
+        {:error, reason} ->
+          {:error, {:batch_write_failed, reason}}
+      end
+    rescue
+      error ->
+        {:error, {:batch_write_exception, error}}
+    catch
+      {:json_encode_failed, reason, event_type} ->
+        {:error, {:json_encode_failed, reason, event_type}}
+    end
+  end
+
+  # Event log validation
+
+  @spec validate_event_log_file(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  defp validate_event_log_file(file_path, _session_id) do
+    try do
+      events =
+        file_path
+        |> File.stream!()
+        |> Stream.map(&String.trim/1)
+        |> Stream.reject(&(&1 == ""))
+        |> Stream.map(fn line ->
+          case Event.from_jsonl(line) do
+            {:ok, event} -> event
+            {:error, reason} -> throw({:invalid_event, reason, line})
+          end
+        end)
+        |> Enum.to_list()
+
+      # Extract sequence numbers
+      sequences =
+        events
+        |> Enum.map(fn event ->
+          event.metadata
+          |> Map.get("seq", event.metadata[:seq])
+        end)
+        |> Enum.reject(&is_nil/1)
+
+      # Check for sequence continuity
+      case validate_sequence_continuity(sequences) do
+        :ok ->
+          {min_seq, max_seq} =
+            if Enum.empty?(sequences) do
+              {0, 0}
+            else
+              {Enum.min(sequences), Enum.max(sequences)}
+            end
+
+          {:ok,
+           %{
+             valid: true,
+             event_count: length(events),
+             sequence_range: {min_seq, max_seq},
+             has_gaps: false
+           }}
+
+        {:error, gaps} ->
+          {min_seq, max_seq} = {Enum.min(sequences), Enum.max(sequences)}
+
+          {:error,
+           %{
+             valid: false,
+             event_count: length(events),
+             sequence_range: {min_seq, max_seq},
+             has_gaps: true,
+             gaps: gaps
+           }}
+      end
+    rescue
+      error ->
+        {:error, {:validation_failed, error}}
+    catch
+      {:invalid_event, reason, _line} ->
+        {:error, {:invalid_event_format, reason}}
+    end
+  end
+
+  @spec validate_sequence_continuity([non_neg_integer()]) :: :ok | {:error, [{integer(), integer()}]}
+  defp validate_sequence_continuity([]), do: :ok
+
+  defp validate_sequence_continuity(sequences) do
+    sorted = Enum.sort(sequences)
+    gaps = find_sequence_gaps(sorted)
+
+    if Enum.empty?(gaps) do
+      :ok
+    else
+      {:error, gaps}
+    end
+  end
+
+  @spec find_sequence_gaps([non_neg_integer()]) :: [{integer(), integer()}]
+  defp find_sequence_gaps([_single]), do: []
+  defp find_sequence_gaps([]), do: []
+
+  defp find_sequence_gaps(sorted_sequences) do
+    sorted_sequences
+    |> Enum.chunk_every(2, 1, :discard)
+    |> Enum.filter(fn [a, b] -> b - a > 1 end)
+    |> Enum.map(fn [a, b] -> {a, b} end)
+  end
+
+  # Event log compaction
+
+  @spec compact_event_log_file(String.t(), String.t(), non_neg_integer(), boolean()) ::
+          {:ok, map()} | {:error, term()}
+  defp compact_event_log_file(session_id, storage_base_dir, keep_count, dry_run) do
+    file_path = session_file_path(storage_base_dir, session_id)
+
+    case File.exists?(file_path) do
+      false ->
+        {:ok, %{events_removed: 0, events_remaining: 0, bytes_freed: 0}}
+
+      true ->
+        try do
+          # Read all events
+          events =
+            file_path
+            |> File.stream!()
+            |> Stream.map(&String.trim/1)
+            |> Stream.reject(&(&1 == ""))
+            |> Enum.to_list()
+
+          total_events = length(events)
+
+          # Calculate how many to keep
+          events_to_keep = max(keep_count, @snapshot_interval)
+          events_to_remove = max(0, total_events - events_to_keep)
+
+          if events_to_remove == 0 do
+            {:ok,
+             %{
+               events_removed: 0,
+               events_remaining: total_events,
+               bytes_freed: 0
+             }}
+          else
+            # Calculate bytes to be freed
+            bytes_to_remove =
+              events
+              |> Enum.take(events_to_remove)
+              |> Enum.map(&byte_size/1)
+              |> Enum.sum()
+
+            if dry_run do
+              {:ok,
+               %{
+                 events_removed: events_to_remove,
+                 events_remaining: total_events - events_to_remove,
+                 bytes_freed: bytes_to_remove,
+                 dry_run: true
+               }}
+            else
+              # Keep only the last N events
+              events_to_keep_list = Enum.take(events, -events_to_keep)
+
+              # Write compacted file
+              temp_file = file_path <> ".compact"
+
+              File.write!(temp_file, Enum.join(events_to_keep_list, "\n") <> "\n")
+
+              # Atomic replace
+              File.rename!(temp_file, file_path)
+
+              {:ok,
+               %{
+                 events_removed: events_to_remove,
+                 events_remaining: events_to_keep,
+                 bytes_freed: bytes_to_remove
+               }}
+            end
+          end
+        rescue
+          error ->
+            {:error, {:compaction_failed, error}}
+        end
+    end
+  end
+
+  # Event creation
 
   @spec create_orchestrator_event(event_type(), String.t(), non_neg_integer(), event_data()) ::
           Event.t()

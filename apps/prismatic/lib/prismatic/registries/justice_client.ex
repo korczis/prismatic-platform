@@ -729,19 +729,21 @@ defmodule Prismatic.Registries.JusticeClient do
     |> String.trim()
   end
 
-  # Placeholder functions for detailed extraction
-  # These would need to be implemented based on actual HTML structure
-  #
-  # TODO(PLAT-8067): Implement domain-specific logic [priority:medium, category:implementation]
-  # Priority: medium
-  # Effort: 24h (8h HTML analysis + 16h implementation)
-  # Context: Requires reverse-engineering actual justice.cz HTML structure
-  # Impact: Returns nil - partial data extraction, missing detail fields
-  # Blocked: Waiting for API access or HTML structure documentation
-  # Alternative: Use manual browser inspection to map CSS selectors
-
   # Extract case number from insolvency detail page
   # Implemented with multiple fallback selectors for robust parsing
+  #
+  # Implementation Strategy:
+  # 1. Try common Czech legal system patterns (Spisová značka)
+  # 2. Fallback to pattern matching on text content (INS prefix)
+  # 3. Defensive nil handling for missing data
+  #
+  # Selector Priority (highest to lowest):
+  # - Semantic selectors (data-field attributes) - most reliable
+  # - Common Czech legal patterns (th/td combinations)
+  # - Text content patterns (INS case number format)
+  #
+  # NOTE: HTML structure varies across justice.cz subdomains
+  # This implementation provides broad compatibility with defensive fallbacks
   defp extract_case_number_detail(document) do
     selectors = [
       # Common patterns for Czech case numbers in legal documents

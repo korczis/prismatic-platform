@@ -130,14 +130,33 @@ defmodule Prismatic.Orchestrator.Job do
 
   ## Examples
 
-      # Simple job
-      job = Job.new("sess-123", 1, :ir_analysis, %{target: "example.com"})
+      iex> job = Job.new("sess-123", 1, :ir_analysis, %{target: "example.com"})
+      iex> job.status
+      :pending
+      iex> job.session_id
+      "sess-123"
+      iex> job.seq
+      1
+      iex> job.type
+      :ir_analysis
+      iex> job.priority
+      :normal
+      iex> job.dependencies
+      []
+      iex> is_binary(job.id)
+      true
 
-      # Job with dependencies
-      job = Job.new("sess-123", 2, :pvm_workflow, payload, dependencies: ["job-456"])
+      iex> job = Job.new("sess-123", 2, :pvm_workflow, %{workflow: "test"}, dependencies: ["job-456"])
+      iex> job.dependencies
+      ["job-456"]
+      iex> job.seq
+      2
 
-      # High priority job
-      job = Job.new("sess-123", 3, :hybrid_execution, payload, priority: :high)
+      iex> job = Job.new("sess-123", 3, :hybrid_execution, %{}, priority: :high)
+      iex> job.priority
+      :high
+      iex> job.type
+      :hybrid_execution
   """
   @spec new(String.t(), non_neg_integer(), job_type(), map(), keyword()) :: t()
   def new(session_id, sequence, type, payload, opts \\ [])
@@ -179,13 +198,25 @@ defmodule Prismatic.Orchestrator.Job do
 
   ## Examples
 
-      # Start job execution
-      {:ok, running_job} = Job.update_status(job, :running)
-      # Sets started_at timestamp
+      iex> job = Job.new("sess-123", 1, :ir_analysis, %{})
+      iex> {:ok, running} = Job.update_status(job, :running)
+      iex> running.status
+      :running
+      iex> is_struct(running.started_at, DateTime)
+      true
+      iex> running.completed_at
+      nil
 
-      # Mark as completed (use complete/2 for results)
-      {:ok, completed_job} = Job.update_status(job, :completed)
-      # Sets completed_at and duration_ms
+      iex> job = Job.new("sess-123", 1, :ir_analysis, %{})
+      iex> {:ok, started} = Job.update_status(job, :running)
+      iex> :timer.sleep(10)
+      iex> {:ok, completed} = Job.update_status(started, :completed)
+      iex> completed.status
+      :completed
+      iex> is_struct(completed.completed_at, DateTime)
+      true
+      iex> is_integer(completed.duration_ms) and completed.duration_ms >= 0
+      true
   """
   @spec update_status(t(), job_status()) :: {:ok, t()}
   def update_status(%__MODULE__{} = job, new_status) when is_atom(new_status) do
@@ -227,8 +258,18 @@ defmodule Prismatic.Orchestrator.Job do
 
   ## Examples
 
-      result = %{analysis: "threat detected", confidence: 0.87}
-      {:ok, completed_job} = Job.complete(job, result)
+      iex> job = Job.new("sess-123", 1, :ir_analysis, %{})
+      iex> {:ok, running} = Job.update_status(job, :running)
+      iex> result = %{analysis: "threat detected", confidence: 0.87}
+      iex> {:ok, completed} = Job.complete(running, result)
+      iex> completed.status
+      :completed
+      iex> completed.result
+      %{analysis: "threat detected", confidence: 0.87}
+      iex> is_struct(completed.completed_at, DateTime)
+      true
+      iex> completed.error
+      nil
   """
   @spec complete(t(), term()) :: {:ok, t()}
   def complete(%__MODULE__{} = job, result) do
@@ -260,8 +301,18 @@ defmodule Prismatic.Orchestrator.Job do
 
   ## Examples
 
-      error = %{reason: :timeout, details: "IR Engine timeout after 30s"}
-      {:ok, failed_job} = Job.fail(job, error)
+      iex> job = Job.new("sess-123", 1, :ir_analysis, %{})
+      iex> {:ok, running} = Job.update_status(job, :running)
+      iex> error = %{reason: :timeout, details: "IR Engine timeout after 30s"}
+      iex> {:ok, failed} = Job.fail(running, error)
+      iex> failed.status
+      :failed
+      iex> failed.error
+      %{reason: :timeout, details: "IR Engine timeout after 30s"}
+      iex> is_struct(failed.completed_at, DateTime)
+      true
+      iex> failed.result
+      nil
   """
   @spec fail(t(), term()) :: {:ok, t()}
   def fail(%__MODULE__{} = job, error) do
@@ -290,7 +341,12 @@ defmodule Prismatic.Orchestrator.Job do
 
   ## Examples
 
-      {:ok, cancelled_job} = Job.cancel(job)
+      iex> job = Job.new("sess-123", 1, :ir_analysis, %{})
+      iex> {:ok, cancelled} = Job.cancel(job)
+      iex> cancelled.status
+      :cancelled
+      iex> is_struct(cancelled.completed_at, DateTime)
+      true
   """
   @spec cancel(t()) :: {:ok, t()}
   def cancel(%__MODULE__{} = job) do
@@ -316,7 +372,23 @@ defmodule Prismatic.Orchestrator.Job do
 
   ## Examples
 
-      ready? = Job.ready_to_execute?(job, ["job-456", "job-789"])
+      iex> job_no_deps = Job.new("sess-123", 1, :ir_analysis, %{})
+      iex> Job.ready_to_execute?(job_no_deps, [])
+      true
+
+      iex> job_with_deps = Job.new("sess-123", 2, :pvm_workflow, %{}, dependencies: ["job-1"])
+      iex> Job.ready_to_execute?(job_with_deps, ["job-1"])
+      true
+
+      iex> job_with_deps = Job.new("sess-123", 2, :pvm_workflow, %{}, dependencies: ["job-1"])
+      iex> Job.ready_to_execute?(job_with_deps, [])
+      false
+
+      iex> job_multiple_deps = Job.new("sess-123", 3, :hybrid_execution, %{}, dependencies: ["job-1", "job-2"])
+      iex> Job.ready_to_execute?(job_multiple_deps, ["job-1"])
+      false
+      iex> Job.ready_to_execute?(job_multiple_deps, ["job-1", "job-2"])
+      true
   """
   @spec ready_to_execute?(t(), [String.t()]) :: boolean()
   def ready_to_execute?(%__MODULE__{dependencies: []}, _completed_job_ids), do: true
@@ -330,8 +402,24 @@ defmodule Prismatic.Orchestrator.Job do
 
   ## Examples
 
-      summary = Job.summary(job)
-      # => %{id: "job-123", type: :ir_analysis, status: :completed, duration_ms: 1250}
+      iex> job = Job.new("sess-123", 1, :ir_analysis, %{target: "example.com"})
+      iex> summary = Job.summary(job)
+      iex> is_binary(summary.id)
+      true
+      iex> summary.session_id
+      "sess-123"
+      iex> summary.type
+      :ir_analysis
+      iex> summary.status
+      :pending
+      iex> summary.priority
+      :normal
+      iex> summary.dependencies_count
+      0
+      iex> summary.has_result
+      false
+      iex> summary.has_error
+      false
   """
   @spec summary(t()) :: map()
   def summary(%__MODULE__{} = job) do
@@ -374,11 +462,11 @@ defmodule Prismatic.Orchestrator.Job do
   @spec calculate_duration_ms(DateTime.t() | nil, DateTime.t()) :: non_neg_integer() | nil
   defp calculate_duration_ms(nil, _end_time), do: nil
 
-  defp calculate_duration_ms(start_time, end_time) do
+  defp calculate_duration_ms(start_time, end_time) when is_struct(start_time, DateTime) and is_struct(end_time, DateTime) do
     DateTime.diff(end_time, start_time, :millisecond)
   end
 
-  @spec validate_required_fields(t()) :: :ok | {:error, term()}
+  @spec validate_required_fields(t()) :: :ok | {:error, :missing_required_fields}
   defp validate_required_fields(%__MODULE__{
          id: id,
          session_id: session_id,
@@ -391,7 +479,7 @@ defmodule Prismatic.Orchestrator.Job do
 
   defp validate_required_fields(_job), do: {:error, :missing_required_fields}
 
-  @spec validate_status_consistency(t()) :: :ok | {:error, term()}
+  @spec validate_status_consistency(t()) :: :ok | {:error, :completed_job_missing_result | :failed_job_missing_error}
   defp validate_status_consistency(%__MODULE__{status: :completed, result: nil}),
     do: {:error, :completed_job_missing_result}
 
@@ -400,7 +488,7 @@ defmodule Prismatic.Orchestrator.Job do
 
   defp validate_status_consistency(_job), do: :ok
 
-  @spec validate_timestamps(t()) :: :ok | {:error, term()}
+  @spec validate_timestamps(t()) :: :ok | {:error, :completed_without_started | :invalid_timestamp_order}
   defp validate_timestamps(%__MODULE__{started_at: nil, completed_at: %DateTime{}}),
     do: {:error, :completed_without_started}
 
