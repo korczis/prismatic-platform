@@ -185,7 +185,7 @@ defmodule Prismatic.Societies.OrchestratorTest do
       task
       |> Ecto.Changeset.change(%{
         status: :running,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         estimated_duration_ms: 30_000
       })
       |> Repo.update!()
@@ -219,7 +219,7 @@ defmodule Prismatic.Societies.OrchestratorTest do
       |> Ecto.Changeset.change(%{
         status: :completed,
         result: result_data,
-        completed_at: DateTime.utc_now()
+        completed_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
       |> Repo.update!()
 

@@ -99,13 +99,14 @@ defmodule Prismatic.Orchestrator.TestSupport.Generators do
   """
   def event_generator do
     gen all(
-          event_type <- member_of([
-            :session_created,
-            :job_started,
-            :job_completed,
-            :artifact_collected,
-            :error_occurred
-          ]),
+          event_type <-
+            member_of([
+              :session_created,
+              :job_started,
+              :job_completed,
+              :artifact_collected,
+              :error_occurred
+            ]),
           timestamp <- datetime_generator(),
           data <- json_safe_map()
         ) do
@@ -129,11 +130,13 @@ defmodule Prismatic.Orchestrator.TestSupport.Generators do
           minute <- integer(0..59),
           second <- integer(0..59)
         ) do
-      {:ok, dt} = DateTime.new(
-        Date.new!(year, month, day),
-        Time.new!(hour, minute, second),
-        "Etc/UTC"
-      )
+      {:ok, dt} =
+        DateTime.new(
+          Date.new!(year, month, day),
+          Time.new!(hour, minute, second),
+          "Etc/UTC"
+        )
+
       dt
     end
   end
@@ -171,7 +174,8 @@ defmodule Prismatic.Orchestrator.TestSupport.Generators do
   def unique_id_list_generator(prefix \\ "id") do
     gen all(
           count <- integer(0..10),
-          ids <- uniq_list_of(string(:alphanumeric, min_length: 5), max_tries: 100, max_length: 10)
+          ids <-
+            uniq_list_of(string(:alphanumeric, min_length: 5), max_tries: 100, max_length: 10)
         ) do
       Enum.take(ids, count)
       |> Enum.map(fn id -> "#{prefix}-#{id}" end)
@@ -262,10 +266,14 @@ defmodule Prismatic.Orchestrator.TestSupport.Generators do
   """
   def batch_size_generator do
     frequency([
-      {5, constant(10)},      # Small batches
-      {3, constant(100)},     # Medium batches
-      {1, constant(1000)},    # Large batches
-      {1, constant(10_000)}   # Stress test batches
+      # Small batches
+      {5, constant(10)},
+      # Medium batches
+      {3, constant(100)},
+      # Large batches
+      {1, constant(1000)},
+      # Stress test batches
+      {1, constant(10_000)}
     ])
   end
 
@@ -274,9 +282,12 @@ defmodule Prismatic.Orchestrator.TestSupport.Generators do
   """
   def concurrency_level_generator do
     frequency([
-      {5, integer(1..10)},    # Low concurrency
-      {3, integer(10..50)},   # Medium concurrency
-      {1, integer(50..100)}   # High concurrency
+      # Low concurrency
+      {5, integer(1..10)},
+      # Medium concurrency
+      {3, integer(10..50)},
+      # High concurrency
+      {1, integer(50..100)}
     ])
   end
 
@@ -285,10 +296,14 @@ defmodule Prismatic.Orchestrator.TestSupport.Generators do
   """
   def memory_limit_generator do
     one_of([
-      constant(1 * 1024 * 1024),      # 1MB
-      constant(10 * 1024 * 1024),     # 10MB
-      constant(100 * 1024 * 1024),    # 100MB
-      constant(1024 * 1024 * 1024)    # 1GB
+      # 1MB
+      constant(1 * 1024 * 1024),
+      # 10MB
+      constant(10 * 1024 * 1024),
+      # 100MB
+      constant(100 * 1024 * 1024),
+      # 1GB
+      constant(1024 * 1024 * 1024)
     ])
   end
 
@@ -297,9 +312,12 @@ defmodule Prismatic.Orchestrator.TestSupport.Generators do
   """
   def latency_generator do
     frequency([
-      {5, integer(0..1000)},          # Sub-millisecond
-      {3, integer(1000..10_000)},     # 1-10ms
-      {1, integer(10_000..100_000)}   # 10-100ms
+      # Sub-millisecond
+      {5, integer(0..1000)},
+      # 1-10ms
+      {3, integer(1000..10_000)},
+      # 10-100ms
+      {1, integer(10_000..100_000)}
     ])
   end
 end

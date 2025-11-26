@@ -149,7 +149,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLiveTest do
       # Add some test data
       view =
         assign(view, :investigation_activity_data, [
-          %{timestamp: DateTime.utc_now(), investigations: 10, discoveries: 100}
+          %{timestamp: DateTime.truncate(DateTime.utc_now(), :second), investigations: 10, discoveries: 100}
         ])
 
       html = view |> element("[phx-click='export_metrics']") |> render_click()
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLiveTest do
       # Add many data points
       large_dataset =
         for i <- 1..50 do
-          %{timestamp: DateTime.utc_now(), investigations: i, discoveries: i * 10}
+          %{timestamp: DateTime.truncate(DateTime.utc_now(), :second), investigations: i, discoveries: i * 10}
         end
 
       view = assign(view, :investigation_activity_data, large_dataset)
@@ -404,9 +404,9 @@ defmodule PrismaticWeb.OSINTIntelligenceLiveTest do
       {:ok, view, _html} = live(conn, "/osint-intelligence")
 
       # 5 minutes ago
-      recent_time = DateTime.add(DateTime.utc_now(), -300)
+      recent_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -300)
       # 2 hours ago
-      old_time = DateTime.add(DateTime.utc_now(), -7200)
+      old_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -7200)
 
       discoveries = [
         %{type: "company", name: "Test Corp", discovered_at: recent_time, verified: true},
@@ -533,8 +533,8 @@ defmodule PrismaticWeb.OSINTIntelligenceLiveTest do
         %{name: "ISIR Database", queries: 1203, success_rate: 0.91}
       ],
       recent_discoveries: [
-        %{type: "company", name: "ABC Corp", discovered_at: DateTime.utc_now(), verified: true},
-        %{type: "person", name: "John Doe", discovered_at: DateTime.utc_now(), verified: false}
+        %{type: "company", name: "ABC Corp", discovered_at: DateTime.truncate(DateTime.utc_now(), :second), verified: true},
+        %{type: "person", name: "John Doe", discovered_at: DateTime.truncate(DateTime.utc_now(), :second), verified: false}
       ],
       system_health: %{status: :healthy, score: 98}
     }

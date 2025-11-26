@@ -446,7 +446,7 @@ defmodule Prismatic.Mycelium.IntegrationTest do
         assert :ok =
                  Mycelium.emit_signal(:nutrient_abundant, :moderate, %{
                    test: "blackboard_integration",
-                   timestamp: DateTime.utc_now()
+                   timestamp: DateTime.truncate(DateTime.utc_now(), :second)
                  })
 
         receive do

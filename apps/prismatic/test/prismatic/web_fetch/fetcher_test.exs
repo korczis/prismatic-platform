@@ -35,7 +35,7 @@ defmodule Prismatic.WebFetch.FetcherTest do
     end
 
     get "/json" do
-      response = %{message: "hello", timestamp: DateTime.utc_now()}
+      response = %{message: "hello", timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
 
       conn
       |> put_resp_content_type("application/json")

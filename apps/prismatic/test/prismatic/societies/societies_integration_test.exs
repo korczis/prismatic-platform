@@ -418,7 +418,7 @@ defmodule Prismatic.Societies.IntegrationTest do
           completed_tasks: 1,
           failed_tasks: 0,
           avg_completion_time_ms: run.duration_ms,
-          last_active_at: DateTime.utc_now()
+          last_active_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
         |> Repo.update!()
 
@@ -464,7 +464,7 @@ defmodule Prismatic.Societies.IntegrationTest do
         |> SocietyMember.changeset(%{
           tasks_completed: member.tasks_completed + 1,
           contribution_score: 0.85,
-          last_active_at: DateTime.utc_now()
+          last_active_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
         |> Repo.update!()
 

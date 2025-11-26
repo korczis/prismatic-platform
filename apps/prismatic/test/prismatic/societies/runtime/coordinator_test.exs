@@ -26,8 +26,8 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
       total_tasks: attrs[:total_tasks] || 0,
       completed_tasks: attrs[:completed_tasks] || 0,
       failed_tasks: attrs[:failed_tasks] || 0,
-      inserted_at: attrs[:inserted_at] || DateTime.utc_now(),
-      updated_at: attrs[:updated_at] || DateTime.utc_now()
+      inserted_at: attrs[:inserted_at] || DateTime.truncate(DateTime.utc_now(), :second),
+      updated_at: attrs[:updated_at] || DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -129,7 +129,7 @@ defmodule Prismatic.Societies.Runtime.CoordinatorTest do
     end
 
     test "logs events in event_log", %{coordinator: pid} do
-      event = %{type: :test_event, timestamp: DateTime.utc_now()}
+      event = %{type: :test_event, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
 
       GenServer.cast(pid, {:dispatch_event, event})
 

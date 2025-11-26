@@ -280,7 +280,7 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
   def generate_test_metrics(count \\ 100) do
     Enum.map(1..count, fn i ->
       %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+        timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i * 60, :second),
         value: :rand.uniform(1000),
         metric_type: Enum.random(["cpu", "memory", "disk", "network"])
       }

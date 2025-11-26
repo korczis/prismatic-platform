@@ -142,7 +142,9 @@ defmodule Prismatic.Societies.Runtime.SocietyRegistryTest do
       assert is_map(metadata)
       assert metadata.society_id == society_id
       assert %DateTime{} = metadata.started_at
-      assert DateTime.diff(DateTime.utc_now(), metadata.started_at) < 2
+
+      assert DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), metadata.started_at) <
+               2
     end
 
     test "get_society_metadata/1 returns error for non-existent society" do
@@ -161,7 +163,7 @@ defmodule Prismatic.Societies.Runtime.SocietyRegistryTest do
       new_metadata = %{
         status: :active,
         task_count: 5,
-        last_task_completed_at: DateTime.utc_now()
+        last_task_completed_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert :ok = SocietyRegistry.update_society_metadata(society_id, new_metadata)

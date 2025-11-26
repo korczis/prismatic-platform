@@ -92,8 +92,8 @@ defmodule PrismaticWeb.AppsFixtures do
         is_beta: false,
         is_deprecated: false,
         requires_auth: true,
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
     struct!(AppRegistry, attrs)
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.AppsFixtures do
     attrs =
       Map.merge(attrs, %{
         health_status: "unhealthy",
-        last_health_check_at: DateTime.utc_now(),
+        last_health_check_at: DateTime.truncate(DateTime.utc_now(), :second),
         success_rate: 0.60,
         avg_response_time_ms: 2500.0
       })

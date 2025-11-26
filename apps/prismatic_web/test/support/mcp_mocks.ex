@@ -56,7 +56,7 @@ defmodule Prismatic.MCP.ServerMock do
       status: :healthy,
       uptime: 3600,
       tools_count: 5,
-      last_ping: DateTime.utc_now()
+      last_ping: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -109,8 +109,8 @@ defmodule Prismatic.MCP.Tools.BlackboardMock do
            data: %{
              frame: frame,
              key: key,
-             value: %{mock: "data", timestamp: DateTime.utc_now()},
-             metadata: %{created_at: DateTime.utc_now()}
+             value: %{mock: "data", timestamp: DateTime.truncate(DateTime.utc_now(), :second)},
+             metadata: %{created_at: DateTime.truncate(DateTime.utc_now(), :second)}
            }
          }}
 
@@ -172,7 +172,7 @@ defmodule Prismatic.MCP.Tools.BlackboardMock do
              frame: frame,
              entry_count: 25,
              memory_usage: "512 KB",
-             last_updated: DateTime.utc_now(),
+             last_updated: DateTime.truncate(DateTime.utc_now(), :second),
              avg_ttl_seconds: 3600
            }
          }}
@@ -239,7 +239,7 @@ defmodule Prismatic.MCP.Tools.BlackboardMock do
           confidence: 0.8 + i * 0.02
         },
         metadata: %{
-          created_at: DateTime.utc_now(),
+          created_at: DateTime.truncate(DateTime.utc_now(), :second),
           ttl: 3600,
           source: "mock_generator"
         }

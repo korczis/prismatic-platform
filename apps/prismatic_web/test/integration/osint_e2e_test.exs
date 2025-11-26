@@ -122,7 +122,7 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
                 created_by: "e2e_test"
               }
             },
-            started_at: DateTime.utc_now()
+            started_at: DateTime.truncate(DateTime.utc_now(), :second)
           })
 
         # Verify run created
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
               agents_completed: ["email-osint-agent", "threat-analyzer"],
               artifacts_collected: 10
             },
-            completed_at: DateTime.utc_now()
+            completed_at: DateTime.truncate(DateTime.utc_now(), :second)
           })
 
         assert run.status == :completed
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
             confidence: 0.95,
             metadata: %{
               source: "email_validation_service",
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }
           })
 
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
             confidence: 0.88,
             metadata: %{
               source: "haveibeenpwned_api",
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }
           })
 
@@ -342,8 +342,8 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
           case_id: case.id,
           status: :completed,
           progress: %{completion_pct: 100},
-          started_at: DateTime.add(DateTime.utc_now(), -3600, :second),
-          completed_at: DateTime.add(DateTime.utc_now(), -3500, :second)
+          started_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600, :second),
+          completed_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3500, :second)
         })
 
       {:ok, run2} =
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
           case_id: case.id,
           status: :running,
           progress: %{completion_pct: 50},
-          started_at: DateTime.add(DateTime.utc_now(), -60, :second)
+          started_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :second)
         })
 
       # Navigate to case detail
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.Integration.OsintE2ETest do
           case_id: case.id,
           status: :pending,
           progress: %{completion_pct: 0},
-          started_at: DateTime.utc_now()
+          started_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       # Broadcast update event

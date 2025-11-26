@@ -17,8 +17,8 @@ defmodule Prismatic.Societies.DecisionEngineTest do
       assigned_members: [],
       dependencies: [],
       progress_percentage: 0,
-      inserted_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Convert attrs to map if it's a keyword list
@@ -39,9 +39,9 @@ defmodule Prismatic.Societies.DecisionEngineTest do
       tasks_completed: 0,
       tasks_failed: 0,
       contribution_score: 50.0,
-      joined_at: DateTime.utc_now(),
-      inserted_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      joined_at: DateTime.truncate(DateTime.utc_now(), :second),
+      inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Convert attrs to map if it's a keyword list

@@ -80,14 +80,17 @@ defmodule Credo.Check.Regression.MissingSpec do
         {ast, MapSet.put(specs, name)}
 
       # @spec with when: @spec foo(x) :: ret when x: type
-      {:@, _, [{:spec, _, [{:when, _, [{:"::", _, [{name, _, _args}, _return_type]}, _guards]}]}]} when is_atom(name) ->
+      {:@, _, [{:spec, _, [{:when, _, [{:"::", _, [{name, _, _args}, _return_type]}, _guards]}]}]}
+      when is_atom(name) ->
         {ast, MapSet.put(specs, name)}
 
       # @callback declarations (also define contracts)
       {:@, _, [{:callback, _, [{:"::", _, [{name, _, _args}, _return_type]}]}]} when is_atom(name) ->
         {ast, MapSet.put(specs, name)}
 
-      {:@, _, [{:callback, _, [{:when, _, [{:"::", _, [{name, _, _args}, _return_type]}, _guards]}]}]} when is_atom(name) ->
+      {:@, _,
+       [{:callback, _, [{:when, _, [{:"::", _, [{name, _, _args}, _return_type]}, _guards]}]}]}
+      when is_atom(name) ->
         {ast, MapSet.put(specs, name)}
 
       # Generic @spec with complex AST - try to extract name safely
@@ -112,7 +115,10 @@ defmodule Credo.Check.Regression.MissingSpec do
   end
 
   defp safe_extract_names({:"::", _, [{name, _, _}, _]}) when is_atom(name), do: [name]
-  defp safe_extract_names({:when, _, [{:"::", _, [{name, _, _}, _]}, _]}) when is_atom(name), do: [name]
+
+  defp safe_extract_names({:when, _, [{:"::", _, [{name, _, _}, _]}, _]}) when is_atom(name),
+    do: [name]
+
   defp safe_extract_names({name, _, _}) when is_atom(name), do: [name]
   defp safe_extract_names(_), do: []
 
@@ -120,20 +126,26 @@ defmodule Credo.Check.Regression.MissingSpec do
   defp check_functions(source_file, specs, issue_meta, params) do
     ignore_private = Params.get(params, :ignore_private, @default_params)
 
-    issues = Credo.Code.prewalk(source_file, fn ast, issues ->
-      case ast do
-        {:def, meta, [{name, _, args}, _body]} when is_list(args) ->
-          if (not ignore_private or is_public_function?(name)) and not has_spec_for_function?(specs, name) do
-            issue = issue_for(issue_meta, meta[:line], name, length(args))
-            {ast, [issue | issues]}
-          else
-            {ast, issues}
-          end
+    issues =
+      Credo.Code.prewalk(
+        source_file,
+        fn ast, issues ->
+          case ast do
+            {:def, meta, [{name, _, args}, _body]} when is_list(args) ->
+              if (not ignore_private or is_public_function?(name)) and
+                   not has_spec_for_function?(specs, name) do
+                issue = issue_for(issue_meta, meta[:line], name, length(args))
+                {ast, [issue | issues]}
+              else
+                {ast, issues}
+              end
 
-        _ ->
-          {ast, issues}
-      end
-    end, [])
+            _ ->
+              {ast, issues}
+          end
+        end,
+        []
+      )
 
     issues
   end

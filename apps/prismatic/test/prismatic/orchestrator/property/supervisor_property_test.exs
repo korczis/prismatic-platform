@@ -107,6 +107,7 @@ defmodule Prismatic.Orchestrator.Property.SupervisorPropertyTest do
 
       # Property: list_session_coordinators returns all IDs
       listed_ids = Supervisor.list_session_coordinators()
+
       Enum.each(session_ids, fn session_id ->
         assert session_id in listed_ids
       end)
@@ -260,6 +261,7 @@ defmodule Prismatic.Orchestrator.Property.SupervisorPropertyTest do
 
       # Property: Children are alive
       child_pids = Enum.map(health.children, fn child -> child.pid end)
+
       Enum.each(child_pids, fn pid ->
         assert Process.alive?(pid)
       end)

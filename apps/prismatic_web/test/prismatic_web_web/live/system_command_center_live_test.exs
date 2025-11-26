@@ -155,7 +155,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
           :active_commands,
           &Map.put(&1, command_id, %{
             command: "system:health_check",
-            started_at: DateTime.utc_now(),
+            started_at: DateTime.truncate(DateTime.utc_now(), :second),
             output: []
           })
         )
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
         id: alert_id,
         severity: :warning,
         message: "Test alert",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         acknowledged: false
       }
 

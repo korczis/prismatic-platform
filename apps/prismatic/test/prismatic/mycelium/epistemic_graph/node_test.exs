@@ -297,7 +297,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.NodeTest do
     end
 
     test "preserves timestamp precision" do
-      timestamp = DateTime.utc_now()
+      timestamp = DateTime.truncate(DateTime.utc_now(), :second)
       {:ok, node} = Node.new(:belief, %{}, timestamp: timestamp)
 
       assert DateTime.compare(node.timestamp, timestamp) == :eq

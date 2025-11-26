@@ -87,7 +87,9 @@ defmodule Prismatic.WebCrawl.WebDocumentTest do
 
       assert {:ok, document} = WebDocument.create(attrs)
       assert document.crawled_at != nil
-      assert DateTime.diff(DateTime.utc_now(), document.crawled_at) < 5
+
+      assert DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), document.crawled_at) <
+               5
     end
 
     test "validates URL format" do

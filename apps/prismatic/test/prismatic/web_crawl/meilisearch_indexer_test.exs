@@ -91,7 +91,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexerTest do
       assert meilisearch_doc.crawled_at > 0
 
       # Verify timestamp is reasonable (within last day)
-      now = DateTime.utc_now() |> DateTime.to_unix()
+      now = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()
       day_ago = now - 86_400
       assert meilisearch_doc.crawled_at >= day_ago
       assert meilisearch_doc.crawled_at <= now

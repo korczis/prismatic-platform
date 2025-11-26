@@ -164,14 +164,14 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStoreTest do
     end
 
     test "filters nodes by timestamp" do
-      past = DateTime.add(DateTime.utc_now(), -3600, :second)
-      _future = DateTime.add(DateTime.utc_now(), 3600, :second)
+      past = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600, :second)
+      _future = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 3600, :second)
 
       {:ok, _old} = MemoryStore.insert_node(:belief, %{claim: "old"}, timestamp: past)
       {:ok, _new} = MemoryStore.insert_node(:belief, %{claim: "new"})
 
       {:ok, recent} =
-        MemoryStore.list_nodes(%{since: DateTime.add(DateTime.utc_now(), -60, :second)})
+        MemoryStore.list_nodes(%{since: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :second)})
 
       assert length(recent) >= 1
     end

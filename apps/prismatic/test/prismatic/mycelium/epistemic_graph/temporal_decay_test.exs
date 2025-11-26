@@ -64,7 +64,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
   describe "node decay application" do
     test "apply_decay/1 decays node confidence over time", %{memory_store: store} do
       # Create node with timestamp 2 hours ago
-      past_time = DateTime.add(DateTime.utc_now(), -2, :hour)
+      past_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2, :hour)
 
       {:ok, node} =
         Node.new(:observation, %{data: "test"},
@@ -88,7 +88,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
 
     test "apply_decay/1 respects minimum confidence threshold", %{memory_store: store} do
       # Create very old node (100 days ago)
-      very_old_time = DateTime.add(DateTime.utc_now(), -100 * 24, :hour)
+      very_old_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -100 * 24, :hour)
 
       {:ok, node} =
         Node.new(:observation, %{data: "very old"},
@@ -124,7 +124,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
 
     test "apply_decay/1 suspends decay for recently accessed nodes", %{memory_store: store} do
       # Create node with very recent timestamp (30 minutes ago)
-      recent_time = DateTime.add(DateTime.utc_now(), -30, :minute)
+      recent_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -30, :minute)
 
       {:ok, node} =
         Node.new(:observation, %{data: "recent"},
@@ -157,7 +157,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
 
       created_nodes =
         for {type, conf, hours_offset} <- nodes_data do
-          timestamp = DateTime.add(DateTime.utc_now(), hours_offset, :hour)
+          timestamp = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), hours_offset, :hour)
 
           {:ok, node} =
             Node.new(type, %{data: "test #{type}"},
@@ -301,7 +301,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
         Node.new(:observation, %{data: "test1"},
           confidence: 0.9,
           source: :test,
-          timestamp: DateTime.add(DateTime.utc_now(), -5, :hour)
+          timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -5, :hour)
         )
 
       {:ok, _} = MemoryStore.insert_node(store, node1)
@@ -310,7 +310,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
         Node.new(:belief, %{claim: "test2"},
           confidence: 0.8,
           source: :test,
-          timestamp: DateTime.add(DateTime.utc_now(), -3, :hour)
+          timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3, :hour)
         )
 
       {:ok, _} = MemoryStore.insert_node(store, node2)
@@ -337,7 +337,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
         Node.new(:observation, %{data: "auto decay test"},
           confidence: 0.9,
           source: :test,
-          timestamp: DateTime.add(DateTime.utc_now(), -2, :hour)
+          timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2, :hour)
         )
 
       {:ok, _} = MemoryStore.insert_node(node)
@@ -371,7 +371,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
         type: :observation,
         # Invalid confidence
         confidence: "not_a_number",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Should handle gracefully
@@ -420,7 +420,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
 
       # Create all nodes
       for {type, initial_conf, hours_offset, _expected_min} <- scenarios do
-        timestamp = DateTime.add(DateTime.utc_now(), hours_offset, :hour)
+        timestamp = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), hours_offset, :hour)
 
         {:ok, node} =
           Node.new(type, %{data: "scenario #{type}"},
@@ -476,7 +476,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecayTest do
             Node.new(:observation, %{data: "perf test #{i}"},
               confidence: 0.8,
               source: :test,
-              timestamp: DateTime.add(DateTime.utc_now(), -2, :hour)
+              timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2, :hour)
             )
 
           {:ok, _} = MemoryStore.insert_node(store, node)
