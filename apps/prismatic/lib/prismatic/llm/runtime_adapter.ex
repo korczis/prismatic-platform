@@ -1200,18 +1200,22 @@ defmodule Prismatic.LLM.RuntimeAdapter do
         # Example rates for paid providers (per million tokens)
         :anthropic ->
           # Example: Opus model - $15/M input, $75/M output
-          (prompt_tokens / 1_000_000) * 15.0 + (completion_tokens / 1_000_000) * 75.0
+          prompt_tokens / 1_000_000 * 15.0 + completion_tokens / 1_000_000 * 75.0
 
         :openai ->
           # Example: GPT-4 Turbo - $10/M input, $30/M output
-          (prompt_tokens / 1_000_000) * 10.0 + (completion_tokens / 1_000_000) * 30.0
+          prompt_tokens / 1_000_000 * 10.0 + completion_tokens / 1_000_000 * 30.0
 
         # Local/free providers
-        :ollama -> 0.0
-        :lm_studio -> 0.0
+        :ollama ->
+          0.0
+
+        :lm_studio ->
+          0.0
 
         # Default for unknown providers
-        _ -> 0.0
+        _ ->
+          0.0
       end
     end
   end

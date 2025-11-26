@@ -78,6 +78,9 @@ defmodule Prismatic.Mycelium.Node do
 
   alias Prismatic.Mycelium.PatternEncoder
   alias Prismatic.Mycelium.FitnessEvaluator
+  alias Prismatic.Mycelium.MCPStorage
+  alias Prismatic.Mycelium.Transport
+  alias Prismatic.MCP.Topics.MyceliumTopics
 
   @vsn "1.0.0"
 
@@ -88,7 +91,6 @@ defmodule Prismatic.Mycelium.Node do
 
   # Fitness threshold for pattern propagation
   @propagation_threshold 0.7
-  @persistence_threshold 0.8
 
   # Network configuration
   @health_check_interval :timer.minutes(5)
@@ -324,6 +326,25 @@ defmodule Prismatic.Mycelium.Node do
             # Store pattern in ETS
             :ets.insert(state.patterns_table, {pattern_id, pattern})
 
+            # Store in MCP Blackboard for persistence
+            case MCPStorage.store_pattern(pattern, fitness_score) do
+              {:ok, _stored_id} ->
+                # Publish pattern discovery event to MCP topic
+                MyceliumTopics.publish(:pattern_discovery, %{
+                  pattern_id: pattern_id,
+                  domain: pattern.domain,
+                  agent_id: pattern.agent_id,
+                  fitness_score: fitness_score,
+                  timestamp: DateTime.utc_now()
+                })
+
+              {:error, storage_reason} ->
+                Logger.warning("Failed to store pattern in MCP Blackboard",
+                  pattern_id: pattern_id,
+                  reason: storage_reason
+                )
+            end
+
             # Emit telemetry
             :telemetry.execute(
               [:prismatic, :mycelium, :pattern, :discovered],
@@ -443,8 +464,12 @@ defmodule Prismatic.Mycelium.Node do
       active_domains: active_domains,
       propagation_rate: propagated_recently,
       average_fitness: avg_fitness,
-      evolution_cycle: state.evolution_cycle
+      evolution_cycle: state.evolution_cycle,
+      timestamp: DateTime.utc_now()
     }
+
+    # Publish network state to MCP topic for monitoring
+    MyceliumTopics.publish(:network_state, network_state)
 
     {:reply, network_state, state}
   end
@@ -646,57 +671,50 @@ defmodule Prismatic.Mycelium.Node do
   end
 
   defp perform_propagation(pattern, _state) do
-    # Broadcast pattern via MCP topics
-    mcp_data = %{
-      pattern_id: pattern.id,
-      domain: pattern.domain,
-      agent_id: pattern.agent_id,
-      fitness_score: pattern.fitness_score,
-      context: pattern.context,
-      timestamp: DateTime.utc_now()
-    }
+    # Encode pattern for transport
+    case Transport.encode(pattern) do
+      {:ok, transport_data} ->
+        # Broadcast via MCP topics with transport encoding
+        mcp_data = %{
+          pattern_id: pattern.id,
+          source_domain: pattern.domain,
+          agent_id: pattern.agent_id,
+          fitness_score: pattern.fitness_score,
+          pattern: transport_data,
+          timestamp: DateTime.utc_now()
+        }
 
-    # Broadcast to all active domains
-    case Phoenix.PubSub.broadcast(
-           PrismaticWeb.PubSub,
-           "mcp:mycelium:pattern_propagated",
-           {:pattern_propagated, mcp_data}
-         ) do
-      :ok ->
-        # Also send to MCP blackboard for persistence
-        store_pattern_in_blackboard(pattern)
+        # Publish to pattern_propagation topic
+        case MyceliumTopics.publish(:pattern_propagation, :pattern_propagated, mcp_data) do
+          :ok ->
+            # Mark pattern as propagated in MCP Blackboard
+            MCPStorage.mark_pattern_propagated(pattern.id)
 
-      {:error, reason} ->
-        {:error, {:broadcast_failed, reason}}
+            Logger.info("Pattern propagated via MCP topics",
+              pattern_id: pattern.id,
+              domain: pattern.domain,
+              fitness: pattern.fitness_score
+            )
+
+            :ok
+
+          {:error, reason} ->
+            Logger.error("Failed to publish pattern propagation",
+              pattern_id: pattern.id,
+              reason: reason
+            )
+
+            {:error, {:broadcast_failed, reason}}
+        end
+
+      {:error, encoding_reason} ->
+        Logger.error("Failed to encode pattern for transport",
+          pattern_id: pattern.id,
+          reason: encoding_reason
+        )
+
+        {:error, {:encoding_failed, encoding_reason}}
     end
-  end
-
-  defp store_pattern_in_blackboard(pattern) do
-    # Store high-fitness patterns in MCP blackboard for persistence
-    if pattern.fitness_score >= @persistence_threshold do
-      blackboard_key = "mycelium:patterns:#{pattern.domain}:#{pattern.id}"
-
-      blackboard_data = %{
-        pattern_id: pattern.id,
-        domain: pattern.domain,
-        agent_id: pattern.agent_id,
-        fitness_score: pattern.fitness_score,
-        success_metrics: pattern.success_metrics,
-        context: pattern.context,
-        created_at: pattern.created_at,
-        propagated_at: pattern.propagated_at
-      }
-
-      # In production, this would call the actual MCP blackboard
-      # For now, use Phoenix PubSub as a placeholder
-      Phoenix.PubSub.broadcast(
-        PrismaticWeb.PubSub,
-        "mcp:blackboard:store",
-        {:store, blackboard_key, blackboard_data}
-      )
-    end
-
-    :ok
   end
 
   defp perform_evolution_cycle(state) do
@@ -723,6 +741,18 @@ defmodule Prismatic.Mycelium.Node do
 
     # Cleanup poor patterns (fitness < 0.5) older than 1 hour
     cleanup_poor_patterns(state)
+
+    # Also cleanup via MCP Storage
+    MCPStorage.cleanup_poor_patterns()
+
+    # Publish evolution cycle event to MCP topics
+    MyceliumTopics.publish(:pattern_evolution, %{
+      cycle_number: state.evolution_cycle + 1,
+      patterns_evolved: :ets.info(state.patterns_table, :size),
+      fitness_distribution: fitness_distribution,
+      mutations: 0,
+      timestamp: DateTime.utc_now()
+    })
 
     # Emit evolution telemetry
     :telemetry.execute(

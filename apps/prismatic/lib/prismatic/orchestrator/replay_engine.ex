@@ -94,7 +94,7 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   require Logger
 
   alias Prismatic.ErrorLedger.Event
-  alias Prismatic.Orchestrator.{EventWriter, SnapshotManager, Session, Job, Artifact}
+  alias Prismatic.Orchestrator.{EventStreamingAdapter, SnapshotManager, Session, Job, Artifact}
 
   @type replay_result :: %{
           session: Session.t(),
@@ -830,7 +830,7 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   @spec load_events_after_snapshot(String.t(), non_neg_integer(), keyword()) ::
           {:ok, [Event.t()]} | {:error, term()}
   defp load_events_after_snapshot(session_id, snapshot_seq, _opts) do
-    with {:ok, all_events} <- EventWriter.get_events(session_id) do
+    with {:ok, all_events} <- EventStreamingAdapter.get_events(session_id) do
       filtered =
         Enum.filter(all_events, fn event ->
           get_event_sequence(event) > snapshot_seq
@@ -933,7 +933,7 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   @spec load_and_prepare_events(String.t(), keyword()) ::
           {:ok, [Event.t()]} | {:error, term()}
   defp load_and_prepare_events(session_id, opts) do
-    with {:ok, raw_events} <- EventWriter.get_events(session_id),
+    with {:ok, raw_events} <- EventStreamingAdapter.get_events(session_id),
          {:ok, prepared_events} <- prepare_events(raw_events, opts) do
       {:ok, prepared_events}
     end

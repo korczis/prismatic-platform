@@ -105,14 +105,16 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
       assert length(Enum.at(levels, 2)) == 1
     end
 
-    test "validates options - requires identifier", %{session: session} do
+    test "validates options - requires identifier", %{session: _session} do
       # Missing identifier
       assert {:error, :identifier_required} =
                ExecutionPlanBuilder.validate_options(:osint_basic, %{})
 
       # With identifier
       assert :ok =
-               ExecutionPlanBuilder.validate_options(:osint_basic, %{identifier: "test@example.com"})
+               ExecutionPlanBuilder.validate_options(:osint_basic, %{
+                 identifier: "test@example.com"
+               })
     end
   end
 
@@ -278,7 +280,8 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
     test "generates 4-job hybrid pipeline", %{session: session} do
       options = %{identifier: "test@example.com"}
 
-      assert {:ok, jobs} = ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, options)
+      assert {:ok, jobs} =
+               ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, options)
 
       assert length(jobs) == 4
       [ir_job, pvm_job, blackboard_job, synthesis_job] = jobs
@@ -485,9 +488,14 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
       for plan_type <- plan_types do
         options =
           case plan_type do
-            :custom -> %{ir_spec: %{nodes: [%{id: "n1", type: :data_source, config: %{}}]}}
-            type when type in [:osint_basic, :osint_deep, :hybrid_investigation] -> %{identifier: "test"}
-            _ -> %{}
+            :custom ->
+              %{ir_spec: %{nodes: [%{id: "n1", type: :data_source, config: %{}}]}}
+
+            type when type in [:osint_basic, :osint_deep, :hybrid_investigation] ->
+              %{identifier: "test"}
+
+            _ ->
+              %{}
           end
 
         {:ok, jobs} = ExecutionPlanBuilder.build_plan(plan_type, session, options)
@@ -517,7 +525,8 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
 
   describe "integration with Job structs" do
     test "all generated jobs have valid structure", %{session: session} do
-      {:ok, jobs} = ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, %{identifier: "test"})
+      {:ok, jobs} =
+        ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, %{identifier: "test"})
 
       for job <- jobs do
         # Verify required fields
@@ -532,8 +541,11 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
     end
 
     test "jobs have deterministic IDs based on sequence", %{session: session} do
-      {:ok, jobs_1} = ExecutionPlanBuilder.build_plan(:osint_basic, session, %{identifier: "test"})
-      {:ok, jobs_2} = ExecutionPlanBuilder.build_plan(:osint_basic, session, %{identifier: "test"})
+      {:ok, jobs_1} =
+        ExecutionPlanBuilder.build_plan(:osint_basic, session, %{identifier: "test"})
+
+      {:ok, jobs_2} =
+        ExecutionPlanBuilder.build_plan(:osint_basic, session, %{identifier: "test"})
 
       # Same sequence should produce same IDs
       Enum.zip(jobs_1, jobs_2)
@@ -587,7 +599,8 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
     end
 
     test "topological sort produces valid job order", %{session: session} do
-      {:ok, jobs} = ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, %{identifier: "test"})
+      {:ok, jobs} =
+        ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, %{identifier: "test"})
 
       {:ok, sorted_job_ids} = DependencyGraph.topological_sort(jobs)
 
@@ -609,10 +622,11 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
     end
 
     test "execution_levels groups jobs correctly", %{session: session} do
-      {:ok, jobs} = ExecutionPlanBuilder.build_plan(:osint_deep, session, %{
-        identifier: "test",
-        agents: ["a1", "a2", "a3"]
-      })
+      {:ok, jobs} =
+        ExecutionPlanBuilder.build_plan(:osint_deep, session, %{
+          identifier: "test",
+          agents: ["a1", "a2", "a3"]
+        })
 
       {:ok, levels} = DependencyGraph.execution_levels(jobs)
 
@@ -669,10 +683,11 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
     end
 
     test "DAGScheduler processes osint_deep plan with parallelism", %{session: session} do
-      {:ok, jobs} = ExecutionPlanBuilder.build_plan(:osint_deep, session, %{
-        identifier: "test",
-        agents: ["agent-1", "agent-2"]
-      })
+      {:ok, jobs} =
+        ExecutionPlanBuilder.build_plan(:osint_deep, session, %{
+          identifier: "test",
+          agents: ["agent-1", "agent-2"]
+        })
 
       state = %{
         session: session,
@@ -711,7 +726,8 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
     end
 
     test "execution statistics are correct", %{session: session} do
-      {:ok, jobs} = ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, %{identifier: "test"})
+      {:ok, jobs} =
+        ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, %{identifier: "test"})
 
       state = %{
         session: session,
@@ -785,12 +801,15 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
         {:osint_basic, %{identifier: "test"}},
         {:osint_deep, %{identifier: "test"}},
         {:hybrid_investigation, %{identifier: "test"}},
-        {:custom, %{ir_spec: %{
-          nodes: [
-            %{id: "n1", type: :data_source, config: %{}},
-            %{id: "n2", type: :analysis, config: %{}, depends_on: ["n1"]}
-          ]
-        }}}
+        {:custom,
+         %{
+           ir_spec: %{
+             nodes: [
+               %{id: "n1", type: :data_source, config: %{}},
+               %{id: "n2", type: :analysis, config: %{}, depends_on: ["n1"]}
+             ]
+           }
+         }}
       ]
 
       for {plan_type, options} <- plan_configs do
@@ -823,7 +842,8 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
     end
 
     test "all dependencies exist as valid job IDs", %{session: session} do
-      {:ok, jobs} = ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, %{identifier: "test"})
+      {:ok, jobs} =
+        ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, %{identifier: "test"})
 
       job_ids = MapSet.new(jobs, & &1.id)
 
@@ -844,8 +864,11 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
   describe "deterministic UUID generation" do
     test "same session and sequence produce same job IDs", %{session: session} do
       # Generate same plan twice
-      {:ok, jobs_1} = ExecutionPlanBuilder.build_plan(:osint_basic, session, %{identifier: "test"})
-      {:ok, jobs_2} = ExecutionPlanBuilder.build_plan(:osint_basic, session, %{identifier: "test"})
+      {:ok, jobs_1} =
+        ExecutionPlanBuilder.build_plan(:osint_basic, session, %{identifier: "test"})
+
+      {:ok, jobs_2} =
+        ExecutionPlanBuilder.build_plan(:osint_basic, session, %{identifier: "test"})
 
       # Job IDs should be identical
       job_ids_1 = Enum.map(jobs_1, & &1.id)
@@ -855,7 +878,8 @@ defmodule Prismatic.Orchestrator.ExecutionPlanBuilderTest do
     end
 
     test "all job IDs follow deterministic UUID format", %{session: session} do
-      {:ok, jobs} = ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, %{identifier: "test"})
+      {:ok, jobs} =
+        ExecutionPlanBuilder.build_plan(:hybrid_investigation, session, %{identifier: "test"})
 
       for job <- jobs do
         # Should be a string starting with "job-"

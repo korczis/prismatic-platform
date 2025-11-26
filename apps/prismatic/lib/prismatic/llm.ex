@@ -319,14 +319,15 @@ defmodule Prismatic.LLM do
 
     case get_client_module(provider) do
       {:ok, client} ->
-            case client.stream_chat(messages, opts) do
-              {:ok, stream} ->
-                # Return the original stream of response chunks
-                {:ok, stream}
-        
-              {:error, reason} ->
-                {:error, {:provider_error, provider, reason}}
-            end
+        case client.stream_chat(messages, opts) do
+          {:ok, stream} ->
+            # Return the original stream of response chunks
+            {:ok, stream}
+
+          {:error, reason} ->
+            {:error, {:provider_error, provider, reason}}
+        end
+
       {:error, reason} ->
         {:error, reason}
     end
