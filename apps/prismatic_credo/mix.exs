@@ -12,6 +12,8 @@ defmodule PrismaticCredo.MixProject do
       elixir: "~> 1.19",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
+      # Only compile check modules in dev/test where Credo is available
+      elixirc_paths: elixirc_paths(Mix.env()),
       test_coverage: [tool: ExCoveralls],
       description: "Custom Credo regression prevention checks for Prismatic Platform",
       docs: [
@@ -20,6 +22,10 @@ defmodule PrismaticCredo.MixProject do
       ]
     ]
   end
+
+  # Only include Credo check modules in dev/test
+  defp elixirc_paths(:prod), do: ["lib/prismatic_credo"]
+  defp elixirc_paths(_), do: ["lib"]
 
   def cli do
     [
@@ -32,10 +38,17 @@ defmodule PrismaticCredo.MixProject do
   end
 
   def application do
-    [
-      extra_applications: [:logger],
-      mod: {PrismaticCredo.Application, []}
-    ]
+    # Only start application in dev/test where Credo is available
+    if Mix.env() in [:dev, :test] do
+      [
+        extra_applications: [:logger],
+        mod: {PrismaticCredo.Application, []}
+      ]
+    else
+      [
+        extra_applications: [:logger]
+      ]
+    end
   end
 
   defp deps do

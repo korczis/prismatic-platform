@@ -35,40 +35,55 @@ defmodule Prismatic.Orchestrator.Artifact do
   @enforce_keys [:id, :job_id, :seq, :type, :data, :metadata]
   defstruct [
     # Required canonical fields
-    :id,           # Deterministic UUID based on job_id + seq + type
-    :job_id,       # Parent job ID
-    :seq,          # Monotonic sequence number within job
-    :type,         # Artifact type (see @artifact_types)
-    :data,         # Artifact payload (must be JSON-safe)
-    :metadata,     # Processing metadata and provenance
+    # Deterministic UUID based on job_id + seq + type
+    :id,
+    # Parent job ID
+    :job_id,
+    # Monotonic sequence number within job
+    :seq,
+    # Artifact type (see @artifact_types)
+    :type,
+    # Artifact payload (must be JSON-safe)
+    :data,
+    # Processing metadata and provenance
+    :metadata,
 
     # Lifecycle tracking
-    created_at: nil    # DateTime when artifact was created
+    # DateTime when artifact was created
+    created_at: nil
   ]
 
   # Supported artifact types
   @artifact_types [
-    :ir_result,         # Output from IR.Engine execution
-    :pvm_result,        # Output from PVM execution
-    :session_metadata,  # Session configuration and metadata
-    :job_metadata,      # Job configuration and metadata
-    :error_context,     # Error information and context
-    :telemetry_data,    # Telemetry and metrics data
-    :audit_trail,       # Audit trail and event log
-    :validation_result  # Validation and verification results
+    # Output from IR.Engine execution
+    :ir_result,
+    # Output from PVM execution
+    :pvm_result,
+    # Session configuration and metadata
+    :session_metadata,
+    # Job configuration and metadata
+    :job_metadata,
+    # Error information and context
+    :error_context,
+    # Telemetry and metrics data
+    :telemetry_data,
+    # Audit trail and event log
+    :audit_trail,
+    # Validation and verification results
+    :validation_result
   ]
 
   @type artifact_type :: unquote(Enum.reduce(@artifact_types, &{:|, [], [&1, &2]}))
 
   @type t :: %__MODULE__{
-    id: String.t(),
-    job_id: String.t(),
-    seq: non_neg_integer(),
-    type: artifact_type(),
-    data: term(),
-    metadata: map(),
-    created_at: DateTime.t() | nil
-  }
+          id: String.t(),
+          job_id: String.t(),
+          seq: non_neg_integer(),
+          type: artifact_type(),
+          data: term(),
+          metadata: map(),
+          created_at: DateTime.t() | nil
+        }
 
   alias Prismatic.Orchestrator.DeterministicUUID
 
@@ -98,11 +113,12 @@ defmodule Prismatic.Orchestrator.Artifact do
   """
   @spec new(String.t(), non_neg_integer(), artifact_type(), term(), map()) :: t()
   def new(job_id, seq, type, data, metadata)
-    when is_binary(job_id) and is_integer(seq) and seq >= 0 and is_atom(type) and is_map(metadata) do
-
+      when is_binary(job_id) and is_integer(seq) and seq >= 0 and is_atom(type) and
+             is_map(metadata) do
     # Validate artifact type
     unless type in @artifact_types do
-      raise ArgumentError, "Invalid artifact type #{inspect(type)}. Must be one of: #{inspect(@artifact_types)}"
+      raise ArgumentError,
+            "Invalid artifact type #{inspect(type)}. Must be one of: #{inspect(@artifact_types)}"
     end
 
     # Ensure data is JSON-safe by attempting encoding
@@ -121,11 +137,12 @@ defmodule Prismatic.Orchestrator.Artifact do
       seq: seq,
       type: type,
       data: json_safe_data,
-      metadata: Map.merge(metadata, %{
-        created_at: DateTime.to_iso8601(now),
-        artifact_type: type,
-        sequence: seq
-      }),
+      metadata:
+        Map.merge(metadata, %{
+          created_at: DateTime.to_iso8601(now),
+          artifact_type: type,
+          sequence: seq
+        }),
       created_at: now
     }
   end
@@ -137,11 +154,12 @@ defmodule Prismatic.Orchestrator.Artifact do
   """
   @spec from_ir_result(String.t(), non_neg_integer(), term(), map()) :: t()
   def from_ir_result(job_id, seq, ir_result, execution_metadata) do
-    metadata = Map.merge(execution_metadata, %{
-      artifact_source: "IR.Engine",
-      data_type: "ir_analysis_result",
-      schema_version: "1.0"
-    })
+    metadata =
+      Map.merge(execution_metadata, %{
+        artifact_source: "IR.Engine",
+        data_type: "ir_analysis_result",
+        schema_version: "1.0"
+      })
 
     new(job_id, seq, :ir_result, ir_result, metadata)
   end
@@ -153,11 +171,12 @@ defmodule Prismatic.Orchestrator.Artifact do
   """
   @spec from_pvm_result(String.t(), non_neg_integer(), term(), map()) :: t()
   def from_pvm_result(job_id, seq, pvm_result, execution_metadata) do
-    metadata = Map.merge(execution_metadata, %{
-      artifact_source: "PVM",
-      data_type: "workflow_execution_result",
-      schema_version: "1.0"
-    })
+    metadata =
+      Map.merge(execution_metadata, %{
+        artifact_source: "PVM",
+        data_type: "workflow_execution_result",
+        schema_version: "1.0"
+      })
 
     new(job_id, seq, :pvm_result, pvm_result, metadata)
   end
@@ -231,10 +250,19 @@ defmodule Prismatic.Orchestrator.Artifact do
     end
   end
 
-  defp validate_required_fields(%{id: id, job_id: job_id, seq: seq, type: type, data: _data, metadata: meta})
-    when is_binary(id) and is_binary(job_id) and is_integer(seq) and is_atom(type) and is_map(meta) do
+  defp validate_required_fields(%{
+         id: id,
+         job_id: job_id,
+         seq: seq,
+         type: type,
+         data: _data,
+         metadata: meta
+       })
+       when is_binary(id) and is_binary(job_id) and is_integer(seq) and is_atom(type) and
+              is_map(meta) do
     :ok
   end
+
   defp validate_required_fields(_), do: {:error, :missing_required_fields}
 
   defp validate_artifact_type(%{type: type}) do

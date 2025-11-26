@@ -92,10 +92,13 @@ defmodule Prismatic.Orchestrator.IntegrationTest do
       # Validate IR result structure from REAL IR.Engine
       # Note: After JSON encoding/decoding, keys are strings not atoms
       assert is_map(ir_job.result)
+
       assert Map.has_key?(ir_job.result, "analysis_results") or
                Map.has_key?(ir_job.result, :analysis_results)
+
       assert Map.has_key?(ir_job.result, "confidence_score") or
                Map.has_key?(ir_job.result, :confidence_score)
+
       assert Map.has_key?(ir_job.result, "execution_metadata") or
                Map.has_key?(ir_job.result, :execution_metadata)
 

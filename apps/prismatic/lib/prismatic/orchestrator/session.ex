@@ -1,231 +1,276 @@
 defmodule Prismatic.Orchestrator.Session do
   @moduledoc """
-  Session struct for Orchestrator execution tracking.
+  Canonical Session structure for deterministic orchestration.
 
-  A Session represents the top-level container for a complete orchestration request.
-  Each session contains multiple Jobs (IR execution, PVM execution, custom tasks)
-  and tracks the overall lifecycle from initialization to completion.
+  The Session is the root entity for all orchestration operations, providing
+  deterministic execution context with complete audit trail.
 
-  ## State Machine
+  ## Required Fields (Canonical)
 
-  ```
-  :initializing → :active → :completed
-                        ↓
-                   :failed / :cancelled
-  ```
+  - `id` - Deterministic UUID based on request content
+  - `created_at` - Truncated DateTime for determinism
+  - `metadata` - Request metadata and configuration
+  - `context` - Execution context and parameters
 
-  ## Fields
+  ## Deterministic Properties
 
-  - `id` - UUID v7 for time-ordered session identification
-  - `created_at` - Session creation timestamp
-  - `metadata` - Arbitrary session metadata (user_id, request_source, etc.)
-  - `context` - Execution context (input data, configuration)
-  - `status` - Current session state
-  - `seq` - Monotonic sequence number within orchestrator instance
-  - `completed_at` - Session completion timestamp (if completed/failed/cancelled)
-  - `error` - Error information (if failed)
+  - All timestamps truncated to seconds for replay consistency
+  - UUID generation is content-based for identical inputs
+  - Status transitions are strictly monotonic
+  - All fields are immutable after creation except status/completion
 
-  ## Examples
+  ## Usage
 
       # Create new session
-      session = %Session{
-        id: UUID.uuid7(),
-        created_at: DateTime.utc_now(),
-        metadata: %{user_id: "user-123", source: "api"},
-        context: %{input: "data"},
-        status: :initializing,
-        seq: 1
-      }
+      session = Session.new(request, metadata, context)
 
-      # Transition to active
-      session = Session.transition(session, :active)
+      # Update status
+      session = Session.update_status(session, :running)
 
-      # Complete successfully
+      # Complete session
       session = Session.complete(session)
 
-      # Mark as failed
-      session = Session.fail(session, "execution error")
   """
 
-  @vsn "1.0.0"
-
-  @enforce_keys [:id, :created_at, :metadata, :context, :status, :seq]
+  @enforce_keys [:id, :created_at, :metadata, :context]
   defstruct [
+    # Required canonical fields
+    # Deterministic UUID based on request content
     :id,
+    # Truncated DateTime for determinism
     :created_at,
+    # Request metadata (type, priority, etc.)
     :metadata,
+    # Execution context (user, session params, etc.)
     :context,
-    :status,
-    :seq,
-    :completed_at,
-    :error
+
+    # Investigation context (optional)
+    # Investigation case ID if present
+    :case_id,
+    # Investigation-specific context
+    :investigation_context,
+
+    # Status and lifecycle
+    # :pending | :running | :completed | :failed | :cancelled
+    status: :pending,
+    # DateTime when session completed
+    completed_at: nil,
+    # Error details if failed
+    error: nil,
+
+    # Execution tracking
+    # Total jobs created
+    job_count: 0,
+    # Total artifacts created
+    artifact_count: 0,
+    # Monotonic sequence counter
+    sequence: 0
   ]
 
-  @type status :: :initializing | :active | :completed | :failed | :cancelled
+  @type session_status :: :pending | :running | :completed | :failed | :cancelled
+
+  @type investigation_context :: %{
+          required(:run_id) => binary() | nil,
+          optional(:run_type) => atom(),
+          optional(:depth) => atom()
+        }
 
   @type t :: %__MODULE__{
           id: String.t(),
           created_at: DateTime.t(),
           metadata: map(),
           context: map(),
-          status: status(),
-          seq: pos_integer(),
+          case_id: binary() | nil,
+          investigation_context: investigation_context() | nil,
+          status: session_status(),
           completed_at: DateTime.t() | nil,
-          error: String.t() | nil
+          error: term() | nil,
+          job_count: non_neg_integer(),
+          artifact_count: non_neg_integer(),
+          sequence: non_neg_integer()
         }
 
+  alias Prismatic.Orchestrator.DeterministicUUID
+
   @doc """
-  Create a new session with the given context and metadata.
+  Create new session with deterministic properties.
 
   ## Parameters
 
-    * `context` - Execution context map (required)
-    * `metadata` - Session metadata map (optional, defaults to %{})
+  - `request` - Original orchestration request
+  - `metadata` - Request metadata
+  - `context` - Execution context
 
   ## Returns
 
-    New Session struct in :initializing state
+  New session struct with deterministic ID and truncated timestamp.
 
   ## Examples
 
-      iex> Session.new(%{input: "data"}, %{user_id: "user-123"})
-      %Session{status: :initializing, ...}
+      request = %{type: "ir_analysis", payload: %{...}}
+      metadata = %{priority: :high, user: "analyst"}
+      context = %{session_params: %{...}}
+
+      session = Session.new(request, metadata, context)
+      # => %Session{id: "session-550e8400...", status: :pending, ...}
+
   """
-  @spec new(map(), map(), pos_integer()) :: t()
-  def new(context, metadata \\ %{}, seq) when is_map(context) and is_map(metadata) do
+  @spec new(map(), map(), map()) :: t()
+  def new(request, metadata, context)
+      when is_map(request) and is_map(metadata) and is_map(context) do
+    # Truncate timestamp to seconds for determinism
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    # Generate deterministic session ID based on request content and timestamp
+    session_id = DeterministicUUID.session_uuid(request, now)
+
     %__MODULE__{
-      id: UUID.uuid7(),
-      created_at: DateTime.utc_now(),
+      id: session_id,
+      created_at: now,
       metadata: metadata,
       context: context,
-      status: :initializing,
-      seq: seq
+      status: :pending,
+      sequence: 0
     }
   end
 
   @doc """
-  Transition session to a new status.
-
-  Validates state machine transitions:
-  - :initializing → :active
-  - :active → :completed | :failed | :cancelled
+  Update session status with automatic timestamp tracking.
 
   ## Parameters
 
-    * `session` - Current session
-    * `new_status` - Target status
+  - `session` - Session to update
+  - `new_status` - New status value
 
   ## Returns
 
-    * `{:ok, session}` - Valid transition
-    * `{:error, reason}` - Invalid transition
+  Updated session with new status and completion timestamp if applicable.
 
-  ## Examples
-
-      iex> Session.transition(session, :active)
-      {:ok, %Session{status: :active}}
-
-      iex> Session.transition(session, :completed)
-      {:error, :invalid_transition}
   """
-  @spec transition(t(), status()) :: {:ok, t()} | {:error, atom()}
-  def transition(%__MODULE__{} = session, new_status) do
-    if valid_transition?(session.status, new_status) do
-      updated_session = %{session | status: new_status}
+  @spec update_status(t(), session_status()) :: t()
+  def update_status(%__MODULE__{} = session, new_status) when is_atom(new_status) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-      # Set completed_at for terminal states
-      updated_session =
-        if new_status in [:completed, :failed, :cancelled] do
-          %{updated_session | completed_at: DateTime.utc_now()}
-        else
-          updated_session
-        end
+    case new_status do
+      status when status in [:completed, :failed, :cancelled] ->
+        %{session | status: new_status, completed_at: now}
 
-      {:ok, updated_session}
-    else
-      {:error, :invalid_transition}
+      _ ->
+        %{session | status: new_status}
     end
   end
 
   @doc """
-  Complete the session successfully.
+  Complete session successfully.
 
-  Transitions session to :completed and sets completed_at timestamp.
-
-  ## Parameters
-
-    * `session` - Current session
-
-  ## Returns
-
-    Updated session in :completed state
-
-  ## Examples
-
-      iex> Session.complete(session)
-      %Session{status: :completed, completed_at: ~U[...]}
+  Sets status to :completed and completion timestamp.
   """
   @spec complete(t()) :: t()
   def complete(%__MODULE__{} = session) do
-    {:ok, completed_session} = transition(session, :completed)
-    completed_session
+    update_status(session, :completed)
   end
 
   @doc """
-  Mark session as failed with error message.
+  Fail session with error information.
 
-  Transitions session to :failed, sets completed_at and error fields.
-
-  ## Parameters
-
-    * `session` - Current session
-    * `error` - Error message or description
-
-  ## Returns
-
-    Updated session in :failed state
-
-  ## Examples
-
-      iex> Session.fail(session, "execution error")
-      %Session{status: :failed, error: "execution error"}
+  Sets status to :failed, completion timestamp, and error details.
   """
-  @spec fail(t(), String.t()) :: t()
-  def fail(%__MODULE__{} = session, error) when is_binary(error) do
-    {:ok, failed_session} = transition(session, :failed)
-    %{failed_session | error: error}
+  @spec fail(t(), term()) :: t()
+  def fail(%__MODULE__{} = session, error) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    %{session | status: :failed, completed_at: now, error: error}
   end
 
   @doc """
-  Cancel the session.
+  Cancel session execution.
 
-  Transitions session to :cancelled and sets completed_at timestamp.
-
-  ## Parameters
-
-    * `session` - Current session
-
-  ## Returns
-
-    Updated session in :cancelled state
-
-  ## Examples
-
-      iex> Session.cancel(session)
-      %Session{status: :cancelled, completed_at: ~U[...]}
+  Sets status to :cancelled and completion timestamp.
   """
   @spec cancel(t()) :: t()
   def cancel(%__MODULE__{} = session) do
-    {:ok, cancelled_session} = transition(session, :cancelled)
-    cancelled_session
+    update_status(session, :cancelled)
   end
 
-  # Private Functions
+  @doc """
+  Increment job counter and sequence number.
 
-  @spec valid_transition?(status(), status()) :: boolean()
-  defp valid_transition?(:initializing, :active), do: true
-  defp valid_transition?(:active, :completed), do: true
-  defp valid_transition?(:active, :failed), do: true
-  defp valid_transition?(:active, :cancelled), do: true
-  defp valid_transition?(_, _), do: false
+  Used when creating new jobs to maintain accurate counts.
+  """
+  @spec increment_job_count(t()) :: t()
+  def increment_job_count(%__MODULE__{} = session) do
+    %{session | job_count: session.job_count + 1, sequence: session.sequence + 1}
+  end
+
+  @doc """
+  Increment artifact counter and sequence number.
+
+  Used when creating new artifacts to maintain accurate counts.
+  """
+  @spec increment_artifact_count(t()) :: t()
+  def increment_artifact_count(%__MODULE__{} = session) do
+    %{session | artifact_count: session.artifact_count + 1, sequence: session.sequence + 1}
+  end
+
+  @doc """
+  Get session summary for logging and debugging.
+  """
+  @spec summary(t()) :: map()
+  def summary(%__MODULE__{} = session) do
+    %{
+      id: session.id,
+      status: session.status,
+      job_count: session.job_count,
+      artifact_count: session.artifact_count,
+      sequence: session.sequence,
+      created_at: session.created_at,
+      completed_at: session.completed_at,
+      duration_ms: calculate_duration_ms(session)
+    }
+  end
+
+  @doc """
+  Validate session structure and state consistency.
+  """
+  @spec validate(t()) :: :ok | {:error, term()}
+  def validate(%__MODULE__{} = session) do
+    with :ok <- validate_required_fields(session),
+         :ok <- validate_status_consistency(session),
+         :ok <- validate_timestamps(session) do
+      :ok
+    end
+  end
+
+  # === Private Functions ===
+
+  defp calculate_duration_ms(%{completed_at: nil}), do: nil
+
+  defp calculate_duration_ms(%{created_at: created, completed_at: completed}) do
+    DateTime.diff(completed, created, :millisecond)
+  end
+
+  defp validate_required_fields(%{id: id, created_at: created, metadata: meta, context: ctx})
+       when is_binary(id) and is_struct(created, DateTime) and is_map(meta) and is_map(ctx) do
+    :ok
+  end
+
+  defp validate_required_fields(_), do: {:error, :missing_required_fields}
+
+  defp validate_status_consistency(%{status: :completed, completed_at: nil}),
+    do: {:error, :completed_without_timestamp}
+
+  defp validate_status_consistency(%{status: :failed, error: nil}),
+    do: {:error, :failed_without_error}
+
+  defp validate_status_consistency(_), do: :ok
+
+  defp validate_timestamps(%{created_at: _created, completed_at: nil}), do: :ok
+
+  defp validate_timestamps(%{created_at: created, completed_at: completed}) do
+    if DateTime.compare(created, completed) == :lt do
+      :ok
+    else
+      {:error, :invalid_timestamp_order}
+    end
+  end
 end

@@ -113,7 +113,6 @@ defmodule Prismatic.Orchestrator.BlackboardCoordinator do
   @spec create_frame(atom(), String.t(), map(), keyword()) :: :ok | {:error, term()}
   def create_frame(frame_type, session_id, frame_data, opts \\ [])
       when frame_type in @frame_types and is_binary(session_id) and is_map(frame_data) do
-
     sequence = Keyword.get(opts, :sequence, get_next_sequence(session_id, frame_type))
     custom_metadata = Keyword.get(opts, :metadata, %{})
 
@@ -125,19 +124,26 @@ defmodule Prismatic.Orchestrator.BlackboardCoordinator do
       sequence: sequence,
       created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       data: frame_data,
-      metadata: Map.merge(custom_metadata, %{
-        orchestrator_version: "1.0.0",
-        created_by: "BlackboardCoordinator"
-      })
+      metadata:
+        Map.merge(custom_metadata, %{
+          orchestrator_version: "1.0.0",
+          created_by: "BlackboardCoordinator"
+        })
     }
 
     case Blackboard.put(@blackboard_frame, frame_key, frame_entry) do
       {:ok, _result} ->
-        Logger.debug("BlackboardCoordinator: Created frame #{frame_type} for session #{session_id}")
+        Logger.debug(
+          "BlackboardCoordinator: Created frame #{frame_type} for session #{session_id}"
+        )
+
         :ok
 
       {:error, reason} = error ->
-        Logger.error("BlackboardCoordinator: Failed to create frame #{frame_type}: #{inspect(reason)}")
+        Logger.error(
+          "BlackboardCoordinator: Failed to create frame #{frame_type}: #{inspect(reason)}"
+        )
+
         error
     end
   end
@@ -266,13 +272,17 @@ defmodule Prismatic.Orchestrator.BlackboardCoordinator do
           frames
           |> Enum.reduce(0, fn frame, count ->
             frame_key = build_frame_key(session_id, frame.frame_type, frame.sequence)
+
             case Blackboard.delete(@blackboard_frame, frame_key) do
               :ok -> count + 1
               {:error, _reason} -> count
             end
           end)
 
-        Logger.debug("BlackboardCoordinator: Cleared #{deleted_count} frames for session #{session_id}")
+        Logger.debug(
+          "BlackboardCoordinator: Cleared #{deleted_count} frames for session #{session_id}"
+        )
+
         {:ok, deleted_count}
 
       {:error, reason} = error ->
@@ -335,7 +345,9 @@ defmodule Prismatic.Orchestrator.BlackboardCoordinator do
     case get_frames(session_id, frame_type: frame_type) do
       {:ok, frames} ->
         case frames do
-          [] -> 1
+          [] ->
+            1
+
           frames ->
             max_sequence =
               frames

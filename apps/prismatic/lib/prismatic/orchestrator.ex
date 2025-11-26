@@ -477,6 +477,7 @@ defmodule Prismatic.Orchestrator do
 
     # Extract investigation context from session context
     context = state.session.context
+
     investigation_context = %{
       case_id: Map.get(context, :case_id),
       run_id: Map.get(context, :run_id),
