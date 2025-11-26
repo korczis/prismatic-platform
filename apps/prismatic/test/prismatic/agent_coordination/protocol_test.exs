@@ -19,7 +19,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         id: "msg-001",
         type: :task_request,
         sender: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{task: "analyze_email"}
       }
 
@@ -60,7 +60,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
           id: "msg-#{type}",
           type: type,
           sender: "agent-001",
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           payload: %{}
         }
 
@@ -74,7 +74,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         type: :task_request,
         sender: "agent-001",
         receiver: "agent-002",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -86,7 +86,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         id: "msg-001",
         type: :task_request,
         sender: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -96,7 +96,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         sender: "agent-002",
         receiver: "agent-001",
         correlation_id: request.id,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{result: "success"}
       }
 
@@ -109,7 +109,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         type: :task_request,
         sender: "agent-001",
         reply_to: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -122,7 +122,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         type: :task_request,
         sender: "agent-001",
         ttl: 30_000,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -138,7 +138,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
           type: :task_request,
           sender: "agent-001",
           priority: priority,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           payload: %{}
         }
 
@@ -151,7 +151,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         id: "msg-001",
         type: :task_request,
         sender: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{},
         metadata: %{
           workflow_id: "workflow-001",
@@ -172,7 +172,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         id: "msg-001",
         type: :task_request,
         sender: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -195,7 +195,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         id: "msg-001",
         type: :task_request,
         sender: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -216,7 +216,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         id: "msg-001",
         type: :task_request,
         sender: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -239,7 +239,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         id: "msg-001",
         type: :task_request,
         sender: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -251,13 +251,13 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
       delivery_log = [
         %{
           attempt: 1,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           status: :failed,
           reason: "agent offline"
         },
         %{
           attempt: 2,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           status: :delivered
         }
       ]
@@ -325,7 +325,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         type: :task_request,
         sender: "agent-001",
         priority: :critical,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -342,7 +342,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         type: :task_request,
         sender: "agent-001",
         priority: :high,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -356,7 +356,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         type: :task_request,
         sender: "agent-001",
         priority: :normal,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -370,7 +370,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         type: :task_request,
         sender: "agent-001",
         priority: :low,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -385,7 +385,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         id: "msg-001",
         type: :task_request,
         sender: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{},
         metadata: %{
           protocol_version: "1.0.0"
@@ -404,7 +404,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         type: :coordination_request,
         sender: "agent-a",
         receiver: "agent-b",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{
           supported_versions: ["1.0.0", "1.1.0"]
         }
@@ -433,7 +433,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
           id: "msg-#{type}",
           type: type,
           sender: "agent-001",
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           payload: %{}
         }
 
@@ -450,7 +450,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
           type: :task_request,
           sender: "agent-001",
           priority: priority,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           payload: %{}
         }
 
@@ -464,7 +464,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         type: :task_request,
         sender: "agent-001",
         ttl: 30_000,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -477,7 +477,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         id: "msg-001",
         type: :task_request,
         sender: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -493,7 +493,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         sender: "agent-001",
         receiver: "agent-002",
         reply_to: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{task: "analyze_email", email: "test@example.com"}
       }
 
@@ -503,7 +503,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         sender: "agent-002",
         receiver: request.reply_to,
         correlation_id: request.id,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{status: "completed", result: %{threats: 0}}
       }
 
@@ -516,7 +516,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         id: "msg-broadcast-001",
         type: :event_broadcast,
         sender: "system-monitor",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{
           event: "system_overload",
           severity: :high,
@@ -534,7 +534,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         type: :delegation,
         sender: "supreme-commander",
         receiver: "domain-specialist",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{
           original_task: "complex_investigation",
           delegated_subtask: "email_analysis",
@@ -554,7 +554,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         receiver: "email-specialist",
         reply_to: "monitoring-agent",
         ttl: 5_000,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{}
       }
 
@@ -564,7 +564,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         sender: "email-specialist",
         receiver: "monitoring-agent",
         correlation_id: health_check.id,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{
           status: :healthy,
           uptime_ms: 3_600_000,
@@ -586,7 +586,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         sender: "agent-002",
         receiver: "agent-001",
         correlation_id: "msg-req-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{
           status: :error,
           error: "timeout",
@@ -607,7 +607,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         sender: "osint-coordinator",
         receiver: "investigation-manager",
         correlation_id: "msg-investigation-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{
           status: :partial_success,
           completed: ["email_analysis", "property_lookup"],
@@ -636,7 +636,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
             id: "msg-#{i}",
             type: :task_request,
             sender: "agent-001",
-            timestamp: DateTime.utc_now(),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             payload: %{},
             metadata: %{
               sequence_number: i,
@@ -656,7 +656,7 @@ defmodule Prismatic.AgentCoordination.ProtocolTest do
         id: "msg-001",
         type: :task_request,
         sender: "agent-001",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         payload: %{},
         metadata: %{
           vector_clock: %{

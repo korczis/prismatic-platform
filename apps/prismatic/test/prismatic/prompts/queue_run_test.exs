@@ -13,7 +13,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
       attrs = %{
         queue_item_uuid: Ecto.UUID.generate(),
         status: "running",
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = QueueRun.start_changeset(attrs)
@@ -28,7 +28,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
         queue_item_uuid: Ecto.UUID.generate(),
         status: "succeeded",
         # Try to set different status
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = QueueRun.start_changeset(attrs)
@@ -44,7 +44,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
       attrs = %{
         queue_item_uuid: Ecto.UUID.generate(),
         status: "running",
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         metrics: metrics
       }
 
@@ -60,7 +60,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
       attrs = %{
         queue_item_uuid: Ecto.UUID.generate(),
         status: "running",
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         log: log
       }
 
@@ -73,7 +73,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
     test "requires queue_item_uuid field" do
       attrs = %{
         status: "running",
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = QueueRun.start_changeset(attrs)
@@ -85,7 +85,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
     test "requires status field" do
       attrs = %{
         queue_item_uuid: Ecto.UUID.generate(),
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = QueueRun.start_changeset(attrs)
@@ -110,7 +110,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
       attrs = %{
         queue_item_uuid: Ecto.UUID.generate(),
         status: "invalid_status",
-        started_at: DateTime.utc_now()
+        started_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = QueueRun.start_changeset(attrs)
@@ -126,7 +126,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
         attrs = %{
           queue_item_uuid: Ecto.UUID.generate(),
           status: status,
-          started_at: DateTime.utc_now()
+          started_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         changeset = QueueRun.start_changeset(attrs)
@@ -143,7 +143,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
       attrs = %{
         queue_item_uuid: Ecto.UUID.generate(),
         status: "running",
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         metrics: %{"test" => true}
       }
 
@@ -165,7 +165,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
     test "updates status to succeeded", %{run: run} do
       attrs = %{
         status: "succeeded",
-        finished_at: DateTime.utc_now()
+        finished_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = QueueRun.finish_changeset(run, attrs)
@@ -178,7 +178,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
     test "updates status to failed", %{run: run} do
       attrs = %{
         status: "failed",
-        finished_at: DateTime.utc_now()
+        finished_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = QueueRun.finish_changeset(run, attrs)
@@ -197,7 +197,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
 
       attrs = %{
         status: "succeeded",
-        finished_at: DateTime.utc_now(),
+        finished_at: DateTime.truncate(DateTime.utc_now(), :second),
         metrics: metrics
       }
 
@@ -217,7 +217,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
 
       attrs = %{
         status: "succeeded",
-        finished_at: DateTime.utc_now(),
+        finished_at: DateTime.truncate(DateTime.utc_now(), :second),
         log: log
       }
 
@@ -228,7 +228,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
     end
 
     test "requires status field", %{run: run} do
-      attrs = %{finished_at: DateTime.utc_now()}
+      attrs = %{finished_at: DateTime.truncate(DateTime.utc_now(), :second)}
 
       changeset = QueueRun.finish_changeset(run, attrs)
 
@@ -248,7 +248,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
     test "validates status is in allowed list", %{run: run} do
       attrs = %{
         status: "invalid",
-        finished_at: DateTime.utc_now()
+        finished_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = QueueRun.finish_changeset(run, attrs)
@@ -260,7 +260,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
     test "does not allow status running (only succeeded/failed)", %{run: run} do
       attrs = %{
         status: "running",
-        finished_at: DateTime.utc_now()
+        finished_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       changeset = QueueRun.finish_changeset(run, attrs)
@@ -274,7 +274,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
     test "persists updates to database", %{run: run} do
       attrs = %{
         status: "succeeded",
-        finished_at: DateTime.utc_now(),
+        finished_at: DateTime.truncate(DateTime.utc_now(), :second),
         metrics: %{"duration" => 1000}
       }
 
@@ -382,7 +382,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
     end
 
     test "calculates duration for runs created from database" do
-      started_at = DateTime.utc_now()
+      started_at = DateTime.truncate(DateTime.utc_now(), :second)
       # Simulate 2.5 second execution
       # Use small sleep to avoid test timeout, then calculate
       finished_at = DateTime.add(started_at, 2500, :millisecond)
@@ -415,7 +415,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
   describe "complete run lifecycle" do
     test "start -> finish workflow" do
       queue_item_uuid = Ecto.UUID.generate()
-      started_at = DateTime.utc_now()
+      started_at = DateTime.truncate(DateTime.utc_now(), :second)
 
       # Start the run
       start_attrs = %{
@@ -432,7 +432,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
       refute run.finished_at
 
       # Simulate execution time
-      finished_at = DateTime.utc_now()
+      finished_at = DateTime.truncate(DateTime.utc_now(), :second)
 
       # Finish the run
       finish_attrs = %{
@@ -450,7 +450,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
 
     test "start -> fail workflow with error logs" do
       queue_item_uuid = Ecto.UUID.generate()
-      started_at = DateTime.utc_now()
+      started_at = DateTime.truncate(DateTime.utc_now(), :second)
 
       # Start the run
       {:ok, run} =
@@ -464,7 +464,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
       # Fail the run with error logs
       finish_attrs = %{
         status: "failed",
-        finished_at: DateTime.utc_now(),
+        finished_at: DateTime.truncate(DateTime.utc_now(), :second),
         log: %{
           "error" => "API timeout",
           "stack" => ["line 1", "line 2"],
@@ -514,7 +514,7 @@ defmodule Prismatic.Prompts.QueueRunTest do
     base_attrs = %{
       queue_item_uuid: Ecto.UUID.generate(),
       status: "running",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     merged_attrs = Map.merge(base_attrs, attrs)

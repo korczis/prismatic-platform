@@ -109,8 +109,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPLC",
           population: 1_165_581,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           feature_id: 2_761_369,
@@ -123,8 +123,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPLC",
           population: 1_691_468,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           feature_id: 2_950_159,
@@ -137,8 +137,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPLC",
           population: 3_426_354,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           feature_id: 2_867_714,
@@ -151,8 +151,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPLA",
           population: 1_260_391,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -228,8 +228,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPLC",
           population: 1_165_581,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           feature_id: 2,
@@ -240,8 +240,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPLA",
           population: 369_559,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           feature_id: 3,
@@ -252,8 +252,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPLC",
           population: 1_691_468,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -350,8 +350,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           country_code: "CZ",
           feature_class: :P,
           feature_code: "PPLC",
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           feature_id: 2,
@@ -362,8 +362,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           country_code: "CZ",
           feature_class: :P,
           feature_code: "PPLC",
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           feature_id: 3,
@@ -374,8 +374,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           country_code: "PL",
           feature_class: :P,
           feature_code: "PPLC",
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -432,8 +432,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPLC",
           population: 1_165_581,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           feature_id: 2,
@@ -445,8 +445,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPLA",
           population: 369_559,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           feature_id: 3,
@@ -457,8 +457,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPLC",
           population: 1_691_468,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -542,8 +542,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           country_code: "XX",
           feature_class: :P,
           feature_code: "PPL",
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           feature_id: 101,
@@ -553,8 +553,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           country_code: "XX",
           feature_class: :P,
           feature_code: "PPL",
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -577,8 +577,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
         feature_class: :P,
         feature_code: "PPL",
         population: 1000,
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Initial insert
@@ -594,8 +594,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
         feature_class: :P,
         feature_code: "PPL",
         population: 2000,
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       NgaGeoname.upsert([updated])
@@ -625,8 +625,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPL",
           population: 100_000,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 
@@ -653,8 +653,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPL",
           population: 100_000,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         },
         %{
           feature_id: 2,
@@ -666,8 +666,8 @@ defmodule Prismatic.ReferenceData.NgaGeonameTest do
           feature_class: :P,
           feature_code: "PPL",
           population: 200_000,
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
       ]
 

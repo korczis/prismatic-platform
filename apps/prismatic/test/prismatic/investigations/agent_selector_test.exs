@@ -14,8 +14,8 @@ defmodule Prismatic.Investigations.AgentSelectorTest do
         status: :initialized,
         priority: :normal,
         metadata: %{},
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, agents} = AgentSelector.select_agents(case_record)
@@ -35,8 +35,8 @@ defmodule Prismatic.Investigations.AgentSelectorTest do
         status: :initialized,
         priority: :normal,
         metadata: %{},
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, agents} = AgentSelector.select_agents(case_record)
@@ -56,8 +56,8 @@ defmodule Prismatic.Investigations.AgentSelectorTest do
         status: :initialized,
         priority: :normal,
         metadata: %{},
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, agents} = AgentSelector.select_agents(case_record)
@@ -77,8 +77,8 @@ defmodule Prismatic.Investigations.AgentSelectorTest do
         status: :initialized,
         priority: :normal,
         metadata: %{},
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, agents} = AgentSelector.select_agents(case_record)
@@ -97,8 +97,8 @@ defmodule Prismatic.Investigations.AgentSelectorTest do
         status: :initialized,
         priority: :normal,
         metadata: %{},
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, agents} = AgentSelector.select_agents(case_record)
@@ -117,8 +117,8 @@ defmodule Prismatic.Investigations.AgentSelectorTest do
         status: :initialized,
         priority: :normal,
         metadata: %{},
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, agents} = AgentSelector.select_agents(case_record)
@@ -137,8 +137,8 @@ defmodule Prismatic.Investigations.AgentSelectorTest do
         status: :initialized,
         priority: :normal,
         metadata: %{},
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, agents} = AgentSelector.select_agents(case_record)
@@ -158,8 +158,8 @@ defmodule Prismatic.Investigations.AgentSelectorTest do
         status: :initialized,
         priority: :normal,
         metadata: %{},
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, agents} = AgentSelector.select_agents(case_record)
@@ -179,8 +179,8 @@ defmodule Prismatic.Investigations.AgentSelectorTest do
         status: :initialized,
         priority: :normal,
         metadata: %{},
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, agents} = AgentSelector.select_agents(case_record)
@@ -245,8 +245,8 @@ defmodule Prismatic.Investigations.AgentSelectorTest do
           status: :initialized,
           priority: :normal,
           metadata: %{},
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         {:ok, agents} = AgentSelector.select_agents(case_record)
@@ -266,8 +266,8 @@ defmodule Prismatic.Investigations.AgentSelectorTest do
           status: :initialized,
           priority: :normal,
           metadata: %{},
-          inserted_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         {:ok, agents} = AgentSelector.select_agents(case_record)
