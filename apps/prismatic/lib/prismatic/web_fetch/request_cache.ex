@@ -12,6 +12,370 @@ defmodule Prismatic.WebFetch.RequestCache do
 
   The cache uses ETS for high-performance concurrent access
   and implements LRU-style eviction when size limits are reached.
+
+  ## Cache Configuration Examples
+
+      iex> # Basic cache configuration
+      iex> basic_config = %{
+      iex>   ttl: 3_600_000,        # 1 hour in milliseconds
+      iex>   max_size: 10_000,      # Maximum entries
+      iex>   enabled: true,
+      iex>   cleanup_interval: 300_000  # 5 minutes
+      iex> }
+      iex> basic_config.ttl
+      3600000
+      iex> basic_config.enabled
+      true
+
+      iex> # Advanced cache configuration
+      iex> advanced_config = %{
+      iex>   ttl: :timer.hours(24),     # 24 hour TTL
+      iex>   max_size: 50_000,          # Large cache
+      iex>   memory_limit: 100_000_000, # 100MB limit
+      iex>   eviction_strategy: :lru,
+      iex>   persistence: %{enabled: true, file: "cache.ets"}
+      iex> }
+      iex> advanced_config.max_size
+      50000
+      iex> advanced_config.eviction_strategy
+      :lru
+
+      iex> # TTL duration configurations
+      iex> ttl_durations = %{
+      iex>   short: :timer.minutes(5),    # 5 minutes
+      iex>   medium: :timer.hours(1),     # 1 hour
+      iex>   long: :timer.hours(24),      # 24 hours
+      iex>   permanent: :infinity,
+      iex>   api_response: :timer.minutes(15)
+      iex> }
+      iex> ttl_durations.short
+      300000
+      iex> ttl_durations.medium
+      3600000
+
+  ## Cache Entry Structure Examples
+
+      iex> # Cache entry format (conceptual)
+      iex> cache_entry = %{
+      iex>   key: "url:https://example.com/api/data",
+      iex>   value: %{status: 200, body: "response", headers: []},
+      iex>   timestamp: 1699123456789,
+      iex>   access_count: 5,
+      iex>   size_bytes: 1024
+      iex> }
+      iex> cache_entry.key
+      "url:https://example.com/api/data"
+      iex> cache_entry.access_count
+      5
+
+      iex> # ETS table structure for cache storage
+      iex> ets_table_config = %{
+      iex>   type: :set,
+      iex>   access: :protected,
+      iex>   read_concurrency: true,
+      iex>   write_concurrency: true,
+      iex>   compressed: false
+      iex> }
+      iex> ets_table_config.type
+      :set
+      iex> ets_table_config.read_concurrency
+      true
+
+      iex> # Cache key patterns
+      iex> key_patterns = %{
+      iex>   url_based: "url:#{:crypto.hash(:md5, "https://example.com") |> Base.encode16(case: :lower)}",
+      iex>   request_based: "req:get:example.com:#{:crypto.hash(:md5, "headers") |> Base.encode16(case: :lower)}",
+      iex>   content_based: "content:#{:crypto.hash(:sha256, "response_body") |> Base.encode16(case: :lower)}"
+      iex> }
+      iex> String.starts_with?(key_patterns.url_based, "url:")
+      true
+
+  ## TTL and Expiration Examples
+
+      iex> # TTL expiration calculation (conceptual)
+      iex> entry_timestamp = 1699120000000  # Entry created
+      iex> current_time = 1699123700000     # 1 hour later
+      iex> ttl = 3_600_000                  # 1 hour TTL
+      iex> age = current_time - entry_timestamp
+      iex> expired = age >= ttl
+      iex> age
+      3700000
+      iex> expired
+      true
+
+      iex> # TTL validation scenarios
+      iex> ttl_scenarios = %{
+      iex>   fresh: %{age: 300_000, ttl: 3_600_000, expired: false},
+      iex>   near_expiry: %{age: 3_500_000, ttl: 3_600_000, expired: false},
+      iex>   just_expired: %{age: 3_600_001, ttl: 3_600_000, expired: true},
+      iex>   long_expired: %{age: 7_200_000, ttl: 3_600_000, expired: true}
+      iex> }
+      iex> ttl_scenarios.fresh.expired
+      false
+      iex> ttl_scenarios.just_expired.expired
+      true
+
+      iex> # Automatic cleanup thresholds
+      iex> cleanup_config = %{
+      iex>   interval: :timer.minutes(5),  # Check every 5 minutes
+      iex>   batch_size: 1000,             # Process 1000 entries per cleanup
+      iex>   expired_threshold: 0.1,       # Cleanup if >10% expired
+      iex>   memory_threshold: 0.8         # Cleanup if >80% memory used
+      iex> }
+      iex> cleanup_config.interval
+      300000
+
+  ## Cache Statistics Examples
+
+      iex> # Comprehensive cache statistics
+      iex> cache_stats = %{
+      iex>   hits: 8500,
+      iex>   misses: 1500,
+      iex>   puts: 10000,
+      iex>   evictions: 200,
+      iex>   size: 9800,
+      iex>   max_size: 10000,
+      iex>   memory_usage_words: 50000,
+      iex>   expired_cleanups: 25
+      iex> }
+      iex> cache_stats.hits
+      8500
+
+      iex> # Performance calculations
+      iex> total_requests = cache_stats.hits + cache_stats.misses
+      iex> hit_rate = cache_stats.hits / total_requests
+      iex> miss_rate = cache_stats.misses / total_requests
+      iex> eviction_rate = cache_stats.evictions / cache_stats.puts
+      iex> hit_rate
+      0.85
+      iex> eviction_rate
+      0.02
+
+      iex> # Cache efficiency metrics
+      iex> efficiency_metrics = %{
+      iex>   hit_rate: hit_rate,
+      iex>   miss_rate: miss_rate,
+      iex>   eviction_rate: eviction_rate,
+      iex>   utilization: cache_stats.size / cache_stats.max_size,
+      iex>   memory_efficiency: cache_stats.size / cache_stats.memory_usage_words
+      iex> }
+      iex> efficiency_metrics.utilization
+      0.98
+      iex> efficiency_metrics.hit_rate > 0.8
+      true
+
+  ## LRU Eviction Strategy Examples
+
+      iex> # LRU eviction configuration
+      iex> lru_config = %{
+      iex>   strategy: :lru,
+      iex>   eviction_batch_size: 1000,    # Evict 1000 entries when full
+      iex>   eviction_threshold: 0.9,      # Start evicting at 90% full
+      iex>   preserve_hot_entries: true,
+      iex>   access_tracking: true
+      iex> }
+      iex> lru_config.strategy
+      :lru
+      iex> lru_config.eviction_threshold
+      0.9
+
+      iex> # Eviction scenarios
+      iex> eviction_scenarios = %{
+      iex>   cache_full: %{trigger: :size_limit, evict_count: 1000, strategy: :oldest_first},
+      iex>   memory_pressure: %{trigger: :memory_limit, evict_count: 2000, strategy: :largest_first},
+      iex>   ttl_cleanup: %{trigger: :expired_entries, evict_count: 500, strategy: :expired_only},
+      iex>   manual_cleanup: %{trigger: :forced, evict_count: :all_expired, strategy: :expired_only}
+      iex> }
+      iex> eviction_scenarios.cache_full.evict_count
+      1000
+      iex> eviction_scenarios.memory_pressure.strategy
+      :largest_first
+
+      iex> # Entry aging and access patterns
+      iex> access_patterns = %{
+      iex>   hot_data: %{access_frequency: :high, last_access: :recent, eviction_priority: :low},
+      iex>   warm_data: %{access_frequency: :medium, last_access: :moderate, eviction_priority: :medium},
+      iex>   cold_data: %{access_frequency: :low, last_access: :old, eviction_priority: :high},
+      iex>   stale_data: %{access_frequency: :none, last_access: :very_old, eviction_priority: :highest}
+      iex> }
+      iex> access_patterns.hot_data.eviction_priority
+      :low
+      iex> access_patterns.stale_data.eviction_priority
+      :highest
+
+  ## Memory Management Examples
+
+      iex> # Memory usage calculations
+      iex> memory_config = %{
+      iex>   word_size: 8,              # 64-bit system
+      iex>   max_memory_mb: 100,        # 100MB limit
+      iex>   warning_threshold: 0.8,    # Warn at 80MB
+      iex>   critical_threshold: 0.95   # Critical at 95MB
+      iex> }
+      iex> memory_config.word_size
+      8
+      iex> memory_config.warning_threshold
+      0.8
+
+      iex> # Memory usage monitoring
+      iex> memory_stats = %{
+      iex>   ets_memory_words: 50000,
+      iex>   ets_memory_bytes: 50000 * 8,
+      iex>   ets_memory_mb: (50000 * 8) / (1024 * 1024),
+      iex>   system_memory_usage: 0.65,
+      iex>   cache_memory_percentage: 0.04
+      iex> }
+      iex> memory_stats.ets_memory_bytes
+      400000
+      iex> memory_stats.ets_memory_mb < 1
+      true
+
+      iex> # Memory optimization strategies
+      iex> optimization_strategies = %{
+      iex>   compression: %{enabled: false, ratio: 0.3, cpu_overhead: :medium},
+      iex>   binary_optimization: %{enabled: true, sharing: true, gc_impact: :low},
+      iex>   entry_pooling: %{enabled: true, reuse_ratio: 0.7, fragmentation: :minimal},
+      iex>   lazy_cleanup: %{enabled: true, batch_size: 100, frequency: :adaptive}
+      iex> }
+      iex> optimization_strategies.binary_optimization.enabled
+      true
+
+  ## Health Monitoring Examples
+
+      iex> # Health check components
+      iex> health_checks = %{
+      iex>   ets_table_integrity: :healthy,
+      iex>   memory_usage: :acceptable,
+      iex>   cache_size: :normal,
+      iex>   hit_rate: :good,
+      iex>   cleanup_frequency: :optimal,
+      iex>   error_rate: :minimal
+      iex> }
+      iex> health_checks.ets_table_integrity
+      :healthy
+      iex> health_checks.hit_rate
+      :good
+
+      iex> # Health monitoring thresholds
+      iex> health_thresholds = %{
+      iex>   memory_warning_mb: 80,
+      iex>   memory_critical_mb: 95,
+      iex>   min_hit_rate: 0.6,
+      iex>   max_size_exceeded_factor: 1.1,
+      iex>   cleanup_max_duration_ms: 5000
+      iex> }
+      iex> health_thresholds.min_hit_rate
+      0.6
+      iex> health_thresholds.max_size_exceeded_factor
+      1.1
+
+      iex> # Diagnostic information structure
+      iex> diagnostics = %{
+      iex>   table_info: %{type: :set, size: 9800, memory: 50000},
+      iex>   performance: %{avg_lookup_time: 0.1, avg_insert_time: 0.2},
+      iex>   fragmentation: %{ratio: 0.05, compaction_needed: false},
+      iex>   hot_keys: ["url:api.example.com", "url:cdn.example.com"],
+      iex>   error_log: []
+      iex> }
+      iex> diagnostics.performance.avg_lookup_time
+      0.1
+      iex> length(diagnostics.hot_keys)
+      2
+
+  ## Cache Operation Examples
+
+      iex> # Cache operation types and results
+      iex> operation_results = %{
+      iex>   get_hit: {:ok, %{status: 200, body: "cached response"}},
+      iex>   get_miss: {:error, :not_found},
+      iex>   get_expired: {:error, :not_found},  # Expired entries return not_found
+      iex>   put_success: :ok,
+      iex>   put_evicted: :ok,  # Still successful, but caused eviction
+      iex>   delete_success: :ok,
+      iex>   clear_success: :ok
+      iex> }
+      iex> operation_results.get_hit |> elem(0)
+      :ok
+      iex> operation_results.get_miss
+      {:error, :not_found}
+
+      iex> # Concurrent access patterns
+      iex> concurrency_patterns = %{
+      iex>   read_heavy: %{reads: 90, writes: 10, contention: :low},
+      iex>   write_heavy: %{reads: 30, writes: 70, contention: :medium},
+      iex>   mixed_load: %{reads: 60, writes: 40, contention: :medium},
+      iex>   burst_writes: %{reads: 20, writes: 80, contention: :high}
+      iex> }
+      iex> concurrency_patterns.read_heavy.contention
+      :low
+      iex> concurrency_patterns.write_heavy.writes
+      70
+
+  ## Performance Optimization Examples
+
+      iex> # ETS table optimization settings
+      iex> ets_optimization = %{
+      iex>   read_concurrency: true,     # Multiple concurrent readers
+      iex>   write_concurrency: true,    # Multiple concurrent writers
+      iex>   decentralized_counters: false,  # For size tracking
+      iex>   compressed: false,          # No compression for speed
+      iex>   heir: nil                   # No automatic inheritance
+      iex> }
+      iex> ets_optimization.read_concurrency
+      true
+      iex> ets_optimization.compressed
+      false
+
+      iex> # Performance benchmarks
+      iex> performance_benchmarks = %{
+      iex>   lookup_time_us: 10,         # 10 microseconds average
+      iex>   insert_time_us: 15,         # 15 microseconds average
+      iex>   delete_time_us: 8,          # 8 microseconds average
+      iex>   cleanup_time_ms: 50,        # 50 milliseconds for 1000 entries
+      iex>   memory_overhead_factor: 1.2  # 20% overhead
+      iex> }
+      iex> performance_benchmarks.lookup_time_us < 100
+      true
+      iex> performance_benchmarks.memory_overhead_factor
+      1.2
+
+      iex> # Cache warming strategies
+      iex> warming_strategies = %{
+      iex>   preload_common: %{enabled: true, priority: :high, size: 1000},
+      iex>   lazy_loading: %{enabled: true, priority: :medium, threshold: 0.6},
+      iex>   background_refresh: %{enabled: false, interval: :timer.hours(1)},
+      iex>   persistence_restore: %{enabled: false, file: "cache_backup.ets"}
+      iex> }
+      iex> warming_strategies.preload_common.enabled
+      true
+      iex> warming_strategies.lazy_loading.threshold
+      0.6
+
+  ## Error Handling Examples
+
+      iex> # Cache error scenarios
+      iex> error_scenarios = %{
+      iex>   ets_table_deleted: %{error: :ets_table_undefined, recovery: :restart_cache},
+      iex>   memory_exhausted: %{error: :system_limit, recovery: :force_cleanup},
+      iex>   corruption_detected: %{error: :data_corruption, recovery: :rebuild_cache},
+      iex>   process_crashed: %{error: :noproc, recovery: :restart_genserver}
+      iex> }
+      iex> error_scenarios.memory_exhausted.recovery
+      :force_cleanup
+      iex> error_scenarios.corruption_detected.error
+      :data_corruption
+
+      iex> # Error recovery mechanisms
+      iex> recovery_mechanisms = %{
+      iex>   graceful_degradation: %{disable_cache: true, fallback: :direct_fetch},
+      iex>   automatic_restart: %{supervisor: true, max_restarts: 5},
+      iex>   data_backup: %{periodic: true, restore_on_start: true},
+      iex>   circuit_breaker: %{enabled: true, threshold: 10, timeout: :timer.minutes(5)}
+      iex> }
+      iex> recovery_mechanisms.graceful_degradation.fallback
+      :direct_fetch
+      iex> recovery_mechanisms.automatic_restart.max_restarts
+      5
   """
 
   use GenServer

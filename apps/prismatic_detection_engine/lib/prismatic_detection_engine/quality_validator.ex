@@ -164,7 +164,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   """
   def check_timeliness(dataset, opts \\ []) do
     freshness_requirements = opts[:freshness_requirements] || default_freshness_requirements()
-    current_time = DateTime.utc_now()
+    current_time = DateTime.truncate(DateTime.utc_now(), :second)
 
     Logger.info("Checking data timeliness against freshness requirements")
 

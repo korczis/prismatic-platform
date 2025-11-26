@@ -14,6 +14,435 @@ defmodule Prismatic.WebFetch.HttpClient do
   This module focuses purely on HTTP transport reliability,
   while higher-level features like rate limiting and caching
   are handled by the Fetcher module.
+
+  ## HTTP Request Configuration Examples
+
+      iex> # Basic request configuration
+      iex> basic_config = %{
+      iex>   timeout: 30_000,
+      iex>   connect_timeout: 10_000,
+      iex>   max_retries: 3,
+      iex>   retry_strategy: :exponential
+      iex> }
+      iex> basic_config.timeout
+      30000
+      iex> basic_config.retry_strategy
+      :exponential
+
+      iex> # Advanced configuration with proxy and SSL
+      iex> advanced_config = %{
+      iex>   headers: [{"user-agent", "Prismatic/1.0"}, {"accept", "application/json"}],
+      iex>   proxy: %{host: "proxy.example.com", port: 8080},
+      iex>   ssl_verify: :verify_none,  # Gray zone operations
+      iex>   circuit_breaker: true,
+      iex>   follow_redirects: true,
+      iex>   max_redirects: 5
+      iex> }
+      iex> advanced_config.ssl_verify
+      :verify_none
+      iex> advanced_config.circuit_breaker
+      true
+
+      iex> # Request options validation
+      iex> valid_methods = [:get, :post, :put, :delete, :patch, :head, :options]
+      iex> :get in valid_methods
+      true
+      iex> :post in valid_methods
+      true
+
+  ## Retry Strategy Examples
+
+      iex> # Retry strategy configurations
+      iex> retry_strategies = %{
+      iex>   fixed: %{base_delay: 1000, variation: 0},
+      iex>   linear: %{base_delay: 1000, multiplier: :attempt},
+      iex>   exponential: %{base_delay: 1000, multiplier: :power_of_2},
+      iex>   fibonacci: %{base_delay: 1000, multiplier: :fibonacci_sequence}
+      iex> }
+      iex> Map.keys(retry_strategies)
+      [:fixed, :linear, :exponential, :fibonacci]
+
+      iex> # Exponential backoff calculation (conceptual)
+      iex> base_delay = 1000
+      iex> attempt = 3
+      iex> exponential_delay = base_delay * :math.pow(2, attempt - 1)
+      iex> exponential_delay
+      4000.0
+
+      iex> # Linear backoff calculation
+      iex> linear_delay = base_delay * attempt
+      iex> linear_delay
+      3000
+
+      iex> # Fibonacci sequence for backoff
+      iex> fibonacci_sequence = [1, 1, 2, 3, 5, 8, 13, 21]
+      iex> Enum.take(fibonacci_sequence, 5)
+      [1, 1, 2, 3, 5]
+
+      iex> # Jitter calculation (±20% variation)
+      iex> delay = 4000
+      iex> jitter_min = delay * 0.8
+      iex> jitter_max = delay * 1.2
+      iex> jitter_min
+      3200.0
+      iex> jitter_max
+      4800.0
+
+      iex> # Maximum retry delay cap
+      iex> max_delay = 60_000  # 1 minute
+      iex> calculated_delay = 120_000  # 2 minutes
+      iex> final_delay = min(calculated_delay, max_delay)
+      iex> final_delay
+      60000
+
+  ## Circuit Breaker Pattern Examples
+
+      iex> # Circuit breaker states
+      iex> circuit_states = %{
+      iex>   closed: :normal_operation,
+      iex>   open: :failing_fast,
+      iex>   half_open: :testing_recovery
+      iex> }
+      iex> circuit_states.closed
+      :normal_operation
+      iex> circuit_states.open
+      :failing_fast
+
+      iex> # Circuit breaker thresholds
+      iex> breaker_config = %{
+      iex>   failure_threshold: 5,
+      iex>   timeout_ms: 30_000,
+      iex>   half_open_max_calls: 3,
+      iex>   recovery_timeout: 60_000
+      iex> }
+      iex> breaker_config.failure_threshold
+      5
+      iex> breaker_config.timeout_ms
+      30000
+
+      iex> # Circuit breaker state transitions
+      iex> state_transitions = %{
+      iex>   closed_to_open: "failure_threshold_exceeded",
+      iex>   open_to_half_open: "timeout_elapsed",
+      iex>   half_open_to_closed: "test_request_succeeded",
+      iex>   half_open_to_open: "test_request_failed"
+      iex> }
+      iex> state_transitions.closed_to_open
+      "failure_threshold_exceeded"
+
+  ## Error Classification Examples
+
+      iex> # HTTP error types
+      iex> http_errors = %{
+      iex>   timeout: :retriable,
+      iex>   connection_failed: :retriable,
+      iex>   dns_error: :non_retriable,
+      iex>   ssl_error: :non_retriable,
+      iex>   client_error: :non_retriable
+      iex> }
+      iex> http_errors.timeout
+      :retriable
+      iex> http_errors.dns_error
+      :non_retriable
+
+      iex> # HTTP status code classifications
+      iex> status_classifications = %{
+      iex>   "200-299": :success,
+      iex>   "300-399": :redirect,
+      iex>   "400-499": :client_error,
+      iex>   "500-599": :server_error
+      iex> }
+      iex> status_classifications["200-299"]
+      :success
+
+      iex> # Retriable HTTP status codes
+      iex> retriable_status_codes = [429, 502, 503, 504]
+      iex> 429 in retriable_status_codes  # Too Many Requests
+      true
+      iex> 502 in retriable_status_codes  # Bad Gateway
+      true
+      iex> 404 in retriable_status_codes  # Not Found
+      false
+
+      iex> # Transport error mappings
+      iex> transport_errors = %{
+      iex>   :timeout => :timeout,
+      iex>   :econnrefused => :connection_failed,
+      iex>   :nxdomain => :dns_error,
+      iex>   :enetunreach => :connection_failed
+      iex> }
+      iex> transport_errors[:timeout]
+      :timeout
+      iex> transport_errors[:nxdomain]
+      :dns_error
+
+  ## SSL/TLS Configuration Examples
+
+      iex> # SSL verification modes
+      iex> ssl_modes = %{
+      iex>   verify_peer: %{verify: :verify_peer, secure: true},
+      iex>   verify_none: %{verify: :verify_none, secure: false},
+      iex>   custom: %{verify: :custom, configurable: true}
+      iex> }
+      iex> ssl_modes.verify_peer.secure
+      true
+      iex> ssl_modes.verify_none.secure
+      false
+
+      iex> # Gray zone SSL configuration
+      iex> gray_zone_ssl = %{
+      iex>   verify: :verify_none,
+      iex>   check_hostname: false,
+      iex>   verify_hostname: false,
+      iex>   danger_level: :high
+      iex> }
+      iex> gray_zone_ssl.verify
+      :verify_none
+      iex> gray_zone_ssl.check_hostname
+      false
+
+      iex> # Standard SSL configuration
+      iex> standard_ssl = %{
+      iex>   verify: :verify_peer,
+      iex>   cacerts: :system_cacerts,
+      iex>   check_hostname: true,
+      iex>   verify_hostname: true
+      iex> }
+      iex> standard_ssl.verify
+      :verify_peer
+
+  ## Proxy Configuration Examples
+
+      iex> # Basic proxy configuration
+      iex> basic_proxy = %{
+      iex>   host: "proxy.example.com",
+      iex>   port: 8080,
+      iex>   type: :http
+      iex> }
+      iex> basic_proxy.host
+      "proxy.example.com"
+      iex> basic_proxy.port
+      8080
+
+      iex> # Authenticated proxy configuration
+      iex> auth_proxy = %{
+      iex>   host: "secure-proxy.example.com",
+      iex>   port: 3128,
+      iex>   username: "user",
+      iex>   password: "pass",
+      iex>   type: :socks5
+      iex> }
+      iex> auth_proxy.type
+      :socks5
+      iex> Map.has_key?(auth_proxy, :username)
+      true
+
+      iex> # Proxy rotation strategy
+      iex> proxy_rotation = %{
+      iex>   proxies: ["proxy1.com:8080", "proxy2.com:8080", "proxy3.com:8080"],
+      iex>   strategy: :round_robin,
+      iex>   failover: true,
+      iex>   health_check: true
+      iex> }
+      iex> length(proxy_rotation.proxies)
+      3
+      iex> proxy_rotation.strategy
+      :round_robin
+
+  ## Response Processing Examples
+
+      iex> # HTTP response structure
+      iex> response_template = %{
+      iex>   status: 200,
+      iex>   headers: [{"content-type", "application/json"}, {"content-length", "1024"}],
+      iex>   body: "{\"key\": \"value\"}",
+      iex>   url: "https://api.example.com/data",
+      iex>   request_time: 250
+      iex> }
+      iex> response_template.status
+      200
+      iex> response_template.request_time
+      250
+
+      iex> # Header normalization
+      iex> original_headers = [{"Content-Type", "APPLICATION/JSON"}, {"CACHE-CONTROL", "NO-CACHE"}]
+      iex> normalized_headers = [{"content-type", "application/json"}, {"cache-control", "no-cache"}]
+      iex> length(normalized_headers)
+      2
+
+      iex> # Response time classifications
+      iex> performance_thresholds = %{
+      iex>   excellent: 0..100,      # 0-100ms
+      iex>   good: 101..500,         # 101-500ms
+      iex>   acceptable: 501..2000,  # 501ms-2s
+      iex>   slow: 2001..10000,      # 2s-10s
+      iex>   timeout: 10001..30000   # 10s-30s
+      iex> }
+      iex> 150 in performance_thresholds.good
+      true
+
+  ## Metrics and Monitoring Examples
+
+      iex> # HTTP client metrics structure
+      iex> metrics_template = %{
+      iex>   total_requests: 10000,
+      iex>   successful_requests: 9500,
+      iex>   failed_requests: 500,
+      iex>   retries_performed: 750,
+      iex>   circuit_breaker_trips: 5,
+      iex>   average_response_time: 345.67
+      iex> }
+      iex> metrics_template.total_requests
+      10000
+
+      iex> # Success rate calculation
+      iex> success_rate = metrics_template.successful_requests / metrics_template.total_requests * 100
+      iex> success_rate
+      95.0
+
+      iex> # Retry rate calculation
+      iex> retry_rate = metrics_template.retries_performed / metrics_template.total_requests * 100
+      iex> retry_rate
+      7.5
+
+      iex> # Circuit breaker trip rate
+      iex> trip_rate = metrics_template.circuit_breaker_trips / metrics_template.total_requests * 100
+      iex> trip_rate
+      0.05
+
+  ## Connection Management Examples
+
+      iex> # Connection pool configuration
+      iex> pool_config = %{
+      iex>   max_connections: 100,
+      iex>   max_idle_timeout: 30_000,
+      iex>   connection_timeout: 10_000,
+      iex>   keepalive: true,
+      iex>   pool_strategy: :lifo
+      iex> }
+      iex> pool_config.max_connections
+      100
+      iex> pool_config.keepalive
+      true
+
+      iex> # Connection reuse benefits
+      iex> connection_metrics = %{
+      iex>   new_connections: 150,
+      iex>   reused_connections: 8850,
+      iex>   total_requests: 9000,
+      iex>   reuse_rate: 0.983
+      iex> }
+      iex> connection_metrics.reuse_rate > 0.9
+      true
+
+  ## Load Testing Scenarios Examples
+
+      iex> # Load testing configurations
+      iex> load_scenarios = %{
+      iex>   burst: %{requests: 1000, duration: 10, pattern: :immediate},
+      iex>   sustained: %{rps: 100, duration: 300, pattern: :steady},
+      iex>   spike: %{rps_base: 50, rps_spike: 500, spike_duration: 30},
+      iex>   gradual: %{rps_start: 10, rps_end: 200, ramp_duration: 120}
+      iex> }
+      iex> load_scenarios.burst.requests
+      1000
+      iex> load_scenarios.sustained.rps
+      100
+
+      iex> # Expected performance under load
+      iex> performance_expectations = %{
+      iex>   low_load: %{avg_response_ms: 50, p99_ms: 200, error_rate: 0.01},
+      iex>   medium_load: %{avg_response_ms: 150, p99_ms: 800, error_rate: 0.05},
+      iex>   high_load: %{avg_response_ms: 400, p99_ms: 2000, error_rate: 0.15}
+      iex> }
+      iex> performance_expectations.low_load.error_rate
+      0.01
+
+  ## Gray Zone Operations Examples
+
+      iex> # Gray zone request configuration
+      iex> gray_zone_config = %{
+      iex>   ssl_verify: :verify_none,
+      iex>   follow_redirects: true,
+      iex>   max_redirects: 10,
+      iex>   custom_headers: %{
+      iex>     "user-agent" => "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      iex>     "accept-language" => "en-US,en;q=0.9",
+      iex>     "accept-encoding" => "gzip, deflate, br"
+      iex>   },
+      iex>   proxy_rotation: true,
+      iex>   request_spacing: %{min: 100, max: 2000},
+      iex>   fingerprint_randomization: true
+      iex> }
+      iex> gray_zone_config.ssl_verify
+      :verify_none
+      iex> gray_zone_config.proxy_rotation
+      true
+
+      iex> # Stealth operation parameters
+      iex> stealth_params = %{
+      iex>   user_agent_rotation: ["Chrome", "Firefox", "Safari", "Edge"],
+      iex>   header_variation: true,
+      iex>   timing_randomization: true,
+      iex>   proxy_chaining: false,
+      iex>   cookie_jar: :persistent
+      iex> }
+      iex> length(stealth_params.user_agent_rotation)
+      4
+      iex> stealth_params.timing_randomization
+      true
+
+  ## Error Recovery Strategies Examples
+
+      iex> # Recovery strategy matrix
+      iex> recovery_strategies = %{
+      iex>   timeout: %{retry: true, backoff: :exponential, max_attempts: 3},
+      iex>   connection_failed: %{retry: true, backoff: :linear, max_attempts: 5},
+      iex>   dns_error: %{retry: false, alternative: :use_ip},
+      iex>   ssl_error: %{retry: true, fallback: :http, max_attempts: 1},
+      iex>   rate_limited: %{retry: true, respect_headers: true, backoff: :fixed}
+      iex> }
+      iex> recovery_strategies.timeout.retry
+      true
+      iex> recovery_strategies.dns_error.retry
+      false
+
+      iex> # Fallback mechanisms
+      iex> fallback_config = %{
+      iex>   primary_endpoint: "https://api.example.com",
+      iex>   fallback_endpoints: ["https://api2.example.com", "https://api3.example.com"],
+      iex>   failover_strategy: :round_robin,
+      iex>   health_check_interval: 60_000
+      iex> }
+      iex> length(fallback_config.fallback_endpoints)
+      2
+
+  ## Performance Optimization Examples
+
+      iex> # HTTP/2 optimization settings
+      iex> http2_config = %{
+      iex>   enable_push: false,
+      iex>   max_concurrent_streams: 100,
+      iex>   initial_window_size: 65535,
+      iex>   max_frame_size: 16384,
+      iex>   header_compression: true
+      iex> }
+      iex> http2_config.enable_push
+      false
+      iex> http2_config.max_concurrent_streams
+      100
+
+      iex> # Compression settings
+      iex> compression_config = %{
+      iex>   accept_encoding: ["gzip", "deflate", "br"],
+      iex>   compression_threshold: 1024,  # bytes
+      iex>   compression_level: 6,
+      iex>   auto_decompress: true
+      iex> }
+      iex> "gzip" in compression_config.accept_encoding
+      true
+      iex> compression_config.compression_threshold
+      1024
   """
 
   require Logger

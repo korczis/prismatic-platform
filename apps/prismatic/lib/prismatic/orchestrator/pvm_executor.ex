@@ -175,6 +175,235 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
       iex> valid_session_context = %{session_id: "required-field"}
       iex> Map.has_key?(valid_session_context, :session_id)
       true
+
+  ## Advanced Workflow Processing Examples
+
+      iex> # Multi-step workflow with data collection and analysis
+      iex> complex_workflow_def = %{
+      iex>   name: "comprehensive_threat_analysis",
+      iex>   steps: [
+      iex>     %{type: "osint_collection", params: %{sources: ["reputation", "threat_intel"]}},
+      iex>     %{type: "domain_analysis", params: %{depth: :deep, include_subdomains: true}},
+      iex>     %{type: "risk_scoring", params: %{algorithm: "composite", threshold: 0.7}},
+      iex>     %{type: "report_generation", params: %{format: :json, include_evidence: true}}
+      iex>   ]
+      iex> }
+      iex> comprehensive_input = %{
+      iex>   target: "suspicious-example.com",
+      iex>   priority: :high,
+      iex>   context: %{investigation_id: "INV-2025-001", analyst: "security-team"}
+      iex> }
+      iex> session_ctx_adv = %{session_id: "session-advanced-123", created_at: ~U[2025-11-26 10:00:00Z]}
+      iex> {:ok, result} = PVMExecutor.execute_workflow(complex_workflow_def, comprehensive_input, session_ctx_adv)
+      iex> result.workflow_execution.steps_completed >= 6
+      true
+
+      iex> # Workflow execution with empty steps should still process successfully
+      iex> simple_workflow = %{name: "minimal_workflow", steps: []}
+      iex> simple_input = %{target: "test.com"}
+      iex> simple_ctx = %{session_id: "simple-workflow-session"}
+      iex> {:ok, result} = PVMExecutor.execute_workflow(simple_workflow, simple_input, simple_ctx)
+      iex> Map.has_key?(result, :workflow_execution)
+      true
+      iex> Map.has_key?(result, :execution_metadata)
+      true
+
+      iex> # Execution with large analysis results dataset
+      iex> large_ir_result = %{
+      iex>   analysis_results: [
+      iex>     %{source: "source_1", findings: ["finding_1", "finding_2", "finding_3"]},
+      iex>     %{source: "source_2", findings: ["finding_4", "finding_5"]},
+      iex>     %{source: "source_3", findings: ["finding_6"]},
+      iex>     %{source: "source_4", findings: ["finding_7", "finding_8", "finding_9"]},
+      iex>     %{source: "source_5", findings: ["finding_10"]}
+      iex>   ],
+      iex>   confidence_score: 0.92,
+      iex>   execution_type: :comprehensive_analysis
+      iex> }
+      iex> large_ctx = %{session_id: "large-dataset-session", created_at: ~U[2025-11-26 11:00:00Z]}
+      iex> {:ok, result} = PVMExecutor.execute(large_ir_result, large_ctx)
+      iex> result.workflow_execution.final_state.data.processed_ir_results
+      5
+
+  ## Execution Timing and Performance Examples
+
+      iex> # Verify execution time is captured in milliseconds
+      iex> timing_ir = %{analysis_results: [%{source: "timing_test", findings: []}]}
+      iex> timing_ctx = %{session_id: "timing-test-session"}
+      iex> {:ok, result} = PVMExecutor.execute(timing_ir, timing_ctx)
+      iex> is_integer(result.execution_metadata.execution_time_ms)
+      true
+      iex> result.execution_metadata.execution_time_ms >= 0
+      true
+
+      iex> # Verify execution timestamp format
+      iex> timestamp_ir = %{analysis_results: []}
+      iex> timestamp_ctx = %{session_id: "timestamp-test"}
+      iex> {:ok, result} = PVMExecutor.execute(timestamp_ir, timestamp_ctx)
+      iex> is_binary(result.execution_metadata.executed_at)
+      true
+      iex> String.contains?(result.execution_metadata.executed_at, "T")
+      true
+
+  ## Session Context Processing Examples
+
+      iex> # Session context with additional metadata preserved
+      iex> rich_ir = %{analysis_results: [], confidence_score: 0.8}
+      iex> rich_ctx = %{
+      iex>   session_id: "rich-context-session",
+      iex>   created_at: ~U[2025-11-26 12:00:00Z],
+      iex>   context: %{
+      iex>     user: "analyst@company.com",
+      iex>     department: "security",
+      iex>     priority: :high,
+      iex>     investigation_type: :threat_analysis
+      iex>   },
+      iex>   artifacts: ["report-1.json", "evidence-2.pdf"]
+      iex> }
+      iex> {:ok, result} = PVMExecutor.execute(rich_ir, rich_ctx)
+      iex> result.execution_metadata.session_id
+      "rich-context-session"
+
+      iex> # Session context with minimal required fields
+      iex> minimal_ir = %{analysis_results: []}
+      iex> minimal_ctx = %{session_id: "minimal-session"}
+      iex> {:ok, result} = PVMExecutor.execute(minimal_ir, minimal_ctx)
+      iex> result.execution_metadata.session_id
+      "minimal-session"
+
+  ## Stub Execution Behavior Examples
+
+      iex> # Stub execution deterministic behavior validation
+      iex> stub_ir = %{analysis_results: [%{source: "stub_test", findings: ["test_finding"]}], confidence_score: 0.6}
+      iex> stub_ctx = %{session_id: "stub-deterministic-test", created_at: ~U[2025-11-26 13:00:00Z]}
+      iex> {:ok, result1} = PVMExecutor.execute(stub_ir, stub_ctx)
+      iex> {:ok, result2} = PVMExecutor.execute(stub_ir, stub_ctx)
+      iex> result1.execution_metadata.deterministic_id == result2.execution_metadata.deterministic_id
+      true
+
+      iex> # Stub execution includes required metadata fields
+      iex> stub_validation_ir = %{analysis_results: []}
+      iex> stub_validation_ctx = %{session_id: "stub-validation"}
+      iex> {:ok, result} = PVMExecutor.execute(stub_validation_ir, stub_validation_ctx)
+      iex> metadata = result.execution_metadata
+      iex> Map.has_key?(metadata, :execution_mode)
+      true
+      iex> Map.has_key?(metadata, :complexity)
+      true
+      iex> Map.has_key?(metadata, :simulated_delay_ms)
+      true
+      iex> metadata.execution_mode
+      "stub"
+
+  ## Edge Cases and Robustness Examples
+
+      iex> # Empty IR result handling
+      iex> empty_ir = %{}
+      iex> empty_ctx = %{session_id: "empty-test"}
+      iex> {:ok, result} = PVMExecutor.execute(empty_ir, empty_ctx)
+      iex> result.workflow_execution.final_state.data.processed_ir_results
+      0
+
+      iex> # IR result with nil analysis_results
+      iex> nil_analysis_ir = %{analysis_results: nil, confidence_score: 0.0}
+      iex> nil_ctx = %{session_id: "nil-analysis-test"}
+      iex> {:ok, result} = PVMExecutor.execute(nil_analysis_ir, nil_ctx)
+      iex> result.workflow_execution.final_state.data.processed_ir_results
+      0
+
+      iex> # IR result with non-list analysis_results
+      iex> non_list_ir = %{analysis_results: "not_a_list", confidence_score: 0.5}
+      iex> non_list_ctx = %{session_id: "non-list-test"}
+      iex> {:ok, result} = PVMExecutor.execute(non_list_ir, non_list_ctx)
+      iex> result.workflow_execution.final_state.data.processed_ir_results
+      0
+
+  ## Workflow Definition Structure Examples
+
+      iex> # Workflow with complex nested parameters
+      iex> nested_workflow = %{
+      iex>   name: "nested_parameters_workflow",
+      iex>   version: "2.1.0",
+      iex>   steps: [
+      iex>     %{
+      iex>       type: "data_enrichment",
+      iex>       params: %{
+      iex>         sources: %{
+      iex>           primary: ["threat_intel", "reputation"],
+      iex>           secondary: ["whois", "dns"],
+      iex>           fallback: ["passive_dns"]
+      iex>         },
+      iex>         enrichment_config: %{
+      iex>           timeout_ms: 30000,
+      iex>           retry_count: 3,
+      iex>           quality_threshold: 0.7
+      iex>         }
+      iex>       }
+      iex>     }
+      iex>   ]
+      iex> }
+      iex> nested_input = %{target: "nested-test.com"}
+      iex> nested_ctx = %{session_id: "nested-workflow-test"}
+      iex> {:ok, result} = PVMExecutor.execute_workflow(nested_workflow, nested_input, nested_ctx)
+      iex> execution_path = result.workflow_execution.execution_path
+      iex> Enum.any?(execution_path, fn step -> step.step == "execute_data_enrichment" end)
+      true
+
+  ## Memory and Performance Monitoring Examples
+
+      iex> # Memory usage estimation for different result sizes
+      iex> small_result_ir = %{analysis_results: [%{source: "small", findings: ["a"]}]}
+      iex> small_ctx = %{session_id: "small-memory-test"}
+      iex> {:ok, small_result} = PVMExecutor.execute(small_result_ir, small_ctx)
+      iex> is_float(small_result.execution_metadata.memory_used_mb)
+      true
+
+      iex> # Performance metadata consistency across executions
+      iex> perf_ir = %{analysis_results: [%{source: "perf", findings: []}]}
+      iex> perf_ctx = %{session_id: "performance-test"}
+      iex> {:ok, result} = PVMExecutor.execute(perf_ir, perf_ctx)
+      iex> metadata_keys = Map.keys(result.execution_metadata) |> Enum.sort()
+      iex> required_keys = [:complexity, :deterministic_id, :executed_at, :execution_mode, :execution_time_ms, :memory_used_mb, :processor, :session_id, :simulated_delay_ms, :version]
+      iex> Enum.all?(required_keys, fn key -> key in metadata_keys end)
+      true
+
+  ## Final Integration Examples
+
+      iex> # Complete end-to-end execution validation
+      iex> integration_ir = %{
+      iex>   analysis_results: [%{source: "integration_test", findings: ["test_complete"]}],
+      iex>   confidence_score: 1.0,
+      iex>   execution_type: :integration_test
+      iex> }
+      iex> integration_ctx = %{
+      iex>   session_id: "integration-test-final",
+      iex>   created_at: ~U[2025-11-26 14:00:00Z],
+      iex>   context: %{test_suite: "comprehensive"}
+      iex> }
+      iex> {:ok, result} = PVMExecutor.execute(integration_ir, integration_ctx)
+      iex> result.workflow_execution.final_state.status
+      :completed
+
+      iex> # Validation parameter edge case - both parameters valid
+      iex> valid_params_ir = %{analysis_results: []}
+      iex> valid_params_ctx = %{session_id: "valid-params-test"}
+      iex> PVMExecutor.validate_execution_params(valid_params_ir, valid_params_ctx)
+      :ok
+
+      iex> # Workflow execution metadata verification
+      iex> metadata_workflow = %{name: "metadata_test", steps: [%{type: "test", params: %{}}]}
+      iex> metadata_input = %{target: "metadata-test"}
+      iex> metadata_ctx = %{session_id: "metadata-workflow-test"}
+      iex> {:ok, result} = PVMExecutor.execute_workflow(metadata_workflow, metadata_input, metadata_ctx)
+      iex> Map.has_key?(result.execution_metadata, :deterministic_id)
+      true
+
+      iex> # Stub execution flag verification
+      iex> stub_flag_ir = %{analysis_results: []}
+      iex> stub_flag_ctx = %{session_id: "stub-flag-test"}
+      iex> {:ok, result} = PVMExecutor.execute(stub_flag_ir, stub_flag_ctx)
+      iex> Map.get(result, :stub_execution)
+      true
   """
 
   @compile {:no_warn_undefined, PVM}
@@ -356,6 +585,8 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
 
   # Private functions
 
+  @doc false
+  @spec summarize_ir_result(map()) :: map()
   defp summarize_ir_result(ir_result) do
     %{
       analysis_results_count: count_analysis_results(ir_result),
@@ -365,11 +596,17 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     }
   end
 
+  @doc false
+  @spec count_analysis_results(map()) :: non_neg_integer()
   defp count_analysis_results(%{analysis_results: results}) when is_list(results),
     do: length(results)
 
+  @doc false
+  @spec count_analysis_results(term()) :: non_neg_integer()
   defp count_analysis_results(_), do: 0
 
+  @doc false
+  @spec execute_pvm_stub(map(), map()) :: map()
   defp execute_pvm_stub(ir_result, session_context) do
     # Stub implementation for when PVM is not available
     Logger.info("PVMExecutor: Using stub PVM implementation")
@@ -421,6 +658,8 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     }
   end
 
+  @doc false
+  @spec determine_complexity(map()) :: :simple | :moderate | :complex
   defp determine_complexity(ir_result) do
     analysis_count = count_analysis_results(ir_result)
     has_workflow = Map.has_key?(ir_result, :workflow_definition)
@@ -432,6 +671,8 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     end
   end
 
+  @doc false
+  @spec generate_stub_execution_path(map(), map()) :: [map()]
   defp generate_stub_execution_path(ir_result, _session_context) do
     base_steps = [
       %{
@@ -481,6 +722,8 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     base_steps ++ workflow_steps ++ final_steps
   end
 
+  @doc false
+  @spec generate_deterministic_id(map(), map()) :: String.t()
   defp generate_deterministic_id(ir_result, session_context) do
     # Create deterministic ID based on inputs
     id_data = %{
@@ -496,6 +739,8 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     |> String.slice(0, 16)
   end
 
+  @doc false
+  @spec hash_ir_result(map()) :: String.t()
   defp hash_ir_result(ir_result) do
     # Create hash of IR result for deterministic ID
     ir_result
@@ -507,6 +752,8 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     |> String.slice(0, 8)
   end
 
+  @doc false
+  @spec process_pvm_result(map(), non_neg_integer(), map()) :: map()
   defp process_pvm_result(pvm_result, execution_time_ms, session_context)
        when is_map(pvm_result) do
     # Add execution metadata to PVM result
@@ -531,6 +778,8 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     end
   end
 
+  @doc false
+  @spec process_pvm_result(term(), non_neg_integer(), map()) :: map()
   defp process_pvm_result(pvm_result, execution_time_ms, session_context) do
     # Wrap non-map results in standard structure
     %{
@@ -545,6 +794,8 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     }
   end
 
+  @doc false
+  @spec estimate_memory_usage(map()) :: float()
   defp estimate_memory_usage(pvm_result) do
     # Rough estimate of memory usage based on result size
     result_json = Jason.encode!(pvm_result)
@@ -552,9 +803,16 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     byte_size(result_json) / 1024 / 1024
   end
 
+  @doc false
+  @spec validate_ir_result(map()) :: :ok
   defp validate_ir_result(ir_result) when is_map(ir_result), do: :ok
+
+  @doc false
+  @spec validate_ir_result(term()) :: {:error, :invalid_ir_result}
   defp validate_ir_result(_), do: {:error, :invalid_ir_result}
 
+  @doc false
+  @spec validate_session_context(map()) :: :ok | {:error, {:missing_required_field, atom()}}
   defp validate_session_context(session_context) when is_map(session_context) do
     required_fields = [:session_id]
 
@@ -564,5 +822,7 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     end
   end
 
+  @doc false
+  @spec validate_session_context(term()) :: {:error, :invalid_session_context}
   defp validate_session_context(_), do: {:error, :invalid_session_context}
 end

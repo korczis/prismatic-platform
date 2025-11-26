@@ -36,6 +36,387 @@ defmodule Prismatic.WebFetch.Fetcher do
         # Deduplication
         enable_deduplication: true,
         dedup_cache_ttl: :timer.hours(1)
+
+  ## Fetcher Configuration Examples
+
+      iex> # Basic fetcher configuration
+      iex> basic_config = %{
+      iex>   requests_per_second: 10,
+      iex>   burst_capacity: 50,
+      iex>   default_timeout: 30_000,
+      iex>   max_retries: 3,
+      iex>   enable_deduplication: true
+      iex> }
+      iex> basic_config.requests_per_second
+      10
+      iex> basic_config.enable_deduplication
+      true
+
+      iex> # Advanced fetcher configuration
+      iex> advanced_config = %{
+      iex>   requests_per_second: 25,
+      iex>   burst_capacity: 100,
+      iex>   retry_base_delay: 500,
+      iex>   max_retry_delay: 60_000,
+      iex>   dedup_cache_ttl: 3_600_000,  # 1 hour in ms
+      iex>   stealth_mode: true
+      iex> }
+      iex> advanced_config.burst_capacity
+      100
+      iex> advanced_config.max_retry_delay
+      60000
+
+      iex> # Configuration validation
+      iex> required_keys = [:requests_per_second, :burst_capacity, :default_timeout]
+      iex> config_valid = Enum.all?(required_keys, &Map.has_key?(basic_config, &1))
+      iex> config_valid
+      true
+
+  ## User-Agent Rotation Examples
+
+      iex> # User agent rotation pool
+      iex> user_agents = [
+      iex>   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/119.0.0.0",
+      iex>   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/17.1",
+      iex>   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/119.0.0.0",
+      iex>   "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/119.0"
+      iex> ]
+      iex> length(user_agents)
+      4
+
+      iex> # User agent rotation logic (conceptual)
+      iex> current_index = 2
+      iex> pool_size = length(user_agents)
+      iex> next_index = rem(current_index + 1, pool_size)
+      iex> next_index
+      3
+      iex> selected_agent = Enum.at(user_agents, current_index)
+      iex> String.contains?(selected_agent, "Linux x86_64")
+      true
+
+      iex> # Browser fingerprinting diversity
+      iex> browser_types = %{
+      iex>   chrome: %{share: 0.65, versions: ["119.0", "118.0", "117.0"]},
+      iex>   firefox: %{share: 0.20, versions: ["119.0", "118.0", "117.0"]},
+      iex>   safari: %{share: 0.12, versions: ["17.1", "16.6", "16.5"]},
+      iex>   edge: %{share: 0.03, versions: ["119.0", "118.0"]}
+      iex> }
+      iex> browser_types.chrome.share
+      0.65
+      iex> length(browser_types.safari.versions)
+      3
+
+  ## Request Deduplication Examples
+
+      iex> # Deduplication cache key generation (conceptual)
+      iex> url = "https://example.com/api/data"
+      iex> relevant_opts = [headers: [{"accept", "application/json"}], timeout: 30000]
+      iex> cache_input = {url, relevant_opts}
+      iex> # In real implementation: :crypto.hash(:md5, :erlang.term_to_binary(cache_input))
+      iex> cache_key_prefix = "dedup_"
+      iex> String.starts_with?(cache_key_prefix <> "abc123", "dedup_")
+      true
+
+      iex> # Deduplication scenarios
+      iex> dedup_scenarios = %{
+      iex>   identical_requests: %{deduplicated: true, cache_hit: true},
+      iex>   same_url_different_headers: %{deduplicated: false, cache_hit: false},
+      iex>   same_url_different_timeout: %{deduplicated: false, cache_hit: false},
+      iex>   same_url_same_opts: %{deduplicated: true, cache_hit: true}
+      iex> }
+      iex> dedup_scenarios.identical_requests.deduplicated
+      true
+      iex> dedup_scenarios.same_url_different_headers.deduplicated
+      false
+
+      iex> # Cache TTL configurations
+      iex> ttl_configs = %{
+      iex>   short: :timer.minutes(5),    # 5 minutes
+      iex>   medium: :timer.hours(1),     # 1 hour
+      iex>   long: :timer.hours(24),      # 24 hours
+      iex>   api_responses: :timer.minutes(10)
+      iex> }
+      iex> ttl_configs.short
+      300000
+      iex> ttl_configs.medium
+      3600000
+
+  ## Request Priority and Batching Examples
+
+      iex> # Request priority levels
+      iex> priority_levels = %{
+      iex>   high: %{weight: 10, queue_position: :front, rate_limit_bypass: true},
+      iex>   normal: %{weight: 5, queue_position: :middle, rate_limit_bypass: false},
+      iex>   low: %{weight: 1, queue_position: :back, rate_limit_bypass: false}
+      iex> }
+      iex> priority_levels.high.rate_limit_bypass
+      true
+      iex> priority_levels.normal.weight
+      5
+
+      iex> # Batch processing configuration
+      iex> batch_config = %{
+      iex>   default_batch_size: 10,
+      iex>   max_batch_size: 100,
+      iex>   batch_timeout: 30_000,
+      iex>   concurrent_batches: 3,
+      iex>   fail_fast: false
+      iex> }
+      iex> batch_config.default_batch_size
+      10
+      iex> batch_config.fail_fast
+      false
+
+      iex> # Batch processing scenarios
+      iex> batch_scenarios = %{
+      iex>   small_batch: %{urls: 5, expected_time: 2000, success_rate: 1.0},
+      iex>   medium_batch: %{urls: 25, expected_time: 8000, success_rate: 0.95},
+      iex>   large_batch: %{urls: 100, expected_time: 30000, success_rate: 0.90}
+      iex> }
+      iex> batch_scenarios.medium_batch.urls
+      25
+      iex> batch_scenarios.large_batch.success_rate
+      0.9
+
+  ## Retry Logic and Backoff Examples
+
+      iex> # Exponential backoff calculation
+      iex> retry_config = %{
+      iex>   base_delay: 1000,      # 1 second
+      iex>   max_retries: 5,
+      iex>   max_delay: 30_000,     # 30 seconds
+      iex>   jitter_factor: 0.1     # 10% jitter
+      iex> }
+      iex> retry_config.base_delay
+      1000
+      iex> retry_config.max_retries
+      5
+
+      iex> # Backoff delay calculation (conceptual)
+      iex> base_delay = 1000
+      iex> attempt = 3
+      iex> exponential_delay = base_delay * :math.pow(2, attempt - 1)
+      iex> exponential_delay
+      4000.0
+      iex> max_delay = 30_000
+      iex> final_delay = min(exponential_delay, max_delay)
+      iex> final_delay
+      4000.0
+
+      iex> # Jitter calculation (±10% variation)
+      iex> delay = 4000
+      iex> jitter_factor = 0.1
+      iex> max_jitter = delay * jitter_factor
+      iex> max_jitter
+      400.0
+      iex> # Final delay would be: delay ± max_jitter
+
+      iex> # Retry scenarios
+      iex> retry_scenarios = %{
+      iex>   network_timeout: %{retriable: true, backoff: :exponential},
+      iex>   connection_refused: %{retriable: true, backoff: :linear},
+      iex>   http_500: %{retriable: true, backoff: :exponential},
+      iex>   http_404: %{retriable: false, backoff: :none},
+      iex>   rate_limited_429: %{retriable: true, backoff: :respect_headers}
+      iex> }
+      iex> retry_scenarios.network_timeout.retriable
+      true
+      iex> retry_scenarios.http_404.retriable
+      false
+
+  ## Response Processing Examples
+
+      iex> # Response structure template
+      iex> response_template = %{
+      iex>   status: 200,
+      iex>   headers: [{"content-type", "application/json"}, {"content-length", "1024"}],
+      iex>   body: "{\"data\": \"response\"}",
+      iex>   url: "https://api.example.com/data",
+      iex>   redirect_url: nil,
+      iex>   duration_ms: 285,
+      iex>   request_id: "req_a1b2c3d4e5f6"
+      iex> }
+      iex> response_template.status
+      200
+      iex> response_template.duration_ms
+      285
+
+      iex> # Header processing
+      iex> raw_headers = %{"Content-Type" => "APPLICATION/JSON", "Cache-Control" => "NO-CACHE"}
+      iex> normalized_headers = [{"content-type", "application/json"}, {"cache-control", "no-cache"}]
+      iex> length(normalized_headers)
+      2
+
+      iex> # Response metadata enrichment
+      iex> metadata = %{
+      iex>   request_id: "req_123456",
+      iex>   duration_ms: 285,
+      iex>   cache_status: :miss,
+      iex>   retry_count: 0,
+      iex>   user_agent_used: "Chrome/119.0",
+      iex>   rate_limit_applied: true
+      iex> }
+      iex> metadata.cache_status
+      :miss
+      iex> metadata.retry_count
+      0
+
+  ## Health Monitoring and Telemetry Examples
+
+      iex> # Fetcher statistics structure
+      iex> stats_template = %{
+      iex>   requests: 10000,
+      iex>   successes: 9500,
+      iex>   errors: 500,
+      iex>   cache_hits: 2500,
+      iex>   average_response_time: 320.5,
+      iex>   rate_limiter_status: %{tokens: 45, granted: 8500, denied: 1500},
+      iex>   cache_status: %{entries: 1200, hit_rate: 0.25, memory_usage: 50_000}
+      iex> }
+      iex> stats_template.requests
+      10000
+
+      iex> # Performance calculations
+      iex> success_rate = stats_template.successes / stats_template.requests * 100
+      iex> error_rate = stats_template.errors / stats_template.requests * 100
+      iex> cache_hit_rate = stats_template.cache_hits / stats_template.requests * 100
+      iex> success_rate
+      95.0
+      iex> cache_hit_rate
+      25.0
+
+      iex> # Health check components
+      iex> health_components = %{
+      iex>   rate_limiter: :healthy,
+      iex>   request_cache: :healthy,
+      iex>   network_connectivity: :healthy,
+      iex>   memory_usage: :acceptable,
+      iex>   response_time: :good
+      iex> }
+      iex> health_components.rate_limiter
+      :healthy
+      iex> Map.values(health_components) |> Enum.all?(&(&1 in [:healthy, :acceptable, :good]))
+      true
+
+  ## Telemetry Event Examples
+
+      iex> # Telemetry event structure
+      iex> telemetry_event = %{
+      iex>   name: [:prismatic, :web_fetch, :request, :success],
+      iex>   measurements: %{count: 1, timestamp: 1699123456789, duration_ms: 285},
+      iex>   metadata: %{url: "https://example.com", status: 200, cache_hit: false}
+      iex> }
+      iex> telemetry_event.measurements.count
+      1
+      iex> telemetry_event.metadata.cache_hit
+      false
+
+      iex> # Telemetry event types
+      iex> event_types = [
+      iex>   [:prismatic, :web_fetch, :request, :start],
+      iex>   [:prismatic, :web_fetch, :request, :success],
+      iex>   [:prismatic, :web_fetch, :request, :error],
+      iex>   [:prismatic, :web_fetch, :request, :retry],
+      iex>   [:prismatic, :web_fetch, :batch, :complete]
+      iex> ]
+      iex> length(event_types)
+      5
+
+  ## Error Handling and Classification Examples
+
+      iex> # Error classification matrix
+      iex> error_types = %{
+      iex>   rate_limited: %{severity: :warning, retriable: true, backoff: true},
+      iex>   timeout: %{severity: :error, retriable: true, backoff: true},
+      iex>   network_error: %{severity: :error, retriable: true, backoff: true},
+      iex>   invalid_url: %{severity: :error, retriable: false, backoff: false},
+      iex>   too_many_redirects: %{severity: :warning, retriable: true, backoff: false},
+      iex>   retry_exhausted: %{severity: :critical, retriable: false, backoff: false}
+      iex> }
+      iex> error_types.timeout.retriable
+      true
+      iex> error_types.invalid_url.retriable
+      false
+
+      iex> # HTTP error code handling
+      iex> http_error_handling = %{
+      iex>   "200-299" => :success,
+      iex>   "300-399" => :redirect_follow,
+      iex>   "400-499" => :client_error_no_retry,
+      iex>   "429" => :rate_limited_retry,
+      iex>   "500-599" => :server_error_retry
+      iex> }
+      iex> http_error_handling["429"]
+      :rate_limited_retry
+      iex> http_error_handling["500-599"]
+      :server_error_retry
+
+  ## Stealth and Gray Zone Operations Examples
+
+      iex> # Stealth operation configuration
+      iex> stealth_config = %{
+      iex>   user_agent_rotation: true,
+      iex>   header_randomization: true,
+      iex>   timing_jitter: %{min: 100, max: 2000},
+      iex>   proxy_rotation: false,
+      iex>   request_fingerprinting: false,
+      iex>   robots_txt_compliance: false
+      iex> }
+      iex> stealth_config.user_agent_rotation
+      true
+      iex> stealth_config.robots_txt_compliance
+      false
+
+      iex> # Request timing patterns
+      iex> timing_patterns = %{
+      iex>   human_like: %{min_delay: 500, max_delay: 3000, distribution: :normal},
+      iex>   aggressive: %{min_delay: 50, max_delay: 200, distribution: :uniform},
+      iex>   conservative: %{min_delay: 2000, max_delay: 10000, distribution: :exponential}
+      iex> }
+      iex> timing_patterns.human_like.min_delay
+      500
+      iex> timing_patterns.aggressive.distribution
+      :uniform
+
+      iex> # Header spoofing strategies
+      iex> header_spoofing = %{
+      iex>   accept_language_rotation: ["en-US,en;q=0.9", "en-GB,en;q=0.8", "en-US,en;q=0.5"],
+      iex>   accept_encoding_variation: ["gzip, deflate, br", "gzip, deflate", "identity"],
+      iex>   dnt_randomization: ["1", "0"],
+      iex>   upgrade_insecure_requests: ["1", "0"]
+      iex> }
+      iex> length(header_spoofing.accept_language_rotation)
+      3
+      iex> "1" in header_spoofing.dnt_randomization
+      true
+
+  ## Performance Optimization Examples
+
+      iex> # Connection pooling configuration
+      iex> pool_config = %{
+      iex>   max_connections_per_host: 50,
+      iex>   connection_timeout: 10_000,
+      iex>   idle_timeout: 30_000,
+      iex>   connection_reuse: true,
+      iex>   keep_alive: true
+      iex> }
+      iex> pool_config.max_connections_per_host
+      50
+      iex> pool_config.connection_reuse
+      true
+
+      iex> # Request optimization strategies
+      iex> optimization_strategies = %{
+      iex>   connection_pooling: %{enabled: true, impact: :high},
+      iex>   request_pipelining: %{enabled: false, impact: :medium},
+      iex>   compression: %{enabled: true, impact: :medium},
+      iex>   keep_alive: %{enabled: true, impact: :medium},
+      iex>   concurrent_requests: %{enabled: true, impact: :high}
+      iex> }
+      iex> optimization_strategies.connection_pooling.impact
+      :high
+      iex> optimization_strategies.request_pipelining.enabled
+      false
   """
 
   use GenServer

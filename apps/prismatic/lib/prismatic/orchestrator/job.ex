@@ -462,7 +462,8 @@ defmodule Prismatic.Orchestrator.Job do
   @spec calculate_duration_ms(DateTime.t() | nil, DateTime.t()) :: non_neg_integer() | nil
   defp calculate_duration_ms(nil, _end_time), do: nil
 
-  defp calculate_duration_ms(start_time, end_time) when is_struct(start_time, DateTime) and is_struct(end_time, DateTime) do
+  defp calculate_duration_ms(start_time, end_time)
+       when is_struct(start_time, DateTime) and is_struct(end_time, DateTime) do
     DateTime.diff(end_time, start_time, :millisecond)
   end
 
@@ -479,7 +480,8 @@ defmodule Prismatic.Orchestrator.Job do
 
   defp validate_required_fields(_job), do: {:error, :missing_required_fields}
 
-  @spec validate_status_consistency(t()) :: :ok | {:error, :completed_job_missing_result | :failed_job_missing_error}
+  @spec validate_status_consistency(t()) ::
+          :ok | {:error, :completed_job_missing_result | :failed_job_missing_error}
   defp validate_status_consistency(%__MODULE__{status: :completed, result: nil}),
     do: {:error, :completed_job_missing_result}
 
@@ -488,7 +490,8 @@ defmodule Prismatic.Orchestrator.Job do
 
   defp validate_status_consistency(_job), do: :ok
 
-  @spec validate_timestamps(t()) :: :ok | {:error, :completed_without_started | :invalid_timestamp_order}
+  @spec validate_timestamps(t()) ::
+          :ok | {:error, :completed_without_started | :invalid_timestamp_order}
   defp validate_timestamps(%__MODULE__{started_at: nil, completed_at: %DateTime{}}),
     do: {:error, :completed_without_started}
 

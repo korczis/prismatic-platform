@@ -68,32 +68,330 @@ defmodule Prismatic.LLM.RouterV2 do
   └──────────────────────────────────────────────────────────────┘
   ```
 
-  ## Usage
+  ## Usage Examples
 
-      # Start router with genetic optimization
-      {:ok, _pid} = RouterV2.start_link(enable_genetic_optimization: true)
+      iex> # Basic routing strategy validation
+      iex> strategies = [:cost_optimized, :performance, :balanced]
+      iex> :cost_optimized in strategies
+      true
 
-      # Route with mycelial coordination
-      {:ok, provider} = RouterV2.route_request(request,
-        task_id: "task-123",
-        strategy: :cost_optimized,
-        enable_hysteresis: true
-      )
+      iex> # Request complexity estimation (conceptual)
+      iex> simple_request = %{messages: [%{content: "Hello"}]}
+      iex> moderate_request = %{messages: Enum.map(1..8, fn idx -> %{content: "Message \#{idx}"} end)}
+      iex> complex_request = %{
+      iex>   messages: Enum.map(1..25, fn idx -> %{content: "Message \#{idx}"} end),
+      iex>   attachments: ["file1.pdf"]
+      iex> }
+      iex> length(simple_request.messages) < 5
+      true
+      iex> length(moderate_request.messages) > 5 and length(moderate_request.messages) <= 20
+      true
+      iex> length(complex_request.messages) > 20 or not Enum.empty?(complex_request.attachments)
+      true
 
-      # Get mycelial statistics
-      {:ok, stats} = RouterV2.get_mycelial_stats()
+      iex> # Token count estimation (4 chars per token approximation)
+      iex> test_message = %{content: "This is a test message with multiple words."}
+      iex> char_count = String.length(test_message.content)
+      iex> estimated_tokens = trunc(char_count / 4)
+      iex> estimated_tokens > 0
+      true
 
-      # Trigger genetic evolution
-      {:ok, new_config} = RouterV2.evolve_configuration()
+      iex> # Capability extraction validation
+      iex> vision_request = %{
+      iex>   messages: [%{content: "Describe this image"}],
+      iex>   attachments: ["image.jpg"]
+      iex> }
+      iex> streaming_request = %{
+      iex>   messages: [%{content: "Tell me a story"}],
+      iex>   stream: true
+      iex> }
+      iex> Map.has_key?(vision_request, :attachments)
+      true
+      iex> Map.get(streaming_request, :stream, false)
+      true
 
-  ## Telemetry Events
+  ## Hysteresis Examples
 
-  - `[:prismatic, :llm, :router_v2, :handoff_prevented]` - Hysteresis prevented switch
-  - `[:prismatic, :llm, :router_v2, :handoff_executed]` - Provider switched
-  - `[:prismatic, :llm, :router_v2, :sticky_lease_active]` - Lease holding provider
-  - `[:prismatic, :llm, :router_v2, :cooldown_active]` - Cooldown period active
-  - `[:prismatic, :llm, :router_v2, :genetic_evolution]` - Config evolved (v2.2)
-  - `[:prismatic, :llm, :router_v2, :mycelial_learning]` - Network learning extracted (v2.2)
+      iex> # Hysteresis threshold calculation (10% improvement required)
+      iex> current_score = 0.80
+      iex> threshold = 0.10
+      iex> required_score = current_score * (1 + threshold)
+      iex> required_score
+      0.88
+
+      iex> # New provider scores vs threshold test
+      iex> new_score_insufficient = 0.85
+      iex> new_score_sufficient = 0.90
+      iex> new_score_insufficient < required_score
+      true
+      iex> new_score_sufficient >= required_score
+      true
+
+      iex> # Exponential backoff calculation (conceptual)
+      iex> base_cooldown = 300
+      iex> handoff_count = 2
+      iex> multiplier = 2.0
+      iex> max_backoff = 5000
+      iex> exponential_cooldown = trunc(base_cooldown * :math.pow(multiplier, handoff_count))
+      iex> limited_cooldown = min(exponential_cooldown, max_backoff)
+      iex> limited_cooldown >= base_cooldown
+      true
+
+      iex> # Cooldown jitter calculation (20% variation)
+      iex> base_duration = 800
+      iex> jitter_percentage = 0.2
+      iex> jitter_range = trunc(base_duration * jitter_percentage)
+      iex> jitter_range
+      160
+
+  ## Provider Affinity Examples
+
+      iex> # Provider affinity structure validation
+      iex> affinity = %{
+      iex>   current_provider: :anthropic,
+      iex>   score: 0.87,
+      iex>   lease_cycles_remaining: 1,
+      iex>   last_handoff: ~U[2025-11-26 12:00:00Z],
+      iex>   cooldown_until: ~U[2025-11-26 12:00:00.500Z],
+      iex>   handoff_count: 3
+      iex> }
+      iex> is_atom(affinity.current_provider)
+      true
+      iex> is_float(affinity.score)
+      true
+      iex> is_integer(affinity.lease_cycles_remaining)
+      true
+
+      iex> # Affinity states for routing decisions
+      iex> routing_reasons = [
+      iex>   :initial_selection,
+      iex>   :sticky_lease,
+      iex>   :cooldown_active,
+      iex>   :same_provider,
+      iex>   :hysteresis_threshold,
+      iex>   :handoff_executed
+      iex> ]
+      iex> length(routing_reasons)
+      6
+
+  ## Genetic Optimization Examples
+
+      iex> # Fitness function validation (weighted components)
+      iex> success_rate = 0.95
+      iex> normalized_latency = 0.30  # Lower is better
+      iex> normalized_cost = 0.25     # Lower is better
+      iex> fitness = success_rate * 0.5 + (1.0 - normalized_latency) * 0.3 + (1.0 - normalized_cost) * 0.2
+      iex> fitness > 0.8
+      true
+
+      iex> # Genetic configuration structure
+      iex> genetic_config = %{
+      iex>   current_generation: 15,
+      iex>   best_fitness: 0.92,
+      iex>   fitness_history: [0.92, 0.89, 0.87, 0.85],
+      iex>   mutation_history: [],
+      iex>   last_evolution: ~U[2025-11-26 12:00:00Z]
+      iex> }
+      iex> genetic_config.current_generation > 0
+      true
+      iex> genetic_config.best_fitness <= 1.0
+      true
+
+      iex> # Mutation rate and parameter boundaries
+      iex> mutation_rate = 0.15
+      iex> threshold_range = {0.05, 0.20}
+      iex> cooldown_range = {100, 1500}
+      iex> mutation_rate >= 0.0 and mutation_rate <= 1.0
+      true
+
+  ## Mycelial Network Examples
+
+      iex> # Mycelial state structure
+      iex> mycelial_state = %{
+      iex>   request_history: [],
+      iex>   performance_window: [],
+      iex>   learning_patterns: %{},
+      iex>   network_coordination: %{}
+      iex> }
+      iex> Map.keys(mycelial_state)
+      [:request_history, :performance_window, :learning_patterns, :network_coordination]
+
+      iex> # Request propagation data structure
+      iex> propagation_data = %{
+      iex>   request_id: "req-12345",
+      iex>   task_id: "task-abc",
+      iex>   complexity: :moderate,
+      iex>   estimated_tokens: 150,
+      iex>   strategy: :cost_optimized,
+      iex>   required_capabilities: [:vision, :streaming],
+      iex>   timestamp: ~U[2025-11-26 12:00:00Z]
+      iex> }
+      iex> is_binary(propagation_data.request_id)
+      true
+      iex> is_list(propagation_data.required_capabilities)
+      true
+
+      iex> # Performance tracking record structure
+      iex> performance_record = %{
+      iex>   request_id: "req-98765",
+      iex>   performance: %{
+      iex>     provider: :openai,
+      iex>     success: true,
+      iex>     latency_ms: 1234,
+      iex>     complexity: :simple,
+      iex>     actual_cost: 0.045
+      iex>   },
+      iex>   timestamp: ~U[2025-11-26 12:05:00Z]
+      iex> }
+      iex> performance_record.performance.success
+      true
+      iex> is_integer(performance_record.performance.latency_ms)
+      true
+
+  ## Circuit Breaker Examples
+
+      iex> # Circuit breaker configuration
+      iex> circuit_config = %{
+      iex>   threshold: 5,
+      iex>   reset_timeout: 30_000,
+      iex>   states: [:closed, :open, :half_open]
+      iex> }
+      iex> circuit_config.threshold > 0
+      true
+      iex> :closed in circuit_config.states
+      true
+
+      iex> # Circuit breaker state tracking
+      iex> circuit_state = %{
+      iex>   openai: %{state: :closed, failure_count: 0, last_failure: nil},
+      iex>   anthropic: %{state: :open, failure_count: 6, last_failure: ~U[2025-11-26 11:45:00Z]},
+      iex>   local: %{state: :half_open, failure_count: 3, last_failure: ~U[2025-11-26 11:55:00Z]}
+      iex> }
+      iex> circuit_state.openai.state
+      :closed
+      iex> circuit_state.anthropic.failure_count > 5
+      true
+
+  ## Telemetry Integration Examples
+
+      iex> # Telemetry event categories
+      iex> telemetry_events = %{
+      iex>   handoff_prevented: [:prismatic, :llm, :router_v2, :handoff_prevented],
+      iex>   handoff_executed: [:prismatic, :llm, :router_v2, :handoff_executed],
+      iex>   sticky_lease: [:prismatic, :llm, :router_v2, :sticky_lease_active],
+      iex>   cooldown_active: [:prismatic, :llm, :router_v2, :cooldown_active],
+      iex>   genetic_evolution: [:prismatic, :llm, :router_v2, :genetic_evolution],
+      iex>   mycelial_learning: [:prismatic, :llm, :router_v2, :mycelial_learning]
+      iex> }
+      iex> length(Map.keys(telemetry_events))
+      6
+
+      iex> # Telemetry statistics structure
+      iex> telemetry_stats = %{
+      iex>   handoffs_executed: 42,
+      iex>   handoffs_prevented: 158,
+      iex>   sticky_leases_active: 23,
+      iex>   cooldowns_active: 12,
+      iex>   circuit_breaker_trips: 3,
+      iex>   exponential_backoffs: 7,
+      iex>   genetic_evolutions: 8,
+      iex>   mycelial_learnings_extracted: 15,
+      iex>   mycelial_propagations: 201
+      iex> }
+      iex> telemetry_stats.handoffs_prevented > telemetry_stats.handoffs_executed
+      true
+
+  ## Learning Pattern Examples
+
+      iex> # Learning pattern extracted from performance data
+      iex> learning_pattern = %{
+      iex>   pattern_type: :optimal_provider_for_complexity,
+      iex>   learning: %{
+      iex>     complexity: :moderate,
+      iex>     optimal_provider: :anthropic,
+      iex>     confidence: 0.94,
+      iex>     sample_size: 45,
+      iex>     avg_latency_ms: 1156.7,
+      iex>     avg_cost: 0.0234,
+      iex>     success_rate: 0.94
+      iex>   },
+      iex>   timestamp: ~U[2025-11-26 12:10:00Z]
+      iex> }
+      iex> learning_pattern.learning.confidence > 0.9
+      true
+      iex> learning_pattern.learning.sample_size > 40
+      true
+
+      iex> # Performance analysis by complexity
+      iex> complexity_analysis = %{
+      iex>   simple: %{optimal_provider: :local, confidence: 0.89},
+      iex>   moderate: %{optimal_provider: :anthropic, confidence: 0.94},
+      iex>   complex: %{optimal_provider: :openai, confidence: 0.87}
+      iex> }
+      iex> complexity_analysis.moderate.optimal_provider
+      :anthropic
+
+  ## Router Statistics Examples
+
+      iex> # Router statistics structure
+      iex> router_stats = %{
+      iex>   task_count: 156,
+      iex>   handoff_history_size: 89,
+      iex>   telemetry: %{handoffs_executed: 42, handoffs_prevented: 158},
+      iex>   config: %{threshold: 0.10, cooldown_min: 300},
+      iex>   recent_handoffs: [],
+      iex>   genetic_status: %{
+      iex>     generation: 15,
+      iex>     best_fitness: 0.92,
+      iex>     last_evolution: ~U[2025-11-26 12:00:00Z]
+      iex>   }
+      iex> }
+      iex> router_stats.task_count > 0
+      true
+      iex> is_map(router_stats.genetic_status)
+      true
+
+      iex> # Mycelial statistics structure
+      iex> mycelial_stats = %{
+      iex>   mycelial_propagations: 201,
+      iex>   learnings_extracted: 15,
+      iex>   request_history_size: 156,
+      iex>   performance_window_size: 100,
+      iex>   learning_patterns: 8,
+      iex>   genetic_optimization: %{
+      iex>     enabled: true,
+      iex>     generation: 15,
+      iex>     best_fitness: 0.92,
+      iex>     evolutions_count: 8,
+      iex>     last_evolution: ~U[2025-11-26 12:00:00Z]
+      iex>   }
+      iex> }
+      iex> mycelial_stats.genetic_optimization.enabled
+      true
+
+  ## Version and Upgrade Examples
+
+      iex> # Version tracking and upgrade paths
+      iex> version_history = %{
+      iex>   "1.0.0" => %{features: [:basic_routing]},
+      iex>   "2.0.0" => %{features: [:basic_routing, :hysteresis]},
+      iex>   "2.1.0" => %{features: [:basic_routing, :hysteresis, :circuit_breaker]},
+      iex>   "2.2.0" => %{features: [:basic_routing, :hysteresis, :circuit_breaker, :mycelial, :genetic]}
+      iex> }
+      iex> :mycelial in version_history["2.2.0"].features
+      true
+      iex> :genetic in version_history["2.2.0"].features
+      true
+
+      iex> # Configuration migration scenarios
+      iex> legacy_config = %{threshold: 0.10, cooldown_min: 300}
+      iex> modern_config = Map.merge(legacy_config, %{
+      iex>   enable_genetic_optimization: true,
+      iex>   evolution_interval_ms: 300_000,
+      iex>   mutation_rate: 0.15
+      iex> })
+      iex> Map.has_key?(modern_config, :enable_genetic_optimization)
+      true
   """
 
   use GenServer

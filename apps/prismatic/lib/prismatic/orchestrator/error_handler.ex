@@ -599,7 +599,7 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
 
   @doc false
   @spec classify_error(term()) ::
-    :timeout | :network | :transient | :resource | :critical | :permanent | :unknown
+          :timeout | :network | :transient | :resource | :critical | :permanent | :unknown
   defp classify_error(error) do
     case error do
       {:error, :timeout} -> :timeout

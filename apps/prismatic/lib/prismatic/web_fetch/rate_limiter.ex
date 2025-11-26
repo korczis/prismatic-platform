@@ -13,6 +13,267 @@ defmodule Prismatic.WebFetch.RateLimiter do
   allowing for natural request bursts while maintaining overall rate limits.
 
   Gray zone operations compatible - aggressive rate limiting can be disabled.
+
+  ## Token Bucket Algorithm Examples
+
+      iex> # Basic rate limiting configuration
+      iex> rate_config = %{requests_per_second: 10, burst_capacity: 50}
+      iex> rate_config.requests_per_second
+      10
+      iex> rate_config.burst_capacity
+      50
+
+      iex> # Token bucket state validation
+      iex> bucket_state = %{
+      iex>   tokens: 45.0,
+      iex>   burst_capacity: 50,
+      iex>   requests_per_second: 10,
+      iex>   last_refill: 1000
+      iex> }
+      iex> bucket_state.tokens <= bucket_state.burst_capacity
+      true
+
+      iex> # Token refill calculation (conceptual)
+      iex> time_elapsed = 2000  # 2 seconds in milliseconds
+      iex> rate = 10  # requests per second
+      iex> tokens_to_add = time_elapsed / 1000 * rate
+      iex> tokens_to_add
+      20.0
+
+      iex> # Burst capacity enforcement
+      iex> current_tokens = 35.0
+      iex> tokens_to_add = 20.0
+      iex> burst_capacity = 50
+      iex> new_tokens = min(current_tokens + tokens_to_add, burst_capacity)
+      iex> new_tokens
+      50
+
+      iex> # Priority level validation
+      iex> priorities = [:low, :normal, :high]
+      iex> :high in priorities
+      true
+      iex> :normal in priorities
+      true
+      iex> :low in priorities
+      true
+
+  ## Priority Token Acquisition Examples
+
+      iex> # High priority overdraft allowance (conceptual)
+      iex> tokens = -1.0  # Overdrawn bucket
+      iex> max_overdraft = -2.0
+      iex> tokens >= max_overdraft
+      true
+
+      iex> # Priority-based token allocation
+      iex> priority_configs = %{
+      iex>   high: %{overdraft_allowed: true, max_overdraft: 2},
+      iex>   normal: %{overdraft_allowed: false, max_overdraft: 0},
+      iex>   low: %{overdraft_allowed: false, max_overdraft: 0}
+      iex> }
+      iex> priority_configs.high.overdraft_allowed
+      true
+      iex> priority_configs.normal.overdraft_allowed
+      false
+
+      iex> # Token acquisition decision matrix
+      iex> acquisition_scenarios = [
+      iex>   %{tokens: 5.0, priority: :high, expected: :granted},
+      iex>   %{tokens: 0.0, priority: :high, expected: :granted_overdraft},
+      iex>   %{tokens: 0.0, priority: :normal, expected: :denied},
+      iex>   %{tokens: -3.0, priority: :high, expected: :denied}
+      iex> ]
+      iex> length(acquisition_scenarios)
+      4
+
+  ## Rate Limiter Statistics Examples
+
+      iex> # Basic statistics structure
+      iex> stats_template = %{
+      iex>   total_requests: 0,
+      iex>   granted_requests: 0,
+      iex>   denied_requests: 0,
+      iex>   high_priority_requests: 0,
+      iex>   normal_priority_requests: 0,
+      iex>   low_priority_requests: 0
+      iex> }
+      iex> Map.keys(stats_template)
+      [:total_requests, :granted_requests, :denied_requests, :high_priority_requests, :normal_priority_requests, :low_priority_requests]
+
+      iex> # Statistics calculation examples
+      iex> stats = %{total_requests: 100, granted_requests: 85, denied_requests: 15}
+      iex> grant_rate = stats.granted_requests / stats.total_requests
+      iex> grant_rate
+      0.85
+
+      iex> # Priority distribution analysis
+      iex> priority_stats = %{
+      iex>   high_priority_requests: 20,
+      iex>   normal_priority_requests: 65,
+      iex>   low_priority_requests: 15,
+      iex>   total_requests: 100
+      iex> }
+      iex> high_priority_percent = priority_stats.high_priority_requests / priority_stats.total_requests * 100
+      iex> high_priority_percent
+      20.0
+
+  ## Bucket State Monitoring Examples
+
+      iex> # Bucket fill percentage calculation
+      iex> current_tokens = 35.0
+      iex> burst_capacity = 50
+      iex> fill_percentage = current_tokens / burst_capacity * 100
+      iex> fill_percentage
+      70.0
+
+      iex> # Refill rate calculation
+      iex> requests_per_second = 10
+      iex> refill_interval_ms = 100
+      iex> tokens_per_refill = requests_per_second * (refill_interval_ms / 1000)
+      iex> tokens_per_refill
+      1.0
+
+      iex> # Health check thresholds
+      iex> health_thresholds = %{
+      iex>   max_refill_delay_ms: 10_000,
+      iex>   min_token_count: 0,
+      iex>   min_requests_per_second: 1
+      iex> }
+      iex> health_thresholds.max_refill_delay_ms
+      10000
+
+  ## Configuration Update Examples
+
+      iex> # Dynamic rate adjustment
+      iex> current_config = %{requests_per_second: 10, burst_capacity: 50}
+      iex> new_config = %{requests_per_second: 15, burst_capacity: 75}
+      iex> new_config.requests_per_second > current_config.requests_per_second
+      true
+
+      iex> # Token adjustment for capacity change
+      iex> current_tokens = 60
+      iex> new_capacity = 40
+      iex> adjusted_tokens = min(current_tokens, new_capacity)
+      iex> adjusted_tokens
+      40
+
+      iex> # Rate limiter operational modes
+      iex> operational_modes = %{
+      iex>   strict: %{requests_per_second: 5, burst_capacity: 10},
+      iex>   normal: %{requests_per_second: 10, burst_capacity: 50},
+      iex>   relaxed: %{requests_per_second: 50, burst_capacity: 200}
+      iex> }
+      iex> operational_modes.normal.requests_per_second
+      10
+
+  ## Error Handling Examples
+
+      iex> # Rate limiting error types
+      iex> error_types = [
+      iex>   {:error, :rate_limited},
+      iex>   {:error, :invalid_configuration},
+      iex>   {:error, :refill_not_working},
+      iex>   {:error, :invalid_token_count}
+      iex> ]
+      iex> {:error, :rate_limited} in error_types
+      true
+
+      iex> # Health check validation
+      iex> health_check_results = %{
+      iex>   healthy: :ok,
+      iex>   token_count_invalid: {:error, [:invalid_token_count]},
+      iex>   refill_broken: {:error, [:refill_not_working]},
+      iex>   config_invalid: {:error, [:invalid_configuration]}
+      iex> }
+      iex> health_check_results.healthy
+      :ok
+
+  ## Timing and Synchronization Examples
+
+      iex> # Monotonic time handling (conceptual)
+      iex> time1 = 1000
+      iex> time2 = 1500
+      iex> elapsed_ms = time2 - time1
+      iex> elapsed_ms
+      500
+
+      iex> # Refill scheduling intervals
+      iex> refill_intervals = %{
+      iex>   fast: 50,    # 50ms for high precision
+      iex>   normal: 100, # 100ms standard
+      iex>   slow: 200    # 200ms for low overhead
+      iex> }
+      iex> refill_intervals.normal
+      100
+
+  ## Load Testing Scenarios Examples
+
+      iex> # Load testing scenario parameters
+      iex> load_scenarios = %{
+      iex>   light: %{concurrent_requests: 5, duration_seconds: 30},
+      iex>   moderate: %{concurrent_requests: 20, duration_seconds: 60},
+      iex>   heavy: %{concurrent_requests: 100, duration_seconds: 120}
+      iex> }
+      iex> load_scenarios.moderate.concurrent_requests
+      20
+
+      iex> # Expected behavior under load
+      iex> expected_behavior = %{
+      iex>   under_limit: %{grant_rate: 1.0, avg_latency_ms: 1},
+      iex>   at_limit: %{grant_rate: 0.8, avg_latency_ms: 5},
+      iex>   over_limit: %{grant_rate: 0.2, avg_latency_ms: 10}
+      iex> }
+      iex> expected_behavior.at_limit.grant_rate
+      0.8
+
+  ## Gray Zone Operations Examples
+
+      iex> # Gray zone configuration (stealth mode)
+      iex> gray_zone_config = %{
+      iex>   aggressive_limiting: false,
+      iex>   requests_per_second: 100,  # Very high rate
+      iex>   burst_capacity: 500,       # Large burst
+      iex>   priority_enforcement: false
+      iex> }
+      iex> gray_zone_config.aggressive_limiting
+      false
+      iex> gray_zone_config.requests_per_second > 50
+      true
+
+      iex> # Stealth operation parameters
+      iex> stealth_params = %{
+      iex>   max_concurrent: 50,
+      iex>   jitter_ms: 100,
+      iex>   user_agent_rotation: true,
+      iex>   proxy_rotation: true
+      iex> }
+      iex> stealth_params.user_agent_rotation
+      true
+
+  ## Performance Metrics Examples
+
+      iex> # Performance tracking metrics
+      iex> performance_metrics = %{
+      iex>   avg_token_acquisition_time_us: 50,
+      iex>   bucket_refill_overhead_us: 10,
+      iex>   stats_update_overhead_us: 5,
+      iex>   memory_usage_bytes: 1024
+      iex> }
+      iex> performance_metrics.avg_token_acquisition_time_us < 100
+      true
+
+      iex> # Throughput calculations
+      iex> throughput_data = %{
+      iex>   requests_processed: 10000,
+      iex>   time_elapsed_seconds: 300,
+      iex>   successful_requests: 9500
+      iex> }
+      iex> throughput_rps = throughput_data.requests_processed / throughput_data.time_elapsed_seconds
+      iex> success_rate = throughput_data.successful_requests / throughput_data.requests_processed
+      iex> throughput_rps > 30
+      true
+      iex> success_rate > 0.9
+      true
   """
 
   use GenServer

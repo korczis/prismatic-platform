@@ -749,7 +749,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
         confidence: confidence,
         description: generate_pattern_description(type, analysis_result),
         evidence: analysis_result,
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     else
       nil
@@ -762,7 +762,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
       feature: feature,
       severity: min(max(severity, 0.0), 1.0),
       details: details,
-      detected_at: DateTime.utc_now()
+      detected_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

@@ -573,7 +573,11 @@ defmodule Prismatic.Orchestrator.EventWriter do
             end
 
             event_count = length(events)
-            Logger.info("Wrote #{event_count} events for session #{session_id} (seq=#{current_count + 1}..#{final_seq})")
+
+            Logger.info(
+              "Wrote #{event_count} events for session #{session_id} (seq=#{current_count + 1}..#{final_seq})"
+            )
+
             {:reply, {:ok, event_count}, final_state}
 
           {:error, reason} = error ->
@@ -601,7 +605,10 @@ defmodule Prismatic.Orchestrator.EventWriter do
             {:reply, {:ok, stats}, state}
 
           {:error, reason} = error ->
-            Logger.error("Failed to validate event log for session #{session_id}: #{inspect(reason)}")
+            Logger.error(
+              "Failed to validate event log for session #{session_id}: #{inspect(reason)}"
+            )
+
             {:reply, error, state}
         end
 
@@ -807,7 +814,8 @@ defmodule Prismatic.Orchestrator.EventWriter do
   end
 
   @doc false
-  @spec validate_sequence_continuity([non_neg_integer()]) :: :ok | {:error, [{integer(), integer()}]}
+  @spec validate_sequence_continuity([non_neg_integer()]) ::
+          :ok | {:error, [{integer(), integer()}]}
   defp validate_sequence_continuity([]), do: :ok
 
   defp validate_sequence_continuity(sequences) do
