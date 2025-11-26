@@ -648,7 +648,7 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
         product: product,
         quarter: quarter,
         year: 2024,
-        sales: :rand.uniform(100000) + 10000.0,
+        sales: :rand.uniform(100_000) + 10_000.0,
         units: Enum.random(100..1000),
         profit_margin: :rand.uniform(0.4) + 0.1,  # 10-50%
         market_share: :rand.uniform(0.3) + 0.05   # 5-35%
@@ -742,9 +742,9 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
 
   defp calculate_revenue_rankings(_adapter) do
     [
-      %{product: "Product A", revenue: 450000.0, rank: 1},
-      %{product: "Product B", revenue: 320000.0, rank: 2},
-      %{product: "Product C", revenue: 280000.0, rank: 3}
+      %{product: "Product A", revenue: 450_000.0, rank: 1},
+      %{product: "Product B", revenue: 320_000.0, rank: 2},
+      %{product: "Product C", revenue: 280_000.0, rank: 3}
     ]
   end
 
@@ -781,8 +781,8 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
 
   defp drill_down_by_region(_adapter) do
     [
-      %{region: "North", total_sales: 125000.0, breakdown: %{"Product A" => 60000.0, "Product B" => 65000.0}},
-      %{region: "South", total_sales: 98000.0, breakdown: %{"Product A" => 45000.0, "Product C" => 53000.0}}
+      %{region: "North", total_sales: 125_000.0, breakdown: %{"Product A" => 60_000.0, "Product B" => 65_000.0}},
+      %{region: "South", total_sales: 98_000.0, breakdown: %{"Product A" => 45_000.0, "Product C" => 53_000.0}}
     ]
   end
 
@@ -796,8 +796,8 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
 
   defp slice_by_product(_adapter, product) do
     [
-      %{quarter: "Q1", product: product, sales: 125000.0},
-      %{quarter: "Q2", product: product, sales: 140000.0}
+      %{quarter: "Q1", product: product, sales: 125_000.0},
+      %{quarter: "Q2", product: product, sales: 140_000.0}
     ]
   end
 

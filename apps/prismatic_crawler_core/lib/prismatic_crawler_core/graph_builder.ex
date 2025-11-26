@@ -65,7 +65,7 @@ defmodule PrismaticCrawlerCore.GraphBuilder do
       ...>   %{type: :text, content: "John Doe works at Acme Corp", url: "http://example.com"},
       ...>   %{type: :html, content: "<p>Contact: john@acme.com</p>", url: "http://example.com/contact"}
       ...> ]
-      iex> {:ok, graph} = GraphBuilder.build_osint_graph(artifacts, confidence_threshold: 0.7)
+      iex> {:ok, graph} = PrismaticCrawlerCore.GraphBuilder.build_osint_graph(artifacts, confidence_threshold: 0.7)
       iex> is_map(graph)
       true
       iex> Map.has_key?(graph, :entities)
@@ -134,14 +134,16 @@ defmodule PrismaticCrawlerCore.GraphBuilder do
   - List of extracted entities
 
   ## Example
-      iex> GraphBuilder.extract_entities(%{
+      iex> entities = PrismaticCrawlerCore.GraphBuilder.extract_entities(%{
       ...>   url: "https://example.com/person/john-doe",
       ...>   content: "John Doe works at Acme Corp..."
       ...> })
-      [
-        %{type: :person, attributes: %{name: "John Doe"}},
-        %{type: :company, attributes: %{name: "Acme Corp"}}
-      ]
+      iex> length(entities)
+      2
+      iex> Enum.any?(entities, &(&1.type == :person and &1.attributes.name == "John Doe"))
+      true
+      iex> Enum.any?(entities, &(&1.type == :company and &1.attributes.name == "Acme Corp"))
+      true
   """
   @spec extract_entities(map()) :: [entity()]
   def extract_entities(artifact) when is_map(artifact) do
@@ -172,10 +174,16 @@ defmodule PrismaticCrawlerCore.GraphBuilder do
   - List of extracted relationships
 
   ## Example
-      iex> GraphBuilder.extract_relationships(%{
+      iex> result = PrismaticCrawlerCore.GraphBuilder.extract_relationships(%{
       ...>   content: "John Doe, CEO of Acme Corp..."
       ...> })
-      [%{from_id: "person_john_doe", to_id: "company_acme_corp", type: :works_at}]
+      iex> [relationship] = result
+      iex> relationship.from_id
+      "person_john_doe"
+      iex> relationship.to_id
+      "company_acme_corp"
+      iex> relationship.type
+      :works_at
   """
   @spec extract_relationships(map()) :: [relationship()]
   def extract_relationships(artifact) when is_map(artifact) do

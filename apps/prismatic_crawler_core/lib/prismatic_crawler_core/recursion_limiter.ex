@@ -33,8 +33,11 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
   - Initial limiter state
 
   ## Example
-      iex> RecursionLimiter.init(max_depth: 3, max_urls: 100)
-      %{visited_urls: #MapSet<[]>, max_depth: 3, max_urls: 100, ...}
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.init(max_depth: 3, max_urls: 100)
+      iex> state.max_depth
+      3
+      iex> state.max_urls
+      100
   """
   @spec init(keyword()) :: limiter_state()
   def init(opts \\ []) do
@@ -68,11 +71,11 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
   - `{:error, reason, state}` if URL should be skipped
 
   ## Example
-      iex> state = RecursionLimiter.init(max_depth: 2)
-      iex> {:ok, _updated_state} = RecursionLimiter.check_cycle(state, "https://example.com", 0)
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.init(max_depth: 2)
+      iex> {:ok, _updated_state} = PrismaticCrawlerCore.RecursionLimiter.check_cycle(state, "https://example.com", 0)
 
-      iex> state = RecursionLimiter.init(max_depth: 2)
-      iex> {:error, :depth_limit_exceeded, _state} = RecursionLimiter.check_cycle(state, "https://example.com", 5)
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.init(max_depth: 2)
+      iex> {:error, :depth_limit_exceeded, _state} = PrismaticCrawlerCore.RecursionLimiter.check_cycle(state, "https://example.com", 5)
   """
   @spec check_cycle(limiter_state(), url(), non_neg_integer()) ::
           {:ok, limiter_state()} | {:error, atom(), limiter_state()}
@@ -112,8 +115,8 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
   - Updated limiter state
 
   ## Example
-      iex> state = RecursionLimiter.init()
-      iex> state = RecursionLimiter.track_visited_url(state, "https://example.com", 0)
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.init()
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.track_visited_url(state, "https://example.com", 0)
       iex> MapSet.member?(state.visited_urls, "https://example.com")
       true
   """
@@ -140,12 +143,12 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
   - `{:error, :depth_limit_exceeded}` if depth exceeds maximum
 
   ## Example
-      iex> state = RecursionLimiter.init(max_depth: 3)
-      iex> RecursionLimiter.enforce_depth_limit(state, 2)
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.init(max_depth: 3)
+      iex> PrismaticCrawlerCore.RecursionLimiter.enforce_depth_limit(state, 2)
       :ok
 
-      iex> state = RecursionLimiter.init(max_depth: 3)
-      iex> RecursionLimiter.enforce_depth_limit(state, 5)
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.init(max_depth: 3)
+      iex> PrismaticCrawlerCore.RecursionLimiter.enforce_depth_limit(state, 5)
       {:error, :depth_limit_exceeded}
   """
   @spec enforce_depth_limit(limiter_state(), non_neg_integer()) ::
@@ -172,13 +175,13 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
   - `false` if URL is new
 
   ## Example
-      iex> state = RecursionLimiter.init()
-      iex> state = RecursionLimiter.track_visited_url(state, "https://example.com", 0)
-      iex> RecursionLimiter.visited?(state, "https://example.com")
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.init()
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.track_visited_url(state, "https://example.com", 0)
+      iex> PrismaticCrawlerCore.RecursionLimiter.visited?(state, "https://example.com")
       true
 
-      iex> state = RecursionLimiter.init()
-      iex> RecursionLimiter.visited?(state, "https://other.com")
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.init()
+      iex> PrismaticCrawlerCore.RecursionLimiter.visited?(state, "https://other.com")
       false
   """
   @spec visited?(limiter_state(), url()) :: boolean()
@@ -200,9 +203,9 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
   - `:error` if URL is unknown
 
   ## Example
-      iex> state = RecursionLimiter.init()
-      iex> state = RecursionLimiter.track_visited_url(state, "https://example.com", 2)
-      iex> RecursionLimiter.get_url_depth(state, "https://example.com")
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.init()
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.track_visited_url(state, "https://example.com", 2)
+      iex> PrismaticCrawlerCore.RecursionLimiter.get_url_depth(state, "https://example.com")
       {:ok, 2}
   """
   @spec get_url_depth(limiter_state(), url()) :: {:ok, non_neg_integer()} | :error
@@ -230,9 +233,9 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
     - `:utilization` - Percentage of URL limit used
 
   ## Example
-      iex> state = RecursionLimiter.init(max_urls: 100)
-      iex> state = RecursionLimiter.track_visited_url(state, "https://example.com", 0)
-      iex> stats = RecursionLimiter.get_stats(state)
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.init(max_urls: 100)
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.track_visited_url(state, "https://example.com", 0)
+      iex> stats = PrismaticCrawlerCore.RecursionLimiter.get_stats(state)
       iex> stats.visited_count
       1
   """
@@ -262,9 +265,9 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
   - Fresh limiter state with same limits
 
   ## Example
-      iex> state = RecursionLimiter.init(max_depth: 3)
-      iex> state = RecursionLimiter.track_visited_url(state, "https://example.com", 0)
-      iex> state = RecursionLimiter.reset(state)
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.init(max_depth: 3)
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.track_visited_url(state, "https://example.com", 0)
+      iex> state = PrismaticCrawlerCore.RecursionLimiter.reset(state)
       iex> MapSet.size(state.visited_urls)
       0
   """
@@ -294,10 +297,10 @@ defmodule PrismaticCrawlerCore.RecursionLimiter do
   - Normalized URL string
 
   ## Example
-      iex> RecursionLimiter.normalize_url("https://Example.com/path/")
+      iex> PrismaticCrawlerCore.RecursionLimiter.normalize_url("https://Example.com/path/")
       "https://example.com/path"
 
-      iex> RecursionLimiter.normalize_url("https://example.com?b=2&a=1")
+      iex> PrismaticCrawlerCore.RecursionLimiter.normalize_url("https://example.com?b=2&a=1")
       "https://example.com?a=1&b=2"
   """
   @spec normalize_url(url()) :: url()

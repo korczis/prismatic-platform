@@ -41,12 +41,13 @@ defmodule PrismaticCrawlerCore.CrawlStrategy do
   - `{:error, reason}` if crawl fails
 
   ## Example
-      iex> CrawlStrategy.breadth_first_crawl(
+      iex> {:ok, result} = PrismaticCrawlerCore.CrawlStrategy.breadth_first_crawl(
       ...>   ["https://example.com"],
       ...>   depth_limit: 2,
       ...>   extract_links: &MyExtractor.extract/1
       ...> )
-      {:ok, %{visited: #MapSet<[...]>, artifacts: [...]}}
+      iex> is_map(result) and Map.has_key?(result, :visited) and Map.has_key?(result, :artifacts)
+      true
   """
   @spec breadth_first_crawl([url()], keyword()) :: {:ok, crawl_state()} | {:error, term()}
   def breadth_first_crawl(start_urls, opts \\ []) when is_list(start_urls) do
@@ -87,12 +88,13 @@ defmodule PrismaticCrawlerCore.CrawlStrategy do
   - `{:error, reason}` if crawl fails
 
   ## Example
-      iex> CrawlStrategy.depth_first_crawl(
+      iex> {:ok, result} = PrismaticCrawlerCore.CrawlStrategy.depth_first_crawl(
       ...>   ["https://example.com/person/123"],
       ...>   depth_limit: 5,
       ...>   extract_links: &MyExtractor.extract/1
       ...> )
-      {:ok, %{visited: #MapSet<[...]>, artifacts: [...]}}
+      iex> is_map(result) and Map.has_key?(result, :visited) and Map.has_key?(result, :artifacts)
+      true
   """
   @spec depth_first_crawl([url()], keyword()) :: {:ok, crawl_state()} | {:error, term()}
   def depth_first_crawl(start_urls, opts \\ []) when is_list(start_urls) do
@@ -138,12 +140,13 @@ defmodule PrismaticCrawlerCore.CrawlStrategy do
   - `{:error, reason}` if crawl fails
 
   ## Example
-      iex> CrawlStrategy.adaptive_crawl(
+      iex> {:ok, result} = PrismaticCrawlerCore.CrawlStrategy.adaptive_crawl(
       ...>   ["https://linkedin.com/in/person"],
       ...>   investigation_type: :person_network,
       ...>   depth_limit: 3
       ...> )
-      {:ok, %{visited: #MapSet<[...]>, artifacts: [...], strategy_used: :breadth_first}}
+      iex> is_map(result) and Map.has_key?(result, :visited) and Map.has_key?(result, :artifacts)
+      true
   """
   @spec adaptive_crawl([url()], keyword()) :: {:ok, crawl_state()} | {:error, term()}
   def adaptive_crawl(start_urls, opts \\ []) when is_list(start_urls) do

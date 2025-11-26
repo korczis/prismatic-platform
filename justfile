@@ -1,6 +1,18 @@
-# Justfile - Prismatic Platform Professional Development Infrastructure
-# ARCHER SUPREME Edition - Comprehensive Task Orchestration
-# Last Updated: 2025-11-24
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# PRISMATIC PLATFORM - MYCELIAL TOOLCHAIN
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#
+# ARCHER SUPREME Edition - Comprehensive Task Orchestration with Mycelial Network
+#
+# Philosophy: All tools know about each other and coordinate seamlessly.
+# The mycelial network connects Mix tasks, Git hooks, Scripts, and AIAD.
+#
+# Usage: just <recipe>
+# Discovery: just discover | just status | just --list
+#
+# Version: 2.0.0
+# Last Updated: 2025-11-26
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 set shell := ["bash", "-ceu"]
 set dotenv-load
@@ -24,11 +36,352 @@ CYAN := "\\033[0;36m"
 NC := "\\033[0m" # No Color
 
 # ============================================================================
+# 🍄 MYCELIAL NETWORK - Cross-Tool Discovery & Coordination
+# ============================================================================
+
+# Show complete toolchain status (mycelial network overview)
+[group('mycelium')]
+status:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    echo -e "{{PURPLE}}🍄 PRISMATIC MYCELIAL TOOLCHAIN STATUS{{NC}}"
+    echo -e "{{CYAN}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    echo ""
+    echo -e "{{BLUE}}📦 Tool Inventory:{{NC}}"
+    echo "   Mix Tasks:     $(mix help 2>/dev/null | grep -c 'mix ' || echo '0') available"
+    echo "   Just Recipes:  $(just --summary 2>/dev/null | tr ' ' '\n' | wc -l | tr -d ' ') available"
+    echo "   Shell Scripts: $(find scripts -name '*.sh' 2>/dev/null | wc -l | tr -d ' ') available"
+    echo "   Git Hooks:     $(ls -1 .githooks 2>/dev/null | wc -l | tr -d ' ') configured"
+    echo "   AIAD Agents:   $(find .aiad/agents -name '*.agent.md' 2>/dev/null | wc -l | tr -d ' ') defined"
+    echo ""
+    echo -e "{{BLUE}}🏥 System Health:{{NC}}"
+    echo "   Elixir:   $(elixir --version 2>/dev/null | head -1 || echo 'NOT INSTALLED')"
+    echo "   Erlang:   $(erl -eval 'erlang:display(erlang:system_info(otp_release)), halt().' -noshell 2>/dev/null || echo 'NOT INSTALLED')"
+    echo "   Just:     $(just --version 2>/dev/null || echo 'NOT INSTALLED')"
+    echo ""
+    echo -e "{{BLUE}}🔗 Mycelial Connections:{{NC}}"
+    echo "   Justfile ←→ Mix Tasks ←→ Git Hooks ←→ Scripts ←→ AIAD"
+    echo ""
+    echo -e "{{BLUE}}⚡ Quick Commands:{{NC}}"
+    echo "   just discover    Show all available tools"
+    echo "   just dev         Start development server"
+    echo "   just check       Run quality checks"
+    echo "   just archer      ARCHER SUPREME enforcement"
+    echo ""
+
+# Discover all available tools across the ecosystem
+[group('mycelium')]
+discover:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    echo -e "{{PURPLE}}🔍 TOOL DISCOVERY - Complete Ecosystem Inventory{{NC}}"
+    echo -e "{{CYAN}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    echo ""
+    echo -e "{{BLUE}}📦 MIX TASKS (Custom Platform Tasks):{{NC}}"
+    mix help 2>/dev/null | grep -E '^mix (quality|bench|prismatic|blackboard|aiad|mcp|kernel|upgrade|production|feature|osint|docs|agents|storage|hygiene|systematic|orchestration|archer)' | head -30 || echo "  (Run 'mix help' for full list)"
+    echo ""
+    echo -e "{{BLUE}}🔧 JUST RECIPES (by category):{{NC}}"
+    echo "  mycelium:    status, discover, network"
+    echo "  hooks:       hooks-install, hooks-check, hooks-run"
+    echo "  dev:         setup, serve, serve-iex, compile, clean"
+    echo "  quality:     quality, lint, format, check"
+    echo "  test:        test, coverage"
+    echo "  deploy:      deploy, rollback"
+    echo "  archer:      archer, archer-scan, archer-eliminate"
+    echo "  aiad:        aiad-index, aiad-sync, aiad-status"
+    echo "  debt:        debt-status, debt-scan"
+    echo ""
+    echo -e "{{BLUE}}📜 SCRIPTS (by category):{{NC}}"
+    echo "  dev/:        $(ls scripts/dev/*.sh 2>/dev/null | wc -l | tr -d ' ') scripts"
+    echo "  deploy/:     $(find scripts/deploy -name '*.sh' 2>/dev/null | wc -l | tr -d ' ') scripts"
+    echo "  ci/:         $(ls scripts/ci/*.sh 2>/dev/null | wc -l | tr -d ' ') scripts"
+    echo "  quality:     $(ls scripts/*quality*.sh scripts/*hygiene*.sh 2>/dev/null | wc -l | tr -d ' ') scripts"
+    echo ""
+    echo -e "{{BLUE}}🎣 GIT HOOKS:{{NC}}"
+    ls -1 .githooks/ 2>/dev/null | sed 's/^/  /' || echo "  (No hooks found)"
+    echo ""
+
+# Show mycelial network connections
+[group('mycelium')]
+network:
+    #!/usr/bin/env bash
+    echo -e "{{PURPLE}}🍄 MYCELIAL NETWORK TOPOLOGY{{NC}}"
+    echo ""
+    echo "                    ┌─────────────┐"
+    echo "                    │  Justfile   │  ← Central Hub"
+    echo "                    └──────┬──────┘"
+    echo "          ┌────────────────┼────────────────┐"
+    echo "          │                │                │"
+    echo "    ┌─────┴─────┐   ┌──────┴──────┐   ┌─────┴─────┐"
+    echo "    │ Mix Tasks │   │  Git Hooks  │   │  Scripts  │"
+    echo "    │  (~100+)  │   │    (7)      │   │  (~100+)  │"
+    echo "    └─────┬─────┘   └──────┬──────┘   └─────┬─────┘"
+    echo "          │                │                │"
+    echo "          └────────────────┼────────────────┘"
+    echo "                    ┌──────┴──────┐"
+    echo "                    │    AIAD     │"
+    echo "                    │  (191 agt)  │"
+    echo "                    └─────────────┘"
+    echo ""
+    echo -e "{{CYAN}}Connections:{{NC}}"
+    echo "  • Justfile orchestrates all tools"
+    echo "  • Mix tasks provide Elixir functionality"
+    echo "  • Git hooks enforce quality gates"
+    echo "  • Scripts handle complex automation"
+    echo "  • AIAD provides AI agent behaviors"
+    echo ""
+
+# ============================================================================
+# 🎣 GIT HOOKS - Installation & Management
+# ============================================================================
+
+# Install git hooks (symlink from .githooks/)
+[group('hooks')]
+hooks-install:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🎣 Installing git hooks...{{NC}}"
+    mkdir -p .git/hooks
+    for hook in .githooks/*; do
+        name=$(basename "$hook")
+        # Skip non-hook files (README, etc.)
+        if [ -f "$hook" ] && [[ ! "$name" =~ \.(md|txt)$ ]]; then
+            ln -sf "../../.githooks/$name" ".git/hooks/$name"
+            chmod +x ".git/hooks/$name"
+            echo "  ✅ Installed: $name"
+        fi
+    done
+    echo -e "{{GREEN}}✅ Git hooks installed!{{NC}}"
+
+# Check git hooks status
+[group('hooks')]
+hooks-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔍 Git Hooks Status{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━"
+    for hook in .githooks/*; do
+        name=$(basename "$hook")
+        # Skip non-hook files (README, etc.)
+        [[ "$name" =~ \.(md|txt)$ ]] && continue
+        if [ -L ".git/hooks/$name" ]; then
+            echo "  ✅ $name (installed)"
+        else
+            echo "  ❌ $name (not installed)"
+        fi
+    done
+
+# Uninstall git hooks
+[group('hooks')]
+hooks-uninstall:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{YELLOW}}🗑️ Removing git hooks...{{NC}}"
+    for hook in .githooks/*; do
+        name=$(basename "$hook")
+        # Skip non-hook files (README, etc.)
+        [[ "$name" =~ \.(md|txt)$ ]] && continue
+        rm -f ".git/hooks/$name"
+        echo "  ✅ Removed: $name"
+    done
+    echo -e "{{GREEN}}✅ Git hooks uninstalled!{{NC}}"
+
+# Run pre-commit hook manually
+[group('hooks')]
+hooks-run hook="pre-commit":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🏹 Running {{hook}} hook...{{NC}}"
+    if [ -f ".githooks/{{hook}}" ]; then
+        ./.githooks/{{hook}}
+    else
+        echo -e "{{RED}}❌ Hook not found: {{hook}}{{NC}}"
+        exit 1
+    fi
+
+# ============================================================================
+# 🏹 ARCHER SUPREME - Elite Quality Operations
+# ============================================================================
+
+# Full ARCHER SUPREME quality check (pre-commit level)
+[group('archer')]
+archer:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{RED}}🏹 ARCHER SUPREME - Full Quality Enforcement{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    just hooks-run pre-commit
+
+# Scan for ARCHER targets (quality issues)
+[group('archer')]
+archer-scan:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔍 Scanning for quality targets...{{NC}}"
+    mix archer.scan 2>/dev/null || echo "  (mix archer.scan not available)"
+
+# Validate ARCHER compliance
+[group('archer')]
+archer-validate:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}✅ Validating ARCHER compliance...{{NC}}"
+    mix archer.validate 2>/dev/null || echo "  (mix archer.validate not available)"
+
+# Eliminate quality debt (ARCHER mode)
+[group('archer')]
+archer-eliminate:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{YELLOW}}⚔️ Eliminating quality debt...{{NC}}"
+    mix archer.eliminate 2>/dev/null || echo "  (mix archer.eliminate not available)"
+
+# Categorize warnings for strategic planning
+[group('archer')]
+archer-categorize:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📊 Categorizing warnings...{{NC}}"
+    mix archer.categorize 2>/dev/null || echo "  (mix archer.categorize not available)"
+
+# ============================================================================
+# 🤖 AIAD - AI-Assisted Development
+# ============================================================================
+
+# Index AIAD entities
+[group('aiad')]
+aiad-index:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📇 Indexing AIAD entities...{{NC}}"
+    if [ -f ".aiad/bin/aiad" ]; then
+        ./.aiad/bin/aiad index
+    else
+        echo "  (AIAD indexer not available)"
+    fi
+
+# Show AIAD status
+[group('aiad')]
+aiad-status:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📊 AIAD Status{{NC}}"
+    mix aiad.status 2>/dev/null || echo "  (mix aiad.status not available)"
+
+# Sync AIAD with Claude
+[group('aiad')]
+aiad-sync:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔄 Syncing AIAD...{{NC}}"
+    mix aiad.sync 2>/dev/null || echo "  (mix aiad.sync not available)"
+
+# Watch for AIAD changes
+[group('aiad')]
+aiad-watch:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}👁️ Watching AIAD changes...{{NC}}"
+    mix aiad.watch 2>/dev/null || echo "  (mix aiad.watch not available)"
+
+# ============================================================================
+# 📊 QUALITY DEBT - Tracking & Elimination
+# ============================================================================
+
+# Show quality debt status (QDP)
+[group('debt')]
+debt-status:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}📊 Quality Debt Status{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━"
+    WARNINGS=$(mix compile --force 2>&1 | grep -c 'warning:' || echo '0')
+    TODOS=$(grep -r '# TODO' lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+    FIXMES=$(grep -r '# FIXME' lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+    SLEEPS=$(grep -rn 'Process\.sleep\|:timer\.sleep' lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
+    echo "  Warnings:      $WARNINGS"
+    echo "  TODOs:         $TODOS"
+    echo "  FIXMEs:        $FIXMES"
+    echo "  Process.sleep: $SLEEPS"
+    echo ""
+    echo -e "{{YELLOW}}Quality Debt Points (QDP):{{NC}}"
+    QDP=$((WARNINGS + TODOS * 2 + FIXMES * 2 + SLEEPS * 2))
+    echo "  Total QDP: $QDP"
+
+# Scan for quality debt items
+[group('debt')]
+debt-scan:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔍 Scanning for quality debt...{{NC}}"
+    mix quality.reconnaissance 2>/dev/null || echo "  (mix quality.reconnaissance not available)"
+
+# ============================================================================
+# 📜 SCRIPTS - Direct Script Execution
+# ============================================================================
+
+# Run any script from scripts/ directory
+[group('scripts')]
+run script:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -f "scripts/{{script}}" ]; then
+        ./scripts/{{script}}
+    elif [ -f "scripts/{{script}}.sh" ]; then
+        ./scripts/{{script}}.sh
+    else
+        echo -e "{{RED}}❌ Script not found: scripts/{{script}}{{NC}}"
+        echo "Available scripts:"
+        find scripts -name "*.sh" -type f | head -20
+        exit 1
+    fi
+
+# List available scripts
+[group('scripts')]
+scripts-list:
+    #!/usr/bin/env bash
+    echo -e "{{CYAN}}📜 Available Scripts{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━"
+    find scripts -name "*.sh" -type f | sort | sed 's|scripts/||'
+
+# ============================================================================
 # 🏠 Core Development Lifecycle
 # ============================================================================
 
-# Default recipe - complete environment setup
-default: setup
+# Default recipe - show status (changed from setup for safety)
+default: status
+
+# ============================================================================
+# ⚡ QUICK COMMANDS - Most Common Operations
+# ============================================================================
+
+# Quick quality check (alias for quick workflow)
+[group('quick')]
+check: quality
+
+# Start development server (alias)
+[group('quick')]
+dev: serve
+
+# Run tests (alias)
+[group('quick')]
+t type="all": (test type)
+
+# Format and lint (quick fix)
+[group('quick')]
+fix-quick:
+    just format
+    just lint credo
+
+# Full pre-commit check
+[group('quick')]
+pre-commit: archer
+
+# ============================================================================
+# 🏠 Core Development Lifecycle
+# ============================================================================
 
 # 🚀 Complete development environment setup
 setup:
@@ -865,45 +1218,61 @@ _legacy_package_demo:
 
 # Show help information
 help:
-    @echo -e "{{CYAN}}🚀 Prismatic Platform - ARCHER SUPREME Justfile{{NC}}"
+    @echo -e "{{PURPLE}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
+    @echo -e "{{CYAN}}🍄 PRISMATIC PLATFORM - MYCELIAL TOOLCHAIN{{NC}}"
+    @echo -e "{{PURPLE}}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{{NC}}"
     @echo ""
-    @echo -e "{{BLUE}}🏠 Core Development:{{NC}}"
-    @echo "  setup           Complete development environment setup"
-    @echo "  clean           Deep cleanup of build artifacts"
-    @echo "  compile [env]   Smart compilation (default: dev)"
-    @echo "  test [type]     Run tests (all, unit, integration, e2e, fast)"
-    @echo "  serve [port]    Start development server (default: 4000)"
-    @echo "  serve-iex       Start server with IEx console"
-    @echo "  deploy [target] Deploy to staging/production"
+    @echo -e "{{BLUE}}🍄 MYCELIAL NETWORK (Cross-Tool Discovery):{{NC}}"
+    @echo "  status          Show complete toolchain status"
+    @echo "  discover        Discover all available tools"
+    @echo "  network         Show mycelial network topology"
     @echo ""
-    @echo -e "{{BLUE}}🎯 Quality & Compliance:{{NC}}"
-    @echo "  quality         Run unified quality gates"
-    @echo "  fix             Automated issue resolution"
-    @echo "  lint [tool]     Run linters (credo, archer, dialyzer, all)"
+    @echo -e "{{BLUE}}⚡ QUICK COMMANDS (Most Common):{{NC}}"
+    @echo "  dev             Start development server"
+    @echo "  check           Run quality checks"
+    @echo "  t [type]        Run tests (all, unit, integration, fast)"
+    @echo "  pre-commit      Full ARCHER SUPREME check"
+    @echo ""
+    @echo -e "{{BLUE}}🎣 GIT HOOKS:{{NC}}"
+    @echo "  hooks-install   Install git hooks from .githooks/"
+    @echo "  hooks-check     Check git hooks status"
+    @echo "  hooks-run       Run a hook manually"
+    @echo ""
+    @echo -e "{{BLUE}}🏹 ARCHER SUPREME:{{NC}}"
+    @echo "  archer          Full quality enforcement"
+    @echo "  archer-scan     Scan for quality targets"
+    @echo "  archer-eliminate Eliminate quality debt"
+    @echo ""
+    @echo -e "{{BLUE}}🤖 AIAD (AI-Assisted Development):{{NC}}"
+    @echo "  aiad-index      Index AIAD entities"
+    @echo "  aiad-status     Show AIAD status"
+    @echo "  aiad-sync       Sync with Claude"
+    @echo ""
+    @echo -e "{{BLUE}}📊 QUALITY DEBT:{{NC}}"
+    @echo "  debt-status     Show QDP status"
+    @echo "  debt-scan       Scan for quality debt"
+    @echo ""
+    @echo -e "{{BLUE}}🏠 DEVELOPMENT:{{NC}}"
+    @echo "  setup           Complete environment setup"
+    @echo "  serve [port]    Start dev server (4000)"
+    @echo "  compile [env]   Smart compilation"
+    @echo "  test [type]     Run tests"
+    @echo "  clean           Deep cleanup"
+    @echo ""
+    @echo -e "{{BLUE}}🎯 QUALITY:{{NC}}"
+    @echo "  quality         Run quality gates"
+    @echo "  lint [tool]     Run linters"
     @echo "  format          Format code"
-    @echo "  audit           Security and dependency audit"
+    @echo "  audit           Security audit"
     @echo ""
-    @echo -e "{{BLUE}}📊 Intelligence & Analysis:{{NC}}"
-    @echo "  analyze [type]  Codebase analysis (complexity, deps, metrics, all)"
-    @echo "  profile [type]  Performance profiling (server, tests)"
-    @echo "  coverage [fmt]  Test coverage (html, json, summary)"
-    @echo "  metrics         Platform health metrics"
+    @echo -e "{{BLUE}}📜 SCRIPTS:{{NC}}"
+    @echo "  run <script>    Run script from scripts/"
+    @echo "  scripts-list    List available scripts"
     @echo ""
-    @echo -e "{{BLUE}}🛠️ Platform Operations:{{NC}}"
-    @echo "  services        Service management (start/stop/restart/status)"
-    @echo "  mcp [cmd]       MCP operations (status, load, config, health)"
-    @echo "  agents [cmd]    Agent management (discover, validate, list)"
-    @echo "  docs [cmd]      Documentation (generate, serve, validate)"
+    @echo -e "{{CYAN}}💡 Quick Start:{{NC}}"
+    @echo "  just            # Show status"
+    @echo "  just dev        # Start development"
+    @echo "  just check      # Run quality checks"
+    @echo "  just discover   # Find all tools"
     @echo ""
-    @echo -e "{{BLUE}}🆘 Emergency & Recovery:{{NC}}"
-    @echo "  emergency       Emergency diagnostics"
-    @echo "  doctor          Comprehensive health check"
-    @echo "  rollback        Safe rollback (placeholder)"
-    @echo ""
-    @echo -e "{{CYAN}}💡 Examples:{{NC}}"
-    @echo "  just setup      # Complete setup"
-    @echo "  just serve      # Start development"
-    @echo "  just quality    # Check quality"
-    @echo "  just test unit  # Run unit tests only"
-    @echo ""
-    @echo -e "{{PURPLE}}⭐ ARCHER SUPREME Edition - Professional Development Infrastructure{{NC}}"
+    @echo -e "{{PURPLE}}🍄 Mycelial Network: Justfile ←→ Mix ←→ Hooks ←→ Scripts ←→ AIAD{{NC}}"

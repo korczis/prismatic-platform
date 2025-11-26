@@ -311,7 +311,7 @@ defmodule AIAD.AdaptationEngine do
       check_doc_quality(content)
     ]
 
-    total_score = Enum.sum(checks) |> div(length(checks))
+    total_score = div(Enum.sum(checks), length(checks))
     {:ok, total_score}
   end
 
@@ -371,12 +371,12 @@ defmodule AIAD.AdaptationEngine do
 
   # Count number of code examples in content
   defp count_examples(content) do
-    Regex.scan(~r/```\w+/, content) |> length()
+    length(Regex.scan(~r/```\w+/, content))
   end
 
   # Count number of commands in content
   defp count_commands(content) do
-    Regex.scan(~r/mix \w+/, content) |> length()
+    length(Regex.scan(~r/mix \w+/, content))
   end
 
   # Generate list of changes made
