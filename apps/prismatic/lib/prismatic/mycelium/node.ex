@@ -657,14 +657,18 @@ defmodule Prismatic.Mycelium.Node do
     }
 
     # Broadcast to all active domains
-    Phoenix.PubSub.broadcast(
-      PrismaticWeb.PubSub,
-      "mcp:mycelium:pattern_propagated",
-      {:pattern_propagated, mcp_data}
-    )
+    case Phoenix.PubSub.broadcast(
+           PrismaticWeb.PubSub,
+           "mcp:mycelium:pattern_propagated",
+           {:pattern_propagated, mcp_data}
+         ) do
+      :ok ->
+        # Also send to MCP blackboard for persistence
+        store_pattern_in_blackboard(pattern)
 
-    # Also send to MCP blackboard for persistence
-    store_pattern_in_blackboard(pattern)
+      {:error, reason} ->
+        {:error, {:broadcast_failed, reason}}
+    end
   end
 
   defp store_pattern_in_blackboard(pattern) do

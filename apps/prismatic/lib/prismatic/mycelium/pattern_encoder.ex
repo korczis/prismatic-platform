@@ -98,14 +98,9 @@ defmodule Prismatic.Mycelium.PatternEncoder do
   # Supported domains
   @supported_domains [:osint, :nabla, :catch, :societies]
 
-  # Pattern types
-  @pattern_types [:configuration, :workflow, :optimization, :strategy]
-
   # Metric normalization constants
   # 10 seconds considered maximum
   @max_processing_time 10_000
-  @min_accuracy_threshold 0.1
-  @max_accuracy_threshold 1.0
 
   @type domain :: :osint | :nabla | :catch | :societies
   @type pattern_type :: :configuration | :workflow | :optimization | :strategy
@@ -277,9 +272,7 @@ defmodule Prismatic.Mycelium.PatternEncoder do
       {:error, {:normalization_failed, Exception.message(e)}}
   end
 
-  defp normalize_success_metrics(_) do
-    {:error, :missing_success_metrics}
-  end
+  defp normalize_success_metrics(_, _), do: {:error, :missing_success_metrics}
 
   defp normalize_accuracy(metrics, domain) do
     # Extract accuracy-related metrics based on domain
