@@ -54,7 +54,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "test-1",
         type: :task,
         data: %{status: "active"},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert :ok = Memory.put(pid, frame)
@@ -65,7 +65,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "test-meta",
         type: :investigation,
         data: %{target: "example.com"},
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.truncate(DateTime.utc_now(), :second),
         metadata: %{priority: "high", source: "osint"}
       }
 
@@ -80,7 +80,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "test-defaults",
         type: :task,
         data: %{},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(pid, frame)
@@ -96,14 +96,14 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "overwrite-test",
         type: :task,
         data: %{version: 1},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       frame_v2 = %{
         id: "overwrite-test",
         type: :task,
         data: %{version: 2},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(pid, frame_v1)
@@ -118,7 +118,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "nil-data",
         type: :task,
         data: nil,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert :ok = Memory.put(pid, frame)
@@ -131,7 +131,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "empty-data",
         type: :task,
         data: %{},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       assert :ok = Memory.put(pid, frame)
@@ -153,7 +153,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "complex",
         type: :task,
         data: complex_data,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(pid, frame)
@@ -168,9 +168,9 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         data: %{}
       }
 
-      before_put = DateTime.utc_now()
+      before_put = DateTime.truncate(DateTime.utc_now(), :second)
       :ok = Memory.put(pid, frame)
-      after_put = DateTime.utc_now()
+      after_put = DateTime.truncate(DateTime.utc_now(), :second)
 
       {:ok, retrieved} = Memory.get(pid, "no-timestamp")
       assert %DateTime{} = retrieved.created_at
@@ -186,7 +186,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
           id: "type-#{type}",
           type: type,
           data: %{},
-          created_at: DateTime.utc_now()
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         assert :ok = Memory.put(pid, frame)
@@ -204,7 +204,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "get-test",
         type: :task,
         data: %{status: "completed"},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(pid, frame)
@@ -224,7 +224,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "access-count-test",
         type: :task,
         data: %{},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(pid, frame)
@@ -247,7 +247,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "timestamp-test",
         type: :task,
         data: %{},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(pid, frame)
@@ -275,7 +275,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "tier-search-test",
         type: :task,
         data: %{},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(pid, frame)
@@ -298,7 +298,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "concurrent-test",
         type: :task,
         data: %{value: 42},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(pid, frame)
@@ -332,7 +332,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "delete-test",
         type: :task,
         data: %{},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(pid, frame)
@@ -347,7 +347,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "multi-tier-delete",
         type: :task,
         data: %{},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Insert into multiple tiers
@@ -368,7 +368,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "idempotent-delete",
         type: :task,
         data: %{},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(pid, frame)
@@ -470,7 +470,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
           id: "frame-#{i}",
           type: :task,
           data: %{index: i},
-          created_at: DateTime.utc_now()
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         Memory.put(pid, frame)
@@ -489,7 +489,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
           id: "hot-#{i}",
           type: :task,
           data: %{},
-          created_at: DateTime.utc_now()
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
       end
 
@@ -504,7 +504,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "memory-test",
         type: :task,
         data: %{large_data: String.duplicate("x", 1000)},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(pid, frame)
@@ -532,7 +532,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
           id: "clear-#{i}",
           type: :task,
           data: %{},
-          created_at: DateTime.utc_now()
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
       end
 
@@ -573,7 +573,12 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
     end
 
     test "clear_all is idempotent", %{blackboard: pid} do
-      Memory.put(pid, %{id: "test", type: :task, data: %{}, created_at: DateTime.utc_now()})
+      Memory.put(pid, %{
+        id: "test",
+        type: :task,
+        data: %{},
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      })
 
       assert :ok = Memory.clear_all(pid)
       assert :ok = Memory.clear_all(pid)
@@ -584,11 +589,21 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
     end
 
     test "can add frames after clear_all", %{blackboard: pid} do
-      Memory.put(pid, %{id: "before", type: :task, data: %{}, created_at: DateTime.utc_now()})
+      Memory.put(pid, %{
+        id: "before",
+        type: :task,
+        data: %{},
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      })
 
       Memory.clear_all(pid)
 
-      Memory.put(pid, %{id: "after", type: :task, data: %{}, created_at: DateTime.utc_now()})
+      Memory.put(pid, %{
+        id: "after",
+        type: :task,
+        data: %{},
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      })
 
       {:ok, frame} = Memory.get(pid, "after")
       assert frame.id == "after"
@@ -606,7 +621,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
               id: "concurrent-#{i}",
               type: :task,
               data: %{index: i},
-              created_at: DateTime.utc_now()
+              created_at: DateTime.truncate(DateTime.utc_now(), :second)
             })
           end)
         end
@@ -625,7 +640,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
           id: "mix-#{i}",
           type: :task,
           data: %{},
-          created_at: DateTime.utc_now()
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
       end
 
@@ -640,7 +655,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
                 id: "new-#{i}",
                 type: :task,
                 data: %{},
-                created_at: DateTime.utc_now()
+                created_at: DateTime.truncate(DateTime.utc_now(), :second)
               })
             end)
           end
@@ -657,7 +672,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
           id: "delete-concurrent-#{i}",
           type: :task,
           data: %{},
-          created_at: DateTime.utc_now()
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
       end
 
@@ -685,7 +700,8 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
       {:ok, pid} = Memory.start_link(name: name, breathing_interval: 100)
 
       # Create frame with old timestamp
-      two_hours_ago = DateTime.utc_now() |> DateTime.add(-7200, :second)
+      two_hours_ago =
+        DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.add(-7200, :second)
 
       frame = %{
         id: "old-frame",
@@ -698,7 +714,11 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
       :ets.insert(
         :blackboard_hot,
         {"old-frame",
-         Map.merge(frame, %{tier: :hot, access_count: 0, last_accessed: DateTime.utc_now()})}
+         Map.merge(frame, %{
+           tier: :hot,
+           access_count: 0,
+           last_accessed: DateTime.truncate(DateTime.utc_now(), :second)
+         })}
       )
 
       # Wait for breathing cycle
@@ -724,10 +744,10 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
   describe "error conditions" do
     test "handles malformed frames gracefully", %{blackboard: pid} do
       malformed_frames = [
-        %{id: "no-type", data: %{}, created_at: DateTime.utc_now()},
-        %{id: "no-data", type: :task, created_at: DateTime.utc_now()},
+        %{id: "no-type", data: %{}, created_at: DateTime.truncate(DateTime.utc_now(), :second)},
+        %{id: "no-data", type: :task, created_at: DateTime.truncate(DateTime.utc_now(), :second)},
         # no ID
-        %{type: :task, data: %{}, created_at: DateTime.utc_now()}
+        %{type: :task, data: %{}, created_at: DateTime.truncate(DateTime.utc_now(), :second)}
       ]
 
       for frame <- malformed_frames do
@@ -758,7 +778,7 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
         id: "metadata-test",
         type: :investigation,
         data: %{status: "active"},
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.truncate(DateTime.utc_now(), :second),
         metadata: metadata
       }
 

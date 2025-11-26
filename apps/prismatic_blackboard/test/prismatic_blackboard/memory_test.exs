@@ -26,14 +26,34 @@ defmodule PrismaticBlackboard.MemoryTest do
     id: "test-frame-001",
     type: :task,
     data: %{status: "active", priority: "high"},
-    created_at: DateTime.utc_now()
+    created_at: DateTime.truncate(DateTime.utc_now(), :second)
   }
 
   @test_frames [
-    %{id: "frame-1", type: :task, data: %{status: "pending"}, created_at: DateTime.utc_now()},
-    %{id: "frame-2", type: :event, data: %{action: "user_login"}, created_at: DateTime.utc_now()},
-    %{id: "frame-3", type: :result, data: %{outcome: "success"}, created_at: DateTime.utc_now()},
-    %{id: "frame-4", type: :metric, data: %{value: 42.5}, created_at: DateTime.utc_now()}
+    %{
+      id: "frame-1",
+      type: :task,
+      data: %{status: "pending"},
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+    },
+    %{
+      id: "frame-2",
+      type: :event,
+      data: %{action: "user_login"},
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+    },
+    %{
+      id: "frame-3",
+      type: :result,
+      data: %{outcome: "success"},
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+    },
+    %{
+      id: "frame-4",
+      type: :metric,
+      data: %{value: 42.5},
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+    }
   ]
 
   setup do
@@ -153,7 +173,12 @@ defmodule PrismaticBlackboard.MemoryTest do
 
       [{_, stored_frame}] = :ets.lookup(:blackboard_hot, frame_without_timestamp.id)
       assert stored_frame.created_at != nil
-      assert DateTime.diff(DateTime.utc_now(), stored_frame.created_at, :second) < 2
+
+      assert DateTime.diff(
+               DateTime.truncate(DateTime.utc_now(), :second),
+               stored_frame.created_at,
+               :second
+             ) < 2
     end
 
     test "overwrites existing frames with same ID", %{memory: memory} do
@@ -184,7 +209,7 @@ defmodule PrismaticBlackboard.MemoryTest do
           binary: "some binary data",
           number: 42.7
         },
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(memory, complex_frame)
@@ -226,13 +251,23 @@ defmodule PrismaticBlackboard.MemoryTest do
       :ets.insert(
         :blackboard_warm,
         {"warm-frame",
-         %{id: "warm-frame", tier: :warm, access_count: 0, last_accessed: DateTime.utc_now()}}
+         %{
+           id: "warm-frame",
+           tier: :warm,
+           access_count: 0,
+           last_accessed: DateTime.truncate(DateTime.utc_now(), :second)
+         }}
       )
 
       :ets.insert(
         :blackboard_cold,
         {"cold-frame",
-         %{id: "cold-frame", tier: :cold, access_count: 0, last_accessed: DateTime.utc_now()}}
+         %{
+           id: "cold-frame",
+           tier: :cold,
+           access_count: 0,
+           last_accessed: DateTime.truncate(DateTime.utc_now(), :second)
+         }}
       )
 
       :ets.insert(
@@ -242,7 +277,7 @@ defmodule PrismaticBlackboard.MemoryTest do
            id: "pattern-frame",
            tier: :pattern,
            access_count: 0,
-           last_accessed: DateTime.utc_now()
+           last_accessed: DateTime.truncate(DateTime.utc_now(), :second)
          }}
       )
 
@@ -293,7 +328,13 @@ defmodule PrismaticBlackboard.MemoryTest do
     test "deletes from multiple tiers simultaneously", %{memory: memory} do
       # Manually place same ID in multiple tiers (edge case)
       frame_id = "multi-tier-frame"
-      frame = %{id: frame_id, data: %{}, access_count: 0, last_accessed: DateTime.utc_now()}
+
+      frame = %{
+        id: frame_id,
+        data: %{},
+        access_count: 0,
+        last_accessed: DateTime.truncate(DateTime.utc_now(), :second)
+      }
 
       :ets.insert(:blackboard_hot, {frame_id, frame})
       :ets.insert(:blackboard_warm, {frame_id, frame})
@@ -436,7 +477,7 @@ defmodule PrismaticBlackboard.MemoryTest do
       {:ok, memory} = Memory.start_link(name: nil)
 
       # Create old frame (simulate 2 hours ago)
-      old_time = DateTime.add(DateTime.utc_now(), -2 * 3600, :second)
+      old_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2 * 3600, :second)
       old_frame = %{@test_frame | created_at: old_time}
 
       # Create recent frame
@@ -467,7 +508,7 @@ defmodule PrismaticBlackboard.MemoryTest do
       {:ok, memory} = Memory.start_link(name: nil)
 
       # Create very old frame (simulate 2 days ago)
-      old_time = DateTime.add(DateTime.utc_now(), -2 * 86400, :second)
+      old_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2 * 86400, :second)
       old_frame = %{@test_frame | created_at: old_time, tier: :warm}
 
       # Manually insert in warm tier
@@ -488,7 +529,9 @@ defmodule PrismaticBlackboard.MemoryTest do
       {:ok, memory} = Memory.start_link(name: nil)
 
       # Create extremely old frame (simulate 40 days ago)
-      very_old_time = DateTime.add(DateTime.utc_now(), -40 * 86400, :second)
+      very_old_time =
+        DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -40 * 86400, :second)
+
       very_old_frame = %{@test_frame | created_at: very_old_time, tier: :cold}
 
       # Manually insert in cold tier
@@ -509,7 +552,7 @@ defmodule PrismaticBlackboard.MemoryTest do
 
     test "preserves tier assignment in moved frames", %{memory: memory} do
       # Create old frame
-      old_time = DateTime.add(DateTime.utc_now(), -2 * 3600, :second)
+      old_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -2 * 3600, :second)
       old_frame = %{@test_frame | created_at: old_time}
 
       :ok = Memory.put(memory, old_frame)
@@ -539,7 +582,8 @@ defmodule PrismaticBlackboard.MemoryTest do
             type: :test,
             data: %{index: i},
             # Spread times
-            created_at: DateTime.add(DateTime.utc_now(), -i * 60, :second)
+            created_at:
+              DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i * 60, :second)
           }
         end)
 
@@ -555,10 +599,11 @@ defmodule PrismaticBlackboard.MemoryTest do
             type: :test,
             data: %{},
             # Very old
-            created_at: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
+            created_at:
+              DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -i * 3600, :second),
             tier: :hot,
             access_count: 0,
-            last_accessed: DateTime.utc_now()
+            last_accessed: DateTime.truncate(DateTime.utc_now(), :second)
           }
 
           :ets.insert(:blackboard_hot, {"extra-#{i}", frame})
@@ -587,14 +632,14 @@ defmodule PrismaticBlackboard.MemoryTest do
         id: "old-frame",
         type: :test,
         data: %{},
-        created_at: DateTime.add(DateTime.utc_now(), -1000, :second)
+        created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1000, :second)
       }
 
       new_frame = %{
         id: "new-frame",
         type: :test,
         data: %{},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(memory, old_frame)
@@ -663,7 +708,7 @@ defmodule PrismaticBlackboard.MemoryTest do
               id: "concurrent-#{i}",
               type: :test,
               data: %{worker: i},
-              created_at: DateTime.utc_now()
+              created_at: DateTime.truncate(DateTime.utc_now(), :second)
             }
 
             Memory.put(memory, frame)
@@ -700,7 +745,7 @@ defmodule PrismaticBlackboard.MemoryTest do
               id: "writer-#{i}",
               type: :test,
               data: %{},
-              created_at: DateTime.utc_now()
+              created_at: DateTime.truncate(DateTime.utc_now(), :second)
             }
 
             Memory.put(memory, frame)
@@ -773,7 +818,7 @@ defmodule PrismaticBlackboard.MemoryTest do
         id: "large-frame",
         type: :test,
         data: large_data,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(memory, large_frame)
@@ -796,10 +841,30 @@ defmodule PrismaticBlackboard.MemoryTest do
 
     test "handles empty string and special character IDs", %{memory: memory} do
       special_frames = [
-        %{id: "", type: :test, data: %{}, created_at: DateTime.utc_now()},
-        %{id: "frame with spaces", type: :test, data: %{}, created_at: DateTime.utc_now()},
-        %{id: "frame-with-unicode-🚀", type: :test, data: %{}, created_at: DateTime.utc_now()},
-        %{id: "frame/with/slashes", type: :test, data: %{}, created_at: DateTime.utc_now()}
+        %{
+          id: "",
+          type: :test,
+          data: %{},
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
+        },
+        %{
+          id: "frame with spaces",
+          type: :test,
+          data: %{},
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
+        },
+        %{
+          id: "frame-with-unicode-🚀",
+          type: :test,
+          data: %{},
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
+        },
+        %{
+          id: "frame/with/slashes",
+          type: :test,
+          data: %{},
+          created_at: DateTime.truncate(DateTime.utc_now(), :second)
+        }
       ]
 
       # Should handle all special IDs
@@ -816,7 +881,7 @@ defmodule PrismaticBlackboard.MemoryTest do
         type: :test,
         data: %{},
         # 1 hour in future
-        created_at: DateTime.add(DateTime.utc_now(), 3600, :second)
+        created_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 3600, :second)
       }
 
       :ok = Memory.put(memory, future_frame)
@@ -837,14 +902,14 @@ defmodule PrismaticBlackboard.MemoryTest do
         id: "task-001",
         type: :task,
         data: %{status: "pending", assignee: "user123"},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       event_frame = %{
         id: "event-001",
         type: :event,
         data: %{action: "user_login", user_id: "user123"},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       :ok = Memory.put(memory, task_frame)
