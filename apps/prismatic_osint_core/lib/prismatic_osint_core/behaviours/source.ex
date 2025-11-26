@@ -223,15 +223,13 @@ defmodule PrismaticOsintCore.Behaviours.Source do
 
   ## Examples
 
-      iex> MySource.get_details("profile_12345")
-      {:ok, %{
-        id: "profile_12345",
-        name: "John Doe",
-        details: %{...}
-      }}
+      # Successful lookup
+      MySource.get_details("profile_12345")
+      #=> {:ok, %{id: "profile_12345", name: "John Doe", details: %{email: "john@example.com"}}}
 
-      iex> MySource.get_details("nonexistent")
-      {:error, :not_found}
+      # Not found
+      MySource.get_details("nonexistent")
+      #=> {:error, :not_found}
   """
   @callback get_details(source_id(), options()) :: {:ok, details()} | {:error, error_reason()}
 
@@ -262,13 +260,8 @@ defmodule PrismaticOsintCore.Behaviours.Source do
 
   ## Examples
 
-      iex> MySource.rate_limit_info()
-      %RateLimitStatus{
-        limit: 100,
-        remaining: 45,
-        reset_at: ~U[2025-11-08 13:00:00Z],
-        current_usage: 0.55
-      }
+      MySource.rate_limit_info()
+      #=> %{limit: 100, remaining: 45, reset_at: ~U[2025-11-08 13:00:00Z], current_usage: 0.55}
   """
   @callback rate_limit_info() :: RateLimitStatus.t()
 

@@ -1,7 +1,7 @@
 ExUnit.start()
 
-# Load support files for OSINT testing
-Code.require_file("support/osint_helpers.ex", __DIR__)
+# Support files in test/support/ are auto-compiled via elixirc_paths(:test)
+# No need to manually load them with Code.require_file
 
 # Ensure required applications for OSINT operations
 Application.ensure_all_started(:httpoison)
@@ -25,7 +25,9 @@ defmodule PrismaticOsintCoreASTHelper do
   """
 
   import ExUnit.Assertions
+  # Finding alias kept for generate_investigation_rules and assert_valid_finding_creation
   alias PrismaticOsintCore.Schemas.Finding
+  _ = Finding
 
   @doc """
   Evaluates OSINT investigation code and returns both result and AST.
@@ -180,20 +182,18 @@ defmodule PrismaticOsintCoreASTHelper do
         false
     end
 
-    case assert_investigation_pattern(code, fn ast ->
-           find_investigation_patterns(ast, pattern_fn) |> length() > 0
-         end) do
-      ast ->
-        found_functions = find_investigation_patterns(ast, pattern_fn)
+    # assert_investigation_pattern always returns AST on success or calls flunk() on failure
+    ast =
+      assert_investigation_pattern(code, fn ast ->
+        find_investigation_patterns(ast, pattern_fn) |> length() > 0
+      end)
 
-        assert length(found_functions) > 0,
-               "Provider function #{expected_function_name}/#{expected_arity || "?"} not found in AST"
+    found_functions = find_investigation_patterns(ast, pattern_fn)
 
-        found_functions
+    assert length(found_functions) > 0,
+           "Provider function #{expected_function_name}/#{expected_arity || "?"} not found in AST"
 
-      error ->
-        error
-    end
+    found_functions
   end
 
   @doc """

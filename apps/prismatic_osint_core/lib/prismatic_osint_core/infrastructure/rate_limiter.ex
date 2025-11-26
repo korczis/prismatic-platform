@@ -137,11 +137,13 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
 
   ## Examples
 
-      iex> RateLimiter.wait_for_rate_limit("czech_ares", timeout: 5_000)
-      :ok
+      # Wait for rate limit with 5 second timeout
+      PrismaticOsintCore.Infrastructure.RateLimiter.wait_for_rate_limit("czech_ares", timeout: 5_000)
+      #=> :ok
 
-      iex> RateLimiter.wait_for_rate_limit("czech_ares", timeout: 100)
-      {:error, :timeout}
+      # Timeout if rate limit doesn't clear
+      PrismaticOsintCore.Infrastructure.RateLimiter.wait_for_rate_limit("exhausted_source", timeout: 100)
+      #=> {:error, :timeout}
   """
   @spec wait_for_rate_limit(String.t(), keyword()) :: :ok | {:error, :timeout}
   def wait_for_rate_limit(source_name, opts \\ []) do
@@ -187,13 +189,8 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
 
   ## Examples
 
-      iex> RateLimiter.get_status("czech_ares")
-      %{
-        current_tokens: 8.5,
-        max_tokens: 10,
-        refill_rate: 2,
-        source: "czech_ares"
-      }
+      PrismaticOsintCore.Infrastructure.RateLimiter.get_status("czech_ares")
+      #=> %{source: "czech_ares", current_tokens: 8.5, max_tokens: 10, refill_rate: 2, last_refill: ...}
   """
   @spec get_status(String.t()) :: map() | nil
   def get_status(source_name) do
@@ -219,8 +216,8 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
 
   ## Examples
 
-      iex> RateLimiter.reset("czech_ares")
-      :ok
+      PrismaticOsintCore.Infrastructure.RateLimiter.reset("czech_ares")
+      #=> :ok
   """
   @spec reset(String.t()) :: :ok
   def reset(source_name) do
@@ -245,11 +242,8 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
 
   ## Examples
 
-      iex> RateLimiter.list_all()
-      [
-        %{source: "czech_ares", current_tokens: 8, max_tokens: 10, refill_rate: 2},
-        %{source: "czech_justice", current_tokens: 3, max_tokens: 5, refill_rate: 1}
-      ]
+      PrismaticOsintCore.Infrastructure.RateLimiter.list_all()
+      #=> [%{source: "czech_ares", current_tokens: 8, max_tokens: 10, refill_rate: 2}, ...]
   """
   @spec list_all() :: [map()]
   def list_all do

@@ -135,24 +135,15 @@ defmodule PrismaticOsintCore.Schemas.Finding do
 
   ## Examples
 
-      iex> finding = %Prismatic.OSINT.Finding{
-      ...>   id: "123",
-      ...>   title: "Test",
-      ...>   category: :legal,
-      ...>   risk_level: :low,
-      ...>   confidence: 0.8
-      ...> }
-      iex> PrismaticOsintCore.Schemas.Finding.valid?(finding)
-      true
+      # Valid finding with confidence in range 0.0-1.0
+      finding = Finding.new(title: "Test", category: :legal, risk_level: :low, confidence: 0.8)
+      Finding.valid?(finding)
+      #=> true
 
-      iex> PrismaticOsintCore.Schemas.Finding.valid?(%Prismatic.OSINT.Finding{
-      ...>   id: "123",
-      ...>   title: "Test",
-      ...>   category: :legal,
-      ...>   risk_level: :low,
-      ...>   confidence: 1.5
-      ...> })
-      false
+      # Invalid finding with confidence > 1.0
+      invalid = Finding.new(title: "Test", category: :legal, risk_level: :low, confidence: 1.5)
+      Finding.valid?(invalid)
+      #=> false
   """
   @spec valid?(t()) :: boolean()
   def valid?(%__MODULE__{} = finding) do

@@ -162,19 +162,16 @@ defmodule PrismaticOsintCore.Behaviours.Provider do
   ## Examples
 
       # Successful investigation with findings
-      iex> MyProvider.run("REDACTED s.r.o.", state)
-      {:ok, [
-        %Finding{title: "Company Active", risk_level: :low, ...},
-        %Finding{title: "Clean Legal Record", risk_level: :low, ...}
-      ]}
+      MyProvider.run("REDACTED s.r.o.", %{api_key: "..."})
+      #=> {:ok, [%Finding{title: "Company Active", risk_level: :low}, ...]}
 
       # Successful but no data found
-      iex> MyProvider.run("NonexistentCorp", state)
-      {:ok, []}
+      MyProvider.run("NonexistentCorp", %{api_key: "..."})
+      #=> {:ok, []}
 
       # API failure
-      iex> MyProvider.run("Subject", broken_state)
-      {:error, :invalid_credentials}
+      MyProvider.run("Subject", %{api_key: "invalid"})
+      #=> {:error, :invalid_credentials}
   """
   @callback run(subject(), state()) :: {:ok, findings()} | {:error, error_reason()}
 
