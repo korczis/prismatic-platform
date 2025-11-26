@@ -4,7 +4,7 @@
 
 ```pipeline-spec yaml
 name: compliance-check
-version: 1.0.0
+version: "1.0.0"
 description: >
   Regulatory compliance validation and risk assessment workflow
 

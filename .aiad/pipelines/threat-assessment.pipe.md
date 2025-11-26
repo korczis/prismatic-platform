@@ -4,7 +4,7 @@
 
 ```pipeline-spec yaml
 name: threat-assessment
-version: 1.0.0
+version: "1.0.0"
 description: >
   Comprehensive threat intelligence and risk analysis workflow
 

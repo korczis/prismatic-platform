@@ -36,20 +36,22 @@ defmodule AIAD.Builder do
   - aiad_version (AIAD standard version)
   """
   def to_registry_entry(%{spec: spec, source: source}) do
-    # Ensure aiad_version is present and not nil for all entries
+    # Ensure aiad_version and id are present
     spec_with_version = ensure_aiad_version(spec)
+    spec_with_id = ensure_id(spec_with_version)
 
-    Map.merge(spec_with_version, %{
+    Map.merge(spec_with_id, %{
       "source" => source,
       "cache_key" => generate_entry_cache_key(spec, source)
     })
   end
 
   def to_registry_entry(spec) when is_map(spec) do
-    # Ensure aiad_version is present and not nil for all entries
+    # Ensure aiad_version and id are present
     spec_with_version = ensure_aiad_version(spec)
+    spec_with_id = ensure_id(spec_with_version)
 
-    Map.merge(spec_with_version, %{
+    Map.merge(spec_with_id, %{
       "cache_key" => generate_entry_cache_key(spec, nil)
     })
   end
@@ -60,6 +62,16 @@ defmodule AIAD.Builder do
       nil -> Map.put(spec, "aiad_version", "1.0.0")
       "" -> Map.put(spec, "aiad_version", "1.0.0")
       _version -> spec  # Keep existing non-nil version
+    end
+  end
+
+  # Ensure id field exists (copy from name if missing)
+  # Commands use "name" field but registry requires "id"
+  defp ensure_id(spec) do
+    case {Map.get(spec, "id"), Map.get(spec, "name")} do
+      {nil, name} when is_binary(name) -> Map.put(spec, "id", name)
+      {nil, _} -> spec  # No name available, keep id as nil
+      {_id, _} -> spec  # id already exists
     end
   end
 

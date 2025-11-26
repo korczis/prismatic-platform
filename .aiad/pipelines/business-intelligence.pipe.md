@@ -4,7 +4,7 @@
 
 ```pipeline-spec yaml
 name: business-intelligence
-version: 1.0.0
+version: "1.0.0"
 description: >
   Comprehensive business intelligence gathering and analysis workflow
 

@@ -4,7 +4,7 @@
 
 ```pipeline-spec yaml
 name: social-media-monitoring
-version: 1.0.0
+version: "1.0.0"
 description: >
   Multi-platform social media intelligence collection and analysis
 

@@ -4,7 +4,7 @@
 
 ```pipeline-spec yaml
 name: identity-verification
-version: 1.0.0
+version: "1.0.0"
 description: >
   Multi-source identity verification and validation workflow
 

@@ -4,7 +4,7 @@
 
 ```pipeline-spec yaml
 name: czech-legal-research
-version: 1.0.0
+version: "1.0.0"
 description: >
   Comprehensive Czech legal research pipeline coordinating multiple court specialists
   and legal intelligence sources for complete legal entity analysis.

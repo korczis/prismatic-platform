@@ -4,7 +4,7 @@
 
 ```pipeline-spec yaml
 name: financial-analysis
-version: 1.0.0
+version: "1.0.0"
 description: >
   Comprehensive financial intelligence investigation and analysis workflow
 
