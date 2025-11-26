@@ -570,8 +570,8 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
                 tool: tool_name,
                 status: :connected,
                 client_pid: client_pid,
-                connected_at: DateTime.utc_now(),
-                last_health_check: DateTime.utc_now(),
+                connected_at: DateTime.truncate(DateTime.utc_now(), :second),
+                last_health_check: DateTime.truncate(DateTime.utc_now(), :second),
                 capabilities: get_tool_capabilities(tool_name)
               }
 
@@ -667,7 +667,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp check_rate_limit(session_id, state) do
     key = session_id
-    now = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    now = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(:millisecond)
     window = state.config.rate_limits.window
     limit = state.config.rate_limits.count
 
@@ -852,7 +852,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       source: "mcp_#{connection.tool}",
       content: content,
       metadata: Map.merge(metadata, %{
-        collected_at: DateTime.utc_now(),
+        collected_at: DateTime.truncate(DateTime.utc_now(), :second),
         tool_version: connection.version || "unknown",
         query: query,
         index: index,
@@ -934,7 +934,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
         id: evidence_id,
         session_id: session_id,
         provenance: %{
-          collection_timestamp: DateTime.utc_now(),
+          collection_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           collector: "mcp_bridge",
           integrity_hash: calculate_content_hash(item.content),
           source_tool: item.tool,
@@ -1002,7 +1002,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp generate_evidence_storage_key(item) do
     # Generate unique key based on content hash and timestamp
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(:millisecond)
     content_hash = calculate_content_hash(item.content || "")
     tool = item.tool || "unknown"
 
@@ -1017,7 +1017,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       source: item.source,
       content: item.content,
       metadata: Map.merge(item.metadata || %{}, %{
-        stored_at: DateTime.utc_now(),
+        stored_at: DateTime.truncate(DateTime.utc_now(), :second),
         storage_version: "1.0",
         size: item.size || calculate_content_size(item.content)
       }),
@@ -1061,7 +1061,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp generate_evidence_id do
     # Generate unique evidence ID
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:microsecond)
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(:microsecond)
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "evidence_#{timestamp}_#{random}"
   end
@@ -1073,7 +1073,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
         operation: operation,
         tool: item.tool,
         size: item.size || 0,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Emit telemetry event
@@ -1111,7 +1111,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       total_items: session_stats.total_items + length(evidence_list),
       total_size: session_stats.total_size + calculate_evidence_size(evidence_list),
       tools_used: MapSet.union(session_stats.tools_used, MapSet.new(Enum.map(evidence_list, & &1.tool))),
-      last_collection: DateTime.utc_now()
+      last_collection: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Map.put(stats, session_id, updated_session_stats)
@@ -1119,7 +1119,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp update_rate_limiter(state, session_id) do
     key = session_id
-    now = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    now = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(:millisecond)
     window = state.config.rate_limits.window
 
     updated_limiter =
@@ -1253,7 +1253,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       case stats.last_collection do
         nil -> {:temporal, :warning}  # No collection timestamp
         timestamp ->
-          time_diff = DateTime.diff(DateTime.utc_now(), timestamp, :second)
+          time_diff = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), timestamp, :second)
           cond do
             time_diff < 0 -> {:temporal, :failed}  # Future timestamp
             time_diff > 86400 -> {:temporal, :warning}  # Very old
@@ -1364,7 +1364,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
         verification_status: status,
         duration_ms: duration_microseconds / 1000,
         detailed_results: detailed_results,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Emit telemetry
@@ -1394,7 +1394,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp create_default_collection_window do
     # Create default 1-hour collection window
-    end_time = DateTime.utc_now()
+    end_time = DateTime.truncate(DateTime.utc_now(), :second)
     start_time = DateTime.add(end_time, -3600, :second)
     {start_time, end_time}
   end
@@ -1406,7 +1406,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       start_time: start_time,
       end_time: end_time,
       session_id: session_id,
-      stored_at: DateTime.utc_now()
+      stored_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Store in cache for fast access
@@ -1483,7 +1483,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       Phoenix.PubSub.broadcast(
         Prismatic.PubSub,
         "mcp:tools",
-        {:tools_discovered, %{tools: tools, timestamp: DateTime.utc_now()}}
+        {:tools_discovered, %{tools: tools, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}}
       )
 
       Logger.info("MCP Bridge: Discovered #{length(tools)}/#{map_size(connections)} tools successfully")
@@ -1502,7 +1502,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
       # Calculate uptime if connected
       uptime_seconds = if connected_at do
-        DateTime.diff(DateTime.utc_now(), connected_at, :second)
+        DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), connected_at, :second)
       else
         0
       end
@@ -1600,7 +1600,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     # Deletes evidence older than retention threshold from all storage backends
 
     retention_days = Map.get(config, :evidence_retention_days, @evidence_retention_days)
-    cutoff_date = DateTime.utc_now() |> DateTime.add(-retention_days * 24 * 3600, :second)
+    cutoff_date = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.add(-retention_days * 24 * 3600, :second)
 
     Logger.info("MCP Bridge: Starting evidence cleanup for items older than #{cutoff_date} (#{retention_days} days)")
 
@@ -1642,7 +1642,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
             deleted_count: successful,
             failed_count: failed,
             cutoff_date: cutoff_date,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }}
         )
 
@@ -1771,7 +1771,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
           :telemetry.execute(
             [:prismatic_claude, :mcp_bridge, :config_persisted],
             %{config_size: map_size(storable_config)},
-            %{storage_key: storage_key, timestamp: DateTime.utc_now()}
+            %{storage_key: storage_key, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
           )
 
           # Broadcast config update via PubSub
@@ -1780,7 +1780,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
             "mcp:config",
             {:config_updated, %{
               config: storable_config,
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }}
           )
 
@@ -1823,7 +1823,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       :evidence_retention_days,
       :tools
     ])
-    |> Map.put(:persisted_at, DateTime.utc_now())
+    |> Map.put(:persisted_at, DateTime.truncate(DateTime.utc_now(), :second))
     |> Map.put(:version, "1.0.0")
   end
 end

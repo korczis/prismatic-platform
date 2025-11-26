@@ -300,7 +300,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
           execute_scaling_decisions(decisions, state)
         end
 
-        {:reply, {:ok, decisions}, %{state | last_evaluation_at: DateTime.utc_now()}}
+        {:reply, {:ok, decisions}, %{state | last_evaluation_at: DateTime.truncate(DateTime.utc_now(), :second)}}
 
       {:error, _reason} = error ->
         {:reply, error, state}
@@ -315,7 +315,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
         current_state = update_current_state(state.current_state, resource, event.to_value)
 
         {:reply, {:ok, event},
-         %{state | scaling_history: scaling_history, current_state: current_state, last_scaling_at: DateTime.utc_now()}}
+         %{state | scaling_history: scaling_history, current_state: current_state, last_scaling_at: DateTime.truncate(DateTime.utc_now(), :second)}}
 
       {:error, _reason} = error ->
         {:reply, error, state}
@@ -368,7 +368,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     # Schedule next evaluation
     schedule_evaluation(state.evaluation_interval)
 
-    {:noreply, %{state | last_evaluation_at: DateTime.utc_now()}}
+    {:noreply, %{state | last_evaluation_at: DateTime.truncate(DateTime.utc_now(), :second)}}
   end
 
   ## Private Functions
@@ -461,7 +461,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
           valid_decisions: length(valid_decisions),
           final_decisions: length(final_decisions)
         },
-        %{timestamp: DateTime.utc_now()}
+        %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
       )
 
       {:ok, final_decisions}
@@ -478,7 +478,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     case state.last_scaling_at do
       nil -> 0
       last_scaling ->
-        elapsed_ms = DateTime.diff(DateTime.utc_now(), last_scaling, :millisecond)
+        elapsed_ms = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), last_scaling, :millisecond)
         remaining_ms = max(0, state.scaling_cooldown - elapsed_ms)
         div(remaining_ms, 1000)
     end
@@ -563,7 +563,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
           checked_out: pool_stats.checked_out,
           utilization: utilization
         },
-        %{timestamp: DateTime.utc_now()}
+        %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
       )
 
       cond do
@@ -585,7 +585,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
               reason: "High utilization (#{trunc(utilization * 100)}%), pool exhaustion risk",
               confidence: calculate_confidence(utilization, 0.80),
               estimated_cost_impact: calculate_db_cost_impact(target_size - current_pool_size),
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }
           ]
 
@@ -607,7 +607,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
               reason: "Low utilization (#{trunc(utilization * 100)}%), resource waste",
               confidence: calculate_confidence(0.30, utilization),
               estimated_cost_impact: calculate_db_cost_impact(current_pool_size - target_size) * -1,
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }
           ]
 
@@ -746,7 +746,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
           utilization: utilization,
           queue_depth_ratio: queue_depth_ratio
         },
-        %{timestamp: DateTime.utc_now()}
+        %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
       )
 
       cond do
@@ -777,7 +777,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
               reason: reason,
               confidence: calculate_confidence(max(utilization, min(1.0, queue_depth_ratio / 10)), 0.80),
               estimated_cost_impact: calculate_worker_cost_impact(target_size - current_worker_pool),
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }
           ]
 
@@ -799,7 +799,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
               reason: "Low utilization (#{trunc(utilization * 100)}%), no pending jobs",
               confidence: calculate_confidence(0.30, utilization),
               estimated_cost_impact: calculate_worker_cost_impact(current_worker_pool - target_size) * -1,
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }
           ]
 
@@ -991,7 +991,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
           utilization: utilization,
           process_ratio: process_memory_ratio
         },
-        %{timestamp: DateTime.utc_now()}
+        %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
       )
 
       cond do
@@ -1014,7 +1014,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
                       "process_ratio=#{Float.round(process_memory_ratio * 100, 1)}%",
               confidence: calculate_confidence(utilization, 0.85),
               estimated_cost_impact: calculate_memory_cost_impact(target_mb - current_memory_mb),
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }
           ]
 
@@ -1036,7 +1036,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
               reason: "Low memory utilization (#{Float.round(utilization * 100, 1)}%), resource waste",
               confidence: calculate_confidence(0.40, utilization),
               estimated_cost_impact: calculate_memory_cost_impact(current_memory_mb - target_mb) * -1,
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }
           ]
 
@@ -1147,7 +1147,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
               to_value: new_value,
               reason: "Scaling triggered by #{triggered_by}",
               triggered_by: triggered_by,
-              executed_at: DateTime.utc_now(),
+              executed_at: DateTime.truncate(DateTime.utc_now(), :second),
               status: :success,
               error: nil
             }
@@ -1161,7 +1161,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
                 to_value: new_value,
                 duration_ms: 0
               },
-              %{triggered_by: triggered_by, timestamp: DateTime.utc_now()}
+              %{triggered_by: triggered_by, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
             )
 
             # Persist scaling event
@@ -1184,7 +1184,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
               to_value: new_value,
               reason: "Scaling triggered by #{triggered_by}",
               triggered_by: triggered_by,
-              executed_at: DateTime.utc_now(),
+              executed_at: DateTime.truncate(DateTime.utc_now(), :second),
               status: :failed,
               error: inspect(reason)
             }
@@ -1192,7 +1192,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
             :telemetry.execute(
               [:prismatic_claude, :auto_scaler, :scaling, :failed],
               %{resource: resource},
-              %{reason: reason, timestamp: DateTime.utc_now()}
+              %{reason: reason, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
             )
 
             persist_scaling_event(event)
@@ -1339,7 +1339,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
     case state.last_scaling_at do
       nil -> false
       last_scaling ->
-        diff_ms = DateTime.diff(DateTime.utc_now(), last_scaling, :millisecond)
+        diff_ms = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), last_scaling, :millisecond)
         diff_ms < state.scaling_cooldown
     end
   end
@@ -1349,7 +1349,7 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   end
 
   defp generate_event_id do
-    "scale_#{System.unique_integer([:positive])}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "scale_#{System.unique_integer([:positive])}_#{DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()}"
   end
 
   defp persist_scaling_event(event) do

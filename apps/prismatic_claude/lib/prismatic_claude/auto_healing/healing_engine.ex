@@ -417,7 +417,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     # Schedule next check
     schedule_health_check(state.health_check_interval)
 
-    {:noreply, %{state | last_check_at: DateTime.utc_now()}}
+    {:noreply, %{state | last_check_at: DateTime.truncate(DateTime.utc_now(), :second)}}
   end
 
   @impl true
@@ -541,7 +541,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
                   message: result.message,
                   duration_ms: duration,
                   priority: priority,
-                  timestamp: DateTime.utc_now(),
+                  timestamp: DateTime.truncate(DateTime.utc_now(), :second),
                   metadata: Map.get(result, :metadata, %{})
                 }
 
@@ -556,7 +556,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
                   message: "Health check timed out after #{timeout}ms",
                   duration_ms: duration,
                   priority: priority,
-                  timestamp: DateTime.utc_now(),
+                  timestamp: DateTime.truncate(DateTime.utc_now(), :second),
                   metadata: %{timeout: timeout}
                 }
             end
@@ -571,7 +571,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
                 message: "Health check failed: #{inspect(error)}",
                 duration_ms: duration,
                 priority: priority,
-                timestamp: DateTime.utc_now(),
+                timestamp: DateTime.truncate(DateTime.utc_now(), :second),
                 metadata: %{error: error}
               }
           end
@@ -594,7 +594,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
               message: "Health check task failed to complete",
               duration_ms: 15_000,
               priority: :unknown,
-              timestamp: DateTime.utc_now(),
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second),
               metadata: %{reason: :task_timeout}
             }
         end
@@ -688,7 +688,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
             low: summarize_priority_results(low_results)
           },
           recent_incidents: Enum.take(state.incident_history, 10),
-          last_check_at: DateTime.utc_now(),
+          last_check_at: DateTime.truncate(DateTime.utc_now(), :second),
           next_check_scheduled: calculate_next_check_time(overall_status),
           recommendations: generate_health_recommendations(critical_issues, degraded_components)
         }
@@ -837,7 +837,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   # Calculate reliability metrics
   defp calculate_reliability_metrics(state, check_results) do
-    current_time = DateTime.utc_now()
+    current_time = DateTime.truncate(DateTime.utc_now(), :second)
     uptime_start = Map.get(state, :started_at, current_time)
     uptime_seconds = DateTime.diff(current_time, uptime_start, :second)
 
@@ -923,7 +923,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
         _ -> 300
       end
 
-    DateTime.add(DateTime.utc_now(), interval_seconds, :second)
+    DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), interval_seconds, :second)
   end
 
   # Generate health recommendations
@@ -1012,7 +1012,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     # Sub-item 3.1: Context Propagation
     attempt_id = generate_attempt_id()
     correlation_id = Keyword.get(opts, :correlation_id, generate_correlation_id())
-    started_at = DateTime.utc_now()
+    started_at = DateTime.truncate(DateTime.utc_now(), :second)
     timeout = Keyword.get(opts, :timeout, 120_000)  # Default 2 minutes
 
     # Build enriched healing context
@@ -1106,7 +1106,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
       nil ->
         # Timeout case - task was shut down
-        duration_ms = DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
+        duration_ms = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), started_at, :millisecond)
 
         Logger.error("[HealingEngine] Healing timed out for component: #{component} after #{duration_ms}ms",
           attempt_id: attempt_id,
@@ -1129,7 +1129,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
       {:exit, reason} ->
         # Task crashed
-        duration_ms = DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
+        duration_ms = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), started_at, :millisecond)
 
         Logger.error("[HealingEngine] Healing task crashed for component: #{component}: #{inspect(reason)}",
           attempt_id: attempt_id,
@@ -1153,7 +1153,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       started_at: started_at
     } = healing_context
 
-    completed_at = DateTime.utc_now()
+    completed_at = DateTime.truncate(DateTime.utc_now(), :second)
     duration_ms = DateTime.diff(completed_at, started_at, :millisecond)
 
     # Validate recovery result structure
@@ -1221,7 +1221,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       started_at: started_at
     } = healing_context
 
-    completed_at = DateTime.utc_now()
+    completed_at = DateTime.truncate(DateTime.utc_now(), :second)
     duration_ms = DateTime.diff(completed_at, started_at, :millisecond)
 
     # Check if we should retry
@@ -1378,7 +1378,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
       %{state: :open, will_retry_at: retry_time} ->
         # Check if cooldown period has passed
-        if DateTime.compare(DateTime.utc_now(), retry_time) == :gt do
+        if DateTime.compare(DateTime.truncate(DateTime.utc_now(), :second), retry_time) == :gt do
           # Cooldown expired - allow healing attempt (half-open state)
           :ok
         else
@@ -1413,7 +1413,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   # Get recent healing attempts for a component
   defp get_recent_component_attempts(component, state, window_ms) do
-    cutoff_time = DateTime.add(DateTime.utc_now(), -window_ms, :millisecond)
+    cutoff_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -window_ms, :millisecond)
 
     Enum.filter(state.healing_attempts, fn attempt ->
       attempt.component == component and
@@ -1433,7 +1433,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     )
 
     # Open circuit breaker with exponential cooldown
-    _will_retry_at = DateTime.add(DateTime.utc_now(), cooldown_ms, :millisecond)
+    _will_retry_at = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), cooldown_ms, :millisecond)
 
     # Update circuit breaker state (this will be picked up by the GenServer state)
     :ok = record_failure(component, :healing_escalation)
@@ -1492,7 +1492,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       protocol: healing_context.protocol,
       status: :blocked,
       started_at: healing_context.started_at,
-      completed_at: if(duration_ms > 0, do: DateTime.utc_now(), else: healing_context.started_at),
+      completed_at: if(duration_ms > 0, do: DateTime.truncate(DateTime.utc_now(), :second), else: healing_context.started_at),
       duration_ms: duration_ms,
       attempts: 0,
       actions_taken: [],
@@ -1502,7 +1502,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   # Generate correlation ID for tracking
   defp generate_correlation_id do
-    "corr_#{System.unique_integer([:positive])}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "corr_#{System.unique_integer([:positive])}_#{DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()}"
   end
 
   # Broadcast healing blocked event
@@ -1757,7 +1757,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   # Check if there are recent healing attempts for this component
   defp has_recent_healing_attempts?(component, state) do
     # Check healing attempts in last 5 minutes to avoid spam
-    recent_threshold = DateTime.add(DateTime.utc_now(), -300, :second)
+    recent_threshold = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -300, :second)
 
     recent_attempts =
       state.healing_attempts
@@ -1919,7 +1919,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   # Calculate failure multiplier based on repeated failures
   defp calculate_failure_multiplier(component, state) do
     # Count recent failures for this component in last 15 minutes
-    recent_threshold = DateTime.add(DateTime.utc_now(), -900, :second)
+    recent_threshold = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -900, :second)
 
     failure_count =
       state.healing_attempts
@@ -2000,7 +2000,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   # Count recent failures for component
   defp count_recent_failures(component, state) do
-    recent_threshold = DateTime.add(DateTime.utc_now(), -900, :second)
+    recent_threshold = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -900, :second)
 
     state.healing_attempts
     |> Enum.filter(fn attempt ->
@@ -2097,7 +2097,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       Map.update(state.circuit_breakers, service, nil, fn breaker ->
         if breaker do
           new_failure_count = breaker.failure_count + 1
-          now = DateTime.utc_now()
+          now = DateTime.truncate(DateTime.utc_now(), :second)
 
           cond do
             # Open circuit if threshold exceeded
@@ -2192,7 +2192,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   end
 
   defp generate_attempt_id do
-    "heal_#{System.unique_integer([:positive])}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "heal_#{System.unique_integer([:positive])}_#{DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()}"
   end
 
   defp persist_healing_attempt(attempt) do
@@ -2247,7 +2247,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     pubsub_name = Application.get_env(:prismatic_claude, :pubsub_name, Prismatic.PubSub)
 
     health_update = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       checks_count: length(results),
       results: results,
       checks_passed: Enum.count(results, fn r -> r.status == :pass end),
@@ -2623,7 +2623,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     try do
       # Test basic blackboard operations
       test_key = "health_check_#{System.unique_integer([:positive])}"
-      test_value = %{timestamp: DateTime.utc_now()}
+      test_value = %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
 
       # Try to write and read from blackboard
       # NOTE: PrismaticMCP.Blackboard.put/2 currently returns {:ok, :stored}

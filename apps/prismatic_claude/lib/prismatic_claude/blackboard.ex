@@ -164,8 +164,8 @@ defmodule PrismaticClaude.Blackboard do
       content_hash: hash_content(context.content),
       suggested_agents: TaskContext.suggest_agents(context),
       metadata: context.metadata,
-      absorbed_at: DateTime.utc_now(),
-      ttl: DateTime.add(DateTime.utc_now(), @default_ttl_seconds, :second)
+      absorbed_at: DateTime.truncate(DateTime.utc_now(), :second),
+      ttl: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), @default_ttl_seconds, :second)
     }
 
     store_hot_memory(context.uuid, entry)
@@ -192,8 +192,8 @@ defmodule PrismaticClaude.Blackboard do
       entropy: routing_plan.entropy,
       estimated_duration: routing_plan.estimated_duration,
       system_load: routing_plan.metadata.system_load,
-      decision_at: DateTime.utc_now(),
-      ttl: DateTime.add(DateTime.utc_now(), @default_ttl_seconds, :second)
+      decision_at: DateTime.truncate(DateTime.utc_now(), :second),
+      ttl: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), @default_ttl_seconds, :second)
     }
 
     store_hot_memory("routing_#{context.uuid}", entry)
@@ -227,8 +227,8 @@ defmodule PrismaticClaude.Blackboard do
       stage: stage,
       duration_ms: duration_ms,
       metadata: metadata,
-      traced_at: DateTime.utc_now(),
-      ttl: DateTime.add(DateTime.utc_now(), @default_ttl_seconds, :second)
+      traced_at: DateTime.truncate(DateTime.utc_now(), :second),
+      ttl: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), @default_ttl_seconds, :second)
     }
 
     store_hot_memory(entry.uuid, entry)
@@ -264,8 +264,8 @@ defmodule PrismaticClaude.Blackboard do
       latency_ms: response.latency_ms,
       quality_score: quality_score || estimate_quality(response),
       metadata: response.metadata || %{},
-      archived_at: DateTime.utc_now(),
-      ttl: DateTime.add(DateTime.utc_now(), @default_ttl_seconds, :second)
+      archived_at: DateTime.truncate(DateTime.utc_now(), :second),
+      ttl: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), @default_ttl_seconds, :second)
     }
 
     store_hot_memory(entry.uuid, entry)
@@ -302,8 +302,8 @@ defmodule PrismaticClaude.Blackboard do
       selections_made: length(selections),
       avg_fitness: average_fitness(fitness_scores),
       genetic_diversity: calculate_genetic_diversity(mutations),
-      evolved_at: DateTime.utc_now(),
-      ttl: DateTime.add(DateTime.utc_now(), @compost_threshold_seconds, :second)
+      evolved_at: DateTime.truncate(DateTime.utc_now(), :second),
+      ttl: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), @compost_threshold_seconds, :second)
     }
 
     store_warm_memory(entry.uuid, entry)  # Evolution logs go to warm memory
@@ -339,8 +339,8 @@ defmodule PrismaticClaude.Blackboard do
       pattern_type: pattern_type,
       confidence: confidence,
       data: pattern_data,
-      emergent_at: DateTime.utc_now(),
-      ttl: DateTime.add(DateTime.utc_now(), @compost_threshold_seconds, :second)
+      emergent_at: DateTime.truncate(DateTime.utc_now(), :second),
+      ttl: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), @compost_threshold_seconds, :second)
     }
 
     store_warm_memory(entry.uuid, entry)
@@ -359,15 +359,15 @@ defmodule PrismaticClaude.Blackboard do
   @spec record_system_vitals(term()) :: term()
   def record_system_vitals(vitals) do
     entry = %{
-      uuid: "vitals_#{DateTime.utc_now() |> DateTime.to_unix()}",
+      uuid: "vitals_#{DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()}",
       type: :system_vitals,
       heartbeat_bpm: vitals.heartbeat_bpm || 72,
       breathing_cycle_ms: vitals.breathing_cycle_ms || 3000,
       temperature: vitals.temperature || 36.7,
       stress_level: vitals.stress_level || 0.0,
       memory_usage: vitals.memory_usage || 0.0,
-      recorded_at: DateTime.utc_now(),
-      ttl: DateTime.add(DateTime.utc_now(), 3600, :second)  # 1 hour TTL for vitals
+      recorded_at: DateTime.truncate(DateTime.utc_now(), :second),
+      ttl: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 3600, :second)  # 1 hour TTL for vitals
     }
 
     store_hot_memory(entry.uuid, entry)
@@ -465,7 +465,7 @@ defmodule PrismaticClaude.Blackboard do
       time_range: time_range,
       timeline: timeline,
       insights: insights,
-      replayed_at: DateTime.utc_now()
+      replayed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -478,7 +478,7 @@ defmodule PrismaticClaude.Blackboard do
 
     :ets.insert(@stats, {:total_entries, 0})
     :ets.insert(@stats, {:breathing_cycles, 0})
-    :ets.insert(@stats, {:last_cleanup, DateTime.utc_now()})
+    :ets.insert(@stats, {:last_cleanup, DateTime.truncate(DateTime.utc_now(), :second)})
   end
 
   defp store_hot_memory(key, entry) do
@@ -492,7 +492,7 @@ defmodule PrismaticClaude.Blackboard do
   end
 
   defp store_pattern(pattern_type, pattern_data) do
-    :ets.insert(@patterns, {pattern_type, Map.put(pattern_data, :stored_at, DateTime.utc_now())})
+    :ets.insert(@patterns, {pattern_type, Map.put(pattern_data, :stored_at, DateTime.truncate(DateTime.utc_now(), :second))})
   end
 
   defp update_stat(stat_key, increment) do
@@ -514,8 +514,8 @@ defmodule PrismaticClaude.Blackboard do
       uuid: "entry_#{System.unique_integer([:positive])}",
       type: entry_type,
       data: data,
-      recorded_at: DateTime.utc_now(),
-      ttl: DateTime.add(DateTime.utc_now(), @default_ttl_seconds, :second)
+      recorded_at: DateTime.truncate(DateTime.utc_now(), :second),
+      ttl: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), @default_ttl_seconds, :second)
     }
 
     store_hot_memory(entry.uuid, entry)
@@ -553,7 +553,7 @@ defmodule PrismaticClaude.Blackboard do
   end
 
   defp search_table(table, type, time_range) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     cutoff = case time_range do
       :last_hour -> DateTime.add(now, -3600, :second)
@@ -605,7 +605,7 @@ defmodule PrismaticClaude.Blackboard do
 
   defp get_entry_timestamp(entry) do
     entry.recorded_at || entry.absorbed_at || entry.traced_at ||
-    entry.archived_at || entry.evolved_at || entry.emergent_at || DateTime.utc_now()
+    entry.archived_at || entry.evolved_at || entry.emergent_at || DateTime.truncate(DateTime.utc_now(), :second)
   end
 
   defp analyze_pattern_evolution(timeline) do
@@ -667,7 +667,7 @@ defmodule PrismaticClaude.Blackboard do
 
   defp perform_memory_maintenance do
     # Memory breathing cycle - cleanup, decay, composting
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Move expired hot memories to warm
     expired_hot = find_expired_entries(@hot_memory, now)
@@ -852,7 +852,7 @@ defmodule PrismaticClaude.Blackboard do
       agents: agent_patterns,
       quality: quality_patterns,
       evolution: evolution_patterns,
-      analyzed_at: DateTime.utc_now()
+      analyzed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
