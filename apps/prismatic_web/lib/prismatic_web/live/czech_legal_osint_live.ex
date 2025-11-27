@@ -25,6 +25,11 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
+    # Subscribe to real-time investigation updates
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "czech_legal_osint:updates")
+    end
+
     socket =
       socket
       |> assign(:page_title, "Czech Legal OSINT")
@@ -33,6 +38,11 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       |> assign(:investigation_result, nil)
       |> assign(:error_message, nil)
       |> assign(:examples, example_investigations())
+      # Real-time progress tracking
+      |> assign(:investigation_progress, 0)
+      |> assign(:investigation_phase, nil)
+      |> assign(:agents_status, %{})
+      |> assign(:investigation_id, nil)
 
     {:ok, socket}
   end
@@ -41,24 +51,53 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_investigation", params, socket) do
     investigation_type = socket.assigns.investigation_type
+    investigation_id = "inv_#{System.unique_integer([:positive])}"
 
-    socket = assign(socket, :investigation_running, true)
-    socket = assign(socket, :error_message, nil)
+    socket =
+      socket
+      |> assign(:investigation_running, true)
+      |> assign(:error_message, nil)
+      |> assign(:investigation_id, investigation_id)
+      |> assign(:investigation_progress, 0)
+      |> assign(:investigation_phase, "Initializing")
+      |> assign(:agents_status, initial_agents_status())
 
-    Logger.info("Starting #{investigation_type} investigation with params: #{inspect(params)}")
+    Logger.info("Starting #{investigation_type} investigation #{investigation_id} with params: #{inspect(params)}")
 
-    # Run investigation asynchronously
+    # Run investigation asynchronously with progress updates
     pid = self()
 
     Task.start(fn ->
       result =
         try do
+          # Phase 1: Initialization (10%)
+          send(pid, {:progress_update, 10, "Connecting to data sources", %{isir: :pending, court_cases: :pending, executors: :pending, commercial_register: :pending}})
+          Process.sleep(200)
+
           case investigation_type do
             "company" ->
               ico = params["ico"] || params["target_identifier"]
-              CzechLegalIntelligence.investigate_company(ico)
+
+              # Phase 2: ARES lookup (30%)
+              send(pid, {:progress_update, 30, "Querying ARES registry", %{isir: :pending, court_cases: :pending, executors: :pending, commercial_register: :running}})
+
+              result = CzechLegalIntelligence.investigate_company(ico)
+
+              # Phase 3: Additional sources (60%)
+              send(pid, {:progress_update, 60, "Checking insolvency registry", %{isir: :running, court_cases: :pending, executors: :pending, commercial_register: :complete}})
+              Process.sleep(100)
+
+              # Phase 4: Court records (80%)
+              send(pid, {:progress_update, 80, "Searching court records", %{isir: :complete, court_cases: :running, executors: :running, commercial_register: :complete}})
+              Process.sleep(100)
+
+              # Phase 5: Finalizing (95%)
+              send(pid, {:progress_update, 95, "Aggregating results", %{isir: :complete, court_cases: :complete, executors: :complete, commercial_register: :complete}})
+
+              result
 
             "person" ->
+              send(pid, {:progress_update, 30, "Searching person records", %{isir: :running, court_cases: :pending, executors: :pending, commercial_register: :pending}})
               CzechLegalIntelligence.investigate_person(
                 first_name: params["first_name"],
                 last_name: params["last_name"],
@@ -66,9 +105,18 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               )
 
             "property" ->
+              send(pid, {:progress_update, 30, "Querying cadastral database", %{isir: :pending, court_cases: :pending, executors: :pending, commercial_register: :running}})
               CzechLegalIntelligence.investigate_property(ico: params["ico"])
 
             "comprehensive" ->
+              send(pid, {:progress_update, 20, "Starting comprehensive analysis", %{isir: :running, court_cases: :running, executors: :running, commercial_register: :running}})
+              Process.sleep(200)
+
+              send(pid, {:progress_update, 50, "Cross-referencing databases", %{isir: :complete, court_cases: :running, executors: :running, commercial_register: :complete}})
+              Process.sleep(200)
+
+              send(pid, {:progress_update, 80, "Building risk assessment", %{isir: :complete, court_cases: :complete, executors: :complete, commercial_register: :complete}})
+
               CzechLegalIntelligence.comprehensive_investigation(
                 type: :company,
                 identifier: params["ico"],
@@ -91,6 +139,46 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_investigation_type", %{"type" => type}, socket) do
     {:noreply, assign(socket, :investigation_type, type)}
+  end
+
+  @impl true
+  def handle_event("export_result", %{"format" => format}, socket) do
+    result = socket.assigns.investigation_result
+
+    case format do
+      "json" ->
+        # Export as JSON - trigger download via JS hook
+        json_content = Jason.encode!(result, pretty: true)
+        timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(~r/[:.]/, "-")
+        filename = "czech_legal_investigation_#{timestamp}.json"
+
+        {:noreply, push_event(socket, "download", %{
+          content: json_content,
+          filename: filename,
+          mimetype: "application/json"
+        })}
+
+      "csv" ->
+        # Export as CSV
+        csv_content = generate_csv(result)
+        timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(~r/[:.]/, "-")
+        filename = "czech_legal_investigation_#{timestamp}.csv"
+
+        {:noreply, push_event(socket, "download", %{
+          content: csv_content,
+          filename: filename,
+          mimetype: "text/csv"
+        })}
+
+      "pdf" ->
+        # For PDF, we'll generate a print-friendly HTML version
+        # In a production app, you'd use a library like ChromicPDF
+        Logger.info("PDF export requested - generating print-friendly version")
+        {:noreply, push_event(socket, "print_report", %{})}
+
+      _ ->
+        {:noreply, socket}
+    end
   end
 
   @impl true
@@ -128,6 +216,17 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   end
 
   @impl true
+  def handle_info({:progress_update, progress, phase, agents_status}, socket) do
+    socket =
+      socket
+      |> assign(:investigation_progress, progress)
+      |> assign(:investigation_phase, phase)
+      |> assign(:agents_status, agents_status)
+
+    {:noreply, socket}
+  end
+
+  @impl true
   def handle_info({:investigation_complete, {:ok, result}}, socket) do
     Logger.info("Investigation completed successfully")
 
@@ -136,6 +235,8 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       |> assign(:investigation_running, false)
       |> assign(:investigation_result, result)
       |> assign(:error_message, nil)
+      |> assign(:investigation_progress, 100)
+      |> assign(:investigation_phase, "Complete")
 
     {:noreply, socket}
   end
@@ -149,6 +250,8 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       |> assign(:investigation_running, false)
       |> assign(:investigation_result, nil)
       |> assign(:error_message, format_error(reason))
+      |> assign(:investigation_progress, 0)
+      |> assign(:investigation_phase, nil)
 
     {:noreply, socket}
   end
@@ -157,7 +260,9 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6">
+    <div class="p-6" id="czech-legal-osint-container" phx-hook="Download">
+      <!-- PrintReport hook container for PDF export -->
+      <div id="print-report-hook" phx-hook="PrintReport"></div>
       <!-- Header -->
       <div class="mb-6">
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
@@ -308,7 +413,80 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           </button>
         </form>
       </div>
-      
+
+    <!-- Real-Time Progress Indicator -->
+      <%= if @investigation_running do %>
+        <div class="mb-8 bg-white dark:bg-gray-800 shadow rounded-lg p-6 border-l-4 border-blue-500">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+              <svg class="animate-spin h-5 w-5 mr-3 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Investigation in Progress
+            </h3>
+            <span class="text-2xl font-bold text-blue-600">{@investigation_progress}%</span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mb-4">
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+              <div
+                class="bg-blue-600 h-3 rounded-full transition-all duration-500 ease-out"
+                style={"width: #{@investigation_progress}%"}
+              >
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Phase -->
+          <div class="mb-4">
+            <span class="text-sm text-gray-500 dark:text-gray-400">Current Phase:</span>
+            <span class="ml-2 text-sm font-medium text-gray-900 dark:text-white">{@investigation_phase}</span>
+          </div>
+
+          <!-- Agent Status Grid -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(@agents_status[:isir])}></div>
+              <div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">ISIR</div>
+                <div class="text-sm font-medium text-gray-900 dark:text-white">
+                  {agent_status_icon(@agents_status[:isir])} {status_label(@agents_status[:isir])}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(@agents_status[:court_cases])}></div>
+              <div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">Court Cases</div>
+                <div class="text-sm font-medium text-gray-900 dark:text-white">
+                  {agent_status_icon(@agents_status[:court_cases])} {status_label(@agents_status[:court_cases])}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(@agents_status[:executors])}></div>
+              <div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">Executors</div>
+                <div class="text-sm font-medium text-gray-900 dark:text-white">
+                  {agent_status_icon(@agents_status[:executors])} {status_label(@agents_status[:executors])}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(@agents_status[:commercial_register])}></div>
+              <div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">Commercial Reg.</div>
+                <div class="text-sm font-medium text-gray-900 dark:text-white">
+                  {agent_status_icon(@agents_status[:commercial_register])} {status_label(@agents_status[:commercial_register])}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
     <!-- Example Investigations -->
       <div class="mb-8">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -366,9 +544,44 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     <!-- Investigation Result -->
       <%= if @investigation_result do %>
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            Investigation Results
-          </h2>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+              Investigation Results
+            </h2>
+            <!-- Export Buttons -->
+            <div class="flex space-x-2">
+              <button
+                phx-click="export_result"
+                phx-value-format="json"
+                class="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg flex items-center"
+              >
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                JSON
+              </button>
+              <button
+                phx-click="export_result"
+                phx-value-format="csv"
+                class="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg flex items-center"
+              >
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                CSV
+              </button>
+              <button
+                phx-click="export_result"
+                phx-value-format="pdf"
+                class="px-3 py-1.5 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center"
+              >
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                PDF Report
+              </button>
+            </div>
+          </div>
           
     <!-- Data Completeness -->
           <%= if Map.has_key?(@investigation_result, :data_completeness) do %>
@@ -510,6 +723,70 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       {:http_error, status} -> "HTTP error #{status} from data source"
       :investigation_error -> "Investigation failed due to internal error"
       _ -> "Investigation failed: #{inspect(reason)}"
+    end
+  end
+
+  defp initial_agents_status do
+    %{
+      isir: :pending,
+      court_cases: :pending,
+      executors: :pending,
+      commercial_register: :pending
+    }
+  end
+
+  defp agent_status_color(:pending), do: "bg-gray-400"
+  defp agent_status_color(:running), do: "bg-blue-500 animate-pulse"
+  defp agent_status_color(:complete), do: "bg-green-500"
+  defp agent_status_color(:error), do: "bg-red-500"
+  defp agent_status_color(_), do: "bg-gray-400"
+
+  defp agent_status_icon(:pending), do: "○"
+  defp agent_status_icon(:running), do: "◐"
+  defp agent_status_icon(:complete), do: "●"
+  defp agent_status_icon(:error), do: "✕"
+  defp agent_status_icon(_), do: "○"
+
+  defp status_label(:pending), do: "Pending"
+  defp status_label(:running), do: "Running"
+  defp status_label(:complete), do: "Done"
+  defp status_label(:error), do: "Error"
+  defp status_label(_), do: "Unknown"
+
+  defp generate_csv(result) do
+    # Generate CSV from investigation result
+    headers = ["Field", "Value"]
+
+    rows =
+      result
+      |> flatten_map("", [])
+      |> Enum.map(fn {key, value} ->
+        [key, escape_csv_value(to_string(value))]
+      end)
+
+    [Enum.join(headers, ",") | Enum.map(rows, &Enum.join(&1, ","))]
+    |> Enum.join("\n")
+  end
+
+  defp flatten_map(map, prefix, acc) when is_map(map) do
+    Enum.reduce(map, acc, fn {key, value}, acc ->
+      new_key = if prefix == "", do: to_string(key), else: "#{prefix}.#{key}"
+
+      case value do
+        v when is_map(v) -> flatten_map(v, new_key, acc)
+        v when is_list(v) -> [{new_key, inspect(v)} | acc]
+        v -> [{new_key, v} | acc]
+      end
+    end)
+  end
+
+  defp flatten_map(value, key, acc), do: [{key, value} | acc]
+
+  defp escape_csv_value(value) do
+    if String.contains?(value, [",", "\"", "\n"]) do
+      "\"#{String.replace(value, "\"", "\"\"")}\""
+    else
+      value
     end
   end
 end

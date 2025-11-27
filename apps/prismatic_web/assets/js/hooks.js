@@ -3736,5 +3736,42 @@ Hooks.FileDownload = {
   }
 };
 
+// Print Report Hook - Opens print dialog for PDF export
+Hooks.PrintReport = {
+  mounted() {
+    this.handleEvent("print_report", () => {
+      // Add print-specific styles temporarily
+      const style = document.createElement('style');
+      style.id = 'print-styles';
+      style.textContent = `
+        @media print {
+          /* Hide navigation and non-essential elements */
+          nav, header, footer, .no-print, [data-dropdown-container] { display: none !important; }
+          /* Ensure main content fills the page */
+          main, .print-content { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+          /* Force white background for print */
+          body { background: white !important; }
+          .dark\\:bg-gray-800, .dark\\:bg-gray-900 { background: white !important; }
+          .dark\\:text-white, .dark\\:text-gray-300 { color: black !important; }
+        }
+      `;
+      document.head.appendChild(style);
+
+      // Trigger print dialog
+      window.print();
+
+      // Remove print styles after printing
+      setTimeout(() => {
+        const printStyle = document.getElementById('print-styles');
+        if (printStyle) {
+          printStyle.remove();
+        }
+      }, 1000);
+
+      console.log('📄 Print dialog opened for PDF export');
+    });
+  }
+};
+
 export { ChartUtils };
 export default Hooks;
