@@ -858,7 +858,7 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   @doc false
   @spec apply_events_to_jobs(map(), [Event.t()]) :: {:ok, [Job.t()]} | {:error, term()}
   defp apply_events_to_jobs(_snapshot_jobs, _events) do
-    # TODO: Apply job events to snapshot jobs
+    # TODO(PLAT-13020): Apply job events to snapshot jobs [priority:low]
     {:ok, []}
   end
 
@@ -866,7 +866,7 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   @spec apply_events_to_artifacts(map(), [Event.t()]) ::
           {:ok, [Artifact.t()]} | {:error, term()}
   defp apply_events_to_artifacts(_snapshot_artifacts, _events) do
-    # TODO: Apply artifact events to snapshot artifacts
+    # TODO(PLAT-13021): Apply artifact events to snapshot artifacts [priority:low]
     {:ok, []}
   end
 
@@ -914,14 +914,14 @@ defmodule Prismatic.Orchestrator.ReplayEngine do
   @doc false
   @spec verify_uuid_consistency(replay_result(), replay_result()) :: boolean()
   defp verify_uuid_consistency(_original, _replayed) do
-    # TODO: Verify deterministic UUID generation
+    # TODO(PLAT-13022): Verify deterministic UUID generation [priority:low]
     true
   end
 
   @doc false
   @spec collect_differences(replay_result(), replay_result()) :: [term()]
   defp collect_differences(_original, _replayed) do
-    # TODO: Collect detailed differences
+    # TODO(PLAT-13023): Collect detailed differences for replay verification [priority:low]
     []
   end
 

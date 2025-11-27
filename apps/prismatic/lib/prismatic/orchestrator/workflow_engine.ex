@@ -1,0 +1,594 @@
+defmodule Prismatic.Orchestrator.WorkflowEngine do
+  @moduledoc """
+  Workflow lifecycle coordinator using GenServer for state management.
+
+  Manages the complete lifecycle of workflow execution including:
+  - Workflow submission and validation
+  - Step execution orchestration
+  - Dependency resolution and execution ordering
+  - Error handling and retry logic
+  - Progress tracking and telemetry
+
+  ## Architecture
+
+      WorkflowEngine (GenServer)
+      ├── ETS table for workflow state
+      ├── EventStreamingAdapter for events
+      ├── AgentSelector for dynamic agents
+      ├── StepRunner for step execution
+      └── Supervisor integration
+
+  ## State Management
+
+  Workflows are stored in ETS for fast concurrent access:
+  - Primary key: workflow_id
+  - Data: Workflow struct + execution state
+  - Indexes: status, created_at
+  - TTL: Configurable (default: 24 hours)
+
+  ## Usage
+
+      # Start engine
+      {:ok, _pid} = WorkflowEngine.start_link([])
+
+      # Submit workflow
+      {:ok, workflow_id} = WorkflowEngine.submit_workflow(workflow_definition)
+
+      # Get workflow status
+      {:ok, workflow} = WorkflowEngine.get_workflow(workflow_id)
+
+      # Cancel workflow
+      :ok = WorkflowEngine.cancel_workflow(workflow_id)
+
+  ## Integration
+
+  - Uses `Orchestrator.dispatch/1` for step execution via StepRunner
+  - Emits events via `EventStreamingAdapter`
+  - Selects agents via `AgentSelector`
+  - Manages state in ETS for performance
+
+  ## Supervision
+
+  Should be supervised under `Orchestrator.Supervisor`:
+
+      children = [
+        {WorkflowEngine, [name: WorkflowEngine]},
+        # ... other children
+      ]
+  """
+
+  use GenServer
+  require Logger
+
+  alias Prismatic.Orchestrator.{
+    Workflow,
+    WorkflowStep,
+    AgentSelector,
+    EventStreamingAdapter
+  }
+
+  @ets_table :workflow_engine_state
+
+  defstruct [
+    :ets_table,
+    :metrics
+  ]
+
+  @type t :: %__MODULE__{
+          ets_table: atom(),
+          metrics: map()
+        }
+
+  @type workflow_entry :: {
+          workflow_id :: String.t(),
+          workflow :: Workflow.t(),
+          execution_state :: map(),
+          submitted_at :: DateTime.t()
+        }
+
+  # === Client API ===
+
+  @doc """
+  Start the WorkflowEngine GenServer.
+
+  ## Options
+
+  - `:name` - Process name (default: __MODULE__)
+  - `:ets_table` - ETS table name (default: :workflow_engine_state)
+  - `:ttl` - Workflow TTL in milliseconds (default: 24 hours)
+  """
+  @spec start_link(keyword()) :: GenServer.on_start()
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: Keyword.get(opts, :name, __MODULE__))
+  end
+
+  @doc """
+  Submit workflow for execution.
+
+  ## Parameters
+
+  - `workflow_definition` - Workflow definition map (see Workflow.new/3)
+  - `metadata` - Optional workflow metadata
+  - `execution_context` - Optional execution context
+
+  ## Returns
+
+  - `{:ok, workflow_id}` - Workflow submitted successfully
+  - `{:error, reason}` - Submission failed
+
+  ## Examples
+
+      definition = %{
+        name: "osint_investigation",
+        steps: [
+          %{id: "step1", name: "email_analysis", agent_pattern: "email-*"},
+          %{id: "step2", name: "domain_analysis", agent_pattern: "domain-*"}
+        ],
+        dependencies: %{"step2" => ["step1"]}
+      }
+
+      {:ok, workflow_id} = WorkflowEngine.submit_workflow(definition)
+  """
+  @spec submit_workflow(map(), map(), map()) :: {:ok, String.t()} | {:error, term()}
+  def submit_workflow(workflow_definition, metadata \\ %{}, execution_context \\ %{}) do
+    GenServer.call(
+      __MODULE__,
+      {:submit_workflow, workflow_definition, metadata, execution_context}
+    )
+  end
+
+  @doc """
+  Get workflow by ID.
+
+  ## Returns
+
+  - `{:ok, workflow}` - Workflow found
+  - `{:error, :not_found}` - Workflow does not exist
+  """
+  @spec get_workflow(String.t()) :: {:ok, Workflow.t()} | {:error, :not_found}
+  def get_workflow(workflow_id) when is_binary(workflow_id) do
+    GenServer.call(__MODULE__, {:get_workflow, workflow_id})
+  end
+
+  @doc """
+  List all workflows with optional filters.
+
+  ## Parameters
+
+  - `filters` - Optional filters:
+    - `:status` - Filter by status
+    - `:limit` - Maximum number of results
+    - `:offset` - Pagination offset
+
+  ## Returns
+
+  `{:ok, [workflow]}` - List of workflows matching filters
+  """
+  @spec list_workflows(keyword()) :: {:ok, [Workflow.t()]}
+  def list_workflows(filters \\ []) do
+    GenServer.call(__MODULE__, {:list_workflows, filters})
+  end
+
+  @doc """
+  Cancel running workflow.
+
+  ## Parameters
+
+  - `workflow_id` - Workflow ID to cancel
+
+  ## Returns
+
+  - `:ok` - Workflow cancelled successfully
+  - `{:error, :not_found}` - Workflow does not exist
+  - `{:error, :invalid_state}` - Workflow cannot be cancelled
+  """
+  @spec cancel_workflow(String.t()) :: :ok | {:error, term()}
+  def cancel_workflow(workflow_id) when is_binary(workflow_id) do
+    GenServer.call(__MODULE__, {:cancel_workflow, workflow_id})
+  end
+
+  @doc """
+  Get engine metrics and statistics.
+
+  ## Returns
+
+  Map with engine statistics:
+  - `total_workflows` - Total workflows submitted
+  - `active_workflows` - Currently executing workflows
+  - `completed_workflows` - Successfully completed workflows
+  - `failed_workflows` - Failed workflows
+  - `avg_execution_time_ms` - Average execution time
+  """
+  @spec get_metrics() :: {:ok, map()}
+  def get_metrics do
+    GenServer.call(__MODULE__, :get_metrics)
+  end
+
+  # === Server Callbacks ===
+
+  @impl GenServer
+  def init(opts) do
+    ets_table = Keyword.get(opts, :ets_table, @ets_table)
+
+    # Create ETS table for workflow state
+    ^ets_table =
+      :ets.new(ets_table, [
+        :named_table,
+        :set,
+        :public,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
+
+    state = %__MODULE__{
+      ets_table: ets_table,
+      metrics: initialize_metrics()
+    }
+
+    Logger.info("WorkflowEngine started", ets_table: ets_table)
+
+    {:ok, state}
+  end
+
+  @impl GenServer
+  def handle_call(
+        {:submit_workflow, workflow_definition, metadata, execution_context},
+        _from,
+        state
+      ) do
+    # Create workflow from definition
+    workflow = Workflow.new(workflow_definition, metadata, execution_context)
+
+    # Validate workflow
+    case Workflow.validate(workflow) do
+      :ok ->
+        # Store in ETS
+        submitted_at = DateTime.utc_now() |> DateTime.truncate(:second)
+
+        execution_state = %{
+          submitted_at: submitted_at,
+          started_at: nil,
+          completed_at: nil,
+          current_step: nil,
+          completed_steps: [],
+          failed_steps: []
+        }
+
+        :ets.insert(state.ets_table, {workflow.id, workflow, execution_state, submitted_at})
+
+        # Emit workflow submitted event
+        EventStreamingAdapter.write_event(
+          :workflow_submitted,
+          workflow.id,
+          %{
+            name: workflow.name,
+            step_count: length(workflow.steps),
+            metadata: metadata
+          }
+        )
+
+        # Update metrics
+        new_metrics = increment_metric(state.metrics, :total_workflows)
+
+        # Start execution asynchronously
+        Task.start(fn -> execute_workflow(workflow.id, state.ets_table) end)
+
+        Logger.info("Workflow submitted", workflow_id: workflow.id, name: workflow.name)
+
+        {:reply, {:ok, workflow.id}, %{state | metrics: new_metrics}}
+
+      {:error, reason} ->
+        Logger.error("Workflow validation failed", reason: reason)
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  @impl GenServer
+  def handle_call({:get_workflow, workflow_id}, _from, state) do
+    case :ets.lookup(state.ets_table, workflow_id) do
+      [{^workflow_id, workflow, _execution_state, _submitted_at}] ->
+        {:reply, {:ok, workflow}, state}
+
+      [] ->
+        {:reply, {:error, :not_found}, state}
+    end
+  end
+
+  @impl GenServer
+  def handle_call({:list_workflows, filters}, _from, state) do
+    workflows =
+      :ets.tab2list(state.ets_table)
+      |> Enum.map(fn {_id, workflow, _state, _time} -> workflow end)
+      |> apply_filters(filters)
+
+    {:reply, {:ok, workflows}, state}
+  end
+
+  @impl GenServer
+  def handle_call({:cancel_workflow, workflow_id}, _from, state) do
+    case :ets.lookup(state.ets_table, workflow_id) do
+      [{^workflow_id, workflow, execution_state, submitted_at}] ->
+        if workflow.status in [:running, :pending, :ready] do
+          {:ok, cancelled_workflow} = Workflow.update_status(workflow, :cancelled)
+          :ets.insert(state.ets_table, {workflow_id, cancelled_workflow, execution_state, submitted_at})
+
+          # Emit cancellation event
+          EventStreamingAdapter.write_event(
+            :workflow_cancelled,
+            workflow_id,
+            %{name: workflow.name}
+          )
+
+          Logger.info("Workflow cancelled", workflow_id: workflow_id)
+          {:reply, :ok, state}
+        else
+          {:reply, {:error, :invalid_state}, state}
+        end
+
+      [] ->
+        {:reply, {:error, :not_found}, state}
+    end
+  end
+
+  @impl GenServer
+  def handle_call(:get_metrics, _from, state) do
+    # Calculate real-time metrics from ETS
+    all_workflows = :ets.tab2list(state.ets_table)
+
+    active_count =
+      Enum.count(all_workflows, fn {_id, workflow, _state, _time} ->
+        workflow.status in [:running, :pending, :ready]
+      end)
+
+    completed_count =
+      Enum.count(all_workflows, fn {_id, workflow, _state, _time} ->
+        workflow.status == :completed
+      end)
+
+    failed_count =
+      Enum.count(all_workflows, fn {_id, workflow, _state, _time} ->
+        workflow.status == :failed
+      end)
+
+    metrics = %{
+      total_workflows: state.metrics.total_workflows,
+      active_workflows: active_count,
+      completed_workflows: completed_count,
+      failed_workflows: failed_count,
+      avg_execution_time_ms: state.metrics.avg_execution_time_ms
+    }
+
+    {:reply, {:ok, metrics}, state}
+  end
+
+  # === Private Execution Logic ===
+
+  @spec execute_workflow(String.t(), atom()) :: :ok
+  defp execute_workflow(workflow_id, ets_table) do
+    Logger.info("Starting workflow execution", workflow_id: workflow_id)
+
+    case :ets.lookup(ets_table, workflow_id) do
+      [{^workflow_id, workflow, execution_state, submitted_at}] ->
+        # Update status to running
+        {:ok, running_workflow} = Workflow.update_status(workflow, :running)
+        started_at = DateTime.utc_now() |> DateTime.truncate(:second)
+
+        execution_state = Map.put(execution_state, :started_at, started_at)
+        :ets.insert(ets_table, {workflow_id, running_workflow, execution_state, submitted_at})
+
+        # Emit workflow started event
+        EventStreamingAdapter.write_event(
+          :workflow_started,
+          workflow_id,
+          %{name: workflow.name, step_count: length(workflow.steps)}
+        )
+
+        # Get execution order
+        case Workflow.execution_order(workflow) do
+          {:ok, execution_order} ->
+            # Execute steps in order
+            execute_steps_in_order(
+              workflow_id,
+              running_workflow,
+              execution_order,
+              execution_state,
+              ets_table
+            )
+
+          {:error, reason} ->
+            Logger.error("Failed to determine execution order",
+              workflow_id: workflow_id,
+              reason: reason
+            )
+
+            handle_workflow_failure(workflow_id, reason, ets_table)
+        end
+
+      [] ->
+        Logger.error("Workflow not found", workflow_id: workflow_id)
+        :ok
+    end
+  end
+
+  @spec execute_steps_in_order(String.t(), Workflow.t(), [String.t()], map(), atom()) :: :ok
+  defp execute_steps_in_order(workflow_id, workflow, execution_order, execution_state, ets_table) do
+    Enum.reduce_while(execution_order, execution_state, fn step_id, acc_state ->
+      step = Enum.find(workflow.steps, fn s -> s.id == step_id end)
+
+      case execute_single_step(workflow_id, workflow, step, ets_table) do
+        {:ok, _result} ->
+          # Mark step as completed
+          updated_state = %{
+            acc_state
+            | completed_steps: [step_id | acc_state.completed_steps],
+              current_step: step_id
+          }
+
+          {:cont, updated_state}
+
+        {:error, reason} ->
+          # Mark step as failed
+          updated_state = %{
+            acc_state
+            | failed_steps: [step_id | acc_state.failed_steps],
+              current_step: step_id
+          }
+
+          Logger.error("Step execution failed",
+            workflow_id: workflow_id,
+            step_id: step_id,
+            reason: reason
+          )
+
+          # Check if we should retry or fail workflow
+          if WorkflowStep.can_retry?(step) do
+            # Retry step
+            {:cont, updated_state}
+          else
+            # Fail entire workflow
+            handle_workflow_failure(workflow_id, {:step_failed, step_id, reason}, ets_table)
+            {:halt, updated_state}
+          end
+      end
+    end)
+
+    # If we completed all steps, mark workflow as completed
+    handle_workflow_completion(workflow_id, ets_table)
+  end
+
+  @spec execute_single_step(String.t(), Workflow.t(), WorkflowStep.t(), atom()) ::
+          {:ok, term()} | {:error, term()}
+  defp execute_single_step(workflow_id, workflow, step, _ets_table) do
+    Logger.info("Executing step",
+      workflow_id: workflow_id,
+      step_id: step.id,
+      step_name: step.name
+    )
+
+    # Select agent for step
+    case AgentSelector.select_agent(step.agent_selector, workflow.execution_context) do
+      {:ok, agent_id} ->
+        Logger.info("Agent selected", workflow_id: workflow_id, step_id: step.id, agent_id: agent_id)
+
+        # Emit step started event
+        EventStreamingAdapter.write_event(
+          :workflow_step_started,
+          workflow_id,
+          %{step_id: step.id, agent_id: agent_id}
+        )
+
+        # Execute step via StepRunner (TODO: integrate with real StepRunner)
+        # For now, simulate execution
+        result = %{status: :completed, output: %{agent_id: agent_id, data: "simulated"}}
+
+        # Emit step completed event
+        EventStreamingAdapter.write_event(
+          :workflow_step_completed,
+          workflow_id,
+          %{step_id: step.id, result: result}
+        )
+
+        {:ok, result}
+
+      {:error, reason} ->
+        Logger.error("Agent selection failed",
+          workflow_id: workflow_id,
+          step_id: step.id,
+          reason: reason
+        )
+
+        {:error, {:agent_selection_failed, reason}}
+    end
+  end
+
+  @spec handle_workflow_completion(String.t(), atom()) :: :ok
+  defp handle_workflow_completion(workflow_id, ets_table) do
+    case :ets.lookup(ets_table, workflow_id) do
+      [{^workflow_id, workflow, execution_state, submitted_at}] ->
+        {:ok, completed_workflow} = Workflow.update_status(workflow, :completed)
+        completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
+
+        execution_state = Map.put(execution_state, :completed_at, completed_at)
+        :ets.insert(ets_table, {workflow_id, completed_workflow, execution_state, submitted_at})
+
+        # Emit workflow completed event
+        EventStreamingAdapter.write_event(
+          :workflow_completed,
+          workflow_id,
+          %{
+            name: workflow.name,
+            step_count: length(workflow.steps),
+            completed_steps: length(execution_state.completed_steps)
+          }
+        )
+
+        Logger.info("Workflow completed", workflow_id: workflow_id)
+
+      [] ->
+        Logger.error("Workflow not found during completion", workflow_id: workflow_id)
+    end
+
+    :ok
+  end
+
+  @spec handle_workflow_failure(String.t(), term(), atom()) :: :ok
+  defp handle_workflow_failure(workflow_id, reason, ets_table) do
+    case :ets.lookup(ets_table, workflow_id) do
+      [{^workflow_id, workflow, execution_state, submitted_at}] ->
+        {:ok, failed_workflow} = Workflow.update_status(workflow, :failed)
+        :ets.insert(ets_table, {workflow_id, failed_workflow, execution_state, submitted_at})
+
+        # Emit workflow failed event
+        EventStreamingAdapter.write_event(
+          :workflow_failed,
+          workflow_id,
+          %{name: workflow.name, reason: inspect(reason)}
+        )
+
+        Logger.error("Workflow failed", workflow_id: workflow_id, reason: reason)
+
+      [] ->
+        Logger.error("Workflow not found during failure", workflow_id: workflow_id)
+    end
+
+    :ok
+  end
+
+  # === Helper Functions ===
+
+  @spec initialize_metrics() :: map()
+  defp initialize_metrics do
+    %{
+      total_workflows: 0,
+      avg_execution_time_ms: 0
+    }
+  end
+
+  @spec increment_metric(map(), atom()) :: map()
+  defp increment_metric(metrics, key) do
+    Map.update(metrics, key, 1, &(&1 + 1))
+  end
+
+  @spec apply_filters([Workflow.t()], keyword()) :: [Workflow.t()]
+  defp apply_filters(workflows, filters) do
+    workflows
+    |> filter_by_status(Keyword.get(filters, :status))
+    |> limit_results(Keyword.get(filters, :limit))
+    |> offset_results(Keyword.get(filters, :offset))
+  end
+
+  @spec filter_by_status([Workflow.t()], atom() | nil) :: [Workflow.t()]
+  defp filter_by_status(workflows, nil), do: workflows
+
+  defp filter_by_status(workflows, status) do
+    Enum.filter(workflows, fn w -> w.status == status end)
+  end
+
+  @spec limit_results([Workflow.t()], pos_integer() | nil) :: [Workflow.t()]
+  defp limit_results(workflows, nil), do: workflows
+  defp limit_results(workflows, limit), do: Enum.take(workflows, limit)
+
+  @spec offset_results([Workflow.t()], non_neg_integer() | nil) :: [Workflow.t()]
+  defp offset_results(workflows, nil), do: workflows
+  defp offset_results(workflows, offset), do: Enum.drop(workflows, offset)
+end

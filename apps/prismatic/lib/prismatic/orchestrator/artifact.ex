@@ -86,7 +86,21 @@ defmodule Prismatic.Orchestrator.Artifact do
 
     # Lifecycle tracking
     # DateTime when artifact was created
-    created_at: nil
+    created_at: nil,
+
+    # CHARLIE SQUAD: Advanced features (Phase 1)
+    # Semantic version (e.g., "1.0.0", "1.0.1")
+    version: "1.0.0",
+    # Parent artifact ID for versioning
+    parent_id: nil,
+    # Relationship edges to other artifacts
+    relationships: [],
+    # Tag list for categorization and search
+    tags: [],
+    # Supported export formats
+    export_formats: [:json, :markdown],
+    # Search indexing status
+    search_indexed: false
   ]
 
   # Supported artifact types
@@ -111,6 +125,16 @@ defmodule Prismatic.Orchestrator.Artifact do
 
   @type artifact_type :: unquote(Enum.reduce(@artifact_types, &{:|, [], [&1, &2]}))
 
+  @type relationship_type :: :derived_from | :related_to | :part_of | :supersedes | :references
+
+  @type relationship :: %{
+          type: relationship_type(),
+          target_id: String.t(),
+          metadata: map()
+        }
+
+  @type export_format :: :json | :markdown | :html | :csv | :xml | :pdf
+
   @type t :: %__MODULE__{
           id: String.t(),
           job_id: String.t(),
@@ -118,7 +142,14 @@ defmodule Prismatic.Orchestrator.Artifact do
           type: artifact_type(),
           data: term(),
           metadata: map(),
-          created_at: DateTime.t() | nil
+          created_at: DateTime.t() | nil,
+          # CHARLIE SQUAD: Advanced fields
+          version: String.t(),
+          parent_id: String.t() | nil,
+          relationships: [relationship()],
+          tags: [String.t()],
+          export_formats: [export_format()],
+          search_indexed: boolean()
         }
 
   alias Prismatic.Orchestrator.DeterministicUUID

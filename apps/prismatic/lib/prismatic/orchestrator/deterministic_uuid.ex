@@ -124,6 +124,24 @@ defmodule Prismatic.Orchestrator.DeterministicUUID do
     "artifact-#{uuid}"
   end
 
+  @doc """
+  Generate workflow UUID from workflow name, metadata, and timestamp.
+
+  Workflow UUIDs are deterministic based on workflow definition and creation time.
+
+  ## Examples
+
+      iex> DeterministicUUID.workflow_uuid("osint_investigation", %{version: "1.0.0"}, ~U[2025-11-27 10:00:00Z])
+      "workflow-abc123..."
+
+  """
+  @spec workflow_uuid(String.t(), map(), DateTime.t()) :: String.t()
+  def workflow_uuid(workflow_name, metadata, timestamp) do
+    data = Map.merge(metadata, %{name: workflow_name})
+    uuid = generate("workflow", data, timestamp)
+    "workflow-#{uuid}"
+  end
+
   # Private functions
 
   defp create_hash_input(entity_type, data, timestamp) do

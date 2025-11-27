@@ -79,7 +79,19 @@ defmodule Prismatic.Orchestrator.Job do
 
     # Results
     :result,
-    :error
+    :error,
+
+    # Enhanced Phase 1 fields (BRAVO SQUAD)
+    :resource_requirements,
+    # %{cpu_cores: float(), memory_mb: integer(), network_bandwidth_mbps: integer(), gpu_units: integer()}
+    :progress_callback,
+    # PID to receive progress updates
+    :estimated_duration_ms,
+    # Estimated execution time in milliseconds
+    :progress_percentage,
+    # Current progress (0.0 - 100.0)
+    :allocated_resources
+    # %{cpu_cores: float(), memory_mb: integer(), ...} - actually allocated
   ]
 
   @type job_type ::
@@ -90,6 +102,13 @@ defmodule Prismatic.Orchestrator.Job do
           | :knowledge_saver
   @type job_status :: :pending | :running | :completed | :failed | :cancelled
   @type priority :: :low | :normal | :high | :urgent
+
+  @type resource_requirements :: %{
+          cpu_cores: float(),
+          memory_mb: non_neg_integer(),
+          network_bandwidth_mbps: non_neg_integer(),
+          gpu_units: non_neg_integer()
+        }
 
   @type t :: %__MODULE__{
           id: String.t(),
@@ -106,7 +125,13 @@ defmodule Prismatic.Orchestrator.Job do
           completed_at: DateTime.t() | nil,
           duration_ms: non_neg_integer() | nil,
           result: term() | nil,
-          error: term() | nil
+          error: term() | nil,
+          # Enhanced Phase 1 fields
+          resource_requirements: resource_requirements() | nil,
+          progress_callback: pid() | nil,
+          estimated_duration_ms: non_neg_integer() | nil,
+          progress_percentage: float() | nil,
+          allocated_resources: resource_requirements() | nil
         }
 
   alias Prismatic.Orchestrator.DeterministicUUID
@@ -127,6 +152,9 @@ defmodule Prismatic.Orchestrator.Job do
   - `:dependencies` - List of job IDs this job depends on (default: [])
   - `:priority` - Job priority (default: :normal)
   - `:metadata` - Additional context (default: %{})
+  - `:resource_requirements` - Resource requirements map (default: nil)
+  - `:progress_callback` - PID for progress updates (default: nil)
+  - `:estimated_duration_ms` - Estimated execution time (default: nil)
 
   ## Examples
 
@@ -164,6 +192,9 @@ defmodule Prismatic.Orchestrator.Job do
     dependencies = Keyword.get(opts, :dependencies, [])
     priority = Keyword.get(opts, :priority, :normal)
     metadata = Keyword.get(opts, :metadata, %{})
+    resource_requirements = Keyword.get(opts, :resource_requirements)
+    progress_callback = Keyword.get(opts, :progress_callback)
+    estimated_duration_ms = Keyword.get(opts, :estimated_duration_ms)
 
     timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -180,7 +211,13 @@ defmodule Prismatic.Orchestrator.Job do
       dependencies: dependencies,
       priority: priority,
       metadata: metadata,
-      created_at: timestamp
+      created_at: timestamp,
+      # Enhanced fields
+      resource_requirements: resource_requirements,
+      progress_callback: progress_callback,
+      estimated_duration_ms: estimated_duration_ms,
+      progress_percentage: 0.0,
+      allocated_resources: nil
     }
   end
 
@@ -438,6 +475,94 @@ defmodule Prismatic.Orchestrator.Job do
       has_error: !is_nil(job.error)
     }
   end
+
+  @doc """
+  Update job progress percentage.
+
+  ## Parameters
+
+  - `job` - Job struct
+  - `percentage` - Progress percentage (0.0 - 100.0)
+
+  ## Examples
+
+      iex> job = Job.new("sess-123", 1, :ir_analysis, %{})
+      iex> {:ok, running} = Job.update_status(job, :running)
+      iex> {:ok, updated} = Job.update_progress(running, 50.0)
+      iex> updated.progress_percentage
+      50.0
+  """
+  @spec update_progress(t(), float()) :: {:ok, t()} | {:error, :invalid_percentage}
+  def update_progress(%__MODULE__{} = job, percentage)
+      when is_float(percentage) and percentage >= 0.0 and percentage <= 100.0 do
+    updated_job = %{job | progress_percentage: percentage}
+
+    # Notify progress callback if set
+    if job.progress_callback do
+      send(job.progress_callback, {:job_progress, job.id, percentage})
+    end
+
+    {:ok, updated_job}
+  end
+
+  def update_progress(_job, _percentage), do: {:error, :invalid_percentage}
+
+  @doc """
+  Allocate resources to job.
+
+  ## Parameters
+
+  - `job` - Job struct
+  - `allocated_resources` - Resources allocated for execution
+
+  ## Examples
+
+      iex> job = Job.new("sess-123", 1, :ir_analysis, %{})
+      iex> resources = %{cpu_cores: 2.0, memory_mb: 1024, network_bandwidth_mbps: 100, gpu_units: 0}
+      iex> {:ok, allocated} = Job.allocate_resources(job, resources)
+      iex> allocated.allocated_resources
+      %{cpu_cores: 2.0, memory_mb: 1024, network_bandwidth_mbps: 100, gpu_units: 0}
+  """
+  @spec allocate_resources(t(), resource_requirements()) :: {:ok, t()}
+  def allocate_resources(%__MODULE__{} = job, resources) when is_map(resources) do
+    {:ok, %{job | allocated_resources: resources}}
+  end
+
+  @doc """
+  Calculate estimated time to completion based on progress.
+
+  ## Parameters
+
+  - `job` - Job struct
+
+  ## Returns
+
+  Estimated milliseconds to completion, or `nil` if cannot estimate.
+
+  ## Examples
+
+      iex> job = Job.new("sess-123", 1, :ir_analysis, %{}, estimated_duration_ms: 10_000)
+      iex> {:ok, running} = Job.update_status(job, :running)
+      iex> {:ok, progress} = Job.update_progress(running, 50.0)
+      iex> Job.estimated_time_remaining(progress)
+      5000
+  """
+  @spec estimated_time_remaining(t()) :: non_neg_integer() | nil
+  def estimated_time_remaining(%__MODULE__{
+        estimated_duration_ms: nil
+      }),
+      do: nil
+
+  def estimated_time_remaining(%__MODULE__{
+        estimated_duration_ms: estimate,
+        progress_percentage: progress
+      })
+      when is_integer(estimate) and is_float(progress) and progress > 0 do
+    remaining_pct = 100.0 - progress
+    round(estimate * (remaining_pct / 100.0))
+  end
+
+  def estimated_time_remaining(_job), do: nil
 
   @doc """
   Validate job struct integrity.

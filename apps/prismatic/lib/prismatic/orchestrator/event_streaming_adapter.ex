@@ -58,6 +58,20 @@ defmodule Prismatic.Orchestrator.EventStreamingAdapter do
           | :pvm_executed
           | :error_occurred
           | :snapshot_created
+          # Node health monitoring events
+          | :monitor_started
+          | :node_marked_unhealthy
+          | :node_recovered
+          | :node_discovered
+          # Distributed orchestration events
+          | :coordinator_started
+          | :job_assigned
+          | :job_cancelled
+          | :job_reassigned
+          | :node_failure_handled
+          | :job_distributed
+          | :node_joined
+          | :node_left
 
   @type event_data :: map()
 
@@ -72,7 +86,21 @@ defmodule Prismatic.Orchestrator.EventStreamingAdapter do
     :ir_executed,
     :pvm_executed,
     :error_occurred,
-    :snapshot_created
+    :snapshot_created,
+    # Node health monitoring events
+    :monitor_started,
+    :node_marked_unhealthy,
+    :node_recovered,
+    :node_discovered,
+    # Distributed orchestration events
+    :coordinator_started,
+    :job_assigned,
+    :job_cancelled,
+    :job_reassigned,
+    :node_failure_handled,
+    :job_distributed,
+    :node_joined,
+    :node_left
   ]
 
   # ============================================================================
