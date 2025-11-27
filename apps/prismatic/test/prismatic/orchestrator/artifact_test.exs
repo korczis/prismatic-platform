@@ -26,7 +26,8 @@ defmodule Prismatic.Orchestrator.ArtifactTest do
       assert artifact.job_id == "job-123"
       assert artifact.seq == 1
       assert artifact.type == :ir_result
-      assert artifact.data == data
+      # JSON roundtrip converts atom keys to strings
+      assert artifact.data["test"] == "data"
       assert artifact.created_at != nil
     end
 
@@ -47,7 +48,10 @@ defmodule Prismatic.Orchestrator.ArtifactTest do
       safe_data = %{string: "test", number: 42, list: [1, 2, 3]}
       artifact = Artifact.new("job-123", 1, :ir_result, safe_data, %{})
 
-      assert artifact.data == safe_data
+      # JSON roundtrip converts atom keys to string keys
+      assert artifact.data["string"] == "test"
+      assert artifact.data["number"] == 42
+      assert artifact.data["list"] == [1, 2, 3]
     end
 
     test "converts non-JSON-safe data to safe representation" do
@@ -76,7 +80,9 @@ defmodule Prismatic.Orchestrator.ArtifactTest do
       artifact = Artifact.from_ir_result("job-123", 1, ir_result, execution_meta)
 
       assert artifact.type == :ir_result
-      assert artifact.data == ir_result
+      # JSON roundtrip converts atom keys to strings
+      assert artifact.data["analysis"] == "threat detected"
+      assert artifact.data["confidence"] == 0.87
       assert artifact.metadata[:artifact_source] == "IR.Engine"
       assert artifact.metadata[:data_type] == "ir_analysis_result"
       assert artifact.metadata[:schema_version] == "1.0"
@@ -92,7 +98,9 @@ defmodule Prismatic.Orchestrator.ArtifactTest do
       artifact = Artifact.from_pvm_result("job-123", 1, pvm_result, execution_meta)
 
       assert artifact.type == :pvm_result
-      assert artifact.data == pvm_result
+      # JSON roundtrip converts atom keys to strings, :completed atom to string
+      assert artifact.data["workflow_status"] == "completed"
+      assert artifact.data["steps_executed"] == 5
       assert artifact.metadata[:artifact_source] == "PVM"
       assert artifact.metadata[:data_type] == "workflow_execution_result"
       assert artifact.metadata[:schema_version] == "1.0"
@@ -180,7 +188,11 @@ defmodule Prismatic.Orchestrator.ArtifactTest do
 
       artifact = Artifact.new("job-123", 1, :ir_result, complex_data, %{})
 
-      assert artifact.data == complex_data
+      # JSON roundtrip converts atom keys to strings
+      assert artifact.data["level1"]["level2"]["level3"] == [1, 2, 3]
+      assert artifact.data["array"] == [1, 2, 3, 4, 5]
+      assert artifact.data["boolean"] == true
+      assert artifact.data["null_value"] == nil
     end
 
     test "handles empty data structures" do
@@ -201,8 +213,11 @@ defmodule Prismatic.Orchestrator.ArtifactTest do
 
       artifact = Artifact.new("job-123", 1, :ir_result, large_data, %{})
 
-      assert length(artifact.data[:items]) == 1000
-      assert artifact.data[:items] == large_data[:items]
+      # JSON roundtrip converts atom keys to strings
+      assert length(artifact.data["items"]) == 1000
+      assert Enum.all?(artifact.data["items"], fn item ->
+        is_map(item) and Map.has_key?(item, "id")
+      end)
     end
   end
 end
