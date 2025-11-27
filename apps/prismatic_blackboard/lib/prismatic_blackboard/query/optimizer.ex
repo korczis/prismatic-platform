@@ -529,7 +529,10 @@ defmodule PrismaticBlackboard.Query.Optimizer do
     # Suggest LIMIT if not present
     hints =
       if query[:limit] == nil do
-        ["Consider adding a LIMIT clause to improve performance and prevent large result sets" | hints]
+        [
+          "Consider adding a LIMIT clause to improve performance and prevent large result sets"
+          | hints
+        ]
       else
         hints
       end
@@ -537,7 +540,10 @@ defmodule PrismaticBlackboard.Query.Optimizer do
     # Suggest temporal filters for multi-tier queries
     hints =
       if length(memory_tiers) > 2 and (query[:temporal_filters] || %{}) == %{} do
-        ["Consider adding temporal filters to reduce the search scope across multiple tiers" | hints]
+        [
+          "Consider adding temporal filters to reduce the search scope across multiple tiers"
+          | hints
+        ]
       else
         hints
       end
@@ -547,7 +553,10 @@ defmodule PrismaticBlackboard.Query.Optimizer do
       (query[:conditions] || [])
       |> Enum.any?(fn {_field, op, _val} -> op == :exists end)
       |> if do
-        ["The :exists operator has low selectivity - consider adding more specific filter conditions" | hints]
+        [
+          "The :exists operator has low selectivity - consider adding more specific filter conditions"
+          | hints
+        ]
       else
         hints
       end
@@ -555,7 +564,10 @@ defmodule PrismaticBlackboard.Query.Optimizer do
     # Suggest index-friendly fields
     hints =
       if length(query[:conditions] || []) > 3 do
-        ["Multiple conditions detected - ensure indexed fields are queried for best performance" | hints]
+        [
+          "Multiple conditions detected - ensure indexed fields are queried for best performance"
+          | hints
+        ]
       else
         hints
       end

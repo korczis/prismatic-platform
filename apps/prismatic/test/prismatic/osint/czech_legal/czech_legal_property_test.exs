@@ -180,9 +180,10 @@ defmodule Prismatic.OSINT.CzechLegal.CzechLegalPropertyTest do
         end)
 
       # All update timestamps should be >= created_at
-      result = Enum.all?(timestamps, fn ts ->
-               DateTime.compare(ts, created_at) in [:gt, :eq]
-             end)
+      result =
+        Enum.all?(timestamps, fn ts ->
+          DateTime.compare(ts, created_at) in [:gt, :eq]
+        end)
 
       # Cleanup
       BlackboardPublisher.cleanup_investigation(inv_id)

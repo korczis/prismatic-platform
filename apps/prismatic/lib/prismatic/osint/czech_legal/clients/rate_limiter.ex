@@ -113,10 +113,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
     duration = System.monotonic_time(:microsecond) - start_time
 
     # Emit telemetry - determine result status
-    result_status = case result do
-      :ok -> :allowed
-      {:error, _} -> :denied
-    end
+    result_status =
+      case result do
+        :ok -> :allowed
+        {:error, _} -> :denied
+      end
 
     :telemetry.execute(
       [:prismatic_osint, :rate_limit, :check],

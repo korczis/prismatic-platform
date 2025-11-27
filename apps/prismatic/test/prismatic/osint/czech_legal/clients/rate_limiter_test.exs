@@ -12,6 +12,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiterTest do
       catch
         :error, :badarg -> :ok
       end
+
       {:ok, _pid} = start_supervised(RateLimiter)
     end
 

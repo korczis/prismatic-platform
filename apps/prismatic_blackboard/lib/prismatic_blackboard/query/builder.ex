@@ -929,9 +929,12 @@ defmodule PrismaticBlackboard.Query.Builder do
   @spec compile!(t()) :: map() | no_return()
   def compile!(%Builder{} = builder) do
     case compile(builder) do
-      {:ok, compiled} -> compiled
+      {:ok, compiled} ->
+        compiled
+
       {:error, reasons} when is_list(reasons) ->
         raise ArgumentError, "Query compilation failed: #{Enum.join(reasons, ", ")}"
+
       {:error, reason} ->
         raise ArgumentError, "Query compilation failed: #{inspect(reason)}"
     end
