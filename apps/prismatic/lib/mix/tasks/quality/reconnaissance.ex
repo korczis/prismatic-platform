@@ -689,8 +689,16 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
 
   defp parse_priority(nil), do: nil
 
+  # Memory Safety: Whitelist valid priority levels to prevent unbounded atom creation
   defp parse_priority(priority_str) do
-    String.to_atom(String.downcase(priority_str))
+    case String.downcase(priority_str) do
+      "critical" -> :critical
+      "high" -> :high
+      "medium" -> :medium
+      "low" -> :low
+      "info" -> :info
+      _other -> :medium  # Default to medium for unknown priorities
+    end
   end
 
   defp calculate_reconnaissance_score(data) do

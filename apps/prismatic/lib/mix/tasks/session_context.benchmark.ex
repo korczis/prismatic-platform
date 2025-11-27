@@ -399,7 +399,20 @@ defmodule Mix.Tasks.SessionContext.Benchmark do
   defp parse_operations(ops) when is_binary(ops) do
     String.split(ops, ",")
     |> Enum.map(&String.trim/1)
-    |> Enum.map(&String.to_atom/1)
+    |> Enum.map(&safe_operation_atom/1)
+    |> Enum.filter(& &1)
+  end
+
+  # Memory Safety: Safe operation atom conversion with whitelist
+  defp safe_operation_atom(op) when is_binary(op) do
+    case String.downcase(op) do
+      "crud" -> :crud
+      "detection" -> :detection
+      "ir_pvm" -> :ir_pvm
+      "queries" -> :queries
+      "all" -> :all
+      _other -> nil  # Ignore unknown operations
+    end
   end
 
   defp print_header(iterations) do

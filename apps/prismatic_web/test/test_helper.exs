@@ -38,6 +38,9 @@ IO.puts("  Symbiosis: #{inspect(Process.whereis(PrismaticClaude.Symbiosis))}")
 # Configure ExUnit
 ExUnit.start()
 
+# Configure Wallaby for E2E tests
+{:ok, _} = Application.ensure_all_started(:wallaby)
+
 # Configure Mox for mocking
 Mox.defmock(PrismaticWeb.Test.AgentRegistryMock, for: PrismaticWeb.Test.AgentRegistryBehavior)
 

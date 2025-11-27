@@ -849,26 +849,19 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingTest do
     end
 
     test "handles functions that throw instead of raise" do
-      result =
-        ErrorHandling.retry_with_backoff(
-          fn ->
-            throw(:custom_error)
-          end,
-          max_retries: 1,
-          base_delay: 1
+      # Throw is not caught by rescue, so it will propagate to caller
+      # We need to catch it explicitly
+      thrown_value =
+        catch_throw(
+          ErrorHandling.retry_with_backoff(
+            fn ->
+              throw(:test_throw)
+            end,
+            max_retries: 0
+          )
         )
 
-      # Throw is not caught by rescue, so function should "succeed"
-      # but throw will be caught by calling process
-      assert_throw(
-        :custom_error,
-        ErrorHandling.retry_with_backoff(
-          fn ->
-            throw(:test_throw)
-          end,
-          max_retries: 0
-        )
-      )
+      assert thrown_value == :test_throw
     end
 
     test "circuit breaker with very low threshold" do

@@ -742,7 +742,11 @@ defmodule Mix.Tasks.Blackboard.Validate do
   defp build_validation_config(opts) do
     sections =
       if opts[:sections] do
-        opts[:sections] |> String.split(",") |> Enum.map(&String.to_atom(String.trim(&1)))
+        opts[:sections]
+        |> String.split(",")
+        |> Enum.map(&String.trim/1)
+        |> Enum.map(&safe_section_atom/1)
+        |> Enum.filter(& &1)
       else
         [:storage, :ks, :data, :config, :performance, :security]
       end
@@ -1272,6 +1276,20 @@ defmodule Mix.Tasks.Blackboard.Validate do
   defp export_validation_report(results, filename) do
     File.write!(filename, Jason.encode!(results, pretty: true))
     Mix.shell().info("📋 Validation report exported to: #{filename}")
+  end
+
+  # Memory Safety: Safe section atom conversion with whitelist
+  defp safe_section_atom(section) when is_binary(section) do
+    case String.downcase(section) do
+      "storage" -> :storage
+      "ks" -> :ks
+      "data" -> :data
+      "config" -> :config
+      "performance" -> :performance
+      "security" -> :security
+      "all" -> :all
+      _other -> nil  # Ignore unknown sections
+    end
   end
 end
 

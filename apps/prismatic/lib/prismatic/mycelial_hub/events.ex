@@ -374,9 +374,11 @@ defmodule Prismatic.MycelialHub.Events do
       {:ok, atom}
     rescue
       ArgumentError ->
-        # Check if it's a valid system name we should accept
+        # Memory Safety: Check if it's a valid system name using existing atoms only
+        # The atoms mcp, aiad, claude, mycelium, all are already defined as module attributes
+        # or used elsewhere in the codebase, so String.to_existing_atom will find them
         if system in ["mcp", "aiad", "claude", "mycelium", "all"] do
-          {:ok, String.to_atom(system)}
+          {:ok, String.to_existing_atom(system)}
         else
           {:error, {:invalid_system, system}}
         end

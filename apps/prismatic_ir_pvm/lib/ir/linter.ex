@@ -577,19 +577,13 @@ defmodule IR.Linter do
 
         params when is_map(params) ->
           # Check for suspicious patterns (eval, exec, system calls)
-          suspicious_keys = [
-            "eval",
-            "exec",
-            "system",
-            "command",
-            "__code__",
-            "__eval__"
-          ]
+          # Memory Safety: Pre-defined suspicious key atoms (bounded set)
+          suspicious_keys_str = ["eval", "exec", "system", "command", "__code__", "__eval__"]
+          suspicious_keys_atom = [:eval, :exec, :system, :command, :__code__, :__eval__]
 
           found_suspicious =
-            Enum.any?(suspicious_keys, fn key ->
-              Map.has_key?(params, key) or Map.has_key?(params, String.to_atom(key))
-            end)
+            Enum.any?(suspicious_keys_str, fn key -> Map.has_key?(params, key) end) or
+            Enum.any?(suspicious_keys_atom, fn key -> Map.has_key?(params, key) end)
 
           if found_suspicious do
             issue = %{

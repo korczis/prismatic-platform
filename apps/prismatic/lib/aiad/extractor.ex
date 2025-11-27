@@ -93,10 +93,21 @@ defmodule AIAD.Extractor do
         format
         |> String.trim()
         |> String.downcase()
-        |> String.to_atom()
+        |> safe_format_atom()
 
       _ ->
         :yaml
+    end
+  end
+
+  # Memory Safety: Safe format atom conversion with whitelist
+  defp safe_format_atom(format) when is_binary(format) do
+    case format do
+      "yaml" -> :yaml
+      "yml" -> :yaml
+      "toml" -> :toml
+      "json" -> :json
+      _other -> :yaml  # Default to yaml for unknown formats
     end
   end
 

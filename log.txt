@@ -1,4 +1,0 @@
-==> prismatic_mcp
-==> prismatic
-==> prismatic_web
-Compiling 426 files (.ex)

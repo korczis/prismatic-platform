@@ -860,16 +860,38 @@ defmodule Prismatic.OSINT.Core do
     end)
   end
 
+  # Memory Safety: Whitelisted detector names to prevent unbounded atom creation
+  @valid_detectors ~w(
+    email phone domain ip url person ico company
+    osint ir analysis detection validation unknown
+    breach social_profile business_registry whois dns
+    certificate ssl tls geo location address
+  )a
+
   # Extract detector name from source string
+  # Memory Safety: Uses whitelist validation to prevent unbounded atom creation
   @spec extract_detector_from_source(String.t()) :: atom()
   defp extract_detector_from_source(source) when is_binary(source) do
-    source
-    |> String.split(":")
-    |> List.last()
-    |> String.to_atom()
+    detector_str =
+      source
+      |> String.split(":")
+      |> List.last()
+      |> String.downcase()
+
+    safe_detector_atom(detector_str)
   end
 
   defp extract_detector_from_source(_source), do: :unknown
+
+  # Memory Safety: Safe detector atom conversion with whitelist
+  defp safe_detector_atom(detector) when is_binary(detector) do
+    try do
+      atom = String.to_existing_atom(detector)
+      if atom in @valid_detectors, do: atom, else: :unknown
+    rescue
+      ArgumentError -> :unknown
+    end
+  end
 
   # Format error for logging
   @spec format_error(term()) :: String.t()

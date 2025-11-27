@@ -49,7 +49,17 @@ defmodule Mix.Tasks.Quality.GatesCi do
       )
 
     output_file = Keyword.get(opts, :output, "quality-gates-report.json")
-    format = Keyword.get(opts, :format, "gitlab-ci") |> String.to_atom()
+    # Memory Safety: Validate format with explicit whitelist
+    format =
+      case Keyword.get(opts, :format, "gitlab-ci") do
+        "gitlab-ci" -> :"gitlab-ci"
+        "github-actions" -> :"github-actions"
+        "json" -> :json
+        "text" -> :text
+        other ->
+          Mix.shell().error("Invalid format: #{other}. Valid: gitlab-ci, github-actions, json, text")
+          :"gitlab-ci"
+      end
     baseline_file = Keyword.get(opts, :baseline, ".quality_baseline.json")
     fail_on_regression = Keyword.get(opts, :fail_on_regression, false)
 
@@ -256,7 +266,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n")
   end
 
-  defp generate_report(results, score, :gitlab_ci) do
+  defp generate_report(results, score, :"gitlab-ci") do
     # GitLab Code Quality format
     results
     |> Enum.flat_map(fn {check, result} ->

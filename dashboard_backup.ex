@@ -1,1 +1,0 @@
-# This is a backup of the old dashboard before Flowbite consistency improvements

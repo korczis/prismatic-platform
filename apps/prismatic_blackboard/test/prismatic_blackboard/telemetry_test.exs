@@ -198,7 +198,7 @@ defmodule PrismaticBlackboard.TelemetryTest do
       assert stats.memory_ops_count == 2
     end
 
-    test "returns :ok regardless of sampling" do
+    test "returns :ok regardless of sampling", %{telemetry: telemetry} do
       # Set very low sampling rate
       GenServer.call(telemetry, {:set_sampling_rate, 0.0})
 
@@ -642,20 +642,20 @@ defmodule PrismaticBlackboard.TelemetryTest do
   end
 
   describe "sampling rate management" do
-    test "gets current sampling rate" do
+    test "gets current sampling rate", %{telemetry: telemetry} do
       sampling_rate = GenServer.call(telemetry, :get_sampling_rate)
       # Default
       assert sampling_rate == 1.0
     end
 
-    test "sets valid sampling rate" do
+    test "sets valid sampling rate", %{telemetry: telemetry} do
       :ok = GenServer.call(telemetry, {:set_sampling_rate, 0.5})
 
       new_rate = GenServer.call(telemetry, :get_sampling_rate)
       assert new_rate == 0.5
     end
 
-    test "rejects invalid sampling rates" do
+    test "rejects invalid sampling rates", %{telemetry: telemetry} do
       # Rate too high
       result1 = GenServer.call(telemetry, {:set_sampling_rate, 1.5})
       assert {:error, _} = result1
@@ -669,7 +669,7 @@ defmodule PrismaticBlackboard.TelemetryTest do
       assert current_rate == 1.0
     end
 
-    test "sampling affects event processing" do
+    test "sampling affects event processing", %{telemetry: telemetry} do
       # Set very low sampling rate
       :ok = GenServer.call(telemetry, {:set_sampling_rate, 0.01})
 
@@ -685,7 +685,7 @@ defmodule PrismaticBlackboard.TelemetryTest do
       assert stats.query_count < 100
     end
 
-    test "100% sampling processes all events" do
+    test "100% sampling processes all events", %{telemetry: telemetry} do
       :ok = GenServer.call(telemetry, {:set_sampling_rate, 1.0})
 
       # Execute events
@@ -807,7 +807,7 @@ defmodule PrismaticBlackboard.TelemetryTest do
   end
 
   describe "error handling and edge cases" do
-    test "handles events when GenServer is not running" do
+    test "handles events when GenServer is not running", %{telemetry: telemetry} do
       # Stop the GenServer
       GenServer.stop(telemetry)
 

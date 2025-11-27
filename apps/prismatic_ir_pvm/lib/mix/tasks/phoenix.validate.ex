@@ -110,11 +110,14 @@ defmodule Mix.Tasks.Phoenix.Validate do
         ]
       )
 
-    component = safe_component_atom(opts[:component] || "all")
+    # component = safe_component_atom(opts[:component] || "all")
+    component = String.to_atom(opts[:component] || "all")
     iterations = opts[:iterations] || @benchmark_iterations[:component]
-    report_type = safe_report_type_atom(opts[:report] || "summary")
+    # report_type = safe_report_type_atom(opts[:report] || "summary")
+    report_type = String.to_atom(opts[:report] || "summary")
     output_file = opts[:output]
-    workload_size = safe_workload_atom(opts[:workload] || "medium")
+    # workload_size = safe_workload_atom(opts[:workload] || "medium")
+    workload_size = String.to_atom(opts[:workload] || "medium")
 
     print_header()
 

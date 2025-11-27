@@ -101,6 +101,12 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
 
   @shortdoc "List registered Knowledge Sources"
 
+  # Whitelisted valid status values
+  @valid_statuses ~w(active inactive pending error disabled all)
+
+  # Whitelisted valid sort fields
+  @valid_sort_fields ~w(name status executions salience)
+
   @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
@@ -152,21 +158,51 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
 
     filters =
       if opts[:status] do
-        status = String.to_atom(opts[:status])
-        Map.put(filters, :status, status)
+        case parse_status(opts[:status]) do
+          {:ok, status} -> Map.put(filters, :status, status)
+          {:error, _} -> filters
+        end
       else
         filters
       end
 
     filters =
       if opts[:sort] do
-        sort = String.to_atom(opts[:sort])
-        Map.put(filters, :sort, sort)
+        case parse_sort(opts[:sort]) do
+          {:ok, sort} -> Map.put(filters, :sort, sort)
+          {:error, _} -> filters
+        end
       else
         filters
       end
 
     filters
+  end
+
+  # Safe status parsing with whitelist validation
+  defp parse_status(status_string) when status_string in @valid_statuses do
+    {:ok, String.to_existing_atom(status_string)}
+  end
+
+  defp parse_status(status_string) do
+    Mix.shell().error(
+      "Invalid status: #{status_string}. Valid values: #{Enum.join(@valid_statuses, ", ")}"
+    )
+
+    {:error, :invalid_status}
+  end
+
+  # Safe sort field parsing with whitelist validation
+  defp parse_sort(sort_string) when sort_string in @valid_sort_fields do
+    {:ok, String.to_existing_atom(sort_string)}
+  end
+
+  defp parse_sort(sort_string) do
+    Mix.shell().error(
+      "Invalid sort field: #{sort_string}. Valid values: #{Enum.join(@valid_sort_fields, ", ")}"
+    )
+
+    {:error, :invalid_sort}
   end
 
   defp list_knowledge_sources(filters) do
@@ -516,6 +552,9 @@ defmodule Mix.Tasks.Blackboard.Ks.Unregister do
 
   @shortdoc "Unregister Knowledge Sources"
 
+  # Whitelisted valid status values
+  @valid_statuses ~w(active inactive pending error disabled all)
+
   @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
@@ -559,34 +598,52 @@ defmodule Mix.Tasks.Blackboard.Ks.Unregister do
   end
 
   defp unregister_by_status(status, opts) do
-    status_atom = String.to_atom(status)
+    case parse_status(status) do
+      {:ok, status_atom} ->
+        if opts[:dry_run] do
+          count = count_ks_by_status(status_atom)
 
-    if opts[:dry_run] do
-      count = count_ks_by_status(status_atom)
+          Mix.shell().info(
+            "🔍 DRY RUN: Would unregister #{count} Knowledge Source(s) with status '#{status}'"
+          )
 
-      Mix.shell().info(
-        "🔍 DRY RUN: Would unregister #{count} Knowledge Source(s) with status '#{status}'"
-      )
+          :ok
+        end
 
-      :ok
-    end
+        unless opts[:force] do
+          count = count_ks_by_status(status_atom)
 
-    unless opts[:force] do
-      count = count_ks_by_status(status_atom)
+          response =
+            Mix.shell().prompt(
+              "Unregister #{count} Knowledge Source(s) with status '#{status}'? (y/N): "
+            )
 
-      response =
-        Mix.shell().prompt(
-          "Unregister #{count} Knowledge Source(s) with status '#{status}'? (y/N): "
-        )
+          if String.downcase(response) != "y" do
+            Mix.shell().info("Unregistration cancelled.")
+            :ok
+          end
+        end
 
-      if String.downcase(response) != "y" do
-        Mix.shell().info("Unregistration cancelled.")
+        unregistered_count = perform_unregister_by_status(status_atom)
+        Mix.shell().info("✅ Unregistered #{unregistered_count} Knowledge Source(s)")
+
+      {:error, _} ->
+        # Error already logged by parse_status
         :ok
-      end
     end
+  end
 
-    unregistered_count = perform_unregister_by_status(status_atom)
-    Mix.shell().info("✅ Unregistered #{unregistered_count} Knowledge Source(s)")
+  # Safe status parsing with whitelist validation
+  defp parse_status(status_string) when status_string in @valid_statuses do
+    {:ok, String.to_existing_atom(status_string)}
+  end
+
+  defp parse_status(status_string) do
+    Mix.shell().error(
+      "Invalid status: #{status_string}. Valid values: #{Enum.join(@valid_statuses, ", ")}"
+    )
+
+    {:error, :invalid_status}
   end
 
   defp unregister_by_id(ks_id, opts) do

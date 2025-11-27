@@ -174,7 +174,7 @@ defmodule Credo.Check.Regression.DateTimeTruncateMissingTest do
       issues = DateTimeTruncateMissing.run(source)
 
       # For now, this will still detect the issue because we don't check for truncation yet
-      # TODO: Enhance check to detect when truncation is properly applied
+      # TODO(CREDO-001): Enhance check to detect when truncation is properly applied [priority:medium]
       assert length(issues) == 1
     end
 

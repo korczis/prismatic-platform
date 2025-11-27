@@ -50,12 +50,20 @@ defmodule Prismatic.AIAD.Enhancement.AgentAnalyzer do
   end
 
   # Extract agent type from YAML front matter
+  # Memory Safety: Whitelisted agent types to prevent unbounded atom creation
+  @valid_agent_types ~w(
+    supreme_authority meta_coordinator squad_specialist quality_enforcement
+    development_dx osint_intelligence standard_agent coordinator specialist
+    commander tactical strategic operational executor analyzer validator
+    researcher investigator crawler scraper parser transformer loader
+  )a
+
   defp extract_agent_type(content) do
     case Regex.run(~r/agent_type:\s*([^\n]+)/, content) do
       [_, type_str] ->
         type_str
         |> String.trim()
-        |> String.to_atom()
+        |> safe_agent_type_atom()
 
       nil ->
         # Infer from classification or description
@@ -81,6 +89,16 @@ defmodule Prismatic.AIAD.Enhancement.AgentAnalyzer do
           true ->
             :standard_agent
         end
+    end
+  end
+
+  # Memory Safety: Safe agent type atom conversion with whitelist validation
+  defp safe_agent_type_atom(type_str) when is_binary(type_str) do
+    try do
+      atom = String.to_existing_atom(type_str)
+      if atom in @valid_agent_types, do: atom, else: :standard_agent
+    rescue
+      ArgumentError -> :standard_agent
     end
   end
 

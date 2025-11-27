@@ -98,6 +98,18 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
           source: :database | :pvm_files | :both
         ]
 
+  # Whitelist of valid query fields for memory safety
+  # These are the only fields that can be queried via String.to_atom conversion
+  @valid_query_fields ~w(
+    id session_id timestamp content type status
+    created_at updated_at user_id context metadata
+    agent_id agent message response priority tags
+    file_path path line_number description
+    decision impact rationale operation
+    ticket_id check_type result mission
+    files_modified files_created date
+  )a
+
   # === Public API ===
 
   @doc """
@@ -370,6 +382,36 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
     }
   end
 
+  # === Memory Safety Helpers ===
+
+  # Safely convert string field name to atom, preventing memory leaks.
+  # Only accepts fields from @valid_query_fields whitelist.
+  # Uses String.to_existing_atom/1 to avoid creating new atoms.
+  @spec safe_field_atom(String.t() | atom()) :: {:ok, atom()} | {:error, {atom(), any()}}
+  defp safe_field_atom(field) when is_binary(field) do
+    case String.to_existing_atom(field) do
+      atom when atom in @valid_query_fields ->
+        {:ok, atom}
+
+      atom ->
+        Logger.warning("Query field not in whitelist: #{field}")
+        {:error, {:invalid_field, atom}}
+    end
+  rescue
+    ArgumentError ->
+      Logger.warning("Unknown query field (atom doesn't exist): #{field}")
+      {:error, {:unknown_field, field}}
+  end
+
+  defp safe_field_atom(field) when is_atom(field) do
+    if field in @valid_query_fields do
+      {:ok, field}
+    else
+      Logger.warning("Query field not in whitelist: #{inspect(field)}")
+      {:error, {:invalid_field, field}}
+    end
+  end
+
   # === Query Parsing ===
 
   defp parse_query(query_string) do
@@ -430,10 +472,26 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
 
   defp parse_order_by(order_clause) do
     case String.split(order_clause, " ") do
-      [field] -> {String.to_atom(field), :asc}
-      [field, "DESC"] -> {String.to_atom(field), :desc}
-      [field, "ASC"] -> {String.to_atom(field), :asc}
-      _ -> nil
+      [field] ->
+        case safe_field_atom(field) do
+          {:ok, atom} -> {atom, :asc}
+          {:error, _} -> nil
+        end
+
+      [field, "DESC"] ->
+        case safe_field_atom(field) do
+          {:ok, atom} -> {atom, :desc}
+          {:error, _} -> nil
+        end
+
+      [field, "ASC"] ->
+        case safe_field_atom(field) do
+          {:ok, atom} -> {atom, :asc}
+          {:error, _} -> nil
+        end
+
+      _ ->
+        nil
     end
   end
 
@@ -448,8 +506,14 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
 
     query =
       if parsed.where do
-        where_field = String.to_atom(parsed.where.field)
-        where(query, [s], field(s, ^where_field) == ^parsed.where.value)
+        case safe_field_atom(parsed.where.field) do
+          {:ok, where_field} ->
+            where(query, [s], field(s, ^where_field) == ^parsed.where.value)
+
+          {:error, reason} ->
+            Logger.error("Invalid WHERE field: #{inspect(reason)}")
+            query
+        end
       else
         query
       end
@@ -555,8 +619,14 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
   defp apply_filters(results, %{where: nil}), do: results
 
   defp apply_filters(results, %{where: %{field: field, value: value}}) do
-    field_atom = String.to_atom(field)
-    Enum.filter(results, fn result -> Map.get(result, field_atom) == value end)
+    case safe_field_atom(field) do
+      {:ok, field_atom} ->
+        Enum.filter(results, fn result -> Map.get(result, field_atom) == value end)
+
+      {:error, reason} ->
+        Logger.error("Invalid filter field: #{inspect(reason)}")
+        results
+    end
   end
 
   defp apply_ordering(results, %{order_by: nil}), do: results

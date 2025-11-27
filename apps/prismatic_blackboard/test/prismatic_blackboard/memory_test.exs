@@ -117,7 +117,7 @@ defmodule PrismaticBlackboard.MemoryTest do
       assert pattern_info[:named_table] == true
     end
 
-    test "initializes with empty statistics" do
+    test "initializes with empty statistics", %{memory: memory} do
       stats = Memory.get_statistics(memory)
 
       assert stats.hot_count == 0
@@ -768,7 +768,7 @@ defmodule PrismaticBlackboard.MemoryTest do
       assert Enum.all?(write_results, &(&1 == :ok))
     end
 
-    test "ETS tables support read_concurrency", %{memory: memory} do
+    test "ETS tables support read_concurrency" do
       # Verify ETS configuration supports concurrent reads
       hot_info = :ets.info(:blackboard_hot)
       assert hot_info[:read_concurrency] == true
@@ -782,7 +782,7 @@ defmodule PrismaticBlackboard.MemoryTest do
   end
 
   describe "error handling and edge cases" do
-    test "handles invalid frame data gracefully" do
+    test "handles invalid frame data gracefully", %{memory: memory} do
       # Note: This tests the robustness of the system
       # In practice, frames should be validated before reaching Memory
 
@@ -798,7 +798,7 @@ defmodule PrismaticBlackboard.MemoryTest do
       assert retrieved.id == "incomplete"
     end
 
-    test "handles frames with nil created_at" do
+    test "handles frames with nil created_at", %{memory: memory} do
       frame_with_nil_time = %{@test_frame | created_at: nil}
 
       :ok = Memory.put(memory, frame_with_nil_time)
@@ -807,7 +807,7 @@ defmodule PrismaticBlackboard.MemoryTest do
       assert stored_frame.created_at != nil
     end
 
-    test "handles very large frame data" do
+    test "handles very large frame data", %{memory: memory} do
       large_data = %{
         big_list: Enum.to_list(1..1000),
         big_map: Enum.into(1..100, %{}, fn i -> {"key_#{i}", "value_#{i}"} end),
@@ -828,7 +828,7 @@ defmodule PrismaticBlackboard.MemoryTest do
       assert map_size(retrieved.data.big_map) == 100
     end
 
-    test "handles process crashes gracefully" do
+    test "handles process crashes gracefully", %{memory: memory} do
       # Store some frames
       Enum.each(@test_frames, &Memory.put(memory, &1))
 
@@ -874,7 +874,7 @@ defmodule PrismaticBlackboard.MemoryTest do
       end)
     end
 
-    test "handles DateTime edge cases in breathing cycles" do
+    test "handles DateTime edge cases in breathing cycles", %{memory: memory} do
       # Frame with future timestamp
       future_frame = %{
         id: "future-frame",
@@ -929,7 +929,7 @@ defmodule PrismaticBlackboard.MemoryTest do
       assert event_retrieved.access_count == 1
     end
 
-    test "maintains access order across tiers" do
+    test "maintains access order across tiers", %{memory: memory} do
       # Put frame, then manually move it to test cross-tier access
       :ok = Memory.put(memory, @test_frame)
 
@@ -947,7 +947,7 @@ defmodule PrismaticBlackboard.MemoryTest do
   end
 
   describe "integration with telemetry" do
-    test "emits telemetry events for operations" do
+    test "emits telemetry events for operations", %{memory: memory} do
       # This test verifies that Memory integrates with Telemetry
       # The actual telemetry testing is handled in telemetry_test.exs
 

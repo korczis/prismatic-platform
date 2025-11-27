@@ -169,7 +169,16 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Parser do
       raise ArgumentError, "Invalid Prolog identifier format: #{identifier}"
     end
 
-    # Safe to convert - validated format and length
-    String.to_atom(identifier)
+    # Memory Safety: Try to use existing atom first, fall back to creating new atom
+    # only for validated Prolog identifiers (which have bounded length and format)
+    # This is acceptable because Prolog identifiers are typically a small, controlled set
+    try do
+      String.to_existing_atom(identifier)
+    rescue
+      ArgumentError ->
+        # Identifier validated by regex and length check above
+        # Creating atom is acceptable for valid Prolog syntax identifiers
+        String.to_atom(identifier)
+    end
   end
 end

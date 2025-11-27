@@ -379,8 +379,27 @@ defmodule Prismatic.ErrorLedger.Event do
   defp parse_node(nil), do: {:error, :missing_node}
 
   defp parse_node(node) when is_binary(node) do
-    {:ok, String.to_atom(node)}
-  rescue
-    _ -> {:error, {:invalid_node, node}}
+    # Memory Safety: Try existing atom first (Erlang node names should exist)
+    # Fall back to creating atom only for valid node name format
+    try do
+      {:ok, String.to_existing_atom(node)}
+    rescue
+      ArgumentError ->
+        # Validate node name format before creating atom
+        if valid_node_name?(node) do
+          {:ok, String.to_atom(node)}
+        else
+          {:error, {:invalid_node, node}}
+        end
+    end
+  end
+
+  # Memory Safety: Validate Erlang node name format
+  # Valid format: name@host where name is alphanumeric with underscores
+  defp valid_node_name?(node) when is_binary(node) do
+    # Node names: alphanumeric, underscores, hyphens, dots, @ symbol
+    # Max length to prevent memory abuse
+    String.length(node) <= 256 and
+      Regex.match?(~r/^[a-zA-Z0-9_\-\.@]+$/, node)
   end
 end

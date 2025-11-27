@@ -116,6 +116,33 @@ defmodule PrismaticBlackboard do
   end
 
   @doc """
+  Child specification for use in supervision trees.
+
+  ## Parameters
+  - `opts` - Start options passed to start_link/1
+
+  ## Returns
+  - Child specification map
+
+  ## Examples
+
+      # In a supervisor
+      children = [
+        {PrismaticBlackboard, name: :investigations_blackboard}
+      ]
+  """
+  @spec child_spec(start_options()) :: Supervisor.child_spec()
+  def child_spec(opts) do
+    %{
+      id: Keyword.get(opts, :name, __MODULE__),
+      start: {__MODULE__, :start_link, [opts]},
+      type: :worker,
+      restart: :permanent,
+      shutdown: 5000
+    }
+  end
+
+  @doc """
   Store a memory frame in the blackboard.
 
   ## Parameters

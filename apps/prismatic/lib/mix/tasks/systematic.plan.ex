@@ -114,7 +114,8 @@ defmodule Mix.Tasks.Systematic.Plan do
   # Generate comprehensive campaign plan
   defp generate_campaign_plan(opts, pattern) do
     wave = opts[:wave] || "X"
-    strategy = String.to_atom(opts[:strategy] || "consolidated")
+    # Memory Safety: Whitelist validation for strategy option
+    strategy = safe_strategy_atom(opts[:strategy] || "consolidated")
 
     Mix.shell().info("📋 Planning Wave #{wave} (#{strategy} strategy)...")
     Mix.shell().info("")
@@ -255,24 +256,6 @@ defmodule Mix.Tasks.Systematic.Plan do
     |> Enum.with_index()
     |> Enum.map(fn {name, idx} ->
       squad_files = small_files |> Enum.drop(idx * 5) |> Enum.take(5)
-
-      %{
-        name: name,
-        files: squad_files,
-        total_violations: Enum.sum(Enum.map(squad_files, & &1.count))
-      }
-    end)
-    |> Enum.reject(&Enum.empty?(&1.files))
-  end
-
-  defp form_squads(targets, :medium_density, squad_names) do
-    # Group medium files (5-15 violations)
-    medium_files = Enum.filter(targets, &(&1.count > 5 and &1.count <= 15))
-
-    squad_names
-    |> Enum.with_index()
-    |> Enum.map(fn {name, idx} ->
-      squad_files = medium_files |> Enum.drop(idx * 3) |> Enum.take(3)
 
       %{
         name: name,
@@ -553,5 +536,19 @@ defmodule Mix.Tasks.Systematic.Plan do
     Mix.shell().info("")
     Mix.shell().info("🏹 Ready for ARCHER SUPREME deployment")
     Mix.shell().info("")
+  end
+
+  # Memory Safety: Safe strategy atom conversion with whitelist validation
+  defp safe_strategy_atom(strategy) when is_binary(strategy) do
+    case String.downcase(strategy) do
+      "consolidated" -> :consolidated
+      "phased" -> :phased
+      "incremental" -> :incremental
+      "aggressive" -> :aggressive
+      "conservative" -> :conservative
+      "balanced" -> :balanced
+      "high_density" -> :high_density
+      _other -> :consolidated  # Default to consolidated for unknown strategies
+    end
   end
 end

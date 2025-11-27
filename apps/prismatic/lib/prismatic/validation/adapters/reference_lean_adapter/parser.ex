@@ -270,7 +270,16 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
       raise ArgumentError, "Invalid identifier format: #{identifier}"
     end
 
-    # Safe to convert - validated format and length
-    String.to_atom(identifier)
+    # Memory Safety: Try to use existing atom first, fall back to creating new atom
+    # only for validated Lean identifiers (which have bounded length and format)
+    # This is acceptable because Lean identifiers are typically a small, controlled set
+    try do
+      String.to_existing_atom(identifier)
+    rescue
+      ArgumentError ->
+        # Identifier validated by regex and length check above
+        # Creating atom is acceptable for valid Lean syntax identifiers
+        String.to_atom(identifier)
+    end
   end
 end

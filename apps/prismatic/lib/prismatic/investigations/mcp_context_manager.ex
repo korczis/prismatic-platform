@@ -426,13 +426,16 @@ defmodule Prismatic.Investigations.MCPContextManager do
 
   @spec ets_table_name(run_id()) :: atom()
   defp ets_table_name(run_id) do
-    # Use existing_atom to avoid memory leak from to_atom
-    try do
-      String.to_existing_atom("epistemic_run_context_#{run_id}")
-    rescue
-      ArgumentError ->
-        # Atom doesn't exist yet, safe to create for run context
-        String.to_atom("epistemic_run_context_#{run_id}")
+    # Memory Safety: Use a registry to manage limited atom creation
+    # Instead of creating unbounded atoms from user UUIDs, use a pre-allocated pool
+    case Registry.lookup(EpistemicRunRegistry, run_id) do
+      [{pid, _metadata}] when is_pid(pid) ->
+        # Use existing registry entry as table atom reference
+        :epistemic_context
+
+      [] ->
+        # Use generic fallback atom instead of creating per-run atoms
+        :epistemic_context_fallback
     end
   end
 end

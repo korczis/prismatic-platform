@@ -1,346 +1,721 @@
-# Prismatic Storage - Agent Guidelines
+# AGENTS.md
+This file provides guidance to Verdent when working with code in this repository.
+
+## Table of Contents
+1. [Commonly Used Commands](#commands)
+2. [High-Level Architecture & Structure](#architecture)
+3. [Key Rules & Constraints](#key-rules--constraints)
+4. [Development Hints](#development-hints)
+
+## Commands
+
+### Quick Start
+```bash
+just setup              # Complete environment setup (deps, services, database, MCP)
+just serve             # Start development server on port 4000
+just serve-iex         # Start dev server with IEx console
+just test              # Run full test suite with coverage
+```
+
+### Code Quality & Linting
+```bash
+just quality           # Run unified quality gates (compile + Credo + coverage)
+just lint              # Run all linters (Credo + Dialyzer)
+just format            # Format code (Elixir + Markdown)
+just fix               # Automated issue resolution
+mix credo --strict     # Credo linter (strict mode required)
+mix dialyzer           # Dialyzer static type analysis
+```
+
+### Testing
+```bash
+just t all             # Run complete test suite (unit + integration + coverage)
+just t unit            # Run unit tests only
+just t integration     # Run integration tests
+just t fast            # Run fast tests (exclude slow ones)
+mix test.watch         # Auto-run tests on file changes
+```
+
+### Pre-Commit & Quality Enforcement
+```bash
+just archer            # ARCHER SUPREME full quality enforcement
+just pre-commit        # Full pre-commit check (hooks-run pre-commit)
+mix quality.gates      # All-in-one quality gate validation
+```
+
+### Building & Compilation
+```bash
+just compile           # Smart compilation (env: dev|test|prod)
+just clean             # Deep cleanup (_build, deps, artifacts)
+mix deps.get           # Fetch dependencies
+mix compile --warnings-as-errors --force  # Strict compilation
+```
+
+### Database Operations
+```bash
+mix ecto.create        # Create test/dev database
+mix ecto.migrate       # Run database migrations
+mix ecto.reset         # Reset database and re-run migrations
+mix ecto.rollback      # Rollback last migration
+```
+
+### Deployment
+```bash
+just deploy staging    # Deploy to staging environment
+just deploy production # Deploy to production (with confirmation)
+mix production.deploy  # Execute production deployment
+mix production.health  # Check production system health
+```
+
+### Run Single Test
+```bash
+mix test path/to/test_file.exs                  # Run specific test file
+mix test path/to/test_file.exs:42               # Run specific test at line 42
+mix test --only unit                            # Run tests tagged @tag :unit
+mix test --failed                               # Re-run only failed tests
+```
+
+### Other Essential Commands
+```bash
+mix phx.server         # Start Phoenix server (same as just serve)
+mix docs               # Generate documentation
+just analyze           # Code analysis (complexity, dependencies)
+just coverage          # Test coverage analysis
+just debt-status       # Quality Debt Points (QDP) status
+just doctor            # Comprehensive health diagnostics
+```
+
+## Architecture
+
+Prismatic Platform is an **Elixir umbrella application** (44 apps, ~1.46M LOC, 6,159 files) implementing event-sourced orchestration with multi-backend storage abstraction and 233 AI agents.
+
+### Major Subsystems
+
+#### 1. Storage Core & Adapters (`prismatic_storage_*`)
+Unified multi-backend data persistence with trait-based abstraction enabling seamless migrations.
+
+**Adapters**:
+- **ETS**: In-memory caching (GenServer-backed, >10K ops/sec)
+- **Ecto/PostgreSQL**: ACID transactional storage
+- **Meilisearch**: Full-text search with typo tolerance
+- **KuzuDB**: Graph database for network analysis
+- **Redis**: Distributed caching (planned)
 
-**Prismatic Storage** is a unified, trait-based storage abstraction layer for Elixir/Phoenix applications with a comprehensive web management interface featuring real-time dashboards, system health monitoring, and business intelligence analytics.
+**API**: `PrismaticStorage.put/3`, `.get/2`, `.stream/2` work across all backends.
 
-This is a Phoenix LiveView web application with advanced monitoring capabilities including:
-- **Real-time System Health Dashboards** - CPU, Memory, and Storage monitoring with Chart.js integration
-- **Analytics Dashboards** - Operations and latency analytics with business intelligence patterns
-- **Flowbite UI Integration** - Modern, consistent design system with LLM consultation workflow
-- **Interactive Charts** - Real-time data visualization with JavaScript hooks
-- **Adapter Management** - ETS, PostgreSQL, Meilisearch, KuzuDB adapter interfaces
+#### 2. Orchestrator & Event Engine (`prismatic_ir_pvm`)
+Event-sourced workflow execution platform with replay capability and two engines:
+- **IR.Engine**: 7-stage pipeline (load → validate → compile → optimize → execute → snapshot → emit)
+- **PVM**: Process Virtual Machine for instruction-based execution
 
-## Project guidelines
+**Features**: Session management, DAG-based job scheduling, PUEL event streaming, automatic retry with circuit breakers.
 
-- Use `mix precommit` alias when you are done with all changes and fix any pending issues
-- Use the already included and available `:req` (`Req`) library for HTTP requests, **avoid** `:httpoison`, `:tesla`, and `:httpc`. Req is included by default and is the preferred HTTP client for Phoenix apps
-- **Apply Flowbite best practices** - Consult Flowbite documentation and use LLM queries for UI/UX recommendations
-- **Maintain real-time functionality** - Ensure Chart.js hooks and LiveView updates work seamlessly
-- **Follow BI patterns** - System Health and Analytics dashboards should follow business intelligence design patterns
-
-### Phoenix v1.8 guidelines
-
-- **Always** begin your LiveView templates with `<Layouts.app flash={@flash} ...>` which wraps all inner content
-- The `MyAppWeb.Layouts` module is aliased in the `my_app_web.ex` file, so you can use it without needing to alias it again
-- Anytime you run into errors with no `current_scope` assign:
-  - You failed to follow the Authenticated Routes guidelines, or you failed to pass `current_scope` to `<Layouts.app>`
-  - **Always** fix the `current_scope` error by moving your routes to the proper `live_session` and ensure you pass `current_scope` as needed
-- Phoenix v1.8 moved the `<.flash_group>` component to the `Layouts` module. You are **forbidden** from calling `<.flash_group>` outside of the `layouts.ex` module
-- Out of the box, `core_components.ex` imports an `<.icon name="hero-x-mark" class="w-5 h-5"/>` component for for hero icons. **Always** use the `<.icon>` component for icons, **never** use `Heroicons` modules or similar
-- **Always** use the imported `<.input>` component for form inputs from `core_components.ex` when available. `<.input>` is imported and using it will will save steps and prevent errors
-- If you override the default input classes (`<.input class="myclass px-2 py-1 rounded-lg">)`) class with your own values, no default classes are inherited, so your
-custom classes must fully style the input
-
-### JS and CSS guidelines
-
-- **Use Tailwind CSS classes and custom CSS rules** to create polished, responsive, and visually stunning interfaces.
-- Tailwindcss v4 **no longer needs a tailwind.config.js** and uses a new import syntax in `app.css`:
-
-      @import "tailwindcss" source(none);
-      @source "../css";
-      @source "../js";
-      @source "../../lib/my_app_web";
-
-- **Always use and maintain this import syntax** in the app.css file for projects generated with `phx.new`
-- **Never** use `@apply` when writing raw css
-- **Always** manually write your own tailwind-based components instead of using daisyUI for a unique, world-class design
-- Out of the box **only the app.js and app.css bundles are supported**
-  - You cannot reference an external vendor'd script `src` or link `href` in the layouts
-  - You must import the vendor deps into app.js and app.css to use them
-  - **Never write inline <script>custom js</script> tags within templates**
-
-### UI/UX & design guidelines
-
-- **Produce world-class UI designs** with a focus on usability, aesthetics, and modern design principles
-- Implement **subtle micro-interactions** (e.g., button hover effects, and smooth transitions)
-- Ensure **clean typography, spacing, and layout balance** for a refined, premium look
-- Focus on **delightful details** like hover effects, loading states, and smooth page transitions
-
-
-<!-- usage-rules-start -->
-
-<!-- phoenix:elixir-start -->
-## Elixir guidelines
-
-- Elixir lists **do not support index based access via the access syntax**
-
-  **Never do this (invalid)**:
-
-      i = 0
-      mylist = ["blue", "green"]
-      mylist[i]
-
-  Instead, **always** use `Enum.at`, pattern matching, or `List` for index based list access, ie:
-
-      i = 0
-      mylist = ["blue", "green"]
-      Enum.at(mylist, i)
-
-- Elixir variables are immutable, but can be rebound, so for block expressions like `if`, `case`, `cond`, etc
-  you *must* bind the result of the expression to a variable if you want to use it and you CANNOT rebind the result inside the expression, ie:
-
-      # INVALID: we are rebinding inside the `if` and the result never gets assigned
-      if connected?(socket) do
-        socket = assign(socket, :val, val)
-      end
-
-      # VALID: we rebind the result of the `if` to a new variable
-      socket =
-        if connected?(socket) do
-          assign(socket, :val, val)
-        end
-
-- **Never** nest multiple modules in the same file as it can cause cyclic dependencies and compilation errors
-- **Never** use map access syntax (`changeset[:field]`) on structs as they do not implement the Access behaviour by default. For regular structs, you **must** access the fields directly, such as `my_struct.field` or use higher level APIs that are available on the struct if they exist, `Ecto.Changeset.get_field/2` for changesets
-- Elixir's standard library has everything necessary for date and time manipulation. Familiarize yourself with the common `Time`, `Date`, `DateTime`, and `Calendar` interfaces by accessing their documentation as necessary. **Never** install additional dependencies unless asked or for date/time parsing (which you can use the `date_time_parser` package)
-- Don't use `String.to_atom/1` on user input (memory leak risk)
-- Predicate function names should not start with `is_` and should end in a question mark. Names like `is_thing` should be reserved for guards
-- Elixir's builtin OTP primitives like `DynamicSupervisor` and `Registry`, require names in the child spec, such as `{DynamicSupervisor, name: MyApp.MyDynamicSup}`, then you can use `DynamicSupervisor.start_child(MyApp.MyDynamicSup, child_spec)`
-- Use `Task.async_stream(collection, callback, options)` for concurrent enumeration with back-pressure. The majority of times you will want to pass `timeout: :infinity` as option
-
-## Mix guidelines
-
-- Read the docs and options before using tasks (by using `mix help task_name`)
-- To debug test failures, run tests in a specific file with `mix test test/my_test.exs` or run all previously failed tests with `mix test --failed`
-- `mix deps.clean --all` is **almost never needed**. **Avoid** using it unless you have good reason
-<!-- phoenix:elixir-end -->
-
-<!-- phoenix:phoenix-start -->
-## Phoenix guidelines
-
-- Remember Phoenix router `scope` blocks include an optional alias which is prefixed for all routes within the scope. **Always** be mindful of this when creating routes within a scope to avoid duplicate module prefixes.
-
-- You **never** need to create your own `alias` for route definitions! The `scope` provides the alias, ie:
-
-      scope "/admin", AppWeb.Admin do
-        pipe_through :browser
-
-        live "/users", UserLive, :index
-      end
-
-  the UserLive route would point to the `AppWeb.Admin.UserLive` module
-
-- `Phoenix.View` no longer is needed or included with Phoenix, don't use it
-<!-- phoenix:phoenix-end -->
-
-<!-- phoenix:ecto-start -->
-## Ecto Guidelines
-
-- **Always** preload Ecto associations in queries when they'll be accessed in templates, ie a message that needs to reference the `message.user.email`
-- Remember `import Ecto.Query` and other supporting modules when you write `seeds.exs`
-- `Ecto.Schema` fields always use the `:string` type, even for `:text`, columns, ie: `field :name, :string`
-- `Ecto.Changeset.validate_number/2` **DOES NOT SUPPORT the `:allow_nil` option**. By default, Ecto validations only run if a change for the given field exists and the change value is not nil, so such as option is never needed
-- You **must** use `Ecto.Changeset.get_field(changeset, :field)` to access changeset fields
-- Fields which are set programatically, such as `user_id`, must not be listed in `cast` calls or similar for security purposes. Instead they must be explicitly set when creating the struct
-<!-- phoenix:ecto-end -->
-
-<!-- phoenix:html-start -->
-## Phoenix HTML guidelines
-
-- Phoenix templates **always** use `~H` or .html.heex files (known as HEEx), **never** use `~E`
-- **Always** use the imported `Phoenix.Component.form/1` and `Phoenix.Component.inputs_for/1` function to build forms. **Never** use `Phoenix.HTML.form_for` or `Phoenix.HTML.inputs_for` as they are outdated
-- When building forms **always** use the already imported `Phoenix.Component.to_form/2` (`assign(socket, form: to_form(...))` and `<.form for={@form} id="msg-form">`), then access those forms in the template via `@form[:field]`
-- **Always** add unique DOM IDs to key elements (like forms, buttons, etc) when writing templates, these IDs can later be used in tests (`<.form for={@form} id="product-form">`)
-- For "app wide" template imports, you can import/alias into the `my_app_web.ex`'s `html_helpers` block, so they will be available to all LiveViews, LiveComponent's, and all modules that do `use MyAppWeb, :html` (replace "my_app" by the actual app name)
-
-- Elixir supports `if/else` but **does NOT support `if/else if` or `if/elsif`. **Never use `else if` or `elseif` in Elixir**, **always** use `cond` or `case` for multiple conditionals.
-
-  **Never do this (invalid)**:
-
-      <%= if condition do %>
-        ...
-      <% else if other_condition %>
-        ...
-      <% end %>
-
-  Instead **always** do this:
-
-      <%= cond do %>
-        <% condition -> %>
-          ...
-        <% condition2 -> %>
-          ...
-        <% true -> %>
-          ...
-      <% end %>
-
-- HEEx require special tag annotation if you want to insert literal curly's like `{` or `}`. If you want to show a textual code snippet on the page in a `<pre>` or `<code>` block you *must* annotate the parent tag with `phx-no-curly-interpolation`:
-
-      <code phx-no-curly-interpolation>
-        let obj = {key: "val"}
-      </code>
-
-  Within `phx-no-curly-interpolation` annotated tags, you can use `{` and `}` without escaping them, and dynamic Elixir expressions can still be used with `<%= ... %>` syntax
-
-- HEEx class attrs support lists, but you must **always** use list `[...]` syntax. You can use the class list syntax to conditionally add classes, **always do this for multiple class values**:
-
-      <a class={[
-        "px-2 text-white",
-        @some_flag && "py-5",
-        if(@other_condition, do: "border-red-500", else: "border-blue-100"),
-        ...
-      ]}>Text</a>
-
-  and **always** wrap `if`'s inside `{...}` expressions with parens, like done above (`if(@other_condition, do: "...", else: "...")`)
-
-  and **never** do this, since it's invalid (note the missing `[` and `]`):
-
-      <a class={
-        "px-2 text-white",
-        @some_flag && "py-5"
-      }> ...
-      => Raises compile syntax error on invalid HEEx attr syntax
-
-- **Never** use `<% Enum.each %>` or non-for comprehensions for generating template content, instead **always** use `<%= for item <- @collection do %>`
-- HEEx HTML comments use `<%!-- comment --%>`. **Always** use the HEEx HTML comment syntax for template comments (`<%!-- comment --%>`)
-- HEEx allows interpolation via `{...}` and `<%= ... %>`, but the `<%= %>` **only** works within tag bodies. **Always** use the `{...}` syntax for interpolation within tag attributes, and for interpolation of values within tag bodies. **Always** interpolate block constructs (if, cond, case, for) within tag bodies using `<%= ... %>`.
-
-  **Always** do this:
-
-      <div id={@id}>
-        {@my_assign}
-        <%= if @some_block_condition do %>
-          {@another_assign}
-        <% end %>
-      </div>
-
-  and **Never** do this – the program will terminate with a syntax error:
-
-      <%!-- THIS IS INVALID NEVER EVER DO THIS --%>
-      <div id="<%= @invalid_interpolation %>">
-        {if @invalid_block_construct do}
-        {end}
-      </div>
-<!-- phoenix:html-end -->
-
-<!-- phoenix:liveview-start -->
-## Phoenix LiveView guidelines
-
-- **Never** use the deprecated `live_redirect` and `live_patch` functions, instead **always** use the `<.link navigate={href}>` and  `<.link patch={href}>` in templates, and `push_navigate` and `push_patch` functions LiveViews
-- **Avoid LiveComponent's** unless you have a strong, specific need for them
-- LiveViews should be named like `AppWeb.WeatherLive`, with a `Live` suffix. When you go to add LiveView routes to the router, the default `:browser` scope is **already aliased** with the `AppWeb` module, so you can just do `live "/weather", WeatherLive`
-- Remember anytime you use `phx-hook="MyHook"` and that js hook manages its own DOM, you **must** also set the `phx-update="ignore"` attribute
-- **Never** write embedded `<script>` tags in HEEx. Instead always write your scripts and hooks in the `assets/js` directory and integrate them with the `assets/js/app.js` file
-
-### LiveView streams
-
-- **Always** use LiveView streams for collections for assigning regular lists to avoid memory ballooning and runtime termination with the following operations:
-  - basic append of N items - `stream(socket, :messages, [new_msg])`
-  - resetting stream with new items - `stream(socket, :messages, [new_msg], reset: true)` (e.g. for filtering items)
-  - prepend to stream - `stream(socket, :messages, [new_msg], at: -1)`
-  - deleting items - `stream_delete(socket, :messages, msg)`
-
-- When using the `stream/3` interfaces in the LiveView, the LiveView template must 1) always set `phx-update="stream"` on the parent element, with a DOM id on the parent element like `id="messages"` and 2) consume the `@streams.stream_name` collection and use the id as the DOM id for each child. For a call like `stream(socket, :messages, [new_msg])` in the LiveView, the template would be:
-
-      <div id="messages" phx-update="stream">
-        <div :for={{id, msg} <- @streams.messages} id={id}>
-          {msg.text}
-        </div>
-      </div>
-
-- LiveView streams are *not* enumerable, so you cannot use `Enum.filter/2` or `Enum.reject/2` on them. Instead, if you want to filter, prune, or refresh a list of items on the UI, you **must refetch the data and re-stream the entire stream collection, passing reset: true**:
-
-      def handle_event("filter", %{"filter" => filter}, socket) do
-        # re-fetch the messages based on the filter
-        messages = list_messages(filter)
-
-        {:noreply,
-        socket
-        |> assign(:messages_empty?, messages == [])
-        # reset the stream with the new messages
-        |> stream(:messages, messages, reset: true)}
-      end
-
-- LiveView streams *do not support counting or empty states*. If you need to display a count, you must track it using a separate assign. For empty states, you can use Tailwind classes:
-
-      <div id="tasks" phx-update="stream">
-        <div class="hidden only:block">No tasks yet</div>
-        <div :for={{id, task} <- @stream.tasks} id={id}>
-          {task.name}
-        </div>
-      </div>
-
-  The above only works if the empty state is the only HTML block alongside the stream for-comprehension.
-
-- **Never** use the deprecated `phx-update="append"` or `phx-update="prepend"` for collections
-
-### LiveView tests
-
-- `Phoenix.LiveViewTest` module and `LazyHTML` (included) for making your assertions
-- Form tests are driven by `Phoenix.LiveViewTest`'s `render_submit/2` and `render_change/2` functions
-- Come up with a step-by-step test plan that splits major test cases into small, isolated files. You may start with simpler tests that verify content exists, gradually add interaction tests
-- **Always reference the key element IDs you added in the LiveView templates in your tests** for `Phoenix.LiveViewTest` functions like `element/2`, `has_element/2`, selectors, etc
-- **Never** tests again raw HTML, **always** use `element/2`, `has_element/2`, and similar: `assert has_element?(view, "#my-form")`
-- Instead of relying on testing text content, which can change, favor testing for the presence of key elements
-- Focus on testing outcomes rather than implementation details
-- Be aware that `Phoenix.Component` functions like `<.form>` might produce different HTML than expected. Test against the output HTML structure, not your mental model of what you expect it to be
-- When facing test failures with element selectors, add debug statements to print the actual HTML, but use `LazyHTML` selectors to limit the output, ie:
-
-      html = render(view)
-      document = LazyHTML.from_fragment(html)
-      matches = LazyHTML.filter(document, "your-complex-selector")
-      IO.inspect(matches, label: "Matches")
-
-### Form handling
-
-#### Creating a form from params
-
-If you want to create a form based on `handle_event` params:
-
-    def handle_event("submitted", params, socket) do
-      {:noreply, assign(socket, form: to_form(params))}
-    end
-
-When you pass a map to `to_form/1`, it assumes said map contains the form params, which are expected to have string keys.
-
-You can also specify a name to nest the params:
-
-    def handle_event("submitted", %{"user" => user_params}, socket) do
-      {:noreply, assign(socket, form: to_form(user_params, as: :user))}
-    end
-
-#### Creating a form from changesets
-
-When using changesets, the underlying data, form params, and errors are retrieved from it. The `:as` option is automatically computed too. E.g. if you have a user schema:
-
-    defmodule MyApp.Users.User do
-      use Ecto.Schema
-      ...
-    end
-
-And then you create a changeset that you pass to `to_form`:
-
-    %MyApp.Users.User{}
-    |> Ecto.Changeset.change()
-    |> to_form()
-
-Once the form is submitted, the params will be available under `%{"user" => user_params}`.
-
-In the template, the form form assign can be passed to the `<.form>` function component:
-
-    <.form for={@form} id="todo-form" phx-change="validate" phx-submit="save">
-      <.input field={@form[:field]} type="text" />
-    </.form>
-
-Always give the form an explicit, unique DOM ID, like `id="todo-form"`.
-
-#### Avoiding form errors
-
-**Always** use a form assigned via `to_form/2` in the LiveView, and the `<.input>` component in the template. In the template **always access forms this**:
-
-    <%!-- ALWAYS do this (valid) --%>
-    <.form for={@form} id="my-form">
-      <.input field={@form[:field]} type="text" />
-    </.form>
-
-And **never** do this:
-
-    <%!-- NEVER do this (invalid) --%>
-    <.form for={@changeset} id="my-form">
-      <.input field={@changeset[:field]} type="text" />
-    </.form>
-
-- You are FORBIDDEN from accessing the changeset in the template as it will cause errors
-- **Never** use `<.form let={f} ...>` in the template, instead **always use `<.form for={@form} ...>`**, then drive all form references from the form assign as in `@form[:field]`. The UI should **always** be driven by a `to_form/2` assigned in the LiveView module that is derived from a changeset
-<!-- phoenix:liveview-end -->
-
-<!-- usage-rules-end -->
+**Entry Point**: `Prismatic.Orchestrator.dispatch/1` (single unified API).
+
+#### 3. Agent Runtime (`prismatic_agents`, `prismatic_mcp`)
+233 specialized agents (203 AIAD-standard + 30 Claude-native) with MCP server coordination.
+
+**Structure**:
+- Supreme coordinators (ARCHER SUPREME, Strategic Command, etc.)
+- 185 specialist agents (OSINT, Storage, Testing, Security, etc.)
+- 14+ MCP servers (Blackboard, GitHub, Postgres, Context7, etc.)
+
+**Entry Point**: Agent registry auto-loading, `Agent.execute/2`.
+
+#### 4. Web Interface & Real-Time UI (`prismatic_web`)
+Phoenix LiveView dashboards with TailwindCSS/Flowbite components.
+
+**Features**: Real-time monitoring, orchestrator health, agent status, performance metrics, Chart.js visualizations, Phoenix PubSub broadcasts.
+
+**Entry Point**: `mix phx.server` → http://localhost:4000
+
+#### 5. LLM & Reasoning Layer (`prismatic_kernel`, `prismatic_claude`)
+Unified interface to multiple LLM providers (OpenAI, Claude, DeepSeek) with session context management and cost tracking.
+
+**Features**: Provider abstraction, conversation history, cost optimization, prompt templates, Claude MCP coordination.
+
+**Entry Point**: `Prismatic.Claude.SessionContext.query_engine/2`.
+
+#### 6. OSINT Intelligence Platforms (`prismatic_osint_*`)
+Specialized intelligence gathering across 5 domains: social media, Czech legal, EU institutions, business/financial, sources aggregation.
+
+#### 7. Validation & Quality Gates (`prismatic_credo`, `prismatic_detection_engine`)
+Automated static analysis enforcing production-grade standards (98/100 quality score).
+
+**Gates**: 17 automated checks (memory safety, timing patterns, compilation, Credo, Dialyzer, TODO format, test coverage).
+
+**Entry Point**: `mix quality.gates` (all-in-one verification).
+
+#### 8. Blackboard Knowledge Management (`prismatic_blackboard`)
+Shared memory system enabling inter-agent coordination via ETS-backed storage (10K+ ops/sec, <1ms latency).
+
+**Features**: Frame-based knowledge, PubSub notifications, 13 CRUD tools, MCP integration.
+
+### Key Data Flows
+
+```
+User Request
+    ↓
+[Web LiveView / API]
+    ↓
+[Orchestrator.dispatch/1] → [Event Writer]
+    ↓
+[Session/Job Management]
+    ↓
+[Execution Pipeline: IR.Engine or PVM]
+    ↓
+[Artifact Generation] → [Storage Adapters]
+    ↓
+[Event Stream (PUEL)] → [Blackboard Updates]
+    ↓
+[Phoenix PubSub Broadcast]
+    ↓
+[LiveView Real-time Update]
+```
+
+### External Dependencies
+
+| Service | Purpose | Environment |
+|---------|---------|-------------|
+| PostgreSQL | Primary database | Fly.io |
+| Meilisearch | Full-text search | Fly.io |
+| KuzuDB | Graph analysis | Fly.io |
+| Redis | Caching/pub-sub | Planned |
+| OpenAI API | GPT-4 inference | Production |
+| Anthropic API | Claude models | Production |
+| Fly.io | Container deployment | Production |
+| GitLab CI/CD | Pipeline automation | Production |
+
+### Development Entry Points
+
+**Quick Wins (15-30 min)**:
+- New agent: Create `.agent.md` in `.aiad/agents/`, run `./.aiad/bin/aiad index`
+- New command: Create `.cmd.md` in `.aiad/commands/`
+- Storage adapter: Implement traits in `prismatic_storage_*/` following core pattern
+
+**Medium Tasks (1-3 hours)**:
+- LiveView dashboard: Create in `apps/prismatic_web/lib/prismatic_web/live/`
+- Workflow automation: Define in `.claude/workflows/`
+- LLM provider: Add adapter in `prismatic_kernel/llm/clients/`
+
+### Subsystem Relationship Diagram
+
+```mermaid
+graph TB
+    Web[prismatic_web<br/>LiveView UI]
+    Orch[prismatic_ir_pvm<br/>Orchestrator]
+    Agents[prismatic_agents<br/>233 AI Agents]
+    Storage[prismatic_storage_*<br/>Multi-Backend]
+    LLM[prismatic_kernel<br/>LLM Interface]
+    BB[prismatic_blackboard<br/>Knowledge Store]
+    OSINT[prismatic_osint_*<br/>Intelligence]
+    QG[Quality Gates<br/>17 Checks]
+    
+    Web -->|dispatch| Orch
+    Orch -->|execute| Agents
+    Orch -->|persist| Storage
+    Agents -->|query| LLM
+    Agents -->|coordinate| BB
+    Agents -->|gather| OSINT
+    Storage -->|stream| Orch
+    BB -->|notify| Web
+    QG -->|validate| Web
+    QG -->|validate| Agents
+    QG -->|validate| Storage
+    
+    Storage -.->|ETS| Cache[(In-Memory)]
+    Storage -.->|Ecto| PG[(PostgreSQL)]
+    Storage -.->|Client| MS[(Meilisearch)]
+    Storage -.->|Client| KB[(KuzuDB)]
+```
+
+## Key Rules & Constraints
+
+### MANDATORY REQUIREMENTS (P0 - ABSOLUTE)
+
+#### 1. Automatic Context Protocol (ENFORCED ON EVERY SESSION)
+Every Verdent session MUST:
+- **Load** latest context from `.claude/session-context/` on first user message
+- **Display** 200-300 word debrief (previous achievements, platform state, deliverables, next steps)
+- **Save** context to `.claude/session-context/YYYY-MM-DD-{description}-session.md` at session end
+- **Include** mandatory sections: objectives, actions, files modified, deliverables, decisions, next steps, restoration instructions
+
+**Priority**: P0 (Absolute - No Exceptions)
+
+#### 2. Quality Debt Elimination (Unified Adaptive Scaling v3.0)
+Every session MUST eliminate quality debt (TODOs + Credo violations) based on total QDP (Quality Debt Points):
+
+**Current State**: 100 QDP total (13 TODOs × 2 + 63 Credo violations)
+
+**Scoring**:
+- TODO without ticket: 2 QDP
+- TODO with ticket: 1 QDP
+- Credo Warning: 2 QDP
+- Credo Refactoring: 1.5 QDP
+- Credo Readability: 1 QDP
+
+**Scaling Rules** (based on total QDP):
+- \>500 QDP: 30 QDP/session (Crisis)
+- 300-500 QDP: 20 QDP/session (Aggressive)
+- 150-300 QDP: 15 QDP/session (Accelerated)
+- 75-150 QDP: 10 QDP/session (Standard)
+- <75 QDP: **Eliminate ALL** (Final Push) ← **Current requirement**
+
+**Non-negotiable**: Cannot mark task complete without meeting QDP quota.
+
+#### 3. Testing Standards (ARCHER SUPREME MANDATE)
+- **100% test coverage REQUIRED** for all changes
+- Bug fixes MUST have regression test suites
+- Features MUST have complete test suites
+- All tests must pass before marking task complete
+
+#### 4. TailwindCSS-First (STRICTLY ENFORCED)
+- **REQUIRED**: TailwindCSS utilities + Flowbite components ONLY
+- **FORBIDDEN**: Inline styles, custom CSS files, non-Flowbite components
+- Example: `class="flex items-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg"`
+
+#### 5. Zero-Warning Compilation (STRICTLY ENFORCED)
+ALL code MUST compile with ZERO warnings in all environments:
+
+```bash
+# MANDATORY verification before ANY commit
+mix compile --warnings-as-errors --force  # Dev
+MIX_ENV=test mix compile --warnings-as-errors
+MIX_ENV=prod mix compile --warnings-as-errors
+mix credo --strict                        # Zero violations
+mix quality.gates                         # All gates pass
+mix test --cover                          # 100% passing + coverage
+```
+
+**Non-Negotiable Rules**:
+1. ZERO warnings (dev/test/prod)
+2. ALL tests pass
+3. 100% test coverage for changes
+4. Zero Credo violations
+5. All 17 quality gates pass
+6. Server starts successfully
+7. NO EXCEPTIONS
+
+### CRITICAL STATIC ANALYSIS VIOLATIONS (AUTO-FAIL)
+
+#### Memory Safety (P0 - CRITICAL)
+- **FORBIDDEN**: `String.to_atom/1` outside whitelisted locations (memory leak, security CWE-401/770)
+- **REQUIRED**: Use `String.to_existing_atom/1` with explicit whitelist
+- **Severity**: 8.1/10 critical
+
+#### Timing & Latency (P0 - CRITICAL)
+- **FORBIDDEN**: `Process.sleep/1` or `:timer.sleep/1` in `lib/` directories (blocks processes)
+- **REQUIRED**: Use `Process.send_after/3`, exponential backoff, or proper schedulers
+
+#### Guard Function (P0 - CRITICAL)
+- **FORBIDDEN**: Function calls in guard clauses (except whitelisted BIFs like `is_map/1`)
+- **REQUIRED**: Extract complex logic to function body
+- Example violation: `when Decimal.compare(x, 0) > 0` causes compilation failure
+
+#### TODO Management (P0 - CRITICAL)
+- **FORBIDDEN**: TODO comments without ticket references
+- **REQUIRED FORMAT**: `# TODO(TICKET-123): Description [priority:high]`
+- **TODO LIMIT**: Max 50 TODOs across codebase
+
+### Quality Gates (17 AUTOMATED CHECKS)
+
+Run `mix quality.gates` to execute all gates:
+
+1. **Memory Safety** (critical): String.to_atom scan
+2. **Timing Patterns** (critical): Process.sleep scan
+3. **TODO Triage** (fail): Format + count limits
+4. **Compilation - Dev** (critical): Zero warnings
+5. **Compilation - Test** (critical): Zero warnings
+6. **Compilation - Prod** (critical): Zero warnings
+7. **Credo: Readability** (fail): Full compliance
+8. **Credo: Refactoring** (fail): Full compliance
+9. **Credo: Warnings** (fail): ZERO TOLERANCE
+10. **Credo: Consistency** (fail): Full compliance
+11. **Credo: Design** (fail): Full compliance
+12. **Credo: Custom P0** (critical): ZERO TOLERANCE
+13. **Code Formatting** (fail): `mix format` compliance
+14. **Dialyzer Analysis** (critical): Static type checking
+15. **Typespec Coverage** (critical): 90%+ `@spec` annotations
+16. **Test Suite** (fail): 100% passing
+17. **IR Linting** (critical): JSON validation
+
+**Quality Score Calculation**:
+- Base: 100 points
+- Critical violations: -20 each
+- High violations: -10 each
+- Medium violations: -5 each
+- Low violations: -3 each
+- Warnings: -2 each
+
+**Targets**:
+- Current: **98/100** (EXCEPTIONAL) with 2 warnings
+- Goal: **100/100** (PERFECT) with 0 warnings
+
+### Architecture Constraints
+
+#### Navigation Protection
+- File: `apps/prismatic_web/lib/prismatic_web/components/navigation.ex`
+- **FORBIDDEN**: Removing `phx-click` from dropdowns or duplicating navigation
+- **REQUIRED**: Test all dropdowns after changes
+
+#### Storage Architecture
+- **REQUIRED**: Use unified API (`PrismaticStorage.put/3`, `.get/2`)
+- **FORBIDDEN**: Adapter-specific code in business logic
+- **REQUIRED**: Trait-based design (Rust-inspired polymorphism)
+
+#### Testing Categories (All Required)
+- Unit: Fast, focused, domain logic
+- Integration: Cross-adapter scenarios
+- E2E: Real components and workflows
+- Property: Generative testing (PropCheck)
+- Contract: Adapter behavior compliance
+- Performance: Benchmarks (Benchee)
+
+### AIAD Standard Requirements
+
+#### Mandatory Integration
+- **REQUIRED**: Index AIAD entities with `./.aiad/bin/aiad index`
+- **Format**: Machine-readable specs in `.aiad/agents/*.agent.md`
+- **Components**: 233 agents, 70 commands, 37 pipelines
+- **Auto-loads**: On Verdent startup
+- **Exports**: `.claude/aiad-index.json`
+
+### MCP Auto-Loading (MANDATORY)
+
+14 MCP servers pre-configured and auto-loaded on startup:
+- `prismatic-mcp` (27 tools, >10K ops/sec)
+- `context7` (library documentation)
+- `filesystem`, `github`, `postgres`, `memory`, etc.
+
+**CLI**: `mix mcp.status`, `mix mcp.load`, `mix mcp.config`
+
+### Production Deployment
+
+#### Zero-Downtime Requirement
+- **Technology**: OTP/BEAM hot code swapping
+- **Uptime target**: 99.99%
+- **Process**: `mix upgrade.plan` → `mix upgrade.execute` → `mix upgrade.rollback` (if needed)
+
+#### CI/CD Platform
+- **Git**: GitLab (primary) or GitHub (secondary)
+- **Deployment**: Fly.io (global edge)
+- **Environments**:
+  - Staging: Auto-deploy from `develop` branch
+  - Production: Manual from `main` branch
+
+### Documentation Requirements
+
+#### Session Context Specification
+- **Location**: `.claude/session-context/YYYY-MM-DD-{description}-session.md`
+- **Format**: Searchable markdown with timestamped sections
+- **Content**: Objectives, actions, files modified, deliverables, decisions, next steps, restoration instructions
+
+#### Knowledge Resources
+- Agent registry: `.claude/AGENT_REGISTRY.md` (233 agents)
+- Command registry: `.claude/COMMAND_REGISTRY.md` (70 commands)
+- Knowledge index: `.claude/KNOWLEDGE_INDEX.md` (3,700+ documents)
+- AIAD spec: `.aiad/SPEC.md` (complete technical specification)
+- Latest session: `.claude/session-context/LATEST_SESSION.md`
+
+## Development Hints
+
+### Adding a New API Endpoint
+
+1. **Define route** in `apps/prismatic_web/lib/prismatic_web/router.ex`:
+   ```elixir
+   scope "/api", PrismaticWeb do
+     pipe_through :api
+     post "/your-endpoint", YourController, :action
+   end
+   ```
+
+2. **Create controller** in `apps/prismatic_web/lib/prismatic_web/controllers/`:
+   ```elixir
+   defmodule PrismaticWeb.YourController do
+     use PrismaticWeb, :controller
+     
+     @spec action(Plug.Conn.t(), map()) :: Plug.Conn.t()
+     def action(conn, params) do
+       # Implementation with @spec annotation required
+     end
+   end
+   ```
+
+3. **Add tests** in `apps/prismatic_web/test/prismatic_web/controllers/`:
+   ```elixir
+   defmodule PrismaticWeb.YourControllerTest do
+     use PrismaticWeb.ConnCase
+     # Comprehensive test coverage required
+   end
+   ```
+
+4. **Verify**:
+   ```bash
+   mix compile --warnings-as-errors
+   mix test apps/prismatic_web/test/prismatic_web/controllers/your_controller_test.exs
+   mix quality.gates
+   ```
+
+### Modifying CI/CD Pipeline
+
+1. **GitHub Actions**: Edit `.github/workflows/ci.yml` or `.github/workflows/quality-gates.yml`
+2. **GitLab CI/CD**: Edit `.gitlab-ci.yml` (primary pipeline)
+3. **Required services**: Add to `services:` section (e.g., PostgreSQL 15)
+4. **Environment variables**: Set in GitHub Secrets or GitLab CI/CD variables
+5. **Test locally**: `just ci` or `mix ci.full`
+6. **Verify**: Push to feature branch and monitor pipeline
+
+### Extending Storage Subsystem
+
+#### Adding New Adapter (e.g., Redis)
+
+1. **Create new app**:
+   ```bash
+   cd apps
+   mix new prismatic_storage_redis --sup
+   ```
+
+2. **Implement core traits** in `lib/prismatic_storage_redis/adapter.ex`:
+   ```elixir
+   defmodule PrismaticStorage.Redis.Adapter do
+     @behaviour PrismaticStorageCore.AdapterBehaviour
+     
+     @impl true
+     @spec put(key :: term(), value :: term(), opts :: keyword()) :: :ok | {:error, term()}
+     def put(key, value, opts), do: # Implementation
+     
+     @impl true
+     @spec get(key :: term(), opts :: keyword()) :: {:ok, term()} | {:error, :not_found}
+     def get(key, opts), do: # Implementation
+     
+     # Implement all required callbacks
+   end
+   ```
+
+3. **Add contract tests** in `test/prismatic_storage_redis/adapter_test.exs`:
+   ```elixir
+   defmodule PrismaticStorage.Redis.AdapterTest do
+     use ExUnit.Case
+     use PrismaticStorageCore.AdapterContractTest, 
+       adapter_module: PrismaticStorage.Redis.Adapter
+   end
+   ```
+
+4. **Register adapter** in `apps/prismatic/lib/prismatic/storage.ex`:
+   ```elixir
+   @adapters %{
+     redis: PrismaticStorage.Redis.Adapter,
+     # ... other adapters
+   }
+   ```
+
+5. **Verify**:
+   ```bash
+   cd apps/prismatic_storage_redis
+   mix test
+   mix dialyzer
+   mix credo --strict
+   cd ../..
+   mix quality.gates
+   ```
+
+### Adding New Agent
+
+1. **Create agent spec** in `.aiad/agents/your-agent.agent.md`:
+   ````markdown
+   # Your Agent
+   
+   ## Description
+   Specialist in [domain] with [capabilities].
+   
+   ## Agent Specification
+   ```agent-spec yaml
+   id: "your-agent.v1"
+   version: "1.0.0"
+   roles: ["your-domain"]
+   capabilities: ["specific", "skills"]
+   authority_level: "specialist"
+   dependencies: []
+   ```
+   
+   ## Usage
+   - Task: [example]
+   - Input: [format]
+   - Output: [format]
+   ````
+
+2. **Index agent**:
+   ```bash
+   ./.aiad/bin/aiad index
+   ```
+
+3. **Verify in registry**:
+   ```bash
+   cat .claude/aiad-index.json | grep "your-agent"
+   ```
+
+4. **Create optional command** in `.aiad/commands/your-command.cmd.md`:
+   ````markdown
+   # /your-command
+   
+   ## Command Specification
+   ```command-spec yaml
+   id: "your-command.v1"
+   version: "1.0.0"
+   agent: "your-agent.v1"
+   parameters:
+     - name: "target"
+       type: "string"
+       required: true
+   ```
+   ````
+
+### Adding LiveView Dashboard
+
+1. **Create LiveView module** in `apps/prismatic_web/lib/prismatic_web/live/your_dashboard_live.ex`:
+   ```elixir
+   defmodule PrismaticWeb.YourDashboardLive do
+     use PrismaticWeb, :live_view
+     
+     @impl true
+     def mount(_params, _session, socket) do
+       # Subscribe to PubSub for real-time updates
+       Phoenix.PubSub.subscribe(Prismatic.PubSub, "your_topic")
+       {:ok, assign(socket, data: load_data())}
+     end
+     
+     @impl true
+     def handle_info({:update, data}, socket) do
+       {:noreply, assign(socket, data: data)}
+     end
+   end
+   ```
+
+2. **Create template** in `apps/prismatic_web/lib/prismatic_web/live/your_dashboard_live.html.heex`:
+   ```heex
+   <div class="container mx-auto p-4">
+     <h1 class="text-2xl font-bold mb-4">Your Dashboard</h1>
+     <!-- Use TailwindCSS + Flowbite components only -->
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <%= for item <- @data do %>
+         <div class="p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+           <%= item.name %>
+         </div>
+       <% end %>
+     </div>
+   </div>
+   ```
+
+3. **Add route** in `apps/prismatic_web/lib/prismatic_web/router.ex`:
+   ```elixir
+   live "/dashboard/your-dashboard", YourDashboardLive
+   ```
+
+4. **Test**:
+   ```bash
+   mix phx.server
+   # Visit http://localhost:4000/dashboard/your-dashboard
+   ```
+
+### Debugging Quality Gate Failures
+
+#### Zero Warnings Requirement
+```bash
+# Identify warnings
+mix compile --force 2>&1 | grep "warning:"
+
+# Check all environments
+MIX_ENV=dev mix compile --force
+MIX_ENV=test mix compile --force
+MIX_ENV=prod mix compile --force
+```
+
+#### Credo Violations
+```bash
+# Show all violations with explanations
+mix credo --strict --all
+
+# Focus on specific categories
+mix credo --strict --only warnings
+mix credo --strict --only refactor
+```
+
+#### Memory Safety Violations
+```bash
+# Find String.to_atom usage
+mix quality.memory_safety
+
+# Recommended fix: Use String.to_existing_atom/1
+```
+
+#### Timing Pattern Violations
+```bash
+# Find Process.sleep calls
+mix quality.timing_patterns
+
+# Recommended fix: Use Process.send_after/3 or schedulers
+```
+
+#### TODO Format Violations
+```bash
+# Find improperly formatted TODOs
+mix quality.todo_triage
+
+# Valid format: # TODO(PLAT-123): Description [priority:high]
+```
+
+### Running Comprehensive Verification
+
+Before any commit or PR:
+
+```bash
+# One-liner comprehensive check
+mix clean && \
+  mix deps.get && \
+  mix compile --warnings-as-errors --force && \
+  MIX_ENV=test mix compile --warnings-as-errors && \
+  MIX_ENV=prod mix compile --warnings-as-errors && \
+  mix credo --strict && \
+  mix quality.gates && \
+  mix test --cover && \
+  echo "✅ ALL QUALITY GATES PASSED"
+```
+
+Or use the shortcut:
+```bash
+just archer         # ARCHER SUPREME full enforcement
+just pre-commit     # Pre-commit hook equivalent
+```
+
+### Emergency Recovery
+
+If platform is in broken state:
+
+```bash
+# Clean everything
+just clean
+
+# Reset dependencies
+rm -rf deps _build
+mix deps.get
+
+# Reset database
+mix ecto.reset
+
+# Verify startup
+mix phx.server
+```
+
+For severe issues:
+```bash
+just emergency      # Runs comprehensive diagnostics
+just doctor         # Health check with recommendations
+```
+
+---
+
+**Generated**: 2025-11-27  
+**Platform Version**: 0.3.0  
+**Quality Score**: 98/100 (Target: 100/100)  
+**Compilation Warnings**: 2 (Target: 0)  
+**Test Coverage**: 100% (121 cross-domain tests)

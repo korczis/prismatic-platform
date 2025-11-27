@@ -237,6 +237,9 @@ defmodule PrismaticWeb.Router do
     # Mycelial Network Dashboard - Living LLM network visualization with organic patterns
     live "/mycelial/network", MycelialNetworkLive, :index
 
+    # Orchestrator Dashboard - BRAVO SQUAD Phase 1 (Week 2 LiveView Foundation)
+    live "/orchestrator/dashboard", OrchestratorDashboardLive, :index
+
     # Prompt Queue Dashboard
     live "/queue/dashboard", PromptQueueDashboardLive, :index
 

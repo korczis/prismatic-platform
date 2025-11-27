@@ -93,12 +93,15 @@ defmodule Mix.Tasks.GeoNames.Load do
     stages = Keyword.get(opts, :stages, System.schedulers_online())
     skip_validation = Keyword.get(opts, :skip_validation, false)
 
+    # Memory Safety: Whitelist of valid data sources to prevent unbounded atom creation
     data_source =
       case Keyword.get(opts, :data_source, "nga_geonames") do
         "nga_geonames" -> :nga_geonames
         "geonames_org" -> :geonames_org
         "openstreetmap" -> :openstreetmap
-        other -> String.to_atom(other)
+        other ->
+          Mix.shell().error("Invalid data source: #{other}. Valid: nga_geonames, geonames_org, openstreetmap")
+          :nga_geonames
       end
 
     # Display configuration

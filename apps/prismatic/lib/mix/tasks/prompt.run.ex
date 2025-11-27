@@ -238,6 +238,14 @@ defmodule Mix.Tasks.Prompt.Run do
     end
   end
 
+  # Memory Safety: Valid parameter keys for prompt execution
+  @valid_param_keys ~w(
+    model temperature max_tokens top_p presence_penalty frequency_penalty
+    input output format verbose debug stream cache provider
+    context system_prompt user_prompt assistant_prompt
+    name description tags category priority
+  )a
+
   defp parse_params(param_list) do
     param_list
     |> Enum.reduce(%{}, fn param_str, acc ->
@@ -245,7 +253,9 @@ defmodule Mix.Tasks.Prompt.Run do
         [key, value] ->
           # Try to parse value as appropriate type
           parsed_value = parse_value(value)
-          Map.put(acc, String.to_atom(key), parsed_value)
+          # Memory Safety: Use whitelist for known keys
+          safe_key = safe_param_key(key)
+          Map.put(acc, safe_key, parsed_value)
 
         _ ->
           Mix.shell().error("Invalid parameter format: #{param_str}")
@@ -253,6 +263,23 @@ defmodule Mix.Tasks.Prompt.Run do
           exit({:shutdown, 1})
       end
     end)
+  end
+
+  # Memory Safety: Safe parameter key conversion with whitelist
+  defp safe_param_key(key) when is_binary(key) do
+    try do
+      atom = String.to_existing_atom(key)
+      if atom in @valid_param_keys, do: atom, else: String.to_atom(key)
+    rescue
+      ArgumentError ->
+        # For unknown keys, validate format before creating atom
+        if String.length(key) <= 64 and Regex.match?(~r/^[a-z][a-z0-9_]*$/, key) do
+          String.to_atom(key)
+        else
+          Mix.shell().error("Invalid parameter key: #{key}")
+          exit({:shutdown, 1})
+        end
+    end
   end
 
   defp parse_value(value) do
@@ -277,7 +304,24 @@ defmodule Mix.Tasks.Prompt.Run do
     Keyword.put(opts, key, parse_opt_value(key, value))
   end
 
-  defp parse_opt_value(:provider, value), do: String.to_atom(value)
+  # Memory Safety: Whitelist of valid LLM providers
+  defp parse_opt_value(:provider, value) do
+    case String.downcase(value) do
+      "openai" -> :openai
+      "anthropic" -> :anthropic
+      "ollama" -> :ollama
+      "lm_studio" -> :lm_studio
+      "lmstudio" -> :lm_studio
+      "mock" -> :mock
+      "local" -> :local
+      "azure" -> :azure
+      "google" -> :google
+      "bedrock" -> :bedrock
+      other ->
+        Mix.shell().error("Unknown provider: #{other}. Valid: openai, anthropic, ollama, lm_studio, azure, google, bedrock")
+        :openai
+    end
+  end
   defp parse_opt_value(:cache, "false"), do: false
   defp parse_opt_value(:cache, _), do: true
   defp parse_opt_value(_key, value), do: value

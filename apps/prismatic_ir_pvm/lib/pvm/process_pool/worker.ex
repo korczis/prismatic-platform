@@ -330,7 +330,7 @@ defmodule PVM.ProcessPool.Worker do
         }
 
         output_register = hd(instruction.outputs)
-        updated_runtime = Runtime.set_register(runtime, String.to_atom(output_register), data)
+        updated_runtime = Runtime.set_register(runtime, output_register, data)
         {:ok, updated_runtime}
       else
         {:error, "Invalid read_data arguments"}
@@ -351,11 +351,11 @@ defmodule PVM.ProcessPool.Worker do
         input_reg = hd(instruction.inputs)
         output_reg = hd(instruction.outputs)
 
-        case Runtime.get_register(runtime, String.to_atom(input_reg)) do
+        case Runtime.get_register(runtime, input_reg) do
           {:ok, input_value} ->
             # Apply transformation
             transformed_value = apply_transformation(input_value, operation)
-            updated_runtime = Runtime.set_register(runtime, String.to_atom(output_reg), transformed_value)
+            updated_runtime = Runtime.set_register(runtime, output_reg, transformed_value)
             {:ok, updated_runtime}
 
           {:error, reason} ->
@@ -379,7 +379,7 @@ defmodule PVM.ProcessPool.Worker do
       if destination && !Enum.empty?(instruction.inputs) do
         source_reg = hd(instruction.inputs)
 
-        case Runtime.get_register(runtime, String.to_atom(source_reg)) do
+        case Runtime.get_register(runtime, source_reg) do
           {:ok, value} ->
             # Write to external target (simulated)
             Logger.debug("Writing #{inspect(value)} to #{destination}")
@@ -406,7 +406,7 @@ defmodule PVM.ProcessPool.Worker do
       if operation && !Enum.empty?(instruction.inputs) && !Enum.empty?(instruction.outputs) do
         # Get input values
         input_values = Enum.map(instruction.inputs, fn input_reg ->
-          case Runtime.get_register(runtime, String.to_atom(input_reg)) do
+          case Runtime.get_register(runtime, input_reg) do
             {:ok, value} -> value
             {:error, _reason} -> nil
           end
@@ -416,7 +416,7 @@ defmodule PVM.ProcessPool.Worker do
 
         # Perform computation
         result = apply_computation(input_values, operation)
-        updated_runtime = Runtime.set_register(runtime, String.to_atom(output_reg), result)
+        updated_runtime = Runtime.set_register(runtime, output_reg, result)
         {:ok, updated_runtime}
       else
         {:error, "Invalid compute arguments"}

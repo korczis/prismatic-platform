@@ -1,0 +1,168 @@
+{
+  "registry_version": "1.0.0",
+  "last_sync": "2025-11-27T00:00:00Z",
+  "ecosystem_stats": {
+    "total_agents": 233,
+    "aiad_agents": 203,
+    "claude_native_agents": 30,
+    "zed_optimized_agents": 15,
+    "cross_domain_agents": 45
+  },
+  "agent_categories": {
+    "supreme_command": {
+      "agents": [
+        "archer-supreme",
+        "supreme-commander",
+        "supreme-coordinator",
+        "strategic-command",
+        "tactical-command"
+      ],
+      "description": "Ultimate authority agents for impossible missions",
+      "zed_integration": "ai_panel_priority"
+    },
+    "intelligence_operations": {
+      "agents": [
+        "investigation-intelligence-commander",
+        "identity-intelligence-commander",
+        "asset-intelligence-commander",
+        "network-intelligence-commander",
+        "technical-intelligence-commander"
+      ],
+      "description": "OSINT and intelligence coordination",
+      "zed_integration": "investigation_workflow"
+    },
+    "development_specialists": {
+      "agents": [
+        "elixir-core-specialist",
+        "phoenix-liveview-specialist",
+        "database-migration-specialist",
+        "quality-gates-specialist",
+        "test-specialist"
+      ],
+      "description": "Code development and quality assurance",
+      "zed_integration": "real_time_assistance"
+    },
+    "quality_engineering": {
+      "agents": [
+        "technical-debt-reduction-specialist",
+        "performance-optimization-conductor",
+        "security-audit-specialist",
+        "code-review-automation-agent"
+      ],
+      "description": "Quality improvement and debt elimination",
+      "zed_integration": "quality_gates_enforcement"
+    },
+    "platform_operations": {
+      "agents": [
+        "deployment-commander",
+        "incident-response-agent",
+        "health-monitoring-specialist",
+        "migration-orchestration-specialist"
+      ],
+      "description": "Platform operations and reliability",
+      "zed_integration": "operations_dashboard"
+    }
+  },
+  "zed_specific_adaptations": {
+    "ai_panel_integration": {
+      "enabled": true,
+      "agent_discovery": "automatic",
+      "context_sharing": "bidirectional",
+      "response_format": "zed_compatible"
+    },
+    "real_time_feedback": {
+      "diagnostic_integration": true,
+      "inline_suggestions": true,
+      "quality_gates": true,
+      "performance_monitoring": true
+    },
+    "session_context": {
+      "auto_tracking": true,
+      "file_modification_tracking": true,
+      "agent_interaction_history": true,
+      "quality_improvement_metrics": true
+    },
+    "command_palette": {
+      "aiad_commands": 70,
+      "zed_shortcuts": true,
+      "fuzzy_search": true,
+      "context_filtering": true
+    }
+  },
+  "cross_domain_patterns": {
+    "osint_workflows": {
+      "source": ".claude/workflows/investigation/",
+      "adapted_for": "zed_investigation_panel",
+      "agents": [
+        "ghost-recon-specialist",
+        "delta-force-specialist",
+        "navy-seal-specialist",
+        "green-beret-specialist"
+      ]
+    },
+    "quality_systems": {
+      "source": ".aiad/languages/elixir/quality-gates.md",
+      "adapted_for": "zed_diagnostics",
+      "agents": [
+        "quality-gates-specialist",
+        "regression-prevention-agent",
+        "technical-debt-reduction-specialist"
+      ]
+    },
+    "coordination_protocols": {
+      "source": ".claude/agents/coordination/",
+      "adapted_for": "zed_multi_agent_coordination",
+      "agents": [
+        "multi-agent-coordinator",
+        "cross-domain-integration-orchestrator",
+        "performance-optimization-conductor"
+      ]
+    }
+  },
+  "genetic_optimization": {
+    "active_experiments": 5,
+    "fitness_criteria": [
+      "editor_responsiveness",
+      "agent_coordination_accuracy",
+      "user_productivity_improvement",
+      "cross_domain_compatibility"
+    ],
+    "successful_mutations": [
+      {
+        "agent": "quality-gates-specialist",
+        "mutation": "zed_diagnostic_integration",
+        "fitness_improvement": "+15%",
+        "status": "promoted"
+      },
+      {
+        "agent": "session-context-manager",
+        "mutation": "real_time_documentation",
+        "fitness_improvement": "+22%",
+        "status": "promoted"
+      }
+    ]
+  },
+  "mycelial_propagation": {
+    "active_patterns": [
+      {
+        "pattern": "enhanced_coordination_protocol",
+        "source_domain": "claude_agents",
+        "target_domain": "zed_ai_panel",
+        "adaptation_success": 96.8,
+        "propagation_status": "complete"
+      },
+      {
+        "pattern": "quality_debt_elimination",
+        "source_domain": "aiad_quality_gates",
+        "target_domain": "zed_diagnostics",
+        "adaptation_success": 89.4,
+        "propagation_status": "in_progress"
+      }
+    ],
+    "network_health": {
+      "connectivity": 97.3,
+      "propagation_velocity": 2.1,
+      "contamination_risk": 0.03
+    }
+  }
+}

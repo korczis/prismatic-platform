@@ -18,6 +18,19 @@ defmodule Prismatic.HtmlExtract.Extractor do
 
   require Logger
 
+  # Memory Safety: Whitelist for Open Graph and Twitter Card properties
+  @valid_og_properties ~w(
+    title type image url description site_name video audio locale
+    article_author article_section article_tag article_published_time
+    profile_first_name profile_last_name profile_username
+    book_author book_isbn book_release_date book_tag
+  )a
+
+  @valid_twitter_properties ~w(
+    card site creator description title image player width height app
+    domain url data1 data2 label1 label2
+  )a
+
   @type extraction_options :: keyword()
   @type extraction_result :: %{
           title: String.t() | nil,
@@ -685,6 +698,34 @@ defmodule Prismatic.HtmlExtract.Extractor do
     end
   end
 
+  # Memory Safety: Safe Open Graph atom conversion with whitelist validation
+  defp safe_og_atom(property) when is_binary(property) do
+    try do
+      atom = String.to_existing_atom(property)
+      if atom in @valid_og_properties do
+        {:ok, atom}
+      else
+        {:error, :invalid_property}
+      end
+    rescue
+      ArgumentError -> {:error, :unknown_property}
+    end
+  end
+
+  # Memory Safety: Safe Twitter Card atom conversion with whitelist validation
+  defp safe_twitter_atom(property) when is_binary(property) do
+    try do
+      atom = String.to_existing_atom(property)
+      if atom in @valid_twitter_properties do
+        {:ok, atom}
+      else
+        {:error, :invalid_property}
+      end
+    rescue
+      ArgumentError -> {:error, :unknown_property}
+    end
+  end
+
   @spec extract_open_graph(Floki.html_tree()) :: map()
   defp extract_open_graph(document) do
     document
@@ -694,8 +735,12 @@ defmodule Prismatic.HtmlExtract.Extractor do
       content = Floki.attribute(meta, "content") |> List.first()
 
       if property && content do
-        key = property |> String.replace("og:", "") |> String.to_atom()
-        Map.put(acc, key, content)
+        # Memory Safety: Use whitelisted Open Graph properties only
+        property_name = String.replace(property, "og:", "")
+        case safe_og_atom(property_name) do
+          {:ok, key} -> Map.put(acc, key, content)
+          {:error, _} -> acc  # Skip unknown properties
+        end
       else
         acc
       end
@@ -711,8 +756,12 @@ defmodule Prismatic.HtmlExtract.Extractor do
       content = Floki.attribute(meta, "content") |> List.first()
 
       if name && content do
-        key = name |> String.replace("twitter:", "") |> String.to_atom()
-        Map.put(acc, key, content)
+        # Memory Safety: Use whitelisted Twitter Card properties only
+        property_name = String.replace(name, "twitter:", "")
+        case safe_twitter_atom(property_name) do
+          {:ok, key} -> Map.put(acc, key, content)
+          {:error, _} -> acc  # Skip unknown properties
+        end
       else
         acc
       end
