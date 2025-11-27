@@ -434,7 +434,15 @@ defmodule IR.Serializer do
       # Parse required fields
       node = %Node{
         id: map.id,
-        kind: parse_atom(map.kind, [:input, :transform, :side_effect, :decision, :aggregate, :mcp_call]),
+        kind:
+          parse_atom(map.kind, [
+            :input,
+            :transform,
+            :side_effect,
+            :decision,
+            :aggregate,
+            :mcp_call
+          ]),
         name: map.name,
         op: map.op,
         inputs: map.inputs || [],
@@ -525,24 +533,19 @@ defmodule IR.Serializer do
   defp parse_constraints(_), do: %{required: true, max_retries: 0, timeout_ms: 30_000}
 
   # Parse string to atom (with validation)
+  # Memory Safety: Only creates atoms from validated whitelist
   defp parse_atom(value, valid_atoms) when is_binary(value) do
-    atom = String.to_existing_atom(value)
+    # First, try to find the atom in our whitelist by string comparison
+    matching_atom =
+      Enum.find(valid_atoms, fn valid_atom ->
+        Atom.to_string(valid_atom) == value
+      end)
 
-    if atom in valid_atoms do
-      atom
+    if matching_atom do
+      matching_atom
     else
       raise ArgumentError, "Invalid atom: #{value} (expected one of #{inspect(valid_atoms)})"
     end
-  rescue
-    ArgumentError ->
-      # Atom doesn't exist, create it if valid
-      atom = String.to_atom(value)
-
-      if atom in valid_atoms do
-        atom
-      else
-        reraise ArgumentError, [message: "Invalid atom: #{value}"], __STACKTRACE__
-      end
   end
 
   defp parse_atom(atom, valid_atoms) when is_atom(atom) do

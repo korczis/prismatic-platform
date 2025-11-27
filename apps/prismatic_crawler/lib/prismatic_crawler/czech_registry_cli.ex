@@ -162,6 +162,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
           :failed ->
             IO.puts("")
             IO.puts("❌ Investigation failed.")
+
             if status[:error] do
               IO.puts("Error: #{status[:error]}")
             end
@@ -169,14 +170,19 @@ defmodule PrismaticCrawler.CzechRegistryCli do
           _ ->
             # ARCHER SUPREME CHARLIE SQUAD FIX: Responsive monitoring with cancellation
             receive do
-              {:force_refresh} -> :ok
-              {:stop_monitoring} -> :halt
+              {:force_refresh} ->
+                :ok
+
+              {:stop_monitoring} ->
+                :halt
+
               {:update_progress, _new_status} ->
                 # Allow external progress updates
                 :ok
             after
               5000 -> :ok
             end
+
             monitor_loop(investigation_id, iteration + 1)
         end
 
@@ -263,7 +269,8 @@ defmodule PrismaticCrawler.CzechRegistryCli do
         record_count = length(status[:preliminary_results][registry_key][:results] || [])
         "✓ Completed (#{record_count} records)"
 
-      status[:current_registry] && String.downcase(status[:current_registry]) =~ Atom.to_string(registry_key) ->
+      status[:current_registry] &&
+          String.downcase(status[:current_registry]) =~ Atom.to_string(registry_key) ->
         "🔄 In Progress"
 
       true ->
@@ -362,6 +369,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     if summary[:summary_assessment] && length(summary[:summary_assessment]) > 0 do
       IO.puts("")
       IO.puts("Assessment:")
+
       Enum.each(summary[:summary_assessment], fn assessment ->
         IO.puts("• #{assessment}")
       end)
@@ -370,6 +378,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     if summary[:critical_findings] && length(summary[:critical_findings]) > 0 do
       IO.puts("")
       IO.puts("🚨 Critical Findings:")
+
       Enum.each(summary[:critical_findings], fn finding ->
         IO.puts("• #{finding}")
       end)
@@ -394,9 +403,10 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     ══════════════════════════════════════════════════════════════
     """)
 
-    total_records = Enum.reduce(findings, 0, fn {_key, registry_data}, acc ->
-      acc + (registry_data[:total_found] || 0)
-    end)
+    total_records =
+      Enum.reduce(findings, 0, fn {_key, registry_data}, acc ->
+        acc + (registry_data[:total_found] || 0)
+      end)
 
     IO.puts("Total Records Across All Registries: #{total_records}")
     IO.puts("")
@@ -431,6 +441,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     if analysis[:entity_types] && map_size(analysis[:entity_types]) > 0 do
       IO.puts("")
       IO.puts("Entity Types:")
+
       Enum.each(analysis[:entity_types], fn {type, count} ->
         IO.puts("• #{type}: #{count}")
       end)
@@ -439,6 +450,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     if analysis[:business_sectors] && map_size(analysis[:business_sectors]) > 0 do
       IO.puts("")
       IO.puts("Business Sectors:")
+
       analysis[:business_sectors]
       |> Enum.take(5)
       |> Enum.each(fn {sector, count} ->
@@ -462,6 +474,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     if analysis[:property_types] && map_size(analysis[:property_types]) > 0 do
       IO.puts("")
       IO.puts("Property Types:")
+
       Enum.each(analysis[:property_types], fn {type, count} ->
         IO.puts("• #{type}: #{count}")
       end)
@@ -519,6 +532,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
       if risk[:risk_factors] && length(risk[:risk_factors]) > 0 do
         IO.puts("")
         IO.puts("Risk Factors:")
+
         Enum.each(risk[:risk_factors], fn factor ->
           IO.puts("• #{factor}")
         end)
@@ -600,9 +614,11 @@ defmodule PrismaticCrawler.CzechRegistryCli do
 
       Enum.each(insights, fn insight ->
         IO.puts("#{format_insight_icon(insight[:relevance])} #{insight[:finding]}")
+
         if insight[:details] do
           IO.puts("   #{insight[:details]}")
         end
+
         IO.puts("")
       end)
     end
@@ -626,25 +642,31 @@ defmodule PrismaticCrawler.CzechRegistryCli do
 
       if length(high_priority) > 0 do
         IO.puts("🔴 HIGH PRIORITY:")
+
         Enum.each(high_priority, fn rec ->
           IO.puts("• #{rec[:recommendation]}")
+
           if rec[:rationale] do
             IO.puts("  Rationale: #{rec[:rationale]}")
           end
         end)
+
         IO.puts("")
       end
 
       if length(medium_priority) > 0 do
         IO.puts("🟡 MEDIUM PRIORITY:")
+
         Enum.each(medium_priority, fn rec ->
           IO.puts("• #{rec[:recommendation]}")
         end)
+
         IO.puts("")
       end
 
       if length(low_priority) > 0 do
         IO.puts("🟢 LOW PRIORITY:")
+
         Enum.each(low_priority, fn rec ->
           IO.puts("• #{rec[:recommendation]}")
         end)
@@ -681,19 +703,40 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   end
 
   defp display_investigation_summary(investigation_id, status) do
-    IO.puts("#{String.slice(investigation_id, 0, 20)}... | #{format_status(status[:status])} | #{status[:last_update] || "Unknown"}")
+    IO.puts(
+      "#{String.slice(investigation_id, 0, 20)}... | #{format_status(status[:status])} | #{status[:last_update] || "Unknown"}"
+    )
   end
 
   # Utility Functions
+
+  # Memory Safety: Valid investigation option keys
+  @valid_investigation_options ~w(
+    target format output verbose debug timeout max_results
+    registry registries include exclude depth scope
+  )a
 
   defp parse_investigation_options(opts) do
     # Parse command line options for investigation
     # For now, return empty map - can be extended later
     Enum.reduce(opts, %{}, fn opt, acc ->
       case String.split(opt, "=") do
-        [key, value] -> Map.put(acc, String.to_atom(key), value)
-        _ -> acc
+        [key, value] ->
+          key_atom = safe_option_key(key)
+          if key_atom, do: Map.put(acc, key_atom, value), else: acc
+
+        _ ->
+          acc
       end
+    end)
+  end
+
+  # Memory Safety: Safe option key conversion with whitelist
+  defp safe_option_key(key) when is_binary(key) do
+    normalized = String.downcase(key)
+
+    Enum.find(@valid_investigation_options, fn valid_atom ->
+      Atom.to_string(valid_atom) == normalized
     end)
   end
 

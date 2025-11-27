@@ -52,6 +52,14 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
 
   require Logger
 
+  # Memory Safety: Valid session section names
+  @valid_sections ~w(
+    objectives summary actions decisions context metadata
+    deliverables key_insights next_steps recommendations
+    files_modified files_created notes comments tags
+    status progress platform_state quality_metrics
+  )a
+
   @type merge_strategy :: :auto | :ours | :theirs | :manual | :three_way | :operational_transform
   @type conflict :: %{
           section: String.t(),
@@ -250,7 +258,8 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   end
 
   # 4-arity: lock_session_section(session_id, section, user_id, duration_seconds)
-  def lock_session_section(session_id, section, user_id, duration_seconds) when is_binary(section) do
+  def lock_session_section(session_id, section, user_id, duration_seconds)
+      when is_binary(section) do
     case SessionCollaboration.get_by_session_id(session_id) do
       nil ->
         {:error, :session_not_found}
@@ -258,7 +267,11 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
       collaboration ->
         case SessionCollaboration.lock_section(collaboration, section, user_id, duration_seconds) do
           {:ok, updated_collab} ->
-            lock = Enum.find(updated_collab.section_locks, &(&1["section"] == section and &1["locked_by"] == user_id))
+            lock =
+              Enum.find(
+                updated_collab.section_locks,
+                &(&1["section"] == section and &1["locked_by"] == user_id)
+              )
 
             {:ok,
              %{
@@ -288,7 +301,8 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   - `{:ok, section}` - Lock released
   - `{:error, reason}` - Unlock failed
   """
-  @spec unlock_session_section(String.t(), String.t(), String.t()) :: {:ok, String.t()} | {:error, atom()}
+  @spec unlock_session_section(String.t(), String.t(), String.t()) ::
+          {:ok, String.t()} | {:error, atom()}
   def unlock_session_section(session_id, section, user_id) do
     case SessionCollaboration.get_by_session_id(session_id) do
       nil ->
@@ -461,7 +475,7 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
       merged_changes =
         Enum.reduce(auto_mergeable, changes, fn conflict, acc ->
           merged_content = auto_merge_content(conflict)
-          Map.put(acc, String.to_atom(conflict.section), merged_content)
+          Map.put(acc, safe_section_atom(conflict.section), merged_content)
         end)
 
       apply_changes(collaboration, merged_changes, user_id)
@@ -470,6 +484,24 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
       {:error, :conflict, conflicts}
     end
   end
+
+  # Memory Safety: Safe section atom conversion with whitelist
+  defp safe_section_atom(section) when is_binary(section) do
+    normalized = String.downcase(section)
+
+    matching_atom =
+      Enum.find(@valid_sections, fn valid_atom ->
+        Atom.to_string(valid_atom) == normalized
+      end)
+
+    matching_atom || :unknown_section
+  end
+
+  defp safe_section_atom(section) when is_atom(section) do
+    if section in @valid_sections, do: section, else: :unknown_section
+  end
+
+  defp safe_section_atom(_), do: :unknown_section
 
   defp auto_mergeable?(conflict) do
     # Simple heuristic: if edits are to different parts of content
@@ -482,6 +514,7 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   defp simple_append?(conflict) do
     # Check if one edit is just appending to ancestor
     ancestor = conflict.ancestor_content || ""
+
     String.starts_with?(conflict.local_content, ancestor) or
       String.starts_with?(conflict.remote_content, ancestor)
   end
@@ -720,7 +753,14 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   def release_lock(session_id, section, user_id) do
     # TODO(PLAT-13003): Implement lock release logic [priority:medium]
     Logger.info("Releasing lock for session #{session_id}, section #{section}, user #{user_id}")
-    {:ok, %{session_id: session_id, section: section, user_id: user_id, released_at: DateTime.utc_now()}}
+
+    {:ok,
+     %{
+       session_id: session_id,
+       section: section,
+       user_id: user_id,
+       released_at: DateTime.utc_now()
+     }}
   end
 
   @doc """

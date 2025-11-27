@@ -87,19 +87,25 @@ defmodule PrismaticClaude.API.Replay do
       existing_replay ->
         # Convert string keys to atoms for manipulation
         replay_data = atomify_keys(existing_replay)
-        updated_replay = replay_data
-        |> Map.put(:frames, [frame | replay_data.frames])
-        |> Map.put(:last_frame_at, timestamp)
-        |> Map.put(:status, :streaming)
+
+        updated_replay =
+          replay_data
+          |> Map.put(:frames, [frame | replay_data.frames])
+          |> Map.put(:last_frame_at, timestamp)
+          |> Map.put(:status, :streaming)
 
         case BB.put(:replay, request_id, updated_replay) do
           :ok ->
-            :telemetry.execute([:replay, :frame, :recorded], %{
-              frame_size: estimate_size(frame_data)
-            }, %{
-              request_id: request_id,
-              frame_count: length(updated_replay.frames)
-            })
+            :telemetry.execute(
+              [:replay, :frame, :recorded],
+              %{
+                frame_size: estimate_size(frame_data)
+              },
+              %{
+                request_id: request_id,
+                frame_count: length(updated_replay.frames)
+              }
+            )
 
             :ok
 
@@ -128,36 +134,50 @@ defmodule PrismaticClaude.API.Replay do
         # Reverse frames to get chronological order
         ordered_frames = Enum.reverse(replay_data.frames)
 
-        completed_replay = replay_data
-        |> Map.put(:finished_at, timestamp)
-        |> Map.put(:duration_ms, calculate_duration(Map.get(replay_data, :started_at, Map.get(replay_data, "started_at")), timestamp))
-        |> Map.put(:usage, sanitize_usage(completion_metadata[:usage] || %{}))
-        |> Map.put(:mcp_switches, completion_metadata[:mcp_switches] || [])
-        |> Map.put(:error, completion_metadata[:error])
-        |> Map.put(:status, if(completion_metadata[:error], do: :error, else: :completed))
-        |> Map.put(:frames, ordered_frames)
-        |> Map.put(:frame_count, length(ordered_frames))
+        completed_replay =
+          replay_data
+          |> Map.put(:finished_at, timestamp)
+          |> Map.put(
+            :duration_ms,
+            calculate_duration(
+              Map.get(replay_data, :started_at, Map.get(replay_data, "started_at")),
+              timestamp
+            )
+          )
+          |> Map.put(:usage, sanitize_usage(completion_metadata[:usage] || %{}))
+          |> Map.put(:mcp_switches, completion_metadata[:mcp_switches] || [])
+          |> Map.put(:error, completion_metadata[:error])
+          |> Map.put(:status, if(completion_metadata[:error], do: :error, else: :completed))
+          |> Map.put(:frames, ordered_frames)
+          |> Map.put(:frame_count, length(ordered_frames))
 
         case BB.put(:replay, request_id, completed_replay) do
           :ok ->
             # Emit telemetry for completed session
-            :telemetry.execute([:replay, :session, :complete], %{
-              duration_ms: completed_replay.duration_ms,
-              frame_count: completed_replay.frame_count,
-              input_tokens: get_usage_tokens(completed_replay.usage, :prompt),
-              output_tokens: get_usage_tokens(completed_replay.usage, :completion)
-            }, %{
-              request_id: request_id,
-              route: completed_replay.route,
-              status: completed_replay.status,
-              tenant: completed_replay.tenant,
-              model: completed_replay.model
-            })
+            :telemetry.execute(
+              [:replay, :session, :complete],
+              %{
+                duration_ms: completed_replay.duration_ms,
+                frame_count: completed_replay.frame_count,
+                input_tokens: get_usage_tokens(completed_replay.usage, :prompt),
+                output_tokens: get_usage_tokens(completed_replay.usage, :completion)
+              },
+              %{
+                request_id: request_id,
+                route: completed_replay.route,
+                status: completed_replay.status,
+                tenant: completed_replay.tenant,
+                model: completed_replay.model
+              }
+            )
 
             # Feed replay data back to organism for learning
             feed_to_organism_memory(completed_replay)
 
-            Logger.debug("Completed replay session #{request_id} (#{completed_replay.duration_ms}ms, #{completed_replay.frame_count} frames)")
+            Logger.debug(
+              "Completed replay session #{request_id} (#{completed_replay.duration_ms}ms, #{completed_replay.frame_count} frames)"
+            )
+
             :ok
 
           :error ->
@@ -395,12 +415,13 @@ defmodule PrismaticClaude.API.Replay do
     base_quality = 0.5
 
     # Faster responses are generally better (up to a point)
-    speed_bonus = case replay.duration_ms do
-      ms when ms <= 1000 -> 0.2
-      ms when ms <= 3000 -> 0.1
-      ms when ms <= 10000 -> 0.0
-      _ -> -0.1
-    end
+    speed_bonus =
+      case replay.duration_ms do
+        ms when ms <= 1000 -> 0.2
+        ms when ms <= 3000 -> 0.1
+        ms when ms <= 10000 -> 0.0
+        _ -> -0.1
+      end
 
     # More output tokens suggest more complete responses
     output_tokens = replay.usage[:completion_tokens] || 0
@@ -446,7 +467,8 @@ defmodule PrismaticClaude.API.Replay do
   defp analyze_performance(replay) do
     %{
       duration_ms: replay.duration_ms,
-      frames_per_second: if(replay.duration_ms > 0, do: replay.frame_count * 1000 / replay.duration_ms, else: 0),
+      frames_per_second:
+        if(replay.duration_ms > 0, do: replay.frame_count * 1000 / replay.duration_ms, else: 0),
       tokens_per_second: calculate_tokens_per_second(replay),
       efficiency_score: calculate_efficiency_score(replay)
     }
@@ -523,7 +545,7 @@ defmodule PrismaticClaude.API.Replay do
     if length(frames) > 1 do
       intervals =
         frames
-        |> Enum.map(&(&1.timestamp))
+        |> Enum.map(& &1.timestamp)
         |> Enum.chunk_every(2, 1, :discard)
         |> Enum.map(fn [t1, t2] -> DateTime.diff(t2, t1, :millisecond) end)
 
@@ -571,7 +593,8 @@ defmodule PrismaticClaude.API.Replay do
   defp calculate_consistency(replay) do
     # Consistency based on frame intervals and patterns
     if replay.frame_count > 1 do
-      0.8  # Placeholder - would analyze frame timing consistency
+      # Placeholder - would analyze frame timing consistency
+      0.8
     else
       1.0
     end
@@ -617,37 +640,50 @@ defmodule PrismaticClaude.API.Replay do
     map
     |> Enum.map(fn
       {key, value} when is_binary(key) ->
-        atom_key = try do
-          String.to_existing_atom(key)
-        rescue
-          ArgumentError -> key
-        end
+        atom_key =
+          try do
+            String.to_existing_atom(key)
+          rescue
+            ArgumentError -> key
+          end
 
         # Convert datetime strings to DateTime structs
-        converted_value = case {atom_key, value} do
-          {:started_at, datetime_string} when is_binary(datetime_string) ->
-            parse_datetime(datetime_string)
-          {:finished_at, datetime_string} when is_binary(datetime_string) ->
-            parse_datetime(datetime_string)
-          {:last_frame_at, datetime_string} when is_binary(datetime_string) ->
-            parse_datetime(datetime_string)
-          # Also check string keys in case conversion failed
-          {"started_at", datetime_string} when is_binary(datetime_string) ->
-            parse_datetime(datetime_string)
-          {"finished_at", datetime_string} when is_binary(datetime_string) ->
-            parse_datetime(datetime_string)
-          {"last_frame_at", datetime_string} when is_binary(datetime_string) ->
-            parse_datetime(datetime_string)
-          # Convert status to atom
-          {:status, status_string} when is_binary(status_string) ->
-            safe_string_to_atom(status_string)
-          {"status", status_string} when is_binary(status_string) ->
-            safe_string_to_atom(status_string)
-          _ -> atomify_keys(value)
-        end
+        converted_value =
+          case {atom_key, value} do
+            {:started_at, datetime_string} when is_binary(datetime_string) ->
+              parse_datetime(datetime_string)
+
+            {:finished_at, datetime_string} when is_binary(datetime_string) ->
+              parse_datetime(datetime_string)
+
+            {:last_frame_at, datetime_string} when is_binary(datetime_string) ->
+              parse_datetime(datetime_string)
+
+            # Also check string keys in case conversion failed
+            {"started_at", datetime_string} when is_binary(datetime_string) ->
+              parse_datetime(datetime_string)
+
+            {"finished_at", datetime_string} when is_binary(datetime_string) ->
+              parse_datetime(datetime_string)
+
+            {"last_frame_at", datetime_string} when is_binary(datetime_string) ->
+              parse_datetime(datetime_string)
+
+            # Convert status to atom
+            {:status, status_string} when is_binary(status_string) ->
+              safe_string_to_atom(status_string)
+
+            {"status", status_string} when is_binary(status_string) ->
+              safe_string_to_atom(status_string)
+
+            _ ->
+              atomify_keys(value)
+          end
 
         {atom_key, converted_value}
-      {key, value} -> {key, atomify_keys(value)}
+
+      {key, value} ->
+        {key, atomify_keys(value)}
     end)
     |> Enum.into(%{})
   end
@@ -661,25 +697,37 @@ defmodule PrismaticClaude.API.Replay do
   defp parse_datetime(datetime_string) when is_binary(datetime_string) do
     case DateTime.from_iso8601(datetime_string) do
       {:ok, datetime, _offset} -> datetime
-      _error -> datetime_string  # Keep as string if parsing fails
+      # Keep as string if parsing fails
+      _error -> datetime_string
     end
   end
 
   defp parse_datetime(value), do: value
 
+  # Memory Safety: Valid replay status atoms
+  @valid_replay_statuses ~w(
+    started streaming completed error paused cancelled
+    pending in_progress failed success waiting timeout
+  )a
+
   defp safe_string_to_atom(string) when is_binary(string) do
-    try do
-      String.to_existing_atom(string)
-    rescue
-      ArgumentError ->
-        # For status strings, convert common ones
-        case string do
-          "started" -> :started
-          "streaming" -> :streaming
-          "completed" -> :completed
-          "error" -> :error
-          _ -> String.to_atom(string)  # Create new atom if needed
-        end
+    # First try to match against known valid statuses
+    normalized = String.downcase(string)
+
+    matching_atom =
+      Enum.find(@valid_replay_statuses, fn valid_atom ->
+        Atom.to_string(valid_atom) == normalized
+      end)
+
+    if matching_atom do
+      matching_atom
+    else
+      # Fall back to existing atom lookup (safe - doesn't create new atoms)
+      try do
+        String.to_existing_atom(string)
+      rescue
+        ArgumentError -> :unknown_status
+      end
     end
   end
 

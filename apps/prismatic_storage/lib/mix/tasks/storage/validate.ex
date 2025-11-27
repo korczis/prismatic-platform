@@ -359,15 +359,32 @@ defmodule Mix.Tasks.Storage.Validate do
     }
   end
 
+  # Memory Safety: Valid storage trait names
+  @valid_traits ~w(
+    storable identifiable queryable streamable transactional
+    observable cacheable indexable compressible encryptable
+    versionable partitionable replicable validatable
+  )a
+
   defp extract_tested_traits(content) do
     # Extract trait modules from contract test usage
     trait_pattern = ~r/PrismaticStorageCore\.Traits\.(\w+)/
 
     Regex.scan(trait_pattern, content, capture: :all_but_first)
     |> Enum.map(fn [trait_name] ->
-      trait_name |> String.downcase() |> String.to_atom()
+      safe_trait_atom(trait_name)
     end)
+    |> Enum.reject(&is_nil/1)
     |> Enum.uniq()
+  end
+
+  # Memory Safety: Safe trait atom conversion with whitelist
+  defp safe_trait_atom(trait_name) when is_binary(trait_name) do
+    normalized = String.downcase(trait_name)
+
+    Enum.find(@valid_traits, fn valid_atom ->
+      Atom.to_string(valid_atom) == normalized
+    end)
   end
 
   defp get_implemented_traits(adapter_module) do

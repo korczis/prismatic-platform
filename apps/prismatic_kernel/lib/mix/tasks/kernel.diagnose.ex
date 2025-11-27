@@ -83,6 +83,7 @@ defmodule Mix.Tasks.Kernel.Diagnose do
 
     # Exit with appropriate code
     exit_code = determine_exit_code(results)
+
     if exit_code != 0 do
       Mix.shell().error("Diagnostics completed with issues (exit code: #{exit_code})")
     end
@@ -90,12 +91,26 @@ defmodule Mix.Tasks.Kernel.Diagnose do
     System.at_exit(fn _ -> exit({:shutdown, exit_code}) end)
   end
 
+  # Memory Safety: Valid diagnostic check names
+  @valid_diagnostic_checks ~w(build test dependencies performance quality security)a
+
   defp parse_checks(nil), do: [:build, :test, :dependencies, :performance, :quality]
+
   defp parse_checks(checks_str) do
     checks_str
     |> String.split(",")
     |> Enum.map(&String.trim/1)
-    |> Enum.map(&String.to_atom/1)
+    |> Enum.map(&safe_check_atom/1)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  # Memory Safety: Safe check atom conversion with whitelist
+  defp safe_check_atom(check) when is_binary(check) do
+    normalized = String.downcase(check)
+
+    Enum.find(@valid_diagnostic_checks, fn valid_atom ->
+      Atom.to_string(valid_atom) == normalized
+    end)
   end
 
   defp run_diagnostics(checks) do
@@ -104,14 +119,15 @@ defmodule Mix.Tasks.Kernel.Diagnose do
       fn check ->
         Mix.shell().info("Running #{check} diagnostic...")
 
-        result = case check do
-          :build -> Diagnostics.check_build()
-          :test -> Diagnostics.check_tests()
-          :dependencies -> Diagnostics.check_dependencies()
-          :performance -> Diagnostics.check_performance()
-          :quality -> Diagnostics.check_quality()
-          :security -> Diagnostics.check_security()
-        end
+        result =
+          case check do
+            :build -> Diagnostics.check_build()
+            :test -> Diagnostics.check_tests()
+            :dependencies -> Diagnostics.check_dependencies()
+            :performance -> Diagnostics.check_performance()
+            :quality -> Diagnostics.check_quality()
+            :security -> Diagnostics.check_security()
+          end
 
         Mix.shell().info("✓ #{check} diagnostic completed (#{result.status})")
         result
@@ -120,7 +136,9 @@ defmodule Mix.Tasks.Kernel.Diagnose do
       max_concurrency: 3
     )
     |> Enum.map(fn
-      {:ok, result} -> result
+      {:ok, result} ->
+        result
+
       {:exit, reason} ->
         Mix.shell().error("Diagnostic check failed: #{inspect(reason)}")
         create_error_result("unknown", "Diagnostic timed out or failed")
@@ -136,14 +154,18 @@ defmodule Mix.Tasks.Kernel.Diagnose do
     scores = Enum.map(results, & &1.score)
     avg_score = if Enum.empty?(scores), do: 0.0, else: Enum.sum(scores) / length(scores)
 
-    overall_status = cond do
-      avg_score >= 90.0 -> "HEALTHY"
-      avg_score >= 70.0 -> "WARNING"
-      avg_score >= 50.0 -> "CRITICAL"
-      true -> "ERROR"
-    end
+    overall_status =
+      cond do
+        avg_score >= 90.0 -> "HEALTHY"
+        avg_score >= 70.0 -> "WARNING"
+        avg_score >= 50.0 -> "CRITICAL"
+        true -> "ERROR"
+      end
 
-    Mix.shell().info("Overall Status: #{colorize_status(overall_status)} (Score: #{Float.round(avg_score, 1)})")
+    Mix.shell().info(
+      "Overall Status: #{colorize_status(overall_status)} (Score: #{Float.round(avg_score, 1)})"
+    )
+
     Mix.shell().info("Duration: #{duration}ms")
     Mix.shell().info("")
 
@@ -152,11 +174,14 @@ defmodule Mix.Tasks.Kernel.Diagnose do
       status_color = colorize_status(String.upcase(result.status))
       score_str = Float.round(result.score, 1) |> to_string() |> String.pad_leading(5)
 
-      Mix.shell().info("#{String.pad_trailing(result.diagnostic_type, 12)} | #{status_color} | #{score_str}% | #{result.component}")
+      Mix.shell().info(
+        "#{String.pad_trailing(result.diagnostic_type, 12)} | #{status_color} | #{score_str}% | #{result.component}"
+      )
 
       # Show recommendations if any
       if map_size(result.recommendations) > 0 do
         action = Map.get(result.recommendations, :action, "")
+
         if action != "" do
           Mix.shell().info("  → #{action}")
         end

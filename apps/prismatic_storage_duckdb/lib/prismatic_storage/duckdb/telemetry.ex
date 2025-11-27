@@ -322,7 +322,8 @@ defmodule PrismaticStorage.DuckDB.Telemetry do
     )
 
     # Check for degraded performance
-    if Map.has_key?(details, :avg_latency_ms) and details.avg_latency_ms > @query_slow_threshold_ms do
+    if Map.has_key?(details, :avg_latency_ms) and
+         details.avg_latency_ms > @query_slow_threshold_ms do
       emit_performance_degradation_alert(details)
     end
 
@@ -353,10 +354,14 @@ defmodule PrismaticStorage.DuckDB.Telemetry do
       queries_per_second: Map.get(stats, :queries_per_second, 0.0)
     }
 
-    metadata = Map.merge(%{
-      db_path: Map.get(stats, :db_path, "unknown"),
-      timestamp: System.system_time(:millisecond)
-    }, stats)
+    metadata =
+      Map.merge(
+        %{
+          db_path: Map.get(stats, :db_path, "unknown"),
+          timestamp: System.system_time(:millisecond)
+        },
+        stats
+      )
 
     :telemetry.execute(
       [:prismatic_storage_duckdb, :pool, :stats],
@@ -391,7 +396,9 @@ defmodule PrismaticStorage.DuckDB.Telemetry do
 
       # Calculate derived metrics
       uptime_seconds = pool_stats.uptime_ms / 1000.0
-      queries_per_second = if uptime_seconds > 0, do: pool_stats.query_count / uptime_seconds, else: 0.0
+
+      queries_per_second =
+        if uptime_seconds > 0, do: pool_stats.query_count / uptime_seconds, else: 0.0
 
       metrics = %{
         # Connection pool metrics
@@ -482,15 +489,30 @@ defmodule PrismaticStorage.DuckDB.Telemetry do
     end
   end
 
+  # Memory Safety: Valid SQL query types
+  @valid_query_types ~w(SELECT INSERT UPDATE DELETE CREATE DROP ALTER TRUNCATE EXPLAIN ANALYZE COPY PRAGMA ATTACH DETACH)a
+
   defp extract_query_type(sql) do
-    sql
-    |> String.trim()
-    |> String.upcase()
-    |> String.split(" ", parts: 2)
-    |> hd()
-    |> String.to_atom()
+    first_word =
+      sql
+      |> String.trim()
+      |> String.upcase()
+      |> String.split(" ", parts: 2)
+      |> hd()
+
+    safe_query_type_atom(first_word)
   rescue
     _error -> :unknown
+  end
+
+  # Memory Safety: Safe query type conversion with whitelist
+  defp safe_query_type_atom(query_type) when is_binary(query_type) do
+    matching_atom =
+      Enum.find(@valid_query_types, fn valid_atom ->
+        Atom.to_string(valid_atom) == query_type
+      end)
+
+    matching_atom || :unknown
   end
 
   defp calculate_severity(actual, threshold) do

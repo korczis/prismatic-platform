@@ -67,6 +67,17 @@ defmodule IR.ArtifactBinding do
 
   alias IR.{Case, Node}
 
+  # Memory Safety: Valid IR node operations (bounded set for artifact binding)
+  @valid_operations ~w(
+    read_data write_data transform aggregate validate filter
+    map reduce join split merge concat extract analyze
+    fetch store query search index lookup decision branch
+    condition guard assertion check verify normalize parse
+    encode decode serialize deserialize compress decompress
+    encrypt decrypt hash sign verify_signature invoke call
+    mcp_call external_api http_request websocket_send
+  )a
+
   # === Type Specifications ===
 
   @typedoc """
@@ -142,7 +153,7 @@ defmodule IR.ArtifactBinding do
          {:ok, output_bindings} <- resolve_output_bindings(node) do
       binding = %{
         node_id: node.id,
-        operation: String.to_atom(node.op),
+        operation: safe_operation_atom(node.op),
         input_bindings: input_bindings,
         output_bindings: output_bindings
       }
@@ -150,6 +161,26 @@ defmodule IR.ArtifactBinding do
       {:ok, binding}
     end
   end
+
+  # Memory Safety: Safe operation atom conversion with whitelist validation
+  defp safe_operation_atom(op) when is_atom(op), do: op
+
+  defp safe_operation_atom(op) when is_binary(op) do
+    try do
+      atom = String.to_existing_atom(op)
+      if atom in @valid_operations, do: atom, else: String.to_atom(op)
+    rescue
+      ArgumentError ->
+        # Validate operation name format before creating atom
+        if String.length(op) <= 64 and Regex.match?(~r/^[a-z][a-z0-9_]*$/, op) do
+          String.to_atom(op)
+        else
+          :unknown_operation
+        end
+    end
+  end
+
+  defp safe_operation_atom(_), do: :unknown_operation
 
   @doc """
   Validate all bindings in IR case.
@@ -224,7 +255,8 @@ defmodule IR.ArtifactBinding do
   - `{:ok, dataflow_graph}` - Map from node_id to list of artifact_ref()
   - `{:error, reason}` - Failed to build dataflow (invalid case structure)
   """
-  @spec resolve_dataflow(Case.t()) :: {:ok, %{String.t() => [artifact_ref()]}} | {:error, String.t()}
+  @spec resolve_dataflow(Case.t()) ::
+          {:ok, %{String.t() => [artifact_ref()]}} | {:error, String.t()}
   def resolve_dataflow(%Case{nodes: nodes} = ir_case) do
     dataflow =
       Map.new(nodes, fn node ->

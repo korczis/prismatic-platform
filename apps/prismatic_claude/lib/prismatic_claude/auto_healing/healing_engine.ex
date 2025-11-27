@@ -270,13 +270,35 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     config = Application.get_env(:prismatic_claude, __MODULE__, [])
 
     state = %__MODULE__{
-      health_check_interval: Keyword.get(opts, :health_check_interval, Keyword.get(config, :health_check_interval, @health_check_interval)),
+      health_check_interval:
+        Keyword.get(
+          opts,
+          :health_check_interval,
+          Keyword.get(config, :health_check_interval, @health_check_interval)
+        ),
       auto_healing: Keyword.get(opts, :auto_healing, Keyword.get(config, :auto_healing, true)),
-      max_healing_attempts: Keyword.get(opts, :max_healing_attempts, Keyword.get(config, :max_healing_attempts, @max_healing_attempts)),
-      circuit_breaker_threshold: Keyword.get(opts, :circuit_breaker_threshold, Keyword.get(config, :circuit_breaker_threshold, @circuit_breaker_threshold)),
-      circuit_breaker_timeout: Keyword.get(opts, :circuit_breaker_timeout, Keyword.get(config, :circuit_breaker_timeout, @circuit_breaker_timeout)),
-      enable_ml_prediction: Keyword.get(opts, :enable_ml_prediction, Keyword.get(config, :enable_ml_prediction, true)),
-      enable_learning: Keyword.get(opts, :enable_learning, Keyword.get(config, :enable_learning, true)),
+      max_healing_attempts:
+        Keyword.get(
+          opts,
+          :max_healing_attempts,
+          Keyword.get(config, :max_healing_attempts, @max_healing_attempts)
+        ),
+      circuit_breaker_threshold:
+        Keyword.get(
+          opts,
+          :circuit_breaker_threshold,
+          Keyword.get(config, :circuit_breaker_threshold, @circuit_breaker_threshold)
+        ),
+      circuit_breaker_timeout:
+        Keyword.get(
+          opts,
+          :circuit_breaker_timeout,
+          Keyword.get(config, :circuit_breaker_timeout, @circuit_breaker_timeout)
+        ),
+      enable_ml_prediction:
+        Keyword.get(opts, :enable_ml_prediction, Keyword.get(config, :enable_ml_prediction, true)),
+      enable_learning:
+        Keyword.get(opts, :enable_learning, Keyword.get(config, :enable_learning, true)),
       last_check_at: nil,
       circuit_breakers: %{},
       healing_attempts: [],
@@ -422,14 +444,19 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   @impl true
   def handle_info({:retry_healing, component, healing_context, attempt_number}, state) do
-    Logger.info("[HealingEngine] Retrying healing for component: #{component} (attempt #{attempt_number})",
+    Logger.info(
+      "[HealingEngine] Retrying healing for component: #{component} (attempt #{attempt_number})",
       correlation_id: healing_context.correlation_id
     )
 
     # Execute healing retry
     case execute_healing_with_context(healing_context, state) do
       {:ok, attempt} ->
-        updated_state = %{state | healing_attempts: [attempt | Enum.take(state.healing_attempts, 999)]}
+        updated_state = %{
+          state
+          | healing_attempts: [attempt | Enum.take(state.healing_attempts, 999)]
+        }
+
         {:noreply, updated_state}
 
       {:error, _reason} ->
@@ -581,13 +608,17 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     # Collect all results with overall timeout
     results =
       tasks
-      |> Task.yield_many(15_000)  # 15 second overall timeout
+      # 15 second overall timeout
+      |> Task.yield_many(15_000)
       |> Enum.map(fn {task, result} ->
         case result do
-          {:ok, check_result} -> check_result
+          {:ok, check_result} ->
+            check_result
+
           nil ->
             # Task didn't complete in time
             Task.shutdown(task, :brutal_kill)
+
             %{
               name: "unknown_check",
               status: :error,
@@ -614,7 +645,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
     Logger.info(
       "[HealingEngine] Health checks completed: #{summary_stats.passed}/#{summary_stats.total_checks} passed, " <>
-      "#{summary_stats.warnings} warnings, #{summary_stats.errors} errors (#{total_duration}ms)"
+        "#{summary_stats.warnings} warnings, #{summary_stats.errors} errors (#{total_duration}ms)"
     )
 
     # Emit telemetry
@@ -641,10 +672,14 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
           categorize_results_by_priority(check_results)
 
         # Calculate weighted health scores
-        critical_score = calculate_priority_score(critical_results, 0.4)  # 40% weight
-        high_score = calculate_priority_score(high_results, 0.3)         # 30% weight
-        medium_score = calculate_priority_score(medium_results, 0.2)     # 20% weight
-        low_score = calculate_priority_score(low_results, 0.1)           # 10% weight
+        # 40% weight
+        critical_score = calculate_priority_score(critical_results, 0.4)
+        # 30% weight
+        high_score = calculate_priority_score(high_results, 0.3)
+        # 20% weight
+        medium_score = calculate_priority_score(medium_results, 0.2)
+        # 10% weight
+        low_score = calculate_priority_score(low_results, 0.1)
 
         # Overall health score (0-100)
         overall_score = trunc(critical_score + high_score + medium_score + low_score)
@@ -790,7 +825,10 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     if total_breakers == 0 do
       %{status: :no_breakers, total: 0, open: 0, half_open: 0, closed: 0}
     else
-      breaker_states = Enum.group_by(circuit_breakers, fn {_name, state} -> state end, fn {name, _state} -> name end)
+      breaker_states =
+        Enum.group_by(circuit_breakers, fn {_name, state} -> state end, fn {name, _state} ->
+          name
+        end)
 
       open_count = length(Map.get(breaker_states, :open, []))
       half_open_count = length(Map.get(breaker_states, :half_open, []))
@@ -798,9 +836,12 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
       status =
         cond do
-          open_count > total_breakers * 0.5 -> :critical  # More than 50% open
-          open_count > 0 -> :degraded                     # Some open
-          half_open_count > 0 -> :warning                 # Some recovering
+          # More than 50% open
+          open_count > total_breakers * 0.5 -> :critical
+          # Some open
+          open_count > 0 -> :degraded
+          # Some recovering
+          half_open_count > 0 -> :warning
           true -> :healthy
         end
 
@@ -816,7 +857,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     end
   end
 
-  defp analyze_circuit_breaker_health(_), do: %{status: :no_breakers, total: 0, open: 0, half_open: 0, closed: 0}
+  defp analyze_circuit_breaker_health(_),
+    do: %{status: :no_breakers, total: 0, open: 0, half_open: 0, closed: 0}
 
   # Identify degraded components
   defp identify_degraded_components(check_results, circuit_breakers) do
@@ -830,7 +872,9 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     open_breakers =
       circuit_breakers
       |> Enum.filter(fn {_name, state} -> state == :open end)
-      |> Enum.map(fn {name, _state} -> %{component: name, status: :circuit_open, issue: "Circuit breaker is open"} end)
+      |> Enum.map(fn {name, _state} ->
+        %{component: name, status: :circuit_open, issue: "Circuit breaker is open"}
+      end)
 
     failing_checks ++ open_breakers
   end
@@ -843,15 +887,22 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
     # Calculate MTBF (Mean Time Between Failures) based on incident history
     incident_count = length(state.incident_history)
-    mtbf_hours = if incident_count > 0, do: uptime_seconds / 3600 / incident_count, else: uptime_seconds / 3600
+
+    mtbf_hours =
+      if incident_count > 0,
+        do: uptime_seconds / 3600 / incident_count,
+        else: uptime_seconds / 3600
 
     # Calculate availability based on recent incidents
-    availability_percentage = calculate_availability_percentage(state.incident_history, uptime_seconds)
+    availability_percentage =
+      calculate_availability_percentage(state.incident_history, uptime_seconds)
 
     # Calculate check success rate
     total_checks = length(check_results)
     successful_checks = Enum.count(check_results, &(&1.status == :ok))
-    check_success_rate = if total_checks > 0, do: successful_checks / total_checks * 100, else: 100
+
+    check_success_rate =
+      if total_checks > 0, do: successful_checks / total_checks * 100, else: 100
 
     %{
       uptime_seconds: uptime_seconds,
@@ -916,10 +967,14 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp calculate_next_check_time(status) do
     interval_seconds =
       case status do
-        :critical -> 30    # Check every 30 seconds
-        :degraded -> 60    # Check every minute
-        :warning -> 180    # Check every 3 minutes
-        :healthy -> 300    # Check every 5 minutes
+        # Check every 30 seconds
+        :critical -> 30
+        # Check every minute
+        :degraded -> 60
+        # Check every 3 minutes
+        :warning -> 180
+        # Check every 5 minutes
+        :healthy -> 300
         _ -> 300
       end
 
@@ -946,7 +1001,10 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
     recommendations =
       if length(degraded_components) > 0 do
-        ["Check degraded components: #{degraded_components |> Enum.map(& &1.component) |> Enum.join(", ")}" | recommendations]
+        [
+          "Check degraded components: #{degraded_components |> Enum.map(& &1.component) |> Enum.join(", ")}"
+          | recommendations
+        ]
       else
         recommendations
       end
@@ -1013,7 +1071,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     attempt_id = generate_attempt_id()
     correlation_id = Keyword.get(opts, :correlation_id, generate_correlation_id())
     started_at = DateTime.truncate(DateTime.utc_now(), :second)
-    timeout = Keyword.get(opts, :timeout, 120_000)  # Default 2 minutes
+    # Default 2 minutes
+    timeout = Keyword.get(opts, :timeout, 120_000)
 
     # Build enriched healing context
     healing_context = %{
@@ -1040,11 +1099,18 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
         execute_healing_with_context(healing_context, state)
 
       {:error, :circuit_breaker_open} = error ->
-        Logger.warning("[HealingEngine] Healing blocked by circuit breaker for component: #{component}",
+        Logger.warning(
+          "[HealingEngine] Healing blocked by circuit breaker for component: #{component}",
           correlation_id: correlation_id
         )
 
-        attempt = build_failed_attempt(healing_context, "Circuit breaker is open - component in cooldown", 0)
+        attempt =
+          build_failed_attempt(
+            healing_context,
+            "Circuit breaker is open - component in cooldown",
+            0
+          )
+
         persist_healing_attempt(attempt)
         broadcast_healing_blocked(attempt, :circuit_breaker)
 
@@ -1055,14 +1121,21 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
           correlation_id: correlation_id
         )
 
-        attempt = build_failed_attempt(healing_context, "Rate limit exceeded - too many healing attempts", 0)
+        attempt =
+          build_failed_attempt(
+            healing_context,
+            "Rate limit exceeded - too many healing attempts",
+            0
+          )
+
         persist_healing_attempt(attempt)
         broadcast_healing_blocked(attempt, :rate_limit)
 
         error
 
       {:error, reason} = error ->
-        Logger.error("[HealingEngine] Safety guard check failed for component: #{component}: #{inspect(reason)}",
+        Logger.error(
+          "[HealingEngine] Safety guard check failed for component: #{component}: #{inspect(reason)}",
           correlation_id: correlation_id
         )
 
@@ -1081,18 +1154,19 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     } = healing_context
 
     # Execute recovery protocol with timeout using Task
-    recovery_task = Task.async(fn ->
-      # Propagate context to recovery protocols
-      recovery_opts = [
-        correlation_id: correlation_id,
-        issue: healing_context.issue,
-        protocol: healing_context.protocol,
-        metadata: healing_context.metadata,
-        timeout: timeout
-      ]
+    recovery_task =
+      Task.async(fn ->
+        # Propagate context to recovery protocols
+        recovery_opts = [
+          correlation_id: correlation_id,
+          issue: healing_context.issue,
+          protocol: healing_context.protocol,
+          metadata: healing_context.metadata,
+          timeout: timeout
+        ]
 
-      RecoveryProtocols.execute(component, recovery_opts)
-    end)
+        RecoveryProtocols.execute(component, recovery_opts)
+      end)
 
     # Wait for recovery with timeout and cancellation support
     case Task.yield(recovery_task, timeout) || Task.shutdown(recovery_task) do
@@ -1106,15 +1180,23 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
       nil ->
         # Timeout case - task was shut down
-        duration_ms = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), started_at, :millisecond)
+        duration_ms =
+          DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), started_at, :millisecond)
 
-        Logger.error("[HealingEngine] Healing timed out for component: #{component} after #{duration_ms}ms",
+        Logger.error(
+          "[HealingEngine] Healing timed out for component: #{component} after #{duration_ms}ms",
           attempt_id: attempt_id,
           correlation_id: correlation_id,
           timeout: timeout
         )
 
-        attempt = build_failed_attempt(healing_context, "Recovery operation timed out after #{timeout}ms", duration_ms)
+        attempt =
+          build_failed_attempt(
+            healing_context,
+            "Recovery operation timed out after #{timeout}ms",
+            duration_ms
+          )
+
         persist_healing_attempt(attempt)
         broadcast_healing_failure(attempt)
 
@@ -1129,14 +1211,22 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
       {:exit, reason} ->
         # Task crashed
-        duration_ms = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), started_at, :millisecond)
+        duration_ms =
+          DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), started_at, :millisecond)
 
-        Logger.error("[HealingEngine] Healing task crashed for component: #{component}: #{inspect(reason)}",
+        Logger.error(
+          "[HealingEngine] Healing task crashed for component: #{component}: #{inspect(reason)}",
           attempt_id: attempt_id,
           correlation_id: correlation_id
         )
 
-        attempt = build_failed_attempt(healing_context, "Recovery task crashed: #{inspect(reason)}", duration_ms)
+        attempt =
+          build_failed_attempt(
+            healing_context,
+            "Recovery task crashed: #{inspect(reason)}",
+            duration_ms
+          )
+
         persist_healing_attempt(attempt)
         broadcast_healing_failure(attempt)
 
@@ -1193,7 +1283,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
           %{component: component, status: status, correlation_id: correlation_id}
         )
 
-        Logger.info("[HealingEngine] Healing #{status} for component: #{component} in #{duration_ms}ms",
+        Logger.info(
+          "[HealingEngine] Healing #{status} for component: #{component} in #{duration_ms}ms",
           attempt_id: attempt_id,
           correlation_id: correlation_id,
           actions_taken: length(validated_result.actions_taken)
@@ -1203,7 +1294,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
       {:error, validation_error} ->
         # Invalid result structure - treat as failure
-        Logger.error("[HealingEngine] Recovery result validation failed for component: #{component}: #{inspect(validation_error)}",
+        Logger.error(
+          "[HealingEngine] Recovery result validation failed for component: #{component}: #{inspect(validation_error)}",
           attempt_id: attempt_id,
           correlation_id: correlation_id
         )
@@ -1252,14 +1344,19 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     if should_retry_healing?(component, current_attempts, state) do
       backoff_ms = calculate_healing_backoff(current_attempts)
 
-      Logger.warning("[HealingEngine] Healing failed for component: #{component}, will retry in #{backoff_ms}ms (attempt #{current_attempts}/#{state.max_healing_attempts})",
+      Logger.warning(
+        "[HealingEngine] Healing failed for component: #{component}, will retry in #{backoff_ms}ms (attempt #{current_attempts}/#{state.max_healing_attempts})",
         attempt_id: attempt_id,
         correlation_id: correlation_id,
         reason: inspect(reason)
       )
 
       # Schedule retry with exponential backoff
-      Process.send_after(self(), {:retry_healing, component, healing_context, current_attempts}, backoff_ms)
+      Process.send_after(
+        self(),
+        {:retry_healing, component, healing_context, current_attempts},
+        backoff_ms
+      )
 
       # Emit retry telemetry
       :telemetry.execute(
@@ -1268,7 +1365,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
         %{component: component, correlation_id: correlation_id}
       )
     else
-      Logger.error("[HealingEngine] Healing failed permanently for component: #{component} after #{current_attempts} attempts",
+      Logger.error(
+        "[HealingEngine] Healing failed permanently for component: #{component} after #{current_attempts} attempts",
         attempt_id: attempt_id,
         correlation_id: correlation_id,
         reason: inspect(reason)
@@ -1295,9 +1393,10 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp validate_recovery_result(result) when is_map(result) do
     required_fields = [:status, :component, :protocol, :attempts, :actions_taken, :metadata]
 
-    missing_fields = Enum.filter(required_fields, fn field ->
-      not Map.has_key?(result, field)
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        not Map.has_key?(result, field)
+      end)
 
     if Enum.empty?(missing_fields) do
       # Validate field types
@@ -1399,7 +1498,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   # Sub-item 3.3: Rate limiting for healing operations
   defp check_healing_rate_limit(component, state) do
     # Get recent healing attempts for this component
-    recent_attempts = get_recent_component_attempts(component, state, 300_000)  # Last 5 minutes
+    # Last 5 minutes
+    recent_attempts = get_recent_component_attempts(component, state, 300_000)
 
     # Rate limit: Max 5 healing attempts per 5 minutes per component
     max_attempts_per_window = 5
@@ -1413,11 +1513,12 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   # Get recent healing attempts for a component
   defp get_recent_component_attempts(component, state, window_ms) do
-    cutoff_time = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -window_ms, :millisecond)
+    cutoff_time =
+      DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -window_ms, :millisecond)
 
     Enum.filter(state.healing_attempts, fn attempt ->
       attempt.component == component and
-      DateTime.compare(attempt.started_at, cutoff_time) == :gt
+        DateTime.compare(attempt.started_at, cutoff_time) == :gt
     end)
   end
 
@@ -1427,13 +1528,15 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     failure_count = get_component_failure_count(component, state)
     cooldown_ms = calculate_escalation_cooldown(failure_count)
 
-    Logger.warning("[HealingEngine] Escalating healing failure for component: #{component}, cooldown: #{cooldown_ms}ms",
+    Logger.warning(
+      "[HealingEngine] Escalating healing failure for component: #{component}, cooldown: #{cooldown_ms}ms",
       failure_count: failure_count,
       attempt_id: attempt.id
     )
 
     # Open circuit breaker with exponential cooldown
-    _will_retry_at = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), cooldown_ms, :millisecond)
+    _will_retry_at =
+      DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), cooldown_ms, :millisecond)
 
     # Update circuit breaker state (this will be picked up by the GenServer state)
     :ok = record_failure(component, :healing_escalation)
@@ -1461,7 +1564,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   # Get component failure count from state
   defp get_component_failure_count(component, state) do
-    recent_failures = get_recent_component_attempts(component, state, 3_600_000)  # Last hour
+    # Last hour
+    recent_failures = get_recent_component_attempts(component, state, 3_600_000)
 
     Enum.count(recent_failures, fn attempt ->
       attempt.status in [:failed, :escalated]
@@ -1492,7 +1596,11 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       protocol: healing_context.protocol,
       status: :blocked,
       started_at: healing_context.started_at,
-      completed_at: if(duration_ms > 0, do: DateTime.truncate(DateTime.utc_now(), :second), else: healing_context.started_at),
+      completed_at:
+        if(duration_ms > 0,
+          do: DateTime.truncate(DateTime.utc_now(), :second),
+          else: healing_context.started_at
+        ),
       duration_ms: duration_ms,
       attempts: 0,
       actions_taken: [],
@@ -1539,7 +1647,12 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     end)
 
     # Emit trigger summary telemetry
-    emit_trigger_summary_telemetry(results, classified_issues, eligible_issues, prioritized_issues)
+    emit_trigger_summary_telemetry(
+      results,
+      classified_issues,
+      eligible_issues,
+      prioritized_issues
+    )
   end
 
   # Sub-item 4.1: Issue Classification - Analyze and classify health check issues
@@ -1571,7 +1684,6 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   # Perform actual classification
   defp do_classify_issue(check, component, state) do
-
     # Determine severity level (critical/high/medium/low)
     severity = determine_issue_severity(check, state)
 
@@ -1604,20 +1716,16 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       # Critical checks that fail are always critical severity
       {:critical, _} -> :critical
       {:error, :critical} -> :critical
-
       # High priority check failures
       {:error, :high} -> :high
       {:warning, :critical} -> :high
-
       # Medium priority issues
       {:error, :medium} -> :medium
       {:warning, :high} -> :medium
-
       # Low priority issues
       {:warning, :medium} -> :low
       {:warning, :low} -> :low
       {:error, :low} -> :low
-
       # Default to medium for unknown combinations
       _ -> :medium
     end
@@ -1741,9 +1849,9 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp check_healing_eligibility(issue, state) do
     # All eligibility checks must pass
     not in_maintenance_mode?(issue.component, state) and
-    not has_recent_healing_attempts?(issue.component, state) and
-    circuit_breaker_allows_healing?(issue.component, state) and
-    system_has_resources_for_healing?(state)
+      not has_recent_healing_attempts?(issue.component, state) and
+      circuit_breaker_allows_healing?(issue.component, state) and
+      system_has_resources_for_healing?(state)
   end
 
   # Check if component is in maintenance mode
@@ -1763,13 +1871,14 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       state.healing_attempts
       |> Enum.filter(fn attempt ->
         attempt.component == component and
-        DateTime.compare(attempt.started_at, recent_threshold) == :gt
+          DateTime.compare(attempt.started_at, recent_threshold) == :gt
       end)
 
     count = length(recent_attempts)
 
     if count > 0 do
-      Logger.debug("[HealingEngine] Component #{component} has #{count} recent healing attempts, skipping",
+      Logger.debug(
+        "[HealingEngine] Component #{component} has #{count} recent healing attempts, skipping",
         component: component,
         recent_attempts: count
       )
@@ -1817,7 +1926,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     max_concurrent_healing = 3
 
     if active_healing_count >= max_concurrent_healing do
-      Logger.warning("[HealingEngine] Maximum concurrent healing operations reached (#{active_healing_count}/#{max_concurrent_healing}), deferring new healing",
+      Logger.warning(
+        "[HealingEngine] Maximum concurrent healing operations reached (#{active_healing_count}/#{max_concurrent_healing}), deferring new healing",
         active_count: active_healing_count,
         max_concurrent: max_concurrent_healing
       )
@@ -1838,16 +1948,18 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
     # Calculate memory usage percentage
     # This is a simplified check - could be made more sophisticated
-    memory_threshold = 0.9  # 90% threshold
+    # 90% threshold
+    memory_threshold = 0.9
 
-    memory_ok = total_memory < (system_memory * memory_threshold / (1 - memory_threshold))
+    memory_ok = total_memory < system_memory * memory_threshold / (1 - memory_threshold)
 
     # Check process count
     process_count = :erlang.system_info(:process_count)
     process_limit = :erlang.system_info(:process_limit)
-    process_threshold = 0.8  # 80% threshold
+    # 80% threshold
+    process_threshold = 0.8
 
-    processes_ok = process_count < (process_limit * process_threshold)
+    processes_ok = process_count < process_limit * process_threshold
 
     # Both checks must pass
     resources_available = memory_ok and processes_ok
@@ -1925,8 +2037,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       state.healing_attempts
       |> Enum.filter(fn attempt ->
         attempt.component == component and
-        attempt.status == :failed and
-        DateTime.compare(attempt.started_at, recent_threshold) == :gt
+          attempt.status == :failed and
+          DateTime.compare(attempt.started_at, recent_threshold) == :gt
       end)
       |> length()
 
@@ -1963,16 +2075,13 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       :database -> 1.5
       :ets -> 1.3
       :phoenix_pubsub -> 1.3
-
       # High priority services
       :redis -> 1.2
       :mcp_server -> 1.2
       :blackboard -> 1.2
-
       # Standard services
       :oban -> 1.0
       :meilisearch -> 1.0
-
       # Everything else
       _ -> 1.0
     end
@@ -2005,8 +2114,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     state.healing_attempts
     |> Enum.filter(fn attempt ->
       attempt.component == component and
-      attempt.status == :failed and
-      DateTime.compare(attempt.started_at, recent_threshold) == :gt
+        attempt.status == :failed and
+        DateTime.compare(attempt.started_at, recent_threshold) == :gt
     end)
     |> length()
   end
@@ -2061,18 +2170,27 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
     # Execute healing asynchronously
     Task.start(fn ->
-      execute_healing(issue.component, [
-        issue: issue.issue_message,
-        protocol: issue.protocol,
-        severity: issue.severity,
-        escalation_level: issue.escalation_level,
-        metadata: issue.metadata
-      ], state)
+      execute_healing(
+        issue.component,
+        [
+          issue: issue.issue_message,
+          protocol: issue.protocol,
+          severity: issue.severity,
+          escalation_level: issue.escalation_level,
+          metadata: issue.metadata
+        ],
+        state
+      )
     end)
   end
 
   # Emit summary telemetry for trigger analysis
-  defp emit_trigger_summary_telemetry(results, classified_issues, eligible_issues, prioritized_issues) do
+  defp emit_trigger_summary_telemetry(
+         results,
+         classified_issues,
+         eligible_issues,
+         prioritized_issues
+       ) do
     summary = %{
       total_checks: length(results),
       classified_issues: length(classified_issues),
@@ -2081,7 +2199,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       filtered_out: length(classified_issues) - length(eligible_issues)
     }
 
-    Logger.debug("[HealingEngine] Auto-healing trigger summary: #{summary.triggered_healing}/#{summary.classified_issues} issues triggered",
+    Logger.debug(
+      "[HealingEngine] Auto-healing trigger summary: #{summary.triggered_healing}/#{summary.classified_issues} issues triggered",
       summary: summary
     )
 
@@ -2121,7 +2240,9 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
             # Try half-open state if timeout passed
             breaker.state == :open and DateTime.compare(now, breaker.will_retry_at) == :gt ->
-              Logger.info("[HealingEngine] Circuit breaker entering HALF-OPEN state for #{service}")
+              Logger.info(
+                "[HealingEngine] Circuit breaker entering HALF-OPEN state for #{service}"
+              )
 
               %{breaker | state: :half_open}
 
@@ -2175,6 +2296,12 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     Enum.filter(attempts, fn attempt -> attempt.component == component end)
   end
 
+  # Memory Safety: Valid health check component names
+  @valid_health_components ~w(
+    database ets memory disk redis mcp_server blackboard oban
+    cpu network storage cache pubsub scheduler telemetry
+  )a
+
   defp check_name_to_component(name) do
     # Map health check names to components
     case name do
@@ -2182,9 +2309,27 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       "ets_tables" -> :ets
       "memory_usage" -> :memory
       "disk_space" -> :disk
-      _ -> String.to_atom(name)
+      _ -> safe_component_atom(name)
     end
   end
+
+  # Memory Safety: Safe component atom conversion with whitelist
+  defp safe_component_atom(name) when is_binary(name) do
+    normalized = String.downcase(name)
+
+    matching_atom =
+      Enum.find(@valid_health_components, fn valid_atom ->
+        Atom.to_string(valid_atom) == normalized
+      end)
+
+    matching_atom || :unknown
+  end
+
+  defp safe_component_atom(name) when is_atom(name) do
+    if name in @valid_health_components, do: name, else: :unknown
+  end
+
+  defp safe_component_atom(_), do: :unknown
 
   defp healable_component?(component) do
     # Define which components can be automatically healed
@@ -2255,7 +2400,11 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       checks_warning: Enum.count(results, fn r -> r.status == :warning end)
     }
 
-    case Phoenix.PubSub.broadcast(pubsub_name, "auto_healing:health", {:health_update, health_update}) do
+    case Phoenix.PubSub.broadcast(
+           pubsub_name,
+           "auto_healing:health",
+           {:health_update, health_update}
+         ) do
       :ok ->
         Logger.debug(
           "[HealingEngine] Broadcasted health update",
@@ -2291,7 +2440,9 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   defp broadcast_healing_success(attempt) do
     # TODO(CLAUDE-11242): Broadcast healing success [priority:low]
-    Logger.info("[HealingEngine] Healing successful: #{attempt.component} (#{attempt.duration_ms}ms)")
+    Logger.info(
+      "[HealingEngine] Healing successful: #{attempt.component} (#{attempt.duration_ms}ms)"
+    )
   end
 
   defp broadcast_healing_failure(attempt) do
@@ -2301,7 +2452,9 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
   defp broadcast_circuit_breaker_opened(service, failure_count) do
     # TODO(CLAUDE-6667): Broadcast circuit breaker events [priority:low]
-    Logger.warning("[HealingEngine] Circuit breaker opened: #{service} (#{failure_count} failures)")
+    Logger.warning(
+      "[HealingEngine] Circuit breaker opened: #{service} (#{failure_count} failures)"
+    )
   end
 
   ## Health Check Implementations
@@ -2332,16 +2485,25 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
       cond do
         waiting > size ->
-          %{status: :critical, message: "Database pool overloaded: #{waiting} waiting, #{size} pool size",
-            metadata: pool_status}
+          %{
+            status: :critical,
+            message: "Database pool overloaded: #{waiting} waiting, #{size} pool size",
+            metadata: pool_status
+          }
 
-        waiting > (size * 0.7) ->
-          %{status: :warning, message: "Database pool high usage: #{waiting} waiting",
-            metadata: pool_status}
+        waiting > size * 0.7 ->
+          %{
+            status: :warning,
+            message: "Database pool high usage: #{waiting} waiting",
+            metadata: pool_status
+          }
 
         true ->
-          %{status: :ok, message: "Database pool healthy: #{size - waiting}/#{size} available",
-            metadata: pool_status}
+          %{
+            status: :ok,
+            message: "Database pool healthy: #{size - waiting}/#{size} available",
+            metadata: pool_status
+          }
       end
     rescue
       error ->
@@ -2369,7 +2531,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
         ^total ->
           %{status: :ok, message: "All #{total} critical ETS tables accessible"}
 
-        _ when accessible > (total * 0.8) ->
+        _ when accessible > total * 0.8 ->
           %{status: :warning, message: "#{accessible}/#{total} ETS tables accessible"}
 
         _ ->
@@ -2401,7 +2563,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
         ^total ->
           %{status: :ok, message: "All #{total} main supervisors running"}
 
-        _ when running > (total * 0.8) ->
+        _ when running > total * 0.8 ->
           %{status: :warning, message: "#{running}/#{total} supervisors running"}
 
         _ ->
@@ -2446,7 +2608,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
         responsive == total ->
           %{status: :warning, message: "All GenServers responsive but slow (#{response_time}ms)"}
 
-        responsive > (total * 0.8) ->
+        responsive > total * 0.8 ->
           %{status: :warning, message: "#{responsive}/#{total} GenServers responsive"}
 
         true ->
@@ -2470,14 +2632,16 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       # Get system memory if available (Linux/Mac)
       {status, message} =
         cond do
-          total_kb > 2_000_000 ->  # > 2GB
-            {:critical, "Memory usage critical: #{trunc(total_kb/1024)}MB total"}
+          # > 2GB
+          total_kb > 2_000_000 ->
+            {:critical, "Memory usage critical: #{trunc(total_kb / 1024)}MB total"}
 
-          total_kb > 1_000_000 ->  # > 1GB
-            {:warning, "Memory usage high: #{trunc(total_kb/1024)}MB total"}
+          # > 1GB
+          total_kb > 1_000_000 ->
+            {:warning, "Memory usage high: #{trunc(total_kb / 1024)}MB total"}
 
           true ->
-            {:ok, "Memory usage normal: #{trunc(total_kb/1024)}MB total"}
+            {:ok, "Memory usage normal: #{trunc(total_kb / 1024)}MB total"}
         end
 
       %{
@@ -2722,18 +2886,21 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     try do
       process_count = length(Process.list())
       process_limit = :erlang.system_info(:process_limit)
-      usage_pct = (process_count / process_limit) * 100
+      usage_pct = process_count / process_limit * 100
 
       {status, message} =
         cond do
           usage_pct > 90 ->
-            {:warning, "Process count high: #{process_count}/#{process_limit} (#{trunc(usage_pct)}%)"}
+            {:warning,
+             "Process count high: #{process_count}/#{process_limit} (#{trunc(usage_pct)}%)"}
 
           usage_pct > 95 ->
-            {:error, "Process count critical: #{process_count}/#{process_limit} (#{trunc(usage_pct)}%)"}
+            {:error,
+             "Process count critical: #{process_count}/#{process_limit} (#{trunc(usage_pct)}%)"}
 
           true ->
-            {:ok, "Process count normal: #{process_count}/#{process_limit} (#{trunc(usage_pct)}%)"}
+            {:ok,
+             "Process count normal: #{process_count}/#{process_limit} (#{trunc(usage_pct)}%)"}
         end
 
       %{status: status, message: message, metadata: %{count: process_count, limit: process_limit}}
@@ -2747,7 +2914,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     try do
       port_count = length(Port.list())
       port_limit = :erlang.system_info(:port_limit)
-      usage_pct = (port_count / port_limit) * 100
+      usage_pct = port_count / port_limit * 100
 
       {status, message} =
         cond do
@@ -2769,7 +2936,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
     try do
       atom_count = :erlang.system_info(:atom_count)
       atom_limit = :erlang.system_info(:atom_limit)
-      usage_pct = (atom_count / atom_limit) * 100
+      usage_pct = atom_count / atom_limit * 100
 
       {status, message} =
         cond do
@@ -2795,7 +2962,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       memory_info = :erlang.memory()
       binary_mem = memory_info[:binary]
       total_mem = memory_info[:total]
-      binary_pct = (binary_mem / total_mem) * 100
+      binary_pct = binary_mem / total_mem * 100
 
       {status, message} =
         cond do
@@ -2819,7 +2986,10 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
       gc_info = :erlang.statistics(:garbage_collection)
       {num_gcs, words_reclaimed, _} = gc_info
 
-      %{status: :ok, message: "GC stats: #{num_gcs} collections, #{words_reclaimed} words reclaimed"}
+      %{
+        status: :ok,
+        message: "GC stats: #{num_gcs} collections, #{words_reclaimed} words reclaimed"
+      }
     rescue
       error ->
         %{status: :warning, message: "GC metrics check failed: #{inspect(error)}"}
@@ -2897,11 +3067,13 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp check_circuit_breakers(state) do
     try do
       total_breakers = map_size(state.circuit_breakers)
-      open_breakers = Enum.count(state.circuit_breakers, fn {_, breaker} -> breaker.state == :open end)
+
+      open_breakers =
+        Enum.count(state.circuit_breakers, fn {_, breaker} -> breaker.state == :open end)
 
       {status, message} =
         cond do
-          open_breakers > (total_breakers / 2) ->
+          open_breakers > total_breakers / 2 ->
             {:error, "Many circuit breakers open: #{open_breakers}/#{total_breakers}"}
 
           open_breakers > 0 ->
@@ -2926,18 +3098,21 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
 
       if File.dir?(log_dir) do
         log_files = File.ls!(log_dir)
-        total_size = Enum.reduce(log_files, 0, fn file, acc ->
-          case File.stat(Path.join(log_dir, file)) do
-            {:ok, %{size: size}} -> acc + size
-            _ -> acc
-          end
-        end)
+
+        total_size =
+          Enum.reduce(log_files, 0, fn file, acc ->
+            case File.stat(Path.join(log_dir, file)) do
+              {:ok, %{size: size}} -> acc + size
+              _ -> acc
+            end
+          end)
 
         size_mb = total_size / (1024 * 1024)
 
         {status, message} =
           cond do
-            size_mb > 1000 ->  # > 1GB
+            # > 1GB
+            size_mb > 1000 ->
               {:warning, "Log files large: #{trunc(size_mb)}MB"}
 
             true ->

@@ -95,7 +95,8 @@ defmodule IRPipeline.BlackboardIndexes do
       })
   """
   @spec update_composite_indexes(String.t(), map()) :: :ok | {:error, term()}
-  def update_composite_indexes(graph_id, attributes) when is_binary(graph_id) and is_map(attributes) do
+  def update_composite_indexes(graph_id, attributes)
+      when is_binary(graph_id) and is_map(attributes) do
     with :ok <- update_complexity_domain_index(graph_id, attributes),
          :ok <- update_domain_nodecount_index(graph_id, attributes),
          :ok <- update_inverted_index(graph_id, attributes) do
@@ -106,6 +107,7 @@ defmodule IRPipeline.BlackboardIndexes do
           graph_id: graph_id,
           error: inspect(reason)
         )
+
         error
     end
   end
@@ -206,6 +208,7 @@ defmodule IRPipeline.BlackboardIndexes do
           graph_id: graph_id,
           error: inspect(reason)
         )
+
         error
     end
   end
@@ -234,7 +237,8 @@ defmodule IRPipeline.BlackboardIndexes do
     # Query all graphs
     case MCPClient.query(@frame, limit: 10_000) do
       {:ok, entries} ->
-        graphs_processed = entries
+        graphs_processed =
+          entries
           |> Enum.filter(fn entry ->
             key = entry["key"] || entry[:key]
             String.starts_with?(key, "ir:graphs:id:")
@@ -253,7 +257,8 @@ defmodule IRPipeline.BlackboardIndexes do
                 attributes = %{
                   complexity: string_to_atom(metadata["complexity"] || metadata[:complexity]),
                   domain: metadata["domain"] || metadata[:domain],
-                  node_range: compute_node_range(metadata["node_count"] || metadata[:node_count] || 0)
+                  node_range:
+                    compute_node_range(metadata["node_count"] || metadata[:node_count] || 0)
                 }
 
                 update_composite_indexes(graph_id, attributes)
@@ -283,6 +288,7 @@ defmodule IRPipeline.BlackboardIndexes do
         Logger.error("[BlackboardIndexes] Index rebuild failed",
           error: inspect(reason)
         )
+
         error
     end
   end
@@ -292,8 +298,7 @@ defmodule IRPipeline.BlackboardIndexes do
   # Update complexity-domain composite index
   @spec update_complexity_domain_index(String.t(), map()) :: :ok | {:error, term()}
   defp update_complexity_domain_index(graph_id, %{complexity: complexity, domain: domain})
-      when not is_nil(complexity) and not is_nil(domain) do
-
+       when not is_nil(complexity) and not is_nil(domain) do
     sanitized_domain = sanitize_key_component(domain)
     index_key = "ir:composite:complexity-domain:#{complexity}-#{sanitized_domain}:list"
 
@@ -305,8 +310,7 @@ defmodule IRPipeline.BlackboardIndexes do
   # Update domain-nodecount composite index
   @spec update_domain_nodecount_index(String.t(), map()) :: :ok | {:error, term()}
   defp update_domain_nodecount_index(graph_id, %{domain: domain, node_range: node_range})
-      when not is_nil(domain) and not is_nil(node_range) do
-
+       when not is_nil(domain) and not is_nil(node_range) do
     sanitized_domain = sanitize_key_component(domain)
     index_key = "ir:composite:domain-nodecount:#{sanitized_domain}-#{node_range}:list"
 
@@ -334,28 +338,31 @@ defmodule IRPipeline.BlackboardIndexes do
     index_keys = []
 
     # Add complexity-domain key
-    index_keys = if attributes[:complexity] && attributes[:domain] do
-      sanitized_domain = sanitize_key_component(attributes[:domain])
-      key = "ir:composite:complexity-domain:#{attributes[:complexity]}-#{sanitized_domain}:list"
-      [key | index_keys]
-    else
-      index_keys
-    end
+    index_keys =
+      if attributes[:complexity] && attributes[:domain] do
+        sanitized_domain = sanitize_key_component(attributes[:domain])
+        key = "ir:composite:complexity-domain:#{attributes[:complexity]}-#{sanitized_domain}:list"
+        [key | index_keys]
+      else
+        index_keys
+      end
 
     # Add domain-nodecount key
-    index_keys = if attributes[:domain] && attributes[:node_range] do
-      sanitized_domain = sanitize_key_component(attributes[:domain])
-      key = "ir:composite:domain-nodecount:#{sanitized_domain}-#{attributes[:node_range]}:list"
-      [key | index_keys]
-    else
-      index_keys
-    end
+    index_keys =
+      if attributes[:domain] && attributes[:node_range] do
+        sanitized_domain = sanitize_key_component(attributes[:domain])
+        key = "ir:composite:domain-nodecount:#{sanitized_domain}-#{attributes[:node_range]}:list"
+        [key | index_keys]
+      else
+        index_keys
+      end
 
     index_keys
   end
 
   # Query complexity-domain composite index
-  @spec query_complexity_domain_index(atom(), String.t()) :: {:ok, [String.t()]} | {:error, term()}
+  @spec query_complexity_domain_index(atom(), String.t()) ::
+          {:ok, [String.t()]} | {:error, term()}
   defp query_complexity_domain_index(complexity, domain) do
     sanitized_domain = sanitize_key_component(domain)
     index_key = "ir:composite:complexity-domain:#{complexity}-#{sanitized_domain}:list"
@@ -376,7 +383,8 @@ defmodule IRPipeline.BlackboardIndexes do
   end
 
   # Query domain-nodecount composite index
-  @spec query_domain_nodecount_index(String.t(), String.t()) :: {:ok, [String.t()]} | {:error, term()}
+  @spec query_domain_nodecount_index(String.t(), String.t()) ::
+          {:ok, [String.t()]} | {:error, term()}
   defp query_domain_nodecount_index(domain, node_range) do
     sanitized_domain = sanitize_key_component(domain)
     index_key = "ir:composite:domain-nodecount:#{sanitized_domain}-#{node_range}:list"
@@ -397,7 +405,8 @@ defmodule IRPipeline.BlackboardIndexes do
   end
 
   # Query performance-complexity composite index (for PVM traces)
-  @spec query_performance_complexity_index(atom(), atom()) :: {:ok, [String.t()]} | {:error, term()}
+  @spec query_performance_complexity_index(atom(), atom()) ::
+          {:ok, [String.t()]} | {:error, term()}
   defp query_performance_complexity_index(performance, complexity) do
     index_key = "pvm:composite:performance-complexity:#{performance}-#{complexity}:list"
 
@@ -422,11 +431,12 @@ defmodule IRPipeline.BlackboardIndexes do
     case MCPClient.retrieve(index_key, frame: @frame) do
       {:ok, %{"graph_ids" => graph_ids}} when is_list(graph_ids) ->
         # Add if not already present
-        updated_ids = if graph_id in graph_ids do
-          graph_ids
-        else
-          [graph_id | graph_ids]
-        end
+        updated_ids =
+          if graph_id in graph_ids do
+            graph_ids
+          else
+            [graph_id | graph_ids]
+          end
 
         MCPClient.store(index_key, %{"graph_ids" => updated_ids}, frame: @frame)
         :ok
@@ -475,17 +485,26 @@ defmodule IRPipeline.BlackboardIndexes do
 
   defp sanitize_key_component(_), do: "unknown"
 
-  # Convert string to atom safely
+  # Memory Safety: Valid complexity levels for IR graphs
+  @valid_complexity_levels ~w(simple moderate complex)a
+
+  # Convert string to atom safely with whitelist validation
+  # Memory Safety: Only allows pre-defined complexity levels
   @spec string_to_atom(any()) :: atom() | nil
   defp string_to_atom(value) when is_binary(value) do
-    try do
-      String.to_existing_atom(value)
-    rescue
-      ArgumentError -> String.to_atom(value)
+    case String.downcase(value) do
+      "simple" -> :simple
+      "moderate" -> :moderate
+      "complex" -> :complex
+      # Return nil for unknown values instead of creating atoms
+      _other -> nil
     end
   end
 
-  defp string_to_atom(value) when is_atom(value), do: value
+  defp string_to_atom(value) when is_atom(value) do
+    if value in @valid_complexity_levels, do: value, else: nil
+  end
+
   defp string_to_atom(_), do: nil
 
   # Compute node count range

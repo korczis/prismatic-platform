@@ -1061,10 +1061,32 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
        ),
        do: :ok
 
+  # Memory Safety: Valid telemetry prefixes
+  @valid_telemetry_prefixes ~w(osint_reports osint storage prismatic reports)a
+
   defp emit_telemetry(%__MODULE__{telemetry_config: config}, event, metadata, measurements) do
     prefix = Map.get(config, :metrics_prefix, "osint_reports")
-    :telemetry.execute([String.to_atom(prefix), event], measurements, metadata)
+    prefix_atom = safe_telemetry_prefix(prefix)
+    :telemetry.execute([prefix_atom, event], measurements, metadata)
   end
+
+  # Memory Safety: Safe telemetry prefix conversion
+  defp safe_telemetry_prefix(prefix) when is_binary(prefix) do
+    normalized = String.downcase(prefix)
+
+    matching_atom =
+      Enum.find(@valid_telemetry_prefixes, fn valid_atom ->
+        Atom.to_string(valid_atom) == normalized
+      end)
+
+    matching_atom || :osint_reports
+  end
+
+  defp safe_telemetry_prefix(prefix) when is_atom(prefix) do
+    if prefix in @valid_telemetry_prefixes, do: prefix, else: :osint_reports
+  end
+
+  defp safe_telemetry_prefix(_), do: :osint_reports
 
   # Query helper functions
 
