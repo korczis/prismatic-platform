@@ -173,7 +173,18 @@ defmodule Prismatic.RetryHelper do
       kind, reason ->
         stacktrace = __STACKTRACE__
         duration = System.monotonic_time() - start_time
-        handle_retry_exception(kind, reason, stacktrace, fun, opts, attempt, max_attempts, service, duration)
+
+        handle_retry_exception(
+          kind,
+          reason,
+          stacktrace,
+          fun,
+          opts,
+          attempt,
+          max_attempts,
+          service,
+          duration
+        )
     end
   end
 
@@ -200,7 +211,15 @@ defmodule Prismatic.RetryHelper do
 
   defp apply_retry_delay_if_needed(_attempt, _opts, _service, _max_attempts), do: :ok
 
-  defp handle_retry_result({:ok, _value} = success, _fun, _opts, attempt, max_attempts, service, duration) do
+  defp handle_retry_result(
+         {:ok, _value} = success,
+         _fun,
+         _opts,
+         attempt,
+         max_attempts,
+         service,
+         duration
+       ) do
     if attempt > 1 do
       Logger.info("[RetryHelper:#{service}] Succeeded on attempt #{attempt}/#{max_attempts}")
     end
@@ -212,7 +231,15 @@ defmodule Prismatic.RetryHelper do
     success
   end
 
-  defp handle_retry_result({:error, reason} = error, fun, opts, attempt, max_attempts, service, duration) do
+  defp handle_retry_result(
+         {:error, reason} = error,
+         fun,
+         opts,
+         attempt,
+         max_attempts,
+         service,
+         duration
+       ) do
     Logger.warning(
       "[RetryHelper:#{service}] Attempt #{attempt}/#{max_attempts} failed: #{inspect(reason)}"
     )
@@ -239,7 +266,17 @@ defmodule Prismatic.RetryHelper do
     {:ok, other}
   end
 
-  defp handle_retry_exception(kind, reason, stacktrace, fun, opts, attempt, max_attempts, service, duration) do
+  defp handle_retry_exception(
+         kind,
+         reason,
+         stacktrace,
+         fun,
+         opts,
+         attempt,
+         max_attempts,
+         service,
+         duration
+       ) do
     error = {kind, reason, stacktrace}
 
     Logger.error("[RetryHelper:#{service}] Exception on attempt #{attempt}: #{inspect(error)}")

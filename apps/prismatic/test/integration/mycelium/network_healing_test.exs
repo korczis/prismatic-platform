@@ -236,6 +236,7 @@ defmodule Prismatic.Integration.Mycelium.NetworkHealingTest do
       {:ok, health} = MycelialBridge.get_health()
 
       assert Map.has_key?(health, :editors)
+
       Enum.each(health.editors, fn {_editor, status} ->
         assert Map.has_key?(status, :health)
       end)

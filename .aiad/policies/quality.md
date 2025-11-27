@@ -117,6 +117,40 @@ Static Analysis Points:
 - Input validation on all boundaries
 - Follow least-privilege principle
 
+## 🎯 Quality Debt Elimination Pattern Library
+
+**Reference the validated pattern library for systematic debt elimination**:
+
+### Parser Error Prevention Patterns
+- **Regex Sigil Correction**: Use `~r/pattern/` not `/pattern/`
+- **Map Key Validation**: Use `"hyphenated-key"` not `hyphenated-key:`
+- **Code Block Integrity**: Verify merge conflict markers removed
+
+### CASCADE Effect Patterns (10-20x leverage)
+- **Type Consistency CASCADE**: Fix foundation function return types
+- **Length Check CASCADE**: Replace `length(list) > 0` with `[_ | _] = list`
+- **Mock Data CASCADE**: Use realistic mock data structures
+- **Natural Compiler CASCADE**: Clean builds reveal true warning count
+
+### Function Refactoring Templates
+- **Large Function Decomposition**: Extract helpers for > 50 LOC functions
+- **Nested Conditional Extraction**: Flatten with `with` chains
+- **Duplication Extraction**: DRY principle for 2+ occurrences
+- **Complex Expression Simplification**: Named functions for readability
+- **Error Handling Normalization**: Consistent `{:error, reason}` format
+
+### Quality Gate Enforcement
+- **Zero-Warning Policy**: `mix compile --warnings-as-errors --force`
+- **TODO Compliance**: `TODO(TICKET-123): Description [priority:X]`
+- **Static Analysis**: `mix credo --strict` + language-specific linters
+- **Test Coverage**: 85% minimum (100% for bug fixes)
+
+### Pattern Library References
+- **[Quality Debt Elimination Patterns](.claude/patterns/quality-debt-elimination-patterns.md)**
+- **[Function Refactoring Templates](.claude/patterns/function-refactoring-templates.md)**
+- **[CASCADE Effect Patterns](.claude/patterns/archer-supreme-cascade-patterns.md)**
+
 ---
 
 *This is a declarative policy. Enforcement is handled by quality gates and CI/CD.*
+*Pattern library integration: 2025-11-28*

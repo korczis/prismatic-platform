@@ -309,7 +309,16 @@ defmodule PrismaticWeb.MirrorController do
 
     case send_sse_event(conn, heartbeat_event) do
       {:ok, conn} ->
-        wait_and_continue_stream(conn, params, start_time, interval_ms, max_count, chaos_config, count, :heartbeat_override)
+        wait_and_continue_stream(
+          conn,
+          params,
+          start_time,
+          interval_ms,
+          max_count,
+          chaos_config,
+          count,
+          :heartbeat_override
+        )
 
       {:error, _reason} ->
         Logger.info("Mirror: SSE client disconnected")
@@ -325,7 +334,17 @@ defmodule PrismaticWeb.MirrorController do
     case send_sse_event(conn, event) do
       {:ok, conn} ->
         conn = maybe_send_heartbeat(conn, count, start_time)
-        wait_and_continue_stream(conn, params, start_time, interval_ms, max_count, chaos_config, count, :stream_override)
+
+        wait_and_continue_stream(
+          conn,
+          params,
+          start_time,
+          interval_ms,
+          max_count,
+          chaos_config,
+          count,
+          :stream_override
+        )
 
       {:error, _reason} ->
         Logger.info("Mirror: SSE client disconnected after #{count} events")

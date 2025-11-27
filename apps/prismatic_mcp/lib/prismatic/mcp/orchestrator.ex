@@ -43,7 +43,10 @@ defmodule Prismatic.MCP.Orchestrator do
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     instance_id = Keyword.get(opts, :instance_id, generate_instance_id())
-    GenServer.start_link(__MODULE__, Keyword.put(opts, :instance_id, instance_id), name: __MODULE__)
+
+    GenServer.start_link(__MODULE__, Keyword.put(opts, :instance_id, instance_id),
+      name: __MODULE__
+    )
   end
 
   @doc """

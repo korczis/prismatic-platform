@@ -55,7 +55,8 @@ defmodule Mix.Tasks.Mycelialize do
       :ok
     else
       {:error, {:already_started, _}} -> :ok
-      {:error, _reason} -> :ok  # Continue without full application stack
+      # Continue without full application stack
+      {:error, _reason} -> :ok
     end
 
     {opts, positional, _invalid} =

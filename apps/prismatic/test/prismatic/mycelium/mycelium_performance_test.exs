@@ -35,7 +35,9 @@ defmodule Prismatic.Mycelium.MyceliumPerformanceTest do
 
   setup do
     case Process.whereis(Commander) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 5000)
@@ -547,6 +549,7 @@ defmodule Prismatic.Mycelium.MyceliumPerformanceTest do
       duration_ms = div(duration_us, 1000)
 
       assert length(result) == 1000
+
       assert duration_ms < 1000,
              "Processing 1000 items took #{duration_ms}ms"
     end

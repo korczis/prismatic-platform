@@ -37,10 +37,10 @@ defmodule Prismatic.MCP.PubSub do
 
   ## Examples
 
-      iex> PubSub.subscribe("mcp:system")
+      iex> Prismatic.MCP.PubSub.subscribe("mcp:system")
       :ok
 
-      iex> PubSub.subscribe("mcp:tools", filter: fn event -> event.type == :tool_executed end)
+      iex> Prismatic.MCP.PubSub.subscribe("mcp:tools", filter: fn event -> event.type == :tool_executed end)
       :ok
   """
   @spec subscribe(term(), term()) :: term()
@@ -75,14 +75,13 @@ defmodule Prismatic.MCP.PubSub do
   @doc """
   Broadcast an event to a specific topic.
 
+  Events are automatically enriched with timestamp and source_instance
+  if not provided.
+
   ## Examples
 
-      iex> PubSub.broadcast("mcp:system", %{
-      ...>   type: :instance_registered,
-      ...>   source_instance: "instance-1",
-      ...>   timestamp: DateTime.utc_now(),
-      ...>   data: %{url: "http://localhost:5000"}
-      ...> })
+      iex> event = %{type: :test_event, data: %{message: "hello"}}
+      iex> Prismatic.MCP.PubSub.broadcast("mcp:system", event)
       :ok
   """
   @spec broadcast(term(), term()) :: term()
@@ -109,10 +108,14 @@ defmodule Prismatic.MCP.PubSub do
   @doc """
   Broadcast to multiple topics at once.
 
+  Returns `{:ok, count}` where count is the number of successful broadcasts.
+
   ## Examples
 
-      iex> PubSub.broadcast_multi(["mcp:system", "mcp:coordination"], event)
-      {:ok, 2}
+      iex> event = %{type: :test_broadcast, data: %{message: "test"}}
+      iex> {:ok, count} = Prismatic.MCP.PubSub.broadcast_multi(["mcp:system", "mcp:coordination"], event)
+      iex> count
+      2
   """
   @spec broadcast_multi(term(), term()) :: term()
   def broadcast_multi(topics, event) when is_list(topics) do

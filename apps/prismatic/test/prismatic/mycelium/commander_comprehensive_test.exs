@@ -388,7 +388,9 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
 
     test "returns connection details when successful" do
       case Commander.connect_domains([:osint, :nabla]) do
-        :ok -> assert true
+        :ok ->
+          assert true
+
         {:ok, result} ->
           assert Map.has_key?(result, :domains)
           assert Map.has_key?(result, :connections_created)
@@ -755,11 +757,12 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
 
     test "metrics accumulate correctly across operations" do
       {:ok, health0} = Commander.get_network_health()
+
       initial_ops =
         health0.metrics.propagations +
-        health0.metrics.analyses +
-        health0.metrics.healings +
-        health0.metrics.evolutions
+          health0.metrics.analyses +
+          health0.metrics.healings +
+          health0.metrics.evolutions
 
       # Perform operations
       {:ok, _} = Commander.propagate(:platform, dry_run: true)
@@ -768,11 +771,12 @@ defmodule Prismatic.Mycelium.CommanderComprehensiveTest do
       {:ok, _} = Commander.evolve()
 
       {:ok, health1} = Commander.get_network_health()
+
       final_ops =
         health1.metrics.propagations +
-        health1.metrics.analyses +
-        health1.metrics.healings +
-        health1.metrics.evolutions
+          health1.metrics.analyses +
+          health1.metrics.healings +
+          health1.metrics.evolutions
 
       assert final_ops == initial_ops + 4
     end

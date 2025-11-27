@@ -195,13 +195,23 @@ defmodule Prismatic.Reasoning.ConfidencePropagator do
     if iteration >= max_iterations do
       build_non_converged_result(node_ids, iteration, current_confidences, max_iterations)
     else
-      new_confidences = calculate_new_confidences(store, node_ids, current_confidences, decay_lambda)
+      new_confidences =
+        calculate_new_confidences(store, node_ids, current_confidences, decay_lambda)
+
       max_change = calculate_max_change(node_ids, current_confidences, new_confidences)
 
       if max_change < threshold do
         build_converged_result(store, node_ids, iteration, new_confidences, max_change)
       else
-        do_propagation(store, node_ids, new_confidences, iteration + 1, max_iterations, threshold, decay_lambda)
+        do_propagation(
+          store,
+          node_ids,
+          new_confidences,
+          iteration + 1,
+          max_iterations,
+          threshold,
+          decay_lambda
+        )
       end
     end
   end

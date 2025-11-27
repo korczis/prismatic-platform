@@ -50,7 +50,9 @@ defmodule Prismatic.Mycelium.MyceliumE2EWorkflowTest do
 
   defp stop_process(name) do
     case Process.whereis(name) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         try do
           GenServer.stop(pid, :normal, 5000)

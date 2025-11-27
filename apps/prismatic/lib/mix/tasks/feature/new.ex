@@ -143,7 +143,7 @@ defmodule Mix.Tasks.Feature.New do
 
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <p class="text-gray-700 dark:text-gray-300">
-              TODO: Implement #{context.slug} feature
+              TODO(PLAT-13029): Implement #{context.slug} feature [priority:medium]
             </p>
 
             <button
@@ -325,11 +325,11 @@ defmodule Mix.Tasks.Feature.New do
 
     ## Overview
 
-    TODO: Describe the feature purpose and functionality
+    TODO(PLAT-13030): Describe the feature purpose and functionality [priority:low]
 
     ## Features
 
-    - TODO: List key features
+    - TODO(PLAT-13031): List key features [priority:low]
 
     ## Usage
 

@@ -91,7 +91,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
 
   describe "pattern propagation properties" do
     property "propagation preserves source domain" do
-      check all pattern <- pattern_generator() do
+      check all(pattern <- pattern_generator()) do
         source_domain = pattern.domain
         {:ok, adapted} = Propagator.adapt_pattern(pattern, source_domain, :societies)
 
@@ -100,7 +100,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
     end
 
     property "propagation maintains accuracy within bounds" do
-      check all pattern <- pattern_generator() do
+      check all(pattern <- pattern_generator()) do
         source_domain = pattern.domain
         target_domain = Enum.random(@domains -- [source_domain])
 
@@ -113,7 +113,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
     end
 
     property "compatible domains are consistent" do
-      check all domain <- domain_generator() do
+      check all(domain <- domain_generator()) do
         compatible1 = Commander.compatible_domains(domain)
         compatible2 = Commander.compatible_domains(domain)
 
@@ -137,7 +137,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
     end
 
     property "fingerprint is preserved or transformed consistently" do
-      check all pattern <- pattern_generator() do
+      check all(pattern <- pattern_generator()) do
         source_domain = pattern.domain
         target_domain = Enum.random(@domains -- [source_domain])
 
@@ -149,7 +149,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
     end
 
     property "efficiency remains within valid range" do
-      check all pattern <- pattern_generator() do
+      check all(pattern <- pattern_generator()) do
         source_domain = pattern.domain
         target_domain = Enum.random(@domains -- [source_domain])
 
@@ -161,7 +161,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
     end
 
     property "context includes adaptation metadata" do
-      check all pattern <- pattern_generator() do
+      check all(pattern <- pattern_generator()) do
         source_domain = pattern.domain
         target_domain = Enum.random(@domains -- [source_domain])
 
@@ -177,7 +177,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
     end
 
     property "compatibility score is within bounds" do
-      check all pattern <- pattern_generator() do
+      check all(pattern <- pattern_generator()) do
         source_domain = pattern.domain
         target_domain = Enum.random(@domains -- [source_domain])
 
@@ -327,7 +327,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
 
   describe "domain compatibility properties" do
     property "all domains have at least one compatible target" do
-      check all domain <- domain_generator() do
+      check all(domain <- domain_generator()) do
         compatible = Commander.compatible_domains(domain)
 
         # All domains should have at least one compatible target
@@ -336,7 +336,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
     end
 
     property "domain is never compatible with itself in list" do
-      check all domain <- domain_generator() do
+      check all(domain <- domain_generator()) do
         compatible = Commander.compatible_domains(domain)
 
         refute domain in compatible
@@ -344,7 +344,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
     end
 
     property "compatible domains are from valid domain set" do
-      check all domain <- domain_generator() do
+      check all(domain <- domain_generator()) do
         compatible = Commander.compatible_domains(domain)
 
         Enum.each(compatible, fn target ->
@@ -360,7 +360,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
 
   describe "statistics properties" do
     property "stats domains list is complete" do
-      check all _ <- constant(nil) do
+      check all(_ <- constant(nil)) do
         stats = Propagator.stats()
 
         assert is_list(stats.domains)
@@ -369,7 +369,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
     end
 
     property "stats adaptation types are unique" do
-      check all _ <- constant(nil) do
+      check all(_ <- constant(nil)) do
         stats = Propagator.stats()
 
         unique_types = Enum.uniq(stats.adaptation_types)
@@ -378,7 +378,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
     end
 
     property "total adaptations equals supported propagations count" do
-      check all _ <- constant(nil) do
+      check all(_ <- constant(nil)) do
         stats = Propagator.stats()
 
         assert stats.total_adaptations == length(stats.supported_propagations)
@@ -392,7 +392,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
 
   describe "pattern discovery properties" do
     property "discovered patterns have required fields" do
-      check all domain <- domain_generator() do
+      check all(domain <- domain_generator()) do
         {:ok, patterns} = Propagator.discover_patterns(domain, limit: 5)
 
         Enum.each(patterns, fn pattern ->
@@ -421,7 +421,8 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
               domain <- domain_generator(),
               min_conf <- float(min: 0.5, max: 0.95)
             ) do
-        {:ok, patterns} = Propagator.discover_patterns(domain, min_confidence: min_conf, limit: 10)
+        {:ok, patterns} =
+          Propagator.discover_patterns(domain, min_confidence: min_conf, limit: 10)
 
         Enum.each(patterns, fn pattern ->
           assert pattern.success_metrics.accuracy >= min_conf
@@ -430,7 +431,7 @@ defmodule Prismatic.Property.Mycelium.PatternPropagationPropertyTest do
     end
 
     property "discovered patterns belong to requested domain" do
-      check all domain <- domain_generator() do
+      check all(domain <- domain_generator()) do
         {:ok, patterns} = Propagator.discover_patterns(domain, limit: 5)
 
         Enum.each(patterns, fn pattern ->

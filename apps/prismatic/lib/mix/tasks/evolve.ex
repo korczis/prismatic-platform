@@ -310,16 +310,20 @@ defmodule Mix.Tasks.Evolve do
     # Compilation (handle timeout case)
     warning_count = Map.get(analysis.compilation, :warning_count, 0)
     comp_status = Map.get(analysis.compilation, :status, :unknown)
-    comp_emoji = cond do
-      comp_status == :timeout -> "⏱️"
-      warning_count == 0 -> "✅"
-      true -> "⚠️"
-    end
+
+    comp_emoji =
+      cond do
+        comp_status == :timeout -> "⏱️"
+        warning_count == 0 -> "✅"
+        true -> "⚠️"
+      end
+
     Mix.shell().info("#{comp_emoji} Compilation:")
     Mix.shell().info("   Status: #{format_status(comp_status)}")
     Mix.shell().info("   Warnings: #{warning_count}")
 
     details = Map.get(analysis.compilation, :details, [])
+
     if opts[:verbose] == true && is_list(details) && length(details) > 0 do
       Mix.shell().info("   Sample warnings:")
 
