@@ -1,0 +1,713 @@
+defmodule PrismaticWeb.MycelialBridgeDashboardLive do
+  @moduledoc """
+  LiveView Dashboard for Mycelial Cross-Editor Bridge Monitoring.
+
+  Real-time visualization of the mycelial network coordination system across
+  all supported editors: Zed, Windsurf, Claude Code, and Aide.
+
+  ## Features
+
+  - Real-time network health visualization
+  - Pattern propagation tracking with latency metrics
+  - Cross-editor sync status monitoring
+  - Emergence detection alerts and pattern display
+  - Interactive controls for sync, heal, and diagnostics
+  """
+
+  use PrismaticWeb, :live_view
+
+  alias Prismatic.AIAD.MycelialBridge
+
+  require Logger
+
+  @refresh_interval 2_000
+
+  @impl true
+  def mount(_params, _session, socket) do
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mycelial_bridge:events")
+      schedule_refresh()
+    end
+
+    {:ok,
+     socket
+     |> assign(
+       bridge_status: nil,
+       bridge_health: nil,
+       emergent_patterns: [],
+       propagation_history: [],
+       selected_editor: nil,
+       loading: true,
+       error: nil,
+       last_refresh: DateTime.utc_now()
+     )
+     |> fetch_bridge_data()}
+  end
+
+  @impl true
+  def handle_info(:refresh, socket) do
+    schedule_refresh()
+    {:noreply, fetch_bridge_data(socket)}
+  end
+
+  @impl true
+  def handle_info({:mycelial_bridge, event, data}, socket) do
+    socket =
+      case event do
+        :propagation_completed ->
+          update_propagation_history(socket, data)
+
+        :emergence_detected ->
+          prepend_emergent_pattern(socket, data)
+
+        :full_sync_completed ->
+          socket
+          |> put_flash(:info, "Full synchronization completed")
+          |> fetch_bridge_data()
+
+        :health_check ->
+          assign(socket, bridge_health: data)
+
+        _ ->
+          socket
+      end
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("sync_all", _params, socket) do
+    case call_bridge(:sync_all_editors) do
+      :ok ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Synchronization triggered")
+         |> fetch_bridge_data()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Sync failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("heal", _params, socket) do
+    case call_bridge(:heal) do
+      :ok ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Healing process initiated")
+         |> fetch_bridge_data()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Heal failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("select_editor", %{"editor" => editor}, socket) do
+    {:noreply, assign(socket, selected_editor: String.to_existing_atom(editor))}
+  rescue
+    _ -> {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("clear_selection", _params, socket) do
+    {:noreply, assign(socket, selected_editor: nil)}
+  end
+
+  @impl true
+  def handle_event("propagate_test", _params, socket) do
+    test_pattern = %{
+      name: "test-pattern",
+      description: "Test pattern for propagation verification",
+      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+    }
+
+    case call_bridge({:propagate_pattern, :session_context, test_pattern, []}) do
+      :ok ->
+        {:noreply, put_flash(socket, :info, "Test pattern propagated successfully")}
+
+      {:partial, results} ->
+        {:noreply, put_flash(socket, :warning, "Partial propagation: #{inspect(results)}")}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Propagation failed: #{inspect(reason)}")}
+    end
+  end
+
+  defp fetch_bridge_data(socket) do
+    status = call_bridge(:get_status)
+    health = call_bridge(:get_health)
+    patterns = call_bridge(:get_emergent_patterns)
+
+    assign(socket,
+      bridge_status: elem_or_nil(status, 1),
+      bridge_health: elem_or_nil(health, 1),
+      emergent_patterns: elem_or_nil(patterns, 1) || [],
+      loading: false,
+      last_refresh: DateTime.utc_now()
+    )
+  end
+
+  defp call_bridge(request) do
+    if Code.ensure_loaded?(MycelialBridge) do
+      case request do
+        :get_status -> MycelialBridge.get_status()
+        :get_health -> MycelialBridge.get_health()
+        :get_emergent_patterns -> MycelialBridge.get_emergent_patterns()
+        :sync_all_editors -> MycelialBridge.sync_all_editors()
+        :heal -> MycelialBridge.heal()
+        {:propagate_pattern, type, data, opts} -> MycelialBridge.propagate_pattern(type, data, opts)
+        _ -> {:error, :unknown_request}
+      end
+    else
+      {:error, :bridge_not_loaded}
+    end
+  rescue
+    e -> {:error, e}
+  end
+
+  defp elem_or_nil({:ok, value}, _), do: value
+  defp elem_or_nil(_, default), do: default
+
+  defp update_propagation_history(socket, data) do
+    history = Enum.take([data | socket.assigns.propagation_history], 50)
+    assign(socket, propagation_history: history)
+  end
+
+  defp prepend_emergent_pattern(socket, pattern) do
+    patterns = Enum.take([pattern | socket.assigns.emergent_patterns], 20)
+    assign(socket, emergent_patterns: patterns)
+  end
+
+  defp schedule_refresh do
+    Process.send_after(self(), :refresh, @refresh_interval)
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <!-- Header -->
+      <div class="mb-6 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            Mycelial Bridge Dashboard
+          </h1>
+          <.health_indicator health={get_overall_health(@bridge_health)} />
+        </div>
+        <div class="flex gap-2">
+          <button
+            phx-click="sync_all"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+            Sync All
+          </button>
+          <button
+            phx-click="heal"
+            class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+              />
+            </svg>
+            Heal
+          </button>
+          <button
+            phx-click="propagate_test"
+            class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Test
+          </button>
+        </div>
+      </div>
+
+      <%= if @loading do %>
+        <div class="flex items-center justify-center h-64">
+          <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        </div>
+      <% else %>
+        <!-- Bridge Status Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <.status_card
+            title="Bridge ID"
+            value={get_in(@bridge_status, [:bridge_id]) || "N/A"}
+            icon="server"
+            color="blue"
+          />
+          <.status_card
+            title="Uptime"
+            value={format_uptime(get_in(@bridge_status, [:uptime_seconds]) || 0)}
+            icon="clock"
+            color="green"
+          />
+          <.status_card
+            title="Pending"
+            value={get_in(@bridge_status, [:pending_propagations]) || 0}
+            icon="queue"
+            color="yellow"
+          />
+          <.status_card
+            title="Emergent Patterns"
+            value={get_in(@bridge_status, [:emergent_patterns_count]) || 0}
+            icon="sparkles"
+            color="purple"
+          />
+        </div>
+        
+    <!-- Metrics Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+          <.metric_card
+            title="Total Propagations"
+            value={get_in(@bridge_status, [:metrics, :propagations_total]) || 0}
+            color="blue"
+          />
+          <.metric_card
+            title="Successful"
+            value={get_in(@bridge_status, [:metrics, :propagations_successful]) || 0}
+            color="green"
+          />
+          <.metric_card
+            title="Failed"
+            value={get_in(@bridge_status, [:metrics, :propagations_failed]) || 0}
+            color="red"
+          />
+          <.metric_card
+            title="Conflicts Resolved"
+            value={get_in(@bridge_status, [:metrics, :conflicts_resolved]) || 0}
+            color="yellow"
+          />
+          <.metric_card
+            title="Avg Latency"
+            value={"#{round(get_in(@bridge_status, [:metrics, :avg_propagation_latency_ms]) || 0)}ms"}
+            color="purple"
+          />
+        </div>
+        
+    <!-- Editor Status Grid -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+          <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Editor Connections</h2>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <%= for {editor, status} <- get_editors(@bridge_status) do %>
+              <.editor_card
+                editor={editor}
+                status={status}
+                selected={@selected_editor == editor}
+                on_click="select_editor"
+              />
+            <% end %>
+          </div>
+        </div>
+        
+    <!-- Two Column Layout: Emergence + History -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Emergent Patterns -->
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+              <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+                />
+              </svg>
+              Emergent Patterns
+            </h2>
+            <div class="space-y-3 max-h-64 overflow-y-auto">
+              <%= if Enum.empty?(@emergent_patterns) do %>
+                <p class="text-gray-500 dark:text-gray-400 text-center py-8">
+                  No emergent patterns detected yet
+                </p>
+              <% else %>
+                <%= for pattern <- @emergent_patterns do %>
+                  <.pattern_card pattern={pattern} />
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+          
+    <!-- Propagation History -->
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                />
+              </svg>
+              Recent Propagations
+            </h2>
+            <div class="space-y-2 max-h-64 overflow-y-auto">
+              <%= if Enum.empty?(@propagation_history) do %>
+                <p class="text-gray-500 dark:text-gray-400 text-center py-8">
+                  No propagations recorded yet
+                </p>
+              <% else %>
+                <%= for entry <- @propagation_history do %>
+                  <.propagation_entry entry={entry} />
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+        
+    <!-- Selected Editor Detail (if selected) -->
+        <%= if @selected_editor do %>
+          <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white">
+                {@selected_editor |> to_string() |> String.replace("_", " ") |> String.capitalize()} Details
+              </h2>
+              <button
+                phx-click="clear_selection"
+                class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <.editor_detail
+              editor={@selected_editor}
+              status={get_in(@bridge_status, [:editors, @selected_editor])}
+            />
+          </div>
+        <% end %>
+      <% end %>
+      
+    <!-- Footer -->
+      <div class="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
+        Last refresh: {format_time(@last_refresh)}
+      </div>
+    </div>
+    """
+  end
+
+  # Component: Health Indicator
+  defp health_indicator(assigns) do
+    {color, label} =
+      case assigns.health do
+        :healthy -> {"green", "Healthy"}
+        :degraded -> {"yellow", "Degraded"}
+        :unhealthy -> {"red", "Unhealthy"}
+        _ -> {"gray", "Unknown"}
+      end
+
+    assigns = assign(assigns, color: color, label: label)
+
+    ~H"""
+    <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-#{@color}-100 text-#{@color}-800 dark:bg-#{@color}-900 dark:text-#{@color}-200"}>
+      <span class={"w-2 h-2 mr-2 rounded-full bg-#{@color}-500 #{if @health == :healthy, do: "animate-pulse", else: ""}"}>
+      </span>
+      {@label}
+    </span>
+    """
+  end
+
+  # Component: Status Card
+  defp status_card(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm text-gray-500 dark:text-gray-400">{@title}</span>
+        <.card_icon icon={@icon} color={@color} />
+      </div>
+      <p class={"text-2xl font-bold text-#{@color}-600 dark:text-#{@color}-400 truncate"}>
+        {@value}
+      </p>
+    </div>
+    """
+  end
+
+  # Component: Metric Card
+  defp metric_card(assigns) do
+    ~H"""
+    <div class={"p-4 rounded-lg bg-#{@color}-50 dark:bg-#{@color}-900/20 border border-#{@color}-200 dark:border-#{@color}-800"}>
+      <div class="text-sm text-gray-600 dark:text-gray-400">{@title}</div>
+      <div class={"text-2xl font-bold text-#{@color}-600 dark:text-#{@color}-400 mt-1"}>
+        {@value}
+      </div>
+    </div>
+    """
+  end
+
+  # Component: Editor Card
+  defp editor_card(assigns) do
+    ~H"""
+    <div
+      phx-click={@on_click}
+      phx-value-editor={@editor}
+      class={"p-4 rounded-lg border-2 cursor-pointer transition-all #{if @selected, do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20", else: "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800"}"}
+    >
+      <div class="flex items-center justify-between mb-2">
+        <span class="font-semibold text-gray-900 dark:text-white capitalize">
+          {@editor |> to_string() |> String.replace("_", " ")}
+        </span>
+        <.connection_badge connected={@status[:connected]} />
+      </div>
+      <div class="text-sm text-gray-500 dark:text-gray-400">
+        <div>Synced: {@status[:patterns_synced] || 0} patterns</div>
+        <div>Health: <span class={health_text_color(@status[:health])}>{@status[:health] || "unknown"}</span></div>
+      </div>
+    </div>
+    """
+  end
+
+  # Component: Connection Badge
+  defp connection_badge(assigns) do
+    ~H"""
+    <%= if @connected do %>
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+        <span class="w-1.5 h-1.5 mr-1 rounded-full bg-green-500 animate-pulse"></span> Connected
+      </span>
+    <% else %>
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+        <span class="w-1.5 h-1.5 mr-1 rounded-full bg-gray-500"></span> Disconnected
+      </span>
+    <% end %>
+    """
+  end
+
+  # Component: Pattern Card
+  defp pattern_card(assigns) do
+    ~H"""
+    <div class="p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800">
+      <div class="flex items-center justify-between">
+        <span class="font-medium text-purple-800 dark:text-purple-200 capitalize">
+          {@pattern[:type] |> to_string() |> String.replace("_", " ")}
+        </span>
+        <span class="text-xs text-purple-600 dark:text-purple-400">
+          {format_confidence(@pattern[:confidence])}
+        </span>
+      </div>
+      <%= if @pattern[:description] do %>
+        <p class="text-sm text-purple-700 dark:text-purple-300 mt-1">
+          {@pattern[:description]}
+        </p>
+      <% end %>
+    </div>
+    """
+  end
+
+  # Component: Propagation Entry
+  defp propagation_entry(assigns) do
+    ~H"""
+    <div class="p-2 rounded bg-gray-50 dark:bg-gray-700 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-gray-500 dark:text-gray-400">
+          {format_time(@entry[:timestamp] || @entry.timestamp)}
+        </span>
+        <span class="font-medium text-gray-900 dark:text-white capitalize">
+          {(@entry[:pattern_type] || @entry.pattern_type) |> to_string() |> String.replace("_", " ")}
+        </span>
+      </div>
+      <span class={"text-xs px-2 py-0.5 rounded #{propagation_result_class(@entry)}"}>
+        {propagation_result_label(@entry)}
+      </span>
+    </div>
+    """
+  end
+
+  # Component: Editor Detail
+  defp editor_detail(assigns) do
+    ~H"""
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Configuration</h3>
+        <dl class="space-y-1">
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-600 dark:text-gray-300">Enabled</dt>
+            <dd class="text-sm font-medium text-gray-900 dark:text-white">{@status[:enabled] |> to_string()}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-600 dark:text-gray-300">Connected</dt>
+            <dd class="text-sm font-medium text-gray-900 dark:text-white">{@status[:connected] |> to_string()}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-600 dark:text-gray-300">Health</dt>
+            <dd class={"text-sm font-medium #{health_text_color(@status[:health])}"}>{@status[:health] || "unknown"}</dd>
+          </div>
+        </dl>
+      </div>
+      <div>
+        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Statistics</h3>
+        <dl class="space-y-1">
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-600 dark:text-gray-300">Patterns Synced</dt>
+            <dd class="text-sm font-medium text-gray-900 dark:text-white">{@status[:patterns_synced] || 0}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-600 dark:text-gray-300">Error Count</dt>
+            <dd class="text-sm font-medium text-gray-900 dark:text-white">{@status[:error_count] || 0}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-600 dark:text-gray-300">Last Sync</dt>
+            <dd class="text-sm font-medium text-gray-900 dark:text-white">
+              {format_time(@status[:last_sync])}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+    """
+  end
+
+  # Component: Card Icon
+  defp card_icon(assigns) do
+    ~H"""
+    <div class={"p-2 rounded-lg bg-#{@color}-100 dark:bg-#{@color}-900"}>
+      <%= case @icon do %>
+        <% "server" -> %>
+          <svg
+            class={"w-5 h-5 text-#{@color}-600 dark:text-#{@color}-400"}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"
+            />
+          </svg>
+        <% "clock" -> %>
+          <svg
+            class={"w-5 h-5 text-#{@color}-600 dark:text-#{@color}-400"}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+        <% "queue" -> %>
+          <svg
+            class={"w-5 h-5 text-#{@color}-600 dark:text-#{@color}-400"}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+          </svg>
+        <% "sparkles" -> %>
+          <svg
+            class={"w-5 h-5 text-#{@color}-600 dark:text-#{@color}-400"}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+            />
+          </svg>
+        <% _ -> %>
+          <svg
+            class={"w-5 h-5 text-#{@color}-600 dark:text-#{@color}-400"}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+      <% end %>
+    </div>
+    """
+  end
+
+  # Helper functions
+  defp get_overall_health(nil), do: :unknown
+  defp get_overall_health(health), do: health[:overall] || :unknown
+
+  defp get_editors(nil), do: []
+  defp get_editors(status), do: status[:editors] || []
+
+  defp health_text_color(:healthy), do: "text-green-600 dark:text-green-400"
+  defp health_text_color(:degraded), do: "text-yellow-600 dark:text-yellow-400"
+  defp health_text_color(:unhealthy), do: "text-red-600 dark:text-red-400"
+  defp health_text_color(:disabled), do: "text-gray-500 dark:text-gray-400"
+  defp health_text_color(:disconnected), do: "text-gray-500 dark:text-gray-400"
+  defp health_text_color(_), do: "text-gray-600 dark:text-gray-300"
+
+  defp propagation_result_class(entry) do
+    results = entry[:results] || []
+    failed = Enum.count(results, fn {_, r} -> r != :ok end)
+
+    cond do
+      failed == 0 -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+      failed == length(results) -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      true -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+    end
+  end
+
+  defp propagation_result_label(entry) do
+    results = entry[:results] || []
+    successful = Enum.count(results, fn {_, r} -> r == :ok end)
+    total = length(results)
+
+    "#{successful}/#{total}"
+  end
+
+  defp format_confidence(nil), do: "N/A"
+  defp format_confidence(conf) when is_number(conf), do: "#{round(conf * 100)}%"
+  defp format_confidence(_), do: "N/A"
+
+  defp format_uptime(seconds) when is_integer(seconds) do
+    hours = div(seconds, 3600)
+    minutes = div(rem(seconds, 3600), 60)
+    secs = rem(seconds, 60)
+
+    cond do
+      hours > 0 -> "#{hours}h #{minutes}m"
+      minutes > 0 -> "#{minutes}m #{secs}s"
+      true -> "#{secs}s"
+    end
+  end
+
+  defp format_uptime(_), do: "0s"
+
+  defp format_time(nil), do: "Never"
+
+  defp format_time(%DateTime{} = dt) do
+    Calendar.strftime(dt, "%H:%M:%S")
+  end
+
+  defp format_time(iso8601) when is_binary(iso8601) do
+    case DateTime.from_iso8601(iso8601) do
+      {:ok, dt, _} -> Calendar.strftime(dt, "%H:%M:%S")
+      _ -> iso8601
+    end
+  end
+
+  defp format_time(_), do: "Unknown"
+end
