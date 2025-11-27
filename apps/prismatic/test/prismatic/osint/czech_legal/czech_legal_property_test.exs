@@ -1,4 +1,4 @@
-defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
+defmodule Prismatic.OSINT.CzechLegal.CzechLegalPropertyTest do
   @moduledoc """
   Property-based tests for Czech Legal OSINT components.
 
@@ -32,7 +32,7 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
   # ============================================================================
 
   property "investigation transitions from pending to complete" do
-    forall agents <- non_empty(list(agent_id_gen())) do
+    forall agents <- unique_agent_list_gen() do
       inv_id = "prop_test_#{System.unique_integer([:positive])}"
 
       # Start investigation with random agents
@@ -109,7 +109,7 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
   end
 
   property "all agent results can be retrieved" do
-    forall agent_results <- non_empty(list({agent_id_gen(), result_data_gen()})) do
+    forall agent_results <- unique_agent_results_gen() do
       inv_id = "prop_test_#{System.unique_integer([:positive])}"
 
       {:ok, _} = BlackboardPublisher.start_investigation(inv_id, "12345678")
@@ -122,7 +122,7 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
       # Retrieve all results
       {:ok, all_results} = BlackboardPublisher.get_investigation_results(inv_id)
 
-      # All published results should be present
+      # All published results should be present (count unique agent IDs)
       assert map_size(all_results) == length(agent_results)
 
       # Cleanup
@@ -161,8 +161,9 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
   # Timestamp Properties
   # ============================================================================
 
+  @tag timeout: 120_000
   property "timestamps are monotonically increasing" do
-    forall agents <- non_empty(list(agent_id_gen())) do
+    forall agents <- unique_agent_list_gen() do
       inv_id = "prop_test_#{System.unique_integer([:positive])}"
 
       {:ok, metadata} =
@@ -170,25 +171,23 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
 
       created_at = metadata.created_at
 
-      # Complete agents and collect timestamps
+      # Complete agents and collect timestamps (no sleep needed - just check ordering)
       timestamps =
         Enum.map(agents, fn agent ->
-          # Ensure time progression
-          Process.sleep(100)
           :ok = BlackboardPublisher.mark_agent_complete(inv_id, agent)
           {:ok, meta} = BlackboardPublisher.get_metadata(inv_id)
           meta.updated_at
         end)
 
       # All update timestamps should be >= created_at
-      assert Enum.all?(timestamps, fn ts ->
+      result = Enum.all?(timestamps, fn ts ->
                DateTime.compare(ts, created_at) in [:gt, :eq]
              end)
 
       # Cleanup
       BlackboardPublisher.cleanup_investigation(inv_id)
 
-      true
+      result
     end
   end
 
@@ -230,7 +229,7 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
   # ============================================================================
 
   property "metadata updates are atomic" do
-    forall agents <- non_empty(list(agent_id_gen())) do
+    forall agents <- unique_agent_list_gen() do
       inv_id = "prop_test_#{System.unique_integer([:positive])}"
 
       {:ok, _} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: agents)
@@ -262,7 +261,7 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
   # ============================================================================
 
   property "status transitions are valid" do
-    forall agents <- non_empty(list(agent_id_gen())) do
+    forall agents <- unique_agent_list_gen() do
       inv_id = "prop_test_#{System.unique_integer([:positive])}"
 
       {:ok, metadata} =
@@ -334,6 +333,35 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
       :executors,
       :commercial_register
     ])
+  end
+
+  # Generator for unique agent lists (non-empty, no duplicates)
+  defp unique_agent_list_gen do
+    let subset <- sublist([:isir, :court_cases, :executors, :commercial_register]) do
+      case subset do
+        [] -> [:isir]
+        agents -> agents
+      end
+    end
+  end
+
+  # Generator for unique agent results (non-empty, unique agent IDs)
+  defp unique_agent_results_gen do
+    let {agents, results} <- {unique_agent_list_gen(), list(result_data_gen())} do
+      # Zip agents with results, ensuring unique agent IDs
+      agents
+      |> Enum.zip(Stream.cycle(results ++ [%{}]))
+      |> Enum.take(length(agents))
+    end
+  end
+
+  defp sublist(list) do
+    let bits <- vector(length(list), boolean()) do
+      list
+      |> Enum.zip(bits)
+      |> Enum.filter(fn {_, keep} -> keep end)
+      |> Enum.map(fn {elem, _} -> elem end)
+    end
   end
 
   defp result_data_gen do

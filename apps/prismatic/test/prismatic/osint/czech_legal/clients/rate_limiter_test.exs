@@ -4,10 +4,15 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiterTest do
   alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
 
   setup do
-    # Start the rate limiter if not already started
-    case GenServer.whereis(RateLimiter) do
-      nil -> {:ok, _pid} = start_supervised(RateLimiter)
-      _pid -> :ok
+    # Only start if not already running (test isolation)
+    unless Process.whereis(RateLimiter) do
+      # ETS table might exist from previous test or application
+      try do
+        :ets.delete(:osint_rate_limits)
+      catch
+        :error, :badarg -> :ok
+      end
+      {:ok, _pid} = start_supervised(RateLimiter)
     end
 
     # Reset client for testing
@@ -91,7 +96,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiterTest do
       # Simulate 429 response
       RateLimiter.handle_rate_limit_hit(__MODULE__)
 
-      # Give the async cast time to process
+      # Give the async cast time to process (GenServer needs time)
+      :timer.sleep(50)
       {:ok, stats_after} = RateLimiter.get_stats(__MODULE__)
 
       # Rate should be reduced by 20%
