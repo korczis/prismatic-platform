@@ -319,9 +319,11 @@ cd .zed/extensions/prismatic-mcp
 
 ---
 
-### 2.7. Quality Debt Elimination Requirement (UNIFIED ADAPTIVE - ARCHER SUPREME Edition v3.0)
+### 2.7. Quality Debt Elimination Requirement (AIAD-ENFORCED - v4.0)
 
 **EVERY agent operation and Claude Code session MUST eliminate quality debt (TODOs + Credo violations) based on UNIFIED ADAPTIVE SCALING**
+
+**🚨 NEW**: AIAD-integrated enforcement with mandatory `/quality-enforce` command and `quality-enforcement-commander.v1` agent
 
 #### Overview
 
@@ -417,6 +419,34 @@ mix test
 **Enforcement**: ABSOLUTE - P0 Priority - 100% Required - No Exceptions
 
 **Key Improvement**: Now addresses **ALL technical debt** (TODOs + Credo), not just TODOs!
+
+#### AIAD Enforcement Integration (NEW - v4.0)
+
+**MANDATORY AIAD Components**:
+- **Agent**: `quality-enforcement-commander.v1` - P0 priority quality governance
+- **Command**: `/quality-enforce` - Mandatory progressive elimination command
+- **Pipeline**: `quality-enforcement.pipe.md` - Complete 9-step workflow
+- **Policy**: Updated `policies/quality.md` with enforcement requirements
+
+**Automatic Integration**:
+```bash
+# AIAD quality enforcement is automatically available
+/quality-enforce                    # Execute full progressive elimination
+/quality-enforce elimination todos  # Target TODO elimination only
+/quality-enforce verification       # Verify quality gates only
+```
+
+**Mandatory Agent Usage**:
+```bash
+# Quality enforcement through AIAD agent
+/orchestrate "Quality Enforcement Commander: Execute progressive elimination for current QDP state"
+```
+
+**Integration Benefits**:
+- ✅ **Vendor-neutral**: Works across Claude Code, Zed, Aide, etc.
+- ✅ **Standardized**: Consistent quality enforcement across all AI tools
+- ✅ **Automated**: Progressive elimination workflows built-in
+- ✅ **Auditable**: Complete enforcement audit trail
 
 ---
 

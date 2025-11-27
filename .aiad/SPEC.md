@@ -53,6 +53,8 @@ AIAD solves this with a **single source of truth** that adapts to any AI tool.
 3. **Deterministic** - Reproducible builds
 4. **Human & Machine Readable** - Markdown with embedded specs
 5. **Extensible** - Add new agent types without breaking changes
+6. **📈 Progressive Quality Enforcement** - Mandatory quality debt elimination (NEW - v1.0.1)
+7. **🔒 Regression Prevention** - Comprehensive test coverage for all fixes (NEW - v1.0.1)
 
 ### 1.3 Key Concepts
 
@@ -454,17 +456,122 @@ runtime:
 
 ---
 
-## 9. Policies
+## 9. Quality Enforcement Framework (NEW - v1.0.1)
 
-### 9.1 Purpose
+### 9.1 Progressive Quality Debt Elimination
+
+**MANDATORY requirement for ALL AIAD operations**
+
+#### 9.1.1 Quality Debt Points (QDP) System
+
+```
+Total QDP = TODO Points + Static Analysis Points
+
+TODO Points:
+- TODO without ticket: 2 QDP
+- TODO with ticket: 1 QDP
+
+Static Analysis Points:
+- Critical violation: 2 QDP
+- Standard violation: 1.5 QDP
+- Minor violation: 1 QDP
+```
+
+#### 9.1.2 Adaptive Scaling Requirements
+
+Every AIAD agent operation MUST eliminate quality debt based on total QDP:
+
+| Total QDP | Required Elimination | Phase |
+|-----------|---------------------|-------|
+| **>500** | **30 QDP minimum** | Crisis |
+| **300-500** | **20 QDP minimum** | Aggressive |
+| **150-300** | **15 QDP minimum** | Accelerated |
+| **75-150** | **10 QDP minimum** | Standard |
+| **<75** | **ALL remaining** | Final Push |
+
+#### 9.1.3 Verification Protocol
+
+**MANDATORY verification before task completion**:
+
+1. ✅ Scan codebase for TODOs
+2. ✅ Run static analysis tools
+3. ✅ Calculate total QDP
+4. ✅ Apply scaling quota
+5. ✅ Eliminate required items
+6. ✅ Verify quality gates pass
+7. ✅ Document elimination
+
+### 9.2 Regression Test Enforcement
+
+**MANDATORY for ALL bug fixes and error corrections**
+
+#### 9.2.1 Test-First Requirements
+
+Before fixing any issue:
+1. ✅ Create failing test reproducing the issue
+2. ✅ Implement comprehensive test coverage
+3. ✅ Include edge cases and boundary conditions
+4. ✅ Verify test fails before fix
+5. ✅ Implement fix
+6. ✅ Verify test passes after fix
+7. ✅ Add to CI/CD pipeline
+
+#### 9.2.2 Coverage Requirements
+
+- **Bug fixes**: 100% test coverage of affected code paths
+- **New features**: ≥85% test coverage
+- **Refactoring**: Maintain existing coverage
+- **Quality debt elimination**: Test completed functionality
+
+### 9.3 Enforcement Integration
+
+#### 9.3.1 Agent Specification Enforcement
+
+Agents MUST reference quality policies:
+
+```yaml
+policies: ["policies/quality.md", "policies/security.md"]
+```
+
+#### 9.3.2 Command Enforcement
+
+Commands MUST include quality checks:
+
+```yaml
+policies: ["policies/quality.md"]
+quality_gates: ["progressive_elimination", "regression_tests"]
+```
+
+#### 9.3.3 Pipeline Enforcement
+
+Pipelines MUST include quality steps:
+
+```yaml
+steps:
+  - id: "quality_scan"
+    action: "Scan for quality debt"
+    agent: "quality-scanner.v1"
+  - id: "implement_fixes"
+    action: "Implement required fixes"
+    condition: "quality_scan.debt_found"
+  - id: "verify_quality"
+    action: "Verify quality gates"
+    agent: "quality-verifier.v1"
+```
+
+---
+
+## 10. Policies
+
+### 10.1 Purpose
 
 Policies are **declarative specifications** of quality, security, and compliance requirements.
 
-### 9.2 Location
+### 10.2 Location
 
 `.aiad/policies/*.md`
 
-### 9.3 Format
+### 10.3 Format
 
 ```markdown
 # Policy Name
@@ -481,16 +588,17 @@ Description of policy.
 How this policy is enforced.
 ```
 
-### 9.4 Built-in Policies
+### 10.4 Built-in Policies
 
-- `quality.md` - Code quality standards
+- `quality.md` - Code quality standards with progressive elimination
 - `security.md` - Security requirements
+- `epistemic-validation.md` - Data validation and integrity
 
 ---
 
-## 10. Telemetry
+## 11. Telemetry
 
-### 10.1 Events
+### 11.1 Events
 
 | Event | Description |
 |-------|-------------|

@@ -404,6 +404,41 @@ AIAD **does not execute code**. It only:
 
 ---
 
+## 🚨 MANDATORY REQUIREMENTS (P0 - ABSOLUTE)
+
+### Progressive Quality Debt Elimination (ENFORCED)
+
+**ALL AIAD operations MUST eliminate quality debt using progressive scaling**
+
+Every AI agent session must:
+1. ✅ **Scan** for TODOs and static analysis violations
+2. ✅ **Calculate** total Quality Debt Points (QDP)
+3. ✅ **Apply** adaptive scaling quota based on total QDP
+4. ✅ **Eliminate** required debt items before task completion
+5. ✅ **Verify** all quality gates pass
+6. ✅ **Document** elimination in project logs
+
+**Quota Rules**:
+- **>500 QDP**: Eliminate 30 QDP per session (Crisis Phase)
+- **300-500 QDP**: Eliminate 20 QDP per session (Aggressive Phase)
+- **150-300 QDP**: Eliminate 15 QDP per session (Accelerated Phase)
+- **75-150 QDP**: Eliminate 10 QDP per session (Standard Phase)
+- **<75 QDP**: Eliminate ALL remaining (Final Push Phase)
+
+### Regression Test Enforcement (ENFORCED)
+
+**ALL bug fixes MUST include comprehensive regression tests**
+
+Before fixing any issue:
+1. ✅ **Create failing test** reproducing the issue
+2. ✅ **Implement comprehensive coverage**
+3. ✅ **Add to CI/CD pipeline**
+4. ✅ **Verify prevention of future regressions**
+
+**See**: [Quality Policy](policies/quality.md) for complete requirements
+
+---
+
 ## 📖 Documentation
 
 | Document | Description |
