@@ -1,0 +1,94 @@
+# Investigation case fixtures for E2E testing
+# These investigations are loaded into Prismatic.Repo for testing investigation workflows
+
+investigations:
+  # Email investigation - pending state
+  email_pending:
+    identifier: "test.target@example.com"
+    identifier_type: :email
+    status: :pending
+    priority: :normal
+    tags: ["email", "osint", "e2e-test"]
+    metadata:
+      source: "E2E test fixture"
+      test_case: "email_investigation"
+      created_by: "fixture_loader"
+    assigned_to: "analyst@prismatic.test"
+
+  # Business investigation - active with IČO
+  business_active:
+    identifier: "12345678"  # Valid Czech IČO format
+    identifier_type: :ico
+    status: :active
+    priority: :high
+    tags: ["business", "czech-registry", "e2e-test"]
+    metadata:
+      source: "E2E test fixture"
+      test_case: "business_investigation"
+      business_name: "Test Company s.r.o."
+      created_by: "fixture_loader"
+    assigned_to: "analyst@prismatic.test"
+
+  # Email investigation - completed
+  email_completed:
+    identifier: "completed@example.com"
+    identifier_type: :email
+    status: :completed
+    priority: :normal
+    tags: ["email", "completed", "e2e-test"]
+    metadata:
+      source: "E2E test fixture"
+      test_case: "completed_investigation"
+      completion_date: "2025-01-15T10:30:00Z"
+      created_by: "fixture_loader"
+    assigned_to: "analyst@prismatic.test"
+
+  # Phone investigation - urgent priority
+  phone_urgent:
+    identifier: "+420123456789"
+    identifier_type: :phone
+    status: :active
+    priority: :urgent
+    tags: ["phone", "urgent", "e2e-test"]
+    metadata:
+      source: "E2E test fixture"
+      test_case: "urgent_investigation"
+      created_by: "fixture_loader"
+    assigned_to: "analyst@prismatic.test"
+
+  # Domain investigation - archived
+  domain_archived:
+    identifier: "suspicious-domain.com"
+    identifier_type: :domain
+    status: :archived
+    priority: :low
+    tags: ["domain", "archived", "e2e-test"]
+    metadata:
+      source: "E2E test fixture"
+      test_case: "archived_investigation"
+      archive_reason: "Target no longer active"
+      archived_at: "2025-01-20T00:00:00Z"
+      created_by: "fixture_loader"
+    assigned_to: null
+
+  # IP investigation with complex metadata
+  ip_with_metadata:
+    identifier: "192.168.1.100"
+    identifier_type: :ip
+    status: :active
+    priority: :high
+    tags: ["ip", "network", "threat-intelligence", "e2e-test"]
+    metadata:
+      source: "E2E test fixture"
+      test_case: "ip_investigation"
+      threat_indicators:
+        - "Port scanning detected"
+        - "Known malware C2 communication"
+      geolocation:
+        country: "CZ"
+        city: "Prague"
+        isp: "Test ISP"
+      first_seen: "2025-01-10T08:00:00Z"
+      last_seen: "2025-01-25T16:30:00Z"
+      created_by: "fixture_loader"
+    assigned_to: "analyst@prismatic.test"
