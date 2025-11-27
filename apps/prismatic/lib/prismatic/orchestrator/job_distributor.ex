@@ -340,7 +340,7 @@ defmodule Prismatic.Orchestrator.JobDistributor do
     1.0
   end
 
-  defp calculate_component_score(_available, 0.0) do
+  defp calculate_component_score(_available, +0.0) do
     # If no requirement, node is perfect
     1.0
   end

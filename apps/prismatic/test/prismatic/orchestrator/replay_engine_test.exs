@@ -325,7 +325,7 @@ defmodule Prismatic.Orchestrator.ReplayEngineTest do
   describe "replay_session/2" do
     @tag :integration
     test "replays complete session from events" do
-      # TODO: Full integration test with real event log
+      # TODO(PLAT-13028): Full integration test with real event log [priority:low]
       # Requires EventWriter to create test event log
       assert true
     end
@@ -334,7 +334,7 @@ defmodule Prismatic.Orchestrator.ReplayEngineTest do
   describe "replay_from_snapshot/3" do
     @tag :integration
     test "replays session from snapshot with incremental events" do
-      # TODO: Integration test with SnapshotManager
+      # TODO(PLAT-13029): Integration test with SnapshotManager [priority:low]
       # Requires snapshot creation infrastructure
       assert true
     end
@@ -343,7 +343,7 @@ defmodule Prismatic.Orchestrator.ReplayEngineTest do
   describe "verify_replay/2" do
     @tag :integration
     test "verifies replay determinism" do
-      # TODO: Property-based test for determinism
+      # TODO(PLAT-13030): Property-based test for determinism [priority:low]
       # Same events → identical output
       assert true
     end
