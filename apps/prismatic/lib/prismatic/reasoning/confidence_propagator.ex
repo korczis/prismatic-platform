@@ -193,68 +193,69 @@ defmodule Prismatic.Reasoning.ConfidencePropagator do
          decay_lambda
        ) do
     if iteration >= max_iterations do
-      Logger.warning("Confidence propagation did not converge after #{max_iterations} iterations")
-
-      %{
-        updated_nodes: node_ids,
-        iterations: iteration,
-        converged: false,
-        final_confidences: current_confidences
-      }
+      build_non_converged_result(node_ids, iteration, current_confidences, max_iterations)
     else
-      # Calculate new confidences
-      new_confidences =
-        Enum.reduce(node_ids, %{}, fn node_id, acc ->
-          case calculate_node_confidence(store, node_id, decay_lambda) do
-            {:ok, new_conf} -> Map.put(acc, node_id, new_conf)
-            {:error, _} -> Map.put(acc, node_id, Map.get(current_confidences, node_id, 0.5))
-          end
-        end)
-
-      # Check convergence
-      max_change =
-        Enum.reduce(node_ids, 0.0, fn node_id, max_acc ->
-          old_conf = Map.get(current_confidences, node_id, 0.5)
-          new_conf = Map.get(new_confidences, node_id, 0.5)
-          change = abs(new_conf - old_conf)
-          max(max_acc, change)
-        end)
+      new_confidences = calculate_new_confidences(store, node_ids, current_confidences, decay_lambda)
+      max_change = calculate_max_change(node_ids, current_confidences, new_confidences)
 
       if max_change < threshold do
-        # Converged - update all nodes in store
-        updated_nodes =
-          Enum.filter(node_ids, fn node_id ->
-            new_conf = Map.get(new_confidences, node_id)
-
-            case store.update_confidence(node_id, new_conf) do
-              {:ok, _} -> true
-              {:error, _} -> false
-            end
-          end)
-
-        Logger.debug(
-          "Confidence propagation converged in #{iteration + 1} iterations (max_change: #{Float.round(max_change, 4)})"
-        )
-
-        %{
-          updated_nodes: updated_nodes,
-          iterations: iteration + 1,
-          converged: true,
-          final_confidences: new_confidences
-        }
+        build_converged_result(store, node_ids, iteration, new_confidences, max_change)
       else
-        # Continue propagation
-        do_propagation(
-          store,
-          node_ids,
-          new_confidences,
-          iteration + 1,
-          max_iterations,
-          threshold,
-          decay_lambda
-        )
+        do_propagation(store, node_ids, new_confidences, iteration + 1, max_iterations, threshold, decay_lambda)
       end
     end
+  end
+
+  defp build_non_converged_result(node_ids, iteration, current_confidences, max_iterations) do
+    Logger.warning("Confidence propagation did not converge after #{max_iterations} iterations")
+
+    %{
+      updated_nodes: node_ids,
+      iterations: iteration,
+      converged: false,
+      final_confidences: current_confidences
+    }
+  end
+
+  defp calculate_new_confidences(store, node_ids, current_confidences, decay_lambda) do
+    Enum.reduce(node_ids, %{}, fn node_id, acc ->
+      case calculate_node_confidence(store, node_id, decay_lambda) do
+        {:ok, new_conf} -> Map.put(acc, node_id, new_conf)
+        {:error, _} -> Map.put(acc, node_id, Map.get(current_confidences, node_id, 0.5))
+      end
+    end)
+  end
+
+  defp calculate_max_change(node_ids, current_confidences, new_confidences) do
+    Enum.reduce(node_ids, 0.0, fn node_id, max_acc ->
+      old_conf = Map.get(current_confidences, node_id, 0.5)
+      new_conf = Map.get(new_confidences, node_id, 0.5)
+      change = abs(new_conf - old_conf)
+      max(max_acc, change)
+    end)
+  end
+
+  defp build_converged_result(store, node_ids, iteration, new_confidences, max_change) do
+    updated_nodes =
+      Enum.filter(node_ids, fn node_id ->
+        new_conf = Map.get(new_confidences, node_id)
+
+        case store.update_confidence(node_id, new_conf) do
+          {:ok, _} -> true
+          {:error, _} -> false
+        end
+      end)
+
+    Logger.debug(
+      "Confidence propagation converged in #{iteration + 1} iterations (max_change: #{Float.round(max_change, 4)})"
+    )
+
+    %{
+      updated_nodes: updated_nodes,
+      iterations: iteration + 1,
+      converged: true,
+      final_confidences: new_confidences
+    }
   end
 
   defp get_current_confidences(store, node_ids) do

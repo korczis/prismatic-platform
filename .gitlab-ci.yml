@@ -462,6 +462,83 @@ test:stale:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
+# E2E tests (browser automation with Wallaby)
+test:e2e:
+  <<: *test_template
+  services:
+    - name: timescale/timescaledb:latest-pg17
+      alias: postgres
+    - name: getmeili/meilisearch:v1.5
+      alias: meilisearch
+      command: ["meilisearch", "--master-key=test-master-key", "--no-analytics"]
+    - name: selenium/standalone-chrome:latest
+      alias: selenium
+  variables:
+    CI: "true"
+    WALLABY_HEADLESS: "true"
+    WALLABY_SCREENSHOT_ON_FAILURE: "true"
+    SELENIUM_REMOTE_URL: "http://selenium:4444/wd/hub"
+  before_script:
+    - apk add --no-cache git build-base postgresql-client chromium chromium-chromedriver
+    - mix local.hex --force
+    - mix local.rebar --force
+    - export MIX_BUILD_ROOT="${CI_PROJECT_DIR}/_build"
+    - export MIX_DEPS_PATH="${CI_PROJECT_DIR}/deps"
+    - mix deps.get --only $MIX_ENV
+    - mix ecto.create
+    - mix ecto.migrate
+  script:
+    # Run E2E tests with extended timeout (5 minutes per test)
+    - mix test --only e2e --timeout 300000 --max-cases 1
+  artifacts:
+    when: on_failure
+    paths:
+      - tmp/wallaby_screenshots/
+      - _build/test/lib/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/prismatic_web/**/*.ex"
+        - "apps/prismatic_web/**/*.exs"
+        - "test/e2e/**/*.exs"
+        - "test/support/e2e_case.ex"
+
+# Smoke E2E tests (critical paths only, always run)
+test:e2e:smoke:
+  <<: *test_template
+  services:
+    - name: timescale/timescaledb:latest-pg17
+      alias: postgres
+    - name: selenium/standalone-chrome:latest
+      alias: selenium
+  variables:
+    CI: "true"
+    WALLABY_HEADLESS: "true"
+    WALLABY_SCREENSHOT_ON_FAILURE: "true"
+    SELENIUM_REMOTE_URL: "http://selenium:4444/wd/hub"
+  before_script:
+    - apk add --no-cache git build-base postgresql-client chromium chromium-chromedriver
+    - mix local.hex --force
+    - mix local.rebar --force
+    - export MIX_BUILD_ROOT="${CI_PROJECT_DIR}/_build"
+    - export MIX_DEPS_PATH="${CI_PROJECT_DIR}/deps"
+    - mix deps.get --only $MIX_ENV
+    - mix ecto.create
+    - mix ecto.migrate
+  script:
+    # Run smoke E2E tests only (critical paths)
+    - mix test --only e2e --only smoke --timeout 300000 --max-cases 1
+  artifacts:
+    when: on_failure
+    paths:
+      - tmp/wallaby_screenshots/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
 # =============================================================================
 # Stage 4: Optimized Build
 # =============================================================================

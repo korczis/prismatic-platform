@@ -53,6 +53,9 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
 
   @scenarios [:sustained, :spike, :ramp, :memory_leak, :exhaustion, :all]
 
+  # Memory Safety: Valid scenario atoms (CASCADE)
+  @valid_scenarios @scenarios
+
   @sustained_config %{
     duration_seconds: 3600,      # 1 hour
     target_ops_per_second: 100,
@@ -90,6 +93,8 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
   }
 
   def run(args) do
+    import PrismaticCore.SafeAtoms
+
     # Start application dependencies
     Application.ensure_all_started(:prismatic_ir_pvm)
 
@@ -103,7 +108,8 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
       ]
     )
 
-    scenario = String.to_atom(opts[:scenario] || "all")
+    # CASCADE: Use safe_config_atom with explicit scenario whitelist
+    scenario = safe_config_atom(opts[:scenario] || "all", @valid_scenarios, :all)
     monitor_enabled = opts[:monitor] || false
     output_file = opts[:output]
 

@@ -43,7 +43,7 @@ defmodule Prismatic.MCP.Orchestrator do
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts) do
     instance_id = Keyword.get(opts, :instance_id, generate_instance_id())
-    GenServer.start_link(__MODULE__, Map.put(opts, :instance_id, instance_id), name: __MODULE__)
+    GenServer.start_link(__MODULE__, Keyword.put(opts, :instance_id, instance_id), name: __MODULE__)
   end
 
   @doc """
@@ -99,11 +99,12 @@ defmodule Prismatic.MCP.Orchestrator do
 
   ## Examples
 
-      iex> Orchestrator.list_workers()
-      [
-        %{instance_id: "instance-2", status: :healthy, last_heartbeat: ~U[...]},
-        %{instance_id: "instance-3", status: :healthy, last_heartbeat: ~U[...]}
-      ]
+      # Returns list of worker status maps
+      Orchestrator.list_workers()
+      # => [
+      #   %{instance_id: "instance-2", status: :healthy, last_heartbeat: ~U[2025-01-01 00:00:00Z]},
+      #   %{instance_id: "instance-3", status: :healthy, last_heartbeat: ~U[2025-01-01 00:00:00Z]}
+      # ]
   """
   @spec list_workers() :: list()
   def list_workers do
@@ -126,7 +127,7 @@ defmodule Prismatic.MCP.Orchestrator do
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
-    instance_id = Map.fetch!(opts, :instance_id)
+    instance_id = Keyword.fetch!(opts, :instance_id)
 
     # Subscribe to coordination events
     PubSub.subscribe("mcp:coordination")
@@ -180,16 +181,16 @@ defmodule Prismatic.MCP.Orchestrator do
 
             # Emit mycelial step_enqueued event
             RuntimeAdapter.step_enqueued(
+              "mcp-orchestrator",
               task_id,
-              task_id,
+              "task-assignment",
               %{
                 task_type: Map.get(task, :type),
                 worker_id: worker_id,
                 requirements: Map.get(task, :requirements, %{}),
                 assigned_by: state.instance_id
               },
-              :mcp_orchestrator,
-              "mcp-orchestrator"
+              []
             )
 
             # Broadcast task assignment
@@ -232,15 +233,15 @@ defmodule Prismatic.MCP.Orchestrator do
 
     # Emit mycelial event for election start
     RuntimeAdapter.step_enqueued(
+      "mcp-orchestrator",
       "election-#{new_term}",
-      "election-#{new_term}",
+      "election-start",
       %{
         instance_id: state.instance_id,
         term: new_term,
         previous_leader: state.leader_id
       },
-      :mcp_orchestrator,
-      "mcp-orchestrator"
+      []
     )
 
     # Broadcast election candidacy
@@ -276,17 +277,17 @@ defmodule Prismatic.MCP.Orchestrator do
 
       # Emit mycelial event for leader election
       RuntimeAdapter.step_finished(
+        "mcp-orchestrator",
         "election-#{term}",
-        "election-#{term}",
-        :success,
+        "election-complete",
         %{
           role: :leader,
           term: term,
           instance_id: state.instance_id
         },
-        System.monotonic_time(:millisecond) - :erlang.system_time(:millisecond),
-        :mcp_orchestrator,
-        "mcp-orchestrator"
+        :success,
+        [],
+        %{}
       )
 
       PubSub.broadcast_coordination(:leader_elected, %{
@@ -381,16 +382,16 @@ defmodule Prismatic.MCP.Orchestrator do
 
       # Emit mycelial event for becoming worker
       RuntimeAdapter.step_started(
+        "mcp-orchestrator",
         "worker-role-#{state.instance_id}",
-        "worker-role-#{state.instance_id}",
+        "become-worker",
         %{
           role: :worker,
           leader_id: leader_id,
           term: term,
           instance_id: state.instance_id
         },
-        :mcp_orchestrator,
-        "mcp-orchestrator"
+        []
       )
 
       # Become worker and send heartbeat
@@ -432,16 +433,16 @@ defmodule Prismatic.MCP.Orchestrator do
       # Emit mycelial event for new worker registration
       if is_new_worker do
         RuntimeAdapter.step_started(
+          "mcp-orchestrator",
           "worker-#{worker_id}",
-          "worker-#{worker_id}",
+          "worker-registered",
           %{
             worker_id: worker_id,
             capabilities: Map.get(data, :capabilities, []),
             leader: state.instance_id,
             term: state.election_term
           },
-          :mcp_orchestrator,
-          "mcp-orchestrator"
+          []
         )
       end
 

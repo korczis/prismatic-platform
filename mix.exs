@@ -130,6 +130,9 @@ defmodule Prismatic.Umbrella.MixProject do
       # Realistic test data
       {:faker, "~> 0.17", only: :test},
 
+      # YAML fixture loading for E2E tests (no :only - used by umbrella apps)
+      {:yaml_elixir, "~> 2.11"},
+
       # Security audit
       {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false},
@@ -310,6 +313,9 @@ defmodule Prismatic.Umbrella.MixProject do
       "test.unit": ["test --only unit --trace"],
       "test.integration": ["test --only integration --timeout 120000"],
       "test.e2e": ["test --only e2e --timeout 300000 --max-cases 1"],
+      "test.e2e.smoke": ["test --only e2e --only smoke --timeout 300000 --max-cases 1"],
+      "test.e2e.slow": ["test --only e2e --only slow --timeout 600000 --max-cases 1"],
+      "test.e2e.watch": ["test --only e2e --stale --listen-on-stdin --timeout 300000 --max-cases 1"],
       "test.property": ["test test/**/property_test.exs --max-failures 1"],
       "test.contract": ["test test/**/contract_test.exs"],
       "test.performance": ["test test/**/performance/ --timeout 600000"],

@@ -112,13 +112,13 @@ defmodule PrismaticCore.Auth.RBAC do
 
   ## Examples
 
-      iex> RBAC.authorized?("user-123", "mcp:read")
+      iex> PrismaticCore.Auth.RBAC.authorized?("user-123", "mcp:read")
       true
 
-      iex> RBAC.authorized?("user-123", "mcp:exec", %{tool: "agent.list"})
+      iex> PrismaticCore.Auth.RBAC.authorized?("user-123", "mcp:exec", %{tool: "agent.list"})
       true
 
-      iex> RBAC.authorized?("guest-user", "mcp:write")
+      iex> PrismaticCore.Auth.RBAC.authorized?("guest-user", "mcp:write")
       false
   """
   @spec authorized?(user_id(), permission()) :: boolean()
@@ -137,10 +137,10 @@ defmodule PrismaticCore.Auth.RBAC do
 
   ## Examples
 
-      iex> RBAC.assign_role("user-123", :mcp_operator)
+      iex> PrismaticCore.Auth.RBAC.assign_role("user-123", :mcp_operator)
       :ok
 
-      iex> RBAC.assign_role("user-456", :invalid_role)
+      iex> PrismaticCore.Auth.RBAC.assign_role("user-456", :invalid_role)
       {:error, :role_not_found}
   """
   @spec assign_role(user_id(), role()) :: :ok | {:error, atom()}
@@ -153,7 +153,7 @@ defmodule PrismaticCore.Auth.RBAC do
 
   ## Examples
 
-      iex> RBAC.revoke_role("user-123", :mcp_operator)
+      iex> PrismaticCore.Auth.RBAC.revoke_role("user-123", :mcp_operator)
       :ok
   """
   @spec revoke_role(user_id(), role()) :: :ok
@@ -166,7 +166,7 @@ defmodule PrismaticCore.Auth.RBAC do
 
   ## Examples
 
-      iex> RBAC.grant_permission("user-123", "custom:action")
+      iex> PrismaticCore.Auth.RBAC.grant_permission("user-123", "custom:action")
       :ok
   """
   @spec grant_permission(user_id(), permission()) :: :ok
@@ -180,7 +180,7 @@ defmodule PrismaticCore.Auth.RBAC do
 
   ## Examples
 
-      iex> RBAC.revoke_permission("user-123", "custom:action")
+      iex> PrismaticCore.Auth.RBAC.revoke_permission("user-123", "custom:action")
       :ok
   """
   @spec revoke_permission(user_id(), permission()) :: :ok
@@ -194,7 +194,7 @@ defmodule PrismaticCore.Auth.RBAC do
 
   ## Examples
 
-      iex> RBAC.get_user_roles("user-123")
+      iex> PrismaticCore.Auth.RBAC.get_user_roles("user-123")
       [:mcp_operator, :user]
   """
   @spec get_user_roles(user_id()) :: [role()]
@@ -207,7 +207,7 @@ defmodule PrismaticCore.Auth.RBAC do
 
   ## Examples
 
-      iex> RBAC.get_user_permissions("user-123")
+      iex> PrismaticCore.Auth.RBAC.get_user_permissions("user-123")
       ["mcp:read", "mcp:write", "system:read"]
   """
   @spec get_user_permissions(user_id()) :: [permission()]
@@ -220,7 +220,7 @@ defmodule PrismaticCore.Auth.RBAC do
 
   ## Examples
 
-      iex> RBAC.get_role(:mcp_operator)
+      iex> PrismaticCore.Auth.RBAC.get_role(:mcp_operator)
       {:ok, %{name: :mcp_operator, permissions: ["mcp:read", "mcp:write"], ...}}
   """
   @spec get_role(role()) :: {:ok, role_config()} | {:error, :not_found}
@@ -233,7 +233,7 @@ defmodule PrismaticCore.Auth.RBAC do
 
   ## Examples
 
-      iex> RBAC.list_roles()
+      iex> PrismaticCore.Auth.RBAC.list_roles()
       [:super_admin, :mcp_admin, :mcp_operator, :mcp_viewer, :user, :guest]
   """
   @spec list_roles() :: [role()]
@@ -265,10 +265,10 @@ defmodule PrismaticCore.Auth.RBAC do
 
   ## Examples
 
-      iex> RBAC.delete_role(:custom_role)
+      iex> PrismaticCore.Auth.RBAC.delete_role(:custom_role)
       :ok
 
-      iex> RBAC.delete_role(:mcp_admin)
+      iex> PrismaticCore.Auth.RBAC.delete_role(:mcp_admin)
       {:error, :role_in_use}
   """
   @spec delete_role(role()) :: :ok | {:error, atom()}
@@ -281,7 +281,7 @@ defmodule PrismaticCore.Auth.RBAC do
 
   ## Examples
 
-      iex> RBAC.reset()
+      iex> PrismaticCore.Auth.RBAC.reset()
       :ok
   """
   @spec reset() :: :ok

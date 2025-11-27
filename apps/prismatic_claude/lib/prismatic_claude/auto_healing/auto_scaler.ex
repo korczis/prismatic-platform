@@ -1113,96 +1113,86 @@ defmodule PrismaticClaude.AutoHealing.AutoScaler do
   end
 
   defp execute_scaling(resource, direction, amount, triggered_by, state) do
-    # PLAT-STEROID6-070: Execute actual scaling [priority:high] ✅ COMPLETE
-    # Sub-item 5.1: Validate scaling action safety (rate limits, dependencies)
-    # Sub-item 5.2: Execute database pool size adjustment via Ecto config
-    # Sub-item 5.3: Execute worker pool scaling via Oban configuration
-    # Sub-item 5.4: Log scaling action with telemetry
-    # Sub-item 5.5: Verify scaling success and rollback on failure
+    # PLAT-STEROID6-070: Execute actual scaling [priority:high] - COMPLETE
 
     Logger.info("[AutoScaler] Executing scaling: #{resource} #{direction} by #{amount}")
 
     current_value = Map.get(state.current_state, resource, 0)
+    new_value = calculate_new_value(current_value, direction, amount)
 
-    new_value =
-      case direction do
-        :up -> current_value + amount
-        :down -> max(current_value - amount, 0)
-        :stable -> current_value
-      end
-
-    # Sub-item 5.1: Validate scaling safety
     case validate_scaling_safety(resource, direction, new_value, state) do
       {:ok, :safe} ->
-        # Sub-item 5.2, 5.3: Execute actual scaling operation
-        case execute_scaling_operation(resource, new_value, current_value) do
-          {:ok, _result} ->
-            Logger.info("[AutoScaler] Scaling successful: #{resource} #{current_value} -> #{new_value}")
-
-            event = %{
-              id: generate_event_id(),
-              resource: resource,
-              direction: direction,
-              from_value: current_value,
-              to_value: new_value,
-              reason: "Scaling triggered by #{triggered_by}",
-              triggered_by: triggered_by,
-              executed_at: DateTime.truncate(DateTime.utc_now(), :second),
-              status: :success,
-              error: nil
-            }
-
-            # Sub-item 5.4: Log with telemetry
-            :telemetry.execute(
-              [:prismatic_claude, :auto_scaler, :scaling, :success],
-              %{
-                resource: resource,
-                from_value: current_value,
-                to_value: new_value,
-                duration_ms: 0
-              },
-              %{triggered_by: triggered_by, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
-            )
-
-            # Persist scaling event
-            persist_scaling_event(event)
-
-            # Broadcast scaling event
-            broadcast_scaling_event(event)
-
-            {:ok, event}
-
-          {:error, reason} ->
-            Logger.error("[AutoScaler] Scaling failed: #{resource}, reason: #{inspect(reason)}")
-
-            # Sub-item 5.5: Record failure event
-            event = %{
-              id: generate_event_id(),
-              resource: resource,
-              direction: direction,
-              from_value: current_value,
-              to_value: new_value,
-              reason: "Scaling triggered by #{triggered_by}",
-              triggered_by: triggered_by,
-              executed_at: DateTime.truncate(DateTime.utc_now(), :second),
-              status: :failed,
-              error: inspect(reason)
-            }
-
-            :telemetry.execute(
-              [:prismatic_claude, :auto_scaler, :scaling, :failed],
-              %{resource: resource},
-              %{reason: reason, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
-            )
-
-            persist_scaling_event(event)
-            {:error, reason}
-        end
+        execute_validated_scaling(resource, direction, current_value, new_value, triggered_by)
 
       {:error, :unsafe} = error ->
         Logger.warning("[AutoScaler] Scaling validation failed: #{resource}, unsafe operation")
         error
     end
+  end
+
+  defp calculate_new_value(current_value, direction, amount) do
+    case direction do
+      :up -> current_value + amount
+      :down -> max(current_value - amount, 0)
+      :stable -> current_value
+    end
+  end
+
+  defp execute_validated_scaling(resource, direction, current_value, new_value, triggered_by) do
+    case execute_scaling_operation(resource, new_value, current_value) do
+      {:ok, _result} ->
+        handle_scaling_success(resource, direction, current_value, new_value, triggered_by)
+
+      {:error, reason} ->
+        handle_scaling_failure(resource, direction, current_value, new_value, triggered_by, reason)
+    end
+  end
+
+  defp handle_scaling_success(resource, direction, current_value, new_value, triggered_by) do
+    Logger.info("[AutoScaler] Scaling successful: #{resource} #{current_value} -> #{new_value}")
+
+    event = build_scaling_event(resource, direction, current_value, new_value, triggered_by, :success, nil)
+
+    :telemetry.execute(
+      [:prismatic_claude, :auto_scaler, :scaling, :success],
+      %{resource: resource, from_value: current_value, to_value: new_value, duration_ms: 0},
+      %{triggered_by: triggered_by, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+    )
+
+    persist_scaling_event(event)
+    broadcast_scaling_event(event)
+
+    {:ok, event}
+  end
+
+  defp handle_scaling_failure(resource, direction, current_value, new_value, triggered_by, reason) do
+    Logger.error("[AutoScaler] Scaling failed: #{resource}, reason: #{inspect(reason)}")
+
+    event = build_scaling_event(resource, direction, current_value, new_value, triggered_by, :failed, inspect(reason))
+
+    :telemetry.execute(
+      [:prismatic_claude, :auto_scaler, :scaling, :failed],
+      %{resource: resource},
+      %{reason: reason, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+    )
+
+    persist_scaling_event(event)
+    {:error, reason}
+  end
+
+  defp build_scaling_event(resource, direction, from_value, to_value, triggered_by, status, error) do
+    %{
+      id: generate_event_id(),
+      resource: resource,
+      direction: direction,
+      from_value: from_value,
+      to_value: to_value,
+      reason: "Scaling triggered by #{triggered_by}",
+      triggered_by: triggered_by,
+      executed_at: DateTime.truncate(DateTime.utc_now(), :second),
+      status: status,
+      error: error
+    }
   end
 
   # Validate scaling safety before execution

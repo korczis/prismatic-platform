@@ -166,11 +166,8 @@ defmodule PrismaticWeb.LlmHubProviderIntegrationTest do
 
         {:ok, _response} = Orchestrator.chat_request(request)
 
-        # Removed: # Removed: receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        100 -> :ok
-      end - ARCHER SUPREME elimination - ARCHER SUPREME elimination # Allow memory processing
+        # Allow memory processing
+        Process.sleep(100)
       end
 
       # 3. Verify memories were stored in Blackboard
@@ -319,11 +316,7 @@ defmodule PrismaticWeb.LlmHubProviderIntegrationTest do
       end)
 
       # 5. Verify resource cleanup
-      receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        1_000 -> :ok
-      end
+      Process.sleep(1_000)
       stats = PrismaticWeb.Prompts.ExecutionSupervisor.get_execution_stats()
       assert stats.active_executions == 0
     end

@@ -161,96 +161,98 @@ defmodule Prismatic.RetryHelper do
   defp do_retry(fun, opts, attempt, max_attempts, _last_error) do
     service = Keyword.get(opts, :service)
 
-    if attempt > 1 do
-      delay = calculate_delay(attempt - 1, opts)
-
-      Logger.debug(
-        "[RetryHelper:#{service}] Attempt #{attempt}/#{max_attempts} after #{delay}ms delay"
-      )
-
-      emit_telemetry(:attempt, service, %{attempt: attempt, delay: delay}, %{})
-
-      # Use non-blocking delay with receive to allow message handling
-      ref = make_ref()
-      Process.send_after(self(), {__MODULE__, :retry_delay_complete, ref}, delay)
-
-      receive do
-        {__MODULE__, :retry_delay_complete, ^ref} -> :ok
-      after
-        # Safety timeout slightly longer than delay
-        delay + 100 -> :ok
-      end
-    end
+    apply_retry_delay_if_needed(attempt, opts, service, max_attempts)
 
     start_time = System.monotonic_time()
 
     try do
       result = fun.()
-
       duration = System.monotonic_time() - start_time
-
-      case result do
-        {:ok, _value} = success ->
-          if attempt > 1 do
-            Logger.info(
-              "[RetryHelper:#{service}] Succeeded on attempt #{attempt}/#{max_attempts}"
-            )
-          end
-
-          emit_telemetry(:success, service, %{attempt: attempt, duration: duration}, %{
-            retry_count: attempt - 1
-          })
-
-          success
-
-        {:error, reason} = error ->
-          Logger.warning(
-            "[RetryHelper:#{service}] Attempt #{attempt}/#{max_attempts} failed: #{inspect(reason)}"
-          )
-
-          if should_retry?(reason) do
-            do_retry(fun, opts, attempt + 1, max_attempts, error)
-          else
-            Logger.error("[RetryHelper:#{service}] Non-retriable error: #{inspect(reason)}")
-
-            emit_telemetry(:failed, service, %{attempt: attempt, duration: duration}, %{
-              error: reason
-            })
-
-            error
-          end
-
-        other ->
-          # Non-standard return, treat as success
-          Logger.debug(
-            "[RetryHelper:#{service}] Non-standard return on attempt #{attempt}: #{inspect(other)}"
-          )
-
-          emit_telemetry(:success, service, %{attempt: attempt, duration: duration}, %{
-            type: :non_standard
-          })
-
-          {:ok, other}
-      end
+      handle_retry_result(result, fun, opts, attempt, max_attempts, service, duration)
     catch
       kind, reason ->
+        stacktrace = __STACKTRACE__
         duration = System.monotonic_time() - start_time
-        error = {kind, reason, __STACKTRACE__}
+        handle_retry_exception(kind, reason, stacktrace, fun, opts, attempt, max_attempts, service, duration)
+    end
+  end
 
-        Logger.error(
-          "[RetryHelper:#{service}] Exception on attempt #{attempt}: #{inspect(error)}"
-        )
+  defp apply_retry_delay_if_needed(attempt, opts, service, max_attempts) when attempt > 1 do
+    delay = calculate_delay(attempt - 1, opts)
 
-        emit_telemetry(:exception, service, %{attempt: attempt, duration: duration}, %{
-          kind: kind,
-          reason: reason
-        })
+    Logger.debug(
+      "[RetryHelper:#{service}] Attempt #{attempt}/#{max_attempts} after #{delay}ms delay"
+    )
 
-        if should_retry?(error) do
-          do_retry(fun, opts, attempt + 1, max_attempts, {:error, error})
-        else
-          {:error, error}
-        end
+    emit_telemetry(:attempt, service, %{attempt: attempt, delay: delay}, %{})
+
+    # Use non-blocking delay with receive to allow message handling
+    ref = make_ref()
+    Process.send_after(self(), {__MODULE__, :retry_delay_complete, ref}, delay)
+
+    receive do
+      {__MODULE__, :retry_delay_complete, ^ref} -> :ok
+    after
+      # Safety timeout slightly longer than delay
+      delay + 100 -> :ok
+    end
+  end
+
+  defp apply_retry_delay_if_needed(_attempt, _opts, _service, _max_attempts), do: :ok
+
+  defp handle_retry_result({:ok, _value} = success, _fun, _opts, attempt, max_attempts, service, duration) do
+    if attempt > 1 do
+      Logger.info("[RetryHelper:#{service}] Succeeded on attempt #{attempt}/#{max_attempts}")
+    end
+
+    emit_telemetry(:success, service, %{attempt: attempt, duration: duration}, %{
+      retry_count: attempt - 1
+    })
+
+    success
+  end
+
+  defp handle_retry_result({:error, reason} = error, fun, opts, attempt, max_attempts, service, duration) do
+    Logger.warning(
+      "[RetryHelper:#{service}] Attempt #{attempt}/#{max_attempts} failed: #{inspect(reason)}"
+    )
+
+    if should_retry?(reason) do
+      do_retry(fun, opts, attempt + 1, max_attempts, error)
+    else
+      Logger.error("[RetryHelper:#{service}] Non-retriable error: #{inspect(reason)}")
+      emit_telemetry(:failed, service, %{attempt: attempt, duration: duration}, %{error: reason})
+      error
+    end
+  end
+
+  defp handle_retry_result(other, _fun, _opts, attempt, _max_attempts, service, duration) do
+    # Non-standard return, treat as success
+    Logger.debug(
+      "[RetryHelper:#{service}] Non-standard return on attempt #{attempt}: #{inspect(other)}"
+    )
+
+    emit_telemetry(:success, service, %{attempt: attempt, duration: duration}, %{
+      type: :non_standard
+    })
+
+    {:ok, other}
+  end
+
+  defp handle_retry_exception(kind, reason, stacktrace, fun, opts, attempt, max_attempts, service, duration) do
+    error = {kind, reason, stacktrace}
+
+    Logger.error("[RetryHelper:#{service}] Exception on attempt #{attempt}: #{inspect(error)}")
+
+    emit_telemetry(:exception, service, %{attempt: attempt, duration: duration}, %{
+      kind: kind,
+      reason: reason
+    })
+
+    if should_retry?(error) do
+      do_retry(fun, opts, attempt + 1, max_attempts, {:error, error})
+    else
+      {:error, error}
     end
   end
 

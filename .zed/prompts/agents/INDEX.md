@@ -1,7 +1,7 @@
 # Prismatic Agent Index for Zed
 
-**Total Agents**: 15 core prompts (expandable to 233)
-**Version**: 1.0.0
+**Total Agents**: 17 core prompts (expandable to 233)
+**Version**: 1.1.0
 **Integration**: Zed Prompt Library
 
 ---
@@ -120,6 +120,34 @@ Deployment and incident management.
 
 ---
 
+## Mycelial Network (2 agents)
+
+Pattern propagation, emergence detection, and network intelligence.
+
+| Agent | Path | Use Case |
+|-------|------|----------|
+| **MYCELIAL COORDINATOR** | `agents/mycelial/mycelial-coordinator` | Network orchestration, cross-domain sync |
+| **PATTERN ANALYST** | `agents/mycelial/pattern-analyst` | Pattern analysis, compatibility scoring |
+
+### Usage
+```
+/prompt agents/mycelial/mycelial-coordinator
+/prompt agents/mycelial/pattern-analyst
+```
+
+### Mycelial Operations
+```
+# Full network orchestration
+/prompt agents/mycelial/mycelial-coordinator
+Then: "/mycelialize orchestrate --full"
+
+# Pattern analysis
+/prompt agents/mycelial/pattern-analyst
+Then: "/analyze pattern zero-warnings-v3 --depth deep"
+```
+
+---
+
 ## Category Quick Reference
 
 | Category | Agents | Primary Use |
@@ -130,6 +158,7 @@ Deployment and incident management.
 | **osint** | 2 | Tactical reconnaissance |
 | **quality** | 2 | Quality improvement, optimization |
 | **operations** | 2 | Deployment, incident response |
+| **mycelial** | 2 | Pattern propagation, network intelligence |
 
 ---
 

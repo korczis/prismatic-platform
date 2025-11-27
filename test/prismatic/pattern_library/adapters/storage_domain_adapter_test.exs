@@ -293,7 +293,8 @@ defmodule PrismaticPatterns.Adapters.StorageDomainAdapterTest do
         ]
       }
 
-      assert {:ok, mission_result} = StorageDomainAdapter.execute_selection_mission, opts)
+      opts = [verification: :comprehensive]
+      assert {:ok, mission_result} = StorageDomainAdapter.execute_selection_mission(selection_mission, opts)
 
       adapter_strategy = mission_result.adapter_selection_strategy
 

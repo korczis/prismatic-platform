@@ -485,7 +485,7 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
           %{step_id: step.id, agent_id: agent_id}
         )
 
-        # Execute step via StepRunner (TODO: integrate with real StepRunner)
+        # Execute step via StepRunner (TODO(PLAT-13028): integrate with real StepRunner [priority:medium])
         # For now, simulate execution
         result = %{status: :completed, output: %{agent_id: agent_id, data: "simulated"}}
 

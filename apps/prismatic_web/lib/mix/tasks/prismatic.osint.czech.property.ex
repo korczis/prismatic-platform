@@ -79,6 +79,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     exhaustive: %{registries: 8, confidence_threshold: 0.8, modules: 8}
   }
 
+  # Memory Safety: Valid registry depth levels (CASCADE)
+  @valid_depths ~w(basic comprehensive exhaustive)a
+
   @spec run(term()) :: term()
   def run(args) do
     # Start the application to access runtime services
@@ -152,9 +155,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
   end
 
   defp execute_investigation(opts) do
+    import PrismaticCore.SafeAtoms
+
     target = opts[:target]
     properties = parse_properties(opts[:properties])
-    depth = String.to_atom(opts[:registry_depth] || "comprehensive")
+    # CASCADE: Use safe_config_atom with explicit depth whitelist
+    depth = safe_config_atom(opts[:registry_depth] || "comprehensive", @valid_depths, :comprehensive)
     monitor = opts[:monitor] || false
     confidence_threshold = opts[:confidence_threshold] || 0.7
 

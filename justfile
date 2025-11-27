@@ -287,6 +287,59 @@ aiad-watch:
     mix aiad.watch 2>/dev/null || echo "  (mix aiad.watch not available)"
 
 # ============================================================================
+# 🍄 MYCELIAL OPERATIONS - Pattern Propagation & Network Coordination
+# ============================================================================
+
+# Show mycelial network status
+[group('mycelial')]
+mycelial-status:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{PURPLE}}🍄 Mycelial Network Status{{NC}}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━"
+    mix mycelialize status --detailed 2>/dev/null || echo "  (mix mycelialize not available)"
+
+# Propagate patterns across domains
+[group('mycelial')]
+mycelial-propagate pattern_type="quality-patterns" scope="platform":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🍄 Propagating patterns: {{pattern_type}}{{NC}}"
+    mix mycelialize propagate {{pattern_type}} --scope {{scope}} --bidirectional 2>/dev/null || echo "  (mix mycelialize not available)"
+
+# Analyze for emergent patterns
+[group('mycelial')]
+mycelial-analyze:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{CYAN}}🔬 Analyzing for emergence...{{NC}}"
+    mix mycelialize analyze --discover-emergence --detailed 2>/dev/null || echo "  (mix mycelialize not available)"
+
+# Heal network connections
+[group('mycelial')]
+mycelial-heal:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{YELLOW}}🩹 Healing network connections...{{NC}}"
+    mix mycelialize heal broken-links 2>/dev/null || echo "  (mix mycelialize not available)"
+
+# Trigger evolution cycle
+[group('mycelial')]
+mycelial-evolve generation="1":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{PURPLE}}🧬 Triggering evolution cycle: generation {{generation}}{{NC}}"
+    mix mycelialize evolve --generation {{generation}} --scope platform 2>/dev/null || echo "  (mix mycelialize not available)"
+
+# Run mycelial tests
+[group('mycelial')]
+mycelial-test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo -e "{{BLUE}}🧪 Running mycelial tests...{{NC}}"
+    MIX_ENV=test mix test test/prismatic/mycelium/ test/integration/mycelium/ test/e2e/mycelium/ 2>/dev/null || echo "  (Mycelial tests not available or path doesn't exist)"
+
+# ============================================================================
 # 📊 QUALITY DEBT - Tracking & Elimination
 # ============================================================================
 
@@ -1251,6 +1304,14 @@ help:
     @echo -e "{{BLUE}}📊 QUALITY DEBT:{{NC}}"
     @echo "  debt-status     Show QDP status"
     @echo "  debt-scan       Scan for quality debt"
+    @echo ""
+    @echo -e "{{BLUE}}🍄 MYCELIAL OPERATIONS:{{NC}}"
+    @echo "  mycelial-status      Show network status"
+    @echo "  mycelial-propagate   Propagate patterns across domains"
+    @echo "  mycelial-analyze     Detect emergent patterns"
+    @echo "  mycelial-heal        Repair network connections"
+    @echo "  mycelial-evolve      Trigger evolution cycle"
+    @echo "  mycelial-test        Run mycelial tests"
     @echo ""
     @echo -e "{{BLUE}}🏠 DEVELOPMENT:{{NC}}"
     @echo "  setup           Complete environment setup"

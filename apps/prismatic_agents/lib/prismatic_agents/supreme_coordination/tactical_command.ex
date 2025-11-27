@@ -46,6 +46,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
 
   use GenServer
   require Logger
+  import PrismaticCore.SafeAtoms
 
   @behaviour PrismaticAgents.Coordination.AgentBehaviour
 
@@ -342,15 +343,25 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
 
         _count ->
           # Route task to deployed agents (parse agent types from agent_id strings)
+          # Use dynamic registry lookup for safe atom conversion
           agent_types =
             operation.agents_deployed
             |> Enum.map(fn agent_id ->
               # Extract type from agent_id (e.g., "qa_review-123" -> :qa_review)
-              agent_id
-              |> String.split("-")
-              |> List.first()
-              |> String.to_atom()
+              agent_type_str =
+                agent_id
+                |> String.split("-")
+                |> List.first()
+
+              # Safe agent atom conversion with registry lookup
+              case safe_agent_atom_with_registry(agent_type_str) do
+                {:ok, agent_atom} -> agent_atom
+                {:error, _} ->
+                  Logger.warning("Unknown agent type in operation: #{agent_type_str}")
+                  nil
+              end
             end)
+            |> Enum.reject(&is_nil/1)
             |> Enum.uniq()
 
           # Use orchestrator for coordination

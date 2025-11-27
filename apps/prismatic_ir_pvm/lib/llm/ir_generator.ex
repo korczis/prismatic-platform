@@ -94,73 +94,71 @@ defmodule LLM.IRGenerator do
       iteration = metrics.iterations + 1
       Logger.debug("Generation iteration #{iteration}")
 
-      # Generate prompt with validation errors from previous iteration
-      validation_errors =
-        if iteration > 1 do
-          List.last(metrics.validation_errors) || []
-        else
-          []
-        end
+      prompt = build_generation_prompt(workflow_description, opts, metrics, iteration)
 
-      prompt =
-        if validation_errors == [] do
-          Prompts.generate_ir_prompt(workflow_description, opts)
-        else
-          Prompts.refinement_prompt(workflow_description, validation_errors)
-        end
-
-      # Call LLM
       case llm_client.generate(prompt) do
         {:ok, llm_output} ->
-          # Parse JSON to IR
-          case parse_ir_from_json(llm_output) do
-            {:ok, ir_case} ->
-              # Validate IR
-              case Validator.validate_comprehensive(ir_case) do
-                :ok ->
-                  {:ok, ir_case, %{metrics | iterations: iteration}}
-
-                {:error, errors} ->
-                  Logger.warning("Validation errors in iteration #{iteration}: #{inspect(errors)}")
-
-                  updated_metrics = %{
-                    metrics
-                    | iterations: iteration,
-                      validation_errors: metrics.validation_errors ++ [errors]
-                  }
-
-                  generation_loop(
-                    workflow_description,
-                    llm_client,
-                    opts,
-                    updated_metrics,
-                    remaining_iterations - 1
-                  )
-              end
-
-            {:error, parse_error} ->
-              Logger.error("Failed to parse LLM output: #{parse_error}")
-
-              updated_metrics = %{
-                metrics
-                | iterations: iteration,
-                  validation_errors:
-                    metrics.validation_errors ++ [["JSON parsing failed: #{parse_error}"]]
-              }
-
-              generation_loop(
-                workflow_description,
-                llm_client,
-                opts,
-                updated_metrics,
-                remaining_iterations - 1
-              )
-          end
+          handle_llm_output(llm_output, workflow_description, llm_client, opts, metrics, iteration, remaining_iterations)
 
         {:error, llm_error} ->
           {:error, "LLM generation failed: #{llm_error}", finalize_metrics(metrics, false)}
       end
     end
+  end
+
+  defp build_generation_prompt(workflow_description, opts, metrics, iteration) do
+    validation_errors =
+      if iteration > 1 do
+        List.last(metrics.validation_errors) || []
+      else
+        []
+      end
+
+    if validation_errors == [] do
+      Prompts.generate_ir_prompt(workflow_description, opts)
+    else
+      Prompts.refinement_prompt(workflow_description, validation_errors)
+    end
+  end
+
+  defp handle_llm_output(llm_output, workflow_description, llm_client, opts, metrics, iteration, remaining_iterations) do
+    case parse_ir_from_json(llm_output) do
+      {:ok, ir_case} ->
+        handle_parsed_ir(ir_case, workflow_description, llm_client, opts, metrics, iteration, remaining_iterations)
+
+      {:error, parse_error} ->
+        handle_parse_error(parse_error, workflow_description, llm_client, opts, metrics, iteration, remaining_iterations)
+    end
+  end
+
+  defp handle_parsed_ir(ir_case, workflow_description, llm_client, opts, metrics, iteration, remaining_iterations) do
+    case Validator.validate_comprehensive(ir_case) do
+      :ok ->
+        {:ok, ir_case, %{metrics | iterations: iteration}}
+
+      {:error, errors} ->
+        Logger.warning("Validation errors in iteration #{iteration}: #{inspect(errors)}")
+
+        updated_metrics = %{
+          metrics
+          | iterations: iteration,
+            validation_errors: metrics.validation_errors ++ [errors]
+        }
+
+        generation_loop(workflow_description, llm_client, opts, updated_metrics, remaining_iterations - 1)
+    end
+  end
+
+  defp handle_parse_error(parse_error, workflow_description, llm_client, opts, metrics, iteration, remaining_iterations) do
+    Logger.error("Failed to parse LLM output: #{parse_error}")
+
+    updated_metrics = %{
+      metrics
+      | iterations: iteration,
+        validation_errors: metrics.validation_errors ++ [["JSON parsing failed: #{parse_error}"]]
+    }
+
+    generation_loop(workflow_description, llm_client, opts, updated_metrics, remaining_iterations - 1)
   end
 
   # Parse JSON string to IR Case

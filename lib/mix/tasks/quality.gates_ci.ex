@@ -32,8 +32,13 @@ defmodule Mix.Tasks.Quality.GatesCi do
 
   @requirements ["app.config"]
 
+  # Memory Safety: Valid output format atoms (CASCADE FOUNDATION)
+  @valid_formats ~w(json gitlab-ci junit)a
+
   @impl Mix.Task
   def run(args) do
+    import PrismaticCore.SafeAtoms
+
     {opts, _rest} =
       OptionParser.parse!(args,
         strict: [
@@ -44,7 +49,8 @@ defmodule Mix.Tasks.Quality.GatesCi do
       )
 
     output_file = opts[:output] || "quality-gates-report.json"
-    format = String.to_atom(opts[:format] || "json")
+    # CASCADE: Use safe_config_atom with explicit whitelist
+    format = safe_config_atom(opts[:format] || "json", @valid_formats, :json)
 
     # Run quality gates (reuse existing logic from Quality.Gates)
     start_time = System.monotonic_time(:millisecond)

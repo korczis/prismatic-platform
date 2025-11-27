@@ -247,13 +247,15 @@ defmodule Mix.Tasks.Prompt.Run do
   )a
 
   defp parse_params(param_list) do
+    import PrismaticCore.SafeAtoms
+
     param_list
     |> Enum.reduce(%{}, fn param_str, acc ->
       case String.split(param_str, "=", parts: 2) do
         [key, value] ->
           # Try to parse value as appropriate type
           parsed_value = parse_value(value)
-          # Memory Safety: Use whitelist for known keys
+          # CASCADE: Use safe_config_atom for parameter keys
           safe_key = safe_param_key(key)
           Map.put(acc, safe_key, parsed_value)
 
@@ -265,15 +267,19 @@ defmodule Mix.Tasks.Prompt.Run do
     end)
   end
 
-  # Memory Safety: Safe parameter key conversion with whitelist
+  # CASCADE: Safe parameter key conversion using whitelist validation
   defp safe_param_key(key) when is_binary(key) do
-    try do
-      atom = String.to_existing_atom(key)
-      if atom in @valid_param_keys, do: atom, else: String.to_atom(key)
-    rescue
-      ArgumentError ->
+    import PrismaticCore.SafeAtoms
+
+    # Try whitelist first
+    case safe_config_atom(key, @valid_param_keys) do
+      {:ok, atom} ->
+        atom
+
+      {:error, _} ->
         # For unknown keys, validate format before creating atom
         if String.length(key) <= 64 and Regex.match?(~r/^[a-z][a-z0-9_]*$/, key) do
+          # Safe: validated format, bounded length
           String.to_atom(key)
         else
           Mix.shell().error("Invalid parameter key: #{key}")

@@ -4,7 +4,11 @@ defmodule PrismaticCore.ArcherSupreme.CliBridge do
   Provides functions to log actions and generate reports via CLI.
   """
 
+  import PrismaticCore.SafeAtoms
   alias PrismaticCore.ArcherSupreme.ReportLogger
+
+  # Whitelist of valid report types (prevents atom table exhaustion)
+  @valid_report_types ~w(strategic operational health_compliance)a
 
   @doc """
   Handles CLI arguments for logging/reporting.
@@ -33,10 +37,10 @@ defmodule PrismaticCore.ArcherSupreme.CliBridge do
     end
   end
 
-  defp parse_type("strategic"), do: :strategic
-  defp parse_type("operational"), do: :operational
-  defp parse_type("health_compliance"), do: :health_compliance
-  defp parse_type(other), do: String.to_atom(other)
+  defp parse_type(type_str) when is_binary(type_str) do
+    # Safe CLI parameter atom conversion with whitelist validation
+    safe_cli_command_atom(type_str, @valid_report_types, :strategic)
+  end
 
   defp parse_params(params) do
     Enum.reduce(params, %{}, fn pair, acc ->

@@ -237,6 +237,9 @@ defmodule PrismaticWeb.Router do
     # Mycelial Network Dashboard - Living LLM network visualization with organic patterns
     live "/mycelial/network", MycelialNetworkLive, :index
 
+    # Mycelial Bridge Dashboard - Cross-editor synchronization and monitoring
+    live "/mycelial/bridge", MycelialBridgeDashboardLive, :index
+
     # Orchestrator Dashboard - BRAVO SQUAD Phase 1 (Week 2 LiveView Foundation)
     live "/orchestrator/dashboard", OrchestratorDashboardLive, :index
 
@@ -1093,6 +1096,16 @@ defmodule PrismaticWeb.Router do
     scope "/queue" do
       get "/export.json", PromptQueueExportController, :export_json
       get "/export.csv", PromptQueueExportController, :export_csv
+    end
+
+    # Mycelium API - Cross-editor synchronization and network coordination
+    scope "/mycelium" do
+      get "/status", MyceliumApiController, :status
+      post "/propagate", MyceliumApiController, :propagate
+      get "/patterns", MyceliumApiController, :patterns
+      post "/heal", MyceliumApiController, :heal
+      get "/health", MyceliumApiController, :health
+      post "/sync", MyceliumApiController, :sync
     end
 
     # Knowledge Base API - DuckDB-powered knowledge queries (2,544 records)

@@ -295,79 +295,84 @@ defmodule PrismaticWeb.MirrorController do
   end
 
   defp stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count) do
-    # Apply chaos: should drop this event?
     if should_drop_request?(chaos_config) do
-      Logger.debug("Mirror: SSE event #{count} dropped (chaos)")
-
-      # Send heartbeat instead
-      heartbeat_event = %{
-        event: "heartbeat",
-        data: %{
-          timestamp: DateTime.utc_now(),
-          uptime_ms: System.monotonic_time(:millisecond) - start_time,
-          event_count: count,
-          dropped: true
-        }
-      }
-
-      case send_sse_event(conn, heartbeat_event) do
-        {:ok, conn} ->
-          # ARCHER SUPREME FIX: Non-blocking SSE heartbeat
-          receive do
-            {:heartbeat_override} ->
-              stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
-          after
-            interval_ms -> stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
-          end
-
-        {:error, _reason} ->
-          Logger.info("Mirror: SSE client disconnected")
-          conn
-      end
+      handle_dropped_event(conn, params, start_time, interval_ms, max_count, chaos_config, count)
     else
-      # Apply chaos: delay + jitter
-      apply_chaos_delay(chaos_config)
+      handle_normal_event(conn, params, start_time, interval_ms, max_count, chaos_config, count)
+    end
+  end
 
-      # Build mirror event
-      event_start = System.monotonic_time(:millisecond)
+  defp handle_dropped_event(conn, params, start_time, interval_ms, max_count, chaos_config, count) do
+    Logger.debug("Mirror: SSE event #{count} dropped (chaos)")
 
-      mirror_data = %{
-        event_number: count,
-        method: "GET",
-        path: "/api/mirror/stream",
-        query_string: Plug.Conn.fetch_query_params(conn).query_string,
-        headers: redact_pii_in_headers(conn.req_headers),
-        remote_ip: format_ip(conn.remote_ip),
+    heartbeat_event = build_dropped_heartbeat_event(start_time, count)
+
+    case send_sse_event(conn, heartbeat_event) do
+      {:ok, conn} ->
+        wait_and_continue_stream(conn, params, start_time, interval_ms, max_count, chaos_config, count, :heartbeat_override)
+
+      {:error, _reason} ->
+        Logger.info("Mirror: SSE client disconnected")
+        conn
+    end
+  end
+
+  defp handle_normal_event(conn, params, start_time, interval_ms, max_count, chaos_config, count) do
+    apply_chaos_delay(chaos_config)
+
+    event = build_mirror_event(conn, start_time, chaos_config, count)
+
+    case send_sse_event(conn, event) do
+      {:ok, conn} ->
+        conn = maybe_send_heartbeat(conn, count, start_time)
+        wait_and_continue_stream(conn, params, start_time, interval_ms, max_count, chaos_config, count, :stream_override)
+
+      {:error, _reason} ->
+        Logger.info("Mirror: SSE client disconnected after #{count} events")
+        conn
+    end
+  end
+
+  defp build_dropped_heartbeat_event(start_time, count) do
+    %{
+      event: "heartbeat",
+      data: %{
         timestamp: DateTime.utc_now(),
-        uptime_ms: event_start - start_time,
-        chaos_config: chaos_config,
-        chaos_applied: %{
-          delay_applied: chaos_config.delay_ms > 0 or chaos_config.jitter_ms > 0,
-          drop_risk: chaos_config.drop_rate
-        }
+        uptime_ms: System.monotonic_time(:millisecond) - start_time,
+        event_count: count,
+        dropped: true
       }
+    }
+  end
 
-      event = %{
-        event: "mirror",
-        data: mirror_data
+  defp build_mirror_event(conn, start_time, chaos_config, count) do
+    event_start = System.monotonic_time(:millisecond)
+
+    mirror_data = %{
+      event_number: count,
+      method: "GET",
+      path: "/api/mirror/stream",
+      query_string: Plug.Conn.fetch_query_params(conn).query_string,
+      headers: redact_pii_in_headers(conn.req_headers),
+      remote_ip: format_ip(conn.remote_ip),
+      timestamp: DateTime.utc_now(),
+      uptime_ms: event_start - start_time,
+      chaos_config: chaos_config,
+      chaos_applied: %{
+        delay_applied: chaos_config.delay_ms > 0 or chaos_config.jitter_ms > 0,
+        drop_risk: chaos_config.drop_rate
       }
+    }
 
-      case send_sse_event(conn, event) do
-        {:ok, conn} ->
-          conn = maybe_send_heartbeat(conn, count, start_time)
+    %{event: "mirror", data: mirror_data}
+  end
 
-          # ARCHER SUPREME FIX: Non-blocking SSE event stream
-          receive do
-            {:stream_override} ->
-              stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
-          after
-            interval_ms -> stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
-          end
-
-        {:error, _reason} ->
-          Logger.info("Mirror: SSE client disconnected after #{count} events")
-          conn
-      end
+  defp wait_and_continue_stream(conn, params, start_time, interval_ms, max_count, chaos_config, count, override_message) do
+    receive do
+      {^override_message} ->
+        stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
+    after
+      interval_ms -> stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
     end
   end
 

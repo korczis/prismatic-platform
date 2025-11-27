@@ -52,13 +52,6 @@ defmodule Mix.Tasks.Phoenix.Validate do
 
   use Mix.Task
 
-  # Suppress unused function warnings for reserved future CLI argument handlers
-  @compile {:nowarn_unused_function, [
-    _safe_component_atom: 1,
-    _safe_report_type_atom: 1,
-    _safe_workload_atom: 1
-  ]}
-
   alias PVM.{IntegratedExecutor, Program, Instruction, Executor}
 
   require Logger
@@ -93,7 +86,14 @@ defmodule Mix.Tasks.Phoenix.Validate do
     integrated: %{min: 10.0, max: 15.0}
   }
 
+  # Memory Safety: Valid atoms for CLI options (CASCADE)
+  @valid_components ~w(all alpha bravo charlie delta integrated baseline)a
+  @valid_report_types ~w(summary detailed json)a
+  @valid_workload_sizes ~w(small medium large xlarge)a
+
   def run(args) do
+    import PrismaticCore.SafeAtoms
+
     # Start application dependencies
     Application.ensure_all_started(:prismatic_ir_pvm)
 
@@ -108,14 +108,12 @@ defmodule Mix.Tasks.Phoenix.Validate do
         ]
       )
 
-    # component = safe_component_atom(opts[:component] || "all")
-    component = String.to_atom(opts[:component] || "all")
+    # CASCADE: Use safe_config_atom with explicit whitelists
+    component = safe_config_atom(opts[:component] || "all", @valid_components, :all)
     iterations = opts[:iterations] || @benchmark_iterations[:component]
-    # report_type = safe_report_type_atom(opts[:report] || "summary")
-    report_type = String.to_atom(opts[:report] || "summary")
+    report_type = safe_config_atom(opts[:report] || "summary", @valid_report_types, :summary)
     output_file = opts[:output]
-    # workload_size = safe_workload_atom(opts[:workload] || "medium")
-    workload_size = String.to_atom(opts[:workload] || "medium")
+    workload_size = safe_config_atom(opts[:workload] || "medium", @valid_workload_sizes, :medium)
 
     print_header()
 
