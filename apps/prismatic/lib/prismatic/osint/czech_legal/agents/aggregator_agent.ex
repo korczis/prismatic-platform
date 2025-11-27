@@ -50,8 +50,12 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   use GenServer
   require Logger
 
+  alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+
   # 30 seconds
   @timeout 30_000
+  # Check for ready investigations every 5 seconds
+  @aggregation_check_interval 5_000
 
   # Client API
 
@@ -117,6 +121,32 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   @spec calculate_risk_score(map()) :: {:ok, map()} | {:error, term()}
   def calculate_risk_score(aggregated_data) do
     GenServer.call(__MODULE__, {:calculate_risk_score, aggregated_data}, @timeout)
+  end
+
+  @doc """
+  Aggregate results from the MCP Blackboard for an investigation.
+
+  This function reads all agent results from the blackboard and performs
+  aggregation automatically. Used for cross-agent coordination.
+
+  ## Parameters
+
+  - `investigation_id` - Investigation identifier
+
+  ## Returns
+
+  - `{:ok, aggregated_data}` - Aggregation successful
+  - `{:error, :not_ready}` - Not all agents have completed
+  - `{:error, reason}` - Other error
+
+  ## Examples
+
+      iex> AggregatorAgent.aggregate_from_blackboard("inv-123")
+      {:ok, %{investigation_id: "inv-123", risk_assessment: %{...}, ...}}
+  """
+  @spec aggregate_from_blackboard(String.t()) :: {:ok, map()} | {:error, term()}
+  def aggregate_from_blackboard(investigation_id) do
+    GenServer.call(__MODULE__, {:aggregate_from_blackboard, investigation_id}, @timeout)
   end
 
   @doc """
@@ -186,7 +216,10 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
       %{agent: __MODULE__}
     )
 
-    {:ok, %{aggregations_processed: 0, last_aggregation_at: nil}}
+    # Schedule periodic check for ready investigations
+    schedule_aggregation_check()
+
+    {:ok, %{aggregations_processed: 0, last_aggregation_at: nil, pending_investigations: %{}}}
   end
 
   @impl true
@@ -233,6 +266,46 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   end
 
   @impl true
+  def handle_call({:aggregate_from_blackboard, investigation_id}, _from, state) do
+    Logger.info("AggregatorAgent aggregating from blackboard for: #{investigation_id}")
+
+    result =
+      case BlackboardPublisher.investigation_complete?(investigation_id) do
+        true ->
+          case BlackboardPublisher.get_investigation_results(investigation_id) do
+            {:ok, results} ->
+              # Convert results map to source tuple list format
+              source_results = convert_blackboard_results_to_source_list(results)
+              {:ok, aggregated_data} = perform_aggregation(investigation_id, source_results)
+
+              # Publish aggregated result back to blackboard
+              BlackboardPublisher.complete_investigation(
+                investigation_id,
+                aggregated_data,
+                risk_score: aggregated_data.risk_assessment.overall_score,
+                summary: build_text_summary(aggregated_data)
+              )
+
+              {:ok, aggregated_data}
+
+            {:error, reason} ->
+              {:error, reason}
+          end
+
+        false ->
+          {:error, :not_ready}
+      end
+
+    new_state = %{
+      state
+      | aggregations_processed: state.aggregations_processed + 1,
+        last_aggregation_at: DateTime.utc_now()
+    }
+
+    {:reply, result, new_state}
+  end
+
+  @impl true
   def handle_call(:health_check, _from, state) do
     agent_health = if Process.alive?(self()), do: :healthy, else: :unhealthy
 
@@ -245,7 +318,75 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
     {:reply, {:ok, health_data}, state}
   end
 
+  @impl true
+  def handle_info(:check_ready_investigations, state) do
+    # Check for investigations ready for aggregation
+    {:ok, investigations} = BlackboardPublisher.list_active_investigations()
+
+    _state =
+      investigations
+      |> Enum.filter(&(&1.status == :ready_for_aggregation))
+      |> Enum.reduce(state, fn investigation, acc_state ->
+        Logger.info(
+          "AggregatorAgent: Auto-aggregating investigation #{investigation.investigation_id}"
+        )
+
+        case aggregate_from_blackboard(investigation.investigation_id) do
+          {:ok, _} ->
+            Logger.info("AggregatorAgent: Auto-aggregation complete for #{investigation.investigation_id}")
+            acc_state
+
+          {:error, reason} ->
+            Logger.warning(
+              "AggregatorAgent: Auto-aggregation failed for #{investigation.investigation_id}: #{inspect(reason)}"
+            )
+            acc_state
+        end
+      end)
+
+    # Reschedule the check
+    schedule_aggregation_check()
+    {:noreply, state}
+  end
+
   # Private Functions
+
+  defp schedule_aggregation_check do
+    Process.send_after(self(), :check_ready_investigations, @aggregation_check_interval)
+  end
+
+  defp convert_blackboard_results_to_source_list(results) when is_map(results) do
+    results
+    |> Enum.map(fn {agent_id, entry} ->
+      source = agent_id_to_source(agent_id)
+      data = entry.result
+      {source, data}
+    end)
+  end
+
+  defp agent_id_to_source("isir_agent"), do: :isir
+  defp agent_id_to_source("court_cases_agent"), do: :court_cases
+  defp agent_id_to_source("executors_agent"), do: :executors
+  defp agent_id_to_source("commercial_register_agent"), do: :commercial_register
+  defp agent_id_to_source(agent_id), do: String.to_atom(String.replace(agent_id, "_agent", ""))
+
+  defp build_text_summary(aggregated_data) do
+    risk = aggregated_data.risk_assessment
+    summary = aggregated_data.summary
+
+    """
+    Risk Level: #{risk.insolvency_risk} (Score: #{risk.overall_score}/100)
+    Active Enforcements: #{summary.active_enforcements}
+    Court Cases: #{summary.court_cases}
+    Insolvency Proceedings: #{summary.insolvency_proceedings}
+    Total Debt: #{format_debt(summary.total_debt)}
+    Flags: #{Enum.join(summary.flags, ", ")}
+    """
+  end
+
+  defp format_debt(debt) when is_number(debt), do: "#{debt} CZK"
+  defp format_debt(%{__struct__: Decimal} = debt), do: "#{Decimal.to_string(debt)} CZK"
+  defp format_debt(_), do: "Unknown"
 
   defp perform_aggregation(investigation_id, source_results) do
     # Normalize data from all sources

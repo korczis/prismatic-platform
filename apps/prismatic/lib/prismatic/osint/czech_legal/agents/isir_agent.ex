@@ -41,6 +41,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
   require Logger
 
   alias Prismatic.OSINT.CzechLegal.Clients.ISIR
+  alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
 
   # 45 seconds (longer for ISIR)
   @timeout 45_000
@@ -214,6 +215,16 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
             %{agent: __MODULE__, investigation_id: investigation_id}
           )
 
+          # Publish result to MCP Blackboard for cross-agent coordination
+          if investigation_id do
+            BlackboardPublisher.publish_agent_result(
+              investigation_id,
+              "isir_agent",
+              data,
+              confidence: calculate_confidence(data)
+            )
+          end
+
           {:ok,
            %{
              source: :isir,
@@ -348,5 +359,17 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
         _ -> acc
       end
     end)
+  end
+
+  # Calculate confidence score based on data quality
+  defp calculate_confidence(data) do
+    base_confidence = 0.7
+
+    # Increase confidence based on data completeness
+    proceedings_bonus = if length(data.proceedings) > 0, do: 0.15, else: 0.0
+    debt_bonus = if data.total_debt > 0, do: 0.1, else: 0.0
+    freshness_bonus = 0.05  # Data is always fresh from API
+
+    min(1.0, base_confidence + proceedings_bonus + debt_bonus + freshness_bonus)
   end
 end

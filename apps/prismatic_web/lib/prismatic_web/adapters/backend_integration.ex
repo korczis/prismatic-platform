@@ -384,15 +384,15 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
   # PLAT-116: Transform adapter from PrismaticStorage format to web format
   defp transform_adapter(adapter) when is_map(adapter) do
     %{
-      id: adapter[:id] || adapter["id"] || "unknown",
-      name: adapter[:name] || adapter["name"] || "Unnamed Adapter",
-      type: adapter[:type] || adapter["type"] || :unknown,
-      status: adapter[:status] || adapter["status"] || :inactive,
-      config: adapter[:config] || adapter["config"] || %{},
-      metrics: adapter[:metrics] || adapter["metrics"] || %{},
-      health: adapter[:health] || adapter["health"] || :unknown,
-      last_updated: adapter[:last_updated] || adapter["last_updated"] || DateTime.truncate(DateTime.utc_now(), :second),
-      created_at: adapter[:created_at] || adapter["created_at"] || DateTime.truncate(DateTime.utc_now(), :second)
+      id: Map.get(adapter, :id) || Map.get(adapter, "id") || "unknown",
+      name: Map.get(adapter, :name) || Map.get(adapter, "name") || "Unnamed Adapter",
+      type: Map.get(adapter, :type) || Map.get(adapter, "type") || :unknown,
+      status: Map.get(adapter, :status) || Map.get(adapter, "status") || :inactive,
+      config: Map.get(adapter, :config) || Map.get(adapter, "config") || %{},
+      metrics: Map.get(adapter, :metrics) || Map.get(adapter, "metrics") || %{},
+      health: Map.get(adapter, :health) || Map.get(adapter, "health") || :unknown,
+      last_updated: Map.get(adapter, :last_updated) || Map.get(adapter, "last_updated") || DateTime.truncate(DateTime.utc_now(), :second),
+      created_at: Map.get(adapter, :created_at) || Map.get(adapter, "created_at") || DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -669,7 +669,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
   # PLAT-124: Adapter type validation
   defp validate_adapter_type(config) do
     valid_types = [:ets, :ecto, :meilisearch, :kuzu, :redis, :s3]
-    adapter_type = config[:type]
+    adapter_type = Map.get(config, :type)
 
     if adapter_type in valid_types do
       :ok
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-124: Adapter name validation
   defp validate_adapter_name(config) do
-    name = config[:name]
+    name = Map.get(config, :name)
 
     cond do
       not is_binary(name) ->
@@ -702,24 +702,24 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-124: Adapter-specific configuration validation
   defp validate_adapter_specific_config(config) do
-    case config[:type] do
+    case Map.get(config, :type) do
       :ets ->
-        validate_ets_config(config[:config] || %{})
+        validate_ets_config(Map.get(config, :config) || %{})
 
       :ecto ->
-        validate_ecto_config(config[:config] || %{})
+        validate_ecto_config(Map.get(config, :config) || %{})
 
       :meilisearch ->
-        validate_meilisearch_config(config[:config] || %{})
+        validate_meilisearch_config(Map.get(config, :config) || %{})
 
       :kuzu ->
-        validate_kuzu_config(config[:config] || %{})
+        validate_kuzu_config(Map.get(config, :config) || %{})
 
       :redis ->
-        validate_redis_config(config[:config] || %{})
+        validate_redis_config(Map.get(config, :config) || %{})
 
       :s3 ->
-        validate_s3_config(config[:config] || %{})
+        validate_s3_config(Map.get(config, :config) || %{})
 
       _ ->
         :ok
@@ -728,11 +728,14 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-124: ETS-specific validation
   defp validate_ets_config(config) do
+    max_size = Map.get(config, :max_size)
+    ttl = Map.get(config, :ttl)
+
     cond do
-      config[:max_size] && config[:max_size] < 1000 ->
+      max_size && max_size < 1000 ->
         {:error, "ETS max_size must be at least 1000 entries"}
 
-      config[:ttl] && config[:ttl] < 60 ->
+      ttl && ttl < 60 ->
         {:error, "ETS TTL must be at least 60 seconds"}
 
       true ->

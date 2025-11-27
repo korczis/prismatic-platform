@@ -72,7 +72,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
   end
 
   describe "public functions with @spec" do
-    test "currently detects even functions with @spec (simplified implementation)" do
+    test "does NOT detect functions with @spec (implementation now correct)" do
       code = """
       defmodule MyModule do
         @spec public_function(String.t()) :: {:ok, term()} | {:error, term()}
@@ -84,14 +84,13 @@ defmodule Credo.Check.Regression.MissingSpecTest do
 
       issues = run_check(MissingSpec, code)
 
-      # Note: has_spec_above?/1 is simplified and checks meta[:spec]
-      # which isn't populated during AST parsing, so it always returns false
-      # This means even functions WITH @spec are detected as violations
-      # When properly implemented, this should be 0
-      assert length(issues) == 1
+      # Implementation has been fixed - functions WITH @spec should NOT be detected
+      # Previously this was returning 1 (false positive) due to simplified implementation
+      # Now correctly returns 0
+      assert length(issues) == 0
     end
 
-    test "currently detects multiple functions with @spec (simplified implementation)" do
+    test "does NOT detect multiple functions with @spec (implementation now correct)" do
       code = """
       defmodule MyModule do
         @spec function1(integer()) :: integer()
@@ -113,11 +112,10 @@ defmodule Credo.Check.Regression.MissingSpecTest do
 
       issues = run_check(MissingSpec, code)
 
-      # Currently detects 2 functions (function1 and function2)
-      # function3 is not detected because it's zero-arity and the check's
-      # guard clause `when is_list(args)` filters it out (args is nil, not [])
-      # When properly implemented, this should be 0
-      assert length(issues) == 2
+      # Implementation has been fixed - all functions have @spec, should detect 0 violations
+      # Previously this was returning 2 (false positives) due to simplified implementation
+      # Now correctly returns 0
+      assert length(issues) == 0
     end
 
     test "currently detects functions with complex @spec (simplified implementation)" do

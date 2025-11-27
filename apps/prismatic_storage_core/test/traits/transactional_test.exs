@@ -275,6 +275,8 @@ defmodule PrismaticStorageCore.Traits.TransactionalTest do
         TestTransactionAdapter.transaction(
           adapter,
           fn _tx ->
+            # Sleep longer than timeout to force timeout error
+            Process.sleep(100)
             "completed"
           end,
           timeout: 50

@@ -47,7 +47,8 @@ defmodule PrismaticStorageMeilisearch.MixProject do
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
       {:excoveralls, "~> 0.18", only: :test},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-      {:bypass, "~> 2.1", only: :test}
+      {:bypass, "~> 2.1", only: :test},
+      {:httpoison, "~> 2.0", only: :test}
     ]
   end
 end

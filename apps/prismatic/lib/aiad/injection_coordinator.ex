@@ -308,14 +308,11 @@ defmodule AIAD.InjectionCoordinator do
 
     reason = Keyword.get(opts, :backup_reason, "pre-aiad-injection")
 
-    case BackupManager.create_backup(target_path, reason) do
-      {:ok, backup_dir} ->
-        progress_fn.(:backup, 100, %{backup_dir: backup_dir})
-        {:ok, backup_dir}
-
-      {:error, reason} ->
-        {:error, {:backup, reason}}
-    end
+    # Note: BackupManager stub currently always returns {:ok, _}
+    # Error handling will be needed when full implementation is added
+    {:ok, backup_dir} = BackupManager.create_backup(target_path, reason)
+    progress_fn.(:backup, 100, %{backup_dir: backup_dir})
+    {:ok, backup_dir}
   end
 
   # Step 7: Deployment (20%)

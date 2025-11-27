@@ -40,6 +40,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
   require Logger
 
   alias Prismatic.OSINT.CzechLegal.Clients.Executors
+  alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
 
   # 30 seconds
   @timeout 30_000
@@ -213,6 +214,16 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
             %{agent: __MODULE__, investigation_id: investigation_id}
           )
 
+          # Publish result to MCP Blackboard for cross-agent coordination
+          if investigation_id do
+            BlackboardPublisher.publish_agent_result(
+              investigation_id,
+              "executors_agent",
+              data,
+              confidence: calculate_confidence(data)
+            )
+          end
+
           {:ok,
            %{
              source: :executors,
@@ -331,5 +342,17 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
         _ -> acc
       end
     end)
+  end
+
+  # Calculate confidence score based on data quality
+  defp calculate_confidence(data) do
+    base_confidence = 0.7
+
+    # Increase confidence based on data completeness
+    proceedings_bonus = if length(data.proceedings) > 0, do: 0.15, else: 0.0
+    active_bonus = if data.active_count > 0, do: 0.1, else: 0.0
+    debt_bonus = if data.total_debt > 0, do: 0.05, else: 0.0
+
+    min(1.0, base_confidence + proceedings_bonus + active_bonus + debt_bonus)
   end
 end

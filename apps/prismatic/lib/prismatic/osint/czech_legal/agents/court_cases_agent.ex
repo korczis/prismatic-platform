@@ -36,6 +36,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   require Logger
 
   alias Prismatic.OSINT.CzechLegal.Clients.CourtCases
+  alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
 
   # Very conservative for scraping (reserved for future use)
   # 45 seconds (longer for HTML parsing)
@@ -215,6 +216,16 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
             %{duration: duration, result_count: data.total_cases},
             %{agent: __MODULE__, investigation_id: investigation_id}
           )
+
+          # Publish result to MCP Blackboard for cross-agent coordination
+          if investigation_id do
+            BlackboardPublisher.publish_agent_result(
+              investigation_id,
+              "court_cases_agent",
+              data,
+              confidence: calculate_confidence(data)
+            )
+          end
 
           {:ok,
            %{
@@ -406,4 +417,17 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   end
 
   defp normalize_participant_role(role), do: to_string(role)
+
+  # Calculate confidence score based on data quality
+  defp calculate_confidence(data) do
+    base_confidence = 0.7
+
+    # Increase confidence based on data completeness
+    cases_bonus = if data.total_cases > 0, do: 0.15, else: 0.0
+    civil_bonus = if length(data.civil) > 0, do: 0.05, else: 0.0
+    criminal_bonus = if length(data.criminal) > 0, do: 0.05, else: 0.0
+    admin_bonus = if length(data.administrative) > 0, do: 0.05, else: 0.0
+
+    min(1.0, base_confidence + cases_bonus + civil_bonus + criminal_bonus + admin_bonus)
+  end
 end

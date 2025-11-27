@@ -426,18 +426,20 @@ defmodule PrismaticStorageCore.Traits.StreamableTest do
     test "stream_into with backpressure handling" do
       adapter = TestStreamAdapter.new(%{})
 
-      # Simulate slow producer
+      # Simulate slow producer - filter out nils
       slow_stream =
         1..1000
         |> Stream.map(fn i ->
           # Simulate slow data generation
           if rem(i, 100) == 0, do: {"key#{i}", "value#{i}"}
         end)
+        |> Stream.filter(&(&1 != nil))
 
       {time_us, {:ok, updated_adapter}} =
         :timer.tc(fn -> TestStreamAdapter.stream_into(adapter, slow_stream, []) end)
 
-      assert map_size(updated_adapter.data) == 1000
+      # Should have 10 items (1000 / 100)
+      assert map_size(updated_adapter.data) == 10
       # Should handle backpressure gracefully
       assert time_us < 1_000_000
     end

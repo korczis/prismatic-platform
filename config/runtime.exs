@@ -154,6 +154,18 @@ if is_prod do
   end
 
   # ============================================================================
+  # MEILISEARCH CONFIGURATION
+  # ============================================================================
+  # Meilisearch for full-text search with instant results and typo tolerance
+  config :prismatic_storage_meilisearch,
+    host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
+    api_key: System.get_env("MEILISEARCH_MASTER_KEY"),
+    index_name: System.get_env("MEILISEARCH_INDEX") || "prismatic_production",
+    timeout: String.to_integer(System.get_env("MEILISEARCH_TIMEOUT") || "10000"),
+    max_results: String.to_integer(System.get_env("MEILISEARCH_MAX_RESULTS") || "1000"),
+    primary_key: "id"
+
+  # ============================================================================
   # M3 OSINT INFRASTRUCTURE CONFIGURATION
   # ============================================================================
   # Import M3 production configuration if available

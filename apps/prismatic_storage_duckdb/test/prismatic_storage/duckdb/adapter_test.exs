@@ -113,7 +113,7 @@ defmodule PrismaticStorage.DuckDB.AdapterTest do
         ]},
         {PrismaticStorage.DuckDB.ConnectionPool, [], [
           query: fn _sql, _params ->
-            {:ok, %{rows: [["{\\"name\\": \\"test-agent\\", \\"domain\\": \\"test\\"}"]]}}
+            {:ok, %{rows: [[~s({"name": "test-agent", "domain": "test"})]]}}
           end
         ]}
       ] do
@@ -334,8 +334,8 @@ defmodule PrismaticStorage.DuckDB.AdapterTest do
         {PrismaticStorage.DuckDB.ConnectionPool, [], [
           query: fn _sql, _params ->
             {:ok, %{rows: [
-              ["agent", "storage-specialist", "{\\"name\\": \\"storage-specialist\\"}"],
-              ["command", "storage-migrate", "{\\"name\\": \\"storage-migrate\\"}"]
+              ["agent", "storage-specialist", ~s({"name": "storage-specialist"})],
+              ["command", "storage-migrate", ~s({"name": "storage-migrate"})]
             ]}}
           end
         ]}

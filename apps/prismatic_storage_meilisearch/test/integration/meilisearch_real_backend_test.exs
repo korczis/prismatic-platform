@@ -212,7 +212,7 @@ defmodule PrismaticStorageMeilisearch.Integration.RealBackendTest do
       wait_for_indexing()
 
       # Test concurrent search operations
-      tasks = for i <- 1..10 do
+      tasks = for _ <- 1..10 do
         Task.async(fn ->
           search_meilisearch(adapter, "concurrent test")
         end)
@@ -258,7 +258,7 @@ defmodule PrismaticStorageMeilisearch.Integration.RealBackendTest do
       assert length(sorted_results) >= 1
     end
 
-    test "validates error handling with real Meilisearch connection", %{adapter: adapter, connection_params: params} do
+    test "validates error handling with real Meilisearch connection", %{adapter: adapter} do
       # Store some data first
       :ok = PrismaticStorageMeilisearch.put(adapter, "test_key", %{content: "test"})
 

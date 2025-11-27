@@ -85,7 +85,7 @@ defmodule Prismatic.Prompts.PromptRun do
     %__MODULE__{}
     |> changeset(attrs)
     |> put_change(:status, "running")
-    |> put_change(:started_at, DateTime.utc_now())
+    |> put_change(:started_at, DateTime.utc_now() |> DateTime.truncate(:second))
   end
 
   @doc """
@@ -96,7 +96,7 @@ defmodule Prismatic.Prompts.PromptRun do
     prompt_run
     |> changeset(attrs)
     |> put_change(:status, "ok")
-    |> put_change(:finished_at, DateTime.utc_now())
+    |> put_change(:finished_at, DateTime.utc_now() |> DateTime.truncate(:second))
   end
 
   @doc """
@@ -107,16 +107,18 @@ defmodule Prismatic.Prompts.PromptRun do
     prompt_run
     |> changeset(attrs)
     |> put_change(:status, "error")
-    |> put_change(:finished_at, DateTime.utc_now())
+    |> put_change(:finished_at, DateTime.utc_now() |> DateTime.truncate(:second))
   end
 
   @doc """
   Calculate latency from started_at to finished_at.
   """
+  @spec calculate_latency(t()) :: integer()
   def calculate_latency(%__MODULE__{started_at: started_at, finished_at: finished_at})
       when not is_nil(started_at) and not is_nil(finished_at) do
     DateTime.diff(finished_at, started_at, :millisecond)
   end
 
+  @spec calculate_latency(term()) :: 0
   def calculate_latency(_), do: 0
 end

@@ -20,7 +20,7 @@ Prismatic Platform is an enterprise-grade AI-orchestrated development and intell
 
 ## 🚀 Quick Links by Role
 
-- **👩‍💻 [New Developer](#-quickstart-5-minutes)** - Get running in 5 minutes
+- **👩‍💻 [New Developer](LOCAL_DEMO_QUICKSTART.md)** - Demo (5 min) or Full Dev (15 min)
 - **💼 [Business Stakeholder](#-business-value--capabilities)** - ROI & use cases
 - **🏗️ [Technical Leadership](#%EF%B8%8F-architecture--technical-overview)** - Architecture & agent ecosystem
 - **⚙️ [Operations Team](#-deployment--operations)** - Production deployment & scaling
