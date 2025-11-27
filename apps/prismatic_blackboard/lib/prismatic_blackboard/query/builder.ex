@@ -150,6 +150,54 @@ defmodule PrismaticBlackboard.Query.Builder do
   end
 
   @doc """
+  Add a condition with a custom operator using where/4.
+
+  ## Parameters
+  - `builder` - Current builder instance
+  - `field` - Field name as atom
+  - `operator` - Comparison operator
+  - `value` - Comparison value
+
+  ## Examples
+
+      Builder.new()
+      |> Builder.where(:age, :gt, 18)
+      |> Builder.where(:score, :gte, 90)
+  """
+  @spec where(t(), atom(), operator(), term()) :: t()
+  def where(%Builder{} = builder, field, operator, value)
+      when is_atom(field) and
+             operator in [
+               :eq,
+               :ne,
+               :gt,
+               :gte,
+               :lt,
+               :lte,
+               :in,
+               :nin,
+               :regex,
+               :exists,
+               :size,
+               :contains
+             ] do
+    condition = {field, operator, value}
+    %{builder | conditions: [condition | builder.conditions]}
+  end
+
+  @doc """
+  Add an equality condition (alias for where/3).
+
+  ## Examples
+
+      Builder.new() |> Builder.eq(:name, "Alice")
+  """
+  @spec eq(t(), atom(), term()) :: t()
+  def eq(%Builder{} = builder, field, value) when is_atom(field) do
+    where(builder, field, value)
+  end
+
+  @doc """
   Add a condition with a specific operator.
 
   ## Parameters
@@ -192,6 +240,9 @@ defmodule PrismaticBlackboard.Query.Builder do
 
       Builder.condition(:priority, :gte, 5)
       # Returns: {:priority, :gte, 5}
+
+      Builder.condition(:urgent, true)
+      # Returns: {:urgent, :eq, true}
   """
   @spec condition(atom(), operator(), term()) :: condition()
   def condition(field, operator, value)
@@ -211,6 +262,153 @@ defmodule PrismaticBlackboard.Query.Builder do
                :contains
              ] do
     {field, operator, value}
+  end
+
+  @doc """
+  Shorthand for creating a standalone equality condition (for use in logical operators).
+
+  ## Examples
+
+      Builder.condition(:urgent, true)
+      # Returns: {:urgent, :eq, true}
+  """
+  @spec condition(atom(), term()) :: condition()
+  def condition(field, value) when is_atom(field) do
+    {field, :eq, value}
+  end
+
+  # Comparison operator convenience functions
+
+  @doc """
+  Add a not-equal condition.
+
+  ## Examples
+
+      Builder.new() |> Builder.ne(:status, "deleted")
+  """
+  @spec ne(t(), atom(), term()) :: t()
+  def ne(%Builder{} = builder, field, value) when is_atom(field) do
+    condition(builder, field, :ne, value)
+  end
+
+  @doc """
+  Add a greater-than condition.
+
+  ## Examples
+
+      Builder.new() |> Builder.gt(:score, 80)
+  """
+  @spec gt(t(), atom(), term()) :: t()
+  def gt(%Builder{} = builder, field, value) when is_atom(field) do
+    condition(builder, field, :gt, value)
+  end
+
+  @doc """
+  Add a greater-than-or-equal condition.
+
+  ## Examples
+
+      Builder.new() |> Builder.gte(:score, 90)
+  """
+  @spec gte(t(), atom(), term()) :: t()
+  def gte(%Builder{} = builder, field, value) when is_atom(field) do
+    condition(builder, field, :gte, value)
+  end
+
+  @doc """
+  Add a less-than condition.
+
+  ## Examples
+
+      Builder.new() |> Builder.lt(:price, 100)
+  """
+  @spec lt(t(), atom(), term()) :: t()
+  def lt(%Builder{} = builder, field, value) when is_atom(field) do
+    condition(builder, field, :lt, value)
+  end
+
+  @doc """
+  Add a less-than-or-equal condition.
+
+  ## Examples
+
+      Builder.new() |> Builder.lte(:price, 50)
+  """
+  @spec lte(t(), atom(), term()) :: t()
+  def lte(%Builder{} = builder, field, value) when is_atom(field) do
+    condition(builder, field, :lte, value)
+  end
+
+  @doc """
+  Add an in-list condition.
+
+  ## Examples
+
+      Builder.new() |> Builder.in(:category, ["tech", "science"])
+  """
+  @spec unquote(:in)(t(), atom(), list()) :: t()
+  def unquote(:in)(%Builder{} = builder, field, values) when is_atom(field) and is_list(values) do
+    condition(builder, field, :in, values)
+  end
+
+  @doc """
+  Add a not-in-list condition.
+
+  ## Examples
+
+      Builder.new() |> Builder.nin(:status, ["deleted", "archived"])
+  """
+  @spec nin(t(), atom(), list()) :: t()
+  def nin(%Builder{} = builder, field, values) when is_atom(field) and is_list(values) do
+    condition(builder, field, :nin, values)
+  end
+
+  @doc """
+  Add a regex pattern match condition.
+
+  ## Examples
+
+      Builder.new() |> Builder.regex(:email, "@example\\.com$")
+  """
+  @spec regex(t(), atom(), String.t()) :: t()
+  def regex(%Builder{} = builder, field, pattern) when is_atom(field) and is_binary(pattern) do
+    condition(builder, field, :regex, pattern)
+  end
+
+  @doc """
+  Add an exists condition (checks if field is present).
+
+  ## Examples
+
+      Builder.new() |> Builder.exists(:metadata)
+  """
+  @spec exists(t(), atom()) :: t()
+  def exists(%Builder{} = builder, field) when is_atom(field) do
+    condition(builder, field, :exists, true)
+  end
+
+  @doc """
+  Add a size condition (checks collection size).
+
+  ## Examples
+
+      Builder.new() |> Builder.size(:tags, 3)
+  """
+  @spec size(t(), atom(), non_neg_integer()) :: t()
+  def size(%Builder{} = builder, field, size) when is_atom(field) and is_integer(size) do
+    condition(builder, field, :size, size)
+  end
+
+  @doc """
+  Add a contains condition (checks if collection contains value).
+
+  ## Examples
+
+      Builder.new() |> Builder.contains(:tags, "urgent")
+  """
+  @spec contains(t(), atom(), term()) :: t()
+  def contains(%Builder{} = builder, field, value) when is_atom(field) do
+    condition(builder, field, :contains, value)
   end
 
   # Logical Operators
@@ -354,6 +552,18 @@ defmodule PrismaticBlackboard.Query.Builder do
     %{builder | memory_tiers: validated_tiers}
   end
 
+  @doc """
+  Alias for memory_tier/2 (plural form).
+
+  ## Examples
+
+      Builder.new() |> Builder.memory_tiers([:hot, :warm])
+  """
+  @spec memory_tiers(t(), [memory_tier()]) :: t()
+  def memory_tiers(%Builder{} = builder, tiers) when is_list(tiers) do
+    memory_tier(builder, tiers)
+  end
+
   # Temporal Filtering
 
   @doc """
@@ -428,6 +638,76 @@ defmodule PrismaticBlackboard.Query.Builder do
       when type in [:count, :sum, :avg, :min, :max] do
     aggregation = {type, field, alias_name}
     %{builder | aggregations: [aggregation | builder.aggregations]}
+  end
+
+  @doc """
+  Add count aggregation (convenience wrapper for aggregate/4).
+
+  ## Examples
+
+      Builder.new() |> Builder.count()
+      Builder.new() |> Builder.count(:total)
+  """
+  @spec count(t()) :: t()
+  def count(%Builder{} = builder) do
+    aggregate(builder, :count, nil, :count)
+  end
+
+  @spec count(t(), atom()) :: t()
+  def count(%Builder{} = builder, alias_name) when is_atom(alias_name) do
+    aggregate(builder, :count, nil, alias_name)
+  end
+
+  @doc """
+  Add sum aggregation (convenience wrapper for aggregate/4).
+
+  ## Examples
+
+      Builder.new() |> Builder.sum(:amount)
+  """
+  @spec sum(t(), atom()) :: t()
+  def sum(%Builder{} = builder, field) when is_atom(field) do
+    default_alias = String.to_atom("sum_#{field}")
+    aggregate(builder, :sum, field, default_alias)
+  end
+
+  @doc """
+  Add avg aggregation (convenience wrapper for aggregate/4).
+
+  ## Examples
+
+      Builder.new() |> Builder.avg(:score)
+  """
+  @spec avg(t(), atom()) :: t()
+  def avg(%Builder{} = builder, field) when is_atom(field) do
+    default_alias = String.to_atom("avg_#{field}")
+    aggregate(builder, :avg, field, default_alias)
+  end
+
+  @doc """
+  Add min aggregation (convenience wrapper for aggregate/4).
+
+  ## Examples
+
+      Builder.new() |> Builder.min(:price)
+  """
+  @spec min(t(), atom()) :: t()
+  def min(%Builder{} = builder, field) when is_atom(field) do
+    default_alias = String.to_atom("min_#{field}")
+    aggregate(builder, :min, field, default_alias)
+  end
+
+  @doc """
+  Add max aggregation (convenience wrapper for aggregate/4).
+
+  ## Examples
+
+      Builder.new() |> Builder.max(:temperature)
+  """
+  @spec max(t(), atom()) :: t()
+  def max(%Builder{} = builder, field) when is_atom(field) do
+    default_alias = String.to_atom("max_#{field}")
+    aggregate(builder, :max, field, default_alias)
   end
 
   @doc """
@@ -631,6 +911,29 @@ defmodule PrismaticBlackboard.Query.Builder do
       }
 
       {:ok, compiled}
+    end
+  end
+
+  @doc """
+  Compile the query builder, raising on failure.
+
+  Bang version of compile/1 that returns the compiled query directly
+  or raises an ArgumentError on validation/compilation failure.
+
+  ## Examples
+
+      query = Builder.new()
+      |> Builder.where(:type, "investigation")
+      |> Builder.compile!()
+  """
+  @spec compile!(t()) :: map() | no_return()
+  def compile!(%Builder{} = builder) do
+    case compile(builder) do
+      {:ok, compiled} -> compiled
+      {:error, reasons} when is_list(reasons) ->
+        raise ArgumentError, "Query compilation failed: #{Enum.join(reasons, ", ")}"
+      {:error, reason} ->
+        raise ArgumentError, "Query compilation failed: #{inspect(reason)}"
     end
   end
 

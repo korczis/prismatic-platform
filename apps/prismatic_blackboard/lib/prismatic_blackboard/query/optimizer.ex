@@ -67,6 +67,7 @@ defmodule PrismaticBlackboard.Query.Optimizer do
           conditions: [tuple()],
           logical_operators: [tuple()],
           indexes: [atom()],
+          suggested_indexes: [atom()],
           scan_strategy: :sequential | :parallel | :adaptive,
           aggregations: [tuple()],
           ordering: [tuple()],
@@ -74,7 +75,8 @@ defmodule PrismaticBlackboard.Query.Optimizer do
           skip: non_neg_integer() | nil,
           estimated_cost: float(),
           estimated_rows: non_neg_integer(),
-          optimization_notes: [String.t()]
+          optimization_notes: [String.t()],
+          performance_hints: [String.t()]
         }
 
   @doc """
@@ -139,12 +141,15 @@ defmodule PrismaticBlackboard.Query.Optimizer do
     tier_scan_order = determine_scan_order(query, memory_tiers)
     scan_strategy = determine_scan_strategy(query, memory_tiers)
 
+    selected_indexes = select_indexes(query)
+
     plan = %{
       memory_tiers: memory_tiers,
       tier_scan_order: tier_scan_order,
       conditions: query[:conditions] || [],
       logical_operators: query[:logical_operators] || [],
-      indexes: select_indexes(query),
+      indexes: selected_indexes,
+      suggested_indexes: selected_indexes,
       scan_strategy: scan_strategy,
       aggregations: query[:aggregations] || [],
       ordering: query[:ordering] || [],
@@ -152,7 +157,8 @@ defmodule PrismaticBlackboard.Query.Optimizer do
       skip: query[:skip],
       estimated_cost: estimate_query_cost(query, tier_scan_order),
       estimated_rows: estimate_result_size(query),
-      optimization_notes: generate_optimization_notes(query, tier_scan_order)
+      optimization_notes: generate_optimization_notes(query, tier_scan_order),
+      performance_hints: generate_performance_hints(query, memory_tiers)
     }
 
     {:ok, plan}
@@ -190,15 +196,20 @@ defmodule PrismaticBlackboard.Query.Optimizer do
 
   defp optimize_memory_tiers(query, opts) do
     tiers = query[:memory_tiers] || [:hot, :warm, :cold]
+    enable_tier_pruning = Keyword.get(opts, :enable_tier_pruning, true)
 
-    # Prune tiers based on temporal filters
+    # Prune tiers based on temporal filters (only if enabled)
     pruned_tiers =
-      case query[:temporal_filters] do
-        %{since: since} ->
-          prune_tiers_by_time(tiers, since)
+      if enable_tier_pruning do
+        case query[:temporal_filters] do
+          %{since: since} ->
+            prune_tiers_by_time(tiers, since)
 
-        _ ->
-          tiers
+          _ ->
+            tiers
+        end
+      else
+        tiers
       end
 
     # Respect max_memory_tiers option
@@ -508,6 +519,48 @@ defmodule PrismaticBlackboard.Query.Optimizer do
       end
 
     Enum.reverse(notes)
+  end
+
+  # Performance Hints Generation
+
+  defp generate_performance_hints(query, memory_tiers) do
+    hints = []
+
+    # Suggest LIMIT if not present
+    hints =
+      if query[:limit] == nil do
+        ["Consider adding a LIMIT clause to improve performance and prevent large result sets" | hints]
+      else
+        hints
+      end
+
+    # Suggest temporal filters for multi-tier queries
+    hints =
+      if length(memory_tiers) > 2 and (query[:temporal_filters] || %{}) == %{} do
+        ["Consider adding temporal filters to reduce the search scope across multiple tiers" | hints]
+      else
+        hints
+      end
+
+    # Suggest more selective conditions for exists operators
+    hints =
+      (query[:conditions] || [])
+      |> Enum.any?(fn {_field, op, _val} -> op == :exists end)
+      |> if do
+        ["The :exists operator has low selectivity - consider adding more specific filter conditions" | hints]
+      else
+        hints
+      end
+
+    # Suggest index-friendly fields
+    hints =
+      if length(query[:conditions] || []) > 3 do
+        ["Multiple conditions detected - ensure indexed fields are queried for best performance" | hints]
+      else
+        hints
+      end
+
+    Enum.reverse(hints)
   end
 
   # Optimization Summary
