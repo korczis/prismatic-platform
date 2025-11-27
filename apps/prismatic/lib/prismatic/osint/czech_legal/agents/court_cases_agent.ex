@@ -75,10 +75,11 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   - `{:ok, result}` - Search successful with data
   - `{:error, reason}` - Search failed
 
-  ## Examples
+  ## Example
 
-      iex> CourtCasesAgent.search("12345678", "ACME Corporation")
-      {:ok, %{source: :court_cases, data: %{civil: [...], ...}}}
+      alias Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent
+      CourtCasesAgent.search("12345678", "ACME Corporation")
+      # => {:ok, %{source: :court_cases, data: %{civil: [...], criminal: [...], ...}}}
   """
   @spec search(String.t(), String.t() | nil) :: {:ok, map()} | {:error, term()}
   def search(entity_id, entity_name \\ nil) when is_binary(entity_id) do
@@ -105,14 +106,15 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   - `{:ok, result}` - Search successful
   - `{:error, reason}` - Search failed
 
-  ## Examples
+  ## Example
 
-      iex> CourtCasesAgent.execute_task(%{
-      ...>   investigation_id: "inv-123",
-      ...>   entity_id: "ACME Corporation",
-      ...>   entity_type: :company
-      ...> })
-      {:ok, %{source: :court_cases, data: %{civil: [...], ...}}}
+      alias Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent
+      CourtCasesAgent.execute_task(%{
+        investigation_id: "inv-123",
+        entity_id: "ACME Corporation",
+        entity_type: :company
+      })
+      # => {:ok, %{source: :court_cases, data: %{civil: [...], ...}}}
   """
   @spec execute_task(map()) :: {:ok, map()} | {:error, term()}
   def execute_task(task_params) do
@@ -124,10 +126,11 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
 
   Returns `:healthy` if the agent and underlying client are operational.
 
-  ## Examples
+  ## Example
 
-      iex> CourtCasesAgent.health_check()
-      {:ok, %{status: :healthy, client_status: :healthy}}
+      alias Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent
+      CourtCasesAgent.health_check()
+      # => {:ok, %{status: :healthy, client_status: :healthy}}
   """
   @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do
@@ -139,8 +142,9 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
 
   ## Examples
 
-      iex> CourtCasesAgent.register_with_system()
-      {:ok, agent_id}
+      iex> {:ok, agent_id} = Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent.register_with_system()
+      iex> is_binary(agent_id)
+      true
   """
   @spec register_with_system() :: {:ok, String.t()} | {:error, term()}
   def register_with_system do

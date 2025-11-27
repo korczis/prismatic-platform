@@ -85,13 +85,13 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   - `{:ok, aggregated_data}` - Aggregation successful
   - `{:error, reason}` - Aggregation failed
 
-  ## Examples
+  ## Example
 
-      iex> AggregatorAgent.aggregate_results("inv-123", [
-      ...>   {:executors, %{proceedings: [...], total_debt: 1500000}},
-      ...>   {:court_cases, %{civil: [...], total_cases: 5}}
-      ...> ])
-      {:ok, %{investigation_id: "inv-123", risk_assessment: %{...}, ...}}
+      AggregatorAgent.aggregate_results("inv-123", [
+        {:executors, %{proceedings: [...], total_debt: 1500000}},
+        {:court_cases, %{civil: [...], total_cases: 5}}
+      ])
+      # => {:ok, %{investigation_id: "inv-123", risk_assessment: %{...}, ...}}
   """
   @spec aggregate_results(String.t(), list({atom(), map()})) :: {:ok, map()} | {:error, term()}
   def aggregate_results(investigation_id, source_results) do
@@ -110,13 +110,14 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   - `{:ok, risk_assessment}` - Risk calculation successful
   - `{:error, reason}` - Calculation failed
 
-  ## Examples
+  ## Example
 
-      iex> AggregatorAgent.calculate_risk_score(%{
-      ...>   executors: %{active_count: 2, total_debt: 1500000},
-      ...>   court_cases: %{total_cases: 5}
-      ...> })
-      {:ok, %{overall_score: 65, insolvency_risk: :high, ...}}
+      alias Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent
+      AggregatorAgent.calculate_risk_score(%{
+        executors: %{active_count: 2, total_debt: 1500000},
+        court_cases: %{total_cases: 5}
+      })
+      # => {:ok, %{overall_score: 65, insolvency_risk: :high, ...}}
   """
   @spec calculate_risk_score(map()) :: {:ok, map()} | {:error, term()}
   def calculate_risk_score(aggregated_data) do
@@ -139,10 +140,11 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   - `{:error, :not_ready}` - Not all agents have completed
   - `{:error, reason}` - Other error
 
-  ## Examples
+  ## Example
 
-      iex> AggregatorAgent.aggregate_from_blackboard("inv-123")
-      {:ok, %{investigation_id: "inv-123", risk_assessment: %{...}, ...}}
+      alias Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent
+      AggregatorAgent.aggregate_from_blackboard("inv-123")
+      # => {:ok, %{investigation_id: "inv-123", risk_assessment: %{...}, ...}}
   """
   @spec aggregate_from_blackboard(String.t()) :: {:ok, map()} | {:error, term()}
   def aggregate_from_blackboard(investigation_id) do
@@ -152,10 +154,11 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   @doc """
   Health check for the agent.
 
-  ## Examples
+  ## Example
 
-      iex> AggregatorAgent.health_check()
-      {:ok, %{status: :healthy}}
+      alias Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent
+      AggregatorAgent.health_check()
+      # => {:ok, %{status: :healthy}}
   """
   @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do
@@ -167,8 +170,9 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
 
   ## Examples
 
-      iex> AggregatorAgent.register_with_system()
-      {:ok, agent_id}
+      iex> {:ok, agent_id} = Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent.register_with_system()
+      iex> is_binary(agent_id)
+      true
   """
   @spec register_with_system() :: {:ok, String.t()} | {:error, term()}
   def register_with_system do

@@ -138,8 +138,9 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
 
   ## Examples
 
-      iex> ExecutorsAgent.register_with_system()
-      {:ok, agent_id}
+      iex> {:ok, agent_id} = Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent.register_with_system()
+      iex> is_binary(agent_id)
+      true
   """
   @spec register_with_system() :: {:ok, String.t()} | {:error, term()}
   def register_with_system do

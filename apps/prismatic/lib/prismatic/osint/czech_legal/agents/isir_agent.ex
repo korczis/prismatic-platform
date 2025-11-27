@@ -78,10 +78,11 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
   - `{:ok, result}` - Search successful with data
   - `{:error, reason}` - Search failed
 
-  ## Examples
+  ## Example
 
-      iex> ISIRAgent.search("12345678")
-      {:ok, %{source: :isir, data: %{proceedings: [...], ...}}}
+      alias Prismatic.OSINT.CzechLegal.Agents.ISIRAgent
+      ISIRAgent.search("12345678")
+      # => {:ok, %{source: :isir, data: %{proceedings: [...], ...}}}
   """
   @spec search(String.t()) :: {:ok, map()} | {:error, term()}
   def search(entity_id) when is_binary(entity_id) do
@@ -105,14 +106,15 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
   - `{:ok, result}` - Search successful
   - `{:error, reason}` - Search failed
 
-  ## Examples
+  ## Example
 
-      iex> ISIRAgent.execute_task(%{
-      ...>   investigation_id: "inv-123",
-      ...>   entity_id: "12345678",
-      ...>   entity_type: :company
-      ...> })
-      {:ok, %{source: :isir, data: %{proceedings: [...], ...}}}
+      alias Prismatic.OSINT.CzechLegal.Agents.ISIRAgent
+      ISIRAgent.execute_task(%{
+        investigation_id: "inv-123",
+        entity_id: "12345678",
+        entity_type: :company
+      })
+      # => {:ok, %{source: :isir, data: %{proceedings: [...], ...}}}
   """
   @spec execute_task(map()) :: {:ok, map()} | {:error, term()}
   def execute_task(task_params) do
@@ -124,10 +126,11 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
 
   Returns `:healthy` if the agent and underlying client are operational.
 
-  ## Examples
+  ## Example
 
-      iex> ISIRAgent.health_check()
-      {:ok, %{status: :healthy, client_status: :healthy}}
+      alias Prismatic.OSINT.CzechLegal.Agents.ISIRAgent
+      ISIRAgent.health_check()
+      # => {:ok, %{status: :healthy, client_status: :healthy}}
   """
   @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do
@@ -139,8 +142,9 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
 
   ## Examples
 
-      iex> ISIRAgent.register_with_system()
-      {:ok, agent_id}
+      iex> {:ok, agent_id} = Prismatic.OSINT.CzechLegal.Agents.ISIRAgent.register_with_system()
+      iex> is_binary(agent_id)
+      true
   """
   @spec register_with_system() :: {:ok, String.t()} | {:error, term()}
   def register_with_system do

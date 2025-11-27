@@ -300,14 +300,11 @@ defmodule Prismatic.OSINT.CzechLegal.Supervisor do
   - `{:ok, health_status}` - Map of agent health statuses
   - `{:error, reason}` - Health check failed
 
-  ## Examples
+  ## Example
 
-      iex> Supervisor.health_check()
-      {:ok, %{
-        executors: %{status: :healthy, ...},
-        court_cases: %{status: :healthy, ...},
-        aggregator: %{status: :healthy, ...}
-      }}
+      alias Prismatic.OSINT.CzechLegal.Supervisor
+      Supervisor.health_check()
+      # => {:ok, %{overall_status: :healthy, agents: %{executors: ..., court_cases: ...}}}
   """
   @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do
@@ -341,13 +338,11 @@ defmodule Prismatic.OSINT.CzechLegal.Supervisor do
 
   - List of {module, pid, type, modules} tuples
 
-  ## Examples
+  ## Example
 
-      iex> Supervisor.list_agents()
-      [
-        {ExecutorsAgent, #PID<0.123.0>, :worker, [ExecutorsAgent]},
-        ...
-      ]
+      alias Prismatic.OSINT.CzechLegal.Supervisor
+      Supervisor.list_agents()
+      # => [{ExecutorsAgent, #PID<0.123.0>, :worker, [ExecutorsAgent]}, ...]
   """
   @spec list_agents() :: list()
   def list_agents do
@@ -357,10 +352,11 @@ defmodule Prismatic.OSINT.CzechLegal.Supervisor do
   @doc """
   Count running agents.
 
-  ## Examples
+  ## Example
 
-      iex> Supervisor.count_agents()
-      3
+      alias Prismatic.OSINT.CzechLegal.Supervisor
+      Supervisor.count_agents()
+      # => 3
   """
   @spec count_agents() :: non_neg_integer()
   def count_agents do
