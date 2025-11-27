@@ -122,6 +122,7 @@ defmodule Prismatic.PVM.CompilerTest do
 
       # Labels should map task IDs to instruction indices
       assert map_size(program.labels) >= 1
+
       Enum.each(program.labels, fn {_label, index} ->
         assert is_integer(index)
         assert index >= 0
@@ -210,73 +211,111 @@ defmodule Prismatic.PVM.CompilerTest do
   # ============================================================================
 
   defp create_test_ir_case(identifier \\ "test@example.com") do
-    IRCase.from_input(%{
-      identifier: identifier,
-      identifier_type: :email
-    }, "session-" <> Ecto.UUID.generate())
+    IRCase.from_input(
+      %{
+        identifier: identifier,
+        identifier_type: :email
+      },
+      "session-" <> Ecto.UUID.generate()
+    )
   end
 
   defp create_ir_case_with_multiple_tasks do
-    {:ok, ir_case} = IRCase.from_input(%{
-      identifier: "multi@example.com",
-      identifier_type: :email
-    }, "session-multi")
+    {:ok, ir_case} =
+      IRCase.from_input(
+        %{
+          identifier: "multi@example.com",
+          identifier_type: :email
+        },
+        "session-multi"
+      )
 
     # Add multiple tasks
-    ir_case_with_tasks = %{ir_case |
-      tasks: [
-        %{id: "task-1", type: :osint, operation: :email_breach, dependencies: []},
-        %{id: "task-2", type: :osint, operation: :social_lookup, dependencies: []},
-        %{id: "task-3", type: :analysis, operation: :risk_assessment, dependencies: ["task-1", "task-2"]}
-      ]
+    ir_case_with_tasks = %{
+      ir_case
+      | tasks: [
+          %{id: "task-1", type: :osint, operation: :email_breach, dependencies: []},
+          %{id: "task-2", type: :osint, operation: :social_lookup, dependencies: []},
+          %{
+            id: "task-3",
+            type: :analysis,
+            operation: :risk_assessment,
+            dependencies: ["task-1", "task-2"]
+          }
+        ]
     }
 
     {:ok, ir_case_with_tasks}
   end
 
   defp create_osint_ir_case do
-    {:ok, ir_case} = IRCase.from_input(%{
-      identifier: "osint@example.com",
-      identifier_type: :email
-    }, "session-osint")
+    {:ok, ir_case} =
+      IRCase.from_input(
+        %{
+          identifier: "osint@example.com",
+          identifier_type: :email
+        },
+        "session-osint"
+      )
 
-    ir_case_with_task = %{ir_case |
-      tasks: [
-        %{id: "osint-task", type: :osint, operation: :email_breach, dependencies: []}
-      ]
+    ir_case_with_task = %{
+      ir_case
+      | tasks: [
+          %{id: "osint-task", type: :osint, operation: :email_breach, dependencies: []}
+        ]
     }
 
     {:ok, ir_case_with_task}
   end
 
   defp create_analysis_ir_case do
-    {:ok, ir_case} = IRCase.from_input(%{
-      identifier: "analysis@example.com",
-      identifier_type: :email
-    }, "session-analysis")
+    {:ok, ir_case} =
+      IRCase.from_input(
+        %{
+          identifier: "analysis@example.com",
+          identifier_type: :email
+        },
+        "session-analysis"
+      )
 
-    ir_case_with_tasks = %{ir_case |
-      tasks: [
-        %{id: "fetch-task", type: :osint, operation: :fetch_data, dependencies: []},
-        %{id: "analysis-task", type: :analysis, operation: :analyze, dependencies: ["fetch-task"]}
-      ]
+    ir_case_with_tasks = %{
+      ir_case
+      | tasks: [
+          %{id: "fetch-task", type: :osint, operation: :fetch_data, dependencies: []},
+          %{
+            id: "analysis-task",
+            type: :analysis,
+            operation: :analyze,
+            dependencies: ["fetch-task"]
+          }
+        ]
     }
 
     {:ok, ir_case_with_tasks}
   end
 
   defp create_ir_case_with_dependencies do
-    {:ok, ir_case} = IRCase.from_input(%{
-      identifier: "deps@example.com",
-      identifier_type: :email
-    }, "session-deps")
+    {:ok, ir_case} =
+      IRCase.from_input(
+        %{
+          identifier: "deps@example.com",
+          identifier_type: :email
+        },
+        "session-deps"
+      )
 
-    ir_case_with_deps = %{ir_case |
-      tasks: [
-        %{id: "osint-1", type: :osint, operation: :fetch, dependencies: []},
-        %{id: "osint-2", type: :osint, operation: :validate, dependencies: ["osint-1"]},
-        %{id: "analysis-1", type: :analysis, operation: :analyze, dependencies: ["osint-1", "osint-2"]}
-      ]
+    ir_case_with_deps = %{
+      ir_case
+      | tasks: [
+          %{id: "osint-1", type: :osint, operation: :fetch, dependencies: []},
+          %{id: "osint-2", type: :osint, operation: :validate, dependencies: ["osint-1"]},
+          %{
+            id: "analysis-1",
+            type: :analysis,
+            operation: :analyze,
+            dependencies: ["osint-1", "osint-2"]
+          }
+        ]
     }
 
     {:ok, ir_case_with_deps}

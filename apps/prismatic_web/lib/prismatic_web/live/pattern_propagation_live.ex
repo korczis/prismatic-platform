@@ -25,13 +25,14 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
-  alias Prismatic.Mycelium.{PatternStreamingPropagator, PatternLearningEngine}
+  alias Prismatic.Mycelium.PatternLearningEngine
+  alias Prismatic.Mycelium.PatternStreamingPropagator
   alias Prismatic.Orchestrator.EventStreamingAdapter
 
+  require Logger
+
   # Update intervals
-  @metrics_update_interval :timer.seconds(5)
+  @metrics_update_interval to_timeout(second: 5)
 
   defmodule DashboardState do
     @moduledoc "LiveView state for pattern propagation dashboard"
@@ -52,19 +53,19 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     ]
 
     @type t :: %__MODULE__{
-      connected: boolean(),
-      propagation_stats: map() | nil,
-      learning_metrics: map() | nil,
-      real_time_events: [map()],
-      domain_distribution: map(),
-      throughput_history: [map()],
-      success_rates: map(),
-      top_patterns: [map()],
-      system_health: map(),
-      last_update: DateTime.t() | nil,
-      filters: map(),
-      selected_domain: atom() | nil
-    }
+            connected: boolean(),
+            propagation_stats: map() | nil,
+            learning_metrics: map() | nil,
+            real_time_events: [map()],
+            domain_distribution: map(),
+            throughput_history: [map()],
+            success_rates: map(),
+            top_patterns: [map()],
+            system_health: map(),
+            last_update: DateTime.t() | nil,
+            filters: map(),
+            selected_domain: atom() | nil
+          }
   end
 
   @impl Phoenix.LiveView
@@ -100,15 +101,15 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     time_range = parse_time_range_param(params["time_range"])
 
     updated_filters = %{
-      socket.assigns.dashboard_state.filters |
-      domain: selected_domain || :all,
-      time_range: time_range || :last_hour
+      socket.assigns.dashboard_state.filters
+      | domain: selected_domain || :all,
+        time_range: time_range || :last_hour
     }
 
     updated_state = %{
-      socket.assigns.dashboard_state |
-      filters: updated_filters,
-      selected_domain: selected_domain
+      socket.assigns.dashboard_state
+      | filters: updated_filters,
+        selected_domain: selected_domain
     }
 
     {:noreply, assign(socket, dashboard_state: updated_state)}
@@ -131,15 +132,15 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
                   "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                   if(@dashboard_state.connected, do: "bg-green-100 text-green-800", else: "bg-red-100 text-red-800")
                 ]}>
-                  <%= if @dashboard_state.connected, do: "🟢 Live", else: "🔴 Offline" %>
+                  {if @dashboard_state.connected, do: "🟢 Live", else: "🔴 Offline"}
                 </span>
                 <span class="text-sm text-gray-500 dark:text-gray-400">
-                  Updated: <%= format_datetime(@dashboard_state.last_update) %>
+                  Updated: {format_datetime(@dashboard_state.last_update)}
                 </span>
               </div>
             </div>
-
-            <!-- Controls -->
+            
+    <!-- Controls -->
             <div class="flex items-center space-x-4">
               <select
                 phx-change="filter_domain"
@@ -174,8 +175,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Dashboard -->
+      
+    <!-- Main Dashboard -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Metrics Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -208,8 +209,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
             icon="⏱️"
           />
         </div>
-
-        <!-- Charts Grid -->
+        
+    <!-- Charts Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Throughput Chart -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -217,22 +218,32 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
               Pattern Propagation Throughput
             </h3>
             <div class="h-64">
-              <canvas id="throughput-chart" phx-hook="ThroughputChart" data-throughput={Jason.encode!(@dashboard_state.throughput_history)}></canvas>
+              <canvas
+                id="throughput-chart"
+                phx-hook="ThroughputChart"
+                data-throughput={Jason.encode!(@dashboard_state.throughput_history)}
+              >
+              </canvas>
             </div>
           </div>
-
-          <!-- Domain Distribution -->
+          
+    <!-- Domain Distribution -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
               Domain Distribution
             </h3>
             <div class="h-64">
-              <canvas id="domain-chart" phx-hook="DomainChart" data-distribution={Jason.encode!(@dashboard_state.domain_distribution)}></canvas>
+              <canvas
+                id="domain-chart"
+                phx-hook="DomainChart"
+                data-distribution={Jason.encode!(@dashboard_state.domain_distribution)}
+              >
+              </canvas>
             </div>
           </div>
         </div>
-
-        <!-- Success Rates & Top Patterns -->
+        
+    <!-- Success Rates & Top Patterns -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Success Rates by Domain -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -240,11 +251,16 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
               Success Rates by Domain
             </h3>
             <div class="h-64">
-              <canvas id="success-chart" phx-hook="SuccessChart" data-success-rates={Jason.encode!(@dashboard_state.success_rates)}></canvas>
+              <canvas
+                id="success-chart"
+                phx-hook="SuccessChart"
+                data-success-rates={Jason.encode!(@dashboard_state.success_rates)}
+              >
+              </canvas>
             </div>
           </div>
-
-          <!-- Top Performing Patterns -->
+          
+    <!-- Top Performing Patterns -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
               Top Performing Patterns
@@ -255,21 +271,21 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
                   <div class="flex items-center space-x-3">
                     <div class="flex-shrink-0">
                       <span class="text-sm font-mono bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">
-                        <%= String.slice(pattern[:pattern_fingerprint] || "", 0, 8) %>...
+                        {String.slice(pattern[:pattern_fingerprint] || "", 0, 8)}...
                       </span>
                     </div>
                     <div>
                       <p class="text-sm font-medium text-gray-900 dark:text-white">
-                        <%= String.capitalize(to_string(pattern[:domain] || :unknown)) %>
+                        {String.capitalize(to_string(pattern[:domain] || :unknown))}
                       </p>
                       <p class="text-xs text-gray-500 dark:text-gray-400">
-                        <%= pattern[:outcome_count] || 0 %> outcomes
+                        {pattern[:outcome_count] || 0} outcomes
                       </p>
                     </div>
                   </div>
                   <div class="text-right">
                     <p class="text-sm font-medium text-gray-900 dark:text-white">
-                      <%= Float.round(pattern[:weight] || 0.0, 3) %>
+                      {Float.round(pattern[:weight] || 0.0, 3)}
                     </p>
                     <div class="w-16 bg-gray-200 rounded-full h-2 dark:bg-gray-600">
                       <div class="bg-blue-600 h-2 rounded-full" style={"width: #{(pattern[:weight] || 0.0) * 100}%"}></div>
@@ -280,8 +296,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
             </div>
           </div>
         </div>
-
-        <!-- Real-time Events -->
+        
+    <!-- Real-time Events -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
           <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
             <h3 class="text-lg font-medium text-gray-900 dark:text-white">
@@ -302,19 +318,19 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
                         "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
                         event_type_color(event[:type])
                       ]}>
-                        <%= event[:type] %>
+                        {event[:type]}
                       </span>
                       <span class="text-sm text-gray-900 dark:text-white">
-                        <%= event[:domain] %> → <%= Enum.join(event[:target_domains] || [], ", ") %>
+                        {event[:domain]} → {Enum.join(event[:target_domains] || [], ", ")}
                       </span>
                     </div>
                     <span class="text-xs text-gray-500 dark:text-gray-400">
-                      <%= format_relative_time(event[:timestamp]) %>
+                      {format_relative_time(event[:timestamp])}
                     </span>
                   </div>
                   <%= if event[:details] do %>
                     <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">
-                      <%= event[:details] %>
+                      {event[:details]}
                     </p>
                   <% end %>
                 </div>
@@ -333,15 +349,15 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0">
-          <span class="text-2xl"><%= @icon %></span>
+          <span class="text-2xl">{@icon}</span>
         </div>
         <div class="ml-4 w-0 flex-1">
           <dl>
             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-              <%= @title %>
+              {@title}
             </dt>
             <dd class="text-2xl font-semibold text-gray-900 dark:text-white">
-              <%= @value %>
+              {@value}
             </dd>
           </dl>
         </div>
@@ -351,14 +367,22 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
         ]}>
           <%= if @trend == "up" do %>
             <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z"
+                clip-rule="evenodd"
+              />
             </svg>
           <% else %>
             <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M14.707 10.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 12.586V5a1 1 0 012 0v7.586l2.293-2.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M14.707 10.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 12.586V5a1 1 0 012 0v7.586l2.293-2.293a1 1 0 011.414 0z"
+                clip-rule="evenodd"
+              />
             </svg>
           <% end %>
-          <%= @change %>
+          {@change}
         </div>
       </div>
     </div>
@@ -373,7 +397,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     updated_state = %{socket.assigns.dashboard_state | filters: updated_filters}
 
     # Update URL with new filter
-    {:noreply, push_patch(socket, to: build_url(updated_filters), replace: true) |> assign(dashboard_state: updated_state)}
+    {:noreply,
+     socket |> push_patch(to: build_url(updated_filters), replace: true) |> assign(dashboard_state: updated_state)}
   end
 
   def handle_event("filter_time_range", %{"value" => time_range}, socket) do
@@ -385,7 +410,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     # Refresh data with new time range
     refreshed_state = refresh_dashboard_data(updated_state)
 
-    {:noreply, push_patch(socket, to: build_url(updated_filters), replace: true) |> assign(dashboard_state: refreshed_state)}
+    {:noreply,
+     socket |> push_patch(to: build_url(updated_filters), replace: true) |> assign(dashboard_state: refreshed_state)}
   end
 
   def handle_event("refresh_data", _params, socket) do
@@ -410,7 +436,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
       details: "Pattern #{String.slice(event_data[:fingerprint] || "", 0, 8)}... propagated"
     }
 
-    updated_events = [new_event | socket.assigns.dashboard_state.real_time_events] |> Enum.take(50)
+    updated_events = Enum.take([new_event | socket.assigns.dashboard_state.real_time_events], 50)
     updated_state = %{socket.assigns.dashboard_state | real_time_events: updated_events}
 
     {:noreply, assign(socket, dashboard_state: updated_state)}
@@ -425,7 +451,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
       details: "Pattern weight updated: #{learning_data[:old_weight]} → #{learning_data[:new_weight]}"
     }
 
-    updated_events = [new_event | socket.assigns.dashboard_state.real_time_events] |> Enum.take(50)
+    updated_events = Enum.take([new_event | socket.assigns.dashboard_state.real_time_events], 50)
     updated_state = %{socket.assigns.dashboard_state | real_time_events: updated_events}
 
     {:noreply, assign(socket, dashboard_state: updated_state)}
@@ -444,32 +470,28 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
   end
 
   defp get_initial_propagation_stats do
-    try do
-      PatternStreamingPropagator.stats()
-    rescue
-      _ -> %{patterns_processed: 0, propagation_rate: 0.0, processing_latency_ms: 0}
-    end
+    PatternStreamingPropagator.stats()
+  rescue
+    _ -> %{patterns_processed: 0, propagation_rate: 0.0, processing_latency_ms: 0}
   end
 
   defp get_initial_learning_metrics do
-    try do
-      PatternLearningEngine.get_learning_stats()
-    rescue
-      _ -> %{success_rate: 0.0, patterns_tracked: 0, learning_cycles: 0}
-    end
+    PatternLearningEngine.get_learning_stats()
+  rescue
+    _ -> %{success_rate: 0.0, patterns_tracked: 0, learning_cycles: 0}
   end
 
   defp refresh_dashboard_data(state) do
     %{
-      state |
-      propagation_stats: get_initial_propagation_stats(),
-      learning_metrics: get_initial_learning_metrics(),
-      domain_distribution: get_domain_distribution(state.filters),
-      throughput_history: get_throughput_history(state.filters),
-      success_rates: get_success_rates(state.filters),
-      top_patterns: get_top_patterns(state.filters),
-      system_health: get_system_health(),
-      last_update: DateTime.utc_now()
+      state
+      | propagation_stats: get_initial_propagation_stats(),
+        learning_metrics: get_initial_learning_metrics(),
+        domain_distribution: get_domain_distribution(state.filters),
+        throughput_history: get_throughput_history(state.filters),
+        success_rates: get_success_rates(state.filters),
+        top_patterns: get_top_patterns(state.filters),
+        system_health: get_system_health(),
+        last_update: DateTime.utc_now()
     }
   end
 
@@ -485,19 +507,22 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
 
   defp get_throughput_history(filters) do
     # Generate mock throughput data based on time range
-    points = case filters.time_range do
-      :last_hour -> 12
-      :last_6_hours -> 24
-      :last_day -> 24
-      :last_week -> 7
-    end
+    points =
+      case filters.time_range do
+        :last_hour -> 12
+        :last_6_hours -> 24
+        :last_day -> 24
+        :last_week -> 7
+      end
 
     now = DateTime.utc_now()
 
-    for i <- (points-1)..0 do
+    for i <- (points - 1)..0 do
       %{
-        timestamp: DateTime.add(now, -i * 300, :second),  # 5-minute intervals
-        value: :rand.uniform(1000) + 8000  # 8000-9000 range
+        # 5-minute intervals
+        timestamp: DateTime.add(now, -i * 300, :second),
+        # 8000-9000 range
+        value: :rand.uniform(1000) + 8000
       }
     end
   end
@@ -512,46 +537,45 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
   end
 
   defp get_top_patterns(_filters) do
-    try do
-      PatternLearningEngine.get_learning_stats()
-      |> Map.get(:top_patterns, [])
-    rescue
-      _ -> []
-    end
+    Map.get(PatternLearningEngine.get_learning_stats(), :top_patterns, [])
+  rescue
+    _ -> []
   end
 
   defp get_system_health do
-    try do
-      streaming_active = EventStreamingAdapter.streaming_active?()
-      %{
-        status: if(streaming_active, do: :healthy, else: :degraded),
-        streaming_active: streaming_active,
-        last_check: DateTime.utc_now()
-      }
-    rescue
-      _ -> %{status: :unknown, last_check: DateTime.utc_now()}
-    end
+    streaming_active = EventStreamingAdapter.streaming_active?()
+
+    %{
+      status: if(streaming_active, do: :healthy, else: :degraded),
+      streaming_active: streaming_active,
+      last_check: DateTime.utc_now()
+    }
+  rescue
+    _ -> %{status: :unknown, last_check: DateTime.utc_now()}
   end
 
   defp parse_domain_param(nil), do: nil
   defp parse_domain_param("all"), do: :all
+
   defp parse_domain_param(domain) when domain in ["osint", "nabla", "catch", "societies"] do
     String.to_existing_atom(domain)
   end
+
   defp parse_domain_param(_), do: nil
 
   defp parse_time_range_param(nil), do: nil
+
   defp parse_time_range_param(range) when range in ["last_hour", "last_6_hours", "last_day", "last_week"] do
     String.to_existing_atom(range)
   end
+
   defp parse_time_range_param(_), do: nil
 
   defp build_url(filters) do
     query_params =
       filters
       |> Enum.reject(fn {_k, v} -> v == :all end)
-      |> Enum.map(fn {k, v} -> "#{k}=#{v}" end)
-      |> Enum.join("&")
+      |> Enum.map_join("&", fn {k, v} -> "#{k}=#{v}" end)
 
     if query_params == "" do
       "/pattern-propagation"
@@ -561,6 +585,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
   end
 
   defp format_datetime(nil), do: "Never"
+
   defp format_datetime(datetime) do
     datetime
     |> DateTime.truncate(:second)
@@ -568,6 +593,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
   end
 
   defp format_relative_time(nil), do: "Unknown"
+
   defp format_relative_time(datetime) do
     now = DateTime.utc_now()
     diff_seconds = DateTime.diff(now, datetime, :second)
@@ -575,8 +601,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)}h ago"
-      true -> "#{div(diff_seconds, 86400)}d ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)}h ago"
+      true -> "#{div(diff_seconds, 86_400)}d ago"
     end
   end
 
@@ -587,6 +613,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
       true -> to_string(round(num))
     end
   end
+
   defp format_number(_), do: "0"
 
   defp event_type_color(:pattern_propagated), do: "bg-blue-100 text-blue-800"

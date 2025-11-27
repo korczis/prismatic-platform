@@ -268,7 +268,8 @@ defmodule Prismatic.PVM.Optimizer do
       {:ok, result} = dispatch_fn.(instruction, registers)
 
   """
-  @spec create_dispatch_function() :: (instruction(), map() -> {:ok, map(), term()} | {:error, term()})
+  @spec create_dispatch_function() :: (instruction(), map() ->
+                                         {:ok, map(), term()} | {:error, term()})
   def create_dispatch_function do
     fn instruction, registers ->
       fast_dispatch(instruction, registers)
@@ -327,7 +328,9 @@ defmodule Prismatic.PVM.Optimizer do
     end)
   end
 
-  @spec build_register_usage_map([instruction()]) :: %{String.t() => {non_neg_integer(), non_neg_integer()}}
+  @spec build_register_usage_map([instruction()]) :: %{
+          String.t() => {non_neg_integer(), non_neg_integer()}
+        }
   defp build_register_usage_map(instructions) do
     instructions
     |> Enum.with_index()
@@ -352,7 +355,9 @@ defmodule Prismatic.PVM.Optimizer do
     end)
   end
 
-  @spec optimize_register_mapping(%{String.t() => {non_neg_integer(), non_neg_integer()}}) :: %{String.t() => String.t()}
+  @spec optimize_register_mapping(%{String.t() => {non_neg_integer(), non_neg_integer()}}) :: %{
+          String.t() => String.t()
+        }
   defp optimize_register_mapping(usage_map) do
     # Sort by first use, allocate in order
     sorted_registers =
@@ -532,7 +537,10 @@ defmodule Prismatic.PVM.Optimizer do
     count_non_overlapping(sorted_usage, 0)
   end
 
-  @spec count_non_overlapping([{String.t(), non_neg_integer(), non_neg_integer()}], non_neg_integer()) :: non_neg_integer()
+  @spec count_non_overlapping(
+          [{String.t(), non_neg_integer(), non_neg_integer()}],
+          non_neg_integer()
+        ) :: non_neg_integer()
   defp count_non_overlapping([], count), do: count
 
   defp count_non_overlapping([{_, _, last1} | rest], count) do

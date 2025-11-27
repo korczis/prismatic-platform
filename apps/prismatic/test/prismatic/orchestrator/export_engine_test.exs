@@ -4,17 +4,18 @@ defmodule Prismatic.Orchestrator.ExportEngineTest do
   alias Prismatic.Orchestrator.{Artifact, ExportEngine}
 
   setup do
-    artifact = Artifact.new(
-      "job-123",
-      1,
-      :ir_result,
-      %{
-        findings: ["threat detected", "suspicious activity"],
-        confidence: 0.85,
-        summary: "Security analysis complete"
-      },
-      %{processor: "IR.Engine", execution_time_ms: 1234}
-    )
+    artifact =
+      Artifact.new(
+        "job-123",
+        1,
+        :ir_result,
+        %{
+          findings: ["threat detected", "suspicious activity"],
+          confidence: 0.85,
+          summary: "Security analysis complete"
+        },
+        %{processor: "IR.Engine", execution_time_ms: 1234}
+      )
 
     artifact = %{artifact | tags: ["security", "urgent"]}
 

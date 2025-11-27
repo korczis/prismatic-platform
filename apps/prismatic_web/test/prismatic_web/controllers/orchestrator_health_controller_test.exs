@@ -1,7 +1,8 @@
 defmodule PrismaticWeb.OrchestratorHealthControllerTest do
   use PrismaticWeb.ConnCase, async: false
 
-  alias Prismatic.Orchestrator.{EventWriter, SessionCoordinator}
+  alias Prismatic.Orchestrator.EventWriter
+  alias Prismatic.Orchestrator.SessionCoordinator
 
   setup do
     # Ensure required processes are running
@@ -298,14 +299,16 @@ defmodule PrismaticWeb.OrchestratorHealthControllerTest do
 
     test "probes respond quickly (< 1 second)", %{conn: conn} do
       # Liveness probe
-      {live_time, _} = :timer.tc(fn ->
-        get(conn, ~p"/api/orchestrator/health/live")
-      end)
+      {live_time, _} =
+        :timer.tc(fn ->
+          get(conn, ~p"/api/orchestrator/health/live")
+        end)
 
       # Readiness probe
-      {ready_time, _} = :timer.tc(fn ->
-        get(build_conn(), ~p"/api/orchestrator/health/ready")
-      end)
+      {ready_time, _} =
+        :timer.tc(fn ->
+          get(build_conn(), ~p"/api/orchestrator/health/ready")
+        end)
 
       # Convert to milliseconds
       live_ms = div(live_time, 1000)

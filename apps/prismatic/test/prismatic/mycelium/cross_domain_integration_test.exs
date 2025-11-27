@@ -623,9 +623,19 @@ defmodule Prismatic.Mycelium.CrossDomainIntegrationTest do
 
     test "StreamlinedFlow filters invalid patterns" do
       mixed_data = [
-        %{domain: :osint, agent_id: "valid", success_metrics: %{accuracy: 0.9, efficiency: 0.8}, context: %{}},
+        %{
+          domain: :osint,
+          agent_id: "valid",
+          success_metrics: %{accuracy: 0.9, efficiency: 0.8},
+          context: %{}
+        },
         %{invalid: true},
-        %{domain: :nabla, agent_id: "valid2", success_metrics: %{accuracy: 0.85, efficiency: 0.9}, context: %{}}
+        %{
+          domain: :nabla,
+          agent_id: "valid2",
+          success_metrics: %{accuracy: 0.85, efficiency: 0.9},
+          context: %{}
+        }
       ]
 
       result =

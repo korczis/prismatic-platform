@@ -27,7 +27,11 @@ defmodule Prismatic.Orchestrator.DAGRendererTest do
       job1 = Job.new(session.id, 1, :ir_execution, %{task: :recon})
       job2 = Job.new(session.id, 2, :ir_execution, %{task: :osint}, dependencies: [job1.id])
       job3 = Job.new(session.id, 3, :ir_execution, %{task: :social}, dependencies: [job1.id])
-      job4 = Job.new(session.id, 4, :ir_execution, %{task: :synthesis}, dependencies: [job2.id, job3.id])
+
+      job4 =
+        Job.new(session.id, 4, :ir_execution, %{task: :synthesis},
+          dependencies: [job2.id, job3.id]
+        )
 
       ascii = DAGRenderer.render_ascii([job1, job2, job3, job4])
 
@@ -143,7 +147,12 @@ defmodule Prismatic.Orchestrator.DAGRendererTest do
     test "detects cycles in DAG", %{session: session} do
       # Create circular dependency (manually for test)
       job1 = %Job{Job.new(session.id, 1, :ir_execution, %{}) | dependencies: ["job-2"]}
-      job2 = %Job{Job.new(session.id, 2, :ir_execution, %{}) | id: "job-2", dependencies: [job1.id]}
+
+      job2 = %Job{
+        Job.new(session.id, 2, :ir_execution, %{})
+        | id: "job-2",
+          dependencies: [job1.id]
+      }
 
       assert {:error, :cycle_detected} = DAGRenderer.analyze_dependency_chains([job1, job2])
     end
@@ -183,14 +192,22 @@ defmodule Prismatic.Orchestrator.DAGRendererTest do
       {:ok, levels} = DAGRenderer.get_execution_levels([job1, job2, job3, job4])
 
       assert map_size(levels) == 3
-      assert length(levels[0]) == 1  # job1
-      assert length(levels[1]) == 2  # job2 and job3 (parallel)
-      assert length(levels[2]) == 1  # job4
+      # job1
+      assert length(levels[0]) == 1
+      # job2 and job3 (parallel)
+      assert length(levels[1]) == 2
+      # job4
+      assert length(levels[2]) == 1
     end
 
     test "detects cycles", %{session: session} do
       job1 = %Job{Job.new(session.id, 1, :ir_execution, %{}) | dependencies: ["job-2"]}
-      job2 = %Job{Job.new(session.id, 2, :ir_execution, %{}) | id: "job-2", dependencies: [job1.id]}
+
+      job2 = %Job{
+        Job.new(session.id, 2, :ir_execution, %{})
+        | id: "job-2",
+          dependencies: [job1.id]
+      }
 
       assert {:error, {:cycle_detected, _}} = DAGRenderer.get_execution_levels([job1, job2])
     end
@@ -215,7 +232,12 @@ defmodule Prismatic.Orchestrator.DAGRendererTest do
 
     test "detects simple cycle", %{session: session} do
       job1 = %Job{Job.new(session.id, 1, :ir_execution, %{}) | dependencies: ["job-2"]}
-      job2 = %Job{Job.new(session.id, 2, :ir_execution, %{}) | id: "job-2", dependencies: [job1.id]}
+
+      job2 = %Job{
+        Job.new(session.id, 2, :ir_execution, %{})
+        | id: "job-2",
+          dependencies: [job1.id]
+      }
 
       assert {:error, {:cycle_detected, cycle_jobs}} = DAGRenderer.detect_cycles([job1, job2])
       assert is_list(cycle_jobs)

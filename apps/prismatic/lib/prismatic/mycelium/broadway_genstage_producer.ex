@@ -88,13 +88,12 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
   end
 
   @impl true
-  @spec handle_events([StreamEvent.t()], {pid(), term()}, map()) :: {:noreply, [Message.t()], map()}
+  @spec handle_events([StreamEvent.t()], {pid(), term()}, map()) ::
+          {:noreply, [Message.t()], map()}
   def handle_events(events, _from, state) do
     total_received = length(events)
 
-    Logger.debug(
-      "[BroadwayGenStageProducer] Received #{total_received} events from GenStage"
-    )
+    Logger.debug("[BroadwayGenStageProducer] Received #{total_received} events from GenStage")
 
     # Filter for pattern-related events and convert to Broadway Messages
     pattern_messages =
@@ -122,9 +121,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
   @impl true
   @spec handle_info(term(), map()) :: {:noreply, [], map()}
   def handle_info({:DOWN, ref, :process, _pid, reason}, %{subscription_ref: ref} = state) do
-    Logger.warning(
-      "[BroadwayGenStageProducer] EventProducer connection lost: #{inspect(reason)}"
-    )
+    Logger.warning("[BroadwayGenStageProducer] EventProducer connection lost: #{inspect(reason)}")
 
     # Clear subscription and attempt to reconnect on next demand
     updated_state = %{state | subscription_ref: nil}

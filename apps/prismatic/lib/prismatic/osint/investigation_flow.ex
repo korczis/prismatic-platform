@@ -129,28 +129,30 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
   def build_relationship_network_flow(source_results) do
     # Parallel node extraction
-    nodes_task = Task.async(fn ->
-      source_results
-      |> StreamlinedFlow.from_enumerable(stages: 4)
-      |> Flow.filter(fn {_source, result} -> match?({:ok, _}, result) end)
-      |> Flow.flat_map(fn {source, {:ok, data}} ->
-        extract_network_nodes(data, source)
+    nodes_task =
+      Task.async(fn ->
+        source_results
+        |> StreamlinedFlow.from_enumerable(stages: 4)
+        |> Flow.filter(fn {_source, result} -> match?({:ok, _}, result) end)
+        |> Flow.flat_map(fn {source, {:ok, data}} ->
+          extract_network_nodes(data, source)
+        end)
+        |> Enum.to_list()
+        |> Enum.uniq_by(& &1.id)
       end)
-      |> Enum.to_list()
-      |> Enum.uniq_by(& &1.id)
-    end)
 
     # Parallel edge extraction
-    edges_task = Task.async(fn ->
-      source_results
-      |> StreamlinedFlow.from_enumerable(stages: 4)
-      |> Flow.filter(fn {_source, result} -> match?({:ok, _}, result) end)
-      |> Flow.flat_map(fn {source, {:ok, data}} ->
-        extract_network_edges(data, source)
+    edges_task =
+      Task.async(fn ->
+        source_results
+        |> StreamlinedFlow.from_enumerable(stages: 4)
+        |> Flow.filter(fn {_source, result} -> match?({:ok, _}, result) end)
+        |> Flow.flat_map(fn {source, {:ok, data}} ->
+          extract_network_edges(data, source)
+        end)
+        |> Enum.to_list()
+        |> Enum.uniq_by(&{&1.from, &1.to, &1.type})
       end)
-      |> Enum.to_list()
-      |> Enum.uniq_by(&{&1.from, &1.to, &1.type})
-    end)
 
     # Wait for parallel completion
     nodes = Task.await(nodes_task, 30_000)
@@ -173,36 +175,40 @@ defmodule Prismatic.OSINT.InvestigationFlow do
     source_results = investigation.source_results
 
     # Parallel entity extraction by source type
-    entities_task = Task.async(fn ->
-      source_results
-      |> StreamlinedFlow.from_enumerable(stages: 4)
-      |> Flow.filter(fn {_source, result} -> match?({:ok, _}, result) end)
-      |> Flow.map(fn {source, {:ok, data}} ->
-        {source, extract_entities_from_data(data)}
+    entities_task =
+      Task.async(fn ->
+        source_results
+        |> StreamlinedFlow.from_enumerable(stages: 4)
+        |> Flow.filter(fn {_source, result} -> match?({:ok, _}, result) end)
+        |> Flow.map(fn {source, {:ok, data}} ->
+          {source, extract_entities_from_data(data)}
+        end)
+        |> Enum.to_list()
       end)
-      |> Enum.to_list()
-    end)
 
     # Parallel fact extraction
-    facts_task = Task.async(fn ->
-      source_results
-      |> StreamlinedFlow.from_enumerable(stages: 4)
-      |> Flow.filter(fn {_source, result} -> match?({:ok, _}, result) end)
-      |> Flow.flat_map(fn {source, {:ok, data}} ->
-        extract_facts_from_data(data, source)
+    facts_task =
+      Task.async(fn ->
+        source_results
+        |> StreamlinedFlow.from_enumerable(stages: 4)
+        |> Flow.filter(fn {_source, result} -> match?({:ok, _}, result) end)
+        |> Flow.flat_map(fn {source, {:ok, data}} ->
+          extract_facts_from_data(data, source)
+        end)
+        |> Enum.to_list()
       end)
-      |> Enum.to_list()
-    end)
 
     # Parallel timeline building
-    timeline_task = Task.async(fn ->
-      build_timeline_flow(source_results)
-    end)
+    timeline_task =
+      Task.async(fn ->
+        build_timeline_flow(source_results)
+      end)
 
     # Parallel network building
-    network_task = Task.async(fn ->
-      build_relationship_network_flow(source_results)
-    end)
+    network_task =
+      Task.async(fn ->
+        build_relationship_network_flow(source_results)
+      end)
 
     # Wait for all parallel processing to complete
     entities = Task.await(entities_task, 30_000)
@@ -265,19 +271,21 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
   defp build_relationship_network_sequential(source_results) do
     # Original sequential network building
-    nodes = source_results
-    |> Enum.filter(fn {_source, result} -> match?({:ok, _}, result) end)
-    |> Enum.flat_map(fn {source, {:ok, data}} ->
-      extract_network_nodes(data, source)
-    end)
-    |> Enum.uniq_by(& &1.id)
+    nodes =
+      source_results
+      |> Enum.filter(fn {_source, result} -> match?({:ok, _}, result) end)
+      |> Enum.flat_map(fn {source, {:ok, data}} ->
+        extract_network_nodes(data, source)
+      end)
+      |> Enum.uniq_by(& &1.id)
 
-    edges = source_results
-    |> Enum.filter(fn {_source, result} -> match?({:ok, _}, result) end)
-    |> Enum.flat_map(fn {source, {:ok, data}} ->
-      extract_network_edges(data, source)
-    end)
-    |> Enum.uniq_by(&{&1.from, &1.to, &1.type})
+    edges =
+      source_results
+      |> Enum.filter(fn {_source, result} -> match?({:ok, _}, result) end)
+      |> Enum.flat_map(fn {source, {:ok, data}} ->
+        extract_network_edges(data, source)
+      end)
+      |> Enum.uniq_by(&{&1.from, &1.to, &1.type})
 
     %{
       nodes: nodes,
@@ -299,34 +307,40 @@ defmodule Prismatic.OSINT.InvestigationFlow do
     entities = []
 
     # Extract business entity
-    entities = if business_name = business_data[:business_name] || business_data["business_name"] do
-      [%{
-        id: generate_entity_id(business_name),
-        type: :business,
-        name: business_name,
-        attributes: extract_business_attributes(business_data)
-      } | entities]
-    else
-      entities
-    end
+    entities =
+      if business_name = business_data[:business_name] || business_data["business_name"] do
+        [
+          %{
+            id: generate_entity_id(business_name),
+            type: :business,
+            name: business_name,
+            attributes: extract_business_attributes(business_data)
+          }
+          | entities
+        ]
+      else
+        entities
+      end
 
     # Extract person entities
-    entities = if directors = business_data[:directors] || business_data["directors"] do
-      person_entities = directors
-      |> List.wrap()
-      |> Enum.map(fn director ->
-        %{
-          id: generate_entity_id(director),
-          type: :person,
-          name: director,
-          attributes: %{role: :director}
-        }
-      end)
+    entities =
+      if directors = business_data[:directors] || business_data["directors"] do
+        person_entities =
+          directors
+          |> List.wrap()
+          |> Enum.map(fn director ->
+            %{
+              id: generate_entity_id(director),
+              type: :person,
+              name: director,
+              attributes: %{role: :director}
+            }
+          end)
 
-      entities ++ person_entities
-    else
-      entities
-    end
+        entities ++ person_entities
+      else
+        entities
+      end
 
     entities
   end
@@ -338,34 +352,42 @@ defmodule Prismatic.OSINT.InvestigationFlow do
     facts = []
 
     # Business registration facts
-    facts = if ico = business_data[:ico] || business_data["ico"] do
-      [%{
-        id: generate_fact_id("registration", ico),
-        type: :registration,
-        subject: ico,
-        predicate: :registered_in,
-        object: "Czech Republic",
-        source: source,
-        confidence: 0.95
-      } | facts]
-    else
-      facts
-    end
+    facts =
+      if ico = business_data[:ico] || business_data["ico"] do
+        [
+          %{
+            id: generate_fact_id("registration", ico),
+            type: :registration,
+            subject: ico,
+            predicate: :registered_in,
+            object: "Czech Republic",
+            source: source,
+            confidence: 0.95
+          }
+          | facts
+        ]
+      else
+        facts
+      end
 
     # Address facts
-    facts = if address = business_data[:address] || business_data["address"] do
-      [%{
-        id: generate_fact_id("address", address),
-        type: :address,
-        subject: business_data[:business_name] || business_data["business_name"],
-        predicate: :located_at,
-        object: address,
-        source: source,
-        confidence: 0.90
-      } | facts]
-    else
-      facts
-    end
+    facts =
+      if address = business_data[:address] || business_data["address"] do
+        [
+          %{
+            id: generate_fact_id("address", address),
+            type: :address,
+            subject: business_data[:business_name] || business_data["business_name"],
+            predicate: :located_at,
+            object: address,
+            source: source,
+            confidence: 0.90
+          }
+          | facts
+        ]
+      else
+        facts
+      end
 
     facts
   end
@@ -411,36 +433,42 @@ defmodule Prismatic.OSINT.InvestigationFlow do
     nodes = []
 
     # Business node
-    nodes = if business_name = business_data[:business_name] || business_data["business_name"] do
-      [%{
-        id: generate_node_id(business_name),
-        type: :business,
-        label: business_name,
-        attributes: extract_business_attributes(business_data),
-        source: source
-      } | nodes]
-    else
-      nodes
-    end
+    nodes =
+      if business_name = business_data[:business_name] || business_data["business_name"] do
+        [
+          %{
+            id: generate_node_id(business_name),
+            type: :business,
+            label: business_name,
+            attributes: extract_business_attributes(business_data),
+            source: source
+          }
+          | nodes
+        ]
+      else
+        nodes
+      end
 
     # Person nodes (directors, etc.)
-    nodes = if directors = business_data[:directors] || business_data["directors"] do
-      director_nodes = directors
-      |> List.wrap()
-      |> Enum.map(fn director ->
-        %{
-          id: generate_node_id(director),
-          type: :person,
-          label: director,
-          attributes: %{role: :director},
-          source: source
-        }
-      end)
+    nodes =
+      if directors = business_data[:directors] || business_data["directors"] do
+        director_nodes =
+          directors
+          |> List.wrap()
+          |> Enum.map(fn director ->
+            %{
+              id: generate_node_id(director),
+              type: :person,
+              label: director,
+              attributes: %{role: :director},
+              source: source
+            }
+          end)
 
-      nodes ++ director_nodes
-    else
-      nodes
-    end
+        nodes ++ director_nodes
+      else
+        nodes
+      end
 
     nodes
   end
@@ -453,25 +481,28 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
     # Director relationships
     directors = business_data[:directors] || business_data["directors"]
-    edges = if business_name && directors do
-      director_edges = directors
-      |> List.wrap()
-      |> Enum.map(fn director ->
-        %{
-          id: generate_edge_id(director, business_name, :director_of),
-          from: generate_node_id(director),
-          to: generate_node_id(business_name),
-          type: :director_of,
-          label: "Director of",
-          attributes: %{},
-          source: source
-        }
-      end)
 
-      edges ++ director_edges
-    else
-      edges
-    end
+    edges =
+      if business_name && directors do
+        director_edges =
+          directors
+          |> List.wrap()
+          |> Enum.map(fn director ->
+            %{
+              id: generate_edge_id(director, business_name, :director_of),
+              from: generate_node_id(director),
+              to: generate_node_id(business_name),
+              type: :director_of,
+              label: "Director of",
+              attributes: %{},
+              source: source
+            }
+          end)
+
+        edges ++ director_edges
+      else
+        edges
+      end
 
     edges
   end
@@ -631,7 +662,8 @@ defmodule Prismatic.OSINT.InvestigationFlow do
     |> Enum.reject(&is_nil/1)
   end
 
-  defp create_event_if_date(date_string, event_type, description, entity, source) when is_binary(date_string) do
+  defp create_event_if_date(date_string, event_type, description, entity, source)
+       when is_binary(date_string) do
     case Date.from_iso8601(date_string) do
       {:ok, date} ->
         %{
@@ -642,6 +674,7 @@ defmodule Prismatic.OSINT.InvestigationFlow do
           source: source,
           confidence: 0.85
         }
+
       {:error, _} ->
         nil
     end

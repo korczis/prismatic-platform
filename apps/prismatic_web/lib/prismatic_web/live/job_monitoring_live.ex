@@ -193,8 +193,8 @@ defmodule PrismaticWeb.JobMonitoringLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Jobs Table -->
+      
+    <!-- Jobs Table -->
       <%= if @filtered_jobs == [] do %>
         <div class="text-center py-12 text-gray-600 dark:text-gray-400">
           <svg
@@ -355,17 +355,14 @@ defmodule PrismaticWeb.JobMonitoringLive do
             </tbody>
           </table>
         </div>
-
-        <!-- Pagination -->
+        
+    <!-- Pagination -->
         <%= if @total_jobs > @per_page do %>
           <div class="mt-4 flex items-center justify-between">
             <div class="text-sm text-gray-700 dark:text-gray-300">
-              Showing
-              <span class="font-medium">{(@page - 1) * @per_page + 1}</span>
-              to
-              <span class="font-medium">{min(@page * @per_page, @total_jobs)}</span>
-              of
-              <span class="font-medium">{@total_jobs}</span>
+              Showing <span class="font-medium">{(@page - 1) * @per_page + 1}</span>
+              to <span class="font-medium">{min(@page * @per_page, @total_jobs)}</span>
+              of <span class="font-medium">{@total_jobs}</span>
               results
             </div>
             <div class="flex items-center gap-2">
@@ -376,8 +373,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
                   phx-target={@myself}
                   class={
                     if page_num == @page,
-                      do:
-                        "px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium",
+                      do: "px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium",
                       else:
                         "px-3 py-2 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg text-sm font-medium hover:bg-gray-300 dark:hover:bg-gray-600"
                   }

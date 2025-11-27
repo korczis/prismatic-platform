@@ -307,21 +307,45 @@ defmodule Mix.Tasks.Prompt.Run do
   # Memory Safety: Whitelist of valid LLM providers
   defp parse_opt_value(:provider, value) do
     case String.downcase(value) do
-      "openai" -> :openai
-      "anthropic" -> :anthropic
-      "ollama" -> :ollama
-      "lm_studio" -> :lm_studio
-      "lmstudio" -> :lm_studio
-      "mock" -> :mock
-      "local" -> :local
-      "azure" -> :azure
-      "google" -> :google
-      "bedrock" -> :bedrock
+      "openai" ->
+        :openai
+
+      "anthropic" ->
+        :anthropic
+
+      "ollama" ->
+        :ollama
+
+      "lm_studio" ->
+        :lm_studio
+
+      "lmstudio" ->
+        :lm_studio
+
+      "mock" ->
+        :mock
+
+      "local" ->
+        :local
+
+      "azure" ->
+        :azure
+
+      "google" ->
+        :google
+
+      "bedrock" ->
+        :bedrock
+
       other ->
-        Mix.shell().error("Unknown provider: #{other}. Valid: openai, anthropic, ollama, lm_studio, azure, google, bedrock")
+        Mix.shell().error(
+          "Unknown provider: #{other}. Valid: openai, anthropic, ollama, lm_studio, azure, google, bedrock"
+        )
+
         :openai
     end
   end
+
   defp parse_opt_value(:cache, "false"), do: false
   defp parse_opt_value(:cache, _), do: true
   defp parse_opt_value(_key, value), do: value

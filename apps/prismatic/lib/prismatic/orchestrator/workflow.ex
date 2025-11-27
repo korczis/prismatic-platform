@@ -337,8 +337,8 @@ defmodule Prismatic.Orchestrator.Workflow do
     all_valid? =
       Enum.all?(dependencies, fn {step_id, dep_ids} ->
         # Check step_id exists
+        # Check all dependencies exist
         MapSet.member?(step_ids, step_id) and
-          # Check all dependencies exist
           Enum.all?(dep_ids, &MapSet.member?(step_ids, &1))
       end)
 

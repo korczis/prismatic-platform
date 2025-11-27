@@ -200,7 +200,7 @@ defmodule Prismatic.Mycelium.StreamlinedFlow do
       |> StreamlinedFlow.partition_by(:domain)
       |> StreamlinedFlow.reduce(fn -> %{} end, &aggregate/2)
   """
-  @spec reduce(Flow.t(), (() -> acc), (term(), acc -> acc)) :: Flow.t() when acc: term()
+  @spec reduce(Flow.t(), (-> acc), (term(), acc -> acc)) :: Flow.t() when acc: term()
   def reduce(flow, acc_fun, reducer) do
     Flow.reduce(flow, acc_fun, reducer)
   end
@@ -490,12 +490,24 @@ defmodule Prismatic.Mycelium.StreamlinedFlow do
     flow = from_enumerable(enumerable, opts)
 
     Enum.reduce(operations, flow, fn
-      {:map, fun}, acc -> Flow.map(acc, fun)
-      {:filter, fun}, acc -> Flow.filter(acc, fun)
-      {:flat_map, fun}, acc -> Flow.flat_map(acc, fun)
-      {:reject, fun}, acc -> Flow.reject(acc, fun)
-      {:take, n}, acc -> Flow.take_sort(acc, n, fn a, b -> a <= b end)
-      {:uniq_by, fun}, acc -> Flow.uniq_by(acc, fun)
+      {:map, fun}, acc ->
+        Flow.map(acc, fun)
+
+      {:filter, fun}, acc ->
+        Flow.filter(acc, fun)
+
+      {:flat_map, fun}, acc ->
+        Flow.flat_map(acc, fun)
+
+      {:reject, fun}, acc ->
+        Flow.reject(acc, fun)
+
+      {:take, n}, acc ->
+        Flow.take_sort(acc, n, fn a, b -> a <= b end)
+
+      {:uniq_by, fun}, acc ->
+        Flow.uniq_by(acc, fun)
+
       {op, _}, acc ->
         Logger.warning("[StreamlinedFlow] Unknown operation #{op}, skipping")
         acc
@@ -600,7 +612,9 @@ defmodule Prismatic.Mycelium.StreamlinedFlow do
   @spec generate_session_id(map()) :: String.t()
   defp generate_session_id(%{session_id: session_id}) when is_binary(session_id), do: session_id
   defp generate_session_id(%{fingerprint: fp}) when is_binary(fp), do: "pattern-#{fp}"
-  defp generate_session_id(%{agent_id: agent_id}) when is_binary(agent_id), do: "agent-#{agent_id}"
+
+  defp generate_session_id(%{agent_id: agent_id}) when is_binary(agent_id),
+    do: "agent-#{agent_id}"
 
   defp generate_session_id(_),
     do: "flow-#{System.unique_integer([:positive])}"

@@ -124,14 +124,13 @@ defmodule Support.AtomValidator do
 
   ## Examples
 
-      iex> whitelist = ~w(foo bar)a
-      iex> Support.AtomValidator.validate_atom("foo", whitelist)
+      iex> Support.AtomValidator.validate_atom("foo", ~w(foo bar)a)
       {:ok, :foo}
 
-      iex> Support.AtomValidator.validate_atom("invalid", whitelist)
+      iex> Support.AtomValidator.validate_atom("invalid", ~w(foo bar)a)
       {:error, "Invalid atom: \\"invalid\\". Expected one of: [:foo, :bar]"}
 
-      iex> Support.AtomValidator.validate_atom(:foo, whitelist)
+      iex> Support.AtomValidator.validate_atom(:foo, ~w(foo bar)a)
       {:ok, :foo}
   """
   @spec validate_atom(String.t() | atom(), atom_whitelist()) :: validation_result()
@@ -187,11 +186,10 @@ defmodule Support.AtomValidator do
 
   ## Examples
 
-      iex> whitelist = ~w(foo bar)a
-      iex> Support.AtomValidator.validate_atom("foo", whitelist, :bar)
+      iex> Support.AtomValidator.validate_atom("foo", ~w(foo bar)a, :bar)
       :foo
 
-      iex> Support.AtomValidator.validate_atom("invalid", whitelist, :bar)
+      iex> Support.AtomValidator.validate_atom("invalid", ~w(foo bar)a, :bar)
       :bar
   """
   @spec validate_atom(String.t() | atom(), atom_whitelist(), atom()) :: atom()
@@ -226,11 +224,10 @@ defmodule Support.AtomValidator do
 
   ## Examples
 
-      iex> whitelist = ~w(foo bar)a
-      iex> Support.AtomValidator.validate_atom!("foo", whitelist)
+      iex> Support.AtomValidator.validate_atom!("foo", ~w(foo bar)a)
       :foo
 
-      iex> Support.AtomValidator.validate_atom!("invalid", whitelist)
+      iex> Support.AtomValidator.validate_atom!("invalid", ~w(foo bar)a)
       ** (ArgumentError) Invalid atom: "invalid". Expected one of: [:foo, :bar]
   """
   @spec validate_atom!(String.t() | atom(), atom_whitelist()) :: atom()
@@ -257,14 +254,13 @@ defmodule Support.AtomValidator do
 
   ## Examples
 
-      iex> whitelist = ~w(foo bar)a
-      iex> Support.AtomValidator.validate_atom_list(["foo", "bar"], whitelist)
+      iex> Support.AtomValidator.validate_atom_list(["foo", "bar"], ~w(foo bar)a)
       {:ok, [:foo, :bar]}
 
-      iex> Support.AtomValidator.validate_atom_list(["foo", "invalid"], whitelist)
+      iex> Support.AtomValidator.validate_atom_list(["foo", "invalid"], ~w(foo bar)a)
       {:error, "Invalid atom: \\"invalid\\". Expected one of: [:foo, :bar]"}
 
-      iex> Support.AtomValidator.validate_atom_list(["foo", "invalid"], whitelist, [])
+      iex> Support.AtomValidator.validate_atom_list(["foo", "invalid"], ~w(foo bar)a, [])
       []
   """
   @spec validate_atom_list([String.t()], atom_whitelist()) ::

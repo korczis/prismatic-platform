@@ -176,7 +176,9 @@ defmodule Prismatic.Mycelium.BroadwayPatternPipeline do
     # Extract raw pattern data from message
     raw_pattern_data = message.data
 
-    Logger.debug("[BroadwayPatternPipeline] Processing pattern: #{inspect(raw_pattern_data[:agent_id])}")
+    Logger.debug(
+      "[BroadwayPatternPipeline] Processing pattern: #{inspect(raw_pattern_data[:agent_id])}"
+    )
 
     # Process pattern through encoding and enrichment
     processed_result = process_pattern_data(raw_pattern_data)
@@ -215,7 +217,9 @@ defmodule Prismatic.Mycelium.BroadwayPatternPipeline do
     start_time = System.monotonic_time(:millisecond)
     batch_size = length(messages)
 
-    Logger.info("[BroadwayPatternPipeline] Processing #{batcher_name} batch: #{batch_size} patterns")
+    Logger.info(
+      "[BroadwayPatternPipeline] Processing #{batcher_name} batch: #{batch_size} patterns"
+    )
 
     # Extract patterns from messages
     patterns = Enum.map(messages, & &1.data)
@@ -311,7 +315,8 @@ defmodule Prismatic.Mycelium.BroadwayPatternPipeline do
   defp determine_domain_batcher(:nabla), do: :nabla_domain
   defp determine_domain_batcher(:catch), do: :catch_domain
   defp determine_domain_batcher(:societies), do: :societies_domain
-  defp determine_domain_batcher(_), do: :osint_domain  # Default fallback
+  # Default fallback
+  defp determine_domain_batcher(_), do: :osint_domain
 
   @spec extract_domain_from_batcher(atom()) :: atom()
   defp extract_domain_from_batcher(:osint_domain), do: :osint
@@ -349,12 +354,13 @@ defmodule Prismatic.Mycelium.BroadwayPatternPipeline do
         "[BroadwayPatternPipeline] #{domain} batch completed: #{successful}/#{total} propagations successful"
       )
 
-      {:ok, %{
-        domain: domain,
-        patterns_processed: length(patterns),
-        propagations_successful: successful,
-        propagations_total: total
-      }}
+      {:ok,
+       %{
+         domain: domain,
+         patterns_processed: length(patterns),
+         propagations_successful: successful,
+         propagations_total: total
+       }}
     rescue
       error ->
         Logger.error("[BroadwayPatternPipeline] #{domain} batch failed: #{inspect(error)}")

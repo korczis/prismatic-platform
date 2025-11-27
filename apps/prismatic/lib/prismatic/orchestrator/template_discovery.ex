@@ -360,9 +360,14 @@ defmodule Prismatic.Orchestrator.TemplateDiscovery do
 
     cond do
       # Direct type match
-      template_name == :osint_email and investigation_type == :email -> 1.0
-      template_name == :osint_domain and investigation_type == :domain -> 1.0
-      template_name == :osint_company and investigation_type in [:company, :business] -> 1.0
+      template_name == :osint_email and investigation_type == :email ->
+        1.0
+
+      template_name == :osint_domain and investigation_type == :domain ->
+        1.0
+
+      template_name == :osint_company and investigation_type in [:company, :business] ->
+        1.0
 
       # Infer from target
       template_name == :osint_email and is_binary(target) and String.contains?(target, "@") ->
@@ -373,7 +378,8 @@ defmodule Prismatic.Orchestrator.TemplateDiscovery do
         0.9
 
       # Full investigation fallback
-      template_name == :full_investigation -> 0.7
+      template_name == :full_investigation ->
+        0.7
 
       # No match
       true ->
@@ -528,7 +534,10 @@ defmodule Prismatic.Orchestrator.TemplateDiscovery do
     # Type matching
     lines =
       if score.breakdown.type_match > 0.8 do
-        lines ++ ["- Strong investigation type match (#{Float.round(score.breakdown.type_match * 100, 1)}%)"]
+        lines ++
+          [
+            "- Strong investigation type match (#{Float.round(score.breakdown.type_match * 100, 1)}%)"
+          ]
       else
         lines
       end
@@ -536,7 +545,8 @@ defmodule Prismatic.Orchestrator.TemplateDiscovery do
     # Parameter coverage
     lines =
       if score.breakdown.param_match > 0.7 do
-        lines ++ ["- Good parameter coverage (#{Float.round(score.breakdown.param_match * 100, 1)}%)"]
+        lines ++
+          ["- Good parameter coverage (#{Float.round(score.breakdown.param_match * 100, 1)}%)"]
       else
         lines
       end

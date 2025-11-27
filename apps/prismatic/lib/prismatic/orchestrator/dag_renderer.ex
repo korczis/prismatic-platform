@@ -78,7 +78,8 @@ defmodule Prismatic.Orchestrator.DAGRenderer do
     dep_map = build_dependency_map(jobs)
 
     # Find root jobs (no dependencies)
-    root_jobs = Enum.filter(jobs, fn job -> job.dependencies == [] or is_nil(job.dependencies) end)
+    root_jobs =
+      Enum.filter(jobs, fn job -> job.dependencies == [] or is_nil(job.dependencies) end)
 
     # Build tree structure
     lines = []
@@ -88,7 +89,10 @@ defmodule Prismatic.Orchestrator.DAGRenderer do
         lines ++ ["=== Execution DAG (#{length(jobs)} jobs) ===", ""]
       else
         lines ++ ["╔" <> String.duplicate("═", 60) <> "╗"]
-        lines ++ ["║  Execution DAG - #{length(jobs)} jobs total" <> String.duplicate(" ", 27) <> "║"]
+
+        lines ++
+          ["║  Execution DAG - #{length(jobs)} jobs total" <> String.duplicate(" ", 27) <> "║"]
+
         lines ++ ["╚" <> String.duplicate("═", 60) <> "╝", ""]
       end
 

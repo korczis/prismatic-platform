@@ -52,6 +52,13 @@ defmodule Mix.Tasks.Phoenix.Validate do
 
   use Mix.Task
 
+  # Suppress unused function warnings for reserved future CLI argument handlers
+  @compile {:nowarn_unused_function, [
+    _safe_component_atom: 1,
+    _safe_report_type_atom: 1,
+    _safe_workload_atom: 1
+  ]}
+
   alias PVM.{IntegratedExecutor, Program, Instruction, Executor}
 
   require Logger
@@ -85,15 +92,6 @@ defmodule Mix.Tasks.Phoenix.Validate do
     # 10-15× improvement (stretch)
     integrated: %{min: 10.0, max: 15.0}
   }
-
-  # Memory Safety: Valid component options whitelist
-  @valid_components ~w(all alpha bravo charlie delta integrated baseline)a
-
-  # Memory Safety: Valid report type options whitelist
-  @valid_report_types ~w(summary detailed)a
-
-  # Memory Safety: Valid workload size options whitelist
-  @valid_workloads ~w(small medium large xlarge)a
 
   def run(args) do
     # Start application dependencies
@@ -833,54 +831,5 @@ defmodule Mix.Tasks.Phoenix.Validate do
 
     json_data = Jason.encode!(data, pretty: true)
     File.write!(filename, json_data)
-  end
-
-  # Memory Safety: Safe component atom conversion with whitelist
-  defp safe_component_atom(component) when is_binary(component) do
-    case String.downcase(component) do
-      "all" -> :all
-      "alpha" -> :alpha
-      "bravo" -> :bravo
-      "charlie" -> :charlie
-      "delta" -> :delta
-      "integrated" -> :integrated
-      "baseline" -> :baseline
-      # Default to all for unknown components
-      _other -> :all
-    end
-  end
-
-  defp safe_component_atom(component) when is_atom(component) do
-    if component in @valid_components, do: component, else: :all
-  end
-
-  # Memory Safety: Safe report type atom conversion with whitelist
-  defp safe_report_type_atom(report_type) when is_binary(report_type) do
-    case String.downcase(report_type) do
-      "summary" -> :summary
-      "detailed" -> :detailed
-      # Default to summary for unknown types
-      _other -> :summary
-    end
-  end
-
-  defp safe_report_type_atom(report_type) when is_atom(report_type) do
-    if report_type in @valid_report_types, do: report_type, else: :summary
-  end
-
-  # Memory Safety: Safe workload atom conversion with whitelist
-  defp safe_workload_atom(workload) when is_binary(workload) do
-    case String.downcase(workload) do
-      "small" -> :small
-      "medium" -> :medium
-      "large" -> :large
-      "xlarge" -> :xlarge
-      # Default to medium for unknown workloads
-      _other -> :medium
-    end
-  end
-
-  defp safe_workload_atom(workload) when is_atom(workload) do
-    if workload in @valid_workloads, do: workload, else: :medium
   end
 end

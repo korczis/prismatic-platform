@@ -123,6 +123,7 @@ defmodule Prismatic.Mycelium.PatternStreamingPropagatorTest do
       case result do
         {:ok, propagation_result} ->
           assert propagation_result.source_domain == :nabla
+
           assert :osint in propagation_result.target_domains or
                    :catch in propagation_result.target_domains
 

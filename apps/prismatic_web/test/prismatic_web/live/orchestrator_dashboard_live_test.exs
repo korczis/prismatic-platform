@@ -127,7 +127,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLiveTest do
         workflow_name: "test_workflow",
         status: :pending,
         progress_percentage: 0,
-        created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        created_at: DateTime.to_iso8601(DateTime.utc_now()),
         eta_ms: nil
       }
 
@@ -152,7 +152,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLiveTest do
         workflow_name: "test_workflow",
         status: :running,
         progress_percentage: 50,
-        created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        created_at: DateTime.to_iso8601(DateTime.utc_now()),
         eta_ms: 5000
       }
 

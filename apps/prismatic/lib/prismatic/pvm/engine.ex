@@ -437,7 +437,8 @@ defmodule Prismatic.PVM.Engine do
     case result do
       {:ok, updated_registers, execution_result} ->
         # Generate artifact
-        artifact = generate_artifact(engine, instruction, updated_registers, execution_result, duration_ms)
+        artifact =
+          generate_artifact(engine, instruction, updated_registers, execution_result, duration_ms)
 
         # Create execution log entry
         log_entry = %{
@@ -470,7 +471,8 @@ defmodule Prismatic.PVM.Engine do
 
       {:complete, updated_registers, execution_result} ->
         # RETURN instruction - complete execution
-        artifact = generate_artifact(engine, instruction, updated_registers, execution_result, duration_ms)
+        artifact =
+          generate_artifact(engine, instruction, updated_registers, execution_result, duration_ms)
 
         log_entry = %{
           step: engine.step_count + 1,

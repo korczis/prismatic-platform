@@ -217,8 +217,7 @@ defmodule Prismatic.IR.IntegrationTest do
       {:ok, _validated} = IR.validate(normalized)
 
       # Verify normalize start event
-      assert_receive {:telemetry, [:prismatic, :ir, :normalize, :start], _measurements,
-                      _metadata}
+      assert_receive {:telemetry, [:prismatic, :ir, :normalize, :start], _measurements, _metadata}
 
       # Verify normalize stop event
       assert_receive {:telemetry, [:prismatic, :ir, :normalize, :stop], measurements, metadata}

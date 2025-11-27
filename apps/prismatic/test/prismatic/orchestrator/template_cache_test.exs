@@ -1,5 +1,6 @@
 defmodule Prismatic.Orchestrator.TemplateCacheTest do
-  use ExUnit.Case, async: false  # async: false because we're using ETS
+  # async: false because we're using ETS
+  use ExUnit.Case, async: false
 
   alias Prismatic.Orchestrator.{TemplateCache, Session, Job}
 
@@ -174,8 +175,10 @@ defmodule Prismatic.Orchestrator.TemplateCacheTest do
 
       # Generate some hits and misses
       :ok = TemplateCache.put_template(:osint_email, params, jobs)
-      {:ok, _} = TemplateCache.get_template(:osint_email, params)  # hit
-      :miss = TemplateCache.get_template(:osint_domain, %{})  # miss
+      # hit
+      {:ok, _} = TemplateCache.get_template(:osint_email, params)
+      # miss
+      :miss = TemplateCache.get_template(:osint_domain, %{})
 
       stats = TemplateCache.stats()
 

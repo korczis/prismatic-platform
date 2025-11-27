@@ -351,7 +351,8 @@ defmodule Prismatic.Orchestrator.JobDistributor do
   end
 
   defp calculate_component_score(available, required)
-       when is_number(available) and is_number(required) and required > 0 and available >= required do
+       when is_number(available) and is_number(required) and required > 0 and
+              available >= required do
     # Calculate how much headroom exists (more headroom = better score)
     # Score ranges from 0.5 (just meets requirement) to 1.0 (2× requirement or more)
     headroom_ratio = available / required

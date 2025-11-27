@@ -30,7 +30,9 @@ defmodule Prismatic.Orchestrator.DistributedOrchestratorTest do
 
     # Update NodeHealthMonitor with mock capabilities
     case Process.whereis(NodeHealthMonitor) do
-      nil -> :ok
+      nil ->
+        :ok
+
       pid ->
         # Send mock heartbeat to update node state
         send(pid, {:external_heartbeat, node(), mock_capabilities})

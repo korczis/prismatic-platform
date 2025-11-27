@@ -96,11 +96,20 @@ defmodule Mix.Tasks.GeoNames.Load do
     # Memory Safety: Whitelist of valid data sources to prevent unbounded atom creation
     data_source =
       case Keyword.get(opts, :data_source, "nga_geonames") do
-        "nga_geonames" -> :nga_geonames
-        "geonames_org" -> :geonames_org
-        "openstreetmap" -> :openstreetmap
+        "nga_geonames" ->
+          :nga_geonames
+
+        "geonames_org" ->
+          :geonames_org
+
+        "openstreetmap" ->
+          :openstreetmap
+
         other ->
-          Mix.shell().error("Invalid data source: #{other}. Valid: nga_geonames, geonames_org, openstreetmap")
+          Mix.shell().error(
+            "Invalid data source: #{other}. Valid: nga_geonames, geonames_org, openstreetmap"
+          )
+
           :nga_geonames
       end
 

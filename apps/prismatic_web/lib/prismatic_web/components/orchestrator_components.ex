@@ -266,12 +266,15 @@ defmodule PrismaticWeb.OrchestratorComponents do
             "w-8 h-8 rounded-full flex items-center justify-center",
             step_icon_bg_class(@step.status)
           ]}>
-            <svg class={[
-              "w-5 h-5",
-              step_icon_color_class(@step.status)
-            ]} fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d={step_icon_path(@step.status)} clip-rule="evenodd">
-              </path>
+            <svg
+              class={[
+                "w-5 h-5",
+                step_icon_color_class(@step.status)
+              ]}
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path fill-rule="evenodd" d={step_icon_path(@step.status)} clip-rule="evenodd"></path>
             </svg>
           </div>
           <div>
@@ -306,55 +309,50 @@ defmodule PrismaticWeb.OrchestratorComponents do
   defp progress_color_class(progress) when progress >= 25, do: "bg-yellow-500 dark:bg-yellow-400"
   defp progress_color_class(_), do: "bg-gray-400 dark:bg-gray-500"
 
-  defp status_class(:pending),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_class(:pending), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
-  defp status_class(:running),
-    do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp status_class(:running), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
 
-  defp status_class(:paused),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_class(:paused), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
-  defp status_class(:completed),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
-  defp status_class(:failed),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp status_class(:cancelled),
-    do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+  defp status_class(:cancelled), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
 
-  defp status_class(:healthy),
-    do: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300"
+  defp status_class(:healthy), do: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300"
 
-  defp status_class(:degraded),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
-  defp status_class(:critical),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
   defp status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   defp status_icon_path(:pending),
-    do: "M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+    do:
+      "M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
 
   defp status_icon_path(:running),
     do: "M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
 
   defp status_icon_path(:paused),
-    do: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z"
+    do:
+      "M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z"
 
   defp status_icon_path(:completed),
-    do: "M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+    do:
+      "M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
 
   defp status_icon_path(:failed),
-    do: "M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+    do:
+      "M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
 
-  defp status_icon_path(:cancelled),
-    do: "M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 000 2h6a1 1 0 100-2H7z"
+  defp status_icon_path(:cancelled), do: "M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 000 2h6a1 1 0 100-2H7z"
 
   defp status_icon_path(_),
-    do: "M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+    do:
+      "M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
 
   defp status_label(:pending), do: "Pending"
   defp status_label(:running), do: "Running"
@@ -367,13 +365,11 @@ defmodule PrismaticWeb.OrchestratorComponents do
   defp status_label(:critical), do: "Critical"
   defp status_label(_), do: "Unknown"
 
-  defp gauge_color_class("blue", percentage) when percentage >= 80,
-    do: "bg-red-600 dark:bg-red-500"
+  defp gauge_color_class("blue", percentage) when percentage >= 80, do: "bg-red-600 dark:bg-red-500"
 
   defp gauge_color_class("blue", _), do: "bg-blue-600 dark:bg-blue-500"
 
-  defp gauge_color_class("green", percentage) when percentage >= 80,
-    do: "bg-red-600 dark:bg-red-500"
+  defp gauge_color_class("green", percentage) when percentage >= 80, do: "bg-red-600 dark:bg-red-500"
 
   defp gauge_color_class("green", _), do: "bg-green-600 dark:bg-green-500"
 
@@ -392,11 +388,9 @@ defmodule PrismaticWeb.OrchestratorComponents do
   defp health_indicator_class(:critical), do: "bg-red-500 animate-pulse"
   defp health_indicator_class(_), do: "bg-gray-400"
 
-  defp health_score_color(score) when score >= 90,
-    do: "text-green-600 dark:text-green-400"
+  defp health_score_color(score) when score >= 90, do: "text-green-600 dark:text-green-400"
 
-  defp health_score_color(score) when score >= 70,
-    do: "text-yellow-600 dark:text-yellow-400"
+  defp health_score_color(score) when score >= 70, do: "text-yellow-600 dark:text-yellow-400"
 
   defp health_score_color(_), do: "text-red-600 dark:text-red-400"
 
@@ -416,16 +410,19 @@ defmodule PrismaticWeb.OrchestratorComponents do
   defp step_icon_color_class(_), do: "text-gray-600 dark:text-gray-400"
 
   defp step_icon_path(:completed),
-    do: "M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+    do:
+      "M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
 
   defp step_icon_path(:running),
     do: "M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
 
   defp step_icon_path(:failed),
-    do: "M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+    do:
+      "M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
 
   defp step_icon_path(_),
-    do: "M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+    do:
+      "M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
 
   # Formatting helper functions
 
@@ -464,8 +461,8 @@ defmodule PrismaticWeb.OrchestratorComponents do
     cond do
       diff_seconds < 60 -> "Just now"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)}h ago"
-      true -> "#{div(diff_seconds, 86400)}d ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)}h ago"
+      true -> "#{div(diff_seconds, 86_400)}d ago"
     end
   end
 

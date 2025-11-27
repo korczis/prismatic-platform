@@ -90,9 +90,11 @@ defmodule Prismatic.Orchestrator.DAGFlow do
         }
 
   # Default configuration optimized for Flow
-  @default_max_concurrency 8  # Higher than DAGScheduler (4) for Flow efficiency
+  # Higher than DAGScheduler (4) for Flow efficiency
+  @default_max_concurrency 8
   @default_timeout :timer.minutes(5)
-  @default_stages 4  # Flow stages for parallel processing
+  # Flow stages for parallel processing
+  @default_stages 4
 
   # ============================================================================
   # Client API
@@ -172,15 +174,23 @@ defmodule Prismatic.Orchestrator.DAGFlow do
     )
 
     # Build dependency graph for streaming execution
-    result = case DependencyGraph.execution_levels(state.jobs) do
-      {:ok, _levels} ->
-        # We don't use levels directly in Flow, but validate dependency graph
-        execute_flow_pipeline(state, max_concurrency, timeout, fail_fast, stages, telemetry_metadata)
+    result =
+      case DependencyGraph.execution_levels(state.jobs) do
+        {:ok, _levels} ->
+          # We don't use levels directly in Flow, but validate dependency graph
+          execute_flow_pipeline(
+            state,
+            max_concurrency,
+            timeout,
+            fail_fast,
+            stages,
+            telemetry_metadata
+          )
 
-      {:error, reason} = error ->
-        Logger.error("Failed to build dependency graph: #{inspect(reason)}")
-        error
-    end
+        {:error, reason} = error ->
+          Logger.error("Failed to build dependency graph: #{inspect(reason)}")
+          error
+      end
 
     duration_ms = System.monotonic_time(:millisecond) - start_time
 
@@ -235,10 +245,23 @@ defmodule Prismatic.Orchestrator.DAGFlow do
   # Private Functions - Flow Pipeline Implementation
   # ============================================================================
 
-  @spec execute_flow_pipeline(execution_state(), pos_integer(), pos_integer(),
-                               boolean(), pos_integer(), map()) ::
+  @spec execute_flow_pipeline(
+          execution_state(),
+          pos_integer(),
+          pos_integer(),
+          boolean(),
+          pos_integer(),
+          map()
+        ) ::
           {:ok, execution_state()} | {:error, term()}
-  defp execute_flow_pipeline(state, max_concurrency, timeout, fail_fast, stages, telemetry_metadata) do
+  defp execute_flow_pipeline(
+         state,
+         max_concurrency,
+         timeout,
+         fail_fast,
+         stages,
+         telemetry_metadata
+       ) do
     try do
       # Initialize job states with dependency tracking
       job_states = initialize_job_states(state.jobs)
@@ -248,18 +271,24 @@ defmodule Prismatic.Orchestrator.DAGFlow do
         state.jobs
         |> Flow.from_enumerable(stages: stages, max_demand: max_concurrency)
         |> Flow.filter(&job_dependencies_satisfied?(&1, job_states))
-        |> Flow.partition(stages: stages, key: fn job ->
-          # Partition by job type for better load balancing
-          :erlang.phash2(job.type, stages)
-        end)
+        |> Flow.partition(
+          stages: stages,
+          key: fn job ->
+            # Partition by job type for better load balancing
+            :erlang.phash2(job.type, stages)
+          end
+        )
         |> Flow.map(fn job ->
           execute_job_with_flow(job, state, %{}, timeout, telemetry_metadata)
         end)
-        |> Flow.reduce(fn ->
-          %{completed_jobs: [], artifacts: [], errors: []}
-        end, fn job_result, acc ->
-          merge_job_result_into_accumulator(job_result, acc, fail_fast)
-        end)
+        |> Flow.reduce(
+          fn ->
+            %{completed_jobs: [], artifacts: [], errors: []}
+          end,
+          fn job_result, acc ->
+            merge_job_result_into_accumulator(job_result, acc, fail_fast)
+          end
+        )
         |> Enum.to_list()
 
       # Extract final state from Flow results
@@ -281,6 +310,7 @@ defmodule Prismatic.Orchestrator.DAGFlow do
         multiple_results ->
           # Multiple reducers (shouldn't happen with our config, but handle gracefully)
           merged_result = merge_multiple_flow_results(multiple_results)
+
           final_state = %{
             state
             | completed_jobs: merged_result.completed_jobs,
@@ -290,7 +320,6 @@ defmodule Prismatic.Orchestrator.DAGFlow do
 
           {:ok, final_state}
       end
-
     rescue
       error ->
         Logger.error("Flow pipeline execution failed: #{inspect(error)}")
@@ -302,22 +331,25 @@ defmodule Prismatic.Orchestrator.DAGFlow do
   defp initialize_job_states(jobs) do
     jobs
     |> Map.new(fn job ->
-      {job.id, %{
-        job: job,
-        dependencies_met: length(job.dependencies) == 0,  # Root jobs ready immediately
-        ready_at: if(length(job.dependencies) == 0, do: DateTime.utc_now(), else: nil),
-        started_at: nil,
-        completed_at: nil,
-        artifacts: [],
-        error: nil
-      }}
+      {job.id,
+       %{
+         job: job,
+         # Root jobs ready immediately
+         dependencies_met: length(job.dependencies) == 0,
+         ready_at: if(length(job.dependencies) == 0, do: DateTime.utc_now(), else: nil),
+         started_at: nil,
+         completed_at: nil,
+         artifacts: [],
+         error: nil
+       }}
     end)
   end
 
   @spec job_dependencies_satisfied?(Job.t(), %{String.t() => job_state()}) :: boolean()
   defp job_dependencies_satisfied?(job, job_states) do
     if length(job.dependencies) == 0 do
-      true  # Root job, always ready
+      # Root job, always ready
+      true
     else
       # Check if all dependencies are completed
       Enum.all?(job.dependencies, fn dep_id ->
@@ -335,12 +367,13 @@ defmodule Prismatic.Orchestrator.DAGFlow do
     start_time = System.monotonic_time(:millisecond)
     Logger.info("Executing job #{job.id} (#{job.type}) via Flow")
 
-    job_telemetry = Map.merge(telemetry_metadata, %{
-      job_id: job.id,
-      job_type: job.type,
-      job_seq: job.seq,
-      execution_mode: :flow_streaming
-    })
+    job_telemetry =
+      Map.merge(telemetry_metadata, %{
+        job_id: job.id,
+        job_type: job.type,
+        job_seq: job.seq,
+        execution_mode: :flow_streaming
+      })
 
     :telemetry.execute(
       [:prismatic, :orchestrator, :dag_flow, :job_start],
@@ -396,7 +429,6 @@ defmodule Prismatic.Orchestrator.DAGFlow do
       )
 
       {:ok, %{job: completed_job, artifacts: artifacts}}
-
     rescue
       error ->
         duration_ms = System.monotonic_time(:millisecond) - start_time
@@ -437,16 +469,19 @@ defmodule Prismatic.Orchestrator.DAGFlow do
           collected_at: DateTime.utc_now(),
           data_points: 100
         }
+
         artifact = create_flow_artifact(job, 1, :job_metadata, result)
         {result, [artifact]}
 
       :ir_execution ->
         # Use existing IRExecutor with session context
         session_context = extract_session_context(state)
+
         case Prismatic.Orchestrator.IRExecutor.execute(job.payload, session_context) do
           {:ok, ir_result} ->
             artifact = create_flow_artifact(job, 1, :ir_result, ir_result)
             {ir_result, [artifact]}
+
           {:error, reason} ->
             throw({:ir_execution_failed, reason})
         end
@@ -465,6 +500,7 @@ defmodule Prismatic.Orchestrator.DAGFlow do
           executed_at: DateTime.utc_now(),
           payload_processed: true
         }
+
         artifact = create_flow_artifact(job, 1, :job_metadata, result)
         {result, [artifact]}
     end
@@ -515,7 +551,6 @@ defmodule Prismatic.Orchestrator.DAGFlow do
     end)
   end
 
-
   @spec calculate_execution_stats(execution_state()) :: map()
   defp calculate_execution_stats(state) do
     completed = length(state.completed_jobs)
@@ -523,27 +558,30 @@ defmodule Prismatic.Orchestrator.DAGFlow do
     total = length(state.jobs)
 
     # Calculate throughput if we have timing data
-    throughput = case state.completed_jobs do
-      [] -> 0.0
-      jobs_with_timing ->
-        # Find earliest start and latest completion
-        start_times = Enum.map(jobs_with_timing, & &1.started_at) |> Enum.reject(&is_nil/1)
-        end_times = Enum.map(jobs_with_timing, & &1.completed_at) |> Enum.reject(&is_nil/1)
+    throughput =
+      case state.completed_jobs do
+        [] ->
+          0.0
 
-        if length(start_times) > 0 and length(end_times) > 0 do
-          earliest = Enum.min(start_times, DateTime)
-          latest = Enum.max(end_times, DateTime)
-          duration_seconds = DateTime.diff(latest, earliest, :second)
+        jobs_with_timing ->
+          # Find earliest start and latest completion
+          start_times = Enum.map(jobs_with_timing, & &1.started_at) |> Enum.reject(&is_nil/1)
+          end_times = Enum.map(jobs_with_timing, & &1.completed_at) |> Enum.reject(&is_nil/1)
 
-          if duration_seconds > 0 do
-            completed / duration_seconds
+          if length(start_times) > 0 and length(end_times) > 0 do
+            earliest = Enum.min(start_times, DateTime)
+            latest = Enum.max(end_times, DateTime)
+            duration_seconds = DateTime.diff(latest, earliest, :second)
+
+            if duration_seconds > 0 do
+              completed / duration_seconds
+            else
+              0.0
+            end
           else
             0.0
           end
-        else
-          0.0
-        end
-    end
+      end
 
     %{
       total_jobs: total,

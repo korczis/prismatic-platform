@@ -140,23 +140,31 @@ defmodule Prismatic.PVM.Replay do
           verification: verification
         }
 
-        emit_telemetry(:stop, %{
-          session_id: session_id,
-          duration_ms: duration_ms,
-          artifact_count: length(engine.artifacts),
-          verification: verification
-        }, %{})
+        emit_telemetry(
+          :stop,
+          %{
+            session_id: session_id,
+            duration_ms: duration_ms,
+            artifact_count: length(engine.artifacts),
+            verification: verification
+          },
+          %{}
+        )
 
         {:ok, result}
       else
         {:error, reason} = error ->
           duration_ms = System.monotonic_time(:millisecond) - start_time
 
-          emit_telemetry(:error, %{
-            session_id: session_id,
-            duration_ms: duration_ms,
-            error: inspect(reason)
-          }, %{})
+          emit_telemetry(
+            :error,
+            %{
+              session_id: session_id,
+              duration_ms: duration_ms,
+              error: inspect(reason)
+            },
+            %{}
+          )
 
           error
       end
@@ -164,11 +172,15 @@ defmodule Prismatic.PVM.Replay do
       error ->
         duration_ms = System.monotonic_time(:millisecond) - start_time
 
-        emit_telemetry(:error, %{
-          session_id: session_id,
-          duration_ms: duration_ms,
-          error: Exception.message(error)
-        }, %{})
+        emit_telemetry(
+          :error,
+          %{
+            session_id: session_id,
+            duration_ms: duration_ms,
+            error: Exception.message(error)
+          },
+          %{}
+        )
 
         {:error, {:replay_exception, error}}
     end
@@ -203,17 +215,22 @@ defmodule Prismatic.PVM.Replay do
       {:ok, :different, diffs} = Replay.verify_replay("session-123", original_artifacts)
 
   """
-  @spec verify_replay(String.t(), [map()]) :: {:ok, :identical | {:different, [map()]}} | {:error, term()}
+  @spec verify_replay(String.t(), [map()]) ::
+          {:ok, :identical | {:different, [map()]}} | {:error, term()}
   def verify_replay(session_id, original_artifacts) do
     case replay_session(session_id, verify: false) do
       {:ok, result} ->
         comparison = compare_artifacts(original_artifacts, result.artifacts)
 
-        emit_telemetry(:verify, %{
-          session_id: session_id,
-          identical: comparison.identical,
-          artifact_count: length(result.artifacts)
-        }, %{})
+        emit_telemetry(
+          :verify,
+          %{
+            session_id: session_id,
+            identical: comparison.identical,
+            artifact_count: length(result.artifacts)
+          },
+          %{}
+        )
 
         if comparison.identical do
           {:ok, :identical}
@@ -403,10 +420,11 @@ defmodule Prismatic.PVM.Replay do
     indexed_a = Map.new(artifacts_a, &{&1.step, &1})
     indexed_b = Map.new(artifacts_b, &{&1.step, &1})
 
-    all_steps = MapSet.union(
-      MapSet.new(Map.keys(indexed_a)),
-      MapSet.new(Map.keys(indexed_b))
-    )
+    all_steps =
+      MapSet.union(
+        MapSet.new(Map.keys(indexed_a)),
+        MapSet.new(Map.keys(indexed_b))
+      )
 
     all_steps
     |> Enum.sort()
@@ -442,16 +460,17 @@ defmodule Prismatic.PVM.Replay do
   @spec compute_replay_checksum([map()]) :: String.t()
   defp compute_replay_checksum(artifacts) do
     # Create deterministic representation for checksum
-    canonical = artifacts
-    |> Enum.sort_by(& &1.step)
-    |> Enum.map(fn artifact ->
-      %{
-        step: artifact.step,
-        instruction: artifact.instruction,
-        output_register: artifact.output_register
-        # Exclude timestamp and result (may vary due to timing)
-      }
-    end)
+    canonical =
+      artifacts
+      |> Enum.sort_by(& &1.step)
+      |> Enum.map(fn artifact ->
+        %{
+          step: artifact.step,
+          instruction: artifact.instruction,
+          output_register: artifact.output_register
+          # Exclude timestamp and result (may vary due to timing)
+        }
+      end)
 
     content = :erlang.term_to_binary(canonical)
     hash = :crypto.hash(:sha256, content)

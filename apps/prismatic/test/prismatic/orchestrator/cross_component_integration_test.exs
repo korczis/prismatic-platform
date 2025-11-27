@@ -343,9 +343,7 @@ defmodule Prismatic.Orchestrator.CrossComponentIntegrationTest do
           assert is_map(comprehensive.component_statuses)
 
         {:error, reason} ->
-          flunk(
-            "Comprehensive health check should succeed, got error: #{inspect(reason)}"
-          )
+          flunk("Comprehensive health check should succeed, got error: #{inspect(reason)}")
       end
     end
 
@@ -437,10 +435,11 @@ defmodule Prismatic.Orchestrator.CrossComponentIntegrationTest do
 
     test "workflow with optimization suggestions", %{session: session} do
       # Create a deliberately suboptimal plan (sequential jobs that could be parallel)
-      {:ok, jobs} = ExecutionPlanBuilder.build_plan(:osint_deep, session, %{
-        identifier: "optimize@test.com",
-        agents: ["agent1", "agent2", "agent3"]
-      })
+      {:ok, jobs} =
+        ExecutionPlanBuilder.build_plan(:osint_deep, session, %{
+          identifier: "optimize@test.com",
+          agents: ["agent1", "agent2", "agent3"]
+        })
 
       # Get optimization suggestions
       {:ok, suggestions} = Prismatic.Orchestrator.PlanValidator.suggest_optimizations(jobs)

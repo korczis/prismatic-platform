@@ -411,7 +411,8 @@ defmodule Mix.Tasks.SessionContext.Benchmark do
       "ir_pvm" -> :ir_pvm
       "queries" -> :queries
       "all" -> :all
-      _other -> nil  # Ignore unknown operations
+      # Ignore unknown operations
+      _other -> nil
     end
   end
 

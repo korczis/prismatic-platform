@@ -305,17 +305,17 @@ defmodule PrismaticWeb.RoutesTest do
 
     test "dashboard live view mounts successfully", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/dashboard")
-      assert view.module != nil
+      assert view.module
     end
 
     test "system health pages mount successfully", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/system/cpu")
-      assert view.module != nil
+      assert view.module
     end
 
     test "investigations page mounts successfully", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/investigations")
-      assert view.module != nil
+      assert view.module
     end
   end
 

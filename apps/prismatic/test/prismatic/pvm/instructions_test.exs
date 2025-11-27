@@ -58,6 +58,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "execute_branch_if_true/2" do
     test "branches when condition is true" do
       engine = make_engine(%{"r0" => true}, %{"target" => 15})
+
       instruction = %{
         "opcode" => "BRANCH_IF_TRUE",
         "condition_register" => "r0",
@@ -69,6 +70,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "branches when condition is truthy (non-nil, non-false)" do
       engine = make_engine(%{"r0" => "some_value"}, %{"target" => 15})
+
       instruction = %{
         "opcode" => "BRANCH_IF_TRUE",
         "condition_register" => "r0",
@@ -80,6 +82,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "does not branch when condition is false" do
       engine = make_engine(%{"r0" => false}, %{"target" => 15})
+
       instruction = %{
         "opcode" => "BRANCH_IF_TRUE",
         "condition_register" => "r0",
@@ -92,6 +95,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "does not branch when condition is nil" do
       engine = make_engine(%{"r0" => nil}, %{"target" => 15})
+
       instruction = %{
         "opcode" => "BRANCH_IF_TRUE",
         "condition_register" => "r0",
@@ -106,6 +110,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "execute_branch_if_false/2" do
     test "branches when condition is false" do
       engine = make_engine(%{"r0" => false}, %{"target" => 20})
+
       instruction = %{
         "opcode" => "BRANCH_IF_FALSE",
         "condition_register" => "r0",
@@ -117,6 +122,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "branches when condition is nil" do
       engine = make_engine(%{"r0" => nil}, %{"target" => 20})
+
       instruction = %{
         "opcode" => "BRANCH_IF_FALSE",
         "condition_register" => "r0",
@@ -128,6 +134,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "does not branch when condition is true" do
       engine = make_engine(%{"r0" => true}, %{"target" => 20})
+
       instruction = %{
         "opcode" => "BRANCH_IF_FALSE",
         "condition_register" => "r0",
@@ -140,6 +147,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "does not branch when condition is truthy" do
       engine = make_engine(%{"r0" => 42}, %{"target" => 20})
+
       instruction = %{
         "opcode" => "BRANCH_IF_FALSE",
         "condition_register" => "r0",
@@ -154,6 +162,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "execute_branch_if_eq/2" do
     test "branches when values are equal" do
       engine = make_engine(%{"r0" => 42, "r1" => 42}, %{"equal" => 25})
+
       instruction = %{
         "opcode" => "BRANCH_IF_EQ",
         "operand_a" => "r0",
@@ -166,6 +175,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "does not branch when values are not equal" do
       engine = make_engine(%{"r0" => 42, "r1" => 100}, %{"equal" => 25})
+
       instruction = %{
         "opcode" => "BRANCH_IF_EQ",
         "operand_a" => "r0",
@@ -180,6 +190,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "execute_branch_if_gt/2" do
     test "branches when first value is greater" do
       engine = make_engine(%{"r0" => 100, "r1" => 42}, %{"greater" => 30})
+
       instruction = %{
         "opcode" => "BRANCH_IF_GT",
         "operand_a" => "r0",
@@ -192,6 +203,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "does not branch when values are equal" do
       engine = make_engine(%{"r0" => 42, "r1" => 42}, %{"greater" => 30})
+
       instruction = %{
         "opcode" => "BRANCH_IF_GT",
         "operand_a" => "r0",
@@ -204,6 +216,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "does not branch when first value is less" do
       engine = make_engine(%{"r0" => 10, "r1" => 42}, %{"greater" => 30})
+
       instruction = %{
         "opcode" => "BRANCH_IF_GT",
         "operand_a" => "r0",
@@ -218,6 +231,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "execute_branch_if_lt/2" do
     test "branches when first value is less" do
       engine = make_engine(%{"r0" => 10, "r1" => 42}, %{"less" => 35})
+
       instruction = %{
         "opcode" => "BRANCH_IF_LT",
         "operand_a" => "r0",
@@ -230,6 +244,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "does not branch when values are equal" do
       engine = make_engine(%{"r0" => 42, "r1" => 42}, %{"less" => 35})
+
       instruction = %{
         "opcode" => "BRANCH_IF_LT",
         "operand_a" => "r0",
@@ -242,6 +257,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "does not branch when first value is greater" do
       engine = make_engine(%{"r0" => 100, "r1" => 42}, %{"less" => 35})
+
       instruction = %{
         "opcode" => "BRANCH_IF_LT",
         "operand_a" => "r0",
@@ -256,6 +272,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "execute_compare/2" do
     test "compares equal numbers" do
       engine = make_engine(%{"r0" => 42, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE",
         "target_register" => "r2",
@@ -271,6 +288,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "compares less than numbers" do
       engine = make_engine(%{"r0" => 10, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE",
         "target_register" => "r2",
@@ -286,6 +304,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "compares greater than numbers" do
       engine = make_engine(%{"r0" => 100, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE",
         "target_register" => "r2",
@@ -301,6 +320,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "compares strings" do
       engine = make_engine(%{"r0" => "apple", "r1" => "banana", "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE",
         "target_register" => "r2",
@@ -316,6 +336,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "compares atoms" do
       engine = make_engine(%{"r0" => :apple, "r1" => :banana, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE",
         "target_register" => "r2",
@@ -331,6 +352,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "compares nil values" do
       engine = make_engine(%{"r0" => nil, "r1" => nil, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE",
         "target_register" => "r2",
@@ -346,6 +368,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "nil is less than any value" do
       engine = make_engine(%{"r0" => nil, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE",
         "target_register" => "r2",
@@ -363,6 +386,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "execute_compare_eq/2" do
     test "returns true when equal" do
       engine = make_engine(%{"r0" => 42, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_EQ",
         "target_register" => "r2",
@@ -378,6 +402,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "returns false when not equal" do
       engine = make_engine(%{"r0" => 42, "r1" => 100, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_EQ",
         "target_register" => "r2",
@@ -395,6 +420,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "execute_compare_gt/2" do
     test "returns true when greater" do
       engine = make_engine(%{"r0" => 100, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_GT",
         "target_register" => "r2",
@@ -410,6 +436,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "returns false when not greater" do
       engine = make_engine(%{"r0" => 10, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_GT",
         "target_register" => "r2",
@@ -427,6 +454,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "execute_compare_lt/2" do
     test "returns true when less" do
       engine = make_engine(%{"r0" => 10, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_LT",
         "target_register" => "r2",
@@ -442,6 +470,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "returns false when not less" do
       engine = make_engine(%{"r0" => 100, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_LT",
         "target_register" => "r2",
@@ -459,6 +488,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "execute_compare_nil/2" do
     test "returns true when value is nil" do
       engine = make_engine(%{"r0" => nil, "r1" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_NIL",
         "target_register" => "r1",
@@ -473,6 +503,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "returns false when value is not nil" do
       engine = make_engine(%{"r0" => 42, "r1" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_NIL",
         "target_register" => "r1",
@@ -517,6 +548,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "execute_debug/2" do
     test "logs debug message and returns unchanged registers" do
       engine = make_engine(%{"r0" => 42, "r1" => "test"})
+
       instruction = %{
         "opcode" => "DEBUG",
         "message" => "Test debug message",
@@ -550,6 +582,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "dispatches BRANCH_IF_TRUE" do
       engine = make_engine(%{"r0" => true}, %{"target" => 10})
+
       instruction = %{
         "opcode" => "BRANCH_IF_TRUE",
         "condition_register" => "r0",
@@ -561,6 +594,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "dispatches BRANCH_IF_FALSE" do
       engine = make_engine(%{"r0" => false}, %{"target" => 10})
+
       instruction = %{
         "opcode" => "BRANCH_IF_FALSE",
         "condition_register" => "r0",
@@ -572,6 +606,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "dispatches BRANCH_IF_EQ" do
       engine = make_engine(%{"r0" => 42, "r1" => 42}, %{"target" => 10})
+
       instruction = %{
         "opcode" => "BRANCH_IF_EQ",
         "operand_a" => "r0",
@@ -584,6 +619,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "dispatches BRANCH_IF_GT" do
       engine = make_engine(%{"r0" => 100, "r1" => 42}, %{"target" => 10})
+
       instruction = %{
         "opcode" => "BRANCH_IF_GT",
         "operand_a" => "r0",
@@ -596,6 +632,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "dispatches BRANCH_IF_LT" do
       engine = make_engine(%{"r0" => 10, "r1" => 42}, %{"target" => 10})
+
       instruction = %{
         "opcode" => "BRANCH_IF_LT",
         "operand_a" => "r0",
@@ -608,6 +645,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "dispatches COMPARE" do
       engine = make_engine(%{"r0" => 42, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE",
         "target_register" => "r2",
@@ -620,6 +658,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "dispatches COMPARE_EQ" do
       engine = make_engine(%{"r0" => 42, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_EQ",
         "target_register" => "r2",
@@ -632,6 +671,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "dispatches COMPARE_GT" do
       engine = make_engine(%{"r0" => 100, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_GT",
         "target_register" => "r2",
@@ -644,6 +684,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "dispatches COMPARE_LT" do
       engine = make_engine(%{"r0" => 10, "r1" => 42, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_LT",
         "target_register" => "r2",
@@ -656,6 +697,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "dispatches COMPARE_NIL" do
       engine = make_engine(%{"r0" => nil, "r1" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_NIL",
         "target_register" => "r1",
@@ -698,6 +740,7 @@ defmodule Prismatic.PVM.InstructionsTest do
   describe "edge cases" do
     test "handles floating point comparisons" do
       engine = make_engine(%{"r0" => 3.14, "r1" => 2.71, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE",
         "target_register" => "r2",
@@ -713,6 +756,7 @@ defmodule Prismatic.PVM.InstructionsTest do
 
     test "handles mixed numeric types" do
       engine = make_engine(%{"r0" => 42, "r1" => 42.0, "r2" => nil})
+
       instruction = %{
         "opcode" => "COMPARE_EQ",
         "target_register" => "r2",
@@ -739,6 +783,7 @@ defmodule Prismatic.PVM.InstructionsTest do
         registers: %{"r0" => 42},
         program: %{}
       }
+
       instruction = %{"opcode" => "BRANCH", "target_label" => "test"}
 
       assert {:error, {:label_not_found, "test"}} =

@@ -310,7 +310,11 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
       [{^workflow_id, workflow, execution_state, submitted_at}] ->
         if workflow.status in [:running, :pending, :ready] do
           {:ok, cancelled_workflow} = Workflow.update_status(workflow, :cancelled)
-          :ets.insert(state.ets_table, {workflow_id, cancelled_workflow, execution_state, submitted_at})
+
+          :ets.insert(
+            state.ets_table,
+            {workflow_id, cancelled_workflow, execution_state, submitted_at}
+          )
 
           # Emit cancellation event
           EventStreamingAdapter.write_event(
@@ -468,7 +472,11 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
     # Select agent for step
     case AgentSelector.select_agent(step.agent_selector, workflow.execution_context) do
       {:ok, agent_id} ->
-        Logger.info("Agent selected", workflow_id: workflow_id, step_id: step.id, agent_id: agent_id)
+        Logger.info("Agent selected",
+          workflow_id: workflow_id,
+          step_id: step.id,
+          agent_id: agent_id
+        )
 
         # Emit step started event
         EventStreamingAdapter.write_event(

@@ -124,6 +124,7 @@ defmodule Prismatic.Orchestrator.ProgressTrackerTest do
       spawn(fn ->
         ProgressTracker.subscribe("job-1", self())
         send(test_pid, {:subscribed, self()})
+
         receive do
           {:progress_update, _, _} = msg -> send(test_pid, msg)
         end

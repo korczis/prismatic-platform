@@ -11,8 +11,8 @@ defmodule PrismaticWeb.SimpleRoutesTest do
 
   use ExUnit.Case, async: true
 
-  alias PrismaticWeb.Router
   alias Phoenix.Router
+  alias PrismaticWeb.Router
 
   describe "Route Compilation and Structure" do
     test "router compiles successfully" do
@@ -52,9 +52,10 @@ defmodule PrismaticWeb.SimpleRoutesTest do
       routes = Router.__routes__()
 
       # Filter API routes (those starting with /api)
-      api_routes = Enum.filter(routes, fn route ->
-        String.starts_with?(route.path, "/api")
-      end)
+      api_routes =
+        Enum.filter(routes, fn route ->
+          String.starts_with?(route.path, "/api")
+        end)
 
       assert length(api_routes) > 0, "At least one API route should be defined"
 
@@ -79,16 +80,18 @@ defmodule PrismaticWeb.SimpleRoutesTest do
       routes = Router.__routes__()
 
       # Find LiveView routes (they should have specific plug configuration)
-      liveview_routes = Enum.filter(routes, fn route ->
-        route.kind == :live
-      end)
+      liveview_routes =
+        Enum.filter(routes, fn route ->
+          route.kind == :live
+        end)
 
       assert length(liveview_routes) > 0, "At least one LiveView route should be defined"
 
       # Verify dashboard is a LiveView
-      dashboard_routes = Enum.filter(liveview_routes, fn route ->
-        route.path == "/dashboard"
-      end)
+      dashboard_routes =
+        Enum.filter(liveview_routes, fn route ->
+          route.path == "/dashboard"
+        end)
 
       assert length(dashboard_routes) > 0, "Dashboard should be a LiveView route"
     end
@@ -107,7 +110,8 @@ defmodule PrismaticWeb.SimpleRoutesTest do
       assert regular_routes > 5, "Should have regular routes for auth/api (found #{regular_routes})"
 
       # Group by path prefix to verify coverage areas
-      path_prefixes = routes
+      path_prefixes =
+        routes
         |> Enum.map(& &1.path)
         |> Enum.map(&String.split(&1, "/", parts: 3))
         |> Enum.map(fn
@@ -116,16 +120,28 @@ defmodule PrismaticWeb.SimpleRoutesTest do
         end)
         |> Enum.uniq()
 
-      expected_prefixes = ["/", "/users", "/admin", "/api", "/system", "/analytics",
-                          "/investigations", "/osint", "/mcp", "/agents", "/ops",
-                          "/adapters", "/migrations"]
+      expected_prefixes = [
+        "/",
+        "/users",
+        "/admin",
+        "/api",
+        "/system",
+        "/analytics",
+        "/investigations",
+        "/osint",
+        "/mcp",
+        "/agents",
+        "/ops",
+        "/adapters",
+        "/migrations"
+      ]
 
       covered_prefixes = Enum.filter(expected_prefixes, &(&1 in path_prefixes))
       coverage_ratio = length(covered_prefixes) / length(expected_prefixes)
 
       assert coverage_ratio > 0.8,
-        "Route coverage should be >80% (#{Float.round(coverage_ratio * 100, 1)}%). " <>
-        "Covered: #{inspect(covered_prefixes)}, Missing: #{inspect(expected_prefixes -- covered_prefixes)}"
+             "Route coverage should be >80% (#{Float.round(coverage_ratio * 100, 1)}%). " <>
+               "Covered: #{inspect(covered_prefixes)}, Missing: #{inspect(expected_prefixes -- covered_prefixes)}"
     end
   end
 end

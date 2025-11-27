@@ -702,6 +702,7 @@ defmodule Prismatic.HtmlExtract.Extractor do
   defp safe_og_atom(property) when is_binary(property) do
     try do
       atom = String.to_existing_atom(property)
+
       if atom in @valid_og_properties do
         {:ok, atom}
       else
@@ -716,6 +717,7 @@ defmodule Prismatic.HtmlExtract.Extractor do
   defp safe_twitter_atom(property) when is_binary(property) do
     try do
       atom = String.to_existing_atom(property)
+
       if atom in @valid_twitter_properties do
         {:ok, atom}
       else
@@ -737,9 +739,11 @@ defmodule Prismatic.HtmlExtract.Extractor do
       if property && content do
         # Memory Safety: Use whitelisted Open Graph properties only
         property_name = String.replace(property, "og:", "")
+
         case safe_og_atom(property_name) do
           {:ok, key} -> Map.put(acc, key, content)
-          {:error, _} -> acc  # Skip unknown properties
+          # Skip unknown properties
+          {:error, _} -> acc
         end
       else
         acc
@@ -758,9 +762,11 @@ defmodule Prismatic.HtmlExtract.Extractor do
       if name && content do
         # Memory Safety: Use whitelisted Twitter Card properties only
         property_name = String.replace(name, "twitter:", "")
+
         case safe_twitter_atom(property_name) do
           {:ok, key} -> Map.put(acc, key, content)
-          {:error, _} -> acc  # Skip unknown properties
+          # Skip unknown properties
+          {:error, _} -> acc
         end
       else
         acc

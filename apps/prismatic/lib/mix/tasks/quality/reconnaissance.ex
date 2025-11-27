@@ -697,7 +697,8 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
       "medium" -> :medium
       "low" -> :low
       "info" -> :info
-      _other -> :medium  # Default to medium for unknown priorities
+      # Default to medium for unknown priorities
+      _other -> :medium
     end
   end
 

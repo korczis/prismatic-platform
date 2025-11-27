@@ -201,16 +201,18 @@ defmodule Prismatic.OSINT.InvestigationFlowTest do
   defp create_source_results(count) do
     1..count
     |> Enum.map(fn i ->
-      {"source#{i}", {:ok, %{
-        entity_type: :business,
-        data: %{
-          business_name: "Company #{i}",
-          ico: "#{12345000 + i}",
-          address: "Address #{i}",
-          directors: ["Director #{i}"],
-          establishment_date: "2020-01-#{rem(i, 28) + 1}"
-        }
-      }}}
+      {"source#{i}",
+       {:ok,
+        %{
+          entity_type: :business,
+          data: %{
+            business_name: "Company #{i}",
+            ico: "#{12_345_000 + i}",
+            address: "Address #{i}",
+            directors: ["Director #{i}"],
+            establishment_date: "2020-01-#{rem(i, 28) + 1}"
+          }
+        }}}
     end)
   end
 
@@ -218,31 +220,38 @@ defmodule Prismatic.OSINT.InvestigationFlowTest do
     1..count
     |> Enum.map(fn i ->
       day = rem(i, 28) + 1
-      {"source#{i}", {:ok, %{
-        data: %{
-          business_name: "Company #{i}",
-          establishment_date: "2020-01-#{String.pad_leading(to_string(day), 2, "0")}",
-          directors: ["Director #{i}"],
-          court_proceedings: [%{
-            case_number: "CASE-#{i}",
-            filing_date: "2021-01-#{String.pad_leading(to_string(day), 2, "0")}"
-          }]
-        }
-      }}}
+
+      {"source#{i}",
+       {:ok,
+        %{
+          data: %{
+            business_name: "Company #{i}",
+            establishment_date: "2020-01-#{String.pad_leading(to_string(day), 2, "0")}",
+            directors: ["Director #{i}"],
+            court_proceedings: [
+              %{
+                case_number: "CASE-#{i}",
+                filing_date: "2021-01-#{String.pad_leading(to_string(day), 2, "0")}"
+              }
+            ]
+          }
+        }}}
     end)
   end
 
   defp create_network_source_results(count) do
     1..count
     |> Enum.map(fn i ->
-      {"source#{i}", {:ok, %{
-        data: %{
-          business_name: "Company #{i}",
-          ico: "#{12345000 + i}",
-          directors: ["Director #{i}", "Co-Director #{i}"],
-          address: "Address #{i}"
-        }
-      }}}
+      {"source#{i}",
+       {:ok,
+        %{
+          data: %{
+            business_name: "Company #{i}",
+            ico: "#{12_345_000 + i}",
+            directors: ["Director #{i}", "Co-Director #{i}"],
+            address: "Address #{i}"
+          }
+        }}}
     end)
   end
 end

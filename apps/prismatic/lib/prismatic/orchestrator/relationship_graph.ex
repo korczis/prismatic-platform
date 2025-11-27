@@ -88,7 +88,8 @@ defmodule Prismatic.Orchestrator.RelationshipGraph do
         relationship = %{
           type: type,
           target_id: target_id,
-          metadata: Map.put(metadata, :created_at, DateTime.utc_now() |> DateTime.truncate(:second))
+          metadata:
+            Map.put(metadata, :created_at, DateTime.utc_now() |> DateTime.truncate(:second))
         }
 
         # Update source artifact's relationships
@@ -376,8 +377,15 @@ defmodule Prismatic.Orchestrator.RelationshipGraph do
 
   # === Private Functions ===
 
-  @spec build_lineage_tree(Artifact.t(), direction(), non_neg_integer(), pos_integer(), MapSet.t()) :: map()
-  defp build_lineage_tree(artifact, _direction, depth, max_depth, _visited) when depth >= max_depth do
+  @spec build_lineage_tree(
+          Artifact.t(),
+          direction(),
+          non_neg_integer(),
+          pos_integer(),
+          MapSet.t()
+        ) :: map()
+  defp build_lineage_tree(artifact, _direction, depth, max_depth, _visited)
+       when depth >= max_depth do
     %{
       artifact_id: artifact.id,
       type: artifact.type,

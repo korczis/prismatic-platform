@@ -5,13 +5,14 @@ defmodule Prismatic.Orchestrator.ArtifactSearchTest do
 
   describe "index/1" do
     test "indexes artifact successfully" do
-      artifact = Artifact.new(
-        "job-1",
-        1,
-        :ir_result,
-        %{findings: ["threat"], summary: "Security analysis"},
-        %{}
-      )
+      artifact =
+        Artifact.new(
+          "job-1",
+          1,
+          :ir_result,
+          %{findings: ["threat"], summary: "Security analysis"},
+          %{}
+        )
 
       # Note: Returns either success or error depending on if Meilisearch is available
       result = ArtifactSearch.index(artifact)
@@ -49,9 +50,10 @@ defmodule Prismatic.Orchestrator.ArtifactSearchTest do
     end
 
     test "searches with filters" do
-      {:ok, results} = ArtifactSearch.search("analysis", %{
-        filters: "type = ir_result"
-      })
+      {:ok, results} =
+        ArtifactSearch.search("analysis", %{
+          filters: "type = ir_result"
+        })
 
       assert is_map(results)
     end
@@ -78,11 +80,12 @@ defmodule Prismatic.Orchestrator.ArtifactSearchTest do
     end
 
     test "searches with additional options" do
-      {:ok, results} = ArtifactSearch.search_by_tags(
-        ["ir-result"],
-        :or,
-        %{limit: 10}
-      )
+      {:ok, results} =
+        ArtifactSearch.search_by_tags(
+          ["ir-result"],
+          :or,
+          %{limit: 10}
+        )
 
       assert is_map(results)
     end
@@ -90,11 +93,12 @@ defmodule Prismatic.Orchestrator.ArtifactSearchTest do
 
   describe "faceted_search/1" do
     test "performs faceted search with query and filters" do
-      {:ok, results} = ArtifactSearch.faceted_search(%{
-        query: "threat",
-        tags: ["security"],
-        type: :ir_result
-      })
+      {:ok, results} =
+        ArtifactSearch.faceted_search(%{
+          query: "threat",
+          tags: ["security"],
+          type: :ir_result
+        })
 
       assert is_map(results)
       assert Map.has_key?(results, :hits)
@@ -104,20 +108,22 @@ defmodule Prismatic.Orchestrator.ArtifactSearchTest do
       now = DateTime.utc_now()
       one_hour_ago = DateTime.add(now, -3600, :second)
 
-      {:ok, results} = ArtifactSearch.faceted_search(%{
-        query: "analysis",
-        created_after: one_hour_ago,
-        created_before: now
-      })
+      {:ok, results} =
+        ArtifactSearch.faceted_search(%{
+          query: "analysis",
+          created_after: one_hour_ago,
+          created_before: now
+        })
 
       assert is_map(results)
     end
 
     test "searches with job_id filter" do
-      {:ok, results} = ArtifactSearch.faceted_search(%{
-        job_id: "job-123",
-        limit: 20
-      })
+      {:ok, results} =
+        ArtifactSearch.faceted_search(%{
+          job_id: "job-123",
+          limit: 20
+        })
 
       assert is_map(results)
     end

@@ -352,7 +352,9 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
 
             final_state = %{updated_state | metrics: updated_metrics}
 
-            Logger.info("Job submitted: job_id=#{job_id} node=#{selected_node} priority=#{priority}")
+            Logger.info(
+              "Job submitted: job_id=#{job_id} node=#{selected_node} priority=#{priority}"
+            )
 
             {:reply, {:ok, job_id}, final_state}
 
@@ -552,7 +554,9 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
       jobs_reassigned: length(failed_jobs)
     })
 
-    Logger.info("Node failure handled: node=#{failed_node} jobs_reassigned=#{length(failed_jobs)}")
+    Logger.info(
+      "Node failure handled: node=#{failed_node} jobs_reassigned=#{length(failed_jobs)}"
+    )
 
     {:noreply, final_state}
   end
@@ -650,7 +654,9 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
                   new_node: new_node
                 })
 
-                Logger.info("Job reassigned: job_id=#{job_id} old=#{job_entry.assigned_node} new=#{new_node}")
+                Logger.info(
+                  "Job reassigned: job_id=#{job_id} old=#{job_entry.assigned_node} new=#{new_node}"
+                )
 
                 put_job(state, updated_job)
 

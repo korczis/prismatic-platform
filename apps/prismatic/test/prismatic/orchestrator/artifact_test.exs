@@ -215,9 +215,10 @@ defmodule Prismatic.Orchestrator.ArtifactTest do
 
       # JSON roundtrip converts atom keys to strings
       assert length(artifact.data["items"]) == 1000
+
       assert Enum.all?(artifact.data["items"], fn item ->
-        is_map(item) and Map.has_key?(item, "id")
-      end)
+               is_map(item) and Map.has_key?(item, "id")
+             end)
     end
   end
 end

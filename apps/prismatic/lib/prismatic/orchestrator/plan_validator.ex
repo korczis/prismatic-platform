@@ -264,8 +264,10 @@ defmodule Prismatic.Orchestrator.PlanValidator do
     estimate = resource_estimate || estimate_resources(jobs)
 
     # Feasibility thresholds
-    max_duration_ms = 600_000  # 10 minutes
-    max_memory_mb = 4096  # 4GB
+    # 10 minutes
+    max_duration_ms = 600_000
+    # 4GB
+    max_memory_mb = 4096
     max_cpu_cores = 16.0
 
     feasible =
@@ -323,7 +325,10 @@ defmodule Prismatic.Orchestrator.PlanValidator do
     status_icon = if validation.valid, do: "✓", else: "✗"
     status_text = if validation.valid, do: "VALID", else: "INVALID"
     lines = lines ++ ["Status: #{status_icon} #{status_text}"]
-    lines = lines ++ ["Timestamp: #{DateTime.to_string(validation.metadata.validation_timestamp)}"]
+
+    lines =
+      lines ++ ["Timestamp: #{DateTime.to_string(validation.metadata.validation_timestamp)}"]
+
     lines = lines ++ [""]
 
     # Errors
@@ -726,8 +731,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
             description:
               "Estimated memory usage (#{estimate.estimated_memory_mb}MB) exceeds recommended limit",
             impact: "Reduce risk of OOM errors and improve stability",
-            implementation:
-              "Consider streaming data, reducing batch sizes, or staging execution",
+            implementation: "Consider streaming data, reducing batch sizes, or staging execution",
             estimated_improvement: "40-60% memory reduction"
           }
           | suggestions
@@ -746,7 +750,8 @@ defmodule Prismatic.Orchestrator.PlanValidator do
             description:
               "Estimated duration (#{format_duration(estimate.estimated_duration_ms)}) is long",
             impact: "Improve user experience with faster results",
-            implementation: "Increase parallelism, optimize job types, or cache intermediate results",
+            implementation:
+              "Increase parallelism, optimize job types, or cache intermediate results",
             estimated_improvement: "20-40% duration reduction"
           }
           | suggestions

@@ -61,7 +61,8 @@ defmodule PrismaticWeb.OrchestratorHealthController do
 
   use PrismaticWeb, :controller
 
-  alias Prismatic.Orchestrator.{HealthChecker, MetricsExporter}
+  alias Prismatic.Orchestrator.HealthChecker
+  alias Prismatic.Orchestrator.MetricsExporter
 
   require Logger
 
@@ -76,23 +77,22 @@ defmodule PrismaticWeb.OrchestratorHealthController do
   - 503 Service Unavailable - System unhealthy
   """
   def health(conn, _params) do
-    case HealthChecker.check() do
-      {:ok, health} ->
-        status_code =
-          case health.status do
-            status when status in [:healthy, :degraded] -> 200
-            _ -> 503
-          end
+    {:ok, health} = HealthChecker.check()
 
-        conn
-        |> put_status(status_code)
-        |> json(%{
-          status: to_string(health.status),
-          checked_at: DateTime.to_iso8601(health.checked_at),
-          components: format_components(health.components),
-          summary: health.summary
-        })
-    end
+    status_code =
+      case health.status do
+        status when status in [:healthy, :degraded] -> 200
+        _ -> 503
+      end
+
+    conn
+    |> put_status(status_code)
+    |> json(%{
+      status: to_string(health.status),
+      checked_at: DateTime.to_iso8601(health.checked_at),
+      components: format_components(health.components),
+      summary: health.summary
+    })
   end
 
   @doc """

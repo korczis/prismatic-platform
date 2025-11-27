@@ -16,7 +16,13 @@ defmodule Prismatic.PVM.OptimizerTest do
       instructions: [
         %{opcode: "LOAD_CONSTANT", target_register: "r0", value: 42},
         %{opcode: "CALL_OSINT", target_register: "r1", operation: :email_check, params: %{}},
-        %{opcode: "CALL_ANALYSIS", target_register: "r2", operation: :risk_assessment, args: ["r1"], params: %{}},
+        %{
+          opcode: "CALL_ANALYSIS",
+          target_register: "r2",
+          operation: :risk_assessment,
+          args: ["r1"],
+          params: %{}
+        },
         %{opcode: "RETURN", source_register: "r2"}
       ],
       registers: %{"r0" => nil, "r1" => nil, "r2" => nil},
@@ -50,7 +56,11 @@ defmodule Prismatic.PVM.OptimizerTest do
       program_id: "test-fusion",
       ir_checksum: "sha256-test",
       instructions: [
-        %{opcode: "LOAD_CONSTANT", target_register: "r0_const", value: %{operation: :email_check}},
+        %{
+          opcode: "LOAD_CONSTANT",
+          target_register: "r0_const",
+          value: %{operation: :email_check}
+        },
         %{opcode: "CALL_OSINT", target_register: "r0", operation: :email_check, params: %{}},
         %{opcode: "RETURN", source_register: "r0"}
       ],
@@ -301,7 +311,13 @@ defmodule Prismatic.PVM.OptimizerTest do
         instructions: [
           %{opcode: "LOAD_CONSTANT", target_register: "r10", value: 1},
           %{opcode: "CALL_OSINT", target_register: "r20", operation: :test, params: %{}},
-          %{opcode: "CALL_ANALYSIS", target_register: "r30", operation: :test, args: ["r20"], params: %{}},
+          %{
+            opcode: "CALL_ANALYSIS",
+            target_register: "r30",
+            operation: :test,
+            args: ["r20"],
+            params: %{}
+          },
           %{opcode: "RETURN", source_register: "r30"}
         ],
         registers: %{"r10" => nil, "r20" => nil, "r30" => nil},

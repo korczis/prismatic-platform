@@ -17,12 +17,13 @@ defmodule Prismatic.Orchestrator.RelationshipGraphTest do
       {:ok, _} = ArtifactStore.store(artifact1)
       {:ok, _} = ArtifactStore.store(artifact2)
 
-      {:ok, rel} = RelationshipGraph.add_relationship(
-        artifact1.id,
-        artifact2.id,
-        :derived_from,
-        %{confidence: 0.95}
-      )
+      {:ok, rel} =
+        RelationshipGraph.add_relationship(
+          artifact1.id,
+          artifact2.id,
+          :derived_from,
+          %{confidence: 0.95}
+        )
 
       assert rel.type == :derived_from
       assert rel.target_id == artifact2.id
@@ -38,11 +39,12 @@ defmodule Prismatic.Orchestrator.RelationshipGraphTest do
 
       # Valid types: :derived_from, :related_to, :part_of, :supersedes, :references
       for type <- [:derived_from, :related_to, :part_of, :supersedes, :references] do
-        {:ok, rel} = RelationshipGraph.add_relationship(
-          artifact1.id,
-          artifact2.id,
-          type
-        )
+        {:ok, rel} =
+          RelationshipGraph.add_relationship(
+            artifact1.id,
+            artifact2.id,
+            type
+          )
 
         assert rel.type == type
       end
@@ -66,16 +68,18 @@ defmodule Prismatic.Orchestrator.RelationshipGraphTest do
       {:ok, _} = ArtifactStore.store(artifact1)
       {:ok, _} = ArtifactStore.store(artifact2)
 
-      {:ok, _} = RelationshipGraph.add_relationship(
-        artifact1.id,
-        artifact2.id,
-        :related_to
-      )
+      {:ok, _} =
+        RelationshipGraph.add_relationship(
+          artifact1.id,
+          artifact2.id,
+          :related_to
+        )
 
-      {:ok, count} = RelationshipGraph.remove_relationship(
-        artifact1.id,
-        artifact2.id
-      )
+      {:ok, count} =
+        RelationshipGraph.remove_relationship(
+          artifact1.id,
+          artifact2.id
+        )
 
       assert count == 1
     end
@@ -90,11 +94,12 @@ defmodule Prismatic.Orchestrator.RelationshipGraphTest do
       {:ok, _} = RelationshipGraph.add_relationship(artifact1.id, artifact2.id, :derived_from)
       {:ok, _} = RelationshipGraph.add_relationship(artifact1.id, artifact2.id, :related_to)
 
-      {:ok, count} = RelationshipGraph.remove_relationship(
-        artifact1.id,
-        artifact2.id,
-        :derived_from
-      )
+      {:ok, count} =
+        RelationshipGraph.remove_relationship(
+          artifact1.id,
+          artifact2.id,
+          :derived_from
+        )
 
       assert count == 1
 

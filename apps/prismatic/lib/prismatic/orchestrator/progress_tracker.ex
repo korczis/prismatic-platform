@@ -339,19 +339,22 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
 
         # Calculate throughput
         elapsed_ms = DateTime.diff(now, progress_data.started_at, :millisecond)
-        throughput = if items_processed > 0 and elapsed_ms > 0 do
-          Float.round(items_processed / (elapsed_ms / 1000.0), 2)
-        else
-          nil
-        end
+
+        throughput =
+          if items_processed > 0 and elapsed_ms > 0 do
+            Float.round(items_processed / (elapsed_ms / 1000.0), 2)
+          else
+            nil
+          end
 
         # Calculate ETA based on current rate
-        eta_ms = if percentage > 0 and percentage < 100.0 do
-          remaining_pct = 100.0 - percentage
-          round(elapsed_ms * (remaining_pct / percentage))
-        else
-          0
-        end
+        eta_ms =
+          if percentage > 0 and percentage < 100.0 do
+            remaining_pct = 100.0 - percentage
+            round(elapsed_ms * (remaining_pct / percentage))
+          else
+            0
+          end
 
         updated_progress_data = %{
           progress_data
@@ -372,6 +375,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
 
         # Notify listeners
         listeners = Map.get(state.listeners, job_id, [])
+
         Enum.each(listeners, fn pid ->
           send(pid, {:progress_update, job_id, updated_progress_data})
         end)
@@ -436,6 +440,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
 
         # Notify listeners
         listeners = Map.get(state.listeners, job_id, [])
+
         Enum.each(listeners, fn pid ->
           send(pid, {:progress_complete, job_id, updated_progress_data})
         end)
@@ -460,6 +465,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
 
         # Notify listeners
         listeners = Map.get(state.listeners, job_id, [])
+
         Enum.each(listeners, fn pid ->
           send(pid, {:progress_failed, job_id, reason, updated_progress_data})
         end)

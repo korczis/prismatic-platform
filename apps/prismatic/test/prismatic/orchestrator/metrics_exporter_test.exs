@@ -58,7 +58,11 @@ defmodule Prismatic.Orchestrator.MetricsExporterTest do
     test "includes metric type declarations" do
       metrics_text = MetricsExporter.export_prometheus()
 
-      assert String.contains?(metrics_text, "# TYPE prismatic_orchestrator_plan_builds_total counter")
+      assert String.contains?(
+               metrics_text,
+               "# TYPE prismatic_orchestrator_plan_builds_total counter"
+             )
+
       assert String.contains?(metrics_text, "# TYPE prismatic_orchestrator_health_status gauge")
 
       assert String.contains?(

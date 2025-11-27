@@ -16,7 +16,9 @@ defmodule Prismatic.Mycelium.StreamlinedFlowTest do
 
   setup do
     # Sample data items for testing
-    items = for i <- 1..100, do: %{id: i, value: i * 10, domain: Enum.random([:osint, :nabla, :catch, :societies])}
+    items =
+      for i <- 1..100,
+          do: %{id: i, value: i * 10, domain: Enum.random([:osint, :nabla, :catch, :societies])}
 
     # Sample raw data for pattern encoding
     raw_data = %{
@@ -232,9 +234,19 @@ defmodule Prismatic.Mycelium.StreamlinedFlowTest do
 
     test "filters out invalid patterns" do
       raw_data_list = [
-        %{domain: :osint, agent_id: "valid", success_metrics: %{accuracy: 0.9, efficiency: 0.8}, context: %{}},
+        %{
+          domain: :osint,
+          agent_id: "valid",
+          success_metrics: %{accuracy: 0.9, efficiency: 0.8},
+          context: %{}
+        },
         %{invalid: true},
-        %{domain: :nabla, agent_id: "valid2", success_metrics: %{accuracy: 0.85, efficiency: 0.9}, context: %{}}
+        %{
+          domain: :nabla,
+          agent_id: "valid2",
+          success_metrics: %{accuracy: 0.85, efficiency: 0.9},
+          context: %{}
+        }
       ]
 
       result =
@@ -408,7 +420,9 @@ defmodule Prismatic.Mycelium.StreamlinedFlowTest do
     test "migrates map operation", %{items: items} do
       result =
         items
-        |> StreamlinedFlow.migrate_from_enum([{:map, fn item -> %{item | value: item.value * 2} end}])
+        |> StreamlinedFlow.migrate_from_enum([
+          {:map, fn item -> %{item | value: item.value * 2} end}
+        ])
         |> StreamlinedFlow.to_list()
 
       assert length(result) == length(items)

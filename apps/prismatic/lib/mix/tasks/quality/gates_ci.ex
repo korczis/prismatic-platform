@@ -52,14 +52,26 @@ defmodule Mix.Tasks.Quality.GatesCi do
     # Memory Safety: Validate format with explicit whitelist
     format =
       case Keyword.get(opts, :format, "gitlab-ci") do
-        "gitlab-ci" -> :"gitlab-ci"
-        "github-actions" -> :"github-actions"
-        "json" -> :json
-        "text" -> :text
+        "gitlab-ci" ->
+          :"gitlab-ci"
+
+        "github-actions" ->
+          :"github-actions"
+
+        "json" ->
+          :json
+
+        "text" ->
+          :text
+
         other ->
-          Mix.shell().error("Invalid format: #{other}. Valid: gitlab-ci, github-actions, json, text")
+          Mix.shell().error(
+            "Invalid format: #{other}. Valid: gitlab-ci, github-actions, json, text"
+          )
+
           :"gitlab-ci"
       end
+
     baseline_file = Keyword.get(opts, :baseline, ".quality_baseline.json")
     fail_on_regression = Keyword.get(opts, :fail_on_regression, false)
 

@@ -26,7 +26,12 @@ defmodule Prismatic.Orchestrator.PlanValidatorTest do
 
     test "detects cycle in plan", %{session: session} do
       job1 = %Job{Job.new(session.id, 1, :ir_execution, %{}) | dependencies: ["job-2"]}
-      job2 = %Job{Job.new(session.id, 2, :ir_execution, %{}) | id: "job-2", dependencies: [job1.id]}
+
+      job2 = %Job{
+        Job.new(session.id, 2, :ir_execution, %{})
+        | id: "job-2",
+          dependencies: [job1.id]
+      }
 
       {:ok, validation} = PlanValidator.validate_plan([job1, job2])
 
@@ -46,9 +51,10 @@ defmodule Prismatic.Orchestrator.PlanValidatorTest do
       assert validation.valid == false
       assert length(validation.errors) > 0
 
-      missing_dep_error = Enum.find(validation.errors, fn e ->
-        e.type == :missing_dependencies
-      end)
+      missing_dep_error =
+        Enum.find(validation.errors, fn e ->
+          e.type == :missing_dependencies
+        end)
 
       assert missing_dep_error != nil
       assert missing_dep_error.severity == :error
@@ -63,9 +69,10 @@ defmodule Prismatic.Orchestrator.PlanValidatorTest do
 
       {:ok, validation} = PlanValidator.validate_plan(jobs)
 
-      high_parallel_warning = Enum.find(validation.warnings, fn w ->
-        w.type == :high_parallelism
-      end)
+      high_parallel_warning =
+        Enum.find(validation.warnings, fn w ->
+          w.type == :high_parallelism
+        end)
 
       assert high_parallel_warning != nil
       assert high_parallel_warning.severity == :warning
@@ -82,9 +89,10 @@ defmodule Prismatic.Orchestrator.PlanValidatorTest do
 
       {:ok, validation} = PlanValidator.validate_plan(jobs)
 
-      low_parallel_warning = Enum.find(validation.warnings, fn w ->
-        w.type == :low_parallelism
-      end)
+      low_parallel_warning =
+        Enum.find(validation.warnings, fn w ->
+          w.type == :low_parallelism
+        end)
 
       assert low_parallel_warning != nil
       assert low_parallel_warning.severity == :info
@@ -135,7 +143,12 @@ defmodule Prismatic.Orchestrator.PlanValidatorTest do
 
     test "returns error for cycle", %{session: session} do
       job1 = %Job{Job.new(session.id, 1, :ir_execution, %{}) | dependencies: ["job-2"]}
-      job2 = %Job{Job.new(session.id, 2, :ir_execution, %{}) | id: "job-2", dependencies: [job1.id]}
+
+      job2 = %Job{
+        Job.new(session.id, 2, :ir_execution, %{})
+        | id: "job-2",
+          dependencies: [job1.id]
+      }
 
       assert {:error, :cycle_detected} = PlanValidator.check_dependencies([job1, job2])
     end
@@ -396,9 +409,10 @@ defmodule Prismatic.Orchestrator.PlanValidatorTest do
 
       assert validation.valid == false
 
-      struct_error = Enum.find(validation.errors, fn e ->
-        e.type == :invalid_job_structure
-      end)
+      struct_error =
+        Enum.find(validation.errors, fn e ->
+          e.type == :invalid_job_structure
+        end)
 
       assert struct_error != nil
     end

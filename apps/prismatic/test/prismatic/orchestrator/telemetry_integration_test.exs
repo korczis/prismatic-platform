@@ -80,8 +80,8 @@ defmodule Prismatic.Orchestrator.TelemetryIntegrationTest do
       {:ok, jobs} = ExecutionPlanBuilder.build_plan(:osint_basic, session, options)
 
       # Verify start event
-      assert_receive {:telemetry_event, [:prismatic, :orchestrator, :plan, :start],
-                      measurements, metadata}
+      assert_receive {:telemetry_event, [:prismatic, :orchestrator, :plan, :start], measurements,
+                      metadata}
 
       assert %{system_time: _} = measurements
       assert metadata.plan_type == :osint_basic
@@ -214,7 +214,9 @@ defmodule Prismatic.Orchestrator.TelemetryIntegrationTest do
       {:error, :empty_ir_specification} = ExecutionPlanBuilder.from_ir_spec(session, ir_spec)
 
       # Start event
-      assert_receive {:telemetry_event, [:prismatic, :orchestrator, :ir_spec, :start], _, metadata}
+      assert_receive {:telemetry_event, [:prismatic, :orchestrator, :ir_spec, :start], _,
+                      metadata}
+
       assert metadata.node_count == 0
 
       # Exception event
@@ -282,8 +284,8 @@ defmodule Prismatic.Orchestrator.TelemetryIntegrationTest do
       assert measurements.execution_levels == 3
 
       # Executed event
-      assert_receive {:telemetry_event, [:prismatic, :orchestrator, :dag, :executed], measurements,
-                      metadata}
+      assert_receive {:telemetry_event, [:prismatic, :orchestrator, :dag, :executed],
+                      measurements, metadata}
 
       assert measurements.duration_ms >= 0
       assert measurements.jobs_completed == 3
@@ -434,8 +436,8 @@ defmodule Prismatic.Orchestrator.TelemetryIntegrationTest do
       execution_time = System.monotonic_time(:millisecond) - start_time
 
       # Get total duration from telemetry
-      assert_receive {:telemetry_event, [:prismatic, :orchestrator, :dag, :executed], measurements,
-                      _}
+      assert_receive {:telemetry_event, [:prismatic, :orchestrator, :dag, :executed],
+                      measurements, _}
 
       telemetry_duration = measurements.duration_ms
 

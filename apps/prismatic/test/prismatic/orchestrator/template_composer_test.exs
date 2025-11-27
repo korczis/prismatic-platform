@@ -18,7 +18,8 @@ defmodule Prismatic.Orchestrator.TemplateComposerTest do
       {:ok, jobs} = TemplateComposer.compose_sequential(session, specs)
 
       # Should have jobs from both templates
-      assert length(jobs) >= 11  # 5 from email + 6 from domain
+      # 5 from email + 6 from domain
+      assert length(jobs) >= 11
 
       # Verify dependencies chain between templates
       # (last jobs of first template should be dependencies of first jobs of second template)
@@ -70,7 +71,8 @@ defmodule Prismatic.Orchestrator.TemplateComposerTest do
       {:ok, jobs} = TemplateComposer.compose_parallel(session, specs)
 
       # Should have jobs from both templates
-      assert length(jobs) >= 12  # 5 from email + 7 from company
+      # 5 from email + 7 from company
+      assert length(jobs) >= 12
 
       # Root jobs should have no cross-template dependencies
       assert has_independent_roots?(jobs)
@@ -118,7 +120,8 @@ defmodule Prismatic.Orchestrator.TemplateComposerTest do
       {:ok, jobs} = TemplateComposer.build_pipeline(session, pipeline)
 
       # Should have jobs from all three stages
-      assert length(jobs) >= 18  # 5 + 6 + 7
+      # 5 + 6 + 7
+      assert length(jobs) >= 18
 
       # Stages should be dependent (stage2 depends on stage1, etc.)
       assert has_stage_dependencies?(jobs)
@@ -219,7 +222,8 @@ defmodule Prismatic.Orchestrator.TemplateComposerTest do
 
   defp has_independent_roots?(jobs) do
     # Check if root jobs (no dependencies) don't depend on each other
-    root_jobs = Enum.filter(jobs, fn job -> job.dependencies == [] or is_nil(job.dependencies) end)
+    root_jobs =
+      Enum.filter(jobs, fn job -> job.dependencies == [] or is_nil(job.dependencies) end)
 
     # Root jobs should exist
     length(root_jobs) > 0

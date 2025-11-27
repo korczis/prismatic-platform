@@ -115,7 +115,12 @@ defmodule Prismatic.PVM.EngineTest do
     test "executes CALL_OSINT instruction" do
       program = %{
         "instructions" => [
-          %{"opcode" => "CALL_OSINT", "target_register" => "r0", "operation" => "email_lookup", "params" => %{}},
+          %{
+            "opcode" => "CALL_OSINT",
+            "target_register" => "r0",
+            "operation" => "email_lookup",
+            "params" => %{}
+          },
           %{"opcode" => "RETURN", "source_register" => "r0"}
         ],
         "registers" => %{"r0" => nil}
@@ -430,7 +435,12 @@ defmodule Prismatic.PVM.EngineTest do
     %{
       "instructions" => [
         %{"opcode" => "LOAD_CONSTANT", "target_register" => "r0", "value" => 42},
-        %{"opcode" => "CALL_OSINT", "target_register" => "r1", "operation" => "test_op", "params" => %{}},
+        %{
+          "opcode" => "CALL_OSINT",
+          "target_register" => "r1",
+          "operation" => "test_op",
+          "params" => %{}
+        },
         %{"opcode" => "RETURN", "source_register" => "r1"}
       ],
       "registers" => %{"r0" => nil, "r1" => nil}

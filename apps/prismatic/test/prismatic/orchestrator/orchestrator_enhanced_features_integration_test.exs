@@ -191,7 +191,9 @@ defmodule Prismatic.Orchestrator.EnhancedFeaturesIntegrationTest do
           deps = if seq == 1, do: [], else: [List.last(acc).id]
 
           job =
-            Prismatic.Orchestrator.Job.new(session.id, seq, :ir_execution, %{}, dependencies: deps)
+            Prismatic.Orchestrator.Job.new(session.id, seq, :ir_execution, %{},
+              dependencies: deps
+            )
 
           acc ++ [job]
         end)

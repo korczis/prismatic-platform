@@ -256,12 +256,14 @@ defmodule Prismatic.Orchestrator.PlanTemplates do
 
   # === Private Implementation ===
 
-  @spec validate_template(template_name()) :: {:ok, template_metadata()} | {:error, :template_not_found}
+  @spec validate_template(template_name()) ::
+          {:ok, template_metadata()} | {:error, :template_not_found}
   defp validate_template(template) do
     get_template_metadata(template)
   end
 
-  @spec validate_params(template_name(), map()) :: :ok | {:error, {:missing_required_params, [atom()]}}
+  @spec validate_params(template_name(), map()) ::
+          :ok | {:error, {:missing_required_params, [atom()]}}
   defp validate_params(template, params) do
     {:ok, metadata} = get_template_metadata(template)
     required = metadata.required_params

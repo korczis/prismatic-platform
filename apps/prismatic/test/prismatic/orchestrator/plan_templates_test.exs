@@ -89,9 +89,10 @@ defmodule Prismatic.Orchestrator.PlanTemplatesTest do
 
       {:ok, jobs} = PlanTemplates.apply_template(:osint_email, session, params)
 
-      breach_job = Enum.find(jobs, fn job ->
-        get_in(job.payload, [:task]) == :breach_check
-      end)
+      breach_job =
+        Enum.find(jobs, fn job ->
+          get_in(job.payload, [:task]) == :breach_check
+        end)
 
       assert breach_job != nil
     end
@@ -101,9 +102,10 @@ defmodule Prismatic.Orchestrator.PlanTemplatesTest do
 
       {:ok, jobs} = PlanTemplates.apply_template(:osint_email, session, params)
 
-      social_job = Enum.find(jobs, fn job ->
-        get_in(job.payload, [:task]) == :social_lookup
-      end)
+      social_job =
+        Enum.find(jobs, fn job ->
+          get_in(job.payload, [:task]) == :social_lookup
+        end)
 
       assert social_job != nil
     end
@@ -140,9 +142,10 @@ defmodule Prismatic.Orchestrator.PlanTemplatesTest do
 
       {:ok, jobs} = PlanTemplates.apply_template(:osint_domain, session, params)
 
-      subdomain_job = Enum.find(jobs, fn job ->
-        get_in(job.payload, [:task]) == :subdomain_enumeration
-      end)
+      subdomain_job =
+        Enum.find(jobs, fn job ->
+          get_in(job.payload, [:task]) == :subdomain_enumeration
+        end)
 
       assert subdomain_job != nil
     end
@@ -172,9 +175,10 @@ defmodule Prismatic.Orchestrator.PlanTemplatesTest do
 
       {:ok, jobs} = PlanTemplates.apply_template(:osint_company, session, params)
 
-      ownership_job = Enum.find(jobs, fn job ->
-        get_in(job.payload, [:task]) == :ownership_analysis
-      end)
+      ownership_job =
+        Enum.find(jobs, fn job ->
+          get_in(job.payload, [:task]) == :ownership_analysis
+        end)
 
       assert ownership_job != nil
     end
@@ -184,9 +188,10 @@ defmodule Prismatic.Orchestrator.PlanTemplatesTest do
 
       {:ok, jobs} = PlanTemplates.apply_template(:osint_company, session, params)
 
-      legal_job = Enum.find(jobs, fn job ->
-        get_in(job.payload, [:task]) == :legal_checks
-      end)
+      legal_job =
+        Enum.find(jobs, fn job ->
+          get_in(job.payload, [:task]) == :legal_checks
+        end)
 
       assert legal_job != nil
     end
@@ -224,9 +229,10 @@ defmodule Prismatic.Orchestrator.PlanTemplatesTest do
       {:ok, jobs} = PlanTemplates.apply_template(:full_investigation, session, params)
 
       # Check that high-priority jobs have correct priority
-      high_priority_jobs = Enum.filter(jobs, fn job ->
-        job.priority == :high
-      end)
+      high_priority_jobs =
+        Enum.filter(jobs, fn job ->
+          job.priority == :high
+        end)
 
       assert length(high_priority_jobs) >= 3
     end

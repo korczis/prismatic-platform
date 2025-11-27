@@ -214,8 +214,10 @@ defmodule Prismatic.Storage.StreamProcessor do
       }
     }
 
-    Logger.info("[Storage.StreamProcessor] Started with max_demand=#{max_demand}, " <>
-                "max_concurrency=#{max_concurrency}, telemetry=#{enable_telemetry}")
+    Logger.info(
+      "[Storage.StreamProcessor] Started with max_demand=#{max_demand}, " <>
+        "max_concurrency=#{max_concurrency}, telemetry=#{enable_telemetry}"
+    )
 
     if enable_telemetry do
       :telemetry.execute([:storage, :stream_processor, :started], %{}, %{config: config})
@@ -239,7 +241,8 @@ defmodule Prismatic.Storage.StreamProcessor do
           process_adapter_batch(adapter, adapter_operations, state)
         end)
       end)
-      |> Task.await_many(10_000)  # 10 second timeout
+      # 10 second timeout
+      |> Task.await_many(10_000)
 
     # Aggregate results and update statistics
     aggregated_results = List.flatten(batch_results)
@@ -247,11 +250,15 @@ defmodule Prismatic.Storage.StreamProcessor do
 
     # Emit telemetry for batch completion
     if state.config.enable_telemetry do
-      :telemetry.execute([:storage, :stream_processor, :batch_completed],
-                        %{operations_count: length(operations),
-                          batches_count: length(batch_results),
-                          duration_ms: System.monotonic_time(:millisecond) - start_time},
-                        %{adapter_count: length(operations_by_adapter)})
+      :telemetry.execute(
+        [:storage, :stream_processor, :batch_completed],
+        %{
+          operations_count: length(operations),
+          batches_count: length(batch_results),
+          duration_ms: System.monotonic_time(:millisecond) - start_time
+        },
+        %{adapter_count: length(operations_by_adapter)}
+      )
     end
 
     {:noreply, [], new_state}
@@ -274,11 +281,12 @@ defmodule Prismatic.Storage.StreamProcessor do
     success_rate = calculate_success_rate(state.stats)
     throughput = calculate_throughput(state.stats)
 
-    status = cond do
-      success_rate >= 0.95 and throughput > 10 -> :healthy
-      success_rate >= 0.8 or throughput > 1 -> :degraded
-      true -> :unhealthy
-    end
+    status =
+      cond do
+        success_rate >= 0.95 and throughput > 10 -> :healthy
+        success_rate >= 0.8 or throughput > 1 -> :degraded
+        true -> :unhealthy
+      end
 
     {:reply, status, [], state}
   end
@@ -301,6 +309,7 @@ defmodule Prismatic.Storage.StreamProcessor do
         %{type: :batch, adapter: :multi, value: _batch_ops} ->
           # For batch operations, we need to further group by individual adapters
           :batch_multi
+
         %{adapter: adapter} ->
           adapter
       end
@@ -341,22 +350,23 @@ defmodule Prismatic.Storage.StreamProcessor do
     start_time = System.monotonic_time(:millisecond)
 
     try do
-      result = case operation.type do
-        :put ->
-          adapter_module.put(operation.key, operation.value)
+      result =
+        case operation.type do
+          :put ->
+            adapter_module.put(operation.key, operation.value)
 
-        :get ->
-          adapter_module.get(operation.key)
+          :get ->
+            adapter_module.get(operation.key)
 
-        :delete ->
-          adapter_module.delete(operation.key)
+          :delete ->
+            adapter_module.delete(operation.key)
 
-        :query ->
-          adapter_module.query(operation.query)
+          :query ->
+            adapter_module.query(operation.query)
 
-        other_type ->
-          {:error, {:unsupported_operation, other_type}}
-      end
+          other_type ->
+            {:error, {:unsupported_operation, other_type}}
+        end
 
       duration_ms = System.monotonic_time(:millisecond) - start_time
 
@@ -373,9 +383,11 @@ defmodule Prismatic.Storage.StreamProcessor do
 
       # Emit telemetry for successful operation
       if state.config.enable_telemetry do
-        :telemetry.execute([:storage, :stream_processor, :operation_completed],
-                          %{duration_ms: duration_ms},
-                          %{operation: operation, result: result})
+        :telemetry.execute(
+          [:storage, :stream_processor, :operation_completed],
+          %{duration_ms: duration_ms},
+          %{operation: operation, result: result}
+        )
       end
 
       # Report to EventStreamingAdapter if correlation_id present
@@ -394,20 +406,24 @@ defmodule Prismatic.Storage.StreamProcessor do
       end
 
       success_result
-
     rescue
       error ->
         duration_ms = System.monotonic_time(:millisecond) - start_time
-        Logger.warning("[Storage.StreamProcessor] Operation failed: #{inspect(error)} for #{operation.type}/#{operation.adapter}/#{operation.key}")
+
+        Logger.warning(
+          "[Storage.StreamProcessor] Operation failed: #{inspect(error)} for #{operation.type}/#{operation.adapter}/#{operation.key}"
+        )
 
         error_result = create_error_result(operation, error)
         error_result = Map.put(error_result, :duration_ms, duration_ms)
 
         # Emit telemetry for failed operation
         if state.config.enable_telemetry do
-          :telemetry.execute([:storage, :stream_processor, :operation_failed],
-                            %{duration_ms: duration_ms},
-                            %{operation: operation, error: error})
+          :telemetry.execute(
+            [:storage, :stream_processor, :operation_failed],
+            %{duration_ms: duration_ms},
+            %{operation: operation, error: error}
+          )
         end
 
         # Report to EventStreamingAdapter if correlation_id present

@@ -107,7 +107,8 @@ defmodule AIAD.Extractor do
       "yml" -> :yaml
       "toml" -> :toml
       "json" -> :json
-      _other -> :yaml  # Default to yaml for unknown formats
+      # Default to yaml for unknown formats
+      _other -> :yaml
     end
   end
 

@@ -375,14 +375,18 @@ defmodule Prismatic.PVM.Telemetry do
         updated_trace = %{trace | memory_snapshots: trace.memory_snapshots ++ [snapshot]}
         :ets.insert(@traces_table, {session_id, updated_trace})
 
-        emit_telemetry(:memory_snapshot, %{
-          heap_size: snapshot.heap_size,
-          total_memory: snapshot.total_memory,
-          reductions: snapshot.reductions
-        }, %{
-          session_id: session_id,
-          step: step
-        })
+        emit_telemetry(
+          :memory_snapshot,
+          %{
+            heap_size: snapshot.heap_size,
+            total_memory: snapshot.total_memory,
+            reductions: snapshot.reductions
+          },
+          %{
+            session_id: session_id,
+            step: step
+          }
+        )
 
       [] ->
         :ok
@@ -552,13 +556,17 @@ defmodule Prismatic.PVM.Telemetry do
 
     :ets.insert(@metrics_table, {session_id, pipeline_metrics})
 
-    emit_telemetry(:pipeline_complete, %{
-      total_duration_ms: pipeline_metrics.total_duration_ms,
-      step_count: pipeline_metrics.step_count
-    }, %{
-      session_id: session_id,
-      status: pipeline_metrics.status
-    })
+    emit_telemetry(
+      :pipeline_complete,
+      %{
+        total_duration_ms: pipeline_metrics.total_duration_ms,
+        step_count: pipeline_metrics.step_count
+      },
+      %{
+        session_id: session_id,
+        status: pipeline_metrics.status
+      }
+    )
 
     :ok
   end
@@ -727,7 +735,8 @@ defmodule Prismatic.PVM.Telemetry do
                               error: reason
                             })
 
-                            {:error, reason, Map.put(metrics, :execute_duration_ms, execute_duration)}
+                            {:error, reason,
+                             Map.put(metrics, :execute_duration_ms, execute_duration)}
                         end
 
                       {:error, reason} ->

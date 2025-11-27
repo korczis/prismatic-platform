@@ -335,8 +335,10 @@ defmodule Prismatic.Storage.Stream do
       }
     }
 
-    Logger.info("[Storage.Stream] Started with max_queue_size=#{max_queue_size}, " <>
-                "telemetry=#{enable_telemetry}, event_integration=#{event_integration}")
+    Logger.info(
+      "[Storage.Stream] Started with max_queue_size=#{max_queue_size}, " <>
+        "telemetry=#{enable_telemetry}, event_integration=#{event_integration}"
+    )
 
     if enable_telemetry do
       :telemetry.execute([:storage, :stream, :started], %{}, %{config: config})
@@ -380,11 +382,15 @@ defmodule Prismatic.Storage.Stream do
   def handle_info({:telemetry_stats, interval_ms}, state) do
     # Periodic telemetry emission for monitoring
     if state.config.enable_telemetry do
-      :telemetry.execute([:storage, :stream, :stats],
-                        %{queue_size: :queue.len(state.queue),
-                          demand: state.demand,
-                          throughput: calculate_throughput(state.stats)},
-                        %{interval_ms: interval_ms})
+      :telemetry.execute(
+        [:storage, :stream, :stats],
+        %{
+          queue_size: :queue.len(state.queue),
+          demand: state.demand,
+          throughput: calculate_throughput(state.stats)
+        },
+        %{interval_ms: interval_ms}
+      )
     end
 
     {:noreply, [], state}
@@ -394,7 +400,14 @@ defmodule Prismatic.Storage.Stream do
   # Private Functions - Operation Building
   # ============================================================================
 
-  @spec build_operation(operation_type(), atom(), String.t() | nil, term() | nil, map() | nil, keyword()) :: storage_operation()
+  @spec build_operation(
+          operation_type(),
+          atom(),
+          String.t() | nil,
+          term() | nil,
+          map() | nil,
+          keyword()
+        ) :: storage_operation()
   defp build_operation(type, adapter, key, value, query, opts) do
     %{
       id: generate_operation_id(),
@@ -409,24 +422,35 @@ defmodule Prismatic.Storage.Stream do
     }
   end
 
-  @spec build_batch_operation(tuple(), non_neg_integer(), String.t(), keyword()) :: storage_operation()
+  @spec build_batch_operation(tuple(), non_neg_integer(), String.t(), keyword()) ::
+          storage_operation()
   defp build_batch_operation(operation_tuple, index, correlation_id, _batch_opts) do
     case operation_tuple do
       {type, adapter, key} ->
         build_operation(type, adapter, key, nil, nil,
-          correlation_id: "#{correlation_id}-#{index}", metadata: %{batch_index: index})
+          correlation_id: "#{correlation_id}-#{index}",
+          metadata: %{batch_index: index}
+        )
 
       {type, adapter, key, value_or_query} when type == :query ->
         build_operation(type, adapter, key, nil, value_or_query,
-          correlation_id: "#{correlation_id}-#{index}", metadata: %{batch_index: index})
+          correlation_id: "#{correlation_id}-#{index}",
+          metadata: %{batch_index: index}
+        )
 
       {type, adapter, key, value} ->
         build_operation(type, adapter, key, value, nil,
-          correlation_id: "#{correlation_id}-#{index}", metadata: %{batch_index: index})
+          correlation_id: "#{correlation_id}-#{index}",
+          metadata: %{batch_index: index}
+        )
 
       {type, adapter, key, value, op_opts} ->
-        merged_opts = Keyword.merge([correlation_id: "#{correlation_id}-#{index}",
-                                    metadata: %{batch_index: index}], op_opts)
+        merged_opts =
+          Keyword.merge(
+            [correlation_id: "#{correlation_id}-#{index}", metadata: %{batch_index: index}],
+            op_opts
+          )
+
         build_operation(type, adapter, key, value, nil, merged_opts)
     end
   end
@@ -442,14 +466,18 @@ defmodule Prismatic.Storage.Stream do
 
     if queue_size >= state.config.max_queue_size do
       # Queue full - drop operation and log warning
-      Logger.warning("[Storage.Stream] Queue full (#{queue_size}/#{state.config.max_queue_size}), " <>
-                     "dropping operation: #{operation.type}/#{operation.adapter}/#{operation.key}")
+      Logger.warning(
+        "[Storage.Stream] Queue full (#{queue_size}/#{state.config.max_queue_size}), " <>
+          "dropping operation: #{operation.type}/#{operation.adapter}/#{operation.key}"
+      )
 
       # Emit telemetry for dropped operation
       if state.config.enable_telemetry do
-        :telemetry.execute([:storage, :stream, :operation_dropped],
-                          %{queue_size: queue_size},
-                          %{operation: operation})
+        :telemetry.execute(
+          [:storage, :stream, :operation_dropped],
+          %{queue_size: queue_size},
+          %{operation: operation}
+        )
       end
 
       update_in(state, [:stats, :operations_dropped], &(&1 + 1))
@@ -473,9 +501,11 @@ defmodule Prismatic.Storage.Stream do
 
       # Emit telemetry for successful enqueue
       if state.config.enable_telemetry do
-        :telemetry.execute([:storage, :stream, :operation_enqueued],
-                          %{queue_size: queue_size + 1},
-                          %{operation: operation})
+        :telemetry.execute(
+          [:storage, :stream, :operation_enqueued],
+          %{queue_size: queue_size + 1},
+          %{operation: operation}
+        )
       end
 
       state
@@ -484,7 +514,8 @@ defmodule Prismatic.Storage.Stream do
     end
   end
 
-  @spec dispatch_operations(state(), [storage_operation()]) :: {:noreply, [storage_operation()], state()}
+  @spec dispatch_operations(state(), [storage_operation()]) ::
+          {:noreply, [storage_operation()], state()}
   defp dispatch_operations(%{demand: 0} = state, operations) do
     # No demand - hold operations in queue
     {:noreply, Enum.reverse(operations), state}
@@ -502,9 +533,11 @@ defmodule Prismatic.Storage.Stream do
 
         # Emit telemetry for dispatch
         if state.config.enable_telemetry do
-          :telemetry.execute([:storage, :stream, :operation_dispatched],
-                            %{queue_size: :queue.len(new_queue)},
-                            %{operation: operation})
+          :telemetry.execute(
+            [:storage, :stream, :operation_dispatched],
+            %{queue_size: :queue.len(new_queue)},
+            %{operation: operation}
+          )
         end
 
         dispatch_operations(new_state, [operation | operations])

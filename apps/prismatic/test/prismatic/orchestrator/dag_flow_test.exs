@@ -51,7 +51,8 @@ defmodule Prismatic.Orchestrator.DAGFlowTest do
 
       # Verify results
       assert length(final_state.completed_jobs) == 2
-      assert length(final_state.artifacts) >= 2  # Each job creates at least 1 artifact
+      # Each job creates at least 1 artifact
+      assert length(final_state.artifacts) >= 2
       assert length(final_state.errors) == 0
 
       # Verify job completion
@@ -77,12 +78,33 @@ defmodule Prismatic.Orchestrator.DAGFlowTest do
 
       # Complex dependency chain: job-3 depends on both job-1 and job-2
       jobs = [
-        %Job{id: "job-1", session_id: session.id, seq: 1, type: :data_collection,
-             payload: %{}, dependencies: [], status: :pending},
-        %Job{id: "job-2", session_id: session.id, seq: 2, type: :data_collection,
-             payload: %{}, dependencies: [], status: :pending},
-        %Job{id: "job-3", session_id: session.id, seq: 3, type: :data_collection,
-             payload: %{}, dependencies: ["job-1", "job-2"], status: :pending}
+        %Job{
+          id: "job-1",
+          session_id: session.id,
+          seq: 1,
+          type: :data_collection,
+          payload: %{},
+          dependencies: [],
+          status: :pending
+        },
+        %Job{
+          id: "job-2",
+          session_id: session.id,
+          seq: 2,
+          type: :data_collection,
+          payload: %{},
+          dependencies: [],
+          status: :pending
+        },
+        %Job{
+          id: "job-3",
+          session_id: session.id,
+          seq: 3,
+          type: :data_collection,
+          payload: %{},
+          dependencies: ["job-1", "job-2"],
+          status: :pending
+        }
       ]
 
       state = %{
@@ -122,8 +144,15 @@ defmodule Prismatic.Orchestrator.DAGFlowTest do
       }
 
       jobs = [
-        %Job{id: "job-1", session_id: session.id, seq: 1, type: :data_collection,
-             payload: %{}, dependencies: [], status: :pending}
+        %Job{
+          id: "job-1",
+          session_id: session.id,
+          seq: 1,
+          type: :data_collection,
+          payload: %{},
+          dependencies: [],
+          status: :pending
+        }
       ]
 
       state = %{
@@ -178,8 +207,15 @@ defmodule Prismatic.Orchestrator.DAGFlowTest do
       }
 
       jobs = [
-        %Job{id: "job-1", session_id: session.id, seq: 1, type: :data_collection,
-             payload: %{}, dependencies: [], status: :pending}
+        %Job{
+          id: "job-1",
+          session_id: session.id,
+          seq: 1,
+          type: :data_collection,
+          payload: %{},
+          dependencies: [],
+          status: :pending
+        }
       ]
 
       state = %{
@@ -191,11 +227,12 @@ defmodule Prismatic.Orchestrator.DAGFlowTest do
       }
 
       # Test with custom Flow configuration
-      {:ok, final_state} = DAGFlow.execute(state,
-        max_concurrency: 16,
-        stages: 8,
-        fail_fast: true
-      )
+      {:ok, final_state} =
+        DAGFlow.execute(state,
+          max_concurrency: 16,
+          stages: 8,
+          fail_fast: true
+        )
 
       assert length(final_state.completed_jobs) == 1
       assert length(final_state.errors) == 0
@@ -214,8 +251,15 @@ defmodule Prismatic.Orchestrator.DAGFlowTest do
       }
 
       jobs = [
-        %Job{id: "job-1", session_id: session.id, seq: 1, type: :data_collection,
-             payload: %{}, dependencies: [], status: :pending}
+        %Job{
+          id: "job-1",
+          session_id: session.id,
+          seq: 1,
+          type: :data_collection,
+          payload: %{},
+          dependencies: [],
+          status: :pending
+        }
       ]
 
       state = %{

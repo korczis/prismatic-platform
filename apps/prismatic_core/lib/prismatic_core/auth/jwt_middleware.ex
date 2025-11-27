@@ -283,13 +283,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   @doc """
   Helper function to check if current request is authenticated.
 
-  ## Examples
-
-      iex> JWTMiddleware.authenticated?(conn)
-      true
-
-      iex> JWTMiddleware.authenticated?(anonymous_conn)
-      false
+  Returns `true` if the connection has a `:current_user_id` assign, `false` otherwise.
   """
   @spec authenticated?(Plug.Conn.t()) :: boolean()
   def authenticated?(conn) do
@@ -299,13 +293,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   @doc """
   Helper function to get current user ID from connection.
 
-  ## Examples
-
-      iex> JWTMiddleware.current_user_id(conn)
-      "user-123"
-
-      iex> JWTMiddleware.current_user_id(anonymous_conn)
-      nil
+  Returns the user ID from the connection assigns, or `nil` if not authenticated.
   """
   @spec current_user_id(Plug.Conn.t()) :: String.t() | nil
   def current_user_id(conn) do
@@ -315,13 +303,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   @doc """
   Helper function to get current user role from connection.
 
-  ## Examples
-
-      iex> JWTMiddleware.current_user_role(conn)
-      "admin"
-
-      iex> JWTMiddleware.current_user_role(anonymous_conn)
-      nil
+  Returns the user role from the connection assigns, or `nil` if not authenticated.
   """
   @spec current_user_role(Plug.Conn.t()) :: String.t() | nil
   def current_user_role(conn) do
@@ -331,13 +313,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   @doc """
   Helper function to check if current user has specific role.
 
-  ## Examples
-
-      iex> JWTMiddleware.has_role?(conn, "admin")
-      true
-
-      iex> JWTMiddleware.has_role?(conn, "moderator")
-      false
+  Returns `true` if the user's role matches the specified role, `false` otherwise.
   """
   @spec has_role?(Plug.Conn.t(), String.t()) :: boolean()
   def has_role?(conn, role) when is_binary(role) do
@@ -347,13 +323,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   @doc """
   Helper function to check if current user has any of the specified roles.
 
-  ## Examples
-
-      iex> JWTMiddleware.has_any_role?(conn, ["admin", "moderator"])
-      true
-
-      iex> JWTMiddleware.has_any_role?(conn, ["guest"])
-      false
+  Returns `true` if the user's role is in the list of roles, `false` otherwise.
   """
   @spec has_any_role?(Plug.Conn.t(), [String.t()]) :: boolean()
   def has_any_role?(conn, roles) when is_list(roles) do

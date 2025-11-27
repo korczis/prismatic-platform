@@ -131,14 +131,23 @@ defmodule Prismatic.Orchestrator.ComprehensivePerformanceTest do
         end)
 
       time_ms = time_us / 1000
-      successful = Enum.count(results, fn {:ok, {:ok, _}} -> true; _ -> false end)
+
+      successful =
+        Enum.count(results, fn
+          {:ok, {:ok, _}} -> true
+          _ -> false
+        end)
+
       throughput = successful / (time_ms / 1000)
 
       IO.puts("\n  Parallel generations: 10")
       IO.puts("  Total time: #{Float.round(time_ms, 2)}ms")
       IO.puts("  Success rate: #{successful}/10")
       IO.puts("  Throughput: #{Float.round(throughput, 2)} plans/sec")
-      IO.puts("  ✓ Status: #{if successful == 10 && time_ms < 100, do: "PASS", else: "NEEDS ATTENTION"}\n")
+
+      IO.puts(
+        "  ✓ Status: #{if successful == 10 && time_ms < 100, do: "PASS", else: "NEEDS ATTENTION"}\n"
+      )
 
       assert successful == 10
       assert time_ms < 100
@@ -181,11 +190,14 @@ defmodule Prismatic.Orchestrator.ComprehensivePerformanceTest do
 
       # Calculate scaling factor (should be ~1.0 for O(N))
       [{size1, time1}, {size2, time2} | _] = results
-      scaling_factor = (time2 / time1) / (size2 / size1)
+      scaling_factor = time2 / time1 / (size2 / size1)
 
       IO.puts("\n  Scaling factor: #{Float.round(scaling_factor, 2)}x")
       IO.puts("  Target: ~1.0x (linear O(N) scaling)")
-      IO.puts("  ✓ Status: #{if scaling_factor < 1.5, do: "PASS (O(N) confirmed)", else: "NEEDS ATTENTION"}\n")
+
+      IO.puts(
+        "  ✓ Status: #{if scaling_factor < 1.5, do: "PASS (O(N) confirmed)", else: "NEEDS ATTENTION"}\n"
+      )
 
       assert scaling_factor < 1.5
     end
@@ -238,7 +250,10 @@ defmodule Prismatic.Orchestrator.ComprehensivePerformanceTest do
 
       IO.puts("\n  Max execution time: #{Float.round(max_time, 2)}ms")
       IO.puts("  All jobs completed: #{all_completed}")
-      IO.puts("  ✓ Status: #{if all_completed && max_time < 1000, do: "PASS", else: "NEEDS ATTENTION"}\n")
+
+      IO.puts(
+        "  ✓ Status: #{if all_completed && max_time < 1000, do: "PASS", else: "NEEDS ATTENTION"}\n"
+      )
 
       assert all_completed
     end
@@ -353,7 +368,13 @@ defmodule Prismatic.Orchestrator.ComprehensivePerformanceTest do
         end)
 
       time_ms = time_us / 1000
-      successful = Enum.count(results, fn {:ok, {:ok, _}} -> true; _ -> false end)
+
+      successful =
+        Enum.count(results, fn
+          {:ok, {:ok, _}} -> true
+          _ -> false
+        end)
+
       failed = 100 - successful
       throughput = successful / (time_ms / 1000)
 
@@ -363,7 +384,10 @@ defmodule Prismatic.Orchestrator.ComprehensivePerformanceTest do
       IO.puts("  Total time: #{Float.round(time_ms, 2)}ms")
       IO.puts("  Avg per plan: #{Float.round(time_ms / 100, 2)}ms")
       IO.puts("  Throughput: #{Float.round(throughput, 2)} plans/sec")
-      IO.puts("  ✓ Status: #{if successful == 100, do: "PASS", else: "NEEDS ATTENTION (#{failed} failures)"}\n")
+
+      IO.puts(
+        "  ✓ Status: #{if successful == 100, do: "PASS", else: "NEEDS ATTENTION (#{failed} failures)"}\n"
+      )
 
       assert successful == 100
     end
@@ -403,7 +427,13 @@ defmodule Prismatic.Orchestrator.ComprehensivePerformanceTest do
         end)
 
       time_ms = time_us / 1000
-      successful = Enum.count(results, fn {:ok, {:ok, _}} -> true; _ -> false end)
+
+      successful =
+        Enum.count(results, fn
+          {:ok, {:ok, _}} -> true
+          _ -> false
+        end)
+
       failed = 50 - successful
       throughput = successful / (time_ms / 1000)
 
@@ -413,7 +443,10 @@ defmodule Prismatic.Orchestrator.ComprehensivePerformanceTest do
       IO.puts("  Total time: #{Float.round(time_ms, 2)}ms")
       IO.puts("  Avg per workflow: #{Float.round(time_ms / 50, 2)}ms")
       IO.puts("  Throughput: #{Float.round(throughput, 2)} workflows/sec")
-      IO.puts("  ✓ Status: #{if successful == 50, do: "PASS", else: "NEEDS ATTENTION (#{failed} failures)"}\n")
+
+      IO.puts(
+        "  ✓ Status: #{if successful == 50, do: "PASS", else: "NEEDS ATTENTION (#{failed} failures)"}\n"
+      )
 
       assert successful == 50
     end
@@ -450,7 +483,10 @@ defmodule Prismatic.Orchestrator.ComprehensivePerformanceTest do
       IO.puts("\n  Iterations: 1000")
       IO.puts("  Memory delta: #{Float.round(memory_delta_mb, 2)} MB")
       IO.puts("  Target: <10 MB (no significant leak)")
-      IO.puts("  ✓ Status: #{if memory_delta_mb < 10, do: "PASS (no leak detected)", else: "NEEDS ATTENTION"}\n")
+
+      IO.puts(
+        "  ✓ Status: #{if memory_delta_mb < 10, do: "PASS (no leak detected)", else: "NEEDS ATTENTION"}\n"
+      )
 
       assert memory_delta_mb < 10
     end

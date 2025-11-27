@@ -28,12 +28,15 @@ defmodule Prismatic.Orchestrator.DistributedIntegrationTest do
   setup do
     # Start NodeHealthMonitor
     {:ok, monitor_pid} =
-      start_supervised({NodeHealthMonitor, ets_table: :node_health_test_#{:rand.uniform(10_000)}})
+      start_supervised(
+        {NodeHealthMonitor, ets_table: :"node_health_test_#{:rand.uniform(10_000)}"}
+      )
 
     # Start DistributedOrchestrator
     {:ok, coordinator_pid} =
       start_supervised(
-        {DistributedOrchestrator, ets_table: :distributed_orchestrator_test_#{:rand.uniform(10_000)}}
+        {DistributedOrchestrator,
+         ets_table: :"distributed_orchestrator_test_#{:rand.uniform(10_000)}"}
       )
 
     # Give processes time to initialize and subscribe to PubSub

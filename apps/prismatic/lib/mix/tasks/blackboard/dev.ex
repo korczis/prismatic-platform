@@ -1288,7 +1288,8 @@ defmodule Mix.Tasks.Blackboard.Validate do
       "performance" -> :performance
       "security" -> :security
       "all" -> :all
-      _other -> nil  # Ignore unknown sections
+      # Ignore unknown sections
+      _other -> nil
     end
   end
 end

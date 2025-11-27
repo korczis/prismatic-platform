@@ -360,7 +360,8 @@ defmodule Prismatic.Orchestrator.ResourceManager do
     %{
       cpu_cores: available.cpu_cores - requirements.cpu_cores,
       memory_mb: available.memory_mb - requirements.memory_mb,
-      network_bandwidth_mbps: available.network_bandwidth_mbps - requirements.network_bandwidth_mbps,
+      network_bandwidth_mbps:
+        available.network_bandwidth_mbps - requirements.network_bandwidth_mbps,
       gpu_units: available.gpu_units - requirements.gpu_units
     }
   end
@@ -380,7 +381,7 @@ defmodule Prismatic.Orchestrator.ResourceManager do
     # Try to allocate resources for waiting jobs
     {allocated_jobs, remaining_waitlist} =
       Enum.reduce(state.waitlist, {[], []}, fn {job_id, requirements},
-                                                {allocated_acc, waitlist_acc} ->
+                                               {allocated_acc, waitlist_acc} ->
         if can_allocate_internal?(state.available_resources, requirements) do
           # Can allocate - add to allocated list
           {[{job_id, requirements} | allocated_acc], waitlist_acc}

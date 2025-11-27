@@ -192,7 +192,8 @@ defmodule Prismatic.Orchestrator.HealthCheckerTest do
 
     test "uses fast timeout (2000ms)" do
       start_time = System.monotonic_time(:millisecond)
-      HealthChecker.health_probe()  # Don't assert result, just check timing
+      # Don't assert result, just check timing
+      HealthChecker.health_probe()
       duration = System.monotonic_time(:millisecond) - start_time
 
       # Should complete quickly

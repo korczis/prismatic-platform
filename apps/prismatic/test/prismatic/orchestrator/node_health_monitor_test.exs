@@ -369,7 +369,9 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitorTest do
 
       # Verify all nodes were registered
       {:ok, all_nodes} = NodeHealthMonitor.list_all_nodes()
-      concurrent_nodes = Enum.filter(all_nodes, fn n -> to_string(n.node) =~ "concurrent_node" end)
+
+      concurrent_nodes =
+        Enum.filter(all_nodes, fn n -> to_string(n.node) =~ "concurrent_node" end)
 
       assert length(concurrent_nodes) == 5
       assert Enum.all?(concurrent_nodes, fn n -> n.state == :healthy end)

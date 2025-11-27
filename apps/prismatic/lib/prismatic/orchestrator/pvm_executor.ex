@@ -923,24 +923,28 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     status = Map.get(completed_engine, :status, :completed)
 
     # Build execution path from execution log
-    execution_path = Enum.map(execution_log, fn log_entry ->
-      %{
-        step: Map.get(log_entry, :instruction, "unknown"),
-        timestamp: Map.get(log_entry, :timestamp, DateTime.utc_now()) |> DateTime.to_iso8601(),
-        status: :completed,
-        duration_ms: Map.get(log_entry, :duration_ms, 0),
-        details: Map.get(log_entry, :details, %{})
-      }
-    end)
+    execution_path =
+      Enum.map(execution_log, fn log_entry ->
+        %{
+          step: Map.get(log_entry, :instruction, "unknown"),
+          timestamp: Map.get(log_entry, :timestamp, DateTime.utc_now()) |> DateTime.to_iso8601(),
+          status: :completed,
+          duration_ms: Map.get(log_entry, :duration_ms, 0),
+          details: Map.get(log_entry, :details, %{})
+        }
+      end)
 
     # Extract final result from artifacts or registers
-    final_result = case artifacts do
-      [artifact | _] -> artifact
-      [] ->
-        # Fallback to register content if no artifacts
-        registers = Map.get(completed_engine, :registers, %{})
-        Map.get(registers, "R1", %{})
-    end
+    final_result =
+      case artifacts do
+        [artifact | _] ->
+          artifact
+
+        [] ->
+          # Fallback to register content if no artifacts
+          registers = Map.get(completed_engine, :registers, %{})
+          Map.get(registers, "R1", %{})
+      end
 
     # Return in expected orchestrator format
     %{
@@ -951,7 +955,8 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
           status: status,
           result_summary: "Real PVM execution completed successfully",
           data: %{
-            processed_ir_results: 1, # We processed 1 IR result
+            # We processed 1 IR result
+            processed_ir_results: 1,
             session_context_processed: true,
             execution_complexity: :real_pvm,
             artifacts: artifacts,

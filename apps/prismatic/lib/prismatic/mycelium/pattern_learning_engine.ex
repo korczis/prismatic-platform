@@ -77,13 +77,13 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
     ]
 
     @type t :: %__MODULE__{
-      learning_rate: float(),
-      exploration_rate: float(),
-      decay_factor: float(),
-      patterns_tracked: non_neg_integer(),
-      learning_cycles: non_neg_integer(),
-      last_update: DateTime.t() | nil
-    }
+            learning_rate: float(),
+            exploration_rate: float(),
+            decay_factor: float(),
+            patterns_tracked: non_neg_integer(),
+            learning_cycles: non_neg_integer(),
+            last_update: DateTime.t() | nil
+          }
   end
 
   defmodule PatternOutcome do
@@ -105,15 +105,15 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
     @type validation :: :positive | :neutral | :negative | :unknown
 
     @type t :: %__MODULE__{
-      pattern_fingerprint: String.t(),
-      outcome: outcome(),
-      timestamp: DateTime.t(),
-      domain: atom(),
-      confidence: float() | nil,
-      user_validation: validation() | nil,
-      context: map() | nil,
-      processing_time_ms: non_neg_integer() | nil
-    }
+            pattern_fingerprint: String.t(),
+            outcome: outcome(),
+            timestamp: DateTime.t(),
+            domain: atom(),
+            confidence: float() | nil,
+            user_validation: validation() | nil,
+            context: map() | nil,
+            processing_time_ms: non_neg_integer() | nil
+          }
   end
 
   # Client API
@@ -242,7 +242,9 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
       last_update: DateTime.utc_now()
     }
 
-    Logger.info("[PatternLearningEngine] Initialized with learning_rate=#{state.learning_rate}, exploration_rate=#{state.exploration_rate}")
+    Logger.info(
+      "[PatternLearningEngine] Initialized with learning_rate=#{state.learning_rate}, exploration_rate=#{state.exploration_rate}"
+    )
 
     {:ok, state}
   end
@@ -293,7 +295,9 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
         last_update: DateTime.utc_now()
     }
 
-    Logger.info("[PatternLearningEngine] Learning cycle complete. New exploration rate: #{updated_state.exploration_rate}")
+    Logger.info(
+      "[PatternLearningEngine] Learning cycle complete. New exploration rate: #{updated_state.exploration_rate}"
+    )
 
     {:noreply, updated_state}
   end
@@ -314,7 +318,8 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
   end
 
   @impl true
-  @spec handle_call(term(), {pid(), term()}, LearningState.t()) :: {:reply, term(), LearningState.t()}
+  @spec handle_call(term(), {pid(), term()}, LearningState.t()) ::
+          {:reply, term(), LearningState.t()}
   def handle_call({:get_weights, domain}, _from, state) do
     weights = get_domain_pattern_weights(domain)
     {:reply, weights, state}
@@ -338,7 +343,8 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
 
   # Private helper functions
 
-  @spec update_pattern_weight(String.t(), PatternOutcome.t(), LearningState.t()) :: LearningState.t()
+  @spec update_pattern_weight(String.t(), PatternOutcome.t(), LearningState.t()) ::
+          LearningState.t()
   defp update_pattern_weight(pattern_fingerprint, outcome_record, state) do
     # Get current weight (default to 0.5 for new patterns)
     current_weight = get_pattern_weight(pattern_fingerprint, outcome_record.domain)
@@ -355,6 +361,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
 
     # Store updated weight
     weight_key = {pattern_fingerprint, outcome_record.domain}
+
     weight_record = %{
       pattern_fingerprint: pattern_fingerprint,
       domain: outcome_record.domain,
@@ -369,7 +376,11 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
   end
 
   @spec calculate_outcome_reward(PatternOutcome.t()) :: float()
-  defp calculate_outcome_reward(%PatternOutcome{outcome: outcome, confidence: confidence, user_validation: validation}) do
+  defp calculate_outcome_reward(%PatternOutcome{
+         outcome: outcome,
+         confidence: confidence,
+         user_validation: validation
+       }) do
     # Base reward from outcome
     outcome_reward =
       case outcome do
@@ -407,7 +418,8 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
 
     case :ets.lookup(@weight_table, weight_key) do
       [{^weight_key, %{weight: weight}}] -> weight
-      [] -> 0.5  # Default weight for new patterns
+      # Default weight for new patterns
+      [] -> 0.5
     end
   end
 
@@ -415,37 +427,49 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
   defp get_domain_pattern_weights(domain) do
     # Get all patterns for the specified domain
     pattern_weights =
-      :ets.foldl(fn
-        {{pattern_fingerprint, ^domain}, %{weight: weight}}, acc ->
-          Map.put(acc, pattern_fingerprint, weight)
+      :ets.foldl(
+        fn
+          {{pattern_fingerprint, ^domain}, %{weight: weight}}, acc ->
+            Map.put(acc, pattern_fingerprint, weight)
 
-        _, acc ->
-          acc
-      end, %{}, @weight_table)
+          _, acc ->
+            acc
+        end,
+        %{},
+        @weight_table
+      )
 
     pattern_weights
   end
 
   @spec get_pattern_outcome_count(String.t(), atom()) :: non_neg_integer()
   defp get_pattern_outcome_count(pattern_fingerprint, domain) do
-    :ets.foldl(fn
-      {{^pattern_fingerprint, _timestamp}, %PatternOutcome{domain: ^domain}}, acc ->
-        acc + 1
+    :ets.foldl(
+      fn
+        {{^pattern_fingerprint, _timestamp}, %PatternOutcome{domain: ^domain}}, acc ->
+          acc + 1
 
-      _, acc ->
-        acc
-    end, 0, @ets_table)
+        _, acc ->
+          acc
+      end,
+      0,
+      @ets_table
+    )
   end
 
   @spec get_all_tracked_patterns() :: [String.t()]
   defp get_all_tracked_patterns do
-    :ets.foldl(fn
-      {{pattern_fingerprint, _}, _}, acc ->
-        [pattern_fingerprint | acc]
+    :ets.foldl(
+      fn
+        {{pattern_fingerprint, _}, _}, acc ->
+          [pattern_fingerprint | acc]
 
-      _, acc ->
-        acc
-    end, [], @weight_table)
+        _, acc ->
+          acc
+      end,
+      [],
+      @weight_table
+    )
     |> Enum.uniq()
   end
 
@@ -455,7 +479,8 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
     recent_outcomes = get_recent_pattern_outcomes(pattern_fingerprint, 100)
 
     # Calculate success rate and update weights accordingly
-    if length(recent_outcomes) >= 10 do  # Minimum outcomes for statistical relevance
+    # Minimum outcomes for statistical relevance
+    if length(recent_outcomes) >= 10 do
       # Update weights for each domain this pattern appears in
       recent_outcomes
       |> Enum.group_by(& &1.domain)
@@ -470,13 +495,17 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
 
   @spec get_recent_pattern_outcomes(String.t(), non_neg_integer()) :: [PatternOutcome.t()]
   defp get_recent_pattern_outcomes(pattern_fingerprint, limit) do
-    :ets.foldl(fn
-      {{^pattern_fingerprint, _timestamp}, outcome_record}, acc ->
-        [outcome_record | acc]
+    :ets.foldl(
+      fn
+        {{^pattern_fingerprint, _timestamp}, outcome_record}, acc ->
+          [outcome_record | acc]
 
-      _, acc ->
-        acc
-    end, [], @ets_table)
+        _, acc ->
+          acc
+      end,
+      [],
+      @ets_table
+    )
     |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
     |> Enum.take(limit)
   end
@@ -500,7 +529,8 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
     case :ets.lookup(@weight_table, weight_key) do
       [{^weight_key, weight_record}] ->
         # Adjust weight based on success rate
-        adjustment_factor = (success_rate - 0.5) * 0.1  # Gradual adjustment
+        # Gradual adjustment
+        adjustment_factor = (success_rate - 0.5) * 0.1
         new_weight = max(0.0, min(1.0, weight_record.weight + adjustment_factor))
 
         updated_record = %{weight_record | weight: new_weight, last_updated: DateTime.utc_now()}
@@ -524,7 +554,8 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
 
   @spec calculate_overall_success_rate() :: float()
   defp calculate_overall_success_rate do
-    all_outcomes = :ets.foldl(fn {_, outcome_record}, acc -> [outcome_record | acc] end, [], @ets_table)
+    all_outcomes =
+      :ets.foldl(fn {_, outcome_record}, acc -> [outcome_record | acc] end, [], @ets_table)
 
     case all_outcomes do
       [] -> 0.0
@@ -535,11 +566,16 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
   @spec calculate_domain_performance() :: map()
   defp calculate_domain_performance do
     # Group outcomes by domain and calculate performance
-    domain_outcomes = :ets.foldl(fn
-      {_, %PatternOutcome{domain: domain} = outcome}, acc ->
-        domain_list = Map.get(acc, domain, [])
-        Map.put(acc, domain, [outcome | domain_list])
-    end, %{}, @ets_table)
+    domain_outcomes =
+      :ets.foldl(
+        fn
+          {_, %PatternOutcome{domain: domain} = outcome}, acc ->
+            domain_list = Map.get(acc, domain, [])
+            Map.put(acc, domain, [outcome | domain_list])
+        end,
+        %{},
+        @ets_table
+      )
 
     Map.new(domain_outcomes, fn {domain, outcomes} ->
       {domain, calculate_pattern_success_rate(outcomes)}
@@ -569,24 +605,32 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
   @spec reset_domain_data(atom()) :: :ok
   defp reset_domain_data(domain) do
     # Delete outcomes for the domain
-    :ets.foldl(fn
-      {key, %PatternOutcome{domain: ^domain}}, acc ->
-        :ets.delete(@ets_table, key)
-        acc
+    :ets.foldl(
+      fn
+        {key, %PatternOutcome{domain: ^domain}}, acc ->
+          :ets.delete(@ets_table, key)
+          acc
 
-      _, acc ->
-        acc
-    end, :ok, @ets_table)
+        _, acc ->
+          acc
+      end,
+      :ok,
+      @ets_table
+    )
 
     # Delete weights for the domain
-    :ets.foldl(fn
-      {{_pattern, ^domain} = key, _}, acc ->
-        :ets.delete(@weight_table, key)
-        acc
+    :ets.foldl(
+      fn
+        {{_pattern, ^domain} = key, _}, acc ->
+          :ets.delete(@weight_table, key)
+          acc
 
-      _, acc ->
-        acc
-    end, :ok, @weight_table)
+        _, acc ->
+          acc
+      end,
+      :ok,
+      @weight_table
+    )
 
     :ok
   end

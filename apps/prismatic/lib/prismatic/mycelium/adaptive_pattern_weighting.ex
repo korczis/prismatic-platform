@@ -40,7 +40,8 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
 
   # Cache table for frequently accessed weights
   @weight_cache_table :adaptive_weight_cache
-  @cache_ttl_seconds 300  # 5 minutes
+  # 5 minutes
+  @cache_ttl_seconds 300
 
   @doc """
   Initialize the adaptive weighting system.
@@ -109,21 +110,23 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
       pattern_fingerprint = Map.get(encoded_pattern, :fingerprint)
 
       # Get learned weight for this pattern
-      learned_weight = get_pattern_learned_weight(
-        pattern_fingerprint,
-        domain,
-        agent_id,
-        use_cache,
-        fallback_weight
-      )
+      learned_weight =
+        get_pattern_learned_weight(
+          pattern_fingerprint,
+          domain,
+          agent_id,
+          use_cache,
+          fallback_weight
+        )
 
       # Apply weight to the encoded pattern
-      enhanced_pattern = enhance_pattern_with_weight(
-        encoded_pattern,
-        raw_pattern_data,
-        learned_weight,
-        weight_influence
-      )
+      enhanced_pattern =
+        enhance_pattern_with_weight(
+          encoded_pattern,
+          raw_pattern_data,
+          learned_weight,
+          weight_influence
+        )
 
       {:ok, enhanced_pattern}
     rescue
@@ -186,7 +189,10 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
       {:ok, enhanced_patterns}
     rescue
       error ->
-        Logger.error("[AdaptivePatternWeighting] Bulk weight application failed: #{inspect(error)}")
+        Logger.error(
+          "[AdaptivePatternWeighting] Bulk weight application failed: #{inspect(error)}"
+        )
+
         {:error, {:bulk_weight_application_failed, error}}
     end
   end
@@ -215,10 +221,15 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
       _ ->
         cache_size = :ets.info(@weight_cache_table, :size) || 0
 
-        weight_entries = :ets.foldl(fn
-          {_key, %{weight: weight}}, acc -> [weight | acc]
-          _, acc -> acc
-        end, [], @weight_cache_table)
+        weight_entries =
+          :ets.foldl(
+            fn
+              {_key, %{weight: weight}}, acc -> [weight | acc]
+              _, acc -> acc
+            end,
+            [],
+            @weight_cache_table
+          )
 
         average_weight =
           case weight_entries do
@@ -253,8 +264,15 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
 
   # Private helper functions
 
-  @spec get_pattern_learned_weight(String.t(), atom(), String.t() | nil, boolean(), float()) :: float()
-  defp get_pattern_learned_weight(pattern_fingerprint, domain, _agent_id, use_cache, fallback_weight) do
+  @spec get_pattern_learned_weight(String.t(), atom(), String.t() | nil, boolean(), float()) ::
+          float()
+  defp get_pattern_learned_weight(
+         pattern_fingerprint,
+         domain,
+         _agent_id,
+         use_cache,
+         fallback_weight
+       ) do
     cache_key = {pattern_fingerprint, domain}
 
     # Check cache first if enabled
@@ -304,6 +322,7 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
 
     # Cache the weight
     cache_key = {pattern_fingerprint, domain}
+
     cache_entry = %{
       weight: weight,
       cached_at: DateTime.utc_now(),
@@ -325,33 +344,55 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
       # Look up specific pattern weight
       case Map.get(domain_weights, pattern_fingerprint) do
         nil ->
-          Logger.debug("[AdaptivePatternWeighting] No weight found for #{pattern_fingerprint}, using fallback: #{fallback_weight}")
+          Logger.debug(
+            "[AdaptivePatternWeighting] No weight found for #{pattern_fingerprint}, using fallback: #{fallback_weight}"
+          )
+
           fallback_weight
 
         weight when is_number(weight) ->
-          Logger.debug("[AdaptivePatternWeighting] Retrieved weight for #{pattern_fingerprint}: #{weight}")
+          Logger.debug(
+            "[AdaptivePatternWeighting] Retrieved weight for #{pattern_fingerprint}: #{weight}"
+          )
+
           weight
 
         _ ->
-          Logger.warning("[AdaptivePatternWeighting] Invalid weight for #{pattern_fingerprint}, using fallback")
+          Logger.warning(
+            "[AdaptivePatternWeighting] Invalid weight for #{pattern_fingerprint}, using fallback"
+          )
+
           fallback_weight
       end
     rescue
       error ->
-        Logger.error("[AdaptivePatternWeighting] Failed to fetch weight from learning engine: #{inspect(error)}")
+        Logger.error(
+          "[AdaptivePatternWeighting] Failed to fetch weight from learning engine: #{inspect(error)}"
+        )
+
         fallback_weight
     catch
       :exit, _ ->
-        Logger.warning("[AdaptivePatternWeighting] Learning engine not available, using fallback weight")
+        Logger.warning(
+          "[AdaptivePatternWeighting] Learning engine not available, using fallback weight"
+        )
+
         fallback_weight
     end
   end
 
   @spec enhance_pattern_with_weight(map(), map(), float(), float()) :: map()
-  defp enhance_pattern_with_weight(encoded_pattern, _raw_pattern_data, learned_weight, weight_influence) do
+  defp enhance_pattern_with_weight(
+         encoded_pattern,
+         _raw_pattern_data,
+         learned_weight,
+         weight_influence
+       ) do
     # Calculate effective weight considering influence factor
     current_weight = Map.get(encoded_pattern, :weight, 0.5)
-    effective_weight = current_weight * (1.0 - weight_influence) + learned_weight * weight_influence
+
+    effective_weight =
+      current_weight * (1.0 - weight_influence) + learned_weight * weight_influence
 
     # Calculate confidence adjustment based on learning weight
     confidence_adjustment = calculate_confidence_adjustment(learned_weight, weight_influence)
@@ -377,14 +418,18 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
     encoded_pattern
     |> Map.put(:weight, effective_weight)
     |> put_in([:success_metrics, :accuracy], adjusted_confidence)
-    |> Map.put(:priority, Map.get(encoded_pattern, :priority, :normal) |> adjust_priority(priority_adjustment))
+    |> Map.put(
+      :priority,
+      Map.get(encoded_pattern, :priority, :normal) |> adjust_priority(priority_adjustment)
+    )
     |> Map.update(:metadata, enhanced_metadata, &Map.merge(&1, enhanced_metadata))
   end
 
   @spec calculate_confidence_adjustment(float(), float()) :: float()
   defp calculate_confidence_adjustment(learned_weight, weight_influence) do
     # Higher learned weights increase confidence, lower weights decrease it
-    base_adjustment = 0.8 + (learned_weight * 0.4)  # Range: 0.8 to 1.2
+    # Range: 0.8 to 1.2
+    base_adjustment = 0.8 + learned_weight * 0.4
     1.0 + (base_adjustment - 1.0) * weight_influence
   end
 
@@ -392,10 +437,14 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
   defp calculate_priority_adjustment(learned_weight) do
     # Convert weight to priority adjustment
     cond do
-      learned_weight >= 0.8 -> 1.2  # High priority boost
-      learned_weight >= 0.6 -> 1.0  # No change
-      learned_weight >= 0.4 -> 0.9  # Slight priority reduction
-      true -> 0.8  # Lower priority
+      # High priority boost
+      learned_weight >= 0.8 -> 1.2
+      # No change
+      learned_weight >= 0.6 -> 1.0
+      # Slight priority reduction
+      learned_weight >= 0.4 -> 0.9
+      # Lower priority
+      true -> 0.8
     end
   end
 

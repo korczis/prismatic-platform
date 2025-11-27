@@ -231,7 +231,7 @@ defmodule Prismatic.Orchestrator.TemplateComposer do
     # Process each stage
     {all_jobs, _offset, _prev_stage_jobs} =
       Enum.reduce(pipeline_spec, {[], 0, []}, fn {_stage_name, template_specs},
-                                                  {acc_jobs, offset, prev_jobs} ->
+                                                 {acc_jobs, offset, prev_jobs} ->
         # Build all templates in this stage (parallel)
         {stage_jobs, new_offset} =
           Enum.reduce(template_specs, {[], offset}, fn {template, params}, {stage_acc, seq_off} ->

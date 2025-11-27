@@ -13,10 +13,11 @@ defmodule Prismatic.Orchestrator.ArtifactVersioningTest do
     test "creates new version with bumped version number" do
       artifact = Artifact.new("job-1", 1, :ir_result, %{data: "v1"}, %{})
 
-      {:ok, v2} = ArtifactVersioning.create_version(artifact, :patch, %{
-        reason: "Bug fix",
-        changed_by: "test"
-      })
+      {:ok, v2} =
+        ArtifactVersioning.create_version(artifact, :patch, %{
+          reason: "Bug fix",
+          changed_by: "test"
+        })
 
       assert v2.version == "1.0.1"
       assert v2.parent_id == artifact.id
@@ -28,10 +29,11 @@ defmodule Prismatic.Orchestrator.ArtifactVersioningTest do
     test "creates minor version" do
       artifact = Artifact.new("job-1", 1, :ir_result, %{data: "v1"}, %{})
 
-      {:ok, v2} = ArtifactVersioning.create_version(artifact, :minor, %{
-        reason: "New feature",
-        changed_by: "test"
-      })
+      {:ok, v2} =
+        ArtifactVersioning.create_version(artifact, :minor, %{
+          reason: "New feature",
+          changed_by: "test"
+        })
 
       assert v2.version == "1.1.0"
       assert v2.metadata.version_history.bump_type == :minor
@@ -40,10 +42,11 @@ defmodule Prismatic.Orchestrator.ArtifactVersioningTest do
     test "creates major version" do
       artifact = Artifact.new("job-1", 1, :ir_result, %{data: "v1"}, %{})
 
-      {:ok, v2} = ArtifactVersioning.create_version(artifact, :major, %{
-        reason: "Breaking change",
-        changed_by: "test"
-      })
+      {:ok, v2} =
+        ArtifactVersioning.create_version(artifact, :major, %{
+          reason: "Breaking change",
+          changed_by: "test"
+        })
 
       assert v2.version == "2.0.0"
       assert v2.metadata.version_history.bump_type == :major
@@ -73,16 +76,20 @@ defmodule Prismatic.Orchestrator.ArtifactVersioningTest do
       v1 = Artifact.new("job-1", 1, :ir_result, %{data: "v1"}, %{})
       {:ok, _} = ArtifactStore.store(v1)
 
-      {:ok, v2} = ArtifactVersioning.create_version(v1, :patch, %{
-        reason: "Fix 1",
-        changed_by: "test"
-      })
+      {:ok, v2} =
+        ArtifactVersioning.create_version(v1, :patch, %{
+          reason: "Fix 1",
+          changed_by: "test"
+        })
+
       {:ok, _} = ArtifactStore.store(v2)
 
-      {:ok, v3} = ArtifactVersioning.create_version(v2, :minor, %{
-        reason: "Feature 1",
-        changed_by: "test"
-      })
+      {:ok, v3} =
+        ArtifactVersioning.create_version(v2, :minor, %{
+          reason: "Feature 1",
+          changed_by: "test"
+        })
+
       {:ok, _} = ArtifactStore.store(v3)
 
       # Get history (returns newest to oldest by default)
@@ -135,10 +142,12 @@ defmodule Prismatic.Orchestrator.ArtifactVersioningTest do
       v1 = Artifact.new("job-1", 1, :ir_result, %{data: "original"}, %{})
       {:ok, _} = ArtifactStore.store(v1)
 
-      {:ok, v2} = ArtifactVersioning.create_version(v1, :patch, %{
-        reason: "Change",
-        changed_by: "test"
-      })
+      {:ok, v2} =
+        ArtifactVersioning.create_version(v1, :patch, %{
+          reason: "Change",
+          changed_by: "test"
+        })
+
       v2 = %{v2 | data: %{data: "modified"}}
       {:ok, _} = ArtifactStore.store(v2)
 

@@ -142,12 +142,10 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
   def handle_event("trigger_workflow", %{"workflow_id" => workflow_id}, socket) do
     case WorkflowEngine.submit_workflow(workflow_id, %{}) do
       {:ok, job_id} ->
-        {:noreply,
-         put_flash(socket, :info, "Workflow triggered successfully. Job ID: #{job_id}")}
+        {:noreply, put_flash(socket, :info, "Workflow triggered successfully. Job ID: #{job_id}")}
 
       {:error, reason} ->
-        {:noreply,
-         put_flash(socket, :error, "Failed to trigger workflow: #{inspect(reason)}")}
+        {:noreply, put_flash(socket, :error, "Failed to trigger workflow: #{inspect(reason)}")}
     end
   end
 
@@ -230,8 +228,8 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
             </button>
           </div>
         </div>
-
-        <!-- Metrics Summary -->
+        
+    <!-- Metrics Summary -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
             <div class="text-sm text-gray-600 dark:text-gray-400">Active Jobs</div>
@@ -262,8 +260,8 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
         <nav class="flex space-x-8" aria-label="Tabs">
           <button
@@ -296,8 +294,8 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
           </button>
         </nav>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <%= case @current_tab do %>
           <% "jobs" -> %>
@@ -415,8 +413,8 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
             </div>
         <% end %>
       </div>
-
-      <!-- Job Detail Modal -->
+      
+    <!-- Job Detail Modal -->
       <%= if @selected_job do %>
         <div
           class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50"
@@ -537,7 +535,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
       cpu_percent: 45.2,
       memory_percent: 62.8,
       network_bytes_per_sec: 1_245_678,
-      uptime_seconds: 86400,
+      uptime_seconds: 86_400,
       process_count: 1234,
       load_average: 2.5,
       status: :healthy

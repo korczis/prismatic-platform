@@ -516,7 +516,8 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
       cpu_cores: schedulers * 1.0,
       cpu_available: cpu_available,
       memory_mb: total_memory_mb,
-      memory_available_mb: max(100, available_memory_mb),  # Ensure at least 100MB reported
+      # Ensure at least 100MB reported
+      memory_available_mb: max(100, available_memory_mb),
       network_bandwidth_mbps: 1000,
       # Default - would need OS-specific detection
       gpu_units: 0

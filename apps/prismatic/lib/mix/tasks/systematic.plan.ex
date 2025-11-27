@@ -548,7 +548,8 @@ defmodule Mix.Tasks.Systematic.Plan do
       "conservative" -> :conservative
       "balanced" -> :balanced
       "high_density" -> :high_density
-      _other -> :consolidated  # Default to consolidated for unknown strategies
+      # Default to consolidated for unknown strategies
+      _other -> :consolidated
     end
   end
 end

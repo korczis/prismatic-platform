@@ -18,7 +18,8 @@ defmodule Prismatic.Storage.StreamTest do
       {:ok, pid} = Stream.start_link(name: TestStorageStreamPut)
 
       # Enqueue operation should return :ok immediately
-      assert :ok = Stream.stream_put(TestStorageStreamPut, :ets, "test_key", %{data: "test_value"})
+      assert :ok =
+               Stream.stream_put(TestStorageStreamPut, :ets, "test_key", %{data: "test_value"})
 
       # Check stats
       stats = Stream.stats(TestStorageStreamPut)
@@ -43,7 +44,8 @@ defmodule Prismatic.Storage.StreamTest do
 
       # Check stats
       stats = Stream.stats(TestStorageStreamBatch)
-      assert stats.operations_enqueued == 1  # Batch counts as 1 operation
+      # Batch counts as 1 operation
+      assert stats.operations_enqueued == 1
       assert stats.queue_size == 1
 
       # Clean up
@@ -56,7 +58,8 @@ defmodule Prismatic.Storage.StreamTest do
       # Fill queue beyond capacity
       assert :ok = Stream.stream_put(TestStorageStreamOverflow, :ets, "key1", "value1")
       assert :ok = Stream.stream_put(TestStorageStreamOverflow, :ets, "key2", "value2")
-      assert :ok = Stream.stream_put(TestStorageStreamOverflow, :ets, "key3", "value3")  # Should be dropped
+      # Should be dropped
+      assert :ok = Stream.stream_put(TestStorageStreamOverflow, :ets, "key3", "value3")
 
       # Check stats - should show 2 enqueued, 1 dropped
       stats = Stream.stats(TestStorageStreamOverflow)
@@ -78,7 +81,8 @@ defmodule Prismatic.Storage.StreamTest do
 
       stats = Stream.stats(TestStorageStreamStats)
       assert stats.operations_enqueued == 10
-      assert stats.operations_dispatched == 0  # No consumer connected
+      # No consumer connected
+      assert stats.operations_dispatched == 0
       assert stats.queue_size == 10
       assert is_float(stats.throughput_per_second)
       assert stats.uptime_seconds >= 0
@@ -140,9 +144,11 @@ defmodule Prismatic.Storage.StreamTest do
 
       # We can't directly test private functions, but we can verify
       # that operations are properly structured by the public API
-      assert :ok = Stream.stream_put(TestStorageStreamStructure, :ets, "test_key", %{test: "data"},
-                                    correlation_id: "test-123",
-                                    metadata: %{priority: :high})
+      assert :ok =
+               Stream.stream_put(TestStorageStreamStructure, :ets, "test_key", %{test: "data"},
+                 correlation_id: "test-123",
+                 metadata: %{priority: :high}
+               )
 
       stats = Stream.stats(TestStorageStreamStructure)
       assert stats.operations_enqueued == 1

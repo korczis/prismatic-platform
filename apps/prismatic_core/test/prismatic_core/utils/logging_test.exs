@@ -175,7 +175,10 @@ defmodule PrismaticCore.Utils.LoggingTest do
     test "logs duration in microseconds and milliseconds" do
       log =
         capture_log(fn ->
-          Logging.measure(fn -> # Removed: # Removed: Process.sleep(1) - ARCHER SUPREME elimination - ARCHER SUPREME elimination end, operation: "duration_test")
+          Logging.measure(fn ->
+            # Removed: Process.sleep(1) - ARCHER SUPREME elimination
+            :ok
+          end, operation: "duration_test")
         end)
 
       assert log =~ "duration"

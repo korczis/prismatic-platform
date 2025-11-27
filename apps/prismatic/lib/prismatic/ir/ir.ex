@@ -512,12 +512,12 @@ defmodule Prismatic.IR do
     # Convert hash to UUID v5 format (deterministic)
     # UUID format: xxxxxxxx-xxxx-5xxx-yxxx-xxxxxxxxxxxx
     # Take first 16 bytes of SHA256 hash
-    <<time_low::32, time_mid::16, time_hi_and_version::16, clock_seq_and_reserved::16,
-      node::48, _rest::binary>> = hash
+    <<time_low::32, time_mid::16, time_hi_and_version::16, clock_seq_and_reserved::16, node::48,
+      _rest::binary>> = hash
 
     # Set version to 5 (name-based SHA-1) and variant to RFC 4122
-    time_hi_and_version_masked = time_hi_and_version &&& 0x0FFF ||| 0x5000
-    clock_seq_and_reserved_masked = clock_seq_and_reserved &&& 0x3FFF ||| 0x8000
+    time_hi_and_version_masked = (time_hi_and_version &&& 0x0FFF) ||| 0x5000
+    clock_seq_and_reserved_masked = (clock_seq_and_reserved &&& 0x3FFF) ||| 0x8000
 
     # Format as UUID string
     uuid =
@@ -525,10 +525,12 @@ defmodule Prismatic.IR do
         String.downcase(Integer.to_string(time_low, 16) |> String.pad_leading(8, "0")),
         String.downcase(Integer.to_string(time_mid, 16) |> String.pad_leading(4, "0")),
         String.downcase(
-          Integer.to_string(time_hi_and_version_masked, 16) |> String.pad_leading(4, "0")
+          Integer.to_string(time_hi_and_version_masked, 16)
+          |> String.pad_leading(4, "0")
         ),
         String.downcase(
-          Integer.to_string(clock_seq_and_reserved_masked, 16) |> String.pad_leading(4, "0")
+          Integer.to_string(clock_seq_and_reserved_masked, 16)
+          |> String.pad_leading(4, "0")
         ),
         String.downcase(Integer.to_string(node, 16) |> String.pad_leading(12, "0"))
       ]

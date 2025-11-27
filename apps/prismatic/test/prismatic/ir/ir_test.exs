@@ -90,6 +90,7 @@ defmodule Prismatic.IR.Test do
 
         Enum.each(task[:dependencies] || [], fn dep_id ->
           dep_position = Map.get(task_index, dep_id)
+
           assert dep_position < task_position,
                  "Dependency #{dep_id} should come before #{task.id}"
         end)
@@ -167,6 +168,7 @@ defmodule Prismatic.IR.Test do
       }
 
       assert {:error, errors} = IR.validate(invalid_ir)
+
       assert Enum.any?(errors, fn error ->
                error.field == :case_id and String.contains?(error.message, "UUID")
              end)
@@ -183,6 +185,7 @@ defmodule Prismatic.IR.Test do
       invalid_ir = Map.put(normalized, :entities, [])
 
       assert {:error, errors} = IR.validate(invalid_ir)
+
       assert Enum.any?(errors, fn error ->
                error.field == :entities and String.contains?(error.message, "non-empty")
              end)
@@ -213,6 +216,7 @@ defmodule Prismatic.IR.Test do
       invalid_ir = Map.put(normalized, :tasks, [%{id: "task-1"}])
 
       assert {:error, errors} = IR.validate(invalid_ir)
+
       assert Enum.any?(errors, fn error ->
                error.field == :tasks and String.contains?(error.message, "missing")
              end)
@@ -233,6 +237,7 @@ defmodule Prismatic.IR.Test do
         ])
 
       assert {:error, errors} = IR.validate(invalid_ir)
+
       assert Enum.any?(errors, fn error ->
                error.field == :tasks and String.contains?(error.message, "non-existent")
              end)
@@ -255,6 +260,7 @@ defmodule Prismatic.IR.Test do
         ])
 
       assert {:error, errors} = IR.validate(invalid_ir)
+
       assert Enum.any?(errors, fn error ->
                error.field == :tasks and String.contains?(error.message, "circular")
              end)
