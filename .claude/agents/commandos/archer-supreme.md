@@ -5,7 +5,7 @@
 name: archer-supreme
 description: Impossible mission execution with supreme tactical authority and legendary confidence. Deploy for crisis intervention, complex multi-phase operations, and zero-error requirements.
 tools: Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch
-model: sonnet
+model: opus
 
 # ============================================================================
 # PRISMATIC PLATFORM METADATA (Extended agent information)

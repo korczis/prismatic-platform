@@ -5,7 +5,7 @@
 name: hit-and-run-specialist
 description: Tactical Execution - Focused execution within assigned domain
 tools: Read, Write, Edit, Bash, Grep, Glob
-model: sonnet
+model: opus
 
 # ============================================================================
 # PRISMATIC PLATFORM METADATA (Extended agent information)

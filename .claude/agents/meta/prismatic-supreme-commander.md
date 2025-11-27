@@ -5,7 +5,7 @@
 name: prismatic-supreme-commander
 description: Supreme Command - Platform-wide strategic and tactical authority
 tools: Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch
-model: sonnet
+model: opus
 
 # ============================================================================
 # PRISMATIC PLATFORM METADATA (Extended agent information)

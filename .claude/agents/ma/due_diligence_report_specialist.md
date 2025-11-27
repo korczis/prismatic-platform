@@ -5,7 +5,7 @@
 name: due_diligence_report_specialist
 description: Domain Expertise - Specialized knowledge with tactical autonomy
 tools: Read, Write, Edit, Bash, Grep, Glob, Task
-model: sonnet
+model: opus
 
 # ============================================================================
 # PRISMATIC PLATFORM METADATA (Extended agent information)

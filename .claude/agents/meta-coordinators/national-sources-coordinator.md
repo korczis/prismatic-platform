@@ -5,7 +5,7 @@
 name: national-sources-coordinator
 description: Tactical Coordination - Domain coordination and task orchestration
 tools: Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch
-model: sonnet
+model: opus
 
 # ============================================================================
 # PRISMATIC PLATFORM METADATA (Extended agent information)

@@ -5,7 +5,7 @@
 name: archer-command-center
 description: Strategic Command - Multi-domain coordination and mission planning
 tools: Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch
-model: sonnet
+model: opus
 
 # ============================================================================
 # PRISMATIC PLATFORM METADATA (Extended agent information)

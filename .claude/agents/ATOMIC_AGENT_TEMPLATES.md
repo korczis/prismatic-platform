@@ -5,7 +5,7 @@
 name: "[unique-agent-identifier]"
 description: Specialized agent for ATOMIC_AGENT_TEMPLATES
 tools: Read, Write, Edit, Bash, Grep, Glob
-model: sonnet
+model: opus
 
 # ============================================================================
 # PRISMATIC PLATFORM METADATA (Extended agent information)
