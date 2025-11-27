@@ -78,13 +78,12 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   - `client_module` - The module name of the client (e.g., `MyClient`)
   - `rate` - Tuple of `{requests, :second | :minute}` (e.g., `{2, :second}`)
 
-  ## Examples
+  ## Example
 
-      iex> RateLimiter.check_rate(MyClient, {2, :second})
-      :ok
-
-      iex> RateLimiter.check_rate(MyClient, {2, :second})
-      {:error, :rate_limited}
+      alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
+      RateLimiter.check_rate(MyClient, {2, :second})
+      # => :ok (first request initializes bucket)
+      # => {:error, :rate_limited} (when tokens exhausted)
   """
   @spec check_rate(module(), {pos_integer(), :second | :minute}) :: :ok | {:error, :rate_limited}
   def check_rate(client_module, {requests, unit}) do
@@ -113,11 +112,16 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
     duration = System.monotonic_time(:microsecond) - start_time
 
-    # Emit telemetry
+    # Emit telemetry - determine result status
+    result_status = case result do
+      :ok -> :allowed
+      {:error, _} -> :denied
+    end
+
     :telemetry.execute(
       [:prismatic_osint, :rate_limit, :check],
       %{duration: duration},
-      %{client: client_module, result: elem(result, 0)}
+      %{client: client_module, result: result_status}
     )
 
     case result do
@@ -144,15 +148,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
   Returns current token count, max tokens, and refill rate.
 
-  ## Examples
+  ## Example
 
-      iex> RateLimiter.get_stats(MyClient)
-      {:ok, %{
-        tokens: 8,
-        max_tokens: 10,
-        refill_rate: 2,
-        refill_unit: :second
-      }}
+      alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
+      RateLimiter.get_stats(MyClient)
+      # => {:ok, %{tokens: 8, max_tokens: 10, refill_rate: 2, refill_unit: :second}}
   """
   @spec get_stats(module()) :: {:ok, map()} | {:error, :not_found}
   def get_stats(client_module) do
@@ -181,10 +181,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   - `:rate` - Tuple of `{requests, :second | :minute}` (required)
   - `:bucket_size` - Maximum token capacity (default: 10)
 
-  ## Examples
+  ## Example
 
-      iex> RateLimiter.configure(MyClient, rate: {5, :second}, bucket_size: 20)
-      :ok
+      alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
+      RateLimiter.configure(MyClient, rate: {5, :second}, bucket_size: 20)
+      # => :ok
   """
   @spec configure(module(), keyword()) :: :ok
   def configure(client_module, opts) do
@@ -197,10 +198,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   This implements adaptive learning - when the server tells us we're going too fast,
   we automatically reduce our rate by 20% to prevent future violations.
 
-  ## Examples
+  ## Example
 
-      iex> RateLimiter.handle_rate_limit_hit(MyClient)
-      :ok
+      alias Prismatic.OSINT.CzechLegal.Clients.RateLimiter
+      RateLimiter.handle_rate_limit_hit(MyClient)
+      # => :ok (automatically reduces rate by 20%)
   """
   @spec handle_rate_limit_hit(module()) :: :ok
   def handle_rate_limit_hit(client_module) do

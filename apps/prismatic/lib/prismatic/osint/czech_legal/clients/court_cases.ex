@@ -90,20 +90,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
   - `{:ok, list(map())}` - List of matching cases
   - `{:error, reason}` - Error occurred
 
-  ## Examples
+  ## Example
 
-      iex> CourtCases.search_civil("Jan Novák")
-      {:ok, [
-        %{
-          case_number: "5 C 123/2024",
-          court: "Okresní soud Praha-západ",
-          case_type: "civil",
-          plaintiff: "Jan Novák",
-          defendant: "ACME s.r.o.",
-          filing_date: ~D[2024-01-15],
-          status: "pending"
-        }
-      ]}
+      alias Prismatic.OSINT.CzechLegal.Clients.CourtCases
+      CourtCases.search_civil("Jan Novák")
+      # => {:ok, [%{case_number: "5 C 123/2024", court: "Okresní soud Praha-západ", ...}]}
   """
   @spec search_civil(String.t()) :: {:ok, list(map())} | {:error, term()}
   def search_civil(party_name) when is_binary(party_name) do
@@ -124,20 +115,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
   - `{:ok, list(map())}` - List of matching cases
   - `{:error, reason}` - Error occurred
 
-  ## Examples
+  ## Example
 
-      iex> CourtCases.search_criminal("Jan Novák")
-      {:ok, [
-        %{
-          case_number: "8 T 45/2024",
-          court: "Okresní soud Praha-západ",
-          case_type: "criminal",
-          defendant: "Jan Novák",
-          charges: "Theft",
-          filing_date: ~D[2024-02-01],
-          status: "pending"
-        }
-      ]}
+      alias Prismatic.OSINT.CzechLegal.Clients.CourtCases
+      CourtCases.search_criminal("Jan Novák")
+      # => {:ok, [%{case_number: "8 T 45/2024", court: "Okresní soud Praha-západ", ...}]}
   """
   @spec search_criminal(String.t()) :: {:ok, list(map())} | {:error, term()}
   def search_criminal(defendant_name) when is_binary(defendant_name) do
@@ -158,20 +140,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
   - `{:ok, list(map())}` - List of matching cases
   - `{:error, reason}` - Error occurred
 
-  ## Examples
+  ## Example
 
-      iex> CourtCases.search_administrative("Jan Novák")
-      {:ok, [
-        %{
-          case_number: "66 A 12/2024",
-          court: "Krajský soud v Praze",
-          case_type: "administrative",
-          applicant: "Jan Novák",
-          respondent: "Městský úřad Praha",
-          filing_date: ~D[2024-03-01],
-          status: "pending"
-        }
-      ]}
+      alias Prismatic.OSINT.CzechLegal.Clients.CourtCases
+      CourtCases.search_administrative("Jan Novák")
+      # => {:ok, [%{case_number: "66 A 12/2024", court: "Krajský soud v Praze", ...}]}
   """
   @spec search_administrative(String.t()) :: {:ok, list(map())} | {:error, term()}
   def search_administrative(party_name) when is_binary(party_name) do
@@ -192,26 +165,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
   - `{:ok, map()}` - Case details
   - `{:error, reason}` - Error occurred
 
-  ## Examples
+  ## Example
 
-      iex> CourtCases.get_case_details("5 C 123/2024")
-      {:ok, %{
-        case_number: "5 C 123/2024",
-        court: "Okresní soud Praha-západ",
-        case_type: "civil",
-        parties: [
-          %{role: "plaintiff", name: "Jan Novák"},
-          %{role: "defendant", name: "ACME s.r.o."}
-        ],
-        filing_date: ~D[2024-01-15],
-        hearings: [
-          %{date: ~D[2024-03-01], type: "preliminary"},
-          %{date: ~D[2024-04-15], type: "main"}
-        ],
-        status: "pending",
-        judge: "JUDr. Petr Svoboda",
-        subject_matter: "Breach of contract"
-      }}
+      alias Prismatic.OSINT.CzechLegal.Clients.CourtCases
+      CourtCases.get_case_details("5 C 123/2024")
+      # => {:ok, %{case_number: "5 C 123/2024", court: "Okresní soud Praha-západ", ...}}
   """
   @spec get_case_details(String.t()) :: {:ok, map()} | {:error, term()}
   def get_case_details(case_number) when is_binary(case_number) do

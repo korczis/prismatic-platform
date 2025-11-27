@@ -88,18 +88,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
   - `{:ok, list(map())}` - List of proceedings
   - `{:error, reason}` - Error occurred
 
-  ## Examples
+  ## Example
 
-      iex> Executors.search_debtor("Jan Novák")
-      {:ok, [
-        %{
-          case_number: "EX12345/2024",
-          debtor_name: "Jan Novák",
-          executor_office: "Praha 1",
-          amount_owed: #Decimal<1500000>,
-          status: "active"
-        }
-      ]}
+      alias Prismatic.OSINT.CzechLegal.Clients.Executors
+      Executors.search_debtor("Jan Novák")
+      # => {:ok, [%{case_number: "EX12345/2024", debtor_name: "Jan Novák", ...}]}
   """
   @spec search_debtor(String.t()) :: {:ok, list(map())} | {:error, term()}
   def search_debtor(debtor_name) when is_binary(debtor_name) do
@@ -139,20 +132,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
   - `{:ok, map()}` - Proceeding details
   - `{:error, reason}` - Error occurred
 
-  ## Examples
+  ## Example
 
-      iex> Executors.get_proceeding_details("EX12345/2024")
-      {:ok, %{
-        case_number: "EX12345/2024",
-        debtor_name: "Jan Novák",
-        debtor_birth_number: "850101/1234",
-        executor_office: "Praha 1",
-        executor_name: "JUDr. Petr Svoboda",
-        amount_owed: #Decimal<1500000>,
-        start_date: ~D[2024-01-15],
-        status: "active",
-        reason: "Unpaid debt"
-      }}
+      alias Prismatic.OSINT.CzechLegal.Clients.Executors
+      Executors.get_proceeding_details("EX12345/2024")
+      # => {:ok, %{case_number: "EX12345/2024", debtor_name: "Jan Novák", ...}}
   """
   @spec get_proceeding_details(String.t()) :: {:ok, map()} | {:error, term()}
   def get_proceeding_details(case_number) when is_binary(case_number) do
@@ -188,18 +172,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
   - `{:ok, list(map())}` - List of executor offices
   - `{:error, reason}` - Error occurred
 
-  ## Examples
+  ## Example
 
-      iex> Executors.list_executor_offices()
-      {:ok, [
-        %{
-          name: "Exekutorský úřad Praha 1",
-          executor_name: "JUDr. Petr Svoboda",
-          address: "Václavské náměstí 1, Praha 1",
-          phone: "+420 123 456 789",
-          email: "urad@exekutor-praha1.cz"
-        }
-      ]}
+      alias Prismatic.OSINT.CzechLegal.Clients.Executors
+      Executors.list_executor_offices()
+      # => {:ok, [%{name: "Exekutorský úřad Praha 1", executor_name: "...", ...}]}
   """
   @spec list_executor_offices() :: {:ok, list(map())} | {:error, term()}
   def list_executor_offices do

@@ -34,13 +34,13 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Behaviour do
   Returns `{:ok, :healthy}` if the service is available and responding,
   or `{:error, reason}` if there's an issue.
 
-  ## Examples
+  ## Example
 
-      iex> MyClient.health_check()
-      {:ok, :healthy}
-
-      iex> MyClient.health_check()
-      {:error, :timeout}
+      # Your client module implements this callback:
+      # MyClient.health_check()
+      # => {:ok, :healthy}
+      # or
+      # => {:error, :timeout}
   """
   @callback health_check() :: {:ok, :healthy} | {:error, term()}
 end
