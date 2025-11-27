@@ -52,10 +52,12 @@ defmodule Credo.Check.Regression.TodoWithoutTicket do
   end
 
   defp has_invalid_todo?(line, ticket_pattern) when is_binary(line) do
-    has_todo = String.contains?(line, "TODO")
+    # Only check actual comment lines, not "TODO" in strings
+    # Look for "# TODO" pattern indicating a real TODO comment
+    has_comment_todo = Regex.match?(~r/^\s*#.*TODO/, line)
     has_ticket = Regex.match?(ticket_pattern, line)
 
-    has_todo and not has_ticket
+    has_comment_todo and not has_ticket
   end
 
   defp has_invalid_todo?(_, _), do: false

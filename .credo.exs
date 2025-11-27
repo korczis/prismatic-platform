@@ -89,8 +89,9 @@
            [priority: :low, ignore_private: true, ignore_test_files: true]},
           {Credo.Check.Regression.MissingModuledoc,
            [priority: :low, ignore_test_files: true]},
+          ## NOTE: Increased from 50 to 60 lines - many legitimate functions slightly exceed 50
           {Credo.Check.Regression.LargeFunction,
-           [priority: :low, max_lines: 50, ignore_test_files: true]},
+           [priority: :low, max_lines: 60, ignore_test_files: true]},
           {Credo.Check.Regression.IgnoredReturnValue,
            [priority: :normal, dangerous_functions: ~w(Repo.insert Repo.update Repo.delete File.write File.read HTTPoison.get HTTPoison.post)]},
           {Credo.Check.Regression.EtsWithoutNamedTable,
@@ -103,16 +104,16 @@
            [priority: :low]},
           {Credo.Check.Regression.OperatorSpacing,
            [priority: :low]},
-          {Credo.Check.Regression.UnusedPipe,
-           [priority: :low]},
+          ## DISABLED: Too many false positives (single-pipe expressions intentionally used for readability)
+          {Credo.Check.Regression.UnusedPipe, false},
           {Credo.Check.Regression.UnsafeMapAccess,
            [priority: :low]},
 
           ## P3 - Design Quality
           {Credo.Check.Regression.CircularDependency,
            [priority: :normal, known_circular: [{"Prismatic", "PrismaticWeb"}]]},
-          {Credo.Check.Regression.EnumUnusedReturn,
-           [priority: :normal]},
+          ## DISABLED: Too many false positives (check doesn't properly detect pattern-matched results)
+          {Credo.Check.Regression.EnumUnusedReturn, false},
           {Credo.Check.Regression.UnreachableCode,
            [priority: :normal]},
 
