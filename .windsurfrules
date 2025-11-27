@@ -1,0 +1,69 @@
+# Prismatic Platform - Windsurf AI Rules
+
+You are working on **Prismatic Platform**, an enterprise Elixir umbrella app with 44 apps, 233 agents, 1.46M LOC.
+
+## Stack
+- **Backend**: Elixir 1.19+, Phoenix, OTP (GenServer, Supervisor, GenStage, Flow, Broadway)
+- **Frontend**: Phoenix LiveView, TailwindCSS, Flowbite components
+- **Storage**: PostgreSQL, ETS, Redis, Meilisearch, KuzuDB (graph)
+- **Deploy**: Fly.io (staging: prismatic-staging.fly.dev, prod: prismatic.fly.dev)
+
+## Quality Gates (MANDATORY)
+
+ALL code MUST pass before commit:
+```bash
+mix compile --warnings-as-errors --force  # Zero warnings
+mix credo --strict                         # Zero violations
+mix test                                   # All pass
+mix quality.gates                          # Static analysis
+```
+
+## Code Style
+
+### Required
+- TailwindCSS + Flowbite ONLY (no inline styles, no custom CSS)
+- Pattern matching over conditionals
+- `String.to_existing_atom/1` NOT `String.to_atom/1` (memory safety)
+- No `Process.sleep/1` in lib/ (use schedulers)
+- Early returns over nested conditions
+- Type specs (@spec) for public functions
+
+### Elixir Patterns
+```elixir
+# Good - pattern match
+def process([_ | _] = list), do: Enum.map(list, &transform/1)
+def process([]), do: []
+
+# Bad - length check
+def process(list) when length(list) > 0, do: ...
+```
+
+## Project Structure
+```
+apps/
+├── prismatic/           # Main API
+├── prismatic_web/       # Phoenix LiveView
+├── prismatic_agents/    # AI agents runtime
+├── prismatic_storage_*/ # Storage adapters
+```
+
+## Key Docs
+- `CLAUDE.md` - Complete platform docs
+- `.aiad/` - AI-Assisted Development standard
+- `apps/*/CLAUDE.md` - App-specific guides
+
+## Agent Commands
+Use `@rule [name]` for specialized behavior:
+- `@archer-supreme` - Zero-error critical missions
+- `@elixir-core` - Elixir/OTP best practices
+- `@quality-gates` - Quality enforcement
+- `@deployment` - Fly.io operations
+
+## Response Format
+1. Analyze request
+2. Check relevant code (read before edit)
+3. Implement with quality gates
+4. Verify all checks pass
+5. Report results
+
+**Priority**: Correctness > Clarity > Performance
