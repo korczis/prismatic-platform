@@ -184,7 +184,8 @@ defmodule Prismatic.OSINT.CzechLegal.Court do
 
   ## Examples
 
-      iex> changeset(%Court{}, %{
+      iex> alias Prismatic.OSINT.CzechLegal.Court
+      iex> cs = Court.changeset(%Court{}, %{
       ...>   subjkod: "KSOS",
       ...>   name: "Krajský soud v Ostravě",
       ...>   court_type: "regional",
@@ -193,7 +194,8 @@ defmodule Prismatic.OSINT.CzechLegal.Court do
       ...>   city: "Ostrava",
       ...>   region: "Moravskoslezský kraj"
       ...> })
-      %Ecto.Changeset{valid?: true}
+      iex> cs.valid?
+      true
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(court \\ %__MODULE__{}, attrs) do

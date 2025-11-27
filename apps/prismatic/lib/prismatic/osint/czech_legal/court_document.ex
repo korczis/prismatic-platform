@@ -277,13 +277,15 @@ defmodule Prismatic.OSINT.CzechLegal.CourtDocument do
 
   ## Examples
 
-      iex> changeset(%CourtDocument{}, %{
+      iex> alias Prismatic.OSINT.CzechLegal.CourtDocument
+      iex> cs = CourtDocument.changeset(%CourtDocument{}, %{
       ...>   investigation_id: "123e4567-e89b-12d3-a456-426614174000",
       ...>   case_id: "223e4567-e89b-12d3-a456-426614174000",
       ...>   document_type: "judgment",
       ...>   title: "Final Judgment"
       ...> })
-      %Ecto.Changeset{valid?: true}
+      iex> cs.valid?
+      true
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(document \\ %__MODULE__{}, attrs) do

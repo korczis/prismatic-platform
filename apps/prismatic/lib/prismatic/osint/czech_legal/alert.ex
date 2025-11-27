@@ -208,13 +208,15 @@ defmodule Prismatic.OSINT.CzechLegal.Alert do
 
   ## Examples
 
-      iex> changeset(%Alert{}, %{
+      iex> alias Prismatic.OSINT.CzechLegal.Alert
+      iex> cs = Alert.changeset(%Alert{}, %{
       ...>   investigation_id: "123e4567-e89b-12d3-a456-426614174000",
       ...>   alert_type: "new_case",
       ...>   alert_name: "Bankruptcy alerts",
       ...>   conditions: %{"case_type" => "bankruptcy"}
       ...> })
-      %Ecto.Changeset{valid?: true}
+      iex> cs.valid?
+      true
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(alert \\ %__MODULE__{}, attrs) do

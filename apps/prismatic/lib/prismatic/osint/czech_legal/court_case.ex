@@ -239,13 +239,15 @@ defmodule Prismatic.OSINT.CzechLegal.CourtCase do
 
   ## Examples
 
-      iex> changeset(%CourtCase{}, %{
+      iex> alias Prismatic.OSINT.CzechLegal.CourtCase
+      iex> cs = CourtCase.changeset(%CourtCase{}, %{
       ...>   investigation_id: "123e4567-e89b-12d3-a456-426614174000",
       ...>   case_number: "12 C 234/2024",
       ...>   court_name: "Krajský soud v Ostravě",
       ...>   case_type: "civil"
       ...> })
-      %Ecto.Changeset{valid?: true}
+      iex> cs.valid?
+      true
   """
   @spec changeset(term()) :: term()
   def changeset(court_case \\ %__MODULE__{}, attrs) do

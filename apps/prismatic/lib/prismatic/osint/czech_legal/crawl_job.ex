@@ -223,12 +223,14 @@ defmodule Prismatic.OSINT.CzechLegal.CrawlJob do
 
   ## Examples
 
-      iex> changeset(%CrawlJob{}, %{
+      iex> alias Prismatic.OSINT.CzechLegal.CrawlJob
+      iex> cs = CrawlJob.changeset(%CrawlJob{}, %{
       ...>   job_type: "court_cases",
       ...>   job_name: "Daily cases",
       ...>   target_url: "https://example.com"
       ...> })
-      %Ecto.Changeset{valid?: true}
+      iex> cs.valid?
+      true
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(job \\ %__MODULE__{}, attrs) do
