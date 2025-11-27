@@ -10,7 +10,7 @@ agent-spec:
   description: Automated documentation generation with "code is truth" validation, genetic quality patterns, and comprehensive consistency verification
   category: development
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
   genetic_patterns:
     - DOCUMENTATION_CONSISTENCY_GENE
     - VERIFICATION_PROTOCOL_GENE

@@ -10,7 +10,7 @@ agent-spec:
   description: Wireless network security and encryption validation
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Wireless network security assessment

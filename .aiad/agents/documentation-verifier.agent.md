@@ -10,7 +10,7 @@ agent-spec:
   description: Code-comment consistency checking, return type documentation verification, example code validation, and synchronization between docs and implementation
   category: quality
   priority: P2
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Code-comment consistency checking

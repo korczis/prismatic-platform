@@ -10,7 +10,7 @@ agent-spec:
   description: PostgreSQL administration, optimization, and advanced features expert
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - PostgreSQL configuration optimization

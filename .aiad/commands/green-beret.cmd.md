@@ -21,7 +21,7 @@ command-spec:
   invocation:
     prefix: "/"
     argument_hint: "[unconventional-target] [irregular-tactics]"
-    model: "claude-sonnet-4-20250514"
+    model: "claude-opus-4.5"
     tools: [Task, WebFetch, Bash, Grep, Glob, Read]
       parameters:
     - name: "arg1"

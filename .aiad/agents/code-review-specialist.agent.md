@@ -10,7 +10,7 @@ agent-spec:
   description: Comprehensive automated code review with genetic quality patterns, multi-dimensional analysis, and zero-regression guarantees
   category: development
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
   genetic_patterns:
     - TYPE_SAFETY_GENE
     - PATTERN_VERIFICATION_GENE

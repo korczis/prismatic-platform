@@ -10,7 +10,7 @@ agent-spec:
   description: Service-to-service communication, observability, and traffic management
   category: integration
   priority: P2
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Service mesh architecture design

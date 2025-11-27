@@ -10,7 +10,7 @@ agent-spec:
   description: Rapid deployment intelligence operations with real-time monitoring and aerial perspective analysis
   category: intelligence
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Rapid deployment intelligence (< 15 minutes)

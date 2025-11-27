@@ -10,7 +10,7 @@ agent-spec:
   description: Rapid feature scaffolding with intelligent code generation, boilerplate automation, and best practice patterns
   category: development
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Rapid feature scaffolding

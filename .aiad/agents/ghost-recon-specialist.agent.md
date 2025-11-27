@@ -10,7 +10,7 @@ agent-spec:
   description: Stealth intelligence collection with maximum operational security and attribution obfuscation
   category: intelligence
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Maximum stealth reconnaissance

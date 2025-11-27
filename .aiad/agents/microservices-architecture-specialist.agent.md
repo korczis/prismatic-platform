@@ -10,7 +10,7 @@ agent-spec:
   description: Microservices design patterns, service boundaries, and inter-service communication
   category: architecture
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Microservices decomposition strategies

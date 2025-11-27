@@ -10,7 +10,7 @@ agent-spec:
   description: System-wide performance optimization and bottleneck elimination
   category: optimization
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Performance profiling and analysis

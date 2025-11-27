@@ -10,7 +10,7 @@ agent-spec:
   description: Integration adapter design for external systems and APIs
   category: integration
   priority: P2
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Adapter pattern implementation

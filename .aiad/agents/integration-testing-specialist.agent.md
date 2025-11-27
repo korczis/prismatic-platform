@@ -10,7 +10,7 @@ agent-spec:
   description: End-to-end integration testing across system boundaries
   category: quality
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Integration test design

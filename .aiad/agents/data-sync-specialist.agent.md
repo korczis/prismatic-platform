@@ -10,7 +10,7 @@ agent-spec:
   description: Cross-system data synchronization and consistency management
   category: integration
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Data sync strategy design

@@ -10,7 +10,7 @@ agent-spec:
   description: Technology stack modernization and platform upgrades with genetic quality patterns and three-stage verification
   category: modernization
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
   genetic_patterns:
     - TYPE_SAFETY_GENE
     - PATTERN_VERIFICATION_GENE

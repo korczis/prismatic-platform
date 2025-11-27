@@ -10,7 +10,7 @@ agent-spec:
   description: LLM Client return type verification (3-tuples), pattern matching correctness, usage tracking, integration testing, and contract compliance
   category: quality
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - LLM Client return type verification (3-tuple standard)

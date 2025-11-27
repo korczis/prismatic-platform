@@ -10,7 +10,7 @@ agent-spec:
   description: Real-time deployment health validation with automatic rollback triggers
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Real-time health check execution

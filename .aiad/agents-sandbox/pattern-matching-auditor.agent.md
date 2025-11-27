@@ -10,7 +10,7 @@ agent-spec:
   description: Verify pattern match arity (2-tuple vs 3-tuple), detect unreachable clauses, validate function return types, and ensure pattern matching correctness
   category: quality
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Verify pattern match arity consistency (2-tuple vs 3-tuple)

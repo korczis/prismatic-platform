@@ -21,7 +21,7 @@ command-spec:
   invocation:
     prefix: "/"
     argument_hint: "[ERROR or ISSUE]"
-    model: "claude-sonnet-4-20250514"
+    model: "claude-opus-4.5"
     tools: [Task, Read, Grep, Glob, Bash, Edit, Write]
       parameters:
     - name: "arg1"

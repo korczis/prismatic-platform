@@ -10,7 +10,7 @@ agent-spec:
   description: Legacy system isolation through anti-corruption layers
   category: integration
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Anti-corruption layer design

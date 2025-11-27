@@ -10,7 +10,7 @@ agent-spec:
   description: WebSocket and real-time system architecture for low-latency communication
   category: architecture
   priority: P2
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - WebSocket connection management

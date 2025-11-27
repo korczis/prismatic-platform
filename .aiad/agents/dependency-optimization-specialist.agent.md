@@ -10,7 +10,7 @@ agent-spec:
   description: Dependency management, version consolidation, and supply chain security
   category: consolidation
   priority: P2
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Dependency graph analysis

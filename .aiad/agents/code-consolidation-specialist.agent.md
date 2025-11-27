@@ -10,7 +10,7 @@ agent-spec:
   description: Codebase deduplication, shared library extraction, and code reuse
   category: consolidation
   priority: P2
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Code duplication detection

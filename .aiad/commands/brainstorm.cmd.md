@@ -21,7 +21,7 @@ command-spec:
   invocation:
     prefix: "/"
     argument_hint: "[TOPIC or CHALLENGE]"
-    model: "claude-sonnet-4-20250514"
+    model: "claude-opus-4.5"
     tools: [Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob]
       parameters:
     - name: "arg1"

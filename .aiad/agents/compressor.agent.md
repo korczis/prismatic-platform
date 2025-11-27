@@ -10,7 +10,7 @@ agent-spec:
   description: Multi-level document compression specialist with guaranteed ≥80% information retention and performance optimization
   category: documentation
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Multi-level compression (light/medium/heavy/extreme)

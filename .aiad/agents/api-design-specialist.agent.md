@@ -10,7 +10,7 @@ agent-spec:
   description: REST/GraphQL API architecture, versioning, and best practices
   category: architecture
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - RESTful API design principles

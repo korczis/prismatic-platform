@@ -10,7 +10,7 @@ agent-spec:
   description: Intelligent code explanation with multi-level analysis, pattern recognition, and clear communication
   category: development
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Multi-level code explanation (high-level to implementation)

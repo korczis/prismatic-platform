@@ -10,7 +10,7 @@ agent-spec:
   description: Intelligent alerting with notification routing and escalation
   category: infrastructure
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Alert rule management

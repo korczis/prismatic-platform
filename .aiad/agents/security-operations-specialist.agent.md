@@ -10,7 +10,7 @@ agent-spec:
   description: Security monitoring, threat detection, and incident response coordination
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Security event monitoring

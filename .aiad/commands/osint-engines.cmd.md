@@ -21,7 +21,7 @@ command-spec:
   invocation:
     prefix: "/"
     argument_hint: "[target] [engine-category] [operation-type]"
-    model: "claude-sonnet-4-20250514"
+    model: "claude-opus-4.5"
     tools: [Task, WebFetch, Read, Write, Edit, Bash]
       parameters:
     - name: "arg1"

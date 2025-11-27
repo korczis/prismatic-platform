@@ -10,7 +10,7 @@ agent-spec:
   description: Git version control expertise including branching, committing, merging, and workflow management
   category: development
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Git workflow management

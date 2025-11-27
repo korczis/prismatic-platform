@@ -187,7 +187,7 @@ pipeline-spec:
 
   intelligence_features:
     - feature: "Natural language understanding"
-      model: "claude-sonnet-4"
+      model: "claude-opus-4.5"
       confidence_threshold: 0.85
     - feature: "Agent capability matching"
       algorithm: "semantic-similarity"

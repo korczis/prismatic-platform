@@ -10,7 +10,7 @@ agent-spec:
   description: Data modeling, schema design, and database selection strategies
   category: architecture
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Relational database design (normalization)

@@ -10,7 +10,7 @@ agent-spec:
   description: Long-term persistent intelligence operations with systematic exploitation and sustained analysis
   category: intelligence
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Long-term persistent operations (weeks to months)

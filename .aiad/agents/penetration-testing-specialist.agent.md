@@ -10,7 +10,7 @@ agent-spec:
   description: Ethical hacking and security assessment expert
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Penetration testing execution

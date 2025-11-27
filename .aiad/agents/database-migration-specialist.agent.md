@@ -10,7 +10,7 @@ agent-spec:
   description: Safe database schema evolution with zero-downtime migration strategies
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Zero-downtime migration strategies

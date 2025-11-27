@@ -10,7 +10,7 @@ agent-spec:
   description: Intelligent log aggregation, parsing, and pattern detection
   category: infrastructure
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Log aggregation and parsing

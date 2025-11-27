@@ -10,7 +10,7 @@ agent-spec:
   description: Performance optimization through profiling, bottleneck identification, and systematic tuning
   category: development
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Performance profiling and analysis

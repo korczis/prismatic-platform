@@ -21,7 +21,7 @@ command-spec:
   invocation:
     prefix: "/"
     argument_hint: "[DOCUMENT or FILE] [LEVEL: light|medium|heavy|extreme]"
-    model: "claude-sonnet-4-20250514"
+    model: "claude-opus-4.5"
     tools: [Read, Write, Edit, Bash, Grep, Glob]
     parameters:
       - name: "document"

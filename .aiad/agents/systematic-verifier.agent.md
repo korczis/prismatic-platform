@@ -14,7 +14,7 @@ agent-spec:
   description: Platform-wide impact analysis, three-stage verification protocol, regression detection, and comprehensive audit reporting (GENETICALLY ENHANCED)
   category: quality
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   genetic_enhancements:
     - gene: VERIFICATION_PROTOCOL_GENE

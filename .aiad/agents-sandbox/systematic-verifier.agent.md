@@ -10,7 +10,7 @@ agent-spec:
   description: Platform-wide impact analysis, three-stage verification protocol, regression detection, and comprehensive audit reporting
   category: quality
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Platform-wide impact analysis

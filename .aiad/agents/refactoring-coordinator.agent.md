@@ -10,7 +10,7 @@ agent-spec:
   description: Large-scale refactoring orchestration and safety validation
   category: quality
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Refactoring strategy development

@@ -10,7 +10,7 @@ agent-spec:
   description: Phoenix LiveView expertise including real-time UI, live components, PubSub, and interactive experiences
   category: development
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - LiveView implementation

@@ -10,7 +10,7 @@ agent-spec:
   description: Database performance monitoring and optimization expert
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Performance metric monitoring

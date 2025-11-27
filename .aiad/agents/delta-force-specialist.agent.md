@@ -10,7 +10,7 @@ agent-spec:
   description: Precision intelligence operations targeting specific high-value objectives with surgical accuracy
   category: intelligence
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Precision targeted intelligence gathering

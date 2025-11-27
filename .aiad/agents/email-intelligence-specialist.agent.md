@@ -10,7 +10,7 @@ agent-spec:
   description: Build complete digital profiles from email addresses through multi-source intelligence mesh expansion
   category: intelligence
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Email validation and verification

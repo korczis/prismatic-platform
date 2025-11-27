@@ -10,7 +10,7 @@ agent-spec:
   description: Fly.io platform deployment expert with global edge optimization and resource management
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Fly.io app lifecycle management

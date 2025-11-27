@@ -254,7 +254,7 @@ defmodule AIAD.Adapters.Zed do
          "roles" => agent["roles"] || [],
          "capabilities" => agent["capabilities"] || [],
          "configuration" => %{
-           "model" => "claude-sonnet-4",
+           "model" => "claude-opus-4.5",
            "temperature" => 0.7
          },
          "source_file" => agent["source"],

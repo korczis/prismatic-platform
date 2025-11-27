@@ -10,7 +10,7 @@ agent-spec:
   description: Application performance monitoring with latency and throughput analysis
   category: infrastructure
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Request latency monitoring

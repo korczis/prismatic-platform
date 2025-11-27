@@ -10,7 +10,7 @@ agent-spec:
   description: Event sourcing, CQRS patterns, and event-driven system design
   category: architecture
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Event sourcing implementation

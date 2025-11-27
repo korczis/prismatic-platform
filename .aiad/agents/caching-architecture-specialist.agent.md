@@ -10,7 +10,7 @@ agent-spec:
   description: Multi-tier caching strategies, cache invalidation, and performance optimization
   category: architecture
   priority: P2
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Multi-tier caching strategies

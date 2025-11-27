@@ -10,7 +10,7 @@ agent-spec:
   description: Specialized deep/dark web intelligence operations with advanced Tor and hidden service navigation
   category: intelligence
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Deep web intelligence gathering

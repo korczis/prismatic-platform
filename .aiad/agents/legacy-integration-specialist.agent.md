@@ -10,7 +10,7 @@ agent-spec:
   description: Legacy system integration patterns, adapter design, and modernization strategies
   category: integration
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Legacy system analysis and mapping

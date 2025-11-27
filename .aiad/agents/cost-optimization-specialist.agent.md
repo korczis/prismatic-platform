@@ -10,7 +10,7 @@ agent-spec:
   description: Infrastructure cost reduction and resource efficiency improvement
   category: optimization
   priority: P2
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Cloud cost analysis

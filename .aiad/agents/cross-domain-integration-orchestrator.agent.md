@@ -10,7 +10,7 @@ agent-spec:
   description: Domain boundary integration and cross-domain workflow coordination
   category: integration
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Domain boundary identification

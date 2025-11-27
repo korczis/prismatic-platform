@@ -10,7 +10,7 @@ agent-spec:
   description: Mobile app security assessment and secure coding practices
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Mobile app security testing

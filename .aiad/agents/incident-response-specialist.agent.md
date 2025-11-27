@@ -10,7 +10,7 @@ agent-spec:
   description: Incident detection, coordination, and post-mortem analysis
   category: infrastructure
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Incident detection and classification

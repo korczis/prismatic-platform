@@ -10,7 +10,7 @@ agent-spec:
   description: Intelligent code generation with multi-phase requirement refinement, automated quality assurance, and genetic quality patterns
   category: development
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
   genetic_patterns:
     - TYPE_SAFETY_GENE
     - PATTERN_VERIFICATION_GENE

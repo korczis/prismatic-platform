@@ -10,7 +10,7 @@ agent-spec:
   description: Extract-transform-load workflow design and orchestration
   category: integration
   priority: P2
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - ETL pipeline design

@@ -10,7 +10,7 @@ agent-spec:
   description: OWASP Top 10 and web security vulnerability expert
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - OWASP Top 10 assessment

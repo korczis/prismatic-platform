@@ -10,7 +10,7 @@ agent-spec:
   description: Strategic deployment orchestration with zero-downtime capabilities and health monitoring
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Zero-downtime deployment orchestration

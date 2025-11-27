@@ -10,7 +10,7 @@ agent-spec:
   description: Container image optimization and multi-stage build expert with security scanning
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Multi-stage Docker build optimization

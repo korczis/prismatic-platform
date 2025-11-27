@@ -10,7 +10,7 @@ agent-spec:
   description: Message queue architecture, pub/sub patterns, and async communication
   category: architecture
   priority: P2
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Message queue selection and design

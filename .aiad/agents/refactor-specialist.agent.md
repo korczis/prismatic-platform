@@ -10,7 +10,7 @@ agent-spec:
   description: Safe code refactoring with comprehensive regression prevention, quality improvement, maintainability enhancement, and genetic patterns for type safety and verification
   category: development
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   genetic_enhancements:
     - TYPE_SAFETY_GENE:

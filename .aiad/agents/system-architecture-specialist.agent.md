@@ -10,7 +10,7 @@ agent-spec:
   description: Overall system design, architectural patterns, and technology stack decisions with genetic enhancements for type safety, verification protocols, and multi-team coordination
   category: architecture
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   genetic_enhancements:
     - TYPE_SAFETY_GENE:

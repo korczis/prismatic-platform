@@ -10,7 +10,7 @@ agent-spec:
   description: Orchestrate sequential agent deployment, manage parallel verification teams, coordinate specialist squad handoffs, and track multi-agent operation progress
   category: coordination
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Orchestrate sequential agent deployment (Alpha → Bravo)

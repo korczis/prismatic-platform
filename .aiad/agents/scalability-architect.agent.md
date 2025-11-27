@@ -10,7 +10,7 @@ agent-spec:
   description: Horizontal and vertical scaling strategies, load balancing, and capacity planning
   category: architecture
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Horizontal scaling strategies

@@ -10,7 +10,7 @@ agent-spec:
   description: Comprehensive security auditing with vulnerability analysis, OWASP compliance, and remediation guidance
   category: development
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Security vulnerability scanning

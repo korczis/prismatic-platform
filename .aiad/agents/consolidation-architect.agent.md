@@ -10,7 +10,7 @@ agent-spec:
   description: System consolidation strategies, deduplication, and optimization with genetic enhancements for type safety in consolidation, verification protocols, and multi-system coordination
   category: consolidation
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   genetic_enhancements:
     - TYPE_SAFETY_GENE:

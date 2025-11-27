@@ -12,7 +12,7 @@ agent-spec:
   authority: tactical
   priority: P1
   classification: AIAD_ENHANCED
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - mycelial-llm-integration

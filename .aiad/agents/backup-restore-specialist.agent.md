@@ -10,7 +10,7 @@ agent-spec:
   description: Database backup strategies and disaster recovery expert
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Backup strategy design

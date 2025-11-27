@@ -10,7 +10,7 @@ agent-spec:
   description: Unconventional intelligence operations specializing in foreign language OSINT and cultural intelligence
   category: intelligence
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Multi-language OSINT (30+ languages)

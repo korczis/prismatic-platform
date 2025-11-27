@@ -40,7 +40,7 @@
           "properties": {
             "llm": {
               "type": "string",
-              "description": "Minimum LLM requirement (e.g., 'claude-3.5-sonnet')"
+              "description": "Minimum LLM requirement (e.g., 'claude-opus-4.5')"
             },
             "mcp": {
               "type": "string",

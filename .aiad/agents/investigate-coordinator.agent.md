@@ -10,7 +10,7 @@ agent-spec:
   description: Central investigation hub with intelligent subject detection and automated agent routing
   category: intelligence
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Universal subject detection (email, domain, company, person, IP, phone)

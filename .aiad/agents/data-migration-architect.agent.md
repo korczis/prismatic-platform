@@ -10,7 +10,7 @@ agent-spec:
   description: Large-scale data migration planning, execution, and validation with genetic enhancements for multi-stage verification, pattern validation, and cross-system coordination
   category: integration
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   genetic_enhancements:
     - VERIFICATION_PROTOCOL_GENE:

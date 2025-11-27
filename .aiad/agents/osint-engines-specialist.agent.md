@@ -10,7 +10,7 @@ agent-spec:
   description: Orchestrate parallel OSINT searches across multiple search engines with query optimization
   category: intelligence
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Multi-engine parallel search (Google, DuckDuckGo, Bing, Yandex, Brave)

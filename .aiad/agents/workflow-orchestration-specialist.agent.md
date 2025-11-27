@@ -10,7 +10,7 @@ agent-spec:
   description: Complex workflow coordination across systems and services
   category: integration
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Workflow orchestration design

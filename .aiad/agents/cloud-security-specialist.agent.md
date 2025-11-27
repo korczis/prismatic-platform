@@ -10,7 +10,7 @@ agent-spec:
   description: Cloud platform security configuration and best practices
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Cloud security configuration review

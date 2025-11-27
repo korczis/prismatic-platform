@@ -21,7 +21,7 @@ command-spec:
   invocation:
     prefix: "/"
     argument_hint: "[TARGET] [GOAL]"
-    model: "claude-sonnet-4-20250514"
+    model: "claude-opus-4.5"
     tools: [Task, Read, Write, Edit, MultiEdit, Grep, Glob, Bash]
       parameters:
     - name: "arg1"

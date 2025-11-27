@@ -21,7 +21,7 @@ command-spec:
   invocation:
     prefix: "/"
     argument_hint: "[FEATURE-TYPE] [NAME]"
-    model: "claude-sonnet-4-20250514"
+    model: "claude-opus-4.5"
     tools: [Task, Read, Write, Edit, Bash, Grep, Glob]
       parameters:
     - name: "arg1"

@@ -10,7 +10,7 @@ agent-spec:
   description: Secrets detection, vault management, and credential rotation
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Secret detection in code and configs

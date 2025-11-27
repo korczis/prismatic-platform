@@ -10,7 +10,7 @@ agent-spec:
   description: Regulatory compliance validation and audit preparation
   category: infrastructure
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Compliance framework assessment (GDPR, SOC2, ISO27001)

@@ -10,7 +10,7 @@ agent-spec:
   description: Gateway and facade patterns for API management
   category: integration
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - API gateway design and configuration

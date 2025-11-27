@@ -10,7 +10,7 @@ agent-spec:
   description: Comprehensive testing with intelligent test generation, coverage analysis, type-safe tests, pattern verification, and quality validation
   category: development
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Intelligent test generation (unit, integration, property)

@@ -10,7 +10,7 @@ agent-spec:
   description: Static analysis enforcement with quality gates, Credo, Dialyzer, pattern verification, and custom rule validation
   category: development
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Static analysis enforcement

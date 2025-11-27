@@ -254,7 +254,7 @@ description = "A cool project"
 version = "1.0.0"
 
 [kernel.min_requirements]
-llm = "claude-3.5-sonnet"
+llm = "claude-opus-4.5"
 mcp = "1.0.0"
 
 [autoload]

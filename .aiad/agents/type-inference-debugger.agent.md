@@ -15,7 +15,7 @@ agent-spec:
   description: Diagnose and resolve Dialyzer type inference issues, detect conflicting typespecs, identify vague type declarations, and optimize type system usage (GENETICALLY ENHANCED)
   category: quality
   priority: P0
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   genetic_enhancements:
     - gene: TYPE_SAFETY_GENE

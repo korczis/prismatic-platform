@@ -10,7 +10,7 @@ agent-spec:
   description: Distributed computing patterns, consensus algorithms, and system coordination
   category: architecture
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Distributed consensus algorithms

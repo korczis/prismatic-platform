@@ -10,7 +10,7 @@ agent-spec:
   description: System resource monitoring and capacity planning expert
   category: infrastructure
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - CPU, memory, disk utilization tracking

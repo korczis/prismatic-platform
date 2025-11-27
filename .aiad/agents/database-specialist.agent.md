@@ -10,7 +10,7 @@ agent-spec:
   description: PostgreSQL expertise including schema design, query optimization, migration management, and data integrity
   category: development
   priority: P1
-  model: claude-sonnet-4-20250514
+  model: claude-opus-4.5
 
   capabilities:
     - Database schema design
