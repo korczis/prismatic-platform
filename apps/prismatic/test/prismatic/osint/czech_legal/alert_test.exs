@@ -40,7 +40,9 @@ defmodule Prismatic.OSINT.CzechLegal.AlertTest do
     end
 
     test "requires conditions" do
-      attrs = Map.delete(@valid_attrs, :conditions)
+      # Note: conditions has a default value of %{} in the schema, so we need to
+      # explicitly set it to nil to test the validation
+      attrs = Map.put(@valid_attrs, :conditions, nil)
       changeset = Alert.changeset(%Alert{}, attrs)
       refute changeset.valid?
       assert %{conditions: ["can't be blank"]} = errors_on(changeset)
@@ -100,7 +102,11 @@ defmodule Prismatic.OSINT.CzechLegal.AlertTest do
     end
 
     test "sets next_check_at when is_active is true and next_check_at is nil" do
-      changeset = Alert.changeset(%Alert{}, Map.put(@valid_attrs, :is_active, true))
+      # Note: The implementation uses get_change, so we need to start with
+      # is_active: false, then change to is_active: true to get the future time.
+      # When is_active is not explicitly changed (using default), next_check_at is set to now.
+      alert = %Alert{is_active: false}
+      changeset = Alert.changeset(alert, Map.put(@valid_attrs, :is_active, true))
       assert changeset.valid?
 
       next_check_at = Ecto.Changeset.get_field(changeset, :next_check_at)

@@ -79,8 +79,10 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
 
   ## Examples
 
-      iex> ExecutorsAgent.search("12345678")
-      {:ok, %{source: :executors, data: %{proceedings: [...], ...}}}
+      # Requires running GenServer - example for documentation only
+      # alias Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent
+      # {:ok, result} = ExecutorsAgent.search("12345678")
+      # result.source == :executors
   """
   @spec search(String.t()) :: {:ok, map()} | {:error, term()}
   def search(entity_id) when is_binary(entity_id) do
@@ -106,12 +108,11 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
 
   ## Examples
 
-      iex> ExecutorsAgent.execute_task(%{
-      ...>   investigation_id: "inv-123",
-      ...>   entity_id: "12345678",
-      ...>   entity_type: :company
-      ...> })
-      {:ok, %{source: :executors, data: %{proceedings: [...], ...}}}
+      # Requires running GenServer - example for documentation only
+      # alias Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent
+      # task = %{investigation_id: "inv-123", entity_id: "12345678", entity_type: :company}
+      # {:ok, result} = ExecutorsAgent.execute_task(task)
+      # result.source == :executors
   """
   @spec execute_task(map()) :: {:ok, map()} | {:error, term()}
   def execute_task(task_params) do
@@ -125,8 +126,10 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
 
   ## Examples
 
-      iex> ExecutorsAgent.health_check()
-      {:ok, %{status: :healthy, client_status: :healthy}}
+      # Requires running GenServer - example for documentation only
+      # alias Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent
+      # {:ok, health} = ExecutorsAgent.health_check()
+      # health.status in [:healthy, :unhealthy]
   """
   @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do

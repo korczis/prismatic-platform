@@ -217,11 +217,13 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
   property "all published results are included in get_investigation_results" do
     check all(
             entity_id <- entity_id_generator(),
+            # Note: agent_id_generator only has 4 values, so max_length must be <= 3
+            # to avoid StreamData.TooManyDuplicatesError when trying to generate unique values
             agent_results <-
               uniq_list_of(
                 tuple({agent_id_generator(), agent_result_generator()}),
                 min_length: 1,
-                max_length: 4,
+                max_length: 3,
                 uniq_fun: fn {agent_id, _} -> agent_id end
               ),
             max_runs: 30

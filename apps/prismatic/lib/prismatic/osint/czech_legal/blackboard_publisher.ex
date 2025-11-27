@@ -67,11 +67,21 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
 
   ## Examples
 
-      iex> Prismatic.OSINT.CzechLegal.BlackboardPublisher.start_investigation("inv-123", "12345678")
-      {:ok, %{investigation_id: "inv-123", status: :in_progress, entity_type: :company}}
+      iex> alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+      iex> {:ok, meta} = BlackboardPublisher.start_investigation("inv-doc-1", "12345678")
+      iex> meta.investigation_id
+      "inv-doc-1"
+      iex> meta.status
+      :in_progress
+      iex> meta.entity_type
+      :company
 
-      iex> Prismatic.OSINT.CzechLegal.BlackboardPublisher.start_investigation("inv-456", "Jan Novák", entity_type: :individual)
-      {:ok, %{investigation_id: "inv-456", entity_type: :individual, status: :in_progress}}
+      iex> alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+      iex> {:ok, meta} = BlackboardPublisher.start_investigation("inv-doc-2", "Jan Novák", entity_type: :individual)
+      iex> meta.entity_type
+      :individual
+      iex> meta.status
+      :in_progress
   """
   @spec start_investigation(String.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def start_investigation(investigation_id, entity_id, opts \\ []) do
@@ -127,8 +137,15 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
 
   ## Examples
 
-      iex> Prismatic.OSINT.CzechLegal.BlackboardPublisher.publish_agent_result("inv-123", "isir_agent", %{proceedings: []})
-      {:ok, %{agent_id: "isir_agent", timestamp: ~U[2024-01-01 12:00:00Z], result: %{proceedings: []}}}
+      iex> alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+      iex> # First start an investigation (required)
+      iex> {:ok, _meta} = BlackboardPublisher.start_investigation("inv-pub-1", "12345678")
+      iex> # Then publish a result
+      iex> {:ok, entry} = BlackboardPublisher.publish_agent_result("inv-pub-1", "isir_agent", %{proceedings: []})
+      iex> entry.agent_id
+      "isir_agent"
+      iex> entry.result
+      %{proceedings: []}
   """
   @spec publish_agent_result(String.t(), String.t(), term(), keyword()) ::
           {:ok, map()} | {:error, term()}
