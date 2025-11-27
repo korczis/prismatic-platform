@@ -2,7 +2,7 @@ defmodule PrismaticOsintCore.Behaviours.ProviderTest do
   use ExUnit.Case, async: true
 
   # Doctests disabled - examples use shorthand module names that don't work in tests
-  # TODO(PLAT-XXX): Fix Provider behaviour doctests [priority:low]
+  # TODO(PLAT-14002): Fix Provider behaviour doctests [priority:low]
   # doctest PrismaticOsintCore.Behaviours.Provider
 
   describe "behaviour definition" do

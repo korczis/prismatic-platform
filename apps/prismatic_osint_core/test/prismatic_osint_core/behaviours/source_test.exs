@@ -2,7 +2,7 @@ defmodule PrismaticOsintCore.Behaviours.SourceTest do
   use ExUnit.Case, async: true
 
   # Doctests disabled - examples use shorthand module names that don't work in tests
-  # TODO(PLAT-XXX): Fix Source behaviour doctests [priority:low]
+  # TODO(PLAT-14001): Fix Source behaviour doctests [priority:low]
   # doctest PrismaticOsintCore.Behaviours.Source
 
   describe "behaviour definition" do

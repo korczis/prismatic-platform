@@ -1,0 +1,250 @@
+# Mycelial Cross-Editor Bridge Configuration
+# Version: 1.0.0
+# Description: Complete mycelial bridge configuration for cross-editor synchronization
+#
+# This configuration enables real-time pattern propagation between:
+# - Zed Editor
+# - Windsurf IDE
+# - Claude Code
+# - Aide IDE
+#
+# The mycelial network acts as a living coordination layer, enabling
+# emergent intelligence behaviors across all supported development environments.
+
+bridge:
+  name: "mycelial-network-bridge"
+  version: "1.0.0"
+  description: "Cross-editor mycelial intelligence network"
+
+  # Bridge metadata
+  metadata:
+    created_at: "2025-11-27"
+    author: "DELTA SQUAD"
+    mission: "Cross-Editor Integration & Monitoring"
+    priority: "P0"
+
+  # Network topology
+  topology:
+    type: "mesh"
+    redundancy: 2
+    heartbeat_interval_ms: 1000
+    max_propagation_latency_ms: 500
+
+# Editor-specific configurations
+editors:
+  zed:
+    enabled: true
+    patterns_dir: ".zed/prompts/agents/"
+    propagation_target: "agent profiles"
+    sync_protocol: "real-time"
+    capabilities:
+      - "lsp"
+      - "extensions"
+      - "agent_panel"
+    format_adapter: "json"
+    index_file: ".zed/aiad-index.json"
+    settings_file: ".zed/settings.json"
+    rules_dir: ".zed/rules/"
+
+  windsurf:
+    enabled: true
+    rules_dir: ".windsurf/rules/"
+    memories_dir: ".windsurf/memories/"
+    activation_modes:
+      - "Always On"
+      - "Manual"
+      - "Model Decision"
+    capabilities:
+      - "rules"
+      - "memories"
+      - "cascade"
+    format_adapter: "markdown"
+    sync_protocol: "file-watch"
+
+  claude_code:
+    enabled: true
+    native: true
+    session_context: ".claude/session-context/"
+    fragments: ".claude/fragments/"
+    agents_dir: ".claude/agents/"
+    commands_dir: ".claude/commands/"
+    capabilities:
+      - "mcp"
+      - "telemetry"
+      - "context_persistence"
+      - "tool_invocation"
+    format_adapter: "native"
+    sync_protocol: "pubsub"
+
+  aide:
+    enabled: true
+    basic_support: true
+    rules_dir: ".aide/rules/"
+    capabilities:
+      - "rules"
+      - "basic_sync"
+    format_adapter: "markdown"
+    sync_protocol: "file-watch"
+
+# Pattern propagation configuration
+propagation:
+  # Enable cross-editor synchronization
+  cross_editor_sync: true
+
+  # Enable automatic pattern adaptation for each editor's format
+  pattern_adaptation: true
+
+  # Conflict resolution strategy
+  conflict_resolution: "smart_merge"
+
+  # Propagation settings
+  settings:
+    # Maximum number of concurrent propagations
+    max_concurrent: 10
+
+    # Retry configuration
+    retry:
+      max_attempts: 3
+      backoff_ms: 100
+      backoff_multiplier: 2.0
+
+    # Batch propagation for efficiency
+    batch:
+      enabled: true
+      max_size: 50
+      flush_interval_ms: 100
+
+    # Debounce settings for file changes
+    debounce:
+      enabled: true
+      interval_ms: 250
+
+  # Pattern types to propagate
+  pattern_types:
+    - agent_definitions
+    - command_specs
+    - workflow_templates
+    - policy_rules
+    - quality_gates
+    - session_context
+
+# Telemetry configuration
+telemetry:
+  enabled: true
+
+  # Events to track
+  events:
+    - "propagation.started"
+    - "propagation.completed"
+    - "propagation.failed"
+    - "sync.conflict"
+    - "sync.resolved"
+    - "emergence.detected"
+    - "health.check"
+    - "editor.connected"
+    - "editor.disconnected"
+
+  # Metrics collection
+  metrics:
+    - name: "propagation_latency_ms"
+      type: "histogram"
+      buckets: [1, 5, 10, 25, 50, 100, 250, 500, 1000]
+    - name: "propagation_success_rate"
+      type: "gauge"
+    - name: "active_editors"
+      type: "gauge"
+    - name: "patterns_synced_total"
+      type: "counter"
+    - name: "conflicts_resolved_total"
+      type: "counter"
+
+# Health monitoring
+health:
+  enabled: true
+  check_interval_ms: 30000
+
+  # Health thresholds
+  thresholds:
+    propagation_latency_critical_ms: 1000
+    propagation_latency_warning_ms: 500
+    error_rate_critical_percent: 10
+    error_rate_warning_percent: 5
+
+  # Auto-recovery settings
+  auto_recovery:
+    enabled: true
+    max_recovery_attempts: 3
+    recovery_backoff_ms: 5000
+
+# Security configuration
+security:
+  # Validate pattern content before propagation
+  content_validation: true
+
+  # Sanitize sensitive data
+  sensitive_data_filter:
+    enabled: true
+    patterns:
+      - "api_key"
+      - "secret"
+      - "password"
+      - "token"
+      - "credential"
+
+  # Rate limiting
+  rate_limit:
+    enabled: true
+    max_propagations_per_minute: 1000
+    max_propagations_per_editor_per_minute: 200
+
+# Format adapters for each editor
+format_adapters:
+  json:
+    description: "JSON format for Zed and structured configs"
+    extensions: [".json"]
+    pretty_print: true
+
+  markdown:
+    description: "Markdown format for Windsurf and Aide rules"
+    extensions: [".md"]
+    template: |
+      # {title}
+
+      **Trigger**: {trigger}
+      **Mode**: {mode}
+
+      ## Description
+      {description}
+
+      ## Rules
+      {rules}
+
+  native:
+    description: "Native format for Claude Code"
+    extensions: [".md", ".json"]
+    preserve_structure: true
+
+# Emergence detection configuration
+emergence:
+  enabled: true
+
+  # Pattern detection thresholds
+  detection:
+    min_correlation_strength: 0.7
+    min_recurrence_count: 3
+    analysis_window_seconds: 300
+
+  # Emergence types to detect
+  types:
+    - collective_decision_making
+    - swarm_coordination
+    - self_organization
+    - pattern_crystallization
+    - emergent_optimization
+
+  # Actions on emergence detection
+  on_detection:
+    - log_pattern
+    - emit_telemetry
+    - broadcast_notification
+    - trigger_adaptation

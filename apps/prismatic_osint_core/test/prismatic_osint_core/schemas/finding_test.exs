@@ -3,7 +3,7 @@ defmodule PrismaticOsintCore.Schemas.FindingTest do
 
   # Doctests disabled - module references need updating from Prismatic.OSINT.Finding
   # to PrismaticOsintCore.Schemas.Finding throughout the documentation
-  # TODO(PLAT-XXX): Fix doctests in Finding schema [priority:medium]
+  # TODO(PLAT-14003): Fix doctests in Finding schema [priority:medium]
   # doctest PrismaticOsintCore.Schemas.Finding
 
   alias PrismaticOsintCore.Schemas.Finding

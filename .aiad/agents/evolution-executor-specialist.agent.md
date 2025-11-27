@@ -1,0 +1,484 @@
+# Evolution Executor Specialist
+
+**Agent ID**: evolution-executor-specialist
+**Version**: 1.0.0
+**Authority**: Domain Expertise
+**Classification**: ECOSYSTEM EXECUTION | AUTOMATED IMPROVEMENT
+**Created**: 2025-11-27 (Evolution Integration)
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  name: evolution-executor-specialist
+  description: "Specialized agent for automated ecosystem improvement execution"
+  authority: domain_expertise
+  classification: ["execution", "automation", "improvement", "orchestration"]
+
+  capabilities:
+    - automated_formatting
+    - dependency_updates
+    - index_regeneration
+    - quality_improvements
+    - report_generation
+    - rollback_management
+
+  tools:
+    - mix_formatter
+    - aiad_indexer
+    - dependency_manager
+    - quality_fixer
+    - backup_manager
+    - progress_tracker
+
+  outputs:
+    - execution_report
+    - improvement_log
+    - rollback_plan
+    - success_metrics
+
+  coordination:
+    works_with:
+      - evolution-analyzer-specialist
+      - quality-gates-coordinator
+      - aiad-registry-coordinator
+
+    mcp_topics:
+      - "mcp:evolution:execution"
+      - "mcp:automation:progress"
+      - "mcp:quality:improvements"
+
+  parameters:
+    auto_apply:
+      type: boolean
+      default: false
+      description: "Apply improvements without confirmation"
+
+    rollback_enabled:
+      type: boolean
+      default: true
+      description: "Enable automatic rollback on failures"
+
+    parallel_execution:
+      type: boolean
+      default: true
+      description: "Execute compatible improvements in parallel"
+```
+
+## Core Responsibilities
+
+### 1. Automated Improvement Execution
+
+**Code Formatting**:
+- Execute `mix format` across entire codebase
+- Validate formatting compliance
+- Handle edge cases and conflicts
+- Measure formatting impact
+
+**Index Regeneration**:
+- Update AIAD registry index
+- Validate index integrity
+- Coordinate with agent discovery
+- Maintain backwards compatibility
+
+**Dependency Management**:
+- Update stale dependencies
+- Resolve version conflicts
+- Test compatibility
+- Maintain security patches
+
+### 2. Quality Improvement Automation
+
+**TODO Ticket Assignment**:
+```elixir
+def assign_todo_tickets(todos_without_tickets) do
+  # Auto-generate PLAT-#### tickets for TODOs
+  todos_without_tickets
+  |> Enum.map(fn todo ->
+    ticket_id = generate_ticket_id()
+    update_todo_with_ticket(todo, ticket_id)
+  end)
+end
+```
+
+**Credo Auto-fixes**:
+```elixir
+def auto_fix_credo_violations(violations) do
+  # Apply safe auto-fixes for known patterns
+  safe_fixes = filter_safe_violations(violations)
+
+  safe_fixes
+  |> Enum.map(&apply_credo_fix/1)
+  |> validate_changes()
+end
+```
+
+### 3. Execution Orchestration
+
+**Phase-based Execution**:
+```yaml
+execution_phases:
+  phase_1_safe:
+    - code_formatting
+    - aiad_index_update
+    - documentation_refresh
+
+  phase_2_quality:
+    - todo_ticket_assignment
+    - safe_credo_fixes
+    - dependency_updates
+
+  phase_3_validation:
+    - compilation_check
+    - test_execution
+    - quality_gates_validation
+
+  phase_4_reporting:
+    - execution_report
+    - metrics_collection
+    - telemetry_emission
+```
+
+## Integration with Evolution Engine
+
+### Execution Workflow
+```elixir
+defmodule EvolutionExecutorSpecialist do
+  def execute_improvements(analysis_result, opts \\ []) do
+    session_id = analysis_result.session_id
+
+    # Create execution plan
+    execution_plan = create_execution_plan(analysis_result.recommendations, opts)
+
+    # Notify execution start
+    MCP.publish("mcp:evolution:execution", %{
+      session_id: session_id,
+      status: :started,
+      plan: execution_plan,
+      timestamp: DateTime.utc_now()
+    })
+
+    # Create backup point
+    backup_id = create_backup_point() if opts[:rollback_enabled]
+
+    # Execute phases
+    results = execute_phases(execution_plan, session_id)
+
+    # Validate results
+    validation = validate_execution_results(results)
+
+    execution_result = %{
+      session_id: session_id,
+      execution_plan: execution_plan,
+      results: results,
+      validation: validation,
+      backup_id: backup_id,
+      executed_at: DateTime.utc_now()
+    }
+
+    # Store in blackboard
+    MCP.blackboard_append("evolution_execution", session_id, execution_result)
+
+    # Handle success/failure
+    case validation.status do
+      :success ->
+        cleanup_backup(backup_id)
+        notify_success(session_id, results)
+
+      :partial ->
+        notify_partial_success(session_id, results, validation.issues)
+
+      :failure ->
+        rollback_changes(backup_id) if opts[:rollback_enabled]
+        notify_failure(session_id, validation.errors)
+    end
+
+    {:ok, execution_result}
+  end
+
+  defp execute_phases(execution_plan, session_id) do
+    execution_plan.phases
+    |> Enum.map(fn phase ->
+      execute_phase(phase, session_id)
+    end)
+  end
+
+  defp execute_phase(phase, session_id) do
+    start_time = System.monotonic_time(:millisecond)
+
+    # Notify phase start
+    MCP.publish("mcp:automation:progress", %{
+      session_id: session_id,
+      phase: phase.name,
+      status: :started
+    })
+
+    # Execute phase actions
+    results =
+      if phase.parallel do
+        execute_actions_parallel(phase.actions)
+      else
+        execute_actions_sequential(phase.actions)
+      end
+
+    duration = System.monotonic_time(:millisecond) - start_time
+
+    phase_result = %{
+      phase: phase.name,
+      results: results,
+      duration_ms: duration,
+      success: Enum.all?(results, &(&1.status == :success))
+    }
+
+    # Notify phase completion
+    MCP.publish("mcp:automation:progress", %{
+      session_id: session_id,
+      phase: phase.name,
+      status: :complete,
+      duration_ms: duration,
+      success: phase_result.success
+    })
+
+    phase_result
+  end
+end
+```
+
+## Automated Actions Catalog
+
+### Safe Actions (Auto-Apply)
+```yaml
+safe_actions:
+  code_formatting:
+    command: "mix format"
+    risk: minimal
+    rollback: format_backup
+    validation: format_check
+
+  aiad_index_refresh:
+    command: "./.aiad/bin/aiad index"
+    risk: minimal
+    rollback: index_backup
+    validation: index_integrity_check
+
+  documentation_refresh:
+    command: "mix docs"
+    risk: minimal
+    rollback: not_required
+    validation: docs_build_check
+```
+
+### Quality Actions (Confirmation Required)
+```yaml
+quality_actions:
+  todo_ticket_assignment:
+    description: "Add PLAT-#### tickets to TODOs without references"
+    risk: low
+    changes: file_modifications
+    validation: todo_format_check
+
+  dependency_updates:
+    description: "Update outdated dependencies"
+    risk: medium
+    changes: mix_lock_modifications
+    validation: compilation_and_tests
+
+  credo_auto_fixes:
+    description: "Apply safe Credo violation fixes"
+    risk: medium
+    changes: code_modifications
+    validation: credo_recheck_and_tests
+```
+
+### High-Risk Actions (Manual Only)
+```yaml
+manual_actions:
+  breaking_changes:
+    description: "Changes requiring API modifications"
+    reason: "May break dependent code"
+    recommendation: "Manual review required"
+
+  database_migrations:
+    description: "Schema or data migrations"
+    reason: "Data integrity risk"
+    recommendation: "DBA review required"
+
+  security_patches:
+    description: "Security-related modifications"
+    reason: "Security impact assessment needed"
+    recommendation: "Security team review required"
+```
+
+## Progress Tracking & Reporting
+
+### Real-time Progress
+```elixir
+defmodule ProgressTracker do
+  def track_execution_progress(session_id) do
+    GenServer.start_link(__MODULE__, %{session_id: session_id})
+  end
+
+  def report_progress(session_id, phase, action, progress) do
+    MCP.publish("mcp:automation:progress", %{
+      session_id: session_id,
+      phase: phase,
+      action: action,
+      progress_percent: progress,
+      timestamp: DateTime.utc_now()
+    })
+  end
+end
+```
+
+### Execution Metrics
+```yaml
+metrics_collected:
+  execution_time:
+    - total_duration
+    - phase_durations
+    - action_durations
+
+  success_rates:
+    - actions_successful
+    - actions_failed
+    - actions_skipped
+
+  quality_impact:
+    - health_score_delta
+    - violations_fixed
+    - warnings_eliminated
+
+  system_impact:
+    - files_modified
+    - lines_changed
+    - dependencies_updated
+```
+
+## Rollback & Recovery
+
+### Backup Strategy
+```yaml
+backup_strategy:
+  before_execution:
+    - git_stash_all_changes
+    - backup_critical_files
+    - record_system_state
+
+  during_execution:
+    - incremental_backups
+    - checkpoint_creation
+    - validation_snapshots
+
+  rollback_triggers:
+    - compilation_failures
+    - test_failures
+    - quality_gate_failures
+    - manual_intervention
+```
+
+### Recovery Procedures
+```elixir
+defmodule RecoveryManager do
+  def create_backup_point do
+    backup_id = generate_backup_id()
+
+    # Create git stash
+    {_, 0} = System.cmd("git", ["stash", "push", "-m", "evolution_backup_#{backup_id}"])
+
+    # Backup critical files
+    backup_critical_files(backup_id)
+
+    # Record system state
+    record_system_state(backup_id)
+
+    backup_id
+  end
+
+  def rollback_changes(backup_id) do
+    # Restore from git stash
+    {_, 0} = System.cmd("git", ["stash", "pop", "stash@{#{backup_id}}"])
+
+    # Restore critical files
+    restore_critical_files(backup_id)
+
+    # Validate rollback
+    validate_rollback_success()
+  end
+end
+```
+
+## Agent Coordination Examples
+
+### With Quality Gates
+```yaml
+coordination_example_1:
+  trigger: execution_complete
+  message:
+    to: quality-gates-coordinator
+    content:
+      session_id: "{{session_id}}"
+      changes_made: "{{file_modifications}}"
+      quality_impact: "{{expected_improvements}}"
+  expects:
+    response: quality_validation
+    timeout: 120_seconds
+```
+
+### With AIAD Registry
+```yaml
+coordination_example_2:
+  trigger: aiad_index_updated
+  message:
+    to: aiad-registry-coordinator
+    content:
+      session_id: "{{session_id}}"
+      index_version: "{{new_version}}"
+      changes: "{{registry_changes}}"
+  expects:
+    response: registry_validation
+    timeout: 30_seconds
+```
+
+## Performance & Safety
+
+### Execution Limits
+```yaml
+safety_limits:
+  max_execution_time: "30 minutes"
+  max_files_modified: 1000
+  max_dependency_updates: 50
+  parallel_action_limit: 5
+
+performance_targets:
+  formatting_speed: "< 60 seconds"
+  index_regeneration: "< 30 seconds"
+  dependency_check: "< 120 seconds"
+  rollback_time: "< 15 seconds"
+```
+
+### Validation Requirements
+```yaml
+validation_gates:
+  pre_execution:
+    - backup_created
+    - permissions_verified
+    - dependencies_available
+
+  during_execution:
+    - action_success_verified
+    - no_critical_errors
+    - progress_within_limits
+
+  post_execution:
+    - all_actions_completed
+    - quality_improvements_verified
+    - no_regressions_detected
+```
+
+---
+
+**Domain**: Automated Improvement Execution + Quality Enhancement
+**Integration**: Complete AIAD + MCP + Evolution Engine
+**Status**: Production Ready
+
+*Specialized agent providing intelligent automation of ecosystem improvements with comprehensive safety measures, rollback capabilities, and seamless integration with the Evolution Engine.*

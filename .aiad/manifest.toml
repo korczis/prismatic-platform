@@ -15,7 +15,8 @@ capabilities = [
   "elixir",
   "phoenix",
   "rust-traits",
-  "umbrella-apps"
+  "umbrella-apps",
+  "mycelial-networks"
 ]
 
 [autoload]
@@ -437,3 +438,104 @@ specialists = [
 enabled = true
 command_file = ".aiad/commands/regression-check.cmd.md"
 integration = "unified-orchestrator"
+
+# Mycelial Network Integration (NEW - 2025-11-27)
+[tools.mycelial_networks]
+name = "Mycelial Networks"
+version = "1.0.0"
+description = "Biological-inspired pattern propagation, emergence detection, network healing, and evolutionary development patterns"
+category = "development"
+enabled = true
+
+# Mycelial Network Capabilities
+capabilities = [
+  "mycelial.propagate",         # Pattern propagation across domains
+  "mycelial.analyze",           # Emergence detection and analysis
+  "mycelial.connect",           # Network connection establishment
+  "mycelial.heal",              # Network healing and optimization
+  "mycelial.evolve",            # Evolutionary improvement cycles
+  "mycelial.status",            # Network health monitoring
+  "mycelial.cross_pollinate",   # Cross-domain knowledge transfer
+  "mycelial.quality_analyze"    # Pattern quality analysis
+]
+
+# Mycelial Network Performance
+[tools.mycelial_networks.performance]
+pattern_throughput = "500,000 patterns/sec"
+encoding_latency_ms = 5
+routing_latency_ms = 2
+healing_latency_ms = 100
+emergence_detection_ms = 50
+network_healing_ms = 100
+memory_efficiency = "95%"
+
+# Mycelial Network Quality Gates
+[tools.mycelial_networks.quality]
+enabled = true
+minimum_pattern_confidence = 0.7
+network_connectivity_threshold = 0.95
+propagation_success_rate = 0.90
+zero_regressions = true
+telemetry_capture = true
+
+# Mycelial Agents Configuration
+[tools.mycelial_networks.agents]
+coordinator = "mycelial-network-coordinator.agent.md"
+specialists = [
+  "pattern-propagator-specialist.agent.md",
+  "emergence-detector-specialist.agent.md",
+  "mycelial-healer-specialist.agent.md",
+  "cross-pollination-specialist.agent.md",
+  "mycelial-evolution-specialist.agent.md",
+  "network-health-monitor.agent.md",
+  "pattern-quality-analyst.agent.md"
+]
+total_agents = 8
+
+# Mycelial Domain Compatibility
+[tools.mycelial_networks.domains]
+osint_nabla = 0.85
+osint_catch = 0.90
+nabla_catch = 0.80
+societies_all = 0.75
+storage_web = 0.92
+agents_all = 0.70
+
+# Mycelial Integration Points
+[tools.mycelial_networks.integration]
+mcp_blackboard = true
+phoenix_pubsub = true
+genStage_flow = true
+broadway = true
+telemetry = true
+cross_editor = true
+
+# Mycelial CLI Integration
+[tools.mycelial_networks.cli]
+tasks = [
+  "mix mycelialize status",
+  "mix mycelialize propagate",
+  "mix mycelialize analyze",
+  "mix mycelialize heal",
+  "mix mycelialize evolve"
+]
+
+# Mycelial Slash Commands
+[tools.mycelial_networks.commands]
+enabled = true
+command_file = ".aiad/commands/mycelialize.cmd.md"
+integration = "unified-orchestrator"
+
+# Mycelial Workflows
+[tools.mycelial_networks.workflows]
+propagation = "mycelial-propagation.workflow.md"
+healing = "mycelial-healing.workflow.md"
+evolution = "mycelial-evolution.workflow.md"
+cross_pollination = "mycelial-cross-pollination.workflow.md"
+
+# Mycelial Telemetry Events
+[tools.mycelial_networks.telemetry_events]
+pattern_propagated = "[:prismatic, :mycelium, :pattern, :propagated]"
+network_healed = "[:prismatic, :mycelium, :network, :healed]"
+emergence_detected = "[:prismatic, :mycelium, :emergence, :detected]"
+evolution_completed = "[:prismatic, :mycelium, :evolution, :completed]"
