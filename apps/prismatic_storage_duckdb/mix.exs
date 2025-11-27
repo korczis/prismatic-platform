@@ -38,7 +38,8 @@ defmodule PrismaticStorage.DuckDB.MixProject do
       {:uuid, "~> 1.1"},
 
       # Testing
-      {:ex_machina, "~> 2.7", only: :test}
+      {:ex_machina, "~> 2.7", only: :test},
+      {:mock, "~> 0.3", only: :test}
     ]
   end
 end

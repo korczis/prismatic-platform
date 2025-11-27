@@ -37,6 +37,7 @@ defmodule PrismaticStorageDuckdb.Integration.RealBackendTest do
   @moduletag :integration
   @moduletag :real_backend
   @moduletag :analytics
+  @moduletag :skip  # Skip until RealBackends module and testcontainers are available
   @moduletag timeout: 120_000  # Analytics operations may be complex
 
   # Module-level setup for DuckDB database
