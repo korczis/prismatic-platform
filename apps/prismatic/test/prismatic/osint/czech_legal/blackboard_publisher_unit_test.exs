@@ -286,7 +286,8 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher.UnitTest do
     test "transitions status to ready_for_aggregation when all complete", %{
       investigation_id: inv_id
     } do
-      {:ok, _} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :court_cases])
+      {:ok, _} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :court_cases])
 
       {:ok, metadata} = BlackboardPublisher.get_metadata(inv_id)
       assert metadata.status == :in_progress
@@ -302,7 +303,9 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher.UnitTest do
       assert metadata.status == :ready_for_aggregation
     end
 
-    test "transitions to completed status after complete_investigation", %{investigation_id: inv_id} do
+    test "transitions to completed status after complete_investigation", %{
+      investigation_id: inv_id
+    } do
       {:ok, _} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir])
       BlackboardPublisher.mark_agent_complete(inv_id, :isir)
 
@@ -360,7 +363,9 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher.UnitTest do
       assert Map.has_key?(results, "isir_agent")
     end
 
-    test "get_investigation_results filters out aggregated_result key", %{investigation_id: inv_id} do
+    test "get_investigation_results filters out aggregated_result key", %{
+      investigation_id: inv_id
+    } do
       {:ok, _} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir])
       BlackboardPublisher.mark_agent_complete(inv_id, :isir)
       BlackboardPublisher.complete_investigation(inv_id, %{final: "data"})
@@ -496,7 +501,8 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher.UnitTest do
 
       result_with_nil = %{value: nil, empty: nil}
 
-      {:ok, entry} = BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", result_with_nil)
+      {:ok, entry} =
+        BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", result_with_nil)
 
       assert entry.result == result_with_nil
     end

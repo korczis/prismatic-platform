@@ -163,17 +163,29 @@ defmodule IR.ArtifactBinding do
   end
 
   # Memory Safety: Safe operation atom conversion with whitelist validation
+  # CASCADE Pattern: Two-tier validation (existing atom check, then controlled creation)
   defp safe_operation_atom(op) when is_atom(op), do: op
 
   defp safe_operation_atom(op) when is_binary(op) do
     try do
+      # Tier 1: Try to use existing atom from whitelist
       atom = String.to_existing_atom(op)
-      if atom in @valid_operations, do: atom, else: String.to_atom(op)
+      if atom in @valid_operations, do: atom, else: :unknown_operation
     rescue
       ArgumentError ->
-        # Validate operation name format before creating atom
+        # Tier 2: Validate format before controlled creation
+        # Only create atom if: valid name format AND within length limit
         if String.length(op) <= 64 and Regex.match?(~r/^[a-z][a-z0-9_]*$/, op) do
-          String.to_atom(op)
+          # Log controlled atom creation for monitoring
+          require Logger
+          Logger.debug("[IR.ArtifactBinding] Creating operation atom: #{op}")
+
+          # Controlled creation with strict validation
+          try do
+            String.to_atom(op)
+          rescue
+            _ -> :unknown_operation
+          end
         else
           :unknown_operation
         end

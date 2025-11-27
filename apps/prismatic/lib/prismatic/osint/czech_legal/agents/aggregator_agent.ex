@@ -333,13 +333,17 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
 
         case aggregate_from_blackboard(investigation.investigation_id) do
           {:ok, _} ->
-            Logger.info("AggregatorAgent: Auto-aggregation complete for #{investigation.investigation_id}")
+            Logger.info(
+              "AggregatorAgent: Auto-aggregation complete for #{investigation.investigation_id}"
+            )
+
             acc_state
 
           {:error, reason} ->
             Logger.warning(
               "AggregatorAgent: Auto-aggregation failed for #{investigation.investigation_id}: #{inspect(reason)}"
             )
+
             acc_state
         end
       end)

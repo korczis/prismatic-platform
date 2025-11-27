@@ -386,7 +386,9 @@ defmodule Prismatic.OSINT.CzechLegal.CzechAPIIntegrationTest do
       if Map.get(context, :rate_limiter_ready, false) do
         # Non-existent debtor should return empty or error, not crash
         result = Executors.search_debtor("NonExistentDebtor12345")
-        assert match?({:ok, []}, result) or match?({:ok, _}, result) or match?({:error, _}, result)
+
+        assert match?({:ok, []}, result) or match?({:ok, _}, result) or
+                 match?({:error, _}, result)
       else
         # Skip test when RateLimiter not available
         assert true, "Test skipped: RateLimiter not available"

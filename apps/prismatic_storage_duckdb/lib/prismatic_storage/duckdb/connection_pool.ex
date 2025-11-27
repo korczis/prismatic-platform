@@ -19,6 +19,16 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   # ../../../../../ = project root (5 levels up)
   @db_path Path.expand("../../../../../.claude/prismatic-knowledge.duckdb", __DIR__)
 
+  # Get database path - use :memory: for tests to prevent file lock contention
+  defp get_db_path do
+    if Application.get_env(:prismatic_storage_duckdb, :use_memory_db, false) do
+      # Generate unique in-memory DB per process for test isolation
+      ":memory:_#{:erlang.unique_integer([:positive])}"
+    else
+      @db_path
+    end
+  end
+
   # Health check interval (30 seconds)
   @health_check_interval 30_000
 
@@ -57,9 +67,10 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
 
   @impl true
   def init(_opts) do
-    Logger.info("Starting DuckDB connection pool: #{@db_path}")
+    db_path = get_db_path()
+    Logger.info("Starting DuckDB connection pool: #{db_path}")
 
-    with {:ok, db} <- Duckdbex.open(@db_path),
+    with {:ok, db} <- Duckdbex.open(db_path),
          {:ok, conn} <- Duckdbex.connection(db) do
       # Initialize schema if needed
       initialize_schema(conn)
@@ -67,6 +78,7 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
       state = %{
         db: db,
         conn: conn,
+        db_path: db_path,
         query_count: 0,
         error_count: 0,
         start_time: System.monotonic_time(:millisecond),
@@ -126,7 +138,7 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
       uptime_ms: uptime,
       queries_per_second: state.query_count / (uptime / 1000.0),
       last_query_time_us: state.last_query_time,
-      db_path: @db_path
+      db_path: Map.get(state, :db_path, get_db_path())
     }
 
     {:reply, stats, state}

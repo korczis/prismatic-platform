@@ -35,12 +35,15 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
       # Company name
       string(:alphanumeric, min_length: 5, max_length: 50),
       # Email
-      map(tuple({string(:alphanumeric, min_length: 3), string(:alphanumeric, min_length: 3)}), fn {
-                                                                                                    local,
-                                                                                                    domain
-                                                                                                  } ->
-        "#{local}@#{domain}.cz"
-      end)
+      map(
+        tuple({string(:alphanumeric, min_length: 3), string(:alphanumeric, min_length: 3)}),
+        fn {
+             local,
+             domain
+           } ->
+          "#{local}@#{domain}.cz"
+        end
+      )
     ])
   end
 

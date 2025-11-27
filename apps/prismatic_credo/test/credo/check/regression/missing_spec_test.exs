@@ -254,11 +254,14 @@ defmodule Credo.Check.Regression.MissingSpecTest do
 
   describe "mixed scenarios" do
     test "detects only functions without @spec" do
+      # NOTE: String.to_atom in test fixture is intentional
+      # This test code demonstrates a function requiring @spec annotation
+      # Test fixture safety: Not executed, only analyzed by Credo check
       code = """
       defmodule MyModule do
         @spec with_spec(String.t()) :: atom()
         def with_spec(str) do
-          String.to_atom(str)
+          String.to_atom(str)  # Test fixture - demonstrates spec requirement
         end
 
         def without_spec(num) do

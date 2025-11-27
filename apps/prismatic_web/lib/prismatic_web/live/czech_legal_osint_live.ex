@@ -71,7 +71,12 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       result =
         try do
           # Phase 1: Initialization (10%)
-          send(pid, {:progress_update, 10, "Connecting to data sources", %{isir: :pending, court_cases: :pending, executors: :pending, commercial_register: :pending}})
+          send(
+            pid,
+            {:progress_update, 10, "Connecting to data sources",
+             %{isir: :pending, court_cases: :pending, executors: :pending, commercial_register: :pending}}
+          )
+
           Process.sleep(200)
 
           case investigation_type do
@@ -79,25 +84,48 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               ico = params["ico"] || params["target_identifier"]
 
               # Phase 2: ARES lookup (30%)
-              send(pid, {:progress_update, 30, "Querying ARES registry", %{isir: :pending, court_cases: :pending, executors: :pending, commercial_register: :running}})
+              send(
+                pid,
+                {:progress_update, 30, "Querying ARES registry",
+                 %{isir: :pending, court_cases: :pending, executors: :pending, commercial_register: :running}}
+              )
 
               result = CzechLegalIntelligence.investigate_company(ico)
 
               # Phase 3: Additional sources (60%)
-              send(pid, {:progress_update, 60, "Checking insolvency registry", %{isir: :running, court_cases: :pending, executors: :pending, commercial_register: :complete}})
+              send(
+                pid,
+                {:progress_update, 60, "Checking insolvency registry",
+                 %{isir: :running, court_cases: :pending, executors: :pending, commercial_register: :complete}}
+              )
+
               Process.sleep(100)
 
               # Phase 4: Court records (80%)
-              send(pid, {:progress_update, 80, "Searching court records", %{isir: :complete, court_cases: :running, executors: :running, commercial_register: :complete}})
+              send(
+                pid,
+                {:progress_update, 80, "Searching court records",
+                 %{isir: :complete, court_cases: :running, executors: :running, commercial_register: :complete}}
+              )
+
               Process.sleep(100)
 
               # Phase 5: Finalizing (95%)
-              send(pid, {:progress_update, 95, "Aggregating results", %{isir: :complete, court_cases: :complete, executors: :complete, commercial_register: :complete}})
+              send(
+                pid,
+                {:progress_update, 95, "Aggregating results",
+                 %{isir: :complete, court_cases: :complete, executors: :complete, commercial_register: :complete}}
+              )
 
               result
 
             "person" ->
-              send(pid, {:progress_update, 30, "Searching person records", %{isir: :running, court_cases: :pending, executors: :pending, commercial_register: :pending}})
+              send(
+                pid,
+                {:progress_update, 30, "Searching person records",
+                 %{isir: :running, court_cases: :pending, executors: :pending, commercial_register: :pending}}
+              )
+
               CzechLegalIntelligence.investigate_person(
                 first_name: params["first_name"],
                 last_name: params["last_name"],
@@ -105,17 +133,36 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               )
 
             "property" ->
-              send(pid, {:progress_update, 30, "Querying cadastral database", %{isir: :pending, court_cases: :pending, executors: :pending, commercial_register: :running}})
+              send(
+                pid,
+                {:progress_update, 30, "Querying cadastral database",
+                 %{isir: :pending, court_cases: :pending, executors: :pending, commercial_register: :running}}
+              )
+
               CzechLegalIntelligence.investigate_property(ico: params["ico"])
 
             "comprehensive" ->
-              send(pid, {:progress_update, 20, "Starting comprehensive analysis", %{isir: :running, court_cases: :running, executors: :running, commercial_register: :running}})
+              send(
+                pid,
+                {:progress_update, 20, "Starting comprehensive analysis",
+                 %{isir: :running, court_cases: :running, executors: :running, commercial_register: :running}}
+              )
+
               Process.sleep(200)
 
-              send(pid, {:progress_update, 50, "Cross-referencing databases", %{isir: :complete, court_cases: :running, executors: :running, commercial_register: :complete}})
+              send(
+                pid,
+                {:progress_update, 50, "Cross-referencing databases",
+                 %{isir: :complete, court_cases: :running, executors: :running, commercial_register: :complete}}
+              )
+
               Process.sleep(200)
 
-              send(pid, {:progress_update, 80, "Building risk assessment", %{isir: :complete, court_cases: :complete, executors: :complete, commercial_register: :complete}})
+              send(
+                pid,
+                {:progress_update, 80, "Building risk assessment",
+                 %{isir: :complete, court_cases: :complete, executors: :complete, commercial_register: :complete}}
+              )
 
               CzechLegalIntelligence.comprehensive_investigation(
                 type: :company,
@@ -152,11 +199,12 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
         timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(~r/[:.]/, "-")
         filename = "czech_legal_investigation_#{timestamp}.json"
 
-        {:noreply, push_event(socket, "download", %{
-          content: json_content,
-          filename: filename,
-          mimetype: "application/json"
-        })}
+        {:noreply,
+         push_event(socket, "download", %{
+           content: json_content,
+           filename: filename,
+           mimetype: "application/json"
+         })}
 
       "csv" ->
         # Export as CSV
@@ -164,11 +212,12 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
         timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(~r/[:.]/, "-")
         filename = "czech_legal_investigation_#{timestamp}.csv"
 
-        {:noreply, push_event(socket, "download", %{
-          content: csv_content,
-          filename: filename,
-          mimetype: "text/csv"
-        })}
+        {:noreply,
+         push_event(socket, "download", %{
+           content: csv_content,
+           filename: filename,
+           mimetype: "text/csv"
+         })}
 
       "pdf" ->
         # For PDF, we'll generate a print-friendly HTML version
@@ -413,22 +462,32 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           </button>
         </form>
       </div>
-
+      
     <!-- Real-Time Progress Indicator -->
       <%= if @investigation_running do %>
         <div class="mb-8 bg-white dark:bg-gray-800 shadow rounded-lg p-6 border-l-4 border-blue-500">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
-              <svg class="animate-spin h-5 w-5 mr-3 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <svg
+                class="animate-spin h-5 w-5 mr-3 text-blue-600"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                >
+                </path>
               </svg>
               Investigation in Progress
             </h3>
             <span class="text-2xl font-bold text-blue-600">{@investigation_progress}%</span>
           </div>
-
-          <!-- Progress Bar -->
+          
+    <!-- Progress Bar -->
           <div class="mb-4">
             <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
               <div
@@ -438,14 +497,14 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               </div>
             </div>
           </div>
-
-          <!-- Current Phase -->
+          
+    <!-- Current Phase -->
           <div class="mb-4">
             <span class="text-sm text-gray-500 dark:text-gray-400">Current Phase:</span>
             <span class="ml-2 text-sm font-medium text-gray-900 dark:text-white">{@investigation_phase}</span>
           </div>
-
-          <!-- Agent Status Grid -->
+          
+    <!-- Agent Status Grid -->
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
               <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(@agents_status[:isir])}></div>
@@ -479,14 +538,16 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               <div>
                 <div class="text-xs text-gray-500 dark:text-gray-400">Commercial Reg.</div>
                 <div class="text-sm font-medium text-gray-900 dark:text-white">
-                  {agent_status_icon(@agents_status[:commercial_register])} {status_label(@agents_status[:commercial_register])}
+                  {agent_status_icon(@agents_status[:commercial_register])} {status_label(
+                    @agents_status[:commercial_register]
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </div>
       <% end %>
-
+      
     <!-- Example Investigations -->
       <div class="mb-8">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -556,7 +617,12 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 class="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg flex items-center"
               >
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  />
                 </svg>
                 JSON
               </button>
@@ -566,7 +632,12 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 class="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg flex items-center"
               >
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  />
                 </svg>
                 CSV
               </button>
@@ -576,7 +647,12 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 class="px-3 py-1.5 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center"
               >
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  />
                 </svg>
                 PDF Report
               </button>
@@ -764,8 +840,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
         [key, escape_csv_value(to_string(value))]
       end)
 
-    [Enum.join(headers, ",") | Enum.map(rows, &Enum.join(&1, ","))]
-    |> Enum.join("\n")
+    Enum.join([Enum.join(headers, ",") | Enum.map(rows, &Enum.join(&1, ","))], "\n")
   end
 
   defp flatten_map(map, prefix, acc) when is_map(map) do

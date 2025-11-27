@@ -391,8 +391,12 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
       config: Map.get(adapter, :config) || Map.get(adapter, "config") || %{},
       metrics: Map.get(adapter, :metrics) || Map.get(adapter, "metrics") || %{},
       health: Map.get(adapter, :health) || Map.get(adapter, "health") || :unknown,
-      last_updated: Map.get(adapter, :last_updated) || Map.get(adapter, "last_updated") || DateTime.truncate(DateTime.utc_now(), :second),
-      created_at: Map.get(adapter, :created_at) || Map.get(adapter, "created_at") || DateTime.truncate(DateTime.utc_now(), :second)
+      last_updated:
+        Map.get(adapter, :last_updated) || Map.get(adapter, "last_updated") ||
+          DateTime.truncate(DateTime.utc_now(), :second),
+      created_at:
+        Map.get(adapter, :created_at) || Map.get(adapter, "created_at") ||
+          DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

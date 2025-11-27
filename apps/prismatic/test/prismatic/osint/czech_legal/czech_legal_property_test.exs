@@ -36,7 +36,8 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
       inv_id = "prop_test_#{System.unique_integer([:positive])}"
 
       # Start investigation with random agents
-      {:ok, metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: agents)
+      {:ok, metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: agents)
 
       # All agents should be pending initially
       assert metadata.agents_pending == agents
@@ -142,7 +143,9 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
       {:ok, _} = BlackboardPublisher.start_investigation(inv_id, "12345678")
 
       {:ok, entry} =
-        BlackboardPublisher.publish_agent_result(inv_id, "test_agent", %{}, confidence: confidence)
+        BlackboardPublisher.publish_agent_result(inv_id, "test_agent", %{},
+          confidence: confidence
+        )
 
       # Confidence should be exactly preserved
       assert entry.confidence == confidence
@@ -162,14 +165,16 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
     forall agents <- non_empty(list(agent_id_gen())) do
       inv_id = "prop_test_#{System.unique_integer([:positive])}"
 
-      {:ok, metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: agents)
+      {:ok, metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: agents)
 
       created_at = metadata.created_at
 
       # Complete agents and collect timestamps
       timestamps =
         Enum.map(agents, fn agent ->
-          Process.sleep(100)  # Ensure time progression
+          # Ensure time progression
+          Process.sleep(100)
           :ok = BlackboardPublisher.mark_agent_complete(inv_id, agent)
           {:ok, meta} = BlackboardPublisher.get_metadata(inv_id)
           meta.updated_at
@@ -260,7 +265,8 @@ defmodule Prismatic.OSINT.CzechLegal.PropertyTest do
     forall agents <- non_empty(list(agent_id_gen())) do
       inv_id = "prop_test_#{System.unique_integer([:positive])}"
 
-      {:ok, metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: agents)
+      {:ok, metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: agents)
 
       # Initial status
       assert metadata.status == :in_progress

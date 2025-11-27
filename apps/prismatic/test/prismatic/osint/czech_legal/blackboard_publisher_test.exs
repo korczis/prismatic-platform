@@ -125,7 +125,8 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisherTest do
       investigation_id: inv_id
     } do
       # Start with only one agent
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id <> "_single", "12345678", agents: [:isir])
+      {:ok, _metadata} =
+        BlackboardPublisher.start_investigation(inv_id <> "_single", "12345678", agents: [:isir])
 
       {:ok, _entry} =
         BlackboardPublisher.publish_agent_result(inv_id <> "_single", "isir_agent", %{})
@@ -188,7 +189,8 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisherTest do
     end
 
     test "returns true when all agents complete", %{investigation_id: inv_id} do
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir])
+      {:ok, _metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir])
 
       BlackboardPublisher.mark_agent_complete(inv_id, :isir)
 
@@ -202,7 +204,9 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisherTest do
 
   describe "complete_investigation/3" do
     setup %{investigation_id: inv_id} do
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir])
+      {:ok, _metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir])
+
       BlackboardPublisher.mark_agent_complete(inv_id, :isir)
       :ok
     end

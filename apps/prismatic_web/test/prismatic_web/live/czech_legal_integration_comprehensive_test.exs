@@ -14,8 +14,9 @@ defmodule PrismaticWeb.CzechLegalIntegrationComprehensiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias PrismaticWeb.Contexts.CzechLegalIntelligence
+  alias Prismatic.MCP.Blackboard
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
+  alias PrismaticWeb.Contexts.CzechLegalIntelligence
 
   @moduletag :integration
   @moduletag :czech_legal
@@ -24,8 +25,8 @@ defmodule PrismaticWeb.CzechLegalIntegrationComprehensiveTest do
 
   setup do
     # Start MCP Blackboard
-    case Process.whereis(Prismatic.MCP.Blackboard) do
-      nil -> {:ok, _pid} = start_supervised(Prismatic.MCP.Blackboard)
+    case Process.whereis(Blackboard) do
+      nil -> {:ok, _pid} = start_supervised(Blackboard)
       _pid -> :ok
     end
 
@@ -49,30 +50,42 @@ defmodule PrismaticWeb.CzechLegalIntegrationComprehensiveTest do
       assert html =~ "Investigation in Progress"
 
       # 2. Simulate progress updates
-      send(view.pid, {:progress_update, 30, "Querying ARES", %{
-        commercial_register: :running,
-        isir: :pending,
-        court_cases: :pending,
-        executors: :pending
-      }})
+      send(
+        view.pid,
+        {:progress_update, 30, "Querying ARES",
+         %{
+           commercial_register: :running,
+           isir: :pending,
+           court_cases: :pending,
+           executors: :pending
+         }}
+      )
 
       html = render(view)
       assert html =~ "30%"
       assert html =~ "Querying ARES"
 
-      send(view.pid, {:progress_update, 60, "Checking insolvency", %{
-        commercial_register: :complete,
-        isir: :running,
-        court_cases: :pending,
-        executors: :pending
-      }})
+      send(
+        view.pid,
+        {:progress_update, 60, "Checking insolvency",
+         %{
+           commercial_register: :complete,
+           isir: :running,
+           court_cases: :pending,
+           executors: :pending
+         }}
+      )
 
-      send(view.pid, {:progress_update, 90, "Finalizing", %{
-        commercial_register: :complete,
-        isir: :complete,
-        court_cases: :complete,
-        executors: :complete
-      }})
+      send(
+        view.pid,
+        {:progress_update, 90, "Finalizing",
+         %{
+           commercial_register: :complete,
+           isir: :complete,
+           court_cases: :complete,
+           executors: :complete
+         }}
+      )
 
       # 3. Complete investigation
       result = %{
@@ -126,26 +139,38 @@ defmodule PrismaticWeb.CzechLegalIntegrationComprehensiveTest do
       |> render_submit()
 
       # Simulate comprehensive progress
-      send(view.pid, {:progress_update, 20, "Starting comprehensive analysis", %{
-        commercial_register: :running,
-        isir: :running,
-        court_cases: :running,
-        executors: :running
-      }})
+      send(
+        view.pid,
+        {:progress_update, 20, "Starting comprehensive analysis",
+         %{
+           commercial_register: :running,
+           isir: :running,
+           court_cases: :running,
+           executors: :running
+         }}
+      )
 
-      send(view.pid, {:progress_update, 50, "Cross-referencing databases", %{
-        commercial_register: :complete,
-        isir: :complete,
-        court_cases: :running,
-        executors: :running
-      }})
+      send(
+        view.pid,
+        {:progress_update, 50, "Cross-referencing databases",
+         %{
+           commercial_register: :complete,
+           isir: :complete,
+           court_cases: :running,
+           executors: :running
+         }}
+      )
 
-      send(view.pid, {:progress_update, 80, "Building risk assessment", %{
-        commercial_register: :complete,
-        isir: :complete,
-        court_cases: :complete,
-        executors: :complete
-      }})
+      send(
+        view.pid,
+        {:progress_update, 80, "Building risk assessment",
+         %{
+           commercial_register: :complete,
+           isir: :complete,
+           court_cases: :complete,
+           executors: :complete
+         }}
+      )
 
       # Complete with comprehensive results
       result = %{
@@ -367,8 +392,10 @@ defmodule PrismaticWeb.CzechLegalIntegrationComprehensiveTest do
         {30, "Querying ARES", %{commercial_register: :running}},
         {50, "Checking ISIR", %{commercial_register: :complete, isir: :running}},
         {70, "Court records", %{commercial_register: :complete, isir: :complete, court_cases: :running}},
-        {90, "Finalizing", %{commercial_register: :complete, isir: :complete, court_cases: :complete, executors: :complete}},
-        {100, "Complete", %{commercial_register: :complete, isir: :complete, court_cases: :complete, executors: :complete}}
+        {90, "Finalizing",
+         %{commercial_register: :complete, isir: :complete, court_cases: :complete, executors: :complete}},
+        {100, "Complete",
+         %{commercial_register: :complete, isir: :complete, court_cases: :complete, executors: :complete}}
       ]
 
       Enum.each(progress_steps, fn {progress, phase, agents} ->
@@ -391,24 +418,32 @@ defmodule PrismaticWeb.CzechLegalIntegrationComprehensiveTest do
       assert html =~ "Pending"
 
       # Update to running
-      send(view.pid, {:progress_update, 30, "Running", %{
-        isir: :running,
-        court_cases: :pending,
-        executors: :pending,
-        commercial_register: :pending
-      }})
+      send(
+        view.pid,
+        {:progress_update, 30, "Running",
+         %{
+           isir: :running,
+           court_cases: :pending,
+           executors: :pending,
+           commercial_register: :pending
+         }}
+      )
 
       html = render(view)
       assert html =~ "Running"
       assert html =~ "bg-blue-500"
 
       # Update to complete
-      send(view.pid, {:progress_update, 100, "Complete", %{
-        isir: :complete,
-        court_cases: :complete,
-        executors: :complete,
-        commercial_register: :complete
-      }})
+      send(
+        view.pid,
+        {:progress_update, 100, "Complete",
+         %{
+           isir: :complete,
+           court_cases: :complete,
+           executors: :complete,
+           commercial_register: :complete
+         }}
+      )
 
       html = render(view)
       assert html =~ "Done"
@@ -486,13 +521,14 @@ defmodule PrismaticWeb.CzechLegalIntegrationComprehensiveTest do
       large_result = %{
         ares_data: %{company_name: "Test", ico: "123"},
         isir_data: %{
-          proceedings: Enum.map(1..1000, fn i ->
-            %{
-              id: i,
-              case_number: "INS #{i}/2024",
-              amount: i * 1000
-            }
-          end)
+          proceedings:
+            Enum.map(1..1000, fn i ->
+              %{
+                id: i,
+                case_number: "INS #{i}/2024",
+                amount: i * 1000
+              }
+            end)
         }
       }
 

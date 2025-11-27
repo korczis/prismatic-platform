@@ -2,7 +2,13 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
   use ExUnit.Case, async: false
 
   alias Prismatic.OSINT.CzechLegal.BlackboardPublisher
-  alias Prismatic.OSINT.CzechLegal.Agents.{ISIRAgent, CourtCasesAgent, ExecutorsAgent, AggregatorAgent}
+
+  alias Prismatic.OSINT.CzechLegal.Agents.{
+    ISIRAgent,
+    CourtCasesAgent,
+    ExecutorsAgent,
+    AggregatorAgent
+  }
 
   @moduletag :integration
   @moduletag :mcp
@@ -69,7 +75,8 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
     test "handles partial agent failures gracefully", %{investigation_id: inv_id} do
       entity_id = "test_entity"
 
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id, entity_id, agents: [:isir, :court_cases])
+      {:ok, _metadata} =
+        BlackboardPublisher.start_investigation(inv_id, entity_id, agents: [:isir, :court_cases])
 
       # Simulate one agent succeeding
       BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", %{
@@ -105,7 +112,8 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
 
   describe "cross-agent coordination" do
     test "aggregator waits for all agents before processing", %{investigation_id: inv_id} do
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :executors])
+      {:ok, _metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :executors])
 
       # Try to aggregate before completion
       assert {:error, :not_ready} = AggregatorAgent.aggregate_from_blackboard(inv_id)
@@ -132,7 +140,8 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
     end
 
     test "aggregator processes results from multiple agents", %{investigation_id: inv_id} do
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :executors])
+      {:ok, _metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :executors])
 
       # Publish ISIR results
       BlackboardPublisher.publish_agent_result(
@@ -185,7 +194,9 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
   describe "investigation progress tracking" do
     test "tracks completion percentage", %{investigation_id: inv_id} do
       {:ok, _metadata} =
-        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :court_cases, :executors])
+        BlackboardPublisher.start_investigation(inv_id, "12345678",
+          agents: [:isir, :court_cases, :executors]
+        )
 
       # Initial state: 0% complete (0/3 agents)
       {:ok, metadata} = BlackboardPublisher.get_metadata(inv_id)
@@ -215,7 +226,8 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
     end
 
     test "provides agent-level status", %{investigation_id: inv_id} do
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :court_cases])
+      {:ok, _metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :court_cases])
 
       BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", %{})
 
@@ -238,7 +250,9 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
   describe "investigation lifecycle" do
     test "transitions through expected states", %{investigation_id: inv_id} do
       # 1. Created → in_progress
-      {:ok, metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir])
+      {:ok, metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir])
+
       assert metadata.status == :in_progress
 
       # 2. in_progress → ready_for_aggregation
@@ -258,7 +272,10 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
 
       # Create completed investigation
       completed_id = "completed_#{System.unique_integer([:positive])}"
-      {:ok, _} = BlackboardPublisher.start_investigation(completed_id, "87654321", agents: [:isir])
+
+      {:ok, _} =
+        BlackboardPublisher.start_investigation(completed_id, "87654321", agents: [:isir])
+
       BlackboardPublisher.publish_agent_result(completed_id, "isir_agent", %{})
       BlackboardPublisher.complete_investigation(completed_id, %{})
 
@@ -280,7 +297,9 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
   describe "risk assessment" do
     test "aggregator calculates risk score from agent data", %{investigation_id: inv_id} do
       {:ok, _metadata} =
-        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :executors, :court_cases])
+        BlackboardPublisher.start_investigation(inv_id, "12345678",
+          agents: [:isir, :executors, :court_cases]
+        )
 
       # High risk data
       BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", %{
@@ -316,7 +335,8 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
     end
 
     test "aggregator identifies risk flags", %{investigation_id: inv_id} do
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :executors])
+      {:ok, _metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :executors])
 
       BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", %{
         proceedings: [%{}],
@@ -345,7 +365,8 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
 
   describe "performance" do
     test "handles large number of proceedings efficiently", %{investigation_id: inv_id} do
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir])
+      {:ok, _metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir])
 
       # Publish large dataset (1000 proceedings)
       large_data = %{
@@ -373,7 +394,9 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
         |> Enum.map(fn i ->
           Task.async(fn ->
             inv_id = "concurrent_test_#{i}_#{System.unique_integer([:positive])}"
-            {:ok, _} = BlackboardPublisher.start_investigation(inv_id, "entity_#{i}", agents: [:isir])
+
+            {:ok, _} =
+              BlackboardPublisher.start_investigation(inv_id, "entity_#{i}", agents: [:isir])
 
             BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", %{
               proceedings: [],
@@ -401,7 +424,8 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
 
   describe "error recovery" do
     test "continues investigation if one agent fails", %{investigation_id: inv_id} do
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :court_cases])
+      {:ok, _metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :court_cases])
 
       # First agent succeeds
       BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", %{
@@ -446,7 +470,8 @@ defmodule Prismatic.OSINT.CzechLegal.MCPIntegrationTest do
     end
 
     test "maintains timestamp ordering of agent results", %{investigation_id: inv_id} do
-      {:ok, _metadata} = BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :court_cases])
+      {:ok, _metadata} =
+        BlackboardPublisher.start_investigation(inv_id, "12345678", agents: [:isir, :court_cases])
 
       # Publish with delays to ensure different timestamps (timestamps are second precision)
       BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", %{order: 1})

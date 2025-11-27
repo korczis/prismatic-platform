@@ -368,7 +368,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ISIRAgent do
     # Increase confidence based on data completeness
     proceedings_bonus = if length(data.proceedings) > 0, do: 0.15, else: 0.0
     debt_bonus = if data.total_debt > 0, do: 0.1, else: 0.0
-    freshness_bonus = 0.05  # Data is always fresh from API
+    # Data is always fresh from API
+    freshness_bonus = 0.05
 
     min(1.0, base_confidence + proceedings_bonus + debt_bonus + freshness_bonus)
   end

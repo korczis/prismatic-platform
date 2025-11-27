@@ -5,9 +5,12 @@ defmodule PrismaticStorage.DuckDB.AdapterTest do
   Tests basic functionality for the DuckDB adapter.
   NOTE: Full mock-based tests require behaviour definitions for ConnectionPool and Telemetry.
   See: PLAT-2001 for tracking comprehensive test refactoring.
+
+  Tests run synchronously to prevent database connection conflicts during parallel execution.
+  Each test gets an isolated in-memory database via test_helper configuration.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias PrismaticStorage.DuckDB.Adapter
 

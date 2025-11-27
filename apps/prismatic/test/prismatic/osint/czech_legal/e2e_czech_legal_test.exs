@@ -69,7 +69,9 @@ defmodule Prismatic.OSINT.CzechLegal.E2ETest do
       isir_data = CzechLegalTestHelpers.generate_isir_data(count: 2, total_debt: 500_000)
 
       {:ok, _} =
-        BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", isir_data, confidence: 0.92)
+        BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", isir_data,
+          confidence: 0.92
+        )
 
       court_data = CzechLegalTestHelpers.generate_court_cases_data(civil_count: 3)
 
@@ -399,7 +401,9 @@ defmodule Prismatic.OSINT.CzechLegal.E2ETest do
       # Publish in order with delays
       {:ok, _} = BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", %{order: 1})
       Process.sleep(1100)
-      {:ok, _} = BlackboardPublisher.publish_agent_result(inv_id, "court_cases_agent", %{order: 2})
+
+      {:ok, _} =
+        BlackboardPublisher.publish_agent_result(inv_id, "court_cases_agent", %{order: 2})
 
       {:ok, results} = BlackboardPublisher.get_investigation_results(inv_id)
 
@@ -427,7 +431,12 @@ defmodule Prismatic.OSINT.CzechLegal.E2ETest do
       BlackboardPublisher.publish_agent_result(inv_id, "isir_agent", isir_data)
       BlackboardPublisher.publish_agent_result(inv_id, "court_cases_agent", court_data)
       BlackboardPublisher.publish_agent_result(inv_id, "executors_agent", executors_data)
-      BlackboardPublisher.publish_agent_result(inv_id, "commercial_register_agent", commercial_data)
+
+      BlackboardPublisher.publish_agent_result(
+        inv_id,
+        "commercial_register_agent",
+        commercial_data
+      )
 
       {:ok, results} = BlackboardPublisher.get_investigation_results(inv_id)
 

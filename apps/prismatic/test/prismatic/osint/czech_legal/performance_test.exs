@@ -93,7 +93,9 @@ defmodule Prismatic.OSINT.CzechLegal.PerformanceTest do
       # Calculate throughput
       throughput = 100 / (duration_ms / 1000)
 
-      IO.puts("\nConcurrent investigation throughput: #{Float.round(throughput, 2)} investigations/second")
+      IO.puts(
+        "\nConcurrent investigation throughput: #{Float.round(throughput, 2)} investigations/second"
+      )
     end
   end
 
@@ -245,7 +247,12 @@ defmodule Prismatic.OSINT.CzechLegal.PerformanceTest do
           {:ok, _} = BlackboardPublisher.start_investigation(inv_id, "entity_#{i}")
 
           # Publish results from 4 agents
-          for agent <- ["isir_agent", "court_cases_agent", "executors_agent", "commercial_register_agent"] do
+          for agent <- [
+                "isir_agent",
+                "court_cases_agent",
+                "executors_agent",
+                "commercial_register_agent"
+              ] do
             BlackboardPublisher.publish_agent_result(inv_id, agent, %{entity_id: i})
           end
 

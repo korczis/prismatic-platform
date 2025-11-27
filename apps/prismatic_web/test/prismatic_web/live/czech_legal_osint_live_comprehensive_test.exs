@@ -301,16 +301,22 @@ defmodule PrismaticWeb.CzechLegalOsintLiveComprehensiveTest do
       |> form("form", %{"ico" => "21893641"})
       |> render_submit()
 
-      send(view.pid, {:progress_update, 60, "Processing", %{
-        isir: :complete,
-        court_cases: :running,
-        executors: :pending,
-        commercial_register: :complete
-      }})
+      send(
+        view.pid,
+        {:progress_update, 60, "Processing",
+         %{
+           isir: :complete,
+           court_cases: :running,
+           executors: :pending,
+           commercial_register: :complete
+         }}
+      )
 
       html = render(view)
-      assert html =~ "Done"  # Complete status
-      assert html =~ "Running"  # Running status
+      # Complete status
+      assert html =~ "Done"
+      # Running status
+      assert html =~ "Running"
     end
 
     test "animates progress bar", %{conn: conn} do
@@ -699,14 +705,16 @@ defmodule PrismaticWeb.CzechLegalOsintLiveComprehensiveTest do
       {:ok, view, _html} = live(conn, ~p"/osint/czech-legal")
 
       html = render(view)
-      assert html =~ "bg-green-500"  # ARES is operational
+      # ARES is operational
+      assert html =~ "bg-green-500"
     end
 
     test "shows development status for other sources", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/osint/czech-legal")
 
       html = render(view)
-      assert html =~ "bg-yellow-500"  # Development status
+      # Development status
+      assert html =~ "bg-yellow-500"
     end
   end
 
@@ -870,7 +878,8 @@ defmodule PrismaticWeb.CzechLegalOsintLiveComprehensiveTest do
       send(view.pid, {:investigation_complete, {:ok, result}})
 
       html = render(view)
-      assert html =~ "bg-green-100"  # Active status
+      # Active status
+      assert html =~ "bg-green-100"
       assert html =~ "active"
     end
 
@@ -892,7 +901,8 @@ defmodule PrismaticWeb.CzechLegalOsintLiveComprehensiveTest do
       send(view.pid, {:investigation_complete, {:ok, result}})
 
       html = render(view)
-      assert html =~ "bg-red-100"  # Inactive status
+      # Inactive status
+      assert html =~ "bg-red-100"
     end
   end
 

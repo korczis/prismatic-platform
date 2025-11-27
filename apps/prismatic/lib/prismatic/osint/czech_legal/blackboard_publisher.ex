@@ -93,7 +93,10 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
 
     case blackboard_put(frame, "metadata", metadata) do
       {:ok, _} ->
-        Logger.info("[BlackboardPublisher] Started investigation #{investigation_id} for #{entity_id}")
+        Logger.info(
+          "[BlackboardPublisher] Started investigation #{investigation_id} for #{entity_id}"
+        )
+
         {:ok, metadata}
 
       {:error, reason} = error ->
@@ -143,7 +146,10 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
 
     with {:ok, _} <- blackboard_put(frame, key, entry),
          :ok <- mark_agent_complete(investigation_id, agent_id) do
-      Logger.info("[BlackboardPublisher] Published result from #{agent_id} for investigation #{investigation_id}")
+      Logger.info(
+        "[BlackboardPublisher] Published result from #{agent_id} for investigation #{investigation_id}"
+      )
+
       {:ok, entry}
     else
       {:error, reason} = error ->

@@ -154,6 +154,13 @@ if is_prod do
   end
 
   # ============================================================================
+  # M3 OSINT INFRASTRUCTURE CONFIGURATION
+  # ============================================================================
+  # Import M3 production configuration if available
+  # Includes: WebFetch, MicroCrawler, HtmlExtract, Meilisearch, WebDocument, SearchQuery
+  m3_config_path = Path.join(__DIR__, "m3_production.exs")
+
+  # ============================================================================
   # MEILISEARCH CONFIGURATION
   # ============================================================================
   # Meilisearch for full-text search with instant results and typo tolerance
@@ -164,13 +171,6 @@ if is_prod do
     timeout: String.to_integer(System.get_env("MEILISEARCH_TIMEOUT") || "10000"),
     max_results: String.to_integer(System.get_env("MEILISEARCH_MAX_RESULTS") || "1000"),
     primary_key: "id"
-
-  # ============================================================================
-  # M3 OSINT INFRASTRUCTURE CONFIGURATION
-  # ============================================================================
-  # Import M3 production configuration if available
-  # Includes: WebFetch, MicroCrawler, HtmlExtract, Meilisearch, WebDocument, SearchQuery
-  m3_config_path = Path.join(__DIR__, "m3_production.exs")
 
   # ============================================================================
   # SECURITY CONFIGURATION
