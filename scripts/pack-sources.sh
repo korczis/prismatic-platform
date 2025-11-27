@@ -127,13 +127,12 @@ eval zip -r -"$COMPRESSION_LEVEL" "$TARGET" \
 # Add optimized git if requested
 if $INCLUDE_GIT && [ -d "$TEMP_DIR/.git-optimized" ]; then
   echo "📎 Adding optimized git history..."
-  pushd "$TEMP_DIR" > /dev/null
-  zip -r -"$COMPRESSION_LEVEL" "$TARGET_DIR/$TARGET" .git-optimized -x "*.pack" >/dev/null 2>&1 || true
-  popd > /dev/null
 
-  # Rename .git-optimized to .git in archive
-  # Note: Will need manual rename after extraction
-  echo "   ⚠️  After extraction: mv .git-optimized .git"
+  # Rename to .git and add to archive
+  mv "$TEMP_DIR/.git-optimized" "$TEMP_DIR/.git"
+  pushd "$TEMP_DIR" > /dev/null
+  zip -r -"$COMPRESSION_LEVEL" "$TARGET_DIR/$TARGET" .git >/dev/null 2>&1 || true
+  popd > /dev/null
 fi
 
 # Check final size
