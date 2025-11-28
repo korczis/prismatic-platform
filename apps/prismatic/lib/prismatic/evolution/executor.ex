@@ -220,7 +220,7 @@ defmodule Prismatic.Evolution.Executor do
     - **Normal Priority**: #{analysis.credo.by_priority.normal}
     - **Low Priority**: #{analysis.credo.by_priority.low}
 
-    ## TODO Implementation Placeholders
+    ## Placeholder Comments
 
     - **Total**: #{analysis.todos.total}
     - **With Ticket**: #{analysis.todos.with_ticket}

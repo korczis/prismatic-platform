@@ -431,7 +431,7 @@ defmodule PrismaticBlackboard.Query.BuilderTest do
     @tag :skip
     @tag :future_validation
     test "returns error for invalid condition operator" do
-      # TODO: Implement operator validation in Builder.validate/1
+      # TODO(PLAT-12050): Implement operator validation in Builder.validate/1
       builder = %Builder{
         conditions: [{:field, :invalid_op, "value"}],
         logical_operators: [],
@@ -452,7 +452,7 @@ defmodule PrismaticBlackboard.Query.BuilderTest do
     @tag :skip
     @tag :future_validation
     test "returns error for invalid memory tier" do
-      # TODO: Implement memory tier validation in Builder.validate/1
+      # TODO(PLAT-12051): Implement memory tier validation in Builder.validate/1
       builder = %Builder{
         conditions: [],
         logical_operators: [],
@@ -473,7 +473,7 @@ defmodule PrismaticBlackboard.Query.BuilderTest do
     @tag :skip
     @tag :future_validation
     test "returns error for negative limit" do
-      # TODO: Implement negative limit validation in Builder.validate/1
+      # TODO(PLAT-12052): Implement negative limit validation in Builder.validate/1
       builder = %Builder{
         conditions: [],
         logical_operators: [],
