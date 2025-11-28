@@ -270,14 +270,7 @@ quality:gates:summary:
 
     # Check if QDP increased from baseline (strict enforcement)
     - QDP_INCREASE=$((TOTAL_QDP - QDP_CURRENT_BASELINE))
-    - |
-      if [ "$QDP_INCREASE" -gt 0 ]; then
-        echo "❌ QDP VIOLATION - Quality debt increased by $QDP_INCREASE points"
-        echo "   Campaign requirement - Zero new QDP accumulation"
-        echo "   Fix violations or eliminate existing QDP to proceed"
-        exit 1
-      fi
-
+    - 'if [ "$QDP_INCREASE" -gt 0 ]; then echo "❌ QDP VIOLATION - Quality debt increased by $QDP_INCREASE points"; echo "   Campaign requirement - Zero new QDP accumulation"; echo "   Fix violations or eliminate existing QDP to proceed"; exit 1; fi'
     - echo "✅ QDP Campaign Status: No new quality debt detected"
     - echo "📊 Campaign Progress: Prevention systems operational"
 
