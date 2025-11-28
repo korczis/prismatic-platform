@@ -627,7 +627,7 @@ defmodule PrismaticCore.Auth.RBAC do
         true
 
       String.ends_with?(user_perm, ":*") ->
-        resource = String.slice(user_perm, 0..-3//-1)
+        resource = String.slice(user_perm, 0..-3//1)
         String.starts_with?(permission, resource <> ":")
 
       true ->
