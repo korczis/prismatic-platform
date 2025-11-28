@@ -247,11 +247,11 @@ defmodule PrismaticCore.Auth.RBAC do
   ## Examples
 
       iex> alias PrismaticCore.Auth.RBAC
-      iex> RBAC.create_role(:custom_role, ["custom:read"], :user, "Custom role description")
+      iex> PrismaticCore.Auth.RBAC.create_role(:custom_role, ["custom:read"], :user, "Custom role description")
       :ok
 
       iex> alias PrismaticCore.Auth.RBAC
-      iex> RBAC.create_role(:existing_role, [], nil, "")
+      iex> PrismaticCore.Auth.RBAC.create_role(:existing_role, [], nil, "")
       {:error, :role_exists}
   """
   @spec create_role(role(), [permission()], role() | nil, String.t()) :: :ok | {:error, atom()}

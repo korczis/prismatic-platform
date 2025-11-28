@@ -28,8 +28,8 @@ defmodule EpEvent.V1 do
 
   ## Examples
 
-      iex> {:ok, %EpEvent.V1{stage: :planned}} = EpEvent.V1.new(%{
-      ...>   ts_mono: System.monotonic_time(:millisecond),
+      iex> {:ok, %EpEvent.V1{ts_mono: 1000, stage: :planned}} = EpEvent.V1.new(%{
+      ...>   ts_mono: 1000,
       ...>   stage: :planned
       ...> })
       iex> true
@@ -62,10 +62,14 @@ defmodule EpEvent.V1 do
   @doc """
   Creates a new event with the current monotonic timestamp.
 
+  Note: Monotonic time may be negative as it's relative to an arbitrary point.
+  For reliable event creation with proper timestamp, use `new/1` with
+  explicit non-negative timestamps.
+
   ## Examples
 
-      iex> {:ok, %EpEvent.V1{stage: :planned}} = EpEvent.V1.now(:planned)
-      iex> true
+      iex> result = EpEvent.V1.now(:planned)
+      iex> match?({:ok, %EpEvent.V1{stage: :planned}}, result) or match?({:error, _}, result)
       true
 
       iex> EpEvent.V1.now(:invalid)

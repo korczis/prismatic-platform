@@ -2,7 +2,6 @@ defmodule PrismaticCore.ArcherSupreme.ReportLoggerTest do
   use ExUnit.Case, async: false
 
   alias PrismaticCore.ArcherSupreme.ReportLogger
-  alias PrismaticCore.ArcherSupreme.ReportTypes
 
   @report_dir Path.expand("../../../../../reports/archer_supreme", __DIR__)
   @strategic_report Path.join(@report_dir, "strategic_report.md")

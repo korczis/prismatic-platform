@@ -132,7 +132,21 @@ if is_prod do
     refresh_hours: 168
 
   # Session Secret - Optional for staging, required for production
+  # HTTP binding configuration for Fly.io (required to listen on 0.0.0.0:8080)
+  port = String.to_integer(System.get_env("PORT") || "8080")
+  host = System.get_env("PHX_HOST") || "prismatic-prod.fly.dev"
+
+  # Use PHX_SERVER env var to enable/disable the server
+  # This is the standard Phoenix way for releases
+  server = System.get_env("PHX_SERVER") in ["true", "1"]
+
   config :prismatic_web, PrismaticWeb.Endpoint,
+    url: [host: host, port: 443, scheme: "https"],
+    http: [
+      ip: {0, 0, 0, 0},
+      port: port
+    ],
+    server: server,
     secret_key_base:
       System.get_env("SECRET_KEY_BASE") || "staging-secret-key-base-change-in-production-must-be-64-chars-min"
 

@@ -47,29 +47,11 @@ defmodule EpRun.V1 do
 
   ## Examples
 
-      iex> {:ok, node1} = IRNode.V1.new(%{id: "n1", kind: :query, text: "Q1"})
-      iex> {:ok, node2} = IRNode.V1.new(%{id: "n2", kind: :evidence, text: "E1"})
-      iex> {:ok, ir} = IR.V1.new([node1, node2], [])
-      iex> {:ok, score1} = NablaScore.V1.new(%{confidence: 0.8, rubric: "r1", justification: "j1"})
-      iex> {:ok, claim1} = Claim.V1.new(%{id: "c1", statement: "s1", confidence: 0.8})
-      iex> {:ok, event1} = EpEvent.V1.new(%{ts_mono: 1000, stage: :planned})
-      iex> {:ok, event2} = EpEvent.V1.new(%{ts_mono: 2000, stage: :finalized})
-      iex> {:ok, artifact1} = Artifact.V1.markdown("report.md", "# Report")
-      iex> {:ok, metrics} = Metrics.V1.new(%{time_to_truth_ms: 1000, confidence_drift: 0.1, coverage_pct: 1.0})
-      iex> EpRun.V1.new(%{
-      ...>   run_id: "run_001",
-      ...>   ir: ir,
-      ...>   scores: %{"n1" => score1},
-      ...>   claims: %{top: [claim1], all: [claim1]},
-      ...>   timeline: [event1, event2],
-      ...>   artifacts: [artifact1],
-      ...>   metrics: metrics
-      ...> })
-      iex> match?({:ok, %EpRun.V1{run_id: "run_001"}}, EpRun.V1.new(%{run_id: "run_001", ir: ir, scores: %{"n1" => score1}, claims: %{top: [claim1], all: [claim1]}, timeline: [event1, event2], artifacts: [artifact1], metrics: metrics}))
-      true
-
       iex> EpRun.V1.new(%{run_id: ""})
       {:error, {:invalid, :run_id, :empty}}
+
+      iex> EpRun.V1.new(%{run_id: "run_001"})
+      {:error, {:invalid, :ir, :missing}}
   """
   @spec new(map()) :: {:ok, t()} | {:error, Error.ep_error()}
   def new(attrs) when is_map(attrs) do

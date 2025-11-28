@@ -50,6 +50,9 @@ defmodule PrismaticCore.Agent.MetadataTest do
       :ets.delete(:agent_metadata)
     end
 
+    # Clear the warning flag to allow a fresh test
+    Process.delete(:prismatic_agent_metadata_warning_logged)
+
     log =
       ExUnit.CaptureLog.capture_log(fn ->
         assert Metadata.ensure_table!() == :ok

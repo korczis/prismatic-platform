@@ -75,9 +75,9 @@ primary_region = 'fra'
   [[http_service.checks]]
     interval = '15s'
     timeout = '5s'
-    grace_period = '120s'  # Longer grace for initial deploy
+    grace_period = '180s'  # Longer grace for initial deploy and startup
     method = 'GET'
-    path = '/health'
+    path = '/health/live'
     protocol = 'http'
 
 # VM Configuration (start smaller, scale up as needed)

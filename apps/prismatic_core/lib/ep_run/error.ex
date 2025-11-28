@@ -45,7 +45,7 @@ defmodule EpRun.Error do
   ## Examples
 
       iex> EpRun.Error.format({:invalid, :confidence, :range})
-      "Invalid field 'confidence': range"
+      "Invalid field 'confidence': :range"
 
       iex> EpRun.Error.format(:timeout)
       "Operation timed out"

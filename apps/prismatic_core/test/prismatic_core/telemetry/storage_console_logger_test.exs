@@ -11,49 +11,45 @@ defmodule PrismaticCore.Telemetry.StorageConsoleLoggerTest do
     :ok
   end
 
-  test "logs missing adapters and handles exceptions without crashing" do
-    event = [:prismatic, :storage, :adapter, :missing]
-    measurements = %{count: 1}
-    metadata = %{adapter: :nonexistent, reason: :not_found}
+  test "logs adapter not found errors" do
+    # Test the actual error condition that triggers logging
+    event = [:prismatic, :storage, :adapter, :get, :stop]
+    measurements = %{duration: 1000}
+    metadata = %{adapter: :nonexistent, result: {:error, :adapter_not_found}}
 
     log =
       ExUnit.CaptureLog.capture_log(fn ->
         StorageConsoleLogger.handle_event(event, measurements, metadata, nil)
       end)
 
-    assert log =~ "Missing storage adapter"
-    assert log =~ "nonexistent"
-    assert log =~ "not_found"
+    assert log =~ "Storage adapter not found"
   end
 
-  test "never detaches or crashes on error" do
-    event = [:prismatic, :storage, :adapter, :error]
-    measurements = %{count: 1}
-    metadata = %{adapter: :ets, reason: :crash}
+  test "logs exceptions in storage operations" do
+    event = [:prismatic, :storage, :adapter, :get, :exception]
+    measurements = %{duration: 1000}
+    metadata = %{adapter: :ets, exception: %RuntimeError{message: "test error"}}
 
-    # Simulate a handler that raises
     log =
       ExUnit.CaptureLog.capture_log(fn ->
         assert :ok = StorageConsoleLogger.handle_event(event, measurements, metadata, nil)
       end)
 
-    assert log =~ "Error in storage telemetry"
-    # Should not crash or detach
-    assert :telemetry.list_handlers([]) |> is_list()
+    assert log =~ "Exception in storage adapter"
   end
 
-  test "logs all relevant adapter events" do
-    for event <- [
-      [:prismatic, :storage, :adapter, :missing],
-      [:prismatic, :storage, :adapter, :error],
-      [:prismatic, :storage, :adapter, :registered]
-    ] do
-      log =
-        ExUnit.CaptureLog.capture_log(fn ->
-          StorageConsoleLogger.handle_event(event, %{count: 1}, %{adapter: :ets}, nil)
-        end)
+  test "does not log on successful operations" do
+    # Normal operation should not produce logs
+    event = [:prismatic, :storage, :adapter, :get, :stop]
+    measurements = %{duration: 1000}
+    metadata = %{adapter: :ets, result: {:ok, "value"}}
 
-      assert log =~ "adapter"
-    end
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        StorageConsoleLogger.handle_event(event, measurements, metadata, nil)
+      end)
+
+    # No error logs for successful operations
+    assert log == ""
   end
 end

@@ -70,6 +70,10 @@ defmodule PrismaticCore.ApplicationTest do
 
       # Kill the process
       Process.exit(pid, :kill)
+
+      # Wait for the registry to process the death notification
+      Process.sleep(10)
+
       # Registration should be gone
       assert [] = Registry.lookup(CoreApp.registry(), test_key)
     end
@@ -119,8 +123,10 @@ defmodule PrismaticCore.ApplicationTest do
             {:ok, _} = Registry.register(CoreApp.registry(), key, i)
             send(parent, {:registered, i})
 
-            # Keep process alive briefly
-            :ok
+            # Keep process alive until told to complete
+            receive do
+              :continue -> :ok
+            end
           end)
         end
 
@@ -129,11 +135,16 @@ defmodule PrismaticCore.ApplicationTest do
         assert_receive {:registered, ^i}
       end
 
-      # Verify all are registered
+      # Verify all are registered (while tasks are still running)
       for i <- 1..10 do
         key = {:concurrent, "test", i}
         results = Registry.lookup(CoreApp.registry(), key)
         assert length(results) == 1
+      end
+
+      # Signal tasks to complete
+      for task <- tasks do
+        send(task.pid, :continue)
       end
 
       # Wait for tasks to complete

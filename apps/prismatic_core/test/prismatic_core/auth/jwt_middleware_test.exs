@@ -583,7 +583,8 @@ defmodule PrismaticCore.Auth.JWTMiddlewareTest do
 
       refute conn.halted
       assert conn.assigns.current_user_id == "test-user"
-      assert byte_size(conn.assigns.jwt_claims[:data]) == 5000
+      # Non-whitelisted JWT claim keys are kept as strings for security
+      assert byte_size(conn.assigns.jwt_claims["data"]) == 5000
     end
 
     test "handles whitespace in authorization header" do

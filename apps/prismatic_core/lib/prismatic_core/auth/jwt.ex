@@ -87,10 +87,10 @@ defmodule PrismaticCore.Auth.JWT do
 
   ## Examples
 
-      iex> JWT.generate_token(%{user_id: "123", role: "admin"})
+      iex> PrismaticCore.Auth.JWT.generate_token(%{user_id: "123", role: "admin"})
       {:ok, "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."}
 
-      iex> JWT.generate_token(%{user_id: "123"}, expiration: 3600)
+      iex> PrismaticCore.Auth.JWT.generate_token(%{user_id: "123"}, expiration: 3600)
       {:ok, "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."}
   """
   @spec generate_token(map(), generate_opts()) :: {:ok, String.t()} | {:error, atom()}
@@ -107,10 +107,10 @@ defmodule PrismaticCore.Auth.JWT do
 
   ## Examples
 
-      iex> JWT.verify_token("eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...")
+      iex> PrismaticCore.Auth.JWT.verify_token("eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...")
       {:ok, %{user_id: "123", role: "admin", exp: 1234567890}}
 
-      iex> JWT.verify_token("invalid.token")
+      iex> PrismaticCore.Auth.JWT.verify_token("invalid.token")
       {:error, :invalid_token}
   """
   @spec verify_token(String.t()) :: verify_result()
@@ -127,10 +127,10 @@ defmodule PrismaticCore.Auth.JWT do
 
   ## Examples
 
-      iex> JWT.refresh_token("eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...")
+      iex> PrismaticCore.Auth.JWT.refresh_token("eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...")
       {:ok, "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."}
 
-      iex> JWT.refresh_token("expired.token")
+      iex> PrismaticCore.Auth.JWT.refresh_token("expired.token")
       {:error, :token_expired}
   """
   @spec refresh_token(String.t()) :: {:ok, String.t()} | {:error, atom()}
@@ -151,10 +151,10 @@ defmodule PrismaticCore.Auth.JWT do
 
   ## Examples
 
-      iex> JWT.revoke_token("eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...")
+      iex> PrismaticCore.Auth.JWT.revoke_token("eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...")
       :ok
 
-      iex> JWT.revoke_token("invalid.token")
+      iex> PrismaticCore.Auth.JWT.revoke_token("invalid.token")
       {:error, :invalid_token}
   """
   @spec revoke_token(String.t()) :: :ok | {:error, atom()}
@@ -176,10 +176,10 @@ defmodule PrismaticCore.Auth.JWT do
 
   ## Examples
 
-      iex> JWT.blacklisted?("token-id-123")
+      iex> PrismaticCore.Auth.JWT.blacklisted?("token-id-123")
       false
 
-      iex> JWT.blacklisted?("revoked-token-id")
+      iex> PrismaticCore.Auth.JWT.blacklisted?("revoked-token-id")
       true
   """
   @spec blacklisted?(String.t()) :: boolean()
@@ -206,7 +206,7 @@ defmodule PrismaticCore.Auth.JWT do
 
   ## Examples
 
-      iex> JWT.get_config()
+      iex> PrismaticCore.Auth.JWT.get_config()
       %{
         algorithm: :rs256,
         issuer: "prismatic-platform",
@@ -225,10 +225,10 @@ defmodule PrismaticCore.Auth.JWT do
 
   ## Examples
 
-      iex> JWT.validate_config()
+      iex> PrismaticCore.Auth.JWT.validate_config()
       :ok
 
-      iex> JWT.validate_config()
+      iex> PrismaticCore.Auth.JWT.validate_config()
       {:error, :missing_secret_key}
   """
   @spec validate_config() :: :ok | {:error, atom()}

@@ -53,4 +53,7 @@ Defines Archer Supreme report schemas and validation logic.
     end
   end
   def build(:health_compliance, _), do: {:error, :invalid_health_compliance_report}
+
+  # Catch-all for unknown report types
+  def build(_type, _params), do: {:error, :invalid_report_type}
 end

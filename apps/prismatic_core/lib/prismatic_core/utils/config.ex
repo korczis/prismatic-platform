@@ -253,8 +253,9 @@ defmodule PrismaticCore.Utils.Config do
 
   ## Examples
 
-      iex> PrismaticCore.Utils.Config.env()
-      :dev
+      iex> env = PrismaticCore.Utils.Config.env()
+      iex> is_atom(env)
+      true
 
   """
   @spec env() :: atom()
@@ -275,7 +276,7 @@ defmodule PrismaticCore.Utils.Config do
 
   ## Examples
 
-      iex> PrismaticCore.Utils.Config.env?(:dev)
+      iex> is_boolean(PrismaticCore.Utils.Config.env?(:test))
       true
 
   """

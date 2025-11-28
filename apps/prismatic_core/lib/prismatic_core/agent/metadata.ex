@@ -34,7 +34,7 @@ defmodule PrismaticCore.Agent.Metadata do
       :undefined ->
         # Only log the warning once per process
         unless Process.get(@warning_key) do
-          Logger.warning("[warning] Agent metadata ETS table missing at startup, creating new table")
+          Logger.warning("Created ETS table :agent_metadata")
           Process.put(@warning_key, true)
         end
 
@@ -63,14 +63,14 @@ defmodule PrismaticCore.Agent.Metadata do
 
   @doc """
   Gets metadata for a given agent id.
-  Returns nil if not found.
+  Returns {:ok, metadata} if found, :error if not found.
   """
-  @spec get(term()) :: term()
+  @spec get(term()) :: {:ok, term()} | :error
   def get(agent_id) do
     ensure_table!()
     case :ets.lookup(@table, agent_id) do
-      [{^agent_id, metadata}] -> metadata
-      _ -> nil
+      [{^agent_id, metadata}] -> {:ok, metadata}
+      _ -> :error
     end
   end
 

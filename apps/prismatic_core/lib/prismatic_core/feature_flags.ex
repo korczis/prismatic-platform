@@ -100,10 +100,10 @@ defmodule PrismaticCore.FeatureFlags do
 
   ## Examples
 
-      iex> FeatureFlags.enabled?(:mcp)
+      iex> PrismaticCore.FeatureFlags.enabled?(:mcp)
       true
 
-      iex> FeatureFlags.enabled?(:mcp_state_read, "user-123")
+      iex> PrismaticCore.FeatureFlags.enabled?(:mcp_state_read, "user-123")
       true
   """
   @spec enabled?(feature(), user_id()) :: boolean()
@@ -116,7 +116,7 @@ defmodule PrismaticCore.FeatureFlags do
 
   ## Examples
 
-      iex> FeatureFlags.enable(:mcp)
+      iex> PrismaticCore.FeatureFlags.enable(:mcp)
       :ok
   """
   @spec enable(feature()) :: :ok
@@ -129,7 +129,7 @@ defmodule PrismaticCore.FeatureFlags do
 
   ## Examples
 
-      iex> FeatureFlags.disable(:mcp)
+      iex> PrismaticCore.FeatureFlags.disable(:mcp)
       :ok
   """
   @spec disable(feature()) :: :ok
@@ -142,10 +142,10 @@ defmodule PrismaticCore.FeatureFlags do
 
   ## Examples
 
-      iex> FeatureFlags.set_rollout(:mcp_exec, 25)
+      iex> PrismaticCore.FeatureFlags.set_rollout(:mcp_exec, 25)
       :ok
 
-      iex> FeatureFlags.set_rollout(:mcp_exec, 150)
+      iex> PrismaticCore.FeatureFlags.set_rollout(:mcp_exec, 150)
       {:error, :invalid_percentage}
   """
   @spec set_rollout(feature(), percentage()) :: :ok | {:error, :invalid_percentage}
@@ -161,7 +161,7 @@ defmodule PrismaticCore.FeatureFlags do
 
   ## Examples
 
-      iex> FeatureFlags.set_user_override(:mcp_tools, "user-123", true)
+      iex> PrismaticCore.FeatureFlags.set_user_override(:mcp_tools, "user-123", true)
       :ok
   """
   @spec set_user_override(feature(), user_id(), boolean()) :: :ok
@@ -175,7 +175,7 @@ defmodule PrismaticCore.FeatureFlags do
 
   ## Examples
 
-      iex> FeatureFlags.get_config(:mcp)
+      iex> PrismaticCore.FeatureFlags.get_config(:mcp)
       {:ok, %{enabled: true, rollout_percentage: 100, user_overrides: %{}}}
   """
   @spec get_config(feature()) :: {:ok, feature_config()} | {:error, :not_found}
@@ -188,7 +188,7 @@ defmodule PrismaticCore.FeatureFlags do
 
   ## Examples
 
-      iex> FeatureFlags.list_features()
+      iex> PrismaticCore.FeatureFlags.list_features()
       [:mcp, :mcp_manifest, :mcp_state, :mcp_state_read, :mcp_state_write]
   """
   @spec list_features() :: [feature()]
@@ -201,7 +201,7 @@ defmodule PrismaticCore.FeatureFlags do
 
   ## Examples
 
-      iex> FeatureFlags.reset()
+      iex> PrismaticCore.FeatureFlags.reset()
       :ok
   """
   @spec reset() :: :ok

@@ -112,12 +112,14 @@ defmodule Metrics.V1 do
   @doc """
   Calculates confidence drift from initial and final confidence values.
 
+  The drift is rounded to avoid floating point precision issues.
+
   ## Examples
 
-      iex> Metrics.V1.calculate_drift(0.8, 0.6)
+      iex> Metrics.V1.calculate_drift(0.8, 0.6) |> Float.round(10)
       0.2
 
-      iex> Metrics.V1.calculate_drift(0.5, 0.7)
+      iex> Metrics.V1.calculate_drift(0.5, 0.7) |> Float.round(10)
       0.2
 
       iex> Metrics.V1.calculate_drift(0.6, 0.6)
@@ -165,11 +167,12 @@ defmodule Metrics.V1 do
       iex> {:ok, start_event} = EpEvent.V1.new(%{ts_mono: 1000, stage: :planned})
       iex> {:ok, end_event} = EpEvent.V1.new(%{ts_mono: 4000, stage: :finalized})
       iex> timeline = [start_event, end_event]
-      iex> Metrics.V1.from_run_data(timeline, 18, 20, 0.8, 0.7)
-      {:ok, %Metrics.V1{time_to_truth_ms: 3000, confidence_drift: 0.1, coverage_pct: 0.9}}
+      iex> {:ok, metrics} = Metrics.V1.from_run_data(timeline, 18, 20, 0.8, 0.7)
+      iex> {metrics.time_to_truth_ms, Float.round(metrics.confidence_drift, 10), metrics.coverage_pct}
+      {3000, 0.1, 0.9}
 
       iex> Metrics.V1.from_run_data([], 10, 20, 0.5, 0.6)
-      {:error, {:invalid, :timeline, :empty}}
+      {:error, {:invalid, :timeline, :insufficient_events}}
   """
   @spec from_run_data([EpEvent.V1.t()], non_neg_integer(), non_neg_integer(), float(), float()) ::
           {:ok, t()} | {:error, Error.ep_error()}

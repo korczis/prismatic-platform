@@ -88,10 +88,10 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
 
   ## Examples
 
-      iex> JWTMiddleware.init([])
+      iex> PrismaticCore.Auth.JWTMiddleware.init([])
       [required: true, error_handler: nil, realm: "MCP API"]
 
-      iex> JWTMiddleware.init(required: false)
+      iex> PrismaticCore.Auth.JWTMiddleware.init(required: false)
       [required: false, error_handler: nil, realm: "MCP API"]
   """
   @impl true

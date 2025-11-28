@@ -360,8 +360,9 @@ defmodule IR.V1 do
 
       iex> {:ok, node1} = IRNode.V1.new(%{id: "n1", kind: :query, text: "Q1"})
       iex> {:ok, ir} = IR.V1.new([node1], [])
-      iex> IR.V1.find_node(ir, "n1")
-      {:ok, %IRNode.V1{id: "n1", ...}}
+      iex> {:ok, found} = IR.V1.find_node(ir, "n1")
+      iex> found.id
+      "n1"
 
       iex> {:ok, ir} = IR.V1.new([], [])
       iex> IR.V1.find_node(ir, "missing")

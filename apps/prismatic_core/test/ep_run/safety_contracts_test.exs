@@ -39,7 +39,9 @@ defmodule EpRun.SafetyContractsTest do
       assert Error.format(:timeout) == "Operation timed out"
       assert Error.format(:unavailable) == "Service unavailable"
       assert Error.format(:invariant_violation) == "Invariant violation detected"
-      assert Error.format({:upstream, MyModule, :reason}) =~ "Upstream error from MyModule"
+      # Module names are prefixed with Elixir. when inspected
+      assert Error.format({:upstream, MyModule, :reason}) =~ "Upstream error from"
+      assert Error.format({:upstream, MyModule, :reason}) =~ "MyModule"
     end
   end
 
@@ -227,9 +229,24 @@ defmodule EpRun.SafetyContractsTest do
       json_string = Jason.encode!(json_data)
       decoded_data = Jason.decode!(json_string, keys: :atoms)
 
-      # Reconstruct IR
-      nodes = Enum.map(decoded_data.nodes, &IRNode.new/1)
-      edges = Enum.map(decoded_data.edges, &IREdge.new/1)
+      # Reconstruct IR - convert kind to atom if it's a string
+      nodes = Enum.map(decoded_data.nodes, fn node_data ->
+        node_data = if is_binary(node_data[:kind]) do
+          %{node_data | kind: String.to_existing_atom(node_data[:kind])}
+        else
+          node_data
+        end
+        IRNode.new(node_data)
+      end)
+
+      edges = Enum.map(decoded_data.edges, fn edge_data ->
+        edge_data = if is_binary(edge_data[:kind]) do
+          %{edge_data | kind: String.to_existing_atom(edge_data[:kind])}
+        else
+          edge_data
+        end
+        IREdge.new(edge_data)
+      end)
 
       assert Enum.all?(nodes, &match?({:ok, _}, &1))
       assert Enum.all?(edges, &match?({:ok, _}, &1))
