@@ -55,121 +55,147 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
       operation = get_operation_metadata(operation_id)
       level = operation.authorization_level
 
-      # Check resource availability with comprehensive error handling
       case verify_resource_availability(operation, opts) do
         {:ok, allocated_resources} ->
-          request = %{
-            request_id: generate_request_id(),
-            operation_id: operation_id,
-            requested_by: user.id,
-            purpose: purpose,
-            authorization_level: level,
-            required_approvers: get_required_approvers(level),
-            approvals_received: [],
-            status: :pending,
-            request_timestamp: DateTime.utc_now(),
-            expiration_timestamp: calculate_expiration(opts),
-            ethical_review_required: level in [:level_3_critical, :level_4_supreme],
-            ethical_review_status: :pending,
-            allocated_resources: allocated_resources,
-            data_privacy_compliant: false,
-            audit_trail: []
-          }
-
-          # Log authorization request
-          AuditStore.log_event("cognitive_ops.authorization.requested", %{
-            request_id: request.request_id,
-            operation_id: operation_id,
-            requested_by: user.id,
-            authorization_level: level,
-            purpose: purpose,
-            allocated_resources: allocated_resources,
-            timestamp: DateTime.utc_now()
-          })
-
-          :telemetry.execute(
-            [:prismatic_web, :cognitive_ops, :authorization_requested],
-            %{duration: System.monotonic_time(:millisecond) - start_time},
-            %{
-              operation_id: operation_id,
-              level: level,
-              user_id: user.id,
-              resources: allocated_resources
-            }
-          )
-
-          {:ok, request}
-
-        {:error, :insufficient_gpu} ->
-          :telemetry.execute(
-            [:prismatic_web, :cognitive_ops, :authorization_failed],
-            %{duration: System.monotonic_time(:millisecond) - start_time},
-            %{reason: :insufficient_gpu, operation_id: operation_id}
-          )
-
-          Logger.warning("Authorization request failed: insufficient GPU resources for operation #{operation_id}")
-
-          {:error, :insufficient_gpu,
-           "Insufficient GPU resources available. Required: #{operation.resource_requirements.gpu_count} GPUs"}
-
-        {:error, :insufficient_memory} ->
-          :telemetry.execute(
-            [:prismatic_web, :cognitive_ops, :authorization_failed],
-            %{duration: System.monotonic_time(:millisecond) - start_time},
-            %{reason: :insufficient_memory, operation_id: operation_id}
-          )
-
-          Logger.warning("Authorization request failed: insufficient memory for operation #{operation_id}")
-
-          {:error, :insufficient_memory, "Insufficient memory available. Try reducing memory requirements."}
-
-        {:error, :cluster_unavailable} ->
-          :telemetry.execute(
-            [:prismatic_web, :cognitive_ops, :authorization_failed],
-            %{duration: System.monotonic_time(:millisecond) - start_time},
-            %{reason: :cluster_unavailable, operation_id: operation_id}
-          )
-
-          Logger.error("Authorization request failed: compute cluster unavailable for operation #{operation_id}")
-
-          {:error, :cluster_unavailable, "Compute cluster temporarily unavailable. Please try again later."}
-
-        {:error, :resource_quota_exceeded} ->
-          :telemetry.execute(
-            [:prismatic_web, :cognitive_ops, :authorization_failed],
-            %{duration: System.monotonic_time(:millisecond) - start_time},
-            %{reason: :resource_quota_exceeded, operation_id: operation_id, user_id: user.id}
-          )
-
-          Logger.warning(
-            "Authorization request failed: resource quota exceeded for user #{user.id}, operation #{operation_id}"
-          )
-
-          {:error, :resource_quota_exceeded, "Resource quota exceeded. Contact administrator to increase quota."}
+          handle_successful_authorization(operation_id, user, purpose, level, allocated_resources, opts, start_time)
 
         {:error, reason} ->
-          :telemetry.execute(
-            [:prismatic_web, :cognitive_ops, :authorization_failed],
-            %{duration: System.monotonic_time(:millisecond) - start_time},
-            %{reason: :unknown, details: inspect(reason), operation_id: operation_id}
-          )
-
-          Logger.error("Authorization request failed with unknown reason: #{inspect(reason)}")
-
-          {:error, :resource_check_failed, "Failed to verify resource availability: #{inspect(reason)}"}
+          handle_resource_error(reason, operation_id, user, operation, start_time)
       end
     rescue
       error ->
-        :telemetry.execute(
-          [:prismatic_web, :cognitive_ops, :authorization_error],
-          %{duration: System.monotonic_time(:millisecond) - start_time},
-          %{error: inspect(error), operation_id: operation_id}
+        handle_authorization_crash(error, operation_id, start_time)
+    end
+  end
+
+  # Helper: Build and log successful authorization request
+  defp handle_successful_authorization(operation_id, user, purpose, level, allocated_resources, opts, start_time) do
+    request = build_authorization_request(operation_id, user, purpose, level, allocated_resources, opts)
+
+    log_authorization_requested(request, operation_id, user, level, purpose, allocated_resources)
+    emit_authorization_telemetry(:authorized, operation_id, level, user.id, allocated_resources, start_time)
+
+    {:ok, request}
+  end
+
+  defp build_authorization_request(operation_id, user, purpose, level, allocated_resources, opts) do
+    %{
+      request_id: generate_request_id(),
+      operation_id: operation_id,
+      requested_by: user.id,
+      purpose: purpose,
+      authorization_level: level,
+      required_approvers: get_required_approvers(level),
+      approvals_received: [],
+      status: :pending,
+      request_timestamp: DateTime.utc_now(),
+      expiration_timestamp: calculate_expiration(opts),
+      ethical_review_required: level in [:level_3_critical, :level_4_supreme],
+      ethical_review_status: :pending,
+      allocated_resources: allocated_resources,
+      data_privacy_compliant: false,
+      audit_trail: []
+    }
+  end
+
+  defp log_authorization_requested(request, operation_id, user, level, purpose, allocated_resources) do
+    AuditStore.log_event("cognitive_ops.authorization.requested", %{
+      request_id: request.request_id,
+      operation_id: operation_id,
+      requested_by: user.id,
+      authorization_level: level,
+      purpose: purpose,
+      allocated_resources: allocated_resources,
+      timestamp: DateTime.utc_now()
+    })
+  end
+
+  defp emit_authorization_telemetry(:authorized, operation_id, level, user_id, resources, start_time) do
+    :telemetry.execute(
+      [:prismatic_web, :cognitive_ops, :authorization_requested],
+      %{duration: System.monotonic_time(:millisecond) - start_time},
+      %{operation_id: operation_id, level: level, user_id: user_id, resources: resources}
+    )
+  end
+
+  # Helper: Handle resource verification errors
+  defp handle_resource_error(reason, operation_id, user, operation, start_time) do
+    {log_level, message} = get_error_details(reason, operation_id, user, operation)
+
+    emit_authorization_failed_telemetry(reason, operation_id, user, start_time)
+    log_authorization_failure(log_level, reason, operation_id, user)
+
+    {:error, normalize_error_reason(reason), message}
+  end
+
+  defp get_error_details(:insufficient_gpu, _op_id, _user, operation) do
+    {:warning, "Insufficient GPU resources available. Required: #{operation.resource_requirements.gpu_count} GPUs"}
+  end
+
+  defp get_error_details(:insufficient_memory, _op_id, _user, _operation) do
+    {:warning, "Insufficient memory available. Try reducing memory requirements."}
+  end
+
+  defp get_error_details(:cluster_unavailable, _op_id, _user, _operation) do
+    {:error, "Compute cluster temporarily unavailable. Please try again later."}
+  end
+
+  defp get_error_details(:resource_quota_exceeded, _op_id, _user, _operation) do
+    {:warning, "Resource quota exceeded. Contact administrator to increase quota."}
+  end
+
+  defp get_error_details(reason, _op_id, _user, _operation) do
+    {:error, "Failed to verify resource availability: #{inspect(reason)}"}
+  end
+
+  defp emit_authorization_failed_telemetry(reason, operation_id, user, start_time) do
+    metadata =
+      case reason do
+        :resource_quota_exceeded -> %{reason: reason, operation_id: operation_id, user_id: user.id}
+        _ -> %{reason: normalize_error_reason(reason), operation_id: operation_id}
+      end
+
+    :telemetry.execute(
+      [:prismatic_web, :cognitive_ops, :authorization_failed],
+      %{duration: System.monotonic_time(:millisecond) - start_time},
+      metadata
+    )
+  end
+
+  defp log_authorization_failure(:warning, reason, operation_id, user) do
+    case reason do
+      :resource_quota_exceeded ->
+        Logger.warning(
+          "Authorization request failed: resource quota exceeded for user #{user.id}, operation #{operation_id}"
         )
 
-        Logger.error("Authorization request crashed: #{inspect(error)}")
-
-        {:error, :authorization_system_error, "Authorization system error. Please contact support."}
+      _ ->
+        Logger.warning("Authorization request failed: #{reason} for operation #{operation_id}")
     end
+  end
+
+  defp log_authorization_failure(:error, reason, operation_id, _user) do
+    Logger.error("Authorization request failed: #{reason} for operation #{operation_id}")
+  end
+
+  defp normalize_error_reason(reason)
+       when reason in [:insufficient_gpu, :insufficient_memory, :cluster_unavailable, :resource_quota_exceeded] do
+    reason
+  end
+
+  defp normalize_error_reason(_reason), do: :resource_check_failed
+
+  # Helper: Handle authorization system crashes
+  defp handle_authorization_crash(error, operation_id, start_time) do
+    :telemetry.execute(
+      [:prismatic_web, :cognitive_ops, :authorization_error],
+      %{duration: System.monotonic_time(:millisecond) - start_time},
+      %{error: inspect(error), operation_id: operation_id}
+    )
+
+    Logger.error("Authorization request crashed: #{inspect(error)}")
+
+    {:error, :authorization_system_error, "Authorization system error. Please contact support."}
   end
 
   @doc """

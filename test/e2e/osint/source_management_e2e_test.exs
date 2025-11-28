@@ -168,7 +168,7 @@ defmodule PrismaticWeb.E2E.OSINT.SourceManagementTest do
     # Batch enable
     session
     |> click(button("Batch Enable"))
-    |> assert_has(css(".alert-success", text: /Enabled \d+ sources/))
+    |> assert_has(css(".alert-success", text: ~r/Enabled \d+ sources/))
   end
 
   @tag :authenticated

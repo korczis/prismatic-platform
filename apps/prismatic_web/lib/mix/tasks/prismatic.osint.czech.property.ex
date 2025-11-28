@@ -301,98 +301,84 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
   defp investigate_property_monitored(report, property, index, total, _config, confidence_threshold, opts) do
     IO.puts("#{IO.ANSI.cyan()}[#{index}/#{total}] Investigating property: #{property}...#{IO.ANSI.reset()}")
 
-    progress_bar(0, "Accessing ČÚZK cadastral registry...")
-    cuzk_data = investigate_cuzk_cadastral(property)
-    update_investigation_progress(report.analysis_id, 15, %{cuzk_cadastral: cuzk_data})
-    # ARCHER SUPREME: Async delay with cancellation support
-    receive do
-      {:cancel_operation} -> {:error, :operation_cancelled}
-    after
-      400 -> :ok
-    end
+    # Core investigations (always run)
+    cuzk_data =
+      run_property_investigation_step(
+        report,
+        0,
+        15,
+        "Accessing CUZK cadastral registry...",
+        400,
+        fn ->
+          investigate_cuzk_cadastral(property)
+        end,
+        :cuzk_cadastral
+      )
 
-    progress_bar(20, "Checking ownership records...")
-    ownership_data = investigate_ownership_records(property, cuzk_data)
+    ownership_data =
+      run_property_investigation_step(
+        report,
+        20,
+        35,
+        "Checking ownership records...",
+        500,
+        fn ->
+          investigate_ownership_records(property, cuzk_data)
+        end,
+        :ownership_verification
+      )
 
-    update_investigation_progress(report.analysis_id, 35, %{
-      ownership_verification: ownership_data
-    })
-
-    # ARCHER SUPREME: Async delay with cancellation support
-    receive do
-      {:cancel_operation} -> {:error, :operation_cancelled}
-    after
-      500 -> :ok
-    end
-
-    if opts[:include_transactions] do
-      progress_bar(40, "Analyzing transaction history...")
-      transaction_data = investigate_transaction_history(property)
-
-      update_investigation_progress(report.analysis_id, 55, %{
-        transaction_history: transaction_data
-      })
-
-      # ARCHER SUPREME: Async delay with cancellation support
-      receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        400 -> :ok
-      end
-    end
-
-    if opts[:include_valuations] do
-      progress_bar(60, "Assessing property valuations...")
-      valuation_data = investigate_property_valuations(property)
-
-      update_investigation_progress(report.analysis_id, 70, %{
-        valuation_assessment: valuation_data
-      })
-
-      # ARCHER SUPREME: Async delay with cancellation support
-      receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        300 -> :ok
-      end
-    end
-
-    if opts[:include_liens] do
-      progress_bar(75, "Checking liens and encumbrances...")
-      lien_data = investigate_liens_encumbrances(property)
-      update_investigation_progress(report.analysis_id, 85, %{lien_analysis: lien_data})
-      # ARCHER SUPREME: Async delay with cancellation support
-      receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        300 -> :ok
-      end
-    end
-
-    if opts[:include_inheritance] do
-      progress_bar(90, "Analyzing inheritance patterns...")
-      inheritance_data = investigate_inheritance_patterns(property)
-
-      update_investigation_progress(report.analysis_id, 95, %{
-        inheritance_analysis: inheritance_data
-      })
-
-      # ARCHER SUPREME: Async delay with cancellation support
-      receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        200 -> :ok
-      end
-    end
+    # Optional investigations based on opts
+    run_optional_property_investigations(report, property, opts)
 
     progress_bar(100, "Property investigation complete")
+    display_property_investigation_results(property, cuzk_data, ownership_data, confidence_threshold, opts)
+  end
 
+  # Helper: Run a single property investigation step with progress tracking
+  defp run_property_investigation_step(report, progress_start, progress_end, message, delay, investigation_fn, data_key) do
+    progress_bar(progress_start, message)
+    data = investigation_fn.()
+    update_investigation_progress(report.analysis_id, progress_end, %{data_key => data})
+    async_property_delay(delay)
+    data
+  end
+
+  # Helper: Async delay with cancellation support
+  defp async_property_delay(ms) do
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      ms -> :ok
+    end
+  end
+
+  # Helper: Run optional property investigation modules
+  defp run_optional_property_investigations(report, property, opts) do
+    optional_steps = [
+      {:include_transactions, 40, 55, "Analyzing transaction history...", 400,
+       fn -> investigate_transaction_history(property) end, :transaction_history},
+      {:include_valuations, 60, 70, "Assessing property valuations...", 300,
+       fn -> investigate_property_valuations(property) end, :valuation_assessment},
+      {:include_liens, 75, 85, "Checking liens and encumbrances...", 300,
+       fn -> investigate_liens_encumbrances(property) end, :lien_analysis},
+      {:include_inheritance, 90, 95, "Analyzing inheritance patterns...", 200,
+       fn -> investigate_inheritance_patterns(property) end, :inheritance_analysis}
+    ]
+
+    Enum.each(optional_steps, fn {opt_key, start_pct, end_pct, msg, delay, inv_fn, data_key} ->
+      if opts[opt_key] do
+        run_property_investigation_step(report, start_pct, end_pct, msg, delay, inv_fn, data_key)
+      end
+    end)
+  end
+
+  # Helper: Display property investigation results
+  defp display_property_investigation_results(property, cuzk_data, ownership_data, confidence_threshold, opts) do
     confidence_score = calculate_confidence_score(cuzk_data, ownership_data, opts)
 
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{property}: Investigation complete")
-
-    IO.puts("  #{IO.ANSI.blue()}🏛️#{IO.ANSI.reset()} ČÚZK Registry: #{get_status_indicator(cuzk_data)}")
-
+    IO.puts("  #{IO.ANSI.blue()}🏛️#{IO.ANSI.reset()} CUZK Registry: #{get_status_indicator(cuzk_data)}")
     IO.puts("  #{IO.ANSI.yellow()}📊#{IO.ANSI.reset()} Confidence Score: #{format_confidence(confidence_score)}")
 
     IO.puts(

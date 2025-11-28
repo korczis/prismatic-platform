@@ -77,7 +77,8 @@ defmodule Mix.Tasks.Quality.AsyncMigration do
   @requirements ["app.config"]
 
   # Universal async pattern transformation
-  @sed_transform ~s/s/:timer\\.sleep(\\([0-9_]*\\))/receive do\\n{:cancel_operation} -> {:error, :operation_cancelled}\\nafter\\n\\1 -> :ok\\nend/g/
+  # Note: sed transform pattern stored as string to avoid Elixir parser issues with regex-like syntax
+  @sed_transform "s/:timer\\.sleep(\\([0-9][0-9_]*\\))/receive do\\n{:cancel_operation} -> {:error, :operation_cancelled}\\nafter\\n\\1 -> :ok\\nend/g"
 
   @impl Mix.Task
   def run(args) do

@@ -293,98 +293,86 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
   defp investigate_business_monitored(report, business, _config, confidence_threshold, opts) do
     IO.puts("#{IO.ANSI.cyan()}[1/1] Investigating business: #{business}...#{IO.ANSI.reset()}")
 
-    progress_bar(0, "Accessing ARES business registry...")
-    ares_data = investigate_ares_registry(business)
-    update_investigation_progress(report.analysis_id, 15, %{ares_registry: ares_data})
-    # ARCHER SUPREME: Async delay with cancellation support
-    receive do
-      {:cancel_operation} -> {:error, :operation_cancelled}
-    after
-      400 -> :ok
-    end
+    # Core investigations (always run)
+    ares_data =
+      run_investigation_step(
+        report,
+        0,
+        15,
+        "Accessing ARES business registry...",
+        400,
+        fn ->
+          investigate_ares_registry(business)
+        end,
+        :ares_registry
+      )
 
-    progress_bar(20, "Checking commercial register...")
-    commercial_data = investigate_commercial_register(business, ares_data)
-    update_investigation_progress(report.analysis_id, 35, %{commercial_register: commercial_data})
-    # ARCHER SUPREME: Async delay with cancellation support
-    receive do
-      {:cancel_operation} -> {:error, :operation_cancelled}
-    after
-      500 -> :ok
-    end
+    commercial_data =
+      run_investigation_step(
+        report,
+        20,
+        35,
+        "Checking commercial register...",
+        500,
+        fn ->
+          investigate_commercial_register(business, ares_data)
+        end,
+        :commercial_register
+      )
 
-    if opts[:include_financials] do
-      progress_bar(40, "Analyzing financial statements...")
-      financial_data = investigate_financial_statements(business)
-      update_investigation_progress(report.analysis_id, 55, %{financial_analysis: financial_data})
-      # ARCHER SUPREME: Async delay with cancellation support
-      receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        400 -> :ok
-      end
-    end
-
-    if opts[:include_directors] do
-      progress_bar(60, "Analyzing directors and shareholders...")
-      director_data = investigate_directors_shareholders(business)
-      update_investigation_progress(report.analysis_id, 70, %{director_analysis: director_data})
-      # ARCHER SUPREME: Async delay with cancellation support
-      receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        300 -> :ok
-      end
-    end
-
-    if opts[:include_licenses] do
-      progress_bar(75, "Verifying business licenses...")
-      license_data = investigate_business_licenses(business)
-      update_investigation_progress(report.analysis_id, 85, %{license_verification: license_data})
-      # ARCHER SUPREME: Async delay with cancellation support
-      receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        300 -> :ok
-      end
-    end
-
-    if opts[:include_compliance] do
-      progress_bar(90, "Checking compliance status...")
-      compliance_data = investigate_compliance_status(business)
-
-      update_investigation_progress(report.analysis_id, 95, %{
-        compliance_assessment: compliance_data
-      })
-
-      # ARCHER SUPREME: Async delay with cancellation support
-      receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        200 -> :ok
-      end
-    end
-
-    if opts[:include_network] do
-      progress_bar(95, "Mapping business network...")
-      network_data = investigate_business_network(business)
-      update_investigation_progress(report.analysis_id, 98, %{network_mapping: network_data})
-      # ARCHER SUPREME: Async delay with cancellation support
-      receive do
-        {:cancel_operation} -> {:error, :operation_cancelled}
-      after
-        200 -> :ok
-      end
-    end
+    # Optional investigations based on opts
+    run_optional_investigations(report, business, opts)
 
     progress_bar(100, "Business investigation complete")
+    display_investigation_results(business, ares_data, commercial_data, confidence_threshold, opts)
+  end
 
+  # Helper: Run a single investigation step with progress tracking
+  defp run_investigation_step(report, progress_start, progress_end, message, delay, investigation_fn, data_key) do
+    progress_bar(progress_start, message)
+    data = investigation_fn.()
+    update_investigation_progress(report.analysis_id, progress_end, %{data_key => data})
+    async_delay(delay)
+    data
+  end
+
+  # Helper: Async delay with cancellation support
+  defp async_delay(ms) do
+    receive do
+      {:cancel_operation} -> {:error, :operation_cancelled}
+    after
+      ms -> :ok
+    end
+  end
+
+  # Helper: Run optional investigation modules
+  defp run_optional_investigations(report, business, opts) do
+    optional_steps = [
+      {:include_financials, 40, 55, "Analyzing financial statements...", 400,
+       fn -> investigate_financial_statements(business) end, :financial_analysis},
+      {:include_directors, 60, 70, "Analyzing directors and shareholders...", 300,
+       fn -> investigate_directors_shareholders(business) end, :director_analysis},
+      {:include_licenses, 75, 85, "Verifying business licenses...", 300,
+       fn -> investigate_business_licenses(business) end, :license_verification},
+      {:include_compliance, 90, 95, "Checking compliance status...", 200,
+       fn -> investigate_compliance_status(business) end, :compliance_assessment},
+      {:include_network, 95, 98, "Mapping business network...", 200, fn -> investigate_business_network(business) end,
+       :network_mapping}
+    ]
+
+    Enum.each(optional_steps, fn {opt_key, start_pct, end_pct, msg, delay, inv_fn, data_key} ->
+      if opts[opt_key] do
+        run_investigation_step(report, start_pct, end_pct, msg, delay, inv_fn, data_key)
+      end
+    end)
+  end
+
+  # Helper: Display investigation results
+  defp display_investigation_results(business, ares_data, commercial_data, confidence_threshold, opts) do
     confidence_score = calculate_confidence_score(ares_data, commercial_data, opts)
 
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{business}: Investigation complete")
-
     IO.puts("  #{IO.ANSI.blue()}🏛️#{IO.ANSI.reset()} ARES Registry: #{get_status_indicator(ares_data)}")
-
     IO.puts("  #{IO.ANSI.yellow()}📊#{IO.ANSI.reset()} Confidence Score: #{format_confidence(confidence_score)}")
 
     IO.puts(

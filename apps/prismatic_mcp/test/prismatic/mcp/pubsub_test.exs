@@ -1,6 +1,5 @@
 defmodule Prismatic.MCP.PubSubTest do
   use ExUnit.Case, async: false
-  doctest Prismatic.MCP.PubSub
   alias Prismatic.MCP.PubSub
 
   setup do
