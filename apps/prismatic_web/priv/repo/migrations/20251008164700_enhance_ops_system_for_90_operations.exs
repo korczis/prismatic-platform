@@ -1,19 +1,53 @@
 defmodule PrismaticWeb.Repo.Migrations.EnhanceOpsSystemFor90Operations do
-  @moduledoc false
+  @moduledoc """
+  Enhances ops system for 90 operations.
+
+  NOTE: This migration is designed to be idempotent and safe to run
+  against a database that may already have these tables or columns.
+  """
   use Ecto.Migration
 
   def up do
-    # Enhance existing ops_operations table with new fields
-    alter table(:ops_operations) do
-      add(:operation_type, :string)
-      add(:execution_context, :map, default: %{})
-      add(:dependency_graph, :map, default: %{})
-      add(:success_criteria, :map, default: %{})
-      add(:approval_required, :boolean, default: false)
-      add(:multi_signature_required, :boolean, default: false)
-      add(:legal_review_required, :boolean, default: false)
-      add(:oversight_board_approval, :map, default: %{})
-    end
+    # Enhance existing ops_operations table with new fields (idempotent)
+    execute(
+      "DO $$ BEGIN ALTER TABLE ops_operations ADD COLUMN IF NOT EXISTS operation_type VARCHAR(255); EXCEPTION WHEN OTHERS THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN ALTER TABLE ops_operations ADD COLUMN IF NOT EXISTS execution_context JSONB DEFAULT '{}'; EXCEPTION WHEN OTHERS THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN ALTER TABLE ops_operations ADD COLUMN IF NOT EXISTS dependency_graph JSONB DEFAULT '{}'; EXCEPTION WHEN OTHERS THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN ALTER TABLE ops_operations ADD COLUMN IF NOT EXISTS success_criteria JSONB DEFAULT '{}'; EXCEPTION WHEN OTHERS THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN ALTER TABLE ops_operations ADD COLUMN IF NOT EXISTS approval_required BOOLEAN DEFAULT false; EXCEPTION WHEN OTHERS THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN ALTER TABLE ops_operations ADD COLUMN IF NOT EXISTS multi_signature_required BOOLEAN DEFAULT false; EXCEPTION WHEN OTHERS THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN ALTER TABLE ops_operations ADD COLUMN IF NOT EXISTS legal_review_required BOOLEAN DEFAULT false; EXCEPTION WHEN OTHERS THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN ALTER TABLE ops_operations ADD COLUMN IF NOT EXISTS oversight_board_approval JSONB DEFAULT '{}'; EXCEPTION WHEN OTHERS THEN NULL; END $$;",
+      "SELECT 1"
+    )
 
     # Operations Navigation configurations
     create_if_not_exists table(:ops_navigation_configs, primary_key: false) do
@@ -110,27 +144,43 @@ defmodule PrismaticWeb.Repo.Migrations.EnhanceOpsSystemFor90Operations do
       timestamps(type: :utc_datetime_usec)
     end
 
-    # Create indexes
-    create_if_not_exists(index(:ops_operations, [:operation_type]))
-    create_if_not_exists(index(:ops_navigation_configs, [:user_id]))
-    create_if_not_exists(index(:ops_dashboard_metrics, [:dashboard_type]))
-    create_if_not_exists(index(:ops_black_ops_authorizations, [:operation_id]))
-    create_if_not_exists(index(:ops_evidence_vault, [:operation_id]))
-    create_if_not_exists(unique_index(:ops_incidents, [:incident_id]))
-    create_if_not_exists(index(:ops_oversight_decisions, [:operation_id]))
-
-    # Insert test user (Tomas Korcak) with existing table structure
-    execute("""
-    INSERT INTO users (id, email, inserted_at, updated_at)
-    VALUES (
-      gen_random_uuid(),
-      'test@example.com',
-      now(),
-      now()
+    # Create indexes (idempotent)
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS ops_operations_operation_type_index ON ops_operations (operation_type); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
     )
-    ON CONFLICT (email) DO UPDATE SET
-      updated_at = now()
-    """)
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS ops_navigation_configs_user_id_index ON ops_navigation_configs (user_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS ops_dashboard_metrics_dashboard_type_index ON ops_dashboard_metrics (dashboard_type); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS ops_black_ops_authorizations_operation_id_index ON ops_black_ops_authorizations (operation_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS ops_evidence_vault_operation_id_index ON ops_evidence_vault (operation_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE UNIQUE INDEX IF NOT EXISTS ops_incidents_incident_id_index ON ops_incidents (incident_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS ops_oversight_decisions_operation_id_index ON ops_oversight_decisions (operation_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    # NOTE: Test user insertion removed - not appropriate for production migrations
   end
 
   def down do
