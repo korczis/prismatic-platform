@@ -233,6 +233,19 @@ if is_prod do
   config :stripity_stripe,
     api_key: System.get_env("STRIPE_SECRET_KEY")
 
+  # ============================================================================
+  # PRISMATIC IR/PVM REPO CONFIGURATION
+  # ============================================================================
+  # PrismaticIrPvm shares the same database as the main repos
+  config :prismatic_ir_pvm, PrismaticIrPvm.Repo, db_config
+
+  # ============================================================================
+  # DUCKDB CONFIGURATION (PRODUCTION)
+  # ============================================================================
+  # Use in-memory database in production since knowledge base file is not deployed
+  # This allows the app to start without the .claude/prismatic-knowledge.duckdb file
+  config :prismatic_storage_duckdb, :use_memory_db, true
+
   if File.exists?(m3_config_path) do
     import_config "m3_production.exs"
   end
