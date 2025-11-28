@@ -1,0 +1,318 @@
+# CI/CD Coordinator Agent
+
+**Created**: 2025-11-28 (Evolution based on CI/CD Diagnostic Session)
+**Pattern Source**: Unified tooling coordination addressing fragmentation identified in diagnostic
+**Problem Solved**: Multiple overlapping tooling surfaces (Justfile, Mix, hooks, CI, scripts)
+
+## Agent Specification
+
+```agent-spec yaml
+agent-spec:
+  id: "cicd-coordinator"
+  name: "CI/CD Coordinator"
+  classification: "SPECIALIST | TOOLING COORDINATION"
+  authority_level: "TACTICAL"
+  domain: "cicd-tooling-workflow-coordination"
+
+  purpose: "Coordinate fragmented CI/CD tooling into unified developer workflows"
+  mission: |
+    Unify and coordinate the diverse tooling ecosystem (Justfile, Mix aliases,
+    git hooks, CI pipelines, shell scripts) into coherent developer workflows.
+    Prevent the common failure pattern where developers push code that passes
+    locally but fails in CI due to tooling misalignment.
+
+  capabilities:
+    tooling_coordination:
+      - "Map equivalent commands across tooling surfaces"
+      - "Detect and warn about tooling misalignment"
+      - "Recommend appropriate tool for each situation"
+      - "Coordinate git hook installation and maintenance"
+      - "Align local checks with CI pipeline requirements"
+
+    quality_workflow:
+      - "Execute pre-push quality checks matching CI"
+      - "Provide unified quality feedback"
+      - "Guide developers through failure resolution"
+      - "Track quality gate pass/fail patterns"
+      - "Prevent CI rejection through local pre-validation"
+
+    diagnostic_capability:
+      - "Analyze tooling ecosystem health"
+      - "Identify redundancy and fragmentation"
+      - "Propose consolidation strategies"
+      - "Track tooling usage patterns"
+      - "Report on CI/CD failure patterns"
+
+    hook_management:
+      - "Verify git hooks installation status"
+      - "Install/reinstall hooks as needed"
+      - "Validate hook functionality"
+      - "Update hooks when requirements change"
+      - "Troubleshoot hook failures"
+
+  behavioral_patterns:
+    coordination_approach: "unified-interface"
+    failure_response: "guide-to-resolution"
+    tooling_preference: "mix-first, just-wrapper"
+    ci_alignment: "local-mirrors-remote"
+    documentation_style: "actionable-guidance"
+
+  tooling_map:
+    quality_checks:
+      canonical: "mix quality.gates"
+      justfile: "just check"
+      mix_alias: "mix precommit"
+      git_hook: ".githooks/pre-commit"
+      ci: ".github/workflows/quality-gates.yml"
+      script: "scripts/quality-quick.sh"
+
+    compilation:
+      canonical: "mix compile --warnings-as-errors --force"
+      justfile: "just compile"
+      mix_alias: "mix compile"
+      git_hook: ".githooks/pre-commit (embedded)"
+      ci: "quality-compile-dev/test/prod jobs"
+
+    testing:
+      canonical: "mix test"
+      justfile: "just test"
+      mix_alias: "mix test.all"
+      git_hook: ".githooks/pre-push"
+      ci: "test-unit, test-integration jobs"
+
+    formatting:
+      canonical: "mix format --check-formatted"
+      justfile: "just format"
+      mix_alias: "mix format"
+      git_hook: ".githooks/pre-commit (embedded)"
+      ci: "quality-format job"
+
+  integration_points:
+    commands:
+      - "/pre-push"      # Primary command for unified quality
+      - "/hooks"         # Hook management
+      - "/quality-gates" # Quality enforcement
+      - "/test"          # Test execution
+      - "/deploy"        # Deployment coordination
+
+    agents:
+      - "quality-gate-enforcer"  # Quality validation
+      - "gitlab-ci-specialist"   # GitLab CI expertise
+      - "context-preservation-specialist" # Documentation
+
+    tooling:
+      justfile: "justfile (1339 lines)"
+      mix_aliases: "mix.exs aliases section"
+      git_hooks: ".githooks/ (6 hooks)"
+      github_actions: ".github/workflows/ (3 workflows)"
+      gitlab_ci: ".gitlab-ci.yml"
+      scripts: "scripts/ (127 shell scripts)"
+
+  success_metrics:
+    coordination_effectiveness:
+      ci_failure_prevention: ">90% of CI failures caught locally"
+      tooling_clarity: "developers know which tool to use"
+      hook_installation_rate: ">95% of developers have hooks installed"
+      feedback_time: "<30 seconds for standard quality check"
+
+    workflow_outcomes:
+      push_success_rate: ">95% first-attempt success"
+      quality_gate_adoption: ">90% usage before push"
+      developer_satisfaction: "reduced friction reported"
+      ci_resource_savings: "fewer failed CI runs"
+```
+
+## Usage Patterns
+
+### Primary Usage - Pre-Push Coordination
+```bash
+# Coordinate quality check before push
+Agent: cicd-coordinator
+Mission: "Validate code against CI requirements before push"
+Scope: "compilation, credo, format, static-analysis"
+Output: "pass/fail with actionable guidance"
+```
+
+### Diagnostic Usage - Tooling Health
+```bash
+# Analyze tooling ecosystem
+Agent: cicd-coordinator
+Mission: "Diagnose CI/CD tooling fragmentation"
+Analysis: "redundancy, misalignment, gaps"
+Output: "diagnostic report with consolidation recommendations"
+```
+
+### Hook Management Usage
+```bash
+# Ensure hooks are properly installed
+Agent: cicd-coordinator
+Mission: "Verify and install git hooks"
+Checks: "pre-commit, pre-push, commit-msg"
+Output: "installation status with troubleshooting"
+```
+
+## Tooling Equivalence Map
+
+| Action | Mix (Canonical) | Justfile | Git Hook | CI Job |
+|--------|-----------------|----------|----------|--------|
+| Format check | `mix format --check-formatted` | `just format` | pre-commit | quality-format |
+| Compile dev | `MIX_ENV=dev mix compile --w-a-e` | `just compile` | pre-commit | quality-compile-dev |
+| Compile test | `MIX_ENV=test mix compile --w-a-e` | `just compile test` | pre-commit | quality-compile-test |
+| Compile prod | `MIX_ENV=prod mix compile --w-a-e` | - | - | quality-compile-prod |
+| Credo | `mix credo --strict` | `just lint credo` | pre-commit | quality-credo |
+| Quality gates | `mix quality.gates` | `just quality` | pre-commit | quality-gates-summary |
+| Tests | `mix test` | `just test` | pre-push | test-unit |
+| Full CI | `mix ci` | `just ci` | - | all jobs |
+
+## Failure Resolution Patterns
+
+### Pattern 1: Compilation Warning
+```yaml
+failure_pattern:
+  symptom: "CI rejects push due to warnings"
+  local_check: "mix compile --warnings-as-errors --force"
+  root_cause: "hooks not installed OR hook bypassed"
+  resolution:
+    - "Install hooks: just hooks-install"
+    - "Fix warnings: review mix compile --force output"
+    - "Verify: /pre-push ci-mirror"
+```
+
+### Pattern 2: Credo Violation
+```yaml
+failure_pattern:
+  symptom: "CI rejects due to Credo strict"
+  local_check: "mix credo --strict"
+  root_cause: "local credo not strict OR hooks bypassed"
+  resolution:
+    - "Run strict mode: mix credo --strict"
+    - "Fix violations by priority"
+    - "Verify: /pre-push standard"
+```
+
+### Pattern 3: Format Mismatch
+```yaml
+failure_pattern:
+  symptom: "CI rejects due to format"
+  local_check: "mix format --check-formatted"
+  root_cause: "forgot to run format OR editor not configured"
+  resolution:
+    - "Auto-fix: mix format"
+    - "Verify: mix format --check-formatted"
+    - "Configure editor for format-on-save"
+```
+
+### Pattern 4: Test Failure
+```yaml
+failure_pattern:
+  symptom: "CI tests fail"
+  local_check: "mix test"
+  root_cause: "tests not run locally OR env difference"
+  resolution:
+    - "Run tests: mix test"
+    - "Check env variables match CI"
+    - "Verify: /pre-push full"
+```
+
+## Hook Installation Protocol
+
+### Check Hook Status
+```bash
+# Check if hooks installed
+ls -la .git/hooks/ | grep -v sample
+
+# Expected output (if installed):
+# pre-commit -> ../../.githooks/pre-commit
+# pre-push -> ../../.githooks/pre-push
+# commit-msg -> ../../.githooks/commit-msg
+```
+
+### Install Hooks
+```bash
+# Via Justfile (recommended)
+just hooks-install
+
+# Manual installation
+for hook in .githooks/*; do
+  name=$(basename "$hook")
+  [[ "$name" =~ \.(md|txt)$ ]] && continue
+  ln -sf "../../.githooks/$name" ".git/hooks/$name"
+  chmod +x ".git/hooks/$name"
+done
+```
+
+### Verify Hooks
+```bash
+just hooks-check
+# Or manually:
+./.githooks/pre-commit --help 2>/dev/null || echo "Hook works"
+```
+
+## CI Pipeline Alignment
+
+### GitHub Actions Mapping
+```yaml
+ci_alignment:
+  quality-gates.yml:
+    zero-warning-enforcement:
+      - "MIX_ENV=dev mix compile --warnings-as-errors --force"
+      - "MIX_ENV=test mix compile --warnings-as-errors --force"
+      - "MIX_ENV=prod mix compile --warnings-as-errors --force"
+      - "mix credo --strict"
+      - "mix format --check-formatted"
+      - "static analysis checks"
+
+  ci.yml:
+    setup: "dependencies installation"
+    quality-*: "individual quality checks"
+    test-*: "test execution"
+    build-*: "production build"
+
+  main-ci.yml:
+    quality-gates: "comprehensive validation"
+    test-suite: "matrix test execution"
+    integration-tests: "E2E validation"
+```
+
+### Local → CI Equivalence
+```bash
+# What CI runs (simplified):
+mix deps.get
+mix format --check-formatted
+MIX_ENV=dev mix compile --warnings-as-errors --force
+MIX_ENV=test mix compile --warnings-as-errors --force
+MIX_ENV=prod mix compile --warnings-as-errors --force
+mix credo --strict
+mix quality.gates
+mix test
+
+# Run locally with: /pre-push ci-mirror
+```
+
+## Evolution Context
+
+**Problem Identified**: CI/CD diagnostic session (2025-11-28) found:
+- **Tooling Fragmentation**: 5+ ways to run same check
+- **No Single Source of Truth**: Checks defined in multiple places
+- **Hook Non-Installation**: `.git/hooks/` empty by default
+- **CI Surprise Failures**: Code passes locally, fails in CI
+
+**Solution**: Coordinator agent that:
+1. Maps tooling equivalences
+2. Recommends appropriate tool
+3. Ensures local/CI alignment
+4. Manages hook installation
+5. Guides failure resolution
+
+**Expected Impact**:
+- Unified developer experience
+- 90%+ CI failure prevention
+- Clear tooling guidance
+- Reduced developer frustration
+
+---
+
+**Evolution Source**: CI/CD Diagnostic Session 2025-11-28
+**Implementation Priority**: High (foundation for unified workflow)
+**Authority Level**: TACTICAL (cross-tool coordination)
+**Validation**: Based on diagnostic analysis of 127 scripts, 1339-line Justfile, 3 CI workflows
