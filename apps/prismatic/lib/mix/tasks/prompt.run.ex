@@ -80,10 +80,10 @@ defmodule Mix.Tasks.Prompt.Run do
     {opts, args, _invalid} = OptionParser.parse(args, switches: @switches)
 
     cond do
-      opts[:list] ->
+      Map.get(opts, :list) ->
         list_prompts()
 
-      opts[:info] && length(args) > 0 ->
+      Map.get(opts, :info) && length(args) > 0 ->
         show_info(hd(args))
 
       length(args) > 0 ->
@@ -185,17 +185,17 @@ defmodule Mix.Tasks.Prompt.Run do
     Mix.shell().info("\n🚀 Executing prompt: #{prompt_name}\n")
 
     # Parse parameters
-    params = parse_params(opts[:param] || [])
+    params = parse_params(Map.get(opts, :param, []))
 
     # Build execution options
     exec_opts =
       []
-      |> maybe_add_opt(:provider, opts[:provider])
-      |> maybe_add_opt(:model, opts[:model])
-      |> maybe_add_opt(:temperature, opts[:temperature])
-      |> maybe_add_opt(:max_tokens, opts[:max_tokens])
-      |> maybe_add_opt(:timeout, opts[:timeout])
-      |> maybe_add_opt(:cache, opts[:cache])
+      |> maybe_add_opt(:provider, Map.get(opts, :provider))
+      |> maybe_add_opt(:model, Map.get(opts, :model))
+      |> maybe_add_opt(:temperature, Map.get(opts, :temperature))
+      |> maybe_add_opt(:max_tokens, Map.get(opts, :max_tokens))
+      |> maybe_add_opt(:timeout, Map.get(opts, :timeout))
+      |> maybe_add_opt(:cache, Map.get(opts, :cache))
 
     # Execute prompt
     start_time = System.monotonic_time(:millisecond)

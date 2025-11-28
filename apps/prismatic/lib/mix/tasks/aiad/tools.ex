@@ -42,8 +42,8 @@ defmodule Mix.Tasks.Aiad.Tools do
 
     cond do
       opts[:list] || Enum.empty?(opts) -> list_tools(opts)
-      opts[:configure] -> configure_tool(opts[:configure], opts)
-      opts[:health] -> health_check(opts)
+      Map.get(opts, :configure) -> configure_tool(Map.get(opts, :configure), opts)
+      Map.get(opts, :health) -> health_check(opts)
       true -> list_tools(opts)
     end
   rescue

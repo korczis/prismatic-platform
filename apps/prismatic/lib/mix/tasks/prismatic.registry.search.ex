@@ -72,7 +72,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     # Validate options
     options = validate_and_normalize_options(options)
 
-    if options[:verbose] do
+    if Map.get(options, :verbose) do
       Mix.shell().info("Starting Czech registry search...")
       Mix.shell().info("Query: #{query}")
       Mix.shell().info("Options: #{inspect(options)}")
@@ -154,7 +154,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   end
 
   defp normalize_registries(options) do
-    case options[:registries] do
+    case Map.get(options, :registries) do
       nil ->
         Keyword.put(options, :registries, [:ares, :justice, :isir, :cuzk])
 
@@ -179,7 +179,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   end
 
   defp normalize_timeout(options) do
-    timeout = options[:timeout] || 60
+    timeout = Map.get(options, :timeout, 60)
 
     if timeout > 0 and timeout <= 300 do
       Keyword.put(options, :timeout, timeout * 1000)
@@ -190,18 +190,18 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   end
 
   defp normalize_parallel(options) do
-    Keyword.put(options, :parallel, options[:parallel] != false)
+    Keyword.put(options, :parallel, Map.get(options, :parallel) != false)
   end
 
   defp perform_search(query, options) do
     start_time = System.monotonic_time(:millisecond)
 
-    if options[:verbose] do
+    if Map.get(options, :verbose) do
       Mix.shell().info("Performing #{options[:type]} search for: #{query}")
     end
 
     result =
-      case options[:type] do
+      case Map.get(options, :type) do
         :auto ->
           CzechRegistryClient.comprehensive_search(query)
 
@@ -209,7 +209,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
           CzechRegistryClient.search_person(query)
 
         :business ->
-          if options[:ico] do
+          if Map.get(options, :ico) do
             search_business_by_ico(query)
           else
             CzechRegistryClient.search_business(query)
@@ -222,7 +222,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     end_time = System.monotonic_time(:millisecond)
     duration = end_time - start_time
 
-    if options[:verbose] do
+    if Map.get(options, :verbose) do
       Mix.shell().info("Search completed in #{duration}ms")
     end
 
@@ -230,7 +230,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       {:ok, data} ->
         Map.put(data, :search_metadata, %{
           query: query,
-          type: options[:type],
+          type: Map.get(options, :type),
           duration_ms: duration,
           timestamp: DateTime.utc_now()
         })
@@ -269,14 +269,14 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   end
 
   defp output_results(results, options) do
-    case options[:format] do
+    case Map.get(options, :format) do
       :summary -> output_summary(results, options)
       :detailed -> output_detailed(results, options)
       :json -> output_json(results, options)
     end
 
     # Save to file if requested
-    if output_file = options[:output] do
+    if output_file = Map.get(options, :output) do
       save_to_file(results, output_file, options)
     end
   end
@@ -285,7 +285,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     Mix.shell().info("=== CZECH REGISTRY SEARCH SUMMARY ===")
     Mix.shell().info("")
 
-    if metadata = results[:search_metadata] do
+    if metadata = Map.get(results, :search_metadata) do
       Mix.shell().info("Query: #{metadata.query}")
       Mix.shell().info("Type: #{metadata.type}")
       Mix.shell().info("Duration: #{metadata.duration_ms}ms")
@@ -363,7 +363,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   defp output_business_summary(results, _options) do
     Mix.shell().info("🏢 BUSINESS SEARCH RESULTS")
 
-    if ares_data = results[:ares] do
+    if ares_data = Map.get(results, :ares) do
       Mix.shell().info("Company: #{ares_data.name}")
       Mix.shell().info("IČO: #{ares_data.ico}")
       Mix.shell().info("Legal form: #{format_legal_form(ares_data.legal_form)}")
@@ -376,7 +376,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       Mix.shell().info("Registration date: #{ares_data.registration_date}")
     end
 
-    if justice_data = results[:justice] do
+    if justice_data = Map.get(results, :justice) do
       Mix.shell().info("")
       Mix.shell().info("📋 Court Registration:")
 
@@ -538,7 +538,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
   defp save_to_file(results, filename, options) do
     content =
-      case options[:format] do
+      case Map.get(options, :format) do
         :json ->
           Jason.encode!(results, pretty: true)
 
@@ -549,7 +549,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
     case File.write(filename, content) do
       :ok ->
-        if options[:verbose] do
+        if Map.get(options, :verbose) do
           Mix.shell().info("Results saved to: #{filename}")
         end
 
@@ -563,7 +563,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     header = ["=== CZECH REGISTRY SEARCH REPORT ===", ""]
 
     metadata_lines =
-      case results[:search_metadata] do
+      case Map.get(results, :search_metadata) do
         nil ->
           []
 
@@ -578,7 +578,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
       end
 
     summary_lines =
-      case results[:summary] do
+      case Map.get(results, :summary) do
         nil ->
           []
 

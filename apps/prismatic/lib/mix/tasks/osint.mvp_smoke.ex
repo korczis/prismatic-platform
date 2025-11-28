@@ -141,8 +141,8 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
     # Run complete E2E investigation via OSINT.Core
     result =
       Prismatic.OSINT.Core.run_investigation(
-        opts[:investigation_type],
-        opts[:identifier],
+        Map.get(opts, :investigation_type),
+        Map.get(opts, :identifier),
         tags: ["smoke_test", "mvp_validation", "m4_integration"],
         enable_detection: true,
         enable_ir_reasoning: false,

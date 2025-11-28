@@ -81,10 +81,10 @@ defmodule Mix.Tasks.Mcp.Vector.Vacuum do
       )
 
     # Parse options
-    operations = parse_operations(opts[:operations])
-    indexes = parse_indexes(opts[:indexes])
-    older_than_days = opts[:older_than]
-    dry_run = opts[:dry_run] || false
+    operations = parse_operations(Map.get(opts, :operations))
+    indexes = parse_indexes(Map.get(opts, :indexes))
+    older_than_days = Map.get(opts, :older_than)
+    dry_run = Map.get(opts, :dry_run, false)
 
     Mix.shell().info("🧹 Meilisearch Vector Memory Vacuum")
     Mix.shell().info("=" |> String.duplicate(60))

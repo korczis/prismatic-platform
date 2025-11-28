@@ -48,7 +48,14 @@ defmodule Credo.Check.Regression.EnumUnusedReturn do
   defp traverse({{:., meta, [{:__aliases__, _, [:Enum]}, fun]}, _, _} = ast, issues, issue_meta)
        when fun in @transforming_functions do
     # Simplified check - would need context analysis to verify if result is truly unused
-    {ast, [issue_for(issue_meta, meta[:line], fun) | issues]}
+    line_no =
+      case meta do
+        %{line: line} -> line
+        meta when is_list(meta) -> Keyword.get(meta, :line)
+        _ -> nil
+      end
+
+    {ast, [issue_for(issue_meta, line_no, fun) | issues]}
   end
 
   defp traverse(ast, issues, _issue_meta) do

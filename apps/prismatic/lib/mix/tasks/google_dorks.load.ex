@@ -80,14 +80,14 @@ defmodule Mix.Tasks.GoogleDorks.Load do
   def run(args) do
     {opts, _args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
     else
       # Start the repository
       Mix.Task.run("app.start")
 
       cond do
-        opts[:stats] ->
+        Map.get(opts, :stats) ->
           show_directory_stats()
 
         true ->
@@ -98,12 +98,12 @@ defmodule Mix.Tasks.GoogleDorks.Load do
 
   defp load_dorks(opts) do
     # Parse options
-    force_reload = opts[:force] || false
-    categories = parse_categories(opts[:categories])
-    batch_size = opts[:batch_size] || 100
-    dry_run = opts[:dry_run] || false
-    validate = not (opts[:no_validate] || false)
-    verbose = opts[:verbose] || false
+    force_reload = Map.get(opts, :force, false)
+    categories = parse_categories(Map.get(opts, :categories))
+    batch_size = Map.get(opts, :batch_size, 100)
+    dry_run = Map.get(opts, :dry_run, false)
+    validate = not Map.get(opts, :no_validate, false)
+    verbose = Map.get(opts, :verbose, false)
 
     # Show configuration
     show_configuration(force_reload, categories, batch_size, dry_run, validate, verbose)

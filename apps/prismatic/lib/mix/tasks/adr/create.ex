@@ -65,7 +65,7 @@ defmodule Mix.Tasks.Adr.Create do
         ]
       )
 
-    if opts[:non_interactive] do
+    if Map.get(opts, :non_interactive) do
       create_non_interactive(opts)
     else
       create_interactive(opts)
@@ -106,19 +106,19 @@ defmodule Mix.Tasks.Adr.Create do
 
   @spec create_non_interactive(keyword()) :: :ok | no_return()
   defp create_non_interactive(opts) do
-    unless opts[:title] && opts[:category] && opts[:impact] do
+    unless Map.get(opts, :title) && Map.get(opts, :category) && Map.get(opts, :impact) do
       Mix.raise("Non-interactive mode requires --title, --category, and --impact")
     end
 
     attrs = %{
       number: ADR.next_adr_number(),
-      title: opts[:title],
-      category: parse_category(opts[:category]),
-      impact: parse_impact(opts[:impact]),
-      summary: opts[:summary],
-      authors: parse_list(opts[:authors]),
-      reviewers: parse_list(opts[:reviewers]),
-      tags: parse_list(opts[:tags]),
+      title: Map.get(opts, :title),
+      category: parse_category(Map.get(opts, :category)),
+      impact: parse_impact(Map.get(opts, :impact)),
+      summary: Map.get(opts, :summary),
+      authors: parse_list(Map.get(opts, :authors)),
+      reviewers: parse_list(Map.get(opts, :reviewers)),
+      tags: parse_list(Map.get(opts, :tags)),
       status: :draft
     }
 
@@ -135,8 +135,8 @@ defmodule Mix.Tasks.Adr.Create do
 
   @spec get_category(keyword()) :: atom()
   defp get_category(opts) do
-    if opts[:category] do
-      parse_category(opts[:category])
+    if Map.get(opts, :category) do
+      parse_category(Map.get(opts, :category))
     else
       Mix.shell().info("\nCategories:")
 
@@ -156,8 +156,8 @@ defmodule Mix.Tasks.Adr.Create do
 
   @spec get_impact(keyword()) :: atom()
   defp get_impact(opts) do
-    if opts[:impact] do
-      parse_impact(opts[:impact])
+    if Map.get(opts, :impact) do
+      parse_impact(Map.get(opts, :impact))
     else
       Mix.shell().info("\nImpact levels:")
 
@@ -190,8 +190,8 @@ defmodule Mix.Tasks.Adr.Create do
 
   @spec get_authors(keyword()) :: [String.t()]
   defp get_authors(opts) do
-    if opts[:authors] do
-      parse_list(opts[:authors])
+    if Map.get(opts, :authors) do
+      parse_list(Map.get(opts, :authors))
     else
       input = Mix.shell().prompt("Authors (comma-separated, optional): ") |> String.trim()
       if input == "", do: [], else: String.split(input, ",") |> Enum.map(&String.trim/1)
@@ -200,8 +200,8 @@ defmodule Mix.Tasks.Adr.Create do
 
   @spec get_reviewers(keyword()) :: [String.t()]
   defp get_reviewers(opts) do
-    if opts[:reviewers] do
-      parse_list(opts[:reviewers])
+    if Map.get(opts, :reviewers) do
+      parse_list(Map.get(opts, :reviewers))
     else
       input = Mix.shell().prompt("Reviewers (comma-separated, optional): ") |> String.trim()
       if input == "", do: [], else: String.split(input, ",") |> Enum.map(&String.trim/1)
@@ -210,8 +210,8 @@ defmodule Mix.Tasks.Adr.Create do
 
   @spec get_tags(keyword()) :: [String.t()]
   defp get_tags(opts) do
-    if opts[:tags] do
-      parse_list(opts[:tags])
+    if Map.get(opts, :tags) do
+      parse_list(Map.get(opts, :tags))
     else
       input = Mix.shell().prompt("Tags (comma-separated, optional): ") |> String.trim()
       if input == "", do: [], else: String.split(input, ",") |> Enum.map(&String.trim/1)

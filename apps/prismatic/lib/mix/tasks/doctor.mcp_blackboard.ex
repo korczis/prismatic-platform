@@ -88,7 +88,7 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
 
     print_summary(results)
 
-    if opts[:fix] do
+    if Map.get(opts, :fix) do
       IO.puts("\n" <> IO.ANSI.yellow() <> "🔧 Auto-Fix Mode Enabled" <> IO.ANSI.reset())
       apply_fixes(results, opts)
     end
@@ -127,7 +127,7 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
         if Enum.empty?(mcp_routes) do
           {:error, "No /mcp routes found"}
         else
-          if opts[:verbose] do
+          if Map.get(opts, :verbose) do
             IO.puts("  Found #{length(mcp_routes)} MCP routes:")
             Enum.each(mcp_routes, &IO.puts("    #{&1}"))
           end
@@ -253,7 +253,7 @@ defmodule Mix.Tasks.Doctor.McpBlackboard do
         running_nodes = :mnesia.system_info(:running_db_nodes)
         tables = :mnesia.system_info(:tables)
 
-        if opts[:verbose] do
+        if Map.get(opts, :verbose) do
           IO.puts("  Directory: #{directory}")
           IO.puts("  Node: #{Node.self()}")
           IO.puts("  Running nodes: #{inspect(running_nodes)}")

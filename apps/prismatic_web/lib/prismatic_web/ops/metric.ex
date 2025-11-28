@@ -251,8 +251,8 @@ defmodule PrismaticWeb.Ops.Metric do
       value: duration_ms,
       unit: "ms",
       execution_id: execution_id,
-      taxonomy: opts[:taxonomy] || :tactical,
-      classification_level: opts[:classification_level] || :internal,
+      taxonomy: Map.get(opts, :taxonomy, :tactical),
+      classification_level: Map.get(opts, :classification_level, :internal),
       recorded_at: DateTime.utc_now(),
       metadata: Map.get(opts, :metadata, %{})
     }
@@ -269,8 +269,8 @@ defmodule PrismaticWeb.Ops.Metric do
       value: success_rate,
       unit: "percent",
       playbook_id: playbook_id,
-      taxonomy: opts[:taxonomy] || :tactical,
-      classification_level: opts[:classification_level] || :internal,
+      taxonomy: Map.get(opts, :taxonomy, :tactical),
+      classification_level: Map.get(opts, :classification_level, :internal),
       recorded_at: DateTime.utc_now(),
       metadata: Map.get(opts, :metadata, %{})
     }
@@ -286,8 +286,8 @@ defmodule PrismaticWeb.Ops.Metric do
       metric_type: :counter,
       value: 1,
       operation_id: operation_id,
-      taxonomy: opts[:taxonomy] || :tactical,
-      classification_level: opts[:classification_level] || :internal,
+      taxonomy: Map.get(opts, :taxonomy, :tactical),
+      classification_level: Map.get(opts, :classification_level, :internal),
       recorded_at: DateTime.utc_now(),
       metadata: Map.get(opts, :metadata, %{})
     }

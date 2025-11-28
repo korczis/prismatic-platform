@@ -708,7 +708,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
       final_memory = :erlang.memory()
 
       # Calculate memory reclaimed
-      memory_reclaimed_bytes = max(0, initial_memory[:total] - final_memory[:total])
+      memory_reclaimed_bytes = max(0, Map.get(initial_memory, :total) - Map.get(final_memory, :total))
       memory_reclaimed_mb = memory_reclaimed_bytes / (1024 * 1024)
 
       duration_ms = System.monotonic_time(:millisecond) - started_at
@@ -722,8 +722,8 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
         memory_reclaimed_bytes: memory_reclaimed_bytes,
         gc_reclaimed_bytes: gc_reclaimed_bytes,
         binary_reclaimed_bytes: binary_reclaimed_bytes,
-        initial_memory_mb: Float.round(initial_memory[:total] / (1024 * 1024), 2),
-        final_memory_mb: Float.round(final_memory[:total] / (1024 * 1024), 2),
+        initial_memory_mb: Float.round(Map.get(initial_memory, :total) / (1024 * 1024), 2),
+        final_memory_mb: Float.round(Map.get(final_memory, :total) / (1024 * 1024), 2),
         duration_ms: duration_ms
       }
 

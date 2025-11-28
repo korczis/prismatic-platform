@@ -124,8 +124,8 @@ defmodule PrismaticWeb.Ops.AuditStore do
     |> :ets.tab2list()
     |> Enum.map(fn {_id, record} -> record end)
     |> Enum.filter(fn record ->
-      event = record[:event] || %{}
-      event[:command_id] == command_id
+      event = Map.get(record, :event, %{})
+      Map.get(event, :command_id) == command_id
     end)
     |> Enum.sort_by(& &1[:timestamp], {:desc, DateTime})
   rescue
@@ -152,7 +152,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
         |> :ets.tab2list()
         |> Enum.map(fn {_id, record} -> record end)
         |> Enum.filter(fn record ->
-          DateTime.compare(record[:timestamp], cutoff_time) != :lt
+          DateTime.compare(Map.get(record, :timestamp), cutoff_time) != :lt
         end)
       rescue
         ArgumentError ->
@@ -252,10 +252,10 @@ defmodule PrismaticWeb.Ops.AuditStore do
         serializable_events =
           Enum.map(events, fn record ->
             %{
-              id: elem(record[:id], 1),
-              timestamp: DateTime.to_iso8601(record[:timestamp]),
-              event: record[:event],
-              severity: record[:severity]
+              id: elem(Map.get(record, :id), 1),
+              timestamp: DateTime.to_iso8601(Map.get(record, :timestamp)),
+              event: Map.get(record, :event),
+              severity: Map.get(record, :severity)
             }
           end)
 
@@ -311,16 +311,16 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
   defp apply_filters(events, filters) do
     events
-    |> maybe_filter_by_time(filters[:from], filters[:to])
-    |> maybe_filter_by_event_type(filters[:event_type])
-    |> maybe_filter_by_severity(filters[:severity])
+    |> maybe_filter_by_time(Map.get(filters, :from), Map.get(filters, :to))
+    |> maybe_filter_by_event_type(Map.get(filters, :event_type))
+    |> maybe_filter_by_severity(Map.get(filters, :severity))
   end
 
   defp maybe_filter_by_time(events, nil, nil), do: events
 
   defp maybe_filter_by_time(events, from, to) do
     Enum.filter(events, fn record ->
-      timestamp = record[:timestamp]
+      timestamp = Map.get(record, :timestamp)
 
       from_ok = is_nil(from) or DateTime.compare(timestamp, from) != :lt
       to_ok = is_nil(to) or DateTime.compare(timestamp, to) != :gt
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
   defp maybe_filter_by_severity(events, severity) do
     Enum.filter(events, fn record ->
-      record[:severity] == severity
+      Map.get(record, :severity) == severity
     end)
   end
 
@@ -350,12 +350,12 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
     rows =
       Enum.map_join(events, "\n", fn record ->
-        event = record[:event] || %{}
+        event = Map.get(record, :event, %{})
 
         Enum.join(
           [
-            elem(record[:id], 1),
-            DateTime.to_iso8601(record[:timestamp]),
+            elem(Map.get(record, :id), 1),
+            DateTime.to_iso8601(Map.get(record, :timestamp)),
             event[:event_type] || "",
             record[:severity] || "",
             event |> Jason.encode!() |> String.replace("\"", "\"\"")
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
   defp format_as_xml(events) do
     xml_events =
       Enum.map_join(events, fn record ->
-        event = record[:event] || %{}
+        event = Map.get(record, :event, %{})
 
         """
           <event>
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
       @ets_table
       |> :ets.tab2list()
       |> Enum.filter(fn {_id, record} ->
-        DateTime.before?(record[:timestamp], cutoff)
+        DateTime.before?(Map.get(record, :timestamp), cutoff)
       end)
       |> Enum.each(fn {id, _record} -> :ets.delete(@ets_table, id) end)
     rescue

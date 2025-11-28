@@ -39,8 +39,8 @@ defmodule Mix.Tasks.Ratchet.Check do
       )
 
     baseline_path = opts[:baseline] || "ratchet/baseline.json"
-    verbose = opts[:verbose] || false
-    update_baseline = opts[:update] || false
+    verbose = Map.get(opts, :verbose, false)
+    update_baseline = Map.get(opts, :update, false)
 
     if verbose do
       Mix.shell().info("Ratchet check starting...")

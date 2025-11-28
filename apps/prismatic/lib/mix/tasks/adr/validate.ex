@@ -47,8 +47,8 @@ defmodule Mix.Tasks.Adr.Validate do
           end
       end
 
-    strict = opts[:strict] || false
-    fix_mode = opts[:fix] || false
+    strict = Map.get(opts, :strict, false)
+    fix_mode = Map.get(opts, :fix, false)
 
     Mix.shell().info("\n" <> IO.ANSI.cyan() <> "🔍 ADR Validation" <> IO.ANSI.reset() <> "\n")
 

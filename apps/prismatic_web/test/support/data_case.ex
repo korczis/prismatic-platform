@@ -28,7 +28,7 @@ defmodule PrismaticWeb.DataCase do
   end
 
   setup tags do
-    pid = Sandbox.start_owner!(PrismaticWeb.Repo, shared: not tags[:async])
+    pid = Sandbox.start_owner!(PrismaticWeb.Repo, shared: not Map.get(tags, :async))
     on_exit(fn -> Sandbox.stop_owner(pid) end)
     :ok
   end

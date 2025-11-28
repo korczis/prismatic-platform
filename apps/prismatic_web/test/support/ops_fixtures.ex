@@ -68,7 +68,7 @@ defmodule PrismaticWeb.OpsFixtures do
         value: 42.0,
         taxonomy: :tactical,
         classification_level: :internal,
-        operation_id: attrs[:operation_id],
+        operation_id: Map.get(attrs, :operation_id),
         metadata: %{},
         recorded_by: attrs[:recorded_by] || Ecto.UUID.generate(),
         recorded_at: DateTime.truncate(DateTime.utc_now(), :second)

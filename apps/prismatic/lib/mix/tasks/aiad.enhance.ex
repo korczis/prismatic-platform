@@ -111,14 +111,14 @@ defmodule Mix.Tasks.Aiad.Enhance do
     agents_dir = Path.join(File.cwd!(), @agents_dir)
 
     cond do
-      opts[:files] ->
+      Map.get(opts, :files) ->
         # Specific files provided
-        files = String.split(opts[:files], ",")
+        files = String.split(Map.get(opts, :files), ",")
         {:ok, Enum.map(files, &Path.join(agents_dir, String.trim(&1)))}
 
-      opts[:priority] ->
+      Map.get(opts, :priority) ->
         # Filter by priority level
-        collect_by_priority(agents_dir, opts[:priority])
+        collect_by_priority(agents_dir, Map.get(opts, :priority))
 
       true ->
         # All agent files
@@ -160,7 +160,7 @@ defmodule Mix.Tasks.Aiad.Enhance do
       Enum.empty?(agent_files) ->
         {:error, "No agent files found to enhance"}
 
-      opts[:dry_run] ->
+      Map.get(opts, :dry_run) ->
         Mix.shell().info("\n🔍 DRY RUN MODE - No files will be modified")
         :ok
 
@@ -172,9 +172,9 @@ defmodule Mix.Tasks.Aiad.Enhance do
   # Main enhancement execution
   defp execute_enhancement(agent_files, template, opts) do
     parallel_workers = opts[:parallel] || @default_parallel
-    dry_run = opts[:dry_run] || false
-    skip_validation = opts[:skip_validation] || false
-    verbose = opts[:verbose] || false
+    dry_run = Map.get(opts, :dry_run, false)
+    skip_validation = Map.get(opts, :skip_validation, false)
+    verbose = Map.get(opts, :verbose, false)
 
     Mix.shell().info("\n⚙️  Enhancement Configuration:")
     Mix.shell().info("   - Parallel workers: #{parallel_workers}")
@@ -213,7 +213,7 @@ defmodule Mix.Tasks.Aiad.Enhance do
   defp process_agent_file(file_path, template, opts) do
     file_name = Path.basename(file_path)
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Mix.shell().info("   Processing: #{file_name}")
     end
 
@@ -233,7 +233,7 @@ defmodule Mix.Tasks.Aiad.Enhance do
        }}
     else
       {:error, reason} ->
-        if opts[:verbose] do
+        if Map.get(opts, :verbose) do
           Mix.shell().error("   Failed #{file_name}: #{inspect(reason)}")
         end
 
@@ -344,7 +344,7 @@ defmodule Mix.Tasks.Aiad.Enhance do
     Mix.shell().info("   - Efficiency gain: #{efficiency_gain}%")
 
     # Generate detailed report file
-    unless opts[:dry_run] do
+    unless Map.get(opts, :dry_run) do
       report_content =
         Reporter.generate_report(results, %{
           duration_ms: duration_ms,

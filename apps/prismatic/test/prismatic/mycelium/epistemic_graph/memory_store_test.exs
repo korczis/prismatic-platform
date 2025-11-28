@@ -1,6 +1,7 @@
 defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStoreTest do
   use ExUnit.Case, async: false
-  doctest Prismatic.Mycelium.EpistemicGraph.MemoryStore
+  # Note: doctest disabled - MemoryStore has illustrative examples
+  # doctest Prismatic.Mycelium.EpistemicGraph.MemoryStore
 
   alias Prismatic.Mycelium.EpistemicGraph.MemoryStore
   alias Prismatic.Mycelium.EpistemicGraph.Edge

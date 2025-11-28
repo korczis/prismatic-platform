@@ -60,7 +60,7 @@ defmodule Mix.Tasks.Blackboard.Debug do
         aliases: [h: :help, e: :export]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
@@ -68,8 +68,8 @@ defmodule Mix.Tasks.Blackboard.Debug do
     debug_sections = determine_debug_sections(opts)
     debug_results = perform_debug_analysis(debug_sections)
 
-    if opts[:export] do
-      export_debug_report(debug_results, opts[:export])
+    if Map.get(opts, :export) do
+      export_debug_report(debug_results, Map.get(opts, :export))
     else
       display_debug_results(debug_results)
     end
@@ -502,8 +502,8 @@ defmodule Mix.Tasks.Blackboard.Debug do
 
       %{
         table: table,
-        memory_words: info[:memory] || 0,
-        size: info[:size] || 0
+        memory_words: Map.get(info, :memory, 0),
+        size: Map.get(info, :size, 0)
       }
     end)
     |> Enum.sort_by(& &1.memory_words, :desc)
@@ -715,7 +715,7 @@ defmodule Mix.Tasks.Blackboard.Validate do
         aliases: [d: :deep, f: :fix_issues, e: :export, s: :sections, h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
@@ -725,8 +725,8 @@ defmodule Mix.Tasks.Blackboard.Validate do
 
     display_validation_results(validation_results)
 
-    if opts[:export] do
-      export_validation_report(validation_results, opts[:export])
+    if Map.get(opts, :export) do
+      export_validation_report(validation_results, Map.get(opts, :export))
     end
 
     # Exit with error code if critical issues found
@@ -741,8 +741,8 @@ defmodule Mix.Tasks.Blackboard.Validate do
 
   defp build_validation_config(opts) do
     sections =
-      if opts[:sections] do
-        opts[:sections]
+      if Map.get(opts, :sections) do
+        Map.get(opts, :sections)
         |> String.split(",")
         |> Enum.map(&String.trim/1)
         |> Enum.map(&safe_section_atom/1)
@@ -753,8 +753,8 @@ defmodule Mix.Tasks.Blackboard.Validate do
 
     %{
       sections: sections,
-      deep: opts[:deep] || false,
-      fix_issues: opts[:fix_issues] || false,
+      deep: Map.get(opts, :deep, false),
+      fix_issues: Map.get(opts, :fix_issues, false),
       started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
@@ -1354,7 +1354,7 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
         aliases: [s: :suite, i: :iterations, e: :export, c: :compare, b: :baseline, h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
@@ -1362,17 +1362,17 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
     benchmark_config = build_benchmark_config(opts)
     benchmark_results = run_benchmarks(benchmark_config)
 
-    if opts[:compare] do
-      compare_with_baseline(benchmark_results, opts[:compare])
+    if Map.get(opts, :compare) do
+      compare_with_baseline(benchmark_results, Map.get(opts, :compare))
     else
       display_benchmark_results(benchmark_results)
     end
 
-    if opts[:export] do
-      export_benchmark_results(benchmark_results, opts[:export])
+    if Map.get(opts, :export) do
+      export_benchmark_results(benchmark_results, Map.get(opts, :export))
     end
 
-    if opts[:baseline] do
+    if Map.get(opts, :baseline) do
       save_as_baseline(benchmark_results)
     end
   end
@@ -1383,7 +1383,7 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
 
   defp build_benchmark_config(opts) do
     suite =
-      case opts[:suite] do
+      case Map.get(opts, :suite) do
         "storage" -> [:storage]
         "ks" -> [:knowledge_sources]
         "agenda" -> [:agenda]
@@ -1394,7 +1394,7 @@ defmodule Mix.Tasks.Blackboard.Benchmark do
 
     %{
       suites: suite,
-      iterations: opts[:iterations] || 100,
+      iterations: Map.get(opts, :iterations, 100),
       started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end

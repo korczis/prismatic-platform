@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Session.RedisStore do
   @spec get(term(), term(), term()) :: term()
   def get(_conn, sid, opts) when is_binary(sid) do
     telemetry_start = System.monotonic_time()
-    namespace = opts[:namespace]
+    namespace = Map.get(opts, :namespace)
     key = session_key(namespace, sid)
 
     result =
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Session.RedisStore do
   @spec delete(term(), term(), term()) :: term()
   def delete(_conn, sid, opts) when is_binary(sid) do
     telemetry_start = System.monotonic_time()
-    namespace = opts[:namespace]
+    namespace = Map.get(opts, :namespace)
     key = session_key(namespace, sid)
 
     result =
@@ -203,8 +203,8 @@ defmodule PrismaticWeb.Session.RedisStore do
 
   defp put_session(sid, data, opts) do
     telemetry_start = System.monotonic_time()
-    namespace = opts[:namespace]
-    ttl = opts[:ttl]
+    namespace = Map.get(opts, :namespace)
+    ttl = Map.get(opts, :ttl)
     key = session_key(namespace, sid)
 
     # Serialize session data

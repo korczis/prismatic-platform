@@ -23,7 +23,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
 
     %{
       analysis_type: :nudge_architecture,
-      target_domain: params[:target_domain],
+      target_domain: Map.get(params, :target_domain),
       manipulation_score: 0.72,
       detected_nudges: [
         %{type: :default_bias, severity: :high, description: "Pre-selected defaults favor provider"},
@@ -51,7 +51,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
 
     %{
       analysis_type: :choice_architecture,
-      system_interface: params[:system_interface],
+      system_interface: Map.get(params, :system_interface),
       architecture_map: %{
         decision_points: 15,
         influence_vectors: 8,
@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
 
     %{
       analysis_type: :behavioral_economics,
-      context: params[:economic_context],
+      context: Map.get(params, :economic_context),
       exploited_principles: [
         %{principle: :loss_aversion, exploitation_level: 0.85, evidence: "Emphasized potential losses"},
         %{principle: :mental_accounting, exploitation_level: 0.64, evidence: "Partitioned costs"},
@@ -105,7 +105,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
 
     %{
       analysis_type: :habit_formation,
-      product_system: params[:product_system],
+      product_system: Map.get(params, :product_system),
       habit_loop_score: 0.89,
       identified_loops: [
         %{
@@ -141,7 +141,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
       analysis_type: :decision_fatigue,
       fatigue_exploitation_score: 0.76,
       sequence_analysis: %{
-        total_decisions: length(params[:interaction_sequence]),
+        total_decisions: length(Map.get(params, :interaction_sequence)),
         critical_decision_placement: :late_sequence,
         recovery_periods_provided: false
       },
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
     %{
       analysis_type: :behavioral_momentum,
       momentum_score: 0.68,
-      commitment_stages: length(params[:commitment_stages]),
+      commitment_stages: length(Map.get(params, :commitment_stages)),
       escalation_detected: true,
       momentum_metrics: %{
         velocity: 0.72,
@@ -187,7 +187,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
     %{
       analysis_type: :commitment_escalation,
       escalation_score: 0.83,
-      stages_identified: length(params[:commitment_levels]),
+      stages_identified: length(Map.get(params, :commitment_levels)),
       sunk_cost_exploitation: :confirmed,
       escalation_pattern: %{
         initial_commitment: :minimal,

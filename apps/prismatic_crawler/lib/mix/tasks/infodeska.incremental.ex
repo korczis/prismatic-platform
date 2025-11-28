@@ -70,20 +70,20 @@ defmodule Mix.Tasks.Infodeska.Incremental do
       ]
     )
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Logger.configure(level: :debug)
     end
 
     # Configuration
     config = %{
-      since_date: parse_since_date(opts[:since]),
-      court_filter: parse_courts(opts[:courts]),
+      since_date: parse_since_date(Map.get(opts, :since)),
+      court_filter: parse_courts(Map.get(opts, :courts)),
       storage_path: opts[:storage] || "./tmp/infodeska_justice_cz",
       meilisearch_url: opts[:meilisearch] || "http://localhost:7700",
-      use_broadway: opts[:broadway] || false,
-      dry_run: opts[:dry_run] || false,
-      force_check: opts[:force_check] || false,
-      batch_size: opts[:batch_size] || 50
+      use_broadway: Map.get(opts, :broadway, false),
+      dry_run: Map.get(opts, :dry_run, false),
+      force_check: Map.get(opts, :force_check, false),
+      batch_size: Map.get(opts, :batch_size, 50)
     }
 
     IO.puts("\n📅 InfodeskaJustice Incremental Update")
@@ -396,8 +396,8 @@ defmodule Mix.Tasks.Infodeska.Incremental do
 
     case InfodeskaJusticeCrawler.get_progress(session_id) do
       progress when is_map(progress) ->
-        courts = progress[:courts] || %{}
-        docs = progress[:documents] || %{}
+        courts = Map.get(progress, :courts, %{})
+        docs = Map.get(progress, :documents, %{})
 
         IO.puts("   Courts processed: #{courts[:processed] || 0}/#{courts[:total] || 0}")
         IO.puts("   Documents found: #{docs[:total] || 0}")

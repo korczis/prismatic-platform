@@ -136,16 +136,16 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
         aliases: [h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
 
     cond do
-      opts[:batch] ->
-        create_batch_frames(opts[:batch])
+      Map.get(opts, :batch) ->
+        create_batch_frames(Map.get(opts, :batch))
 
-      opts[:type] ->
+      Map.get(opts, :type) ->
         create_single_frame(opts)
 
       true ->
@@ -218,15 +218,15 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
   defp build_frame_params(opts) do
     frame_id = opts[:id] || generate_frame_id()
     # Use validate_atom! for required type field - loud failure for invalid types
-    frame_type = Support.AtomValidator.validate_atom!(opts[:type], @valid_frame_types)
+    frame_type = Support.AtomValidator.validate_atom!(Map.get(opts, :type), @valid_frame_types)
     # Use validate_atom with default for optional level field
     frame_level =
-      if opts[:level],
-        do: Support.AtomValidator.validate_atom(opts[:level], @valid_frame_levels, :raw),
+      if Map.get(opts, :level),
+        do: Support.AtomValidator.validate_atom(Map.get(opts, :level), @valid_frame_levels, :raw),
         else: :raw
 
     slots =
-      case opts[:slots] do
+      case Map.get(opts, :slots) do
         nil ->
           %{}
 
@@ -242,7 +242,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
       end
 
     tags =
-      case opts[:tags] do
+      case Map.get(opts, :tags) do
         nil ->
           []
 
@@ -400,7 +400,7 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
         aliases: [h: :help, t: :type, l: :level, f: :format, s: :search]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
@@ -434,8 +434,8 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
 
     # Validate type filter with whitelist
     filters =
-      if opts[:type] do
-        case Support.AtomValidator.validate_atom(opts[:type], @valid_frame_types) do
+      if Map.get(opts, :type) do
+        case Support.AtomValidator.validate_atom(Map.get(opts, :type), @valid_frame_types) do
           {:ok, type_atom} -> Map.put(filters, :type, type_atom)
           # Ignore invalid type, skip filter
           {:error, _} -> filters
@@ -446,8 +446,8 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
 
     # Validate level filter with whitelist
     filters =
-      if opts[:level] do
-        case Support.AtomValidator.validate_atom(opts[:level], @valid_frame_levels) do
+      if Map.get(opts, :level) do
+        case Support.AtomValidator.validate_atom(Map.get(opts, :level), @valid_frame_levels) do
           {:ok, level_atom} -> Map.put(filters, :level, level_atom)
           # Ignore invalid level, skip filter
           {:error, _} -> filters
@@ -456,12 +456,17 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
         filters
       end
 
-    filters = if opts[:search], do: Map.put(filters, :search, opts[:search]), else: filters
-    filters = if opts[:limit], do: Map.put(filters, :limit, opts[:limit]), else: filters
+    filters =
+      if Map.get(opts, :search),
+        do: Map.put(filters, :search, Map.get(opts, :search)),
+        else: filters
+
+    filters =
+      if Map.get(opts, :limit), do: Map.put(filters, :limit, Map.get(opts, :limit)), else: filters
 
     # Validate tags with whitelist
-    if opts[:tags] do
-      tag_list = opts[:tags] |> String.split(",") |> Enum.map(&String.trim/1)
+    if Map.get(opts, :tags) do
+      tag_list = Map.get(opts, :tags) |> String.split(",") |> Enum.map(&String.trim/1)
 
       case Support.AtomValidator.validate_atom_list(tag_list, @valid_tags) do
         {:ok, valid_tags} -> Map.put(filters, :tags, valid_tags)
@@ -513,11 +518,11 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
 
   defp apply_filters(frames, filters) do
     frames
-    |> filter_by_type(filters[:type])
-    |> filter_by_level(filters[:level])
-    |> filter_by_tags(filters[:tags])
-    |> filter_by_search(filters[:search])
-    |> limit_results(filters[:limit])
+    |> filter_by_type(Map.get(filters, :type))
+    |> filter_by_level(Map.get(filters, :level))
+    |> filter_by_tags(Map.get(filters, :tags))
+    |> filter_by_search(Map.get(filters, :search))
+    |> limit_results(Map.get(filters, :limit))
   end
 
   defp filter_by_type(frames, nil), do: frames
@@ -633,7 +638,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Show do
         aliases: [f: :format, m: :include_meta, h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
@@ -711,7 +716,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Show do
         Mix.shell().info(inspect(frame, pretty: true))
 
       _ ->
-        display_pretty_frame(frame, opts[:include_meta] || false)
+        display_pretty_frame(frame, Map.get(opts, :include_meta, false))
     end
   end
 
@@ -815,17 +820,17 @@ defmodule Mix.Tasks.Blackboard.Frame.Delete do
         aliases: [h: :help, f: :force, d: :dry_run]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
 
     cond do
-      opts[:all] ->
+      Map.get(opts, :all) ->
         delete_all_frames(opts)
 
-      opts[:type] ->
-        delete_frames_by_type(opts[:type], opts)
+      Map.get(opts, :type) ->
+        delete_frames_by_type(Map.get(opts, :type), opts)
 
       length(frame_ids) > 0 ->
         delete_specific_frames(frame_ids, opts)
@@ -841,12 +846,12 @@ defmodule Mix.Tasks.Blackboard.Frame.Delete do
   end
 
   defp delete_all_frames(opts) do
-    if opts[:dry_run] do
+    if Map.get(opts, :dry_run) do
       Mix.shell().info("🔍 DRY RUN: Would delete ALL frames in the system")
       :ok
     end
 
-    unless opts[:force] do
+    unless Map.get(opts, :force) do
       response =
         Mix.shell().prompt(
           "⚠️  Delete ALL frames? This cannot be undone! Type 'DELETE ALL' to confirm: "
@@ -867,14 +872,14 @@ defmodule Mix.Tasks.Blackboard.Frame.Delete do
     # Validate frame type with whitelist
     type_atom = Support.AtomValidator.validate_atom!(frame_type, @valid_frame_types)
 
-    if opts[:dry_run] do
+    if Map.get(opts, :dry_run) do
       # Get count of frames that would be deleted
       count = count_frames_by_type(type_atom)
       Mix.shell().info("🔍 DRY RUN: Would delete #{count} frames of type '#{frame_type}'")
       :ok
     end
 
-    unless opts[:force] do
+    unless Map.get(opts, :force) do
       count = count_frames_by_type(type_atom)
       response = Mix.shell().prompt("Delete #{count} frames of type '#{frame_type}'? (y/N): ")
 
@@ -890,12 +895,12 @@ defmodule Mix.Tasks.Blackboard.Frame.Delete do
   end
 
   defp delete_specific_frames(frame_ids, opts) do
-    if opts[:dry_run] do
+    if Map.get(opts, :dry_run) do
       Mix.shell().info("🔍 DRY RUN: Would delete frames: #{Enum.join(frame_ids, ", ")}")
       :ok
     end
 
-    unless opts[:force] do
+    unless Map.get(opts, :force) do
       response = Mix.shell().prompt("Delete #{length(frame_ids)} frame(s)? (y/N): ")
 
       if String.downcase(response) != "y" do
@@ -1001,7 +1006,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
         aliases: [f: :format, o: :output, h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
@@ -1025,8 +1030,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
 
     # Validate type filter with whitelist
     filters =
-      if opts[:type] do
-        case Support.AtomValidator.validate_atom(opts[:type], @valid_frame_types) do
+      if Map.get(opts, :type) do
+        case Support.AtomValidator.validate_atom(Map.get(opts, :type), @valid_frame_types) do
           {:ok, type_atom} -> Map.put(filters, :type, type_atom)
           {:error, _} -> filters
         end
@@ -1036,8 +1041,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
 
     # Validate level filter with whitelist
     filters =
-      if opts[:level] do
-        case Support.AtomValidator.validate_atom(opts[:level], @valid_frame_levels) do
+      if Map.get(opts, :level) do
+        case Support.AtomValidator.validate_atom(Map.get(opts, :level), @valid_frame_levels) do
           {:ok, level_atom} -> Map.put(filters, :level, level_atom)
           {:error, _} -> filters
         end
@@ -1047,8 +1052,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
 
     # Validate tags with whitelist
     filters =
-      if opts[:tags] do
-        tag_list = opts[:tags] |> String.split(",") |> Enum.map(&String.trim/1)
+      if Map.get(opts, :tags) do
+        tag_list = Map.get(opts, :tags) |> String.split(",") |> Enum.map(&String.trim/1)
 
         case Support.AtomValidator.validate_atom_list(tag_list, @valid_tags) do
           {:ok, valid_tags} -> Map.put(filters, :tags, valid_tags)
@@ -1059,8 +1064,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
       end
 
     filters =
-      if opts[:since] do
-        case Date.from_iso8601(opts[:since]) do
+      if Map.get(opts, :since) do
+        case Date.from_iso8601(Map.get(opts, :since)) do
           {:ok, date} ->
             Map.put(filters, :since, date)
 
@@ -1073,8 +1078,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
       end
 
     filters =
-      if opts[:until] do
-        case Date.from_iso8601(opts[:until]) do
+      if Map.get(opts, :until) do
+        case Date.from_iso8601(Map.get(opts, :until)) do
           {:ok, date} ->
             Map.put(filters, :until, date)
 
@@ -1119,10 +1124,10 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
 
   defp apply_export_filters(frames, filters) do
     frames
-    |> filter_by_type(filters[:type])
-    |> filter_by_level(filters[:level])
-    |> filter_by_tags(filters[:tags])
-    |> filter_by_date_range(filters[:since], filters[:until])
+    |> filter_by_type(Map.get(filters, :type))
+    |> filter_by_level(Map.get(filters, :level))
+    |> filter_by_tags(Map.get(filters, :tags))
+    |> filter_by_date_range(Map.get(filters, :since), Map.get(filters, :until))
   end
 
   defp filter_by_type(frames, nil), do: frames
@@ -1165,8 +1170,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
 
   defp export_frames(frames, opts) do
     format = opts[:format] || "json"
-    output_file = opts[:output]
-    compress = opts[:compress] || false
+    output_file = Map.get(opts, :output)
+    compress = Map.get(opts, :compress, false)
 
     content =
       case format do
@@ -1310,14 +1315,14 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
         aliases: [q: :query, c: :content, h: :help, l: :limit, s: :sort, f: :format]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
 
     # Get search terms from positional args or --query/--content options
     search_terms =
-      case {positional, opts[:query], opts[:content]} do
+      case {positional, Map.get(opts, :query), Map.get(opts, :content)} do
         {[term | _], _, _} ->
           term
 
@@ -1353,8 +1358,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
   defp build_search_params(search_terms, opts) do
     # Validate type with whitelist
     validated_type =
-      if opts[:type] do
-        case Support.AtomValidator.validate_atom(opts[:type], @valid_frame_types) do
+      if Map.get(opts, :type) do
+        case Support.AtomValidator.validate_atom(Map.get(opts, :type), @valid_frame_types) do
           {:ok, type_atom} -> type_atom
           {:error, _} -> nil
         end
@@ -1364,8 +1369,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
 
     # Validate level with whitelist
     validated_level =
-      if opts[:level] do
-        case Support.AtomValidator.validate_atom(opts[:level], @valid_frame_levels) do
+      if Map.get(opts, :level) do
+        case Support.AtomValidator.validate_atom(Map.get(opts, :level), @valid_frame_levels) do
           {:ok, level_atom} -> level_atom
           {:error, _} -> nil
         end
@@ -1377,8 +1382,8 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
       terms: search_terms,
       type: validated_type,
       level: validated_level,
-      tags: parse_tags(opts[:tags]),
-      limit: opts[:limit] || 50,
+      tags: parse_tags(Map.get(opts, :tags)),
+      limit: Map.get(opts, :limit, 50),
       sort: parse_sort(opts[:sort] || "relevance")
     }
   end

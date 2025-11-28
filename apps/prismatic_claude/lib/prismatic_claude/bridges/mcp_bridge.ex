@@ -220,14 +220,14 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
           # Record audit event
           Audit.record_event(session_id, "mcp.evidence.collected", %{
-            tools_used: opts[:tools] || [],
+            tools_used: Map.get(opts, :tools, []),
             items_collected: length(evidence_list),
             total_size: calculate_evidence_size(evidence_list)
           })
 
           # Emit telemetry
           :telemetry.execute([:mcp, :fetch, :completed], %{bytes: calculate_evidence_size(evidence_list)}, %{
-            tool: Enum.join(opts[:tools] || [], ","),
+            tool: Enum.join(Map.get(opts, :tools, []), ","),
             artifact: "evidence"
           })
 
@@ -235,7 +235,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
         else
           {:deny, reason} ->
             Audit.record_event(session_id, "mcp.evidence.guardrails_denied", %{
-              tools_requested: opts[:tools] || [],
+              tools_requested: Map.get(opts, :tools, []),
               reason: reason
             })
             {:error, {:guardrails_denied, reason}}
@@ -304,7 +304,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   # Private Implementation
 
   defp check_mcp_guardrails(opts) do
-    tools = opts[:tools] || []
+    tools = Map.get(opts, :tools, [])
 
     # Check each tool with guardrails
     # We'll use filesystem_read as a safe operation for evidence collection
@@ -647,7 +647,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   end
 
   defp validate_evidence_request(opts, config) do
-    tools = opts[:tools] || []
+    tools = Map.get(opts, :tools, [])
     unauthorized_tools = tools -- config.tool_whitelist
 
     cond do
@@ -657,7 +657,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
       not Enum.empty?(unauthorized_tools) ->
         {:error, {:unauthorized_tools, unauthorized_tools}}
 
-      (opts[:max_results] || 10) > config.size_limits.max_items_per_request ->
+      (Map.get(opts, :max_results, 10)) > config.size_limits.max_items_per_request ->
         {:error, :too_many_items_requested}
 
       true ->
@@ -689,9 +689,9 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   end
 
   defp collect_evidence(opts, state) do
-    tools = opts[:tools] || []
+    tools = Map.get(opts, :tools, [])
     query = opts[:query] || ""
-    max_results = opts[:max_results] || 10
+    max_results = Map.get(opts, :max_results, 10)
 
     evidence_results = Enum.flat_map(tools, fn tool ->
       case Map.get(state.connections, tool) do

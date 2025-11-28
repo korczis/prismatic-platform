@@ -55,7 +55,7 @@ defmodule PrismaticWeb.Plugs.OrchestrationAuth do
     env = System.get_env("MIX_ENV") || "dev"
 
     # Development mode bypass for localhost
-    if config[:bypass_in_dev] && env == "dev" && localhost?(conn) do
+    if Map.get(config, :bypass_in_dev) && env == "dev" && localhost?(conn) do
       Logger.debug("[OrchestrationAuth] Development mode - Localhost allowed")
       audit_request(conn, "dev_bypass", :allowed)
       conn

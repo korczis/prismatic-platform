@@ -211,8 +211,22 @@ defmodule Prismatic.Evolution.Analyzer do
   end
 
   defp parse_credo_output(output, exit_code) do
-    # Handle both JSON and text output formats
+    # Handle error messages, JSON and text output formats
     cond do
+      # Check for error conditions first (ANSI codes, stack traces, UndefinedFunctionError)
+      String.contains?(output, "\e[") or
+        String.contains?(output, "** (") or
+        String.contains?(output, "UndefinedFunctionError") or
+          String.contains?(output, "Waiting for lock") ->
+        # Error output - return failed status with error message
+        %{
+          status: :failed,
+          error: String.slice(output, 0, 200),
+          total_issues: 0,
+          by_priority: %{high: 0, normal: 0, low: 0},
+          weighted_defects: 0
+        }
+
       String.contains?(output, "Analysis took") ->
         # Text format output - extract numbers
         parse_credo_text_output(output, exit_code)

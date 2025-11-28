@@ -424,7 +424,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
 
     # Add anti-loop token if this is a society operation
     message_with_token =
-      if summary[:session_id] do
+      if Map.get(summary, :session_id) do
         token = generate_token(summary.session_id)
         "#{message} [Token: #{token}]"
       else

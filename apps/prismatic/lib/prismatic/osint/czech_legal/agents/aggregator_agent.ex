@@ -372,11 +372,33 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
     end)
   end
 
+  # Memory Safety: Whitelist of valid source atoms for Czech Legal OSINT
+  @valid_sources [:isir, :court_cases, :executors, :commercial_register, :ares, :cuzk, :justice]
+
   defp agent_id_to_source("isir_agent"), do: :isir
   defp agent_id_to_source("court_cases_agent"), do: :court_cases
   defp agent_id_to_source("executors_agent"), do: :executors
   defp agent_id_to_source("commercial_register_agent"), do: :commercial_register
-  defp agent_id_to_source(agent_id), do: String.to_atom(String.replace(agent_id, "_agent", ""))
+
+  defp agent_id_to_source(agent_id) do
+    # Memory Safety: Use String.to_existing_atom with whitelist fallback
+    source_name = String.replace(agent_id, "_agent", "")
+
+    try do
+      atom = String.to_existing_atom(source_name)
+
+      if atom in @valid_sources do
+        atom
+      else
+        # Return unknown source as string to prevent atom proliferation
+        {:unknown, source_name}
+      end
+    rescue
+      ArgumentError ->
+        # Atom doesn't exist - return as string identifier
+        {:unknown, source_name}
+    end
+  end
 
   defp build_text_summary(aggregated_data) do
     risk = aggregated_data.risk_assessment

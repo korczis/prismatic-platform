@@ -1943,8 +1943,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp check_system_resources_available do
     # Get current memory usage
     memory_info = :erlang.memory()
-    total_memory = memory_info[:total]
-    system_memory = memory_info[:system]
+    total_memory = Map.get(memory_info, :total)
+    system_memory = Map.get(memory_info, :system)
 
     # Calculate memory usage percentage
     # This is a simplified check - could be made more sophisticated
@@ -2625,9 +2625,9 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp check_memory_usage do
     try do
       memory_info = :erlang.memory()
-      total_kb = memory_info[:total] / 1024
-      processes_kb = memory_info[:processes] / 1024
-      system_kb = memory_info[:system] / 1024
+      total_kb = Map.get(memory_info, :total) / 1024
+      processes_kb = Map.get(memory_info, :processes) / 1024
+      system_kb = Map.get(memory_info, :system) / 1024
 
       # Get system memory if available (Linux/Mac)
       {status, message} =
@@ -2960,8 +2960,8 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   defp check_binary_memory do
     try do
       memory_info = :erlang.memory()
-      binary_mem = memory_info[:binary]
-      total_mem = memory_info[:total]
+      binary_mem = Map.get(memory_info, :binary)
+      total_mem = Map.get(memory_info, :total)
       binary_pct = binary_mem / total_mem * 100
 
       {status, message} =

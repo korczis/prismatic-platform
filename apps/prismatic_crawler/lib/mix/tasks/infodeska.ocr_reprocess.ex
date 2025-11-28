@@ -52,13 +52,13 @@ defmodule Mix.Tasks.Infodeska.OcrReprocess do
     )
 
     # Configure logging
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Logger.configure(level: :debug)
     end
 
     dir = opts[:dir] || "./tmp/infodeska_justice_cz"
-    dry_run = opts[:dry_run] || false
-    limit = opts[:limit]
+    dry_run = Map.get(opts, :dry_run, false)
+    limit = Map.get(opts, :limit)
 
     IO.puts("\n🔄 InfodeskaJustice OCR Re-Processing Task")
     IO.puts("   Directory: #{dir}")
@@ -237,8 +237,8 @@ defmodule Mix.Tasks.Infodeska.OcrReprocess do
       id: doc_id,
       pdf_text: text,
       pdf_text_raw: text,
-      char_count: metadata[:char_count],
-      word_count: metadata[:word_count],
+      char_count: Map.get(metadata, :char_count),
+      word_count: Map.get(metadata, :word_count),
       searchable_text: text  # Make fully searchable
     }
 

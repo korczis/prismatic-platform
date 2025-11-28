@@ -44,8 +44,8 @@ defmodule Mix.Tasks.Quality.Adr do
         strict: [strict: :boolean, count_only: :boolean]
       )
 
-    strict = opts[:strict] || false
-    count_only = opts[:count_only] || false
+    strict = Map.get(opts, :strict, false)
+    count_only = Map.get(opts, :count_only, false)
 
     if !count_only do
       Mix.shell().info("\n" <> IO.ANSI.cyan() <> "🔍 ADR Quality Gates" <> IO.ANSI.reset() <> "\n")

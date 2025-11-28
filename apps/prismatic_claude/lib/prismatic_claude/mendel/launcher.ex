@@ -54,7 +54,7 @@ defmodule PrismaticClaude.Mendel.Launcher do
         mode: mode
       })
 
-      sample_size = plan["sample_size"] || plan[:sample_size] || 10
+      sample_size = plan["sample_size"] || Map.get(plan, :sample_size, 10)
 
       max_conc =
         get_in(plan, ["backpressure", "max_concurrent_runs"]) ||

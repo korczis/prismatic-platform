@@ -314,9 +314,9 @@ defmodule PrismaticClaude.SessionContext.Recommendations do
 
   defp analyze_current_state(context) do
     state = %{
-      quality_score: context[:quality_score] || 0,
+      quality_score: Map.get(context, :quality_score, 0),
       complexity: context[:estimated_complexity] || "moderate",
-      technical_debt: length(context[:technical_debt_identified] || []),
+      technical_debt: length(Map.get(context, :technical_debt_identified, [])),
       test_coverage: context[:metadata]["test_coverage"] || 0,
       documentation_completeness: context[:metadata]["doc_completeness"] || 0,
       credo_violations: context[:metadata]["credo_violations"] || 0
@@ -587,7 +587,7 @@ defmodule PrismaticClaude.SessionContext.Recommendations do
   defp adjust_for_progress(base_estimate, nil), do: {:ok, base_estimate}
 
   defp adjust_for_progress(base_estimate, progress) do
-    completion_rate = progress[:completed_components] / progress[:total_components]
+    completion_rate = Map.get(progress, :completed_components) / Map.get(progress, :total_components)
     remaining = base_estimate * (1 - completion_rate)
     {:ok, remaining}
   end
@@ -616,7 +616,7 @@ defmodule PrismaticClaude.SessionContext.Recommendations do
   defp calculate_resource_profile(complexity) do
     profile = %{
       complexity_level: complexity[:estimated_complexity] || "moderate",
-      parallel_tasks: complexity[:parallel_tasks] || 1,
+      parallel_tasks: Map.get(complexity, :parallel_tasks, 1),
       data_volume: complexity[:data_volume] || "medium"
     }
 

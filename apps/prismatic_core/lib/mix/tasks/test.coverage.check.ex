@@ -69,11 +69,11 @@ defmodule Mix.Tasks.Test.Coverage.Check do
       )
 
     overall_threshold = opts[:threshold] || @default_threshold
-    target_apps = parse_apps(opts[:apps])
-    verbose = opts[:verbose] || false
+    target_apps = parse_apps(Map.get(opts, :apps))
+    verbose = Map.get(opts, :verbose, false)
 
     # Generate coverage if requested
-    if opts[:generate] do
+    if Map.get(opts, :generate) do
       Mix.shell().info("Generating coverage report...")
       run_coverage()
     end
@@ -86,7 +86,7 @@ defmodule Mix.Tasks.Test.Coverage.Check do
         results = analyze_coverage(data, overall_threshold, target_apps, verbose)
 
         # Output JSON if requested
-        if json_path = opts[:json] do
+        if json_path = Map.get(opts, :json) do
           write_json_report(results, json_path)
         end
 

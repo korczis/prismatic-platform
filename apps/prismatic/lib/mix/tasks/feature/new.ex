@@ -51,11 +51,11 @@ defmodule Mix.Tasks.Feature.New do
     Mix.shell().info("🚀 Creating feature: #{slug}")
 
     create_liveview(context)
-    unless opts[:no_tests], do: create_tests(context)
-    unless opts[:no_route], do: add_route(context)
+    unless Map.get(opts, :no_tests), do: create_tests(context)
+    unless Map.get(opts, :no_route), do: add_route(context)
     add_navigation(context)
     create_todo(context)
-    unless opts[:no_docs], do: create_docs(context)
+    unless Map.get(opts, :no_docs), do: create_docs(context)
 
     Mix.shell().info("✅ Feature '#{slug}' created successfully!")
     Mix.shell().info("")

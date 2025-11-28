@@ -565,7 +565,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       memory = :erlang.memory()
 
       # Get system memory limit (approximate - actual limit may be higher)
-      total_memory_bytes = memory[:total]
+      total_memory_bytes = Map.get(memory, :total)
       system_limit_bytes = :erlang.system_info(:wordsize) * 1_024 * 1_024 * 1_024 * 4
 
       # Calculate utilization
@@ -573,10 +573,10 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
 
       # Convert to MB for readability
       total_mb = Float.round(total_memory_bytes / 1_024 / 1_024, 2)
-      processes_mb = Float.round(memory[:processes] / 1_024 / 1_024, 2)
-      system_mb = Float.round(memory[:system] / 1_024 / 1_024, 2)
-      binary_mb = Float.round(memory[:binary] / 1_024 / 1_024, 2)
-      ets_mb = Float.round(memory[:ets] / 1_024 / 1_024, 2)
+      processes_mb = Float.round(Map.get(memory, :processes) / 1_024 / 1_024, 2)
+      system_mb = Float.round(Map.get(memory, :system) / 1_024 / 1_024, 2)
+      binary_mb = Float.round(Map.get(memory, :binary) / 1_024 / 1_024, 2)
+      ets_mb = Float.round(Map.get(memory, :ets) / 1_024 / 1_024, 2)
 
       {status, score, message} =
         cond do
@@ -631,13 +631,13 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       memory = :erlang.memory()
 
       # Analyze allocation patterns
-      total = memory[:total]
-      processes = memory[:processes]
-      system = memory[:system]
-      atom = memory[:atom]
-      binary = memory[:binary]
-      code = memory[:code]
-      ets = memory[:ets]
+      total = Map.get(memory, :total)
+      processes = Map.get(memory, :processes)
+      system = Map.get(memory, :system)
+      atom = Map.get(memory, :atom)
+      binary = Map.get(memory, :binary)
+      code = Map.get(memory, :code)
+      ets = Map.get(memory, :ets)
 
       # Calculate percentages
       processes_pct = Float.round(processes / total * 100, 2)

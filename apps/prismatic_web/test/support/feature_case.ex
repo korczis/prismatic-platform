@@ -65,12 +65,12 @@ defmodule PrismaticWeb.FeatureCase do
   setup tags do
     # Setup database sandbox
     Prismatic.DataCase.setup_sandbox(tags)
-    pid = Sandbox.start_owner!(PrismaticWeb.Repo, shared: not tags[:async])
+    pid = Sandbox.start_owner!(PrismaticWeb.Repo, shared: not Map.get(tags, :async))
     on_exit(fn -> Sandbox.stop_owner(pid) end)
 
     # Create authenticated user session if needed
     metadata =
-      if tags[:authenticated] do
+      if Map.get(tags, :authenticated) do
         user = create_test_user()
         session = create_test_session(user)
         %{user: user, session_token: session.token}

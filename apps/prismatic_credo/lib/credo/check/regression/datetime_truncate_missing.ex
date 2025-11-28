@@ -64,7 +64,14 @@ defmodule Credo.Check.Regression.DateTimeTruncateMissing do
 
   defp traverse({:., meta, [{:__aliases__, _, [:DateTime]}, :utc_now]} = ast, issues, issue_meta) do
     # Check if next node is truncate
-    {ast, [issue_for(issue_meta, meta[:line]) | issues]}
+    line_no =
+      case meta do
+        %{line: line} -> line
+        meta when is_list(meta) -> Keyword.get(meta, :line)
+        _ -> nil
+      end
+
+    {ast, [issue_for(issue_meta, line_no) | issues]}
   end
 
   defp traverse(ast, issues, _issue_meta) do

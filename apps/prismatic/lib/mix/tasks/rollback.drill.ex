@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Rollback.Drill do
     # Display drill header
     display_header(opts)
 
-    if opts[:continuous] do
+    if Map.get(opts, :continuous) do
       run_continuous_drills(opts)
     else
       run_single_drill(opts)
@@ -135,8 +135,8 @@ defmodule Mix.Tasks.Rollback.Drill do
     display_summary(results, max_time, strict_mode)
 
     # Save report if requested
-    if opts[:report] do
-      save_report(results, opts[:report], opts)
+    if Map.get(opts, :report) do
+      save_report(results, Map.get(opts, :report), opts)
     end
 
     # Exit with appropriate code
@@ -178,7 +178,7 @@ defmodule Mix.Tasks.Rollback.Drill do
         Mix.shell().info("   • #{criterion}")
       end)
 
-      if opts[:dry_run] do
+      if Map.get(opts, :dry_run) do
         Mix.shell().info("\n🔍 DRY RUN MODE - Simulating scenario...")
         simulate_scenario(scenario, opts)
       else
@@ -308,11 +308,11 @@ defmodule Mix.Tasks.Rollback.Drill do
 
   defp select_scenarios(opts) do
     cond do
-      opts[:all] ->
+      Map.get(opts, :all) ->
         Scenarios.all_scenarios()
 
-      opts[:scenario] ->
-        scenario_name = opts[:scenario]
+      Map.get(opts, :scenario) ->
+        scenario_name = Map.get(opts, :scenario)
 
         case Scenarios.get_scenario(scenario_name) do
           nil ->
@@ -344,7 +344,7 @@ defmodule Mix.Tasks.Rollback.Drill do
     Mix.shell().info("\n📋 Configuration:")
     Mix.shell().info("   Mode: #{if opts[:continuous], do: "Continuous", else: "Single Run"}")
 
-    if opts[:dry_run] do
+    if Map.get(opts, :dry_run) do
       Mix.shell().info("   Execution: DRY RUN (simulation only)")
     else
       Mix.shell().info("   Execution: LIVE (actual rollback)")
@@ -354,7 +354,7 @@ defmodule Mix.Tasks.Rollback.Drill do
       "   Strict Mode: #{if opts[:strict], do: "ENABLED (fail on RTO exceed)", else: "disabled"}"
     )
 
-    if opts[:report] do
+    if Map.get(opts, :report) do
       Mix.shell().info("   Report: #{opts[:report]}")
     end
 

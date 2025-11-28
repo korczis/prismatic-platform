@@ -1216,7 +1216,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       {healthy_count, unhealthy_count} = Enum.reduce(components, {0, 0}, fn component, {healthy, unhealthy} ->
         case perform_component_check(component, state) do
           {:ok, health} ->
-            case health[:status] do
+            case Map.get(health, :status) do
               :healthy ->
                 {healthy + 1, unhealthy}
 

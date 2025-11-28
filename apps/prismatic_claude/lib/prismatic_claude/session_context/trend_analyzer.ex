@@ -202,8 +202,8 @@ defmodule PrismaticClaude.SessionContext.TrendAnalyzer do
   """
   @spec predict_quality_debt_growth(map()) :: {:ok, debt_prediction()} | {:error, String.t()}
   def predict_quality_debt_growth(opts) do
-    current_debt = opts[:current_debt] || 0
-    velocity = opts[:development_velocity] || 0
+    current_debt = Map.get(opts, :current_debt, 0)
+    velocity = Map.get(opts, :development_velocity, 0)
 
     with {:ok, historical_rates} <- calculate_historical_debt_rates(),
          {:ok, projected_growth} <- project_debt_growth(current_debt, velocity, historical_rates),

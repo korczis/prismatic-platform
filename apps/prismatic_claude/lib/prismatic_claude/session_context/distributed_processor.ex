@@ -426,7 +426,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
       node_name: node_config.node_name,
       node_type: to_string(node_config.node_type),
       region: node_config.region,
-      zone: node_config[:zone],
+      zone: Map.get(node_config, :zone),
       status: "healthy",
       capacity: node_config.capacity,
       current_load: %{
@@ -435,7 +435,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
         active_sessions: 0,
         queue_depth: 0
       },
-      capabilities: node_config[:capabilities] || [],
+      capabilities: Map.get(node_config, :capabilities, []),
       last_heartbeat_at: DateTime.utc_now() |> DateTime.truncate(:second),
       joined_at: DateTime.utc_now() |> DateTime.truncate(:second),
       inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),

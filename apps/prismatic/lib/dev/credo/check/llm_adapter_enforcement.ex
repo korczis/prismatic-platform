@@ -183,12 +183,16 @@ if Code.ensure_loaded?(Credo.Check) do
       cond do
         # Check if calling forbidden provider module
         Enum.member?(@provider_modules, module_name) and function_name in [:chat, :stream, :embed] ->
-          issue = create_issue(issue_meta, meta[:line], module_name, function_name, :provider)
+          issue =
+            create_issue(issue_meta, Map.get(meta, :line), module_name, function_name, :provider)
+
           {ast, [issue | issues]}
 
         # Check if calling forbidden facade function
         Enum.member?(@facade_calls, full_call) ->
-          issue = create_issue(issue_meta, meta[:line], module_name, function_name, :facade)
+          issue =
+            create_issue(issue_meta, Map.get(meta, :line), module_name, function_name, :facade)
+
           {ast, [issue | issues]}
 
         true ->

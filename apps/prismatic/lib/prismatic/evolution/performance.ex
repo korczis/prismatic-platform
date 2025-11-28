@@ -496,8 +496,9 @@ defmodule Prismatic.Evolution.Performance do
     violations = []
 
     # Check time targets
-    time_target_key = String.to_atom("#{benchmark.operation}_ms")
-    time_target = Map.get(targets, time_target_key)
+    # Memory Safety: Use string key matching instead of dynamic atom creation
+    time_target_key_str = "#{benchmark.operation}_ms"
+    time_target = find_time_target(targets, benchmark.operation, time_target_key_str)
 
     violations =
       if time_target && benchmark.avg_time_ms > time_target do
@@ -550,6 +551,13 @@ defmodule Prismatic.Evolution.Performance do
       end
 
     violations
+  end
+
+  defp find_time_target(targets, operation, time_target_key_str) do
+    # Memory Safety: Use existing map access instead of dynamic atom creation
+    Map.get(targets, time_target_key_str) ||
+      Map.get(targets, "#{operation}_time_ms") ||
+      Map.get(targets, :default_time_ms)
   end
 
   defp calculate_violation_severity(actual, target) do

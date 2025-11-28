@@ -239,16 +239,16 @@ defmodule PrismaticCore.Auth.JWT do
       not is_map(config) ->
         {:error, :invalid_config}
 
-      config[:algorithm] == :rs256 and (is_nil(config[:private_key]) or is_nil(config[:public_key])) ->
+      Map.get(config, :algorithm) == :rs256 and (is_nil(Map.get(config, :private_key)) or is_nil(Map.get(config, :public_key))) ->
         {:error, :missing_rsa_keys}
 
-      config[:algorithm] == :hs256 and is_nil(config[:secret_key]) ->
+      Map.get(config, :algorithm) == :hs256 and is_nil(Map.get(config, :secret_key)) ->
         {:error, :missing_secret_key}
 
-      is_nil(config[:issuer]) ->
+      is_nil(Map.get(config, :issuer)) ->
         {:error, :missing_issuer}
 
-      is_nil(config[:audience]) ->
+      is_nil(Map.get(config, :audience)) ->
         {:error, :missing_audience}
 
       true ->
@@ -261,10 +261,10 @@ defmodule PrismaticCore.Auth.JWT do
   # Generates JWT token with claims and configuration
   defp do_generate_token(claims, opts) do
     config = get_config()
-    algorithm = Keyword.get(opts, :algorithm, config[:algorithm] || :rs256)
-    expiration_hours = Keyword.get(opts, :expiration, config[:expiration_hours] || 1)
-    audience = Keyword.get(opts, :audience, config[:audience])
-    issuer = Keyword.get(opts, :issuer, config[:issuer])
+    algorithm = Keyword.get(opts, :algorithm, Map.get(config, :algorithm, :rs256))
+    expiration_hours = Keyword.get(opts, :expiration, Map.get(config, :expiration_hours, 1))
+    audience = Keyword.get(opts, :audience, Map.get(config, :audience))
+    issuer = Keyword.get(opts, :issuer, Map.get(config, :issuer))
 
     now = System.system_time(:second)
     exp = now + expiration_hours * 3600
@@ -348,19 +348,19 @@ defmodule PrismaticCore.Auth.JWT do
 
     cond do
       # Check expiration
-      claims[:exp] && claims[:exp] <= now ->
+      Map.get(claims, :exp) && Map.get(claims, :exp) <= now ->
         {:error, :token_expired}
 
       # Check issuer
-      config[:issuer] && claims[:iss] != config[:issuer] ->
+      Map.get(config, :issuer) && Map.get(claims, :iss) != Map.get(config, :issuer) ->
         {:error, :invalid_issuer}
 
       # Check audience
-      config[:audience] && claims[:aud] != config[:audience] ->
+      Map.get(config, :audience) && Map.get(claims, :aud) != Map.get(config, :audience) ->
         {:error, :invalid_audience}
 
       # Check if token is blacklisted
-      claims[:jti] && blacklisted?(claims[:jti]) ->
+      Map.get(claims, :jti) && blacklisted?(Map.get(claims, :jti)) ->
         {:error, :token_revoked}
 
       true ->
@@ -464,7 +464,7 @@ defmodule PrismaticCore.Auth.JWT do
 
   # Gets RSA private key from configuration
   defp get_private_key(config) do
-    case config[:private_key] do
+    case Map.get(config, :private_key) do
       {:system, env_var} ->
         case System.get_env(env_var) do
           nil -> {:error, {:missing_env_var, env_var}}
@@ -481,7 +481,7 @@ defmodule PrismaticCore.Auth.JWT do
 
   # Gets RSA public key from configuration
   defp get_public_key(config) do
-    case config[:public_key] do
+    case Map.get(config, :public_key) do
       {:system, env_var} ->
         case System.get_env(env_var) do
           nil -> {:error, {:missing_env_var, env_var}}
@@ -498,7 +498,7 @@ defmodule PrismaticCore.Auth.JWT do
 
   # Gets HMAC secret key from configuration
   defp get_secret_key(config) do
-    case config[:secret_key] do
+    case Map.get(config, :secret_key) do
       {:system, env_var} ->
         case System.get_env(env_var) do
           nil -> {:error, {:missing_env_var, env_var}}

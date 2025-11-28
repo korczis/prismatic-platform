@@ -9,8 +9,12 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoopTest do
     # Initialize ETS tables
     MemoryStore.init()
 
-    # Start coherence loop
-    {:ok, coherence_loop} = CoherenceLoop.start_link()
+    # Start coherence loop - handle already started case for test isolation
+    coherence_loop =
+      case CoherenceLoop.start_link() do
+        {:ok, pid} -> pid
+        {:error, {:already_started, pid}} -> pid
+      end
 
     %{
       coherence_loop: coherence_loop

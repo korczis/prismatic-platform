@@ -307,7 +307,7 @@ defmodule PrismaticClaude.Gateway do
       request_id: uuid,
       temperature: temp,
       route: metadata[:route] || "/unknown",
-      tenant: metadata[:tenant]
+      tenant: Map.get(metadata, :tenant)
     }
   end
 
@@ -322,7 +322,7 @@ defmodule PrismaticClaude.Gateway do
 
   defp format_as_openai_response(agent_response, meta) do
     content = extract_response_content(agent_response)
-    usage = meta[:usage] || %{}
+    usage = Map.get(meta, :usage, %{})
 
     %{
       "id" => "chatcmpl-#{PrismaticClaude.UuidV4.uuid4()}",
@@ -340,9 +340,9 @@ defmodule PrismaticClaude.Gateway do
         }
       ],
       "usage" => %{
-        "prompt_tokens" => usage[:prompt_tokens] || 0,
-        "completion_tokens" => usage[:completion_tokens] || 0,
-        "total_tokens" => usage[:total_tokens] || (usage[:prompt_tokens] || 0) + (usage[:completion_tokens] || 0)
+        "prompt_tokens" => Map.get(usage, :prompt_tokens, 0),
+        "completion_tokens" => Map.get(usage, :completion_tokens, 0),
+        "total_tokens" => usage[:total_tokens] || (Map.get(usage, :prompt_tokens, 0)) + (Map.get(usage, :completion_tokens, 0))
       }
     }
   end
@@ -381,19 +381,19 @@ defmodule PrismaticClaude.Gateway do
 
   defp format_as_ollama_response(agent_response, meta) do
     content = extract_response_content(agent_response)
-    usage = meta[:usage] || %{}
+    usage = Map.get(meta, :usage, %{})
 
     %{
       "model" => extract_model_name(agent_response) || "prismatic-organism",
       "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
       "response" => content,
       "done" => true,
-      "total_duration" => (meta[:latency_ms] || 100) * 1_000_000,
+      "total_duration" => (Map.get(meta, :latency_ms, 100)) * 1_000_000,
       "load_duration" => 100_000,
-      "prompt_eval_count" => usage[:prompt_tokens] || 0,
+      "prompt_eval_count" => Map.get(usage, :prompt_tokens, 0),
       "prompt_eval_duration" => 1_000_000,
-      "eval_count" => usage[:completion_tokens] || 0,
-      "eval_duration" => (meta[:latency_ms] || 100) * 1_000_000
+      "eval_count" => Map.get(usage, :completion_tokens, 0),
+      "eval_duration" => (Map.get(meta, :latency_ms, 100)) * 1_000_000
     }
   end
 
@@ -659,19 +659,19 @@ defmodule PrismaticClaude.Gateway do
       end)
 
     # Send final chunk with "done": true
-    usage = meta[:usage] || %{}
+    usage = Map.get(meta, :usage, %{})
 
     final_chunk = %{
       "model" => model_name,
       "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
       "response" => "",
       "done" => true,
-      "total_duration" => (meta[:latency_ms] || 100) * 1_000_000,
+      "total_duration" => (Map.get(meta, :latency_ms, 100)) * 1_000_000,
       "load_duration" => 100_000,
-      "prompt_eval_count" => usage[:prompt_tokens] || 0,
+      "prompt_eval_count" => Map.get(usage, :prompt_tokens, 0),
       "prompt_eval_duration" => 1_000_000,
-      "eval_count" => usage[:completion_tokens] || 0,
-      "eval_duration" => (meta[:latency_ms] || 100) * 1_000_000
+      "eval_count" => Map.get(usage, :completion_tokens, 0),
+      "eval_duration" => (Map.get(meta, :latency_ms, 100)) * 1_000_000
     }
 
     json_final = Jason.encode!(final_chunk) <> "\n"

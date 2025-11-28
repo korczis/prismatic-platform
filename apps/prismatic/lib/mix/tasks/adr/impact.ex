@@ -35,8 +35,8 @@ defmodule Mix.Tasks.Adr.Impact do
 
           adr ->
             cond do
-              opts[:baseline] -> create_baseline(adr)
-              opts[:compare] -> compare_with_baseline(adr)
+              Map.get(opts, :baseline) -> create_baseline(adr)
+              Map.get(opts, :compare) -> compare_with_baseline(adr)
               true -> show_current_impact(adr)
             end
         end

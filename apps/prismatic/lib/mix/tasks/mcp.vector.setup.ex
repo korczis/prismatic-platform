@@ -73,9 +73,9 @@ defmodule Mix.Tasks.Mcp.Vector.Setup do
       )
 
     # Parse options
-    indexes = parse_indexes(opts[:indexes])
-    force = opts[:force] || false
-    dry_run = opts[:dry_run] || false
+    indexes = parse_indexes(Map.get(opts, :indexes))
+    force = Map.get(opts, :force, false)
+    dry_run = Map.get(opts, :dry_run, false)
 
     Mix.shell().info("🚀 Meilisearch Vector Memory Setup")
     Mix.shell().info("=" |> String.duplicate(60))

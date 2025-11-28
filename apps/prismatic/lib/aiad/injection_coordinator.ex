@@ -222,8 +222,8 @@ defmodule AIAD.InjectionCoordinator do
     progress_fn.(:analysis, 0, %{stage: "Analyzing project structure"})
 
     analyzer_opts = [
-      language: opts[:language],
-      framework: opts[:framework]
+      language: Map.get(opts, :language),
+      framework: Map.get(opts, :framework)
     ]
 
     case ProjectAnalyzer.analyze(target_path, analyzer_opts) do
@@ -246,9 +246,9 @@ defmodule AIAD.InjectionCoordinator do
     progress_fn.(:selection, 0, %{stage: "Selecting relevant components"})
 
     selector_opts = [
-      components: opts[:components],
-      threshold: opts[:threshold],
-      max_agents: opts[:max_agents]
+      components: Map.get(opts, :components),
+      threshold: Map.get(opts, :threshold),
+      max_agents: Map.get(opts, :max_agents)
     ]
 
     case IntelligenceSelector.select_components(analysis, selector_opts) do

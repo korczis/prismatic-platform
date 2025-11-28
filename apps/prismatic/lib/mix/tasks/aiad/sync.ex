@@ -74,12 +74,12 @@ defmodule Mix.Tasks.Aiad.Sync do
       )
 
     cond do
-      opts[:list_history] -> list_history(opts)
-      opts[:rollback] -> perform_rollback(opts[:rollback], opts)
-      opts[:verify] -> verify_sync(opts[:verify], opts)
-      opts[:all_tools] -> perform_multi_tool_sync(opts)
-      opts[:tool] -> perform_tool_sync(opts[:tool], opts)
-      opts[:write_back] -> perform_write_back(opts)
+      Map.get(opts, :list_history) -> list_history(opts)
+      Map.get(opts, :rollback) -> perform_rollback(Map.get(opts, :rollback), opts)
+      Map.get(opts, :verify) -> verify_sync(Map.get(opts, :verify), opts)
+      Map.get(opts, :all_tools) -> perform_multi_tool_sync(opts)
+      Map.get(opts, :tool) -> perform_tool_sync(Map.get(opts, :tool), opts)
+      Map.get(opts, :write_back) -> perform_write_back(opts)
       true -> perform_sync(opts)
     end
   rescue

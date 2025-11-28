@@ -200,9 +200,9 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawlerV2 do
 
       # Producer metrics
       courts: %{
-        total: producer_status[:total_courts] || 0,
-        processed: producer_status[:processed_courts] || 0,
-        remaining: producer_status[:remaining_courts] || 0
+        total: Map.get(producer_status, :total_courts, 0),
+        processed: Map.get(producer_status, :processed_courts, 0),
+        remaining: Map.get(producer_status, :remaining_courts, 0)
       },
 
       # Pipeline status

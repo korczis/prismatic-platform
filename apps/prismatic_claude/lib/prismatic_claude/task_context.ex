@@ -70,14 +70,14 @@ defmodule PrismaticClaude.TaskContext do
       content: content,
       origin: origin,
       purpose: purpose,
-      temperature: opts[:temperature] || 0.7,
+      temperature: Map.get(opts, :temperature, 0.7),
       metadata: Map.merge(
         %{
           timestamp: DateTime.utc_now(),
           protocol: origin,
           task_type: purpose
         },
-        opts[:metadata] || %{}
+        Map.get(opts, :metadata, %{})
       ),
       traces: [],
       created_at: DateTime.utc_now(),

@@ -303,7 +303,7 @@ defmodule PrismaticClaude.Blackboard.Telemetry do
     })
 
     # Record result count if available
-    if result_count = measurements[:result_count] do
+    if result_count = Map.get(measurements, :result_count) do
       observe_histogram("blackboard_query_results", result_count, %{
         query_type: Map.get(metadata, :query_type, "unknown")
       })
@@ -352,7 +352,7 @@ defmodule PrismaticClaude.Blackboard.Telemetry do
       status: Map.get(metadata, :status, "unknown")
     })
 
-    if duration = measurements[:duration] do
+    if duration = Map.get(measurements, :duration) do
       duration_ms = nanoseconds_to_milliseconds(duration)
       observe_histogram("blackboard_health_check_duration_ms", duration_ms, %{
         subsystem: Map.get(metadata, :subsystem, "unknown")

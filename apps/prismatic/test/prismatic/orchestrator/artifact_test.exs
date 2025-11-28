@@ -55,14 +55,21 @@ defmodule Prismatic.Orchestrator.ArtifactTest do
     end
 
     test "converts non-JSON-safe data to safe representation" do
-      # Test with struct (non-JSON-encodable)
-      non_safe_data = DateTime.utc_now()
-      artifact = Artifact.new("job-123", 1, :ir_result, non_safe_data, %{})
+      # DateTime IS JSON-encodable via Jason protocol (to ISO8601 string)
+      datetime_data = DateTime.utc_now()
+      artifact = Artifact.new("job-123", 1, :ir_result, datetime_data, %{})
 
-      # Should be converted to safe representation
-      assert is_map(artifact.data)
-      assert artifact.data[:data_type] == "non_json_encodable"
-      assert artifact.data[:original_data]
+      # DateTime gets converted to ISO8601 string (JSON-safe)
+      assert is_binary(artifact.data)
+      assert String.match?(artifact.data, ~r/^\d{4}-\d{2}-\d{2}T/)
+
+      # Test with truly non-JSON-encodable data (like PID)
+      pid_data = self()
+      artifact2 = Artifact.new("job-123", 2, :error_context, pid_data, %{})
+
+      # PIDs get wrapped in the fallback structure
+      assert is_map(artifact2.data)
+      assert artifact2.data[:data_type] == "non_json_encodable"
     end
 
     test "raises on invalid artifact type" do

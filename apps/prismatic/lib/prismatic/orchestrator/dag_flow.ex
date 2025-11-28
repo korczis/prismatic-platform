@@ -289,6 +289,7 @@ defmodule Prismatic.Orchestrator.DAGFlow do
             merge_job_result_into_accumulator(job_result, acc, fail_fast)
           end
         )
+        |> Flow.emit(:state)
         |> Enum.to_list()
 
       # Extract final state from Flow results

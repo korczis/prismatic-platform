@@ -131,16 +131,16 @@ defmodule Mix.Tasks.Infodeska.Test do
     )
 
     # Configure logging
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Logger.configure(level: :debug)
     end
 
     # Run tests
     cond do
-      opts[:meilisearch_only] ->
+      Map.get(opts, :meilisearch_only) ->
         test_meilisearch_connection()
 
-      opts[:broadway] ->
+      Map.get(opts, :broadway) ->
         test_broadway_pipeline(opts)
 
       true ->
@@ -226,8 +226,8 @@ defmodule Mix.Tasks.Infodeska.Test do
   end
 
   defp test_legacy_crawler(opts) do
-    max_courts = opts[:courts] || 2
-    max_docs = opts[:docs] || 5
+    max_courts = Map.get(opts, :courts, 2)
+    max_docs = Map.get(opts, :docs, 5)
     storage_path = opts[:storage] || "./tmp/test_legacy"
 
     IO.puts("\n🚀 Testing Legacy GenServer Crawler")
@@ -254,8 +254,8 @@ defmodule Mix.Tasks.Infodeska.Test do
   end
 
   defp test_broadway_pipeline(opts) do
-    max_courts = opts[:courts] || 3
-    max_docs = opts[:docs] || 10
+    max_courts = Map.get(opts, :courts, 3)
+    max_docs = Map.get(opts, :docs, 10)
     storage_path = opts[:storage] || "./tmp/test_broadway"
 
     IO.puts("\n🎭 Testing Broadway Pipeline Crawler")
@@ -335,9 +335,9 @@ defmodule Mix.Tasks.Infodeska.Test do
   end
 
   defp print_progress_update(progress, iteration) do
-    courts = progress[:courts] || %{}
-    total = courts[:total] || 0
-    processed = courts[:processed] || 0
+    courts = Map.get(progress, :courts, %{})
+    total = Map.get(courts, :total, 0)
+    processed = Map.get(courts, :processed, 0)
 
     IO.write("\r[#{iteration * 10}s] Courts: #{processed}/#{total} | Status: #{progress[:status]}")
     # Note: IO.flush/0 is not available in this Elixir version
@@ -372,8 +372,8 @@ defmodule Mix.Tasks.Infodeska.Test do
   end
 
   defp print_legacy_stats(progress) do
-    courts = progress[:courts] || %{}
-    documents = progress[:documents] || %{}
+    courts = Map.get(progress, :courts, %{})
+    documents = Map.get(progress, :documents, %{})
 
     IO.puts("   Courts processed: #{courts[:processed] || 0}/#{courts[:total] || 0}")
     IO.puts("   Documents found: #{documents[:total] || 0}")
@@ -383,8 +383,8 @@ defmodule Mix.Tasks.Infodeska.Test do
   end
 
   defp print_broadway_stats(stats) do
-    config = stats[:configuration] || %{}
-    storage = stats[:storage_stats] || %{}
+    config = Map.get(stats, :configuration, %{})
+    storage = Map.get(stats, :storage_stats, %{})
 
     IO.puts("   Max courts configured: #{config[:max_courts] || "unlimited"}")
     IO.puts("   Storage path: #{config[:storage_path]}")

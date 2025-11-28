@@ -220,7 +220,13 @@ defmodule Prismatic.Orchestrator.JobTest do
     test "validates completed job with timestamps" do
       job = Job.new("session-123", 1, :ir_execution, %{})
       {:ok, running} = Job.update_status(job, :running)
-      {:ok, completed} = Job.complete(running, %{})
+
+      # Ensure started_at is in the past relative to completed_at
+      # by setting started_at to 1 second ago
+      past_time = DateTime.add(DateTime.utc_now(), -1, :second)
+      running_with_past_start = %{running | started_at: past_time}
+
+      {:ok, completed} = Job.complete(running_with_past_start, %{})
 
       assert Job.validate(completed) == :ok
     end

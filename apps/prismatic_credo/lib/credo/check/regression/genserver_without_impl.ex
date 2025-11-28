@@ -67,7 +67,14 @@ defmodule Credo.Check.Regression.GenServerWithoutImpl do
   defp traverse({:def, meta, [{name, _, _args}, _body]} = ast, issues, issue_meta)
        when name in @genserver_callbacks do
     if not has_impl_above?(meta) do
-      {ast, [issue_for(issue_meta, meta[:line], name) | issues]}
+      line_no =
+        case meta do
+          %{line: line} -> line
+          meta when is_list(meta) -> Keyword.get(meta, :line)
+          _ -> nil
+        end
+
+      {ast, [issue_for(issue_meta, line_no, name) | issues]}
     else
       {ast, issues}
     end

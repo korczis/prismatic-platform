@@ -79,7 +79,7 @@ defmodule AIAD.Indexer do
         |> Enum.map(&index_file(&1, type, opts))
         |> Enum.reject(&match?({:error, _}, &1))
 
-      if opts[:dry_run] do
+      if Map.get(opts, :dry_run) do
         {:ok, specs}
       else
         Builder.build_registry(specs, registry_path)

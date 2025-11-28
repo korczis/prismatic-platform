@@ -38,7 +38,7 @@ defmodule PrismaticClaude.Runtime.Adapter do
   # ========== v1 unchanged ==========
   @spec plan(term(), term()) :: term()
   def plan(%AgentSpec{} = a, opts) do
-    vars = Map.new(opts[:vars] || %{})
+    vars = Map.new(Map.get(opts, :vars, %{}))
     run_id = "run_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
 
     %{

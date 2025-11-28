@@ -150,19 +150,19 @@ defmodule Mix.Tasks.Infodeska.Full do
     )
 
     # Configure logging
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Logger.configure(level: :debug)
     end
 
     # Configuration
     config = %{
-      max_docs_per_court: opts[:max_docs],  # nil = unlimited
+      max_docs_per_court: Map.get(opts, :max_docs),  # nil = unlimited
       storage_path: opts[:storage] || "./tmp/infodeska_justice_cz",
       meilisearch_url: opts[:meilisearch] || "http://localhost:7700",
-      use_broadway: opts[:broadway] || false,
-      resume: opts[:resume] || false,
-      parallel_courts: opts[:parallel] || 8,
-      batch_size: opts[:batch_size] || 10
+      use_broadway: Map.get(opts, :broadway, false),
+      resume: Map.get(opts, :resume, false),
+      parallel_courts: Map.get(opts, :parallel, 8),
+      batch_size: Map.get(opts, :batch_size, 10)
     }
 
     IO.puts("\n🏛️  InfodeskaJustice Full Production Crawl")
@@ -389,8 +389,8 @@ defmodule Mix.Tasks.Infodeska.Full do
 
   defp print_live_progress(progress, iteration, start_time) do
     elapsed = DateTime.diff(DateTime.utc_now(), start_time)
-    courts = progress[:courts] || %{}
-    docs = progress[:documents] || %{}
+    courts = Map.get(progress, :courts, %{})
+    docs = Map.get(progress, :documents, %{})
 
     IO.write("\r[#{elapsed}s] Courts: #{courts[:processed] || 0}/#{courts[:total] || 0} | ")
     IO.write("Docs: #{docs[:total] || 0} found, #{docs[:downloaded] || 0} downloaded | ")
@@ -407,18 +407,18 @@ defmodule Mix.Tasks.Infodeska.Full do
   defp print_detailed_progress(progress, elapsed) do
     IO.puts("📈 Detailed Progress (#{div(elapsed, 60)}m #{rem(elapsed, 60)}s):")
 
-    if courts = progress[:courts] do
-      percentage = if courts[:total] > 0, do: div(courts[:processed] * 100, courts[:total]), else: 0
+    if courts = Map.get(progress, :courts) do
+      percentage = if Map.get(courts, :total) > 0, do: div(Map.get(courts, :processed) * 100, Map.get(courts, :total)), else: 0
       IO.puts("   Courts: #{courts[:processed]}/#{courts[:total]} (#{percentage}%)")
     end
 
-    if docs = progress[:documents] do
+    if docs = Map.get(progress, :documents) do
       IO.puts("   Documents: #{docs[:total]} found")
       IO.puts("   Downloaded: #{docs[:downloaded] || 0}")
       IO.puts("   Indexed: #{docs[:indexed] || 0}")
     end
 
-    if current_court = progress[:current_court] do
+    if current_court = Map.get(progress, :current_court) do
       IO.puts("   Currently processing: #{current_court}")
     end
 
@@ -434,7 +434,7 @@ defmodule Mix.Tasks.Infodeska.Full do
     if config.use_broadway do
       case InfodeskaJusticeCrawlerV2.get_statistics(session_id) do
         stats when is_map(stats) ->
-          storage = stats[:storage_stats] || %{}
+          storage = Map.get(stats, :storage_stats, %{})
           IO.puts("   Files created: #{storage[:total_files] || 0}")
           IO.puts("   PDF files: #{storage[:pdf_files] || 0}")
           IO.puts("   JSON files: #{storage[:json_files] || 0}")

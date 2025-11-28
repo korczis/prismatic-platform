@@ -124,7 +124,7 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
         aliases: [s: :status, f: :format, d: :detailed, h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
@@ -141,7 +141,7 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
           export_ks_csv(knowledge_sources)
 
         _ ->
-          display_ks_table(knowledge_sources, opts[:detailed] || false)
+          display_ks_table(knowledge_sources, Map.get(opts, :detailed, false))
       end
     rescue
       error ->
@@ -157,8 +157,8 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
     filters = %{}
 
     filters =
-      if opts[:status] do
-        case parse_status(opts[:status]) do
+      if Map.get(opts, :status) do
+        case parse_status(Map.get(opts, :status)) do
           {:ok, status} -> Map.put(filters, :status, status)
           {:error, _} -> filters
         end
@@ -167,8 +167,8 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
       end
 
     filters =
-      if opts[:sort] do
-        case parse_sort(opts[:sort]) do
+      if Map.get(opts, :sort) do
+        case parse_sort(Map.get(opts, :sort)) do
           {:ok, sort} -> Map.put(filters, :sort, sort)
           {:error, _} -> filters
         end
@@ -278,8 +278,8 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
 
   defp apply_ks_filters(knowledge_sources, filters) do
     knowledge_sources
-    |> filter_by_status(filters[:status])
-    |> sort_ks(filters[:sort] || :name)
+    |> filter_by_status(Map.get(filters, :status))
+    |> sort_ks(Map.get(filters, :sort, :name))
   end
 
   defp filter_by_status(ks_list, nil), do: ks_list
@@ -411,13 +411,13 @@ defmodule Mix.Tasks.Blackboard.Ks.Register do
         aliases: [s: :salience, e: :enabled, c: :config, d: :discover_all, h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
 
     cond do
-      opts[:discover_all] ->
+      Map.get(opts, :discover_all) ->
         discover_and_register_all(opts)
 
       length(modules) > 0 ->
@@ -506,12 +506,12 @@ defmodule Mix.Tasks.Blackboard.Ks.Register do
 
   defp build_ks_config(opts) do
     config = %{
-      salience: opts[:salience] || 0.5,
-      enabled: opts[:enabled] || true
+      salience: Map.get(opts, :salience, 0.5),
+      enabled: Map.get(opts, :enabled, true)
     }
 
-    if opts[:config] do
-      case Jason.decode(opts[:config]) do
+    if Map.get(opts, :config) do
+      case Jason.decode(Map.get(opts, :config)) do
         {:ok, custom_config} ->
           Map.merge(config, custom_config)
 
@@ -572,17 +572,17 @@ defmodule Mix.Tasks.Blackboard.Ks.Unregister do
         aliases: [i: :id, s: :status, f: :force, d: :dry_run, h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
 
     cond do
-      opts[:status] ->
-        unregister_by_status(opts[:status], opts)
+      Map.get(opts, :status) ->
+        unregister_by_status(Map.get(opts, :status), opts)
 
-      opts[:id] ->
-        unregister_by_id(opts[:id], opts)
+      Map.get(opts, :id) ->
+        unregister_by_id(Map.get(opts, :id), opts)
 
       length(modules) > 0 ->
         unregister_by_module(modules, opts)
@@ -600,7 +600,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Unregister do
   defp unregister_by_status(status, opts) do
     case parse_status(status) do
       {:ok, status_atom} ->
-        if opts[:dry_run] do
+        if Map.get(opts, :dry_run) do
           count = count_ks_by_status(status_atom)
 
           Mix.shell().info(
@@ -610,7 +610,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Unregister do
           :ok
         end
 
-        unless opts[:force] do
+        unless Map.get(opts, :force) do
           count = count_ks_by_status(status_atom)
 
           response =
@@ -647,12 +647,12 @@ defmodule Mix.Tasks.Blackboard.Ks.Unregister do
   end
 
   defp unregister_by_id(ks_id, opts) do
-    if opts[:dry_run] do
+    if Map.get(opts, :dry_run) do
       Mix.shell().info("🔍 DRY RUN: Would unregister Knowledge Source '#{ks_id}'")
       :ok
     end
 
-    unless opts[:force] do
+    unless Map.get(opts, :force) do
       response = Mix.shell().prompt("Unregister Knowledge Source '#{ks_id}'? (y/N): ")
 
       if String.downcase(response) != "y" do
@@ -667,12 +667,12 @@ defmodule Mix.Tasks.Blackboard.Ks.Unregister do
   end
 
   defp unregister_by_module(modules, opts) do
-    if opts[:dry_run] do
+    if Map.get(opts, :dry_run) do
       Mix.shell().info("🔍 DRY RUN: Would unregister #{length(modules)} Knowledge Source(s)")
       :ok
     end
 
-    unless opts[:force] do
+    unless Map.get(opts, :force) do
       response = Mix.shell().prompt("Unregister #{length(modules)} Knowledge Source(s)? (y/N): ")
 
       if String.downcase(response) != "y" do
@@ -758,17 +758,17 @@ defmodule Mix.Tasks.Blackboard.Ks.Test do
         aliases: [i: :id, f: :frame, h: :help, a: :all, c: :concurrent, t: :timeout]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
 
     cond do
-      opts[:all] ->
+      Map.get(opts, :all) ->
         test_all_knowledge_sources(opts)
 
-      opts[:id] ->
-        test_knowledge_source_by_id(opts[:id], opts)
+      Map.get(opts, :id) ->
+        test_knowledge_source_by_id(Map.get(opts, :id), opts)
 
       length(modules) > 0 ->
         test_specific_modules(modules, opts)
@@ -789,7 +789,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Test do
     # Mock list of registered KS
     registered_ks = ["weather_ks", "example_ks", "text_analysis_ks"]
 
-    if opts[:concurrent] do
+    if Map.get(opts, :concurrent) do
       Mix.shell().info("Running tests concurrently...")
 
       tasks =
@@ -797,7 +797,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Test do
           Task.async(fn -> test_single_ks(ks_id, opts) end)
         end)
 
-      results = Task.await_many(tasks, (opts[:timeout] || 30) * 1000)
+      results = Task.await_many(tasks, Map.get(opts, :timeout, 30) * 1000)
       display_test_summary(results)
     else
       results =
@@ -863,16 +863,16 @@ defmodule Mix.Tasks.Blackboard.Ks.Test do
 
   defp prepare_test_input(opts) do
     cond do
-      opts[:frame] ->
+      Map.get(opts, :frame) ->
         # In real implementation, would fetch frame by ID
         %{
           type: :user_input,
-          id: opts[:frame],
+          id: Map.get(opts, :frame),
           slots: %{"text" => "Test input from frame"}
         }
 
-      opts[:input] ->
-        case Jason.decode(opts[:input]) do
+      Map.get(opts, :input) ->
+        case Jason.decode(Map.get(opts, :input)) do
           {:ok, input_data} ->
             input_data
 
@@ -893,7 +893,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Test do
 
   defp execute_ks_test(ks_id, _test_input, opts) do
     # Mock execution - in real implementation would call actual KS
-    timeout = (opts[:timeout] || 10) * 1000
+    timeout = Map.get(opts, :timeout, 10) * 1000
 
     # Simulate processing time with async pattern
     start_time = System.monotonic_time(:millisecond)
@@ -1063,7 +1063,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Discover do
         aliases: [r: :register, p: :path, v: :verbose, h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
@@ -1077,9 +1077,9 @@ defmodule Mix.Tasks.Blackboard.Ks.Discover do
         :ok
       end
 
-      display_discovered_modules(discovered_modules, opts[:verbose] || false)
+      display_discovered_modules(discovered_modules, Map.get(opts, :verbose, false))
 
-      if opts[:register] do
+      if Map.get(opts, :register) do
         register_discovered_modules(discovered_modules)
       else
         Mix.shell().info("")
@@ -1096,11 +1096,11 @@ defmodule Mix.Tasks.Blackboard.Ks.Discover do
   end
 
   defp determine_search_paths(opts) do
-    if opts[:path] do
-      if opts[:recursive] do
-        find_elixir_files(opts[:path])
+    if Map.get(opts, :path) do
+      if Map.get(opts, :recursive) do
+        find_elixir_files(Map.get(opts, :path))
       else
-        [opts[:path]]
+        [Map.get(opts, :path)]
       end
     else
       # Default search paths
@@ -1126,7 +1126,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Discover do
   defp discover_knowledge_sources(search_paths, opts) do
     Mix.shell().info("🔍 Discovering Knowledge Sources...")
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Mix.shell().info("Search paths: #{Enum.join(search_paths, ", ")}")
     end
 
@@ -1271,13 +1271,13 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
         aliases: [i: :id, f: :format, s: :include_stats, c: :include_config, h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
 
     ks_identifier =
-      case {positional, opts[:id]} do
+      case {positional, Map.get(opts, :id)} do
         {[id], _} ->
           id
 
@@ -1442,7 +1442,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
 
     Mix.shell().info("")
 
-    if ks[:actions] do
+    if Map.get(ks, :actions) do
       Mix.shell().info("🎯 Actions")
       Mix.shell().info(String.duplicate("-", 30))
 
@@ -1453,15 +1453,15 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
       Mix.shell().info("")
     end
 
-    if opts[:include_stats] && ks[:stats] do
+    if Map.get(opts, :include_stats) && Map.get(ks, :stats) do
       display_ks_statistics(ks.stats)
     end
 
-    if opts[:include_config] && ks[:config] do
+    if Map.get(opts, :include_config) && Map.get(ks, :config) do
       display_ks_configuration(ks.config)
     end
 
-    if ks[:metadata] do
+    if Map.get(ks, :metadata) do
       display_ks_metadata(ks.metadata)
     end
   end
@@ -1505,7 +1505,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
     Mix.shell().info("Created: #{format_timestamp(metadata.created_at)}")
     Mix.shell().info("Updated: #{format_timestamp(metadata.updated_at)}")
 
-    if metadata[:dependencies] do
+    if Map.get(metadata, :dependencies) do
       Mix.shell().info("Dependencies: #{Enum.join(metadata.dependencies, ", ")}")
     end
   end

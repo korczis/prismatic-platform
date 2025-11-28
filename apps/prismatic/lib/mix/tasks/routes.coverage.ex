@@ -32,14 +32,14 @@ defmodule Mix.Tasks.Routes.Coverage do
 
     coverage_data = analyze_coverage(routes, test_files)
 
-    if opts[:json] do
-      output_json(coverage_data, opts[:output])
+    if Map.get(opts, :json) do
+      output_json(coverage_data, Map.get(opts, :output))
     else
       output_human_readable(coverage_data)
     end
 
     # Check minimum coverage threshold
-    if threshold = opts[:fail_under] do
+    if threshold = Map.get(opts, :fail_under) do
       if coverage_data.coverage_percentage < threshold do
         Mix.shell().error(
           "❌ Route coverage #{coverage_data.coverage_percentage}% is below threshold #{threshold}%"

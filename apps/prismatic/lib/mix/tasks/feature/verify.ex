@@ -41,7 +41,7 @@ defmodule Mix.Tasks.Feature.Verify do
 
     Mix.Task.run("app.start")
 
-    if opts[:all] do
+    if Map.get(opts, :all) do
       verify_all_features()
     else
       slug = opts[:slug] || Mix.raise("--slug option is required")

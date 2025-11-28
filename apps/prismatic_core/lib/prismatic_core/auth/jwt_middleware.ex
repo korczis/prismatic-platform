@@ -139,7 +139,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
 
   # Handles requests when MCP is disabled
   defp handle_mcp_disabled(conn, opts) do
-    if opts[:required] do
+    if Map.get(opts, :required) do
       Logger.warning("JWT authentication attempted but MCP is disabled")
 
       conn
@@ -196,19 +196,19 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
     case JWT.verify_token(token) do
       {:ok, claims} ->
         Logger.debug("JWT authentication successful",
-          user_id: claims[:user_id],
-          role: claims[:role]
+          user_id: Map.get(claims, :user_id),
+          role: Map.get(claims, :role)
         )
 
         conn
-        |> assign(:current_user_id, claims[:user_id])
-        |> assign(:current_user_role, claims[:role])
+        |> assign(:current_user_id, Map.get(claims, :user_id))
+        |> assign(:current_user_role, Map.get(claims, :role))
         |> assign(:jwt_claims, claims)
         |> assign(:jwt_token, token)
 
       {:error, reason} ->
         Logger.info("JWT verification failed", reason: reason, token_prefix: String.slice(token, 0, 10))
-        if opts[:required] do
+        if Map.get(opts, :required) do
           handle_auth_error(conn, opts, reason, "Token verification failed")
         else
           # For optional auth, just set anonymous user on invalid token
@@ -219,7 +219,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
 
   # Handles missing authentication token
   defp handle_missing_token(conn, opts) do
-    if opts[:required] do
+    if Map.get(opts, :required) do
       Logger.debug("Missing JWT token for protected endpoint")
       handle_auth_error(conn, opts, :missing_token, "Authentication required")
     else
@@ -238,7 +238,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
 
   # Handles authentication errors
   defp handle_auth_error(conn, opts, reason, message) do
-    if handler = opts[:error_handler] do
+    if handler = Map.get(opts, :error_handler) do
       handler.handle_auth_error(conn, reason, message)
     else
       send_auth_error_response(conn, opts, reason, message)

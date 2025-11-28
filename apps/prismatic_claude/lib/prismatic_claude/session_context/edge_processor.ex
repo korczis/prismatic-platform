@@ -277,7 +277,7 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
     start_time = System.monotonic_time(:millisecond)
 
     # Try edge cache first
-    cache_key = session_data[:session_id]
+    cache_key = Map.get(session_data, :session_id)
 
     result = case :ets.lookup(state.edge_cache, cache_key) do
       [{^cache_key, cached_result}] ->

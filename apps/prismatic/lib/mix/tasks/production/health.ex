@@ -46,9 +46,9 @@ defmodule Mix.Tasks.Production.Health do
         ]
       )
 
-    watch? = opts[:watch] || false
-    interval = opts[:interval] || 10
-    verbose? = opts[:verbose] || false
+    watch? = Map.get(opts, :watch, false)
+    interval = Map.get(opts, :interval, 10)
+    verbose? = Map.get(opts, :verbose, false)
 
     # Start application
     Mix.Task.run("app.start")

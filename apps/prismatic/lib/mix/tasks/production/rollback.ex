@@ -47,8 +47,8 @@ defmodule Mix.Tasks.Production.Rollback do
 
     # Validate required arguments
     to_version = opts[:to_version] || Mix.raise("--to-version is required")
-    rollback_migrations? = !opts[:no_rollback_migrations]
-    force? = opts[:force] || false
+    rollback_migrations? = !Map.get(opts, :no_rollback_migrations)
+    force? = Map.get(opts, :force, false)
 
     # Start application
     Mix.Task.run("app.start")

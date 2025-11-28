@@ -127,17 +127,17 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
 
   defp add_intelligence(package, intelligence_data) do
     Map.put(package, :intelligence, %{
-      target_entity: intelligence_data[:target_entity] || %{},
-      contact_library: intelligence_data[:contact_library] || [],
-      entity_relationships: intelligence_data[:entity_relationships] || [],
-      verification_statistics: intelligence_data[:verification_stats] || %{},
-      confidence_matrix: intelligence_data[:confidence_matrix] || %{}
+      target_entity: Map.get(intelligence_data, :target_entity, %{}),
+      contact_library: Map.get(intelligence_data, :contact_library, []),
+      entity_relationships: Map.get(intelligence_data, :entity_relationships, []),
+      verification_statistics: Map.get(intelligence_data, :verification_stats, %{}),
+      confidence_matrix: Map.get(intelligence_data, :confidence_matrix, %{})
     })
   end
 
   defp add_audit_trail(package, intelligence_data, timestamp) do
-    contact_library = intelligence_data[:contact_library] || []
-    relationships = intelligence_data[:entity_relationships] || []
+    contact_library = Map.get(intelligence_data, :contact_library, [])
+    relationships = Map.get(intelligence_data, :entity_relationships, [])
 
     evidence_hash =
       :sha256

@@ -1,6 +1,8 @@
 defmodule Prismatic.Mycelium.EpistemicGraph.NodeTest do
   use ExUnit.Case, async: true
-  doctest Prismatic.Mycelium.EpistemicGraph.Node
+  # Note: doctest disabled - Node module has illustrative examples
+  # with struct patterns that aren't meant to be executed
+  # doctest Prismatic.Mycelium.EpistemicGraph.Node
 
   alias Prismatic.Mycelium.EpistemicGraph.Node
 

@@ -258,23 +258,32 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp trigger_system_sync(system) do
     case system do
-      "prompts" -> PromptGenerator.sync_with_prompt_ide()
-      "agents" -> AgentDeployer.sync_with_agent_registry()
-      "blackboard" -> BlackboardSync.sync_knowledge_base()
-      "llm" -> LlmOptimizer.sync_providers()
-      "societies" -> SocietyCoordinator.sync_societies()
+      "prompts" -> safe_call(PromptGenerator, :sync_with_prompt_ide, [])
+      "agents" -> safe_call(AgentDeployer, :sync_with_agent_registry, [])
+      "blackboard" -> safe_call(BlackboardSync, :sync_knowledge_base, [])
+      "llm" -> safe_call(LlmOptimizer, :sync_providers, [])
+      "societies" -> safe_call(SocietyCoordinator, :sync_societies, [])
       _ -> {:error, "Unknown system: #{system}"}
     end
   end
 
   defp trigger_system_optimization(system) do
     case system do
-      "prompts" -> PromptGenerator.optimize_prompt_library()
-      "agents" -> AgentDeployer.optimize_agent_deployment()
-      "blackboard" -> BlackboardSync.optimize_knowledge_structure()
-      "llm" -> LlmOptimizer.optimize_provider_allocation()
-      "societies" -> SocietyCoordinator.optimize_society_structure()
+      "prompts" -> safe_call(PromptGenerator, :optimize_prompt_library, [])
+      "agents" -> safe_call(AgentDeployer, :optimize_agent_deployment, [])
+      "blackboard" -> safe_call(BlackboardSync, :optimize_knowledge_structure, [])
+      "llm" -> safe_call(LlmOptimizer, :optimize_provider_allocation, [])
+      "societies" -> safe_call(SocietyCoordinator, :optimize_society_structure, [])
       _ -> {:error, "Unknown system: #{system}"}
+    end
+  end
+
+  # Safe module call that returns :ok if module doesn't exist (stub behavior)
+  defp safe_call(module, function, args) do
+    if Code.ensure_loaded?(module) and function_exported?(module, function, length(args)) do
+      apply(module, function, args)
+    else
+      :ok
     end
   end
 

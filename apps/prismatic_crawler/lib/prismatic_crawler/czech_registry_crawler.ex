@@ -1101,8 +1101,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp extract_dates_from_result(result) do
     dates = []
 
-    dates = if result[:filed_date], do: [result[:filed_date] | dates], else: dates
-    dates = if result[:date_filed], do: [result[:date_filed] | dates], else: dates
+    dates = if Map.get(result, :filed_date), do: [Map.get(result, :filed_date) | dates], else: dates
+    dates = if Map.get(result, :date_filed), do: [Map.get(result, :date_filed) | dates], else: dates
     dates = if result["datum_zalozeni"], do: [result["datum_zalozeni"] | dates], else: dates
 
     dates
@@ -1112,8 +1112,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     identifiers = []
 
     identifiers = if result[:ico] || result["ico"], do: [result[:ico] || result["ico"] | identifiers], else: identifiers
-    identifiers = if result[:registration_number], do: [result[:registration_number] | identifiers], else: identifiers
-    identifiers = if result[:case_number], do: [result[:case_number] | identifiers], else: identifiers
+    identifiers = if Map.get(result, :registration_number), do: [Map.get(result, :registration_number) | identifiers], else: identifiers
+    identifiers = if Map.get(result, :case_number), do: [Map.get(result, :case_number) | identifiers], else: identifiers
 
     identifiers
   end
@@ -1367,7 +1367,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
     # Check for multiple court cases
     court_results = get_in(all_results, [:court_registry, :results]) || []
-    family_cases = Enum.filter(court_results, fn case -> case[:court_type] == "family" end)
+    family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
     critical = if length(family_cases) > 1 do
       ["Multiple family court proceedings (potential multiple divorces)" | critical]
     else
@@ -1603,8 +1603,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp analyze_court_proceedings(court_results) do
-    family_cases = Enum.filter(court_results, fn case -> case[:court_type] == "family" end)
-    civil_cases = Enum.filter(court_results, fn case -> case[:court_type] == "civil" end)
+    family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
+    civil_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "civil" end)
 
     %{
       total_court_cases: length(court_results),
@@ -1672,14 +1672,14 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       factors
     end
 
-    family_cases = Enum.filter(court_results, fn case -> case[:court_type] == "family" end)
+    family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
     factors = if length(family_cases) > 1 do
       ["Multiple family court proceedings" | factors]
     else
       factors
     end
 
-    civil_cases = Enum.filter(court_results, fn case -> case[:court_type] == "civil" end)
+    civil_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "civil" end)
     factors = if length(civil_cases) > 2 do
       ["Frequent civil litigation" | factors]
     else
@@ -1850,7 +1850,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     Logger.debug("Analyzing family court records")
 
     court_results = get_in(all_results, [:court_registry, :results]) || []
-    family_cases = Enum.filter(court_results, fn case -> case[:court_type] == "family" end)
+    family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
 
     %{
       total_family_cases: length(family_cases),
@@ -2215,7 +2215,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
     # Family situation recommendations
     court_results = get_in(all_results, [:court_registry, :results]) || []
-    family_cases = Enum.filter(court_results, fn case -> case[:court_type] == "family" end)
+    family_cases = Enum.filter(court_results, fn case -> Map.get(case, :court_type) == "family" end)
     recommendations = if length(family_cases) > 1 do
       [%{
         category: :family_situation_analysis,
@@ -2350,10 +2350,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp generate_confidence_assessment(report) do
-    correlation_data = report[:correlation_analysis]
+    correlation_data = Map.get(report, :correlation_analysis)
 
     %{
-      overall_confidence: correlation_data[:overall_confidence] || 0,
+      overall_confidence: Map.get(correlation_data, :overall_confidence, 0),
       confidence_factors: identify_confidence_factors(correlation_data),
       reliability_assessment: assess_investigation_reliability(correlation_data)
     }
@@ -2374,7 +2374,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       factors
     end
 
-    factors = if correlation_data[:total_records_found] > 20 do
+    factors = if Map.get(correlation_data, :total_records_found) > 20 do
       ["Comprehensive data collection achieved" | factors]
     else
       factors
@@ -2384,7 +2384,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp assess_investigation_reliability(correlation_data) do
-    confidence = correlation_data[:overall_confidence] || 0
+    confidence = Map.get(correlation_data, :overall_confidence, 0)
 
     cond do
       confidence >= 85 -> "High reliability - strong evidence across multiple registries"

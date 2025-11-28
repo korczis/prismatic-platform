@@ -168,7 +168,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
       )
 
     scope = opts[:scope] || "."
-    priority_filter = parse_priority(opts[:priority])
+    priority_filter = parse_priority(Map.get(opts, :priority))
 
     Mix.shell().info("🔍 Code Reconnaissance Specialist - Initiating Deep Scan...")
     Mix.shell().info("📊 Scope: #{scope}")
@@ -182,7 +182,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
     intelligence_report = generate_intelligence_report(reconnaissance_data)
 
     # Phase 3: AI-Enhanced TODO Injection (if requested)
-    if opts[:inject_todos] do
+    if Map.get(opts, :inject_todos) do
       inject_ai_enhanced_todos(reconnaissance_data)
     end
 
@@ -717,8 +717,8 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
   end
 
   defp output_results(report, opts) do
-    case opts[:format] do
-      "json" -> output_json(report, opts[:output])
+    case Map.get(opts, :format) do
+      "json" -> output_json(report, Map.get(opts, :output))
       _ -> output_console(report)
     end
   end

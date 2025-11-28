@@ -203,7 +203,8 @@ defmodule Mix.Tasks.Generate27kOsint do
 
     base_path = ".claude/knowledge/06-osint/27k-sources"
 
-    countries = if opts[:country], do: filter_countries(opts[:country]), else: @countries
+    countries =
+      if Map.get(opts, :country), do: filter_countries(Map.get(opts, :country)), else: @countries
 
     total_files = length(countries) * 10 * 10 * 10
 
@@ -237,7 +238,10 @@ defmodule Mix.Tasks.Generate27kOsint do
     country_path = Path.join(base_path, country.code)
     File.mkdir_p!(country_path)
 
-    categories = if opts[:category], do: filter_categories(opts[:category]), else: @categories
+    categories =
+      if Map.get(opts, :category),
+        do: filter_categories(Map.get(opts, :category)),
+        else: @categories
 
     Mix.shell().info("  Generating #{country.name} (#{country.code})...")
 
@@ -258,8 +262,8 @@ defmodule Mix.Tasks.Generate27kOsint do
     subcategories = Map.get(@subcategories, category.id, [])
 
     subcategories =
-      if opts[:subcategory],
-        do: Enum.filter(subcategories, &(&1.id == opts[:subcategory])),
+      if Map.get(opts, :subcategory),
+        do: Enum.filter(subcategories, &(&1.id == Map.get(opts, :subcategory))),
         else: subcategories
 
     subcategories

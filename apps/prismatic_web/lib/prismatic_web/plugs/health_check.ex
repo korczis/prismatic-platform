@@ -195,7 +195,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
 
       _table ->
         metrics = get_performance_metrics()
-        avg_response_time = metrics[:average_response_time] || 0
+        avg_response_time = Map.get(metrics, :average_response_time, 0)
         # Alert if average response time > 2s
         healthy = avg_response_time < 2000
 
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
           healthy: healthy,
           status: if(healthy, do: "ok", else: "slow_response"),
           average_response_time_ms: avg_response_time,
-          total_requests: metrics[:total_requests] || 0,
+          total_requests: Map.get(metrics, :total_requests, 0),
           status_200_count: metrics[:status_200] || 0,
           status_500_count: metrics[:status_500] || 0
         }

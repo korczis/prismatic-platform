@@ -47,14 +47,14 @@ defmodule Mix.Tasks.Orchestration.Demo do
       )
 
     cond do
-      opts[:all] ->
+      Map.get(opts, :all) ->
         run_all_demos(opts)
 
-      opts[:failure] ->
+      Map.get(opts, :failure) ->
         OrchestrationDemo.run_failure_scenario()
 
-      opts[:concurrent] ->
-        num_sessions = opts[:sessions] || 5
+      Map.get(opts, :concurrent) ->
+        num_sessions = Map.get(opts, :sessions, 5)
         OrchestrationDemo.run_concurrent_demo(num_sessions)
 
       true ->
@@ -87,7 +87,7 @@ defmodule Mix.Tasks.Orchestration.Demo do
 
     # Demo 3: Concurrent Operations
     Mix.shell().info("\n=== Demo 3: Concurrent Operations ===\n")
-    num_sessions = opts[:sessions] || 5
+    num_sessions = Map.get(opts, :sessions, 5)
     OrchestrationDemo.run_concurrent_demo(num_sessions)
 
     Mix.shell().info("\n" <> String.duplicate("=", 70))

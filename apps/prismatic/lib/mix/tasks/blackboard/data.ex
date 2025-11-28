@@ -57,7 +57,7 @@ defmodule Mix.Tasks.Blackboard.Export do
         aliases: [o: :output, f: :format, h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
@@ -95,8 +95,8 @@ defmodule Mix.Tasks.Blackboard.Export do
       end
 
     include_types =
-      if opts[:include] do
-        opts[:include]
+      if Map.get(opts, :include) do
+        Map.get(opts, :include)
         |> String.split(",")
         |> Enum.map(fn type ->
           case String.trim(type) do
@@ -121,8 +121,8 @@ defmodule Mix.Tasks.Blackboard.Export do
       end
 
     exclude_types =
-      if opts[:exclude] do
-        opts[:exclude]
+      if Map.get(opts, :exclude) do
+        Map.get(opts, :exclude)
         |> String.split(",")
         |> Enum.map(fn type ->
           case String.trim(type) do
@@ -152,10 +152,10 @@ defmodule Mix.Tasks.Blackboard.Export do
       output_file: output_file,
       format: format,
       data_types: data_types,
-      since: parse_date(opts[:since]),
-      until: parse_date(opts[:until]),
-      compress: opts[:compress] || false,
-      encrypt: opts[:encrypt] || false
+      since: parse_date(Map.get(opts, :since)),
+      until: parse_date(Map.get(opts, :until)),
+      compress: Map.get(opts, :compress, false),
+      encrypt: Map.get(opts, :encrypt, false)
     }
   end
 
@@ -682,12 +682,12 @@ defmodule Mix.Tasks.Blackboard.Import do
         aliases: [f: :file, h: :help, d: :dry_run]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
 
-    unless opts[:file] do
+    unless Map.get(opts, :file) do
       Mix.shell().error("Missing required --file option")
       show_help()
       :ok
@@ -698,7 +698,7 @@ defmodule Mix.Tasks.Blackboard.Import do
       import_data = read_import_file(import_config)
       validate_import_data(import_data)
 
-      if opts[:dry_run] do
+      if Map.get(opts, :dry_run) do
         perform_dry_run(import_data, import_config)
       else
         confirm_and_import(import_data, import_config)
@@ -715,8 +715,8 @@ defmodule Mix.Tasks.Blackboard.Import do
 
   defp build_import_config(opts) do
     include_types =
-      if opts[:include] do
-        opts[:include]
+      if Map.get(opts, :include) do
+        Map.get(opts, :include)
         |> String.split(",")
         |> Enum.map(fn type ->
           case String.trim(type) do
@@ -741,8 +741,8 @@ defmodule Mix.Tasks.Blackboard.Import do
       end
 
     exclude_types =
-      if opts[:exclude] do
-        opts[:exclude]
+      if Map.get(opts, :exclude) do
+        Map.get(opts, :exclude)
         |> String.split(",")
         |> Enum.map(fn type ->
           case String.trim(type) do
@@ -769,10 +769,10 @@ defmodule Mix.Tasks.Blackboard.Import do
     data_types = Enum.reject(include_types, &(&1 in exclude_types))
 
     %{
-      file: opts[:file],
+      file: Map.get(opts, :file),
       format:
-        if opts[:format] do
-          case opts[:format] do
+        if Map.get(opts, :format) do
+          case Map.get(opts, :format) do
             "json" -> :json
             "msgpack" -> :msgpack
             "etf" -> :etf
@@ -780,9 +780,9 @@ defmodule Mix.Tasks.Blackboard.Import do
           end
         end,
       data_types: data_types,
-      decompress: opts[:decompress] || false,
-      decrypt: opts[:decrypt] || false,
-      force: opts[:force] || false
+      decompress: Map.get(opts, :decompress, false),
+      decrypt: Map.get(opts, :decrypt, false),
+      force: Map.get(opts, :force, false)
     }
   end
 
@@ -1329,7 +1329,7 @@ defmodule Mix.Tasks.Blackboard.Backup do
         aliases: [n: :name, p: :path, h: :help, i: :incremental]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
@@ -1338,7 +1338,7 @@ defmodule Mix.Tasks.Blackboard.Backup do
       backup_config = build_backup_config(opts)
       ensure_backup_directory(backup_config.backup_dir)
 
-      if opts[:incremental] do
+      if Map.get(opts, :incremental) do
         create_incremental_backup(backup_config)
       else
         create_full_backup(backup_config)
@@ -1363,22 +1363,22 @@ defmodule Mix.Tasks.Blackboard.Backup do
     backup_filename = "#{backup_name}.json"
 
     backup_filename =
-      if opts[:compress] do
+      if Map.get(opts, :compress) do
         backup_filename <> ".gz"
       else
         backup_filename
       end
 
     backup_filename =
-      if opts[:encrypt] do
+      if Map.get(opts, :encrypt) do
         backup_filename <> ".enc"
       else
         backup_filename
       end
 
     include_types =
-      if opts[:include] do
-        opts[:include]
+      if Map.get(opts, :include) do
+        Map.get(opts, :include)
         |> String.split(",")
         |> Enum.map(fn type ->
           case String.trim(type) do
@@ -1407,9 +1407,9 @@ defmodule Mix.Tasks.Blackboard.Backup do
       backup_dir: backup_dir,
       backup_path: Path.join(backup_dir, backup_filename),
       include_types: include_types,
-      compress: opts[:compress] || false,
-      encrypt: opts[:encrypt] || false,
-      incremental: opts[:incremental] || false
+      compress: Map.get(opts, :compress, false),
+      encrypt: Map.get(opts, :encrypt, false),
+      incremental: Map.get(opts, :incremental, false)
     }
   end
 
@@ -1581,7 +1581,7 @@ defmodule Mix.Tasks.Blackboard.Restore do
         aliases: [b: :backup, l: :latest, d: :dry_run, h: :help]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       show_help()
       :ok
     end
@@ -1589,14 +1589,14 @@ defmodule Mix.Tasks.Blackboard.Restore do
     backup_dir = opts[:backup_dir] || "backups"
 
     cond do
-      opts[:list_backups] ->
+      Map.get(opts, :list_backups) ->
         list_available_backups(backup_dir)
 
-      opts[:latest] ->
+      Map.get(opts, :latest) ->
         restore_latest_backup(backup_dir, opts)
 
-      opts[:backup] ->
-        restore_specific_backup(opts[:backup], backup_dir, opts)
+      Map.get(opts, :backup) ->
+        restore_specific_backup(Map.get(opts, :backup), backup_dir, opts)
 
       true ->
         Mix.shell().error("Specify --backup, --latest, or --list-backups")
@@ -1748,28 +1748,28 @@ defmodule Mix.Tasks.Blackboard.Restore do
       end
 
     import_opts =
-      if opts[:include] do
-        import_opts ++ [include: opts[:include]]
+      if Map.get(opts, :include) do
+        import_opts ++ [include: Map.get(opts, :include)]
       else
         import_opts
       end
 
     import_opts =
-      if opts[:exclude] do
-        import_opts ++ [exclude: opts[:exclude]]
+      if Map.get(opts, :exclude) do
+        import_opts ++ [exclude: Map.get(opts, :exclude)]
       else
         import_opts
       end
 
     import_opts =
-      if opts[:dry_run] do
+      if Map.get(opts, :dry_run) do
         import_opts ++ [dry_run: true]
       else
         import_opts
       end
 
     import_opts =
-      if opts[:force] do
+      if Map.get(opts, :force) do
         import_opts ++ [force: true]
       else
         import_opts

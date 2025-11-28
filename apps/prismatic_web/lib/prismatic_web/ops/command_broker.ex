@@ -243,7 +243,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
   defp maybe_filter_by_status(commands, nil), do: commands
 
   defp maybe_filter_by_status(commands, status) do
-    Enum.filter(commands, fn cmd -> cmd[:status] == status end)
+    Enum.filter(commands, fn cmd -> Map.get(cmd, :status) == status end)
   end
 
   defp analyze_command_steps(command_name) do

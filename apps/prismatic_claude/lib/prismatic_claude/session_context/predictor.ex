@@ -272,7 +272,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
 
     # Get historical sessions
     sessions =
-      case opts[:training_sessions] do
+      case Map.get(opts, :training_sessions) do
         nil -> load_all_completed_sessions()
         session_ids -> load_sessions(session_ids)
       end
@@ -280,7 +280,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
     # Extract features and labels
     dataset =
       Enum.reduce(sessions, %{features: [], labels: []}, fn session, acc ->
-        case extract_training_data(session, opts[:model_type]) do
+        case extract_training_data(session, Map.get(opts, :model_type)) do
           {:ok, {features, label}} ->
             %{
               features: [features | acc.features],
@@ -303,11 +303,11 @@ defmodule PrismaticClaude.SessionContext.Predictor do
     # For now, return a basic decision tree model structure
 
     model_data = %{
-      algorithm: opts[:algorithm],
+      algorithm: Map.get(opts, :algorithm),
       feature_count: length(List.first(dataset.features) || []),
       training_size: length(dataset.features),
       # Placeholder for actual model weights/tree structure
-      model_weights: build_simple_model(dataset, opts[:algorithm])
+      model_weights: build_simple_model(dataset, Map.get(opts, :algorithm))
     }
 
     {:ok, model_data}
@@ -328,9 +328,9 @@ defmodule PrismaticClaude.SessionContext.Predictor do
 
     attrs = %{
       model_name: model_name,
-      model_type: to_string(opts[:model_type]),
+      model_type: to_string(Map.get(opts, :model_type)),
       model_version: generate_version(),
-      algorithm: to_string(opts[:algorithm]),
+      algorithm: to_string(Map.get(opts, :algorithm)),
       model_data: model_data,
       feature_schema: %{
         features: [:quality_score, :complexity, :tags_count, :tech_debt_count, :duration]
@@ -338,7 +338,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
       training_dataset_size: model_data.training_size,
       validation_accuracy: model_data.validation_accuracy,
       training_metrics: %{},
-      hyperparameters: opts[:hyperparameters] || %{},
+      hyperparameters: Map.get(opts, :hyperparameters, %{}),
       status: "trained",
       trained_at: DateTime.utc_now()
     }
@@ -357,13 +357,13 @@ defmodule PrismaticClaude.SessionContext.Predictor do
 
   defp extract_features(session_data) when is_map(session_data) do
     features = %{
-      quality_score: session_data[:quality_score] || 0,
-      complexity: complexity_to_numeric(session_data[:estimated_complexity]),
-      tags_count: length(session_data[:tags] || []),
-      tech_debt_count: length(session_data[:technical_debt_identified] || []),
-      insights_count: length(session_data[:insights] || []),
-      recommendations_count: length(session_data[:recommendations] || []),
-      code_patterns_count: length(session_data[:code_patterns] || [])
+      quality_score: Map.get(session_data, :quality_score, 0),
+      complexity: complexity_to_numeric(Map.get(session_data, :estimated_complexity)),
+      tags_count: length(Map.get(session_data, :tags, [])),
+      tech_debt_count: length(Map.get(session_data, :technical_debt_identified, [])),
+      insights_count: length(Map.get(session_data, :insights, [])),
+      recommendations_count: length(Map.get(session_data, :recommendations, [])),
+      code_patterns_count: length(Map.get(session_data, :code_patterns, []))
     }
 
     {:ok, features}

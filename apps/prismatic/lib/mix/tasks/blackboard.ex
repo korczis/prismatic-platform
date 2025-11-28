@@ -180,7 +180,7 @@ defmodule Mix.Tasks.Blackboard.Status do
         aliases: [d: :detailed, j: :json, w: :watch]
       )
 
-    if opts[:watch] do
+    if Map.get(opts, :watch) do
       watch_status(opts)
     else
       show_status(opts)
@@ -191,10 +191,10 @@ defmodule Mix.Tasks.Blackboard.Status do
     try do
       status = get_system_status()
 
-      if opts[:json] do
+      if Map.get(opts, :json) do
         Mix.shell().info(Jason.encode!(status, pretty: true))
       else
-        format_status_output(status, opts[:detailed] || false)
+        format_status_output(status, Map.get(opts, :detailed, false))
       end
     rescue
       error ->
@@ -460,7 +460,7 @@ defmodule Mix.Tasks.Blackboard.Metrics do
         aliases: [l: :live, e: :export, f: :format]
       )
 
-    if opts[:live] do
+    if Map.get(opts, :live) do
       show_live_metrics(opts)
     else
       show_metrics(opts)
@@ -481,7 +481,7 @@ defmodule Mix.Tasks.Blackboard.Metrics do
         format_metrics_table(metrics)
     end
 
-    if export_file = opts[:export] do
+    if export_file = Map.get(opts, :export) do
       File.write!(export_file, Jason.encode!(metrics, pretty: true))
       Mix.shell().info("Metrics exported to #{export_file}")
     end

@@ -250,7 +250,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
     %{
       analysis_type: :multi_stage_campaign,
       campaign_complexity: :advanced,
-      stages_identified: length(params[:stage_definitions]),
+      stages_identified: length(Map.get(params, :stage_definitions)),
       campaign_architecture: %{
         stage_1: %{
           name: "Reconnaissance",

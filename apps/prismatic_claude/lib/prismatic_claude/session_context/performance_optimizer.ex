@@ -362,7 +362,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
       latency_p99: latency_stats[:p99] || 0,
       throughput_rps: throughput,
       error_rate: error_rate,
-      active_sessions: cluster_status[:active_sessions] || 0,
+      active_sessions: Map.get(cluster_status, :active_sessions, 0),
       queue_depth: 0
     }
   end

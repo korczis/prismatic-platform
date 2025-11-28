@@ -48,8 +48,8 @@ defmodule Mix.Tasks.Adr.Status do
     updates = %{status: new_status}
 
     updates =
-      if new_status == :superseded && opts[:superseded_by] do
-        superseding_adr = ADR.get_adr_by_number(opts[:superseded_by])
+      if new_status == :superseded && Map.get(opts, :superseded_by) do
+        superseding_adr = ADR.get_adr_by_number(Map.get(opts, :superseded_by))
 
         if superseding_adr do
           Map.put(updates, :superseded_by_id, superseding_adr.id)

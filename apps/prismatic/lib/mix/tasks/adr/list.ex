@@ -48,8 +48,8 @@ defmodule Mix.Tasks.Adr.List do
       )
 
     adrs =
-      if opts[:search] do
-        ADR.search_adrs(opts[:search], build_filter_opts(opts))
+      if Map.get(opts, :search) do
+        ADR.search_adrs(Map.get(opts, :search), build_filter_opts(opts))
       else
         ADR.list_adrs(build_filter_opts(opts))
       end
@@ -69,40 +69,40 @@ defmodule Mix.Tasks.Adr.List do
     filter_opts = []
 
     filter_opts =
-      if opts[:status] do
-        status = String.to_existing_atom(opts[:status])
+      if Map.get(opts, :status) do
+        status = String.to_existing_atom(Map.get(opts, :status))
         Keyword.put(filter_opts, :status, status)
       else
         filter_opts
       end
 
     filter_opts =
-      if opts[:category] do
-        category = String.to_existing_atom(opts[:category])
+      if Map.get(opts, :category) do
+        category = String.to_existing_atom(Map.get(opts, :category))
         Keyword.put(filter_opts, :category, category)
       else
         filter_opts
       end
 
     filter_opts =
-      if opts[:impact] do
-        impact = String.to_existing_atom(opts[:impact])
+      if Map.get(opts, :impact) do
+        impact = String.to_existing_atom(Map.get(opts, :impact))
         Keyword.put(filter_opts, :impact, impact)
       else
         filter_opts
       end
 
     filter_opts =
-      if opts[:tags] do
-        tags = String.split(opts[:tags], ",") |> Enum.map(&String.trim/1)
+      if Map.get(opts, :tags) do
+        tags = String.split(Map.get(opts, :tags), ",") |> Enum.map(&String.trim/1)
         Keyword.put(filter_opts, :tags, tags)
       else
         filter_opts
       end
 
     filter_opts =
-      if opts[:limit] do
-        Keyword.put(filter_opts, :limit, opts[:limit])
+      if Map.get(opts, :limit) do
+        Keyword.put(filter_opts, :limit, Map.get(opts, :limit))
       else
         filter_opts
       end

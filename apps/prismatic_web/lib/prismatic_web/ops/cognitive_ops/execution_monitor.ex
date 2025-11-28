@@ -261,12 +261,12 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
 
     utilization_entry = %{
       timestamp: timestamp,
-      gpu_utilization: utilization_data[:gpu_utilization],
-      gpu_memory_used: utilization_data[:gpu_memory_used],
-      gpu_memory_total: utilization_data[:gpu_memory_total],
-      cpu_utilization: utilization_data[:cpu_utilization],
-      memory_used_gb: utilization_data[:memory_used_gb],
-      memory_total_gb: utilization_data[:memory_total_gb]
+      gpu_utilization: Map.get(utilization_data, :gpu_utilization),
+      gpu_memory_used: Map.get(utilization_data, :gpu_memory_used),
+      gpu_memory_total: Map.get(utilization_data, :gpu_memory_total),
+      cpu_utilization: Map.get(utilization_data, :cpu_utilization),
+      memory_used_gb: Map.get(utilization_data, :memory_used_gb),
+      memory_total_gb: Map.get(utilization_data, :memory_total_gb)
     }
 
     # Add to resource history
@@ -291,9 +291,9 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
       checkpoint_id: generate_checkpoint_id(),
       execution_id: execution_id,
       timestamp: DateTime.truncate(DateTime.utc_now(), :second),
-      epoch: checkpoint_data[:epoch],
-      metrics: checkpoint_data[:metrics],
-      model_path: checkpoint_data[:model_path]
+      epoch: Map.get(checkpoint_data, :epoch),
+      metrics: Map.get(checkpoint_data, :metrics),
+      model_path: Map.get(checkpoint_data, :model_path)
     }
 
     current_checkpoints = Map.get(state.checkpoints, execution_id, [])

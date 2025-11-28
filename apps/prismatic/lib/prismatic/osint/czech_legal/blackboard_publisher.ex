@@ -384,13 +384,39 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
     end)
   end
 
+  # Memory Safety: Whitelist of valid agent source atoms
+  @valid_agent_sources [
+    :isir,
+    :court_cases,
+    :executors,
+    :commercial_register,
+    :ares,
+    :cuzk,
+    :justice,
+    :aggregator
+  ]
+
   defp normalize_agent_id(agent_id) when is_binary(agent_id) do
-    agent_id
-    |> String.replace("_agent", "")
-    |> String.to_existing_atom()
-  rescue
-    ArgumentError ->
-      String.to_atom(String.replace(agent_id, "_agent", ""))
+    source_name = String.replace(agent_id, "_agent", "")
+
+    # Memory Safety: Try existing atom first, then validate against whitelist
+    try do
+      atom = String.to_existing_atom(source_name)
+
+      if atom in @valid_agent_sources do
+        atom
+      else
+        # Fallback: keep as string to prevent unbounded atom creation
+        source_name
+      end
+    rescue
+      ArgumentError ->
+        # Check whitelist before creating new atom
+        case Enum.find(@valid_agent_sources, fn valid -> Atom.to_string(valid) == source_name end) do
+          nil -> source_name
+          valid_atom -> valid_atom
+        end
+    end
   end
 
   defp normalize_agent_id(agent_id) when is_atom(agent_id), do: agent_id

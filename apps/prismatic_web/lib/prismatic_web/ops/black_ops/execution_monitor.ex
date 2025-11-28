@@ -345,7 +345,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
     else
       total_progress =
         Enum.reduce(stages, 0.0, fn stage, acc ->
-          acc + (stage[:progress] || 0.0)
+          acc + Map.get(stage, :progress, 0.0)
         end)
 
       total_progress / length(stages)
@@ -357,13 +357,13 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
     |> Map.update(:operations_count, 1, &(&1 + 1))
     |> Map.update(
       :items_processed,
-      progress_data[:items_processed] || 0,
-      &(&1 + (progress_data[:items_processed] || 0))
+      Map.get(progress_data, :items_processed, 0),
+      &(&1 + Map.get(progress_data, :items_processed, 0))
     )
     |> Map.update(
       :bytes_processed,
-      progress_data[:bytes_processed] || 0,
-      &(&1 + (progress_data[:bytes_processed] || 0))
+      Map.get(progress_data, :bytes_processed, 0),
+      &(&1 + Map.get(progress_data, :bytes_processed, 0))
     )
   end
 
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   defp get_memory_usage do
     # Memory usage in MB
     memory_data = :erlang.memory()
-    total = memory_data[:total] || 0
+    total = Map.get(memory_data, :total, 0)
     total / (1024 * 1024)
   end
 

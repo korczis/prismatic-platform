@@ -55,7 +55,7 @@ defmodule Mix.Tasks.Mcp.Info do
     IO.puts("  SSE Heartbeat:   #{config[:sse_heartbeat_ms]}ms")
     IO.puts("  Max Concurrent:  #{config[:max_exec_concurrency]}")
 
-    rate_limit = config[:rate_limit] || %{}
+    rate_limit = Map.get(config, :rate_limit, %{})
 
     IO.puts(
       "  Rate Limit:      #{rate_limit[:max]} requests per #{div(rate_limit[:window_ms] || 60_000, 1000)}s"

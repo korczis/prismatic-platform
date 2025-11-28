@@ -151,7 +151,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
         clear_screen()
         display_progress_screen(investigation_id, status, iteration)
 
-        case status[:status] do
+        case Map.get(status, :status) do
           :completed ->
             IO.puts("")
             IO.puts("🎉 Investigation completed successfully!")
@@ -163,7 +163,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
             IO.puts("")
             IO.puts("❌ Investigation failed.")
 
-            if status[:error] do
+            if Map.get(status, :error) do
               IO.puts("Error: #{status[:error]}")
             end
 
@@ -210,32 +210,32 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     STATUS: #{format_status(status[:status])}
     """)
 
-    if status[:current_phase] do
+    if Map.get(status, :current_phase) do
       IO.puts("Current Phase: #{format_phase(status[:current_phase])}")
     end
 
-    if status[:current_registry] do
+    if Map.get(status, :current_registry) do
       IO.puts("Current Registry: #{status[:current_registry]}")
     end
 
-    if status[:search_strategies] do
+    if Map.get(status, :search_strategies) do
       IO.puts("Search Strategies: #{length(status[:search_strategies])} strategies")
     end
 
-    if status[:confidence_level] do
+    if Map.get(status, :confidence_level) do
       IO.puts("Search Confidence: #{status[:confidence_level]}%")
     end
 
-    if status[:preliminary_results] do
-      total_records = count_preliminary_records(status[:preliminary_results])
+    if Map.get(status, :preliminary_results) do
+      total_records = count_preliminary_records(Map.get(status, :preliminary_results))
       IO.puts("Records Found: #{total_records} records so far")
     end
 
-    if status[:total_records_found] do
+    if Map.get(status, :total_records_found) do
       IO.puts("Total Records: #{status[:total_records_found]} records")
     end
 
-    if status[:correlation_strength] do
+    if Map.get(status, :correlation_strength) do
       IO.puts("Correlation Confidence: #{status[:correlation_strength]}%")
     end
 
@@ -265,12 +265,12 @@ defmodule PrismaticCrawler.CzechRegistryCli do
 
   defp get_registry_progress_status(status, registry_key) do
     cond do
-      status[:preliminary_results] && Map.has_key?(status[:preliminary_results], registry_key) ->
+      Map.get(status, :preliminary_results) && Map.has_key?(Map.get(status, :preliminary_results), registry_key) ->
         record_count = length(status[:preliminary_results][registry_key][:results] || [])
         "✓ Completed (#{record_count} records)"
 
-      status[:current_registry] &&
-          String.downcase(status[:current_registry]) =~ Atom.to_string(registry_key) ->
+      Map.get(status, :current_registry) &&
+          String.downcase(Map.get(status, :current_registry)) =~ Atom.to_string(registry_key) ->
         "🔄 In Progress"
 
       true ->
@@ -288,19 +288,19 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     Status: #{format_status(status[:status])}
     """)
 
-    if status[:current_phase] do
+    if Map.get(status, :current_phase) do
       IO.puts("Current Phase: #{format_phase(status[:current_phase])}")
     end
 
-    if status[:last_update] do
+    if Map.get(status, :last_update) do
       IO.puts("Last Update: #{status[:last_update]}")
     end
 
-    if status[:total_records_found] do
+    if Map.get(status, :total_records_found) do
       IO.puts("Total Records Found: #{status[:total_records_found]}")
     end
 
-    if status[:correlation_strength] do
+    if Map.get(status, :correlation_strength) do
       IO.puts("Correlation Confidence: #{status[:correlation_strength]}%")
     end
 
@@ -318,16 +318,16 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     Completed: #{report[:investigation_metadata][:investigation_timestamp]}
     """)
 
-    display_executive_summary(report[:executive_summary])
-    display_registry_findings_summary(report[:registry_findings])
-    display_business_network_summary(report[:business_network_analysis])
-    display_property_portfolio_summary(report[:property_portfolio_analysis])
-    display_legal_proceedings_summary(report[:legal_proceedings_analysis])
-    display_family_court_summary(report[:family_court_analysis])
-    display_correlation_analysis_summary(report[:correlation_analysis])
-    display_intelligence_insights_summary(report[:intelligence_insights])
-    display_recommendations_summary(report[:recommendations])
-    display_data_quality_summary(report[:data_quality_assessment])
+    display_executive_summary(Map.get(report, :executive_summary))
+    display_registry_findings_summary(Map.get(report, :registry_findings))
+    display_business_network_summary(Map.get(report, :business_network_analysis))
+    display_property_portfolio_summary(Map.get(report, :property_portfolio_analysis))
+    display_legal_proceedings_summary(Map.get(report, :legal_proceedings_analysis))
+    display_family_court_summary(Map.get(report, :family_court_analysis))
+    display_correlation_analysis_summary(Map.get(report, :correlation_analysis))
+    display_intelligence_insights_summary(Map.get(report, :intelligence_insights))
+    display_recommendations_summary(Map.get(report, :recommendations))
+    display_data_quality_summary(Map.get(report, :data_quality_assessment))
 
     IO.puts("""
 
@@ -356,8 +356,8 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     IO.puts("Target: #{summary[:target]}")
     IO.puts("Scope: #{summary[:investigation_scope]}")
 
-    if summary[:key_findings] do
-      findings = summary[:key_findings]
+    if Map.get(summary, :key_findings) do
+      findings = Map.get(summary, :key_findings)
       IO.puts("")
       IO.puts("Key Findings:")
       IO.puts("• Total Registry Records: #{findings[:total_registry_records]}")
@@ -366,26 +366,26 @@ defmodule PrismaticCrawler.CzechRegistryCli do
       IO.puts("• Correlation Confidence: #{findings[:correlation_confidence]}%")
     end
 
-    if summary[:summary_assessment] && length(summary[:summary_assessment]) > 0 do
+    if Map.get(summary, :summary_assessment) && length(Map.get(summary, :summary_assessment)) > 0 do
       IO.puts("")
       IO.puts("Assessment:")
 
-      Enum.each(summary[:summary_assessment], fn assessment ->
+      Enum.each(Map.get(summary, :summary_assessment), fn assessment ->
         IO.puts("• #{assessment}")
       end)
     end
 
-    if summary[:critical_findings] && length(summary[:critical_findings]) > 0 do
+    if Map.get(summary, :critical_findings) && length(Map.get(summary, :critical_findings)) > 0 do
       IO.puts("")
       IO.puts("🚨 Critical Findings:")
 
-      Enum.each(summary[:critical_findings], fn finding ->
+      Enum.each(Map.get(summary, :critical_findings), fn finding ->
         IO.puts("• #{finding}")
       end)
     end
 
-    if summary[:investigation_completeness] do
-      completeness = summary[:investigation_completeness]
+    if Map.get(summary, :investigation_completeness) do
+      completeness = Map.get(summary, :investigation_completeness)
       IO.puts("")
       IO.puts("Investigation Completeness: #{completeness[:completeness_percentage]}%")
       IO.puts("Success Rate: #{completeness[:success_percentage]}%")
@@ -405,14 +405,14 @@ defmodule PrismaticCrawler.CzechRegistryCli do
 
     total_records =
       Enum.reduce(findings, 0, fn {_key, registry_data}, acc ->
-        acc + (registry_data[:total_found] || 0)
+        acc + (Map.get(registry_data, :total_found, 0))
       end)
 
     IO.puts("Total Records Across All Registries: #{total_records}")
     IO.puts("")
 
     Enum.each(findings, fn {_key, registry_data} ->
-      if registry_data[:total_found] > 0 do
+      if Map.get(registry_data, :total_found) > 0 do
         IO.puts("#{registry_data[:registry]}: #{registry_data[:total_found]} records")
       end
     end)
@@ -430,28 +430,28 @@ defmodule PrismaticCrawler.CzechRegistryCli do
 
     IO.puts("Total Business Entities: #{analysis[:total_business_entities]}")
 
-    if analysis[:active_entities] do
+    if Map.get(analysis, :active_entities) do
       IO.puts("Active Entities: #{analysis[:active_entities]}")
     end
 
-    if analysis[:inactive_entities] do
+    if Map.get(analysis, :inactive_entities) do
       IO.puts("Inactive Entities: #{analysis[:inactive_entities]}")
     end
 
-    if analysis[:entity_types] && map_size(analysis[:entity_types]) > 0 do
+    if Map.get(analysis, :entity_types) && map_size(Map.get(analysis, :entity_types)) > 0 do
       IO.puts("")
       IO.puts("Entity Types:")
 
-      Enum.each(analysis[:entity_types], fn {type, count} ->
+      Enum.each(Map.get(analysis, :entity_types), fn {type, count} ->
         IO.puts("• #{type}: #{count}")
       end)
     end
 
-    if analysis[:business_sectors] && map_size(analysis[:business_sectors]) > 0 do
+    if Map.get(analysis, :business_sectors) && map_size(Map.get(analysis, :business_sectors)) > 0 do
       IO.puts("")
       IO.puts("Business Sectors:")
 
-      analysis[:business_sectors]
+      Map.get(analysis, :business_sectors)
       |> Enum.take(5)
       |> Enum.each(fn {sector, count} ->
         IO.puts("• #{sector}: #{count}")
@@ -471,24 +471,24 @@ defmodule PrismaticCrawler.CzechRegistryCli do
 
     IO.puts("Total Properties: #{analysis[:total_properties]}")
 
-    if analysis[:property_types] && map_size(analysis[:property_types]) > 0 do
+    if Map.get(analysis, :property_types) && map_size(Map.get(analysis, :property_types)) > 0 do
       IO.puts("")
       IO.puts("Property Types:")
 
-      Enum.each(analysis[:property_types], fn {type, count} ->
+      Enum.each(Map.get(analysis, :property_types), fn {type, count} ->
         IO.puts("• #{type}: #{count}")
       end)
     end
 
-    if analysis[:ownership_shares] do
-      shares = analysis[:ownership_shares]
+    if Map.get(analysis, :ownership_shares) do
+      shares = Map.get(analysis, :ownership_shares)
       IO.puts("")
       IO.puts("Ownership Distribution:")
       IO.puts("• Full Ownership: #{shares[:full_ownership]} properties")
       IO.puts("• Partial Ownership: #{shares[:partial_ownership]} properties")
 
-      if shares[:average_share] do
-        percentage = Float.round(shares[:average_share] * 100, 1)
+      if Map.get(shares, :average_share) do
+        percentage = Float.round(Map.get(shares, :average_share) * 100, 1)
         IO.puts("• Average Ownership Share: #{percentage}%")
       end
     end
@@ -506,34 +506,34 @@ defmodule PrismaticCrawler.CzechRegistryCli do
 
     IO.puts("Total Legal Proceedings: #{analysis[:total_proceedings]}")
 
-    if analysis[:court_proceedings] do
-      court = analysis[:court_proceedings]
+    if Map.get(analysis, :court_proceedings) do
+      court = Map.get(analysis, :court_proceedings)
       IO.puts("Court Cases: #{court[:total_court_cases]}")
 
-      if court[:family_cases] do
+      if Map.get(court, :family_cases) do
         IO.puts("• Family Cases: #{court[:family_cases][:count]}")
       end
 
-      if court[:civil_cases] do
+      if Map.get(court, :civil_cases) do
         IO.puts("• Civil Cases: #{court[:civil_cases][:count]}")
       end
     end
 
-    if analysis[:insolvency_proceedings] do
-      insolvency = analysis[:insolvency_proceedings]
+    if Map.get(analysis, :insolvency_proceedings) do
+      insolvency = Map.get(analysis, :insolvency_proceedings)
       IO.puts("Insolvency Cases: #{insolvency[:total_insolvency_cases]}")
     end
 
-    if analysis[:legal_risk_assessment] do
-      risk = analysis[:legal_risk_assessment]
+    if Map.get(analysis, :legal_risk_assessment) do
+      risk = Map.get(analysis, :legal_risk_assessment)
       IO.puts("")
       IO.puts("Legal Risk Level: #{format_risk_level(risk[:risk_level])}")
 
-      if risk[:risk_factors] && length(risk[:risk_factors]) > 0 do
+      if Map.get(risk, :risk_factors) && length(Map.get(risk, :risk_factors)) > 0 do
         IO.puts("")
         IO.puts("Risk Factors:")
 
-        Enum.each(risk[:risk_factors], fn factor ->
+        Enum.each(Map.get(risk, :risk_factors), fn factor ->
           IO.puts("• #{factor}")
         end)
       end
@@ -552,23 +552,23 @@ defmodule PrismaticCrawler.CzechRegistryCli do
 
     IO.puts("Total Family Cases: #{analysis[:total_family_cases]}")
 
-    if analysis[:divorce_analysis] do
-      divorce = analysis[:divorce_analysis]
+    if Map.get(analysis, :divorce_analysis) do
+      divorce = Map.get(analysis, :divorce_analysis)
       IO.puts("Confirmed Divorces: #{divorce[:confirmed_divorces]}")
 
-      if divorce[:assessment] do
+      if Map.get(divorce, :assessment) do
         IO.puts("Assessment: #{divorce[:assessment]}")
       end
     end
 
-    if analysis[:pattern_analysis] do
-      pattern = analysis[:pattern_analysis]
+    if Map.get(analysis, :pattern_analysis) do
+      pattern = Map.get(analysis, :pattern_analysis)
 
-      if pattern[:multiple_divorces] do
+      if Map.get(pattern, :multiple_divorces) do
         IO.puts("Multiple Divorces: ✓ Confirmed")
       end
 
-      if pattern[:pattern_assessment] do
+      if Map.get(pattern, :pattern_assessment) do
         IO.puts("Pattern: #{pattern[:pattern_assessment]}")
       end
     end
@@ -588,15 +588,15 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     IO.puts("Registries Searched: #{analysis[:total_registries_searched]}")
     IO.puts("Total Records Found: #{analysis[:total_records_found]}")
 
-    if analysis[:name_correlations] do
-      name_corr = analysis[:name_correlations]
+    if Map.get(analysis, :name_correlations) do
+      name_corr = Map.get(analysis, :name_correlations)
       IO.puts("")
       IO.puts("Name Correlation:")
       IO.puts("• Significant Matches: #{name_corr[:significant_matches]}")
     end
 
-    if analysis[:address_correlations] do
-      addr_corr = analysis[:address_correlations]
+    if Map.get(analysis, :address_correlations) do
+      addr_corr = Map.get(analysis, :address_correlations)
       IO.puts("• Shared Addresses: #{addr_corr[:shared_addresses]}")
     end
   end
@@ -615,7 +615,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
       Enum.each(insights, fn insight ->
         IO.puts("#{format_insight_icon(insight[:relevance])} #{insight[:finding]}")
 
-        if insight[:details] do
+        if Map.get(insight, :details) do
           IO.puts("   #{insight[:details]}")
         end
 
@@ -646,7 +646,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
         Enum.each(high_priority, fn rec ->
           IO.puts("• #{rec[:recommendation]}")
 
-          if rec[:rationale] do
+          if Map.get(rec, :rationale) do
             IO.puts("  Rationale: #{rec[:rationale]}")
           end
         end)
@@ -686,18 +686,18 @@ defmodule PrismaticCrawler.CzechRegistryCli do
 
     IO.puts("Overall Quality: #{format_quality_level(assessment[:overall_quality])}")
 
-    if assessment[:registry_coverage] do
-      coverage = assessment[:registry_coverage]
+    if Map.get(assessment, :registry_coverage) do
+      coverage = Map.get(assessment, :registry_coverage)
       IO.puts("Registry Coverage: #{coverage[:coverage_percentage]}%")
     end
 
-    if assessment[:correlation_quality] do
-      corr_quality = assessment[:correlation_quality]
+    if Map.get(assessment, :correlation_quality) do
+      corr_quality = Map.get(assessment, :correlation_quality)
       IO.puts("Correlation Quality: #{corr_quality[:quality_assessment]}")
     end
 
-    if assessment[:data_completeness] do
-      completeness = assessment[:data_completeness]
+    if Map.get(assessment, :data_completeness) do
+      completeness = Map.get(assessment, :data_completeness)
       IO.puts("Data Completeness: #{completeness[:completeness_assessment]}")
     end
   end
@@ -748,7 +748,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
 
   defp count_preliminary_records(preliminary_results) do
     Enum.reduce(preliminary_results, 0, fn {_key, registry_data}, acc ->
-      acc + length(registry_data[:results] || [])
+      acc + length(Map.get(registry_data, :results, []))
     end)
   end
 

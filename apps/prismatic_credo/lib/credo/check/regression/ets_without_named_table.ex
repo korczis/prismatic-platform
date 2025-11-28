@@ -42,7 +42,14 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTable do
 
   defp traverse({{:., meta, [:ets, :new]}, _, [_name, options]} = ast, issues, issue_meta) do
     if not has_named_table_option?(options) do
-      {ast, [issue_for(issue_meta, meta[:line]) | issues]}
+      line_no =
+        case meta do
+          %{line: line} -> line
+          meta when is_list(meta) -> Keyword.get(meta, :line)
+          _ -> nil
+        end
+
+      {ast, [issue_for(issue_meta, line_no) | issues]}
     else
       {ast, issues}
     end

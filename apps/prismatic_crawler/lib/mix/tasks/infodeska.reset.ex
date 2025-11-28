@@ -74,7 +74,7 @@ defmodule Mix.Tasks.Infodeska.Reset do
       ]
     )
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Logger.configure(level: :debug)
     end
 
@@ -82,13 +82,13 @@ defmodule Mix.Tasks.Infodeska.Reset do
     config = %{
       storage_path: opts[:storage] || @storage_base,
       meilisearch_url: opts[:meilisearch] || "http://localhost:7700",
-      storage_only: opts[:storage_only] || false,
-      meilisearch_only: opts[:meilisearch_only] || false,
-      state_only: opts[:state_only] || false,
-      oban_only: opts[:oban_only] || false,
-      sessions_only: opts[:sessions_only] || false,
-      force: opts[:force] || false,
-      keep_backups: opts[:keep_backups] || false
+      storage_only: Map.get(opts, :storage_only, false),
+      meilisearch_only: Map.get(opts, :meilisearch_only, false),
+      state_only: Map.get(opts, :state_only, false),
+      oban_only: Map.get(opts, :oban_only, false),
+      sessions_only: Map.get(opts, :sessions_only, false),
+      force: Map.get(opts, :force, false),
+      keep_backups: Map.get(opts, :keep_backups, false)
     }
 
     IO.puts("\n🧹 InfodeskaJustice Reset Tool")
@@ -212,7 +212,7 @@ defmodule Mix.Tasks.Infodeska.Reset do
     # Meilisearch
     if state.meilisearch[:exists] do
       m = state.meilisearch
-      status = if m[:is_indexing], do: "indexing", else: "ready"
+      status = if Map.get(m, :is_indexing), do: "indexing", else: "ready"
       IO.puts("   Meilisearch: #{m[:document_count]} documents, #{status}")
     else
       IO.puts("   Meilisearch: No index")
@@ -399,8 +399,8 @@ defmodule Mix.Tasks.Infodeska.Reset do
       sessions = InfodeskaJusticeCrawlerV2.list_sessions()
 
       for session <- sessions do
-        if session[:status] in [:running, :in_progress] do
-          InfodeskaJusticeCrawlerV2.stop_crawl(session[:session_id])
+        if Map.get(session, :status) in [:running, :in_progress] do
+          InfodeskaJusticeCrawlerV2.stop_crawl(Map.get(session, :session_id))
         end
       end
 

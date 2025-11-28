@@ -304,7 +304,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
 
     mode = opts[:mode] || "comprehensive"
 
-    unless opts[:count_only] do
+    unless Map.get(opts, :count_only) do
       Mix.shell().info("🛡️ ARCHER SUPREME - Regression Prevention System")
       Mix.shell().info("🎯 Mode: #{mode}")
       Mix.shell().info("📚 Historical Incidents: #{map_size(@historical_incidents)} tracked")
@@ -312,7 +312,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
     end
 
     # Phase 1: Historical Pattern Analysis
-    if opts[:scan_history] and not opts[:count_only] do
+    if Map.get(opts, :scan_history) and not Map.get(opts, :count_only) do
       analyze_historical_patterns()
     end
 
@@ -320,7 +320,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
     regression_results = perform_regression_scan(mode)
 
     # Quick return for count-only mode (used by quality gates)
-    if opts[:count_only] do
+    if Map.get(opts, :count_only) do
       critical_count = count_critical_regressions(regression_results.regressions)
 
       if critical_count == 0 do
@@ -333,7 +333,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
     else
       # Full reporting mode
       # Phase 3: Deploy Prevention Guards (if requested)
-      if opts[:deploy_guards] do
+      if Map.get(opts, :deploy_guards) do
         deploy_prevention_guards()
       end
 
@@ -601,8 +601,8 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
 
   # Phase 5: Output Results
   defp output_results(report, opts) do
-    case opts[:format] do
-      "json" -> output_json(report, opts[:output])
+    case Map.get(opts, :format) do
+      "json" -> output_json(report, Map.get(opts, :output))
       _ -> output_console(report)
     end
   end
@@ -672,14 +672,14 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
   defp enforce_prevention_actions(results, opts) do
     enforcement = results |> Map.get(:enforcement_actions, %{})
 
-    if enforcement[:block_commit] and not opts[:force] do
+    if Map.get(enforcement, :block_commit) and not Map.get(opts, :force) do
       Mix.shell().error("\n🚨 COMMIT BLOCKED - Critical regressions detected")
       Mix.shell().error("Fix all critical regressions before committing")
       Mix.shell().error("Use --force flag to override (NOT RECOMMENDED)")
       System.halt(1)
     end
 
-    if enforcement[:warnings_issued] > 0 do
+    if Map.get(enforcement, :warnings_issued) > 0 do
       Mix.shell().info("⚠️ #{enforcement[:warnings_issued]} regression warnings issued")
     end
   end

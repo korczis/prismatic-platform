@@ -436,7 +436,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
     <div class="bg-white shadow rounded-lg p-4">
       <div class="text-sm text-gray-600">{@title}</div>
       <div class="text-2xl font-bold mt-1">{@value}</div>
-      <%= if assigns[:subtitle] do %>
+      <%= if Map.get(assigns, :subtitle) do %>
         <div class="text-xs text-gray-500 mt-1">{@subtitle}</div>
       <% end %>
     </div>

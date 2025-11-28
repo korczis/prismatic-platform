@@ -57,7 +57,7 @@ defmodule Mix.Tasks.Production.Deploy do
     version = opts[:version] || Mix.raise("--version is required")
 
     strategy =
-      case opts[:strategy] do
+      case Map.get(opts, :strategy) do
         nil -> :blue_green
         "blue_green" -> :blue_green
         "rolling" -> :rolling
@@ -65,9 +65,9 @@ defmodule Mix.Tasks.Production.Deploy do
         other -> Mix.raise("Invalid strategy: #{other}. Use: blue_green, rolling, recreate")
       end
 
-    skip_migrations? = opts[:skip_migrations] || false
-    smoke_tests? = !opts[:no_smoke_tests]
-    force? = opts[:force] || false
+    skip_migrations? = Map.get(opts, :skip_migrations, false)
+    smoke_tests? = !Map.get(opts, :no_smoke_tests)
+    force? = Map.get(opts, :force, false)
 
     # Start application
     Mix.Task.run("app.start")

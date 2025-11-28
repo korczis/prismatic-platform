@@ -553,7 +553,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
 
   @spec generate_node_description(node_context()) :: String.t() | nil
   defp generate_node_description(%{data: data}) do
-    data[:description]
+    Map.get(data, :description)
   end
 
   @spec generate_outputs(node_context()) :: [map()]

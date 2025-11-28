@@ -65,7 +65,14 @@ defmodule Credo.Check.Regression.IgnoredReturnValue do
     function_name = format_function_name(module, function)
 
     if function_name in dangerous_fns do
-      {ast, [issue_for(issue_meta, meta[:line], function_name) | issues]}
+      line_no =
+        case meta do
+          %{line: line} -> line
+          meta when is_list(meta) -> Keyword.get(meta, :line)
+          _ -> nil
+        end
+
+      {ast, [issue_for(issue_meta, line_no, function_name) | issues]}
     else
       {ast, issues}
     end

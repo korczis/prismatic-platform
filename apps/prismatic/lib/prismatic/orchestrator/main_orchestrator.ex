@@ -340,6 +340,10 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
             {:ok, %{ir_result: ir_result, pvm_result: pvm_result}}
           end
 
+        :ir_pipeline ->
+          # Execute full IRPipeline (HIR → MIR → LIR → PVM → Results)
+          execute_ir_pipeline(job.payload, %{session_id: session.id, job_id: job.id})
+
         _other_type ->
           Logger.warning("Unknown job type", job_type: job.type)
           {:ok, %{status: :skipped, message: "Unknown job type: #{job.type}"}}
@@ -483,10 +487,97 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
     :ok
   end
 
+  # === IRPipeline Integration ===
+
+  @compile {:no_warn_undefined, IRPipeline}
+
+  @spec execute_ir_pipeline(map(), map()) :: {:ok, map()} | {:error, term()}
+  defp execute_ir_pipeline(payload, context) do
+    session_id = Map.get(context, :session_id, "unknown")
+    job_id = Map.get(context, :job_id, "unknown")
+
+    Logger.info("IRPipeline: Starting full pipeline execution",
+      session_id: session_id,
+      job_id: job_id
+    )
+
+    # Extract intent and options from payload
+    intent_text =
+      Map.get(payload, :intent, Map.get(payload, :intent_text, "Default investigation"))
+
+    opts = [
+      strategy: Map.get(payload, :strategy, :comprehensive),
+      inputs: Map.get(payload, :inputs, []),
+      constraints: Map.get(payload, :constraints, %{}),
+      trace: Map.get(payload, :trace, false)
+    ]
+
+    # Check if IRPipeline is available
+    case Code.ensure_loaded(IRPipeline) do
+      {:module, IRPipeline} ->
+        # Execute full pipeline
+        case IRPipeline.execute_from_intent(intent_text, opts) do
+          {:ok, results} ->
+            Logger.info("IRPipeline: Execution completed successfully",
+              session_id: session_id,
+              job_id: job_id
+            )
+
+            # Wrap results in expected format
+            {:ok,
+             %{
+               pipeline_type: :ir_pipeline,
+               intent: intent_text,
+               results: results,
+               execution_context: context,
+               completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+             }}
+
+          {:error, reason} ->
+            Logger.error("IRPipeline: Execution failed",
+              session_id: session_id,
+              job_id: job_id,
+              reason: inspect(reason)
+            )
+
+            {:error, {:ir_pipeline_failed, reason}}
+        end
+
+      {:error, :nofile} ->
+        # IRPipeline not available, fall back to hybrid execution
+        Logger.warning("IRPipeline: Not available, falling back to hybrid execution",
+          session_id: session_id,
+          job_id: job_id
+        )
+
+        execute_ir_pipeline_fallback(payload, context)
+    end
+  end
+
+  @spec execute_ir_pipeline_fallback(map(), map()) :: {:ok, map()} | {:error, term()}
+  defp execute_ir_pipeline_fallback(payload, context) do
+    # Fallback: Execute as hybrid (IR then PVM)
+    with {:ok, ir_result} <- IRExecutor.execute(payload, context),
+         {:ok, pvm_result} <- PVMExecutor.execute(ir_result, context) do
+      {:ok,
+       %{
+         pipeline_type: :ir_pipeline_fallback,
+         ir_result: ir_result,
+         pvm_result: pvm_result,
+         execution_context: context,
+         completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+       }}
+    end
+  end
+
   # === Helper Functions ===
 
   @spec extract_ir_result(map()) :: map() | nil
   defp extract_ir_result(%{type: :ir_analysis, result: result}), do: result
+
+  defp extract_ir_result(%{type: :ir_pipeline, result: %{results: results}}), do: results
+
+  defp extract_ir_result(%{type: :ir_pipeline, result: %{ir_result: ir_result}}), do: ir_result
 
   defp extract_ir_result(%{type: :hybrid_execution, result: %{ir_result: ir_result}}),
     do: ir_result
@@ -497,6 +588,11 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
   defp extract_pvm_result(%{type: :pvm_workflow, result: result}), do: result
 
   defp extract_pvm_result(%{type: :hybrid_execution, result: %{pvm_result: pvm_result}}),
+    do: pvm_result
+
+  defp extract_pvm_result(%{type: :ir_pipeline, result: %{results: results}}), do: results
+
+  defp extract_pvm_result(%{type: :ir_pipeline, result: %{pvm_result: pvm_result}}),
     do: pvm_result
 
   defp extract_pvm_result(_), do: nil

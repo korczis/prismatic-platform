@@ -436,10 +436,10 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
         Enum.empty?(improvements) ->
           :skipped
 
-        Enum.any?(improvements, fn imp -> imp[:priority] == :error end) ->
+        Enum.any?(improvements, fn imp -> Map.get(imp, :priority) == :error end) ->
           :failed
 
-        Enum.any?(improvements, fn imp -> imp[:priority] == :critical end) ->
+        Enum.any?(improvements, fn imp -> Map.get(imp, :priority) == :critical end) ->
           :partial
 
         true ->
@@ -510,9 +510,9 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     try do
       metrics = collect_database_pool_metrics()
 
-      pool_size = metrics[:pool_size] || 10
-      active_connections = metrics[:active_connections] || 0
-      pool_usage_percent = metrics[:pool_usage_percent] || 0.0
+      pool_size = Map.get(metrics, :pool_size, 10)
+      active_connections = Map.get(metrics, :active_connections, 0)
+      pool_usage_percent = Map.get(metrics, :pool_usage_percent, 0.0)
 
       # Optimization 1: Adjust pool size based on usage
       improvements = if pool_usage_percent > 85.0 do
@@ -608,9 +608,9 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     try do
       metrics = collect_cache_metrics()
 
-      total_entries = metrics[:total_entries] || 0
-      memory_mb = metrics[:memory_mb] || 0.0
-      ets_tables_count = metrics[:ets_tables_count] || 0
+      total_entries = Map.get(metrics, :total_entries, 0)
+      memory_mb = Map.get(metrics, :memory_mb, 0.0)
+      ets_tables_count = Map.get(metrics, :ets_tables_count, 0)
 
       # Optimization 1: Check memory usage
       improvements = if memory_mb > 500.0 do
@@ -720,12 +720,12 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     try do
       metrics = collect_memory_metrics()
 
-      total_mb = metrics[:total_mb] || 0.0
-      processes_mb = metrics[:processes_mb] || 0.0
-      binary_mb = metrics[:binary_mb] || 0.0
-      ets_mb = metrics[:ets_mb] || 0.0
-      usage_percent = metrics[:usage_percent] || 0.0
-      process_count = metrics[:process_count] || 0
+      total_mb = Map.get(metrics, :total_mb, 0.0)
+      processes_mb = Map.get(metrics, :processes_mb, 0.0)
+      binary_mb = Map.get(metrics, :binary_mb, 0.0)
+      ets_mb = Map.get(metrics, :ets_mb, 0.0)
+      usage_percent = Map.get(metrics, :usage_percent, 0.0)
+      process_count = Map.get(metrics, :process_count, 0)
 
       memory_warning_threshold = state.memory_warning_threshold || 0.80
 
@@ -850,9 +850,9 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     try do
       metrics = collect_cpu_metrics()
 
-      usage_percent = metrics[:usage_percent] || 0.0
-      scheduler_util = metrics[:scheduler_utilization] || []
-      avg_scheduler_util = metrics[:avg_scheduler_util] || 0.0
+      usage_percent = Map.get(metrics, :usage_percent, 0.0)
+      scheduler_util = Map.get(metrics, :scheduler_utilization, [])
+      avg_scheduler_util = Map.get(metrics, :avg_scheduler_util, 0.0)
       cpu_warning_threshold = state.cpu_warning_threshold || 0.80
 
       # Optimization 1: Check overall CPU usage
@@ -977,10 +977,10 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       metrics = collect_query_metrics()
       _repo = Prismatic.Repo
 
-      total_queries = metrics[:total_queries] || 0
-      slow_queries_count = metrics[:slow_queries_count] || 0
-      avg_query_time_ms = metrics[:avg_query_time_ms] || 0.0
-      slow_query_percent = metrics[:slow_query_percent] || 0.0
+      total_queries = Map.get(metrics, :total_queries, 0)
+      slow_queries_count = Map.get(metrics, :slow_queries_count, 0)
+      avg_query_time_ms = Map.get(metrics, :avg_query_time_ms, 0.0)
+      slow_query_percent = Map.get(metrics, :slow_query_percent, 0.0)
       slow_query_threshold = state.slow_query_threshold || 100
 
       # Optimization 1: Identify slow queries
@@ -1100,12 +1100,12 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       metrics = collect_cost_metrics()
       memory_metrics = collect_memory_metrics()
 
-      total_cost = metrics[:total_cost] || 0.0
-      memory_cost = metrics[:memory_cost] || 0.0
-      cpu_cost = metrics[:cpu_cost] || 0.0
+      total_cost = Map.get(metrics, :total_cost, 0.0)
+      memory_cost = Map.get(metrics, :memory_cost, 0.0)
+      cpu_cost = Map.get(metrics, :cpu_cost, 0.0)
 
-      total_mb = memory_metrics[:total_mb] || 0.0
-      ets_mb = memory_metrics[:ets_mb] || 0.0
+      total_mb = Map.get(memory_metrics, :total_mb, 0.0)
+      ets_mb = Map.get(memory_metrics, :ets_mb, 0.0)
 
       # Optimization 1: Detect idle ETS tables
       improvements = if ets_mb > 100.0 do
@@ -1535,9 +1535,9 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
       # Group improvements by action type
       improvements_by_action = Enum.flat_map(recent_optimizations, fn opt ->
-        opt[:improvements] || []
+        Map.get(opt, :improvements, [])
       end)
-      |> Enum.group_by(fn imp -> imp[:action] end)
+      |> Enum.group_by(fn imp -> Map.get(imp, :action) end)
 
       recommendations = []
 
@@ -1654,7 +1654,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
       recommendations = if not Enum.empty?(cost_reports) do
         latest_cost_report = List.first(cost_reports)
-        total_cost = latest_cost_report[:total_cost] || 0.0
+        total_cost = Map.get(latest_cost_report, :total_cost, 0.0)
 
         if total_cost > 2.0 do
           recommendations ++ [
@@ -1732,34 +1732,34 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
         period_days: state.baseline_period,
         metrics: %{
           # Database metrics
-          pool_size: database_metrics[:pool_size] || 10,
-          pool_usage_percent: database_metrics[:pool_usage_percent] || 0.0,
-          avg_active_time_ms: database_metrics[:avg_active_time_ms] || 0.0,
+          pool_size: Map.get(database_metrics, :pool_size, 10),
+          pool_usage_percent: Map.get(database_metrics, :pool_usage_percent, 0.0),
+          avg_active_time_ms: Map.get(database_metrics, :avg_active_time_ms, 0.0),
 
           # Cache metrics
-          cache_entries: cache_metrics[:total_entries] || 0,
-          cache_memory_mb: cache_metrics[:memory_mb] || 0.0,
+          cache_entries: Map.get(cache_metrics, :total_entries, 0),
+          cache_memory_mb: Map.get(cache_metrics, :memory_mb, 0.0),
 
           # Memory metrics
-          memory_total_mb: memory_metrics[:total_mb] || 0.0,
-          memory_processes_mb: memory_metrics[:processes_mb] || 0.0,
-          memory_usage_percent: memory_metrics[:usage_percent] || 0.0,
-          process_count: memory_metrics[:process_count] || 0,
+          memory_total_mb: Map.get(memory_metrics, :total_mb, 0.0),
+          memory_processes_mb: Map.get(memory_metrics, :processes_mb, 0.0),
+          memory_usage_percent: Map.get(memory_metrics, :usage_percent, 0.0),
+          process_count: Map.get(memory_metrics, :process_count, 0),
 
           # CPU metrics
-          cpu_usage_percent: cpu_metrics[:usage_percent] || 0.0,
-          avg_scheduler_util: cpu_metrics[:avg_scheduler_util] || 0.0,
+          cpu_usage_percent: Map.get(cpu_metrics, :usage_percent, 0.0),
+          avg_scheduler_util: Map.get(cpu_metrics, :avg_scheduler_util, 0.0),
 
           # Query metrics
-          query_avg_time_ms: query_metrics[:avg_query_time_ms] || 0.0,
-          slow_queries_count: query_metrics[:slow_queries_count] || 0
+          query_avg_time_ms: Map.get(query_metrics, :avg_query_time_ms, 0.0),
+          slow_queries_count: Map.get(query_metrics, :slow_queries_count, 0)
         },
         thresholds: %{
           # Derived thresholds from metrics (baseline + 2σ)
-          max_pool_usage_percent: min((database_metrics[:pool_usage_percent] || 0.0) + 30.0, 95.0),
-          max_memory_usage_percent: min((memory_metrics[:usage_percent] || 0.0) + 20.0, 90.0),
-          max_cpu_usage_percent: min((cpu_metrics[:usage_percent] || 0.0) + 25.0, 85.0),
-          max_query_time_ms: ((query_metrics[:avg_query_time_ms] || 0.0) + 50.0) |> Float.round(2)
+          max_pool_usage_percent: min((Map.get(database_metrics, :pool_usage_percent, 0.0)) + 30.0, 95.0),
+          max_memory_usage_percent: min((Map.get(memory_metrics, :usage_percent, 0.0)) + 20.0, 90.0),
+          max_cpu_usage_percent: min((Map.get(cpu_metrics, :usage_percent, 0.0)) + 25.0, 85.0),
+          max_query_time_ms: ((Map.get(query_metrics, :avg_query_time_ms, 0.0)) + 50.0) |> Float.round(2)
         },
         baseline_type: :snapshot,  # :snapshot (current) or :historical (averaged)
         confidence: 0.80  # Confidence level (snapshot has lower confidence)

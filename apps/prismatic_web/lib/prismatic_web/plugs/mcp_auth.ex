@@ -58,7 +58,7 @@ defmodule PrismaticWeb.Plugs.McpAuth do
         conn
 
       # Development mode bypass for localhost
-      config[:bypass_in_dev] && env == "dev" && localhost?(conn) ->
+      Map.get(config, :bypass_in_dev) && env == "dev" && localhost?(conn) ->
         Logger.debug("[McpAuth] Development mode - Localhost allowed")
         conn
 

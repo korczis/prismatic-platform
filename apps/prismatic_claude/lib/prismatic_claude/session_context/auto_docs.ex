@@ -206,7 +206,7 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
     status = Keyword.get(opts, :status, :accepted)
     date = Keyword.get(opts, :date, Date.utc_today())
 
-    Logger.info("Generating ADR", title: decision_data[:title])
+    Logger.info("Generating ADR", title: Map.get(decision_data, :title))
 
     with {:ok, enriched_data} <- enrich_decision_data(decision_data),
          {:ok, adr_content} <- generate_adr_content(enriched_data, status, date) do

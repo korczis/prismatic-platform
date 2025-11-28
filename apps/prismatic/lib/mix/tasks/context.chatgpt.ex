@@ -52,11 +52,11 @@ defmodule Mix.Tasks.Context.Chatgpt do
       )
 
     output_file = options[:output] || @default_output
-    max_size_mb = parse_size(options[:max_size]) || @default_max_size_mb
+    max_size_mb = parse_size(Map.get(options, :max_size)) || @default_max_size_mb
     max_size_bytes = max_size_mb * @mb_to_bytes
-    include_deps = options[:include_deps] || false
-    include_tests = options[:include_tests] || true
-    verbose = options[:verbose] || false
+    include_deps = Map.get(options, :include_deps, false)
+    include_tests = Map.get(options, :include_tests, true)
+    verbose = Map.get(options, :verbose, false)
 
     Mix.shell().info("🎯 Creating comprehensive ChatGPT context package...")
     Mix.shell().info("📦 Output: #{output_file}")

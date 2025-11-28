@@ -382,14 +382,14 @@ defmodule PrismaticClaude.SessionContext.NLQuery do
 
   @spec calculate_relevance_score(map(), String.t()) :: float()
   defp calculate_relevance_score(result, intent) do
-    base_score = (result[:quality_score] || 50) / 100.0
+    base_score = (Map.get(result, :quality_score, 50)) / 100.0
 
     # Boost if summary contains intent keywords
     summary = result[:summary] || ""
     intent_match = if String.downcase(summary) =~ String.downcase(intent), do: 0.3, else: 0.0
 
     # Boost for recent sessions
-    recency_boost = case result[:session_date] do
+    recency_boost = case Map.get(result, :session_date) do
       nil -> 0.0
       date ->
         days_ago = Date.diff(Date.utc_today(), date)

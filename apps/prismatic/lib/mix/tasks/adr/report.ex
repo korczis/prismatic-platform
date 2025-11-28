@@ -26,7 +26,7 @@ defmodule Mix.Tasks.Adr.Report do
       )
 
     format = opts[:format] || "terminal"
-    output_path = opts[:output]
+    output_path = Map.get(opts, :output)
 
     stats = ADR.get_adr_statistics()
     adrs = ADR.list_adrs()

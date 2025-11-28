@@ -145,7 +145,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   defp validate_type(_param_name, _param_spec, value) when is_nil(value), do: :ok
 
   defp validate_type(_param_name, param_spec, value) do
-    expected_type = param_spec[:type]
+    expected_type = Map.get(param_spec, :type)
 
     if check_type(expected_type, value) do
       :ok

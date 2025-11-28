@@ -769,11 +769,11 @@ defmodule PrismaticClaude.Telemetry do
 
     dashboard_data = %{
       organism_status: %{
-        status: vitals[:status] || :unknown,
-        heartbeat: vitals[:heartbeat_bpm] || 0,
-        temperature: vitals[:temperature] || 0,
-        stress_level: vitals[:stress_level] || 0,
-        growth_rate: vitals[:growth_rate] || 0
+        status: Map.get(vitals, :status, :unknown),
+        heartbeat: Map.get(vitals, :heartbeat_bpm, 0),
+        temperature: Map.get(vitals, :temperature, 0),
+        stress_level: Map.get(vitals, :stress_level, 0),
+        growth_rate: Map.get(vitals, :growth_rate, 0)
       },
       metrics_summary: generate_metrics_summary(),
       recent_activity: get_recent_activity_summary(),

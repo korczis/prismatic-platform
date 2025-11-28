@@ -103,7 +103,7 @@ defmodule Mix.Tasks.Evolve do
         ]
       )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
       System.halt(0)
     end
@@ -113,10 +113,10 @@ defmodule Mix.Tasks.Evolve do
 
     result =
       cond do
-        opts[:quick] ->
+        Map.get(opts, :quick) ->
           run_quick(opts)
 
-        opts[:analyze] ->
+        Map.get(opts, :analyze) ->
           run_analyze(opts)
 
         true ->
@@ -132,7 +132,7 @@ defmodule Mix.Tasks.Evolve do
   end
 
   defp run_quick(opts) do
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       Mix.shell().info("")
       Mix.shell().info("🧬 EVOLUTION QUICK CHECK")
       Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━")
@@ -144,7 +144,7 @@ defmodule Mix.Tasks.Evolve do
         warning_count = results.compilation.warning_count
         todo_count = results.todos.total
 
-        if opts[:json] do
+        if Map.get(opts, :json) do
           output = %{
             type: "quick_check",
             compilation_warnings: warning_count,
@@ -166,7 +166,7 @@ defmodule Mix.Tasks.Evolve do
         {:ok, health}
 
       {:error, reason} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           Mix.shell().info(Jason.encode!(%{type: "error", error: inspect(reason)}))
         else
           Mix.shell().error("Quick check failed: #{inspect(reason)}")
@@ -177,16 +177,18 @@ defmodule Mix.Tasks.Evolve do
   end
 
   defp run_analyze(opts) do
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       Mix.shell().info("")
       Mix.shell().info("🔬 EVOLUTION ANALYSIS")
       Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━")
       Mix.shell().info("")
     end
 
-    case Prismatic.Evolution.analyze(Keyword.put(opts, :skip_tests, opts[:skip_tests] || false)) do
+    case Prismatic.Evolution.analyze(
+           Keyword.put(opts, :skip_tests, Map.get(opts, :skip_tests, false))
+         ) do
       {:ok, analysis} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           print_json_analysis(analysis)
         else
           print_analysis(analysis, opts)
@@ -195,7 +197,7 @@ defmodule Mix.Tasks.Evolve do
         {:ok, analysis.overall_health}
 
       {:error, reason} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           Mix.shell().info(Jason.encode!(%{type: "error", error: inspect(reason)}))
         else
           Mix.shell().error("Analysis failed: #{inspect(reason)}")
@@ -206,23 +208,25 @@ defmodule Mix.Tasks.Evolve do
   end
 
   defp run_full(opts) do
-    unless opts[:json] do
+    unless Map.get(opts, :json) do
       Mix.shell().info("")
       Mix.shell().info("🧬 EVOLUTION CYCLE")
       Mix.shell().info("━━━━━━━━━━━━━━━━━━")
       Mix.shell().info("")
     end
 
-    case Prismatic.Evolution.evolve(Keyword.put(opts, :skip_tests, opts[:skip_tests] || false)) do
+    case Prismatic.Evolution.evolve(
+           Keyword.put(opts, :skip_tests, Map.get(opts, :skip_tests, false))
+         ) do
       {:ok, result} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           print_json_result(result)
         end
 
         {:ok, result.analysis.overall_health}
 
       {:error, reason} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           Mix.shell().info(Jason.encode!(%{type: "error", error: inspect(reason)}))
         else
           Mix.shell().error("Evolution failed: #{inspect(reason)}")
@@ -303,8 +307,8 @@ defmodule Mix.Tasks.Evolve do
     Mix.shell().info("")
 
     # Six Sigma Metrics (always show in verbose, summary otherwise)
-    if opts[:verbose] == true or analysis.six_sigma.sigma_level >= 5.0 do
-      print_six_sigma_metrics(analysis.six_sigma, opts[:verbose] == true)
+    if Map.get(opts, :verbose) == true or analysis.six_sigma.sigma_level >= 5.0 do
+      print_six_sigma_metrics(analysis.six_sigma, Map.get(opts, :verbose) == true)
     end
 
     # Compilation (handle timeout case)
@@ -324,7 +328,7 @@ defmodule Mix.Tasks.Evolve do
 
     details = Map.get(analysis.compilation, :details, [])
 
-    if opts[:verbose] == true && is_list(details) && length(details) > 0 do
+    if Map.get(opts, :verbose) == true && is_list(details) && length(details) > 0 do
       Mix.shell().info("   Sample warnings:")
 
       Enum.each(Enum.take(details, 3), fn warning ->
@@ -429,7 +433,7 @@ defmodule Mix.Tasks.Evolve do
         Mix.shell().info("   #{priority_emoji} #{rec.message}")
         Mix.shell().info("      → #{rec.action}")
 
-        if opts[:verbose] == true and Map.has_key?(rec, :impact) do
+        if Map.get(opts, :verbose) == true and Map.has_key?(rec, :impact) do
           Mix.shell().info("      Impact: #{rec.impact}")
         end
       end)

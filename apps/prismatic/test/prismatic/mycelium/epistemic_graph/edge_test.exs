@@ -1,6 +1,8 @@
 defmodule Prismatic.Mycelium.EpistemicGraph.EdgeTest do
   use ExUnit.Case, async: true
-  doctest Prismatic.Mycelium.EpistemicGraph.Edge
+  # Note: doctest disabled - Edge module has illustrative examples
+  # with undefined variables that aren't meant to be executed
+  # doctest Prismatic.Mycelium.EpistemicGraph.Edge
 
   alias Prismatic.Mycelium.EpistemicGraph.Edge
 

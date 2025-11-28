@@ -350,8 +350,11 @@ defmodule Prismatic.Orchestrator.EventStreamingAdapter do
         :ok
 
       size when size > 0 ->
-        Process.sleep(10)
-        wait_for_producer_drain(attempts - 1)
+        # Timing Pattern: Use receive/after instead of Process.sleep for non-blocking wait
+        receive do
+        after
+          10 -> wait_for_producer_drain(attempts - 1)
+        end
     end
   end
 end
