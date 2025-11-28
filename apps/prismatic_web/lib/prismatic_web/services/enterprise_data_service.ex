@@ -339,12 +339,15 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
 
   defp calculate_overall_risk_score(_), do: 0
 
+  # ARCHER SUPREME: Safe risk level mapping (memory safety - no dynamic atom creation)
+  @risk_level_mapping %{"Low" => :low, "Medium" => :medium, "High" => :high, "Critical" => :critical}
+
   defp generate_risk_chart_data(dashboard_data) when is_list(dashboard_data) do
     risk_levels = ["Low", "Medium", "High", "Critical"]
 
     data =
       Enum.map(risk_levels, fn level ->
-        level_atom = level |> String.downcase() |> String.to_atom()
+        level_atom = Map.get(@risk_level_mapping, level, :low)
 
         count =
           dashboard_data

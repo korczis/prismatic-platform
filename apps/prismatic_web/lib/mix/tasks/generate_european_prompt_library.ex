@@ -474,8 +474,17 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     IO.puts("💾 Prompts saved to: .claude/prompts/european_library/#{country}/")
   end
 
+  # ARCHER SUPREME: Safe category lookup using existing atom keys (memory safety)
   defp generate_category_prompts(category) do
-    category_atom = String.to_atom(category)
+    # Convert string to atom only if it matches a valid category key
+    category_atom =
+      @categories
+      |> Map.keys()
+      |> Enum.find(fn k -> Atom.to_string(k) == category end)
+      |> case do
+        nil -> raise "Invalid category: #{category}. Valid categories: #{inspect(Map.keys(@categories))}"
+        atom -> atom
+      end
 
     IO.puts("🚀 GENERATING PROMPTS FOR CATEGORY: #{String.upcase(category)}")
     IO.puts("Target: 2,700 prompts (27 countries × 10 subcategories × 10 prompts)")

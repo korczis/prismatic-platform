@@ -336,6 +336,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
 
   defp maybe_structure(content, :structured) do
     # Parse markdown sections into structured map
+    # ARCHER SUPREME: Use string keys instead of atoms (memory safety - unbounded headings)
     content
     |> String.split("\n## ")
     |> Enum.reduce(%{}, fn section, acc ->
@@ -346,7 +347,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
             |> String.trim()
             |> String.downcase()
             |> String.replace(~r/[^a-z0-9]+/, "_")
-            |> String.to_atom()
+            # Keep as string - no atom creation from potentially unbounded input
 
           Map.put(acc, key, String.trim(body))
 

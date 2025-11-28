@@ -211,8 +211,16 @@ defmodule Prismatic.Evolution.Analyzer do
   end
 
   defp parse_credo_output(output, exit_code) do
-    case Jason.decode(output) do
-      {:ok, %{"issues" => issues}} when is_list(issues) ->
+    # Handle both JSON and text output formats
+    cond do
+      String.contains?(output, "Analysis took") ->
+        # Text format output - extract numbers
+        parse_credo_text_output(output, exit_code)
+
+      String.contains?(output, "\"issues\"") ->
+        # JSON format output
+        case Jason.decode(output) do
+          {:ok, %{"issues" => issues}} when is_list(issues) ->
         by_priority = Enum.group_by(issues, & &1["priority"])
 
         high_count = length(Map.get(by_priority, "high", []))
@@ -233,9 +241,55 @@ defmodule Prismatic.Evolution.Analyzer do
           weighted_defects: high_count * 3 + normal_count * 2 + low_count
         }
 
-      _ ->
+          {:error, _} ->
+            parse_credo_text_output(output, exit_code)
+        end
+
+      true ->
         # Fallback parsing for non-JSON output
         parse_credo_text_output(output, exit_code)
+    end
+  end
+
+  defp parse_credo_text_output(output, _exit_code) do
+    # Parse text format Credo output
+    lines = String.split(output, "\n")
+
+    # Look for summary line like: "58417 mods/funs, found 126 consistency issues, 14482 warnings, 2 refactoring opportunities, 9680 code readability issues, 1036 software design suggestions."
+    summary_line = Enum.find(lines, &String.contains?(&1, "found"))
+
+    {consistency, warnings, readability, design} =
+      if summary_line do
+        extract_numbers_from_summary(summary_line)
+      else
+        {0, 0, 0, 0}
+      end
+
+    total = consistency + warnings + readability + design
+    high_count = warnings  # Treat warnings as high priority
+
+    %{
+      status: determine_credo_status(total, high_count),
+      total_issues: total,
+      by_priority: %{
+        high: high_count,
+        normal: consistency + design,
+        low: readability
+      },
+      top_issues: [],
+      weighted_defects: high_count * 3 + (consistency + design) * 2 + readability
+    }
+  end
+
+  defp extract_numbers_from_summary(line) do
+    # Extract numbers from summary line using regex
+    numbers = Regex.scan(~r/(\d+)/, line) |> Enum.map(fn [_, num] -> String.to_integer(num) end)
+
+    case numbers do
+      [_mods, consistency, warnings, _refactor, readability, design | _] ->
+        {consistency, warnings, readability, design}
+      _ ->
+        {0, 0, 0, 0}
     end
   end
 
@@ -257,22 +311,6 @@ defmodule Prismatic.Evolution.Analyzer do
         priority: issue["priority"]
       }
     end)
-  end
-
-  defp parse_credo_text_output(output, exit_code) do
-    # Count issues from text output
-    issue_count =
-      output
-      |> String.split("\n")
-      |> Enum.count(&String.match?(&1, ~r/^\s*[A-Z]\)/))
-
-    %{
-      status: if(exit_code == 0 and issue_count == 0, do: :perfect, else: :needs_review),
-      total_issues: issue_count,
-      by_priority: %{high: 0, normal: issue_count, low: 0},
-      top_issues: [],
-      weighted_defects: issue_count * 2
-    }
   end
 
   # ===========================================================================

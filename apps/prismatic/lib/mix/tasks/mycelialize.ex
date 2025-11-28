@@ -321,22 +321,37 @@ defmodule Mix.Tasks.Mycelialize do
 
   # Helper functions
 
+  # ARCHER SUPREME: Safe scope atom conversion using whitelist (memory safety)
+  @valid_scopes ~w(osint nabla catch societies storage web agents platform all)a
+
   @spec parse_scope([String.t()], keyword()) :: atom() | [atom()] | String.t()
-  defp parse_scope([], opts), do: Keyword.get(opts, :scope, @default_scope) |> String.to_atom()
+  defp parse_scope([], opts) do
+    scope_string = Keyword.get(opts, :scope, @default_scope)
+    safe_scope_atom(scope_string)
+  end
 
   defp parse_scope([single], _opts) when is_binary(single) do
     if String.contains?(single, ",") do
       single
       |> String.split(",")
       |> Enum.map(&String.trim/1)
-      |> Enum.map(&String.to_atom/1)
+      |> Enum.map(&safe_scope_atom/1)
     else
-      String.to_atom(single)
+      safe_scope_atom(single)
     end
   end
 
   defp parse_scope(multiple, _opts) when is_list(multiple) do
-    Enum.map(multiple, &String.to_atom/1)
+    Enum.map(multiple, &safe_scope_atom/1)
+  end
+
+  # Convert string to scope atom using whitelist
+  defp safe_scope_atom(scope) when is_atom(scope), do: scope
+  defp safe_scope_atom(scope) when is_binary(scope) do
+    case Enum.find(@valid_scopes, fn s -> Atom.to_string(s) == scope end) do
+      nil -> raise "Invalid scope: #{scope}. Valid scopes: #{inspect(@valid_scopes)}"
+      atom -> atom
+    end
   end
 
   @spec valid_domain?(atom()) :: boolean()

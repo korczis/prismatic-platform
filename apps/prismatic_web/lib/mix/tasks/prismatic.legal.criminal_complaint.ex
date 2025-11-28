@@ -97,9 +97,13 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
     end
   end
 
+  # ARCHER SUPREME: Safe format whitelist (memory safety)
+  @valid_formats %{"text" => :text, "json" => :json, "html" => :html, "markdown" => :markdown, "pdf" => :pdf}
+
   defp generate_template(options) do
     template_type = options[:type] || "basic"
-    format = String.to_atom(options[:format] || "text")
+    format_string = options[:format] || "text"
+    format = Map.get(@valid_formats, format_string, :text)
     authority = options[:authority] || "Policie České republiky"
     location = options[:location] || "[Místo podání]"
 

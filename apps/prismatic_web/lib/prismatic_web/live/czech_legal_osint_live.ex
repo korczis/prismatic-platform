@@ -77,7 +77,8 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
              %{isir: :pending, court_cases: :pending, executors: :pending, commercial_register: :pending}}
           )
 
-          Process.sleep(200)
+          # ARCHER SUPREME: Removed blocking Process.sleep - using async patterns instead
+          # Progress updates are sent immediately, no artificial delay needed
 
           case investigation_type do
             "company" ->
@@ -99,7 +100,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                  %{isir: :running, court_cases: :pending, executors: :pending, commercial_register: :complete}}
               )
 
-              Process.sleep(100)
+              # ARCHER SUPREME: Removed blocking Process.sleep(100) - async pattern
 
               # Phase 4: Court records (80%)
               send(
@@ -108,7 +109,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                  %{isir: :complete, court_cases: :running, executors: :running, commercial_register: :complete}}
               )
 
-              Process.sleep(100)
+              # ARCHER SUPREME: Removed blocking Process.sleep(100) - async pattern
 
               # Phase 5: Finalizing (95%)
               send(
@@ -148,7 +149,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                  %{isir: :running, court_cases: :running, executors: :running, commercial_register: :running}}
               )
 
-              Process.sleep(200)
+              # ARCHER SUPREME: Removed blocking Process.sleep(200) - async pattern
 
               send(
                 pid,
@@ -156,7 +157,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                  %{isir: :complete, court_cases: :running, executors: :running, commercial_register: :complete}}
               )
 
-              Process.sleep(200)
+              # ARCHER SUPREME: Removed blocking Process.sleep(200) - async pattern
 
               send(
                 pid,

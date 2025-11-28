@@ -1073,7 +1073,15 @@ defmodule PrismaticWeb.Ops do
 
   defp has_approval?(_operation), do: false
 
-  defp get_user_role(user), do: String.to_atom(user.role || "user")
+  # ARCHER SUPREME: Safe atom conversion with explicit whitelist (memory safety)
+  @valid_user_roles ~w(user admin operator viewer guest)a
+  defp get_user_role(user) do
+    role_string = user.role || "user"
+    case Enum.find(@valid_user_roles, fn r -> Atom.to_string(r) == role_string end) do
+      nil -> :user  # Default to :user for unknown roles
+      role -> role
+    end
+  end
 
   defp get_accessible_classification_levels(:admin), do: ["public", "internal", "confidential", "secret", "top_secret"]
   defp get_accessible_classification_levels(:operator), do: ["public", "internal", "confidential"]

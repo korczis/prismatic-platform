@@ -259,8 +259,16 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
     end
   end
 
+  # ARCHER SUPREME: Safe country lookup using existing atom keys (memory safety)
   defp generate_single_country(country) do
-    country_atom = String.to_atom(country)
+    # Use String.to_existing_atom since country codes are pre-defined in the module
+    country_atom =
+      try do
+        String.to_existing_atom(country)
+      rescue
+        ArgumentError ->
+          raise "Invalid country: #{country}. Country must be a valid ISO country code."
+      end
 
     IO.puts("🚀 GENERATING PROVIDERS FOR: #{String.upcase(country)}")
     IO.puts("Target: 1,000 providers")

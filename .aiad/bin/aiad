@@ -1,31 +1,56 @@
 #!/usr/bin/env elixir
 
-# AIAD Command Line Interface
+# AIAD Command Line Interface - Enhanced Edition
 #
 # Usage:
 #   ./bin/aiad index           # Index all entities
 #   ./bin/aiad index agents    # Index agents only
 #   ./bin/aiad index commands  # Index commands only
 #   ./bin/aiad index pipelines # Index pipelines only
+#   ./bin/aiad doctor          # Run health checks
+#   ./bin/aiad stats           # Show statistics
+#   ./bin/aiad validate        # Validate all entities
+#   ./bin/aiad search <query>  # Search entities
 #   ./bin/aiad --help          # Show help
+#   ./bin/aiad --version       # Show version
 
 # Add lib directory to code path
 Code.prepend_path(Path.join(__DIR__, "../lib"))
 
-# Require necessary modules
-Code.require_file(Path.join(__DIR__, "../lib/json.ex"))
-Code.require_file(Path.join(__DIR__, "../lib/parser.ex"))
-Code.require_file(Path.join(__DIR__, "../lib/extractor.ex"))
-Code.require_file(Path.join(__DIR__, "../lib/builder.ex"))
-Code.require_file(Path.join(__DIR__, "../lib/indexer.ex"))
+# Require necessary modules in dependency order
+lib_path = Path.join(__DIR__, "../lib")
+Code.require_file(Path.join(lib_path, "json.ex"))
+Code.require_file(Path.join(lib_path, "parser.ex"))
+Code.require_file(Path.join(lib_path, "extractor.ex"))
+Code.require_file(Path.join(lib_path, "builder.ex"))
+Code.require_file(Path.join(lib_path, "indexer.ex"))
+
+# Load optional modules if they exist
+optional_modules = ["loader.ex", "bootstrap.ex", "doctor.ex"]
+for mod <- optional_modules do
+  path = Path.join(lib_path, mod)
+  if File.exists?(path) do
+    try do
+      Code.require_file(path)
+    rescue
+      _ -> :ok
+    end
+  end
+end
 
 defmodule AIAD.CLI do
   @moduledoc """
-  Command-line interface for AIAD indexer.
+  Enhanced command-line interface for AIAD ecosystem.
+
+  ARCHER SUPREME Evolution - Enhanced Tooling
+  Version: 2.0.0
   """
+
+  @version "2.0.0"
 
   def main(args) do
     case args do
+      # Indexing commands
       ["index"] ->
         index_all()
 
@@ -38,42 +63,110 @@ defmodule AIAD.CLI do
       ["index", "pipelines"] ->
         index_pipelines()
 
+      ["index", "--dry-run"] ->
+        index_all(dry_run: true)
+
+      # Health and diagnostics
+      ["doctor"] ->
+        run_doctor()
+
+      ["doctor", "--verbose"] ->
+        run_doctor(verbose: true)
+
+      # Statistics
+      ["stats"] ->
+        show_stats()
+
+      ["stats", "--detailed"] ->
+        show_stats(detailed: true)
+
+      # Validation
+      ["validate"] ->
+        validate_all()
+
+      ["validate", "agents"] ->
+        validate_agents()
+
+      ["validate", "commands"] ->
+        validate_commands()
+
+      # Search
+      ["search" | query_parts] ->
+        search(Enum.join(query_parts, " "))
+
+      # Help and version
       ["--help"] ->
         show_help()
 
       ["-h"] ->
         show_help()
 
+      ["--version"] ->
+        show_version()
+
+      ["-v"] ->
+        show_version()
+
       [] ->
         show_help()
 
       _ ->
-        IO.puts("Unknown command: #{Enum.join(args, " ")}")
+        IO.puts(:stderr, "Unknown command: #{Enum.join(args, " ")}")
         IO.puts("")
         show_help()
         System.halt(1)
     end
   end
 
-  defp index_all do
+  # ============================================================================
+  # INDEXING COMMANDS
+  # ============================================================================
+
+  defp index_all(opts \\ []) do
+    dry_run = Keyword.get(opts, :dry_run, false)
+
+    IO.puts("AIAD Indexer - Enhanced Edition v#{@version}")
+    IO.puts(String.duplicate("=", 50))
+    IO.puts("")
+
+    if dry_run do
+      IO.puts("[DRY RUN] No files will be written")
+      IO.puts("")
+    end
+
     IO.puts("Indexing .aiad/...")
     IO.puts("")
 
-    case AIAD.Indexer.index_all() do
+    case AIAD.Indexer.index_all(dry_run: dry_run) do
       {:ok, summary} ->
-        IO.puts("✓ Indexed #{summary.agents} agent(s)")
-        IO.puts("✓ Indexed #{summary.commands} command(s)")
-        IO.puts("✓ Indexed #{summary.pipelines} pipeline(s)")
+        IO.puts("  Agents:    #{summary.agents}")
+        IO.puts("  Commands:  #{summary.commands}")
+        IO.puts("  Pipelines: #{summary.pipelines}")
 
         if summary.errors > 0 do
-          IO.puts("✗ #{summary.errors} error(s)")
+          IO.puts("")
+          IO.puts(:stderr, "  Errors:    #{summary.errors}")
         end
 
         IO.puts("")
+        IO.puts(String.duplicate("-", 50))
         IO.puts("Duration: #{summary.duration_ms}ms")
+        IO.puts("")
+
+        total = summary.agents + summary.commands + summary.pipelines
+        IO.puts("Total entities indexed: #{total}")
+
+        if summary.errors == 0 do
+          IO.puts("")
+          IO.puts("Status: SUCCESS")
+        else
+          IO.puts("")
+          IO.puts(:stderr, "Status: COMPLETED WITH ERRORS")
+          System.halt(1)
+        end
 
       {:error, reason} ->
-        IO.puts("✗ Indexing failed: #{inspect(reason)}")
+        IO.puts(:stderr, "Indexing failed: #{inspect(reason)}")
         System.halt(1)
     end
   end
@@ -83,10 +176,11 @@ defmodule AIAD.CLI do
 
     case AIAD.Indexer.index_agents() do
       {:ok, specs} ->
-        IO.puts("✓ Indexed #{length(specs)} agent(s)")
+        IO.puts("Indexed #{length(specs)} agent(s)")
+        list_entities(specs, :agent)
 
       {:error, reason} ->
-        IO.puts("✗ Indexing failed: #{inspect(reason)}")
+        IO.puts(:stderr, "Indexing failed: #{inspect(reason)}")
         System.halt(1)
     end
   end
@@ -96,10 +190,11 @@ defmodule AIAD.CLI do
 
     case AIAD.Indexer.index_commands() do
       {:ok, specs} ->
-        IO.puts("✓ Indexed #{length(specs)} command(s)")
+        IO.puts("Indexed #{length(specs)} command(s)")
+        list_entities(specs, :command)
 
       {:error, reason} ->
-        IO.puts("✗ Indexing failed: #{inspect(reason)}")
+        IO.puts(:stderr, "Indexing failed: #{inspect(reason)}")
         System.halt(1)
     end
   end
@@ -109,33 +204,342 @@ defmodule AIAD.CLI do
 
     case AIAD.Indexer.index_pipelines() do
       {:ok, specs} ->
-        IO.puts("✓ Indexed #{length(specs)} pipeline(s)")
+        IO.puts("Indexed #{length(specs)} pipeline(s)")
 
       {:error, reason} ->
-        IO.puts("✗ Indexing failed: #{inspect(reason)}")
+        IO.puts(:stderr, "Indexing failed: #{inspect(reason)}")
         System.halt(1)
     end
   end
 
+  # ============================================================================
+  # DOCTOR / HEALTH CHECKS
+  # ============================================================================
+
+  defp run_doctor(opts \\ []) do
+    verbose = Keyword.get(opts, :verbose, false)
+
+    IO.puts("AIAD Doctor - Health Check v#{@version}")
+    IO.puts(String.duplicate("=", 50))
+    IO.puts("")
+
+    if Code.ensure_loaded?(AIAD.Doctor) do
+      case AIAD.Doctor.check_all(verbose: verbose) do
+        {:ok, report} ->
+          display_doctor_report(report, verbose)
+
+        {:error, reason} ->
+          IO.puts(:stderr, "Health check failed: #{inspect(reason)}")
+          System.halt(1)
+      end
+    else
+      IO.puts(:stderr, "Doctor module not available")
+      IO.puts("Run basic health check instead...")
+      run_basic_health_check()
+    end
+  end
+
+  defp display_doctor_report(report, verbose) do
+    status_icon = case report.status do
+      :healthy -> "HEALTHY"
+      :warning -> "WARNING"
+      :error -> "ERROR"
+      _ -> "UNKNOWN"
+    end
+
+    IO.puts("Overall Status: #{status_icon}")
+    IO.puts("")
+    IO.puts("Summary:")
+    IO.puts("  Total checks:  #{report.summary.total}")
+    IO.puts("  Healthy:       #{report.summary.healthy}")
+    IO.puts("  Warnings:      #{report.summary.warnings}")
+    IO.puts("  Errors:        #{report.summary.errors}")
+    IO.puts("")
+    IO.puts("Duration: #{report.duration_ms}ms")
+
+    if verbose do
+      IO.puts("")
+      IO.puts("Detailed Results:")
+      IO.puts(String.duplicate("-", 50))
+
+      for {name, result} <- report.checks do
+        IO.puts("")
+        IO.puts("#{name}:")
+        IO.puts("  Status: #{result.status}")
+        IO.puts("  Message: #{result.message}")
+
+        if Map.has_key?(result, :fixes) and result.fixes != [] do
+          IO.puts("  Fixes:")
+          for fix <- result.fixes do
+            IO.puts("    - #{fix}")
+          end
+        end
+      end
+    end
+  end
+
+  defp run_basic_health_check do
+    checks = [
+      {"Manifest", File.exists?(".aiad/manifest.toml")},
+      {"Agents directory", File.dir?(".aiad/agents")},
+      {"Commands directory", File.dir?(".aiad/commands")},
+      {"Schemas directory", File.dir?(".aiad/schemas")}
+    ]
+
+    IO.puts("")
+    for {name, passed} <- checks do
+      icon = if passed, do: "[OK]", else: "[FAIL]"
+      IO.puts("  #{icon} #{name}")
+    end
+
+    failed = Enum.count(checks, fn {_, passed} -> not passed end)
+    if failed > 0 do
+      IO.puts("")
+      IO.puts(:stderr, "#{failed} check(s) failed")
+      System.halt(1)
+    end
+  end
+
+  # ============================================================================
+  # STATISTICS
+  # ============================================================================
+
+  defp show_stats(opts \\ []) do
+    detailed = Keyword.get(opts, :detailed, false)
+
+    IO.puts("AIAD Statistics v#{@version}")
+    IO.puts(String.duplicate("=", 50))
+    IO.puts("")
+
+    {:ok, agents} = AIAD.Indexer.index_agents(dry_run: true)
+    {:ok, commands} = AIAD.Indexer.index_commands(dry_run: true)
+    {:ok, pipelines} = AIAD.Indexer.index_pipelines(dry_run: true)
+
+    IO.puts("Entity Counts:")
+    IO.puts("  Agents:    #{length(agents)}")
+    IO.puts("  Commands:  #{length(commands)}")
+    IO.puts("  Pipelines: #{length(pipelines)}")
+    IO.puts("")
+    IO.puts("  Total:     #{length(agents) + length(commands) + length(pipelines)}")
+
+    if detailed do
+      IO.puts("")
+      IO.puts("Agent Details:")
+      IO.puts(String.duplicate("-", 50))
+
+      agents
+      |> Enum.map(fn a -> a.spec["id"] || Path.basename(a.source, ".agent.md") end)
+      |> Enum.sort()
+      |> Enum.each(fn id -> IO.puts("  - #{id}") end)
+
+      IO.puts("")
+      IO.puts("Command Details:")
+      IO.puts(String.duplicate("-", 50))
+
+      commands
+      |> Enum.map(fn c -> c.spec["name"] || Path.basename(c.source, ".cmd.md") end)
+      |> Enum.sort()
+      |> Enum.each(fn name -> IO.puts("  - /#{name}") end)
+    end
+  end
+
+  # ============================================================================
+  # VALIDATION
+  # ============================================================================
+
+  defp validate_all do
+    IO.puts("Validating AIAD entities...")
+    IO.puts("")
+
+    errors = []
+
+    # Validate agents
+    {:ok, agents} = AIAD.Indexer.index_agents(dry_run: true)
+    agent_errors = validate_entity_list(agents, :agent)
+    errors = errors ++ agent_errors
+
+    # Validate commands
+    {:ok, commands} = AIAD.Indexer.index_commands(dry_run: true)
+    command_errors = validate_entity_list(commands, :command)
+    errors = errors ++ command_errors
+
+    IO.puts("")
+    if errors == [] do
+      IO.puts("All entities valid!")
+    else
+      IO.puts(:stderr, "Found #{length(errors)} validation error(s):")
+      for error <- errors do
+        IO.puts(:stderr, "  - #{error}")
+      end
+      System.halt(1)
+    end
+  end
+
+  defp validate_agents do
+    IO.puts("Validating agents...")
+    {:ok, agents} = AIAD.Indexer.index_agents(dry_run: true)
+    errors = validate_entity_list(agents, :agent)
+
+    if errors == [] do
+      IO.puts("All #{length(agents)} agents valid!")
+    else
+      IO.puts(:stderr, "Found #{length(errors)} error(s)")
+      System.halt(1)
+    end
+  end
+
+  defp validate_commands do
+    IO.puts("Validating commands...")
+    {:ok, commands} = AIAD.Indexer.index_commands(dry_run: true)
+    errors = validate_entity_list(commands, :command)
+
+    if errors == [] do
+      IO.puts("All #{length(commands)} commands valid!")
+    else
+      IO.puts(:stderr, "Found #{length(errors)} error(s)")
+      System.halt(1)
+    end
+  end
+
+  defp validate_entity_list(entities, type) do
+    entities
+    |> Enum.flat_map(fn entity ->
+      validate_entity(entity, type)
+    end)
+  end
+
+  defp validate_entity(entity, :agent) do
+    spec = entity.spec
+    errors = []
+
+    errors = if not Map.has_key?(spec, "id"), do: ["#{entity.source}: missing id" | errors], else: errors
+    errors = if not Map.has_key?(spec, "version"), do: ["#{entity.source}: missing version" | errors], else: errors
+
+    errors
+  end
+
+  defp validate_entity(entity, :command) do
+    spec = entity.spec
+    errors = []
+
+    errors = if not Map.has_key?(spec, "name"), do: ["#{entity.source}: missing name" | errors], else: errors
+
+    errors
+  end
+
+  # ============================================================================
+  # SEARCH
+  # ============================================================================
+
+  defp search(query) when query == "" do
+    IO.puts(:stderr, "Usage: aiad search <query>")
+    System.halt(1)
+  end
+
+  defp search(query) do
+    IO.puts("Searching for: #{query}")
+    IO.puts("")
+
+    {:ok, agents} = AIAD.Indexer.index_agents(dry_run: true)
+    {:ok, commands} = AIAD.Indexer.index_commands(dry_run: true)
+
+    query_lower = String.downcase(query)
+
+    matching_agents = Enum.filter(agents, fn a ->
+      id = a.spec["id"] || ""
+      name = a.spec["name"] || ""
+      String.contains?(String.downcase(id), query_lower) or
+        String.contains?(String.downcase(name), query_lower)
+    end)
+
+    matching_commands = Enum.filter(commands, fn c ->
+      name = c.spec["name"] || ""
+      String.contains?(String.downcase(name), query_lower)
+    end)
+
+    IO.puts("Found #{length(matching_agents)} agent(s):")
+    for agent <- matching_agents do
+      IO.puts("  - #{agent.spec["id"] || Path.basename(agent.source)}")
+    end
+
+    IO.puts("")
+    IO.puts("Found #{length(matching_commands)} command(s):")
+    for cmd <- matching_commands do
+      IO.puts("  - /#{cmd.spec["name"] || Path.basename(cmd.source)}")
+    end
+  end
+
+  # ============================================================================
+  # HELPERS
+  # ============================================================================
+
+  defp list_entities(specs, type) when length(specs) <= 20 do
+    IO.puts("")
+    for spec <- specs do
+      id = case type do
+        :agent -> spec.spec["id"] || Path.basename(spec.source, ".agent.md")
+        :command -> spec.spec["name"] || Path.basename(spec.source, ".cmd.md")
+        _ -> Path.basename(spec.source)
+      end
+      IO.puts("  - #{id}")
+    end
+  end
+
+  defp list_entities(_specs, _type), do: :ok
+
+  defp show_version do
+    IO.puts("AIAD CLI version #{@version}")
+    IO.puts("AIAD Standard version 1.0.0")
+    IO.puts("")
+    IO.puts("ARCHER SUPREME Evolution - Enhanced Tooling")
+  end
+
   defp show_help do
     IO.puts("""
-    AIAD - AI-Assisted Development Indexer
+    AIAD - AI-Assisted Development CLI v#{@version}
 
-    Usage:
-      aiad index             Index all entities (agents, commands, pipelines)
-      aiad index agents      Index agents only
-      aiad index commands    Index commands only
-      aiad index pipelines   Index pipelines only
-      aiad --help            Show this help message
+    USAGE:
+      aiad <command> [options]
 
-    Examples:
+    INDEXING:
+      index                 Index all entities (agents, commands, pipelines)
+      index agents          Index agents only
+      index commands        Index commands only
+      index pipelines       Index pipelines only
+      index --dry-run       Preview indexing without writing files
+
+    DIAGNOSTICS:
+      doctor                Run health checks
+      doctor --verbose      Run health checks with detailed output
+      stats                 Show entity statistics
+      stats --detailed      Show detailed statistics with entity list
+
+    VALIDATION:
+      validate              Validate all entities
+      validate agents       Validate agents only
+      validate commands     Validate commands only
+
+    SEARCH:
+      search <query>        Search entities by name/id
+
+    GENERAL:
+      --help, -h            Show this help message
+      --version, -v         Show version information
+
+    EXAMPLES:
       # Index everything
       ./bin/aiad index
 
-      # Index agents only
-      ./bin/aiad index agents
+      # Check health
+      ./bin/aiad doctor
 
-    Version: 1.0.0
+      # Find an agent
+      ./bin/aiad search osint
+
+      # Validate before deployment
+      ./bin/aiad validate
+
+    For more information, see: .aiad/README.md
     """)
   end
 end
