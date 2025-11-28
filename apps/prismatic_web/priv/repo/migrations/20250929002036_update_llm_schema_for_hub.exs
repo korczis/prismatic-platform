@@ -94,7 +94,7 @@ defmodule PrismaticWeb.Repo.Migrations.UpdateLlmSchemaForHub do
 
     execute("DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_telemetry_events_turn_id_index ON llm_telemetry_events (turn_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;")
     execute("DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_telemetry_events_event_type_event_name_index ON llm_telemetry_events (event_type, event_name); EXCEPTION WHEN undefined_column THEN NULL; END $$;")
-    execute("CREATE INDEX IF NOT EXISTS llm_telemetry_events_inserted_at_index ON llm_telemetry_events (inserted_at)")
+    execute("DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_telemetry_events_inserted_at_index ON llm_telemetry_events (inserted_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;")
 
     # Add memory table for context management
     create_if_not_exists table(:llm_memories, primary_key: false) do
@@ -112,8 +112,8 @@ defmodule PrismaticWeb.Repo.Migrations.UpdateLlmSchemaForHub do
       timestamps()
     end
 
-    execute("CREATE INDEX IF NOT EXISTS llm_memories_conversation_id_index ON llm_memories (conversation_id)")
-    execute("CREATE INDEX IF NOT EXISTS llm_memories_type_index ON llm_memories (type)")
+    execute("DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_memories_conversation_id_index ON llm_memories (conversation_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;")
+    execute("DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_memories_type_index ON llm_memories (type); EXCEPTION WHEN undefined_column THEN NULL; END $$;")
     execute("DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_memories_importance_score_index ON llm_memories (importance_score); EXCEPTION WHEN undefined_column THEN NULL; END $$;")
     execute("DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_memories_last_accessed_at_index ON llm_memories (last_accessed_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;")
 
@@ -132,8 +132,8 @@ defmodule PrismaticWeb.Repo.Migrations.UpdateLlmSchemaForHub do
       timestamps()
     end
 
-    execute("CREATE INDEX IF NOT EXISTS llm_runs_conversation_id_index ON llm_runs (conversation_id)")
-    execute("CREATE INDEX IF NOT EXISTS llm_runs_status_index ON llm_runs (status)")
+    execute("DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_runs_conversation_id_index ON llm_runs (conversation_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;")
+    execute("DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_runs_status_index ON llm_runs (status); EXCEPTION WHEN undefined_column THEN NULL; END $$;")
     execute("DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_runs_started_at_index ON llm_runs (started_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;")
 
     execute("DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'llm_runs_valid_status') THEN ALTER TABLE llm_runs ADD CONSTRAINT llm_runs_valid_status CHECK (status IN ('running', 'completed', 'failed', 'cancelled')); END IF; EXCEPTION WHEN OTHERS THEN NULL; END $$;")
