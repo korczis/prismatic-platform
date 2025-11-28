@@ -243,6 +243,9 @@ defmodule Prismatic.Blackboard do
       :ok ->
         Logger.debug("Blackboard.ping delegated successfully")
         :ok
+      :pong ->
+        Logger.debug("Blackboard.ping received :pong - healthy")
+        :ok
       {:error, :blackboard_unavailable} ->
         Logger.debug("Blackboard unavailable, ping stubbed")
         :ok
