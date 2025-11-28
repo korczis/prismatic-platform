@@ -179,6 +179,33 @@ if [ -n "$GUARD_VIOLATIONS" ]; then
 fi
 print_success "Guard functions: No Decimal.* in guards"
 
+print_status "STATIC ANALYSIS: UnsafeMapAccess (new violations only)..."
+# Check only for NEW UnsafeMapAccess violations in this commit
+# Existing violations are tracked and addressed separately
+NEW_UNSAFE_ACCESS=$(git diff --cached | grep "^+" | grep '\w\[:[a-z_][a-z0-9_]*\]' | grep -v "Map.get" | grep -v "^\+\+\+" || true)
+if [ -n "$NEW_UNSAFE_ACCESS" ]; then
+    UNSAFE_COUNT=$(echo "$NEW_UNSAFE_ACCESS" | wc -l | tr -d ' ')
+    print_error "UNSAFE MAP ACCESS VIOLATION: $UNSAFE_COUNT new bracket access patterns"
+    echo ""
+    print_warning "UnsafeMapAccess patterns introduce implicit nil handling"
+    print_warning "All new code MUST use Map.get/2 or Map.get/3 instead"
+    echo ""
+    echo "New violations found:"
+    echo "$NEW_UNSAFE_ACCESS" | head -10
+    if [ "$UNSAFE_COUNT" -gt 10 ]; then
+        echo "... and $((UNSAFE_COUNT - 10)) more"
+    fi
+    echo ""
+    print_warning "Transformations:"
+    print_warning "  • map[:key]        → Map.get(map, :key)"
+    print_warning "  • map[:key] || x   → Map.get(map, :key, x)"
+    print_warning "  • data[:a][:b]     → get_in(data, [:a, :b])"
+    echo ""
+    print_warning "See: .aiad/patterns/map-access-safety.md"
+    exit 1
+fi
+print_success "UnsafeMapAccess: No new bracket access violations"
+
 print_status "STATIC ANALYSIS: TODO format (ticket references)..."
 TODO_VIOLATIONS=$(grep -rn "# TODO[^(]" lib/ apps/*/lib/ 2>/dev/null || true)
 if [ -n "$TODO_VIOLATIONS" ]; then
@@ -367,6 +394,7 @@ print_success "Credo strict mode compliance ✅"
 print_success "Memory safety (String.to_atom) ✅"
 print_success "Timing patterns (Process.sleep) ✅"
 print_success "Guard functions (Decimal.*) ✅"
+print_success "UnsafeMapAccess prevention ✅"
 print_success "TODO format & limits ✅"
 if [ -n "$LEAN4_FILES_MODIFIED" ]; then
     print_success "Lean4 typespec coverage (${LEAN4_SPEC_COUNT}+ @spec) ✅"
