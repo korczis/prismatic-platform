@@ -8,7 +8,7 @@ defmodule Prismatic.Umbrella.MixProject do
     [
       apps_path: "apps",
       version: "0.3.0",
-      elixir: "~> 1.17",
+      elixir: ">= 1.17.0",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases(),
@@ -374,7 +374,10 @@ defmodule Prismatic.Umbrella.MixProject do
         # Pre/post start hooks
         config_providers: [
           {Config.Reader, {:system, "RELEASE_ROOT", "/releases/0.3.0/runtime.exs"}}
-        ]
+        ],
+
+        # Overlay directory for custom scripts (migrate, server)
+        overlays: "rel/overlays"
       ]
     ]
   end

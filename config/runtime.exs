@@ -54,7 +54,38 @@ config :prismatic_web, :redis,
   exit_on_disconnection: false
 
 if is_prod do
-  database_url = System.get_env("DATABASE_URL") || "ecto://postgres:postgres@localhost/prismatic_staging"
+  # ============================================================================
+  # DATABASE CONFIGURATION (PRODUCTION)
+  # ============================================================================
+  # Support both DATABASE_URL and explicit DB_* environment variables
+  # Explicit config is needed for IPv6 addresses on Fly.io private networking
+
+  db_host = System.get_env("DB_HOST")
+  db_port = System.get_env("DB_PORT")
+  db_user = System.get_env("DB_USER")
+  db_pass = System.get_env("DB_PASSWORD")
+  db_name = System.get_env("DB_NAME")
+  database_url = System.get_env("DATABASE_URL")
+
+  db_config = if db_host do
+    # Use explicit configuration for IPv6 support
+    [
+      hostname: db_host,
+      port: String.to_integer(db_port || "5432"),
+      username: db_user || "postgres",
+      password: db_pass,
+      database: db_name || "prismatic_prod",
+      pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15"),
+      # IPv6 socket options for Fly.io private networking
+      socket_options: [:inet6]
+    ]
+  else
+    # Fall back to URL-based config (works for IPv4 and hostnames)
+    [
+      url: database_url || "ecto://postgres:postgres@localhost/prismatic_staging",
+      pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15")
+    ]
+  end
 
   # ============================================================================
   # EMAIL CONFIGURATION
@@ -63,9 +94,7 @@ if is_prod do
   mailgun_api_key = System.get_env("MAILGUN_API_KEY")
   mailgun_domain = System.get_env("MAILGUN_DOMAIN") || "prismatic.app"
 
-  config :prismatic, Prismatic.Repo,
-    url: database_url,
-    pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15")
+  config :prismatic, Prismatic.Repo, db_config
 
   # MCP Token - Optional for staging, required for production
   config :prismatic, :mcp,
@@ -107,9 +136,7 @@ if is_prod do
     secret_key_base:
       System.get_env("SECRET_KEY_BASE") || "staging-secret-key-base-change-in-production-must-be-64-chars-min"
 
-  config :prismatic_web, PrismaticWeb.Repo,
-    url: database_url,
-    pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15")
+  config :prismatic_web, PrismaticWeb.Repo, db_config
 
   # ============================================================================
   # LLM PROVIDER CONFIGURATION

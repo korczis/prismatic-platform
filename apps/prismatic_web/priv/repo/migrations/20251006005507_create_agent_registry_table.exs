@@ -1,5 +1,11 @@
 defmodule PrismaticWeb.Repo.Migrations.CreateAgentRegistryTable do
-  @moduledoc false
+  @moduledoc """
+  Creates agent registry table.
+
+  NOTE: This migration is designed to be idempotent and safe to run
+  against a database that may already have the agent_registry table
+  with a different schema.
+  """
   use Ecto.Migration
 
   def change do
@@ -27,12 +33,39 @@ defmodule PrismaticWeb.Repo.Migrations.CreateAgentRegistryTable do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create_if_not_exists(unique_index(:agent_registry, [:agent_key]))
-    create_if_not_exists(index(:agent_registry, [:type]))
-    create_if_not_exists(index(:agent_registry, [:status]))
-    create_if_not_exists(index(:agent_registry, [:specialization_domain]))
-    create_if_not_exists(index(:agent_registry, [:parent_agent_id]))
-    create_if_not_exists(index(:agent_registry, [:health_score]))
-    create_if_not_exists(index(:agent_registry, [:last_health_check_at]))
+    execute(
+      "DO $$ BEGIN CREATE UNIQUE INDEX IF NOT EXISTS agent_registry_agent_key_index ON agent_registry (agent_key); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS agent_registry_type_index ON agent_registry (type); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS agent_registry_status_index ON agent_registry (status); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS agent_registry_specialization_domain_index ON agent_registry (specialization_domain); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS agent_registry_parent_agent_id_index ON agent_registry (parent_agent_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS agent_registry_health_score_index ON agent_registry (health_score); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS agent_registry_last_health_check_at_index ON agent_registry (last_health_check_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
   end
 end

@@ -360,6 +360,10 @@ integration_test_data/
 !Dockerfile
 !.dockerignore
 
+# AIAD directory (required for mix compilation)
+!.aiad/
+!.aiad/**
+
 # ------------------------------------------------------------------------------
 # PERFORMANCE OPTIMIZATION NOTES
 # ------------------------------------------------------------------------------

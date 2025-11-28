@@ -8,12 +8,10 @@
 # - Fly.io clustering with long names (RELEASE_DISTRIBUTION=name)
 # =============================================================================
 
-ARG ELIXIR_VERSION=1.19.0
-ARG OTP_VERSION=28.0
-ARG DEBIAN_VERSION=bookworm-20241016-slim
-
-ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
-ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
+# Use Elixir 1.19 with Erlang 27 - verified to have amd64 support
+# Required for: yaml_elixir (~> 1.18), prismatic_blackboard (~> 1.19), prismatic_logic_prolog (~> 1.19)
+ARG BUILDER_IMAGE="hexpm/elixir:1.19.4-erlang-27.3.1-debian-bookworm-20251117-slim"
+ARG RUNNER_IMAGE="debian:bookworm-slim"
 
 # =============================================================================
 # STAGE 1: Build Dependencies
@@ -41,31 +39,51 @@ COPY escript/build/mix_helpers.exs escript/build/
 COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.exs config/ops.exs config/oban.exs config/
 COPY config/hardcoded_extraction/ config/hardcoded_extraction/
 
-# Copy apps selectively (exclude ML-dependent apps)
+# Copy all app mix.exs files for dependency resolution
+# Each app's mix.exs in its own directory for umbrella project structure
 COPY apps/prismatic/mix.exs apps/prismatic/
-COPY apps/prismatic_web/mix.exs apps/prismatic_web/
+COPY apps/prismatic_agents/mix.exs apps/prismatic_agents/
+COPY apps/prismatic_audio/mix.exs apps/prismatic_audio/
+COPY apps/prismatic_blackboard/mix.exs apps/prismatic_blackboard/
+COPY apps/prismatic_browser/mix.exs apps/prismatic_browser/
+COPY apps/prismatic_claude/mix.exs apps/prismatic_claude/
+COPY apps/prismatic_compression/mix.exs apps/prismatic_compression/
 COPY apps/prismatic_core/mix.exs apps/prismatic_core/
+COPY apps/prismatic_crawler/mix.exs apps/prismatic_crawler/
+COPY apps/prismatic_crawler_core/mix.exs apps/prismatic_crawler_core/
+COPY apps/prismatic_credo/mix.exs apps/prismatic_credo/
+COPY apps/prismatic_czech_courts/mix.exs apps/prismatic_czech_courts/
+COPY apps/prismatic_detection_engine/mix.exs apps/prismatic_detection_engine/
+COPY apps/prismatic_ir_pvm/mix.exs apps/prismatic_ir_pvm/
+COPY apps/prismatic_ir_pvm_web/mix.exs apps/prismatic_ir_pvm_web/
 COPY apps/prismatic_kernel/mix.exs apps/prismatic_kernel/
+COPY apps/prismatic_logic_prolog/mix.exs apps/prismatic_logic_prolog/
+COPY apps/prismatic_mcp/mix.exs apps/prismatic_mcp/
+COPY apps/prismatic_osint_business_financial/mix.exs apps/prismatic_osint_business_financial/
+COPY apps/prismatic_osint_core/mix.exs apps/prismatic_osint_core/
+COPY apps/prismatic_osint_czech_legal/mix.exs apps/prismatic_osint_czech_legal/
+COPY apps/prismatic_osint_eu_institutions/mix.exs apps/prismatic_osint_eu_institutions/
+COPY apps/prismatic_osint_social_media/mix.exs apps/prismatic_osint_social_media/
+COPY apps/prismatic_osint_sources/mix.exs apps/prismatic_osint_sources/
+COPY apps/prismatic_property_intelligence/mix.exs apps/prismatic_property_intelligence/
 COPY apps/prismatic_storage/mix.exs apps/prismatic_storage/
 COPY apps/prismatic_storage_core/mix.exs apps/prismatic_storage_core/
-COPY apps/prismatic_storage_ets/mix.exs apps/prismatic_storage_ets/
+COPY apps/prismatic_storage_duckdb/mix.exs apps/prismatic_storage_duckdb/
 COPY apps/prismatic_storage_ecto/mix.exs apps/prismatic_storage_ecto/
-COPY apps/prismatic_storage_meilisearch/mix.exs apps/prismatic_storage_meilisearch/
+COPY apps/prismatic_storage_ets/mix.exs apps/prismatic_storage_ets/
 COPY apps/prismatic_storage_kuzudb/mix.exs apps/prismatic_storage_kuzudb/
+COPY apps/prismatic_storage_meilisearch/mix.exs apps/prismatic_storage_meilisearch/
 COPY apps/prismatic_storage_redis/mix.exs apps/prismatic_storage_redis/
-COPY apps/prismatic_agents/mix.exs apps/prismatic_agents/
-COPY apps/prismatic_crawler/mix.exs apps/prismatic_crawler/
-COPY apps/prismatic_browser/mix.exs apps/prismatic_browser/
-COPY apps/prismatic_czech_courts/mix.exs apps/prismatic_czech_courts/
+COPY apps/prismatic_tidewave/mix.exs apps/prismatic_tidewave/
+COPY apps/prismatic_tooling/mix.exs apps/prismatic_tooling/
+COPY apps/prismatic_web/mix.exs apps/prismatic_web/
+COPY apps/social_agents/mix.exs apps/social_agents/
 COPY apps/social_core/mix.exs apps/social_core/
 COPY apps/social_driver/mix.exs apps/social_driver/
 COPY apps/social_fb/mix.exs apps/social_fb/
-COPY apps/social_agents/mix.exs apps/social_agents/
 COPY apps/social_test_support/mix.exs apps/social_test_support/
 COPY apps/social_ui/mix.exs apps/social_ui/
 COPY apps/social_vault/mix.exs apps/social_vault/
-COPY apps/prismatic_mcp/mix.exs apps/prismatic_mcp/
-COPY apps/prismatic_claude/mix.exs apps/prismatic_claude/
 
 # Fetch dependencies with cache mount for faster builds
 RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
@@ -110,6 +128,8 @@ FROM deps-compile AS app-build
 
 # Copy application source
 COPY apps apps
+# Copy AIAD directory (required for mix tasks compilation)
+COPY .aiad .aiad
 # Remove ML-dependent app
 RUN rm -rf apps/prismatic_property_intelligence
 

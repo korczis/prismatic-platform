@@ -1,5 +1,11 @@
 defmodule PrismaticWeb.Repo.Migrations.CreateAgentExecutionsTable do
-  @moduledoc false
+  @moduledoc """
+  Creates agent executions table.
+
+  NOTE: This migration is designed to be idempotent and safe to run
+  against a database that may already have the agent_executions table
+  with a different schema.
+  """
   use Ecto.Migration
 
   def change do
@@ -17,10 +23,29 @@ defmodule PrismaticWeb.Repo.Migrations.CreateAgentExecutionsTable do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create_if_not_exists(unique_index(:agent_executions, [:execution_id]))
-    create_if_not_exists(index(:agent_executions, [:agent_id]))
-    create_if_not_exists(index(:agent_executions, [:status]))
-    create_if_not_exists(index(:agent_executions, [:started_at]))
-    create_if_not_exists(index(:agent_executions, [:task_type]))
+    execute(
+      "DO $$ BEGIN CREATE UNIQUE INDEX IF NOT EXISTS agent_executions_execution_id_index ON agent_executions (execution_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS agent_executions_agent_id_index ON agent_executions (agent_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS agent_executions_status_index ON agent_executions (status); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS agent_executions_started_at_index ON agent_executions (started_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS agent_executions_task_type_index ON agent_executions (task_type); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
   end
 end

@@ -1,0 +1,41 @@
+#!/bin/sh
+# Prismatic Platform Migration Script for Fly.io Deployment
+# Simplified version that runs migrations via Elixir release eval
+
+set -eu
+
+cd -P -- "$(dirname -- "$0")/.."
+
+echo "========================================================================"
+echo "[INFO] Prismatic Platform Migration Script"
+echo "[INFO] Environment: ${MIX_ENV:-production}"
+echo "[INFO] Timestamp: $(date -u +"%Y-%m-%d %H:%M:%S UTC")"
+echo "========================================================================"
+
+# Wait for database connection with timeout
+echo "[INFO] Waiting for database connection..."
+max_attempts=30
+attempt=1
+
+while [ $attempt -le $max_attempts ]; do
+    if ./bin/prismatic eval "Prismatic.Release.check_database_connection()" 2>/dev/null; then
+        echo "[SUCCESS] Database connection established"
+        break
+    fi
+
+    if [ $attempt -eq $max_attempts ]; then
+        echo "[ERROR] Database connection failed after $max_attempts attempts"
+        exit 1
+    fi
+
+    echo "[INFO] Attempt $attempt/$max_attempts - waiting 2 seconds..."
+    sleep 2
+    attempt=$((attempt + 1))
+done
+
+# Run migrations
+echo "[INFO] Running database migrations..."
+./bin/prismatic eval "Prismatic.Release.migrate()"
+
+echo "[SUCCESS] Migration completed successfully!"
+echo "========================================================================"

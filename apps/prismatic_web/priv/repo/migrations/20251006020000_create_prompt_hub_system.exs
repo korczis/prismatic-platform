@@ -1,30 +1,26 @@
 defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
-  @moduledoc false
+  @moduledoc """
+  Creates prompt hub system tables.
+
+  NOTE: This migration is designed to be idempotent and safe to run
+  against a database that may already have these tables
+  with a different schema.
+  """
   use Ecto.Migration
 
   def change do
     # Create prompts table - main prompt storage with versioning
     create_if_not_exists table(:prompts, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
-
-      # Core identification
       add(:slug, :string, null: false)
       add(:title, :string, null: false)
       add(:description, :text)
-
-      # Content and metadata
       add(:body, :text, null: false)
       add(:tags, {:array, :string}, default: [])
-      # Extracted {{VARIABLE}} definitions
       add(:variables, :map, default: %{})
-
-      # Status and versioning
       add(:draft, :boolean, default: true, null: false)
       add(:version, :integer, default: 1, null: false)
-      # eex, liquid, mustache, etc.
       add(:engine, :string, default: "eex", null: false)
-
-      # Ownership and audit
       add(:created_by, :string)
       add(:updated_by, :string)
 
@@ -35,9 +31,6 @@ defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
     create_if_not_exists table(:prompt_versions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:prompt_id, references(:prompts, type: :binary_id, on_delete: :delete_all), null: false)
-
-      # Version metadata
-      # semver: 1.0.0, 1.1.0, etc.
       add(:version_number, :string, null: false)
       add(:title, :string, null: false)
       add(:description, :text)
@@ -45,8 +38,6 @@ defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
       add(:tags, {:array, :string}, default: [])
       add(:variables, :map, default: %{})
       add(:engine, :string, null: false)
-
-      # Snapshot metadata
       add(:published_by, :string)
       add(:change_summary, :text)
       add(:checksum, :string, null: false)
@@ -58,32 +49,17 @@ defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
     create_if_not_exists table(:prompt_runs, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:prompt_id, references(:prompts, type: :binary_id, on_delete: :nilify_all))
-
-      # Execution context
-      # agent, user, system, api
       add(:executor_type, :string, null: false)
-      # agent_id, user_id, system_name, api_key_id
       add(:executor_ref, :string)
-      # Variables passed for rendering
       add(:vars, :map, default: %{})
-      # Final rendered prompt
       add(:rendered_content, :text)
-
-      # Execution results
-      # pending, running, completed, failed, cancelled
       add(:status, :string, null: false)
       add(:started_at, :utc_datetime_usec)
       add(:completed_at, :utc_datetime_usec)
       add(:duration_ms, :integer)
-
-      # Usage metrics
-      # tokens, cost, model info, etc.
       add(:usage, :map, default: %{})
-      # LLM response or execution result
       add(:output, :text)
       add(:error_message, :text)
-
-      # Metadata
       add(:metadata, :map, default: %{})
 
       timestamps(type: :utc_datetime_usec)
@@ -92,19 +68,12 @@ defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
     # Create prompt_collections table - organization and grouping
     create_if_not_exists table(:prompt_collections, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
-
-      # Collection metadata
       add(:name, :string, null: false)
       add(:description, :text)
       add(:slug, :string, null: false)
       add(:tags, {:array, :string}, default: [])
-
-      # Organization
       add(:parent_id, references(:prompt_collections, type: :binary_id, on_delete: :nilify_all))
       add(:sort_order, :integer, default: 0)
-
-      # Access control
-      # private, public, shared
       add(:visibility, :string, default: "private", null: false)
       add(:created_by, :string)
       add(:updated_by, :string)
@@ -123,47 +92,178 @@ defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
     end
 
     # Indexes for prompts table
-    create_if_not_exists(unique_index(:prompts, [:slug]))
-    create_if_not_exists(index(:prompts, [:draft]))
-    create_if_not_exists(index(:prompts, [:version]))
-    create_if_not_exists(index(:prompts, [:created_by]))
-    create_if_not_exists(index(:prompts, [:updated_by]))
-    create_if_not_exists(index(:prompts, [:inserted_at]))
-    create_if_not_exists(index(:prompts, [:tags], using: :gin))
-    create_if_not_exists(index(:prompts, [:engine]))
+    execute(
+      "DO $$ BEGIN CREATE UNIQUE INDEX IF NOT EXISTS prompts_slug_index ON prompts (slug); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompts_draft_index ON prompts (draft); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompts_version_index ON prompts (version); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompts_created_by_index ON prompts (created_by); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompts_updated_by_index ON prompts (updated_by); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompts_inserted_at_index ON prompts (inserted_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompts_tags_index ON prompts USING gin (tags); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompts_engine_index ON prompts (engine); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
 
     # Indexes for prompt_versions table
-    create_if_not_exists(unique_index(:prompt_versions, [:prompt_id, :version_number]))
-    create_if_not_exists(index(:prompt_versions, [:prompt_id]))
-    create_if_not_exists(index(:prompt_versions, [:version_number]))
-    create_if_not_exists(index(:prompt_versions, [:published_by]))
-    create_if_not_exists(index(:prompt_versions, [:inserted_at]))
-    create_if_not_exists(index(:prompt_versions, [:checksum]))
-    create_if_not_exists(index(:prompt_versions, [:tags], using: :gin))
+    execute(
+      "DO $$ BEGIN CREATE UNIQUE INDEX IF NOT EXISTS prompt_versions_prompt_id_version_number_index ON prompt_versions (prompt_id, version_number); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_versions_prompt_id_index ON prompt_versions (prompt_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_versions_version_number_index ON prompt_versions (version_number); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_versions_published_by_index ON prompt_versions (published_by); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_versions_inserted_at_index ON prompt_versions (inserted_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_versions_checksum_index ON prompt_versions (checksum); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_versions_tags_index ON prompt_versions USING gin (tags); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
 
     # Indexes for prompt_runs table
-    create_if_not_exists(index(:prompt_runs, [:prompt_id]))
-    create_if_not_exists(index(:prompt_runs, [:executor_type]))
-    create_if_not_exists(index(:prompt_runs, [:executor_ref]))
-    create_if_not_exists(index(:prompt_runs, [:status]))
-    create_if_not_exists(index(:prompt_runs, [:started_at]))
-    create_if_not_exists(index(:prompt_runs, [:completed_at]))
-    create_if_not_exists(index(:prompt_runs, [:inserted_at]))
-    create_if_not_exists(index(:prompt_runs, [:executor_type, :executor_ref]))
-    create_if_not_exists(index(:prompt_runs, [:status, :inserted_at]))
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_runs_prompt_id_index ON prompt_runs (prompt_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_runs_executor_type_index ON prompt_runs (executor_type); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_runs_executor_ref_index ON prompt_runs (executor_ref); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_runs_status_index ON prompt_runs (status); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_runs_started_at_index ON prompt_runs (started_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_runs_completed_at_index ON prompt_runs (completed_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_runs_inserted_at_index ON prompt_runs (inserted_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_runs_executor_type_executor_ref_index ON prompt_runs (executor_type, executor_ref); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_runs_status_inserted_at_index ON prompt_runs (status, inserted_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
 
     # Indexes for prompt_collections table
-    create_if_not_exists(unique_index(:prompt_collections, [:slug]))
-    create_if_not_exists(index(:prompt_collections, [:parent_id]))
-    create_if_not_exists(index(:prompt_collections, [:visibility]))
-    create_if_not_exists(index(:prompt_collections, [:created_by]))
-    create_if_not_exists(index(:prompt_collections, [:sort_order]))
-    create_if_not_exists(index(:prompt_collections, [:tags], using: :gin))
+    execute(
+      "DO $$ BEGIN CREATE UNIQUE INDEX IF NOT EXISTS prompt_collections_slug_index ON prompt_collections (slug); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_collections_parent_id_index ON prompt_collections (parent_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_collections_visibility_index ON prompt_collections (visibility); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_collections_created_by_index ON prompt_collections (created_by); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_collections_sort_order_index ON prompt_collections (sort_order); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_collections_tags_index ON prompt_collections USING gin (tags); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
 
     # Indexes for prompt_collection_memberships table
-    create_if_not_exists(unique_index(:prompt_collection_memberships, [:prompt_id, :collection_id]))
-    create_if_not_exists(index(:prompt_collection_memberships, [:prompt_id]))
-    create_if_not_exists(index(:prompt_collection_memberships, [:collection_id]))
-    create_if_not_exists(index(:prompt_collection_memberships, [:sort_order]))
+    execute(
+      "DO $$ BEGIN CREATE UNIQUE INDEX IF NOT EXISTS prompt_collection_memberships_prompt_id_collection_id_index ON prompt_collection_memberships (prompt_id, collection_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_collection_memberships_prompt_id_index ON prompt_collection_memberships (prompt_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_collection_memberships_collection_id_index ON prompt_collection_memberships (collection_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS prompt_collection_memberships_sort_order_index ON prompt_collection_memberships (sort_order); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
   end
 end

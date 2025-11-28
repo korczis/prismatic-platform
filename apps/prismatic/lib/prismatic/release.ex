@@ -19,6 +19,20 @@ defmodule Prismatic.Release do
     {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :down, to: version))
   end
 
+  @spec check_database_connection() :: :ok | {:error, term()}
+  def check_database_connection do
+    load_app()
+
+    repo = List.first(repos())
+
+    case Ecto.Migrator.with_repo(repo, fn repo ->
+           repo.query!("SELECT 1")
+         end) do
+      {:ok, _, _} -> :ok
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
   defp repos do
     Application.fetch_env!(@app, :ecto_repos)
   end

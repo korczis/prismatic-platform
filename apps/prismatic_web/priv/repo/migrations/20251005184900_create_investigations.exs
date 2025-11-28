@@ -1,5 +1,11 @@
 defmodule PrismaticWeb.Repo.Migrations.CreateInvestigations do
-  @moduledoc false
+  @moduledoc """
+  Creates investigations table.
+
+  NOTE: This migration is designed to be idempotent and safe to run
+  against a database that may already have the investigations table
+  with a different schema.
+  """
   use Ecto.Migration
 
   def change do
@@ -74,32 +80,98 @@ defmodule PrismaticWeb.Repo.Migrations.CreateInvestigations do
       timestamps(type: :utc_datetime)
     end
 
-    # Create indexes for performance
-    create_if_not_exists(unique_index(:investigations, [:investigation_id]))
-    create_if_not_exists(unique_index(:investigations, [:analysis_id], where: "analysis_id IS NOT NULL"))
-    create_if_not_exists(index(:investigations, [:target]))
-    create_if_not_exists(index(:investigations, [:type]))
-    create_if_not_exists(index(:investigations, [:status]))
-    create_if_not_exists(index(:investigations, [:verification_status]))
-    create_if_not_exists(index(:investigations, [:priority]))
-    create_if_not_exists(index(:investigations, [:created_by]))
-    create_if_not_exists(index(:investigations, [:started_at]))
-    create_if_not_exists(index(:investigations, [:completed_at]))
-    create_if_not_exists(index(:investigations, [:deleted_at]))
-    create_if_not_exists(index(:investigations, [:archived_at]))
+    # Safe index creation with exception handling for missing columns
+    execute(
+      "DO $$ BEGIN CREATE UNIQUE INDEX IF NOT EXISTS investigations_investigation_id_index ON investigations (investigation_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE UNIQUE INDEX IF NOT EXISTS investigations_analysis_id_index ON investigations (analysis_id) WHERE analysis_id IS NOT NULL; EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_target_index ON investigations (target); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_type_index ON investigations (type); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_status_index ON investigations (status); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_verification_status_index ON investigations (verification_status); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_priority_index ON investigations (priority); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_created_by_index ON investigations (created_by); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_started_at_index ON investigations (started_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_completed_at_index ON investigations (completed_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_deleted_at_index ON investigations (deleted_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_archived_at_index ON investigations (archived_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
 
     # Composite indexes for common queries
-    create_if_not_exists(index(:investigations, [:status, :type]))
-    create_if_not_exists(index(:investigations, [:status, :priority]))
-    create_if_not_exists(index(:investigations, [:type, :target]))
-    create_if_not_exists(index(:investigations, [:created_by, :status]))
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_status_type_index ON investigations (status, type); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_status_priority_index ON investigations (status, priority); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_type_target_index ON investigations (type, target); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_created_by_status_index ON investigations (created_by, status); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
 
     # Index for soft delete queries (exclude deleted records)
-    create(
-      index(:investigations, [:status], where: "deleted_at IS NULL", name: "investigations_status_soft_delete_index")
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_status_soft_delete_index ON investigations (status) WHERE deleted_at IS NULL; EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
     )
 
     # Index for active investigations
-    create_if_not_exists(index(:investigations, [:status, :started_at], where: "status IN ('active', 'running')"))
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS investigations_status_started_at_index ON investigations (status, started_at) WHERE status IN ('active', 'running'); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
   end
 end
