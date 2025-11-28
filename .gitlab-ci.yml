@@ -39,77 +39,19 @@ variables:
   QDP_PREVENTION_ACTIVE: "true"
   QDP_TARGET_TOTAL: "0"
   QDP_CURRENT_BASELINE: "5412"
-
-# =============================================================================
-# Cache Templates for Maximum Reuse
-# =============================================================================
-
-.elixir_cache: &elixir_cache
-  cache:
-    key:
-      files:
-        - mix.lock
-        - "apps/*/mix.exs"
-      prefix: "${CACHE_VERSION}-elixir-${ELIXIR_VERSION}-otp-${OTP_VERSION}-${MIX_ENV}"
-    paths:
-      - deps/
-      - _build/
-      - apps/*/deps/
-      - apps/*/_build/
-    policy: pull-push
-
-.plt_cache: &plt_cache
-  cache:
-    key:
-      files:
-        - mix.lock
-      prefix: "${CACHE_VERSION}-plt-${ELIXIR_VERSION}-otp-${OTP_VERSION}"
-    paths:
-      - priv/plts/
-    policy: pull-push
-
-.docker_cache: &docker_cache
-  cache:
-    key:
-      files:
-        - Dockerfile
-        - mix.lock
-        - "apps/prismatic_web/assets/package-lock.json"
-      prefix: "${CACHE_VERSION}-docker"
-    paths:
-      - .docker-cache/
-    policy: pull-push
-
-.assets_cache: &assets_cache
-  cache:
-    key:
-      files:
-        - "apps/prismatic_web/assets/package-lock.json"
-      prefix: "${CACHE_VERSION}-assets"
-    paths:
-      - apps/prismatic_web/assets/node_modules/
-    policy: pull-push
-
-# =============================================================================
-# Job Templates
-# =============================================================================
-
   # PostgreSQL configuration
   POSTGRES_DB: "prismatic_test"
   POSTGRES_USER: "postgres"
   POSTGRES_PASSWORD: "postgres"
   POSTGRES_HOST: "postgres"
   DATABASE_URL: "postgres://postgres:postgres@postgres:5432/prismatic_test"
-
   # Meilisearch configuration
   MEILISEARCH_HOST: "http://meilisearch:7700"
   MEILISEARCH_API_KEY: "test-master-key"
   MEILI_MASTER_KEY: "test-master-key"
-
   # Test environment variables
   SECRET_KEY_BASE: "***REMOVED***"
   MCP_API_KEY: "test-mcp-token-for-automated-testing-fixed-value-48-bytes"
-
   # Disable external service dependencies in CI
   OPENAI_API_KEY: "test-api-key"
   ANTHROPIC_API_KEY: "test-api-key"
