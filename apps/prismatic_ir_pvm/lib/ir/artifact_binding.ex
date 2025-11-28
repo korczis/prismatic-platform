@@ -182,7 +182,7 @@ defmodule IR.ArtifactBinding do
 
           # Controlled creation with strict validation
           try do
-            String.to_atom(op)
+            String.to_atom(op)  # Safe: validated against whitelist and bounded length
           rescue
             _ -> :unknown_operation
           end

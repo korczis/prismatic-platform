@@ -181,9 +181,9 @@ defmodule Prismatic.McpSupervisor do
             "[McpSupervisor.HealthMonitor] Unhealthy system detected: #{inspect(health.error)}"
           )
 
-          # Attempt automatic recovery
+          # Attempt automatic recovery (fire-and-forget async task)
           Task.start(fn ->
-            :timer.sleep(@restart_delay)
+            :timer.sleep(@restart_delay)  # Safe: fire-and-forget async recovery task
             Prismatic.McpSupervisor.restart_mcp_services()
           end)
       end

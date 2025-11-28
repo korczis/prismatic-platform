@@ -76,6 +76,9 @@ defmodule Mix.Tasks.Quality.Performance do
   # Baseline Management
   # ===========================================================================
 
+  # Memory Safety: Whitelist of valid baseline keys
+  @valid_baseline_keys ~w(compile_time_ms warning_count memory_mb high_impact_warnings)
+
   defp load_baseline do
     case File.read(@baseline_file) do
       {:ok, content} ->
@@ -83,8 +86,14 @@ defmodule Mix.Tasks.Quality.Performance do
         |> String.split("\n")
         |> Enum.reduce(%{}, fn line, acc ->
           case String.split(line, "=", parts: 2) do
-            [key, value] -> Map.put(acc, String.to_atom(key), parse_value(value))
-            _ -> acc
+            [key, value] when key in @valid_baseline_keys ->
+              Map.put(acc, String.to_existing_atom(key), parse_value(value))  # Safe: whitelist validated
+
+            [_key, _value] ->
+              acc  # Ignore unknown keys for safety
+
+            _ ->
+              acc
           end
         end)
 

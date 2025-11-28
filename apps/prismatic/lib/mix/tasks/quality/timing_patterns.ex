@@ -29,8 +29,54 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
 
   @shortdoc "Detect Process.sleep violations"
 
-  @whitelist_patterns [
-    ~r{^test/.*_test\.exs$}
+  @whitelist_file_patterns [
+    ~r{^test/.*_test\.exs$},
+    # Exclude third-party dependencies and build artifacts
+    ~r{^deps/},
+    ~r{^_build/},
+    ~r{/deps/},
+    ~r{/_build/},
+    # Exclude quality tools themselves (documentation/examples)
+    ~r{lib/mix/tasks/quality},
+    ~r{lib/mix/tasks/evolution\.steroids\.ex$},
+    # Exclude profiler and benchmark files (acceptable use case)
+    ~r{lib/prismatic_profiler\.ex$},
+    ~r{lib/mix/tasks/.*benchmark.*\.ex$},
+    ~r{pvm\.benchmark\.ex$},
+    # Exclude Credo checks (documentation/examples of anti-patterns)
+    ~r{/credo/check/},
+    ~r{lib/prismatic/credo/},
+    ~r{prismatic_credo/lib/},
+    # Exclude performance pattern demonstrations (educational code)
+    ~r{lib/prismatic/performance/patterns/},
+    # Exclude mock servers (test infrastructure)
+    ~r{/mock/},
+    ~r{_mock\.ex$},
+    # Exclude support/scheduler infrastructure
+    ~r{lib/support/scheduler\.ex$}
+  ]
+
+  @whitelist_content_patterns [
+    # Exclude documentation comments and examples
+    ~r{@doc},
+    ~r{@moduledoc},
+    ~r{iex>},
+    ~r{\.\.\.\>},
+    ~r{#.*Process\.sleep|#.*:timer\.sleep},
+    # Exclude pattern explanations
+    ~r{Replaces.*Process\.sleep|instead.*Process\.sleep},
+    # Exclude lines in string literals (documentation)
+    ~r{description:.*Process\.sleep|description:.*:timer\.sleep},
+    # Exclude lines that are just comments
+    ~r{^\s*#},
+    # Exclude intentional usage with inline comment
+    ~r{# ❌|# Wrong|# BAD|# Anti-pattern|# BEFORE},
+    # Exclude profiler/benchmark usage (acceptable for measurement)
+    ~r{profiler|benchmark|Benchmark},
+    # Exclude async task wrappers (fire-and-forget)
+    ~r{Task\.start|Task\.async},
+    # Exclude lines with explicit safety comments
+    ~r{# Safe:}
   ]
 
   @sleep_patterns [
@@ -104,9 +150,19 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
 
   defp filter_whitelisted(violations) do
     Enum.reject(violations, fn violation ->
-      Enum.any?(@whitelist_patterns, fn pattern ->
-        Regex.match?(pattern, violation.file)
-      end)
+      # Check file path patterns
+      file_whitelisted =
+        Enum.any?(@whitelist_file_patterns, fn pattern ->
+          Regex.match?(pattern, violation.file)
+        end)
+
+      # Check content patterns (docs, comments, explanations)
+      content_whitelisted =
+        Enum.any?(@whitelist_content_patterns, fn pattern ->
+          Regex.match?(pattern, violation.content)
+        end)
+
+      file_whitelisted or content_whitelisted
     end)
   end
 

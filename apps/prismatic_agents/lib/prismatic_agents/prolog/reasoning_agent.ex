@@ -203,22 +203,29 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
     %{facts: [], rules: [], id: :erlang.unique_integer([:positive])}
   end
 
+  # Memory Safety: Maximum atom length for Prolog terms to prevent unbounded atom creation
+  @max_prolog_atom_length 128
+
   @spec parse_goal(String.t()) :: PrismaticLogicProlog.term()
   defp parse_goal(goal_str) when is_binary(goal_str) do
     # Simple parser for goals like "parent(tom, ?X)"
     # This is a simplified implementation - production would use proper parser
-    case Regex.run(~r/^(\w+)\((.*)\)$/, String.trim(goal_str)) do
-      [_, functor, args_str] ->
+    trimmed = String.trim(goal_str)
+
+    case Regex.run(~r/^(\w+)\((.*)\)$/, trimmed) do
+      [_, functor, args_str] when byte_size(functor) <= @max_prolog_atom_length ->
         args =
           args_str
           |> String.split(",")
           |> Enum.map(&parse_arg(String.trim(&1)))
 
-        {:compound, String.to_atom(functor), args}
+        {:compound, String.to_atom(functor), args}  # Safe: regex validated \w+ and bounded length
 
-      nil ->
-        # Simple atom
-        {:atom, String.to_atom(goal_str)}
+      nil when byte_size(trimmed) <= @max_prolog_atom_length ->
+        {:atom, String.to_atom(trimmed)}  # Safe: bounded length
+
+      _ ->
+        {:error, :atom_too_long}
     end
   end
 
@@ -242,8 +249,11 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
       Regex.match?(~r/^(\w+)\(/, arg_str) ->
         parse_goal(arg_str)
 
+      byte_size(arg_str) <= @max_prolog_atom_length ->
+        {:atom, String.to_atom(arg_str)}  # Safe: bounded length
+
       true ->
-        {:atom, String.to_atom(arg_str)}
+        {:error, :atom_too_long}
     end
   end
 

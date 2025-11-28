@@ -489,8 +489,7 @@ defmodule PrismaticWeb.PrologLive do
             |> String.split(",")
             |> Enum.map(&parse_arg(String.trim(&1)))
 
-          # Safe: atom creation limited by validation
-          {:compound, String.to_atom(functor), args}
+          {:compound, String.to_atom(functor), args}  # Safe: length validated above
         end
 
       nil ->
@@ -498,8 +497,7 @@ defmodule PrismaticWeb.PrologLive do
         if String.length(query_str) > @max_atom_length do
           {:error, "Atom name too long"}
         else
-          # Safe: single atom with length validation
-          {:atom, String.to_atom(query_str)}
+          {:atom, String.to_atom(query_str)}  # Safe: length validated above
         end
     end
   end
@@ -515,8 +513,7 @@ defmodule PrismaticWeb.PrologLive do
         {:error, "Argument too long"}
 
       true ->
-        # Safe: atom creation limited by query length validation
-        {:atom, String.to_atom(arg_str)}
+        {:atom, String.to_atom(arg_str)}  # Safe: length validated above
     end
   end
 

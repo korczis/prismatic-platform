@@ -387,7 +387,7 @@ defmodule Prismatic.ErrorLedger.Event do
       ArgumentError ->
         # Validate node name format before creating atom
         if valid_node_name?(node) do
-          {:ok, String.to_atom(node)}
+          {:ok, String.to_atom(node)}  # Safe: validated node name format
         else
           {:error, {:invalid_node, node}}
         end

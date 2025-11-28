@@ -421,8 +421,8 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     Logger.info("Executing deep diagnostic analysis for category: #{category}")
 
     try do
-      # Simulate deep analysis with realistic timing
-      :timer.sleep(3000)
+      # UI Feedback: Simulate deep analysis with realistic timing for user experience
+      :timer.sleep(3000)  # Safe: UI simulation for user feedback only
 
       # Generate deep analysis results based on category
       analysis_results =

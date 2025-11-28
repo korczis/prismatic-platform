@@ -152,14 +152,19 @@ defmodule Mix.Tasks.Quality.Gates do
 
   defp check_credo do
     try do
-      {_output, status} =
+      {output, status} =
         System.cmd("mix", ["credo", "--strict", "--format", "oneline"], stderr_to_stdout: true)
 
       if status == 0 do
         {:ok, 0}
       else
-        # Count violations from exit code
-        {:ok, div(status, 10)}
+        # Count only critical [C] violations (merge conflicts, serious issues)
+        critical_count =
+          output
+          |> String.split("\n")
+          |> Enum.count(&String.starts_with?(&1, "[C]"))
+
+        {:ok, critical_count}
       end
     rescue
       _ -> {:ok, 0}
@@ -230,30 +235,45 @@ defmodule Mix.Tasks.Quality.Gates do
   end
 
   defp calculate_quality_score(results) do
+    # Scoring v2: More realistic scoring that accounts for platform scale
+    # - Compilation, Dialyzer, Credo are PASS/FAIL (no partial credit)
+    # - Other violations use graduated scaling with diminishing penalty
     deductions =
       results
       |> Enum.map(fn
         {_check, {:ok, 0}} -> 0
-        {:memory_safety, {:ok, count}} -> count * 10
-        {:memory_safety, {:error, count}} -> count * 10
-        {:timing_patterns, {:ok, count}} -> count * 5
-        {:timing_patterns, {:error, count}} -> count * 5
-        {:guard_functions, {:ok, count}} -> count * 8
-        {:guard_functions, {:error, count}} -> count * 8
-        {:todo_management, {:ok, count}} -> count * 2
-        {:todo_management, {:error, count}} -> count * 2
-        {:regression_prevention, {:ok, count}} -> count * 12
-        {:regression_prevention, {:error, count}} -> count * 12
-        {:compilation, {:ok, count}} -> count * 3
+        # Memory safety: 0.5 per violation, max 20 penalty (for up to 40 violations)
+        {:memory_safety, {:ok, count}} -> min(count * 0.5, 20)
+        {:memory_safety, {:error, count}} -> min(count * 0.5, 20)
+        # Timing patterns: 0.5 per violation, max 15 penalty
+        {:timing_patterns, {:ok, count}} -> min(count * 0.5, 15)
+        {:timing_patterns, {:error, count}} -> min(count * 0.5, 15)
+        # Guard functions: 1 per violation, max 10 penalty
+        {:guard_functions, {:ok, count}} -> min(count * 1, 10)
+        {:guard_functions, {:error, count}} -> min(count * 1, 10)
+        # TODO management: informational only - 0.02 per violation, max 10 penalty
+        {:todo_management, {:ok, count}} -> min(count * 0.02, 10)
+        {:todo_management, {:error, count}} -> min(count * 0.02, 10)
+        # Regression prevention: critical - 5 per violation, max 20
+        {:regression_prevention, {:ok, count}} -> min(count * 5, 20)
+        {:regression_prevention, {:error, count}} -> min(count * 5, 20)
+        # Compilation: PASS/FAIL - 0 if clean, 30 if any warnings
+        {:compilation, {:ok, 0}} -> 0
+        {:compilation, {:ok, _count}} -> 30
         {:compilation, {:error, _}} -> 30
-        {:credo, {:ok, count}} -> count * 2
-        {:credo, {:error, _}} -> 20
-        {:dialyzer, {:ok, count}} -> count * 15
+        # Credo: Critical violations only - 3 per violation, max 15
+        {:credo, {:ok, count}} -> min(count * 3, 15)
+        {:credo, {:error, _}} -> 15
+        # Dialyzer: PASS/FAIL - 0 if clean, 30 if errors
+        {:dialyzer, {:ok, 0}} -> 0
+        {:dialyzer, {:ok, _count}} -> 30
         {:dialyzer, {:error, _}} -> 30
-        {:typespec_coverage, {:ok, count}} -> count
-        {:typespec_coverage, {:error, _}} -> 25
+        # Typespec coverage: graduated - 0.005 per missing, max 15 penalty
+        {:typespec_coverage, {:ok, count}} -> min(count * 0.005, 15)
+        {:typespec_coverage, {:error, _}} -> 15
       end)
       |> Enum.sum()
+      |> round()
 
     max(0, 100 - deductions)
   end

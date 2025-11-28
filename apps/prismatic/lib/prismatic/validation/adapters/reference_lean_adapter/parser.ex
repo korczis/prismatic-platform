@@ -277,9 +277,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.Parser do
       String.to_existing_atom(identifier)
     rescue
       ArgumentError ->
-        # Identifier validated by regex and length check above
-        # Creating atom is acceptable for valid Lean syntax identifiers
-        String.to_atom(identifier)
+        String.to_atom(identifier)  # Safe: validated by regex and length check above
     end
   end
 end

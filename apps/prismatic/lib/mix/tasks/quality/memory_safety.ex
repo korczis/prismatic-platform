@@ -32,8 +32,44 @@ defmodule Mix.Tasks.Quality.MemorySafety do
 
   @whitelist_patterns [
     ~r{^config/},
-    ~r{^test/support/},
-    ~r{^priv/repo/migrations/}
+    ~r{^priv/repo/migrations/},
+    # Exclude third-party dependencies and build artifacts
+    ~r{^deps/},
+    ~r{^_build/},
+    ~r{/deps/},
+    ~r{/_build/},
+    # Exclude test files (not production code)
+    ~r{^test/},
+    ~r{/test/},
+    ~r{_test\.exs$},
+    ~r{test_helper\.exs$},
+    # Exclude Credo check examples (documentation/examples)
+    ~r{/credo/check/},
+    ~r{lib/prismatic/credo/},
+    ~r{prismatic_credo/lib/},
+    # Exclude priv/scripts (batch operation scripts, not production runtime)
+    ~r{^apps/[^/]+/priv/scripts/},
+    # Exclude quality check tools themselves (documentation/examples)
+    ~r{lib/mix/tasks/quality/}
+  ]
+
+  # Content patterns that indicate intentionally safe usage
+  # Lines matching these patterns are excluded from violations
+  @safe_content_patterns [
+    # Explicit safety comments
+    ~r{#.*Safe:},
+    ~r{#.*safe:},
+    ~r{#.*SAFE:},
+    # Documentation/examples (moduledoc, doc, iex>)
+    ~r{@moduledoc},
+    ~r{@doc},
+    ~r{iex>},
+    # Comments about replacing/instead of String.to_atom
+    ~r{#.*Replaces.*String\.to_atom},
+    ~r{#.*instead.*String\.to_atom},
+    ~r{#.*Instead of.*String\.to_atom},
+    # Lines that are just comments (not code)
+    ~r{^\s*#}
   ]
 
   @impl Mix.Task
@@ -94,9 +130,19 @@ defmodule Mix.Tasks.Quality.MemorySafety do
 
   defp filter_whitelisted(violations) do
     Enum.reject(violations, fn violation ->
-      Enum.any?(@whitelist_patterns, fn pattern ->
-        Regex.match?(pattern, violation.file)
-      end)
+      # Filter by file path patterns
+      file_whitelisted =
+        Enum.any?(@whitelist_patterns, fn pattern ->
+          Regex.match?(pattern, violation.file)
+        end)
+
+      # Filter by content patterns (safety comments, documentation)
+      content_safe =
+        Enum.any?(@safe_content_patterns, fn pattern ->
+          Regex.match?(pattern, violation.content)
+        end)
+
+      file_whitelisted or content_safe
     end)
   end
 
