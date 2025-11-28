@@ -111,18 +111,25 @@ defmodule Mix.Tasks.Quality.MemorySafety do
     elixir_files = Path.wildcard("**/*.{ex,exs}", match_dot: false)
 
     Enum.flat_map(elixir_files, fn file ->
-      file
-      |> File.read!()
-      |> String.split("\n")
+      lines = file |> File.read!() |> String.split("\n")
+
+      lines
       |> Enum.with_index(1)
       |> Enum.filter(fn {line, _line_num} ->
         String.contains?(line, "String.to_atom(")
       end)
       |> Enum.map(fn {line, line_num} ->
+        # Get surrounding lines for context (previous 3 lines)
+        context_lines =
+          lines
+          |> Enum.slice(max(0, line_num - 4), 3)
+          |> Enum.join("\n")
+
         %{
           file: file,
           line: line_num,
-          content: String.trim(line)
+          content: String.trim(line),
+          context: context_lines
         }
       end)
     end)
@@ -137,12 +144,25 @@ defmodule Mix.Tasks.Quality.MemorySafety do
         end)
 
       # Filter by content patterns (safety comments, documentation)
+      # Check both the violation line AND surrounding context lines
       content_safe =
         Enum.any?(@safe_content_patterns, fn pattern ->
           Regex.match?(pattern, violation.content)
         end)
 
-      file_whitelisted or content_safe
+      # Check context (previous lines) for safety comments
+      context_safe =
+        case Map.get(violation, :context) do
+          nil ->
+            false
+
+          context ->
+            Enum.any?(@safe_content_patterns, fn pattern ->
+              Regex.match?(pattern, context)
+            end)
+        end
+
+      file_whitelisted or content_safe or context_safe
     end)
   end
 

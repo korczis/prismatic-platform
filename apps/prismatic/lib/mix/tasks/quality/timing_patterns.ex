@@ -138,11 +138,18 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
             String.contains?(line, p)
           end)
 
+        # Get surrounding lines for context (previous 3 lines)
+        context_lines =
+          lines
+          |> Enum.slice(max(0, line_num - 4), 3)
+          |> Enum.join("\n")
+
         %{
           file: file,
           line: line_num,
           content: String.trim(line),
-          pattern: pattern
+          pattern: pattern,
+          context: context_lines
         }
       end)
     end)
@@ -162,7 +169,19 @@ defmodule Mix.Tasks.Quality.TimingPatterns do
           Regex.match?(pattern, violation.content)
         end)
 
-      file_whitelisted or content_whitelisted
+      # Check context (previous lines) for safety comments
+      context_whitelisted =
+        case Map.get(violation, :context) do
+          nil ->
+            false
+
+          context ->
+            Enum.any?(@whitelist_content_patterns, fn pattern ->
+              Regex.match?(pattern, context)
+            end)
+        end
+
+      file_whitelisted or content_whitelisted or context_whitelisted
     end)
   end
 

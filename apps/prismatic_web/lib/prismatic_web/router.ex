@@ -425,6 +425,9 @@ defmodule PrismaticWeb.Router do
     live "/investigations/runs/:id", RunProgressLive, :show
     live "/investigations/reports/:id", Investigation.ReportDetailLive, :show
 
+    # Investigation Progress Dashboard - Real-time 8-phase progress visualization (DELTA SQUAD)
+    live "/investigations/:run_id/progress", InvestigationProgressLive, :show
+
     # Workflow Orchestration - Real-time workflow monitoring and control
     # TODO(PLAT-13007): Implement WorkflowMonitorLive module [priority:low]
     # live "/workflows/monitor", WorkflowMonitorLive, :index
@@ -1218,6 +1221,11 @@ defmodule PrismaticWeb.Router do
       post "/eu/providers/:id/test", EuOsintProviderApiController, :test_provider
       get "/eu/providers/:id/metrics", EuOsintProviderApiController, :get_metrics
       get "/eu/providers/:id/health", EuOsintProviderApiController, :health_check
+    end
+
+    # Epistemic Report Export API routes - ECHO SQUAD
+    scope "/reports" do
+      get "/:report_id/export", ReportExportController, :export
     end
 
     # Czech Legal Cache API routes
