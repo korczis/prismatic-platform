@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateAppsRegistryTable do
   use Ecto.Migration
 
   def change do
-    create table(:apps_registry, primary_key: false) do
+    create_if_not_exists table(:apps_registry, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:slug, :string, null: false)
       add(:name, :string, null: false)
@@ -46,25 +46,25 @@ defmodule PrismaticWeb.Repo.Migrations.CreateAppsRegistryTable do
     end
 
     # Primary indexes for performance
-    create(unique_index(:apps_registry, [:slug]))
-    create(index(:apps_registry, [:name]))
-    create(index(:apps_registry, [:status]))
-    create(index(:apps_registry, [:classification_level]))
-    create(index(:apps_registry, [:health_status]))
-    create(index(:apps_registry, [:deployment_status]))
-    create(index(:apps_registry, [:created_by]))
-    create(index(:apps_registry, [:maintained_by]))
-    create(index(:apps_registry, [:is_featured]))
-    create(index(:apps_registry, [:is_beta]))
-    create(index(:apps_registry, [:is_deprecated]))
+    create_if_not_exists(unique_index(:apps_registry, [:slug]))
+    create_if_not_exists(index(:apps_registry, [:name]))
+    create_if_not_exists(index(:apps_registry, [:status]))
+    create_if_not_exists(index(:apps_registry, [:classification_level]))
+    create_if_not_exists(index(:apps_registry, [:health_status]))
+    create_if_not_exists(index(:apps_registry, [:deployment_status]))
+    create_if_not_exists(index(:apps_registry, [:created_by]))
+    create_if_not_exists(index(:apps_registry, [:maintained_by]))
+    create_if_not_exists(index(:apps_registry, [:is_featured]))
+    create_if_not_exists(index(:apps_registry, [:is_beta]))
+    create_if_not_exists(index(:apps_registry, [:is_deprecated]))
 
     # GIN indexes for array fields
     execute("CREATE INDEX apps_registry_tags_gin_idx ON apps_registry USING gin (tags)")
     execute("CREATE INDEX apps_registry_capabilities_gin_idx ON apps_registry USING gin (capabilities)")
 
     # Composite indexes for common queries
-    create(index(:apps_registry, [:status, :classification_level]))
-    create(index(:apps_registry, [:is_featured, :status]))
+    create_if_not_exists(index(:apps_registry, [:status, :classification_level]))
+    create_if_not_exists(index(:apps_registry, [:is_featured, :status]))
 
     # Check constraints for valid enum values
     create(

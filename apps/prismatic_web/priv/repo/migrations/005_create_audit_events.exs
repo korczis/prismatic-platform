@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateAuditEvents do
   use Ecto.Migration
 
   def change do
-    create table(:audit_events, primary_key: false) do
+    create_if_not_exists table(:audit_events, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:action, :string, null: false)
       add(:subject_type, :string)
@@ -14,8 +14,8 @@ defmodule PrismaticWeb.Repo.Migrations.CreateAuditEvents do
       timestamps(type: :utc_datetime)
     end
 
-    create(index(:audit_events, [:actor_id]))
-    create(index(:audit_events, [:subject_type, :subject_id]))
-    create(index(:audit_events, [:inserted_at]))
+    create_if_not_exists(index(:audit_events, [:actor_id]))
+    create_if_not_exists(index(:audit_events, [:subject_type, :subject_id]))
+    create_if_not_exists(index(:audit_events, [:inserted_at]))
   end
 end

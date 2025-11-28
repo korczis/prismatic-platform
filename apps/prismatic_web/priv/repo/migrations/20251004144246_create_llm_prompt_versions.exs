@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateLlmPromptVersions do
   use Ecto.Migration
 
   def change do
-    create table(:llm_prompt_versions, primary_key: false) do
+    create_if_not_exists table(:llm_prompt_versions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       # Foreign key to prompts table
@@ -29,9 +29,9 @@ defmodule PrismaticWeb.Repo.Migrations.CreateLlmPromptVersions do
     )
 
     # Core indexes
-    create(index(:llm_prompt_versions, [:prompt_id]))
-    create(index(:llm_prompt_versions, [:version]))
-    create(index(:llm_prompt_versions, [:created_at]))
-    create(index(:llm_prompt_versions, [:checksum]))
+    create_if_not_exists(index(:llm_prompt_versions, [:prompt_id]))
+    create_if_not_exists(index(:llm_prompt_versions, [:version]))
+    create_if_not_exists(index(:llm_prompt_versions, [:created_at]))
+    create_if_not_exists(index(:llm_prompt_versions, [:checksum]))
   end
 end

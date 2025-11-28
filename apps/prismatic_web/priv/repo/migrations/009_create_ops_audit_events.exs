@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateOpsAuditEvents do
   use Ecto.Migration
 
   def change do
-    create table(:ops_audit_events, primary_key: false) do
+    create_if_not_exists table(:ops_audit_events, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:event_type, :string, null: false)
       add(:metadata, :map, null: false)
@@ -17,15 +17,15 @@ defmodule PrismaticWeb.Repo.Migrations.CreateOpsAuditEvents do
     end
 
     # Indexes for efficient querying
-    create(index(:ops_audit_events, [:event_type]))
-    create(index(:ops_audit_events, [:actor_id]))
-    create(index(:ops_audit_events, [:correlation_id]))
-    create(index(:ops_audit_events, [:inserted_at]))
+    create_if_not_exists(index(:ops_audit_events, [:event_type]))
+    create_if_not_exists(index(:ops_audit_events, [:actor_id]))
+    create_if_not_exists(index(:ops_audit_events, [:correlation_id]))
+    create_if_not_exists(index(:ops_audit_events, [:inserted_at]))
 
     # Compound indexes for common audit queries
-    create(index(:ops_audit_events, [:event_type, :inserted_at]))
-    create(index(:ops_audit_events, [:actor_id, :inserted_at]))
-    create(index(:ops_audit_events, [:correlation_id, :inserted_at]))
+    create_if_not_exists(index(:ops_audit_events, [:event_type, :inserted_at]))
+    create_if_not_exists(index(:ops_audit_events, [:actor_id, :inserted_at]))
+    create_if_not_exists(index(:ops_audit_events, [:correlation_id, :inserted_at]))
 
     # Full-text search support (PostgreSQL specific)
     execute(

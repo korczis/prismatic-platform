@@ -11,6 +11,6 @@ defmodule PrismaticWeb.Repo.Migrations.AddMfaToUsers do
       add(:mfa_enabled_at, :utc_datetime)
     end
 
-    create(index(:users, [:mfa_enabled]))
+    create_if_not_exists(index(:users, [:mfa_enabled]))
   end
 end

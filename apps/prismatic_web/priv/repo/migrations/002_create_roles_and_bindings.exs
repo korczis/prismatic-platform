@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateRolesAndBindings do
   use Ecto.Migration
 
   def change do
-    create table(:roles, primary_key: false) do
+    create_if_not_exists table(:roles, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:name, :string, null: false)
       add(:description, :string)
@@ -11,9 +11,9 @@ defmodule PrismaticWeb.Repo.Migrations.CreateRolesAndBindings do
       timestamps(type: :utc_datetime)
     end
 
-    create(unique_index(:roles, [:name]))
+    create_if_not_exists(unique_index(:roles, [:name]))
 
-    create table(:role_bindings, primary_key: false) do
+    create_if_not_exists table(:role_bindings, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:user_id, references(:users, on_delete: :delete_all, type: :binary_id), null: false)
       add(:role_id, references(:roles, on_delete: :delete_all, type: :binary_id), null: false)
@@ -21,7 +21,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateRolesAndBindings do
       timestamps(type: :utc_datetime)
     end
 
-    create(unique_index(:role_bindings, [:user_id, :role_id]))
+    create_if_not_exists(unique_index(:role_bindings, [:user_id, :role_id]))
 
     # Seed roles
     execute(

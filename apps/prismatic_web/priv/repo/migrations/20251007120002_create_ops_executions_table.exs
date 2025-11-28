@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateOpsExecutionsTable do
   use Ecto.Migration
 
   def change do
-    create table(:ops_executions, primary_key: false) do
+    create_if_not_exists table(:ops_executions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:execution_id, :string, null: false)
       add(:operation_id, references(:ops_operations, type: :binary_id, on_delete: :delete_all), null: false)
@@ -26,17 +26,17 @@ defmodule PrismaticWeb.Repo.Migrations.CreateOpsExecutionsTable do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(unique_index(:ops_executions, [:execution_id]))
-    create(index(:ops_executions, [:operation_id]))
-    create(index(:ops_executions, [:playbook_id]))
-    create(index(:ops_executions, [:status]))
-    create(index(:ops_executions, [:priority]))
-    create(index(:ops_executions, [:executed_by]))
-    create(index(:ops_executions, [:agent_id]))
-    create(index(:ops_executions, [:society_id]))
-    create(index(:ops_executions, [:started_at]))
-    create(index(:ops_executions, [:completed_at]))
-    create(index(:ops_executions, [:classification_level]))
+    create_if_not_exists(unique_index(:ops_executions, [:execution_id]))
+    create_if_not_exists(index(:ops_executions, [:operation_id]))
+    create_if_not_exists(index(:ops_executions, [:playbook_id]))
+    create_if_not_exists(index(:ops_executions, [:status]))
+    create_if_not_exists(index(:ops_executions, [:priority]))
+    create_if_not_exists(index(:ops_executions, [:executed_by]))
+    create_if_not_exists(index(:ops_executions, [:agent_id]))
+    create_if_not_exists(index(:ops_executions, [:society_id]))
+    create_if_not_exists(index(:ops_executions, [:started_at]))
+    create_if_not_exists(index(:ops_executions, [:completed_at]))
+    create_if_not_exists(index(:ops_executions, [:classification_level]))
 
     # Add check constraints for valid enum values
     create(

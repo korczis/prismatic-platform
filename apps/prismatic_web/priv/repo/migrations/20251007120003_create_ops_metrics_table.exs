@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateOpsMetricsTable do
   use Ecto.Migration
 
   def change do
-    create table(:ops_metrics, primary_key: false) do
+    create_if_not_exists table(:ops_metrics, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:metric_name, :string, null: false)
       add(:metric_type, :string, null: false)
@@ -24,23 +24,23 @@ defmodule PrismaticWeb.Repo.Migrations.CreateOpsMetricsTable do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(index(:ops_metrics, [:metric_name]))
-    create(index(:ops_metrics, [:metric_type]))
-    create(index(:ops_metrics, [:operation_id]))
-    create(index(:ops_metrics, [:execution_id]))
-    create(index(:ops_metrics, [:playbook_id]))
-    create(index(:ops_metrics, [:taxonomy]))
-    create(index(:ops_metrics, [:classification_level]))
-    create(index(:ops_metrics, [:recorded_at]))
-    create(index(:ops_metrics, [:recorded_by]))
-    create(index(:ops_metrics, [:agent_id]))
-    create(index(:ops_metrics, [:society_id]))
-    create(index(:ops_metrics, [:tags], using: :gin))
+    create_if_not_exists(index(:ops_metrics, [:metric_name]))
+    create_if_not_exists(index(:ops_metrics, [:metric_type]))
+    create_if_not_exists(index(:ops_metrics, [:operation_id]))
+    create_if_not_exists(index(:ops_metrics, [:execution_id]))
+    create_if_not_exists(index(:ops_metrics, [:playbook_id]))
+    create_if_not_exists(index(:ops_metrics, [:taxonomy]))
+    create_if_not_exists(index(:ops_metrics, [:classification_level]))
+    create_if_not_exists(index(:ops_metrics, [:recorded_at]))
+    create_if_not_exists(index(:ops_metrics, [:recorded_by]))
+    create_if_not_exists(index(:ops_metrics, [:agent_id]))
+    create_if_not_exists(index(:ops_metrics, [:society_id]))
+    create_if_not_exists(index(:ops_metrics, [:tags], using: :gin))
 
     # Composite indexes for performance queries
-    create(index(:ops_metrics, [:metric_name, :recorded_at]))
-    create(index(:ops_metrics, [:taxonomy, :metric_type, :recorded_at]))
-    create(index(:ops_metrics, [:operation_id, :metric_name, :recorded_at]))
+    create_if_not_exists(index(:ops_metrics, [:metric_name, :recorded_at]))
+    create_if_not_exists(index(:ops_metrics, [:taxonomy, :metric_type, :recorded_at]))
+    create_if_not_exists(index(:ops_metrics, [:operation_id, :metric_name, :recorded_at]))
 
     # Add check constraints for valid enum values
     create(

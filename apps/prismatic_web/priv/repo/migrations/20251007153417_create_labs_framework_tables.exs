@@ -4,7 +4,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateLabsFrameworkTables do
 
   def up do
     # Labs sessions with comprehensive state management
-    create table(:labs_sessions, primary_key: false) do
+    create_if_not_exists table(:labs_sessions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:user_id, references(:users, on_delete: :delete_all, type: :binary_id), null: false)
       add(:lab_type, :string, null: false)
@@ -21,7 +21,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateLabsFrameworkTables do
     end
 
     # Individual execution records with detailed tracking
-    create table(:labs_executions, primary_key: false) do
+    create_if_not_exists table(:labs_executions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:session_id, references(:labs_sessions, on_delete: :delete_all, type: :binary_id), null: false)
       add(:execution_type, :string, null: false)
@@ -38,7 +38,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateLabsFrameworkTables do
     end
 
     # Resource quotas with flexible assignment
-    create table(:labs_quotas, primary_key: false) do
+    create_if_not_exists table(:labs_quotas, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:user_id, references(:users, on_delete: :delete_all, type: :binary_id))
       add(:role_name, :string)
@@ -53,7 +53,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateLabsFrameworkTables do
     end
 
     # Comprehensive audit trail
-    create table(:labs_audit, primary_key: false) do
+    create_if_not_exists table(:labs_audit, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:session_id, references(:labs_sessions, on_delete: :nilify_all, type: :binary_id))
       add(:user_id, references(:users, on_delete: :delete_all, type: :binary_id), null: false)
@@ -105,22 +105,22 @@ defmodule PrismaticWeb.Repo.Migrations.CreateLabsFrameworkTables do
     )
 
     # Performance indexes
-    create(index(:labs_sessions, [:user_id, :status]))
-    create(index(:labs_sessions, [:lab_type, :status]))
-    create(index(:labs_sessions, [:expires_at], where: "expires_at IS NOT NULL"))
-    create(index(:labs_sessions, [:last_activity_at]))
+    create_if_not_exists(index(:labs_sessions, [:user_id, :status]))
+    create_if_not_exists(index(:labs_sessions, [:lab_type, :status]))
+    create_if_not_exists(index(:labs_sessions, [:expires_at], where: "expires_at IS NOT NULL"))
+    create_if_not_exists(index(:labs_sessions, [:last_activity_at]))
 
-    create(index(:labs_executions, [:session_id, :status]))
-    create(index(:labs_executions, [:execution_type, :inserted_at]))
-    create(index(:labs_executions, [:status, :inserted_at]))
+    create_if_not_exists(index(:labs_executions, [:session_id, :status]))
+    create_if_not_exists(index(:labs_executions, [:execution_type, :inserted_at]))
+    create_if_not_exists(index(:labs_executions, [:status, :inserted_at]))
 
-    create(index(:labs_quotas, [:user_id, :lab_type], where: "user_id IS NOT NULL"))
-    create(index(:labs_quotas, [:role_name, :lab_type], where: "role_name IS NOT NULL"))
+    create_if_not_exists(index(:labs_quotas, [:user_id, :lab_type], where: "user_id IS NOT NULL"))
+    create_if_not_exists(index(:labs_quotas, [:role_name, :lab_type], where: "role_name IS NOT NULL"))
 
-    create(index(:labs_audit, [:user_id, :inserted_at]))
-    create(index(:labs_audit, [:session_id, :action]))
-    create(index(:labs_audit, [:classification_level]))
-    create(index(:labs_audit, [:action, :inserted_at]))
+    create_if_not_exists(index(:labs_audit, [:user_id, :inserted_at]))
+    create_if_not_exists(index(:labs_audit, [:session_id, :action]))
+    create_if_not_exists(index(:labs_audit, [:classification_level]))
+    create_if_not_exists(index(:labs_audit, [:action, :inserted_at]))
   end
 
   def down do

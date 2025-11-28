@@ -16,7 +16,7 @@ defmodule PrismaticWeb.Repo.Migrations.EnhanceOpsSystemFor90Operations do
     end
 
     # Operations Navigation configurations
-    create table(:ops_navigation_configs, primary_key: false) do
+    create_if_not_exists table(:ops_navigation_configs, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:user_id, references(:users, type: :binary_id, on_delete: :delete_all), null: false)
       add(:config_type, :string, null: false)
@@ -27,7 +27,7 @@ defmodule PrismaticWeb.Repo.Migrations.EnhanceOpsSystemFor90Operations do
     end
 
     # Operations Dashboard metrics
-    create table(:ops_dashboard_metrics, primary_key: false) do
+    create_if_not_exists table(:ops_dashboard_metrics, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:dashboard_type, :string, null: false)
       add(:metric_key, :string, null: false)
@@ -41,7 +41,7 @@ defmodule PrismaticWeb.Repo.Migrations.EnhanceOpsSystemFor90Operations do
     end
 
     # Black Ops authorizations
-    create table(:ops_black_ops_authorizations, primary_key: false) do
+    create_if_not_exists table(:ops_black_ops_authorizations, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:operation_id, references(:ops_operations, type: :binary_id, on_delete: :delete_all), null: false)
       add(:authorization_type, :string, null: false)
@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Repo.Migrations.EnhanceOpsSystemFor90Operations do
     end
 
     # Evidence vault
-    create table(:ops_evidence_vault, primary_key: false) do
+    create_if_not_exists table(:ops_evidence_vault, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:operation_id, references(:ops_operations, type: :binary_id, on_delete: :delete_all), null: false)
       add(:evidence_type, :string, null: false)
@@ -73,7 +73,7 @@ defmodule PrismaticWeb.Repo.Migrations.EnhanceOpsSystemFor90Operations do
     end
 
     # Incident response tracking
-    create table(:ops_incidents, primary_key: false) do
+    create_if_not_exists table(:ops_incidents, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:incident_id, :string, null: false)
       add(:severity, :string, null: false)
@@ -95,7 +95,7 @@ defmodule PrismaticWeb.Repo.Migrations.EnhanceOpsSystemFor90Operations do
     end
 
     # Oversight board decisions
-    create table(:ops_oversight_decisions, primary_key: false) do
+    create_if_not_exists table(:ops_oversight_decisions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:operation_id, references(:ops_operations, type: :binary_id, on_delete: :delete_all), null: false)
       add(:decision_type, :string, null: false)
@@ -111,13 +111,13 @@ defmodule PrismaticWeb.Repo.Migrations.EnhanceOpsSystemFor90Operations do
     end
 
     # Create indexes
-    create(index(:ops_operations, [:operation_type]))
-    create(index(:ops_navigation_configs, [:user_id]))
-    create(index(:ops_dashboard_metrics, [:dashboard_type]))
-    create(index(:ops_black_ops_authorizations, [:operation_id]))
-    create(index(:ops_evidence_vault, [:operation_id]))
-    create(unique_index(:ops_incidents, [:incident_id]))
-    create(index(:ops_oversight_decisions, [:operation_id]))
+    create_if_not_exists(index(:ops_operations, [:operation_type]))
+    create_if_not_exists(index(:ops_navigation_configs, [:user_id]))
+    create_if_not_exists(index(:ops_dashboard_metrics, [:dashboard_type]))
+    create_if_not_exists(index(:ops_black_ops_authorizations, [:operation_id]))
+    create_if_not_exists(index(:ops_evidence_vault, [:operation_id]))
+    create_if_not_exists(unique_index(:ops_incidents, [:incident_id]))
+    create_if_not_exists(index(:ops_oversight_decisions, [:operation_id]))
 
     # Insert test user (Tomas Korcak) with existing table structure
     execute("""

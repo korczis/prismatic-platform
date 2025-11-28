@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateAgentExecutionsTable do
   use Ecto.Migration
 
   def change do
-    create table(:agent_executions, primary_key: false) do
+    create_if_not_exists table(:agent_executions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:execution_id, :string, null: false)
       add(:agent_id, references(:agent_registry, type: :binary_id, on_delete: :delete_all), null: false)
@@ -17,10 +17,10 @@ defmodule PrismaticWeb.Repo.Migrations.CreateAgentExecutionsTable do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(unique_index(:agent_executions, [:execution_id]))
-    create(index(:agent_executions, [:agent_id]))
-    create(index(:agent_executions, [:status]))
-    create(index(:agent_executions, [:started_at]))
-    create(index(:agent_executions, [:task_type]))
+    create_if_not_exists(unique_index(:agent_executions, [:execution_id]))
+    create_if_not_exists(index(:agent_executions, [:agent_id]))
+    create_if_not_exists(index(:agent_executions, [:status]))
+    create_if_not_exists(index(:agent_executions, [:started_at]))
+    create_if_not_exists(index(:agent_executions, [:task_type]))
   end
 end

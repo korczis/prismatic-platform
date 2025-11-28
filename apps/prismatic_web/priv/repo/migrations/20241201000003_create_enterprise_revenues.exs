@@ -17,7 +17,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateEnterpriseRevenues do
     execute("CREATE TYPE revenue_status AS ENUM ('recognized', 'deferred', 'pending', 'disputed')")
     execute("CREATE TYPE payment_status AS ENUM ('paid', 'pending', 'overdue', 'disputed')")
 
-    create table(:enterprise_revenues, primary_key: false) do
+    create_if_not_exists table(:enterprise_revenues, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:entity_id, references(:enterprise_entities, type: :binary_id, on_delete: :delete_all), null: false)
 
@@ -98,36 +98,36 @@ defmodule PrismaticWeb.Repo.Migrations.CreateEnterpriseRevenues do
     end
 
     # Create indexes for performance
-    create(index(:enterprise_revenues, [:entity_id]))
-    create(index(:enterprise_revenues, [:revenue_date]))
-    create(index(:enterprise_revenues, [:revenue_type]))
-    create(index(:enterprise_revenues, [:customer_segment]))
-    create(index(:enterprise_revenues, [:sales_channel]))
-    create(index(:enterprise_revenues, [:customer_id]))
-    create(index(:enterprise_revenues, [:product_line]))
-    create(index(:enterprise_revenues, [:sales_rep_id]))
-    create(index(:enterprise_revenues, [:revenue_status]))
-    create(index(:enterprise_revenues, [:payment_status]))
-    create(index(:enterprise_revenues, [:is_recurring]))
-    create(index(:enterprise_revenues, [:close_date]))
+    create_if_not_exists(index(:enterprise_revenues, [:entity_id]))
+    create_if_not_exists(index(:enterprise_revenues, [:revenue_date]))
+    create_if_not_exists(index(:enterprise_revenues, [:revenue_type]))
+    create_if_not_exists(index(:enterprise_revenues, [:customer_segment]))
+    create_if_not_exists(index(:enterprise_revenues, [:sales_channel]))
+    create_if_not_exists(index(:enterprise_revenues, [:customer_id]))
+    create_if_not_exists(index(:enterprise_revenues, [:product_line]))
+    create_if_not_exists(index(:enterprise_revenues, [:sales_rep_id]))
+    create_if_not_exists(index(:enterprise_revenues, [:revenue_status]))
+    create_if_not_exists(index(:enterprise_revenues, [:payment_status]))
+    create_if_not_exists(index(:enterprise_revenues, [:is_recurring]))
+    create_if_not_exists(index(:enterprise_revenues, [:close_date]))
 
     # Composite indexes for analytics
-    create(index(:enterprise_revenues, [:entity_id, :revenue_date]))
-    create(index(:enterprise_revenues, [:entity_id, :revenue_type, :revenue_date]))
-    create(index(:enterprise_revenues, [:entity_id, :customer_segment, :revenue_date]))
-    create(index(:enterprise_revenues, [:entity_id, :sales_channel, :revenue_date]))
-    create(index(:enterprise_revenues, [:entity_id, :is_recurring, :revenue_date]))
+    create_if_not_exists(index(:enterprise_revenues, [:entity_id, :revenue_date]))
+    create_if_not_exists(index(:enterprise_revenues, [:entity_id, :revenue_type, :revenue_date]))
+    create_if_not_exists(index(:enterprise_revenues, [:entity_id, :customer_segment, :revenue_date]))
+    create_if_not_exists(index(:enterprise_revenues, [:entity_id, :sales_channel, :revenue_date]))
+    create_if_not_exists(index(:enterprise_revenues, [:entity_id, :is_recurring, :revenue_date]))
 
     # Revenue amount indexes for performance queries
-    create(index(:enterprise_revenues, [:revenue_amount]))
-    create(index(:enterprise_revenues, [:entity_id, :revenue_amount]))
+    create_if_not_exists(index(:enterprise_revenues, [:revenue_amount]))
+    create_if_not_exists(index(:enterprise_revenues, [:entity_id, :revenue_amount]))
 
     # GIN indexes for array and JSONB fields
-    create(index(:enterprise_revenues, [:tags], using: :gin))
-    create(index(:enterprise_revenues, [:attribution_data], using: :gin))
+    create_if_not_exists(index(:enterprise_revenues, [:tags], using: :gin))
+    create_if_not_exists(index(:enterprise_revenues, [:attribution_data], using: :gin))
 
     # Unique constraint for invoice numbers
-    create(unique_index(:enterprise_revenues, [:invoice_number], where: "invoice_number IS NOT NULL"))
+    create_if_not_exists(unique_index(:enterprise_revenues, [:invoice_number], where: "invoice_number IS NOT NULL"))
   end
 
   def down do

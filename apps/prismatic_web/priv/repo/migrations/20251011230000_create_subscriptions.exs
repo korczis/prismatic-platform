@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSubscriptions do
   use Ecto.Migration
 
   def change do
-    create table(:subscriptions, primary_key: false) do
+    create_if_not_exists table(:subscriptions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:user_id, references(:users, type: :binary_id, on_delete: :delete_all), null: false)
 
@@ -38,12 +38,12 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSubscriptions do
     end
 
     # Performance indexes
-    create(unique_index(:subscriptions, [:user_id]))
-    create(unique_index(:subscriptions, [:stripe_customer_id]))
-    create(unique_index(:subscriptions, [:stripe_subscription_id]))
-    create(index(:subscriptions, [:status]))
-    create(index(:subscriptions, [:tier]))
-    create(index(:subscriptions, [:current_period_end]))
-    create(index(:subscriptions, [:trial_end]))
+    create_if_not_exists(unique_index(:subscriptions, [:user_id]))
+    create_if_not_exists(unique_index(:subscriptions, [:stripe_customer_id]))
+    create_if_not_exists(unique_index(:subscriptions, [:stripe_subscription_id]))
+    create_if_not_exists(index(:subscriptions, [:status]))
+    create_if_not_exists(index(:subscriptions, [:tier]))
+    create_if_not_exists(index(:subscriptions, [:current_period_end]))
+    create_if_not_exists(index(:subscriptions, [:trial_end]))
   end
 end

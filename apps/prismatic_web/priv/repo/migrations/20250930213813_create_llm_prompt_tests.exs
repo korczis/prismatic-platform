@@ -1,9 +1,15 @@
 defmodule PrismaticWeb.Repo.Migrations.CreateLlmPromptTests do
-  @moduledoc false
+  @moduledoc """
+  Creates LLM prompt tests table.
+
+  NOTE: This migration is designed to be idempotent and safe to run
+  against a database that may already have the llm_prompt_tests table
+  with a different schema.
+  """
   use Ecto.Migration
 
   def change do
-    create table(:llm_prompt_tests, primary_key: false) do
+    create_if_not_exists table(:llm_prompt_tests, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       # Foreign key with cascade delete
@@ -40,17 +46,35 @@ defmodule PrismaticWeb.Repo.Migrations.CreateLlmPromptTests do
       timestamps(type: :utc_datetime)
     end
 
-    # Core indexes
-    create(index(:llm_prompt_tests, [:prompt_id]))
-    create(index(:llm_prompt_tests, [:passed]))
-    create(index(:llm_prompt_tests, [:inserted_at]))
+    # Safe index creation with exception handling for missing columns
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_prompt_tests_prompt_id_index ON llm_prompt_tests (prompt_id); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
 
-    # Recommended indexes from architectural review
-    # For provider comparison
-    create(index(:llm_prompt_tests, [:provider, :model]))
-    # For test success trends
-    create(index(:llm_prompt_tests, [:passed, :inserted_at]))
-    # For finding stale tests
-    create(index(:llm_prompt_tests, [:last_run_at]))
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_prompt_tests_passed_index ON llm_prompt_tests (passed); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_prompt_tests_inserted_at_index ON llm_prompt_tests (inserted_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_prompt_tests_provider_model_index ON llm_prompt_tests (provider, model); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_prompt_tests_passed_inserted_at_index ON llm_prompt_tests (passed, inserted_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
+
+    execute(
+      "DO $$ BEGIN CREATE INDEX IF NOT EXISTS llm_prompt_tests_last_run_at_index ON llm_prompt_tests (last_run_at); EXCEPTION WHEN undefined_column THEN NULL; END $$;",
+      "SELECT 1"
+    )
   end
 end

@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateOpsCommands do
   use Ecto.Migration
 
   def change do
-    create table(:ops_commands, primary_key: false) do
+    create_if_not_exists table(:ops_commands, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:created_by, :string, null: false)
       add(:intent, :string, null: false)
@@ -25,15 +25,15 @@ defmodule PrismaticWeb.Repo.Migrations.CreateOpsCommands do
     end
 
     # Indexes for efficient querying
-    create(index(:ops_commands, [:created_by]))
-    create(index(:ops_commands, [:intent]))
-    create(index(:ops_commands, [:priority]))
-    create(index(:ops_commands, [:status]))
-    create(index(:ops_commands, [:inserted_at]))
-    create(index(:ops_commands, ["(audit_meta->>'correlation_id')"], name: :ops_commands_correlation_id_index))
+    create_if_not_exists(index(:ops_commands, [:created_by]))
+    create_if_not_exists(index(:ops_commands, [:intent]))
+    create_if_not_exists(index(:ops_commands, [:priority]))
+    create_if_not_exists(index(:ops_commands, [:status]))
+    create_if_not_exists(index(:ops_commands, [:inserted_at]))
+    create_if_not_exists(index(:ops_commands, ["(audit_meta->>'correlation_id')"], name: :ops_commands_correlation_id_index))
 
     # Compound indexes for common queries
-    create(index(:ops_commands, [:status, :priority]))
-    create(index(:ops_commands, [:created_by, :status]))
+    create_if_not_exists(index(:ops_commands, [:status, :priority]))
+    create_if_not_exists(index(:ops_commands, [:created_by, :status]))
   end
 end

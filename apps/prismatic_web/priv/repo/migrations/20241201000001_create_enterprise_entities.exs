@@ -11,7 +11,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateEnterpriseEntities do
     execute("CREATE TYPE entity_status AS ENUM ('active', 'inactive', 'suspended', 'dissolved')")
     execute("CREATE TYPE data_classification AS ENUM ('public', 'internal', 'confidential', 'restricted')")
 
-    create table(:enterprise_entities, primary_key: false) do
+    create_if_not_exists table(:enterprise_entities, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:name, :string, null: false, size: 255)
       add(:legal_name, :string, size: 500)
@@ -51,19 +51,19 @@ defmodule PrismaticWeb.Repo.Migrations.CreateEnterpriseEntities do
     end
 
     # Create indexes for performance
-    create(unique_index(:enterprise_entities, [:name]))
-    create(unique_index(:enterprise_entities, [:registration_number], where: "registration_number IS NOT NULL"))
-    create(unique_index(:enterprise_entities, [:tax_id], where: "tax_id IS NOT NULL"))
-    create(index(:enterprise_entities, [:entity_type]))
-    create(index(:enterprise_entities, [:industry_sector]))
-    create(index(:enterprise_entities, [:status]))
-    create(index(:enterprise_entities, [:country_code]))
-    create(index(:enterprise_entities, [:founded_date]))
-    create(index(:enterprise_entities, [:annual_revenue]))
+    create_if_not_exists(unique_index(:enterprise_entities, [:name]))
+    create_if_not_exists(unique_index(:enterprise_entities, [:registration_number], where: "registration_number IS NOT NULL"))
+    create_if_not_exists(unique_index(:enterprise_entities, [:tax_id], where: "tax_id IS NOT NULL"))
+    create_if_not_exists(index(:enterprise_entities, [:entity_type]))
+    create_if_not_exists(index(:enterprise_entities, [:industry_sector]))
+    create_if_not_exists(index(:enterprise_entities, [:status]))
+    create_if_not_exists(index(:enterprise_entities, [:country_code]))
+    create_if_not_exists(index(:enterprise_entities, [:founded_date]))
+    create_if_not_exists(index(:enterprise_entities, [:annual_revenue]))
 
     # GIN index for array and JSONB fields
-    create(index(:enterprise_entities, [:tags], using: :gin))
-    create(index(:enterprise_entities, [:headquarters_address], using: :gin))
+    create_if_not_exists(index(:enterprise_entities, [:tags], using: :gin))
+    create_if_not_exists(index(:enterprise_entities, [:headquarters_address], using: :gin))
 
     # Full-text search index
     execute(

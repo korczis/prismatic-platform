@@ -11,7 +11,7 @@ defmodule PrismaticWeb.Repo.Migrations.AddAccountLockoutFields do
     end
 
     # Add index for efficient lockout queries
-    create(index(:users, [:locked_until]))
-    create(index(:users, [:last_failed_login_at]))
+    create_if_not_exists(index(:users, [:locked_until]))
+    create_if_not_exists(index(:users, [:last_failed_login_at]))
   end
 end

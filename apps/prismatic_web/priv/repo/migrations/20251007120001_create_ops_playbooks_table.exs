@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateOpsPlaybooksTable do
   use Ecto.Migration
 
   def change do
-    create table(:ops_playbooks, primary_key: false) do
+    create_if_not_exists table(:ops_playbooks, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:name, :string, null: false)
       add(:description, :text)
@@ -25,14 +25,14 @@ defmodule PrismaticWeb.Repo.Migrations.CreateOpsPlaybooksTable do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(index(:ops_playbooks, [:taxonomy]))
-    create(index(:ops_playbooks, [:classification_level]))
-    create(index(:ops_playbooks, [:status]))
-    create(index(:ops_playbooks, [:created_by]))
-    create(index(:ops_playbooks, [:approved_by]))
-    create(index(:ops_playbooks, [:version]))
-    create(index(:ops_playbooks, [:tags], using: :gin))
-    create(unique_index(:ops_playbooks, [:name, :version]))
+    create_if_not_exists(index(:ops_playbooks, [:taxonomy]))
+    create_if_not_exists(index(:ops_playbooks, [:classification_level]))
+    create_if_not_exists(index(:ops_playbooks, [:status]))
+    create_if_not_exists(index(:ops_playbooks, [:created_by]))
+    create_if_not_exists(index(:ops_playbooks, [:approved_by]))
+    create_if_not_exists(index(:ops_playbooks, [:version]))
+    create_if_not_exists(index(:ops_playbooks, [:tags], using: :gin))
+    create_if_not_exists(unique_index(:ops_playbooks, [:name, :version]))
 
     # Add check constraints for valid enum values
     create(

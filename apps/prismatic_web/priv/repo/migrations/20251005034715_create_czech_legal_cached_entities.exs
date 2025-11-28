@@ -4,7 +4,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateCzechLegalCachedEntities do
 
   def up do
     # Create cached entities table
-    create table(:czech_legal_cached_entities, primary_key: false) do
+    create_if_not_exists table(:czech_legal_cached_entities, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:cache_key, :string, null: false)
       add(:entity_id, :string)
@@ -34,22 +34,22 @@ defmodule PrismaticWeb.Repo.Migrations.CreateCzechLegalCachedEntities do
     end
 
     # Primary lookup index
-    create(unique_index(:czech_legal_cached_entities, [:cache_key]))
+    create_if_not_exists(unique_index(:czech_legal_cached_entities, [:cache_key]))
 
     # Entity lookup indexes
-    create(index(:czech_legal_cached_entities, [:entity_id]))
-    create(index(:czech_legal_cached_entities, [:entity_type]))
-    create(index(:czech_legal_cached_entities, [:entity_id, :entity_type]))
+    create_if_not_exists(index(:czech_legal_cached_entities, [:entity_id]))
+    create_if_not_exists(index(:czech_legal_cached_entities, [:entity_type]))
+    create_if_not_exists(index(:czech_legal_cached_entities, [:entity_id, :entity_type]))
 
     # Cache management indexes
-    create(index(:czech_legal_cached_entities, [:priority]))
-    create(index(:czech_legal_cached_entities, [:last_accessed]))
-    create(index(:czech_legal_cached_entities, [:expires_at]))
-    create(index(:czech_legal_cached_entities, [:access_count]))
+    create_if_not_exists(index(:czech_legal_cached_entities, [:priority]))
+    create_if_not_exists(index(:czech_legal_cached_entities, [:last_accessed]))
+    create_if_not_exists(index(:czech_legal_cached_entities, [:expires_at]))
+    create_if_not_exists(index(:czech_legal_cached_entities, [:access_count]))
 
     # Quality filtering indexes
-    create(index(:czech_legal_cached_entities, [:data_completeness]))
-    create(index(:czech_legal_cached_entities, [:source_count]))
+    create_if_not_exists(index(:czech_legal_cached_entities, [:data_completeness]))
+    create_if_not_exists(index(:czech_legal_cached_entities, [:source_count]))
 
     # Full-text search using PostgreSQL tsvector
     execute("""
@@ -67,10 +67,10 @@ defmodule PrismaticWeb.Repo.Migrations.CreateCzechLegalCachedEntities do
     """)
 
     # GIN index for full-text search
-    create(index(:czech_legal_cached_entities, [:search_vector], using: "GIN"))
+    create_if_not_exists(index(:czech_legal_cached_entities, [:search_vector], using: "GIN"))
 
     # Composite index for common queries
-    create(index(:czech_legal_cached_entities, [:entity_type, :priority, :last_accessed]))
+    create_if_not_exists(index(:czech_legal_cached_entities, [:entity_type, :priority, :last_accessed]))
 
     # Partial index for hot cache entries
     create(

@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateAgentRegistryTable do
   use Ecto.Migration
 
   def change do
-    create table(:agent_registry, primary_key: false) do
+    create_if_not_exists table(:agent_registry, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:agent_key, :string, null: false)
       add(:name, :string, null: false)
@@ -27,12 +27,12 @@ defmodule PrismaticWeb.Repo.Migrations.CreateAgentRegistryTable do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(unique_index(:agent_registry, [:agent_key]))
-    create(index(:agent_registry, [:type]))
-    create(index(:agent_registry, [:status]))
-    create(index(:agent_registry, [:specialization_domain]))
-    create(index(:agent_registry, [:parent_agent_id]))
-    create(index(:agent_registry, [:health_score]))
-    create(index(:agent_registry, [:last_health_check_at]))
+    create_if_not_exists(unique_index(:agent_registry, [:agent_key]))
+    create_if_not_exists(index(:agent_registry, [:type]))
+    create_if_not_exists(index(:agent_registry, [:status]))
+    create_if_not_exists(index(:agent_registry, [:specialization_domain]))
+    create_if_not_exists(index(:agent_registry, [:parent_agent_id]))
+    create_if_not_exists(index(:agent_registry, [:health_score]))
+    create_if_not_exists(index(:agent_registry, [:last_health_check_at]))
   end
 end

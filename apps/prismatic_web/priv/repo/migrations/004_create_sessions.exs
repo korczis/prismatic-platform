@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSessions do
   use Ecto.Migration
 
   def change do
-    create table(:sessions) do
+    create_if_not_exists table(:sessions) do
       add(:token, :string, null: false)
       add(:data, :map, default: %{})
       add(:expires_at, :naive_datetime)
@@ -12,7 +12,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSessions do
       timestamps(type: :utc_datetime)
     end
 
-    create(unique_index(:sessions, [:token]))
-    create(index(:sessions, [:user_id]))
+    create_if_not_exists(unique_index(:sessions, [:token]))
+    create_if_not_exists(index(:sessions, [:user_id]))
   end
 end

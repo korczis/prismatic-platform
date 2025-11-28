@@ -26,7 +26,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
 
   def up do
     # Create conversations table
-    create table(:conversations, primary_key: false) do
+    create_if_not_exists table(:conversations, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:title, :string, null: false, comment: "Conversation title or summary")
 
@@ -44,14 +44,14 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(index(:conversations, [:origin]))
-    create(index(:conversations, [:inserted_at]))
+    create_if_not_exists(index(:conversations, [:origin]))
+    create_if_not_exists(index(:conversations, [:inserted_at]))
 
     # GIN index for JSONB metadata searches
     execute("CREATE INDEX conversations_meta_gin_idx ON conversations USING GIN (meta jsonb_path_ops)")
 
     # Create messages table
-    create table(:messages, primary_key: false) do
+    create_if_not_exists table(:messages, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       add(:conversation_id, references(:conversations, type: :binary_id, on_delete: :delete_all),
@@ -92,9 +92,9 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
       )
     )
 
-    create(index(:messages, [:conversation_id, :inserted_at]))
-    create(index(:messages, [:parent_id], where: "parent_id IS NOT NULL"))
-    create(index(:messages, [:role]))
+    create_if_not_exists(index(:messages, [:conversation_id, :inserted_at]))
+    create_if_not_exists(index(:messages, [:parent_id], where: "parent_id IS NOT NULL"))
+    create_if_not_exists(index(:messages, [:role]))
 
     # GIN index for JSONB metadata searches
     execute("CREATE INDEX messages_meta_gin_idx ON messages USING GIN (meta jsonb_path_ops)")
@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
     """)
 
     # Create message_parts table
-    create table(:message_parts, primary_key: false) do
+    create_if_not_exists table(:message_parts, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       add(:message_id, references(:messages, type: :binary_id, on_delete: :delete_all),
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
       )
     )
 
-    create(index(:message_parts, [:kind]))
+    create_if_not_exists(index(:message_parts, [:kind]))
 
     # GIN index for payload searches
     execute("CREATE INDEX message_parts_payload_gin_idx ON message_parts USING GIN (payload jsonb_path_ops)")
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
     """)
 
     # Create attachments table
-    create table(:attachments, primary_key: false) do
+    create_if_not_exists table(:attachments, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       add(:message_id, references(:messages, type: :binary_id, on_delete: :delete_all),
@@ -187,15 +187,15 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
     end
 
     # Indexes for attachments
-    create(index(:attachments, [:message_id]))
-    create(index(:attachments, [:sha256], comment: "Deduplication index"))
-    create(index(:attachments, [:mime_type]))
+    create_if_not_exists(index(:attachments, [:message_id]))
+    create_if_not_exists(index(:attachments, [:sha256], comment: "Deduplication index"))
+    create_if_not_exists(index(:attachments, [:mime_type]))
 
     # GIN index for attachment metadata
     execute("CREATE INDEX attachments_meta_gin_idx ON attachments USING GIN (meta jsonb_path_ops)")
 
     # Create message_usage table
-    create table(:message_usage, primary_key: false) do
+    create_if_not_exists table(:message_usage, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       add(:message_id, references(:messages, type: :binary_id, on_delete: :delete_all),
@@ -236,12 +236,12 @@ defmodule PrismaticWeb.Repo.Migrations.CreateConversationHistorySystem do
       )
     )
 
-    create(index(:message_usage, [:provider]))
-    create(index(:message_usage, [:model]))
-    create(index(:message_usage, [:inserted_at]))
+    create_if_not_exists(index(:message_usage, [:provider]))
+    create_if_not_exists(index(:message_usage, [:model]))
+    create_if_not_exists(index(:message_usage, [:inserted_at]))
 
     # Composite index for analytics queries
-    create(index(:message_usage, [:provider, :model, :inserted_at], name: :message_usage_analytics_idx))
+    create_if_not_exists(index(:message_usage, [:provider, :model, :inserted_at], name: :message_usage_analytics_idx))
 
     # GIN index for usage metadata
     execute("CREATE INDEX message_usage_meta_gin_idx ON message_usage USING GIN (meta jsonb_path_ops)")

@@ -6,6 +6,6 @@ defmodule PrismaticWeb.Repo.Migrations.AddCustomerIdToSubscriptions do
       add :customer_id, :binary_id
     end
 
-    create index(:subscriptions, [:customer_id])
+    create_if_not_exists index(:subscriptions, [:customer_id])
   end
 end

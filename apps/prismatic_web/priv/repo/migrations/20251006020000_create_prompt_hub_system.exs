@@ -4,7 +4,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
 
   def change do
     # Create prompts table - main prompt storage with versioning
-    create table(:prompts, primary_key: false) do
+    create_if_not_exists table(:prompts, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       # Core identification
@@ -32,7 +32,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
     end
 
     # Create prompt_versions table - immutable snapshots on publish
-    create table(:prompt_versions, primary_key: false) do
+    create_if_not_exists table(:prompt_versions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:prompt_id, references(:prompts, type: :binary_id, on_delete: :delete_all), null: false)
 
@@ -55,7 +55,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
     end
 
     # Create prompt_runs table - execution tracking
-    create table(:prompt_runs, primary_key: false) do
+    create_if_not_exists table(:prompt_runs, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:prompt_id, references(:prompts, type: :binary_id, on_delete: :nilify_all))
 
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
     end
 
     # Create prompt_collections table - organization and grouping
-    create table(:prompt_collections, primary_key: false) do
+    create_if_not_exists table(:prompt_collections, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       # Collection metadata
@@ -113,7 +113,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
     end
 
     # Create junction table for prompts <-> collections many-to-many
-    create table(:prompt_collection_memberships, primary_key: false) do
+    create_if_not_exists table(:prompt_collection_memberships, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:prompt_id, references(:prompts, type: :binary_id, on_delete: :delete_all), null: false)
       add(:collection_id, references(:prompt_collections, type: :binary_id, on_delete: :delete_all), null: false)
@@ -123,47 +123,47 @@ defmodule PrismaticWeb.Repo.Migrations.CreatePromptHubSystem do
     end
 
     # Indexes for prompts table
-    create(unique_index(:prompts, [:slug]))
-    create(index(:prompts, [:draft]))
-    create(index(:prompts, [:version]))
-    create(index(:prompts, [:created_by]))
-    create(index(:prompts, [:updated_by]))
-    create(index(:prompts, [:inserted_at]))
-    create(index(:prompts, [:tags], using: :gin))
-    create(index(:prompts, [:engine]))
+    create_if_not_exists(unique_index(:prompts, [:slug]))
+    create_if_not_exists(index(:prompts, [:draft]))
+    create_if_not_exists(index(:prompts, [:version]))
+    create_if_not_exists(index(:prompts, [:created_by]))
+    create_if_not_exists(index(:prompts, [:updated_by]))
+    create_if_not_exists(index(:prompts, [:inserted_at]))
+    create_if_not_exists(index(:prompts, [:tags], using: :gin))
+    create_if_not_exists(index(:prompts, [:engine]))
 
     # Indexes for prompt_versions table
-    create(unique_index(:prompt_versions, [:prompt_id, :version_number]))
-    create(index(:prompt_versions, [:prompt_id]))
-    create(index(:prompt_versions, [:version_number]))
-    create(index(:prompt_versions, [:published_by]))
-    create(index(:prompt_versions, [:inserted_at]))
-    create(index(:prompt_versions, [:checksum]))
-    create(index(:prompt_versions, [:tags], using: :gin))
+    create_if_not_exists(unique_index(:prompt_versions, [:prompt_id, :version_number]))
+    create_if_not_exists(index(:prompt_versions, [:prompt_id]))
+    create_if_not_exists(index(:prompt_versions, [:version_number]))
+    create_if_not_exists(index(:prompt_versions, [:published_by]))
+    create_if_not_exists(index(:prompt_versions, [:inserted_at]))
+    create_if_not_exists(index(:prompt_versions, [:checksum]))
+    create_if_not_exists(index(:prompt_versions, [:tags], using: :gin))
 
     # Indexes for prompt_runs table
-    create(index(:prompt_runs, [:prompt_id]))
-    create(index(:prompt_runs, [:executor_type]))
-    create(index(:prompt_runs, [:executor_ref]))
-    create(index(:prompt_runs, [:status]))
-    create(index(:prompt_runs, [:started_at]))
-    create(index(:prompt_runs, [:completed_at]))
-    create(index(:prompt_runs, [:inserted_at]))
-    create(index(:prompt_runs, [:executor_type, :executor_ref]))
-    create(index(:prompt_runs, [:status, :inserted_at]))
+    create_if_not_exists(index(:prompt_runs, [:prompt_id]))
+    create_if_not_exists(index(:prompt_runs, [:executor_type]))
+    create_if_not_exists(index(:prompt_runs, [:executor_ref]))
+    create_if_not_exists(index(:prompt_runs, [:status]))
+    create_if_not_exists(index(:prompt_runs, [:started_at]))
+    create_if_not_exists(index(:prompt_runs, [:completed_at]))
+    create_if_not_exists(index(:prompt_runs, [:inserted_at]))
+    create_if_not_exists(index(:prompt_runs, [:executor_type, :executor_ref]))
+    create_if_not_exists(index(:prompt_runs, [:status, :inserted_at]))
 
     # Indexes for prompt_collections table
-    create(unique_index(:prompt_collections, [:slug]))
-    create(index(:prompt_collections, [:parent_id]))
-    create(index(:prompt_collections, [:visibility]))
-    create(index(:prompt_collections, [:created_by]))
-    create(index(:prompt_collections, [:sort_order]))
-    create(index(:prompt_collections, [:tags], using: :gin))
+    create_if_not_exists(unique_index(:prompt_collections, [:slug]))
+    create_if_not_exists(index(:prompt_collections, [:parent_id]))
+    create_if_not_exists(index(:prompt_collections, [:visibility]))
+    create_if_not_exists(index(:prompt_collections, [:created_by]))
+    create_if_not_exists(index(:prompt_collections, [:sort_order]))
+    create_if_not_exists(index(:prompt_collections, [:tags], using: :gin))
 
     # Indexes for prompt_collection_memberships table
-    create(unique_index(:prompt_collection_memberships, [:prompt_id, :collection_id]))
-    create(index(:prompt_collection_memberships, [:prompt_id]))
-    create(index(:prompt_collection_memberships, [:collection_id]))
-    create(index(:prompt_collection_memberships, [:sort_order]))
+    create_if_not_exists(unique_index(:prompt_collection_memberships, [:prompt_id, :collection_id]))
+    create_if_not_exists(index(:prompt_collection_memberships, [:prompt_id]))
+    create_if_not_exists(index(:prompt_collection_memberships, [:collection_id]))
+    create_if_not_exists(index(:prompt_collection_memberships, [:sort_order]))
   end
 end

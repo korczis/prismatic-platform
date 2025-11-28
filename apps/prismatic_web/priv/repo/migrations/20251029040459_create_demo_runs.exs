@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateDemoRuns do
   use Ecto.Migration
 
   def change do
-    create table(:demo_runs, primary_key: false) do
+    create_if_not_exists table(:demo_runs, primary_key: false) do
       add(:id, :uuid, primary_key: true)
       add(:run_id, :string, null: false)
       add(:scenario_key, :string, null: false)
@@ -54,16 +54,16 @@ defmodule PrismaticWeb.Repo.Migrations.CreateDemoRuns do
     end
 
     # Indexes for querying
-    create(index(:demo_runs, [:scenario_key]))
-    create(index(:demo_runs, [:status]))
-    create(index(:demo_runs, [:started_at]))
-    create(index(:demo_runs, [:completed_at]))
-    create(index(:demo_runs, [:run_id]))
+    create_if_not_exists(index(:demo_runs, [:scenario_key]))
+    create_if_not_exists(index(:demo_runs, [:status]))
+    create_if_not_exists(index(:demo_runs, [:started_at]))
+    create_if_not_exists(index(:demo_runs, [:completed_at]))
+    create_if_not_exists(index(:demo_runs, [:run_id]))
 
     # Composite index for trend analysis
-    create(index(:demo_runs, [:scenario_key, :completed_at]))
+    create_if_not_exists(index(:demo_runs, [:scenario_key, :completed_at]))
 
     # Index for performance analysis
-    create(index(:demo_runs, [:avg_task_success, :avg_response_coherence]))
+    create_if_not_exists(index(:demo_runs, [:avg_task_success, :avg_response_coherence]))
   end
 end

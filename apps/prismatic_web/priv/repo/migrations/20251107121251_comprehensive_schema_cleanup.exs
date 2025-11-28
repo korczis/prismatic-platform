@@ -52,7 +52,7 @@ defmodule PrismaticWeb.Repo.Migrations.ComprehensiveSchemaCleanup do
     execute("DROP TABLE IF EXISTS subscriptions CASCADE")
 
     # Recreate subscriptions table with correct, complete schema
-    create table(:subscriptions, primary_key: false) do
+    create_if_not_exists table(:subscriptions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       # Tenant relationship (multi-tenancy)
@@ -140,9 +140,9 @@ defmodule PrismaticWeb.Repo.Migrations.ComprehensiveSchemaCleanup do
       )
     )
 
-    create(unique_index(:subscriptions, [:stripe_customer_id], name: :subscriptions_stripe_customer_id_unique))
+    create_if_not_exists(unique_index(:subscriptions, [:stripe_customer_id], name: :subscriptions_stripe_customer_id_unique))
 
-    create(unique_index(:subscriptions, [:stripe_subscription_id], name: :subscriptions_stripe_subscription_id_unique))
+    create_if_not_exists(unique_index(:subscriptions, [:stripe_subscription_id], name: :subscriptions_stripe_subscription_id_unique))
 
     create(
       index(:subscriptions, [:user_id],
@@ -151,12 +151,12 @@ defmodule PrismaticWeb.Repo.Migrations.ComprehensiveSchemaCleanup do
       )
     )
 
-    create(index(:subscriptions, [:status]))
-    create(index(:subscriptions, [:tier]))
-    create(index(:subscriptions, [:trial_end], where: "trial_end IS NOT NULL"))
-    create(index(:subscriptions, [:current_period_end]))
+    create_if_not_exists(index(:subscriptions, [:status]))
+    create_if_not_exists(index(:subscriptions, [:tier]))
+    create_if_not_exists(index(:subscriptions, [:trial_end], where: "trial_end IS NOT NULL"))
+    create_if_not_exists(index(:subscriptions, [:current_period_end]))
 
-    create(index(:subscriptions, [:cancel_at_period_end], where: "cancel_at_period_end = true"))
+    create_if_not_exists(index(:subscriptions, [:cancel_at_period_end], where: "cancel_at_period_end = true"))
 
     # Subscriptions constraints
     create(constraint(:subscriptions, :valid_tier, check: "tier IN ('starter', 'professional', 'enterprise')"))
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.Repo.Migrations.ComprehensiveSchemaCleanup do
     create(constraint(:subscriptions, :positive_amounts, check: "amount_cents >= 0"))
 
     # Recreate billing events table (audit trail)
-    create table(:billing_events, primary_key: false) do
+    create_if_not_exists table(:billing_events, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       add(:tenant_id, references(:tenants, type: :binary_id, on_delete: :delete_all), null: false)
@@ -223,14 +223,14 @@ defmodule PrismaticWeb.Repo.Migrations.ComprehensiveSchemaCleanup do
       )
     )
 
-    create(index(:billing_events, [:tenant_id]))
-    create(index(:billing_events, [:subscription_id]))
-    create(index(:billing_events, [:event_type]))
-    create(index(:billing_events, [:status]))
-    create(index(:billing_events, [:occurred_at]))
+    create_if_not_exists(index(:billing_events, [:tenant_id]))
+    create_if_not_exists(index(:billing_events, [:subscription_id]))
+    create_if_not_exists(index(:billing_events, [:event_type]))
+    create_if_not_exists(index(:billing_events, [:status]))
+    create_if_not_exists(index(:billing_events, [:occurred_at]))
 
     # Recreate usage records table (metering)
-    create table(:usage_records, primary_key: false) do
+    create_if_not_exists table(:usage_records, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       add(:tenant_id, references(:tenants, type: :binary_id, on_delete: :delete_all), null: false)
@@ -263,18 +263,18 @@ defmodule PrismaticWeb.Repo.Migrations.ComprehensiveSchemaCleanup do
       timestamps(type: :utc_datetime, updated_at: false)
     end
 
-    create(index(:usage_records, [:tenant_id]))
-    create(index(:usage_records, [:subscription_id]))
-    create(index(:usage_records, [:usage_type]))
-    create(index(:usage_records, [:period_start]))
-    create(index(:usage_records, [:period_end]))
+    create_if_not_exists(index(:usage_records, [:tenant_id]))
+    create_if_not_exists(index(:usage_records, [:subscription_id]))
+    create_if_not_exists(index(:usage_records, [:usage_type]))
+    create_if_not_exists(index(:usage_records, [:period_start]))
+    create_if_not_exists(index(:usage_records, [:period_end]))
 
-    create(index(:usage_records, [:reported_to_stripe_at], where: "reported_to_stripe_at IS NOT NULL"))
+    create_if_not_exists(index(:usage_records, [:reported_to_stripe_at], where: "reported_to_stripe_at IS NOT NULL"))
 
-    create(index(:usage_records, [:is_aggregated]))
+    create_if_not_exists(index(:usage_records, [:is_aggregated]))
 
     # Recreate payment methods table
-    create table(:payment_methods, primary_key: false) do
+    create_if_not_exists table(:payment_methods, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       add(:tenant_id, references(:tenants, type: :binary_id, on_delete: :delete_all), null: false)
@@ -321,15 +321,15 @@ defmodule PrismaticWeb.Repo.Migrations.ComprehensiveSchemaCleanup do
       timestamps(type: :utc_datetime)
     end
 
-    create(unique_index(:payment_methods, [:stripe_payment_method_id]))
-    create(index(:payment_methods, [:tenant_id]))
-    create(index(:payment_methods, [:subscription_id]))
-    create(index(:payment_methods, [:stripe_customer_id]))
-    create(index(:payment_methods, [:is_default], where: "is_default = true"))
-    create(index(:payment_methods, [:status]))
+    create_if_not_exists(unique_index(:payment_methods, [:stripe_payment_method_id]))
+    create_if_not_exists(index(:payment_methods, [:tenant_id]))
+    create_if_not_exists(index(:payment_methods, [:subscription_id]))
+    create_if_not_exists(index(:payment_methods, [:stripe_customer_id]))
+    create_if_not_exists(index(:payment_methods, [:is_default], where: "is_default = true"))
+    create_if_not_exists(index(:payment_methods, [:status]))
 
     # Recreate invoices table
-    create table(:invoices, primary_key: false) do
+    create_if_not_exists table(:invoices, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       add(:tenant_id, references(:tenants, type: :binary_id, on_delete: :delete_all), null: false)
@@ -381,14 +381,14 @@ defmodule PrismaticWeb.Repo.Migrations.ComprehensiveSchemaCleanup do
       timestamps(type: :utc_datetime)
     end
 
-    create(unique_index(:invoices, [:stripe_invoice_id]))
-    create(index(:invoices, [:tenant_id]))
-    create(index(:invoices, [:subscription_id]))
-    create(index(:invoices, [:status]))
-    create(index(:invoices, [:paid]))
-    create(index(:invoices, [:due_date], where: "due_date IS NOT NULL"))
-    create(index(:invoices, [:period_start]))
-    create(index(:invoices, [:period_end]))
+    create_if_not_exists(unique_index(:invoices, [:stripe_invoice_id]))
+    create_if_not_exists(index(:invoices, [:tenant_id]))
+    create_if_not_exists(index(:invoices, [:subscription_id]))
+    create_if_not_exists(index(:invoices, [:status]))
+    create_if_not_exists(index(:invoices, [:paid]))
+    create_if_not_exists(index(:invoices, [:due_date], where: "due_date IS NOT NULL"))
+    create_if_not_exists(index(:invoices, [:period_start]))
+    create_if_not_exists(index(:invoices, [:period_end]))
 
     ##########################################################################
     # 2. FIX USERS TABLE: Standardize timestamps

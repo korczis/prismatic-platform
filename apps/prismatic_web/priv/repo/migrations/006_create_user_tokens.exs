@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateUserTokens do
   use Ecto.Migration
 
   def change do
-    create table(:user_tokens, primary_key: false) do
+    create_if_not_exists table(:user_tokens, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:user_id, references(:users, on_delete: :delete_all, type: :binary_id), null: false)
       add(:token, :binary, null: false)
@@ -13,7 +13,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateUserTokens do
       timestamps(type: :utc_datetime, updated_at: false)
     end
 
-    create(index(:user_tokens, [:user_id]))
-    create(unique_index(:user_tokens, [:context, :token]))
+    create_if_not_exists(index(:user_tokens, [:user_id]))
+    create_if_not_exists(unique_index(:user_tokens, [:context, :token]))
   end
 end

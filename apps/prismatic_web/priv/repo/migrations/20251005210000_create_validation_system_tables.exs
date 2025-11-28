@@ -24,7 +24,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
     )
 
     # Validation sessions - group related validation operations
-    create table(:validation_sessions, primary_key: false) do
+    create_if_not_exists table(:validation_sessions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:session_name, :string, null: false)
       add(:description, :text)
@@ -41,13 +41,13 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
       timestamps(type: :utc_datetime)
     end
 
-    create(index(:validation_sessions, [:status]))
-    create(index(:validation_sessions, [:consciousness_level]))
-    create(index(:validation_sessions, [:created_by]))
-    create(index(:validation_sessions, [:started_at]))
+    create_if_not_exists(index(:validation_sessions, [:status]))
+    create_if_not_exists(index(:validation_sessions, [:consciousness_level]))
+    create_if_not_exists(index(:validation_sessions, [:created_by]))
+    create_if_not_exists(index(:validation_sessions, [:started_at]))
 
     # Validation requests - track individual validation requests
-    create table(:validation_requests, primary_key: false) do
+    create_if_not_exists table(:validation_requests, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:investigation_id, references(:investigations, type: :binary_id, on_delete: :delete_all))
       add(:session_id, references(:validation_sessions, type: :binary_id, on_delete: :delete_all))
@@ -67,17 +67,17 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
       timestamps(type: :utc_datetime)
     end
 
-    create(index(:validation_requests, [:investigation_id]))
-    create(index(:validation_requests, [:session_id]))
-    create(index(:validation_requests, [:status]))
-    create(index(:validation_requests, [:request_type]))
-    create(index(:validation_requests, [:consciousness_level]))
-    create(index(:validation_requests, [:priority, :status]))
-    create(index(:validation_requests, [:created_by]))
-    create(index(:validation_requests, [:started_at]))
+    create_if_not_exists(index(:validation_requests, [:investigation_id]))
+    create_if_not_exists(index(:validation_requests, [:session_id]))
+    create_if_not_exists(index(:validation_requests, [:status]))
+    create_if_not_exists(index(:validation_requests, [:request_type]))
+    create_if_not_exists(index(:validation_requests, [:consciousness_level]))
+    create_if_not_exists(index(:validation_requests, [:priority, :status]))
+    create_if_not_exists(index(:validation_requests, [:created_by]))
+    create_if_not_exists(index(:validation_requests, [:started_at]))
 
     # Validation results - store results from validation agents
-    create table(:validation_results, primary_key: false) do
+    create_if_not_exists table(:validation_results, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:request_id, references(:validation_requests, type: :binary_id, on_delete: :delete_all))
       add(:validator_type, :validator_type, null: false)
@@ -102,15 +102,15 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
       timestamps(type: :utc_datetime)
     end
 
-    create(index(:validation_results, [:request_id]))
-    create(index(:validation_results, [:validator_type]))
-    create(index(:validation_results, [:status]))
-    create(index(:validation_results, [:confidence_score]))
-    create(index(:validation_results, [:execution_time_ms]))
-    create(index(:validation_results, [:agent_id]))
+    create_if_not_exists(index(:validation_results, [:request_id]))
+    create_if_not_exists(index(:validation_results, [:validator_type]))
+    create_if_not_exists(index(:validation_results, [:status]))
+    create_if_not_exists(index(:validation_results, [:confidence_score]))
+    create_if_not_exists(index(:validation_results, [:execution_time_ms]))
+    create_if_not_exists(index(:validation_results, [:agent_id]))
 
     # Prolog-specific validation data
-    create table(:prolog_validations, primary_key: false) do
+    create_if_not_exists table(:prolog_validations, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:result_id, references(:validation_results, type: :binary_id, on_delete: :delete_all))
 
@@ -133,12 +133,12 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
       timestamps(type: :utc_datetime)
     end
 
-    create(index(:prolog_validations, [:result_id]))
-    create(index(:prolog_validations, [:logical_consistency]))
-    create(index(:prolog_validations, [:prolog_session_id]))
+    create_if_not_exists(index(:prolog_validations, [:result_id]))
+    create_if_not_exists(index(:prolog_validations, [:logical_consistency]))
+    create_if_not_exists(index(:prolog_validations, [:prolog_session_id]))
 
     # Lean 4 specific validation data
-    create table(:lean4_validations, primary_key: false) do
+    create_if_not_exists table(:lean4_validations, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:result_id, references(:validation_results, type: :binary_id, on_delete: :delete_all))
 
@@ -162,13 +162,13 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
       timestamps(type: :utc_datetime)
     end
 
-    create(index(:lean4_validations, [:result_id]))
-    create(index(:lean4_validations, [:theorems_proven]))
-    create(index(:lean4_validations, [:proof_strength]))
-    create(index(:lean4_validations, [:lean_version]))
+    create_if_not_exists(index(:lean4_validations, [:result_id]))
+    create_if_not_exists(index(:lean4_validations, [:theorems_proven]))
+    create_if_not_exists(index(:lean4_validations, [:proof_strength]))
+    create_if_not_exists(index(:lean4_validations, [:lean_version]))
 
     # Nabla Infinity specific validation data
-    create table(:nabla_confidence_scores, primary_key: false) do
+    create_if_not_exists table(:nabla_confidence_scores, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:result_id, references(:validation_results, type: :binary_id, on_delete: :delete_all))
 
@@ -193,13 +193,13 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
       timestamps(type: :utc_datetime)
     end
 
-    create(index(:nabla_confidence_scores, [:result_id]))
-    create(index(:nabla_confidence_scores, [:overall_confidence]))
-    create(index(:nabla_confidence_scores, [:epistemic_entropy]))
-    create(index(:nabla_confidence_scores, [:belief_coherence]))
+    create_if_not_exists(index(:nabla_confidence_scores, [:result_id]))
+    create_if_not_exists(index(:nabla_confidence_scores, [:overall_confidence]))
+    create_if_not_exists(index(:nabla_confidence_scores, [:epistemic_entropy]))
+    create_if_not_exists(index(:nabla_confidence_scores, [:belief_coherence]))
 
     # Validation chains for complex multi-step proofs
-    create table(:validation_chains, primary_key: false) do
+    create_if_not_exists table(:validation_chains, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:investigation_id, references(:investigations, type: :binary_id, on_delete: :delete_all))
       add(:session_id, references(:validation_sessions, type: :binary_id, on_delete: :delete_all))
@@ -228,14 +228,14 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
       timestamps(type: :utc_datetime)
     end
 
-    create(index(:validation_chains, [:investigation_id]))
-    create(index(:validation_chains, [:session_id]))
-    create(index(:validation_chains, [:final_result]))
-    create(index(:validation_chains, [:confidence_aggregate]))
-    create(index(:validation_chains, [:consciousness_level]))
+    create_if_not_exists(index(:validation_chains, [:investigation_id]))
+    create_if_not_exists(index(:validation_chains, [:session_id]))
+    create_if_not_exists(index(:validation_chains, [:final_result]))
+    create_if_not_exists(index(:validation_chains, [:confidence_aggregate]))
+    create_if_not_exists(index(:validation_chains, [:consciousness_level]))
 
     # Validation audit events for comprehensive tracking
-    create table(:validation_audit_logs, primary_key: false) do
+    create_if_not_exists table(:validation_audit_logs, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:request_id, references(:validation_requests, type: :binary_id, on_delete: :delete_all))
       add(:session_id, references(:validation_sessions, type: :binary_id, on_delete: :delete_all))
@@ -257,15 +257,15 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
       timestamps(type: :utc_datetime)
     end
 
-    create(index(:validation_audit_logs, [:request_id]))
-    create(index(:validation_audit_logs, [:session_id]))
-    create(index(:validation_audit_logs, [:event_type]))
-    create(index(:validation_audit_logs, [:investigation_id]))
-    create(index(:validation_audit_logs, [:agent_id]))
-    create(index(:validation_audit_logs, [:inserted_at]))
+    create_if_not_exists(index(:validation_audit_logs, [:request_id]))
+    create_if_not_exists(index(:validation_audit_logs, [:session_id]))
+    create_if_not_exists(index(:validation_audit_logs, [:event_type]))
+    create_if_not_exists(index(:validation_audit_logs, [:investigation_id]))
+    create_if_not_exists(index(:validation_audit_logs, [:agent_id]))
+    create_if_not_exists(index(:validation_audit_logs, [:inserted_at]))
 
     # Validation societies - support for multi-agent societies framework
-    create table(:validation_societies, primary_key: false) do
+    create_if_not_exists table(:validation_societies, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:society_name, :string, null: false)
       add(:purpose, :text, null: false)
@@ -282,13 +282,13 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
       timestamps(type: :utc_datetime)
     end
 
-    create(unique_index(:validation_societies, [:society_name]))
-    create(index(:validation_societies, [:consciousness_level]))
-    create(index(:validation_societies, [:status]))
-    create(index(:validation_societies, [:last_activity]))
+    create_if_not_exists(unique_index(:validation_societies, [:society_name]))
+    create_if_not_exists(index(:validation_societies, [:consciousness_level]))
+    create_if_not_exists(index(:validation_societies, [:status]))
+    create_if_not_exists(index(:validation_societies, [:last_activity]))
 
     # Consus consensus - epistemological consensus tracking across societies
-    create table(:consus_consensus, primary_key: false) do
+    create_if_not_exists table(:consus_consensus, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:consensus_domain, :string, null: false)
       add(:knowledge_claims, :map, null: false)
@@ -304,11 +304,11 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
       timestamps(type: :utc_datetime)
     end
 
-    create(index(:consus_consensus, [:consensus_domain]))
-    create(index(:consus_consensus, [:confidence]))
-    create(index(:consus_consensus, [:consciousness_level]))
-    create(index(:consus_consensus, [:inserted_at]))
-    create(index(:consus_consensus, [:participating_societies], using: :gin))
+    create_if_not_exists(index(:consus_consensus, [:consensus_domain]))
+    create_if_not_exists(index(:consus_consensus, [:confidence]))
+    create_if_not_exists(index(:consus_consensus, [:consciousness_level]))
+    create_if_not_exists(index(:consus_consensus, [:inserted_at]))
+    create_if_not_exists(index(:consus_consensus, [:participating_societies], using: :gin))
 
     # Add validation-related columns to existing investigations table
     alter table(:investigations) do
@@ -324,29 +324,29 @@ defmodule PrismaticWeb.Repo.Migrations.CreateValidationSystemTables do
     end
 
     # Indexes for new investigation fields
-    create(index(:investigations, [:validation_status]))
-    create(index(:investigations, [:validation_confidence]))
-    create(index(:investigations, [:validation_chain_id]))
-    create(index(:investigations, [:consciousness_level]))
+    create_if_not_exists(index(:investigations, [:validation_status]))
+    create_if_not_exists(index(:investigations, [:validation_confidence]))
+    create_if_not_exists(index(:investigations, [:validation_chain_id]))
+    create_if_not_exists(index(:investigations, [:consciousness_level]))
 
     # GIN indexes for JSONB fields for efficient querying
-    create(index(:validation_requests, [:input_data], using: :gin))
-    create(index(:validation_requests, [:validation_requirements], using: :gin))
-    create(index(:validation_results, [:result_data], using: :gin))
-    create(index(:validation_results, [:metadata], using: :gin))
-    create(index(:prolog_validations, [:facts_loaded], using: :gin))
-    create(index(:prolog_validations, [:contradictions], using: :gin))
-    create(index(:lean4_validations, [:formal_proofs], using: :gin))
-    create(index(:nabla_confidence_scores, [:confidence_distribution], using: :gin))
-    create(index(:validation_chains, [:chain_data], using: :gin))
-    create(index(:validation_audit_logs, [:event_data], using: :gin))
-    create(index(:consus_consensus, [:unified_truth], using: :gin))
+    create_if_not_exists(index(:validation_requests, [:input_data], using: :gin))
+    create_if_not_exists(index(:validation_requests, [:validation_requirements], using: :gin))
+    create_if_not_exists(index(:validation_results, [:result_data], using: :gin))
+    create_if_not_exists(index(:validation_results, [:metadata], using: :gin))
+    create_if_not_exists(index(:prolog_validations, [:facts_loaded], using: :gin))
+    create_if_not_exists(index(:prolog_validations, [:contradictions], using: :gin))
+    create_if_not_exists(index(:lean4_validations, [:formal_proofs], using: :gin))
+    create_if_not_exists(index(:nabla_confidence_scores, [:confidence_distribution], using: :gin))
+    create_if_not_exists(index(:validation_chains, [:chain_data], using: :gin))
+    create_if_not_exists(index(:validation_audit_logs, [:event_data], using: :gin))
+    create_if_not_exists(index(:consus_consensus, [:unified_truth], using: :gin))
 
     # Composite indexes for performance optimization
-    create(index(:validation_requests, [:status, :priority, :consciousness_level]))
-    create(index(:validation_results, [:validator_type, :status, :confidence_score]))
-    create(index(:validation_audit_logs, [:event_type, :inserted_at]))
-    create(index(:validation_chains, [:investigation_id, :consciousness_level]))
+    create_if_not_exists(index(:validation_requests, [:status, :priority, :consciousness_level]))
+    create_if_not_exists(index(:validation_results, [:validator_type, :status, :confidence_score]))
+    create_if_not_exists(index(:validation_audit_logs, [:event_type, :inserted_at]))
+    create_if_not_exists(index(:validation_chains, [:investigation_id, :consciousness_level]))
 
     # Partial indexes for active records
     create(

@@ -4,7 +4,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
 
   def change do
     # Core societies table - extends llm_societies with Society Coordinator features
-    create table(:societies, primary_key: false) do
+    create_if_not_exists table(:societies, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:llm_society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all))
       add(:name, :string, null: false)
@@ -26,16 +26,16 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(index(:societies, [:llm_society_id]))
-    create(index(:societies, [:name]))
-    create(index(:societies, [:type]))
-    create(index(:societies, [:status]))
-    create(index(:societies, [:last_active_at]))
-    create(index(:societies, [:capabilities], using: "gin"))
-    create(index(:societies, [:goals], using: "gin"))
+    create_if_not_exists(index(:societies, [:llm_society_id]))
+    create_if_not_exists(index(:societies, [:name]))
+    create_if_not_exists(index(:societies, [:type]))
+    create_if_not_exists(index(:societies, [:status]))
+    create_if_not_exists(index(:societies, [:last_active_at]))
+    create_if_not_exists(index(:societies, [:capabilities], using: "gin"))
+    create_if_not_exists(index(:societies, [:goals], using: "gin"))
 
     # Society agents - agent membership and role assignments within societies
-    create table(:society_agents, primary_key: false) do
+    create_if_not_exists table(:society_agents, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false)
       # References external agent system
@@ -56,16 +56,16 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(index(:society_agents, [:society_id]))
-    create(index(:society_agents, [:agent_id]))
-    create(index(:society_agents, [:role]))
-    create(index(:society_agents, [:status]))
-    create(index(:society_agents, [:last_active_at]))
-    create(index(:society_agents, [:capabilities], using: "gin"))
-    create(unique_index(:society_agents, [:society_id, :agent_id]))
+    create_if_not_exists(index(:society_agents, [:society_id]))
+    create_if_not_exists(index(:society_agents, [:agent_id]))
+    create_if_not_exists(index(:society_agents, [:role]))
+    create_if_not_exists(index(:society_agents, [:status]))
+    create_if_not_exists(index(:society_agents, [:last_active_at]))
+    create_if_not_exists(index(:society_agents, [:capabilities], using: "gin"))
+    create_if_not_exists(unique_index(:society_agents, [:society_id, :agent_id]))
 
     # Society workflows - workflow definitions with execution patterns and dependencies
-    create table(:society_workflows, primary_key: false) do
+    create_if_not_exists table(:society_workflows, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false)
       add(:name, :string, null: false)
@@ -92,18 +92,18 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(index(:society_workflows, [:society_id]))
-    create(index(:society_workflows, [:name]))
-    create(index(:society_workflows, [:status]))
-    create(index(:society_workflows, [:version]))
-    create(index(:society_workflows, [:execution_pattern]))
-    create(index(:society_workflows, [:last_executed_at]))
-    create(index(:society_workflows, [:required_capabilities], using: "gin"))
-    create(index(:society_workflows, [:dependencies], using: "gin"))
-    create(unique_index(:society_workflows, [:society_id, :name, :version]))
+    create_if_not_exists(index(:society_workflows, [:society_id]))
+    create_if_not_exists(index(:society_workflows, [:name]))
+    create_if_not_exists(index(:society_workflows, [:status]))
+    create_if_not_exists(index(:society_workflows, [:version]))
+    create_if_not_exists(index(:society_workflows, [:execution_pattern]))
+    create_if_not_exists(index(:society_workflows, [:last_executed_at]))
+    create_if_not_exists(index(:society_workflows, [:required_capabilities], using: "gin"))
+    create_if_not_exists(index(:society_workflows, [:dependencies], using: "gin"))
+    create_if_not_exists(unique_index(:society_workflows, [:society_id, :name, :version]))
 
     # Society tasks - individual task management with assignment and status tracking
-    create table(:society_tasks, primary_key: false) do
+    create_if_not_exists table(:society_tasks, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false)
       add(:workflow_id, references(:society_workflows, type: :binary_id, on_delete: :nilify_all))
@@ -135,20 +135,20 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(index(:society_tasks, [:society_id]))
-    create(index(:society_tasks, [:workflow_id]))
-    create(index(:society_tasks, [:parent_task_id]))
-    create(index(:society_tasks, [:status]))
-    create(index(:society_tasks, [:priority]))
-    create(index(:society_tasks, [:type]))
-    create(index(:society_tasks, [:started_at]))
-    create(index(:society_tasks, [:completed_at]))
-    create(index(:society_tasks, [:deadline_at]))
-    create(index(:society_tasks, [:assigned_agents], using: "gin"))
-    create(index(:society_tasks, [:dependencies], using: "gin"))
+    create_if_not_exists(index(:society_tasks, [:society_id]))
+    create_if_not_exists(index(:society_tasks, [:workflow_id]))
+    create_if_not_exists(index(:society_tasks, [:parent_task_id]))
+    create_if_not_exists(index(:society_tasks, [:status]))
+    create_if_not_exists(index(:society_tasks, [:priority]))
+    create_if_not_exists(index(:society_tasks, [:type]))
+    create_if_not_exists(index(:society_tasks, [:started_at]))
+    create_if_not_exists(index(:society_tasks, [:completed_at]))
+    create_if_not_exists(index(:society_tasks, [:deadline_at]))
+    create_if_not_exists(index(:society_tasks, [:assigned_agents], using: "gin"))
+    create_if_not_exists(index(:society_tasks, [:dependencies], using: "gin"))
 
     # Society executions - workflow execution instances with progress and results
-    create table(:society_executions, primary_key: false) do
+    create_if_not_exists table(:society_executions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false)
       add(:workflow_id, references(:society_workflows, type: :binary_id, on_delete: :delete_all), null: false)
@@ -183,18 +183,18 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(index(:society_executions, [:society_id]))
-    create(index(:society_executions, [:workflow_id]))
-    create(index(:society_executions, [:parent_execution_id]))
-    create(index(:society_executions, [:status]))
-    create(index(:society_executions, [:execution_mode]))
-    create(index(:society_executions, [:trigger_type]))
-    create(index(:society_executions, [:started_at]))
-    create(index(:society_executions, [:completed_at]))
-    create(index(:society_executions, [:participating_agents], using: "gin"))
+    create_if_not_exists(index(:society_executions, [:society_id]))
+    create_if_not_exists(index(:society_executions, [:workflow_id]))
+    create_if_not_exists(index(:society_executions, [:parent_execution_id]))
+    create_if_not_exists(index(:society_executions, [:status]))
+    create_if_not_exists(index(:society_executions, [:execution_mode]))
+    create_if_not_exists(index(:society_executions, [:trigger_type]))
+    create_if_not_exists(index(:society_executions, [:started_at]))
+    create_if_not_exists(index(:society_executions, [:completed_at]))
+    create_if_not_exists(index(:society_executions, [:participating_agents], using: "gin"))
 
     # Society collaborations - agent collaboration tracking and shared memory management
-    create table(:society_collaborations, primary_key: false) do
+    create_if_not_exists table(:society_collaborations, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:society_id, references(:societies, type: :binary_id, on_delete: :delete_all), null: false)
       add(:execution_id, references(:society_executions, type: :binary_id, on_delete: :delete_all))
@@ -229,16 +229,16 @@ defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create(index(:society_collaborations, [:society_id]))
-    create(index(:society_collaborations, [:execution_id]))
-    create(index(:society_collaborations, [:task_id]))
-    create(index(:society_collaborations, [:collaboration_type]))
-    create(index(:society_collaborations, [:status]))
-    create(index(:society_collaborations, [:coordinator_agent]))
-    create(index(:society_collaborations, [:started_at]))
-    create(index(:society_collaborations, [:ended_at]))
-    create(index(:society_collaborations, [:last_interaction_at]))
-    create(index(:society_collaborations, [:participants], using: "gin"))
+    create_if_not_exists(index(:society_collaborations, [:society_id]))
+    create_if_not_exists(index(:society_collaborations, [:execution_id]))
+    create_if_not_exists(index(:society_collaborations, [:task_id]))
+    create_if_not_exists(index(:society_collaborations, [:collaboration_type]))
+    create_if_not_exists(index(:society_collaborations, [:status]))
+    create_if_not_exists(index(:society_collaborations, [:coordinator_agent]))
+    create_if_not_exists(index(:society_collaborations, [:started_at]))
+    create_if_not_exists(index(:society_collaborations, [:ended_at]))
+    create_if_not_exists(index(:society_collaborations, [:last_interaction_at]))
+    create_if_not_exists(index(:society_collaborations, [:participants], using: "gin"))
 
     # Add check constraints for valid enum values
     create(

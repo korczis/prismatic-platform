@@ -6,7 +6,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateEnterpriseFinancials do
     # Create custom enum types
     execute("CREATE TYPE period_type AS ENUM ('monthly', 'quarterly', 'annual')")
 
-    create table(:enterprise_financials, primary_key: false) do
+    create_if_not_exists table(:enterprise_financials, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:entity_id, references(:enterprise_entities, type: :binary_id, on_delete: :delete_all), null: false)
 
@@ -95,23 +95,23 @@ defmodule PrismaticWeb.Repo.Migrations.CreateEnterpriseFinancials do
       )
     )
 
-    create(index(:enterprise_financials, [:entity_id]))
-    create(index(:enterprise_financials, [:period_type]))
-    create(index(:enterprise_financials, [:fiscal_year]))
-    create(index(:enterprise_financials, [:period_start]))
-    create(index(:enterprise_financials, [:period_end]))
-    create(index(:enterprise_financials, [:total_revenue]))
-    create(index(:enterprise_financials, [:financial_health_score]))
-    create(index(:enterprise_financials, [:audited]))
+    create_if_not_exists(index(:enterprise_financials, [:entity_id]))
+    create_if_not_exists(index(:enterprise_financials, [:period_type]))
+    create_if_not_exists(index(:enterprise_financials, [:fiscal_year]))
+    create_if_not_exists(index(:enterprise_financials, [:period_start]))
+    create_if_not_exists(index(:enterprise_financials, [:period_end]))
+    create_if_not_exists(index(:enterprise_financials, [:total_revenue]))
+    create_if_not_exists(index(:enterprise_financials, [:financial_health_score]))
+    create_if_not_exists(index(:enterprise_financials, [:audited]))
 
     # Composite indexes for analytics queries
-    create(index(:enterprise_financials, [:entity_id, :fiscal_year, :period_type]))
-    create(index(:enterprise_financials, [:entity_id, :period_start, :period_end]))
+    create_if_not_exists(index(:enterprise_financials, [:entity_id, :fiscal_year, :period_type]))
+    create_if_not_exists(index(:enterprise_financials, [:entity_id, :period_start, :period_end]))
 
     # GIN indexes for JSONB fields
-    create(index(:enterprise_financials, [:revenue_streams], using: :gin))
-    create(index(:enterprise_financials, [:variance_analysis], using: :gin))
-    create(index(:enterprise_financials, [:benchmark_data], using: :gin))
+    create_if_not_exists(index(:enterprise_financials, [:revenue_streams], using: :gin))
+    create_if_not_exists(index(:enterprise_financials, [:variance_analysis], using: :gin))
+    create_if_not_exists(index(:enterprise_financials, [:benchmark_data], using: :gin))
   end
 
   def down do

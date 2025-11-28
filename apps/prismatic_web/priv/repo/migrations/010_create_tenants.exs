@@ -32,7 +32,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateTenants do
 
   def up do
     # Create tenants table
-    create table(:tenants, primary_key: false) do
+    create_if_not_exists table(:tenants, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       # Core tenant identification

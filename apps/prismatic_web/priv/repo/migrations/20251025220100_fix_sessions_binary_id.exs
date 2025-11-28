@@ -7,7 +7,7 @@ defmodule PrismaticWeb.Repo.Migrations.FixSessionsBinaryId do
     drop_if_exists(table(:sessions))
 
     # Recreate with binary_id primary key
-    create table(:sessions, primary_key: false) do
+    create_if_not_exists table(:sessions, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
       add(:token, :string, null: false)
       add(:data, :map, default: %{})
@@ -17,8 +17,8 @@ defmodule PrismaticWeb.Repo.Migrations.FixSessionsBinaryId do
       timestamps(type: :utc_datetime)
     end
 
-    create(unique_index(:sessions, [:token]))
-    create(index(:sessions, [:user_id]))
+    create_if_not_exists(unique_index(:sessions, [:token]))
+    create_if_not_exists(index(:sessions, [:user_id]))
   end
 
   def down do
@@ -26,7 +26,7 @@ defmodule PrismaticWeb.Repo.Migrations.FixSessionsBinaryId do
     drop(table(:sessions))
 
     # Recreate original integer version
-    create table(:sessions) do
+    create_if_not_exists table(:sessions) do
       add(:token, :string, null: false)
       add(:data, :map, default: %{})
       add(:expires_at, :naive_datetime)
@@ -35,7 +35,7 @@ defmodule PrismaticWeb.Repo.Migrations.FixSessionsBinaryId do
       timestamps(type: :utc_datetime)
     end
 
-    create(unique_index(:sessions, [:token]))
-    create(index(:sessions, [:user_id]))
+    create_if_not_exists(unique_index(:sessions, [:token]))
+    create_if_not_exists(index(:sessions, [:user_id]))
   end
 end

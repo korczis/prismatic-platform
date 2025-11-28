@@ -15,6 +15,6 @@ defmodule PrismaticWeb.Repo.Migrations.AddTenantIdToUsers do
       )
     end
 
-    create(index(:users, [:tenant_id], comment: "Index for tenant user lookups"))
+    create_if_not_exists(index(:users, [:tenant_id], comment: "Index for tenant user lookups"))
   end
 end

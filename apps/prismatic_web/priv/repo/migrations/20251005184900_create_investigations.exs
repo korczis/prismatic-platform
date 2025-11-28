@@ -3,7 +3,7 @@ defmodule PrismaticWeb.Repo.Migrations.CreateInvestigations do
   use Ecto.Migration
 
   def change do
-    create table(:investigations, primary_key: false) do
+    create_if_not_exists table(:investigations, primary_key: false) do
       add(:id, :binary_id, primary_key: true)
 
       # Core investigation fields
@@ -75,24 +75,24 @@ defmodule PrismaticWeb.Repo.Migrations.CreateInvestigations do
     end
 
     # Create indexes for performance
-    create(unique_index(:investigations, [:investigation_id]))
-    create(unique_index(:investigations, [:analysis_id], where: "analysis_id IS NOT NULL"))
-    create(index(:investigations, [:target]))
-    create(index(:investigations, [:type]))
-    create(index(:investigations, [:status]))
-    create(index(:investigations, [:verification_status]))
-    create(index(:investigations, [:priority]))
-    create(index(:investigations, [:created_by]))
-    create(index(:investigations, [:started_at]))
-    create(index(:investigations, [:completed_at]))
-    create(index(:investigations, [:deleted_at]))
-    create(index(:investigations, [:archived_at]))
+    create_if_not_exists(unique_index(:investigations, [:investigation_id]))
+    create_if_not_exists(unique_index(:investigations, [:analysis_id], where: "analysis_id IS NOT NULL"))
+    create_if_not_exists(index(:investigations, [:target]))
+    create_if_not_exists(index(:investigations, [:type]))
+    create_if_not_exists(index(:investigations, [:status]))
+    create_if_not_exists(index(:investigations, [:verification_status]))
+    create_if_not_exists(index(:investigations, [:priority]))
+    create_if_not_exists(index(:investigations, [:created_by]))
+    create_if_not_exists(index(:investigations, [:started_at]))
+    create_if_not_exists(index(:investigations, [:completed_at]))
+    create_if_not_exists(index(:investigations, [:deleted_at]))
+    create_if_not_exists(index(:investigations, [:archived_at]))
 
     # Composite indexes for common queries
-    create(index(:investigations, [:status, :type]))
-    create(index(:investigations, [:status, :priority]))
-    create(index(:investigations, [:type, :target]))
-    create(index(:investigations, [:created_by, :status]))
+    create_if_not_exists(index(:investigations, [:status, :type]))
+    create_if_not_exists(index(:investigations, [:status, :priority]))
+    create_if_not_exists(index(:investigations, [:type, :target]))
+    create_if_not_exists(index(:investigations, [:created_by, :status]))
 
     # Index for soft delete queries (exclude deleted records)
     create(
@@ -100,6 +100,6 @@ defmodule PrismaticWeb.Repo.Migrations.CreateInvestigations do
     )
 
     # Index for active investigations
-    create(index(:investigations, [:status, :started_at], where: "status IN ('active', 'running')"))
+    create_if_not_exists(index(:investigations, [:status, :started_at], where: "status IN ('active', 'running')"))
   end
 end
