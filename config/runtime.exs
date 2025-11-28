@@ -67,25 +67,26 @@ if is_prod do
   db_name = System.get_env("DB_NAME")
   database_url = System.get_env("DATABASE_URL")
 
-  db_config = if db_host do
-    # Use explicit configuration for IPv6 support
-    [
-      hostname: db_host,
-      port: String.to_integer(db_port || "5432"),
-      username: db_user || "postgres",
-      password: db_pass,
-      database: db_name || "prismatic_prod",
-      pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15"),
-      # IPv6 socket options for Fly.io private networking
-      socket_options: [:inet6]
-    ]
-  else
-    # Fall back to URL-based config (works for IPv4 and hostnames)
-    [
-      url: database_url || "ecto://postgres:postgres@localhost/prismatic_staging",
-      pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15")
-    ]
-  end
+  db_config =
+    if db_host do
+      # Use explicit configuration for IPv6 support
+      [
+        hostname: db_host,
+        port: String.to_integer(db_port || "5432"),
+        username: db_user || "postgres",
+        password: db_pass,
+        database: db_name || "prismatic_prod",
+        pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15"),
+        # IPv6 socket options for Fly.io private networking
+        socket_options: [:inet6]
+      ]
+    else
+      # Fall back to URL-based config (works for IPv4 and hostnames)
+      [
+        url: database_url || "ecto://postgres:postgres@localhost/prismatic_staging",
+        pool_size: String.to_integer(System.get_env("DB_POOL_SIZE") || "15")
+      ]
+    end
 
   # ============================================================================
   # EMAIL CONFIGURATION
@@ -93,6 +94,15 @@ if is_prod do
   # Mailgun configuration for production email delivery
   mailgun_api_key = System.get_env("MAILGUN_API_KEY")
   mailgun_domain = System.get_env("MAILGUN_DOMAIN") || "prismatic.app"
+
+  # Session Secret - Optional for staging, required for production
+  # HTTP binding configuration for Fly.io (required to listen on 0.0.0.0:8080)
+  port = String.to_integer(System.get_env("PORT") || "8080")
+  host = System.get_env("PHX_HOST") || "prismatic-prod.fly.dev"
+
+  # Use PHX_SERVER env var to enable/disable the server
+  # This is the standard Phoenix way for releases
+  server = System.get_env("PHX_SERVER") in ["true", "1"]
 
   config :prismatic, Prismatic.Repo, db_config
 
@@ -130,15 +140,6 @@ if is_prod do
     secret_key: System.get_env("JWT_SECRET") || "staging-jwt-secret-change-in-production",
     expiration_hours: 24,
     refresh_hours: 168
-
-  # Session Secret - Optional for staging, required for production
-  # HTTP binding configuration for Fly.io (required to listen on 0.0.0.0:8080)
-  port = String.to_integer(System.get_env("PORT") || "8080")
-  host = System.get_env("PHX_HOST") || "prismatic-prod.fly.dev"
-
-  # Use PHX_SERVER env var to enable/disable the server
-  # This is the standard Phoenix way for releases
-  server = System.get_env("PHX_SERVER") in ["true", "1"]
 
   config :prismatic_web, PrismaticWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
@@ -202,6 +203,19 @@ if is_prod do
   m3_config_path = Path.join(__DIR__, "m3_production.exs")
 
   # ============================================================================
+  # PRISMATIC IR/PVM REPO CONFIGURATION
+  # ============================================================================
+  # PrismaticIrPvm shares the same database as the main repos
+  config :prismatic_ir_pvm, PrismaticIrPvm.Repo, db_config
+
+  # ============================================================================
+  # DUCKDB CONFIGURATION (PRODUCTION)
+  # ============================================================================
+  # Use in-memory database in production since knowledge base file is not deployed
+  # This allows the app to start without the .claude/prismatic-knowledge.duckdb file
+  config :prismatic_storage_duckdb, :use_memory_db, true
+
+  # ============================================================================
   # MEILISEARCH CONFIGURATION
   # ============================================================================
   # Meilisearch for full-text search with instant results and typo tolerance
@@ -246,19 +260,6 @@ if is_prod do
   # Stripe integration for subscription billing and payment processing
   config :stripity_stripe,
     api_key: System.get_env("STRIPE_SECRET_KEY")
-
-  # ============================================================================
-  # PRISMATIC IR/PVM REPO CONFIGURATION
-  # ============================================================================
-  # PrismaticIrPvm shares the same database as the main repos
-  config :prismatic_ir_pvm, PrismaticIrPvm.Repo, db_config
-
-  # ============================================================================
-  # DUCKDB CONFIGURATION (PRODUCTION)
-  # ============================================================================
-  # Use in-memory database in production since knowledge base file is not deployed
-  # This allows the app to start without the .claude/prismatic-knowledge.duckdb file
-  config :prismatic_storage_duckdb, :use_memory_db, true
 
   if File.exists?(m3_config_path) do
     import_config "m3_production.exs"

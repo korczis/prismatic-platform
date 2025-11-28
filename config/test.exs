@@ -168,9 +168,6 @@ config :prismatic_core, :rate_limiter,
   # Enable for testing functionality
   enabled: true
 
-# Configure IR/PVM environment for testing (used by Application module)
-config :prismatic_ir_pvm, :env, :test
-
 # Configure IR/PVM Repo for testing
 config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
   username: "postgres",
@@ -182,6 +179,9 @@ config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
   ownership_timeout: 60_000,
   queue_target: 5000,
   queue_interval: 1000
+
+# Configure IR/PVM environment for testing (used by Application module)
+config :prismatic_ir_pvm, :env, :test
 
 # Disable SystemCollector in test environment to prevent spawn loop issues
 config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
