@@ -73,8 +73,9 @@
           ##  ]},
 
           ## ============================================================
-          ## CUSTOM REGRESSION PREVENTION CHECKS (25 Total)
+          ## CUSTOM REGRESSION PREVENTION CHECKS (30 Total)
           ## Based on Git History Analysis (700+ historical violations)
+          ## Extended 2025-11-28: 5 NEW checks from session context analysis
           ## ============================================================
 
           ## P0 - Critical Regression Prevention (History: 700+ violations)
@@ -137,6 +138,27 @@
           {Credo.Check.Regression.EnumUnusedReturn, false},
           {Credo.Check.Regression.UnreachableCode,
            [priority: :normal]},
+
+          ## ============================================================
+          ## NEW CHECKS (2025-11-28) - Session Context Analysis
+          ## Based on analysis of 679 session files and 80+ quality reports
+          ## ============================================================
+
+          ## P1 - High Priority (Session Analysis: Debug Artifacts)
+          {Credo.Check.Regression.IoInspectInProduction,
+           [priority: :high, exclude_test_files: true]},
+          {Credo.Check.Regression.GenServerCallWithoutTimeout,
+           [priority: :normal, exclude_test_files: true]},
+
+          ## P2 - Medium Priority (Session Analysis: Concurrency Safety)
+          {Credo.Check.Regression.SpawnWithoutLink,
+           [priority: :normal, exclude_test_files: true]},
+          {Credo.Check.Regression.TaskAsyncWithoutAwait,
+           [priority: :low, exclude_test_files: false]},
+
+          ## P3 - Low Priority (Session Analysis: Error Handling)
+          {Credo.Check.Regression.WithClauseWithoutElse,
+           [priority: :low, exclude_test_files: false, min_clauses: 2]},
 
           ## ============================================================
 
