@@ -411,7 +411,7 @@ defmodule Prismatic.Production.HealthChecks do
       status: overall_status,
       checks: checks,
       timestamp: DateTime.utc_now(),
-      version: Mix.Project.config()[:version] || "unknown"
+      version: Application.spec(:prismatic, :vsn) |> to_string() || "unknown"
     }
   end
 
