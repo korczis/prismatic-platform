@@ -7,6 +7,9 @@ import { Socket } from 'phoenix';
 import { LiveSocket } from 'phoenix_live_view';
 import topbar from '../vendor/topbar';
 
+// Expose Chart.js globally for operations-hooks.js and other modules
+window.Chart = Chart;
+
 // Import hooks
 import Hooks from './hooks';
 import './singularity-hooks';
