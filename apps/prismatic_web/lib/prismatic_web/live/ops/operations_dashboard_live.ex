@@ -66,8 +66,8 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           :overview
 
         view when view in ["overview", "health", "incidents", "metrics", "queue", "resources", "compliance"] ->
-          # Safe: guard validates against whitelist
-          String.to_atom(view)
+          # Safe: guard validates against whitelist, using to_existing_atom for compliance
+          String.to_existing_atom(view)
 
         _ ->
           :overview

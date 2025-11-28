@@ -667,7 +667,7 @@ defmodule PrismaticBlackboard.Query.Builder do
   """
   @spec sum(t(), atom()) :: t()
   def sum(%Builder{} = builder, field) when is_atom(field) do
-    default_alias = String.to_atom("sum_#{field}")
+    default_alias = aggregate_alias(:sum, field)
     aggregate(builder, :sum, field, default_alias)
   end
 
@@ -680,7 +680,7 @@ defmodule PrismaticBlackboard.Query.Builder do
   """
   @spec avg(t(), atom()) :: t()
   def avg(%Builder{} = builder, field) when is_atom(field) do
-    default_alias = String.to_atom("avg_#{field}")
+    default_alias = aggregate_alias(:avg, field)
     aggregate(builder, :avg, field, default_alias)
   end
 
@@ -693,7 +693,7 @@ defmodule PrismaticBlackboard.Query.Builder do
   """
   @spec min(t(), atom()) :: t()
   def min(%Builder{} = builder, field) when is_atom(field) do
-    default_alias = String.to_atom("min_#{field}")
+    default_alias = aggregate_alias(:min, field)
     aggregate(builder, :min, field, default_alias)
   end
 
@@ -706,7 +706,7 @@ defmodule PrismaticBlackboard.Query.Builder do
   """
   @spec max(t(), atom()) :: t()
   def max(%Builder{} = builder, field) when is_atom(field) do
-    default_alias = String.to_atom("max_#{field}")
+    default_alias = aggregate_alias(:max, field)
     aggregate(builder, :max, field, default_alias)
   end
 
@@ -1122,4 +1122,12 @@ defmodule PrismaticBlackboard.Query.Builder do
 
   defp format_aggregation({type, field, alias_name}),
     do: "#{String.upcase(Atom.to_string(type))}(#{field}) AS #{alias_name}"
+
+  # Memory-safe atom generation for aggregate aliases.
+  # This is safe because agg_type is one of [:sum, :avg, :min, :max, :count]
+  # and field is already an atom from the guard clause.
+  @allowed_aggregates [:sum, :avg, :min, :max, :count]
+  defp aggregate_alias(agg_type, field) when agg_type in @allowed_aggregates and is_atom(field) do
+    :"#{agg_type}_#{field}"
+  end
 end

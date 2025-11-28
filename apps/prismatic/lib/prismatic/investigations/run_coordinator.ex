@@ -50,40 +50,55 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
   # Types
   @type run_id :: String.t()
-  @type phase :: :init | :agent_selection | :osint_collection | :ir_analysis |
-                 :quality_validation | :report_synthesis | :completion | :cleanup
+  @type phase ::
+          :init
+          | :agent_selection
+          | :osint_collection
+          | :ir_analysis
+          | :quality_validation
+          | :report_synthesis
+          | :completion
+          | :cleanup
   @type run_state :: %{
-    run_id: run_id(),
-    case_id: String.t(),
-    phase: phase(),
-    status: atom(),
-    progress: float(),
-    started_at: DateTime.t(),
-    agents_selected: [String.t()],
-    agents_active: [String.t()],
-    mcp_context: map(),
-    artifacts_count: non_neg_integer(),
-    error_count: non_neg_integer(),
-    phase_durations: map()
-  }
+          run_id: run_id(),
+          case_id: String.t(),
+          phase: phase(),
+          status: atom(),
+          progress: float(),
+          started_at: DateTime.t(),
+          agents_selected: [String.t()],
+          agents_active: [String.t()],
+          mcp_context: map(),
+          artifacts_count: non_neg_integer(),
+          error_count: non_neg_integer(),
+          phase_durations: map()
+        }
   @type coordinator_state :: %{
-    runs: %{run_id() => run_state()},
-    active_count: non_neg_integer(),
-    max_concurrent: pos_integer(),
-    telemetry_ref: reference(),
-    circuit_breaker: pid()
-  }
+          runs: %{run_id() => run_state()},
+          active_count: non_neg_integer(),
+          max_concurrent: pos_integer(),
+          telemetry_ref: reference(),
+          circuit_breaker: pid()
+        }
 
   # Configuration
   @max_concurrent_runs 10
-  @phase_timeout_ms 300_000  # 5 minutes per phase
-  @telemetry_interval_ms 30_000  # 30 seconds
+  # 5 minutes per phase
+  @phase_timeout_ms 300_000
+  # 30 seconds
+  @telemetry_interval_ms 30_000
   @pubsub_topic "epistemic_runs"
 
   # Phase sequence
   @phases [
-    :init, :agent_selection, :osint_collection, :ir_analysis,
-    :quality_validation, :report_synthesis, :completion, :cleanup
+    :init,
+    :agent_selection,
+    :osint_collection,
+    :ir_analysis,
+    :quality_validation,
+    :report_synthesis,
+    :completion,
+    :cleanup
   ]
 
   # Agent pools by identifier type
@@ -197,6 +212,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
     case start_run_impl(run_id, state) do
       {:ok, run_state, new_state} ->
         {:reply, {:ok, run_state}, new_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -225,6 +241,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
     case stop_run_impl(run_id, reason, state) do
       {:ok, new_state} ->
         {:reply, :ok, new_state}
+
       {:error, reason} ->
         {:reply, {:error, reason}, state}
     end
@@ -239,6 +256,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
       runs_by_phase: get_runs_by_phase(state.runs),
       runs_by_status: get_runs_by_status(state.runs)
     }
+
     {:reply, stats, state}
   end
 
@@ -248,6 +266,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
       nil ->
         Logger.warning("Phase transition for unknown run", run_id: run_id)
         {:noreply, state}
+
       run_state ->
         {:noreply, handle_phase_transition(run_state, state)}
     end
@@ -258,6 +277,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
     case Map.get(state.runs, run_id) do
       nil ->
         {:noreply, state}
+
       run_state ->
         Logger.error("Phase timeout for run", run_id: run_id, phase: run_state.phase)
 
@@ -315,7 +335,6 @@ defmodule Prismatic.Investigations.RunCoordinator do
          {:ok, run} <- fetch_epistemic_run(run_id),
          {:ok, mcp_context} <- initialize_mcp_context(run),
          {:ok, agents} <- select_agents_for_case(run.case_id) do
-
       run_state = %{
         run_id: run_id,
         case_id: run.case_id,
@@ -332,9 +351,9 @@ defmodule Prismatic.Investigations.RunCoordinator do
       }
 
       new_state = %{
-        state |
-        runs: Map.put(state.runs, run_id, run_state),
-        active_count: state.active_count + 1
+        state
+        | runs: Map.put(state.runs, run_id, run_state),
+          active_count: state.active_count + 1
       }
 
       # Schedule first phase transition
@@ -364,11 +383,13 @@ defmodule Prismatic.Investigations.RunCoordinator do
     case Map.get(state.runs, run_id) do
       nil ->
         {:error, :not_found}
+
       run_state ->
         # Update database
         case Investigations.get_run!(run_id) do
           nil ->
             {:error, :db_not_found}
+
           db_run ->
             {:ok, _} = Investigations.fail_run(db_run, reason)
 
@@ -377,9 +398,9 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
             # Remove from state
             new_state = %{
-              state |
-              runs: Map.delete(state.runs, run_id),
-              active_count: state.active_count - 1
+              state
+              | runs: Map.delete(state.runs, run_id),
+                active_count: state.active_count - 1
             }
 
             # Broadcast stop
@@ -397,11 +418,13 @@ defmodule Prismatic.Investigations.RunCoordinator do
     case Map.get(state.runs, run_id) do
       nil ->
         state
+
       run_state ->
         # Update database
         case Investigations.get_run!(run_id) do
           nil ->
             state
+
           db_run ->
             {:ok, _} = Investigations.fail_run(db_run, reason)
 
@@ -410,9 +433,9 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
             # Remove from state
             new_state = %{
-              state |
-              runs: Map.delete(state.runs, run_id),
-              active_count: state.active_count - 1
+              state
+              | runs: Map.delete(state.runs, run_id),
+                active_count: state.active_count - 1
             }
 
             # Broadcast failure
@@ -433,8 +456,10 @@ defmodule Prismatic.Investigations.RunCoordinator do
     case next_phase do
       :completed ->
         complete_run_transition(run_state, state)
+
       phase when phase in @phases ->
         transition_to_phase(run_state, phase, state)
+
       _ ->
         fail_run_impl(run_state.run_id, "invalid_phase_transition", state)
     end
@@ -445,34 +470,36 @@ defmodule Prismatic.Investigations.RunCoordinator do
     phase_start = Map.get(run_state.phase_durations, run_state.phase, run_state.started_at)
     phase_duration = DateTime.diff(DateTime.utc_now(), phase_start, :millisecond)
 
-    updated_durations = Map.put(
-      run_state.phase_durations,
-      run_state.phase,
-      phase_duration
-    )
+    updated_durations =
+      Map.put(
+        run_state.phase_durations,
+        run_state.phase,
+        phase_duration
+      )
 
     # Calculate new progress
     phase_index = Enum.find_index(@phases, &(&1 == new_phase))
-    progress = if phase_index, do: (phase_index / length(@phases)) * 100, else: 0
+    progress = if phase_index, do: phase_index / length(@phases) * 100, else: 0
 
     # Update run state
     updated_run_state = %{
-      run_state |
-      phase: new_phase,
-      progress: progress,
-      phase_durations: updated_durations
+      run_state
+      | phase: new_phase,
+        progress: progress,
+        phase_durations: updated_durations
     }
 
     # Update database
-    {:ok, _} = Investigations.update_run_progress(
-      run_state.run_id,
-      new_phase,
-      progress,
-      %{
-        agents_active: updated_run_state.agents_active,
-        artifacts_count: updated_run_state.artifacts_count
-      }
-    )
+    {:ok, _} =
+      Investigations.update_run_progress(
+        run_state.run_id,
+        new_phase,
+        progress,
+        %{
+          agents_active: updated_run_state.agents_active,
+          artifacts_count: updated_run_state.artifacts_count
+        }
+      )
 
     # Broadcast phase transition
     MCPContextManager.broadcast_phase_start(updated_run_state.mcp_context, new_phase)
@@ -510,9 +537,9 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
     # Remove from active runs
     new_state = %{
-      state |
-      runs: Map.delete(state.runs, run_state.run_id),
-      active_count: state.active_count - 1
+      state
+      | runs: Map.delete(state.runs, run_state.run_id),
+        active_count: state.active_count - 1
     }
 
     Logger.info("Run completed", run_id: run_state.run_id)
@@ -553,8 +580,11 @@ defmodule Prismatic.Investigations.RunCoordinator do
           society_id: "epistemic_investigation",
           run_metadata: context_options.run_metadata
         }
+
         {:ok, context}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -566,8 +596,10 @@ defmodule Prismatic.Investigations.RunCoordinator do
     case Investigations.get_case!(case_id) do
       nil ->
         {:error, :case_not_found}
+
       case_record ->
         agents = Map.get(@agent_pools, case_record.identifier_type, [])
+
         if length(agents) > 0 do
           {:ok, agents}
         else
@@ -625,12 +657,16 @@ defmodule Prismatic.Investigations.RunCoordinator do
   end
 
   defp emit_telemetry_metrics(state) do
-    :telemetry.execute([:prismatic, :investigations, :coordinator, :stats], %{
-      total_runs: map_size(state.runs),
-      active_count: state.active_count,
-      capacity_usage: state.active_count / state.max_concurrent
-    }, %{
-      max_concurrent: state.max_concurrent
-    })
+    :telemetry.execute(
+      [:prismatic, :investigations, :coordinator, :stats],
+      %{
+        total_runs: map_size(state.runs),
+        active_count: state.active_count,
+        capacity_usage: state.active_count / state.max_concurrent
+      },
+      %{
+        max_concurrent: state.max_concurrent
+      }
+    )
   end
 end

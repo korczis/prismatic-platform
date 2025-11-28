@@ -14,7 +14,13 @@ defmodule Mix.Tasks.Prismatic.Tokens.Issue do
   alias PrismaticWeb.Repo
 
   # ARCHER SUPREME: Safe token type whitelist (memory safety)
-  @valid_token_types %{"api" => :api, "admin" => :admin, "readonly" => :readonly, "full" => :full, "integration" => :integration}
+  @valid_token_types %{
+    "api" => :api,
+    "admin" => :admin,
+    "readonly" => :readonly,
+    "full" => :full,
+    "integration" => :integration
+  }
 
   @impl Mix.Task
   @spec run([String.t()]) :: :ok | {:error, term()}

@@ -216,16 +216,9 @@ defmodule Prismatic.Evolution.Executor do
 
     - **Status**: #{analysis.credo.status}
     #{if Map.has_key?(analysis.credo, :total_issues) do
-      """
-    - **Total Issues**: #{analysis.credo.total_issues}
-    - **High Priority**: #{Map.get(analysis.credo.by_priority || %{}, :high, 0)}
-    - **Normal Priority**: #{Map.get(analysis.credo.by_priority || %{}, :normal, 0)}
-    - **Low Priority**: #{Map.get(analysis.credo.by_priority || %{}, :low, 0)}
-      """
+      "- **Total Issues**: #{analysis.credo.total_issues}\n- **High Priority**: #{Map.get(analysis.credo.by_priority || %{}, :high, 0)}\n- **Normal Priority**: #{Map.get(analysis.credo.by_priority || %{}, :normal, 0)}\n- **Low Priority**: #{Map.get(analysis.credo.by_priority || %{}, :low, 0)}"
     else
-      """
-    - **Error**: #{Map.get(analysis.credo, :error, "Analysis failed")}
-      """
+      "- **Error**: #{Map.get(analysis.credo, :error, "Analysis failed")}"
     end}
 
     ## Placeholder Comments
@@ -238,15 +231,9 @@ defmodule Prismatic.Evolution.Executor do
 
     - **Status**: #{analysis.tests.status}
     #{if Map.has_key?(analysis.tests, :total) do
-      """
-    - **Total**: #{analysis.tests.total}
-    - **Passed**: #{analysis.tests.passed}
-    - **Failed**: #{analysis.tests.failed}
-      """
+      "- **Total**: #{analysis.tests.total}\n- **Passed**: #{analysis.tests.passed}\n- **Failed**: #{analysis.tests.failed}"
     else
-      """
-    - **Error**: #{Map.get(analysis.tests, :error, "Analysis failed")}
-      """
+      "- **Error**: #{Map.get(analysis.tests, :error, "Analysis failed")}"
     end}
 
     ## AIAD Registry

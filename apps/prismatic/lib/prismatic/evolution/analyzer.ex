@@ -221,25 +221,25 @@ defmodule Prismatic.Evolution.Analyzer do
         # JSON format output
         case Jason.decode(output) do
           {:ok, %{"issues" => issues}} when is_list(issues) ->
-        by_priority = Enum.group_by(issues, & &1["priority"])
+            by_priority = Enum.group_by(issues, & &1["priority"])
 
-        high_count = length(Map.get(by_priority, "high", []))
-        normal_count = length(Map.get(by_priority, "normal", []))
-        low_count = length(Map.get(by_priority, "low", []))
-        total = length(issues)
+            high_count = length(Map.get(by_priority, "high", []))
+            normal_count = length(Map.get(by_priority, "normal", []))
+            low_count = length(Map.get(by_priority, "low", []))
+            total = length(issues)
 
-        %{
-          status: determine_credo_status(total, high_count),
-          total_issues: total,
-          by_priority: %{
-            high: high_count,
-            normal: normal_count,
-            low: low_count
-          },
-          top_issues: format_credo_issues(Enum.take(issues, 5)),
-          # Six Sigma weighted defect score
-          weighted_defects: high_count * 3 + normal_count * 2 + low_count
-        }
+            %{
+              status: determine_credo_status(total, high_count),
+              total_issues: total,
+              by_priority: %{
+                high: high_count,
+                normal: normal_count,
+                low: low_count
+              },
+              top_issues: format_credo_issues(Enum.take(issues, 5)),
+              # Six Sigma weighted defect score
+              weighted_defects: high_count * 3 + normal_count * 2 + low_count
+            }
 
           {:error, _} ->
             parse_credo_text_output(output, exit_code)
@@ -266,7 +266,8 @@ defmodule Prismatic.Evolution.Analyzer do
       end
 
     total = consistency + warnings + readability + design
-    high_count = warnings  # Treat warnings as high priority
+    # Treat warnings as high priority
+    high_count = warnings
 
     %{
       status: determine_credo_status(total, high_count),
@@ -288,6 +289,7 @@ defmodule Prismatic.Evolution.Analyzer do
     case numbers do
       [_mods, consistency, warnings, _refactor, readability, design | _] ->
         {consistency, warnings, readability, design}
+
       _ ->
         {0, 0, 0, 0}
     end

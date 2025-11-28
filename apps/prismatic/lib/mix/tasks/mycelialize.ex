@@ -347,6 +347,7 @@ defmodule Mix.Tasks.Mycelialize do
 
   # Convert string to scope atom using whitelist
   defp safe_scope_atom(scope) when is_atom(scope), do: scope
+
   defp safe_scope_atom(scope) when is_binary(scope) do
     case Enum.find(@valid_scopes, fn s -> Atom.to_string(s) == scope end) do
       nil -> raise "Invalid scope: #{scope}. Valid scopes: #{inspect(@valid_scopes)}"

@@ -1077,8 +1077,10 @@ defmodule PrismaticWeb.Ops do
   @valid_user_roles ~w(user admin operator viewer guest)a
   defp get_user_role(user) do
     role_string = user.role || "user"
+
     case Enum.find(@valid_user_roles, fn r -> Atom.to_string(r) == role_string end) do
-      nil -> :user  # Default to :user for unknown roles
+      # Default to :user for unknown roles
+      nil -> :user
       role -> role
     end
   end

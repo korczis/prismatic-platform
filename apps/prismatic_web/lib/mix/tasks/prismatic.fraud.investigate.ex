@@ -361,10 +361,18 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
   end
 
   # ARCHER SUPREME: Safe authorization type whitelist (memory safety)
-  @valid_auth_types %{"warrant" => :warrant, "court_order" => :court_order, "subpoena" => :subpoena, "consent" => :consent, "internal" => :internal, "administrative" => :administrative}
+  @valid_auth_types %{
+    "warrant" => :warrant,
+    "court_order" => :court_order,
+    "subpoena" => :subpoena,
+    "consent" => :consent,
+    "internal" => :internal,
+    "administrative" => :administrative
+  }
 
   defp convert_authorization(auth_data) do
     auth_type = Map.get(@valid_auth_types, auth_data["type"], :internal)
+
     %{
       type: auth_type,
       issued_by: auth_data["issued_by"],
