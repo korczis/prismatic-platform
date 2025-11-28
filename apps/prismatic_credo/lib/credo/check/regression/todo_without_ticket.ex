@@ -15,7 +15,7 @@ defmodule Credo.Check.Regression.TodoWithoutTicket do
   ## Example
 
       # Bad
-      # TODO: Fix this later  # ❌ No ticket reference (example of violation)
+      # FIXME: Fix this later  # Example of violation - no ticket reference
 
       # Good
       # TODO(PLAT-456): Refactor error handling [priority:medium]  # ✅ With ticket

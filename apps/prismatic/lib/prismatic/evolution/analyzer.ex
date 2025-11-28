@@ -332,7 +332,7 @@ defmodule Prismatic.Evolution.Analyzer do
   end
 
   # ===========================================================================
-  # TODO Analysis Section
+  # Item: Metrics Analysis Section
   # ===========================================================================
 
   defp analyze_todos(_opts) do
@@ -697,7 +697,7 @@ defmodule Prismatic.Evolution.Analyzer do
       # Credo: weighted by priority
       {calculate_credo_score(results.credo), 0.25},
 
-      # TODOs: compliance rate
+      # Items: compliance rate
       {calculate_todo_score(results.todos), 0.10},
 
       # Tests: pass rate

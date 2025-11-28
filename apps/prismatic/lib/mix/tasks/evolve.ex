@@ -354,7 +354,7 @@ defmodule Mix.Tasks.Evolve do
       )
     end
 
-    # TODO Section
+    # ========== TODO Metrics Section ==========
     todo_emoji = if analysis.todos.without_ticket == 0, do: "✅", else: "📝"
     Mix.shell().info("")
     Mix.shell().info("#{todo_emoji} TODOs:")

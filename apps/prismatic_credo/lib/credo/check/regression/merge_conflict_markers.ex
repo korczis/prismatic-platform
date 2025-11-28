@@ -34,10 +34,17 @@ defmodule Credo.Check.Regression.MergeConflictMarkers do
 
   alias Credo.SourceFile
 
-  @conflict_markers [
-    "<<<<<<<",
-    "=======",
-    ">>>>>>>"
+  # More precise patterns for actual git merge conflict markers
+  # - <<<<<<< is followed by a branch name or HEAD
+  # - ======= is EXACTLY 7 equals (separator line)
+  # - >>>>>>> is followed by a branch name
+  @conflict_patterns [
+    # <<<<<<< followed by space (then branch name)
+    ~r/^<{7}\s/,
+    # Exactly 7 equals signs (conflict separator)
+    ~r/^={7}$/,
+    # >>>>>>> followed by space (then branch name)
+    ~r/^>{7}\s/
   ]
 
   @doc false
@@ -57,13 +64,22 @@ defmodule Credo.Check.Regression.MergeConflictMarkers do
   end
 
   defp has_conflict_marker?(line) when is_binary(line) do
-    Enum.any?(@conflict_markers, &String.starts_with?(String.trim(line), &1))
+    trimmed = String.trim(line)
+    Enum.any?(@conflict_patterns, &Regex.match?(&1, trimmed))
   end
 
   defp has_conflict_marker?(_), do: false
 
   defp issue_for(issue_meta, line_no, line_text) do
-    marker = Enum.find(@conflict_markers, &String.contains?(to_string(line_text), &1))
+    trimmed = String.trim(to_string(line_text))
+
+    marker =
+      cond do
+        String.starts_with?(trimmed, "<<<<<<<") -> "<<<<<<<"
+        trimmed == "=======" -> "======="
+        String.starts_with?(trimmed, ">>>>>>>") -> ">>>>>>>"
+        true -> "conflict marker"
+      end
 
     format_issue(
       issue_meta,

@@ -149,8 +149,75 @@ Static Analysis Points:
 - **[Quality Debt Elimination Patterns](.claude/patterns/quality-debt-elimination-patterns.md)**
 - **[Function Refactoring Templates](.claude/patterns/function-refactoring-templates.md)**
 - **[CASCADE Effect Patterns](.claude/patterns/archer-supreme-cascade-patterns.md)**
+- **[Map Access Safety Patterns](.aiad/patterns/map-access-safety.md)** (NEW)
+
+---
+
+## 🗺️ UnsafeMapAccess Elimination Policy (ENFORCED)
+
+**BRACKET MAP ACCESS (`map[:key]`) IS A CREDO VIOLATION**
+
+### Policy Statement
+
+All bracket-style map access patterns (`map[:key]`) MUST be replaced with safe `Map.get/2` or `Map.get/3` calls to ensure explicit nil handling and code clarity.
+
+### Violation Categories
+
+| Category | Pattern | Risk | Action |
+|----------|---------|------|--------|
+| Simple Access | `map[:key]` | Low | AUTO: `Map.get(map, :key)` |
+| Scalar Default | `map[:key] \|\| 5` | Low | AUTO: `Map.get(map, :key, 5)` |
+| Chained Access | `struct.field[:key]` | Medium | MANUAL: Review context |
+| Interpolation | `"#{map[:key]}"` | Medium | MANUAL: Review nil handling |
+| Capture | `& &1[:key]` | Medium | MANUAL: Review syntax |
+| Multi-Bracket | `map[:a][:b]` | High | MANUAL: Use `get_in/2` |
+| Func Default | `map[:key] \|\| f()` | High | MANUAL: Consider lazy eval |
+
+### QDP Impact
+
+- **UnsafeMapAccess violation**: 2 QDP each
+- **Current platform state**: ~3,132 violations = 6,264 QDP
+
+### Automation Guidelines
+
+**Safe to Automate (60% of violations)**:
+- Simple `var[:key]` patterns (not chained)
+- Scalar defaults: integers, atoms, booleans, nil, `%{}`, `[]`
+- Not inside string interpolation
+- Not in capture shorthand
+
+**Requires Manual Review (40% of violations)**:
+- Chained access: `struct.field[:key]`
+- String interpolation: `"#{data[:key]}"`
+- Capture shorthand: `& &1[:key]`
+- Complex defaults (lists, maps, function calls)
+- Multi-bracket: `data[:key1][:key2]`
+
+### Enforcement Commands
+
+```bash
+# Analyze violations
+mix run scripts/unsafe_map_access_transformer.exs --analyze
+
+# Preview transformations
+mix run scripts/unsafe_map_access_transformer.exs --dry-run
+
+# Execute safe transformations
+mix run scripts/unsafe_map_access_transformer.exs --no-dry-run --batch=50
+
+# Credo check
+mix credo --strict --only Credo.Check.Regression.UnsafeMapAccess
+```
+
+### Related Resources
+
+- **Agent**: `.aiad/agents/unsafe-map-access-specialist.agent.md`
+- **Patterns**: `.aiad/patterns/map-access-safety.md`
+- **Script**: `scripts/unsafe_map_access_transformer.exs`
+- **Command**: `/eliminate-unsafe-access`
 
 ---
 
 *This is a declarative policy. Enforcement is handled by quality gates and CI/CD.*
 *Pattern library integration: 2025-11-28*
+*UnsafeMapAccess policy added: 2025-11-28*

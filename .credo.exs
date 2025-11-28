@@ -5,6 +5,27 @@
       strict: true,
       parse_timeout: 5000,
       color: true,
+      # Exclude test fixtures and files containing intentional violations for testing
+      files: %{
+        included: ["lib/", "src/", "web/", "apps/"],
+        excluded: [
+          ~r"/_build/",
+          ~r"/deps/",
+          ~r"/node_modules/",
+          # Exclude merge conflict test fixtures (contain intentional markers)
+          "apps/prismatic_credo/test/credo/check/regression/merge_conflict_markers_test.exs",
+          # Exclude merge conflict check file (contains markers in @moduledoc examples)
+          "apps/prismatic_credo/lib/credo/check/regression/merge_conflict_markers.ex",
+          # Exclude sync engine (legitimately generates merge conflict markers)
+          "apps/prismatic_claude/lib/prismatic_claude/session_context/sync_engine.ex",
+          # Exclude societies live test (contains test fixtures for merge conflict detection)
+          "apps/prismatic_web/test/prismatic_web/live/societies_live_test.exs",
+          # Exclude test fixtures that contain intentional test data
+          ~r"/test/fixtures/",
+          # Exclude generated/compiled files
+          ~r"/priv/static/"
+        ]
+      },
       checks: %{
         enabled: [
           ## Consistency Checks

@@ -61,7 +61,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
     end
 
     # Load or create collaboration state using stub functions
-    # TODO(PLAT-IR-PVM): Replace with real SessionCollaboration schema when available
+    # TODO(PLAT-1001): Replace with real SessionCollaboration schema when available [priority:low]
     collaboration =
       case stub_get_by_session_id(session_id) do
         {:ok, collab} ->

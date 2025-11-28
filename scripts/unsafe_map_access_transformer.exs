@@ -135,18 +135,20 @@ defmodule UnsafeMapAccessTransformer do
       if opts[:verbose] do
         IO.write("\rAnalyzing [#{idx}/#{total_files}]: #{Path.basename(file)}          ")
       end
-      analyze_file(file)
+      analyze_file_with_complexity(file)
     end)
 
     IO.puts("\n")
 
-    total_violations = Enum.sum(Enum.map(results, fn {_, count, _} -> count end))
-    files_with_violations = Enum.count(results, fn {_, count, _} -> count > 0 end)
+    total_violations = Enum.sum(Enum.map(results, fn {_, count, _, _} -> count end))
+    total_simple = Enum.sum(Enum.map(results, fn {_, _, simple, _} -> simple end))
+    total_complex = Enum.sum(Enum.map(results, fn {_, _, _, complex} -> complex end))
+    files_with_violations = Enum.count(results, fn {_, count, _, _} -> count > 0 end)
 
     # Top files by violation count
     top_files = results
-    |> Enum.filter(fn {_, count, _} -> count > 0 end)
-    |> Enum.sort_by(fn {_, count, _} -> -count end)
+    |> Enum.filter(fn {_, count, _, _} -> count > 0 end)
+    |> Enum.sort_by(fn {_, count, _, _} -> -count end)
     |> Enum.take(20)
 
     IO.puts(String.duplicate("-", 70))
@@ -156,30 +158,55 @@ defmodule UnsafeMapAccessTransformer do
     IO.puts("Total files scanned:    #{total_files}")
     IO.puts("Files with violations:  #{files_with_violations}")
     IO.puts("Total violations:       #{total_violations}")
+    IO.puts("")
+    IO.puts("PATTERN COMPLEXITY BREAKDOWN:")
+    IO.puts("  Simple (automatable):  #{total_simple} (#{percentage(total_simple, total_violations)}%)")
+    IO.puts("  Complex (manual):      #{total_complex} (#{percentage(total_complex, total_violations)}%)")
+    IO.puts("")
     IO.puts("QDP Impact:             #{total_violations * 2} (#{total_violations} x 2 QDP each)")
+    IO.puts("Automatable QDP:        #{total_simple * 2}")
+    IO.puts("Manual Review QDP:      #{total_complex * 2}")
     IO.puts("")
     IO.puts("Top 20 files by violation count:")
     IO.puts("")
 
     top_files
     |> Enum.with_index(1)
-    |> Enum.each(fn {{file, count, patterns}, idx} ->
+    |> Enum.each(fn {{file, count, simple, complex}, idx} ->
       relative = String.replace(file, File.cwd!() <> "/", "")
-      IO.puts("  #{String.pad_leading(to_string(idx), 2)}. #{String.pad_trailing(relative, 60)} #{count}")
-
-      if opts[:verbose] do
-        patterns
-        |> Enum.take(3)
-        |> Enum.each(fn {line, code} ->
-          IO.puts("      L#{line}: #{String.trim(code) |> String.slice(0, 60)}")
-        end)
-      end
+      complexity_note = if complex > 0, do: " (#{simple} auto, #{complex} manual)", else: ""
+      IO.puts("  #{String.pad_leading(to_string(idx), 2)}. #{String.pad_trailing(relative, 50)} #{count}#{complexity_note}")
     end)
 
     IO.puts("")
     IO.puts(String.duplicate("-", 70))
-    IO.puts("RECOMMENDATION: Run with --no-dry-run --batch=#{min(500, files_with_violations)} to transform")
+    IO.puts("RECOMMENDATIONS:")
+    IO.puts("  1. Run automated transformation for #{total_simple} simple patterns:")
+    IO.puts("     mix run scripts/unsafe_map_access_transformer.exs --no-dry-run --batch=50")
+    IO.puts("")
+    IO.puts("  2. Review #{total_complex} complex patterns manually (chained access, captures, etc.)")
+    IO.puts("     See: .claude/patterns/map-access-safety.md for guidance")
     IO.puts(String.duplicate("-", 70))
+  end
+
+  defp percentage(part, total) when total > 0, do: Float.round(part / total * 100, 1)
+  defp percentage(_, _), do: 0.0
+
+  defp analyze_file_with_complexity(file_path) do
+    content = File.read!(file_path)
+    lines = String.split(content, "\n")
+
+    {simple_count, complex_count} = lines
+    |> Enum.reduce({0, 0}, fn line, {simple, complex} ->
+      case classify_pattern(line) do
+        :simple -> {simple + 1, complex}
+        :complex -> {simple, complex + 1}
+        :none -> {simple, complex}
+      end
+    end)
+
+    total = simple_count + complex_count
+    {file_path, total, simple_count, complex_count}
   end
 
   defp analyze_file(file_path) do
@@ -201,7 +228,41 @@ defmodule UnsafeMapAccessTransformer do
       not String.match?(line, ~r/@\w+\s*\[/) and  # Not module attribute definition
       not String.match?(line, ~r/defmodule|def\s|defp\s|defmacro/) and  # Not function definition
       not String.match?(line, ~r/\[\s*:\w+\s*\|\s*\w+\s*\]/) and  # Not list pattern match [head | tail]
-      not String.match?(line, ~r/case\s+.*\[.*\].*do/) # Not case statement patterns
+      not String.match?(line, ~r/case\s+.*\[.*\].*do/) and # Not case statement patterns
+      not String.contains?(line, "Map.get(") # Not already transformed
+  end
+
+  @doc """
+  Classify a line's unsafe access pattern complexity.
+  Returns :simple, :complex, or :none
+  """
+  def classify_pattern(line) do
+    cond do
+      not has_unsafe_access?(line) ->
+        :none
+
+      # Complex patterns that require manual review
+      String.match?(line, ~r/\w+\.\w+\[:[a-z_]+\]/) ->
+        :complex  # Chained access: struct.field[:key]
+
+      String.match?(line, ~r/&\s*&?\d+\[:[a-z_]+\]/) ->
+        :complex  # Capture shorthand: & &1[:key]
+
+      String.match?(line, ~r/#\{[^}]*\w+\[:[a-z_]+\]/) ->
+        :complex  # String interpolation: "#{var[:key]}"
+
+      String.match?(line, ~r/\w+\[:[a-z_]+\]\s*\|\|\s*[\[\{]/) ->
+        :complex  # Complex list/map default
+
+      String.match?(line, ~r/\w+\[:[a-z_]+\]\s*\|\|\s*\w+\(/) ->
+        :complex  # Function call default
+
+      String.match?(line, ~r/\w+\[:[a-z_]+\]\[:[a-z_]+\]/) ->
+        :complex  # Multi-bracket: data[:a][:b]
+
+      true ->
+        :simple  # Safe for automated transformation
+    end
   end
 
   @doc """
@@ -455,6 +516,7 @@ defmodule UnsafeMapAccessTransformer do
       # - Lines with || followed by complex defaults (lists, function calls)
       # - Lines inside map/list literals that might be assignment targets
       # - Lines with pipe access patterns
+      # - Lines with chained access (struct.field[:key])
       cond do
         # Skip lines with || and complex defaults
         String.match?(line, ~r/\w+\[:[a-z_]+\]\s*\|\|\s*[\[\{]/) ->
@@ -468,22 +530,81 @@ defmodule UnsafeMapAccessTransformer do
         String.match?(line, ~r/%\{.*\w+\[:[a-z_]+\]/) ->
           {line, 0}
 
-        true ->
-          # Match simple variable names only (not chained like struct.field[:key])
-          # Negative lookbehind for . to avoid matching struct.field[:key]
-          regex = ~r/(?<![.\w])(\w+)\[(:[a-z_]+)\](?!\s*\|\|)(?!\s*\[)/
+        # CRITICAL FIX: Skip lines with chained access (struct.field[:key])
+        # This pattern would incorrectly transform:
+        #   event.payload[:capabilities] -> event.Map.get(payload, :capabilities) (WRONG)
+        # The correct transformation would be:
+        #   event.payload[:capabilities] -> Map.get(event.payload, :capabilities)
+        # But this requires semantic understanding, so we skip these for manual review
+        String.match?(line, ~r/\w+\.\w+\[:[a-z_]+\]/) ->
+          {line, 0}
 
-          if String.match?(line, regex) do
-            transformed = Regex.replace(regex, line, fn _, var, key ->
-              "Map.get(#{var}, #{key})"
+        # Skip capture shorthand patterns: & &1[:key], &(&1[:key])
+        String.match?(line, ~r/&\s*&?\d+\[:[a-z_]+\]/) ->
+          {line, 0}
+
+        # Skip string interpolation patterns: "#{var[:key]}"
+        String.match?(line, ~r/#\{[^}]*\w+\[:[a-z_]+\]/) ->
+          {line, 0}
+
+        true ->
+          # Match simple variable names only (standalone, not chained)
+          # The variable must be at word boundary and not preceded by a dot
+          # Pattern: word_boundary + variable + [:key] + not followed by || or [
+          #
+          # We use a two-step approach:
+          # 1. Match potential patterns
+          # 2. Verify each match is not preceded by a dot
+
+          # First, find all potential matches
+          potential_regex = ~r/\b(\w+)\[(:[a-z_][a-z0-9_]*)\](?!\s*\|\|)(?!\s*\[)/
+
+          if String.match?(line, potential_regex) do
+            # Transform each match, but verify it's not chained
+            transformed = Regex.replace(potential_regex, line, fn full_match, var, key ->
+              # Check if this specific match is preceded by a dot
+              # Find the position of this match in the line
+              case :binary.match(line, full_match) do
+                {pos, _len} when pos > 0 ->
+                  # Check the character before this match
+                  char_before = String.at(line, pos - 1)
+                  if char_before == "." do
+                    # Chained access - keep original
+                    full_match
+                  else
+                    # Safe to transform
+                    "Map.get(#{var}, #{key})"
+                  end
+
+                {0, _len} ->
+                  # At start of line - safe to transform
+                  "Map.get(#{var}, #{key})"
+
+                :nomatch ->
+                  # Should not happen, keep original
+                  full_match
+              end
             end)
 
-            count = length(Regex.scan(regex, line))
+            # Count actual transformations (not skipped chains)
+            count = count_actual_transformations(line, transformed)
             {transformed, count}
           else
             {line, 0}
           end
       end
+    end
+  end
+
+  # Count how many actual transformations were made
+  defp count_actual_transformations(original, transformed) do
+    if original == transformed do
+      0
+    else
+      # Count Map.get occurrences in transformed that weren't in original
+      original_count = length(Regex.scan(~r/Map\.get\(/, original))
+      transformed_count = length(Regex.scan(~r/Map\.get\(/, transformed))
+      transformed_count - original_count
     end
   end
 

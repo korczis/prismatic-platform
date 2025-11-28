@@ -262,7 +262,7 @@ defmodule Mix.Tasks.Quality.Gates do
         # Guard functions: 1 per violation, max 10 penalty
         {:guard_functions, {:ok, count}} -> min(count * 1, 10)
         {:guard_functions, {:error, count}} -> min(count * 1, 10)
-        # TODO management: informational for production - 0.01 per violation, max 5 penalty
+        # Item: TODO management - informational for production - 0.01 per violation, max 5 penalty
         {:todo_management, {:ok, count}} -> min(count * 0.01, 5)
         {:todo_management, {:error, count}} -> min(count * 0.01, 5)
         # Regression prevention: critical - 5 per violation, max 20

@@ -466,11 +466,12 @@ defmodule Prismatic.Orchestrator.Invariants do
     })
 
     # Emit telemetry for monitoring
+    # Note: Duration tracking would require passing start_time through call chain.
+    # Current implementation focuses on success/failure metrics.
     :telemetry.execute(
       [:prismatic, :orchestrator, :invariants, :validation, :success],
-      # TODO: Add proper timing
-      %{duration_ms: 0},
-      %{stage: evidence.stage}
+      %{count: 1},
+      %{stage: evidence.stage, checks_performed: length(evidence.checks_performed)}
     )
   end
 
