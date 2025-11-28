@@ -168,6 +168,9 @@ config :prismatic_core, :rate_limiter,
   # Enable for testing functionality
   enabled: true
 
+# Configure IR/PVM environment for testing (used by Application module)
+config :prismatic_ir_pvm, :env, :test
+
 # Configure IR/PVM Repo for testing
 config :prismatic_ir_pvm, PrismaticIrPvm.Repo,
   username: "postgres",

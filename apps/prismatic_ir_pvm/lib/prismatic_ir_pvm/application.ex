@@ -27,12 +27,15 @@ defmodule PrismaticIrPvm.Application do
 
   require Logger
 
+  # Compile-time environment detection (safe for releases)
+  @env Application.compile_env(:prismatic_ir_pvm, :env, :prod)
+
   @impl true
   def start(_type, _args) do
     Logger.info("Starting PrismaticIrPvm application")
 
     children =
-      if Mix.env() == :test do
+      if @env == :test do
         [
           # In test environment, Repo is started manually in test_helper.exs
           # after configuration is loaded
@@ -66,7 +69,7 @@ defmodule PrismaticIrPvm.Application do
         Logger.info("PrismaticIrPvm application started successfully",
           supervisor_pid: pid,
           children: length(children),
-          environment: Mix.env()
+          environment: @env
         )
 
         # Emit telemetry event for application startup
@@ -80,7 +83,7 @@ defmodule PrismaticIrPvm.Application do
         :telemetry.execute(
           [:prismatic_ir_pvm, :application, :start],
           %{children: length(children), memory: memory_size},
-          %{environment: Mix.env()}
+          %{environment: @env}
         )
 
         result
