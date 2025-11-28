@@ -113,10 +113,10 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     display_investigation_banner()
 
     cond do
-      opts[:dry_run] ->
+      Map.get(opts, :dry_run) ->
         show_investigation_plan(opts)
 
-      opts[:target] && opts[:business] ->
+      Map.get(opts, :target) && Map.get(opts, :business) ->
         execute_investigation(opts)
 
       true ->
@@ -159,13 +159,13 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
   defp execute_investigation(opts) do
     import PrismaticCore.SafeAtoms
 
-    target = opts[:target]
-    business = opts[:business]
-    location = opts[:location]
+    target = Map.get(opts, :target)
+    business = Map.get(opts, :business)
+    location = Map.get(opts, :location)
     # CASCADE: Use safe_config_atom with explicit depth whitelist
-    depth = safe_config_atom(opts[:registry_depth] || "comprehensive", @valid_depths, :comprehensive)
-    monitor = opts[:monitor] || false
-    confidence_threshold = opts[:confidence_threshold] || 0.7
+    depth = safe_config_atom(Map.get(opts, :registry_depth, "comprehensive"), @valid_depths, :comprehensive)
+    monitor = Map.get(opts, :monitor, false)
+    confidence_threshold = Map.get(opts, :confidence_threshold, 0.7)
 
     IO.puts(
       "🚀 Initiating Czech business investigation for: #{IO.ANSI.cyan()}#{target}#{IO.ANSI.reset()} / #{IO.ANSI.yellow()}#{business}#{IO.ANSI.reset()}\n"
@@ -231,13 +231,13 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
         investigation_type: "czech_business_registry",
         target_business: business,
         business_location: location,
-        registry_depth: opts[:registry_depth] || "comprehensive",
-        include_financials: opts[:include_financials] || false,
-        include_directors: opts[:include_directors] || false,
-        include_licenses: opts[:include_licenses] || false,
-        include_compliance: opts[:include_compliance] || false,
-        include_network: opts[:include_network] || false,
-        confidence_threshold: opts[:confidence_threshold] || 0.7,
+        registry_depth: Map.get(opts, :registry_depth, "comprehensive"),
+        include_financials: Map.get(opts, :include_financials, false),
+        include_directors: Map.get(opts, :include_directors, false),
+        include_licenses: Map.get(opts, :include_licenses, false),
+        include_compliance: Map.get(opts, :include_compliance, false),
+        include_network: Map.get(opts, :include_network, false),
+        confidence_threshold: Map.get(opts, :confidence_threshold, 0.7),
         mock_mode: true
       },
       created_at: DateTime.utc_now(),
@@ -255,13 +255,13 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
         investigation_type: "czech_business_registry",
         target_business: business,
         business_location: location,
-        registry_depth: opts[:registry_depth] || "comprehensive",
-        include_financials: opts[:include_financials] || false,
-        include_directors: opts[:include_directors] || false,
-        include_licenses: opts[:include_licenses] || false,
-        include_compliance: opts[:include_compliance] || false,
-        include_network: opts[:include_network] || false,
-        confidence_threshold: opts[:confidence_threshold] || 0.7
+        registry_depth: Map.get(opts, :registry_depth, "comprehensive"),
+        include_financials: Map.get(opts, :include_financials, false),
+        include_directors: Map.get(opts, :include_directors, false),
+        include_licenses: Map.get(opts, :include_licenses, false),
+        include_compliance: Map.get(opts, :include_compliance, false),
+        include_network: Map.get(opts, :include_network, false),
+        confidence_threshold: Map.get(opts, :confidence_threshold, 0.7)
       },
       domain_integration: %{
         ares_business_registry: %{status: "queued"},
@@ -361,7 +361,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     ]
 
     Enum.each(optional_steps, fn {opt_key, start_pct, end_pct, msg, delay, inv_fn, data_key} ->
-      if opts[opt_key] do
+      if Map.get(opts, opt_key) do
         run_investigation_step(report, start_pct, end_pct, msg, delay, inv_fn, data_key)
       end
     end)
@@ -392,7 +392,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     }
 
     investigation_data =
-      if opts[:include_financials] do
+      if Map.get(opts, :include_financials) do
         financial_data = investigate_financial_statements(business)
         Map.put(investigation_data, :financial_analysis, financial_data)
       else
@@ -400,7 +400,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
       end
 
     investigation_data =
-      if opts[:include_directors] do
+      if Map.get(opts, :include_directors) do
         director_data = investigate_directors_shareholders(business)
         Map.put(investigation_data, :director_analysis, director_data)
       else
@@ -408,7 +408,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
       end
 
     investigation_data =
-      if opts[:include_licenses] do
+      if Map.get(opts, :include_licenses) do
         license_data = investigate_business_licenses(business)
         Map.put(investigation_data, :license_verification, license_data)
       else
@@ -416,7 +416,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
       end
 
     investigation_data =
-      if opts[:include_compliance] do
+      if Map.get(opts, :include_compliance) do
         compliance_data = investigate_compliance_status(business)
         Map.put(investigation_data, :compliance_assessment, compliance_data)
       else
@@ -424,7 +424,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
       end
 
     investigation_data =
-      if opts[:include_network] do
+      if Map.get(opts, :include_network) do
         network_data = investigate_business_network(business)
         Map.put(investigation_data, :network_mapping, network_data)
       else
@@ -467,7 +467,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
       business_scope: determine_business_scope(business),
       registration_court: "Regional Court in Brno",
       file_number: generate_file_number(),
-      establishment_date: ares_data[:registration_date],
+      establishment_date: Map.get(ares_data, :registration_date),
       current_status: "active_business",
       liquidation_status: "none",
       verification_confidence: 0.88,
@@ -804,21 +804,21 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     base_score = 0.7
 
     # Boost confidence based on data quality
-    score = base_score + 0.1 * if ares_data[:data_quality] == "high", do: 1, else: 0.5
-    score = score + 0.05 * if commercial_data[:verification_confidence] > 0.8, do: 1, else: 0.5
+    score = base_score + 0.1 * if Map.get(ares_data, :data_quality) == "high", do: 1, else: 0.5
+    score = score + 0.05 * if Map.get(commercial_data, :verification_confidence, 0) > 0.8, do: 1, else: 0.5
 
     # Additional modules boost confidence
-    score = if opts[:include_financials], do: score + 0.05, else: score
-    score = if opts[:include_directors], do: score + 0.05, else: score
-    score = if opts[:include_licenses], do: score + 0.05, else: score
-    score = if opts[:include_compliance], do: score + 0.05, else: score
-    score = if opts[:include_network], do: score + 0.03, else: score
+    score = if Map.get(opts, :include_financials), do: score + 0.05, else: score
+    score = if Map.get(opts, :include_directors), do: score + 0.05, else: score
+    score = if Map.get(opts, :include_licenses), do: score + 0.05, else: score
+    score = if Map.get(opts, :include_compliance), do: score + 0.05, else: score
+    score = if Map.get(opts, :include_network), do: score + 0.03, else: score
 
     min(score, 1.0)
   end
 
   defp get_status_indicator(data) do
-    case data[:registry_access] do
+    case Map.get(data, :registry_access) do
       "successful" -> "#{IO.ANSI.green()}VERIFIED#{IO.ANSI.reset()}"
       _ -> "#{IO.ANSI.yellow()}PARTIAL#{IO.ANSI.reset()}"
     end
@@ -838,7 +838,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
   end
 
   defp get_verification_status(commercial_data, threshold) do
-    confidence = commercial_data[:verification_confidence] || 0.0
+    confidence = Map.get(commercial_data, :verification_confidence, 0.0)
 
     if confidence >= threshold do
       "#{IO.ANSI.green()}VERIFIED#{IO.ANSI.reset()}"
@@ -880,22 +880,22 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     base_modules = [:business_verification, :ownership_analysis]
 
     modules =
-      if opts[:include_financials],
+      if Map.get(opts, :include_financials),
         do: base_modules ++ [:financial_assessment],
         else: base_modules
 
-    modules = if opts[:include_directors], do: modules ++ [:director_analysis], else: modules
-    modules = if opts[:include_licenses], do: modules ++ [:licensing_verification], else: modules
-    modules = if opts[:include_compliance], do: modules ++ [:compliance_assessment], else: modules
-    modules = if opts[:include_network], do: modules ++ [:network_mapping], else: modules
+    modules = if Map.get(opts, :include_directors), do: modules ++ [:director_analysis], else: modules
+    modules = if Map.get(opts, :include_licenses), do: modules ++ [:licensing_verification], else: modules
+    modules = if Map.get(opts, :include_compliance), do: modules ++ [:compliance_assessment], else: modules
+    modules = if Map.get(opts, :include_network), do: modules ++ [:network_mapping], else: modules
 
     Enum.uniq(modules)
   end
 
   defp show_investigation_plan(opts) do
-    target = opts[:target] || "Adam Vasina"
-    business = opts[:business] || "U Vasinu"
-    depth = opts[:registry_depth] || "comprehensive"
+    target = Map.get(opts, :target, "Adam Vasina")
+    business = Map.get(opts, :business, "U Vasinu")
+    depth = Map.get(opts, :registry_depth, "comprehensive")
     modules = get_selected_modules(opts)
 
     IO.puts("#{IO.ANSI.yellow()}═══ CZECH BUSINESS INVESTIGATION PLAN ═══#{IO.ANSI.reset()}")

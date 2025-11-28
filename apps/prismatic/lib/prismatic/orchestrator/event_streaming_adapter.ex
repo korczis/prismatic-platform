@@ -46,13 +46,22 @@ defmodule Prismatic.Orchestrator.EventStreamingAdapter do
 
   require Logger
 
+  # Session lifecycle events
   @type event_type ::
-          :session_started
+          :session_created
+          | :session_started
           | :session_completed
           | :session_failed
+          | :session_paused
+          | :session_resumed
+          | :session_terminated
+          | :session_initialized
+          # Job lifecycle events
+          | :job_created
           | :job_started
           | :job_completed
           | :job_failed
+          | :job_cancelled
           | :artifact_created
           | :ir_executed
           | :pvm_executed
@@ -66,7 +75,6 @@ defmodule Prismatic.Orchestrator.EventStreamingAdapter do
           # Distributed orchestration events
           | :coordinator_started
           | :job_assigned
-          | :job_cancelled
           | :job_reassigned
           | :node_failure_handled
           | :job_distributed
@@ -76,12 +84,21 @@ defmodule Prismatic.Orchestrator.EventStreamingAdapter do
   @type event_data :: map()
 
   @event_types [
+    # Session lifecycle events
+    :session_created,
     :session_started,
     :session_completed,
     :session_failed,
+    :session_paused,
+    :session_resumed,
+    :session_terminated,
+    :session_initialized,
+    # Job lifecycle events
+    :job_created,
     :job_started,
     :job_completed,
     :job_failed,
+    :job_cancelled,
     :artifact_created,
     :ir_executed,
     :pvm_executed,
@@ -95,7 +112,6 @@ defmodule Prismatic.Orchestrator.EventStreamingAdapter do
     # Distributed orchestration events
     :coordinator_started,
     :job_assigned,
-    :job_cancelled,
     :job_reassigned,
     :node_failure_handled,
     :job_distributed,

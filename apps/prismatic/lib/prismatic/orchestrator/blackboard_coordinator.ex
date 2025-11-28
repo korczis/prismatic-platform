@@ -115,8 +115,15 @@ defmodule Prismatic.Orchestrator.BlackboardCoordinator do
 
   # Supported frame types (MUST IMPLEMENT requirement)
   @frame_types [
+    :session_initialized,
     :session_started,
+    :session_completed,
+    :session_failed,
+    :session_paused,
+    :session_resumed,
     :job_started,
+    :job_completed,
+    :job_failed,
     :artifact_created,
     :ir_executed,
     :pvm_executed

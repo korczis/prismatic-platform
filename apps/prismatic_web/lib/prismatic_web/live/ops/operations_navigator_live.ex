@@ -76,7 +76,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                "psychological_ops",
                "black_ops"
              ] ->
-          # Safe: guard validates against whitelist
+          # Safe: guard validates against whitelist (explicit string match)
           String.to_atom(cat)
 
         _ ->

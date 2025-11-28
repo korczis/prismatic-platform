@@ -237,8 +237,7 @@ defmodule PrismaticWeb.MirrorChannel do
 
     if total_delay > 0 do
       Logger.debug("Mirror: Applying chaos delay #{total_delay}ms")
-      # Chaos Engineering: Intentional delay simulation for testing resilience
-      # Safe: chaos testing only, isolated context
+      # Safe: Chaos engineering delay simulation for testing resilience
       :timer.sleep(total_delay)
     end
   end
