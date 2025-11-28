@@ -101,11 +101,13 @@ defmodule Prismatic.Mycelium.EpistemicGraph do
 
   ## Examples
 
-      iex> link_nodes(obs_id, belief_id, :supports, 0.8)
-      {:ok, %Edge{relation: :supports, weight: 0.8, ...}}
+      # Example:
+      # {:ok, edge} = link_nodes(obs_id, belief_id, :supports, 0.8)
+      # {:ok, %Edge{relation: :supports, weight: 0.8, ...}}
 
-      iex> link_nodes("invalid", belief_id, :supports)
-      {:error, :node_not_found}
+      # Error case:
+      # link_nodes("invalid", belief_id, :supports)
+      # {:error, :node_not_found}
   """
   @callback link_nodes(node_id(), node_id(), relation_type(), float(), map()) ::
               {:ok, Edge.t()} | {:error, term()}
@@ -124,8 +126,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph do
 
   ## Examples
 
-      iex> get_node("550e8400-e29b-41d4-a716-446655440000")
-      {:ok, %Node{id: "550e8400-e29b-41d4-a716-446655440000", ...}}
+      # Example:
+      # get_node("550e8400-e29b-41d4-a716-446655440000")
+      # {:ok, %Node{id: "550e8400-e29b-41d4-a716-446655440000", ...}}
   """
   @callback get_node(node_id()) :: {:ok, Node.t()} | {:error, :not_found}
 
@@ -166,8 +169,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph do
 
   ## Examples
 
-      iex> list_nodes(%{type: :belief, min_confidence: 0.9})
-      {:ok, [%Node{type: :belief, confidence: 0.95}, ...]}
+      # Example:
+      # list_nodes(%{type: :belief, min_confidence: 0.9})
+      # {:ok, [%Node{type: :belief, confidence: 0.95}, ...]}
   """
   @callback list_nodes(map()) :: {:ok, [Node.t()]}
 

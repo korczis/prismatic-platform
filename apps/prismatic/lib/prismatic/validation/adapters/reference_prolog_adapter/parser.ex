@@ -176,7 +176,8 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Parser do
       String.to_existing_atom(identifier)
     rescue
       ArgumentError ->
-        String.to_atom(identifier)  # Safe: validated by regex and length check above
+        # Safe: validated by regex and length check above
+        String.to_atom(identifier)
     end
   end
 end

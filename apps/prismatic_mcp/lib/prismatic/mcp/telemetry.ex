@@ -129,13 +129,13 @@ defmodule Prismatic.MCP.Telemetry do
 
     Logger.debug("MCP Client #{operation} completed",
       duration_ms: duration_ms,
-      result: metadata[:result],
-      cached: metadata[:cached],
+      result: Map.get(metadata, :result),
+      cached: Map.get(metadata, :cached),
       metadata: metadata
     )
 
     # Update metrics counter
-    update_counter([:mcp, :client, operation, metadata[:result] || :unknown])
+    update_counter([:mcp, :client, operation, Map.get(metadata, :result, :unknown)])
 
     # Track duration distribution
     track_duration([:mcp, :client, operation], duration_ms)
@@ -162,8 +162,8 @@ defmodule Prismatic.MCP.Telemetry do
 
   defp handle_worker_event([:mcp, :worker, :request, :start], _measurements, metadata, _config) do
     Logger.debug("MCP Worker request started",
-      method: metadata[:method],
-      url: metadata[:url]
+      method: Map.get(metadata, :method),
+      url: Map.get(metadata, :url)
     )
   end
 
@@ -172,11 +172,11 @@ defmodule Prismatic.MCP.Telemetry do
 
     Logger.debug("MCP Worker request completed",
       duration_ms: duration_ms,
-      result: metadata[:result],
+      result: Map.get(metadata, :result),
       metadata: metadata
     )
 
-    update_counter([:mcp, :worker, :request, metadata[:result] || :unknown])
+    update_counter([:mcp, :worker, :request, Map.get(metadata, :result, :unknown)])
     track_duration([:mcp, :worker, :request], duration_ms)
   end
 
@@ -187,8 +187,8 @@ defmodule Prismatic.MCP.Telemetry do
          _config
        ) do
     Logger.info("Circuit breaker #{state}",
-      fuse: metadata[:fuse],
-      url: metadata[:url]
+      fuse: Map.get(metadata, :fuse),
+      url: Map.get(metadata, :url)
     )
 
     update_counter([:mcp, :worker, :circuit_breaker, state])
@@ -218,13 +218,13 @@ defmodule Prismatic.MCP.Telemetry do
          _config
        ) do
     Logger.info("MCP instance registered",
-      instance_id: metadata[:instance_id],
-      url: metadata[:url],
-      total_instances: measurements[:total_instances]
+      instance_id: Map.get(metadata, :instance_id),
+      url: Map.get(metadata, :url),
+      total_instances: Map.get(measurements, :total_instances)
     )
 
     update_counter([:mcp, :discovery, :instance, :registered])
-    update_gauge([:mcp, :discovery, :total_instances], measurements[:total_instances])
+    update_gauge([:mcp, :discovery, :total_instances], Map.get(measurements, :total_instances))
   end
 
   defp handle_discovery_event(
@@ -234,8 +234,8 @@ defmodule Prismatic.MCP.Telemetry do
          _config
        ) do
     Logger.debug("Health check #{result}",
-      instance_id: metadata[:instance_id],
-      status: metadata[:status]
+      instance_id: Map.get(metadata, :instance_id),
+      status: Map.get(metadata, :status)
     )
 
     update_counter([:mcp, :discovery, :health_check, result])
@@ -261,39 +261,39 @@ defmodule Prismatic.MCP.Telemetry do
   end
 
   defp handle_cache_event([:mcp, :cache, :hit], _measurements, metadata, _config) do
-    Logger.debug("Cache hit", type: metadata[:type])
-    update_counter([:mcp, :cache, :hit, metadata[:type]])
+    Logger.debug("Cache hit", type: Map.get(metadata, :type))
+    update_counter([:mcp, :cache, :hit, Map.get(metadata, :type)])
   end
 
   defp handle_cache_event([:mcp, :cache, :miss], _measurements, metadata, _config) do
     Logger.debug("Cache miss",
-      type: metadata[:type],
-      reason: metadata[:reason]
+      type: Map.get(metadata, :type),
+      reason: Map.get(metadata, :reason)
     )
 
-    update_counter([:mcp, :cache, :miss, metadata[:type]])
+    update_counter([:mcp, :cache, :miss, Map.get(metadata, :type)])
   end
 
   defp handle_cache_event([:mcp, :cache, :put], measurements, metadata, _config) do
     Logger.debug("Cache put",
-      type: metadata[:type],
-      ttl: measurements[:ttl]
+      type: Map.get(metadata, :type),
+      ttl: Map.get(measurements, :ttl)
     )
 
-    update_counter([:mcp, :cache, :put, metadata[:type]])
+    update_counter([:mcp, :cache, :put, Map.get(metadata, :type)])
   end
 
   defp handle_cache_event([:mcp, :cache, :invalidate], measurements, metadata, _config) do
     Logger.info("Cache invalidated",
-      instance_id: metadata[:instance_id],
-      entries_removed: measurements[:entries_removed]
+      instance_id: Map.get(metadata, :instance_id),
+      entries_removed: Map.get(measurements, :entries_removed)
     )
 
     update_counter([:mcp, :cache, :invalidate])
   end
 
   defp handle_cache_event([:mcp, :cache, :clear], measurements, _metadata, _config) do
-    Logger.info("Cache cleared", entries_cleared: measurements[:entries_cleared])
+    Logger.info("Cache cleared", entries_cleared: Map.get(measurements, :entries_cleared))
     update_counter([:mcp, :cache, :clear])
   end
 

@@ -547,7 +547,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   """
   @spec execute(coordination_params()) :: {:ok, term()} | {:error, term()}
   def execute(params) do
-    GenServer.call(__MODULE__, {:execute, params}, params[:timeout] || :timer.minutes(5))
+    GenServer.call(__MODULE__, {:execute, params}, Map.get(params, :timeout, :timer.minutes(5)))
   end
 
   @doc """
@@ -623,10 +623,10 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
       coordination_data = %{
         coordination_id: coordination_id,
         agent_types: agent_types,
-        task: params[:task],
-        strategy: params[:strategy] || :parallel,
-        priority: params[:priority] || :normal,
-        timeout: params[:timeout] || :timer.minutes(10),
+        task: Map.get(params, :task),
+        strategy: Map.get(params, :strategy, :parallel),
+        priority: Map.get(params, :priority, :normal),
+        timeout: Map.get(params, :timeout, :timer.minutes(10)),
         status: :coordinating,
         started_at: DateTime.utc_now(),
         agent_results: %{},
@@ -671,7 +671,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:coordinate, agent_types, params}, _from, state) do
-    Logger.info("Coordinating agents: #{inspect(agent_types)} - #{params[:task]}")
+    Logger.info("Coordinating agents: #{inspect(agent_types)} - #{Map.get(params, :task)}")
 
     # Generate coordination ID
     coordination_id = "coord-#{:rand.uniform(100000)}"
@@ -687,8 +687,8 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
         coordination_id,
         %{
           agent_types: agent_types,
-          task: params[:task],
-          strategy: params[:strategy] || :parallel,
+          task: Map.get(params, :task),
+          strategy: Map.get(params, :strategy, :parallel),
           agent_count: length(agent_types)
         },
         :coordination_orchestrator,
@@ -707,7 +707,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
         coordination_id,
         %{
           discovered_agents: length(agents),
-          strategy: params[:strategy] || :parallel
+          strategy: Map.get(params, :strategy, :parallel)
         },
         :coordination_orchestrator,
         "coordination-#{coordination_id}"
@@ -717,7 +717,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
     start_time = System.monotonic_time(:millisecond)
 
     # Execute coordination strategy
-    strategy = params[:strategy] || :parallel
+    strategy = Map.get(params, :strategy, :parallel)
     result = execute_strategy(strategy, agents, params)
 
     duration_ms = System.monotonic_time(:millisecond) - start_time
@@ -765,10 +765,10 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
   @impl true
   def handle_call({:execute, params}, _from, state) do
-    Logger.info("Executing coordination with strategy: #{params[:strategy]}")
+    Logger.info("Executing coordination with strategy: #{Map.get(params, :strategy)}")
 
-    agents = discover_agents(params[:agents] || [])
-    result = execute_strategy(params[:strategy] || :parallel, agents, params)
+    agents = discover_agents(Map.get(params, :agents, []))
+    result = execute_strategy(Map.get(params, :strategy, :parallel), agents, params)
 
     state = update_metrics(state, result)
 
@@ -846,7 +846,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
             execute_agent_task(agent, task_definition, params)
           end,
           max_concurrency: length(agents),
-          timeout: params[:timeout] || :timer.minutes(5)
+          timeout: Map.get(params, :timeout, :timer.minutes(5))
         )
         |> Enum.map(fn
           {:ok, result} -> result
@@ -888,7 +888,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
             execute_agent_task(agent, task_definition, params)
           end,
           max_concurrency: length(agents),
-          timeout: params[:timeout] || :timer.minutes(5)
+          timeout: Map.get(params, :timeout, :timer.minutes(5))
         )
         |> Enum.find(fn
           {:ok, {:ok, _}} -> true
@@ -896,7 +896,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
         end)
       end)
 
-    case Task.await(task, params[:timeout] || :timer.minutes(5)) do
+    case Task.await(task, Map.get(params, :timeout, :timer.minutes(5))) do
       {:ok, {:ok, result}} -> {:ok, result}
       _ -> {:error, :no_successful_result}
     end
@@ -915,7 +915,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
           execute_agent_task(agent, task_definition, params)
         end,
         max_concurrency: length(agents),
-        timeout: params[:timeout] || :timer.minutes(5)
+        timeout: Map.get(params, :timeout, :timer.minutes(5))
       )
       |> Enum.map(fn
         {:ok, {:ok, result}} -> result
@@ -934,10 +934,10 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
   defp create_task_definition(params) do
     %{
-      type: params[:task] || :generic,
+      type: Map.get(params, :task, :generic),
       params: params,
-      priority: params[:priority] || :normal,
-      timeout: params[:timeout] || :timer.minutes(5)
+      priority: Map.get(params, :priority, :normal),
+      timeout: Map.get(params, :timeout, :timer.minutes(5))
     }
   end
 
@@ -948,7 +948,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
     try do
       # Execute task via GenServer call to agent process
-      timeout = params[:timeout] || task.timeout || :timer.minutes(5)
+      timeout = Map.get(params, :timeout, task.timeout || :timer.minutes(5))
 
       result =
         case agent.pid do

@@ -84,7 +84,7 @@ defmodule Mix.Tasks.Evolve do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _rest} =
+    {opts_kw, _rest} =
       OptionParser.parse!(args,
         strict: [
           analyze: :boolean,
@@ -102,6 +102,9 @@ defmodule Mix.Tasks.Evolve do
           h: :help
         ]
       )
+
+    # Convert keyword list to map for consistent API
+    opts = Map.new(opts_kw)
 
     if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
@@ -185,7 +188,8 @@ defmodule Mix.Tasks.Evolve do
     end
 
     case Prismatic.Evolution.analyze(
-           Keyword.put(opts, :skip_tests, Map.get(opts, :skip_tests, false))
+           Map.put(opts, :skip_tests, Map.get(opts, :skip_tests, false))
+           |> Enum.to_list()
          ) do
       {:ok, analysis} ->
         if Map.get(opts, :json) do
@@ -216,7 +220,8 @@ defmodule Mix.Tasks.Evolve do
     end
 
     case Prismatic.Evolution.evolve(
-           Keyword.put(opts, :skip_tests, Map.get(opts, :skip_tests, false))
+           Map.put(opts, :skip_tests, Map.get(opts, :skip_tests, false))
+           |> Enum.to_list()
          ) do
       {:ok, result} ->
         if Map.get(opts, :json) do

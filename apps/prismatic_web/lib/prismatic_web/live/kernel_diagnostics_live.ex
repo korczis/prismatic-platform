@@ -422,7 +422,8 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
     try do
       # UI Feedback: Simulate deep analysis with realistic timing for user experience
-      :timer.sleep(3000)  # Safe: UI simulation for user feedback only
+      # Safe: UI simulation for user feedback only
+      :timer.sleep(3000)
 
       # Generate deep analysis results based on category
       analysis_results =

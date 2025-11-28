@@ -341,7 +341,7 @@ defmodule AIAD.Adapters.Zed do
   defp build_metadata(context) do
     %{
       "exported_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
-      "aiad_base_path" => context.metadata["base_path"] || ".aiad"
+      "aiad_base_path" => Map.get(context.metadata, "base_path", ".aiad")
     }
   end
 
@@ -412,22 +412,22 @@ defmodule AIAD.Adapters.Aide do
   defp format_workflows(context, plan) do
     plan.pipelines
     |> Enum.map(fn id ->
-      pipeline = context.pipelines[id]
+      pipeline = Map.get(context.pipelines, id, %{})
       command = find_command_for_pipeline(context, plan, id)
 
       {id,
        %{
          "id" => id,
-         "name" => pipeline["name"] || id,
-         "description" => pipeline["description"] || "",
+         "name" => Map.get(pipeline, "name", id),
+         "description" => Map.get(pipeline, "description", ""),
          "trigger" => %{
-           "command" => command["name"] || "/#{id}",
+           "command" => Map.get(command, "name", "/#{id}"),
            "pattern" => "#{id} *"
          },
-         "agent" => pipeline["agent"],
-         "steps" => format_workflow_steps(pipeline["steps"] || []),
+         "agent" => Map.get(pipeline, "agent"),
+         "steps" => format_workflow_steps(Map.get(pipeline, "steps", [])),
          "outputs" => %{
-           "reports" => List.first(pipeline["outputs"] || [])
+           "reports" => List.first(Map.get(pipeline, "outputs", []))
          }
        }}
     end)
@@ -439,10 +439,10 @@ defmodule AIAD.Adapters.Aide do
       case step do
         step when is_map(step) ->
           %{
-            "id" => step["id"] || "step",
-            "action" => step["action"] || "",
-            "inputs" => step["inputs"] || [],
-            "outputs" => step["outputs"] || []
+            "id" => Map.get(step, "id", "step"),
+            "action" => Map.get(step, "action", ""),
+            "inputs" => Map.get(step, "inputs", []),
+            "outputs" => Map.get(step, "outputs", [])
           }
 
         _ ->
@@ -456,27 +456,28 @@ defmodule AIAD.Adapters.Aide do
   defp find_command_for_pipeline(context, plan, pipeline_id) do
     plan.commands
     |> Enum.find(fn cmd_id ->
-      command = context.commands[cmd_id]
-      command["pipeline"] && String.contains?(command["pipeline"], pipeline_id)
+      command = Map.get(context.commands, cmd_id, %{})
+      pipeline = Map.get(command, "pipeline")
+      pipeline && String.contains?(pipeline, pipeline_id)
     end)
     |> case do
       nil -> %{"name" => "/#{pipeline_id}"}
-      cmd_id -> context.commands[cmd_id]
+      cmd_id -> Map.get(context.commands, cmd_id, %{})
     end
   end
 
   defp format_agents(context, plan) do
     plan.agents
     |> Enum.map(fn id ->
-      agent = context.agents[id]
+      agent = Map.get(context.agents, id, %{})
 
       {id,
        %{
          "id" => id,
          "type" => "analysis",
-         "capabilities" => agent["capabilities"] || agent["roles"] || [],
+         "capabilities" => Map.get(agent, "capabilities") || Map.get(agent, "roles", []),
          "context" => %{
-           "files" => [agent["source"]],
+           "files" => [Map.get(agent, "source")],
            "system_prompt" => "You are an AI assistant specialized in #{id}"
          }
        }}
@@ -487,12 +488,13 @@ defmodule AIAD.Adapters.Aide do
   defp format_commands(context, plan) do
     plan.commands
     |> Enum.map(fn id ->
-      command = context.commands[id]
+      command = Map.get(context.commands, id, %{})
+      name = Map.get(command, "name")
 
       %{
-        "name" => command["name"],
-        "workflow" => command["pipeline"] || id,
-        "description" => "Execute #{command["name"]} command"
+        "name" => name,
+        "workflow" => Map.get(command, "pipeline", id),
+        "description" => "Execute #{name} command"
       }
     end)
   end
@@ -510,7 +512,7 @@ defmodule AIAD.Adapters.Aide do
   defp build_metadata(context) do
     %{
       "exported_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
-      "source" => context.metadata["base_path"] || ".aiad"
+      "source" => Map.get(context.metadata, "base_path", ".aiad")
     }
   end
 
@@ -580,17 +582,17 @@ defmodule AIAD.Adapters.Generic do
     %{
       "agents" =>
         Enum.map(plan.agents, fn id ->
-          agent = context.agents[id]
+          agent = Map.get(context.agents, id, %{})
           enrich_entity(agent, "agent")
         end),
       "commands" =>
         Enum.map(plan.commands, fn id ->
-          command = context.commands[id]
+          command = Map.get(context.commands, id, %{})
           enrich_entity(command, "command")
         end),
       "pipelines" =>
         Enum.map(plan.pipelines, fn id ->
-          pipeline = context.pipelines[id]
+          pipeline = Map.get(context.pipelines, id, %{})
           enrich_entity(pipeline, "pipeline")
         end)
     }
@@ -604,7 +606,7 @@ defmodule AIAD.Adapters.Generic do
         "updated" => "2025-11-11"
       },
       "source" => %{
-        "file" => entity["source"],
+        "file" => Map.get(entity, "source"),
         "format" => "markdown"
       }
     })
@@ -615,13 +617,11 @@ defmodule AIAD.Adapters.Generic do
       (plan.agents ++ plan.commands ++ plan.pipelines)
       |> Enum.with_index()
       |> Enum.map(fn {id, idx} ->
-        _entity = context.agents[id] || context.commands[id] || context.pipelines[id]
-
         type =
           cond do
-            context.agents[id] -> "agent"
-            context.commands[id] -> "command"
-            context.pipelines[id] -> "pipeline"
+            Map.has_key?(context.agents, id) -> "agent"
+            Map.has_key?(context.commands, id) -> "command"
+            Map.has_key?(context.pipelines, id) -> "pipeline"
             true -> "unknown"
           end
 
@@ -642,8 +642,8 @@ defmodule AIAD.Adapters.Generic do
   defp build_role_index(context, plan) do
     plan.agents
     |> Enum.flat_map(fn id ->
-      agent = context.agents[id]
-      roles = agent["roles"] || []
+      agent = Map.get(context.agents, id, %{})
+      roles = Map.get(agent, "roles", [])
       Enum.map(roles, fn role -> {role, id} end)
     end)
     |> Enum.group_by(fn {role, _id} -> role end, fn {_role, id} -> id end)
@@ -652,8 +652,8 @@ defmodule AIAD.Adapters.Generic do
   defp build_capability_index(context, plan) do
     plan.agents
     |> Enum.flat_map(fn id ->
-      agent = context.agents[id]
-      capabilities = agent["capabilities"] || []
+      agent = Map.get(context.agents, id, %{})
+      capabilities = Map.get(agent, "capabilities", [])
       Enum.map(capabilities, fn cap -> {cap, id} end)
     end)
     |> Enum.group_by(fn {cap, _id} -> cap end, fn {_cap, id} -> id end)

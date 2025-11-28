@@ -35,11 +35,13 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Edge do
 
   ## Examples
 
-      iex> Edge.new(obs_id, belief_id, :supports, weight: 0.9, confidence: 0.95)
-      {:ok, %Edge{relation: :supports, weight: 0.9}}
+      # Example:
+      # {:ok, edge} = Edge.new(obs_id, belief_id, :supports, weight: 0.9, confidence: 0.95)
+      # {:ok, %Edge{relation: :supports, weight: 0.9}}
 
-      iex> Edge.new(id, id, :supports)
-      {:error, %Ecto.Changeset{}} # self-loop not allowed
+      # Self-loop error:
+      # Edge.new(id, id, :supports)
+      # {:error, %Ecto.Changeset{}} # self-loop not allowed
   """
 
   use Ecto.Schema

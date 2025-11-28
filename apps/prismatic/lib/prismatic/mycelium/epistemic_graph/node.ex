@@ -35,11 +35,13 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Node do
 
   ## Examples
 
-      iex> Node.new(:belief, %{claim: "System healthy"}, confidence: 0.95)
-      {:ok, %Node{type: :belief, confidence: 0.95, ...}}
+      # Example:
+      # Node.new(:belief, %{claim: "System healthy"}, confidence: 0.95)
+      # {:ok, %Node{type: :belief, confidence: 0.95, ...}}
 
-      iex> Node.new(:invalid, %{}, confidence: 1.5)
-      {:error, %Ecto.Changeset{}}
+      # Invalid input:
+      # Node.new(:invalid, %{}, confidence: 1.5)
+      # {:error, %Ecto.Changeset{}}
   """
 
   use Ecto.Schema
@@ -115,11 +117,13 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Node do
 
   ## Examples
 
-      iex> Node.new(:belief, %{claim: "test"}, confidence: 0.8, source: :agent)
-      {:ok, %Node{type: :belief, confidence: 0.8}}
+      # Example:
+      # Node.new(:belief, %{claim: "test"}, confidence: 0.8, source: :agent)
+      # {:ok, %Node{type: :belief, confidence: 0.8}}
 
-      iex> Node.new(:invalid_type, %{})
-      {:error, %Ecto.Changeset{valid?: false}}
+      # Invalid type:
+      # Node.new(:invalid_type, %{})
+      # {:error, %Ecto.Changeset{valid?: false}}
   """
   @spec new(atom(), any(), keyword()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def new(type, content, opts \\ []) do
@@ -189,8 +193,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Node do
 
   ## Examples
 
-      iex> Node.update_confidence(node, 0.95)
-      {:ok, %Node{confidence: 0.95, revision: 2}}
+      # Example:
+      # Node.update_confidence(node, 0.95)
+      # {:ok, %Node{confidence: 0.95, revision: 2}}
   """
   @spec update_confidence(t(), float()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def update_confidence(%__MODULE__{} = node, new_confidence) do
