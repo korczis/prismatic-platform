@@ -1,131 +1,101 @@
-<Layouts.app
-  flash={Map.get(assigns, :flash, %{})}
-  current_scope={Map.get(assigns, :current_scope, nil)}
->
-  <div class="flex flex-col items-center justify-center min-h-screen px-4 py-16 bg-gray-50 dark:bg-gray-900">
-    <!-- Error Container -->
-    <div class="max-w-2xl w-full text-center">
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 - Page Not Found · Prismatic Platform</title>
+    <script>
+      // Theme initialization
+      (() => {
+        const savedTheme = localStorage.getItem("color-theme");
+        if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+    <style>
+      /* Minimal inline styles for error page reliability */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { font-family: system-ui, -apple-system, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+      html:not(.dark) body { background: #f9fafb; color: #111827; }
+      html.dark body { background: #111827; color: #f9fafb; }
+      .container { max-width: 42rem; width: 100%; padding: 2rem; text-align: center; }
+      .icon { width: 6rem; height: 6rem; margin: 0 auto 1.5rem; }
+      html:not(.dark) .icon { color: #2563eb; }
+      html.dark .icon { color: #60a5fa; }
+      .badge { display: inline-flex; padding: 0.5rem 1rem; border-radius: 9999px; font-size: 0.875rem; font-weight: 500; margin-bottom: 1rem; }
+      html:not(.dark) .badge { background: #dbeafe; color: #1e40af; }
+      html.dark .badge { background: rgba(30, 58, 138, 0.5); color: #93c5fd; }
+      h1 { font-size: 2.25rem; font-weight: 700; margin-bottom: 1rem; }
+      p { font-size: 1.125rem; margin-bottom: 2rem; max-width: 28rem; margin-left: auto; margin-right: auto; }
+      html:not(.dark) p { color: #4b5563; }
+      html.dark p { color: #9ca3af; }
+      .buttons { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-bottom: 3rem; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-size: 1rem; font-weight: 500; text-decoration: none; transition: background 0.2s; cursor: pointer; border: none; }
+      .btn-primary { background: #2563eb; color: white; }
+      .btn-primary:hover { background: #1d4ed8; }
+      .btn-secondary { border: 1px solid; }
+      html:not(.dark) .btn-secondary { background: white; color: #374151; border-color: #d1d5db; }
+      html:not(.dark) .btn-secondary:hover { background: #f9fafb; }
+      html.dark .btn-secondary { background: #1f2937; color: #d1d5db; border-color: #4b5563; }
+      html.dark .btn-secondary:hover { background: #374151; }
+      .btn svg { width: 1.25rem; height: 1.25rem; margin-right: 0.5rem; }
+      .links { border-top: 1px solid; padding-top: 2rem; }
+      html:not(.dark) .links { border-color: #e5e7eb; }
+      html.dark .links { border-color: #374151; }
+      .links h2 { font-size: 0.875rem; font-weight: 500; margin-bottom: 1rem; }
+      .link-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+      @media (min-width: 768px) { .link-grid { grid-template-columns: repeat(4, 1fr); } }
+      .link-item { padding: 1rem; border-radius: 0.5rem; border: 1px solid; text-decoration: none; transition: all 0.2s; }
+      html:not(.dark) .link-item { border-color: #e5e7eb; color: #2563eb; }
+      html:not(.dark) .link-item:hover { border-color: #2563eb; background: #eff6ff; }
+      html.dark .link-item { border-color: #374151; color: #60a5fa; }
+      html.dark .link-item:hover { border-color: #2563eb; background: rgba(30, 64, 175, 0.2); }
+    </style>
+  </head>
+  <body>
+    <div class="container">
       <!-- Error Icon -->
-      <div class="flex justify-center mb-6">
-        <svg
-          class="w-24 h-24 text-blue-600 dark:text-blue-400"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.5"
-            d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-      </div>
-      
-<!-- Error Code -->
-      <div class="mb-4">
-        <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300">
-          Error 404
-        </span>
-      </div>
-      
-<!-- Error Title -->
-      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-        Page Not Found
-      </h1>
-      
-<!-- Error Description -->
-      <p class="text-lg text-gray-600 dark:text-gray-400 mb-8 max-w-md mx-auto">
-        Sorry, we couldn't find the page you're looking for. The page might have been removed, renamed, or doesn't exist.
-      </p>
-      
-<!-- Action Buttons -->
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-        <.link
-          navigate={~p"/"}
-          class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors w-full sm:w-auto"
-        >
-          <svg
-            class="w-5 h-5 mr-2"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-            />
+      <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+
+      <!-- Error Code -->
+      <span class="badge">Error 404</span>
+
+      <!-- Error Title -->
+      <h1>Page Not Found</h1>
+
+      <!-- Error Description -->
+      <p>Sorry, we couldn't find the page you're looking for. The page might have been removed, renamed, or doesn't exist.</p>
+
+      <!-- Action Buttons -->
+      <div class="buttons">
+        <a href="/" class="btn btn-primary">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
           </svg>
           Go to Home
-        </.link>
+        </a>
 
-        <button
-          onclick="window.history.back()"
-          class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-base font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors w-full sm:w-auto"
-        >
-          <svg
-            class="w-5 h-5 mr-2"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
-            />
+        <button onclick="window.history.back()" class="btn btn-secondary">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
           Go Back
         </button>
       </div>
-      
-<!-- Quick Links -->
-      <div class="border-t border-gray-200 dark:border-gray-700 pt-8">
-        <h2 class="text-sm font-medium text-gray-900 dark:text-white mb-4">
-          Quick Links
-        </h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <.link
-            navigate={~p"/dashboard"}
-            class="p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all group"
-          >
-            <div class="text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 font-medium text-sm">
-              Dashboard
-            </div>
-          </.link>
 
-          <.link
-            navigate={~p"/investigations"}
-            class="p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all group"
-          >
-            <div class="text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 font-medium text-sm">
-              Investigations
-            </div>
-          </.link>
-
-          <.link
-            navigate={~p"/osint"}
-            class="p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all group"
-          >
-            <div class="text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 font-medium text-sm">
-              OSINT
-            </div>
-          </.link>
-
-          <.link
-            navigate={~p"/llm"}
-            class="p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all group"
-          >
-            <div class="text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 font-medium text-sm">
-              LLM Hub
-            </div>
-          </.link>
+      <!-- Quick Links -->
+      <div class="links">
+        <h2>Quick Links</h2>
+        <div class="link-grid">
+          <a href="/dashboard" class="link-item">Dashboard</a>
+          <a href="/investigations" class="link-item">Investigations</a>
+          <a href="/osint" class="link-item">OSINT</a>
+          <a href="/llm" class="link-item">LLM Hub</a>
         </div>
       </div>
     </div>
-  </div>
-</Layouts.app>
+  </body>
+</html>
