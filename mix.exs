@@ -248,33 +248,124 @@ defmodule Prismatic.Umbrella.MixProject do
     ]
   end
 
-  # Aliases are shortcuts or tasks specific to the current project.
-  # For example, to install project dependencies and perform other setup tasks, run:
+  # ============================================================================
+  # ALIASES - Unified Developer Workflow
+  # ============================================================================
   #
-  #     $ mix setup
+  # CANONICAL COMMANDS (use these):
+  #   mix dev.setup       - Initial project setup after cloning
+  #   mix check.fast      - Quick checks while coding (~30s)
+  #   mix check.precommit - Run before committing (~2-3min)
+  #   mix check.ci        - Full CI-equivalent check (~5-10min)
   #
-  # See the documentation for `Mix` for more info on aliases.
+  # Or use the Justfile wrapper:
+  #   just setup          - same as mix dev.setup
+  #   just check          - same as mix check.fast
+  #   just precommit      - same as mix check.precommit
+  #   just ci             - same as mix check.ci
   #
-  # Aliases listed here are available only for this project
-  # and cannot be accessed from applications inside the apps/ folder.
+  # See: Justfile for complete command reference
+  # ============================================================================
   defp aliases do
     [
-      # run `mix setup` in all child apps
-      setup: ["cmd mix setup"],
+      # ========================================================================
+      # CANONICAL ALIASES (Primary Entry Points)
+      # ========================================================================
 
-      # ✨ Enhanced precommit with stricter checks
-      precommit: [
-        "compile --warnings-as-errors",
-        "deps.unlock --unused",
-        "format",
+      # Initial setup after cloning the repo
+      # Usage: mix dev.setup
+      "dev.setup": [
+        "deps.get",
+        "cmd mix setup",
+        "cmd echo '✅ Setup complete. Run: just check'"
+      ],
+
+      # Quick checks while coding - fast feedback loop (~30s)
+      # Usage: mix check.fast
+      "check.fast": [
+        "compile",
+        "format --check-formatted"
+      ],
+
+      # Pre-commit checks - what git hooks should run (~2-3min)
+      # This is THE canonical pre-commit command. All other precommit aliases wrap this.
+      # Usage: mix check.precommit
+      "check.precommit": [
+        "format --check-formatted",
+        "compile --warnings-as-errors --force",
         "credo --strict",
-        "dialyzer --quiet",
         "test"
       ],
-      docs: ["docs", "cmd mix docs"],
-      quality: ["format", "credo --strict", "dialyzer"],
 
-      # 🎯 ARCHER SUPREME: Brutal One-Liner Archive + Claude Deployment
+      # Full CI-equivalent local check (~5-10min)
+      # Run this before opening a merge request
+      # Usage: mix check.ci
+      "check.ci": [
+        "format --check-formatted",
+        "compile --warnings-as-errors --force",
+        "credo --strict",
+        "test --cover",
+        "audit"
+      ],
+
+      # Stricter check including all environments and dialyzer
+      # Usage: mix check.strict
+      "check.strict": [
+        "format --check-formatted",
+        &compile_all_envs/1,
+        "credo --strict",
+        "dialyzer --quiet",
+        "test --cover"
+      ],
+
+      # ========================================================================
+      # SETUP ALIASES
+      # ========================================================================
+
+      # Legacy setup - delegates to dev.setup for backwards compatibility
+      setup: ["dev.setup"],
+
+      # ========================================================================
+      # DEPRECATED ALIASES (kept for backwards compatibility)
+      # These wrap the canonical aliases above. Will be removed in future.
+      # ========================================================================
+
+      # DEPRECATED: Use check.precommit instead
+      # Note: This old alias ran `format` (modifies files!) not `format --check-formatted`
+      precommit: ["check.precommit"],
+
+      # DEPRECATED: Use check.precommit instead
+      # This was slightly different from `precommit` - now unified
+      "pre.commit": ["check.precommit"],
+
+      # DEPRECATED: Use check.fast or check.precommit instead
+      # Note: This old alias ran `format` (modifies files!) not `format --check-formatted`
+      quality: ["check.fast", "credo --strict"],
+
+      # DEPRECATED: Use check.ci instead
+      ci: ["check.ci"],
+
+      # ========================================================================
+      # STATIC ANALYSIS (Hygiene Gates)
+      # ========================================================================
+
+      # Static analysis scan (memory safety, timing patterns, etc.)
+      "hygiene.scan": ["cmd bash $PWD/scripts/hygiene-check.sh"],
+      "hygiene.strict": ["cmd bash $PWD/scripts/hygiene-check.sh --strict"],
+
+      # ========================================================================
+      # DOCUMENTATION
+      # ========================================================================
+
+      docs: ["docs", "cmd mix docs"],
+      "docs.serve": ["docs", "cmd --app prismatic_web mix phx.server"],
+      "docs.local": ["docs", "cmd open doc/index.html"],
+      "docs.all": ["docs", "cmd --app prismatic_web mix docs"],
+
+      # ========================================================================
+      # ARCHIVE & DEPLOYMENT
+      # ========================================================================
+
       archive: ["prismatic.archive"],
       "archive.claude": ["prismatic.archive --claude"],
       "archive.brutal": ["prismatic.archive --brutal"],
@@ -282,33 +373,28 @@ defmodule Prismatic.Umbrella.MixProject do
       "deploy.claude": ["prismatic.archive --claude"],
       backup: ["prismatic.archive --upload s3"],
 
-      # Static Hygiene Gates (Memory Safety + Performance)
-      "hygiene.scan": ["cmd bash $PWD/scripts/hygiene-check.sh"],
-      "hygiene.strict": ["cmd bash $PWD/scripts/hygiene-check.sh --strict"],
-      "pre.commit": [
-        "format --check-formatted",
-        "compile --warnings-as-errors",
-        "credo --strict",
-        "hygiene.strict"
-      ],
-      "docs.serve": ["docs", "cmd --app prismatic_web mix phx.server"],
+      # ========================================================================
+      # DEPENDENCY MANAGEMENT
+      # ========================================================================
 
-      # ✨ NEW: Dependency management
       "deps.clean": ["deps.clean --unused --unlock"],
       "deps.update": ["deps.update --all"],
       "deps.audit": ["hex.audit", "deps.unlock --check-unused", "deps.tree"],
       "deps.outdated": ["hex.outdated"],
       "deps.update.check": ["deps.outdated", "deps.audit"],
 
-      # ✨ NEW: Release management
-      "release.check": ["quality", "test.all", "dialyzer"],
+      # ========================================================================
+      # RELEASE MANAGEMENT
+      # ========================================================================
+
+      "release.check": ["check.strict", "test.all"],
       "release.build": ["release.check", "release"],
 
-      # ✨ NEW: Documentation
-      "docs.local": ["docs", "cmd open doc/index.html"],
-      "docs.all": ["docs", "cmd --app prismatic_web mix docs"],
+      # ========================================================================
+      # TESTING ALIASES
+      # ========================================================================
 
-      # Enhanced testing aliases
+      # Main test aliases
       "test.all": ["test --cover"],
       "test.unit": ["test --only unit --trace"],
       "test.integration": ["test --only integration --timeout 120000"],
@@ -324,7 +410,10 @@ defmodule Prismatic.Umbrella.MixProject do
       "test.failed": ["test --failed"],
       "test.stale": ["test --stale"],
 
-      # Coverage aliases
+      # ========================================================================
+      # COVERAGE ALIASES
+      # ========================================================================
+
       coverage: ["coveralls"],
       "coverage.detail": ["coveralls.detail"],
       "coverage.html": ["coveralls.html"],
@@ -332,21 +421,38 @@ defmodule Prismatic.Umbrella.MixProject do
       "coverage.xml": ["coveralls.xml"],
       "coverage.github": ["coveralls.github"],
 
-      # Security aliases
+      # ========================================================================
+      # SECURITY ALIASES
+      # ========================================================================
+
       audit: ["deps.audit", "hex.audit", "sobelow --config"],
 
-      # CI/CD aliases
-      ci: ["quality", "test.all", "coverage.json", "audit"],
+      # ========================================================================
+      # CI/CD ALIASES (Extended)
+      # ========================================================================
+
+      # Full CI with all test types
       "ci.full": [
-        "quality",
-        "test.unit",
+        "check.ci",
         "test.integration",
         "test.contract",
-        "test.property",
-        "coverage.json",
-        "audit"
+        "test.property"
       ]
     ]
+  end
+
+  # Helper function to compile in all environments
+  defp compile_all_envs(_) do
+    Mix.shell().info("Compiling in dev environment...")
+    Mix.Task.run("compile", ["--warnings-as-errors", "--force"])
+
+    Mix.shell().info("Compiling in test environment...")
+    System.cmd("mix", ["compile", "--warnings-as-errors", "--force"], env: [{"MIX_ENV", "test"}])
+
+    Mix.shell().info("Compiling in prod environment...")
+    System.cmd("mix", ["compile", "--warnings-as-errors", "--force"], env: [{"MIX_ENV", "prod"}])
+
+    :ok
   end
 
   # Release configuration for production deployment

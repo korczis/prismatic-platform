@@ -5,177 +5,144 @@
 
 ## Overview
 
-This directory contains git hooks that enforce code quality, security, and consistency standards. All hooks are part of the **ARCHER SUPREME** quality enforcement system.
+Git hooks enforce the **Unified Developer Workflow** by running the same canonical commands used throughout the toolchain.
+
+## Quick Start
+
+```bash
+# Install hooks (one-time, after cloning)
+just hooks-install
+
+# Verify installation
+just hooks-check
+```
 
 ## Available Hooks
 
-| Hook | Size | Purpose |
-|------|------|---------|
-| `pre-commit` | 17KB | **Primary** - Full ARCHER SUPREME quality enforcement |
-| `pre-commit-performance` | 7KB | Performance-specific checks |
-| `pre-commit-privacy` | 1KB | Privacy and security checks |
-| `pre-commit-todo-validation` | 4KB | TODO format validation |
-| `commit-msg` | 2KB | Commit message format validation |
-| `pre-push` | 1KB | Pre-push verification |
+| Hook | Command | What it runs | When |
+|------|---------|--------------|------|
+| `pre-commit` | `mix check.precommit` | format, compile, credo, test | Before each commit |
+| `pre-push` | `mix check.ci` | format, compile, credo, test, audit | Before each push |
+| `commit-msg` | (validation) | Commit message format check | On commit |
 
-## Installation
+## How It Works
+
+Hooks delegate to canonical mix aliases defined in `mix.exs`:
+
+```
+pre-commit  →  mix check.precommit
+                └─> format --check-formatted
+                └─> compile --warnings-as-errors --force
+                └─> credo --strict
+                └─> test
+
+pre-push    →  mix check.ci
+                └─> format --check-formatted
+                └─> compile --warnings-as-errors --force
+                └─> credo --strict
+                └─> test --cover
+                └─> audit
+```
+
+This ensures consistency across:
+- Local development (`just precommit`)
+- Git hooks (automatic)
+- CI pipeline (same commands)
+
+## Installation Methods
+
+### Recommended: core.hooksPath (automatic)
 
 ```bash
-# Via Justfile (recommended)
 just hooks-install
-
-# Manual installation
-mkdir -p .git/hooks
-for hook in .githooks/*; do
-    ln -sf "../../.githooks/$(basename $hook)" ".git/hooks/$(basename $hook)"
-done
+# Sets: git config core.hooksPath .githooks
 ```
 
-## Hook Details
+Benefits:
+- No symlinks needed
+- Hooks auto-update when you pull changes
+- Works for all developers automatically after setup
 
-### `pre-commit` (Primary)
+### Alternative: Manual verification
 
-The main quality gate that runs before every commit. Enforces:
-
-- **Zero Warnings**: Compilation must pass with `--warnings-as-errors`
-- **Code Formatting**: All code must be properly formatted
-- **Credo Strict**: Static analysis with strict mode
-- **Memory Safety**: No `String.to_atom` in web-facing code
-- **Timing Patterns**: No `Process.sleep` in production code
-- **Guard Functions**: No function calls in guards
-- **TODO Format**: All TODOs must have ticket references
-- **QDP Prevention**: No new Quality Debt Points
-- **Test Suite**: All tests must pass
-
-**Run manually**: `just hooks-run pre-commit` or `./.githooks/pre-commit`
-
-### `commit-msg`
-
-Validates commit message format:
-
-- Must start with capital letter
-- Title max 50 characters
-- No emojis or ASCII art
-- No period at end of title
-- Imperative mood (Add, Fix, Update)
-
-**Examples**:
+```bash
+git config core.hooksPath .githooks
+chmod +x .githooks/*
 ```
-✅ Add user authentication feature
-✅ Fix memory leak in data processor
-❌ add new feature (lowercase)
-❌ 🎉 Add feature (emoji)
-```
-
-### `pre-push`
-
-Lightweight verification before push:
-
-- Compilation check
-- Format check
-- Credo strict
-- Test suite
-
-### `pre-commit-performance`
-
-Performance-specific checks:
-
-- N+1 query detection
-- Memory allocation patterns
-- Process spawn patterns
-- Database connection management
-
-### `pre-commit-privacy`
-
-Privacy and security checks:
-
-- Sensitive data exposure
-- Credential detection
-- PII handling
-
-### `pre-commit-todo-validation`
-
-TODO format enforcement:
-
-- All TODOs must have ticket reference: `# TODO(PLAT-123): Description`
-- Priority tags required for critical items
-- Age tracking for stale TODOs
 
 ## Bypassing Hooks (Emergency Only)
 
 ```bash
-# Skip pre-commit (use sparingly!)
+# Skip pre-commit
 git commit --no-verify -m "Emergency fix"
 
 # Skip pre-push
 git push --no-verify
 ```
 
-**WARNING**: Bypassing hooks may result in CI failures. Use only in genuine emergencies.
+**WARNING**: Bypassing hooks may result in CI failures.
 
 ## Troubleshooting
 
-### Hook not running
+### Hooks not running
+
 ```bash
-# Check if hooks are installed
+# Check installation
 just hooks-check
 
-# Reinstall hooks
+# Reinstall
 just hooks-install
 ```
 
-### Hook failing
-```bash
-# Run hook manually for detailed output
-just hooks-run pre-commit
+### Permission denied
 
-# Or directly
-./.githooks/pre-commit
-```
-
-### Permission issues
 ```bash
 chmod +x .githooks/*
 ```
 
-## Integration with Justfile
-
-The Justfile provides convenient commands:
+### Hook failing
 
 ```bash
-just hooks-install    # Install all hooks
-just hooks-check      # Check installation status
-just hooks-uninstall  # Remove hooks
-just hooks-run <name> # Run specific hook manually
-just archer           # Run full ARCHER SUPREME check
-just pre-commit       # Alias for archer
+# Run manually for details
+./.githooks/pre-commit
+
+# Or run the underlying command
+mix check.precommit
 ```
 
-## Mycelial Network
+## Extended Checks
 
-Git hooks are part of the mycelial toolchain:
+For additional static analysis beyond the basic checks, use:
 
-```
-┌─────────────┐
-│  Justfile   │  ← Orchestrates all tools
-└──────┬──────┘
-       │
-┌──────┴──────┐
-│  Git Hooks  │  ← Enforces quality gates
-│    (6)      │
-└──────┬──────┘
-       │
-┌──────┴──────┐
-│ Mix Tasks   │  ← Provides Elixir functionality
-└─────────────┘
+```bash
+# Static analysis (memory safety, timing patterns, etc.)
+mix hygiene.strict
+
+# Full ARCHER SUPREME check
+just archer
 ```
 
-## Related Documentation
+## Integration
 
-- [CLAUDE.md](/CLAUDE.md) - Platform documentation
-- [Quality Gates](/.claude/docs/QUALITY_GATES.md) - Quality gate details
-- [Justfile](/Justfile) - Task orchestration
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    UNIFIED WORKFLOW                         │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│   Developer        Git Hooks        CI Pipeline             │
+│   ─────────        ─────────        ───────────             │
+│   just precommit → pre-commit    → GitLab CI                │
+│   just ci        → pre-push      → GitHub Actions           │
+│                                                             │
+│   All use the same canonical commands:                      │
+│   • mix check.precommit                                     │
+│   • mix check.ci                                            │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
 
----
+## See Also
 
-**ARCHER SUPREME Edition** - Professional Quality Enforcement
+- [CLI Cheatsheet](../docs/guides/development/CLI-CHEATSHEET.md) - Quick command reference
+- [Justfile](../Justfile) - Task runner documentation
+- [CLAUDE.md](../CLAUDE.md) - Platform documentation

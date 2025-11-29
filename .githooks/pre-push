@@ -1,39 +1,62 @@
 #!/bin/bash
-
-# STEP 8 - Pre-push Git Hook
-# Ensures code quality before pushing to remote
+#
+# Pre-push hook - UNIFIED DEVELOPER WORKFLOW
+#
+# This hook runs CI-equivalent checks before pushing.
+# It uses the canonical check.ci command for consistency with CI pipeline.
+#
+# What it runs:
+#   mix check.ci  →  format --check, compile --wae, credo, test --cover, audit
+#
+# To bypass (emergency only):
+#   git push --no-verify
+#
 
 set -e
 
-echo "🔍 Running pre-push checks..."
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
 
-# Check 1: Compilation
-echo "  ✓ Compiling..."
-mix compile --warnings-as-errors || {
-  echo "❌ Compilation failed with warnings"
-  exit 1
-}
+echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "${BLUE}🚀 PRE-PUSH CHECKS${NC}"
+echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo ""
 
-# Check 2: Code formatting
-echo "  ✓ Checking format..."
-mix format --check-formatted || {
-  echo "❌ Code not formatted. Run: mix format"
-  exit 1
-}
+# Check if we're in a Mix project
+if [ ! -f "mix.exs" ]; then
+    echo -e "${RED}❌ Not in an Elixir Mix project directory${NC}"
+    exit 1
+fi
 
-# Check 3: Credo (code analysis)
-echo "  ✓ Running Credo..."
-mix credo --strict || {
-  echo "❌ Credo found issues"
-  exit 1
-}
+# Run the canonical CI check
+# This runs: format --check, compile --wae, credo --strict, test --cover, audit
+echo -e "${BLUE}Running CI checks (mix check.ci)...${NC}"
+echo ""
 
-# Check 4: Tests
-echo "  ✓ Running tests..."
-mix test || {
-  echo "❌ Tests failed"
-  exit 1
-}
+if ! mix check.ci; then
+    echo ""
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${RED}❌ PRE-PUSH CHECKS FAILED${NC}"
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+    echo -e "${YELLOW}To fix:${NC}"
+    echo -e "  ${YELLOW}•${NC} Run 'just ci' to see all issues"
+    echo -e "  ${YELLOW}•${NC} Fix issues and try pushing again"
+    echo ""
+    echo -e "${YELLOW}To bypass (emergency only):${NC}"
+    echo -e "  git push --no-verify"
+    echo ""
+    exit 1
+fi
 
-echo "✅ All pre-push checks passed!"
+echo ""
+echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "${GREEN}✅ PRE-PUSH CHECKS PASSED${NC}"
+echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo ""
+
 exit 0

@@ -1,0 +1,101 @@
+# =============================================================================
+# Test Stage - GitLab CI/CD
+# =============================================================================
+# Parallel test execution with smart partitioning
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Test Template
+# -----------------------------------------------------------------------------
+.test_base:
+  stage: test
+  extends:
+    - .elixir_base
+    - .cache_deps
+    - .services_database
+  before_script:
+    - apk add --no-cache git build-base postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+    - mix ecto.create
+    - mix ecto.migrate
+  artifacts:
+    reports:
+      junit: _build/test/lib/*/test-results.xml
+    paths:
+      - cover/
+    expire_in: 1 week
+    when: always
+
+# -----------------------------------------------------------------------------
+# Unit Tests (Parallel 4-way)
+# -----------------------------------------------------------------------------
+test:unit:1:
+  extends:
+    - .test_base
+    - .rules_mr_and_main
+  script:
+    - mix test --only unit --max-failures 10 --partitions 4 --partition 1
+
+test:unit:2:
+  extends:
+    - .test_base
+    - .rules_mr_and_main
+  script:
+    - mix test --only unit --max-failures 10 --partitions 4 --partition 2
+
+test:unit:3:
+  extends:
+    - .test_base
+    - .rules_mr_and_main
+  script:
+    - mix test --only unit --max-failures 10 --partitions 4 --partition 3
+
+test:unit:4:
+  extends:
+    - .test_base
+    - .rules_mr_and_main
+  script:
+    - mix test --only unit --max-failures 10 --partitions 4 --partition 4
+
+# -----------------------------------------------------------------------------
+# Integration Tests
+# -----------------------------------------------------------------------------
+test:integration:
+  extends:
+    - .test_base
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/prismatic*/lib/**/*.ex"
+        - "apps/prismatic*/test/**/*.exs"
+  script:
+    - mix test --only integration --trace
+
+# -----------------------------------------------------------------------------
+# Contract Tests
+# -----------------------------------------------------------------------------
+test:contract:
+  extends:
+    - .test_base
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - "apps/*/lib/**/behaviour*.ex"
+        - "apps/*/lib/**/schema*.ex"
+  script:
+    - mix test --only contract --trace
+
+# -----------------------------------------------------------------------------
+# Stale Tests (PR only - fast feedback)
+# -----------------------------------------------------------------------------
+test:stale:
+  extends:
+    - .test_base
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  script:
+    - mix test --stale --max-failures 5

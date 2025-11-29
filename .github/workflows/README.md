@@ -1,241 +1,164 @@
-# GitHub Actions Workflows
+# GitHub Actions - Prismatic Platform
 
 ## Overview
 
-This directory contains GitHub Actions workflows for the Prismatic Platform CI/CD pipeline.
+GitHub Actions provides supplementary CI/CD for the platform. The primary CI/CD is handled by GitLab CI (see `.gitlab-ci.yml`).
 
-## Workflows
+## Unified Developer Workflow
 
-### 1. **ci.yml** - Main CI/CD Pipeline ⭐
+All workflows use the same canonical commands as local development:
 
-**NEW**: Comprehensive CI/CD pipeline inspired by GitLab CI configuration.
+| Local Command | GitHub Workflow | Mix Alias |
+|---------------|-----------------|-----------|
+| `just precommit` | `ci.yml` quality job | `mix check.precommit` |
+| `just ci` | `ci.yml` ci-full job | `mix check.ci` |
 
-**Triggers**:
-- Push to `main`, `develop`, `claude/**` branches
-- Pull requests to `main`, `develop`
-- Manual dispatch
+## Active Workflows
 
-**Jobs**:
-- ✅ **Setup** - Dependency installation and caching
-- ✅ **Quality Gates** - Compilation (dev/test/prod), Credo, formatting, memory safety, timing patterns, TODO triage
-- ✅ **Documentation** - Automated knowledge index updates
-- ✅ **Tests** - Unit and integration tests with PostgreSQL and Meilisearch
-- ✅ **Build** - Production builds and Docker images
-- ✅ **Security** - Security audits and dependency checks
+| Workflow | Lines | Trigger | Purpose |
+|----------|-------|---------|---------|
+| `ci.yml` | 259 | Push, PR | Main CI pipeline (quality + tests) |
+| `deploy.yml` | 186 | Push to main | Deployment to Fly.io |
+| `security.yml` | 71 | Weekly, main | Security auditing |
+| `aiad.yml` | 69 | .aiad/.claude changes | AIAD ecosystem validation |
+| `mcp-testing.yml` | 740 | Push, PR | MCP infrastructure tests |
+| `pr-automation.yml` | 310 | PR events | PR automation (labels, etc.) |
+| `release-automation.yml` | 555 | Tags | Release process |
+| `rust.yml` | 61 | Rust changes | Rust component CI |
+| `scheduled.yml` | 138 | Cron | Scheduled maintenance |
+| `feature-day.yml` | 187 | Manual | Feature flag management |
 
-**Services Used**:
-- PostgreSQL (timescale/timescaledb:latest-pg17)
-- Meilisearch (getmeili/meilisearch:v1.5)
+**Total: 2,576 lines** (down from 5,795 - 55% reduction)
 
-### 2. **scheduled.yml** - Scheduled Maintenance ⭐
+## Workflow Comparison
 
-**NEW**: Weekly maintenance tasks.
+| Metric | Before | After | Improvement |
+|--------|--------|-------|-------------|
+| Total Files | 14 | 10 | 29% fewer |
+| Total Lines | 5,795 | 2,576 | 55% reduction |
+| Duplicated Logic | High | Low | Consolidated |
 
-**Schedule**: Every Sunday at midnight UTC
+## Archived Workflows
 
-**Jobs**:
-- 🔒 **Security Audit** - Weekly security audit
-- 📦 **Dependency Check** - Check for outdated dependencies
-- 📚 **Documentation Archive** - Archive old sessions and reports
+Old workflows are preserved in `archive/` for reference:
 
-### 3. **quality-gates.yml** - Zero Warning Enforcement
+| Old Workflow | Merged Into |
+|--------------|-------------|
+| `ci.yml` (old) | `ci.yml` (new) |
+| `main-ci.yml` | `ci.yml` |
+| `quality-gates.yml` | `ci.yml` |
+| `deploy-flyio.yml` | `deploy.yml` |
+| `deployment.yml` | `deploy.yml` |
+| `fly-deploy.yml` | `deploy.yml` |
+| `security-audit.yml` | `security.yml` |
+| `aiad-validation.yml` | `aiad.yml` |
 
-**Existing workflow** - Enhanced static analysis and quality gates.
+## Main Workflows
 
-**Features**:
-- Zero warning compilation (dev/test/prod)
-- Credo strict mode
-- Static analysis (memory safety, timing patterns, guard functions, TODO format)
-- Hygiene scanning
-- Phoenix server verification
+### ci.yml - Main CI Pipeline
 
-### 4. **deploy-flyio.yml** - Fly.io Deployment
+The primary CI workflow. Runs on all pushes and pull requests.
 
-**Existing workflow** - Deployment to Fly.io.
+**Jobs:**
+1. **setup** - Cache dependencies
+2. **quality** - Run `mix check.precommit` (format, compile, credo)
+3. **test** - Run test suite with PostgreSQL + Meilisearch
+4. **ci-full** - Run `mix check.ci` (main/develop only)
+5. **summary** - Report results
 
-### 5. **feature-day.yml** - Feature Day Automation
+**Usage:**
+```yaml
+# Quality job runs same as local
+mix check.precommit
+```
 
-**Existing workflow** - Automated feature day tasks.
+### deploy.yml - Deployment
 
-### 6. **fly-deploy.yml** - Fly Deployment
+Handles deployment to Fly.io with canary strategy.
 
-**Existing workflow** - Simplified Fly.io deployment.
+**Flow:**
+1. Build Docker image
+2. Deploy to staging
+3. Health check
+4. Deploy canary to production
+5. Monitor canary
+6. Promote or rollback
 
-### 7. **rust.yml** - Rust Components
+### security.yml - Security Audit
 
-**Existing workflow** - Rust component builds and tests.
+Weekly security scanning.
 
-## Workflow Comparison: GitHub Actions vs GitLab CI
+**Checks:**
+- `mix hex.audit`
+- `mix deps.audit`
+- `mix sobelow`
 
-| Feature | GitHub Actions | GitLab CI |
-|---------|----------------|-----------|
-| **Dependency Caching** | ✅ actions/cache@v4 | ✅ cache: paths |
-| **Quality Gates** | ✅ ci.yml + quality-gates.yml | ✅ quality: stage |
-| **Unit Tests** | ✅ ci.yml | ✅ test:unit |
-| **Integration Tests** | ✅ ci.yml | ✅ test:integration |
-| **Docker Build** | ✅ ci.yml | ✅ build:docker |
-| **Documentation** | ✅ ci.yml | ✅ documentation:* |
-| **Security Audit** | ✅ scheduled.yml | ✅ security:audit |
-| **Scheduled Jobs** | ✅ scheduled.yml | ✅ schedule trigger |
-| **Artifact Storage** | ✅ upload-artifact@v4 | ✅ artifacts: |
-| **Service Containers** | ✅ services: | ✅ services: |
+### aiad.yml - AIAD Validation
 
-## Usage
+Validates the AI-Assisted Development ecosystem when `.aiad/` or `.claude/` changes.
 
-### Running Workflows Locally
+**Checks:**
+- AIAD index generation
+- Schema validation
 
-While you can't run GitHub Actions locally, you can simulate the steps:
+## Development
+
+### Testing Workflows Locally
 
 ```bash
-# Quality gates
-mix compile --warnings-as-errors --force
-MIX_ENV=test mix compile --warnings-as-errors --force
-MIX_ENV=prod mix compile --warnings-as-errors --force
-mix credo --strict
-mix format --check-formatted
+# Install act (GitHub Actions local runner)
+brew install act
 
-# Tests (requires services)
-./scripts/start-services.sh
-mix ecto.create && mix ecto.migrate
-mix test
+# Run CI workflow
+act push -j quality
+
+# Run with secrets
+act push --secret-file .env.ci
 ```
 
-### Triggering Manual Workflows
-
-1. Go to **Actions** tab in GitHub
-2. Select workflow (e.g., "CI/CD Pipeline")
-3. Click **Run workflow**
-4. Select branch
-5. Click **Run workflow** button
-
-### Viewing Workflow Results
-
-- **Actions Tab**: See all workflow runs
-- **Checks**: See results on pull requests
-- **Artifacts**: Download build artifacts and reports
-
-## Quality Gates
-
-All workflows enforce strict quality gates:
-
-1. **Zero Warnings** - Compilation must pass with `--warnings-as-errors`
-2. **Credo Strict** - All Credo checks must pass
-3. **Code Formatting** - Code must be properly formatted
-4. **Memory Safety** - No `String.to_atom/1` in production code
-5. **Timing Patterns** - No `Process.sleep/1` in lib/
-6. **TODO Format** - All TODOs must have ticket references
-
-## Artifacts
-
-Workflows generate various artifacts:
-
-| Artifact | Workflow | Description |
-|----------|----------|-------------|
-| **build-artifacts** | ci.yml | Dependencies and build cache |
-| **test-results** | ci.yml | Test execution results |
-| **documentation** | ci.yml | Knowledge index updates |
-| **production-build** | ci.yml | Production build output |
-| **static-analysis-report** | quality-gates.yml | Static analysis results |
-| **documentation-archives** | scheduled.yml | Archived sessions/reports |
-
-## Badges
-
-Add these badges to your README.md:
-
-```markdown
-[![CI/CD Pipeline](https://github.com/korczis/prismatic-platform/workflows/CI%2FCD%20Pipeline/badge.svg)](https://github.com/korczis/prismatic-platform/actions)
-
-[![Quality Gates](https://github.com/korczis/prismatic-platform/workflows/Quality%20Gates%20-%20Zero%20Warning%20Enforcement/badge.svg)](https://github.com/korczis/prismatic-platform/actions)
-```
-
-## Configuration
-
-### Secrets
-
-Required secrets in repository settings:
-
-- `GITHUB_TOKEN` - Auto-provided by GitHub
-- (Optional) `FLY_API_TOKEN` - For Fly.io deployments
-
-### Environment Variables
-
-All workflows use consistent environment variables:
-
-```yaml
-env:
-  ELIXIR_VERSION: '1.17'
-  OTP_VERSION: '27'
-  MIX_ENV: test
-  DATABASE_URL: postgres://postgres:postgres@localhost:5432/prismatic_test
-  MEILISEARCH_HOST: http://localhost:7700
-```
-
-## Troubleshooting
-
-### Cache Issues
-
-Clear workflow caches:
-
-1. Go to **Actions** → **Caches**
-2. Delete problematic cache
-3. Re-run workflow
-
-### Service Connection Failures
-
-Check service health in workflow logs:
-
-```yaml
-- name: Wait for PostgreSQL
-  run: |
-    until pg_isready -h localhost -p 5432; do
-      sleep 1
-    done
-```
-
-### Quality Gate Failures
-
-Run locally first:
+### Running Quality Checks Locally
 
 ```bash
-# Check what will fail
-mix compile --warnings-as-errors
-mix credo --strict
+# Same as ci.yml quality job
+just precommit
 
-# Fix issues
-mix format
+# Same as ci.yml ci-full job
+just ci
 ```
 
-## Maintenance
+## Integration with GitLab CI
 
-### Updating Elixir/OTP Versions
+Both GitLab CI and GitHub Actions run the same commands:
 
-Update in all workflow files:
-
-```yaml
-env:
-  ELIXIR_VERSION: '1.17'  # Update this
-  OTP_VERSION: '27'        # Update this
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    UNIFIED CI/CD                            │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│   GitLab CI              GitHub Actions                     │
+│   ─────────              ──────────────                     │
+│   quality:check       →  ci.yml (quality job)               │
+│   test:*              →  ci.yml (test job)                  │
+│   deploy:*            →  deploy.yml                         │
+│                                                             │
+│   Both use:                                                 │
+│   • mix check.precommit                                     │
+│   • mix check.ci                                            │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-### Adding New Quality Gates
+## Secrets Required
 
-1. Add job to `ci.yml` under "Quality Gates" section
-2. Add job dependency to `quality-gates-summary`
-3. Update this README
-4. Test locally first
+| Secret | Required For |
+|--------|-------------|
+| `GITHUB_TOKEN` | Auto-provided |
+| `FLY_API_TOKEN` | deploy.yml |
+| `CODECOV_TOKEN` | Coverage upload (optional) |
 
-### Scheduled Job Frequency
+## See Also
 
-Modify cron schedule in `scheduled.yml`:
-
-```yaml
-schedule:
-  - cron: '0 0 * * 0'  # Weekly on Sunday
-```
-
-## References
-
-- [GitHub Actions Documentation](https://docs.github.com/en/actions)
-- [erlef/setup-beam](https://github.com/erlef/setup-beam)
-- [Platform Documentation](../README.md)
-- [Quality Gates](../.claude/docs/QUALITY_GATES.md)
+- [.gitlab-ci/README.md](../../.gitlab-ci/README.md) - GitLab CI documentation
+- [CLI Cheatsheet](../../docs/guides/development/CLI-CHEATSHEET.md) - Local commands
+- [.githooks/README.md](../../.githooks/README.md) - Git hooks
+- [Justfile](../../Justfile) - Task runner

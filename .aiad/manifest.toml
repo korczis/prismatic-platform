@@ -101,7 +101,94 @@ command_registry = ".claude/COMMAND_REGISTRY.md"
 mcp_servers = ".claude/mcp-servers.json"
 session_context = ".claude/session-context"
 gitlab_ci_config = ".gitlab-ci.yml"
-gitlab_templates = ".gitlab/"
+gitlab_templates = ".gitlab-ci/"
+github_workflows = ".github/workflows/"
+
+# Unified CI/CD Tooling Integration (NEW - 2025-11-29)
+[tools.cicd_unified]
+name = "Unified CI/CD Workflow"
+version = "1.0.0"
+description = "Canonical command delegation across local development, Git hooks, and CI pipelines"
+category = "devops"
+enabled = true
+
+# CI/CD Capabilities
+capabilities = [
+  "cicd.status",         # Show workflow status across all systems
+  "cicd.validate",       # Validate canonical command alignment
+  "cicd.repair",         # Repair misalignment between systems
+  "cicd.hooks_install",  # Install Git hooks using core.hooksPath
+  "cicd.precommit",      # Run canonical precommit checks
+  "cicd.ci",             # Run canonical CI checks
+  "cicd.sync",           # Sync workflow definitions across systems
+  "cicd.diagnose"        # Full diagnostic of CI/CD infrastructure
+]
+
+# Canonical Commands
+[tools.cicd_unified.canonical]
+precommit = "mix check.precommit"
+ci = "mix check.ci"
+fast = "mix check.fast"
+strict = "mix check.strict"
+
+# Canonical Command Definitions
+[tools.cicd_unified.canonical.definitions]
+precommit_steps = [
+  "format --check-formatted",
+  "compile --warnings-as-errors --force",
+  "credo --strict",
+  "test"
+]
+ci_steps = [
+  "format --check-formatted",
+  "compile --warnings-as-errors --force",
+  "credo --strict",
+  "test --cover",
+  "audit"
+]
+
+# Integration Points
+[tools.cicd_unified.integration]
+mix_aliases = "mix.exs"
+justfile = "Justfile"
+git_hooks = ".githooks/"
+gitlab_ci = ".gitlab-ci.yml"
+gitlab_templates = ".gitlab-ci/"
+github_actions = ".github/workflows/"
+cli_reference = "docs/guides/development/CLI-CHEATSHEET.md"
+
+# Quality Gates
+[tools.cicd_unified.quality]
+enabled = true
+zero_warnings = true
+credo_strict = true
+format_check = true
+test_coverage = 95
+audit_required = true
+
+# Agents
+[tools.cicd_unified.agents]
+primary = "cicd-tooling-specialist.agent.md"
+support = [
+  "gitlab-ci-specialist.agent.md",
+  "deployment-commander.agent.md",
+  "qa-testing-specialist.agent.md"
+]
+
+# Commands
+[tools.cicd_unified.commands]
+enabled = true
+command_file = ".aiad/commands/cicd-unified.cmd.md"
+integration = "unified-orchestrator"
+
+# Metrics (from unification session)
+[tools.cicd_unified.metrics]
+gitlab_ci_reduction = "77%"
+github_actions_reduction = "55%"
+git_hooks_reduction = "84%"
+total_loc_before = 8228
+total_loc_after = 3164
+consistency_improvement = "100%"
 
 # ADR (Architecture Decision Records) Integration
 [tools.adr]

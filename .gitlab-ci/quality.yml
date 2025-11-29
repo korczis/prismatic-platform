@@ -1,0 +1,59 @@
+# =============================================================================
+# Quality Stage - GitLab CI/CD
+# =============================================================================
+# Uses canonical mix commands to match local developer workflow
+# Local: just precommit → mix check.precommit
+# CI:    This stage runs the same commands
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Unified Quality Check (matches local workflow)
+# -----------------------------------------------------------------------------
+# This is the primary quality gate - runs the same as `just precommit`
+quality:check:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps
+    - .rules_mr_and_main
+  script:
+    - echo "🔍 Running quality checks (same as 'just precommit')..."
+    - mix check.precommit
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# Extended Quality Check (matches `just ci`)
+# -----------------------------------------------------------------------------
+quality:ci:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps
+    - .services_database
+    - .rules_main_only
+  before_script:
+    - apk add --no-cache git build-base postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+    - mix ecto.create
+    - mix ecto.migrate
+  script:
+    - echo "🏗️ Running full CI checks (same as 'just ci')..."
+    - mix check.ci
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# Dialyzer (optional, non-blocking)
+# -----------------------------------------------------------------------------
+quality:dialyzer:
+  stage: quality
+  extends:
+    - .elixir_base
+    - .cache_deps
+    - .cache_plt
+    - .rules_mr_and_main
+  script:
+    - mkdir -p priv/plts
+    - mix dialyzer --format dialyxir
+  allow_failure: true  # Don't block merge on Dialyzer warnings

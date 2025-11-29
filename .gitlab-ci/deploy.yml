@@ -1,0 +1,141 @@
+# =============================================================================
+# Deploy Stage - GitLab CI/CD
+# =============================================================================
+# Canary deployment with health gates and auto-rollback
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Build Docker Image
+# -----------------------------------------------------------------------------
+build:docker:
+  stage: build
+  image: docker:24-dind
+  services:
+    - docker:24-dind
+  variables:
+    DOCKER_BUILDKIT: "1"
+  before_script:
+    - docker info
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+  script:
+    - |
+      docker buildx create --use
+      docker buildx build \
+        --cache-from type=registry,ref=${CI_REGISTRY_IMAGE}:latest \
+        --cache-to type=registry,ref=${CI_REGISTRY_IMAGE}:cache,mode=max \
+        --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA \
+        --tag $CI_REGISTRY_IMAGE:latest \
+        --push \
+        .
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: manual
+
+# -----------------------------------------------------------------------------
+# Canary Deployment
+# -----------------------------------------------------------------------------
+deploy:canary:
+  stage: deploy
+  image: flyio/flyctl:latest
+  variables:
+    CANARY_PERCENTAGE: "10"
+    HEALTH_CHECK_TIMEOUT: "300"
+  before_script:
+    - flyctl version
+    - apk add --no-cache curl jq
+  script:
+    - echo "🐦 Deploying canary..."
+    - |
+      flyctl deploy \
+        --remote-only \
+        --ha=false \
+        --strategy immediate \
+        --wait-timeout 300s
+
+      # Health check
+      echo "Waiting for canary health..."
+      for i in $(seq 1 30); do
+        if curl -f --max-time 10 https://prismatic.fly.dev/health; then
+          echo "✅ Canary healthy after ${i}0 seconds"
+          break
+        fi
+        echo "⏳ Health check ${i}/30..."
+        sleep 10
+      done
+  environment:
+    name: canary
+    url: https://prismatic.fly.dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+
+# -----------------------------------------------------------------------------
+# Promote to Production
+# -----------------------------------------------------------------------------
+deploy:production:
+  stage: deploy
+  image: flyio/flyctl:latest
+  before_script:
+    - flyctl version
+    - apk add --no-cache curl jq
+  script:
+    - echo "📊 Monitoring canary for promotion..."
+    - |
+      # Monitor for 5 minutes
+      for i in $(seq 1 30); do
+        if ! curl -f --max-time 10 https://prismatic.fly.dev/health; then
+          echo "❌ Health check failed - aborting promotion"
+          exit 1
+        fi
+        echo "✅ Health check $i/30 passed"
+        sleep 10
+      done
+
+      echo "🚀 Promoting to full production..."
+      flyctl scale count 2 --region fra
+  environment:
+    name: production
+    url: https://prismatic.fly.dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+  needs: ["deploy:canary"]
+
+# -----------------------------------------------------------------------------
+# Auto-Rollback
+# -----------------------------------------------------------------------------
+deploy:rollback:
+  stage: deploy
+  image: flyio/flyctl:latest
+  before_script:
+    - flyctl version
+    - apk add --no-cache curl jq
+  script:
+    - echo "🚨 Auto-rollback triggered"
+    - |
+      PREVIOUS_VERSION=$(flyctl releases list --json | jq -r '.[1].version // "unknown"')
+      echo "Rolling back to: $PREVIOUS_VERSION"
+
+      flyctl releases rollback $PREVIOUS_VERSION --yes
+      sleep 60
+
+      # Verify rollback
+      for i in $(seq 1 30); do
+        if curl -f --max-time 30 https://prismatic.fly.dev/health; then
+          echo "✅ Rollback successful"
+          exit 0
+        fi
+        sleep 10
+      done
+
+      echo "❌ Rollback verification failed"
+      exit 1
+  environment:
+    name: production
+    action: rollback
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_failure
+  needs: ["deploy:canary", "deploy:production"]
+  allow_failure: false

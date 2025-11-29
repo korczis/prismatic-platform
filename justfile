@@ -1,17 +1,24 @@
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# PRISMATIC PLATFORM - MYCELIAL TOOLCHAIN
+# PRISMATIC PLATFORM - UNIFIED DEVELOPER WORKFLOW
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #
-# ARCHER SUPREME Edition - Comprehensive Task Orchestration with Mycelial Network
+# QUICK START (Canonical Commands):
+#   just setup      - Run after cloning the repo
+#   just check      - Quick feedback while coding (~30s)
+#   just precommit  - Run before committing (~2-3min)
+#   just ci         - Run before opening a merge request (~5-10min)
 #
-# Philosophy: All tools know about each other and coordinate seamlessly.
-# The mycelial network connects Mix tasks, Git hooks, Scripts, and AIAD.
+# These canonical commands wrap mix aliases (check.fast, check.precommit, etc.)
+# and are designed to match what CI runs, ensuring local/CI consistency.
+#
+# MYCELIAL NETWORK: All tools coordinate seamlessly.
+#   Justfile ←→ Mix Tasks ←→ Git Hooks ←→ Scripts ←→ AIAD
 #
 # Usage: just <recipe>
 # Discovery: just discover | just status | just --list
 #
-# Version: 2.0.0
-# Last Updated: 2025-11-26
+# Version: 2.1.0 (Phase A - Unified Tooling)
+# Last Updated: 2025-11-28
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 set shell := ["bash", "-ceu"]
@@ -137,23 +144,31 @@ network:
 # 🎣 GIT HOOKS - Installation & Management
 # ============================================================================
 
-# Install git hooks (symlink from .githooks/)
+# Install git hooks using core.hooksPath (recommended)
+# This approach doesn't require symlinks and automatically picks up hook updates
 [group('hooks')]
 hooks-install:
     #!/usr/bin/env bash
     set -euo pipefail
     echo -e "{{CYAN}}🎣 Installing git hooks...{{NC}}"
-    mkdir -p .git/hooks
-    for hook in .githooks/*; do
-        name=$(basename "$hook")
-        # Skip non-hook files (README, etc.)
-        if [ -f "$hook" ] && [[ ! "$name" =~ \.(md|txt)$ ]]; then
-            ln -sf "../../.githooks/$name" ".git/hooks/$name"
-            chmod +x ".git/hooks/$name"
-            echo "  ✅ Installed: $name"
-        fi
-    done
+
+    # Use git config to point to .githooks directory
+    # This is cleaner than symlinks and auto-updates
+    git config core.hooksPath .githooks
+
+    # Ensure hooks are executable
+    chmod +x .githooks/*
+
+    echo ""
     echo -e "{{GREEN}}✅ Git hooks installed!{{NC}}"
+    echo ""
+    echo -e "{{CYAN}}Hooks now active:{{NC}}"
+    echo "  • pre-commit  →  mix check.precommit"
+    echo "  • pre-push    →  mix check.ci"
+    echo ""
+    echo -e "{{CYAN}}To verify:{{NC}}"
+    echo "  git config core.hooksPath"
+    echo ""
 
 # Check git hooks status
 [group('hooks')]
@@ -162,16 +177,29 @@ hooks-check:
     set -euo pipefail
     echo -e "{{CYAN}}🔍 Git Hooks Status{{NC}}"
     echo "━━━━━━━━━━━━━━━━━━━━"
-    for hook in .githooks/*; do
-        name=$(basename "$hook")
-        # Skip non-hook files (README, etc.)
-        [[ "$name" =~ \.(md|txt)$ ]] && continue
-        if [ -L ".git/hooks/$name" ]; then
-            echo "  ✅ $name (installed)"
-        else
-            echo "  ❌ $name (not installed)"
-        fi
-    done
+    echo ""
+
+    HOOKS_PATH=$(git config core.hooksPath 2>/dev/null || echo "")
+
+    if [ "$HOOKS_PATH" = ".githooks" ]; then
+        echo -e "{{GREEN}}✅ Hooks installed via core.hooksPath{{NC}}"
+        echo ""
+        echo "Active hooks:"
+        for hook in .githooks/*; do
+            name=$(basename "$hook")
+            [[ "$name" =~ \.(md|txt)$ ]] && continue
+            if [ -x "$hook" ]; then
+                echo "  ✅ $name"
+            else
+                echo "  ⚠️  $name (not executable)"
+            fi
+        done
+    else
+        echo -e "{{RED}}❌ Hooks NOT installed{{NC}}"
+        echo ""
+        echo "Run 'just hooks-install' to install hooks"
+    fi
+    echo ""
 
 # Uninstall git hooks
 [group('hooks')]
@@ -179,14 +207,14 @@ hooks-uninstall:
     #!/usr/bin/env bash
     set -euo pipefail
     echo -e "{{YELLOW}}🗑️ Removing git hooks...{{NC}}"
-    for hook in .githooks/*; do
-        name=$(basename "$hook")
-        # Skip non-hook files (README, etc.)
-        [[ "$name" =~ \.(md|txt)$ ]] && continue
-        rm -f ".git/hooks/$name"
-        echo "  ✅ Removed: $name"
-    done
+
+    # Remove the core.hooksPath config
+    git config --unset core.hooksPath 2>/dev/null || true
+
     echo -e "{{GREEN}}✅ Git hooks uninstalled!{{NC}}"
+    echo ""
+    echo "Hooks are now disabled. Git will use default .git/hooks/ (empty)."
+    echo ""
 
 # Run pre-commit hook manually
 [group('hooks')]
@@ -407,12 +435,55 @@ scripts-list:
 default: status
 
 # ============================================================================
-# ⚡ QUICK COMMANDS - Most Common Operations
+# ⚡ CANONICAL COMMANDS - Primary Entry Points (Phase A Unified Tooling)
+# ============================================================================
+#
+# These are THE canonical commands for the developer workflow.
+# All other commands are implementation details.
+#
+# QUICK START:
+#   just setup      - Run after cloning the repo
+#   just check      - Quick feedback while coding (~30s)
+#   just precommit  - Run before committing (~2-3min)
+#   just ci         - Run before opening a merge request (~5-10min)
+#
 # ============================================================================
 
-# Quick quality check (alias for quick workflow)
-[group('quick')]
-check: quality
+# Quick check while coding - compile + format check (~30s)
+[group('canonical')]
+check:
+    @echo -e "{{CYAN}}⚡ Quick check (compile + format)...{{NC}}"
+    mix check.fast
+
+# Alias for check
+[group('canonical')]
+fast: check
+
+# Pre-commit checks - format, compile, credo, tests (~2-3min)
+# This is THE pre-commit command. Git hooks should call this.
+[group('canonical')]
+precommit:
+    @echo -e "{{BLUE}}🔍 Pre-commit checks...{{NC}}"
+    mix check.precommit
+    @echo -e "{{GREEN}}✅ All pre-commit checks passed!{{NC}}"
+
+# Full CI-equivalent local check (~5-10min)
+# Run this before opening a merge request
+[group('canonical')]
+ci:
+    @echo -e "{{PURPLE}}🏗️ Full CI checks locally...{{NC}}"
+    mix check.ci
+    @echo -e "{{GREEN}}✅ CI checks passed! Ready for merge request.{{NC}}"
+
+# Strict check including all environments + dialyzer (~10-15min)
+[group('canonical')]
+strict:
+    @echo -e "{{RED}}🔒 Strict checks (all environments + dialyzer)...{{NC}}"
+    mix check.strict
+
+# ============================================================================
+# ⚡ QUICK COMMANDS - Convenience Aliases
+# ============================================================================
 
 # Start development server (alias)
 [group('quick')]
@@ -428,46 +499,47 @@ fix-quick:
     just format
     just lint credo
 
-# Full pre-commit check
+# Legacy alias - kept for backwards compatibility, wraps precommit
 [group('quick')]
-pre-commit: archer
+pre-commit: precommit
 
 # ============================================================================
 # 🏠 Core Development Lifecycle
 # ============================================================================
 
-# 🚀 Complete development environment setup
+# 🚀 Complete development environment setup (canonical entry point)
+# Usage: just setup
+[group('canonical')]
 setup:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    echo -e "{{CYAN}}🚀 ARCHER SUPREME Setup - Prismatic Platform{{NC}}"
+    echo -e "{{CYAN}}🚀 Prismatic Platform Setup{{NC}}"
     echo ""
 
-    # Runtime environment
+    # Use canonical mix alias for base setup
+    echo -e "{{CYAN}}  → Running mix dev.setup...{{NC}}"
+    mix dev.setup
+
+    # Additional environment setup
     just _setup_runtime
-
-    # Dependencies
-    just _setup_deps
-
-    # Services
     just _setup_services
-
-    # Database
     just _setup_database
-
-    # MCP Infrastructure
     just _setup_mcp
-
-    # Verification
     just _verify_setup
+
+    # Install git hooks
+    echo -e "{{CYAN}}  → Installing git hooks...{{NC}}"
+    just hooks-install
 
     echo ""
     echo -e "{{GREEN}}✅ Setup complete! Ready for development.{{NC}}"
-    echo -e "{{CYAN}}Next steps:{{NC}}"
-    echo -e "  • Run {{YELLOW}}'just serve'{{NC}} to start development server"
-    echo -e "  • Run {{YELLOW}}'just test'{{NC}} to run test suite"
-    echo -e "  • Run {{YELLOW}}'just quality'{{NC}} to check code quality"
+    echo ""
+    echo -e "{{CYAN}}Canonical Commands:{{NC}}"
+    echo -e "  just check      Quick compile + format check (~30s)"
+    echo -e "  just precommit  Pre-commit checks (~2-3min)"
+    echo -e "  just ci         Full CI-equivalent check (~5-10min)"
+    echo -e "  just dev        Start development server"
 
 # 🧹 Deep cleanup of build artifacts and dependencies
 clean:
@@ -1226,11 +1298,11 @@ services-status service:
 # ============================================================================
 
 # Legacy commands preserved for backwards compatibility
+# Note: `ci` is now a canonical command, not legacy
 lock: _legacy_lock
 smoke: _legacy_smoke
 demo-seed: _legacy_demo_seed
 screenshots: _legacy_screenshots
-ci: _legacy_ci
 package-demo: _legacy_package_demo
 
 _legacy_lock:

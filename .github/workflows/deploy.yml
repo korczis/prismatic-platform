@@ -1,0 +1,186 @@
+# =============================================================================
+# Deployment Pipeline - Prismatic Platform
+# =============================================================================
+#
+# Handles deployment to Fly.io with:
+# - Docker image build
+# - Canary deployment
+# - Health-gated promotion
+# - Auto-rollback on failure
+#
+# =============================================================================
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  # ===========================================================================
+  # Build Docker Image
+  # ===========================================================================
+  build:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha
+            type=ref,event=branch
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ===========================================================================
+  # Deploy to Staging
+  # ===========================================================================
+  staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: staging
+      url: https://prismatic-staging.fly.dev
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to staging
+        run: |
+          flyctl deploy \
+            --config fly.staging.toml \
+            --remote-only \
+            --wait-timeout 300s
+
+      - name: Health check
+        run: |
+          for i in $(seq 1 30); do
+            if curl -f --max-time 10 https://prismatic-staging.fly.dev/health; then
+              echo "✅ Staging healthy"
+              exit 0
+            fi
+            echo "⏳ Health check $i/30..."
+            sleep 10
+          done
+          echo "❌ Staging health check failed"
+          exit 1
+
+  # ===========================================================================
+  # Deploy to Production
+  # ===========================================================================
+  production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: staging
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://prismatic.fly.dev
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy canary
+        run: |
+          echo "🐦 Deploying canary..."
+          flyctl deploy \
+            --config fly.production.toml \
+            --remote-only \
+            --ha=false \
+            --wait-timeout 300s
+
+      - name: Monitor canary
+        run: |
+          echo "📊 Monitoring canary for 5 minutes..."
+          for i in $(seq 1 30); do
+            if ! curl -f --max-time 10 https://prismatic.fly.dev/health; then
+              echo "❌ Canary health check failed"
+              exit 1
+            fi
+            echo "✅ Health check $i/30 passed"
+            sleep 10
+          done
+
+      - name: Promote to full production
+        run: |
+          echo "🚀 Promoting to full production..."
+          flyctl scale count 2 --region fra
+          echo "✅ Production deployment complete"
+
+  # ===========================================================================
+  # Rollback (on failure)
+  # ===========================================================================
+  rollback:
+    name: Rollback
+    runs-on: ubuntu-latest
+    needs: production
+    if: failure()
+
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Rollback to previous version
+        run: |
+          echo "🚨 Rolling back..."
+          PREV=$(flyctl releases list --json | jq -r '.[1].version')
+          flyctl releases rollback $PREV --yes
+          sleep 60
+
+          for i in $(seq 1 30); do
+            if curl -f --max-time 30 https://prismatic.fly.dev/health; then
+              echo "✅ Rollback successful"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "❌ Rollback verification failed"
+          exit 1

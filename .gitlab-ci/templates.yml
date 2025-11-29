@@ -1,0 +1,83 @@
+# =============================================================================
+# GitLab CI/CD Templates - Prismatic Platform
+# =============================================================================
+# Reusable templates for consistent job configuration
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Base Templates
+# -----------------------------------------------------------------------------
+
+.elixir_base:
+  image: elixir:1.17-otp-27
+  variables:
+    MIX_ENV: "test"
+    ELIXIR_VERSION: "1.17"
+    OTP_VERSION: "27"
+  before_script:
+    - apk add --no-cache git build-base postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+
+# -----------------------------------------------------------------------------
+# Cache Templates
+# -----------------------------------------------------------------------------
+
+.cache_deps:
+  cache:
+    key:
+      files:
+        - mix.lock
+        - "apps/*/mix.exs"
+      prefix: "v4-deps-elixir-1.17-${MIX_ENV}"
+    paths:
+      - deps/
+      - _build/
+    policy: pull-push
+
+.cache_plt:
+  cache:
+    key:
+      files:
+        - mix.lock
+      prefix: "v4-plt-elixir-1.17"
+    paths:
+      - priv/plts/
+    policy: pull-push
+
+# -----------------------------------------------------------------------------
+# Database Service Templates
+# -----------------------------------------------------------------------------
+
+.services_database:
+  services:
+    - name: timescale/timescaledb:latest-pg17
+      alias: postgres
+    - name: getmeili/meilisearch:v1.5
+      alias: meilisearch
+      command: ["meilisearch", "--master-key=test-master-key", "--no-analytics"]
+  variables:
+    POSTGRES_DB: "prismatic_test"
+    POSTGRES_USER: "postgres"
+    POSTGRES_PASSWORD: "postgres"
+    DATABASE_URL: "ecto://postgres:postgres@postgres/prismatic_test"
+    MEILISEARCH_HOST: "http://meilisearch:7700"
+    MEILISEARCH_API_KEY: "test-master-key"
+
+# -----------------------------------------------------------------------------
+# Rule Templates
+# -----------------------------------------------------------------------------
+
+.rules_mr_and_main:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+.rules_main_only:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+.rules_schedule:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'

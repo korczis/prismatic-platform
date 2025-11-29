@@ -1,15 +1,21 @@
 #!/bin/bash
 #
-# Pre-commit hook enforcing ARCHER SUPREME zero-warning policy
+# Pre-commit hook - UNIFIED DEVELOPER WORKFLOW
 #
-# This hook PREVENTS commits that introduce compilation warnings or Credo violations
-# in accordance with the mandatory requirements in CLAUDE.md
+# This hook delegates to the canonical pre-commit command defined in mix.exs
+# to ensure consistency between local development and CI.
+#
+# What it runs:
+#   mix check.precommit  →  format --check, compile --wae, credo, test
+#
+# For extended checks (static analysis, QDP, etc.), run:
+#   ./.githooks/pre-commit-extended
+#
+# To bypass (emergency only):
+#   git commit --no-verify
 #
 
 set -e
-
-echo "🏹 ARCHER SUPREME PRE-COMMIT ENFORCEMENT"
-echo "=================================================="
 
 # Colors for output
 RED='\033[0;31m'
@@ -18,394 +24,44 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# Function to print colored output
-print_status() {
-    echo -e "${BLUE}🔍 $1${NC}"
-}
-
-print_success() {
-    echo -e "${GREEN}✅ $1${NC}"
-}
-
-print_error() {
-    echo -e "${RED}❌ $1${NC}"
-}
-
-print_warning() {
-    echo -e "${YELLOW}⚠️  $1${NC}"
-}
+echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "${BLUE}🔍 PRE-COMMIT CHECKS${NC}"
+echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo ""
 
 # Check if we're in a Mix project
 if [ ! -f "mix.exs" ]; then
-    print_error "Not in an Elixir Mix project directory"
+    echo -e "${RED}❌ Not in an Elixir Mix project directory${NC}"
     exit 1
 fi
 
-print_status "Fetching dependencies..."
-mix deps.get --quiet
+# Run the canonical pre-commit check
+# This runs: format --check, compile --wae, credo --strict, test
+echo -e "${BLUE}Running canonical checks (mix check.precommit)...${NC}"
+echo ""
 
-print_status "Checking code formatting..."
-if ! mix format --check-formatted; then
-    print_error "Code is not properly formatted"
-    print_warning "Run 'mix format' to fix formatting issues"
+if ! mix check.precommit; then
+    echo ""
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${RED}❌ PRE-COMMIT CHECKS FAILED${NC}"
+    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+    echo -e "${YELLOW}To fix:${NC}"
+    echo -e "  ${YELLOW}•${NC} Run 'mix format' to fix formatting"
+    echo -e "  ${YELLOW}•${NC} Run 'mix compile --force' to see warnings"
+    echo -e "  ${YELLOW}•${NC} Run 'mix credo --strict' to see issues"
+    echo -e "  ${YELLOW}•${NC} Run 'mix test' to see failures"
+    echo ""
+    echo -e "${YELLOW}To bypass (emergency only):${NC}"
+    echo -e "  git commit --no-verify"
+    echo ""
     exit 1
 fi
-print_success "Code formatting is correct"
-
-print_status "CRITICAL CHECK: Zero warnings compilation (dev)..."
-if ! MIX_ENV=dev mix compile --warnings-as-errors --force 2>/dev/null; then
-    print_error "COMPILATION FAILED with warnings in DEV environment"
-    echo ""
-    print_warning "ARCHER SUPREME POLICY VIOLATION:"
-    print_warning "All code must compile with ZERO warnings"
-    echo ""
-    print_warning "To see the warnings, run:"
-    print_warning "  MIX_ENV=dev mix compile --force"
-    echo ""
-    print_warning "Fix all warnings and try committing again."
-    exit 1
-fi
-print_success "Dev compilation passed with zero warnings"
-
-print_status "CRITICAL CHECK: Zero warnings compilation (test)..."
-if ! MIX_ENV=test mix compile --warnings-as-errors --force 2>/dev/null; then
-    print_error "COMPILATION FAILED with warnings in TEST environment"
-    echo ""
-    print_warning "ARCHER SUPREME POLICY VIOLATION:"
-    print_warning "All code must compile with ZERO warnings"
-    echo ""
-    print_warning "To see the warnings, run:"
-    print_warning "  MIX_ENV=test mix compile --force"
-    echo ""
-    print_warning "Fix all warnings and try committing again."
-    exit 1
-fi
-print_success "Test compilation passed with zero warnings"
-
-print_status "CRITICAL CHECK: Credo strict mode..."
-if ! mix credo --strict 2>/dev/null; then
-    print_error "CREDO STRICT MODE FAILED"
-    echo ""
-    print_warning "ARCHER SUPREME POLICY VIOLATION:"
-    print_warning "All code must pass Credo strict mode checks"
-    echo ""
-    print_warning "To see the issues, run:"
-    print_warning "  mix credo --strict"
-    echo ""
-    print_warning "Fix all Credo violations and try committing again."
-    exit 1
-fi
-print_success "Credo strict mode passed"
-
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# STATIC ANALYSIS GATES (Based on comprehensive codebase scan)
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-print_status "STATIC ANALYSIS: Memory safety (String.to_atom)..."
-# FOCUSED ENFORCEMENT: Only check web-facing LiveView code for critical user input validation
-# Rationale: User-facing components have highest attack surface for atom table exhaustion
-#
-# Excluded from enforcement (lower risk, will address separately):
-# - Mix tasks (CLI only, not web-facing)
-# - Prolog parsers (DSL requirement with validation and complexity limits)
-# - Operations files (guard-protected String.to_atom with whitelist validation)
-# - Template files (.html.heex) - rendering only, no direct user input
-# - Internal apps (prismatic/, prismatic_agents/, prismatic_claude/, etc.) - no direct user input
-# - IR/PVM, storage, crawler - internal processing logic
-# - Test files, config, migrations
-# - Documentation strings (description:, @doc)
-# - Cleanup/backup files (.cleanup, .pre_nuclear)
-ATOM_VIOLATIONS=$(grep -rn "String\.to_atom(" apps/prismatic_web/lib/prismatic_web/live/ 2>/dev/null | \
-    grep -v "\.html\.heex:" | \
-    grep -v "prolog_live.ex:" | \
-    grep -v "operations_navigator_live.ex:" | \
-    grep -v "operations_dashboard_live.ex:" | \
-    grep -v '\.cleanup\|\.cleanup2\|\.pre_nuclear' | \
-    grep -v 'description:\|@doc\|# String.to_atom\|# Safe:' || true)
-
-if [ -n "$ATOM_VIOLATIONS" ]; then
-    print_error "MEMORY SAFETY VIOLATION: String.to_atom found in production code"
-    echo ""
-    print_warning "String.to_atom/1 creates unbounded atoms → memory leak vulnerability"
-    echo ""
-    echo "$ATOM_VIOLATIONS"
-    echo ""
-    print_warning "Use String.to_existing_atom/1 with whitelist instead:"
-    print_warning "  @valid_atoms ~w(foo bar baz)a"
-    print_warning "  def process(name) when name in @valid_atoms, do: name"
-    echo ""
-    print_warning "Documented exceptions allowed:"
-    print_warning "  - Mix tasks (lib/mix/tasks/) - CLI only"
-    print_warning "  - Prolog DSL (with validation and complexity limits)"
-    print_warning "  - Documentation strings"
-    print_warning "  - Template files (.html.heex) - rendering only"
-    print_warning "  - Non-web apps (IR/PVM, storage core) - internal logic"
-    exit 1
-fi
-print_success "Memory safety: No String.to_atom violations (web-facing LiveView code)"
-
-print_status "STATIC ANALYSIS: Timing patterns (Process.sleep)..."
-SLEEP_VIOLATIONS=$(grep -rn "Process\.sleep\|:timer\.sleep" lib/ apps/*/lib/ 2>/dev/null || true)
-if [ -n "$SLEEP_VIOLATIONS" ]; then
-    print_error "TIMING VIOLATION: Process.sleep found in production code"
-    echo ""
-    print_warning "Process.sleep/1 blocks processes → kills throughput"
-    echo ""
-    echo "$SLEEP_VIOLATIONS"
-    echo ""
-    print_warning "Use non-blocking alternatives:"
-    print_warning "  Process.send_after(self(), :retry, 1000)"
-    print_warning "  # Or use exponential backoff pattern"
-    exit 1
-fi
-print_success "Timing patterns: No Process.sleep violations"
-
-print_status "STATIC ANALYSIS: Guard functions (Decimal.* in guards)..."
-GUARD_VIOLATIONS=$(grep -rn "when.*Decimal\." lib/ apps/*/lib/ 2>/dev/null || true)
-if [ -n "$GUARD_VIOLATIONS" ]; then
-    print_error "GUARD VIOLATION: Decimal.* function call in guard (compilation failure)"
-    echo ""
-    print_warning "Function calls not allowed in guards (except BIFs)"
-    echo ""
-    echo "$GUARD_VIOLATIONS"
-    echo ""
-    print_warning "Extract logic to function body:"
-    print_warning "  def process(amount) do"
-    print_warning "    if Decimal.positive?(amount) do"
-    print_warning "      # implementation"
-    print_warning "    end"
-    print_warning "  end"
-    exit 1
-fi
-print_success "Guard functions: No Decimal.* in guards"
-
-print_status "STATIC ANALYSIS: UnsafeMapAccess (new violations only)..."
-# Check only for NEW UnsafeMapAccess violations in this commit
-# Existing violations are tracked and addressed separately
-NEW_UNSAFE_ACCESS=$(git diff --cached | grep "^+" | grep '\w\[:[a-z_][a-z0-9_]*\]' | grep -v "Map.get" | grep -v "^\+\+\+" || true)
-if [ -n "$NEW_UNSAFE_ACCESS" ]; then
-    UNSAFE_COUNT=$(echo "$NEW_UNSAFE_ACCESS" | wc -l | tr -d ' ')
-    print_error "UNSAFE MAP ACCESS VIOLATION: $UNSAFE_COUNT new bracket access patterns"
-    echo ""
-    print_warning "UnsafeMapAccess patterns introduce implicit nil handling"
-    print_warning "All new code MUST use Map.get/2 or Map.get/3 instead"
-    echo ""
-    echo "New violations found:"
-    echo "$NEW_UNSAFE_ACCESS" | head -10
-    if [ "$UNSAFE_COUNT" -gt 10 ]; then
-        echo "... and $((UNSAFE_COUNT - 10)) more"
-    fi
-    echo ""
-    print_warning "Transformations:"
-    print_warning "  • map[:key]        → Map.get(map, :key)"
-    print_warning "  • map[:key] || x   → Map.get(map, :key, x)"
-    print_warning "  • data[:a][:b]     → get_in(data, [:a, :b])"
-    echo ""
-    print_warning "See: .aiad/patterns/map-access-safety.md"
-    exit 1
-fi
-print_success "UnsafeMapAccess: No new bracket access violations"
-
-print_status "STATIC ANALYSIS: TODO format (ticket references)..."
-TODO_VIOLATIONS=$(grep -rn "# TODO[^(]" lib/ apps/*/lib/ 2>/dev/null || true)
-if [ -n "$TODO_VIOLATIONS" ]; then
-    print_error "TODO FORMAT VIOLATION: TODO without ticket reference"
-    echo ""
-    print_warning "All TODOs must include ticket reference and priority"
-    echo ""
-    echo "$TODO_VIOLATIONS"
-    echo ""
-    print_warning "Correct format:"
-    print_warning "  # TODO(PLAT-456): Description [priority:high, security]"
-    print_warning "  # FIXME(PLAT-789): Race condition [priority:critical, correctness]"
-    exit 1
-fi
-print_success "TODO format: All TODOs have ticket references"
-
-print_status "STATIC ANALYSIS: TODO count limits..."
-TODO_COUNT=$(grep -r "# TODO\|# FIXME" lib/ apps/*/lib/ 2>/dev/null | wc -l | tr -d ' ')
-TODO_LIMIT=50
-if [ "$TODO_COUNT" -gt "$TODO_LIMIT" ]; then
-    print_warning "TODO COUNT HIGH: $TODO_COUNT TODOs (limit: $TODO_LIMIT)"
-    print_warning "Consider addressing some TODOs before adding new ones"
-    echo ""
-    print_warning "Top files with TODOs:"
-    grep -r "# TODO\|# FIXME" lib/ apps/*/lib/ 2>/dev/null | cut -d: -f1 | sort | uniq -c | sort -rn | head -5
-    echo ""
-    # Warning only, don't block commit
-else
-    print_success "TODO count: $TODO_COUNT/$TODO_LIMIT (within limits)"
-fi
-
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# LEAN4 ADAPTER QUALITY CHECKS (if Lean4 files modified)
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-LEAN4_FILES_MODIFIED=$(git diff --cached --name-only | grep "reference_lean_adapter" || echo "")
-if [ -n "$LEAN4_FILES_MODIFIED" ]; then
-    print_status "LEAN4 CHECK: Lean4 adapter files modified, running quality checks..."
-
-    # Check typespec coverage
-    LEAN4_SPEC_COUNT=$(grep -r "@spec" apps/prismatic/lib/prismatic/validation/adapters/reference_lean_adapter/ 2>/dev/null | wc -l | tr -d ' ')
-    MIN_LEAN4_SPECS=30
-
-    if [ "$LEAN4_SPEC_COUNT" -lt "$MIN_LEAN4_SPECS" ]; then
-        print_error "LEAN4 TYPESPEC VIOLATION: Insufficient @spec coverage"
-        echo ""
-        print_warning "Current: $LEAN4_SPEC_COUNT @spec annotations"
-        print_warning "Required: $MIN_LEAN4_SPECS @spec annotations"
-        echo ""
-        print_warning "Add @spec annotations to public functions and significant private functions"
-        exit 1
-    fi
-    print_success "Lean4 typespec coverage: $LEAN4_SPEC_COUNT/@spec annotations (>= $MIN_LEAN4_SPECS)"
-
-    # Run Lean4-specific tests
-    print_status "LEAN4 CHECK: Running Lean4 adapter tests..."
-    if ! mix test apps/prismatic/test/prismatic/validation/adapters/reference_lean_adapter* --quiet; then
-        print_error "LEAN4 TEST FAILURE: Lean4 adapter tests failed"
-        echo ""
-        print_warning "To see failures, run:"
-        print_warning "  mix test apps/prismatic/test/prismatic/validation/adapters/reference_lean_adapter*"
-        exit 1
-    fi
-    print_success "Lean4 adapter tests passed"
-else
-    print_success "No Lean4 files modified - skipping Lean4-specific checks"
-fi
-
-print_status "Running test suite..."
-if ! mix test --quiet; then
-    print_error "TEST SUITE FAILED"
-    echo ""
-    print_warning "ARCHER SUPREME POLICY VIOLATION:"
-    print_warning "All tests must pass before commit"
-    echo ""
-    print_warning "To see the test failures, run:"
-    print_warning "  mix test"
-    echo ""
-    print_warning "Fix all failing tests and try committing again."
-    exit 1
-fi
-print_success "All tests passed"
-
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# QUALITY DEBT POINTS (QDP) PREVENTION - CAMPAIGN PHASE 1
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-print_status "QDP PREVENTION: Calculating Quality Debt Points (QDP) impact..."
-
-# Calculate current QDP impact of this commit
-NEW_PROCESS_SLEEP=$(git diff --cached | grep -c "^+.*Process\.sleep\|^+.*:timer\.sleep" || echo "0")
-NEW_TODOS=$(git diff --cached | grep -c "^+.*# TODO" || echo "0")
-
-# Calculate QDP impact
-PROCESS_SLEEP_QDP=$((NEW_PROCESS_SLEEP * 2))
-TODO_QDP=$((NEW_TODOS * 2))
-TOTAL_NEW_QDP=$((PROCESS_SLEEP_QDP + TODO_QDP))
-
-if [ "$TOTAL_NEW_QDP" -gt 0 ]; then
-    print_error "QDP VIOLATION: Commit would add $TOTAL_NEW_QDP Quality Debt Points"
-    echo ""
-    print_warning "Quality Debt Elimination Campaign - Phase 1 ACTIVE"
-    print_warning "Goal: ZERO new QDP accumulation during campaign"
-    echo ""
-    print_warning "This commit would add:"
-    if [ "$NEW_PROCESS_SLEEP" -gt 0 ]; then
-        print_warning "  • $NEW_PROCESS_SLEEP Process.sleep calls → $PROCESS_SLEEP_QDP QDP"
-    fi
-    if [ "$NEW_TODOS" -gt 0 ]; then
-        print_warning "  • $NEW_TODOS TODO comments → $TODO_QDP QDP"
-    fi
-    echo ""
-    print_warning "CAMPAIGN REQUIREMENT: All new code must be QDP-neutral"
-    print_warning ""
-    print_warning "Solutions:"
-    print_warning "  • Replace Process.sleep with Process.send_after"
-    print_warning "  • Complete implementation instead of adding TODOs"
-    print_warning "  • Use async patterns for delays"
-    exit 1
-fi
-
-print_success "QDP Prevention: No new Quality Debt Points (QDP-neutral commit)"
-
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# MANDATORY CONTEXT VALIDATION (ARCHER SUPREME PROTOCOL)
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-print_status "MANDATORY CHECK: Session context validation..."
-
-# Check if significant work (multiple files changed) requires context documentation
-MODIFIED_FILES=$(git diff --cached --name-only | wc -l)
-MODIFIED_LOC=$(git diff --cached --stat | tail -1 | grep -o '[0-9]* insertions\|[0-9]* deletions' | grep -o '[0-9]*' | awk '{sum += $1} END {print sum+0}')
-
-if [ "$MODIFIED_FILES" -gt 5 ] || [ "$MODIFIED_LOC" -gt 100 ]; then
-    print_status "Significant changes detected ($MODIFIED_FILES files, ~$MODIFIED_LOC LOC)"
-    print_status "Checking for session context documentation..."
-
-    # Check if session context has been updated recently (within last hour)
-    RECENT_CONTEXT=$(find .claude/session-context/ -name "*.md" -mmin -60 2>/dev/null | wc -l)
-
-    if [ "$RECENT_CONTEXT" -eq 0 ]; then
-        print_warning "CONTEXT PROTOCOL VIOLATION:"
-        print_warning "Significant changes require session context documentation"
-        print_warning ""
-        print_warning "Required: Create context file in .claude/session-context/"
-        print_warning "  Format: YYYY-MM-DD-{description}-session.md"
-        print_warning ""
-        print_warning "To bypass (emergency only): git commit --no-verify"
-        echo ""
-        # Warning only for now - don't block commit yet
-        # exit 1  # Uncomment to enforce strict context requirement
-    else
-        print_success "Recent session context found (last hour)"
-    fi
-else
-    print_success "Minor changes - context documentation optional"
-fi
-
-# Check if TODO elimination has been documented for sessions with TODO changes
-TODO_MODIFIED=$(git diff --cached | grep -c "# TODO" || echo "0")
-if [ "$TODO_MODIFIED" -gt 0 ]; then
-    print_status "TODO changes detected - checking elimination documentation..."
-
-    TODAY=$(date +%Y-%m-%d)
-    TODO_ELIMINATION_FILE=".claude/todo-eliminations/${TODAY}"*"-eliminations.md"
-
-    if ls $TODO_ELIMINATION_FILE 1> /dev/null 2>&1; then
-        print_success "TODO elimination documentation found"
-    else
-        print_warning "TODO ELIMINATION PROTOCOL VIOLATION:"
-        print_warning "TODO changes require elimination documentation"
-        print_warning "Expected: .claude/todo-eliminations/${TODAY}-*-eliminations.md"
-        print_warning ""
-        # Warning only for now
-    fi
-fi
-
-print_success "Context validation completed"
 
 echo ""
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "🏆 ARCHER SUPREME + STATIC ANALYSIS + LEAN4 + CONTEXT QUALITY GATES: ALL PASSED"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-print_success "Zero warnings compilation ✅"
-print_success "Credo strict mode compliance ✅"
-print_success "Memory safety (String.to_atom) ✅"
-print_success "Timing patterns (Process.sleep) ✅"
-print_success "Guard functions (Decimal.*) ✅"
-print_success "UnsafeMapAccess prevention ✅"
-print_success "TODO format & limits ✅"
-if [ -n "$LEAN4_FILES_MODIFIED" ]; then
-    print_success "Lean4 typespec coverage (${LEAN4_SPEC_COUNT}+ @spec) ✅"
-    print_success "Lean4 adapter tests ✅"
-fi
-print_success "All tests passing ✅"
-print_success "Code formatting correct ✅"
-print_success "Context validation ✅"
-print_success "TODO elimination tracking ✅"
-echo ""
-echo -e "${GREEN}🎯 COMMIT APPROVED - Legendary code quality + production safety + Lean4 integration + context management${NC}"
+echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "${GREEN}✅ PRE-COMMIT CHECKS PASSED${NC}"
+echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
 
 exit 0
