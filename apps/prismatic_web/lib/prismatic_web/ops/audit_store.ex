@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
       id: event_id,
       timestamp: timestamp,
       event: event,
-      severity: Map.get(event, :severity) || "info"
+      severity: Map.get(event, :severity, "info")
     }
 
     try do
@@ -127,7 +127,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
       event = Map.get(record, :event, %{})
       Map.get(event, :command_id) == command_id
     end)
-    |> Enum.sort_by(& &1[:timestamp], {:desc, DateTime})
+    |> Enum.sort_by(&Map.get(&1, :timestamp), {:desc, DateTime})
   rescue
     ArgumentError ->
       init()
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
       summary: %{
         first_event: List.first(events),
         last_event: List.last(events),
-        event_types: events |> Enum.map(& &1[:event][:event_type]) |> Enum.uniq()
+        event_types: events |> Enum.map(&get_in(&1, [:event, :event_type])) |> Enum.uniq()
       },
       created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
         |> :ets.tab2list()
         |> Enum.map(fn {_id, record} -> record end)
         |> apply_filters(filters)
-        |> Enum.sort_by(& &1[:timestamp], {:desc, DateTime})
+        |> Enum.sort_by(&Map.get(&1, :timestamp), {:desc, DateTime})
       rescue
         ArgumentError ->
           init()
@@ -252,8 +252,8 @@ defmodule PrismaticWeb.Ops.AuditStore do
         serializable_events =
           Enum.map(events, fn record ->
             %{
-              id: elem(Map.get(record, :id), 1),
-              timestamp: DateTime.to_iso8601(Map.get(record, :timestamp)),
+              id: record |> Map.get(:id) |> elem(1),
+              timestamp: record |> Map.get(:timestamp) |> DateTime.to_iso8601(),
               event: Map.get(record, :event),
               severity: Map.get(record, :severity)
             }
@@ -304,16 +304,16 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
   defp aggregate_by_severity(events) do
     Enum.reduce(events, %{}, fn record, acc ->
-      severity = Map.get(record, :severity) || "info"
+      severity = Map.get(record, :severity, "info")
       Map.update(acc, severity, 1, &(&1 + 1))
     end)
   end
 
   defp apply_filters(events, filters) do
     events
-    |> maybe_filter_by_time(Map.get(filters, :from), Map.get(filters, :to))
-    |> maybe_filter_by_event_type(Map.get(filters, :event_type))
-    |> maybe_filter_by_severity(Map.get(filters, :severity))
+    |> maybe_filter_by_time(filters[:from], filters[:to])
+    |> maybe_filter_by_event_type(filters[:event_type])
+    |> maybe_filter_by_severity(filters[:severity])
   end
 
   defp maybe_filter_by_time(events, nil, nil), do: events
@@ -354,10 +354,10 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
         Enum.join(
           [
-            elem(Map.get(record, :id), 1),
-            DateTime.to_iso8601(Map.get(record, :timestamp)),
-            Map.get(event, :event_type) || "",
-            Map.get(record, :severity) || "",
+            record |> Map.get(:id) |> elem(1),
+            record |> Map.get(:timestamp) |> DateTime.to_iso8601(),
+            Map.get(event, :event_type, ""),
+            Map.get(record, :severity, ""),
             event |> Jason.encode!() |> String.replace("\"", "\"\"")
           ],
           ","
@@ -374,10 +374,10 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
         """
           <event>
-            <id>#{elem(record[:id], 1)}</id>
-            <timestamp>#{DateTime.to_iso8601(record[:timestamp])}</timestamp>
-            <event_type>#{event[:event_type] || ""}</event_type>
-            <severity>#{record[:severity] || ""}</severity>
+            <id>#{record |> Map.get(:id) |> elem(1)}</id>
+            <timestamp>#{record |> Map.get(:timestamp) |> DateTime.to_iso8601()}</timestamp>
+            <event_type>#{Map.get(event, :event_type, "")}</event_type>
+            <severity>#{Map.get(record, :severity, "")}</severity>
             <data>#{Jason.encode!(event)}</data>
           </event>
         """
