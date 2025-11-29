@@ -504,7 +504,7 @@ defmodule Prismatic.Mycelium.Propagator do
 
   @spec calculate_compatibility(pattern(), atom()) :: float()
   defp calculate_compatibility(pattern, target_domain) do
-    source_domain = pattern[:domain] || pattern.context[:original_domain]
+    source_domain = Map.get(pattern, :domain) || get_in(pattern, [:context, :original_domain])
 
     base_compatibility =
       case {source_domain, target_domain} do

@@ -189,7 +189,7 @@ defmodule Prismatic.Traits do
         name: Map.get(attrs, :name) || attrs["name"],
         category: Map.get(attrs, :category) || attrs["category"],
         description: Map.get(attrs, :description) || attrs["description"],
-        metadata: attrs[:metadata] || attrs["metadata"] || %{},
+        metadata: Map.get(attrs, :metadata) || attrs["metadata"] || %{},
         version: Map.get(attrs, :version) || attrs["version"] || "1.0",
         active: Map.get(attrs, :active, Map.get(attrs, "active", true)),
         inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
@@ -262,7 +262,7 @@ defmodule Prismatic.Traits do
       trait
       | name: Map.get(attrs, :name) || trait.name,
         description: Map.get(attrs, :description) || trait.description,
-        metadata: Map.merge(trait.metadata, attrs[:metadata] || %{}),
+        metadata: Map.merge(trait.metadata, Map.get(attrs, :metadata) || %{}),
         updated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 

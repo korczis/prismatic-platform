@@ -307,8 +307,9 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
     # Use the agent's LLM to generate summary
     try do
       # Get LLM configuration from agent state
-      provider = agent_state[:config][:provider] || :openai
-      model = agent_state[:config][:model] || "gpt-4"
+      config = Map.get(agent_state, :config) || %{}
+      provider = Map.get(config, :provider) || :openai
+      model = Map.get(config, :model) || "gpt-4"
       session_id = "memory_summary_#{System.unique_integer([:positive])}"
 
       # Call LLM for summarization using RuntimeAdapter for proper logging and circuit breaker

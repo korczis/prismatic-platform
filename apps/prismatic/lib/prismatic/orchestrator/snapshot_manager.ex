@@ -379,9 +379,9 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
 
     snapshot_data = %{
       session: Map.get(orchestrator_state, :session),
-      jobs: orchestrator_state[:jobs] || %{},
-      artifacts: orchestrator_state[:artifacts] || %{},
-      metadata: orchestrator_state[:metadata] || %{}
+      jobs: Map.get(orchestrator_state, :jobs) || %{},
+      artifacts: Map.get(orchestrator_state, :artifacts) || %{},
+      metadata: Map.get(orchestrator_state, :metadata) || %{}
     }
 
     # Create checksum for integrity verification

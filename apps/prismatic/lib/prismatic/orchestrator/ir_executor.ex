@@ -317,7 +317,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
         execution_mode: "stub",
         session_id: extract_session_id(context),
         target: Map.get(ir_payload, :target),
-        sources_requested: ir_payload[:sources] || [:default],
+        sources_requested: Map.get(ir_payload, :sources) || [:default],
         analysis_depth: Map.get(ir_payload, :analysis_depth, :standard)
       },
       confidence_score: 0.85,
