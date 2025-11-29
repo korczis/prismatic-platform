@@ -143,7 +143,7 @@ defmodule LLM.LMStudioClient do
       ]
       |> Keyword.merge(opts)
 
-    Logger.info("LM Studio request: model=#{lm_studio_opts[:model]}")
+    Logger.info("LM Studio request: model=#{Keyword.get(lm_studio_opts, :model)}")
 
     LocalClient.generate(prompt, lm_studio_opts)
   end
@@ -164,7 +164,7 @@ defmodule LLM.LMStudioClient do
       ]
       |> Keyword.merge(opts)
 
-    Logger.info("Testing LM Studio connection: #{lm_studio_opts[:endpoint]}")
+    Logger.info("Testing LM Studio connection: #{Keyword.get(lm_studio_opts, :endpoint)}")
 
     case LocalClient.test_connection(lm_studio_opts) do
       :ok ->
@@ -183,7 +183,7 @@ defmodule LLM.LMStudioClient do
          2. Is LM Studio running?
          3. Is the local server started? (Click "Local Server" tab in LM Studio)
          4. Is a model loaded? (Load a model in the "Local Server" tab)
-         5. Is the endpoint correct? Currently: #{lm_studio_opts[:endpoint]}
+         5. Is the endpoint correct? Currently: #{Keyword.get(lm_studio_opts, :endpoint)}
          6. Check the port (default 1234) - may be different in your setup
          """}
     end
@@ -276,20 +276,26 @@ defmodule LLM.LMStudioClient do
   # Private functions
 
   defp get_endpoint(opts) do
+    llm_config = Application.get_env(:prismatic_ir_pvm, :llm, [])
+
     Keyword.get(opts, :endpoint) ||
-      Application.get_env(:prismatic_ir_pvm, :llm, [])[:lm_studio_endpoint] ||
+      Keyword.get(llm_config, :lm_studio_endpoint) ||
       @default_endpoint
   end
 
   defp get_model(opts) do
+    llm_config = Application.get_env(:prismatic_ir_pvm, :llm, [])
+
     Keyword.get(opts, :model) ||
-      Application.get_env(:prismatic_ir_pvm, :llm, [])[:lm_studio_model] ||
+      Keyword.get(llm_config, :lm_studio_model) ||
       @default_model
   end
 
   defp get_timeout(opts) do
+    llm_config = Application.get_env(:prismatic_ir_pvm, :llm, [])
+
     Keyword.get(opts, :timeout) ||
-      Application.get_env(:prismatic_ir_pvm, :llm, [])[:lm_studio_timeout] ||
+      Keyword.get(llm_config, :lm_studio_timeout) ||
       @default_timeout
   end
 

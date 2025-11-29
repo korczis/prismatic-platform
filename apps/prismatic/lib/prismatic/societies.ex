@@ -318,20 +318,24 @@ defmodule Prismatic.Societies do
               result
 
             {:error, %Ecto.Changeset{} = changeset} ->
+              errors = changeset.errors
+              role_error = Keyword.get(errors, :role)
+              agent_id_error = Keyword.get(errors, :agent_id)
+              society_id_error = Keyword.get(errors, :society_id)
+
               cond do
-                changeset.errors[:role] ->
+                role_error ->
                   {:error,
                    "Invalid role: #{inspect(role)}. Allowed roles: #{Enum.map_join(allowed_roles, ", ", &inspect/1)}"}
 
-                changeset.errors[:agent_id] && changeset.errors[:society_id] ->
+                agent_id_error && society_id_error ->
                   {:error, "Agent #{agent_id} is already a member of society #{society.id}"}
 
-                changeset.errors[:agent_id] ->
-                  {:error,
-                   "Invalid agent_id: #{inspect(agent_id)}. #{elem(changeset.errors[:agent_id], 0)}"}
+                agent_id_error ->
+                  {:error, "Invalid agent_id: #{inspect(agent_id)}. #{elem(agent_id_error, 0)}"}
 
                 true ->
-                  {:error, "Failed to add member: #{inspect(changeset.errors)}"}
+                  {:error, "Failed to add member: #{inspect(errors)}"}
               end
 
             error ->

@@ -865,7 +865,8 @@ defmodule PrismaticWeb.McpController do
     with {:ok, topic} <- validate_topic(params["topic"]),
          {:ok, event} <- build_pubsub_event(params) do
       # Broadcast to PubSub
-      Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {:pubsub_event, event[:event_type], event})
+      event_type = Map.get(event, :event_type)
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {:pubsub_event, event_type, event})
 
       duration = System.monotonic_time() - start_time
       emit_telemetry(:pub, :stop, %{duration: duration, topic: topic}, %{})
@@ -1046,7 +1047,10 @@ defmodule PrismaticWeb.McpController do
 
   @spec ensure_mcp_enabled(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp ensure_mcp_enabled(conn, _opts) do
-    if Application.get_env(:prismatic, :mcp)[:enabled] do
+    mcp_config = Application.get_env(:prismatic, :mcp) || %{}
+    mcp_enabled = if is_map(mcp_config), do: Map.get(mcp_config, :enabled), else: Keyword.get(mcp_config, :enabled)
+
+    if mcp_enabled do
       conn
     else
       conn
@@ -1060,22 +1064,30 @@ defmodule PrismaticWeb.McpController do
   defp rate_limit_mcp(conn, _opts) do
     # Bypass rate limiting in test environment when configured
     env = System.get_env("MIX_ENV") || "dev"
+    mcp_config = Application.get_env(:prismatic, :mcp) || %{}
 
-    if env == "test" and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
+    require_auth =
+      if is_map(mcp_config), do: Map.get(mcp_config, :require_auth), else: Keyword.get(mcp_config, :require_auth)
+
+    if env == "test" and require_auth == false do
       conn
     else
-      apply_mcp_rate_limiting(conn)
+      apply_mcp_rate_limiting(conn, mcp_config)
     end
   end
 
-  defp apply_mcp_rate_limiting(conn) do
+  defp apply_mcp_rate_limiting(conn, mcp_config) do
     # Use multi-strategy rate limiting (user + IP)
     # - If authenticated: primary limit by user, secondary by IP (30% of user limit)
     # - If not authenticated: limit by IP only
-    strategies = if conn.assigns[:mcp_user], do: [:user, :ip], else: [:ip]
+    mcp_user = Map.get(conn.assigns, :mcp_user)
+    strategies = if mcp_user, do: [:user, :ip], else: [:ip]
 
     # MCP endpoints get 120 requests per minute (configurable)
-    max_requests = Application.get_env(:prismatic, :mcp)[:rate_limit_max_requests] || 120
+    max_requests =
+      if is_map(mcp_config),
+        do: Map.get(mcp_config, :rate_limit_max_requests, 120),
+        else: Keyword.get(mcp_config, :rate_limit_max_requests, 120)
 
     case RateLimiterHelpers.rate_limit_request(conn, "mcp:api",
            strategies: strategies,
@@ -1090,7 +1102,7 @@ defmodule PrismaticWeb.McpController do
       {:error, :rate_limited, retry_after_ms} ->
         # Log rate limit event
         Audit.log_rate_limit(%{
-          user: conn.assigns[:mcp_user],
+          user: mcp_user,
           endpoint: conn.request_path,
           limit_hit: true,
           retry_after_ms: retry_after_ms
@@ -1118,7 +1130,10 @@ defmodule PrismaticWeb.McpController do
 
   @spec authenticate_mcp(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp authenticate_mcp(conn, _opts) do
-    require_auth = Application.get_env(:prismatic, :mcp)[:require_auth]
+    mcp_config = Application.get_env(:prismatic, :mcp) || %{}
+
+    require_auth =
+      if is_map(mcp_config), do: Map.get(mcp_config, :require_auth), else: Keyword.get(mcp_config, :require_auth)
 
     if require_auth do
       case Auth.authenticate(conn) do
@@ -1138,10 +1153,15 @@ defmodule PrismaticWeb.McpController do
 
   @spec authorize_mcp_exec(Plug.Conn.t(), map()) :: Plug.Conn.t()
   defp authorize_mcp_exec(conn, _opts) do
-    require_auth = Application.get_env(:prismatic, :mcp)[:require_auth]
+    mcp_config = Application.get_env(:prismatic, :mcp) || %{}
+
+    require_auth =
+      if is_map(mcp_config), do: Map.get(mcp_config, :require_auth), else: Keyword.get(mcp_config, :require_auth)
 
     if require_auth do
-      case Auth.authorize_exec(conn.assigns[:mcp_user]) do
+      mcp_user = Map.get(conn.assigns, :mcp_user)
+
+      case Auth.authorize_exec(mcp_user) do
         :ok ->
           conn
 
@@ -1184,7 +1204,7 @@ defmodule PrismaticWeb.McpController do
     %{
       ip: conn.remote_ip |> :inet.ntoa() |> to_string(),
       user_agent: conn |> get_req_header("user-agent") |> List.first(),
-      user: conn.assigns[:mcp_user]
+      user: Map.get(conn.assigns, :mcp_user)
     }
   end
 

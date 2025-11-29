@@ -111,7 +111,7 @@ defmodule LLM.OllamaClient do
       ]
       |> Keyword.merge(opts)
 
-    Logger.info("Ollama request: model=#{ollama_opts[:model]}")
+    Logger.info("Ollama request: model=#{Keyword.get(ollama_opts, :model)}")
 
     LocalClient.generate(prompt, ollama_opts)
   end
@@ -132,7 +132,7 @@ defmodule LLM.OllamaClient do
       ]
       |> Keyword.merge(opts)
 
-    Logger.info("Testing Ollama connection: #{ollama_opts[:endpoint]}")
+    Logger.info("Testing Ollama connection: #{Keyword.get(ollama_opts, :endpoint)}")
 
     case LocalClient.test_connection(ollama_opts) do
       :ok ->
@@ -149,8 +149,8 @@ defmodule LLM.OllamaClient do
          Troubleshooting:
          1. Is Ollama installed? Download from https://ollama.ai
          2. Is Ollama running? Check with: ollama list
-         3. Is the model pulled? Run: ollama pull #{ollama_opts[:model]}
-         4. Is the endpoint correct? Currently: #{ollama_opts[:endpoint]}
+         3. Is the model pulled? Run: ollama pull #{Keyword.get(ollama_opts, :model)}
+         4. Is the endpoint correct? Currently: #{Keyword.get(ollama_opts, :endpoint)}
          """}
     end
   end
@@ -168,7 +168,8 @@ defmodule LLM.OllamaClient do
     case Req.get(models_endpoint) do
       {:ok, %{status: 200, body: %{"models" => models}}} when is_list(models) ->
         Enum.any?(models, fn model ->
-          model["name"] == model_name or String.starts_with?(model["name"], model_name <> ":")
+          model_name_val = Map.get(model, "name")
+          model_name_val == model_name or String.starts_with?(model_name_val || "", model_name <> ":")
         end)
 
       _ ->
@@ -191,9 +192,9 @@ defmodule LLM.OllamaClient do
         model_info =
           Enum.map(models, fn model ->
             %{
-              name: model["name"],
-              size: format_size(model["size"]),
-              modified: model["modified_at"]
+              name: Map.get(model, "name"),
+              size: format_size(Map.get(model, "size")),
+              modified: Map.get(model, "modified_at")
             }
           end)
 
@@ -241,20 +242,26 @@ defmodule LLM.OllamaClient do
   # Private functions
 
   defp get_endpoint(opts) do
+    llm_config = Application.get_env(:prismatic_ir_pvm, :llm, [])
+
     Keyword.get(opts, :endpoint) ||
-      Application.get_env(:prismatic_ir_pvm, :llm, [])[:ollama_endpoint] ||
+      Keyword.get(llm_config, :ollama_endpoint) ||
       @default_endpoint
   end
 
   defp get_model(opts) do
+    llm_config = Application.get_env(:prismatic_ir_pvm, :llm, [])
+
     Keyword.get(opts, :model) ||
-      Application.get_env(:prismatic_ir_pvm, :llm, [])[:ollama_model] ||
+      Keyword.get(llm_config, :ollama_model) ||
       @default_model
   end
 
   defp get_timeout(opts) do
+    llm_config = Application.get_env(:prismatic_ir_pvm, :llm, [])
+
     Keyword.get(opts, :timeout) ||
-      Application.get_env(:prismatic_ir_pvm, :llm, [])[:ollama_timeout] ||
+      Keyword.get(llm_config, :ollama_timeout) ||
       @default_timeout
   end
 
