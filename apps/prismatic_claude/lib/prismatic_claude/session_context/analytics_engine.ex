@@ -126,9 +126,9 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   use GenServer
   require Logger
 
-  # TODO(CLAUDE-12000): Implement error handling for analytics computation failure paths [priority:low]
-  # TODO(CLAUDE-12001): Implement real analytics (health, debt, sessions, agents, reports, broadcasting) [priority:low]
-  # TODO(CLAUDE-12002): Implement ML/AI features (forecasting, anomaly detection, insights, recommendations) [priority:low]
+  # TODO(PLAT-12076): Implement error handling for analytics computation failure paths [priority:low]
+  # TODO(PLAT-12077): Implement real analytics (health, debt, sessions, agents, reports, broadcasting) [priority:low]
+  # TODO(PLAT-12078): Implement ML/AI features (forecasting, anomaly detection, insights, recommendations) [priority:low]
 
   @type health_score :: 0..100
   @type time_range :: :last_1h | :last_24h | :last_7d | :last_30d | :last_90d

@@ -121,8 +121,8 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
 
   require Logger
 
-  # TODO(CLAUDE-13000): Implement comprehensive health checks (profiling, resources, dependencies) [priority:low]
-  # TODO(CLAUDE-13001): Implement health checks for system components (disk, network, ETS, GenServers, supervision) [priority:low]
+  # TODO(PLAT-12081): Implement comprehensive health checks (profiling, resources, dependencies) [priority:low]
+  # TODO(PLAT-12082): Implement health checks for system components (disk, network, ETS, GenServers, supervision) [priority:low]
 
   @type check_category ::
           :database
@@ -236,7 +236,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   def profile_performance(opts \\ []) do
     duration_seconds = Keyword.get(opts, :duration_seconds, 30)
 
-    # See module-level TODO(CLAUDE-13000) for implementation
+    # See module-level TODO(PLAT-12081) for implementation
 
     profile = %{
       duration_seconds: duration_seconds,
@@ -263,7 +263,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   """
   @spec analyze_resources() :: {:ok, resource_analysis()} | {:error, term()}
   def analyze_resources do
-    # See module-level TODO(CLAUDE-13000) for implementation
+    # See module-level TODO(PLAT-12081) for implementation
 
     analysis = %{
       memory: %{
@@ -314,7 +314,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   """
   @spec check_dependencies() :: {:ok, map()} | {:error, term()}
   def check_dependencies do
-    # See module-level TODO(CLAUDE-13000) for implementation
+    # See module-level TODO(PLAT-12081) for implementation
 
     dependencies = %{
       database: %{status: :healthy, latency_ms: 5.2},
@@ -1123,7 +1123,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_disk_checks do
-    # See module-level TODO(CLAUDE-13001) for implementation
+    # See module-level TODO(PLAT-12082) for implementation
 
     [
       %{
@@ -1140,7 +1140,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_network_checks do
-    # See module-level TODO(CLAUDE-13001) for implementation
+    # See module-level TODO(PLAT-12082) for implementation
 
     [
       %{
@@ -1515,7 +1515,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_ets_checks do
-    # See module-level TODO(CLAUDE-13001) for implementation
+    # See module-level TODO(PLAT-12082) for implementation
 
     tables = :ets.all()
     table_count = length(tables)
@@ -1535,7 +1535,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_genserver_checks do
-    # See module-level TODO(CLAUDE-13001) for implementation
+    # See module-level TODO(PLAT-12082) for implementation
 
     [
       %{
@@ -1552,7 +1552,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_supervision_checks do
-    # See module-level TODO(CLAUDE-13001) for implementation
+    # See module-level TODO(PLAT-12082) for implementation
 
     [
       %{
@@ -1569,7 +1569,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp run_dependency_checks do
-    # See module-level TODO(CLAUDE-13001) for implementation
+    # See module-level TODO(PLAT-12082) for implementation
 
     [
       %{
@@ -1636,7 +1636,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   end
 
   defp generate_recommendations(checks, overall_score) do
-    # See module-level TODO(CLAUDE-13000) for implementation
+    # See module-level TODO(PLAT-12081) for implementation
 
     recommendations = []
 

@@ -110,9 +110,9 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
   alias Prismatic.Repo
 
-  # TODO(CLAUDE-14000): Implement distributed write operations (quorum, primary, vector clock) [priority:low]
-  # TODO(CLAUDE-14001): Implement distributed read operations (quorum, any-replica, vector clock) [priority:low]
-  # TODO(CLAUDE-14002): Implement data management (deletion, replication, sync, conflict resolution) [priority:low]
+  # TODO(PLAT-12073): Implement distributed write operations (quorum, primary, vector clock) [priority:low]
+  # TODO(PLAT-12074): Implement distributed read operations (quorum, any-replica, vector clock) [priority:low]
+  # TODO(PLAT-12075): Implement data management (deletion, replication, sync, conflict resolution) [priority:low]
 
   # Types
 

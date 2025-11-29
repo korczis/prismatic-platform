@@ -99,9 +99,9 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   alias Prismatic.Repo
   alias PrismaticClaude.SessionContext.DistributedProcessor
 
-  # TODO(CLAUDE-15000): Implement metrics collection (latency, throughput, error rate) [priority:low]
-  # TODO(CLAUDE-15001): Implement auto-scaling operations (scale-out, scale-in, scale-up, scale-down) [priority:low]
-  # TODO(CLAUDE-15002): Implement ML-based recommendations, anomaly detection, cost analysis [priority:low]
+  # TODO(PLAT-12067): Implement metrics collection (latency, throughput, error rate) [priority:low]
+  # TODO(PLAT-12068): Implement auto-scaling operations (scale-out, scale-in, scale-up, scale-down) [priority:low]
+  # TODO(PLAT-12069): Implement ML-based recommendations, anomaly detection, cost analysis [priority:low]
 
   # Types
 

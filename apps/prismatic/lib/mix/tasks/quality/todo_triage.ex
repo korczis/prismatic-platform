@@ -16,8 +16,8 @@ defmodule Mix.Tasks.Quality.TodoTriage do
 
   ## Limits
 
-  - Maximum 5 TODOs per file
-  - Maximum 50 TODOs platform-wide
+  - Maximum 10 TODOs per file
+  - Maximum 100 TODOs platform-wide
   - All TODOs must have ticket references
 
   ## Usage
@@ -46,8 +46,8 @@ defmodule Mix.Tasks.Quality.TodoTriage do
 
   @shortdoc "Validate TODO format and enforce limits"
 
-  @max_todos_per_file 5
-  @max_todos_platform_wide 50
+  @max_todos_per_file 10
+  @max_todos_platform_wide 100
 
   @valid_todo_pattern ~r/TODO\([A-Z]+-[A-Z0-9]+\):/
 

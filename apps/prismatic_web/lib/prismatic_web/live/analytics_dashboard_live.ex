@@ -199,7 +199,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   end
 
   defp load_tab_data(socket, "forecasts", _time_range) do
-    # TODO(WEB-3806): Load forecast data [priority:low]
+    # TODO(PLAT-12059): Load forecast data [priority:low]
     socket
   end
 
@@ -213,17 +213,17 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp load_tab_data(socket, _tab, _time_range), do: socket
 
   defp generate_export("pdf", _assigns) do
-    # TODO(WEB-7217): Implement PDF export [priority:low]
+    # TODO(PLAT-12060): Implement PDF export [priority:low]
     {:error, :not_implemented}
   end
 
   defp generate_export("csv", _assigns) do
-    # TODO(WEB-6635): Implement CSV export [priority:low]
+    # TODO(PLAT-12061): Implement CSV export [priority:low]
     {:error, :not_implemented}
   end
 
   defp generate_export("json", assigns) do
-    # TODO(WEB-3633): Implement JSON export [priority:low]
+    # TODO(PLAT-12062): Implement JSON export [priority:low]
     data = %{
       platform_health: assigns.platform_health,
       sessions: assigns.sessions,

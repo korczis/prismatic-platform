@@ -215,7 +215,7 @@ defmodule PrismaticAgents.Telemetry do
   """
   @spec get_agent_metrics(agent_id()) :: map()
   def get_agent_metrics(agent_id) do
-    # TODO(AGENT-7886): Implement metrics storage and retrieval [priority:low]
+    # TODO(PLAT-12083): Implement metrics storage and retrieval [priority:low]
     # For now, return stub data
     %{
       agent_id: normalize_agent_id(agent_id),
@@ -247,7 +247,7 @@ defmodule PrismaticAgents.Telemetry do
   """
   @spec get_system_metrics() :: map()
   def get_system_metrics do
-    # TODO(AGENT-7927): Implement system-wide metrics aggregation [priority:low]
+    # TODO(PLAT-12084): Implement system-wide metrics aggregation [priority:low]
     %{
       total_agents: 0,
       active_agents: 0,
