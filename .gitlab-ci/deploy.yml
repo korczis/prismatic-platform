@@ -2,6 +2,15 @@
 # Deploy Stage - GitLab CI/CD
 # =============================================================================
 # Canary deployment with health gates and auto-rollback
+#
+# REQUIRED CI/CD VARIABLES (Settings → CI/CD → Variables):
+#   - FLY_API_TOKEN: Fly.io deploy token (masked, protected)
+#     Generate with: fly tokens create deploy -x 999999h
+#
+# CONTINUOUS DEPLOYMENT FLOW:
+#   quality:check → test:unit:* → build:docker → deploy:canary → deploy:production
+#   (All tests must pass before deployment begins)
+#
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -31,9 +40,15 @@ build:docker:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: manual
+  needs:
+    - job: "quality:check"
+    - job: "quality:ci"
+      optional: true
 
 # -----------------------------------------------------------------------------
 # Canary Deployment
+# -----------------------------------------------------------------------------
+# Deploys to Fly.io after all quality checks and tests pass
 # -----------------------------------------------------------------------------
 deploy:canary:
   stage: deploy
@@ -41,13 +56,16 @@ deploy:canary:
   variables:
     CANARY_PERCENTAGE: "10"
     HEALTH_CHECK_TIMEOUT: "300"
+    FLY_APP: "prismatic-prod"
   before_script:
     - flyctl version
     - apk add --no-cache curl jq
   script:
-    - echo "🐦 Deploying canary..."
+    - echo "🐦 Deploying canary to Fly.io..."
     - |
       flyctl deploy \
+        --app $FLY_APP \
+        --config fly.prod.toml \
         --remote-only \
         --ha=false \
         --strategy immediate \
@@ -56,7 +74,7 @@ deploy:canary:
       # Health check
       echo "Waiting for canary health..."
       for i in $(seq 1 30); do
-        if curl -f --max-time 10 https://prismatic.fly.dev/health; then
+        if curl -f --max-time 10 https://prismatic-prod.fly.dev/health; then
           echo "✅ Canary healthy after ${i}0 seconds"
           break
         fi
@@ -65,17 +83,32 @@ deploy:canary:
       done
   environment:
     name: canary
-    url: https://prismatic.fly.dev
+    url: https://prismatic-prod.fly.dev
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
+  needs:
+    - job: "build:docker"
+    - job: "quality:check"
+    - job: "test:unit:1"
+      optional: true
+    - job: "test:unit:2"
+      optional: true
+    - job: "test:unit:3"
+      optional: true
+    - job: "test:unit:4"
+      optional: true
 
 # -----------------------------------------------------------------------------
 # Promote to Production
 # -----------------------------------------------------------------------------
+# Scales to 2 instances after canary health verification
+# -----------------------------------------------------------------------------
 deploy:production:
   stage: deploy
   image: flyio/flyctl:latest
+  variables:
+    FLY_APP: "prismatic-prod"
   before_script:
     - flyctl version
     - apk add --no-cache curl jq
@@ -84,7 +117,7 @@ deploy:production:
     - |
       # Monitor for 5 minutes
       for i in $(seq 1 30); do
-        if ! curl -f --max-time 10 https://prismatic.fly.dev/health; then
+        if ! curl -f --max-time 10 https://prismatic-prod.fly.dev/health; then
           echo "❌ Health check failed - aborting promotion"
           exit 1
         fi
@@ -93,10 +126,10 @@ deploy:production:
       done
 
       echo "🚀 Promoting to full production..."
-      flyctl scale count 2 --region fra
+      flyctl scale count 2 --app $FLY_APP --region fra
   environment:
     name: production
-    url: https://prismatic.fly.dev
+    url: https://prismatic-prod.fly.dev
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
@@ -105,24 +138,28 @@ deploy:production:
 # -----------------------------------------------------------------------------
 # Auto-Rollback
 # -----------------------------------------------------------------------------
+# Triggered automatically on deploy failure
+# -----------------------------------------------------------------------------
 deploy:rollback:
   stage: deploy
   image: flyio/flyctl:latest
+  variables:
+    FLY_APP: "prismatic-prod"
   before_script:
     - flyctl version
     - apk add --no-cache curl jq
   script:
     - echo "🚨 Auto-rollback triggered"
     - |
-      PREVIOUS_VERSION=$(flyctl releases list --json | jq -r '.[1].version // "unknown"')
+      PREVIOUS_VERSION=$(flyctl releases list --app $FLY_APP --json | jq -r '.[1].version // "unknown"')
       echo "Rolling back to: $PREVIOUS_VERSION"
 
-      flyctl releases rollback $PREVIOUS_VERSION --yes
+      flyctl releases rollback $PREVIOUS_VERSION --app $FLY_APP --yes
       sleep 60
 
       # Verify rollback
       for i in $(seq 1 30); do
-        if curl -f --max-time 30 https://prismatic.fly.dev/health; then
+        if curl -f --max-time 30 https://prismatic-prod.fly.dev/health; then
           echo "✅ Rollback successful"
           exit 0
         fi

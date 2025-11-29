@@ -249,8 +249,20 @@ Push to main
 
 | Environment | URL | Deploy |
 |-------------|-----|--------|
-| Staging | https://prismatic-staging.fly.dev | Auto on main |
-| Production | https://prismatic.fly.dev | After canary health |
+| Production | https://prismatic-prod.fly.dev | Auto on main (after tests pass) |
+
+### Required GitLab CI/CD Variables
+
+To enable Continuous Deployment, add these variables in **Settings → CI/CD → Variables**:
+
+| Variable | Description | Flags |
+|----------|-------------|-------|
+| `FLY_API_TOKEN` | Fly.io deploy token | Masked, Protected |
+
+**Generate Fly.io token**:
+```bash
+fly tokens create deploy -x 999999h
+```
 
 ---
 
