@@ -84,7 +84,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
       target: target_name,
       analysis_scope: analysis_scope,
       modules: modules,
-      operation_start: DateTime.utc_now(),
+      operation_start: DateTime.utc_now() |> DateTime.truncate(:second),
       intelligence_sources: [
         "Czech Business Registry (ARES)",
         "Court Proceedings Database",
@@ -616,7 +616,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
               <div class="flex items-center">
                 <div class="flex-shrink-0 w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                 <span class="ml-3 text-sm text-gray-900">
-                  {assigns[:current_stage] || "Initializing financial intelligence modules..."}
+                  {Map.get(assigns, :current_stage) || "Initializing financial intelligence modules..."}
                 </span>
               </div>
             </div>
@@ -927,7 +927,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
         business_license_status: "Active",
         health_department_compliance: "Current",
         tax_registration: "Compliant",
-        last_verification: DateTime.utc_now()
+        last_verification: DateTime.utc_now() |> DateTime.truncate(:second)
       },
       financial_indicators_from_registry: %{
         declared_capital: "200,000 CZK",
@@ -1105,7 +1105,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
   defp generate_risk_metrics_data(results) do
     # Generate risk assessment radar chart data
     risk_assessment = results.risk_assessment || %{}
-    risk_categories = risk_assessment[:risk_categories] || %{}
+    risk_categories = Map.get(risk_assessment, :risk_categories) || %{}
 
     [
       %{

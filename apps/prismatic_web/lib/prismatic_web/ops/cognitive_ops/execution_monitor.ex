@@ -218,7 +218,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
           execution
           |> put_in([:stages, stage_name], progress_data)
           |> Map.put(:current_stage, stage_name)
-          |> Map.put(:progress, progress_data[:progress] || execution.progress)
+          |> Map.put(:progress, Map.get(progress_data, :progress) || execution.progress)
 
         broadcast_execution_event("execution:progress", updated_execution)
 
@@ -420,7 +420,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
       recent_losses =
         metrics_history
         |> Enum.take(5)
-        |> Enum.map(& &1.metrics[:loss])
+        |> Enum.map(&Map.get(&1.metrics, :loss))
         |> Enum.reject(&is_nil/1)
 
       if length(recent_losses) >= 5 do

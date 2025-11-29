@@ -366,7 +366,8 @@ defmodule Prismatic.PVM.Telemetry do
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       heap_size: Map.get(memory_info, :heap_size) * 8,
       stack_size: Map.get(memory_info, :stack_size) * 8,
-      total_memory: (memory_info[:heap_size] + memory_info[:stack_size]) * 8,
+      total_memory:
+        (Keyword.get(memory_info, :heap_size, 0) + Keyword.get(memory_info, :stack_size, 0)) * 8,
       reductions: Map.get(memory_info, :reductions)
     }
 

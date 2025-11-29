@@ -62,13 +62,13 @@ defmodule PrismaticWeb.CrawlerLive do
 
     # Push chart updates when crawl completes
     socket =
-      if progress[:status] == :completed && progress[:result] do
+      if Map.get(progress, :status) == :completed && Map.get(progress, :result) do
         push_event(socket, "update_crawler_chart", %{
           success: Map.get(progress.result, :success, 0),
           failed: Map.get(progress.result, :failed, 0),
           # Would need to track places separately
           places: 0,
-          timestamp: DateTime.to_iso8601(DateTime.utc_now())
+          timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
         })
       else
         socket
