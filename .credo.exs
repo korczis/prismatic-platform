@@ -20,6 +20,10 @@
           "apps/prismatic_claude/lib/prismatic_claude/session_context/sync_engine.ex",
           # Exclude societies live test (contains test fixtures for merge conflict detection)
           "apps/prismatic_web/test/prismatic_web/live/societies_live_test.exs",
+          # Exclude TODO test file (contains intentional TODO comments as test fixtures)
+          "apps/prismatic_credo/test/credo/check/regression/todo_without_ticket_test.exs",
+          # Exclude MissingLoggerRequire test (contains TODO comment as test fixture)
+          "apps/prismatic_credo/test/credo/check/regression/missing_logger_require_test.exs",
           # Exclude test fixtures that contain intentional test data
           ~r"/test/fixtures/",
           # Exclude generated/compiled files
@@ -96,7 +100,7 @@
           {Credo.Check.Regression.MissingLoggerRequire,
            [priority: :high]},
           {Credo.Check.Regression.TodoWithoutTicket,
-           [priority: :normal, ticket_pattern: ~r/TODO\([A-Z]+-\d+\):/]},
+           [priority: :normal, ticket_pattern: ~r/TODO\([A-Z]+-\d+\)/]},
           {Credo.Check.Regression.TestFileNaming,
            [priority: :high]},
           {Credo.Check.Regression.UnusedAlias,

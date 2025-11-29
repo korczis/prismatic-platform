@@ -393,8 +393,27 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
   defp parse_meta_coordinators(nil), do: @european_meta_coordinators
 
   defp parse_meta_coordinators(list) do
-    requested = list |> String.split(",") |> Enum.map(&String.trim/1) |> Enum.map(&String.to_atom/1)
+    # Get valid coordinator keys from module attribute (compile-time defined)
+    valid_keys = Enum.map(@european_meta_coordinators, fn {key, _, _} -> key end)
+
+    requested =
+      list
+      |> String.split(",")
+      |> Enum.map(&String.trim/1)
+      |> Enum.map(&safe_coordinator_atom(&1, valid_keys))
+      |> Enum.reject(&is_nil/1)
+
     Enum.filter(@european_meta_coordinators, fn {key, _, _} -> key in requested end)
+  end
+
+  # Safe coordinator atom conversion - validates against known coordinators
+  defp safe_coordinator_atom(coord_str, valid_keys) do
+    try do
+      atom = String.to_existing_atom(coord_str)
+      if atom in valid_keys, do: atom, else: nil
+    rescue
+      ArgumentError -> nil
+    end
   end
 
   defp parse_countries(nil), do: @eu_countries
