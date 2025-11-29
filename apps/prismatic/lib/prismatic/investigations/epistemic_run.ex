@@ -366,10 +366,13 @@ defmodule Prismatic.Investigations.EpistemicRun do
 
   @spec phase_to_status(phase()) :: status()
   defp phase_to_status(:init), do: :initializing
+  defp phase_to_status(:agent_selection), do: :running
   defp phase_to_status(:osint_collection), do: :collecting
   defp phase_to_status(:ir_analysis), do: :analyzing
   defp phase_to_status(:quality_validation), do: :validating
   defp phase_to_status(:report_synthesis), do: :synthesizing
+  defp phase_to_status(:completion), do: :completed
+  defp phase_to_status(:cleanup), do: :completed
   defp phase_to_status(:complete), do: :completed
 
   @spec calculate_duration(DateTime.t(), DateTime.t()) :: integer()
