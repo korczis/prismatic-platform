@@ -349,7 +349,7 @@ defmodule PrismaticWeb.VoiceTestLive do
   # Helper Functions
 
   defp get_user_id(socket) do
-    case socket.assigns[:current_user] do
+    case Map.get(socket.assigns, :current_user) do
       %{id: id} -> to_string(id)
       _ -> "anonymous_#{:rand.uniform(1000)}"
     end

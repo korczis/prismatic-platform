@@ -378,7 +378,7 @@ defmodule PrismaticAgents.Orchestrator do
     case can_execute_agent?(agent_id, state) do
       :ok ->
         # Add to appropriate priority queue
-        new_queue = :queue.in(task, state.queue[priority])
+        new_queue = :queue.in(task, Map.get(state.queue, priority))
         updated_queue = Map.put(state.queue, priority, new_queue)
 
         # Update tasks tracking
@@ -774,7 +774,7 @@ defmodule PrismaticAgents.Orchestrator do
 
         # Add back to appropriate priority queue
         priority = task.priority
-        new_queue = :queue.in(updated_task, state.queue[priority])
+        new_queue = :queue.in(updated_task, Map.get(state.queue, priority))
         updated_queue = Map.put(state.queue, priority, new_queue)
 
         new_state = %{state |
@@ -871,7 +871,7 @@ defmodule PrismaticAgents.Orchestrator do
   defp get_next_task(queue) do
     # Check priority queues in order: critical, high, normal, low
     Enum.find_value([:critical, :high, :normal, :low], fn priority ->
-      case :queue.out(queue[priority]) do
+      case :queue.out(Map.get(queue, priority)) do
         {{:value, task}, updated_priority_queue} ->
           updated_queue = Map.put(queue, priority, updated_priority_queue)
           {task, updated_queue}

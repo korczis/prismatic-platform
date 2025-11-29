@@ -186,7 +186,7 @@ defmodule PrismaticCrawler.TestServices do
         case Jason.decode(to_string(body)) do
           {:ok, %{"results" => indexes}} ->
             Enum.each(indexes, fn index ->
-              index_uid = index["uid"]
+              index_uid = Map.get(index, "uid")
               delete_url = to_charlist("#{@meilisearch_url}/indexes/#{index_uid}")
 
               :httpc.request(:delete, {delete_url, []}, [], [])

@@ -288,7 +288,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   ## Rate Limiting Helper
 
   defp can_refresh?(socket) do
-    case socket.assigns[:last_refresh] do
+    case Map.get(socket.assigns, :last_refresh) do
       nil ->
         true
 

@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Billing.PricingLive do
   @impl true
   @spec handle_event(String.t(), map(), Socket.t()) :: {:noreply, Socket.t()}
   def handle_event("select_plan", %{"tier" => tier, "interval" => interval}, socket) do
-    user = socket.assigns[:current_user]
+    user = Map.get(socket.assigns, :current_user)
 
     if user do
       # User logged in - redirect to Stripe Checkout

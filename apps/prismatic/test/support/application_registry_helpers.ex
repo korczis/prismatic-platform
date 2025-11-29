@@ -168,17 +168,17 @@ defmodule PrismaticTest.ApplicationRegistryHelpers do
 
     {:ok, app_data} = ApplicationRegistry.get_application(app_name)
 
-    if version = opts[:version] do
+    if version = Keyword.get(opts, :version) do
       assert app_data.metadata.version == version,
              "Expected version #{version}, got #{app_data.metadata.version}"
     end
 
-    if health_status = opts[:health_status] do
+    if health_status = Keyword.get(opts, :health_status) do
       assert app_data.health_status.status == health_status,
              "Expected health #{health_status}, got #{app_data.health_status.status}"
     end
 
-    if module = opts[:module] do
+    if module = Keyword.get(opts, :module) do
       assert app_data.module == module,
              "Expected module #{module}, got #{app_data.module}"
     end

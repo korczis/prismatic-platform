@@ -19,8 +19,8 @@ defmodule PrismaticWeb.Billing.DashboardLive do
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
-    _user = socket.assigns[:current_user]
-    tenant = socket.assigns[:current_tenant]
+    _user = Map.get(socket.assigns, :current_user)
+    tenant = Map.get(socket.assigns, :current_tenant)
 
     if connected?(socket) do
       # Subscribe to billing updates

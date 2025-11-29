@@ -22,8 +22,9 @@ defmodule PrismaticWeb.ButtonExtractorTest do
 
     # Get LiveView routes without parameters
     liveview_routes =
-      data["liveview"]
-      |> Enum.reject(fn r -> String.contains?(r["path"], ":") end)
+      data
+      |> Map.get("liveview", [])
+      |> Enum.reject(fn r -> String.contains?(Map.get(r, "path", ""), ":") end)
       # Test with first 20 routes
       |> Enum.take(20)
 
@@ -32,7 +33,7 @@ defmodule PrismaticWeb.ButtonExtractorTest do
     inventory =
       liveview_routes
       |> Enum.map(fn route ->
-        extract_from_route(route["path"])
+        extract_from_route(Map.get(route, "path"))
       end)
       |> Enum.reject(&is_nil/1)
 
@@ -46,8 +47,8 @@ defmodule PrismaticWeb.ButtonExtractorTest do
 
     total_buttons =
       Enum.reduce(inventory, 0, fn item, acc ->
-        acc + length(item["buttons"]) + length(item["links_with_phx_click"]) +
-          length(item["forms"]) + length(item["dropdowns"])
+        acc + length(Map.get(item, "buttons", [])) + length(Map.get(item, "links_with_phx_click", [])) +
+          length(Map.get(item, "forms", [])) + length(Map.get(item, "dropdowns", []))
       end)
 
     IO.puts("Total interactive elements: #{total_buttons}")
@@ -103,7 +104,7 @@ defmodule PrismaticWeb.ButtonExtractorTest do
         }
       end)
       # Only buttons with phx-click
-      |> Enum.reject(fn btn -> is_nil(btn["phx_click"]) end)
+      |> Enum.reject(fn btn -> is_nil(Map.get(btn, "phx_click")) end)
 
     links =
       document
@@ -128,7 +129,7 @@ defmodule PrismaticWeb.ButtonExtractorTest do
           "inputs" => element |> Floki.find("input") |> length()
         }
       end)
-      |> Enum.reject(fn form -> is_nil(form["phx_submit"]) and is_nil(form["phx_change"]) end)
+      |> Enum.reject(fn form -> is_nil(Map.get(form, "phx_submit")) and is_nil(Map.get(form, "phx_change")) end)
 
     dropdowns =
       document

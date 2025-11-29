@@ -38,10 +38,11 @@ defmodule Prismatic.InvestigationsFixtures do
   @spec investigation_case_fixture(map()) :: Prismatic.Investigations.Case.t()
   def investigation_case_fixture(attrs \\ %{}) do
     default_attrs = %{
-      identifier: attrs[:identifier] || "test_#{System.unique_integer([:positive])}@example.com",
-      identifier_type: attrs[:identifier_type] || :email,
-      priority: attrs[:priority] || :normal,
-      status: attrs[:status] || :initialized,
+      identifier:
+        Map.get(attrs, :identifier, "test_#{System.unique_integer([:positive])}@example.com"),
+      identifier_type: Map.get(attrs, :identifier_type, :email),
+      priority: Map.get(attrs, :priority, :normal),
+      status: Map.get(attrs, :status, :initialized),
       metadata: %{test: true}
     }
 
@@ -187,8 +188,8 @@ defmodule Prismatic.InvestigationsFixtures do
   """
   @spec complete_investigation_fixture(map()) :: map()
   def complete_investigation_fixture(attrs \\ %{}) do
-    case_record = investigation_case_fixture(attrs[:case] || %{})
-    run = epistemic_run_fixture(case_record, attrs[:run] || %{})
+    case_record = investigation_case_fixture(Map.get(attrs, :case, %{}))
+    run = epistemic_run_fixture(case_record, Map.get(attrs, :run, %{}))
 
     # Create 3 IR results from different agents
     ir_results = [
@@ -206,7 +207,7 @@ defmodule Prismatic.InvestigationsFixtures do
       })
     ]
 
-    report = epistemic_report_fixture(run, attrs[:report] || %{})
+    report = epistemic_report_fixture(run, Map.get(attrs, :report, %{}))
 
     %{
       case: case_record,

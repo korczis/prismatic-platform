@@ -56,7 +56,11 @@ defmodule Prismatic.E2ECase do
   Sets up the database sandbox for tests that can run concurrently.
   """
   def setup_sandbox(tags) do
-    pid = Ecto.Adapters.SQL.Sandbox.start_owner!(Prismatic.Repo, shared: not tags[:async])
+    pid =
+      Ecto.Adapters.SQL.Sandbox.start_owner!(Prismatic.Repo,
+        shared: not Map.get(tags, :async, false)
+      )
+
     on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(pid) end)
   end
 

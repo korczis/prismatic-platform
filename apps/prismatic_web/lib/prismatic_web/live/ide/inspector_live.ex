@@ -772,8 +772,8 @@ defmodule PrismaticWeb.IdeLive.Inspector do
 
   defp load_relations_data(socket) do
     # PLAT-1254: Load from graph database and query real relationships ✅
-    entity_id = socket.assigns[:entity_id]
-    entity_type = socket.assigns[:entity_type]
+    entity_id = Map.get(socket.assigns, :entity_id)
+    entity_type = Map.get(socket.assigns, :entity_type)
 
     relations_data =
       case entity_type do
@@ -897,7 +897,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   defp load_telemetry_data(socket) do
     # Load telemetry data from ETS cache or use defaults
     # In production, this connects to: PrismaticWeb.Telemetry, Prismatic.LLM.Telemetry
-    entity_id = socket.assigns[:entity_id]
+    entity_id = Map.get(socket.assigns, :entity_id)
 
     telemetry_data =
       case fetch_entity_telemetry(entity_id) do
@@ -939,8 +939,8 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   defp load_history_data(socket) do
     # Load history/diff data from audit log or use empty state
     # In production, this connects to: PrismaticClaude.Societies.Audit
-    entity_id = socket.assigns[:entity_id]
-    entity_type = socket.assigns[:entity_type]
+    entity_id = Map.get(socket.assigns, :entity_id)
+    entity_type = Map.get(socket.assigns, :entity_type)
 
     history_entries =
       case fetch_entity_history(entity_id, entity_type) do

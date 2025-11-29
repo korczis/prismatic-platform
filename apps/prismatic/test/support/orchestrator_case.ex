@@ -49,7 +49,7 @@ defmodule Prismatic.Test.OrchestratorCase do
   setup tags do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
 
-    unless tags[:async] do
+    unless Map.get(tags, :async, false) do
       Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, {:shared, self()})
     end
 

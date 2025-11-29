@@ -77,7 +77,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
         code: code,
         code_length: String.length(code),
         timestamp: DateTime.truncate(DateTime.utc_now(), :second),
-        user_session: socket.assigns[:user_id] || "anonymous"
+        user_session: Map.get(socket.assigns, :user_id, "anonymous")
       }
     })
 
@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_result", %{"format" => format}, socket) do
-    case socket.assigns[:compilation_result] do
+    case Map.get(socket.assigns, :compilation_result) do
       %{success: true, ir_json: ir_json} when not is_nil(ir_json) ->
         handle_export(socket, ir_json, format)
 

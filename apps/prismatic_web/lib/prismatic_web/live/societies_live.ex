@@ -196,7 +196,7 @@ defmodule PrismaticWeb.SocietiesLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_audit", _params, socket) do
     # Generate audit bundle for current society session
-    session_id = socket.assigns[:current_session_id] || generate_session_id()
+    session_id = Map.get(socket.assigns, :current_session_id) || generate_session_id()
 
     case generate_audit_bundle(session_id) do
       {:ok, bundle_path} ->

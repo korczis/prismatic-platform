@@ -58,7 +58,7 @@ defmodule PrismaticWeb.AuthHooks do
   def on_mount(:require_authenticated_user, params, session, socket) do
     case on_mount(:mount_current_user, params, session, socket) do
       {:cont, socket} ->
-        if socket.assigns[:current_user] do
+        if Map.get(socket.assigns, :current_user) do
           {:cont, socket}
         else
           {:halt, redirect(socket, to: "/login")}
@@ -73,7 +73,7 @@ defmodule PrismaticWeb.AuthHooks do
   def on_mount(:redirect_if_authenticated, params, session, socket) do
     case on_mount(:mount_current_user, params, session, socket) do
       {:cont, socket} ->
-        if socket.assigns[:current_user] do
+        if Map.get(socket.assigns, :current_user) do
           {:halt, redirect(socket, to: "/dashboard")}
         else
           {:cont, socket}

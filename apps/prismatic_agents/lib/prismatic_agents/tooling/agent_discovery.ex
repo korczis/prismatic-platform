@@ -108,7 +108,7 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
     with {:ok, all_agents} <- load_all_agents(),
          filtered_agents <- filter_agents(all_agents, opts),
          scored_agents <- score_agents(filtered_agents, opts),
-         sorted_agents <- Enum.sort_by(scored_agents, & &1.score, :desc),
+         sorted_agents <- Enum.sort_by(scored_agents, &Map.get(&1, :score), :desc),
          limited_agents <- limit_results(sorted_agents, opts) do
       {:ok, limited_agents}
     end
@@ -218,7 +218,7 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
     with {:ok, agents} <- load_all_agents() do
       all_capabilities =
         agents
-        |> Enum.flat_map(& &1[:capabilities] || [])
+        |> Enum.flat_map(&(Map.get(&1, :capabilities) || []))
         |> Enum.uniq()
         |> Enum.sort()
 
@@ -526,7 +526,7 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
       other_id = Map.get(other, :agent_id)
       other_id != Map.get(agent, :agent_id) && Enum.any?(patterns, &String.contains?(&1, other_id))
     end)
-    |> Enum.map(& &1[:agent_id])
+    |> Enum.map(&Map.get(&1, :agent_id))
   end
 
   defp extract_dependencies(agent, all_agents) do
@@ -537,7 +537,7 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
     |> Enum.filter(fn other ->
       Map.get(other, :agent_id) in deps
     end)
-    |> Enum.map(& &1[:agent_id])
+    |> Enum.map(&Map.get(&1, :agent_id))
   end
 
   defp extract_reports_to(agent) do

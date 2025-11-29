@@ -372,7 +372,7 @@ defmodule PrismaticWeb.LlmHubLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_stream", _params, socket) do
     # Get current streaming task reference if exists
-    stream_task_ref = socket.assigns[:stream_task_ref]
+    stream_task_ref = Map.get(socket.assigns, :stream_task_ref)
 
     # Cancel the task if it's running
     if stream_task_ref do

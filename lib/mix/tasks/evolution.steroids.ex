@@ -556,12 +556,12 @@ defmodule Mix.Tasks.Evolution.Steroids do
 
     if File.exists?(before_file) and File.exists?(after_file) do
       before = Jason.decode!(File.read!(before_file))
-      after = Jason.decode!(File.read!(after_file))
+      after_results = Jason.decode!(File.read!(after_file))
 
       Mix.Shell.IO.info("\n🚀 PERFORMANCE IMPROVEMENT ANALYSIS:")
 
       Enum.each(before, fn {metric, before_value} ->
-        after_value = after[metric]
+        after_value = after_results[metric]
 
         if before_value["duration_microseconds"] && after_value["duration_microseconds"] do
           improvement = (before_value["duration_microseconds"] - after_value["duration_microseconds"]) / before_value["duration_microseconds"] * 100

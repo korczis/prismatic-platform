@@ -34,7 +34,7 @@ defmodule Prismatic.DataCase do
 
     # For integration tests, install automatic allowance for spawned processes
     # This fixes DBConnection.OwnershipError for GenServers started during tests
-    if tags[:integration] || tags[:allow_spawned] do
+    if Map.get(tags, :integration, false) || Map.get(tags, :allow_spawned, false) do
       # Install a polling task that grants sandbox access to new processes
       # This handles RunCoordinators that start AFTER setup completes
       ref = make_ref()

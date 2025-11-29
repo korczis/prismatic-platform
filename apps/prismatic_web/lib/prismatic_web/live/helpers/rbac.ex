@@ -10,7 +10,7 @@ defmodule PrismaticWeb.Live.Helpers.RBAC do
   """
   @spec require_role(term(), term()) :: term()
   def require_role(socket, role) do
-    user = socket.assigns[:current_user]
+    user = Map.get(socket.assigns, :current_user)
 
     if Policy.can?(user, :admin) or has_role?(user, role) do
       socket

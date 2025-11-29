@@ -141,7 +141,7 @@ defmodule PrismaticWeb.SocietyChatLive do
   @impl Phoenix.LiveView
   def handle_info({:modality_changed, event}, socket) do
     # Update member modality display
-    updated_members = update_member_modality(socket.assigns[:members] || [], event)
+    updated_members = update_member_modality(Map.get(socket.assigns, :members, []), event)
     {:noreply, assign(socket, :members, updated_members)}
   end
 
@@ -363,7 +363,7 @@ defmodule PrismaticWeb.SocietyChatLive do
 
   defp get_current_agent_id(socket) do
     # Get from session or default to "user"
-    socket.assigns[:current_user_agent_id] || "user-#{System.unique_integer([:positive])}"
+    Map.get(socket.assigns, :current_user_agent_id) || "user-#{System.unique_integer([:positive])}"
   end
 
   defp update_member_modality(members, event) do

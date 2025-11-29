@@ -27,7 +27,7 @@ defmodule PrismaticWeb.OpsFixtures do
         priority: :medium,
         tags: ["test", "fixture"],
         metadata: %{},
-        created_by: attrs[:created_by] || Ecto.UUID.generate(),
+        created_by: Map.get(attrs, :created_by, Ecto.UUID.generate()),
         estimated_duration_minutes: 60
       })
 
@@ -49,7 +49,7 @@ defmodule PrismaticWeb.OpsFixtures do
         status: :active,
         template: "Test playbook template",
         metadata: %{},
-        created_by: attrs[:created_by] || Ecto.UUID.generate()
+        created_by: Map.get(attrs, :created_by, Ecto.UUID.generate())
       })
 
     attrs
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.OpsFixtures do
         classification_level: :internal,
         operation_id: Map.get(attrs, :operation_id),
         metadata: %{},
-        recorded_by: attrs[:recorded_by] || Ecto.UUID.generate(),
+        recorded_by: Map.get(attrs, :recorded_by, Ecto.UUID.generate()),
         recorded_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
 

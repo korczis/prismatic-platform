@@ -553,7 +553,7 @@ defmodule PrismaticWeb.DisclosureLive do
   # Private Functions - Helpers
 
   defp get_current_user_email(socket) do
-    case socket.assigns[:current_user] do
+    case Map.get(socket.assigns, :current_user) do
       %{email: email} -> email
       _ -> "system@prismatic.local"
     end

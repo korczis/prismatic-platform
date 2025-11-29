@@ -286,7 +286,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   end
 
   defp maybe_reload_agent_details(socket) do
-    case socket.assigns[:selected_agent] do
+    case Map.get(socket.assigns, :selected_agent) do
       nil -> socket
       agent_id -> maybe_load_agent_details(socket, agent_id)
     end

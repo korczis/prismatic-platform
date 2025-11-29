@@ -158,7 +158,8 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
         avg_response_time_ms: calculate_avg_response(stats, duration_ms)
     }
 
-    state = put_in(state.agent_stats[agent_id], updated_stats)
+    updated_agent_stats = Map.put(state.agent_stats, agent_id, updated_stats)
+    state = %{state | agent_stats: updated_agent_stats}
 
     {:noreply, state}
   end
@@ -176,7 +177,8 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
       end
 
     updated_stats = Map.put(stats, :current_load, updated_load)
-    state = put_in(state.agent_stats[agent_id], updated_stats)
+    updated_agent_stats = Map.put(state.agent_stats, agent_id, updated_stats)
+    state = %{state | agent_stats: updated_agent_stats}
 
     {:noreply, state}
   end

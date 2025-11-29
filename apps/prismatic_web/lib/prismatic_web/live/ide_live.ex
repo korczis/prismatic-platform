@@ -1074,8 +1074,8 @@ defmodule PrismaticWeb.IdeLive do
     latency_ms = get_in(payload, [:latency_ms]) || get_in(payload, ["latency_ms"]) || 0
 
     # Get current stats
-    current_cost = socket.assigns[:cost_today] || 0.0
-    current_p95 = socket.assigns[:p95_latency] || 0
+    current_cost = Map.get(socket.assigns, :cost_today, 0.0)
+    current_p95 = Map.get(socket.assigns, :p95_latency, 0)
 
     # Calculate new totals
     new_cost = current_cost + cost

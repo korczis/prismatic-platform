@@ -746,7 +746,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   defp get_user_id(socket) do
-    case socket.assigns[:current_user] do
+    case Map.get(socket.assigns, :current_user) do
       %{id: id} -> id
       _ -> "anonymous"
     end

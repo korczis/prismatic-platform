@@ -46,7 +46,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
       |> assign(:sort_order, :desc)
       |> assign(:view_mode, :cards)
       |> assign(:stats, %{})
-      |> assign(:user_permissions, get_user_permissions(socket.assigns[:current_user]))
+      |> assign(:user_permissions, get_user_permissions(Map.get(socket.assigns, :current_user)))
       |> load_operations()
 
     {:ok, socket}
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   # Private helper functions
 
   defp load_operations(socket) do
-    user = socket.assigns[:current_user]
+    user = Map.get(socket.assigns, :current_user)
     operations = if user, do: Ops.list_operations(user), else: []
 
     socket

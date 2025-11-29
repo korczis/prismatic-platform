@@ -141,7 +141,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
 
     # Optimized Chart.js updates with debouncing
     socket =
-      if progress_should_update?(socket.assigns[:last_progress_update], progress) do
+      if progress_should_update?(Map.get(socket.assigns, :last_progress_update), progress) do
         push_event(socket, "update_financial_progress", %{
           progress: progress,
           stage: stage,

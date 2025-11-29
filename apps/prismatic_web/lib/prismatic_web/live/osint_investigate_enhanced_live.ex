@@ -148,7 +148,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("stop_investigation", _params, socket) do
-    case socket.assigns[:investigation_id] do
+    case Map.get(socket.assigns, :investigation_id) do
       nil ->
         {:noreply, socket}
 
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_results", %{"format" => format}, socket) do
-    case socket.assigns[:results] do
+    case Map.get(socket.assigns, :results) do
       results when map_size(results) > 0 ->
         export_data = prepare_export_data(results, format)
         filename = "osint_investigation_#{socket.assigns.investigation_id}.#{format}"

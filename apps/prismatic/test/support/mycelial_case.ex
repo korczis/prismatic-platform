@@ -21,12 +21,12 @@ defmodule Prismatic.MycelialCase do
 
     # Verify Coordinator is running (should be started by application)
     # DO NOT start a new one - use the existing one from the application
-    unless tags[:async] do
+    unless Map.get(tags, :async, false) do
       :ok = verify_coordinator()
     end
 
     # Subscribe to event topics if needed
-    if tags[:subscribe_events] do
+    if Map.get(tags, :subscribe_events, false) do
       subscribe_to_events()
     end
 

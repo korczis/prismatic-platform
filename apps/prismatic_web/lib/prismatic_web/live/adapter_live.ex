@@ -23,7 +23,7 @@ defmodule PrismaticWeb.AdapterLive do
       :meilisearch -> mount_adapter_specific(:meilisearch, socket)
       :kuzudb -> mount_adapter_specific(:kuzudb, socket)
       :redis -> mount_adapter_specific(:redis, socket)
-      :show -> mount_adapter_show(socket.assigns[:adapter_id] || "unknown", socket)
+      :show -> mount_adapter_show(Map.get(socket.assigns, :adapter_id, "unknown"), socket)
       _ -> mount_adapter_index(socket)
     end
   end
@@ -163,7 +163,7 @@ defmodule PrismaticWeb.AdapterLive do
     Process.send_after(self(), :update_adapter_data, 5000)
 
     socket =
-      if socket.assigns[:adapter_type] do
+      if Map.get(socket.assigns, :adapter_type) do
         # For adapter-specific pages (e.g., :meilisearch, :ets)
         load_adapter_specific_details(socket, socket.assigns.adapter_type)
       else
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.AdapterLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("test_connection", _params, socket) do
-    adapter_type = socket.assigns[:adapter_type]
+    adapter_type = Map.get(socket.assigns, :adapter_type)
 
     # Perform real connection test based on adapter type
     result =
@@ -214,7 +214,7 @@ defmodule PrismaticWeb.AdapterLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("clear_cache", _params, socket) do
-    adapter_type = socket.assigns[:adapter_type]
+    adapter_type = Map.get(socket.assigns, :adapter_type)
 
     # Perform real cache clearing based on adapter type
     result =
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.AdapterLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh_metrics", _params, socket) do
     # Refresh the current adapter data with real metrics
-    case socket.assigns[:adapter_type] do
+    case Map.get(socket.assigns, :adapter_type) do
       nil ->
         {:noreply, socket}
 

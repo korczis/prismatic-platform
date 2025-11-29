@@ -24,7 +24,7 @@ defmodule PrismaticWeb.Apps.AppLive do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "apps:metrics")
     end
 
-    user = socket.assigns[:current_user]
+    user = Map.get(socket.assigns, :current_user)
 
     # Use mock user if no authenticated user
     effective_user =
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Apps.AppLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("launch_app", _params, socket) do
-    user = socket.assigns[:current_user]
+    user = Map.get(socket.assigns, :current_user)
     app = socket.assigns.app
 
     # Record usage only if we have a real user
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Apps.AppLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("refresh", _params, socket) do
-    user = socket.assigns[:current_user]
+    user = Map.get(socket.assigns, :current_user)
     app = socket.assigns.app
 
     # Use mock user if no authenticated user

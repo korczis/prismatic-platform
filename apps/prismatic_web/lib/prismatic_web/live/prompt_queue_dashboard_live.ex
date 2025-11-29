@@ -490,7 +490,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
 
   # PLAT-2014: ✅ COMPLETED - Implement chart data accumulation for historical trends
   defp update_chart_data(socket, stats) do
-    chart_data = socket.assigns[:chart_data] || initialize_chart_data()
+    chart_data = Map.get(socket.assigns, :chart_data) || initialize_chart_data()
     timestamp = DateTime.to_unix(DateTime.utc_now(), :millisecond)
 
     # Add new data points (keep last 60 points for last 2 minutes at 2s intervals)

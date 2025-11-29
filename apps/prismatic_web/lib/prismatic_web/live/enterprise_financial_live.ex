@@ -992,7 +992,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   end
 
   defp generate_chart_data(socket) do
-    timeframe = socket.assigns[:selected_timeframe] || "monthly"
+    timeframe = Map.get(socket.assigns, :selected_timeframe, "monthly")
 
     chart_data = %{
       revenue_trend: generate_revenue_trend_chart_data(timeframe),

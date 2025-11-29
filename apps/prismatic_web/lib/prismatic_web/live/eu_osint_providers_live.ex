@@ -831,10 +831,10 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
   defp parse_hierarchical_path(path_segments, socket) when is_list(path_segments) do
     # Get valid filter values from socket assigns
-    countries = socket.assigns[:countries] || EuOsintProviders.get_countries()
-    tiers = socket.assigns[:tiers] || EuOsintProviders.get_tiers()
-    categories = socket.assigns[:categories] || EuOsintProviders.get_categories()
-    statuses = socket.assigns[:health_statuses] || EuOsintProviders.get_health_statuses()
+    countries = Map.get(socket.assigns, :countries) || EuOsintProviders.get_countries()
+    tiers = Map.get(socket.assigns, :tiers) || EuOsintProviders.get_tiers()
+    categories = Map.get(socket.assigns, :categories) || EuOsintProviders.get_categories()
+    statuses = Map.get(socket.assigns, :health_statuses) || EuOsintProviders.get_health_statuses()
 
     # Build lookup maps for efficient matching (normalize to lowercase)
     country_codes = MapSet.new(Enum.map(countries, &String.downcase(&1.code)))

@@ -378,11 +378,11 @@ defmodule PrismaticAgents.Schema.Frontmatter do
   end
 
   defp validate_field_types(errors, schema, frontmatter) do
-    fields = schema[:fields] || %{}
+    fields = Map.get(schema, :fields, %{})
 
     Enum.reduce(frontmatter, errors, fn {key, value}, acc ->
       field_key = to_atom_safe(key)
-      field_schema = fields[field_key]
+      field_schema = Map.get(fields, field_key)
 
       if field_schema do
         validate_type(field_schema, key, value, acc)
@@ -393,11 +393,11 @@ defmodule PrismaticAgents.Schema.Frontmatter do
   end
 
   defp validate_field_values(errors, schema, frontmatter) do
-    fields = schema[:fields] || %{}
+    fields = Map.get(schema, :fields, %{})
 
     Enum.reduce(frontmatter, errors, fn {key, value}, acc ->
       field_key = to_atom_safe(key)
-      field_schema = fields[field_key]
+      field_schema = Map.get(fields, field_key)
 
       if field_schema do
         validate_value(field_schema, key, value, acc)
@@ -471,7 +471,7 @@ defmodule PrismaticAgents.Schema.Frontmatter do
   end
 
   defp validate_min(errors, field_schema, key, value) do
-    case {field_schema[:min], value} do
+    case {Map.get(field_schema, :min), value} do
       {nil, _} -> errors
       {min, v} when is_number(v) and v >= min -> errors
       {min, _} -> ["Field '#{key}' must be >= #{min}" | errors]
@@ -479,7 +479,7 @@ defmodule PrismaticAgents.Schema.Frontmatter do
   end
 
   defp validate_max(errors, field_schema, key, value) do
-    case {field_schema[:max], value} do
+    case {Map.get(field_schema, :max), value} do
       {nil, _} -> errors
       {max, v} when is_number(v) and v <= max -> errors
       {max, _} -> ["Field '#{key}' must be <= #{max}" | errors]
@@ -487,7 +487,7 @@ defmodule PrismaticAgents.Schema.Frontmatter do
   end
 
   defp validate_length(errors, field_schema, key, value) do
-    case {field_schema[:min_length], value} do
+    case {Map.get(field_schema, :min_length), value} do
       {nil, _} ->
         errors
 
@@ -504,7 +504,7 @@ defmodule PrismaticAgents.Schema.Frontmatter do
   end
 
   defp apply_defaults(schema, frontmatter) do
-    fields = schema[:fields] || %{}
+    fields = Map.get(schema, :fields, %{})
 
     Enum.reduce(fields, frontmatter, fn {key, field_schema}, acc ->
       if Map.has_key?(acc, key) or Map.has_key?(acc, to_string(key)) do

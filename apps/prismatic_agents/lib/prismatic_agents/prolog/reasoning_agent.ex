@@ -54,7 +54,7 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
         :telemetry.execute(
           [:prismatic_agents, :prolog, :query],
           %{duration: duration, solutions: length(solutions)},
-          %{agent_id: state[:_agent_id] || "prolog-reasoning", goal: goal_str}
+          %{agent_id: Map.get(state, :_agent_id, "prolog-reasoning"), goal: goal_str}
         )
 
         new_state = %{

@@ -112,7 +112,7 @@ defmodule PrismaticAgents.Coordination.ConsensusBuilder do
   def build_consensus(opinions, opts \\ []) do
     algorithm = Keyword.get(opts, :algorithm, :weighted_majority)
     importance = Keyword.get(opts, :importance, :medium)
-    min_agreement = Keyword.get(opts, :min_agreement, @consensus_thresholds[importance])
+    min_agreement = Keyword.get(opts, :min_agreement, Map.get(@consensus_thresholds, importance))
 
     if length(opinions) < 2 do
       # Single opinion - automatic consensus
@@ -229,7 +229,7 @@ defmodule PrismaticAgents.Coordination.ConsensusBuilder do
     opinion_weights =
       opinions
       |> Enum.map(fn op ->
-        authority_weight = @authority_weights[op.authority] || 1.0
+        authority_weight = Map.get(@authority_weights, op.authority, 1.0)
         total_weight = authority_weight * op.confidence
         {op.opinion, total_weight, op}
       end)
@@ -372,7 +372,7 @@ defmodule PrismaticAgents.Coordination.ConsensusBuilder do
       opinions
       |> Enum.map(fn op ->
         # Membership function based on confidence and authority
-        authority_weight = @authority_weights[op.authority] || 1.0
+        authority_weight = Map.get(@authority_weights, op.authority, 1.0)
         membership = op.confidence * min(authority_weight / 3.0, 1.0)
 
         {op, membership}
@@ -424,7 +424,7 @@ defmodule PrismaticAgents.Coordination.ConsensusBuilder do
     # Select opinion from highest authority agent
     highest_authority =
       conflict.opinions
-      |> Enum.max_by(fn op -> @authority_weights[op.authority] || 0.0 end)
+      |> Enum.max_by(fn op -> Map.get(@authority_weights, op.authority, 0.0) end)
 
     {:ok, highest_authority}
   end
@@ -642,7 +642,7 @@ defmodule PrismaticAgents.Coordination.ConsensusBuilder do
     # Select opinion with highest confidence * authority weight
     cluster
     |> Enum.max_by(fn op ->
-      (@authority_weights[op.authority] || 1.0) * op.confidence
+      Map.get(@authority_weights, op.authority, 1.0) * op.confidence
     end)
   end
 

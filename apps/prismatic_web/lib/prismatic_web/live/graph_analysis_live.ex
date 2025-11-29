@@ -131,7 +131,7 @@ defmodule PrismaticWeb.GraphAnalysisLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("detect_patterns", _params, socket) do
-    investigation_id = socket.assigns[:investigation_id]
+    investigation_id = Map.get(socket.assigns, :investigation_id)
 
     Task.start(fn ->
       patterns = run_pattern_detection(investigation_id)

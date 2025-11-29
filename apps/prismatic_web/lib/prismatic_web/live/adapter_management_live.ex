@@ -45,7 +45,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
       socket =
         socket
         |> assign_base_state()
-        |> handle_route_action(socket.assigns[:live_action] || :index, params)
+        |> handle_route_action(Map.get(socket.assigns, :live_action, :index), params)
         |> setup_realtime_subscriptions()
         |> load_initial_data()
 

@@ -728,7 +728,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
 
   def handle_event("stop_investigation", _params, socket) do
     # Stop any running investigation
-    if task = socket.assigns[:investigation_task] do
+    if task = Map.get(socket.assigns, :investigation_task) do
       Task.shutdown(task, 5000)
     end
 
