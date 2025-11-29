@@ -504,7 +504,10 @@ defmodule Prismatic.Investigations.RunCoordinator do
       )
 
     # Broadcast phase transition
-    MCPContextManager.broadcast_phase_start(updated_run_state.mcp_context, new_phase)
+    MCPContextManager.broadcast_phase_start(run_state.run_id, new_phase, %{
+      agents_active: updated_run_state.agents_active,
+      progress: progress
+    })
     broadcast_run_update(updated_run_state, "Phase: #{new_phase}")
 
     # Schedule next transition (mock timing for now)
