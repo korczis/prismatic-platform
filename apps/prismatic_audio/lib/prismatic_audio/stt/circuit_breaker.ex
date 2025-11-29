@@ -85,10 +85,12 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
     end
   end
 
+  @impl true
   def handle_call({:call, fun}, _from, state) do
     execute_call(fun, state)
   end
 
+  @impl true
   def handle_call(:status, _from, state) do
     {:reply, circuit_status(state), state}
   end

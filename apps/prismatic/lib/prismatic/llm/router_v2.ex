@@ -845,6 +845,7 @@ defmodule Prismatic.LLM.RouterV2 do
   end
 
   @spec code_change(term(), term(), term()) :: {:ok, term()}
+  @impl true
   def code_change("2.0.0", old_state, _extra) do
     # Upgrade from v2.0.0 to v2.2.0 - add mycelial + genetic
     Logger.info("[RouterV2] Upgrading from v2.0.0 to v#{@vsn}")
@@ -897,6 +898,7 @@ defmodule Prismatic.LLM.RouterV2 do
   end
 
   @spec code_change(term(), term(), term()) :: {:ok, term()}
+  @impl true
   def code_change("2.1.0", old_state, _extra) do
     # Upgrade from v2.1.0 to v2.2.0 - add mycelial + genetic
     Logger.info("[RouterV2] Upgrading from v2.1.0 to v#{@vsn}")
@@ -940,6 +942,7 @@ defmodule Prismatic.LLM.RouterV2 do
   end
 
   @spec code_change(term(), term(), term()) :: {:ok, term()}
+  @impl true
   def code_change(old_vsn, state, _extra) do
     Logger.warning("[RouterV2] Unknown version upgrade from #{old_vsn}")
     {:ok, state}

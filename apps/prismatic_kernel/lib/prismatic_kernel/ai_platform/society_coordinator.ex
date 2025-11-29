@@ -63,6 +63,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:reply, state.status, state}
   end
 
+  @impl true
   def handle_call(:sync_societies, _from, state) do
     Logger.debug("Syncing societies")
 
@@ -74,6 +75,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     {:reply, :ok, new_state}
   end
 
+  @impl true
   def handle_call(:optimize_society_structure, _from, state) do
     Logger.info("Optimizing society structure")
 

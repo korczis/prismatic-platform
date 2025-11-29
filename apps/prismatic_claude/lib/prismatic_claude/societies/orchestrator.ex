@@ -153,11 +153,13 @@ defmodule PrismaticClaude.Societies.Orchestrator do
     end
   end
 
+  @impl true
   def handle_call(:list_active_sessions, _from, state) do
     sessions = state.active_sessions |> Map.values() |> Enum.map(&session_summary/1)
     {:reply, sessions, state}
   end
 
+  @impl true
   def handle_call({:start_session, plan}, _from, state) do
     session_id = generate_session_id(plan.society_id)
 

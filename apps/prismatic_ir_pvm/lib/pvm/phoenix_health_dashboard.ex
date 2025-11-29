@@ -238,30 +238,36 @@ defmodule PVM.PhoenixHealthDashboard do
     {:reply, status, state}
   end
 
+  @impl true
   def handle_call({:get_component_health, component}, _from, state) do
     health = Map.get(state.health_status, component, %{status: :unknown})
     {:reply, health, state}
   end
 
+  @impl true
   def handle_call(:get_alerts, _from, state) do
     active_alerts = get_active_alerts(state)
     {:reply, active_alerts, state}
   end
 
+  @impl true
   def handle_call(:get_metrics, _from, state) do
     {:reply, state.current_metrics, state}
   end
 
+  @impl true
   def handle_call(:production_ready?, _from, state) do
     ready = check_production_readiness(state)
     {:reply, ready, state}
   end
 
+  @impl true
   def handle_call(:establish_baseline, _from, state) do
     new_state = establish_baseline_metrics(state)
     {:reply, :ok, new_state}
   end
 
+  @impl true
   def handle_call(:generate_health_report, _from, state) do
     report = generate_comprehensive_report(state)
     {:reply, report, state}

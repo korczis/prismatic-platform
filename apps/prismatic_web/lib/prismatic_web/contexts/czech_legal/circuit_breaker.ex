@@ -109,10 +109,12 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
     {:reply, result, state}
   end
 
+  @impl true
   def handle_call({:get_state, :all}, _from, state) do
     {:reply, state.circuits, state}
   end
 
+  @impl true
   def handle_call({:get_state, source}, _from, state) do
     circuit = get_circuit(state, source)
     {:reply, circuit, state}
@@ -152,6 +154,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_cast({:record_failure, source}, state) do
     circuit = get_circuit(state, source)
     new_failure_count = circuit.failure_count + 1
@@ -191,6 +194,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_cast({:reset, :all}, state) do
     Enum.each(state.timers, fn {_source, timer_ref} ->
       Process.cancel_timer(timer_ref)
@@ -199,6 +203,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
     {:noreply, %{circuits: %{}, timers: %{}}}
   end
 
+  @impl true
   def handle_cast({:reset, source}, state) do
     # Cancel timer if exists
     if timer_ref = state.timers[source] do

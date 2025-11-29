@@ -185,7 +185,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("cancel_analysis", _params, socket) do
     # Stop crawler session if exists
-    if socket.assigns[:crawler_session_id] do
+    if Map.get(socket.assigns, :crawler_session_id) do
       stop_crawler_session(socket.assigns.crawler_session_id)
     end
 
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("pause_analysis", _params, socket) do
-    if socket.assigns[:crawler_session_id] do
+    if Map.get(socket.assigns, :crawler_session_id) do
       pause_crawler_session(socket.assigns.crawler_session_id)
     end
 
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_current", _params, socket) do
     socket =
-      if socket.assigns[:analysis_results] do
+      if Map.get(socket.assigns, :analysis_results) do
         export_data =
           prepare_export_data(socket.assigns.analysis_results, socket.assigns.analysis_id)
 
@@ -656,7 +656,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         analysis_running={@analysis_running}
         analysis_progress={@analysis_progress}
         analysis_id={@analysis_id}
-        analysis_results={assigns[:analysis_results] || %{}}
+        analysis_results={Map.get(assigns, :analysis_results, %{})}
       />
     </div>
     """
@@ -672,8 +672,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           <.enterprise_domain_analysis_dashboard
             progress={@analysis_progress}
             analysis_id={@analysis_id}
-            target={assigns[:target] || "Unknown"}
-            results={assigns[:analysis_results] || %{}}
+            target={Map.get(assigns, :target, "Unknown")}
+            results={Map.get(assigns, :analysis_results, %{})}
           />
         <% else %>
           <.enterprise_domain_analysis_form form_data={@form_data} />
@@ -2461,9 +2461,12 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   defp calculate_security_score(results) do
     # Calculate overall security score based on various factors
     base_score = 70
-    ssl_bonus = if results[:ssl_info][:certificate_valid], do: 15, else: -20
-    security_bonus = if results[:security][:vulnerability_scan] == "clean", do: 10, else: -15
-    threat_bonus = if results[:threat_intelligence][:risk_score] == "low", do: 5, else: -10
+    ssl_info = Map.get(results, :ssl_info, %{})
+    security = Map.get(results, :security, %{})
+    threat_intelligence = Map.get(results, :threat_intelligence, %{})
+    ssl_bonus = if Map.get(ssl_info, :certificate_valid), do: 15, else: -20
+    security_bonus = if Map.get(security, :vulnerability_scan) == "clean", do: 10, else: -15
+    threat_bonus = if Map.get(threat_intelligence, :risk_score) == "low", do: 5, else: -10
 
     Enum.max([0, Enum.min([100, base_score + ssl_bonus + security_bonus + threat_bonus])])
   end

@@ -156,15 +156,18 @@ defmodule Prismatic.Singularity.EpistemicLayers do
     {:reply, state.layer_states, state}
   end
 
+  @impl true
   def handle_call({:get_layer_activation, layer}, _from, state) do
     activation = Map.get(state.activation_levels, layer, 0.0)
     {:reply, activation, state}
   end
 
+  @impl true
   def handle_call(:get_resonance_matrix, _from, state) do
     {:reply, state.resonance_matrix, state}
   end
 
+  @impl true
   def handle_call(:get_emergence_index, _from, state) do
     {:reply, state.emergence_index, state}
   end
@@ -219,6 +222,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_cast({:epistemic_cycle, input_data}, state) do
     # Process input through all 12 layers sequentially
     new_state = process_epistemic_cycle(input_data, state)

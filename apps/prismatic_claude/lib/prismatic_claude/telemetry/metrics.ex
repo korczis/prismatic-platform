@@ -212,6 +212,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
     {:noreply, %{state | violations: violations}}
   end
 
+  @impl true
   def handle_cast({:storage_op, operation, scope, latency_ms, timestamp}, state) do
     entry = %{
       operation: operation,
@@ -232,6 +233,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
     {:noreply, %{state | storage_ops: storage_ops}}
   end
 
+  @impl true
   def handle_cast({:ab_result, run_id, cohort, primary_metric, metadata, timestamp}, state) do
     entry = %{
       run_id: run_id,
@@ -265,16 +267,19 @@ defmodule PrismaticClaude.Telemetry.Metrics do
     {:reply, summary, state}
   end
 
+  @impl true
   def handle_call(:get_storage_performance, _from, state) do
     performance = calculate_storage_performance(state.storage_ops)
     {:reply, performance, state}
   end
 
+  @impl true
   def handle_call(:get_ab_statistics, _from, state) do
     stats = calculate_ab_statistics(state.ab_results)
     {:reply, stats, state}
   end
 
+  @impl true
   def handle_call(:export_json, _from, state) do
     export_data = %{
       violations: state.violations,
@@ -294,11 +299,13 @@ defmodule PrismaticClaude.Telemetry.Metrics do
     end
   end
 
+  @impl true
   def handle_call(:export_markdown, _from, state) do
     markdown = generate_markdown_report(state)
     {:reply, {:ok, markdown}, state}
   end
 
+  @impl true
   def handle_call(:reset, _from, _state) do
     new_state = %{
       violations: [],

@@ -86,6 +86,7 @@ defmodule PrismaticClaude.Mendel do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @impl true
   def init(_opts) do
     # Initialize genetic storage
     gene_pool = :ets.new(@gene_pool, [:set, :public, :named_table, {:read_concurrency, true}])
@@ -114,6 +115,7 @@ defmodule PrismaticClaude.Mendel do
     {:ok, state}
   end
 
+  @impl true
   def handle_info(:evolution_cycle, state) do
     # Main evolution cycle - the organism's genetic heartbeat
     new_generation = state.current_generation + 1
@@ -170,27 +172,32 @@ defmodule PrismaticClaude.Mendel do
     end
   end
 
+  @impl true
   def handle_call({:get_genetic_status}, _from, state) do
     status = get_genetic_status(state)
     {:reply, status, state}
   end
 
+  @impl true
   def handle_call({:get_fitness_data, gene_id}, _from, state) do
     fitness_data = get_gene_fitness_data(gene_id)
     {:reply, fitness_data, state}
   end
 
+  @impl true
   def handle_call({:force_evolution_cycle}, _from, state) do
     # Force immediate evolution cycle (for testing/debugging)
     send(self(), :evolution_cycle)
     {:reply, :ok, state}
   end
 
+  @impl true
   def handle_cast({:record_fitness, gene_id, fitness_score, metadata}, state) do
     record_gene_fitness(gene_id, fitness_score, metadata)
     {:noreply, state}
   end
 
+  @impl true
   def handle_cast({:add_experimental_gene, gene_type, gene_data}, state) do
     do_add_experimental_gene(gene_type, gene_data)
     {:noreply, state}

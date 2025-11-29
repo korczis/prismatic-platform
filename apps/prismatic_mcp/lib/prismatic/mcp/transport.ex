@@ -94,10 +94,12 @@ defmodule Prismatic.MCP.Transport do
     end
   end
 
+  @impl true
   def handle_call({:send, _message}, _from, %{status: status} = state) do
     {:reply, {:error, {:not_connected, status}}, state}
   end
 
+  @impl true
   def handle_call(:status, _from, state) do
     {:reply, state.status, state}
   end

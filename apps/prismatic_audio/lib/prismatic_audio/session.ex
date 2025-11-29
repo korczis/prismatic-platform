@@ -154,6 +154,7 @@ defmodule PrismaticAudio.Session do
     {:reply, :ok, %{state | config: new_config}}
   end
 
+  @impl true
   def handle_call(:get_stats, _from, state) do
     uptime_ms = System.monotonic_time(:millisecond) - state.started_at
     idle_ms = System.monotonic_time(:millisecond) - state.last_activity

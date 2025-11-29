@@ -243,6 +243,7 @@ defmodule Prismatic.Production.APM do
     {:noreply, state}
   end
 
+  @impl true
   def handle_cast(_msg, %{enabled: false} = state), do: {:noreply, state}
 
   @impl GenServer
@@ -272,6 +273,7 @@ defmodule Prismatic.Production.APM do
     {:reply, {:ok, metrics}, state}
   end
 
+  @impl true
   def handle_call({:get_alerts, opts}, _from, %{enabled: true} = state) do
     limit = Keyword.get(opts, :limit, 100)
 
@@ -284,6 +286,7 @@ defmodule Prismatic.Production.APM do
     {:reply, {:ok, alerts}, state}
   end
 
+  @impl true
   def handle_call(:health_check, _from, %{enabled: true} = state) do
     violations = check_threshold_violations(state)
 
@@ -297,6 +300,7 @@ defmodule Prismatic.Production.APM do
     {:reply, result, state}
   end
 
+  @impl true
   def handle_call(_msg, _from, %{enabled: false} = state) do
     {:reply, {:error, :apm_disabled}, state}
   end

@@ -197,11 +197,13 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
     {:reply, stats, state}
   end
 
+  @impl true
   def handle_call(:connected?, _from, state) do
     connected = is_pid(state.conn) and Process.alive?(state.conn)
     {:reply, connected, state}
   end
 
+  @impl true
   def handle_call(:retry_failed_syncs, _from, state) do
     count = length(state.failed_syncs)
 
@@ -226,6 +228,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
     {:reply, {:ok, length(successes)}, %{state | failed_syncs: failures}}
   end
 
+  @impl true
   def handle_call(:full_reindex, _from, state) do
     Logger.warning("Starting full reindex of investigations to Meilisearch")
 

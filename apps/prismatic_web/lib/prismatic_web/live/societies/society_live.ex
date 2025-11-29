@@ -70,8 +70,8 @@ defmodule PrismaticWeb.Societies.SocietyLive do
         |> assign(:current_page, :societies)
         |> assign(:society_id, society_id)
         |> assign(:society, initial_state)
-        |> assign(:messages, Map.get(initial_state, :chat_buffer) || [])
-        |> assign(:agents, initial_state[:agents] || %{})
+        |> assign(:messages, Map.get(initial_state, :chat_buffer, []))
+        |> assign(:agents, Map.get(initial_state, :agents, %{}))
         |> assign(:status, Map.get(initial_state, :status, :initializing))
         |> assign(:progress, 0)
         |> assign(:command_input, "")
@@ -204,7 +204,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
     socket =
       socket
       |> assign(:status, :active)
-      |> add_system_message("Society started: #{metadata[:name] || society_id}")
+      |> add_system_message("Society started: #{Map.get(metadata, :name, society_id)}")
 
     {:noreply, socket}
   end
@@ -550,12 +550,12 @@ defmodule PrismaticWeb.Societies.SocietyLive do
         <span class="text-sm font-medium text-gray-900 dark:text-white">
           {@agent_id}
         </span>
-        <.agent_status_badge status={@agent[:status] || :unknown} />
+        <.agent_status_badge status={Map.get(@agent, :status, :unknown)} />
       </div>
 
-      <.role_badge role={@agent[:role] || :unknown} />
+      <.role_badge role={Map.get(@agent, :role, :unknown)} />
 
-      <%= if @agent[:domain] do %>
+      <%= if Map.get(@agent, :domain) do %>
         <div class="mt-2">
           <span class="text-xs px-2 py-1 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300 rounded">
             {@agent.domain}
@@ -673,11 +673,11 @@ defmodule PrismaticWeb.Societies.SocietyLive do
     ~H"""
     <div class={[
       "flex",
-      if(@message[:sender_type] == :user, do: "justify-end", else: "justify-start")
+      if(Map.get(@message, :sender_type) == :user, do: "justify-end", else: "justify-start")
     ]}>
       <div class={[
         "max-w-xl px-4 py-2 rounded-lg",
-        case @message[:sender_type] do
+        case Map.get(@message, :sender_type) do
           :user -> "bg-blue-600 text-white"
           :system -> "bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
           :agent -> "bg-green-100 dark:bg-green-900 text-gray-900 dark:text-gray-100"
@@ -689,10 +689,10 @@ defmodule PrismaticWeb.Societies.SocietyLive do
             {format_sender(@message)}
           </span>
           <span class="text-xs opacity-50">
-            {format_timestamp(@message[:timestamp])}
+            {format_timestamp(Map.get(@message, :timestamp))}
           </span>
         </div>
-        <p class="text-sm">{@message[:content]}</p>
+        <p class="text-sm">{Map.get(@message, :content)}</p>
       </div>
     </div>
     """
@@ -771,7 +771,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
           <div class="w-5 h-5 rounded-full border-2 border-gray-300 dark:border-gray-600"></div>
         <% end %>
         <span class="text-sm font-medium text-gray-900 dark:text-white">
-          {@step[:name] || "Step #{@index + 1}"}
+          {Map.get(@step, :name, "Step #{@index + 1}")}
         </span>
       </div>
     </div>

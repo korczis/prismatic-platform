@@ -168,6 +168,7 @@ defmodule PVM.ProcessPool.Worker do
     end
   end
 
+  @impl true
   def handle_call(:get_stats, _from, state) do
     stats = Map.merge(state.stats, %{
       worker_id: state.worker_id,
@@ -182,11 +183,13 @@ defmodule PVM.ProcessPool.Worker do
     {:reply, stats, state}
   end
 
+  @impl true
   def handle_call(:warmup, _from, state) do
     new_state = perform_warmup_operations(state)
     {:reply, :ok, new_state}
   end
 
+  @impl true
   def handle_call(:reset, _from, state) do
     new_state = %{state |
       runtime_cache: %{},

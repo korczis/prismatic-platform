@@ -118,11 +118,13 @@ defmodule PVM.ProcessPool.Stats do
     {:reply, current_stats, state}
   end
 
+  @impl true
   def handle_call(:get_performance_summary, _from, state) do
     summary = calculate_performance_summary(state)
     {:reply, summary, state}
   end
 
+  @impl true
   def handle_call(:get_performance_history, _from, state) do
     {:reply, state.performance_history, state}
   end
@@ -135,6 +137,7 @@ defmodule PVM.ProcessPool.Stats do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_cast({:record_worker_termination, worker_id, worker_stats}, state) do
     Logger.debug("Recording worker termination: #{worker_id}")
 
@@ -145,6 +148,7 @@ defmodule PVM.ProcessPool.Stats do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_cast(:reset_stats, state) do
     new_state = %{state |
       execution_stats: initial_execution_stats(),

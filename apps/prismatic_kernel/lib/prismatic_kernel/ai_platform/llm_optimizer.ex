@@ -62,6 +62,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     {:reply, state.status, state}
   end
 
+  @impl true
   def handle_call(:sync_providers, _from, state) do
     Logger.debug("Syncing LLM providers")
 
@@ -70,6 +71,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     {:reply, :ok, new_state}
   end
 
+  @impl true
   def handle_call(:optimize_provider_allocation, _from, state) do
     Logger.info("Optimizing provider allocation")
 

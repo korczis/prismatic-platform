@@ -508,39 +508,44 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     <!-- Agent Status Grid -->
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(@agents_status[:isir])}></div>
+              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(Map.get(@agents_status, :isir))}></div>
               <div>
                 <div class="text-xs text-gray-500 dark:text-gray-400">ISIR</div>
                 <div class="text-sm font-medium text-gray-900 dark:text-white">
-                  {agent_status_icon(@agents_status[:isir])} {status_label(@agents_status[:isir])}
+                  {agent_status_icon(Map.get(@agents_status, :isir))} {status_label(Map.get(@agents_status, :isir))}
                 </div>
               </div>
             </div>
             <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(@agents_status[:court_cases])}></div>
+              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(Map.get(@agents_status, :court_cases))}></div>
               <div>
                 <div class="text-xs text-gray-500 dark:text-gray-400">Court Cases</div>
                 <div class="text-sm font-medium text-gray-900 dark:text-white">
-                  {agent_status_icon(@agents_status[:court_cases])} {status_label(@agents_status[:court_cases])}
+                  {agent_status_icon(Map.get(@agents_status, :court_cases))} {status_label(
+                    Map.get(@agents_status, :court_cases)
+                  )}
                 </div>
               </div>
             </div>
             <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(@agents_status[:executors])}></div>
+              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(Map.get(@agents_status, :executors))}></div>
               <div>
                 <div class="text-xs text-gray-500 dark:text-gray-400">Executors</div>
                 <div class="text-sm font-medium text-gray-900 dark:text-white">
-                  {agent_status_icon(@agents_status[:executors])} {status_label(@agents_status[:executors])}
+                  {agent_status_icon(Map.get(@agents_status, :executors))} {status_label(
+                    Map.get(@agents_status, :executors)
+                  )}
                 </div>
               </div>
             </div>
             <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(@agents_status[:commercial_register])}></div>
+              <div class={"w-3 h-3 rounded-full mr-3 " <> agent_status_color(Map.get(@agents_status, :commercial_register))}>
+              </div>
               <div>
                 <div class="text-xs text-gray-500 dark:text-gray-400">Commercial Reg.</div>
                 <div class="text-sm font-medium text-gray-900 dark:text-white">
-                  {agent_status_icon(@agents_status[:commercial_register])} {status_label(
-                    @agents_status[:commercial_register]
+                  {agent_status_icon(Map.get(@agents_status, :commercial_register))} {status_label(
+                    Map.get(@agents_status, :commercial_register)
                   )}
                 </div>
               </div>

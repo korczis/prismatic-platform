@@ -224,16 +224,19 @@ defmodule PVM.ProcessPool.ResourceManager do
     {:reply, result, new_state}
   end
 
+  @impl true
   def handle_call(:get_usage, _from, state) do
     usage = calculate_usage_stats(state)
     {:reply, usage, state}
   end
 
+  @impl true
   def handle_call(:get_health, _from, state) do
     health = HealthMonitor.get_all_health(state.health_monitor)
     {:reply, health, state}
   end
 
+  @impl true
   def handle_call({:add_resource_pool, resource_type, config}, _from, state) do
     case create_resource_pool(resource_type, config, state.pool_name) do
       {:ok, pool_pid} ->
@@ -254,6 +257,7 @@ defmodule PVM.ProcessPool.ResourceManager do
     end
   end
 
+  @impl true
   def handle_call({:remove_resource_pool, resource_type}, _from, state) do
     case Map.get(state.resource_pools, resource_type) do
       nil ->
@@ -290,6 +294,7 @@ defmodule PVM.ProcessPool.ResourceManager do
     end
   end
 
+  @impl true
   def handle_cast({:resource_health_update, resource_type, health_status}, state) do
     # Update health tracking
     HealthMonitor.update_health(state.health_monitor, resource_type, health_status)

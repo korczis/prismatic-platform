@@ -253,6 +253,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change("1.1.0", old_state, _extra) do
     # Example migration from v1.0.0 to v1.1.0
     # Handles: PID cleanup, streaming state recovery, LiveView notification
@@ -318,6 +319,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change(old_vsn, state, _extra) do
     # Default: reset PIDs that don't survive hot-swap
     Logger.info("code_change called for ChatSession #{state.conversation_id} from unknown version #{inspect(old_vsn)}")

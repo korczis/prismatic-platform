@@ -71,6 +71,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     {:reply, state.status, state}
   end
 
+  @impl true
   def handle_call(:sync_with_prompt_ide, _from, state) do
     Logger.debug("Syncing with Prompt IDE")
 
@@ -80,6 +81,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     {:reply, :ok, new_state}
   end
 
+  @impl true
   def handle_call({:generate_category_prompts, category}, _from, state) do
     Logger.info("Generating prompts for category: #{category}")
 
@@ -90,6 +92,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     {:reply, {:ok, count}, new_state}
   end
 
+  @impl true
   def handle_call(:optimize_prompt_library, _from, state) do
     Logger.info("Optimizing prompt library")
 

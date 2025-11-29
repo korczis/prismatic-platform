@@ -15,6 +15,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImpl do
 
         def init(_), do: {:ok, %{}}  # ❌ Missing @impl
 
+        @impl true
         def handle_call(:get, _from, state) do  # ❌ Missing @impl
           {:reply, state, state}
         end

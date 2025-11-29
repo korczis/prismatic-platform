@@ -335,11 +335,11 @@ defmodule Mix.Tasks.Infodeska.Test do
   end
 
   defp print_progress_update(progress, iteration) do
-    courts = progress[:courts] || %{}
-    total = courts[:total] || 0
-    processed = courts[:processed] || 0
+    courts = Map.get(progress, :courts, %{})
+    total = Map.get(courts, :total, 0)
+    processed = Map.get(courts, :processed, 0)
 
-    IO.write("\r[#{iteration * 10}s] Courts: #{processed}/#{total} | Status: #{progress[:status]}")
+    IO.write("\r[#{iteration * 10}s] Courts: #{processed}/#{total} | Status: #{Map.get(progress, :status)}")
     # Note: IO.flush/0 is not available in this Elixir version
   end
 
@@ -372,27 +372,27 @@ defmodule Mix.Tasks.Infodeska.Test do
   end
 
   defp print_legacy_stats(progress) do
-    courts = progress[:courts] || %{}
-    documents = progress[:documents] || %{}
+    courts = Map.get(progress, :courts, %{})
+    documents = Map.get(progress, :documents, %{})
 
-    IO.puts("   Courts processed: #{courts[:processed] || 0}/#{courts[:total] || 0}")
-    IO.puts("   Documents found: #{documents[:total] || 0}")
-    IO.puts("   Documents downloaded: #{documents[:downloaded] || 0}")
-    IO.puts("   Documents indexed: #{documents[:indexed] || 0}")
-    IO.puts("   Elapsed: #{progress[:elapsed_seconds] || 0}s")
+    IO.puts("   Courts processed: #{Map.get(courts, :processed, 0)}/#{Map.get(courts, :total, 0)}")
+    IO.puts("   Documents found: #{Map.get(documents, :total, 0)}")
+    IO.puts("   Documents downloaded: #{Map.get(documents, :downloaded, 0)}")
+    IO.puts("   Documents indexed: #{Map.get(documents, :indexed, 0)}")
+    IO.puts("   Elapsed: #{Map.get(progress, :elapsed_seconds, 0)}s")
   end
 
   defp print_broadway_stats(stats) do
-    config = stats[:configuration] || %{}
-    storage = stats[:storage_stats] || %{}
+    config = Map.get(stats, :configuration, %{})
+    storage = Map.get(stats, :storage_stats, %{})
 
-    IO.puts("   Max courts configured: #{config[:max_courts] || "unlimited"}")
-    IO.puts("   Storage path: #{config[:storage_path]}")
-    IO.puts("   Files created: #{storage[:total_files] || 0}")
-    IO.puts("   PDF files: #{storage[:pdf_files] || 0}")
-    IO.puts("   JSON files: #{storage[:json_files] || 0}")
-    IO.puts("   Storage size: #{storage[:total_size_mb] || 0} MB")
-    IO.puts("   Runtime: #{stats[:uptime_seconds] || 0}s")
+    IO.puts("   Max courts configured: #{Map.get(config, :max_courts, "unlimited")}")
+    IO.puts("   Storage path: #{Map.get(config, :storage_path)}")
+    IO.puts("   Files created: #{Map.get(storage, :total_files, 0)}")
+    IO.puts("   PDF files: #{Map.get(storage, :pdf_files, 0)}")
+    IO.puts("   JSON files: #{Map.get(storage, :json_files, 0)}")
+    IO.puts("   Storage size: #{Map.get(storage, :total_size_mb, 0)} MB")
+    IO.puts("   Runtime: #{Map.get(stats, :uptime_seconds, 0)}s")
   end
 
   defp check_storage_results do

@@ -275,10 +275,12 @@ defmodule PVM.CircuitBreaker do
     end
   end
 
+  @impl true
   def handle_call(:get_state, _from, state) do
     {:reply, state.state, state}
   end
 
+  @impl true
   def handle_call(:get_stats, _from, state) do
     stats = %{
       state: state.state,
@@ -294,11 +296,13 @@ defmodule PVM.CircuitBreaker do
     {:reply, stats, state}
   end
 
+  @impl true
   def handle_call(:reset, _from, state) do
     new_state = reset_circuit(state)
     {:reply, :ok, new_state}
   end
 
+  @impl true
   def handle_call(:open, _from, state) do
     new_state = transition_to_open(state, "manually opened")
     {:reply, :ok, new_state}

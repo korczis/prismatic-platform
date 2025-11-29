@@ -251,16 +251,19 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     end
   end
 
+  @impl true
   def handle_call({:get_evidence_status, session_id}, _from, state) do
     status = get_session_evidence_status(session_id, state)
     {:reply, {:ok, status}, state}
   end
 
+  @impl true
   def handle_call({:verify_provenance, evidence_id}, _from, state) do
     result = verify_single_evidence_provenance(evidence_id, state)
     {:reply, result, state}
   end
 
+  @impl true
   def handle_call({:update_config, new_config}, _from, state) do
     updated_config = Map.merge(state.config, new_config)
 
@@ -284,6 +287,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
     {:reply, :ok, updated_state}
   end
 
+  @impl true
   def handle_call(:list_available_tools, _from, state) do
     tools = discover_mcp_tools(state.connections)
     annotated_tools = annotate_tools_with_whitelist(tools, state.config.tool_whitelist)

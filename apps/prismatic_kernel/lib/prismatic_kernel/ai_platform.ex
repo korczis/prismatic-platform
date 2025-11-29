@@ -129,6 +129,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:reply, :ok, new_state}
   end
 
+  @impl true
   def handle_call(:emergency_stop, _from, state) do
     Logger.warning("AI Platform emergency stop activated")
 
@@ -144,6 +145,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:reply, :ok, new_state}
   end
 
+  @impl true
   def handle_call(:get_status, _from, state) do
     status = %{
       auto_mode: state.auto_mode,
@@ -156,6 +158,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:reply, status, state}
   end
 
+  @impl true
   def handle_call(:get_active_workflows, _from, state) do
     {:reply, state.workflows, state}
   end
@@ -176,6 +179,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_cast(:auto_sync_systems, state) do
     Logger.debug("Auto sync skipped - auto mode disabled")
     {:noreply, state}

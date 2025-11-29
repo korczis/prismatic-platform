@@ -169,6 +169,7 @@ defmodule Prismatic.Search.EventHandler do
     {:noreply, %{state | enabled: true}}
   end
 
+  @impl true
   def handle_cast({:set_enabled, false}, state) do
     if state.enabled do
       Events.unsubscribe_all()
@@ -178,11 +179,13 @@ defmodule Prismatic.Search.EventHandler do
     {:noreply, %{state | enabled: false}}
   end
 
+  @impl true
   def handle_cast(:reset_circuit_breaker, state) do
     Logger.info("[Search.EventHandler] Circuit breaker reset")
     {:noreply, %{state | circuit_breaker: :closed}}
   end
 
+  @impl true
   def handle_cast(:flush, state) do
     # Manual flush requested
     flush_batch()

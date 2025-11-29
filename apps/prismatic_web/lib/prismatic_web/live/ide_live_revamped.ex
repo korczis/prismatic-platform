@@ -686,8 +686,8 @@ defmodule PrismaticWeb.IdeLiveRevamped do
 
   # PLAT-2013: ✅ COMPLETED - Execute selected prompt/agent via coordination layer
   defp execute_selected_entity(socket) do
-    selected_node = socket.assigns[:selected_node]
-    entity_data = socket.assigns[:entity_data]
+    selected_node = Map.get(socket.assigns, :selected_node)
+    entity_data = Map.get(socket.assigns, :entity_data)
 
     Logger.info("Executing entity: #{inspect(selected_node)}")
 
@@ -715,12 +715,12 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         resume_conversation(socket, entity)
 
       _ ->
-        put_flash(socket, :warning, "Execution not supported for #{entity[:type]}")
+        put_flash(socket, :warning, "Execution not supported for #{Map.get(entity, :type)}")
     end
   end
 
   defp execute_agent(socket, agent) do
-    Logger.info("Executing agent: #{agent[:id]} (#{agent[:name]})")
+    Logger.info("Executing agent: #{Map.get(agent, :id)} (#{Map.get(agent, :name)})")
 
     # Execute via MCP coordination layer
     _task_params = %{
@@ -735,8 +735,8 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     case execute_mcp_command("execute_agent") do
       {:ok, result} ->
         socket
-        |> put_flash(:info, "Agent #{agent[:name]} executed successfully")
-        |> push_event("agent_executed", %{agent_id: agent[:id], result: result})
+        |> put_flash(:info, "Agent #{Map.get(agent, :name)} executed successfully")
+        |> push_event("agent_executed", %{agent_id: Map.get(agent, :id), result: result})
 
       {:error, reason} ->
         put_flash(socket, :error, "Agent execution failed: #{inspect(reason)}")
@@ -744,19 +744,19 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   defp execute_prompt(socket, prompt) do
-    Logger.info("Executing prompt: #{prompt[:id]}")
+    Logger.info("Executing prompt: #{Map.get(prompt, :id)}")
 
     socket
     |> put_flash(:info, "Prompt execution initiated")
-    |> push_event("prompt_executed", %{prompt_id: prompt[:id]})
+    |> push_event("prompt_executed", %{prompt_id: Map.get(prompt, :id)})
   end
 
   defp resume_conversation(socket, conversation) do
-    Logger.info("Resuming conversation: #{conversation[:id]}")
+    Logger.info("Resuming conversation: #{Map.get(conversation, :id)}")
 
     socket
     |> put_flash(:info, "Conversation resumed")
-    |> push_event("conversation_resumed", %{conversation_id: conversation[:id]})
+    |> push_event("conversation_resumed", %{conversation_id: Map.get(conversation, :id)})
   end
 
   defp export_events(events, "json") do

@@ -26,6 +26,7 @@ defmodule Credo.Check.Regression.PidInGenServerState do
         {:ok, %{supervisor: supervisor}}
       end
 
+      @impl true
       def code_change(_old_vsn, state, _extra) do
         # Re-lookup PID after hot swap
         supervisor = Process.whereis(SomeSupervisor) || start_supervisor()

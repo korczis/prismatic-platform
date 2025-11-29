@@ -244,7 +244,7 @@ defmodule Prismatic.Cache.Redis do
 
   defp get_connection(_pool_name) do
     config = get_config([])
-    pool_size = Map.get(config, :pool_size)
+    pool_size = Keyword.get(config, :pool_size)
 
     # Simple round-robin selection
     worker_id = :erlang.phash2(self(), pool_size) + 1

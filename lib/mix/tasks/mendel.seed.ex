@@ -93,7 +93,7 @@ defmodule Mix.Tasks.Mendel.Seed do
       ]
     )
 
-    if opts[:help] do
+    if Keyword.get(opts, :help) do
       print_help()
     else
       execute_seeding(opts)
@@ -101,11 +101,11 @@ defmodule Mix.Tasks.Mendel.Seed do
   end
 
   defp execute_seeding(opts) do
-    env = opts[:env] || to_string(Mix.env())
-    config_file = opts[:config]
-    force = opts[:force] || false
-    verbose = opts[:verbose] || false
-    dry_run = opts[:dry_run] || false
+    env = Keyword.get(opts, :env, to_string(Mix.env()))
+    config_file = Keyword.get(opts, :config)
+    force = Keyword.get(opts, :force, false)
+    verbose = Keyword.get(opts, :verbose, false)
+    dry_run = Keyword.get(opts, :dry_run, false)
 
     Mix.shell().info("🧬 Mendel Ecosystem Seeding")
     Mix.shell().info("Environment: #{env}")
@@ -182,7 +182,7 @@ defmodule Mix.Tasks.Mendel.Seed do
   # ===== Seeding Functions =====
 
   defp seed_core_configuration(config, opts) do
-    verbose = opts[:verbose] || false
+    verbose = Keyword.get(opts, :verbose, false)
 
     # Create core configuration entries
     core_configs = [
@@ -219,7 +219,7 @@ defmodule Mix.Tasks.Mendel.Seed do
   end
 
   defp seed_learning_engine(config, opts) do
-    verbose = opts[:verbose] || false
+    verbose = Keyword.get(opts, :verbose, false)
 
     # Bootstrap learning engine with initial parameters
     learning_config = %{
@@ -259,7 +259,7 @@ defmodule Mix.Tasks.Mendel.Seed do
   end
 
   defp seed_tool_discovery(config, opts) do
-    verbose = opts[:verbose] || false
+    verbose = Keyword.get(opts, :verbose, false)
 
     # Pre-register known tools and capabilities
     default_tools = [
@@ -329,7 +329,7 @@ defmodule Mix.Tasks.Mendel.Seed do
   end
 
   defp seed_health_monitoring(config, opts) do
-    verbose = opts[:verbose] || false
+    verbose = Keyword.get(opts, :verbose, false)
 
     # Create default health monitoring configuration
     health_config = %{
@@ -372,7 +372,7 @@ defmodule Mix.Tasks.Mendel.Seed do
   end
 
   defp seed_telemetry_configuration(config, opts) do
-    verbose = opts[:verbose] || false
+    verbose = Keyword.get(opts, :verbose, false)
 
     # Create default telemetry configuration
     telemetry_config = %{
@@ -472,7 +472,7 @@ defmodule Mix.Tasks.Mendel.Seed do
   end
 
   defp seed_dashboard_setup(config, opts) do
-    verbose = opts[:verbose] || false
+    verbose = Keyword.get(opts, :verbose, false)
 
     # Create default dashboard configuration
     mendel_overview_dashboard = %{
@@ -551,7 +551,7 @@ defmodule Mix.Tasks.Mendel.Seed do
   end
 
   defp validate_seeded_data(config, opts) do
-    verbose = opts[:verbose] || false
+    verbose = Keyword.get(opts, :verbose, false)
 
     # Validation checks
     validations = [

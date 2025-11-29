@@ -203,6 +203,7 @@ defmodule Prismatic.ADR.Orchestrator do
     {:reply, {:ok, plan}, state}
   end
 
+  @impl true
   def handle_call({:execute, plan}, _from, state) do
     run_id = generate_run_id()
 
@@ -257,6 +258,7 @@ defmodule Prismatic.ADR.Orchestrator do
     {:reply, {:ok, run_id}, new_state}
   end
 
+  @impl true
   def handle_call({:verify, run_id}, _from, state) do
     case Map.get(state.runs, run_id) do
       nil ->
@@ -275,6 +277,7 @@ defmodule Prismatic.ADR.Orchestrator do
     end
   end
 
+  @impl true
   def handle_call({:get_run, run_id}, _from, state) do
     case Map.get(state.runs, run_id) do
       nil -> {:reply, {:error, :not_found}, state}
@@ -282,6 +285,7 @@ defmodule Prismatic.ADR.Orchestrator do
     end
   end
 
+  @impl true
   def handle_call({:list_runs, limit}, _from, state) do
     runs = Enum.take(state.history, limit)
     {:reply, runs, state}

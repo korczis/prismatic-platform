@@ -313,6 +313,7 @@ defmodule Prismatic.Production.HealthChecks do
     {:reply, {:ok, result}, %{state | last_health_check: DateTime.utc_now()}}
   end
 
+  @impl true
   def handle_call({:check_external, service_name}, _from, state) do
     circuit_state = get_circuit_breaker(service_name, state)
 
@@ -331,6 +332,7 @@ defmodule Prismatic.Production.HealthChecks do
     {:reply, result, state}
   end
 
+  @impl true
   def handle_call({:execute_with_circuit_breaker, service_name, fun}, _from, state) do
     circuit = get_circuit_breaker(service_name, state)
 
@@ -360,6 +362,7 @@ defmodule Prismatic.Production.HealthChecks do
     {:reply, result, updated_state}
   end
 
+  @impl true
   def handle_call({:get_circuit_state, service_name}, _from, state) do
     case Map.get(state.circuit_breakers, service_name) do
       nil ->
@@ -380,6 +383,7 @@ defmodule Prismatic.Production.HealthChecks do
     {:noreply, put_circuit_breaker(service_name, updated_circuit, state)}
   end
 
+  @impl true
   def handle_cast({:close_circuit, service_name}, state) do
     circuit = get_circuit_breaker(service_name, state)
     updated_circuit = %{circuit | state: :closed, failure_count: 0}

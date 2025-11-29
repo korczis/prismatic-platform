@@ -124,6 +124,7 @@ defmodule Prismatic.Singularity do
     {:reply, state.coherence_index, state}
   end
 
+  @impl true
   def handle_call(:get_status, _from, state) do
     status = %{
       coherence_index: state.coherence_index,
@@ -136,6 +137,7 @@ defmodule Prismatic.Singularity do
     {:reply, status, state}
   end
 
+  @impl true
   def handle_call(:introspect, _from, state) do
     introspection = perform_system_introspection()
     state = %{state | introspection_data: introspection}

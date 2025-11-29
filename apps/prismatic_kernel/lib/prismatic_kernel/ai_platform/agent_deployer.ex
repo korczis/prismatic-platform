@@ -71,6 +71,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     {:reply, state.status, state}
   end
 
+  @impl true
   def handle_call(:sync_with_agent_registry, _from, state) do
     Logger.debug("Syncing with Agent Registry")
 
@@ -79,6 +80,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     {:reply, :ok, new_state}
   end
 
+  @impl true
   def handle_call({:deploy_agent, agent_type}, _from, state) do
     Logger.info("Deploying agent of type: #{agent_type}")
 
@@ -89,6 +91,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     {:reply, {:ok, agent_id}, new_state}
   end
 
+  @impl true
   def handle_call(:optimize_agent_deployment, _from, state) do
     Logger.info("Optimizing agent deployment")
 

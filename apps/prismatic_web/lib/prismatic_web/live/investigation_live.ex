@@ -33,7 +33,7 @@ defmodule PrismaticWeb.InvestigationLive do
 
     # Alpine-Mycelial Integration: Telemetry event for mount
     :telemetry.execute([:prismatic_web, :investigation, :mount], %{timestamp: System.system_time()}, %{
-      user_id: socket.assigns[:current_user][:id],
+      user_id: get_in(socket.assigns, [:current_user, :id]),
       source: "investigation_live"
     })
 
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.InvestigationLive do
             investigation_id: society_id
           },
           %{
-            user_id: socket.assigns[:current_user][:id],
+            user_id: get_in(socket.assigns, [:current_user, :id]),
             name: name,
             subject: subject
           }
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.InvestigationLive do
         # PubSub broadcast for real-time updates
         Phoenix.PubSub.broadcast(Prismatic.PubSub, "investigations:global", {
           :investigation_created,
-          %{id: society_id, name: name, subject: subject, user_id: socket.assigns[:current_user][:id]}
+          %{id: society_id, name: name, subject: subject, user_id: get_in(socket.assigns, [:current_user, :id])}
         })
 
         socket =
@@ -116,7 +116,7 @@ defmodule PrismaticWeb.InvestigationLive do
           [:prismatic_web, :investigation, :creation_failed],
           %{timestamp: System.system_time()},
           %{
-            user_id: socket.assigns[:current_user][:id],
+            user_id: get_in(socket.assigns, [:current_user, :id]),
             reason: :invalid_subject,
             subject: subject
           }
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.InvestigationLive do
           [:prismatic_web, :investigation, :creation_failed],
           %{timestamp: System.system_time()},
           %{
-            user_id: socket.assigns[:current_user][:id],
+            user_id: get_in(socket.assigns, [:current_user, :id]),
             reason: :subject_not_found,
             subject: subject
           }
@@ -162,14 +162,14 @@ defmodule PrismaticWeb.InvestigationLive do
         Logger.error("Failed to create investigation society",
           name: name,
           subject: subject,
-          user_id: socket.assigns[:current_user][:id]
+          user_id: get_in(socket.assigns, [:current_user, :id])
         )
 
         :telemetry.execute(
           [:prismatic_web, :investigation, :creation_failed],
           %{timestamp: System.system_time()},
           %{
-            user_id: socket.assigns[:current_user][:id],
+            user_id: get_in(socket.assigns, [:current_user, :id]),
             reason: :society_creation_failed,
             name: name
           }
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.InvestigationLive do
           task_id: task_id
         },
         %{
-          user_id: socket.assigns[:current_user][:id],
+          user_id: get_in(socket.assigns, [:current_user, :id]),
           phase_atom: phase_atom
         }
       )
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.InvestigationLive do
             timestamp: System.system_time()
           },
           %{
-            user_id: socket.assigns[:current_user][:id],
+            user_id: get_in(socket.assigns, [:current_user, :id]),
             error: reason,
             action: "execute_phase",
             phase: phase
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.InvestigationLive do
             package_id: package.package_id
           },
           %{
-            user_id: socket.assigns[:current_user][:id]
+            user_id: get_in(socket.assigns, [:current_user, :id])
           }
         )
 
@@ -435,7 +435,7 @@ defmodule PrismaticWeb.InvestigationLive do
               anomaly_id: message.id
             },
             %{
-              user_id: socket.assigns[:current_user][:id],
+              user_id: get_in(socket.assigns, [:current_user, :id]),
               severity: get_in(message, [:content, :anomaly, :severity]),
               type: get_in(message, [:content, :anomaly, :type])
             }

@@ -229,11 +229,13 @@ defmodule PVM.IntegratedExecutor do
     end
   end
 
+  @impl true
   def handle_call(:get_stats, _from, state) do
     stats = calculate_current_stats(state)
     {:reply, stats, state}
   end
 
+  @impl true
   def handle_call(:get_performance_breakdown, _from, state) do
     breakdown = get_component_performance(state)
     {:reply, breakdown, state}

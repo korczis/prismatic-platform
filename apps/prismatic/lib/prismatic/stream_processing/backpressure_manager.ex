@@ -228,16 +228,19 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
     {:reply, response, state}
   end
 
+  @impl true
   def handle_call(:get_event_count, _from, state) do
     count = Map.get(state.stats, :backpressure_events, 0)
     {:reply, count, state}
   end
 
+  @impl true
   def handle_call(:get_circuit_state, _from, state) do
     circuit_state = state.circuit_breaker.state
     {:reply, circuit_state, state}
   end
 
+  @impl true
   def handle_call({:set_circuit_state, new_state}, _from, state) do
     Logger.warning("[BackpressureManager] Manually setting circuit breaker to: #{new_state}")
     updated_circuit = %{state.circuit_breaker | state: new_state, manual_override: true}
@@ -245,6 +248,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
     {:reply, :ok, updated_state}
   end
 
+  @impl true
   def handle_call(:get_stats, _from, state) do
     current_stats = compile_comprehensive_stats(state)
     {:reply, current_stats, state}
@@ -260,6 +264,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
     {:noreply, updated_state}
   end
 
+  @impl true
   def handle_cast({:report_failure, reason}, state) do
     Logger.warning("[BackpressureManager] Operation failure reported: #{inspect(reason)}")
 

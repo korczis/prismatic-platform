@@ -332,6 +332,7 @@ defmodule PVM.StateManager do
     {:reply, result, state}
   end
 
+  @impl true
   def handle_call({:put_register, register, value}, _from, state) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -350,6 +351,7 @@ defmodule PVM.StateManager do
     {:reply, :ok, state}
   end
 
+  @impl true
   def handle_call({:batch_update, operations}, _from, state) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -390,6 +392,7 @@ defmodule PVM.StateManager do
     end
   end
 
+  @impl true
   def handle_call(:create_snapshot, _from, state) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -413,6 +416,7 @@ defmodule PVM.StateManager do
     {:reply, {:ok, snapshot}, state}
   end
 
+  @impl true
   def handle_call({:restore_snapshot, snapshot}, _from, state) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -444,6 +448,7 @@ defmodule PVM.StateManager do
     end
   end
 
+  @impl true
   def handle_call(:get_metrics, _from, state) do
     metrics = Metrics.get_current(state.execution_id)
 

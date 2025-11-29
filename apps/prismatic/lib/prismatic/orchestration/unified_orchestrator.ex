@@ -280,6 +280,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
     {:reply, {:ok, mission_id}, new_state}
   end
 
+  @impl true
   def handle_call({:get_mission_status, mission_id}, _from, state) do
     case Map.get(state.missions, mission_id) do
       nil ->
@@ -291,6 +292,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
     end
   end
 
+  @impl true
   def handle_call({:get_dashboard, mission_id}, _from, state) do
     case Map.get(state.missions, mission_id) do
       nil ->
@@ -302,6 +304,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
     end
   end
 
+  @impl true
   def handle_call({:list_missions, opts}, _from, state) do
     missions =
       state.missions
@@ -312,6 +315,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
     {:reply, {:ok, missions}, state}
   end
 
+  @impl true
   def handle_call({:cancel_mission, mission_id}, _from, state) do
     case Map.get(state.missions, mission_id) do
       nil ->
@@ -335,6 +339,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
     end
   end
 
+  @impl true
   def handle_call({:get_deliverables, mission_id}, _from, state) do
     case Map.get(state.missions, mission_id) do
       nil ->

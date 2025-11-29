@@ -129,6 +129,7 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
     end
   end
 
+  @impl true
   def handle_call(:get_stats, _from, state) do
     stats = %{
       size: state.pool_size,
@@ -145,6 +146,7 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
     {:reply, stats, state}
   end
 
+  @impl true
   def handle_call(:get_utilization, _from, state) do
     total_capacity = state.pool_size + state.max_overflow
     checked_out = MapSet.size(state.checked_out)
@@ -153,6 +155,7 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
     {:reply, utilization, state}
   end
 
+  @impl true
   def handle_call(:health_check, _from, state) do
     # Perform health check on a sample connection
     health_status = case :queue.peek(state.connections) do

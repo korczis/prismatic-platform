@@ -234,7 +234,7 @@ defmodule PrismaticWeb.EvidenceLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("save_evidence", _params, socket) do
-    investigation_id = socket.assigns[:investigation_id]
+    investigation_id = Map.get(socket.assigns, :investigation_id)
 
     if !investigation_id do
       {:noreply, put_flash(socket, :error, "No investigation selected")}
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.EvidenceLive do
             uploaded_at: DateTime.utc_now(),
             original_size: byte_size(content),
             uploader:
-              case socket.assigns[:current_user] do
+              case Map.get(socket.assigns, :current_user) do
                 %{email: email} -> email
                 _ -> "unknown"
               end
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.EvidenceLive do
   end
 
   defp reload_evidence(socket) do
-    vault_id = socket.assigns[:vault_id]
+    vault_id = Map.get(socket.assigns, :vault_id)
 
     if vault_id do
       evidence_entries =
@@ -382,9 +382,9 @@ defmodule PrismaticWeb.EvidenceLive do
         Enum.map(entries, fn entry ->
           %{
             id: entry.id,
-            type: entry.data[:type] || :unknown,
-            content: entry.data[:content],
-            source: entry.data[:source],
+            type: Map.get(entry.data, :type, :unknown),
+            content: Map.get(entry.data, :content),
+            source: Map.get(entry.data, :source),
             timestamp: entry.timestamp,
             hash: Base.encode16(entry.hash, case: :lower),
             chain_index: entry.chain_index,
@@ -444,9 +444,9 @@ defmodule PrismaticWeb.EvidenceLive do
             {:ok,
              %{
                id: entry.id,
-               type: entry.data[:type],
-               content: entry.data[:content],
-               source: entry.data[:source],
+               type: Map.get(entry.data, :type),
+               content: Map.get(entry.data, :content),
+               source: Map.get(entry.data, :source),
                timestamp: entry.timestamp,
                hash: Base.encode16(entry.hash, case: :lower),
                previous_hash: if(entry.previous_hash, do: Base.encode16(entry.previous_hash, case: :lower)),

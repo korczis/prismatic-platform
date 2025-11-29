@@ -113,15 +113,18 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
     {:reply, health_status, state}
   end
 
+  @impl true
   def handle_call(:get_all_health, _from, state) do
     {:reply, state.health_states, state}
   end
 
+  @impl true
   def handle_call({:get_health_history, resource_type}, _from, state) do
     history = Map.get(state.health_history, resource_type, [])
     {:reply, history, state}
   end
 
+  @impl true
   def handle_call({:trigger_recovery, resource_type}, _from, state) do
     case attempt_recovery(state, resource_type) do
       {:ok, new_state} ->
@@ -162,6 +165,7 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_cast({:set_alert_threshold, threshold_type, value}, state) do
     new_thresholds = Map.put(state.alert_thresholds, threshold_type, value)
     new_state = %{state | alert_thresholds: new_thresholds}

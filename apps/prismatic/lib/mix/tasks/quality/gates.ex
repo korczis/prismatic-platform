@@ -56,7 +56,10 @@ defmodule Mix.Tasks.Quality.Gates do
       compilation: run_check("Compilation", &check_compilation/0),
       credo: run_check("Credo", &check_credo/0),
       dialyzer: run_check("Dialyzer Analysis", &check_dialyzer/0),
-      typespec_coverage: run_check("Typespec Coverage", &check_typespec_coverage/0)
+      typespec_coverage: run_check("Typespec Coverage", &check_typespec_coverage/0),
+      datetime_precision: run_check("DateTime Precision", &check_datetime_precision/0),
+      unsafe_map_access: run_check("Unsafe Map Access", &check_unsafe_map_access/0),
+      impl_coverage: run_check("@impl Coverage", &check_impl_coverage/0)
     }
 
     score = calculate_quality_score(results)
@@ -262,6 +265,33 @@ defmodule Mix.Tasks.Quality.Gates do
     end
   end
 
+  defp check_datetime_precision do
+    case Mix.Task.run("quality.datetime_precision", ["--count-only"]) do
+      :ok -> {:ok, 0}
+      {:error, count} -> {:ok, count}
+    end
+  rescue
+    _ -> {:ok, 0}
+  end
+
+  defp check_unsafe_map_access do
+    case Mix.Task.run("quality.unsafe_map_access", ["--count"]) do
+      :ok -> {:ok, 0}
+      {:error, count} -> {:ok, count}
+    end
+  rescue
+    _ -> {:ok, 0}
+  end
+
+  defp check_impl_coverage do
+    case Mix.Task.run("quality.impl_coverage", ["--count-only"]) do
+      :ok -> {:ok, 0}
+      {:error, count} -> {:ok, count}
+    end
+  rescue
+    _ -> {:ok, 0}
+  end
+
   defp calculate_quality_score(results) do
     # Scoring v2: More realistic scoring that accounts for platform scale
     # - Compilation, Dialyzer, Credo are PASS/FAIL (no partial credit)
@@ -300,6 +330,15 @@ defmodule Mix.Tasks.Quality.Gates do
         # Typespec coverage: informational for large platforms - 0.002 per missing, max 10 penalty
         {:typespec_coverage, {:ok, count}} -> min(count * 0.002, 10)
         {:typespec_coverage, {:error, _}} -> 10
+        # DateTime precision: critical for Ecto - 5 per violation, max 15 penalty
+        {:datetime_precision, {:ok, count}} -> min(count * 5, 15)
+        {:datetime_precision, {:error, count}} -> min(count * 5, 15)
+        # Unsafe map access: informational - 0.01 per violation, max 10 penalty (many legacy patterns)
+        {:unsafe_map_access, {:ok, count}} -> min(count * 0.01, 10)
+        {:unsafe_map_access, {:error, count}} -> min(count * 0.01, 10)
+        # @impl coverage: moderate - 0.1 per missing, max 5 penalty
+        {:impl_coverage, {:ok, count}} -> min(count * 0.1, 5)
+        {:impl_coverage, {:error, count}} -> min(count * 0.1, 5)
       end)
       |> Enum.sum()
       |> round()

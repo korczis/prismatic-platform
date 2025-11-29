@@ -87,6 +87,7 @@ defmodule PrismaticClaude.Blackboard do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @impl true
   def init(_opts) do
     # Create ETS tables for different memory temperatures
     tables = %{
@@ -115,6 +116,7 @@ defmodule PrismaticClaude.Blackboard do
     {:ok, state}
   end
 
+  @impl true
   def handle_info(:breathe, state) do
     # Breathing cycle - natural memory maintenance
     new_cycle = state.breathing_cycle + 1
@@ -133,16 +135,19 @@ defmodule PrismaticClaude.Blackboard do
     {:noreply, %{state | cleanup_timer: cleanup_timer, breathing_cycle: new_cycle}}
   end
 
+  @impl true
   def handle_call({:get_memory_status}, _from, state) do
     status = build_memory_status()
     {:reply, status, state}
   end
 
+  @impl true
   def handle_call({:get_pattern_analysis}, _from, state) do
     analysis = analyze_patterns()
     {:reply, analysis, state}
   end
 
+  @impl true
   def handle_cast({:record_entry, entry_type, data}, state) do
     record_memory_entry(entry_type, data)
     {:noreply, state}

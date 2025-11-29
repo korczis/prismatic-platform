@@ -311,12 +311,14 @@ defmodule Prismatic.Kernel.EventStore do
     {:reply, {:ok, Enum.reverse(state.events)}, state}
   end
 
+  @impl true
   def handle_call({:get_events, {:type, event_type}}, _from, state) do
     event_ids = Map.get(state.index_by_type, event_type, [])
     events = Enum.map(event_ids, &Map.get(state.index_by_id, &1))
     {:reply, {:ok, Enum.reverse(events)}, state}
   end
 
+  @impl true
   def handle_call({:get_events, {:since, datetime}}, _from, state) do
     filtered =
       state.events
@@ -328,6 +330,7 @@ defmodule Prismatic.Kernel.EventStore do
     {:reply, {:ok, filtered}, state}
   end
 
+  @impl true
   def handle_call({:get_events, {:range, start_dt, end_dt}}, _from, state) do
     filtered =
       state.events
@@ -340,6 +343,7 @@ defmodule Prismatic.Kernel.EventStore do
     {:reply, {:ok, filtered}, state}
   end
 
+  @impl true
   def handle_call({:get_events, filter}, _from, state) when is_function(filter, 1) do
     filtered =
       state.events
@@ -354,11 +358,13 @@ defmodule Prismatic.Kernel.EventStore do
     {:reply, {:ok, length(state.events)}, state}
   end
 
+  @impl true
   def handle_call({:count_events, {:type, event_type}}, _from, state) do
     count = Map.get(state.index_by_type, event_type, []) |> length()
     {:reply, {:ok, count}, state}
   end
 
+  @impl true
   def handle_call({:count_events, filter}, _from, state) when is_function(filter, 1) do
     count = Enum.count(state.events, filter)
     {:reply, {:ok, count}, state}

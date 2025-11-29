@@ -138,6 +138,7 @@ defmodule PVM.StateManager.Cache do
     end
   end
 
+  @impl true
   def handle_call({:put, key, value}, _from, state) do
     # Check if we need to evict
     {cache, access_order, stats} = if map_size(state.cache) >= state.max_size and not Map.has_key?(state.cache, key) do
@@ -160,6 +161,7 @@ defmodule PVM.StateManager.Cache do
     {:reply, :ok, updated_state}
   end
 
+  @impl true
   def handle_call({:delete, key}, _from, state) do
     updated_cache = Map.delete(state.cache, key)
     updated_access_order = List.delete(state.access_order, key)
@@ -172,6 +174,7 @@ defmodule PVM.StateManager.Cache do
     {:reply, :ok, updated_state}
   end
 
+  @impl true
   def handle_call(:clear, _from, state) do
     updated_state = %{state |
       cache: %{},
@@ -181,6 +184,7 @@ defmodule PVM.StateManager.Cache do
     {:reply, :ok, updated_state}
   end
 
+  @impl true
   def handle_call(:get_stats, _from, state) do
     enhanced_stats = Map.merge(state.stats, %{
       current_size: map_size(state.cache),

@@ -173,36 +173,43 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     {:reply, {:ok, result}, state}
   end
 
+  @impl true
   def handle_call({:get_error_rate, timeframe}, _from, state) do
     result = calculate_error_rate(timeframe)
     {:reply, {:ok, result}, state}
   end
 
+  @impl true
   def handle_call({:get_response_time, timeframe}, _from, state) do
     result = calculate_response_time(timeframe)
     {:reply, {:ok, result}, state}
   end
 
+  @impl true
   def handle_call({:get_event_distribution, timeframe}, _from, state) do
     result = get_event_dist(timeframe)
     {:reply, {:ok, result}, state}
   end
 
+  @impl true
   def handle_call({:get_performance_trends, timeframe}, _from, state) do
     result = calculate_trends(timeframe)
     {:reply, {:ok, result}, state}
   end
 
+  @impl true
   def handle_call({:get_error_trends, timeframe}, _from, state) do
     result = calculate_error_trends(timeframe)
     {:reply, {:ok, result}, state}
   end
 
+  @impl true
   def handle_call({:get_throughput_trends, timeframe}, _from, state) do
     result = calculate_throughput_trends(timeframe)
     {:reply, {:ok, result}, state}
   end
 
+  @impl true
   def handle_call({:get_recent_events, limit}, _from, state) do
     result = get_recent_events_list(limit)
     {:reply, {:ok, result}, state}

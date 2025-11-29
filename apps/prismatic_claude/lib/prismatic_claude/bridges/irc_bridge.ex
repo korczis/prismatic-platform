@@ -241,6 +241,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
     {:reply, result, updated_state}
   end
 
+  @impl true
   def handle_call({:generate_token, session_id}, _from, state) do
     token = generate_token(session_id)
     expires_at = DateTime.add(DateTime.utc_now(), @anti_loop_token_ttl, :millisecond)
@@ -257,6 +258,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
     {:reply, token, updated_state}
   end
 
+  @impl true
   def handle_call({:verify_token, token, session_id}, _from, state) do
     result =
       case Map.get(state.anti_loop_tokens, token) do
@@ -279,6 +281,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
     {:reply, result, state}
   end
 
+  @impl true
   def handle_call({:update_config, new_config}, _from, state) do
     updated_config = Map.merge(state.config, new_config)
 

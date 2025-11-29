@@ -372,6 +372,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
   end
 
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change(old_vsn, state, _extra) do
     Logger.info("🧬 Dispatcher: Code change from #{old_vsn} to 1.0.0")
     {:ok, state}

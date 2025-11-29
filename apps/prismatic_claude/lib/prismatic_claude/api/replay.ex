@@ -39,7 +39,7 @@ defmodule PrismaticClaude.API.Replay do
       tenant: Map.get(metadata, :tenant),
       model: Map.get(metadata, :model),
       started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      input: sanitize_input(metadata[:input] || %{}),
+      input: sanitize_input(Map.get(metadata, :input, %{})),
       frames: [],
       status: :started,
       version: "1.0"
@@ -144,10 +144,10 @@ defmodule PrismaticClaude.API.Replay do
               timestamp
             )
           )
-          |> Map.put(:usage, sanitize_usage(completion_metadata[:usage] || %{}))
-          |> Map.put(:mcp_switches, completion_metadata[:mcp_switches] || [])
-          |> Map.put(:error, completion_metadata[:error])
-          |> Map.put(:status, if(completion_metadata[:error], do: :error, else: :completed))
+          |> Map.put(:usage, sanitize_usage(Map.get(completion_metadata, :usage, %{})))
+          |> Map.put(:mcp_switches, Map.get(completion_metadata, :mcp_switches, []))
+          |> Map.put(:error, Map.get(completion_metadata, :error))
+          |> Map.put(:status, if(Map.get(completion_metadata, :error), do: :error, else: :completed))
           |> Map.put(:frames, ordered_frames)
           |> Map.put(:frame_count, length(ordered_frames))
 
@@ -424,7 +424,7 @@ defmodule PrismaticClaude.API.Replay do
       end
 
     # More output tokens suggest more complete responses
-    output_tokens = replay.usage[:completion_tokens] || 0
+    output_tokens = Map.get(replay.usage, :completion_tokens, 0)
     output_bonus = min(output_tokens / 1000, 0.2)
 
     # No errors is good
@@ -503,13 +503,13 @@ defmodule PrismaticClaude.API.Replay do
   end
 
   defp calculate_tokens_per_second(replay) do
-    output_tokens = replay.usage[:completion_tokens] || 0
+    output_tokens = Map.get(replay.usage, :completion_tokens, 0)
     if replay.duration_ms > 0, do: output_tokens * 1000 / replay.duration_ms, else: 0
   end
 
   defp calculate_efficiency_score(replay) do
     # Simple efficiency based on tokens per millisecond
-    output_tokens = replay.usage[:completion_tokens] || 0
+    output_tokens = Map.get(replay.usage, :completion_tokens, 0)
     if replay.duration_ms > 0, do: min(output_tokens / replay.duration_ms, 1.0), else: 0.0
   end
 
@@ -535,8 +535,10 @@ defmodule PrismaticClaude.API.Replay do
 
   defp estimate_input_complexity(input) do
     # Simple complexity estimation
-    message_count = if is_list(input[:messages]), do: length(input[:messages]), else: 0
-    prompt_length = if is_binary(input[:prompt]), do: String.length(input[:prompt]), else: 0
+    messages = Map.get(input, :messages)
+    prompt = Map.get(input, :prompt)
+    message_count = if is_list(messages), do: length(messages), else: 0
+    prompt_length = if is_binary(prompt), do: String.length(prompt), else: 0
 
     min(message_count * 0.1 + prompt_length / 1000, 1.0)
   end

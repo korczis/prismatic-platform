@@ -80,6 +80,7 @@ defmodule PrismaticClaude.Telemetry do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @impl true
   def init(_opts) do
     # Initialize telemetry storage
     # In tests, avoid named tables to prevent conflicts
@@ -137,6 +138,7 @@ defmodule PrismaticClaude.Telemetry do
     {:ok, state}
   end
 
+  @impl true
   def handle_info(:heartbeat, state) do
     # Organism heartbeat - measure vital signs
     vitals = measure_vital_signs()
@@ -204,25 +206,30 @@ defmodule PrismaticClaude.Telemetry do
     {:noreply, %{state | health_timer: health_timer}}
   end
 
+  @impl true
   def handle_call({:get_current_vitals}, _from, state) do
     {:reply, state.current_vitals, state}
   end
 
+  @impl true
   def handle_call({:get_metrics_summary}, _from, state) do
     summary = generate_metrics_summary()
     {:reply, summary, state}
   end
 
+  @impl true
   def handle_call({:get_health_report}, _from, state) do
     report = perform_health_check()
     {:reply, report, state}
   end
 
+  @impl true
   def handle_cast({:add_observer, observer_pid}, state) do
     new_observers = [observer_pid | state.observers]
     {:noreply, %{state | observers: new_observers}}
   end
 
+  @impl true
   def handle_cast({:remove_observer, observer_pid}, state) do
     new_observers = List.delete(state.observers, observer_pid)
     {:noreply, %{state | observers: new_observers}}

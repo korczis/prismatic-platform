@@ -349,6 +349,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
     {:reply, :allow, state}
   end
 
+  @impl true
   def handle_call({:check_circuit, :allow}, _from, %{status: :open} = state) do
     # Check if timeout expired
     if timeout_expired?(state) do
@@ -368,6 +369,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
     end
   end
 
+  @impl true
   def handle_call({:check_circuit, :allow}, _from, %{status: :half_open} = state) do
     # Allow single test request
     if state.test_request_count == 0 do
@@ -384,6 +386,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
     {:noreply, %{state | failure_count: 0}}
   end
 
+  @impl true
   def handle_cast(:record_success, %{status: :half_open} = state) do
     # Test request succeeded - close circuit
     Logger.info("[RedisClient] Circuit breaker test succeeded, closing circuit")
@@ -397,6 +400,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
     {:noreply, %{state | status: :closed, failure_count: 0, test_request_count: 0}}
   end
 
+  @impl true
   def handle_cast(:record_success, state) do
     {:noreply, state}
   end
@@ -426,6 +430,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
     end
   end
 
+  @impl true
   def handle_cast({:record_failure, reason}, %{status: :half_open} = state) do
     # Test request failed - reopen circuit
     Logger.warning("[RedisClient] Circuit breaker test failed, reopening circuit", error: reason)
@@ -439,6 +444,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
     {:noreply, %{state | status: :open, test_request_count: 0, last_failure_time: System.monotonic_time()}}
   end
 
+  @impl true
   def handle_cast({:record_failure, _reason}, state) do
     {:noreply, state}
   end

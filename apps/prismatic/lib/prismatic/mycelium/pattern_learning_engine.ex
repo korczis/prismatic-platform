@@ -276,6 +276,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
     {:noreply, %{updated_state | patterns_tracked: state.patterns_tracked + 1}}
   end
 
+  @impl true
   def handle_cast(:update_learning_cycle, state) do
     Logger.info("[PatternLearningEngine] Executing learning cycle #{state.learning_cycles + 1}")
 
@@ -302,6 +303,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
     {:noreply, updated_state}
   end
 
+  @impl true
   def handle_cast({:reset_learning_data, domain_or_all}, state) do
     case domain_or_all do
       :all ->
@@ -325,6 +327,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
     {:reply, weights, state}
   end
 
+  @impl true
   def handle_call(:get_stats, _from, state) do
     stats = %{
       patterns_tracked: state.patterns_tracked,

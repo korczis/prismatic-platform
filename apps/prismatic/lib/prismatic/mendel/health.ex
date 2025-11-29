@@ -425,6 +425,7 @@ defmodule Prismatic.Mendel.Health do
   end
 
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change(old_vsn, state, _extra) do
     Logger.info("🧬 Health Monitor: Code change from #{old_vsn} to 1.0.0")
     {:ok, state}

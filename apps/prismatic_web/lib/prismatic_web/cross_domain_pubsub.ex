@@ -339,6 +339,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @impl true
   def init(_opts) do
     # Set up telemetry for performance monitoring
     setup_telemetry()
@@ -361,6 +362,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     {:ok, state}
   end
 
+  @impl true
   def handle_call({:subscribe_domains, pid, domains, opts}, _from, state) do
     subscription = %{
       domains: domains,
@@ -381,11 +383,13 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     {:reply, :ok, updated_state}
   end
 
+  @impl true
   def handle_call({:analyze_correlations, domains, time_window, _opts}, _from, state) do
     correlations = find_event_correlations(nil, time_window, domains, state)
     {:reply, {:ok, correlations}, state}
   end
 
+  @impl true
   def handle_call(:get_metrics, _from, state) do
     metrics =
       Map.merge(state.metrics, %{
@@ -397,6 +401,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     {:reply, {:ok, metrics}, state}
   end
 
+  @impl true
   def handle_cast({:store_event_history, domain, event}, state) do
     history_entry = {DateTime.utc_now(), domain, event}
 
@@ -415,6 +420,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     {:noreply, updated_state}
   end
 
+  @impl true
   def handle_cast({:remove_subscriber, pid}, state) do
     updated_subscribers =
       Enum.reject(state.subscribers, fn {subscriber_pid, _} ->
@@ -425,6 +431,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     {:noreply, updated_state}
   end
 
+  @impl true
   def handle_info(:periodic_cleanup, state) do
     updated_state = cleanup_correlation_cache(state)
     schedule_periodic_tasks()

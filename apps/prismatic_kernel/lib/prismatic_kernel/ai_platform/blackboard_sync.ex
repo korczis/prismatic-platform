@@ -63,6 +63,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     {:reply, state.status, state}
   end
 
+  @impl true
   def handle_call(:sync_knowledge_base, _from, state) do
     Logger.debug("Syncing knowledge base")
 
@@ -74,6 +75,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     {:reply, :ok, new_state}
   end
 
+  @impl true
   def handle_call(:optimize_knowledge_structure, _from, state) do
     Logger.info("Optimizing knowledge structure")
 

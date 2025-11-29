@@ -531,7 +531,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
     }
 
     # Schedule initial health check
-    schedule_health_check(config.health_check[:interval])
+    schedule_health_check(get_in(config, [:health_check, :interval]))
 
     Logger.info("[AIAssistant.AgentCoordinator] Started with config: #{inspect(config)}")
 
@@ -693,7 +693,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
     new_state = perform_health_checks(state)
 
     # Schedule next health check
-    schedule_health_check(state.config.health_check[:interval])
+    schedule_health_check(get_in(state.config, [:health_check, :interval]))
 
     {:noreply, new_state, to_timeout(second: 30)}
   end
@@ -704,7 +704,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
     Logger.debug("[AIAssistant.AgentCoordinator] Idle timeout - cleaning up old sessions")
 
     now = DateTime.utc_now()
-    ttl = state.config.session[:context_ttl]
+    ttl = get_in(state.config, [:session, :context_ttl])
 
     # Remove expired sessions
     expired_sessions =
@@ -852,14 +852,14 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
       session.messages ++
         [
           %{role: :user, content: user_message},
-          %{role: :assistant, content: assistant_response[:content] || ""}
+          %{role: :assistant, content: Map.get(assistant_response, :content, "")}
         ]
 
     # Truncate messages if exceeding max context
     max_messages = 50
     truncated_messages = Enum.take(new_messages, -max_messages)
 
-    usage = assistant_response[:usage] || %{}
+    usage = Map.get(assistant_response, :usage, %{})
 
     %{
       session
@@ -1039,11 +1039,11 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
 
   defp format_delegation_request(task_data) do
     content = """
-    Task: #{task_data[:title] || "Execute task"}
+    Task: #{Map.get(task_data, :title, "Execute task")}
 
-    Description: #{task_data[:description] || "No description provided"}
+    Description: #{Map.get(task_data, :description, "No description provided")}
 
-    Requirements: #{inspect(task_data[:requirements] || [])}
+    Requirements: #{inspect(Map.get(task_data, :requirements, []))}
     """
 
     {:ok, %{content: content, actionable_items: [task_data]}}
@@ -1098,8 +1098,8 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
 
     :telemetry.execute(
       [:ai_assistant, :provider, :health_check],
-      %{duration: duration, latency_ms: health[:latency_ms] || 0},
-      %{provider: provider, status: health[:status]}
+      %{duration: duration, latency_ms: Map.get(health, :latency_ms, 0)},
+      %{provider: provider, status: Map.get(health, :status)}
     )
 
     %{

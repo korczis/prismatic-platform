@@ -105,6 +105,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
         use GenServer
         alias Prismatic.Performance.Patterns.ScheduledExecution
 
+        @impl true
         def handle_cast({:schedule_with_backoff, operation, attempt}, state) do
           delay = ScheduledExecution.calculate_exponential_backoff(
             attempt,
@@ -152,6 +153,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
           GenServer.cast(__MODULE__, {:cancel, task_id})
         end
 
+        @impl true
         def handle_cast({:schedule, task_id, work_fn, delay}, state) do
           timer_ref = ScheduledExecution.schedule(
             self(),
@@ -163,6 +165,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
           {:noreply, new_state}
         end
 
+        @impl true
         def handle_cast({:cancel, task_id}, state) do
           case Map.get(state.timers, task_id) do
             nil ->
@@ -192,6 +195,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
           GenServer.cast(__MODULE__, :stop_periodic)
         end
 
+        @impl true
         def handle_cast({:start_periodic, interval_ms}, state) do
           timer_ref = ScheduledExecution.schedule_recurring(
             self(),
@@ -202,6 +206,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
           {:noreply, %{state | periodic_timer: timer_ref, interval: interval_ms}}
         end
 
+        @impl true
         def handle_cast(:stop_periodic, state) do
           if timer_ref = state.periodic_timer do
             ScheduledExecution.cancel(timer_ref)

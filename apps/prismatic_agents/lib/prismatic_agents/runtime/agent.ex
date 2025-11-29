@@ -70,6 +70,7 @@ defmodule PrismaticAgents.Runtime.Agent do
       end
 
       @doc false
+      @impl true
       def terminate(reason, state) do
         PrismaticAgents.Runtime.Agent.terminate_impl(reason, state)
       end
@@ -84,6 +85,7 @@ defmodule PrismaticAgents.Runtime.Agent do
       end
 
       @doc false
+      @impl true
       def handle_call(message, from, state) do
         PrismaticAgents.Runtime.Agent.handle_call_impl(message, from, state, __MODULE__)
       end

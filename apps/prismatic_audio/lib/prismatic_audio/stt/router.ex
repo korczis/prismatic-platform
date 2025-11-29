@@ -111,10 +111,12 @@ defmodule PrismaticAudio.STT.Router do
     {:reply, result, new_state}
   end
 
+  @impl true
   def handle_call(:health_status, _from, state) do
     {:reply, state.health_status, state}
   end
 
+  @impl true
   def handle_call({:set_policy, policy}, _from, state) do
     Logger.info("Changing routing policy to: #{policy}")
     {:reply, :ok, %{state | policy: policy}}

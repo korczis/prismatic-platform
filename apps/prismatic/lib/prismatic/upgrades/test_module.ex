@@ -162,6 +162,7 @@ defmodule Prismatic.Upgrades.TestModule do
   end
 
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change("1.1.0", old_state, _extra) do
     # Migration v1.0.0 → v1.1.0: Add history tracking
     Logger.info("code_change called: v1.0.0 → v1.1.0 (adding history)")
@@ -176,6 +177,7 @@ defmodule Prismatic.Upgrades.TestModule do
   end
 
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change("1.2.0", old_state, _extra) do
     # Migration v1.1.0 → v1.2.0: Restructure with metadata
     Logger.info("code_change called: v1.1.0 → v1.2.0 (restructuring)")
@@ -203,6 +205,7 @@ defmodule Prismatic.Upgrades.TestModule do
   end
 
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change(old_vsn, state, _extra) do
     # Unknown version: log warning and keep state
     Logger.warning("code_change called with unknown version: #{inspect(old_vsn)}")

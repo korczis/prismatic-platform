@@ -104,6 +104,7 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
     {:reply, selected_resource, final_state}
   end
 
+  @impl true
   def handle_call(:get_stats, _from, state) do
     stats = Map.merge(state.stats, %{
       strategy: state.strategy,
@@ -138,6 +139,7 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_cast({:update_connection_count, resource_type, delta}, state) do
     new_counts = Map.update(state.connection_counts, resource_type, delta, &(&1 + delta))
     new_state = %{state | connection_counts: new_counts}
@@ -145,6 +147,7 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_cast({:set_strategy, strategy}, state) do
     Logger.info("Load balancing strategy changed from #{state.strategy} to #{strategy}")
 

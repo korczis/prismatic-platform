@@ -296,31 +296,31 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <.crawler_stat_card
           title="Total Articles"
-          value={@crawler_stats[:total_articles] || 0}
+          value={Map.get(@crawler_stats, :total_articles, 0)}
           icon="hero-document-text"
           color="blue"
         />
         <.crawler_stat_card
           title="Total Places"
-          value={@crawler_stats[:total_places] || 0}
+          value={Map.get(@crawler_stats, :total_places, 0)}
           icon="hero-map-pin"
           color="green"
         />
         <.crawler_stat_card
           title="Articles Today"
-          value={@crawler_stats[:articles_today] || 0}
+          value={Map.get(@crawler_stats, :articles_today, 0)}
           icon="hero-calendar"
           color="purple"
         />
         <.crawler_stat_card
           title="Jobs Completed"
-          value={@crawler_stats[:jobs_completed] || 0}
+          value={Map.get(@crawler_stats, :jobs_completed, 0)}
           icon="hero-check-circle"
           color="green"
         />
         <.crawler_stat_card
           title="Jobs Failed"
-          value={@crawler_stats[:jobs_failed] || 0}
+          value={Map.get(@crawler_stats, :jobs_failed, 0)}
           icon="hero-x-circle"
           color="red"
         />
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
             Queue Status
           </h2>
 
-          <%= if @queue_stats[:available] > 0 do %>
+          <%= if Map.get(@queue_stats, :available, 0) > 0 do %>
             <button
               phx-click="cancel_all_pending"
               class="px-3 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700"
@@ -396,32 +396,32 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <.queue_stat
             label="Available"
-            value={@queue_stats[:available] || 0}
+            value={Map.get(@queue_stats, :available, 0)}
             color="blue"
           />
           <.queue_stat
             label="Scheduled"
-            value={@queue_stats[:scheduled] || 0}
+            value={Map.get(@queue_stats, :scheduled, 0)}
             color="purple"
           />
           <.queue_stat
             label="Executing"
-            value={@queue_stats[:executing] || 0}
+            value={Map.get(@queue_stats, :executing, 0)}
             color="yellow"
           />
           <.queue_stat
             label="Completed"
-            value={@queue_stats[:completed] || 0}
+            value={Map.get(@queue_stats, :completed, 0)}
             color="green"
           />
           <.queue_stat
             label="Retryable"
-            value={@queue_stats[:retryable] || 0}
+            value={Map.get(@queue_stats, :retryable, 0)}
             color="orange"
           />
           <.queue_stat
             label="Discarded"
-            value={@queue_stats[:discarded] || 0}
+            value={Map.get(@queue_stats, :discarded, 0)}
             color="red"
           />
         </div>

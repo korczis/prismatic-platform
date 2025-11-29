@@ -127,12 +127,14 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
     {:reply, state.providers, state}
   end
 
+  @impl true
   def handle_call(:check_all, _from, state) do
     available = check_providers()
     new_state = %{state | providers: available, last_check: DateTime.utc_now()}
     {:reply, {:ok, available}, new_state}
   end
 
+  @impl true
   def handle_call({:check_provider, name}, _from, state) do
     provider_config = Enum.find(providers(), fn p -> p.name == name end)
 

@@ -157,6 +157,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
     {:reply, {:ok, updated_state.agents}, updated_state}
   end
 
+  @impl true
   def handle_call({:find_by_slug, slug}, _from, state) do
     # maybe_refresh_cache always returns {:ok, state} (even with stale cache on refresh failure)
     {:ok, updated_state} = maybe_refresh_cache(state)
@@ -171,6 +172,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
     end
   end
 
+  @impl true
   def handle_call({:find_by_capability, capability}, _from, state) do
     {:ok, updated_state} = maybe_refresh_cache(state)
 
@@ -182,6 +184,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
     {:reply, {:ok, agents}, updated_state}
   end
 
+  @impl true
   def handle_call({:find_by_hierarchy, level}, _from, state) do
     {:ok, updated_state} = maybe_refresh_cache(state)
 
@@ -192,6 +195,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
     {:reply, {:ok, agents}, updated_state}
   end
 
+  @impl true
   def handle_call({:find_by_domain, domain}, _from, state) do
     {:ok, updated_state} = maybe_refresh_cache(state)
 
@@ -203,6 +207,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
     {:reply, {:ok, agents}, updated_state}
   end
 
+  @impl true
   def handle_call(:reload, _from, state) do
     case load_registry() do
       {:ok, agents} ->

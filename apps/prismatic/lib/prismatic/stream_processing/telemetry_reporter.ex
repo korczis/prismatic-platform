@@ -165,11 +165,13 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
     {:reply, throughput, state}
   end
 
+  @impl true
   def handle_call(:get_avg_latency, _from, state) do
     latency = calculate_average_latency(state.metrics)
     {:reply, latency, state}
   end
 
+  @impl true
   def handle_call(:get_report, _from, state) do
     report = generate_comprehensive_report(state.metrics, state.config)
     {:reply, report, state}

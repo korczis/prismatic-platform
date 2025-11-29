@@ -252,22 +252,22 @@ defmodule PrismaticWeb.CzechRegistriesLive do
           <div class="flex items-start justify-between">
             <div class="flex-1">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white">
-                {company[:name] || company["name"] || "N/A"}
+                {Map.get(company, :name) || Map.get(company, "name", "N/A")}
               </h3>
               <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-                <%= if Map.get(company, :ico) || company["ico"] do %>
+                <%= if Map.get(company, :ico) || Map.get(company, "ico") do %>
                   <div>
                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">IČO</dt>
                     <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                      {company[:ico] || company["ico"]}
+                      {Map.get(company, :ico) || Map.get(company, "ico")}
                     </dd>
                   </div>
                 <% end %>
-                <%= if Map.get(company, :dic) || company["dic"] do %>
+                <%= if Map.get(company, :dic) || Map.get(company, "dic") do %>
                   <div>
                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">DIČ</dt>
                     <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                      {company[:dic] || company["dic"]}
+                      {Map.get(company, :dic) || Map.get(company, "dic")}
                     </dd>
                   </div>
                 <% end %>
@@ -294,14 +294,14 @@ defmodule PrismaticWeb.CzechRegistriesLive do
       <%= for entry <- @normalized do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white">
-            {entry[:name] || entry["name"] || "N/A"}
+            {Map.get(entry, :name) || Map.get(entry, "name", "N/A")}
           </h3>
           <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-            <%= if Map.get(entry, :ico) || entry["ico"] do %>
+            <%= if Map.get(entry, :ico) || Map.get(entry, "ico") do %>
               <div>
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">IČO</dt>
                 <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                  {entry[:ico] || entry["ico"]}
+                  {Map.get(entry, :ico) || Map.get(entry, "ico")}
                 </dd>
               </div>
             <% end %>
@@ -326,19 +326,19 @@ defmodule PrismaticWeb.CzechRegistriesLive do
       <%= for property <- @normalized do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-            <%= if Map.get(property, :address) || property["address"] do %>
+            <%= if Map.get(property, :address) || Map.get(property, "address") do %>
               <div>
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Address</dt>
                 <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                  {property[:address] || property["address"]}
+                  {Map.get(property, :address) || Map.get(property, "address")}
                 </dd>
               </div>
             <% end %>
-            <%= if Map.get(property, :owner) || property["owner"] do %>
+            <%= if Map.get(property, :owner) || Map.get(property, "owner") do %>
               <div>
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Owner</dt>
                 <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                  {property[:owner] || property["owner"]}
+                  {Map.get(property, :owner) || Map.get(property, "owner")}
                 </dd>
               </div>
             <% end %>
@@ -356,8 +356,8 @@ defmodule PrismaticWeb.CzechRegistriesLive do
     ~H"""
     <div class="space-y-6">
       <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Unified Search Results</h2>
-      <%= if @results[:summary] || @results["summary"] do %>
-        <% summary = @results[:summary] || @results["summary"] %>
+      <%= if Map.get(@results, :summary) || Map.get(@results, "summary") do %>
+        <% summary = Map.get(@results, :summary) || Map.get(@results, "summary") %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Summary</h3>
           <dl class="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -366,13 +366,13 @@ defmodule PrismaticWeb.CzechRegistriesLive do
                 Registries Searched
               </dt>
               <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
-                {summary[:registries_searched] || summary["registries_searched"] || 0}
+                {Map.get(summary, :registries_searched) || Map.get(summary, "registries_searched", 0)}
               </dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Matches</dt>
               <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
-                {summary[:total_matches] || summary["total_matches"] || 0}
+                {Map.get(summary, :total_matches) || Map.get(summary, "total_matches", 0)}
               </dd>
             </div>
           </dl>

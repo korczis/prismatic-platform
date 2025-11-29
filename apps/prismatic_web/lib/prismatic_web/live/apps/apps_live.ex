@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> assign(:error_message, nil)
       |> assign(:error_details, nil)
       |> assign(:retry_count, 0)
-      |> assign(:user_permissions, get_user_permissions(socket.assigns[:current_user]))
+      |> assign(:user_permissions, get_user_permissions(Map.get(socket.assigns, :current_user)))
       |> load_apps_safely()
 
     {:ok, socket}
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("launch_app", %{"app_id" => app_id}, socket) do
-    user = socket.assigns[:current_user]
+    user = Map.get(socket.assigns, :current_user)
 
     # Use mock user if no authenticated user
     effective_user =
@@ -322,7 +322,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   @impl true
   def handle_info({:app_registered, app}, socket) do
     socket =
-      if can_view_app?(socket.assigns[:current_user], app) do
+      if can_view_app?(Map.get(socket.assigns, :current_user), app) do
         apps = [app | socket.assigns.apps]
 
         socket
@@ -349,7 +349,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   @impl true
   def handle_info({:app_updated, app}, socket) do
     socket =
-      if can_view_app?(socket.assigns[:current_user], app) do
+      if can_view_app?(Map.get(socket.assigns, :current_user), app) do
         apps =
           Enum.map(socket.assigns.apps, fn existing_app ->
             if existing_app.id == app.id, do: app, else: existing_app
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   @impl true
   def handle_info({:health_status_changed, app}, socket) do
     socket =
-      if can_view_app?(socket.assigns[:current_user], app) do
+      if can_view_app?(Map.get(socket.assigns, :current_user), app) do
         apps =
           Enum.map(socket.assigns.apps, fn existing_app ->
             if existing_app.id == app.id, do: app, else: existing_app
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   @impl true
   def handle_info({:metrics_updated, app}, socket) do
     socket =
-      if can_view_app?(socket.assigns[:current_user], app) do
+      if can_view_app?(Map.get(socket.assigns, :current_user), app) do
         apps =
           Enum.map(socket.assigns.apps, fn existing_app ->
             if existing_app.id == app.id, do: app, else: existing_app
@@ -603,9 +603,9 @@ defmodule PrismaticWeb.Apps.AppsLive do
           
     <!-- Apps Display -->
           <%= if @view_mode == :cards do %>
-            <AppsComponents.apps_cards apps={@filtered_apps} current_user={assigns[:current_user]} />
+            <AppsComponents.apps_cards apps={@filtered_apps} current_user={Map.get(assigns, :current_user)} />
           <% else %>
-            <AppsComponents.apps_table apps={@filtered_apps} current_user={assigns[:current_user]} />
+            <AppsComponents.apps_table apps={@filtered_apps} current_user={Map.get(assigns, :current_user)} />
           <% end %>
           
     <!-- Empty State -->
@@ -624,7 +624,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   # Private helper functions
 
   defp load_apps(socket) do
-    user = socket.assigns[:current_user]
+    user = Map.get(socket.assigns, :current_user)
 
     # For now, create a mock user if none exists to allow viewing public apps
     apps =
@@ -670,7 +670,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> assign(:loading, false)
 
     socket =
-      if Enum.empty?(apps) and is_nil(socket.assigns[:current_user]) do
+      if Enum.empty?(apps) and is_nil(Map.get(socket.assigns, :current_user)) do
         put_flash(socket, :error, "Unable to load applications. Database tables may not be initialized.")
       else
         socket
@@ -731,7 +731,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
     error ->
       Logger.error("Failed to load apps, initiating retry mechanism: #{inspect(error)}")
 
-      retry_count = socket.assigns[:retry_count] || 0
+      retry_count = Map.get(socket.assigns, :retry_count, 0)
 
       if retry_count < 3 do
         # Start retry process

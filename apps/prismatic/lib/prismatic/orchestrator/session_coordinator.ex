@@ -368,6 +368,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     {:reply, :ok, state}
   end
 
+  @impl true
   def handle_call(:start_session, _from, state) do
     {:reply, {:error, {:invalid_state_transition, state.status, :active}}, state}
   end
@@ -389,6 +390,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     {:reply, :ok, state}
   end
 
+  @impl true
   def handle_call(:pause_session, _from, state) do
     {:reply, {:error, {:invalid_state_transition, state.status, :paused}}, state}
   end
@@ -410,6 +412,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     {:reply, :ok, state}
   end
 
+  @impl true
   def handle_call(:resume_session, _from, state) do
     {:reply, {:error, {:invalid_state_transition, state.status, :active}}, state}
   end
@@ -444,6 +447,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     {:reply, :ok, state}
   end
 
+  @impl true
   def handle_call(:complete_session, _from, state) do
     {:reply, {:error, {:invalid_state_transition, state.status, :completed}}, state}
   end
@@ -528,6 +532,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     end
   end
 
+  @impl true
   def handle_call({:create_job, _job_spec}, _from, state) do
     {:reply, {:error, {:invalid_session_state, state.status}}, state}
   end
@@ -571,6 +576,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     end
   end
 
+  @impl true
   def handle_call({:execute_job, _job_id}, _from, state) do
     {:reply, {:error, {:invalid_session_state, state.status}}, state}
   end
@@ -704,6 +710,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     {:ok, state}
   end
 
+  @impl true
   def code_change(_old_vsn, state, _extra) do
     {:ok, state}
   end

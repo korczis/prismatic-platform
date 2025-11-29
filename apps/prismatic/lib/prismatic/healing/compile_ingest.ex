@@ -259,6 +259,7 @@ defmodule Prismatic.Healing.CompileIngest do
   end
 
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change("1.1.0", old_state, _extra) do
     # Add pattern confidence tracking
     updated_pattern_db =
