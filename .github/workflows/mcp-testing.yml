@@ -1,740 +1,133 @@
-name: MCP Server Testing & Validation - Prismatic Platform
+# =============================================================================
+# MCP Server Testing - Prismatic Platform
+# =============================================================================
+#
+# Simplified MCP testing workflow. Full comprehensive tests run in GitLab CI.
+# This workflow provides smoke testing for MCP-related changes on GitHub.
+#
+# =============================================================================
+
+name: MCP Testing
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [main, develop]
     paths:
       - 'apps/prismatic_mcp/**'
-      - 'lib/prismatic_mcp/**'
       - '.claude/mcp-servers.json'
-      - 'scripts/setup-mcp-servers.sh'
-      - '.github/workflows/mcp-testing.yml'
   pull_request:
-    branches: [ main, develop ]
     paths:
       - 'apps/prismatic_mcp/**'
-      - 'lib/prismatic_mcp/**'
       - '.claude/mcp-servers.json'
-  schedule:
-    - cron: '0 10 * * *' # Daily at 10:00 UTC
   workflow_dispatch:
 
 env:
-  ELIXIR_VERSION: '1.19.0'
-  OTP_VERSION: '28.0'
+  ELIXIR_VERSION: '1.17'
+  OTP_VERSION: '27'
   MIX_ENV: test
 
 concurrency:
-  group: mcp-testing-${{ github.ref }}
+  group: mcp-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  mcp-configuration-validation:
-    name: MCP Configuration Validation
+  # ===========================================================================
+  # Configuration Validation
+  # ===========================================================================
+  validate-config:
+    name: Validate MCP Configuration
     runs-on: ubuntu-latest
-    outputs:
-      mcp-config-valid: ${{ steps.config-check.outputs.valid }}
-      server-count: ${{ steps.server-count.outputs.count }}
-      priority-servers: ${{ steps.priority-servers.outputs.servers }}
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Validate MCP servers configuration
-      id: config-check
-      run: |
-        echo "🔍 Validating MCP servers configuration..."
+      - name: Validate JSON
+        run: |
+          echo "🔍 Validating MCP configuration..."
+          python3 -m json.tool .claude/mcp-servers.json > /dev/null
+          echo "✅ MCP configuration is valid JSON"
 
-        if [ ! -f ".claude/mcp-servers.json" ]; then
-          echo "❌ MCP servers configuration not found"
-          echo "valid=false" >> $GITHUB_OUTPUT
-          exit 1
-        fi
-
-        # Validate JSON structure
-        if ! python3 -m json.tool .claude/mcp-servers.json >/dev/null 2>&1; then
-          echo "❌ MCP servers configuration is not valid JSON"
-          echo "valid=false" >> $GITHUB_OUTPUT
-          exit 1
-        fi
-
-        # Check for required priority 1 server
-        if ! jq -e '.servers[] | select(.priority == 1 and .name == "prismatic-mcp")' .claude/mcp-servers.json >/dev/null; then
-          echo "❌ Priority 1 prismatic-mcp server not found in configuration"
-          echo "valid=false" >> $GITHUB_OUTPUT
-          exit 1
-        fi
-
-        echo "valid=true" >> $GITHUB_OUTPUT
-        echo "✅ MCP servers configuration is valid"
-
-    - name: Count configured servers
-      id: server-count
-      run: |
-        COUNT=$(jq '.servers | length' .claude/mcp-servers.json)
-        echo "count=$COUNT" >> $GITHUB_OUTPUT
-        echo "📊 Found $COUNT configured MCP servers"
-
-    - name: Identify priority servers
-      id: priority-servers
-      run: |
-        PRIORITY_SERVERS=$(jq -r '.servers[] | select(.priority <= 5) | .name' .claude/mcp-servers.json | tr '\n' ',' | sed 's/,$//')
-        echo "servers=$PRIORITY_SERVERS" >> $GITHUB_OUTPUT
-        echo "🎯 Priority servers: $PRIORITY_SERVERS"
-
-  mcp-environment-setup:
-    name: MCP Environment Setup
-    runs-on: ubuntu-latest
-    needs: mcp-configuration-validation
-    if: needs.mcp-configuration-validation.outputs.mcp-config-valid == 'true'
-
-    services:
-      postgres:
-        image: timescale/timescaledb:latest-pg16
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_USER: postgres
-          POSTGRES_DB: prismatic_test
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
-      redis:
-        image: redis:7-alpine
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 6379:6379
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Set up Elixir
-      uses: erlef/setup-beam@v1
-      with:
-        elixir-version: ${{ env.ELIXIR_VERSION }}
-        otp-version: ${{ env.OTP_VERSION }}
-
-    - name: Cache dependencies
-      uses: actions/cache@v4
-      with:
-        path: |
-          deps
-          _build
-          priv/plts
-        key: mcp-${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
-
-    - name: Install dependencies
-      run: |
-        mix local.hex --force
-        mix local.rebar --force
-        mix deps.get
-        mix deps.compile
-
-    - name: Setup test database
-      run: |
-        mix ecto.create
-        mix ecto.migrate
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-
-    - name: Install Node.js for MCP servers
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'npm'
-        cache-dependency-path: '.claude/mcp-servers/package-lock.json'
-
-    - name: Install Python for MCP servers
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.11'
-
-    - name: Setup MCP servers
-      run: |
-        echo "🔧 Setting up MCP servers..."
-        chmod +x scripts/setup-mcp-servers.sh
-        ./scripts/setup-mcp-servers.sh
-
-        echo "✅ MCP servers setup completed"
-
-    - name: Start Phoenix application
-      run: |
-        echo "🚀 Starting Phoenix application with MCP servers..."
-        mix phx.server &
-
-        # Wait for application to start
-        sleep 30
-
-        # Verify application is running
-        curl -f http://localhost:4000/api/health || exit 1
-        echo "✅ Phoenix application started successfully"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-        REDIS_URL: redis://localhost:6379
-
-    - name: Wait for MCP server initialization
-      run: |
-        echo "⏳ Waiting for MCP servers to initialize..."
-        sleep 45
-        echo "✅ MCP server initialization period completed"
-
-  mcp-health-checks:
-    name: MCP Server Health Checks
-    runs-on: ubuntu-latest
-    needs: mcp-environment-setup
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Set up Elixir
-      uses: erlef/setup-beam@v1
-      with:
-        elixir-version: ${{ env.ELIXIR_VERSION }}
-        otp-version: ${{ env.OTP_VERSION }}
-
-    - name: Cache dependencies
-      uses: actions/cache@v4
-      with:
-        path: |
-          deps
-          _build
-        key: mcp-${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
-        fail-on-cache-miss: true
-
-    - name: Check MCP server status
-      run: |
-        echo "🏥 Checking MCP server health status..."
-
-        mix mcp.status --detailed
-        echo "✅ MCP status check completed"
-
-    - name: Validate priority servers
-      run: |
-        echo "🎯 Validating priority MCP servers..."
-
-        PRIORITY_SERVERS="${{ needs.mcp-configuration-validation.outputs.priority-servers }}"
-
-        for server in $(echo $PRIORITY_SERVERS | tr ',' ' '); do
-          echo "Checking $server..."
-
-          if mix mcp.status --server "$server" | grep -q "healthy\|running"; then
-            echo "✅ $server is healthy"
+      - name: Check required servers
+        run: |
+          if jq -e '.servers[] | select(.priority == 1)' .claude/mcp-servers.json > /dev/null; then
+            echo "✅ Priority 1 server configured"
           else
-            echo "❌ $server is not healthy"
+            echo "❌ Missing priority 1 server"
             exit 1
           fi
-        done
 
-    - name: Test MCP server connectivity
-      run: |
-        echo "🔌 Testing MCP server connectivity..."
-
-        # Test prismatic-mcp server (priority 1)
-        if mix run -e "PrismaticMcp.HealthCheck.ping()" 2>/dev/null; then
-          echo "✅ Prismatic MCP server connectivity confirmed"
-        else
-          echo "❌ Prismatic MCP server connectivity failed"
-          exit 1
-        fi
-
-  mcp-blackboard-testing:
-    name: MCP Blackboard Integration Testing
+  # ===========================================================================
+  # MCP Unit Tests
+  # ===========================================================================
+  test:
+    name: MCP Tests
     runs-on: ubuntu-latest
-    needs: mcp-environment-setup
+    needs: validate-config
 
     services:
       postgres:
-        image: timescale/timescaledb:latest-pg16
+        image: timescale/timescaledb:latest-pg17
         env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_USER: postgres
           POSTGRES_DB: prismatic_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-        ports:
-          - 5432:5432
-
-      redis:
-        image: redis:7-alpine
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 6379:6379
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Set up Elixir
-      uses: erlef/setup-beam@v1
-      with:
-        elixir-version: ${{ env.ELIXIR_VERSION }}
-        otp-version: ${{ env.OTP_VERSION }}
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+          otp-version: ${{ env.OTP_VERSION }}
 
-    - name: Cache dependencies
-      uses: actions/cache@v4
-      with:
-        path: |
-          deps
-          _build
-        key: mcp-${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
-        fail-on-cache-miss: true
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            deps
+            _build
+          key: ${{ runner.os }}-mix-${{ env.ELIXIR_VERSION }}-${{ hashFiles('**/mix.lock') }}
 
-    - name: Setup test environment
-      run: |
-        mix ecto.create
-        mix ecto.migrate
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-
-    - name: Test blackboard operations
-      run: |
-        echo "📋 Testing MCP blackboard operations..."
-
-        # Test CRUD operations
-        mix test test/mcp/blackboard_test.exs --timeout 120000
-        echo "✅ Blackboard CRUD tests passed"
-
-        # Test batch operations
-        mix test test/mcp/blackboard_batch_test.exs --timeout 120000
-        echo "✅ Blackboard batch operation tests passed"
-
-        # Test query operations
-        mix test test/mcp/blackboard_query_test.exs --timeout 120000
-        echo "✅ Blackboard query tests passed"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-        REDIS_URL: redis://localhost:6379
-
-    - name: Test blackboard performance
-      run: |
-        echo "📊 Testing MCP blackboard performance..."
-
-        # Performance benchmarks
-        mix test test/mcp/blackboard_performance_test.exs --timeout 300000
-        echo "✅ Blackboard performance tests passed"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-        REDIS_URL: redis://localhost:6379
-
-    - name: Test concurrent operations
-      run: |
-        echo "🔄 Testing concurrent blackboard operations..."
-
-        # Concurrency tests
-        mix test test/mcp/blackboard_concurrency_test.exs --timeout 300000
-        echo "✅ Blackboard concurrency tests passed"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-        REDIS_URL: redis://localhost:6379
-
-  mcp-tools-validation:
-    name: MCP Tools Validation
-    runs-on: ubuntu-latest
-    needs: mcp-environment-setup
-
-    services:
-      postgres:
-        image: timescale/timescaledb:latest-pg16
+      - name: Setup
+        run: |
+          mix local.hex --force --if-missing
+          mix local.rebar --force --if-missing
+          mix deps.get
+          mix ecto.create
+          mix ecto.migrate
         env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_USER: postgres
-          POSTGRES_DB: prismatic_test
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
+          DATABASE_URL: ecto://postgres:postgres@localhost/prismatic_test
 
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Set up Elixir
-      uses: erlef/setup-beam@v1
-      with:
-        elixir-version: ${{ env.ELIXIR_VERSION }}
-        otp-version: ${{ env.OTP_VERSION }}
-
-    - name: Cache dependencies
-      uses: actions/cache@v4
-      with:
-        path: |
-          deps
-          _build
-        key: mcp-${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
-        fail-on-cache-miss: true
-
-    - name: Setup test environment
-      run: |
-        mix ecto.create
-        mix ecto.migrate
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-
-    - name: Validate MCP tool definitions
-      run: |
-        echo "🛠️ Validating MCP tool definitions..."
-
-        # Test all 27 production tools
-        mix test test/mcp/tools_definition_test.exs --timeout 120000
-        echo "✅ MCP tool definitions validated"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-
-    - name: Test Claude client tools
-      run: |
-        echo "🤖 Testing Claude client tools..."
-
-        # Test 14 Claude client tools
-        mix test test/mcp/claude_tools_test.exs --timeout 180000
-        echo "✅ Claude client tools validated"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-
-    - name: Test tool permissions and security
-      run: |
-        echo "🔒 Testing MCP tool security and permissions..."
-
-        # Security and permission tests
-        mix test test/mcp/tools_security_test.exs --timeout 120000
-        echo "✅ MCP tool security validated"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-
-  mcp-integration-testing:
-    name: MCP Integration Testing
-    runs-on: ubuntu-latest
-    needs: [mcp-health-checks, mcp-blackboard-testing, mcp-tools-validation]
-
-    services:
-      postgres:
-        image: timescale/timescaledb:latest-pg16
+      - name: Run MCP tests
+        run: |
+          echo "🧪 Running MCP tests..."
+          mix test apps/prismatic_mcp/test/ --timeout 120000
+          echo "✅ MCP tests passed"
         env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_USER: postgres
-          POSTGRES_DB: prismatic_test
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
+          DATABASE_URL: ecto://postgres:postgres@localhost/prismatic_test
 
-      redis:
-        image: redis:7-alpine
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 6379:6379
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Set up Elixir
-      uses: erlef/setup-beam@v1
-      with:
-        elixir-version: ${{ env.ELIXIR_VERSION }}
-        otp-version: ${{ env.OTP_VERSION }}
-
-    - name: Cache dependencies
-      uses: actions/cache@v4
-      with:
-        path: |
-          deps
-          _build
-        key: mcp-${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
-        fail-on-cache-miss: true
-
-    - name: Setup test environment
-      run: |
-        mix ecto.create
-        mix ecto.migrate
-        mix phx.server &
-        sleep 30
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-        REDIS_URL: redis://localhost:6379
-
-    - name: Test end-to-end MCP workflows
-      run: |
-        echo "🔄 Testing end-to-end MCP workflows..."
-
-        # Complete workflow tests
-        mix test test/mcp/integration/ --timeout 600000
-        echo "✅ End-to-end MCP workflow tests passed"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-        REDIS_URL: redis://localhost:6379
-
-    - name: Test multi-instance coordination
-      run: |
-        echo "🤝 Testing multi-instance coordination..."
-
-        # Multi-instance coordination tests
-        mix test test/mcp/coordination_test.exs --timeout 300000
-        echo "✅ Multi-instance coordination tests passed"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-        REDIS_URL: redis://localhost:6379
-
-    - name: Test failure recovery
-      run: |
-        echo "🚨 Testing MCP failure recovery..."
-
-        # Failure recovery and resilience tests
-        mix test test/mcp/resilience_test.exs --timeout 300000
-        echo "✅ MCP failure recovery tests passed"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-        REDIS_URL: redis://localhost:6379
-
-  mcp-performance-benchmarks:
-    name: MCP Performance Benchmarks
+  # ===========================================================================
+  # Summary
+  # ===========================================================================
+  summary:
+    name: MCP Testing Summary
     runs-on: ubuntu-latest
-    needs: mcp-integration-testing
-
-    services:
-      postgres:
-        image: timescale/timescaledb:latest-pg16
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_USER: postgres
-          POSTGRES_DB: prismatic_test
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
-      redis:
-        image: redis:7-alpine
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 6379:6379
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Set up Elixir
-      uses: erlef/setup-beam@v1
-      with:
-        elixir-version: ${{ env.ELIXIR_VERSION }}
-        otp-version: ${{ env.OTP_VERSION }}
-
-    - name: Cache dependencies
-      uses: actions/cache@v4
-      with:
-        path: |
-          deps
-          _build
-        key: mcp-${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
-        fail-on-cache-miss: true
-
-    - name: Setup performance test environment
-      run: |
-        mix ecto.create
-        mix ecto.migrate
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-
-    - name: Run blackboard performance benchmarks
-      run: |
-        echo "📊 Running blackboard performance benchmarks..."
-
-        # Target: >10,000 ops/sec, <1ms latency
-        mix test test/benchmarks/blackboard_benchmark_test.exs --timeout 900000
-        echo "✅ Blackboard performance benchmarks completed"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-        REDIS_URL: redis://localhost:6379
-
-    - name: Run tool execution benchmarks
-      run: |
-        echo "📊 Running tool execution benchmarks..."
-
-        # Benchmark all 27 production tools
-        mix test test/benchmarks/tools_benchmark_test.exs --timeout 900000
-        echo "✅ Tool execution benchmarks completed"
-      env:
-        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prismatic_test
-        REDIS_URL: redis://localhost:6379
-
-    - name: Generate performance report
-      run: |
-        echo "📋 Generating performance report..."
-        mkdir -p reports
-
-        echo "# MCP Performance Report" > reports/mcp-performance.md
-        echo "**Generated:** $(date -u)" >> reports/mcp-performance.md
-        echo "**Commit:** ${{ github.sha }}" >> reports/mcp-performance.md
-        echo "" >> reports/mcp-performance.md
-        echo "## Blackboard Performance" >> reports/mcp-performance.md
-        echo "- Target: >10,000 ops/sec, <1ms latency" >> reports/mcp-performance.md
-        echo "- Results: See benchmark test output" >> reports/mcp-performance.md
-        echo "" >> reports/mcp-performance.md
-        echo "## Tool Execution Performance" >> reports/mcp-performance.md
-        echo "- 27 production tools benchmarked" >> reports/mcp-performance.md
-        echo "- 14 Claude client tools benchmarked" >> reports/mcp-performance.md
-
-    - name: Upload performance report
-      uses: actions/upload-artifact@v4
-      with:
-        name: mcp-performance-report
-        path: reports/
-
-  mcp-security-validation:
-    name: MCP Security Validation
-    runs-on: ubuntu-latest
-    needs: mcp-integration-testing
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Set up Elixir
-      uses: erlef/setup-beam@v1
-      with:
-        elixir-version: ${{ env.ELIXIR_VERSION }}
-        otp-version: ${{ env.OTP_VERSION }}
-
-    - name: Cache dependencies
-      uses: actions/cache@v4
-      with:
-        path: |
-          deps
-          _build
-        key: mcp-${{ runner.os }}-mix-${{ hashFiles('**/mix.lock') }}
-        fail-on-cache-miss: true
-
-    - name: MCP security audit
-      run: |
-        echo "🔒 Running MCP security audit..."
-
-        # Check for secure communication
-        if grep -r "ssl.*true\|secure.*true" apps/prismatic_mcp/lib/ >/dev/null; then
-          echo "✅ Secure communication configured"
-        else
-          echo "⚠️ Consider enabling secure communication"
-        fi
-
-        # Check for input validation
-        if grep -r "validate\|sanitize" apps/prismatic_mcp/lib/ >/dev/null; then
-          echo "✅ Input validation detected"
-        else
-          echo "❌ Input validation not found"
-          exit 1
-        fi
-
-    - name: Test MCP authentication
-      run: |
-        echo "🔐 Testing MCP authentication..."
-
-        # Authentication tests
-        mix test test/mcp/auth_test.exs --timeout 120000
-        echo "✅ MCP authentication tests passed"
-
-    - name: Test data privacy
-      run: |
-        echo "🛡️ Testing MCP data privacy..."
-
-        # Data privacy and isolation tests
-        mix test test/mcp/privacy_test.exs --timeout 120000
-        echo "✅ MCP data privacy tests passed"
-
-  mcp-notification:
-    name: MCP Testing Notification
-    runs-on: ubuntu-latest
-    needs: [mcp-configuration-validation, mcp-health-checks, mcp-blackboard-testing, mcp-tools-validation, mcp-integration-testing, mcp-performance-benchmarks, mcp-security-validation]
+    needs: [validate-config, test]
     if: always()
 
     steps:
-    - name: Determine testing status
-      id: testing-status
-      run: |
-        if [[ "${{ needs.mcp-configuration-validation.result }}" == "success" &&
-              "${{ needs.mcp-health-checks.result }}" == "success" &&
-              "${{ needs.mcp-blackboard-testing.result }}" == "success" &&
-              "${{ needs.mcp-tools-validation.result }}" == "success" &&
-              "${{ needs.mcp-integration-testing.result }}" == "success" &&
-              "${{ needs.mcp-performance-benchmarks.result }}" == "success" &&
-              "${{ needs.mcp-security-validation.result }}" == "success" ]]; then
-          echo "status=success" >> $GITHUB_OUTPUT
-        else
-          echo "status=failure" >> $GITHUB_OUTPUT
-        fi
-
-    - name: Success notification
-      if: steps.testing-status.outputs.status == 'success'
-      run: |
-        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo "🎉 MCP SERVER TESTING: SUCCESS"
-        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo "✅ Configuration: ${{ needs.mcp-configuration-validation.result }}"
-        echo "✅ Health Checks: ${{ needs.mcp-health-checks.result }}"
-        echo "✅ Blackboard: ${{ needs.mcp-blackboard-testing.result }}"
-        echo "✅ Tools: ${{ needs.mcp-tools-validation.result }}"
-        echo "✅ Integration: ${{ needs.mcp-integration-testing.result }}"
-        echo "✅ Performance: ${{ needs.mcp-performance-benchmarks.result }}"
-        echo "✅ Security: ${{ needs.mcp-security-validation.result }}"
-        echo ""
-        echo "📊 Servers: ${{ needs.mcp-configuration-validation.outputs.server-count }}"
-        echo "🎯 Priority: ${{ needs.mcp-configuration-validation.outputs.priority-servers }}"
-        echo ""
-        echo "🚀 MCP ecosystem fully operational and production-ready"
-        echo "📋 27 production tools + 14 Claude client tools validated"
-        echo "⚡ >10,000 ops/sec blackboard performance achieved"
-        echo "🔒 Security and privacy controls validated"
-        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-    - name: Failure notification
-      if: steps.testing-status.outputs.status == 'failure'
-      run: |
-        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo "❌ MCP SERVER TESTING: FAILED"
-        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo "Configuration: ${{ needs.mcp-configuration-validation.result }}"
-        echo "Health Checks: ${{ needs.mcp-health-checks.result }}"
-        echo "Blackboard: ${{ needs.mcp-blackboard-testing.result }}"
-        echo "Tools: ${{ needs.mcp-tools-validation.result }}"
-        echo "Integration: ${{ needs.mcp-integration-testing.result }}"
-        echo "Performance: ${{ needs.mcp-performance-benchmarks.result }}"
-        echo "Security: ${{ needs.mcp-security-validation.result }}"
-        echo ""
-        echo "🚨 MCP ecosystem issues detected - manual intervention required"
-        echo "📋 Review failed job logs for detailed failure information"
-        echo "🛠️ Fix MCP server issues before deployment"
-        echo "📞 Contact MCP team for assistance if needed"
-        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        exit 1
+      - name: Check results
+        run: |
+          if [[ "${{ needs.validate-config.result }}" == "success" && "${{ needs.test.result }}" == "success" ]]; then
+            echo "✅ MCP Testing: SUCCESS"
+          else
+            echo "❌ MCP Testing: FAILED"
+            exit 1
+          fi

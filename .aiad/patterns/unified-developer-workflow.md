@@ -1,0 +1,99 @@
+# Unified Developer Workflow Pattern
+
+**Pattern ID**: `unified-developer-workflow`
+**Category**: CI/CD | Developer Experience
+**Version**: 1.0.0
+**Created**: 2025-11-29
+
+## Pattern Description
+
+A canonical command structure ensuring zero divergence between local development, git hooks, and CI/CD pipelines.
+
+## Core Principle
+
+**Single Source of Truth**: Mix aliases in `mix.exs` define all commands. Everything else wraps them.
+
+## Command Hierarchy
+
+```
+┌─────────────────┐
+│   mix.exs       │  ← Canonical source
+│   (aliases)     │
+└────────┬────────┘
+         │
+    ┌────┴────┐
+    ▼         ▼
+┌────────┐ ┌────────┐
+│Justfile│ │Git Hooks│
+└────┬───┘ └────┬───┘
+     │          │
+     └────┬─────┘
+          ▼
+    ┌──────────┐
+    │ GitLab CI│
+    └──────────┘
+```
+
+## Canonical Commands
+
+| Command | Time | Purpose |
+|---------|------|---------|
+| `check.fast` | ~30s | Quick feedback while coding |
+| `check.precommit` | ~2-3min | Pre-commit validation |
+| `check.ci` | ~5-10min | Full CI-equivalent locally |
+| `check.strict` | ~10-15min | All environments + dialyzer |
+
+## Implementation Pattern
+
+### Mix Alias (Source of Truth)
+```elixir
+defp aliases do
+  [
+    "check.precommit": [
+      "format --check-formatted",
+      "compile --warnings-as-errors --force",
+      "credo --strict",
+      "test"
+    ]
+  ]
+end
+```
+
+### Justfile Wrapper
+```just
+[group('canonical')]
+precommit:
+    mix check.precommit
+```
+
+### Git Hook Delegate
+```bash
+#!/bin/bash
+mix check.precommit
+```
+
+### GitLab CI Job
+```yaml
+quality:check:
+  script:
+    - mix check.precommit
+```
+
+## Benefits
+
+1. **Zero Divergence** - Same commands everywhere
+2. **Easy Maintenance** - Change once in mix.exs
+3. **Predictable** - Local matches CI
+4. **Discoverable** - `just --list` shows all commands
+
+## Anti-Patterns
+
+- ❌ Raw commands in CI that differ from local
+- ❌ Git hooks with custom logic not in mix aliases
+- ❌ Justfile recipes that don't wrap mix aliases
+- ❌ Multiple definitions of same check logic
+
+## Related Documents
+
+- [CLI Cheatsheet](../../docs/CLI-CHEATSHEET.md)
+- [GitLab CI Overview](../../docs/GITLAB-CI-OVERVIEW.md)

@@ -394,3 +394,4 @@ apps/*/apps/
 !_build/**/*.beam
 !deps/**/*.beam
 
+.aider*
