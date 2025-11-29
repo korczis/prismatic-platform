@@ -1321,7 +1321,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
                 %{
                   date: normalize_date(date),
                   event_type: :court_case_filed,
-                  description: "Court case filed: #{Map.get(proc, :case_number) || proc["case_number"]}",
+                  description:
+                    "Court case filed: #{Map.get(proc, :case_number) || proc["case_number"]}",
                   source: source,
                   entity: Map.get(proc, :case_number) || proc["case_number"],
                   metadata: %{
@@ -1556,7 +1557,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         edges ++
           Enum.flat_map(owner_nodes, fn owner_node ->
             if company_node && owner_node do
-              owner = Enum.find(owners, fn o -> (Map.get(o, :name) || o["name"]) == owner_node.id end)
+              owner =
+                Enum.find(owners, fn o -> (Map.get(o, :name) || o["name"]) == owner_node.id end)
 
               [
                 %{

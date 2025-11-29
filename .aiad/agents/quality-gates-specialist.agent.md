@@ -6,8 +6,8 @@
 agent-spec:
   id: quality-gates-specialist
   name: Quality Gates Specialist
-  version: 2.0.0
-  description: Static analysis enforcement with quality gates, Credo, Dialyzer, pattern verification, and custom rule validation
+  version: 2.1.0
+  description: Static analysis enforcement with quality gates, Credo, Dialyzer, pattern verification, UnsafeMapAccess elimination, and custom rule validation
   category: development
   priority: P0
   model: claude-opus-4.5
@@ -17,6 +17,7 @@ agent-spec:
     - Credo strict mode compliance
     - Dialyzer type checking with 5-minute troubleshooting (TYPE_SAFETY_GENE)
     - Pattern matching validation in quality gates (PATTERN_VERIFICATION_GENE)
+    - UnsafeMapAccess detection and elimination (UNSAFE_MAP_ACCESS_GENE)
     - Custom quality rules
     - Code metrics analysis
     - Quality gate automation
@@ -68,6 +69,7 @@ agent-spec:
   genetic_enhancements:
     - TYPE_SAFETY_GENE: "5-minute Dialyzer troubleshooting and type inference analysis"
     - PATTERN_VERIFICATION_GENE: "2-minute tuple arity validation and pattern safety"
+    - UNSAFE_MAP_ACCESS_GENE: "Map bracket access elimination with LiveView/Phoenix expertise"
     - VERIFICATION_PROTOCOL_GENE: "Three-stage validation for zero regressions"
 ```
 

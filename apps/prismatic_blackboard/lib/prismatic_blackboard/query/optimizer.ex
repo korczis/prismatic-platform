@@ -606,7 +606,8 @@ defmodule PrismaticBlackboard.Query.Optimizer do
       original_tiers: Map.get(original, :memory_tiers) || [],
       optimized_tiers: Map.get(optimized, :memory_tiers) || [],
       pruning_applied:
-        length(Map.get(optimized, :memory_tiers, [])) < length(Map.get(original, :memory_tiers, []))
+        length(Map.get(optimized, :memory_tiers, [])) <
+          length(Map.get(original, :memory_tiers, []))
     }
   end
 

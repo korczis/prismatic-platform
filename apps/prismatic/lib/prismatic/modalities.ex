@@ -601,10 +601,18 @@ defmodule Prismatic.Modalities do
 
   defp get_default_value(modality) do
     case modality.dtype do
-      :scalar -> Map.get(modality.domain_spec, :default, 0.0)
-      :vector -> Map.get(modality.domain_spec, :default, [0.0, 0.0, 0.0])
-      :enum -> Map.get(modality.domain_spec, :default) || List.first(Map.get(modality.domain_spec, :values, []))
-      :boolean -> Map.get(modality.domain_spec, :default, false)
+      :scalar ->
+        Map.get(modality.domain_spec, :default, 0.0)
+
+      :vector ->
+        Map.get(modality.domain_spec, :default, [0.0, 0.0, 0.0])
+
+      :enum ->
+        Map.get(modality.domain_spec, :default) ||
+          List.first(Map.get(modality.domain_spec, :values, []))
+
+      :boolean ->
+        Map.get(modality.domain_spec, :default, false)
     end
   end
 

@@ -994,7 +994,8 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   defp display_investigation_subject(%{subject: subject}) when is_binary(subject), do: subject
 
-  defp display_investigation_subject(%{subject: subject}) when is_map(subject), do: Map.get(subject, "name", "Unknown Subject")
+  defp display_investigation_subject(%{subject: subject}) when is_map(subject),
+    do: Map.get(subject, "name", "Unknown Subject")
 
   defp display_investigation_subject(_), do: "Unknown Subject"
 
@@ -1307,10 +1308,17 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   defp get_investigation_subject_display(investigation) do
     cond do
-      is_binary(investigation.target) -> investigation.target
-      is_map(investigation.subject) && Map.has_key?(investigation.subject, "name") -> Map.get(investigation.subject, "name", "Unknown Subject")
-      is_map(investigation.subject) && Map.has_key?(investigation.subject, :name) -> investigation.subject.name
-      true -> "Unknown Subject"
+      is_binary(investigation.target) ->
+        investigation.target
+
+      is_map(investigation.subject) && Map.has_key?(investigation.subject, "name") ->
+        Map.get(investigation.subject, "name", "Unknown Subject")
+
+      is_map(investigation.subject) && Map.has_key?(investigation.subject, :name) ->
+        investigation.subject.name
+
+      true ->
+        "Unknown Subject"
     end
   end
 

@@ -1,8 +1,9 @@
 # /evolve - Living AIAD Ecosystem Evolution
 
 **Command**: `/evolve`
-**Version**: 1.0.0
+**Version**: 1.1.0
 **Authority**: SUPREME
+**Updated**: 2025-11-29 (Phase 3 UnsafeMapAccess patterns integrated)
 **Classification**: ECOSYSTEM EVOLUTION | PLATFORM OPTIMIZATION
 **Created**: 2025-11-27 (ORCHESTRATION COMPLETE)
 
@@ -27,8 +28,8 @@ command-spec:
       type: array
       required: false
       default: ["all"]
-      values: ["all", "compilation", "credo", "todos", "tests", "aiad", "storage", "web"]
-      description: "Scope of analysis/evolution"
+      values: ["all", "compilation", "credo", "todos", "tests", "aiad", "storage", "web", "unsafe-map-access"]
+      description: "Scope of analysis/evolution (includes unsafe-map-access for Map.get transformation patterns)"
 
     - name: skip-tests
       type: boolean

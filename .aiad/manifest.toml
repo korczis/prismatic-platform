@@ -403,11 +403,13 @@ historical_context = true         # Include git history in reports
 # Historical Analysis Configuration
 [tools.regression_prevention.history]
 commits_analyzed = 500
-violation_patterns_identified = 25
-archer_supreme_waves = 23
+violation_patterns_identified = 26
+archer_supreme_waves = 24
 total_sleep_violations = 700
 total_atom_violations = 413
 total_datetime_bugs = 13
+total_unsafe_map_access = 8773
+unsafe_map_access_eliminated = 414
 
 # Performance Metrics
 [tools.regression_prevention.performance]
