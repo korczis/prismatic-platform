@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Transcendental.QuantumCoordinator do
   end
 
   defp calculate_readiness(connections) do
-    if length(connections) > 0 do
+    if connections != [] do
       average_strength = calculate_total_entanglement(connections) / length(connections)
       min(1.0, average_strength * 1.2)  # Boost readiness slightly
     else

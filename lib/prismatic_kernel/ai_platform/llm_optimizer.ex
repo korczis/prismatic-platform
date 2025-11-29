@@ -752,7 +752,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
         (model_pricing.input + model_pricing.output) / 2
       end)
 
-    if length(costs) > 0 do
+    if costs != [] do
       Enum.sum(costs) / length(costs)
     else
       0.0
@@ -1144,7 +1144,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
         count > 100 # Simplified threshold
       end)
 
-    if length(overloaded) > 0 do
+    if overloaded != [] do
       [{:overloaded_providers, overloaded} | bottlenecks]
     else
       bottlenecks
@@ -1206,7 +1206,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
       |> Map.values()
       |> Enum.map(&Map.get(&1.data || %{}, :avg_response_time, 5.0))
 
-    if length(avg_times) > 0 do
+    if avg_times != [] do
       current_avg = Enum.sum(avg_times) / length(avg_times)
       # Estimate 15-25% improvement
       improvement_percentage = 15 + :rand.uniform(10)
@@ -1268,7 +1268,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
       |> Enum.filter(fn {_provider, cost_data} -> cost_data.total_cost > 50.0 end)
       |> Enum.map(fn {provider, _} -> provider end)
 
-    if length(high_cost_providers) > 0 do
+    if high_cost_providers != [] do
       ["Consider reducing usage of high-cost providers: #{Enum.join(high_cost_providers, ", ")}"]
     else
       []
@@ -1284,7 +1284,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
       end)
       |> Enum.map(fn {provider, _} -> provider end)
 
-    if length(slow_providers) > 0 do
+    if slow_providers != [] do
       ["Consider optimizing or reducing load on slow providers: #{Enum.join(slow_providers, ", ")}"]
     else
       []
@@ -1326,7 +1326,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
       |> Map.values()
       |> Enum.map(&Map.get(&1.data || %{}, :avg_quality, 0.0))
 
-    if length(qualities) > 0 do
+    if qualities != [] do
       Enum.sum(qualities) / length(qualities)
     else
       0.0
@@ -1379,7 +1379,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
       |> Map.values()
       |> Enum.map(&Map.get(&1.data || %{}, :success_rate, 0.0))
 
-    if length(success_rates) > 0 do
+    if success_rates != [] do
       Enum.sum(success_rates) / length(success_rates)
     else
       0.0

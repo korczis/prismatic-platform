@@ -45,6 +45,9 @@ defmodule Mix.Tasks.Mycelialize do
   @valid_actions ~w(propagate analyze connect heal evolve status)
   @default_scope "platform"
 
+  # Valid domains for mycelial connections - defined at compile time for safe atom conversion
+  @valid_domains ~w(osint nabla catch societies storage web agents platform)a
+
   @impl Mix.Task
   @spec run([String.t()]) :: :ok
   def run(args) do
@@ -172,8 +175,8 @@ defmodule Mix.Tasks.Mycelialize do
 
     domains =
       scope_args
-      |> Enum.map(&String.to_atom/1)
-      |> Enum.filter(&valid_domain?/1)
+      |> Enum.map(&safe_domain_atom/1)
+      |> Enum.reject(&is_nil/1)
 
     if length(domains) < 2 do
       Mix.shell().error("At least 2 domains required for connection")
@@ -357,7 +360,18 @@ defmodule Mix.Tasks.Mycelialize do
 
   @spec valid_domain?(atom()) :: boolean()
   defp valid_domain?(domain) do
-    domain in [:osint, :nabla, :catch, :societies, :storage, :web, :agents, :platform]
+    domain in @valid_domains
+  end
+
+  # Safe domain atom conversion - uses String.to_existing_atom with whitelist validation
+  @spec safe_domain_atom(String.t()) :: atom() | nil
+  defp safe_domain_atom(domain_str) when is_binary(domain_str) do
+    try do
+      atom = String.to_existing_atom(domain_str)
+      if atom in @valid_domains, do: atom, else: nil
+    rescue
+      ArgumentError -> nil
+    end
   end
 
   @spec ensure_commander_running() :: {:ok, pid()} | {:error, term()}

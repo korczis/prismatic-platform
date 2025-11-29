@@ -856,7 +856,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   defp remove_from_content_type_index(content_index, frame_id) do
     Enum.reduce(content_index, %{}, fn {type, frame_ids}, acc ->
       updated_ids = List.delete(frame_ids, frame_id)
-      if length(updated_ids) > 0 do
+      if updated_ids != [] do
         Map.put(acc, type, updated_ids)
       else
         acc
@@ -867,7 +867,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   defp remove_from_tag_index(tag_index, frame_id) do
     Enum.reduce(tag_index, %{}, fn {tag, frame_ids}, acc ->
       updated_ids = List.delete(frame_ids, frame_id)
-      if length(updated_ids) > 0 do
+      if updated_ids != [] do
         Map.put(acc, tag, updated_ids)
       else
         acc
@@ -878,7 +878,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   defp remove_from_time_index(time_index, frame_id) do
     Enum.reduce(time_index, %{}, fn {bucket, frame_ids}, acc ->
       updated_ids = List.delete(frame_ids, frame_id)
-      if length(updated_ids) > 0 do
+      if updated_ids != [] do
         Map.put(acc, bucket, updated_ids)
       else
         acc
@@ -900,7 +900,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   defp clean_index_section(index_section, valid_set) do
     Enum.reduce(index_section, %{}, fn {key, frame_ids}, acc ->
       valid_ids = Enum.filter(frame_ids, &MapSet.member?(valid_set, &1))
-      if length(valid_ids) > 0 do
+      if valid_ids != [] do
         Map.put(acc, key, valid_ids)
       else
         acc
@@ -1068,6 +1068,6 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
         DateTime.diff(DateTime.utc_now(), bucket, :second) > 86400 * 7 # 1 week
       end)
 
-    length(old_buckets) > 0
+    old_buckets != []
   end
 end

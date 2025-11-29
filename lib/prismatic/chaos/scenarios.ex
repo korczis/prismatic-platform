@@ -866,7 +866,7 @@ defmodule Prismatic.Chaos.Scenarios do
           # Find supervised processes (GenServers)
           supervised_processes = find_supervised_processes()
 
-          if length(supervised_processes) > 0 do
+          if supervised_processes != [] do
             # Pick random process
             target_pid = Enum.random(supervised_processes)
 

@@ -17,6 +17,9 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Ops
 
+  # Define valid categories at compile time to ensure atoms exist
+  @valid_categories ~w(navigation dashboard white_ops gray_ops tactical_ops strategic_ops cognitive_ops psychological_ops black_ops)a
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -64,23 +67,20 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
         nil ->
           :all
 
-        cat
-        when cat in [
-               "navigation",
-               "dashboard",
-               "white_ops",
-               "gray_ops",
-               "tactical_ops",
-               "strategic_ops",
-               "cognitive_ops",
-               "psychological_ops",
-               "black_ops"
-             ] ->
-          # Safe: guard validates against whitelist (explicit string match)
-          String.to_atom(cat)
+        cat ->
+          # Use String.to_existing_atom with safe fallback
+          # @valid_categories ensures the atoms exist at compile time
+          try do
+            category_atom = String.to_existing_atom(cat)
 
-        _ ->
-          :all
+            if category_atom in @valid_categories do
+              category_atom
+            else
+              :all
+            end
+          rescue
+            ArgumentError -> :all
+          end
       end
 
     socket = assign(socket, :selected_category, category)

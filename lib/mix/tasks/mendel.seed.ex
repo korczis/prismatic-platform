@@ -578,7 +578,7 @@ defmodule Mix.Tasks.Mendel.Seed do
       _ -> false
     end)
 
-    if length(failed_validations) > 0 do
+    if failed_validations != [] do
       Mix.shell().error("   Validation failures:")
       Enum.each(failed_validations, fn {name, {:error, reason}} ->
         Mix.shell().error("     - #{name}: #{inspect(reason)}")
@@ -715,7 +715,7 @@ defmodule Mix.Tasks.Mendel.Seed do
       not Map.has_key?(map, key)
     end)
 
-    if length(missing_keys) > 0 do
+    if missing_keys != [] do
       raise "Missing required keys: #{inspect(missing_keys)}"
     end
 
@@ -729,7 +729,7 @@ defmodule Mix.Tasks.Mendel.Seed do
       not Map.has_key?(tool, key)
     end)
 
-    if length(missing_keys) > 0 do
+    if missing_keys != [] do
       raise "Tool missing required keys: #{inspect(missing_keys)} in #{inspect(tool)}"
     end
 
@@ -767,7 +767,7 @@ defmodule Mix.Tasks.Mendel.Seed do
       not Map.has_key?(config, section)
     end)
 
-    if length(missing_sections) > 0 do
+    if missing_sections != [] do
       {:error, "Missing configuration sections: #{inspect(missing_sections)}"}
     else
       :ok

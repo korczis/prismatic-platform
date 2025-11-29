@@ -353,11 +353,13 @@ defmodule Prismatic.Agents.Eliminator.Supervisor do
       try do
         import Ecto.Query
 
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
+
         query =
           from(a in AgentRegistry,
             where:
               a.agent_key == "eliminator" and fragment("metadata->>'instance_id' = ?", ^agent_id),
-            update: [set: [status: ^status, updated_at: ^DateTime.utc_now()]]
+            update: [set: [status: ^status, updated_at: ^now]]
           )
 
         Prismatic.Repo.update_all(query, [])

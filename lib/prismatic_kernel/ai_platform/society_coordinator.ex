@@ -889,7 +889,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   end
 
   defp calculate_avg_society_size(societies) do
-    if length(societies) > 0 do
+    if societies != [] do
       total_members = Enum.sum(Enum.map(societies, &length(&1.agents || [])))
       total_members / length(societies)
     else
@@ -1484,7 +1484,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
         |> Map.values()
         |> Enum.map(&Map.get(&1.performance, :efficiency, 0.5))
 
-      if length(performances) > 0 do
+      if performances != [] do
         Enum.sum(performances) / length(performances) * 100
       else
         0.0
@@ -1502,7 +1502,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
       calculate_task_distribution_efficiency(state) / 100
     ]
 
-    if length(factors) > 0 do
+    if factors != [] do
       Enum.sum(factors) / length(factors) * 100
     else
       0.0

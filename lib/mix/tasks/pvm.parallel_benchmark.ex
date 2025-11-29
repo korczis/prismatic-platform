@@ -103,7 +103,7 @@ defmodule Mix.Tasks.Pvm.ParallelBenchmark do
         []
     end
 
-    if length(results) > 0 do
+    if results != [] do
       print_summary(results, opts)
       maybe_save_results(results, opts)
     end

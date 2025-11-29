@@ -46,7 +46,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
       <div class="space-y-4">
         <div>
           <.input
-            field={@changeset[:title]}
+            field={Map.get(@changeset, :title)}
             type="text"
             label="Title"
             placeholder="Enter prompt title..."
@@ -58,7 +58,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
         <div class="flex space-x-2">
           <div class="flex-1">
             <.input
-              field={@changeset[:slug]}
+              field={Map.get(@changeset, :slug)}
               type="text"
               label="Slug"
               placeholder="auto-generated-from-title"
@@ -83,7 +83,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
     <!-- Description -->
       <div>
         <.input
-          field={@changeset[:description]}
+          field={Map.get(@changeset, :description)}
           type="textarea"
           label="Description"
           placeholder="Describe what this prompt does and when to use it..."
@@ -95,7 +95,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
     <!-- Tags -->
       <div>
         <.input
-          field={@changeset[:tags]}
+          field={Map.get(@changeset, :tags)}
           type="text"
           label="Tags"
           placeholder="Enter tags separated by commas..."
@@ -124,7 +124,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
     <!-- Engine Selection -->
       <div>
         <.input
-          field={@changeset[:engine]}
+          field={Map.get(@changeset, :engine)}
           type="select"
           label="Rendering Engine"
           options={engine_options()}

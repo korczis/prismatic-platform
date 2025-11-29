@@ -584,7 +584,7 @@ defmodule Prismatic.OsintMvp do
   end
 
   defp calculate_data_completeness(dag_result) do
-    if length(dag_result.entities) > 0 and length(dag_result.relationships) > 0 do
+    if dag_result.entities != [] and dag_result.relationships != [] do
       0.9
     else
       0.5
@@ -592,7 +592,7 @@ defmodule Prismatic.OsintMvp do
   end
 
   defp calculate_average_confidence(entities) when is_list(entities) do
-    if length(entities) > 0 do
+    if entities != [] do
       total_confidence = entities |> Enum.map(& &1.confidence) |> Enum.sum()
       total_confidence / length(entities)
     else

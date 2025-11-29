@@ -447,7 +447,7 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
                 |> Map.values()
                 |> Enum.flat_map(&Map.values/1)
 
-    if length(all_values) > 0 do
+    if all_values != [] do
       mean = Enum.sum(all_values) / length(all_values)
       variance = all_values
                 |> Enum.map(fn x -> :math.pow(x - mean, 2) end)
@@ -582,7 +582,7 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
                 |> Map.values()
                 |> Enum.flat_map(&Map.values/1)
 
-    if length(all_values) > 0 do
+    if all_values != [] do
       # Prefer traits in the 0.4-0.8 range (not too low, not oversaturated)
       optimal_scores = Enum.map(all_values, fn value ->
         cond do

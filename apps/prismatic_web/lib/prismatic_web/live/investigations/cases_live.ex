@@ -457,7 +457,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                         Identifier *
                       </label>
                       <.input
-                        field={@form[:identifier]}
+                        field={Map.get(@form, :identifier)}
                         type="text"
                         placeholder="email@example.com, IČO, phone..."
                         required
@@ -470,7 +470,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                         Type *
                       </label>
                       <.input
-                        field={@form[:identifier_type]}
+                        field={Map.get(@form, :identifier_type)}
                         type="select"
                         options={[
                           {"Email", "email"},
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                         Priority *
                       </label>
                       <.input
-                        field={@form[:priority]}
+                        field={Map.get(@form, :priority)}
                         type="select"
                         options={[
                           {"Normal", "normal"},
@@ -506,7 +506,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                       <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         Assigned To
                       </label>
-                      <.input field={@form[:assigned_to]} type="text" placeholder="analyst@company.com" />
+                      <.input field={Map.get(@form, :assigned_to)} type="text" placeholder="analyst@company.com" />
                     </div>
                     
     <!-- Tags -->
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                       <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         Tags (comma-separated)
                       </label>
-                      <.input field={@form[:tags]} type="text" placeholder="osint, email-investigation, high-risk" />
+                      <.input field={Map.get(@form, :tags)} type="text" placeholder="osint, email-investigation, high-risk" />
                     </div>
                   </div>
                   

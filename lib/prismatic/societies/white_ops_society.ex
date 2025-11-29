@@ -245,7 +245,7 @@ defmodule Prismatic.Societies.WhiteOpsSociety do
   defp aggregate_results(results) do
     successful_results = Enum.filter(results, &match?({:ok, _}, &1))
 
-    if length(successful_results) > 0 do
+    if successful_results != [] do
       aggregated = %{
         combined_confidence: calculate_combined_confidence(successful_results),
         all_sources: extract_all_sources(successful_results),

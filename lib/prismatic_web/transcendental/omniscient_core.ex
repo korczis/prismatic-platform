@@ -583,7 +583,7 @@ defmodule PrismaticWeb.Transcendental.OmniscientCore do
   end
 
   defp calculate_transcendence_score(transcendence_results) do
-    if length(transcendence_results) > 0 do
+    if transcendence_results != [] do
       min(1.0, length(transcendence_results) / 4.0)  # 4 main constraints
     else
       0.0

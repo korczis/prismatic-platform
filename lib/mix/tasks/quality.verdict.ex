@@ -144,7 +144,7 @@ defmodule Mix.Tasks.Quality.Verdict do
             "     - #{gate}: #{violations} violations"
           end)
 
-        if length(failed_gates) > 0 do
+        if failed_gates != [] do
           Mix.shell().error("     Failed gates:")
           Enum.each(failed_gates, &Mix.shell().error/1)
         end

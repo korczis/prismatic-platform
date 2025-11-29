@@ -873,7 +873,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
         |> Enum.map(&Map.get(&1.data, :response_time, 0))
         |> Enum.filter(&(&1 > 0))
 
-      if length(response_times) > 0 do
+      if response_times != [] do
         Enum.sum(response_times) / length(response_times)
       else
         0.0
@@ -890,7 +890,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
         |> Map.values()
         |> Enum.map(&Map.get(&1.data, :success_rate, 0))
 
-      if length(success_rates) > 0 do
+      if success_rates != [] do
         Enum.sum(success_rates) / length(success_rates)
       else
         0.0

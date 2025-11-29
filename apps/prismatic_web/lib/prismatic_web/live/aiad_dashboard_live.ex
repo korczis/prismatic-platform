@@ -429,17 +429,17 @@ defmodule PrismaticWeb.AiadDashboardLive do
         </h3>
         <.form for={@agent_form} phx-submit="create_agent">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <.input field={@agent_form[:name]} label="Agent Name" placeholder="e.g., Data Analyst" />
-            <.input field={@agent_form[:version]} label="Version" placeholder="e.g., 1.0.0" />
-            <.input field={@agent_form[:roles]} label="Roles" placeholder="e.g., analysis, reporting" />
+            <.input field={Map.get(@agent_form, :name)} label="Agent Name" placeholder="e.g., Data Analyst" />
+            <.input field={Map.get(@agent_form, :version)} label="Version" placeholder="e.g., 1.0.0" />
+            <.input field={Map.get(@agent_form, :roles)} label="Roles" placeholder="e.g., analysis, reporting" />
             <.input
-              field={@agent_form[:capabilities]}
+              field={Map.get(@agent_form, :capabilities)}
               label="Capabilities"
               placeholder="e.g., statistical_analysis"
             />
           </div>
           <.input
-            field={@agent_form[:description]}
+            field={Map.get(@agent_form, :description)}
             type="textarea"
             label="Description"
             placeholder="Describe the agent's purpose and functionality..."

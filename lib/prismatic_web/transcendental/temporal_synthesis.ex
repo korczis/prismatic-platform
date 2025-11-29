@@ -283,7 +283,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
       MapSet.new(wisdom_keywords)
     )
 
-    if length(context_keywords) > 0 do
+    if context_keywords != [] do
       MapSet.size(intersection) / length(context_keywords)
     else
       0.0
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
         MapSet.new(context_keywords)
       )
 
-      if length(context_keywords) > 0 do
+      if context_keywords != [] do
         MapSet.size(intersection) / length(context_keywords)
       else
         0.0
@@ -350,9 +350,9 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
   end
 
   defp calculate_synthesis_quality(past_insights, present_context, future_insights) do
-    past_quality = if length(past_insights) > 0, do: 0.8, else: 0.3
+    past_quality = if past_insights != [], do: 0.8, else: 0.3
     present_quality = Map.get(present_context, :awareness_level, 0.5)
-    future_quality = if length(future_insights) > 0, do: 0.7, else: 0.4
+    future_quality = if future_insights != [], do: 0.7, else: 0.4
 
     (past_quality + present_quality + future_quality) / 3.0
   end
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
                  abs(DateTime.diff(time2, time1))
                end)
 
-    if length(time_gaps) > 0 do
+    if time_gaps != [] do
       avg_gap = Enum.sum(time_gaps) / length(time_gaps)
       # Inverse relationship: smaller gaps = stronger causality
       max(0.0, 1.0 - min(1.0, avg_gap / 3600))  # Normalize to hours
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
                          calculate_event_logical_connection(event1, event2)
                        end)
 
-    if length(connection_scores) > 0 do
+    if connection_scores != [] do
       Enum.sum(connection_scores) / length(connection_scores)
     else
       0.0

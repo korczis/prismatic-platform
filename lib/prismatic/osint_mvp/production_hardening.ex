@@ -407,7 +407,7 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
           domain in config.blocked_domains ->
             {:error, {:blocked_domain, domain}}
 
-          length(config.allowed_domains) > 0 and domain not in config.allowed_domains ->
+          config.allowed_domains != [] and domain not in config.allowed_domains ->
             {:error, {:domain_not_allowed, domain}}
 
           true ->

@@ -399,9 +399,25 @@ defmodule Mix.Tasks.Test.Coverage.Check do
   defp parse_apps(nil), do: nil
 
   defp parse_apps(apps_string) do
+    # Get valid app atoms from the default thresholds (compile-time defined)
+    valid_apps = Map.keys(@default_app_thresholds)
+
     apps_string
     |> String.split(",")
     |> Enum.map(&String.trim/1)
-    |> Enum.map(&String.to_atom/1)
+    |> Enum.map(&safe_app_atom(&1, valid_apps))
+    |> Enum.reject(&is_nil/1)
+  end
+
+  # Safe app atom conversion - validates against known umbrella apps
+  defp safe_app_atom(app_str, valid_apps) do
+    try do
+      atom = String.to_existing_atom(app_str)
+      if atom in valid_apps, do: atom, else: nil
+    rescue
+      ArgumentError ->
+        Mix.shell().error("Unknown app: #{app_str}. Valid apps: #{inspect(valid_apps)}")
+        nil
+    end
   end
 end

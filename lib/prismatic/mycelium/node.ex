@@ -736,7 +736,7 @@ defmodule Prismatic.Mycelium.Node do
       :ets.delete(state.patterns_table, pattern_id)
     end)
 
-    if length(poor_patterns) > 0 do
+    if poor_patterns != [] do
       Logger.debug("Cleaned up #{length(poor_patterns)} poor fitness patterns")
     end
   end
