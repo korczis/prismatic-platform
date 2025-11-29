@@ -89,14 +89,14 @@ defmodule PrismaticBlackboard.Query.Executor do
       tier_scan_order: Map.get(query, :memory_tiers) || [:hot, :warm, :cold],
       conditions: Map.get(query, :conditions) || [],
       logical_operators: Map.get(query, :logical_operators) || [],
-      temporal_filters: query[:temporal_filters] || %{},
+      temporal_filters: Map.get(query, :temporal_filters, %{}),
       aggregations: Map.get(query, :aggregations) || [],
       ordering: Map.get(query, :ordering) || [],
       limit: Map.get(query, :limit),
       skip: Map.get(query, :skip),
       scan_strategy: determine_scan_strategy(query),
       search_query: Map.get(query, :search_query),
-      search_options: query[:search_options] || %{}
+      search_options: Map.get(query, :search_options, %{})
     }
 
     {:ok, plan}
@@ -413,8 +413,8 @@ defmodule PrismaticBlackboard.Query.Executor do
 
   defp get_timestamp(frame) do
     # Try multiple common timestamp field names
-    frame[:created_at] || frame[:timestamp] || frame[:updated_at] || frame["created_at"] ||
-      frame["timestamp"]
+    Map.get(frame, :created_at) || Map.get(frame, :timestamp) || Map.get(frame, :updated_at) ||
+      Map.get(frame, "created_at") || Map.get(frame, "timestamp")
   end
 
   # Aggregation

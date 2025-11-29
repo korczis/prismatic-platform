@@ -84,7 +84,7 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
   @impl true
   @spec fetch(term(), term()) :: term()
   def fetch(target, config) do
-    email = target["email"] || target["target"]
+    email = Map.get(target, "email") || Map.get(target, "target")
 
     if is_nil(email) or email == "" do
       {:error, :missing_email}
@@ -193,7 +193,7 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
 
   defp validate_domain(email, config) do
     domain = email |> String.split("@") |> List.last()
-    timeout = config["timeout_ms"] || @timeout
+    timeout = Map.get(config, "timeout_ms") || @timeout
 
     # Check DNS MX records
     case :inet_res.getbyname(String.to_charlist(domain), :mx, timeout) do
@@ -265,7 +265,7 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
   end
 
   defp check_breaches(email, config) do
-    api_key = config["hibp_api_key"]
+    api_key = Map.get(config, "hibp_api_key")
 
     if api_key do
       check_hibp(email, api_key)
@@ -336,8 +336,8 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
 
     # Add risk for breaches
     score =
-      if breaches[:checked] and breaches[:found] do
-        score + min(Map.get(breaches, :breach_count) * 0.10, 0.40)
+      if Map.get(breaches, :checked) and Map.get(breaches, :found) do
+        score + min((Map.get(breaches, :breach_count) || 0) * 0.10, 0.40)
       else
         score
       end
@@ -373,11 +373,13 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
         recommendations
       end
 
+    breach_count = Map.get(breaches, :breach_count) || 0
+
     recommendations =
-      if breaches[:checked] and breaches[:found] and breaches[:breach_count] > 0 do
+      if Map.get(breaches, :checked) and Map.get(breaches, :found) and breach_count > 0 do
         recommendations ++
           [
-            "Email found in #{breaches[:breach_count]} data breach(es) - recommend password reset"
+            "Email found in #{breach_count} data breach(es) - recommend password reset"
           ]
       else
         recommendations

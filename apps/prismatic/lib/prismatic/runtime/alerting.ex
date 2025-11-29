@@ -286,8 +286,8 @@ defmodule Prismatic.Runtime.Alerting do
   end
 
   defp check_error_rate(data, thresholds, _state) do
-    ok = data["ok"] || 0
-    failed = data["failed"] || 0
+    ok = Map.get(data, "ok") || 0
+    failed = Map.get(data, "failed") || 0
     total = ok + failed
 
     if total > 0 do
@@ -454,7 +454,7 @@ defmodule Prismatic.Runtime.Alerting do
 
   defp send_email_notification(alert, email_config) do
     # PLAT-3020: Implement email sending using Swoosh
-    to_address = email_config[:to] || email_config[:recipients]
+    to_address = Map.get(email_config, :to) || Map.get(email_config, :recipients)
     from_address = Map.get(email_config, :from) || "alerts@prismatic.platform"
 
     if to_address do
@@ -503,7 +503,8 @@ defmodule Prismatic.Runtime.Alerting do
 
   defp send_pagerduty_notification(alert, pagerduty_config) do
     # PLAT-3021: Implement PagerDuty API call for incident management
-    routing_key = pagerduty_config[:routing_key] || pagerduty_config[:integration_key]
+    routing_key =
+      Map.get(pagerduty_config, :routing_key) || Map.get(pagerduty_config, :integration_key)
 
     if routing_key do
       # PagerDuty Events API v2

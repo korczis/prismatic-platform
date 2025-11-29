@@ -589,7 +589,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
   defp events_correlated?(event1, event2) do
     # Simple correlation logic - can be enhanced with ML
-    same_correlation_id = event1[:correlation_id] == event2[:correlation_id]
+    same_correlation_id = Map.get(event1, :correlation_id) == Map.get(event2, :correlation_id)
     similar_entities = entities_overlap?(event1, event2)
     related_types = event_types_related?(event1.type, event2.type)
 
@@ -664,7 +664,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
     # Correlation ID match (highest weight)
     score =
-      if event1[:correlation_id] == event2[:correlation_id],
+      if Map.get(event1, :correlation_id) == Map.get(event2, :correlation_id),
         do: base_score + 0.8,
         else: base_score
 

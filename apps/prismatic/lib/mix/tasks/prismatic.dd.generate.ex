@@ -62,8 +62,8 @@ defmodule Mix.Tasks.Prismatic.Dd.Generate do
     # Validate input
     subject_input =
       cond do
-        opts[:subject] -> %{name: opts[:subject]}
-        opts[:ico] -> %{ico: opts[:ico]}
+        Keyword.get(opts, :subject) -> %{name: Keyword.get(opts, :subject)}
+        Keyword.get(opts, :ico) -> %{ico: Keyword.get(opts, :ico)}
         true -> error_exit("Must provide --subject or --ico")
       end
 

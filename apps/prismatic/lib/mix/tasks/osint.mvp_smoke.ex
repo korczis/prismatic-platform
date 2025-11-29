@@ -139,10 +139,13 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
     start_time = System.monotonic_time(:millisecond)
 
     # Run complete E2E investigation via OSINT.Core
+    investigation_type = Keyword.get(opts, :investigation_type)
+    identifier = Keyword.get(opts, :identifier)
+
     result =
       Prismatic.OSINT.Core.run_investigation(
-        Map.get(opts, :investigation_type),
-        Map.get(opts, :identifier),
+        investigation_type,
+        identifier,
         tags: ["smoke_test", "mvp_validation", "m4_integration"],
         enable_detection: true,
         enable_ir_reasoning: false,
@@ -154,7 +157,8 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
     case result do
       {:ok, ctx} ->
         signal_count = length(Prismatic.SessionContext.get_signals(ctx))
-        artifact_count = length(Map.get(ctx.detection_state, "artifacts", []))
+        detection_state = Map.get(ctx, :detection_state, %{})
+        artifact_count = length(Map.get(detection_state, "artifacts") || [])
 
         status_emoji =
           if duration_ms < 5000 do
@@ -402,6 +406,7 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
 
         fulltext_indexed = Map.get(storage_metadata, :fulltext_indexed, false)
         graph_stored = Map.get(storage_metadata, :graph_stored, false)
+        storage_timestamp = Map.get(storage_metadata, :timestamp)
 
         status_emoji =
           if fulltext_indexed and graph_stored do
@@ -414,7 +419,7 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
         #{status_emoji} Step 5 COMPLETED: Storage integration validated
            - Fulltext indexed: #{fulltext_indexed}
            - Graph stored: #{graph_stored}
-           - Storage timestamp: #{storage_metadata[:timestamp]}
+           - Storage timestamp: #{storage_timestamp}
            - Async duration: #{duration_ms}ms (non-blocking)
         """)
 
@@ -449,9 +454,11 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
     required_keys = [:investigation, :progress, :signals, :artifacts, :summary, :exported_at]
     has_all_keys = Enum.all?(required_keys, &Map.has_key?(export, &1))
 
+    summary = Map.get(export, :summary, %{})
+
     if has_all_keys and
-         Map.get(export.summary, :total_signals) == 2 and
-         Map.get(export.summary, :total_artifacts) == 3 do
+         Map.get(summary, :total_signals) == 2 and
+         Map.get(summary, :total_artifacts) == 3 do
       Logger.info("""
       ✅ Step 6 PASSED: Export data validated (#{duration_us}μs)
          - Keys: #{inspect(Map.keys(export))}
@@ -618,10 +625,13 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
         aliases: [t: :type, i: :identifier]
       )
 
+    type_string = Keyword.get(opts, :type) || "email"
+
     [
-      investigation_type: parse_investigation_type(Map.get(opts, :type) || "email"),
+      investigation_type: parse_investigation_type(type_string),
       identifier:
-        opts[:identifier] || "smoke-test-#{System.unique_integer([:positive])}@example.com"
+        Keyword.get(opts, :identifier) ||
+          "smoke-test-#{System.unique_integer([:positive])}@example.com"
     ]
   end
 

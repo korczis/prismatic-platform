@@ -311,9 +311,9 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
   defp apply_filters(events, filters) do
     events
-    |> maybe_filter_by_time(filters[:from], filters[:to])
-    |> maybe_filter_by_event_type(filters[:event_type])
-    |> maybe_filter_by_severity(filters[:severity])
+    |> maybe_filter_by_time(Map.get(filters, :from), Map.get(filters, :to))
+    |> maybe_filter_by_event_type(Map.get(filters, :event_type))
+    |> maybe_filter_by_severity(Map.get(filters, :severity))
   end
 
   defp maybe_filter_by_time(events, nil, nil), do: events

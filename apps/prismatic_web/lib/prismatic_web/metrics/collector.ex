@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   @impl true
   def handle_cast({:update_circuit_breaker, name, new_state, metadata}, state) do
-    old_state = Map.get(state.circuit_breaker_status, name, %{})[:state]
+    old_state = state.circuit_breaker_status |> Map.get(name, %{}) |> Map.get(:state)
 
     updated_status =
       Map.put(state.circuit_breaker_status, name, %{
@@ -312,9 +312,9 @@ defmodule PrismaticWeb.Metrics.Collector do
     [ALERT] Threshold violation detected: #{metric_name}
       - Current value: #{actual_value}
       - Threshold: #{threshold}
-      - Recent history: #{inspect(context[:recent_history] || context[:history] || [])}
-      - Required consecutive violations: #{context[:required_consecutive] || "N/A"}
-      - Actual consecutive violations: #{context[:actual_consecutive] || "N/A"}
+      - Recent history: #{inspect(Map.get(context, :recent_history) || Map.get(context, :history) || [])}
+      - Required consecutive violations: #{Map.get(context, :required_consecutive) || "N/A"}
+      - Actual consecutive violations: #{Map.get(context, :actual_consecutive) || "N/A"}
       - Additional context: #{inspect(Map.drop(context, [:recent_history, :history, :required_consecutive, :actual_consecutive]))}
     """)
 
@@ -535,29 +535,36 @@ defmodule PrismaticWeb.Metrics.Collector do
     }
 
     alerts = []
+    high_latency_rule = Map.get(state.alert_rules, "high_latency", %{threshold: 2000})
+    high_error_rate_rule = Map.get(state.alert_rules, "high_error_rate", %{threshold: 5.0})
+    low_throughput_rule = Map.get(state.alert_rules, "low_throughput", %{threshold: 1.0})
 
     # Check latency threshold
-    if current_metrics.latency.avg > state.alert_rules["high_latency"].threshold do
+    high_latency_threshold = Map.get(high_latency_rule, :threshold, 2000)
+
+    if current_metrics.latency.avg > high_latency_threshold do
       Observability.emit_threshold_violation(
         "average_latency",
-        state.alert_rules["high_latency"].threshold,
+        high_latency_threshold,
         current_metrics.latency.avg,
         %{history: current_metrics.latency.history}
       )
     end
 
     # Check error rate threshold
-    if current_metrics.errors.rate > state.alert_rules["high_error_rate"].threshold do
+    high_error_rate_threshold = Map.get(high_error_rate_rule, :threshold, 5.0)
+
+    if current_metrics.errors.rate > high_error_rate_threshold do
       Observability.emit_threshold_violation(
         "error_rate",
-        state.alert_rules["high_error_rate"].threshold,
+        high_error_rate_threshold,
         current_metrics.errors.rate,
         %{breakdown: current_metrics.errors.breakdown}
       )
     end
 
     # Check throughput threshold with sustained violation logic
-    throughput_threshold = state.alert_rules["low_throughput"].threshold
+    throughput_threshold = Map.get(low_throughput_rule, :threshold, 1.0)
     history_length = state.throughput_history_length || 5
     consecutive_required = state.throughput_consecutive_required || 3
 

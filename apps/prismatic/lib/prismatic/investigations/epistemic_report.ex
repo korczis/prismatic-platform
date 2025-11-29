@@ -344,7 +344,7 @@ defmodule Prismatic.Investigations.EpistemicReport do
 
       #{section.content}
 
-      #{if section[:sources], do: "*Sources: #{Enum.join(section.sources, ", ")}*", else: ""}
+      #{if Map.get(section, :sources), do: "*Sources: #{Enum.join(section.sources, ", ")}*", else: ""}
       """
     end)
     |> Enum.join("\n\n")
@@ -357,7 +357,7 @@ defmodule Prismatic.Investigations.EpistemicReport do
     sources
     |> Enum.with_index(1)
     |> Enum.map(fn {source, idx} ->
-      "#{idx}. **#{source[:name] || "Unknown"}** - #{source[:url] || "N/A"}"
+      "#{idx}. **#{Map.get(source, :name, "Unknown")}** - #{Map.get(source, :url, "N/A")}"
     end)
     |> Enum.join("\n")
   end
@@ -369,10 +369,10 @@ defmodule Prismatic.Investigations.EpistemicReport do
 
   defp render_risk_assessment_markdown(risk) do
     """
-    **Overall Risk Level**: #{risk[:overall_risk] || "N/A"}
-    **Risk Score**: #{if risk[:score], do: Float.round(risk.score * 100, 1), else: "N/A"}%
+    **Overall Risk Level**: #{Map.get(risk, :overall_risk, "N/A")}
+    **Risk Score**: #{if Map.get(risk, :score), do: Float.round(risk.score * 100, 1), else: "N/A"}%
 
-    #{if risk[:factors], do: "**Factors**: #{Enum.join(risk.factors, ", ")}", else: ""}
+    #{if Map.get(risk, :factors), do: "**Factors**: #{Enum.join(risk.factors, ", ")}", else: ""}
     """
   end
 
@@ -384,9 +384,9 @@ defmodule Prismatic.Investigations.EpistemicReport do
     |> Enum.with_index(1)
     |> Enum.map(fn {item, idx} ->
       """
-      #{idx}. **#{item[:type] || "Evidence"}** (Confidence: #{Float.round((item[:confidence] || 0.0) * 100, 1)}%)
-         #{item[:description] || "No description"}
-         *Source: #{item[:source] || "Unknown"}*
+      #{idx}. **#{Map.get(item, :type, "Evidence")}** (Confidence: #{Float.round(Map.get(item, :confidence, 0.0) * 100, 1)}%)
+         #{Map.get(item, :description, "No description")}
+         *Source: #{Map.get(item, :source, "Unknown")}*
       """
     end)
     |> Enum.join("\n\n")

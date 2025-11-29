@@ -86,6 +86,7 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
     "Switzerland"
   ]
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
     # Start the application to access runtime services

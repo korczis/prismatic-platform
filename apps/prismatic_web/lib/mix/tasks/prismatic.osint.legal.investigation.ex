@@ -61,6 +61,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   #   :behavioral_pattern_analysis
   # ]
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run([]) do
     display_usage()

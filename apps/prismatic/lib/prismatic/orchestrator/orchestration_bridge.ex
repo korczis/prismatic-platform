@@ -301,7 +301,10 @@ defmodule Prismatic.Orchestrator.OrchestrationBridge do
   @spec execute_full_pipeline(String.t(), investigation_input(), boolean()) :: map()
   defp execute_full_pipeline(session_id, input, _trace) do
     # Start session coordinator
-    case SessionCoordinator.start_link(session_id: session_id, metadata: input[:context] || %{}) do
+    case SessionCoordinator.start_link(
+           session_id: session_id,
+           metadata: Map.get(input, :context) || %{}
+         ) do
       {:ok, session_pid} ->
         try do
           execute_pipeline_with_session(session_pid, session_id, input)
@@ -339,7 +342,7 @@ defmodule Prismatic.Orchestrator.OrchestrationBridge do
       payload: %{
         intent: build_intent_from_input(input),
         strategy: :comprehensive,
-        inputs: [{input[:identifier_type], input[:identifier]}],
+        inputs: [{Map.get(input, :identifier_type), Map.get(input, :identifier)}],
         constraints: %{max_time_ms: :timer.minutes(4)}
       }
     }
@@ -448,8 +451,10 @@ defmodule Prismatic.Orchestrator.OrchestrationBridge do
 
   @spec summarize_result(map()) :: map()
   defp summarize_result(result) do
+    session = Map.get(result, :session, %{})
+
     %{
-      session_id: Map.get(result, :session, %{}) |> Map.get(:id, "unknown"),
+      session_id: Map.get(session, :id, "unknown"),
       job_count: result |> Map.get(:jobs, []) |> length(),
       artifact_count: result |> Map.get(:artifacts, []) |> length(),
       quality_score: Map.get(result, :quality_score, 0.0),

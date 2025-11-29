@@ -190,7 +190,7 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
             patterns_applied: pattern_analysis.applied_patterns,
             patterns_learned: map_size(learned_patterns),
             network_propagation: state.propagation_enabled,
-            collective_knowledge_version: state.collective_knowledge.version || 0,
+            collective_knowledge_version: Map.get(state.collective_knowledge, :version) || 0,
             orchestration_count: updated_state.orchestration_count
           }
         })
@@ -457,7 +457,7 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
   end
 
   defp maybe_add_parallelization(opportunities, raw_input) do
-    if not raw_input.context[:parallel_execution] do
+    if not Map.get(raw_input.context, :parallel_execution) do
       [:enable_parallelization | opportunities]
     else
       opportunities
@@ -465,7 +465,7 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
   end
 
   defp maybe_add_caching(opportunities, raw_input) do
-    if raw_input.context[:investigation_scope] == :comprehensive do
+    if Map.get(raw_input.context, :investigation_scope) == :comprehensive do
       [:enable_caching | opportunities]
     else
       opportunities
@@ -473,7 +473,7 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
   end
 
   defp maybe_add_agent_optimization(opportunities, raw_input) do
-    if not raw_input.context[:agents] do
+    if not Map.get(raw_input.context, :agents) do
       [:optimize_agent_selection | opportunities]
     else
       opportunities

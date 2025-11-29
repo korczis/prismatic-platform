@@ -588,7 +588,7 @@ defmodule PrismaticClaude.Mendel do
     # Get routing decisions and infer fitness from outcomes
     Blackboard.get_memories(:routing_decision, :last_24h)
     |> Enum.filter(fn {_key, entry} ->
-      entry_time = entry.decision_at || entry.recorded_at
+      entry_time = Map.get(entry, :decision_at) || Map.get(entry, :recorded_at)
       DateTime.compare(entry_time, since) == :gt
     end)
     |> Enum.map(fn {_key, entry} ->
@@ -597,12 +597,12 @@ defmodule PrismaticClaude.Mendel do
 
       %{
         gene_type: :strategy_genes,
-        gene_id: "routing_#{entry.strategy}",
+        gene_id: "routing_#{Map.get(entry, :strategy)}",
         fitness_score: fitness_score,
         metadata: %{
-          strategy: entry.strategy,
-          entropy: entry.entropy,
-          agents_used: length(entry.agents || [])
+          strategy: Map.get(entry, :strategy),
+          entropy: Map.get(entry, :entropy),
+          agents_used: length(Map.get(entry, :agents) || [])
         }
       }
     end)
@@ -612,7 +612,7 @@ defmodule PrismaticClaude.Mendel do
     # Get agent traces and calculate performance fitness
     Blackboard.get_memories(:agent_trace, :last_24h)
     |> Enum.filter(fn {_key, entry} ->
-      entry_time = entry.traced_at || entry.recorded_at
+      entry_time = Map.get(entry, :traced_at) || Map.get(entry, :recorded_at)
       DateTime.compare(entry_time, since) == :gt
     end)
     |> Enum.map(fn {_key, entry} ->
@@ -621,12 +621,12 @@ defmodule PrismaticClaude.Mendel do
 
       %{
         gene_type: :prompt_genes,
-        gene_id: "agent_#{entry.agent_id}",
+        gene_id: "agent_#{Map.get(entry, :agent_id)}",
         fitness_score: fitness_score,
         metadata: %{
-          agent_id: entry.agent_id,
-          duration_ms: entry.duration_ms,
-          stage: entry.stage
+          agent_id: Map.get(entry, :agent_id),
+          duration_ms: Map.get(entry, :duration_ms),
+          stage: Map.get(entry, :stage)
         }
       }
     end)
@@ -636,18 +636,18 @@ defmodule PrismaticClaude.Mendel do
     # Get response archives and use quality as fitness
     Blackboard.get_memories(:response_archive, :last_24h)
     |> Enum.filter(fn {_key, entry} ->
-      entry_time = entry.archived_at || entry.recorded_at
+      entry_time = Map.get(entry, :archived_at) || Map.get(entry, :recorded_at)
       DateTime.compare(entry_time, since) == :gt
     end)
     |> Enum.map(fn {_key, entry} ->
       %{
         gene_type: :behavior_genes,
-        gene_id: "response_#{entry.agent}",
-        fitness_score: entry.quality_score || 0.5,
+        gene_id: "response_#{Map.get(entry, :agent)}",
+        fitness_score: Map.get(entry, :quality_score) || 0.5,
         metadata: %{
-          agent: entry.agent,
-          latency_ms: entry.latency_ms,
-          content_length: entry.content_length
+          agent: Map.get(entry, :agent),
+          latency_ms: Map.get(entry, :latency_ms),
+          content_length: Map.get(entry, :content_length)
         }
       }
     end)
@@ -656,9 +656,11 @@ defmodule PrismaticClaude.Mendel do
   defp infer_routing_fitness(routing_entry) do
     # Infer fitness from routing decision outcomes
     base_fitness = 0.5
+    entropy = Map.get(routing_entry, :entropy, 0.0)
+    strategy = Map.get(routing_entry, :strategy)
 
     # Adjust based on entropy handling
-    entropy_bonus = if routing_entry.entropy > 0.7 and routing_entry.strategy in [:ensemble, :parallel] do
+    entropy_bonus = if entropy > 0.7 and strategy in [:ensemble, :parallel] do
       0.2
     else
       0.0
@@ -672,7 +674,7 @@ defmodule PrismaticClaude.Mendel do
 
   defp calculate_agent_fitness(agent_entry) do
     # Calculate fitness from agent performance
-    duration_ms = agent_entry.duration_ms || 1000
+    duration_ms = Map.get(agent_entry, :duration_ms) || 1000
 
     # Faster execution is better (up to a point)
     speed_score = case duration_ms do
@@ -684,7 +686,7 @@ defmodule PrismaticClaude.Mendel do
     end
 
     # Stage-specific bonuses
-    stage_bonus = case agent_entry.stage do
+    stage_bonus = case Map.get(agent_entry, :stage) do
       :processing -> 0.1
       :analysis -> 0.15
       :generation -> 0.2

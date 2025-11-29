@@ -269,7 +269,7 @@ defmodule PrismaticClaude.Gateway do
   # This is where the magic happens - request enters the living organism
   # Convert TaskContext to orchestrator format
   defp process_organism_request(%TaskContext{} = task_context, streaming \\ false) do
-    tenant = %{id: task_context.metadata[:tenant] || "default"}
+    tenant = %{id: Map.get(task_context.metadata, :tenant) || "default"}
     model_id = extract_model_id(task_context)
     messages = extract_messages(task_context)
     opts = build_orchestrator_opts(task_context)
@@ -299,7 +299,7 @@ defmodule PrismaticClaude.Gateway do
   end
 
   defp extract_messages(%TaskContext{content: content}) do
-    content[:messages] || [%{"role" => "user", "content" => content[:user] || content[:prompt] || ""}]
+    Map.get(content, :messages) || [%{"role" => "user", "content" => Map.get(content, :user) || Map.get(content, :prompt) || ""}]
   end
 
   defp build_orchestrator_opts(%TaskContext{uuid: uuid, temperature: temp, metadata: metadata}) do
@@ -342,7 +342,7 @@ defmodule PrismaticClaude.Gateway do
       "usage" => %{
         "prompt_tokens" => Map.get(usage, :prompt_tokens, 0),
         "completion_tokens" => Map.get(usage, :completion_tokens, 0),
-        "total_tokens" => usage[:total_tokens] || (Map.get(usage, :prompt_tokens, 0)) + (Map.get(usage, :completion_tokens, 0))
+        "total_tokens" => Map.get(usage, :total_tokens) || (Map.get(usage, :prompt_tokens, 0)) + (Map.get(usage, :completion_tokens, 0))
       }
     }
   end

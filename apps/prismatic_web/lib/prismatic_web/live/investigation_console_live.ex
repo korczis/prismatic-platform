@@ -529,7 +529,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Detected Communities</h4>
 
-          <div :if={@investigation_state.graph_analysis[:communities]} class="space-y-3">
+          <div :if={Map.get(@investigation_state.graph_analysis, :communities)} class="space-y-3">
             <div
               :for={{community_id, members} <- @investigation_state.graph_analysis.communities}
               class="border border-gray-200 dark:border-gray-700 rounded-lg p-3"
@@ -556,7 +556,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           </div>
 
           <div
-            :if={!@investigation_state.graph_analysis[:communities]}
+            :if={!Map.get(@investigation_state.graph_analysis, :communities)}
             class="text-center py-8 text-gray-500 dark:text-gray-400"
           >
             <p class="text-sm">No communities detected yet.</p>
@@ -567,7 +567,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Most Influential Entities</h4>
 
-          <div :if={@investigation_state.graph_analysis[:influence_scores]} class="space-y-3">
+          <div :if={Map.get(@investigation_state.graph_analysis, :influence_scores)} class="space-y-3">
             <div
               :for={{entity_id, score} <- Enum.take(@investigation_state.graph_analysis.influence_scores, 10)}
               class="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-700 last:border-0"
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
           </div>
 
           <div
-            :if={!@investigation_state.graph_analysis[:influence_scores]}
+            :if={!Map.get(@investigation_state.graph_analysis, :influence_scores)}
             class="text-center py-8 text-gray-500 dark:text-gray-400"
           >
             <p class="text-sm">No influence scores calculated yet.</p>

@@ -176,12 +176,13 @@ defmodule Prismatic.LLM.PromptLibrary do
   # Private Helpers
 
   defp matches_search?(prompt, search_term) do
-    key_match = prompt[:key] && String.contains?(String.downcase(prompt[:key]), search_term)
+    key = Map.get(prompt, :key)
+    content = Map.get(prompt, :content)
+    metadata = Map.get(prompt, :metadata)
 
-    content_match =
-      prompt[:content] && String.contains?(String.downcase(prompt[:content]), search_term)
-
-    metadata_match = prompt[:metadata] && metadata_contains?(prompt[:metadata], search_term)
+    key_match = key && String.contains?(String.downcase(key), search_term)
+    content_match = content && String.contains?(String.downcase(content), search_term)
+    metadata_match = metadata && metadata_contains?(metadata, search_term)
 
     key_match || content_match || metadata_match
   end

@@ -526,12 +526,13 @@ defmodule Prismatic.Mycelium do
   def integration_status do
     case Supervisor.get_network_status() do
       {:ok, status} ->
+        integration_details = status.integration_health.integration_details
+
         integration_info = %{
           overall_status: determine_integration_status(status),
-          mcp_integration: status.integration_health.integration_details[:mcp_integration],
-          blackboard_integration:
-            status.integration_health.integration_details[:blackboard_integration],
-          agent_integration: status.integration_health.integration_details[:agent_integration],
+          mcp_integration: Map.get(integration_details, :mcp_integration),
+          blackboard_integration: Map.get(integration_details, :blackboard_integration),
+          agent_integration: Map.get(integration_details, :agent_integration),
           health_summary: status.integration_health
         }
 
@@ -549,9 +550,10 @@ defmodule Prismatic.Mycelium do
       overall_health: determine_overall_health(status),
       components: format_component_status(status.processes),
       integration: %{
-        mcp_servers: status.integration_health.integration_details[:mcp_integration],
-        blackboard: status.integration_health.integration_details[:blackboard_integration],
-        agents: status.integration_health.integration_details[:agent_integration]
+        mcp_servers: Map.get(status.integration_health.integration_details, :mcp_integration),
+        blackboard:
+          Map.get(status.integration_health.integration_details, :blackboard_integration),
+        agents: Map.get(status.integration_health.integration_details, :agent_integration)
       },
       metrics: extract_metrics(status),
       recommendations: generate_recommendations(status),

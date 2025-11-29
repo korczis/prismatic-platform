@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
                       Total Societies
                     </dt>
                     <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                      {@stats[:total_societies] || 0}
+                      {Map.get(@stats, :total_societies, 0)}
                     </dd>
                   </dl>
                 </div>
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
                       Active Societies
                     </dt>
                     <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                      {@stats[:active_societies] || 0}
+                      {Map.get(@stats, :active_societies, 0)}
                     </dd>
                   </dl>
                 </div>
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
                       Total Tasks
                     </dt>
                     <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                      {@stats[:task_stats][:total] || 0}
+                      {get_in(@stats, [:task_stats, :total]) || 0}
                     </dd>
                   </dl>
                 </div>
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
                       Total Members
                     </dt>
                     <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                      {@stats[:member_stats][:total] || 0}
+                      {get_in(@stats, [:member_stats, :total]) || 0}
                     </dd>
                   </dl>
                 </div>

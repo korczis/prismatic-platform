@@ -653,7 +653,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     # Create adjacency list: task_id => [dependent_task_ids]
     Enum.reduce(tasks, %{}, fn task, acc ->
       task_id = Map.get(task, :id) || task.id
-      dependencies = task[:dependencies] || task[:depends_on] || []
+      dependencies = Map.get(task, :dependencies) || Map.get(task, :depends_on) || []
 
       Map.put(acc, task_id, dependencies)
     end)
@@ -675,7 +675,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
         path = MapSet.put(path, task_id)
 
         # Check all dependencies
-        dependencies = Map.get(graph, task_id, [])
+        dependencies = Map.get(graph, task_id) || []
 
         has_cycle =
           Enum.any?(dependencies, fn dep_id ->
@@ -786,8 +786,10 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     Logger.info("Workflow #{workflow_id} completed successfully")
 
     # Execute success callback if defined
-    if workflow.callbacks[:on_success] do
-      workflow.callbacks[:on_success].(workflow)
+    on_success = get_in(workflow.callbacks, [:on_success])
+
+    if on_success do
+      on_success.(workflow)
     end
 
     # Emit telemetry event
@@ -804,8 +806,10 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     Logger.error("Workflow #{workflow_id} failed: #{inspect(error)}")
 
     # Execute failure callback if defined
-    if workflow.callbacks[:on_failure] do
-      workflow.callbacks[:on_failure].(workflow, error)
+    on_failure = get_in(workflow.callbacks, [:on_failure])
+
+    if on_failure do
+      on_failure.(workflow, error)
     end
 
     # Emit telemetry event

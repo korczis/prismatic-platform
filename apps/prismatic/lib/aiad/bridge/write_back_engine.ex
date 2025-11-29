@@ -73,7 +73,7 @@ defmodule AIAD.Bridge.WriteBackEngine do
     validate = Keyword.get(opts, :validate, true)
     dry_run = Keyword.get(opts, :dry_run, false)
 
-    modified = Map.get(registry_changes, :modified, [])
+    modified = Map.get(registry_changes, :modified) || []
 
     if Enum.empty?(modified) do
       {:ok, []}
@@ -517,10 +517,10 @@ defmodule AIAD.Bridge.WriteBackEngine do
   defp build_full_change_map(registry_agent) do
     # Build change map from full registry agent data
     %{
-      description: %{old: nil, new: registry_agent[:description]},
-      capabilities: %{old: nil, new: registry_agent[:capabilities]},
-      responsibilities: %{old: nil, new: registry_agent[:responsibilities]},
-      tools: %{old: nil, new: registry_agent[:tools]}
+      description: %{old: nil, new: Map.get(registry_agent, :description)},
+      capabilities: %{old: nil, new: Map.get(registry_agent, :capabilities)},
+      responsibilities: %{old: nil, new: Map.get(registry_agent, :responsibilities)},
+      tools: %{old: nil, new: Map.get(registry_agent, :tools)}
     }
     |> Enum.reject(fn {_k, %{new: v}} -> is_nil(v) end)
     |> Map.new()

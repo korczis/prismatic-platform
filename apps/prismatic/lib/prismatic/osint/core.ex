@@ -147,8 +147,8 @@ defmodule Prismatic.OSINT.Core do
         session_id: ctx.id,
         type: investigation_type,
         duration_ms: duration_ms,
-        signal_count: length(Map.get(ctx.detection_state, "signals", [])),
-        artifact_count: length(Map.get(ctx.detection_state, "artifacts", []))
+        signal_count: length(Map.get(ctx.detection_state, "signals") || []),
+        artifact_count: length(Map.get(ctx.detection_state, "artifacts") || [])
       )
 
       emit_telemetry([:investigation, :completed], %{duration_ms: duration_ms}, %{
@@ -364,7 +364,7 @@ defmodule Prismatic.OSINT.Core do
         type: ctx.investigation_type,
         target: ctx.identifier,
         operation_profile: operation_profile,
-        priority: Map.get(ctx.metadata, "priority", :normal),
+        priority: Map.get(ctx.metadata, "priority") || :normal,
         sources: :all,
         metadata: %{session_id: ctx.id}
       }
@@ -477,7 +477,7 @@ defmodule Prismatic.OSINT.Core do
       with {:ok, ctx} <- track_progress(ctx, "ir_reasoning", 80) do
         # Update reasoning state with investigation results
         signals = SessionContext.get_signals(ctx)
-        artifacts = Map.get(ctx.detection_state, "artifacts", [])
+        artifacts = Map.get(ctx.detection_state, "artifacts") || []
 
         reasoning_update = %{
           "graph" => %{
@@ -665,7 +665,7 @@ defmodule Prismatic.OSINT.Core do
 
       {:ok, status} ->
         # Still running - update progress and continue polling
-        progress = Map.get(status, :progress, 15)
+        progress = Map.get(status, :progress) || 15
         actual_progress = 15 + trunc(progress / 100 * 35)
 
         {:ok, ctx_updated} = track_progress(ctx, "osint_collection", actual_progress)

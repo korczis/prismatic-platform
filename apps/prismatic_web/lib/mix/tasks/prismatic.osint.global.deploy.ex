@@ -62,6 +62,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
     "Health & Medical"
   ]
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
     # Start the application to access runtime services

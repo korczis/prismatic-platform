@@ -383,7 +383,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
                   Total Investigations
                 </dt>
                 <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                  {@metrics[:total] || 0}
+                  {Map.get(@metrics, :total) || 0}
                 </dd>
               </dl>
             </div>
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
               <dl>
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Active</dt>
                 <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                  {@metrics[:active] || 0}
+                  {Map.get(@metrics, :active) || 0}
                 </dd>
               </dl>
             </div>
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
                   Completed
                 </dt>
                 <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                  {@metrics[:completed] || 0}
+                  {Map.get(@metrics, :completed) || 0}
                 </dd>
               </dl>
             </div>
@@ -483,7 +483,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
                   Success Rate
                 </dt>
                 <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                  {Float.round(@metrics[:success_rate] || 0.0, 1)}%
+                  {Float.round(Map.get(@metrics, :success_rate) || 0.0, 1)}%
                 </dd>
               </dl>
             </div>

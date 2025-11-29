@@ -288,6 +288,7 @@ defmodule Prismatic.Telemetry.IntelligenceFusion do
     use GenServer
     require Logger
 
+    @impl GenServer
     def init(_) do
       # Check SLA every 30 seconds
       :timer.send_interval(30_000, :check_sla)
@@ -296,6 +297,7 @@ defmodule Prismatic.Telemetry.IntelligenceFusion do
       {:ok, %{violations: 0, last_check: System.system_time(:second)}}
     end
 
+    @impl GenServer
     def handle_info(:check_sla, state) do
       metrics = Prismatic.Telemetry.IntelligenceFusion.get_current_metrics()
 

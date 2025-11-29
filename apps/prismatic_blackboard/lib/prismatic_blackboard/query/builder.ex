@@ -811,7 +811,7 @@ defmodule PrismaticBlackboard.Query.Builder do
   @spec min_score(t(), float()) :: t()
   def min_score(%Builder{} = builder, score)
       when is_float(score) and score >= 0.0 and score <= 1.0 do
-    put_in(builder.search_options[:min_score], score)
+    Map.put(builder, :search_options, Map.put(builder.search_options, :min_score, score))
   end
 
   # Validation & Compilation
@@ -860,7 +860,7 @@ defmodule PrismaticBlackboard.Query.Builder do
 
     # Validate temporal filters
     errors =
-      case {builder.temporal_filters[:since], builder.temporal_filters[:until]} do
+      case {Map.get(builder.temporal_filters, :since), Map.get(builder.temporal_filters, :until)} do
         {%DateTime{} = since, %DateTime{} = until} ->
           if DateTime.compare(since, until) == :gt do
             ["SINCE date must be before UNTIL date" | errors]

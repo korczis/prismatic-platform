@@ -242,8 +242,8 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
 
   defp evaluate_reliability(pattern) do
     # Reliability based on pattern consistency and context quality
-    metrics = pattern[:success_metrics] || %{}
-    context = pattern[:context] || %{}
+    metrics = Map.get(pattern, :success_metrics, %{})
+    context = Map.get(pattern, :context, %{})
     domain = Map.get(pattern, :domain)
 
     # Base reliability from accuracy consistency
@@ -292,7 +292,7 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
   end
 
   defp evaluate_efficiency(pattern) do
-    metrics = pattern[:success_metrics] || %{}
+    metrics = Map.get(pattern, :success_metrics, %{})
 
     # Base efficiency from metrics
     base_efficiency = Map.get(metrics, :efficiency, 0.6)
@@ -309,7 +309,7 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
       end
 
     # Resource efficiency (assumed from context)
-    context = pattern[:context] || %{}
+    context = Map.get(pattern, :context, %{})
 
     resource_efficiency =
       case Map.get(pattern, :domain) do
@@ -358,7 +358,7 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
 
     domain = Map.get(pattern, :domain)
     agent_id = Map.get(pattern, :agent_id) || ""
-    context = pattern[:context] || %{}
+    context = Map.get(pattern, :context, %{})
 
     # Base novelty from pattern uniqueness
     # Neutral starting point

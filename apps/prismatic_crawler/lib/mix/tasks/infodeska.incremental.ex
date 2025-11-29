@@ -72,20 +72,20 @@ defmodule Mix.Tasks.Infodeska.Incremental do
       ]
     )
 
-    if Map.get(opts, :verbose) do
+    if Keyword.get(opts, :verbose) do
       Logger.configure(level: :debug)
     end
 
     # Configuration
     config = %{
-      since_date: parse_since_date(Map.get(opts, :since)),
-      court_filter: parse_courts(Map.get(opts, :courts)),
-      storage_path: Map.get(opts, :storage) || "./tmp/infodeska_justice_cz",
-      meilisearch_url: Map.get(opts, :meilisearch) || "http://localhost:7700",
-      use_broadway: Map.get(opts, :broadway, false),
-      dry_run: Map.get(opts, :dry_run, false),
-      force_check: Map.get(opts, :force_check, false),
-      batch_size: Map.get(opts, :batch_size, 50)
+      since_date: parse_since_date(Keyword.get(opts, :since)),
+      court_filter: parse_courts(Keyword.get(opts, :courts)),
+      storage_path: Keyword.get(opts, :storage) || "./tmp/infodeska_justice_cz",
+      meilisearch_url: Keyword.get(opts, :meilisearch) || "http://localhost:7700",
+      use_broadway: Keyword.get(opts, :broadway, false),
+      dry_run: Keyword.get(opts, :dry_run, false),
+      force_check: Keyword.get(opts, :force_check, false),
+      batch_size: Keyword.get(opts, :batch_size, 50)
     }
 
     IO.puts("\n📅 InfodeskaJustice Incremental Update")

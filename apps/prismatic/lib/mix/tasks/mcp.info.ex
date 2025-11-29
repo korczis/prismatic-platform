@@ -50,15 +50,15 @@ defmodule Mix.Tasks.Mcp.Info do
     config = Application.get_env(:prismatic, :mcp, [])
 
     IO.puts(IO.ANSI.yellow() <> "Configuration:" <> IO.ANSI.reset())
-    IO.puts("  Enabled:         #{inspect(config[:enabled])}")
-    IO.puts("  Require Auth:    #{inspect(config[:require_auth])}")
-    IO.puts("  SSE Heartbeat:   #{config[:sse_heartbeat_ms]}ms")
-    IO.puts("  Max Concurrent:  #{config[:max_exec_concurrency]}")
+    IO.puts("  Enabled:         #{inspect(Keyword.get(config, :enabled))}")
+    IO.puts("  Require Auth:    #{inspect(Keyword.get(config, :require_auth))}")
+    IO.puts("  SSE Heartbeat:   #{Keyword.get(config, :sse_heartbeat_ms)}ms")
+    IO.puts("  Max Concurrent:  #{Keyword.get(config, :max_exec_concurrency)}")
 
-    rate_limit = Map.get(config, :rate_limit, %{})
+    rate_limit = Keyword.get(config, :rate_limit, %{})
 
     IO.puts(
-      "  Rate Limit:      #{rate_limit[:max]} requests per #{div(rate_limit[:window_ms] || 60_000, 1000)}s"
+      "  Rate Limit:      #{Map.get(rate_limit, :max)} requests per #{div(Map.get(rate_limit, :window_ms, 60_000), 1000)}s"
     )
 
     IO.puts("")

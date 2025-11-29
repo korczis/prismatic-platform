@@ -701,8 +701,10 @@ defmodule Prismatic.Analysis.PatternDetector do
     scores = []
 
     # Low employee count
+    employees = Map.get(metrics, :employees)
+
     employee_score =
-      if metrics[:employees] && metrics[:employees] <= @shell_company_thresholds.max_employees do
+      if employees && employees <= @shell_company_thresholds.max_employees do
         0.8
       else
         0.2
@@ -711,8 +713,10 @@ defmodule Prismatic.Analysis.PatternDetector do
     scores = [employee_score | scores]
 
     # Low revenue
+    revenue = Map.get(metrics, :revenue)
+
     revenue_score =
-      if metrics[:revenue] && metrics[:revenue] <= @shell_company_thresholds.max_revenue do
+      if revenue && revenue <= @shell_company_thresholds.max_revenue do
         0.7
       else
         0.3

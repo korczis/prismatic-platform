@@ -961,9 +961,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
     # Try to load agents from AIAD system
     {:ok, context} = load_aiad_context()
 
-    context
-    |> Map.get(:agents, %{})
-    |> Enum.map(fn {id, agent} ->
+    Enum.map(Map.get(context, :agents) || %{}, fn {id, agent} ->
       Map.merge(agent, %{id: id, status: :active})
     end)
   end

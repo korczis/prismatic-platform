@@ -403,9 +403,9 @@ defmodule PrismaticWeb.McpController do
     execution_id = generate_execution_id()
 
     tool = Map.get(params, "tool")
-    args = Map.get(params, "args", %{})
-    dry_run = Map.get(params, "dry_run", false)
-    timeout_ms = Map.get(params, "timeout_ms", 30_000)
+    args = Map.get(params, "args") || %{}
+    dry_run = Map.get(params, "dry_run") || false
+    timeout_ms = Map.get(params, "timeout_ms") || 30_000
 
     emit_telemetry(:exec, :start, %{}, %{
       tool: tool,
@@ -805,7 +805,7 @@ defmodule PrismaticWeb.McpController do
         instance_id: instance_id,
         capabilities: get_system_capabilities(),
         pubsub_topics: get_available_topics(mcp_config),
-        heartbeat_interval_ms: Map.get(mcp_config, :heartbeat_interval_ms) || 10_000
+        heartbeat_interval_ms: Map.get(mcp_config, :heartbeat_interval_ms, 10_000)
       }
 
       conn
@@ -1439,8 +1439,8 @@ defmodule PrismaticWeb.McpController do
   end
 
   defp get_available_topics(mcp_config) do
-    default_society = Map.get(mcp_config, :default_society) || "osint"
-    default_room = Map.get(mcp_config, :default_room) || "agents"
+    default_society = Map.get(mcp_config, :default_society, "osint")
+    default_room = Map.get(mcp_config, :default_room, "agents")
 
     [
       "mcp:broadcast",

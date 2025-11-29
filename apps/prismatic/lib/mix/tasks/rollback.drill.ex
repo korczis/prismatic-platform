@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Rollback.Drill do
     # Display drill header
     display_header(opts)
 
-    if Map.get(opts, :continuous) do
+    if Keyword.get(opts, :continuous) do
       run_continuous_drills(opts)
     else
       run_single_drill(opts)
@@ -135,8 +135,10 @@ defmodule Mix.Tasks.Rollback.Drill do
     display_summary(results, max_time, strict_mode)
 
     # Save report if requested
-    if Map.get(opts, :report) do
-      save_report(results, Map.get(opts, :report), opts)
+    report_path = Keyword.get(opts, :report)
+
+    if report_path do
+      save_report(results, report_path, opts)
     end
 
     # Exit with appropriate code
@@ -178,7 +180,7 @@ defmodule Mix.Tasks.Rollback.Drill do
         Mix.shell().info("   • #{criterion}")
       end)
 
-      if Map.get(opts, :dry_run) do
+      if Keyword.get(opts, :dry_run) do
         Mix.shell().info("\n🔍 DRY RUN MODE - Simulating scenario...")
         simulate_scenario(scenario, opts)
       else
@@ -308,11 +310,11 @@ defmodule Mix.Tasks.Rollback.Drill do
 
   defp select_scenarios(opts) do
     cond do
-      Map.get(opts, :all) ->
+      Keyword.get(opts, :all) ->
         Scenarios.all_scenarios()
 
-      Map.get(opts, :scenario) ->
-        scenario_name = Map.get(opts, :scenario)
+      Keyword.get(opts, :scenario) ->
+        scenario_name = Keyword.get(opts, :scenario)
 
         case Scenarios.get_scenario(scenario_name) do
           nil ->
@@ -341,21 +343,26 @@ defmodule Mix.Tasks.Rollback.Drill do
     Mix.shell().info(String.duplicate("═", 80))
     Mix.shell().info("🎯 ROLLBACK DRILL AUTOMATION SYSTEM")
     Mix.shell().info(String.duplicate("═", 80))
+    continuous_mode = Keyword.get(opts, :continuous)
     Mix.shell().info("\n📋 Configuration:")
-    Mix.shell().info("   Mode: #{if opts[:continuous], do: "Continuous", else: "Single Run"}")
+    Mix.shell().info("   Mode: #{if continuous_mode, do: "Continuous", else: "Single Run"}")
 
-    if Map.get(opts, :dry_run) do
+    if Keyword.get(opts, :dry_run) do
       Mix.shell().info("   Execution: DRY RUN (simulation only)")
     else
       Mix.shell().info("   Execution: LIVE (actual rollback)")
     end
 
+    strict_mode = Keyword.get(opts, :strict)
+
     Mix.shell().info(
-      "   Strict Mode: #{if opts[:strict], do: "ENABLED (fail on RTO exceed)", else: "disabled"}"
+      "   Strict Mode: #{if strict_mode, do: "ENABLED (fail on RTO exceed)", else: "disabled"}"
     )
 
-    if Map.get(opts, :report) do
-      Mix.shell().info("   Report: #{opts[:report]}")
+    report_path = Keyword.get(opts, :report)
+
+    if report_path do
+      Mix.shell().info("   Report: #{report_path}")
     end
 
     Mix.shell().info("   Timestamp: #{DateTime.utc_now()}")

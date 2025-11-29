@@ -162,7 +162,7 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
 
   @impl GenServer
   def handle_call({:execute_task, task}, _from, state) do
-    Logger.info("Agent #{state.agent_id} executing task: #{inspect(task[:type])}")
+    Logger.info("Agent #{state.agent_id} executing task: #{inspect(Map.get(task, :type))}")
 
     # Check modalities to determine if agent can execute
     case check_execution_readiness(state) do
@@ -377,7 +377,7 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
       },
       %{
         role: :user,
-        content: "Task: #{task[:content] || inspect(task)}"
+        content: "Task: #{Map.get(task, :content) || inspect(task)}"
       }
     ]
   end
@@ -427,7 +427,7 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
 
       _ ->
         Logger.debug(
-          "Agent #{state.agent_id} received unknown MCP message type: #{message[:type]}"
+          "Agent #{state.agent_id} received unknown MCP message type: #{Map.get(message, :type)}"
         )
     end
   end

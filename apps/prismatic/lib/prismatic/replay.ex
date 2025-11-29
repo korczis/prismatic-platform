@@ -300,10 +300,10 @@ defmodule Prismatic.Replay do
       if(timeline.completed_at, do: DateTime.to_iso8601(timeline.completed_at), else: ""),
       to_string(timeline.status),
       to_string(length(timeline.steps)),
-      to_string(timeline.metrics[:duration_ms] || 0),
-      to_string(timeline.metadata[:priority] || ""),
-      to_string(timeline.metadata[:source] || ""),
-      to_string(timeline.metadata[:client] || "")
+      to_string(Map.get(timeline.metrics, :duration_ms) || 0),
+      to_string(Map.get(timeline.metadata, :priority) || ""),
+      to_string(Map.get(timeline.metadata, :source) || ""),
+      to_string(Map.get(timeline.metadata, :client) || "")
     ]
   end
 

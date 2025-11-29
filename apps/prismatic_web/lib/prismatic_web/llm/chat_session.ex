@@ -365,7 +365,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
       stream_opts = %{
         model: Map.get(opts, :model) || agent.model || "gpt-4o",
         stream?: true,
-        temperature: opts[:temperature] || agent.params["temperature"] || 0.7
+        temperature: Keyword.get(opts, :temperature) || Map.get(agent.params, "temperature") || 0.7
       }
 
       case start_streaming(messages, stream_opts, agent.provider) do
@@ -420,7 +420,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
 
       stream_opts = [
         stream?: true,
-        temperature: agent.params["temperature"] || 0.7
+        temperature: Map.get(agent.params, "temperature") || 0.7
       ]
 
       # Start telemetry
@@ -811,7 +811,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
     changes =
       if usage do
         Map.merge(changes, %{
-          total_tokens: (usage[:input_tokens] || 0) + (usage[:output_tokens] || 0),
+          total_tokens: (Map.get(usage, :input_tokens) || 0) + (Map.get(usage, :output_tokens) || 0),
           total_cost: calculate_cost(usage)
         })
       else

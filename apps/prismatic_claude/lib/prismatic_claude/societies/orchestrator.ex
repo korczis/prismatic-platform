@@ -280,14 +280,14 @@ defmodule PrismaticClaude.Societies.Orchestrator do
 
   defp calculate_total_runs(plan) do
     agents_count = length(plan.agents)
-    sample_size = plan.plan_config[:sample_size] || @default_sample_size
+    sample_size = Map.get(plan.plan_config, :sample_size) || @default_sample_size
 
     # Each agent runs A/B cohorts with sample_size each
     agents_count * 2 * sample_size
   end
 
   defp start_agent_runs(session) do
-    max_concurrent = session.plan_config[:max_concurrent_runs] || @max_concurrent_runs_default
+    max_concurrent = Map.get(session.plan_config, :max_concurrent_runs) || @max_concurrent_runs_default
 
     # Start initial batch of runs respecting backpressure
     runs_to_start = min(max_concurrent, length(session.agents) * 2)  # A and B cohorts
@@ -307,7 +307,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   end
 
   defp create_run_queue(session) do
-    sample_size = session.plan_config[:sample_size] || @default_sample_size
+    sample_size = Map.get(session.plan_config, :sample_size) || @default_sample_size
 
     for agent <- session.agents,
         cohort <- ["A", "B"] do
@@ -442,7 +442,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
 
   defp start_next_runs(session) do
     # Production-grade run queue management with intelligent backpressure handling
-    max_concurrent = session.plan_config[:max_concurrent_runs] || @max_concurrent_runs_default
+    max_concurrent = Map.get(session.plan_config, :max_concurrent_runs) || @max_concurrent_runs_default
     current_active = length(session.active_runs)
     available_slots = max(max_concurrent - current_active, 0)
 
@@ -537,8 +537,8 @@ defmodule PrismaticClaude.Societies.Orchestrator do
       %{
         society_id: plan.society_id,
         agents_count: length(plan.agents),
-        sample_size: plan.plan_config[:sample_size] || @default_sample_size,
-        max_concurrent_runs: plan.plan_config[:max_concurrent_runs] || @max_concurrent_runs_default,
+        sample_size: Map.get(plan.plan_config, :sample_size) || @default_sample_size,
+        max_concurrent_runs: Map.get(plan.plan_config, :max_concurrent_runs) || @max_concurrent_runs_default,
         launch_mode: plan.launch_mode,
         irc_enabled: plan.irc_enabled,
         mcp_enabled: plan.mcp_enabled

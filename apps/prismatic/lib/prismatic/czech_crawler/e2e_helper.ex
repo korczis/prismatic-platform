@@ -258,7 +258,8 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
 
     case Pipeline.get_pipeline_stats() do
       {:ok, stats} ->
-        health = get_in(stats, [:pipeline_health, :status])
+        pipeline_health = Map.get(stats, :pipeline_health, %{})
+        health = Map.get(pipeline_health, :status)
         IO.puts("✅ (Health: #{health})")
         {:ok, :pipeline_ok}
 
@@ -269,43 +270,51 @@ defmodule Prismatic.CzechCrawler.E2EHelper do
   end
 
   defp display_health(data) do
-    health = data.pipeline.pipeline_health
+    pipeline = Map.get(data, :pipeline, %{})
+    health = Map.get(pipeline, :pipeline_health, %{})
 
     IO.puts("\n🏥 Pipeline Health")
-    IO.puts("  Status: #{format_status(health.status)}")
-    IO.puts("  Score: #{health.score}/100")
+    IO.puts("  Status: #{format_status(Map.get(health, :status))}")
+    IO.puts("  Score: #{Map.get(health, :score)}/100")
 
+    summary = Map.get(data, :summary, %{})
     IO.puts("\n📊 Summary")
-    IO.puts("  Total Sources: #{data.summary.total_sources}")
-    IO.puts("  Active Jobs: #{data.summary.active_jobs}")
+    IO.puts("  Total Sources: #{Map.get(summary, :total_sources)}")
+    IO.puts("  Active Jobs: #{Map.get(summary, :active_jobs)}")
 
     IO.puts("\n🔧 Rate Limiting")
 
-    Enum.each(data.rate_limiting, fn {source, rate_data} ->
-      status = if rate_data.backing_off, do: "🔴 Backing Off", else: "🟢 Available"
+    rate_limiting = Map.get(data, :rate_limiting, %{})
 
-      IO.puts(
-        "  #{source}: #{status} (#{rate_data.available_tokens}/#{rate_data.max_tokens} tokens)"
-      )
+    Enum.each(rate_limiting, fn {source, rate_data} ->
+      backing_off = Map.get(rate_data, :backing_off, false)
+      status = if backing_off, do: "🔴 Backing Off", else: "🟢 Available"
+      available_tokens = Map.get(rate_data, :available_tokens, 0)
+      max_tokens = Map.get(rate_data, :max_tokens, 0)
+
+      IO.puts("  #{source}: #{status} (#{available_tokens}/#{max_tokens} tokens)")
     end)
 
-    IO.puts("\n⏰ Last Updated: #{Calendar.strftime(data.last_updated, "%Y-%m-%d %H:%M:%S")}")
+    last_updated = Map.get(data, :last_updated)
+    IO.puts("\n⏰ Last Updated: #{Calendar.strftime(last_updated, "%Y-%m-%d %H:%M:%S")}")
   end
 
   defp display_stats(stats) do
     IO.puts("\n📋 Queue Status")
 
-    Enum.each(stats.queues, fn {queue_type, queue_data} ->
+    queues = Map.get(stats, :queues, %{})
+
+    Enum.each(queues, fn {queue_type, queue_data} ->
       IO.puts("  #{queue_type}:")
-      IO.puts("    Available: #{queue_data[:available] || 0}")
-      IO.puts("    Executing: #{queue_data[:executing] || 0}")
-      IO.puts("    Scheduled: #{queue_data[:scheduled] || 0}")
+      IO.puts("    Available: #{Map.get(queue_data, :available, 0)}")
+      IO.puts("    Executing: #{Map.get(queue_data, :executing, 0)}")
+      IO.puts("    Scheduled: #{Map.get(queue_data, :scheduled, 0)}")
     end)
 
-    health = stats.pipeline_health
+    health = Map.get(stats, :pipeline_health, %{})
     IO.puts("\n🏥 Pipeline Health")
-    IO.puts("  Status: #{format_status(health.status)}")
-    IO.puts("  Score: #{health.score}/100")
+    IO.puts("  Status: #{format_status(Map.get(health, :status))}")
+    IO.puts("  Score: #{Map.get(health, :score)}/100")
   end
 
   defp format_status(:healthy), do: "🟢 Healthy"

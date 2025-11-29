@@ -770,8 +770,8 @@ defmodule Prismatic.Societies do
         # Create investigation task
         task_attrs = %{
           title: Map.get(params, :topic) || "Investigation",
-          description: "Investigation of #{Map.get(params, :target, "unknown target")}",
-          priority: Map.get(params, :priority, :normal),
+          description: "Investigation of #{Map.get(params, :target) || "unknown target"}",
+          priority: Map.get(params, :priority) || :normal,
           requirements: %{
             type: "investigation",
             target: Map.get(params, :target),

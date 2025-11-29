@@ -371,11 +371,11 @@ defmodule Prismatic.Investigations.CoordinatorCache do
         # Restore run state
         run_state = %{
           status: run.status,
-          current_phase: run.progress[:current_phase],
-          completion_pct: run.progress[:completion_pct] || 0,
-          agents_active: run.progress[:agents_active] || [],
-          agents_completed: run.progress[:agents_completed] || [],
-          artifacts_collected: run.progress[:artifacts_collected] || 0,
+          current_phase: Map.get(run.progress, :current_phase),
+          completion_pct: Map.get(run.progress, :completion_pct) || 0,
+          agents_active: Map.get(run.progress, :agents_active) || [],
+          agents_completed: Map.get(run.progress, :agents_completed) || [],
+          artifacts_collected: Map.get(run.progress, :artifacts_collected) || 0,
           mcp_context: run.mcp_context || %{}
         }
 

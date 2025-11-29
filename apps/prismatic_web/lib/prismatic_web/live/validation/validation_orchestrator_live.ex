@@ -174,7 +174,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
         <div class="p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">System Status</h3>
-            <%= if @health[:status] == :healthy do %>
+            <%= if Map.get(@health, :status) == :healthy do %>
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                 Healthy
               </span>
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
             <% end %>
           </div>
           <div class="text-3xl font-bold text-gray-900 dark:text-white">
-            {@health[:active_sessions] || 0}
+            {Map.get(@health, :active_sessions) || 0}
           </div>
           <p class="text-sm text-gray-500 dark:text-gray-400">Active Sessions</p>
         </div>
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
         <div class="p-6 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
           <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Total Sessions</h3>
           <div class="text-3xl font-bold text-gray-900 dark:text-white">
-            {@health[:total_sessions] || 0}
+            {Map.get(@health, :total_sessions) || 0}
           </div>
         </div>
 
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
   end
 
   defp adapter_status_badge(assigns) when is_map(assigns) do
-    status = assigns[:status] || assigns[:adapter_state] || :unknown
+    status = Map.get(assigns, :status) || Map.get(assigns, :adapter_state) || :unknown
 
     {color_class, text} =
       case status do

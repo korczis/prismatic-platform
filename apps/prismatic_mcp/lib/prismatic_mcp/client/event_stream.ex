@@ -148,7 +148,7 @@ defmodule PrismaticMcp.Client.EventStream do
   # WebSocket Subscription
   defp try_websocket_subscription(base_url, endpoints, auth_token, subscriber_pid) do
     # WebSocket URL (convert http:// to ws://)
-    stream_path = endpoints[:stream] || endpoints[:events] || "/mcp/stream"
+    stream_path = Map.get(endpoints, :stream) || Map.get(endpoints, :events) || "/mcp/stream"
     ws_url = build_ws_url(base_url, stream_path)
 
     state = %{
@@ -243,7 +243,7 @@ defmodule PrismaticMcp.Client.EventStream do
   # Polling Mode
   @impl true
   def handle_info(:poll, %{mode: :polling} = state) do
-    events_url = build_url(state.base_url, state.endpoints[:events] || "/mcp/events")
+    events_url = build_url(state.base_url, Map.get(state.endpoints, :events) || "/mcp/events")
 
     # Add last_event_id query parameter if we have one
     url =
@@ -349,7 +349,9 @@ defmodule PrismaticMcp.Client.EventStream do
       event_type =
         event["event_type"] || event["event"] || Map.get(event, :event_type) || "message"
 
-      payload = event["data"] || event["payload"] || event[:data] || event[:payload] || %{}
+      payload =
+        Map.get(event, "data") || Map.get(event, "payload") || Map.get(event, :data) ||
+          Map.get(event, :payload, %{})
 
       send(subscriber_pid, {:mcp_event, event_type, payload})
 

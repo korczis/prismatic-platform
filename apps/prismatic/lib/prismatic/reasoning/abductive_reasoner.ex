@@ -182,8 +182,9 @@ defmodule Prismatic.Reasoning.AbductiveReasoner do
           Enum.map(relevant, fn gen ->
             %{
               explanation: %{
-                pattern: gen.content[:pattern],
-                description: "Observation fits pattern: #{gen.content[:pattern_description]}"
+                pattern: Map.get(gen.content, :pattern),
+                description:
+                  "Observation fits pattern: #{Map.get(gen.content, :pattern_description)}"
               },
               type: :pattern_match,
               confidence: gen.confidence * 0.7,
@@ -296,7 +297,7 @@ defmodule Prismatic.Reasoning.AbductiveReasoner do
   defp content_similarity(_c1, _c2), do: 0.0
 
   defp matches_pattern?(observation, generalization) do
-    pattern = generalization.content[:pattern] || %{}
+    pattern = Map.get(generalization.content, :pattern) || %{}
 
     # Check if observation content matches pattern structure
     Enum.all?(pattern, fn {key, pattern_val} ->
