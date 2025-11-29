@@ -113,6 +113,7 @@ defmodule PrismaticWeb.SSEConsumer do
     end
   end
 
+  @impl GenServer
   def handle_info({:http_response, data}, state) do
     # Append to buffer and process SSE events
     buffer = state.buffer <> data
@@ -133,6 +134,7 @@ defmodule PrismaticWeb.SSEConsumer do
     {:noreply, %{state | buffer: remaining_buffer, last_event_id: last_event_id}}
   end
 
+  @impl GenServer
   def handle_info({:http_error, reason}, state) do
     Logger.error("SSE connection error: #{inspect(reason)}")
 
@@ -144,6 +146,7 @@ defmodule PrismaticWeb.SSEConsumer do
     {:noreply, %{state | connection: nil, buffer: ""}}
   end
 
+  @impl GenServer
   def handle_info({:http_close}, state) do
     Logger.info("SSE connection closed for execution: #{state.execution_id}")
 

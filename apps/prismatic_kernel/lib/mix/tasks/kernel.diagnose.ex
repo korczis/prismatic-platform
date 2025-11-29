@@ -49,6 +49,7 @@ defmodule Mix.Tasks.Kernel.Diagnose do
     s: :save
   ]
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
     {opts, _} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)

@@ -43,6 +43,8 @@ defmodule Mix.Tasks.Infodeska.Incremental do
   @state_file "./tmp/infodeska_incremental_state.json"
   @max_docs_per_court 1000  # Limit for incremental
 
+  @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Ensure all required applications are started (including ExRated for HTTP client)
     Application.ensure_all_started(:prismatic_crawler)

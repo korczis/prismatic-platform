@@ -274,8 +274,8 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
           # PLAT-345: Get error metrics from OperationCollector ✅
           total_errors = Map.get(metrics, :total_errors, 0)
-          errors_by_type = metrics[:errors_by_type] || %{}
-          errors_by_adapter = metrics[:errors_by_adapter] || %{}
+          errors_by_type = Map.get(metrics, :errors_by_type, %{})
+          errors_by_adapter = Map.get(metrics, :errors_by_adapter, %{})
           error_rate = Map.get(metrics, :error_rate, 0.0)
 
           # Error rate history can be derived from throughput history
@@ -690,8 +690,8 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       score: health_score,
       status: status,
       trend: trend,
-      details: health_data[:health_by_dimension] || %{},
-      sla_compliance: health_data[:sla_compliance] || %{}
+      details: Map.get(health_data, :health_by_dimension, %{}),
+      sla_compliance: Map.get(health_data, :sla_compliance, %{})
     }
   end
 
@@ -701,7 +701,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       avg_latency_ms: Map.get(operation_metrics, :avg_latency_ms, 0.0),
       error_rate_percent: Map.get(operation_metrics, :error_rate, 0.0),
       total_operations: Map.get(operation_metrics, :total_operations, 0),
-      throughput_trend: get_trend_data()[:operations] || []
+      throughput_trend: Map.get(get_trend_data(), :operations, [])
     }
   end
 

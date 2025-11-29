@@ -305,12 +305,14 @@ defmodule Mix.Tasks.Evolution.Steroids do
       defmodule PredictiveCache do
         use GenServer
 
+        @impl GenServer
         def init(state) do
           # Schedule cache optimization
           Process.send_after(self(), :optimize_cache, 1000)
           {:ok, state}
         end
 
+        @impl GenServer
         def handle_info(:optimize_cache, state) do
           # Analyze cache access patterns
           optimize_cache_distribution()

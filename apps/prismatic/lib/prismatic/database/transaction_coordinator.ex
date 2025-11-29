@@ -261,7 +261,8 @@ defmodule Prismatic.Database.TransactionCoordinator do
       Enum.map(sources_attrs, fn attrs ->
         Map.merge(attrs, %{
           investigation_id: investigation.id,
-          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          created_at:
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
       end)
 

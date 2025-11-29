@@ -462,7 +462,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   """
   def check_accuracy(dataset, opts \\ []) do
     validation_rules = Map.get(opts, :validation_rules) || default_validation_rules()
-    reference_data = opts[:reference_data] || %{}
+    reference_data = Map.get(opts, :reference_data, %{})
 
     Logger.info("Checking data accuracy with #{length(validation_rules)} validation rules")
 
@@ -598,7 +598,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
             consistency: consistency,
             timeliness: timeliness
           },
-          quality_config[:weights] || %{}
+          Map.get(quality_config, :weights, %{})
         )
 
       quality_report = %{

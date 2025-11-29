@@ -394,22 +394,26 @@ defmodule Mix.Tasks.Quality.VerifyElimination do
   defp display_failure_details(result) do
     Mix.shell().info("")
 
-    if Map.has_key?(result, :warnings) && result.warnings != [] do
+    warnings = Map.get(result, :warnings, [])
+
+    if warnings != [] do
       Mix.shell().info("   Warnings:")
 
-      result.warnings
+      warnings
       |> Enum.take(5)
       |> Enum.each(fn warning ->
         Mix.shell().info("      #{warning}")
       end)
 
-      if length(result.warnings) > 5 do
-        Mix.shell().info("      ... and #{length(result.warnings) - 5} more")
+      if length(warnings) > 5 do
+        Mix.shell().info("      ... and #{length(warnings) - 5} more")
       end
     end
 
-    if Map.has_key?(result, :message) do
-      Mix.shell().info("   Message: #{result.message}")
+    message = Map.get(result, :message)
+
+    if message do
+      Mix.shell().info("   Message: #{message}")
     end
 
     Mix.shell().info("")

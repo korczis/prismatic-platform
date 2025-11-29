@@ -55,6 +55,7 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
 
   alias PrismaticWeb.Contexts.CriminalComplaintTemplate
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
     # Start the application to ensure modules are loaded

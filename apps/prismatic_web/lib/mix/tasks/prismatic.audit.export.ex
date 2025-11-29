@@ -30,6 +30,7 @@ defmodule Mix.Tasks.Prismatic.Audit.Export do
     Mix.shell().info("Exported #{length(events)} events to #{file_path}")
   end
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(_) do
     Mix.shell().error("Usage: mix prismatic.audit.export <format> <file_path>")

@@ -266,18 +266,19 @@ defmodule IRPipeline.SessionContextAdapter do
 
   @spec ir_context_to_runtime(map()) :: {:ok, Runtime.t()} | {:error, :invalid_context}
   defp ir_context_to_runtime(ir_context) when is_map(ir_context) do
-    runtime_state = ir_context.runtime || %{}
+    runtime_state = Map.get(ir_context, :runtime) || Map.get(ir_context, "runtime") || %{}
+    metadata = Map.get(ir_context, :metadata) || Map.get(ir_context, "metadata") || %{}
 
     # Reconstruct Runtime struct (requires PVM.Program - use stub for now)
-    program = create_stub_program(ir_context.metadata)
+    program = create_stub_program(metadata)
 
     runtime = %Runtime{
       program: program,
-      registers: runtime_state[:registers] || runtime_state["registers"] || %{},
-      instruction_pointer: Map.get(runtime_state, :instruction_pointer) || runtime_state["instruction_pointer"] || 0,
-      audit_trail: Map.get(runtime_state, :audit_trail) || runtime_state["audit_trail"] || [],
-      errors: Map.get(runtime_state, :errors) || runtime_state["errors"] || [],
-      metadata: ir_context.metadata || %{},
+      registers: Map.get(runtime_state, :registers) || Map.get(runtime_state, "registers") || %{},
+      instruction_pointer: Map.get(runtime_state, :instruction_pointer) || Map.get(runtime_state, "instruction_pointer") || 0,
+      audit_trail: Map.get(runtime_state, :audit_trail) || Map.get(runtime_state, "audit_trail") || [],
+      errors: Map.get(runtime_state, :errors) || Map.get(runtime_state, "errors") || [],
+      metadata: metadata,
       started_at:
         parse_datetime(
           get_in(ir_context, [:metadata, :started_at]) ||
@@ -288,7 +289,7 @@ defmodule IRPipeline.SessionContextAdapter do
           get_in(ir_context, [:metadata, :completed_at]) ||
             get_in(ir_context, [:metadata, "completed_at"])
         ),
-      status: parse_status(Map.get(runtime_state, :status) || runtime_state["status"])
+      status: parse_status(Map.get(runtime_state, :status) || Map.get(runtime_state, "status"))
     }
 
     {:ok, runtime}
@@ -300,7 +301,7 @@ defmodule IRPipeline.SessionContextAdapter do
   defp extract_graph_from_runtime(%Runtime{} = runtime) do
     # Extract graph from program metadata or return empty
     program_metadata = (runtime.program && runtime.program.metadata) || %{}
-    program_metadata[:source_graph] || program_metadata["source_graph"] || %{nodes: [], edges: []}
+    Map.get(program_metadata, :source_graph) || Map.get(program_metadata, "source_graph") || %{nodes: [], edges: []}
   end
 
   @spec create_stub_program(map()) :: PVM.Program.t()

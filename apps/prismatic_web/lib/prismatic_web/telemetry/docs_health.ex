@@ -14,7 +14,7 @@ defmodule PrismaticWeb.Telemetry.DocsHealth do
     :telemetry.execute(
       [:docs_health, :check, :started],
       %{count: 1},
-      %{check_id: check_id, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
+      %{check_id: check_id, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
     )
   end
 
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Telemetry.DocsHealth do
         duration: scan_duration_ms,
         file_count: file_count
       },
-      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
+      %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
     )
   end
 

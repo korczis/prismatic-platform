@@ -792,7 +792,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
       "status" => to_string(Map.get(params, :status) || params["status"] || "active"),
       "verification_status" =>
         to_string(Map.get(params, :verification_status) || params["verification_status"] || "pending"),
-      "metadata" => params[:metadata] || params["metadata"] || %{},
+      "metadata" => Map.get(params, :metadata) || params["metadata"] || %{},
       "priority" => Map.get(params, :priority) || params["priority"] || "normal",
       "selected_modules" => Map.get(params, :modules) || params["modules"] || [],
       "version" => Map.get(params, :version) || params["version"] || 1,

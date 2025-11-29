@@ -64,6 +64,8 @@ defmodule Mix.Tasks.Pvm.Benchmark do
   @default_iterations 10_000
   @warmup_iterations 1_000
 
+  @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Start application dependencies
     Application.ensure_all_started(:prismatic_ir_pvm)
@@ -78,12 +80,13 @@ defmodule Mix.Tasks.Pvm.Benchmark do
       compare: :string
     ])
 
-    suite = Map.get(opts, :suite) || "all"
-    size = String.to_existing_atom(Map.get(opts, :size) || "medium")
-    iterations = Map.get(opts, :iterations) || @default_iterations
-    continuous = Map.get(opts, :continuous, false)
-    interval = Map.get(opts, :interval, 60)
-    output_file = Map.get(opts, :output)
+    opts_map = Enum.into(opts, %{})
+    suite = Map.get(opts_map, :suite, "all")
+    size = String.to_existing_atom(Map.get(opts_map, :size, "medium"))
+    iterations = Map.get(opts_map, :iterations, @default_iterations)
+    continuous = Map.get(opts_map, :continuous, false)
+    interval = Map.get(opts_map, :interval, 60)
+    output_file = Map.get(opts_map, :output)
 
     register_count = @benchmark_sizes[size]
 
@@ -345,7 +348,8 @@ defmodule Mix.Tasks.Pvm.Benchmark do
     # Get ETS table info
     registers_table = :"pvm_registers_#{execution_id}"
     ets_info = :ets.info(registers_table)
-    ets_memory = Map.get(ets_info, :memory) * :erlang.system_info(:wordsize)  # Convert words to bytes
+    ets_info_map = Enum.into(ets_info, %{})
+    ets_memory = Map.get(ets_info_map, :memory, 0) * :erlang.system_info(:wordsize)  # Convert words to bytes
 
     # Cleanup
     GenServer.stop(via_name(execution_id))
@@ -381,7 +385,8 @@ defmodule Mix.Tasks.Pvm.Benchmark do
   end
 
   defp analyze_times(times, opts) when is_list(times) and is_list(opts) do
-    target_microseconds = Map.get(opts, :target_microseconds, 10)
+    opts_map = Enum.into(opts, %{})
+    target_microseconds = Map.get(opts_map, :target_microseconds, 10)
 
     sorted_times = Enum.sort(times)
     count = length(sorted_times)
@@ -416,18 +421,18 @@ defmodule Mix.Tasks.Pvm.Benchmark do
   end
 
   defp display_single_result(%{suite: suite, results: results} = benchmark) do
-    Mix.shell().info("📊 #{suite}")
-    Mix.shell().info("   Size: #{benchmark[:size]}, Registers: #{benchmark[:register_count]}")
+    Mix.shell().info("#{suite}")
+    Mix.shell().info("   Size: #{Map.get(benchmark, :size)}, Registers: #{Map.get(benchmark, :register_count)}")
 
     Enum.each(results, fn {operation, stats} ->
-      status = if Map.get(stats, :target_met), do: "✅", else: "❌"
+      status = if Map.get(stats, :target_met), do: "[PASS]", else: "[FAIL]"
       ratio = :erlang.float_to_binary(Map.get(stats, :performance_ratio), decimals: 2)
 
       Mix.shell().info("   #{status} #{operation}:")
-      Mix.shell().info("      Mean: #{:erlang.float_to_binary(stats[:mean_microseconds], decimals: 2)}μs (target: #{stats[:target_microseconds]}μs)")
-      Mix.shell().info("      P95:  #{:erlang.float_to_binary(stats[:p95_microseconds], decimals: 2)}μs")
-      Mix.shell().info("      Ops/sec: #{:erlang.float_to_binary(stats[:ops_per_second], decimals: 0)}")
-      Mix.shell().info("      Performance: #{ratio}× target")
+      Mix.shell().info("      Mean: #{:erlang.float_to_binary(Map.get(stats, :mean_microseconds), decimals: 2)}us (target: #{Map.get(stats, :target_microseconds)}us)")
+      Mix.shell().info("      P95:  #{:erlang.float_to_binary(Map.get(stats, :p95_microseconds), decimals: 2)}us")
+      Mix.shell().info("      Ops/sec: #{:erlang.float_to_binary(Map.get(stats, :ops_per_second), decimals: 0)}")
+      Mix.shell().info("      Performance: #{ratio}x target")
     end)
 
     Mix.shell().info("")

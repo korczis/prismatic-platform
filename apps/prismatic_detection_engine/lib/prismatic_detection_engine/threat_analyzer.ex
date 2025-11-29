@@ -810,16 +810,16 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     # Calculate anomaly score based on behavioral indicators
 
     # Network behavior anomalies
-    network_anomaly = calculate_network_anomaly(behavior_data[:network] || %{})
+    network_anomaly = calculate_network_anomaly(Map.get(behavior_data, :network, %{}))
 
     # Process behavior anomalies
-    process_anomaly = calculate_process_anomaly(Map.get(behavior_data, :processes) || [])
+    process_anomaly = calculate_process_anomaly(Map.get(behavior_data, :processes, []))
 
     # User behavior anomalies
-    user_anomaly = calculate_user_anomaly(behavior_data[:user_activity] || %{})
+    user_anomaly = calculate_user_anomaly(Map.get(behavior_data, :user_activity, %{}))
 
     # File system anomalies
-    filesystem_anomaly = calculate_filesystem_anomaly(behavior_data[:filesystem] || %{})
+    filesystem_anomaly = calculate_filesystem_anomaly(Map.get(behavior_data, :filesystem, %{}))
 
     # Weighted average
     network_anomaly * 0.3 + process_anomaly * 0.3 +

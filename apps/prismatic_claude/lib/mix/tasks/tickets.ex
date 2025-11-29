@@ -30,30 +30,40 @@ defmodule Mix.Tasks.Tickets do
       mix tickets.schedule_compression
   """
 
+  use Mix.Task
+  @shortdoc "Ticket management and automation"
+
+  @impl Mix.Task
   def run(["install_hooks" | _]) do
     Mix.Tasks.Tickets.InstallHooks.run([])
   end
 
+  @impl Mix.Task
   def run(["update_from_commit" | args]) do
     Mix.Tasks.Tickets.UpdateFromCommit.run(args)
   end
 
+  @impl Mix.Task
   def run(["status" | args]) do
     Mix.Tasks.Tickets.Status.run(args)
   end
 
+  @impl Mix.Task
   def run(["complete" | args]) do
     Mix.Tasks.Tickets.Complete.run(args)
   end
 
+  @impl Mix.Task
   def run(["health_check" | _]) do
     Mix.Tasks.Tickets.HealthCheck.run([])
   end
 
+  @impl Mix.Task
   def run(["schedule_compression" | _]) do
     Mix.Tasks.Tickets.ScheduleCompression.run([])
   end
 
+  @impl Mix.Task
   def run(_) do
     Mix.shell().info("""
     Available ticket commands:
@@ -124,6 +134,7 @@ defmodule Mix.Tasks.Tickets.Status do
     show_all_tickets()
   end
 
+  @impl Mix.Task
   def run([ticket_id | _]) do
     # Show specific ticket
     Mix.Task.run("app.start")
@@ -263,6 +274,7 @@ defmodule Mix.Tasks.Tickets.Complete do
     end
   end
 
+  @impl Mix.Task
   def run([]) do
     Mix.shell().error("❌ Usage: mix tickets.complete PLAT-XXX")
   end

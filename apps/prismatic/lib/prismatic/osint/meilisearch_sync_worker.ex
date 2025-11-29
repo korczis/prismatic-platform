@@ -274,6 +274,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
     end
   end
 
+  @impl GenServer
   def handle_info({:DOWN, ref, :process, _pid, reason}, %{conn_ref: ref} = state) do
     Logger.error("PostgreSQL notification connection lost: #{inspect(reason)}")
     Logger.info("Attempting to reconnect...")
@@ -291,6 +292,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
     end
   end
 
+  @impl GenServer
   def handle_info(:reconnect, state) do
     Logger.info("Attempting scheduled reconnect...")
 

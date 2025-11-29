@@ -162,6 +162,7 @@ defmodule PrismaticClaude.Telemetry do
     }}
   end
 
+  @impl true
   def handle_info(:flush_metrics, state) do
     # Flush accumulated metrics to storage
     flush_accumulated_metrics()
@@ -175,6 +176,7 @@ defmodule PrismaticClaude.Telemetry do
     {:noreply, %{state | metrics_timer: metrics_timer}}
   end
 
+  @impl true
   def handle_info(:update_dashboard, state) do
     # Update dashboard data for UI
     dashboard_data = generate_dashboard_data(state)
@@ -188,6 +190,7 @@ defmodule PrismaticClaude.Telemetry do
     {:noreply, %{state | dashboard_timer: dashboard_timer}}
   end
 
+  @impl true
   def handle_info(:health_check, state) do
     # Comprehensive health assessment
     health_report = perform_health_check()

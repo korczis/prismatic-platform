@@ -232,7 +232,7 @@ defmodule PrismaticWeb.AgentManagementLive do
           specialization_domain: params["specialization_domain"],
           hierarchy_level: String.to_integer(params["hierarchy_level"] || "0"),
           health_score: 1.0,
-          last_health_check_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          last_health_check_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         AgentManagement.create_agent(attrs)

@@ -286,8 +286,11 @@ defmodule Prismatic.OSINT.CzechLegal.CrawlJob do
   @spec set_scheduled_at_if_needed(Ecto.Changeset.t()) :: Ecto.Changeset.t()
   defp set_scheduled_at_if_needed(changeset) do
     case get_field(changeset, :scheduled_at) do
-      nil -> put_change(changeset, :scheduled_at, DateTime.utc_now() |> DateTime.truncate(:second))
-      _ -> changeset
+      nil ->
+        put_change(changeset, :scheduled_at, DateTime.utc_now() |> DateTime.truncate(:second))
+
+      _ ->
+        changeset
     end
   end
 

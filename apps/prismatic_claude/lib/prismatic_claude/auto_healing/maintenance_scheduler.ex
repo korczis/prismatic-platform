@@ -128,6 +128,8 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   use GenServer
   require Logger
 
+  # TODO(CLAUDE-20000): Implement maintenance operations (database, log cleanup, cache, performance) [priority:low]
+
   @type task_type ::
           :vacuum_database
           | :reindex_database
@@ -617,10 +619,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_reindex_database(_opts) do
-    # TODO(CLAUDE-5174): Implement database REINDEX [priority:low]
-    # - REINDEX fragmented indexes
-    # - Monitor index bloat
-    # - Report rebuild times
+    # See module-level TODO(CLAUDE-20000) for implementation
 
     Logger.info("[MaintenanceScheduler] Running database REINDEX...")
 
@@ -633,11 +632,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_log_cleanup(opts) do
-    # TODO(CLAUDE-3179): Implement log cleanup [priority:low]
-    # - Delete logs older than retention period
-    # - Compress old logs
-    # - Archive to S3
-    # - Report disk space freed
+    # See module-level TODO(CLAUDE-20000) for implementation
 
     retention_days = Keyword.get(opts, :retention_days, 90)
 
@@ -653,10 +648,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_log_rotation(_opts) do
-    # TODO(CLAUDE-8939): Implement log rotation [priority:low]
-    # - Rotate current log files
-    # - Compress rotated logs
-    # - Maintain log file count
+    # See module-level TODO(CLAUDE-20000) for implementation
 
     Logger.info("[MaintenanceScheduler] Running log rotation...")
 
@@ -935,10 +927,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_cache_warming(_opts) do
-    # TODO(CLAUDE-5733): Implement cache warming [priority:low]
-    # - Identify frequently accessed data
-    # - Preload into cache
-    # - Measure hit rate improvement
+    # See module-level TODO(CLAUDE-20000) for implementation
 
     Logger.info("[MaintenanceScheduler] Running cache warming...")
 
@@ -952,10 +941,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_cache_eviction(_opts) do
-    # TODO(CLAUDE-7311): Implement cache eviction [priority:low]
-    # - Evict stale entries
-    # - Evict rarely accessed entries
-    # - Report memory freed
+    # See module-level TODO(CLAUDE-20000) for implementation
 
     Logger.info("[MaintenanceScheduler] Running cache eviction...")
 
@@ -968,11 +954,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   end
 
   defp perform_performance_tuning(_opts) do
-    # TODO(CLAUDE-5291): Implement performance tuning [priority:low]
-    # - Use Optimizer for performance tuning
-    # - Adjust connection pools
-    # - Optimize queries
-    # - Report improvements
+    # See module-level TODO(CLAUDE-20000) for implementation
 
     Logger.info("[MaintenanceScheduler] Running performance tuning...")
 

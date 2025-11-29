@@ -91,6 +91,8 @@ defmodule Mix.Tasks.Phoenix.Validate do
   @valid_report_types ~w(summary detailed json)a
   @valid_workload_sizes ~w(small medium large xlarge)a
 
+  @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     import PrismaticCore.SafeAtoms
 

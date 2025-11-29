@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Ops.Playbook do
     case get_change(changeset, :status) do
       :approved ->
         if is_nil(get_field(changeset, :approved_at)) do
-          put_change(changeset, :approved_at, DateTime.utc_now() |> DateTime.truncate(:second))
+          put_change(changeset, :approved_at, DateTime.truncate(DateTime.utc_now(), :second))
         else
           changeset
         end

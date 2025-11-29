@@ -300,7 +300,8 @@ defmodule PrismaticStorage.Config do
   @spec validate_config(map()) :: :ok | {:error, term()}
   def validate_config(config) when is_map(config) do
     with :ok <- validate_adapters_config(Map.get(config, :adapters)),
-         :ok <- validate_default_adapter(config[:default_adapter], config[:adapters]),
+         :ok <-
+           validate_default_adapter(Map.get(config, :default_adapter), Map.get(config, :adapters)),
          :ok <- validate_routing_config(Map.get(config, :routing)),
          :ok <- validate_monitoring_config(Map.get(config, :monitoring)) do
       validate_timeouts_config(Map.get(config, :timeouts))

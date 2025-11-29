@@ -67,13 +67,16 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
 
   use PrismaticWeb, :channel
 
-  # TODO(PLAT-13014): Re-enable when Presence module is implemented [priority:medium]
+  # TODO(WEB-25000): Implement Presence module and SessionCollaboration schema for real-time collaboration [priority:medium]
+  # Includes: Phoenix.Presence tracking, SessionCollaboration schema, participant management, annotation system
+
+  # Re-enable when Presence module is implemented (see TODO(WEB-25000))
   # alias Phoenix.Presence
   alias Phoenix.PubSub
   alias PrismaticClaude.SessionContext.CollaborativeDecisions
   alias PrismaticClaude.SessionContext.SyncEngine
 
-  # TODO(PLAT-13015): Re-enable when SessionCollaboration schema is implemented [priority:medium]
+  # Re-enable when SessionCollaboration schema is implemented (see TODO(WEB-25000))
   # alias PrismaticIrPvm.Schemas.SessionCollaboration
 
   require Logger
@@ -84,11 +87,12 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   Adds user to collaboration, initializes presence tracking, and sends
   current session state.
   """
+  @impl true
   def join("session_collaboration:" <> session_id, payload, socket) do
     user_id = payload["user_id"] || generate_user_id()
     user_name = payload["user_name"] || "User #{String.slice(user_id, 0, 8)}"
 
-    # TODO(PLAT-13016): Implement SessionCollaboration schema and functions [priority:medium]
+    # See module-level TODO(WEB-25000) for SessionCollaboration schema implementation
     case stub_get_by_session_id(session_id) do
       {:ok, _collaboration} ->
         # Add user to collaboration
@@ -99,7 +103,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
             joined_at: DateTime.truncate(DateTime.utc_now(), :second)
           })
 
-        # Track presence - TODO(PLAT-IR-PVM): Implement Presence module
+        # Track presence - see module-level TODO(WEB-25000) for Presence implementation
         # _presence_data = %{
         #   user_id: user_id,
         #   name: user_name,
@@ -119,7 +123,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
         # Subscribe to session events
         PubSub.subscribe(PrismaticWeb.PubSub, "session_collab:#{session_id}")
 
-        # Track presence - TODO(PLAT-IR-PVM): Implement Presence module
+        # Track presence - see module-level TODO(WEB-25000) for Presence implementation
         # Presence.track(socket, user_id, presence_data)
 
         # Send current state
@@ -155,7 +159,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
             events: []
           })
 
-        # Track presence - TODO(PLAT-IR-PVM): Implement Presence module
+        # Track presence - see module-level TODO(WEB-25000) for Presence implementation
         # _presence_data = %{
         #   user_id: user_id,
         #   name: user_name,
@@ -170,7 +174,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
           |> assign(:user_id, user_id)
           |> assign(:user_name, user_name)
 
-        # TODO(PLAT-13017): Implement Presence module [priority:medium]
+        # See module-level TODO(WEB-25000) for Presence implementation
         # Presence.track(socket, user_id, presence_data)
 
         collaboration_state = %{
@@ -228,6 +232,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   ### "conflict:resolve"
   Applies chosen conflict resolution strategy and updates session content.
   """
+  @impl true
   def handle_in("session:edit", %{"content" => content} = payload, socket) do
     session_id = socket.assigns.session_id
     user_id = socket.assigns.user_id
@@ -393,7 +398,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
         "created_at" => DateTime.truncate(DateTime.utc_now(), :second)
       })
 
-    # TODO(PLAT-13018): Implement SessionCollaboration.add_annotation [priority:low]
+    # See module-level TODO(WEB-25000) for add_annotation implementation
     # Broadcast annotation to all participants
     broadcast!(socket, "annotation:added", annotation)
     {:reply, :ok, socket}
@@ -483,8 +488,9 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   ### %{event: "presence_diff"}
   Forwards presence state changes (user joins/leaves) to clients.
   """
+  @impl true
   def handle_info(:after_join, socket) do
-    # TODO(PLAT-13019): Implement Presence module [priority:medium]
+    # See module-level TODO(WEB-25000) for Presence module implementation
     # Get current presence list
     # presences = Presence.list(socket)
 
@@ -502,6 +508,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     {:noreply, socket}
   end
 
+  @impl true
   def handle_info(%{event: "presence_diff", payload: diff}, socket) do
     push(socket, "presence:diff", diff)
     {:noreply, socket}
@@ -512,6 +519,7 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
 
   Removes user from collaboration and announces departure.
   """
+  @impl true
   def terminate(reason, socket) do
     session_id = socket.assigns[:session_id]
     user_id = socket.assigns[:user_id]

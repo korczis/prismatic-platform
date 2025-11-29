@@ -223,7 +223,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
   def handle_call({:execute_operation, params}, _from, state) do
     operation_id = generate_operation_id()
 
-    Logger.info("Executing tactical operation: #{operation_id} - #{params[:operation_type]}")
+    Logger.info("Executing tactical operation: #{operation_id} - #{Map.get(params, :operation_type)}")
 
     # Create operation record
     operation = %{
@@ -238,7 +238,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
     }
 
     # Deploy agents for operation
-    {:ok, deployed_agents} = deploy_operation_agents(params[:agents] || [], params)
+    {:ok, deployed_agents} = deploy_operation_agents(Map.get(params, :agents, []), params)
 
     operation = %{operation | agents_deployed: deployed_agents}
 
@@ -259,7 +259,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
 
   @impl true
   def handle_call({:emergency_response, crisis_params}, _from, state) do
-    Logger.warning("EMERGENCY RESPONSE: #{crisis_params[:crisis_type]} - Severity: #{crisis_params[:severity]}")
+    Logger.warning("EMERGENCY RESPONSE: #{Map.get(crisis_params, :crisis_type)} - Severity: #{Map.get(crisis_params, :severity)}")
 
     # Immediate agent deployment
     emergency_agents = select_emergency_agents(Map.get(crisis_params, :crisis_type))

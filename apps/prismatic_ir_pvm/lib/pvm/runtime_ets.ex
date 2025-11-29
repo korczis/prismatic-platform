@@ -339,7 +339,7 @@ defmodule PVM.RuntimeETS do
 
     :telemetry.execute(@restore_event, %{duration_microseconds: duration}, %{
       execution_id: execution_id,
-      checkpoint_register_count: map_size(checkpoint[:registers] || %{})
+      checkpoint_register_count: map_size(Map.get(checkpoint, :registers) || %{})
     })
 
     result
@@ -567,15 +567,18 @@ defmodule PVM.RuntimeETS do
     :ets.delete_all_objects(registers_table)
     :ets.delete_all_objects(metadata_table)
 
+    checkpoint_registers = Map.get(checkpoint, :registers) || %{}
+    checkpoint_metadata = Map.get(checkpoint, :metadata) || %{}
+
     # Restore registers
-    if registers = Map.get(checkpoint, :registers) do
-      register_list = Map.to_list(registers)
+    if map_size(checkpoint_registers) > 0 do
+      register_list = Map.to_list(checkpoint_registers)
       :ets.insert(registers_table, register_list)
     end
 
     # Restore metadata (update timestamps)
-    if metadata = Map.get(checkpoint, :metadata) do
-      updated_metadata = metadata
+    if map_size(checkpoint_metadata) > 0 do
+      updated_metadata = checkpoint_metadata
         |> Map.put(:last_access, DateTime.utc_now())
         |> Map.put(:restored_at, DateTime.utc_now())
         |> Enum.to_list()
@@ -586,8 +589,8 @@ defmodule PVM.RuntimeETS do
     # Update state
     new_state = %{state |
       last_access: DateTime.utc_now(),
-      register_count: map_size(checkpoint[:registers] || %{}),
-      operation_count: Map.get(checkpoint[:metadata] || %{}, :operation_count, 0)
+      register_count: map_size(checkpoint_registers),
+      operation_count: Map.get(checkpoint_metadata, :operation_count, 0)
     }
 
     {:reply, :ok, new_state}

@@ -26,6 +26,7 @@ defmodule Mix.Tasks.Demo.OsintReports do
 
   alias PrismaticWeb.Contexts.OsintPersistent
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(_args) do
     Mix.Task.run("app.start")

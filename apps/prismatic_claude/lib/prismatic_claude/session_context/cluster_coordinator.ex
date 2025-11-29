@@ -112,6 +112,8 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   use GenServer
   require Logger
 
+  # TODO(CLAUDE-23000): Implement cluster coordination (heartbeat broadcast, leader notification, topology, split-brain detection, work rebalancing, routing) [priority:low]
+
   alias Prismatic.Repo
   alias PrismaticClaude.SessionContext.DistributedProcessor
 
@@ -358,7 +360,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
       case state.leader_id do
         nil -> {:reply, {:error, :no_leader}, state}
         _leader_id ->
-    # TODO(CLAUDE-8334): Implement leader forwarding [priority:low]
+          # See module-level TODO(CLAUDE-23000) for leader forwarding implementation
           {:reply, {:error, :not_implemented}, state}
       end
     end
@@ -570,13 +572,13 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
     # In full implementation, would send heartbeat to all followers
     Logger.debug("[ClusterCoordinator] Broadcasting heartbeat from leader")
 
-    # TODO(CLAUDE-6180): Implement heartbeat broadcast [priority:low]
+    # See module-level TODO(CLAUDE-23000) for heartbeat broadcast implementation
     :ok
   end
 
   @spec notify_new_leader(node_id()) :: :ok
   defp notify_new_leader(_target_node_id) do
-    # TODO(CLAUDE-12542): Implement new leader notification [priority:low]
+    # See module-level TODO(CLAUDE-23000) for new leader notification implementation
     :ok
   end
 
@@ -586,7 +588,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
     case select_target_node_for_work(work_item, state) do
       {:ok, target_node_id} ->
         Logger.debug("[ClusterCoordinator] Routing work #{work_item.id} to #{target_node_id}")
-    # TODO(CLAUDE-11787): Implement work routing [priority:low]
+        # See module-level TODO(CLAUDE-23000) for work routing implementation
         :ok
 
       {:error, :no_available_nodes} = error ->
@@ -663,13 +665,13 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
 
   @spec broadcast_topology(state()) :: :ok
   defp broadcast_topology(_state) do
-    # TODO(CLAUDE-5150): Implement topology broadcast [priority:low]
+    # See module-level TODO(CLAUDE-23000) for topology broadcast implementation
     :ok
   end
 
   @spec detect_split_brain(topology()) :: boolean()
   defp detect_split_brain(_topology) do
-    # TODO(CLAUDE-10255): Implement split-brain detection [priority:low]
+    # See module-level TODO(CLAUDE-23000) for split-brain detection implementation
     false
   end
 
@@ -714,7 +716,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   @spec perform_work_rebalancing(state()) :: :ok | {:error, term()}
   defp perform_work_rebalancing(_state) do
     Logger.info("[ClusterCoordinator] Performing work rebalancing")
-    # TODO(CLAUDE-7966): Implement work rebalancing [priority:low]
+    # See module-level TODO(CLAUDE-23000) for work rebalancing implementation
     :ok
   end
 end

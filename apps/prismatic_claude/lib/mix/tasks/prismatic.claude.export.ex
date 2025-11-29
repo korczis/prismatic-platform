@@ -32,5 +32,6 @@ defmodule Mix.Tasks.Prismatic.Claude.Export do
     Mix.shell().info("Wrote .claude YAML to #{out_dir}")
   end
 
+  @impl true
   def run(_), do: Mix.shell().error("Usage: mix prismatic.claude.export OUT_DIR < canon.json")
 end

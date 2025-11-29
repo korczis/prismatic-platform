@@ -116,6 +116,8 @@ defmodule Mix.Tasks.Infodeska.Full do
     end
   end
 
+  @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Ensure all required applications are started in correct order
     Application.ensure_all_started(:telemetry)

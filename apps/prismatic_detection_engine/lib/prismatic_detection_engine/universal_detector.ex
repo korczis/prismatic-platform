@@ -343,7 +343,7 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
   """
   def detect_anomalies(data, opts \\ []) do
     data_size = calculate_data_size(data)
-    algorithms = opts[:algorithms] || [:statistical]
+    algorithms = Map.get(opts, :algorithms, [:statistical])
 
     PrismaticDetectionEngine.Telemetry.with_telemetry(
       [:prismatic_detection_engine, :pattern],

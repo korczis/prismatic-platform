@@ -44,6 +44,7 @@ defmodule Mix.Tasks.Kernel.Status do
     h: :history
   ]
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
     {opts, _} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)

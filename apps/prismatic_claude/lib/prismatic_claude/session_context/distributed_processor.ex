@@ -78,6 +78,8 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   use GenServer
   require Logger
 
+  # TODO(CLAUDE-19000): Implement distributed session processing (RPC routing, migration, rebalancing) [priority:low]
+
   alias Prismatic.Repo
   # ClusterCoordinator - aliased but not used yet, keeping for future use
   # alias PrismaticClaude.SessionContext.ClusterCoordinator
@@ -543,7 +545,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
 
   @spec route_to_node(node_id(), session_data()) :: {:ok, term()} | {:error, term()}
   defp route_to_node(_target_node, _session_data) do
-    # TODO(CLAUDE-9940): Implement RPC routing to remote node [priority:low]
+    # See module-level TODO(CLAUDE-19000) for implementation
     Logger.warning("[DistributedProcessor] Remote routing not yet implemented, processing locally")
     {:error, :not_implemented}
   end
@@ -570,14 +572,14 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
     # Future: When Repo is fully implemented, this will support returning clause
     case Repo.insert_all("distributed_sessions", [session_attrs], returning: [:id]) do
       _ ->
-        # TODO(CLAUDE-5786): Implement actual session processing [priority:low]
+        # See module-level TODO(CLAUDE-19000) for implementation
         {:error, :session_creation_failed}
     end
   end
 
   @spec perform_migration(session_id(), node_id(), state()) :: :ok | {:error, term()}
   defp perform_migration(_session_id, _target_node, _state) do
-    # TODO(CLAUDE-9038): Implement session migration [priority:low]
+    # See module-level TODO(CLAUDE-19000) for implementation
     Logger.warning("[DistributedProcessor] Session migration not yet implemented")
     {:error, :not_implemented}
   end
@@ -625,14 +627,14 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
 
   @spec perform_rebalance(state()) :: :ok | {:error, term()}
   defp perform_rebalance(_state) do
-    # TODO(CLAUDE-12003): Implement cluster rebalancing [priority:low]
+    # See module-level TODO(CLAUDE-19000) for implementation
     Logger.warning("[DistributedProcessor] Cluster rebalancing not yet implemented")
     :ok
   end
 
   @spec migrate_all_sessions(state()) :: :ok
   defp migrate_all_sessions(state) do
-    # TODO(CLAUDE-8125): Implement bulk session migration [priority:low]
+    # See module-level TODO(CLAUDE-19000) for implementation
     Logger.info("[DistributedProcessor] Migrating #{map_size(state.session_registry)} sessions")
     :ok
   end
@@ -651,7 +653,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
 
   @spec rebuild_partition_map([node_id()]) :: %{partition_key() => node_id()}
   defp rebuild_partition_map(_cluster_members) do
-    # TODO(CLAUDE-3793): Implement partition map rebuild [priority:low]
+    # See module-level TODO(CLAUDE-19000) for implementation
     %{}
   end
 end

@@ -23,7 +23,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
 
     %{
       analysis_type: :crowd_psychology,
-      crowd_size: params[:crowd_data][:size],
+      crowd_size: get_in(params, [:crowd_data, :size]),
       manipulation_indicators: [
         %{type: :emotional_contagion, strength: 0.78, vector: :social_media},
         %{type: :deindividuation, strength: 0.65, vector: :anonymity},
@@ -52,7 +52,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
 
     %{
       analysis_type: :social_contagion,
-      network_topology: params[:network_topology][:structure],
+      network_topology: get_in(params, [:network_topology, :structure]),
       contagion_metrics: %{
         basic_reproduction_number: 2.7,
         infection_rate: 0.42,
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
 
     %{
       analysis_type: :panic_propagation,
-      panic_event_type: params[:panic_event][:type],
+      panic_event_type: get_in(params, [:panic_event, :type]),
       propagation_model: %{
         initial_infection_rate: 0.45,
         peak_panic_time: "6-8 hours",

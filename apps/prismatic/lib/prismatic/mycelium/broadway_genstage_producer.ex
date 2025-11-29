@@ -128,6 +128,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
     {:noreply, [], updated_state}
   end
 
+  @impl GenStage
   def handle_info(_message, state) do
     {:noreply, [], state}
   end

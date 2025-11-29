@@ -112,6 +112,8 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
 
   require Logger
 
+  # TODO(CLAUDE-24000): Implement intelligence reports (forecasts, predictive analysis, HTML/PDF/CSV exports, Oban scheduling) [priority:low]
+
   alias PrismaticClaude.SessionContext.{AnalyticsEngine, DataAggregator}
 
   @type report_type :: :executive_summary | :detailed_analytics | :predictive | :quality
@@ -178,7 +180,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
          {:ok, anomalies} <- AnalyticsEngine.detect_anomalies() do
       forecasts =
         if include_forecasts do
-    # TODO(CLAUDE-7858): Generate forecasts [priority:low]
+          # See module-level TODO(CLAUDE-24000) for forecast generation
           %{}
         else
           %{}
@@ -217,7 +219,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   def generate_predictive_report(opts \\ []) do
     horizon = Keyword.get(opts, :horizon, :next_30d)
 
-    # TODO(CLAUDE-3076): Implement predictive report generation [priority:low]
+    # See module-level TODO(CLAUDE-24000) for predictive report generation
 
     report = %{
       type: :predictive,
@@ -279,7 +281,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec export_to_html(report()) :: {:ok, String.t()} | {:error, term()}
   def export_to_html(report) do
-    # TODO(CLAUDE-5216): Implement HTML export [priority:low]
+    # See module-level TODO(CLAUDE-24000) for full HTML export implementation
 
     html = """
     <!DOCTYPE html>
@@ -320,7 +322,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec export_to_pdf(report()) :: {:ok, binary()} | {:error, term()}
   def export_to_pdf(report) do
-    # TODO(CLAUDE-10802): Implement PDF export using Puppeteer or similar [priority:low]
+    # See module-level TODO(CLAUDE-24000) for PDF export using Puppeteer
 
     with {:ok, html} <- export_to_html(report) do
       # For now, return HTML wrapped in error
@@ -333,7 +335,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec export_to_csv(report()) :: {:ok, String.t()} | {:error, term()}
   def export_to_csv(report) do
-    # TODO(CLAUDE-5375): Implement CSV export [priority:low]
+    # See module-level TODO(CLAUDE-24000) for CSV export implementation
 
     csv = """
     Report Type,#{report.type}
@@ -355,7 +357,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   """
   @spec schedule_report(keyword()) :: {:ok, term()} | {:error, term()}
   def schedule_report(opts) do
-    # TODO(CLAUDE-9811): Implement Oban-based report scheduling [priority:low]
+    # See module-level TODO(CLAUDE-24000) for Oban-based report scheduling
 
     type = Keyword.fetch!(opts, :type)
     frequency = Keyword.fetch!(opts, :frequency)

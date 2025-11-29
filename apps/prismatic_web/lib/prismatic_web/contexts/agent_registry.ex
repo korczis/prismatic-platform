@@ -1052,7 +1052,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
             priority: Map.get(params, :priority, :normal),
             timeout: Map.get(params, :timeout, 300_000),
             metadata: Map.get(params, :metadata, %{}),
-            deployed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+            deployed_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
 
           # Broadcast deployment event for coordination

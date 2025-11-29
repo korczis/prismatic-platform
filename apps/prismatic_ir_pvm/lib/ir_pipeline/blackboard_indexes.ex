@@ -336,12 +336,15 @@ defmodule IRPipeline.BlackboardIndexes do
   @spec build_index_key_list(String.t(), map()) :: [String.t()]
   defp build_index_key_list(_graph_id, attributes) do
     index_keys = []
+    complexity = Map.get(attributes, :complexity)
+    domain = Map.get(attributes, :domain)
+    node_range = Map.get(attributes, :node_range)
 
     # Add complexity-domain key
     index_keys =
-      if attributes[:complexity] && attributes[:domain] do
-        sanitized_domain = sanitize_key_component(Map.get(attributes, :domain))
-        key = "ir:composite:complexity-domain:#{attributes[:complexity]}-#{sanitized_domain}:list"
+      if complexity && domain do
+        sanitized_domain = sanitize_key_component(domain)
+        key = "ir:composite:complexity-domain:#{complexity}-#{sanitized_domain}:list"
         [key | index_keys]
       else
         index_keys
@@ -349,9 +352,9 @@ defmodule IRPipeline.BlackboardIndexes do
 
     # Add domain-nodecount key
     index_keys =
-      if attributes[:domain] && attributes[:node_range] do
-        sanitized_domain = sanitize_key_component(Map.get(attributes, :domain))
-        key = "ir:composite:domain-nodecount:#{sanitized_domain}-#{attributes[:node_range]}:list"
+      if domain && node_range do
+        sanitized_domain = sanitize_key_component(domain)
+        key = "ir:composite:domain-nodecount:#{sanitized_domain}-#{node_range}:list"
         [key | index_keys]
       else
         index_keys

@@ -353,7 +353,7 @@ defmodule PVM.ExecutorEnhanced do
       end)
 
     aggregated = %{
-      operation: instruction.args[:operation] || "merge",
+      operation: Map.get(instruction.args, :operation, "merge"),
       inputs: input_values,
       count: length(input_values),
       aggregated_at: DateTime.truncate(DateTime.utc_now(), :second)

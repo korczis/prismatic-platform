@@ -1605,6 +1605,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
   ## GenServer Callbacks for Health Monitoring
 
+  @impl GenServer
   def handle_info(:health_check, state) do
     # Update agent health cache
     custom_state = Map.get(state, :custom_state, %__MODULE__{})
@@ -1625,5 +1626,6 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
   end
 
   # Catch-all for unhandled messages
+  @impl GenServer
   def handle_info(_msg, state), do: {:noreply, state}
 end

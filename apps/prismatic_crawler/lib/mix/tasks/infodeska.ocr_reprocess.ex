@@ -29,6 +29,8 @@ defmodule Mix.Tasks.Infodeska.OcrReprocess do
   @meilisearch_url "http://localhost:7700"
   @index_name "infodeska_justice_cz"
 
+  @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Ensure required applications are started
     Application.ensure_all_started(:finch)

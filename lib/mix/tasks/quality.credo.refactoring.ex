@@ -87,7 +87,7 @@ defmodule Mix.Tasks.Quality.Credo.Refactoring do
       {:ok, %{"issues" => issues}} ->
         refactoring_issues =
           Enum.filter(issues, fn issue ->
-            String.starts_with?(issue["check"], "Credo.Check.Refactor")
+            String.starts_with?(Map.get(issue, "check", ""), "Credo.Check.Refactor")
           end)
 
         violation_count = length(refactoring_issues)
@@ -152,9 +152,9 @@ defmodule Mix.Tasks.Quality.Credo.Refactoring do
       result.violations
       |> Enum.take(10)
       |> Enum.each(fn issue ->
-        Mix.shell().info("  #{issue["filename"]}:#{issue["line_no"]}")
-        Mix.shell().info("  #{issue["message"]}")
-        Mix.shell().info("  Check: #{issue["check"]}")
+        Mix.shell().info("  #{Map.get(issue, "filename")}:#{Map.get(issue, "line_no")}")
+        Mix.shell().info("  #{Map.get(issue, "message")}")
+        Mix.shell().info("  Check: #{Map.get(issue, "check")}")
         Mix.shell().info("")
       end)
 

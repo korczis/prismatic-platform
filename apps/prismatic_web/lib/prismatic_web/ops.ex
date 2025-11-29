@@ -1051,7 +1051,7 @@ defmodule PrismaticWeb.Ops do
   end
 
   defp record_operation_metrics(operation, execution, result) do
-    if result[:data][:execution_duration_ms] do
+    if get_in(result, [:data, :execution_duration_ms]) do
       metric_attrs = %{
         metric_name: "execution_time",
         metric_type: :timer,

@@ -92,6 +92,8 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
     instruction_count: 50
   }
 
+  @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     import PrismaticCore.SafeAtoms
 

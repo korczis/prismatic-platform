@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Alerts.Rule do
       enabled: Map.get(params, :enabled, true),
       created_at: now,
       updated_at: now,
-      metadata: params[:metadata] || %{}
+      metadata: Map.get(params, :metadata, %{})
     }
   end
 
@@ -94,7 +94,7 @@ defmodule PrismaticWeb.Alerts.Rule do
         severity: Map.get(params, :severity) || rule.severity,
         enabled: Map.get(params, :enabled, rule.enabled),
         updated_at: DateTime.truncate(DateTime.utc_now(), :second),
-        metadata: Map.merge(rule.metadata, params[:metadata] || %{})
+        metadata: Map.merge(rule.metadata, Map.get(params, :metadata, %{}))
     }
 
     case validate(updated_rule) do

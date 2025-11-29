@@ -146,23 +146,25 @@ defmodule PVM.MemoryAnalyzer do
         %{error: :process_not_found}
 
       info ->
-        gc_info = Map.get(info, :garbage_collection)
+        info_map = Enum.into(info, %{})
+        gc_info = Map.get(info_map, :garbage_collection) || []
+        gc_map = Enum.into(gc_info, %{})
 
         %{
           pid: pid,
-          registered_name: Map.get(info, :registered_name),
-          total_memory_bytes: Map.get(info, :memory),
-          total_memory_kb: div(Map.get(info, :memory), 1024),
-          heap_size_words: Map.get(info, :heap_size),
-          stack_size_words: Map.get(info, :stack_size),
-          message_queue_len: Map.get(info, :message_queue_len),
-          reductions: Map.get(info, :reductions),
+          registered_name: Map.get(info_map, :registered_name),
+          total_memory_bytes: Map.get(info_map, :memory),
+          total_memory_kb: div(Map.get(info_map, :memory, 0), 1024),
+          heap_size_words: Map.get(info_map, :heap_size),
+          stack_size_words: Map.get(info_map, :stack_size),
+          message_queue_len: Map.get(info_map, :message_queue_len),
+          reductions: Map.get(info_map, :reductions),
           garbage_collection: %{
-            minor_gcs: Map.get(gc_info, :minor_gcs),
-            major_gcs: Map.get(gc_info, :major_gcs, 0),
-            max_heap_size: Map.get(gc_info, :max_heap_size),
-            min_heap_size: Map.get(gc_info, :min_heap_size),
-            fullsweep_after: Map.get(gc_info, :fullsweep_after)
+            minor_gcs: Map.get(gc_map, :minor_gcs),
+            major_gcs: Map.get(gc_map, :major_gcs, 0),
+            max_heap_size: Map.get(gc_map, :max_heap_size),
+            min_heap_size: Map.get(gc_map, :min_heap_size),
+            fullsweep_after: Map.get(gc_map, :fullsweep_after)
           }
         }
     end
@@ -191,14 +193,17 @@ defmodule PVM.MemoryAnalyzer do
             nil
 
           info ->
+            info_map = Enum.into(info, %{})
+            memory_words = Map.get(info_map, :memory, 0)
+
             %{
-              name: Map.get(info, :name),
-              size: Map.get(info, :size),
-              memory_words: Map.get(info, :memory),
-              memory_kb: div(Map.get(info, :memory) * :erlang.system_info(:wordsize), 1024),
-              type: Map.get(info, :type),
-              owner: Map.get(info, :owner),
-              compressed: Map.get(info, :compressed)
+              name: Map.get(info_map, :name),
+              size: Map.get(info_map, :size),
+              memory_words: memory_words,
+              memory_kb: div(memory_words * :erlang.system_info(:wordsize), 1024),
+              type: Map.get(info_map, :type),
+              owner: Map.get(info_map, :owner),
+              compressed: Map.get(info_map, :compressed)
             }
         end
       end)
@@ -479,7 +484,9 @@ defmodule PVM.MemoryAnalyzer do
     |> Enum.map(fn pid ->
       case Process.info(pid, [:memory, :registered_name]) do
         nil -> nil
-        info -> {pid, info[:memory], info[:registered_name]}
+        info ->
+          info_map = Enum.into(info, %{})
+          {pid, Map.get(info_map, :memory), Map.get(info_map, :registered_name)}
       end
     end)
     |> Enum.reject(&is_nil/1)

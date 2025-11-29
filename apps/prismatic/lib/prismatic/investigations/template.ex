@@ -175,14 +175,14 @@ defmodule Prismatic.Investigations.Template do
       title: Map.get(params, :title) || template.name,
       description: Map.get(params, :description) || template.description,
       target_type: Map.get(params, :target_type, :organization),
-      target_value: params[:target_value] || params[:target][:name] || "",
+      target_value: Map.get(params, :target_value) || get_in(params, [:target, :name]) || "",
       template: %{
         template_id: template.id,
         template_name: template.name,
         template_slug: template.slug,
         params: params
       },
-      metadata: Map.merge(template.metadata, params[:metadata] || %{}),
+      metadata: Map.merge(template.metadata, Map.get(params, :metadata, %{})),
       priority: Map.get(params, :priority, :normal),
       status: :active,
       started_at: DateTime.utc_now() |> DateTime.truncate(:second)

@@ -64,6 +64,7 @@ defmodule Mix.Tasks.Benchmark.Validators do
   end
 
   @doc false
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
     Mix.Task.run("app.start")

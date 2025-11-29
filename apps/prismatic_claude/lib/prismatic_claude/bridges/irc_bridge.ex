@@ -320,6 +320,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
     {:noreply, state}
   end
 
+  @impl true
   def handle_info({:society_launch_completed, result}, state) do
     if state.config.enabled do
       summary = %{
@@ -338,6 +339,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   end
 
   # Periodic cleanup of expired tokens
+  @impl true
   def handle_info(:cleanup_tokens, state) do
     now = DateTime.utc_now()
 

@@ -281,7 +281,8 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
         _config
       ) do
     # Track operation start time for latency calculation
-    Process.put({:operation_start, metadata[:operation_id]}, System.monotonic_time(:millisecond))
+    operation_id = Map.get(metadata, :operation_id)
+    Process.put({:operation_start, operation_id}, System.monotonic_time(:millisecond))
   end
 
   def handle_telemetry_event(
@@ -291,11 +292,12 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
         _config
       ) do
     # PLAT-344: Track latency
-    start_time = Process.get({:operation_start, metadata[:operation_id]})
+    operation_id = Map.get(metadata, :operation_id)
+    start_time = Process.get({:operation_start, operation_id})
 
     if start_time do
       latency_ms = System.monotonic_time(:millisecond) - start_time
-      Process.delete({:operation_start, metadata[:operation_id]})
+      Process.delete({:operation_start, operation_id})
 
       # ARCHER SUPREME: Safe PID-based messaging
       safe_send({:record_latency, latency_ms, metadata})
@@ -315,7 +317,7 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
     # PLAT-345: Track errors
     Logger.warning("Operation exception: #{inspect(metadata)}")
 
-    error_type = metadata[:error_type] || metadata[:kind] || :unknown
+    error_type = Map.get(metadata, :error_type) || Map.get(metadata, :kind) || :unknown
     adapter = Map.get(metadata, :adapter, :unknown)
 
     # ARCHER SUPREME: Safe PID-based messaging

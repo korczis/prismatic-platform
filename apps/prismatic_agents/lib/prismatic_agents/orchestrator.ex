@@ -347,7 +347,7 @@ defmodule PrismaticAgents.Orchestrator do
   @impl true
   def handle_call({:execute_agent, opts}, from, state) do
     agent_id = Map.get(opts, :agent_id)
-    context = opts[:context] || %{}
+    context = Map.get(opts, :context, %{})
     timeout = Map.get(opts, :timeout) || @default_timeout
     priority = Map.get(opts, :priority, :normal)
 

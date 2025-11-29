@@ -88,7 +88,7 @@ defmodule Mix.Tasks.Quality.Credo.Warnings do
       {:ok, %{"issues" => issues}} ->
         warning_issues =
           Enum.filter(issues, fn issue ->
-            String.starts_with?(issue["check"], "Credo.Check.Warning")
+            String.starts_with?(Map.get(issue, "check", ""), "Credo.Check.Warning")
           end)
 
         violation_count = length(warning_issues)
@@ -153,10 +153,10 @@ defmodule Mix.Tasks.Quality.Credo.Warnings do
       result.violations
       |> Enum.take(10)
       |> Enum.each(fn issue ->
-        Mix.shell().info("  #{issue["filename"]}:#{issue["line_no"]}")
-        Mix.shell().info("  #{issue["message"]}")
-        Mix.shell().info("  Check: #{issue["check"]}")
-        Mix.shell().info("  Priority: #{issue["priority"]}")
+        Mix.shell().info("  #{Map.get(issue, "filename")}:#{Map.get(issue, "line_no")}")
+        Mix.shell().info("  #{Map.get(issue, "message")}")
+        Mix.shell().info("  Check: #{Map.get(issue, "check")}")
+        Mix.shell().info("  Priority: #{Map.get(issue, "priority")}")
         Mix.shell().info("")
       end)
 

@@ -91,6 +91,8 @@ defmodule Mix.Tasks.Storage.Validate do
     }
   ]
 
+  @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     {opts, _args, _invalid} =
       OptionParser.parse(args,

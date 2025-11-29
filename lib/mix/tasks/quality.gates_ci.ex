@@ -385,12 +385,12 @@ defmodule Mix.Tasks.Quality.GatesCi do
           %{status: :fail, violations: violations} when is_list(violations) ->
             Enum.map(violations, fn v ->
               %{
-                description: "#{result.name}: #{result[:message] || "Quality gate failed"}",
+                description: "#{result.name}: #{Map.get(result, :message, "Quality gate failed")}",
                 severity: gate_severity(gate),
                 location: %{
-                  path: v[:file] || "unknown",
+                  path: Map.get(v, :file, "unknown"),
                   lines: %{
-                    begin: v[:line] || 1
+                    begin: Map.get(v, :line, 1)
                   }
                 },
                 fingerprint: generate_fingerprint(gate, v)
@@ -400,7 +400,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
           %{status: :fail} ->
             [
               %{
-                description: "#{result.name}: #{result[:message] || "Quality gate failed"}",
+                description: "#{result.name}: #{Map.get(result, :message, "Quality gate failed")}",
                 severity: gate_severity(gate),
                 location: %{
                   path: "project-wide",
@@ -426,7 +426,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
         case_attrs = [
           name: result.name,
           classname: "QualityGates.#{Atom.to_string(gate)}",
-          time: (result[:duration_ms] || 0) / 1000.0
+          time: Map.get(result, :duration_ms, 0) / 1000.0
         ]
 
         case result.status do
@@ -434,14 +434,14 @@ defmodule Mix.Tasks.Quality.GatesCi do
             {"testcase", case_attrs, []}
 
           :fail ->
-            failure_message = result[:message] || "Quality gate failed"
+            failure_message = Map.get(result, :message, "Quality gate failed")
 
             {"testcase", case_attrs,
              [{"failure", [message: failure_message], [CDATA: format_failure_details(result)]}]}
 
           :warning ->
             {"testcase", case_attrs,
-             [{"skipped", [message: result[:message] || "Warning"], []}]}
+             [{"skipped", [message: Map.get(result, :message, "Warning")], []}]}
 
           :skipped ->
             {"testcase", case_attrs, [{"skipped", [], []}]}
@@ -472,7 +472,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
   defp gate_severity(_), do: "minor"
 
   defp generate_fingerprint(gate, violation) do
-    content = "#{gate}-#{violation[:file] || "global"}-#{violation[:line] || 0}"
+    content = "#{gate}-#{Map.get(violation, :file, "global")}-#{Map.get(violation, :line, 0)}"
     :crypto.hash(:md5, content) |> Base.encode16(case: :lower)
   end
 
@@ -480,19 +480,21 @@ defmodule Mix.Tasks.Quality.GatesCi do
     details = []
 
     details =
-      if result[:message], do: ["Message: #{result[:message]}" | details], else: details
+      if Map.get(result, :message), do: ["Message: #{Map.get(result, :message)}" | details], else: details
 
     details =
-      if result[:violation_count],
-        do: ["Violations: #{result[:violation_count]}" | details],
+      if Map.get(result, :violation_count),
+        do: ["Violations: #{Map.get(result, :violation_count)}" | details],
         else: details
 
+    violations = Map.get(result, :violations)
+
     details =
-      if result[:violations] && is_list(result[:violations]) do
+      if violations && is_list(violations) do
         violation_list =
-          result[:violations]
+          violations
           |> Enum.take(5)
-          |> Enum.map(fn v -> "  #{v[:file]}:#{v[:line]}: #{v[:content]}" end)
+          |> Enum.map(fn v -> "  #{Map.get(v, :file)}:#{Map.get(v, :line)}: #{Map.get(v, :content)}" end)
           |> Enum.join("\n")
 
         ["Top Violations:\n#{violation_list}" | details]
@@ -584,7 +586,10 @@ defmodule Mix.Tasks.Quality.GatesCi do
 
     critical_failures =
       Enum.any?(critical_gates, fn gate ->
-        results[gate][:status] == :fail
+        case Map.get(results, gate) do
+          %{status: :fail} -> true
+          _ -> false
+        end
       end)
 
     cond do

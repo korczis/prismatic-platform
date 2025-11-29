@@ -625,7 +625,7 @@ defmodule Mix.Tasks.Quality.Gates do
         Mix.shell().info("   ⚠️  WARNING (#{duration}ms)")
 
         if opts[:verbose] do
-          Mix.shell().info("   #{data[:message]}")
+          Mix.shell().info("   #{Map.get(data, :message)}")
         end
 
       :skipped ->
@@ -963,7 +963,7 @@ defmodule Mix.Tasks.Quality.Gates do
       results:
         results
         |> Enum.map(fn {gate, result} ->
-          {gate, %{status: result.status, duration_ms: result[:duration_ms]}}
+          {gate, %{status: result.status, duration_ms: Map.get(result, :duration_ms)}}
         end)
         |> Enum.into(%{})
     }
@@ -1045,7 +1045,10 @@ defmodule Mix.Tasks.Quality.Gates do
 
     critical_failures =
       Enum.any?(critical_gates, fn gate ->
-        results[gate][:status] == :fail
+        case Map.get(results, gate) do
+          %{status: :fail} -> true
+          _ -> false
+        end
       end)
 
     cond do

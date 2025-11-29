@@ -48,6 +48,8 @@ defmodule Mix.Tasks.Infodeska.Reset do
   @state_file "./tmp/infodeska_incremental_state.json"
   @index_name "infodeska_justice_cz"
 
+  @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Ensure all required applications are started (including ExRated for HTTP client)
     Application.ensure_all_started(:prismatic_crawler)

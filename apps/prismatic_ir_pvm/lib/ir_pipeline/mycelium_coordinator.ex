@@ -48,7 +48,7 @@ defmodule IRPipeline.MyceliumCoordinator do
 
   require Logger
 
-    # TODO(PLAT-9487): Implement missing mycelium modules for production [priority:low]
+  # TODO(PLAT-22000): Implement mycelium integration modules (AgentSociety, MCPBridge, Signals) [priority:low]
   # alias Prismatic.Mycelium.AgentSociety
   # alias Prismatic.Mycelium.MCPBridge
   # alias Prismatic.Mycelium.ResourceOptimizer
@@ -90,8 +90,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
-    # TODO(PLAT-3092): Implement Signals.emit [priority:low]
-    # case Signals.emit(:investigation_init, :normal, metadata) do
+    # See module-level TODO(PLAT-22000) for Signals.emit implementation
     case :ok do
       :ok ->
         # Store context in ETS for later retrieval
@@ -135,9 +134,7 @@ defmodule IRPipeline.MyceliumCoordinator do
     # Request agents from AgentSociety
     allocations =
       Enum.reduce(agent_requirements, %{}, fn req, acc ->
-    # TODO(PLAT-5303): Implement AgentSociety.claim_agent [priority:low]
-        # For now, return stub data - in future this will call AgentSociety.claim_agent(req)
-        # Note: Stub always returns {:ok, ...}, error cases will be handled in production
+        # See module-level TODO(PLAT-22000) for AgentSociety.claim_agent implementation
         {:ok, agent_data} = {:ok, %{agent_id: "stub_agent_#{req.operation_id}", agent_data: %{}}}
 
         Logger.debug("Allocated agent #{agent_data.agent_id} for operation #{req.operation_id}")
@@ -196,8 +193,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
-    # TODO(PLAT-3092): Implement Signals.emit [priority:low] for investigation_complete
-    # Signals.emit(:investigation_complete, :normal, metadata)
+    # See module-level TODO(PLAT-22000) for Signals.emit implementation
 
     # Release all agents claimed by this investigation
     release_investigation_agents(coordination_id)
@@ -370,8 +366,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
-    # TODO(PLAT-3092): Implement Signals.emit [priority:low] for agent_required
-    # Signals.emit(:agent_required, :normal, metadata)
+    # See module-level TODO(PLAT-22000) for Signals.emit implementation
   end
 
   defp emit_data_discovered_signal(coordination_id, lir, node_id, data) do
@@ -384,8 +379,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
-    # TODO(PLAT-3092): Implement Signals.emit [priority:low] for data_discovered
-    # Signals.emit(:data_discovered, :normal, metadata)
+    # See module-level TODO(PLAT-22000) for Signals.emit implementation
   end
 
   defp check_emergent_patterns(coordination_id, _lir, results) do

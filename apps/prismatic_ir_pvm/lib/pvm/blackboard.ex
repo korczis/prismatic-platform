@@ -258,7 +258,7 @@ defmodule PVM.Blackboard do
           capabilities: Map.get(requirements, :capabilities) || [],
           count: Map.get(requirements, :count, 1),
           priority: Map.get(requirements, :priority, :normal),
-          constraints: requirements[:constraints] || %{}
+          constraints: Map.get(requirements, :constraints) || %{}
         }
 
         # This would integrate with AgentSociety

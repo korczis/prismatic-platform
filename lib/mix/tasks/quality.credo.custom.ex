@@ -92,8 +92,9 @@ defmodule Mix.Tasks.Quality.Credo.Custom do
         # Filter for custom checks (Prismatic.* namespace)
         custom_issues =
           Enum.filter(issues, fn issue ->
-            String.starts_with?(issue["check"], "Prismatic.") ||
-            String.starts_with?(issue["check"], "Elixir.Prismatic.")
+            check = Map.get(issue, "check", "")
+            String.starts_with?(check, "Prismatic.") ||
+            String.starts_with?(check, "Elixir.Prismatic.")
           end)
 
         violation_count = length(custom_issues)
@@ -156,10 +157,10 @@ defmodule Mix.Tasks.Quality.Credo.Custom do
 
       result.violations
       |> Enum.each(fn issue ->
-        Mix.shell().info("  #{issue["filename"]}:#{issue["line_no"]}")
-        Mix.shell().info("  #{issue["message"]}")
-        Mix.shell().info("  Check: #{issue["check"]}")
-        Mix.shell().info("  Priority: #{issue["priority"]} (CRITICAL)")
+        Mix.shell().info("  #{Map.get(issue, "filename")}:#{Map.get(issue, "line_no")}")
+        Mix.shell().info("  #{Map.get(issue, "message")}")
+        Mix.shell().info("  Check: #{Map.get(issue, "check")}")
+        Mix.shell().info("  Priority: #{Map.get(issue, "priority")} (CRITICAL)")
         Mix.shell().info("")
       end)
     end

@@ -324,7 +324,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
         agent_type: agent_type,
         role: "Specialized execution",
         tasks: ["Execute domain-specific tasks"],
-        resources: %{priority: params[:priority] || :normal}
+        resources: %{priority: Map.get(params, :priority, :normal)}
       }
     end)
   end

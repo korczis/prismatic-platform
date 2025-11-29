@@ -177,7 +177,7 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   """
   def monitor_competitive_intelligence(monitoring_config) do
     watch_list = Map.get(monitoring_config, :watch_list) || []
-    alert_thresholds = monitoring_config[:alert_thresholds] || %{}
+    alert_thresholds = Map.get(monitoring_config, :alert_thresholds, %{})
 
     Logger.info("Starting competitive intelligence monitoring for #{length(watch_list)} entities")
 
@@ -429,7 +429,7 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
     competitor_analysis
     |> Enum.map(fn competitor ->
       share =
-        case competitor[:market_position][:market_share] do
+        case get_in(competitor, [:market_position, :market_share]) do
           "Unknown" ->
             0.0
 
@@ -735,7 +735,7 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   defp calculate_threat_level(competitor) do
     # Simplified threat level calculation based on available data
     # In production, this would analyze market share, growth rate, innovation, etc.
-    case competitor[:market_position][:market_share] do
+    case get_in(competitor, [:market_position, :market_share]) do
       share when is_number(share) and share > 20 -> :high
       share when is_number(share) and share > 10 -> :medium
       _ -> :low

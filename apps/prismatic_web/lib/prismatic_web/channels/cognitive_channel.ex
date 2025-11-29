@@ -276,11 +276,11 @@ defmodule PrismaticWeb.CognitiveChannel do
   rescue
     error ->
       Logger.warning("Failed to get system state: #{inspect(error)}")
-      %{error: "system_state_unavailable", timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
+      %{error: "system_state_unavailable", timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
   end
 
   defp get_blackboard_state do
-    %{error: "blackboard_unavailable", timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
+    %{error: "blackboard_unavailable", timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
   end
 
   defp get_analytics_state do

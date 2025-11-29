@@ -110,6 +110,10 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
   alias Prismatic.Repo
 
+  # TODO(CLAUDE-14000): Implement distributed write operations (quorum, primary, vector clock) [priority:low]
+  # TODO(CLAUDE-14001): Implement distributed read operations (quorum, any-replica, vector clock) [priority:low]
+  # TODO(CLAUDE-14002): Implement data management (deletion, replication, sync, conflict resolution) [priority:low]
+
   # Types
 
   @type partition_key :: String.t()
@@ -445,19 +449,19 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
   @spec write_to_quorum(partition_config(), String.t(), term()) :: :ok | {:error, term()}
   defp write_to_quorum(_partition_config, _key, _value) do
-    # TODO(CLAUDE-7192): Implement quorum write [priority:low]
+    # See module-level TODO(CLAUDE-14000) for implementation
     :ok
   end
 
   @spec write_to_primary(partition_config(), String.t(), term()) :: :ok | {:error, term()}
   defp write_to_primary(_partition_config, _key, _value) do
-    # TODO(CLAUDE-10528): Implement primary write with async replication [priority:low]
+    # See module-level TODO(CLAUDE-14000) for implementation
     :ok
   end
 
   @spec write_with_vector_clock(partition_config(), String.t(), term()) :: :ok | {:error, term()}
   defp write_with_vector_clock(_partition_config, _key, _value) do
-    # TODO(CLAUDE-7647): Implement vector clock write [priority:low]
+    # See module-level TODO(CLAUDE-14000) for implementation
     :ok
   end
 
@@ -481,37 +485,37 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
   @spec read_from_quorum(partition_config(), String.t()) :: {:ok, term()} | {:error, term()}
   defp read_from_quorum(_partition_config, _key) do
-    # TODO(CLAUDE-7603): Implement quorum read [priority:low]
+    # See module-level TODO(CLAUDE-14001) for implementation
     {:error, :not_found}
   end
 
   @spec read_from_any(partition_config(), String.t()) :: {:ok, term()} | {:error, term()}
   defp read_from_any(_partition_config, _key) do
-    # TODO(CLAUDE-8501): Implement any-replica read [priority:low]
+    # See module-level TODO(CLAUDE-14001) for implementation
     {:error, :not_found}
   end
 
   @spec read_with_vector_clock(partition_config(), String.t()) :: {:ok, term()} | {:error, term()}
   defp read_with_vector_clock(_partition_config, _key) do
-    # TODO(CLAUDE-3618): Implement vector clock read [priority:low]
+    # See module-level TODO(CLAUDE-14001) for implementation
     {:error, :not_found}
   end
 
   @spec delete_from_partition(partition_config(), String.t()) :: :ok | {:error, term()}
   defp delete_from_partition(_partition_config, _key) do
-    # TODO(CLAUDE-6129): Implement deletion with tombstones [priority:low]
+    # See module-level TODO(CLAUDE-14002) for implementation
     :ok
   end
 
   @spec perform_replication(partition_key(), String.t()) :: :ok | {:error, term()}
   defp perform_replication(_partition_key, _region) do
-    # TODO(CLAUDE-7583): Implement cross-region replication [priority:low]
+    # See module-level TODO(CLAUDE-14002) for implementation
     :ok
   end
 
   @spec perform_partition_sync(partition_key(), partition_key()) :: :ok | {:error, term()}
   defp perform_partition_sync(_source, _target) do
-    # TODO(CLAUDE-6438): Implement delta sync between partitions [priority:low]
+    # See module-level TODO(CLAUDE-14002) for implementation
     :ok
   end
 
@@ -531,7 +535,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   defp perform_conflict_resolution(partition_config) do
     Logger.info("[DistributedData] Resolving conflicts for partition #{partition_config.partition_key}")
 
-    # TODO(CLAUDE-10656): Implement conflict resolution strategies [priority:low]
+    # See module-level TODO(CLAUDE-14002) for implementation
     :ok
   end
 

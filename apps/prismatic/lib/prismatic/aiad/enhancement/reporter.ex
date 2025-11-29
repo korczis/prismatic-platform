@@ -155,7 +155,7 @@ defmodule Prismatic.AIAD.Enhancement.Reporter do
 
     enhancement_counts =
       success_results
-      |> Enum.flat_map(fn result -> result[:enhancements_applied] || [] end)
+      |> Enum.flat_map(fn result -> Map.get(result, :enhancements_applied, []) end)
       |> Enum.frequencies()
 
     """
@@ -220,9 +220,9 @@ defmodule Prismatic.AIAD.Enhancement.Reporter do
     else
       Enum.map(success_results, fn result ->
         """
-        - **#{result[:file]}**
-          - Agent Type: #{result[:agent_type]}
-          - Enhancements: #{Enum.join(Enum.map(result[:enhancements_applied] || [], &format_enhancement_name/1), ", ")}
+        - **#{Map.get(result, :file)}**
+          - Agent Type: #{Map.get(result, :agent_type)}
+          - Enhancements: #{Enum.join(Enum.map(Map.get(result, :enhancements_applied, []), &format_enhancement_name/1), ", ")}
           - Status: ✅ Success
         """
       end)

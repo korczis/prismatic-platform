@@ -369,6 +369,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
     end
   end
 
+  @impl GenServer
   def handle_info({:mission_complete, mission_id, result}, state) do
     case Map.get(state.missions, mission_id) do
       nil ->
@@ -396,6 +397,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
     end
   end
 
+  @impl GenServer
   def handle_info({:mission_failed, mission_id, error}, state) do
     case Map.get(state.missions, mission_id) do
       nil ->

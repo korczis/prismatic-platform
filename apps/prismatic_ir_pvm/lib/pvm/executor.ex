@@ -372,20 +372,22 @@ defmodule PVM.Executor do
   # Convert instruction back to IR node for MCP integration
   # This is a helper to maintain compatibility during compilation
   defp instruction_to_node(instruction) do
+    metadata = instruction.metadata || %{}
+
     %IR.Node{
       id: instruction.id,
       kind: :mcp_call,
-      name: instruction.metadata[:name] || instruction.id,
-      op: instruction.metadata[:op] || "mcp_operation",
+      name: Map.get(metadata, :name, instruction.id),
+      op: Map.get(metadata, :op, "mcp_operation"),
       params: instruction.args,
       inputs: instruction.inputs,
       outputs: instruction.outputs,
       constraints: %{
         required: true,
-        max_retries: instruction.metadata[:max_retries] || 2,
-        timeout_ms: instruction.metadata[:timeout_ms] || 30_000
+        max_retries: Map.get(metadata, :max_retries, 2),
+        timeout_ms: Map.get(metadata, :timeout_ms, 30_000)
       },
-      tags: instruction.metadata[:tags] || []
+      tags: Map.get(metadata, :tags, [])
     }
   end
 

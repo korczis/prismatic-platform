@@ -125,7 +125,7 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
 
     with :ok <- validate_interview_params(params),
          :ok <- check_business_hours(Map.get(params, :scheduled_at)),
-         {:ok, []} <- check_conflicts(params[:scheduled_at], params[:duration] || @default_duration),
+         {:ok, []} <- check_conflicts(Map.get(params, :scheduled_at), Map.get(params, :duration, @default_duration)),
          {:ok, event_data} <- build_event_data(prospect, params),
          {:ok, calendar_event} <- create_event_with_provider(event_data),
          {:ok, _invite} <- send_calendar_invitation(prospect, calendar_event, params) do
@@ -425,9 +425,9 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
     Segment: #{format_segment(prospect.segment)}
 
     Interview Details:
-    - Duration: #{params[:duration] || @default_duration} minutes
+    - Duration: #{Map.get(params, :duration, @default_duration)} minutes
     - Type: Customer Discovery
-    #{if params[:notes], do: "- Notes: #{params[:notes]}", else: ""}
+    #{if Map.get(params, :notes), do: "- Notes: #{Map.get(params, :notes)}", else: ""}
 
     This interview is part of our customer discovery process to understand
     your needs and how Prismatic Platform can help your organization.

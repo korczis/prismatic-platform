@@ -83,6 +83,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
   # Memory Safety: Valid registry depth levels (CASCADE)
   @valid_depths ~w(basic comprehensive exhaustive)a
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
     # Start the application to access runtime services

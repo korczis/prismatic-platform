@@ -126,6 +126,10 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   use GenServer
   require Logger
 
+  # TODO(CLAUDE-12000): Implement error handling for analytics computation failure paths [priority:low]
+  # TODO(CLAUDE-12001): Implement real analytics (health, debt, sessions, agents, reports, broadcasting) [priority:low]
+  # TODO(CLAUDE-12002): Implement ML/AI features (forecasting, anomaly detection, insights, recommendations) [priority:low]
+
   @type health_score :: 0..100
   @type time_range :: :last_1h | :last_24h | :last_7d | :last_30d | :last_90d
   @type forecast_horizon :: :next_1h | :next_24h | :next_7d | :next_30d
@@ -610,7 +614,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp generate_report(period, state) do
-    # TODO(CLAUDE-9787): Implement comprehensive report generation [priority:low]
+    # See module-level TODO(CLAUDE-12001) for analytics implementation
 
     with {:ok, health} <- compute_platform_health(state),
          {:ok, debt} <- compute_quality_debt_analysis(state),
@@ -635,7 +639,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp generate_insights(health, debt, sessions, agents) do
-    # TODO(CLAUDE-4191): Implement AI-powered insight generation [priority:low]
+    # See module-level TODO(CLAUDE-12002) for ML/AI implementation
 
     [
       "Platform health score: #{health.score}/100 (#{health.status})",
@@ -646,7 +650,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp generate_recommendations(health, debt, _sessions, _agents) do
-    # TODO(CLAUDE-6409): Implement recommendation engine [priority:low]
+    # See module-level TODO(CLAUDE-12002) for ML/AI implementation
 
     recommendations = []
 
@@ -668,14 +672,12 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp collect_analytics_data(_state) do
-    # TODO(CLAUDE-3528): Implement periodic data collection [priority:low]
-    # Collect and persist metrics to analytics tables
+    # See module-level TODO(CLAUDE-12001) for analytics implementation
     :ok
   end
 
   defp broadcast_anomalies(anomalies) do
-    # TODO(CLAUDE-6651): Implement PubSub broadcasting [priority:low]
-    # Phoenix.PubSub.broadcast(PrismaticClaude.PubSub, "analytics:anomalies", {:anomalies, anomalies})
+    # See module-level TODO(CLAUDE-12001) for analytics implementation
     Logger.warning("[AnalyticsEngine] Anomalies detected: #{length(anomalies)}")
   end
 

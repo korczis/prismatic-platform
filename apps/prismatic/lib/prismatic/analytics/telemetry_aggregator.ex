@@ -229,6 +229,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     {:noreply, state}
   end
 
+  @impl true
   def handle_info(:aggregate_metrics, state) do
     aggregate_metrics()
     Process.send_after(self(), :aggregate_metrics, :timer.seconds(10))

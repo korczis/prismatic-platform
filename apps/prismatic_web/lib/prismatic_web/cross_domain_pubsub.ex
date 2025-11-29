@@ -438,17 +438,20 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     {:noreply, updated_state}
   end
 
+  @impl true
   def handle_info(:metrics_report, state) do
     report_metrics(state)
     {:noreply, state}
   end
 
+  @impl true
   def handle_info({:cross_domain_event, domain, event}, state) do
     # Route the event to interested subscribers
     _count = route_to_subscribers(domain, event, state)
     {:noreply, state}
   end
 
+  @impl true
   def handle_info(_msg, state) do
     # Handle unknown messages gracefully
     {:noreply, state}

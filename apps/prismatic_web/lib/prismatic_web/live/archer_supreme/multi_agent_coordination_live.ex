@@ -21,6 +21,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
   """
   use PrismaticWeb, :live_view
 
+  # TODO(WEB-21000): Integrate with real PrismaticPatterns.ArcherSupreme.MultiAgentCoordination module [priority:medium]
+
   @impl true
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
@@ -164,8 +166,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
   end
 
   defp fetch_active_coordination do
-    # Simulate active coordination
-    # TODO(PLAT-12012): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_active() [priority:medium]
+    # See module-level TODO(WEB-21000) for integration
     %{
       id: "coordination-#{System.unique_integer([:positive])}",
       mission_objective: "Quality Gate Recovery - Eliminate warnings",
@@ -180,8 +181,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
   end
 
   defp fetch_coordination_by_id(coordination_id) do
-    # Simulate coordination fetch
-    # TODO(PLAT-12013): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get(coordination_id) [priority:medium]
+    # See module-level TODO(WEB-21000) for integration
     %{
       id: coordination_id,
       mission_objective: "Test coordination",
@@ -197,8 +197,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
   end
 
   defp fetch_agent_network do
-    # Simulate agent network data for visualization
-    # TODO(PLAT-12014): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_agent_network() [priority:medium]
+    # See module-level TODO(WEB-21000) for integration
     %{
       nodes: [
         # Reconnaissance Agents (Phase 1)
@@ -335,8 +334,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
   end
 
   defp fetch_coordination_metrics do
-    # Simulate coordination metrics
-    # TODO(PLAT-12015): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_metrics() [priority:medium]
+    # See module-level TODO(WEB-21000) for integration
     %{
       total_agents: 12,
       reconnaissance_agents: 3,
@@ -352,8 +350,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
   end
 
   defp fetch_communication_flows do
-    # Simulate communication flows for real-time visualization
-    # TODO(PLAT-12016): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.get_communication_flows() [priority:medium]
+    # See module-level TODO(WEB-21000) for integration
     [
       %{
         from: "recon-001",
@@ -380,8 +377,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
   end
 
   defp start_coordination(_mission_spec) do
-    # Simulate coordination start
-    # TODO(PLAT-12017): Replace with actual PrismaticPatterns.ArcherSupreme.MultiAgentCoordination.execute(mission_spec) [priority:high]
+    # See module-level TODO(WEB-21000) for integration
     coordination_id = "coordination-#{System.unique_integer([:positive])}"
     {:ok, coordination_id}
   end

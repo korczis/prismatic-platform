@@ -539,7 +539,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
 
   @spec generate_node_name(node_context()) :: String.t()
   defp generate_node_name(%{type: :session_start, data: data}) do
-    "Session Start: #{data[:mission] || "Unknown Mission"}"
+    "Session Start: #{Map.get(data, :mission, "Unknown Mission")}"
   end
 
   defp generate_node_name(%{type: :session_end}) do
@@ -547,7 +547,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator.GraphBuilder do
   end
 
   defp generate_node_name(%{type: type, data: data}) do
-    desc = data[:description] || data[:path] || data[:ticket] || data[:squad] || "Unknown"
+    desc = Map.get(data, :description) || Map.get(data, :path) || Map.get(data, :ticket) || Map.get(data, :squad) || "Unknown"
     "#{type}: #{String.slice(desc, 0..50)}"
   end
 

@@ -39,5 +39,6 @@ defmodule Mix.Tasks.Prismatic.Claude.Validate do
     end
   end
 
+  @impl true
   def run(_), do: Mix.shell().error("Usage: mix prismatic.claude.validate PATH")
 end

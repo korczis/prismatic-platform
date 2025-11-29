@@ -135,12 +135,12 @@ defmodule Mix.Tasks.Quality.Verdict do
     if health.quality_verdict == :error do
       Mix.shell().error("   • Quality Gates - Score: #{health.quality_score}/100")
 
-      if quality_details = health.details[:quality] do
+      if quality_details = Map.get(health.details, :quality) do
         failed_gates =
           quality_details
-          |> Enum.filter(fn {_gate, result} -> result[:status] == :fail end)
+          |> Enum.filter(fn {_gate, result} -> Map.get(result, :status) == :fail end)
           |> Enum.map(fn {gate, result} ->
-            violations = result[:violations] || result[:count] || 0
+            violations = Map.get(result, :violations) || Map.get(result, :count, 0)
             "     - #{gate}: #{violations} violations"
           end)
 
@@ -154,9 +154,9 @@ defmodule Mix.Tasks.Quality.Verdict do
     if health.mcp_status not in [:healthy, :degraded] do
       Mix.shell().error("   • MCP Infrastructure - Status: #{health.mcp_status}")
 
-      if mcp_details = health.details[:mcp] do
+      if mcp_details = Map.get(health.details, :mcp) do
         Mix.shell().error(
-          "     Healthy: #{mcp_details[:healthy_servers]}/#{mcp_details[:total_servers]}"
+          "     Healthy: #{Map.get(mcp_details, :healthy_servers)}/#{Map.get(mcp_details, :total_servers)}"
         )
       end
     end
@@ -164,9 +164,9 @@ defmodule Mix.Tasks.Quality.Verdict do
     if health.context_health not in [:healthy, :degraded] do
       Mix.shell().error("   • Context Management - Status: #{health.context_health}")
 
-      if context_details = health.details[:context] do
-        Mix.shell().error("     Active sessions: #{context_details[:active_sessions]}")
-        Mix.shell().error("     Stale sessions: #{context_details[:stale_sessions] || 0}")
+      if context_details = Map.get(health.details, :context) do
+        Mix.shell().error("     Active sessions: #{Map.get(context_details, :active_sessions)}")
+        Mix.shell().error("     Stale sessions: #{Map.get(context_details, :stale_sessions, 0)}")
       end
     end
   end

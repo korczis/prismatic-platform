@@ -92,16 +92,16 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilder do
     events = []
 
     # Add commercial register events
-    events = add_commercial_events(events, data[:commercial_register])
+    events = add_commercial_events(events, Map.get(data, :commercial_register))
 
     # Add ISIR events
-    events = add_isir_events(events, data[:isir])
+    events = add_isir_events(events, Map.get(data, :isir))
 
     # Add court case events
-    events = add_court_events(events, data[:court_cases])
+    events = add_court_events(events, Map.get(data, :court_cases))
 
     # Add executor events
-    events = add_executor_events(events, data[:executors])
+    events = add_executor_events(events, Map.get(data, :executors))
 
     # Sort by date descending
     events

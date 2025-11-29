@@ -377,6 +377,7 @@ defmodule Prismatic.ADR.Orchestrator do
     end
   end
 
+  @impl GenServer
   def handle_info({:DOWN, _ref, :process, _pid, _reason}, state) do
     # Clean up task reference
     {:noreply, state}

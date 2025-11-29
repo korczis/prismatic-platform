@@ -99,6 +99,10 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   alias Prismatic.Repo
   alias PrismaticClaude.SessionContext.DistributedProcessor
 
+  # TODO(CLAUDE-15000): Implement metrics collection (latency, throughput, error rate) [priority:low]
+  # TODO(CLAUDE-15001): Implement auto-scaling operations (scale-out, scale-in, scale-up, scale-down) [priority:low]
+  # TODO(CLAUDE-15002): Implement ML-based recommendations, anomaly detection, cost analysis [priority:low]
+
   # Types
 
   @type scaling_action :: :scale_out | :scale_in | :scale_up | :scale_down
@@ -398,19 +402,19 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @spec get_latency_stats() :: map()
   defp get_latency_stats do
-    # TODO(CLAUDE-11843): Implement latency stats collection [priority:low]
+    # See module-level TODO(CLAUDE-15000) for implementation
     %{p50: 50, p95: 100, p99: 200}
   end
 
   @spec get_throughput() :: float()
   defp get_throughput do
-    # TODO(CLAUDE-6042): Implement throughput calculation [priority:low]
+    # See module-level TODO(CLAUDE-15000) for implementation
     0.0
   end
 
   @spec get_error_rate() :: float()
   defp get_error_rate do
-    # TODO(CLAUDE-10585): Implement error rate calculation [priority:low]
+    # See module-level TODO(CLAUDE-15000) for implementation
     0.0
   end
 
@@ -583,28 +587,28 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   @spec scale_out_cluster(pos_integer()) :: :ok | {:error, term()}
   defp scale_out_cluster(nodes_to_add) do
     Logger.info("[PerformanceOptimizer] Scaling out cluster by #{nodes_to_add} nodes")
-    # TODO(CLAUDE-3285): Implement actual cluster scale-out [priority:low]
+    # See module-level TODO(CLAUDE-15001) for implementation
     :ok
   end
 
   @spec scale_in_cluster(pos_integer()) :: :ok | {:error, term()}
   defp scale_in_cluster(nodes_to_remove) do
     Logger.info("[PerformanceOptimizer] Scaling in cluster by #{nodes_to_remove} nodes")
-    # TODO(CLAUDE-5214): Implement actual cluster scale-in [priority:low]
+    # See module-level TODO(CLAUDE-15001) for implementation
     :ok
   end
 
   @spec scale_up_resources(map()) :: :ok | {:error, term()}
   defp scale_up_resources(resources) do
     Logger.info("[PerformanceOptimizer] Scaling up resources: #{inspect(resources)}")
-    # TODO(CLAUDE-11141): Implement vertical scaling up [priority:low]
+    # See module-level TODO(CLAUDE-15001) for implementation
     :ok
   end
 
   @spec scale_down_resources(map()) :: :ok | {:error, term()}
   defp scale_down_resources(resources) do
     Logger.info("[PerformanceOptimizer] Scaling down resources: #{inspect(resources)}")
-    # TODO(CLAUDE-11820): Implement vertical scaling down [priority:low]
+    # See module-level TODO(CLAUDE-15001) for implementation
     :ok
   end
 
@@ -664,13 +668,13 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @spec generate_recommendations(state()) :: [scaling_recommendation()]
   defp generate_recommendations(_state) do
-    # TODO(CLAUDE-3429): Implement ML-based recommendations [priority:low]
+    # See module-level TODO(CLAUDE-15002) for implementation
     []
   end
 
   @spec detect_anomalies(metrics(), map()) :: map()
   defp detect_anomalies(_metrics, anomaly_detector) do
-    # TODO(CLAUDE-12063): Implement anomaly detection [priority:low]
+    # See module-level TODO(CLAUDE-15002) for implementation
     anomaly_detector
   end
 
@@ -690,7 +694,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @spec calculate_cost_analysis(state()) :: map()
   defp calculate_cost_analysis(state) do
-    # TODO(CLAUDE-12711): Implement cost analysis [priority:low]
+    # See module-level TODO(CLAUDE-15002) for implementation
     state.cost_tracker
   end
 end

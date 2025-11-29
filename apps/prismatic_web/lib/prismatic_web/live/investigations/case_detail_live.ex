@@ -206,7 +206,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
         |> Enum.find(&(&1.type == :case_created))
         |> case do
           nil -> nil
-          event -> event.data[:ir]
+          event -> get_in(event.data, [:ir])
         end
 
       # Build timeline events

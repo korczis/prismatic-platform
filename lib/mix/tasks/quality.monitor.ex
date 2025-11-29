@@ -462,7 +462,7 @@ defmodule Mix.Tasks.Quality.Monitor do
   defp simplify_results(results) do
     results
     |> Enum.map(fn {key, value} ->
-      {key, %{status: value[:status], count: value[:count] || 0}}
+      {key, %{status: Map.get(value, :status), count: Map.get(value, :count, 0)}}
     end)
     |> Enum.into(%{})
   end

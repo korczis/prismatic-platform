@@ -38,6 +38,8 @@ defmodule Mix.Tasks.Infodeska.Sync do
   @index_name "infodeska_justice_cz"
   @storage_base "./tmp/infodeska_justice_cz"
 
+  @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Ensure all required applications are started (including ExRated for HTTP client)
     Application.ensure_all_started(:prismatic_crawler)

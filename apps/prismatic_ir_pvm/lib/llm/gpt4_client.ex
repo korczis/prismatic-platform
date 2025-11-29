@@ -86,7 +86,10 @@ defmodule LLM.GPT4Client do
 
     Logger.debug("GPT-4 API request: #{inspect(request_body |> Map.take([:model, :max_tokens]))}")
 
-    case send_request(config[:endpoint], request_body, config[:headers], timeout, max_retries) do
+    endpoint = Map.get(config, :endpoint)
+    headers = Map.get(config, :headers)
+
+    case send_request(endpoint, request_body, headers, timeout, max_retries) do
       {:ok, response} ->
         parse_response(response)
 

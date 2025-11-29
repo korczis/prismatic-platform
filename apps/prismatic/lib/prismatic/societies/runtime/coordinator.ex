@@ -350,9 +350,9 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
       type: :goal,
       content: %{
         investigation_id: run.task_id,
-        target: event.params[:target],
-        scope: event.params[:scope],
-        priority: event.params[:priority],
+        target: Map.get(event.params, :target),
+        scope: Map.get(event.params, :scope),
+        priority: Map.get(event.params, :priority),
         society_id: run.society_id
       },
       source: "society_coordinator",
@@ -523,8 +523,19 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
         state
 
       society ->
-        Repo.update(Society.changeset(society, %{last_active_at: DateTime.utc_now() |> DateTime.truncate(:second)}))
-        %{state | society: %{state.society | last_active_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
+        Repo.update(
+          Society.changeset(society, %{
+            last_active_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          })
+        )
+
+        %{
+          state
+          | society: %{
+              state.society
+              | last_active_at: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+        }
     end
   end
 

@@ -159,7 +159,10 @@ defmodule PrismaticStorage.Metrics do
     :telemetry.execute(
       [:prismatic_storage, :custom_metric],
       %{value: value},
-      Map.merge(tags, %{metric_name: metric_name, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+      Map.merge(tags, %{
+        metric_name: metric_name,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
     )
 
     # Store metric for historical tracking
@@ -395,14 +398,16 @@ defmodule PrismaticStorage.Metrics do
     metrics_list = Map.values(adapter_metrics)
     count = length(metrics_list)
 
-    total_ops_per_sec = Enum.sum(Enum.map(metrics_list, &(Map.get(&1, :operations_per_second, 0.0))))
-    avg_latency = Enum.sum(Enum.map(metrics_list, &(Map.get(&1, :average_latency, 0.0)))) / count
+    total_ops_per_sec =
+      Enum.sum(Enum.map(metrics_list, &Map.get(&1, :operations_per_second, 0.0)))
 
-    total_operations = Enum.sum(Enum.map(metrics_list, &(Map.get(&1, :total_operations, 0))))
-    total_failed = Enum.sum(Enum.map(metrics_list, &(Map.get(&1, :failed_operations, 0))))
+    avg_latency = Enum.sum(Enum.map(metrics_list, &Map.get(&1, :average_latency, 0.0))) / count
+
+    total_operations = Enum.sum(Enum.map(metrics_list, &Map.get(&1, :total_operations, 0)))
+    total_failed = Enum.sum(Enum.map(metrics_list, &Map.get(&1, :failed_operations, 0)))
     overall_error_rate = if total_operations > 0, do: total_failed / total_operations, else: 0.0
 
-    total_uptime = Enum.sum(Enum.map(metrics_list, &(Map.get(&1, :uptime_seconds, 0))))
+    total_uptime = Enum.sum(Enum.map(metrics_list, &Map.get(&1, :uptime_seconds, 0)))
 
     %{
       total_operations_per_second: total_ops_per_sec,
@@ -450,7 +455,7 @@ defmodule PrismaticStorage.Metrics do
   defp calculate_capacity_utilization(system_metrics) do
     # This is a simplified calculation - in production you'd aggregate
     # capacity metrics from all adapters
-    adapter_metrics = system_metrics[:adapter_metrics] || %{}
+    adapter_metrics = Map.get(system_metrics, :adapter_metrics, %{})
 
     utilizations =
       Enum.map(adapter_metrics, fn {_name, metrics} ->

@@ -91,6 +91,7 @@ defmodule PrismaticAgents.Runtime.Agent do
       end
 
       @doc false
+      @impl true
       def handle_info(message, state) do
         PrismaticAgents.Runtime.Agent.handle_info_impl(message, state)
       end

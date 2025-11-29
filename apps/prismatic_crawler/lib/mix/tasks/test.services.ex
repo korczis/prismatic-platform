@@ -25,6 +25,8 @@ defmodule Mix.Tasks.Test.Services do
 
   @shortdoc "Manage test services (start, stop, health check)"
 
+  @impl Mix.Task
+  @spec run(term()) :: term()
   def run(args) do
     # Ensure dependencies
     Application.ensure_all_started(:inets)

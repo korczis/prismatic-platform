@@ -39,11 +39,13 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   # Reuse existing slash command infrastructure
   # alias PrismaticWeb.Contexts.Osint  # Commented out - unused in current implementation
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run([]) do
     display_usage()
   end
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run([target_email | args]) do
     # Start the application to access runtime services

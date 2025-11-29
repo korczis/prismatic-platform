@@ -694,7 +694,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
   # Utility functions
 
   defp generate_canonical_id(domain, data) do
-    base = "#{domain}:#{data[:type] || "unknown"}:#{System.unique_integer([:positive])}"
+    base = "#{domain}:#{Map.get(data, :type, "unknown")}:#{System.unique_integer([:positive])}"
     :sha256 |> :crypto.hash(base) |> Base.encode16(case: :lower)
   end
 
@@ -764,7 +764,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       pid: subscriber_pid,
       domains: domains,
       event_types: event_types,
-      subscribed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      subscribed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     updated_subscribers =

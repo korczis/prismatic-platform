@@ -118,6 +118,7 @@ if Code.ensure_loaded?(PrismaticAudio.Session) do
       {:noreply, socket}
     end
 
+    @impl true
     def handle_info({:transcription, transcription}, socket) do
       push(socket, "transcription", %{
         text: transcription.text,

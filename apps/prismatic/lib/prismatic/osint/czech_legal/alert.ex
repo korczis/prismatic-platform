@@ -270,7 +270,10 @@ defmodule Prismatic.OSINT.CzechLegal.Alert do
     case {get_field(changeset, :next_check_at), get_change(changeset, :is_active)} do
       {nil, true} ->
         frequency = get_field(changeset, :check_frequency_minutes, 60)
-        next_check = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), frequency * 60, :second)
+
+        next_check =
+          DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), frequency * 60, :second)
+
         put_change(changeset, :next_check_at, next_check)
 
       {nil, _} ->

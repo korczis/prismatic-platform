@@ -40,5 +40,6 @@ defmodule Mix.Tasks.Prismatic.Claude.Import do
     end
   end
 
+  @impl true
   def run(_), do: Mix.shell().error("Usage: mix prismatic.claude.import PATH")
 end
