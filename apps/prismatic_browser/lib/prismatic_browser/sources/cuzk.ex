@@ -112,9 +112,12 @@ defmodule PrismaticBrowser.Sources.CUZK do
   end
 
   defp build_query_description(opts) do
+    ico = Keyword.get(opts, :ico)
+    person_name = Keyword.get(opts, :person_name)
+
     cond do
-      opts[:ico] -> "IČO: #{opts[:ico]}"
-      opts[:person_name] -> "Person: #{opts[:person_name]}"
+      ico -> "IČO: #{ico}"
+      person_name -> "Person: #{person_name}"
       true -> "unknown"
     end
   end

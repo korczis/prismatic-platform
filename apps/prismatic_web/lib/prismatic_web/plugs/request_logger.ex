@@ -83,8 +83,10 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
     track_request_metrics(conn, duration_ms)
 
     # Track user activity if enabled and user is present
-    if opts.track_user_activity and conn.assigns[:current_user] do
-      track_user_activity(conn, duration_ms)
+    current_user = Map.get(conn.assigns, :current_user)
+
+    if opts.track_user_activity and current_user do
+      track_user_activity(conn, current_user, duration_ms)
     end
 
     conn
@@ -165,7 +167,7 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
   end
 
   defp maybe_add_user_info(metadata, conn) do
-    case conn.assigns[:current_user] do
+    case Map.get(conn.assigns, :current_user) do
       nil ->
         metadata
 
@@ -413,9 +415,7 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
     end
   end
 
-  defp track_user_activity(conn, duration_ms) do
-    user = conn.assigns[:current_user]
-
+  defp track_user_activity(conn, user, duration_ms) do
     Logger.info("User activity",
       metric_type: "user_activity",
       user_id: user.id,
