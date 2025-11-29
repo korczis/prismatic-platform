@@ -24,17 +24,26 @@ defmodule PrismaticWeb.Endpoint do
     ],
     longpoll: false
 
+  # Explicit check_origin list for production (prismatic-prod.fly.dev)
+  @check_origin_list [
+    "https://prismatic-prod.fly.dev",
+    "//prismatic-prod.fly.dev",
+    "https://prismatic.fly.dev",
+    "//prismatic.fly.dev"
+  ]
+
   # Optimized WebSocket configuration for enterprise scale
   socket "/live", Phoenix.LiveView.Socket,
     websocket: [
       connect_info: [session: @session_options],
       timeout: 45_000,
       transport_log: false,
-      check_origin: true,
+      check_origin: @check_origin_list,
       compress: true
     ],
     longpoll: [
       connect_info: [session: @session_options],
+      check_origin: @check_origin_list,
       window_ms: 10_000,
       pubsub_timeout_ms: 2_000
     ]
