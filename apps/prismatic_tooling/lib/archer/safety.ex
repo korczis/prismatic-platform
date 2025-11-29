@@ -65,7 +65,7 @@ defmodule Archer.Safety do
       {:ok, stash_ref} ->
         checkpoint = %{
           id: batch_id,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           initial_warning_count: initial_count,
           files_modified: [],
           stash_ref: stash_ref

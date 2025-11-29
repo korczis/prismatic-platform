@@ -584,7 +584,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
       status: :available,
       load: 0.0,
       health: 1.0,
-      registered_at: DateTime.utc_now(),
+      registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
       last_seen_at: DateTime.utc_now(),
       metadata: Map.get(opts, :metadata, %{})
     }

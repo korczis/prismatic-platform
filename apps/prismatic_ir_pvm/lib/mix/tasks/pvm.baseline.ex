@@ -164,7 +164,7 @@ defmodule Mix.Tasks.Pvm.Baseline do
     }
 
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       summary: summary,
       categories: grouped,
       initial_memory: initial_memory,
@@ -284,7 +284,7 @@ defmodule Mix.Tasks.Pvm.Baseline do
 
     baseline_data = %{
       name: name,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       results: results
     }
 

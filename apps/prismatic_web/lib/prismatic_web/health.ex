@@ -41,7 +41,7 @@ defmodule PrismaticWeb.Health do
       healthy_count: healthy_count,
       total_count: total_count,
       checks: checks,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

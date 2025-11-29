@@ -418,7 +418,7 @@ defmodule PrismaticStorage.DuckDB.Telemetry do
         # System metrics
         db_path: pool_stats.db_path,
         healthy: true,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, metrics}

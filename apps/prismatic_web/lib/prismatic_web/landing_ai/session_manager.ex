@@ -161,7 +161,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
           message_count: 0,
           first_message_at: nil,
           last_activity_at: DateTime.utc_now(),
-          created_at: DateTime.utc_now(),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second),
           ttl_minutes: @session_ttl_minutes
         },
         context_attrs

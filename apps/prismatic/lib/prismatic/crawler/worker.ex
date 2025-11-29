@@ -182,7 +182,7 @@ defmodule Prismatic.Crawler.Worker do
     broadcast_progress(%{
       status: :completed,
       result: result,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     state = %{
@@ -203,7 +203,7 @@ defmodule Prismatic.Crawler.Worker do
     broadcast_progress(%{
       status: :failed,
       reason: reason,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     state = %{
@@ -243,13 +243,13 @@ defmodule Prismatic.Crawler.Worker do
     Task.async(fn ->
       broadcast_progress(%{
         status: :started,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
       # Step 1: Fetch article links
       broadcast_progress(%{
         status: :fetching_links,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
       case IdnerClient.fetch_article_links() do
@@ -258,7 +258,7 @@ defmodule Prismatic.Crawler.Worker do
             status: :crawling_articles,
             total: length(urls),
             current: 0,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           })
 
           # Step 2: Crawl articles

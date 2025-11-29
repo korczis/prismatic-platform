@@ -158,7 +158,7 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
           stored_at: DateTime.utc_now()
         },
         traces: [],
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       PrismaticClaude.Blackboard.record_nutrient_entry(replay_context)

@@ -277,7 +277,7 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
       network: generate_network_graph(profile),
       risk_assessment: assess_risk(profile),
       recommendations: generate_recommendations(profile),
-      generated_at: DateTime.utc_now()
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

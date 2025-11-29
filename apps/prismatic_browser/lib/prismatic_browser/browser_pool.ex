@@ -263,7 +263,7 @@ defmodule PrismaticBrowser.BrowserPool do
       context: nil,
       page: nil,
       id: session_id,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       last_used_at: DateTime.utc_now(),
       request_count: 0,
       config: config

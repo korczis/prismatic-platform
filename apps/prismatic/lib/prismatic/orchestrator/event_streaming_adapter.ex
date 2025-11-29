@@ -352,7 +352,7 @@ defmodule Prismatic.Orchestrator.EventStreamingAdapter do
       type: event_type,
       session_id: session_id,
       data: data,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       sequence: nil
     }
   end

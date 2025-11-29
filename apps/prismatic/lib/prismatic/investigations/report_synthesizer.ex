@@ -1015,7 +1015,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
         run_id: run_id,
         report_id: report.id,
         confidence_score: get_in(report.metadata, ["confidence_score"]) || 0.0,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     })
   end
@@ -1027,7 +1027,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
       %{
         run_id: run_id,
         reason: inspect(reason),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     })
   end
@@ -1040,7 +1040,7 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
         run_id: run_id,
         phase: :report_synthesis,
         next_phase: :completion,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     })
   end

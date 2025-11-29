@@ -399,7 +399,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   def handle_info({:execution_complete, result}, socket) do
     history_entry = %{
       operation: socket.assigns.selected_operation.name,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       duration_weeks: socket.assigns.selected_operation.duration_weeks,
       complexity: socket.assigns.selected_operation.complexity,
       success: match?({:ok, _}, result)

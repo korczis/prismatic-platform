@@ -471,7 +471,7 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
     error_record = %{
       classification: error_classification,
       context: context,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       recovery_attempt: recovery_manager.current_retries + 1
     }
 

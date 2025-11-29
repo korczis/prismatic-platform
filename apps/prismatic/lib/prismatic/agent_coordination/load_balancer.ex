@@ -489,7 +489,7 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
     %{
       total_selections: 0,
       selection_by_agent: %{},
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

@@ -37,7 +37,7 @@ defmodule Prismatic.MCP.Audit do
         args: %{topic: "agents"},
         dry_run: false,
         caller: %{ip: "127.0.0.1", user: "admin"},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
   """
   @spec log_exec_request(String.t(), map()) :: :ok

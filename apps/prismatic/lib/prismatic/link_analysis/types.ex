@@ -79,7 +79,7 @@ defmodule Prismatic.LinkAnalysis.Types do
       nodes: %{},
       edges: %{},
       metadata: %{
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
         node_count: 0,
         edge_count: 0
       }

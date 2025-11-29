@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
       type: :pattern_propagated,
       domain: Map.get(event_data, :domain),
       target_domains: Map.get(event_data, :target_domains),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       details: "Pattern #{String.slice(event_data[:fingerprint] || "", 0, 8)}... propagated"
     }
 
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     new_event = %{
       type: :pattern_learned,
       domain: Map.get(learning_data, :domain),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       details: "Pattern weight updated: #{learning_data[:old_weight]} → #{learning_data[:new_weight]}"
     }
 
@@ -548,7 +548,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     %{
       status: if(streaming_active, do: :healthy, else: :degraded),
       streaming_active: streaming_active,
-      last_check: DateTime.utc_now()
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   rescue
     _ -> %{status: :unknown, last_check: DateTime.utc_now()}

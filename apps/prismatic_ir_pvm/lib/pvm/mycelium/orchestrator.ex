@@ -264,7 +264,7 @@ defmodule PVM.Mycelium.Orchestrator do
       {:ok, exec_id} ->
         # Update status to running
         Blackboard.update_status(exec_id, :running, %{
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           strategy: Keyword.get(opts, :strategy, :adaptive)
         })
 
@@ -507,7 +507,7 @@ defmodule PVM.Mycelium.Orchestrator do
 
     # Update status to completed
     Blackboard.update_status(exec_id, :completed, %{
-      completed_at: DateTime.utc_now(),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       result_count: results.count
     })
 

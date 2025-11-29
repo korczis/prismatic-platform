@@ -111,7 +111,7 @@ defmodule PrismaticAgents.Agent do
           module: __MODULE__,
           capabilities: Keyword.get(opts, :capabilities, []),
           status: :active,
-          started_at: DateTime.utc_now()
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
 
         # Initialize telemetry

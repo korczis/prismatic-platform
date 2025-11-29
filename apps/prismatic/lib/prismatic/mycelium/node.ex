@@ -318,7 +318,7 @@ defmodule Prismatic.Mycelium.Node do
               Map.merge(encoded_pattern, %{
                 id: pattern_id,
                 fitness_score: fitness_score,
-                created_at: DateTime.utc_now(),
+                created_at: DateTime.utc_now() |> DateTime.truncate(:second),
                 propagated_at: nil,
                 propagation_count: 0
               })
@@ -335,7 +335,7 @@ defmodule Prismatic.Mycelium.Node do
                   domain: pattern.domain,
                   agent_id: pattern.agent_id,
                   fitness_score: fitness_score,
-                  timestamp: DateTime.utc_now()
+                  timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
                 })
 
               {:error, storage_reason} ->
@@ -465,7 +465,7 @@ defmodule Prismatic.Mycelium.Node do
       propagation_rate: propagated_recently,
       average_fitness: avg_fitness,
       evolution_cycle: state.evolution_cycle,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Publish network state to MCP topic for monitoring
@@ -681,7 +681,7 @@ defmodule Prismatic.Mycelium.Node do
           agent_id: pattern.agent_id,
           fitness_score: pattern.fitness_score,
           pattern: transport_data,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         # Publish to pattern_propagation topic
@@ -751,7 +751,7 @@ defmodule Prismatic.Mycelium.Node do
       patterns_evolved: :ets.info(state.patterns_table, :size),
       fitness_distribution: fitness_distribution,
       mutations: 0,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     # Emit evolution telemetry

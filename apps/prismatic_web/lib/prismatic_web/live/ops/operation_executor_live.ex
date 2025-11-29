@@ -323,7 +323,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
     history_entry = %{
       operation: socket.assigns.selected_operation.name,
       mode: socket.assigns.execution_mode,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       duration_ms: metrics.duration_ms,
       success: match?({:ok, _}, result)
     }
@@ -683,7 +683,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
         metrics = %{
           duration_ms: duration_ms,
           mode: mode,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         send(self, {:execution_complete, result, metrics})

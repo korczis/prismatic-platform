@@ -357,8 +357,8 @@ defmodule Prismatic.ReferenceData.Loaders.NgaGeonamesLoader do
         modification_date: parse_date(columns, :modification_date),
         data_source: :nga_geonames,
         verification_status: "imported",
-        inserted_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, record}
@@ -497,8 +497,8 @@ defmodule Prismatic.ReferenceData.Loaders.NgaGeonamesLoader do
         import_date: DateTime.utc_now(),
         loader: "NgaGeonamesLoader"
       },
-      inserted_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Repo.insert_all("nga_geonames_import_batches", [import_record])

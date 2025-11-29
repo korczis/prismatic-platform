@@ -440,7 +440,7 @@ defmodule PrismaticClaude.Symbiosis do
         # Record in history
         interaction = %{
           pair: normalized_pair,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           metadata: metadata
         }
 

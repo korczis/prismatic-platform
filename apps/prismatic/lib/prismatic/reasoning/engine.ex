@@ -318,7 +318,7 @@ defmodule Prismatic.Reasoning.Engine do
         graph: graph_stats,
         coherence_index: coherence,
         contradiction_count: length(contradictions),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, stats}

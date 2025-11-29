@@ -505,7 +505,7 @@ defmodule Mix.Tasks.Blackboard.Metrics do
   defp get_system_metrics do
     # In real implementation, would collect from Blackboard.Runtime.get_metrics()
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       performance: %{
         executions_total: 1234,
         executions_successful: 1190,

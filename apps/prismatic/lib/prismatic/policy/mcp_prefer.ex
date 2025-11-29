@@ -69,7 +69,7 @@ defmodule Prismatic.Policy.MCPPrefer do
     evidence = %{
       operation_id: operation_id,
       executor: executor,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       mcp_available: should_use_mcp?(),
       metadata: metadata
     }

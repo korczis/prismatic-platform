@@ -235,7 +235,7 @@ defmodule Prismatic.CzechCrawler.ProcessingJob do
       text: summary <> "...",
       classification: data_classification,
       word_count: length(String.split(text)),
-      generated_at: DateTime.utc_now()
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

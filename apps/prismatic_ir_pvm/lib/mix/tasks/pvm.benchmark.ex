@@ -446,7 +446,7 @@ defmodule Mix.Tasks.Pvm.Benchmark do
 
   defp save_results(results, filename) do
     data = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       results: results,
       system_info: %{
         otp_release: System.otp_release(),

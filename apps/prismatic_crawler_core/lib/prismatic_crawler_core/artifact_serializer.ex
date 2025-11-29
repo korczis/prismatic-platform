@@ -12,7 +12,7 @@ defmodule PrismaticCrawlerCore.ArtifactSerializer do
         data: %{email: "test@example.com", breaches: []},
         source_url: "https://haveibeenpwned.com/api/...",
         confidence: 1.0,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       ir_result = ArtifactSerializer.to_ir_result(

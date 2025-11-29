@@ -71,7 +71,7 @@ defmodule Prismatic.Reports.Builder do
       },
       sections: sections,
       metadata: %{
-        generated_at: DateTime.utc_now(),
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
         format_version: "1.0.0"
       }
     }

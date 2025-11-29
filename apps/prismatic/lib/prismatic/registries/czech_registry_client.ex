@@ -421,7 +421,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     %{
       has_violations: false,
       violations: [],
-      last_check: DateTime.utc_now()
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

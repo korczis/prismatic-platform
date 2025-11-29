@@ -52,7 +52,7 @@ defmodule PrismaticClaude.Societies.Audit do
   def record_event(session_id, action, details, user \\ nil) do
     event = %{
       id: generate_event_id(),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       action: action,
       user: user || get_current_user(),
       session_id: session_id,
@@ -148,7 +148,7 @@ defmodule PrismaticClaude.Societies.Audit do
       {:ok, events} ->
         report = %{
           session_id: session_id,
-          generated_at: DateTime.utc_now(),
+          generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
           event_count: length(events),
           timeline: build_timeline(events),
           action_summary: build_action_summary(events),

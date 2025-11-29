@@ -476,7 +476,7 @@ defmodule PrismaticMcp.Client do
               tool: tool_name,
               args: redact_pii(args),
               result: redact_pii(tool_result),
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
             })
           end
 
@@ -550,7 +550,7 @@ defmodule PrismaticMcp.Client do
         event_type: event_type,
         payload: payload,
         source: "mcp_client",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     rescue
       error ->
@@ -571,7 +571,7 @@ defmodule PrismaticMcp.Client do
           source: "mcp_client"
         },
         source: "mcp_client",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     rescue
       error ->

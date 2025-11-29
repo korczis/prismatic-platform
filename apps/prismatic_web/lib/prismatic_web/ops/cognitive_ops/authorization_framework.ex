@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
       authorization_level: level,
       purpose: purpose,
       allocated_resources: allocated_resources,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
         request_id: request_id,
         operation_id: operation_id,
         checks_passed: Enum.map(checks, fn {check, _} -> check end),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
       {:ok, :compliant}
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
         allocation_id: allocation.allocation_id,
         operation_id: operation_id,
         resources: required,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
       {:ok, allocation}
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
       request_id: request_id,
       approver_id: approver_id,
       approval_notes: approval_notes,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     {:ok, :approved}
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
       request_id: request_id,
       approver_id: approver_id,
       denial_reason: denial_reason,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     {:ok, :denied}
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
   def release_resources(allocation_id) do
     AuditStore.log_event("cognitive_ops.resources.released", %{
       allocation_id: allocation_id,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     {:ok, :released}

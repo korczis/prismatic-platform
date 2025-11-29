@@ -194,7 +194,7 @@ defmodule Prismatic.Investigations do
   def soft_delete_investigation(%Investigation{} = investigation) do
     update_investigation(investigation, %{
       status: :archived,
-      completed_at: DateTime.utc_now()
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 
@@ -298,7 +298,7 @@ defmodule Prismatic.Investigations do
       {:ok, running_investigation} =
         update_investigation(investigation, %{
           status: :running,
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           progress: 0
         })
 
@@ -810,7 +810,7 @@ defmodule Prismatic.Investigations do
         update_investigation(investigation, %{
           status: :completed,
           progress: 100,
-          completed_at: DateTime.utc_now()
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
 
       Logger.info("Investigation workflow completed for #{investigation.id}")

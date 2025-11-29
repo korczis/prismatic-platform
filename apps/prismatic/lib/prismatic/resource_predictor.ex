@@ -190,7 +190,7 @@ defmodule Prismatic.ResourcePredictor do
                   current_value: current_value,
                   predicted_value: predicted_value,
                   confidence: confidence,
-                  timestamp: DateTime.utc_now(),
+                  timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
                   horizon_minutes: horizon_minutes,
                   inference_latency_ms: inference_latency_ms
                 }

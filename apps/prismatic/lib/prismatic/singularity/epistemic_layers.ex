@@ -666,7 +666,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   defp generate_synthetic_input(state) do
     # Generate synthetic input for autonomous processing
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       source: "autonomous_cycle",
       coherence_level: state.temporal_coherence,
       emergence_level: state.emergence_index,
@@ -679,7 +679,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
     input_data = %{
       event_type: event.type,
       event_data: event.data,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       source: "cognition_system"
     }
 

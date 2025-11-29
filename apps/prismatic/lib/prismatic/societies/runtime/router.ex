@@ -171,7 +171,7 @@ defmodule Prismatic.Societies.Runtime.Router do
         events_failed: 0,
         events_dropped: 0,
         rules_matched: %{},
-        last_reset: DateTime.utc_now()
+        last_reset: DateTime.utc_now() |> DateTime.truncate(:second)
       },
       circuit_breakers: %{}
     }
@@ -573,7 +573,7 @@ defmodule Prismatic.Societies.Runtime.Router do
             tier: agent.tier,
             status: :active,
             capabilities: agent.primary_domains || [],
-            last_active: DateTime.utc_now()
+            last_active: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           {:ok, status}

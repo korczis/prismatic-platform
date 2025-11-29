@@ -216,7 +216,7 @@ defmodule Prismatic.Crawler.Workers.IdnerCzWorker do
         from(j in CrawlJob, where: j.status == "pending"),
         set: [
           status: "cancelled",
-          completed_at: DateTime.utc_now(),
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           error_message: "Cancelled by user"
         ]
       )

@@ -207,11 +207,11 @@ defmodule IRPipeline.Examples.EndToEndExample do
       ],
       metadata: %{
         author: :human,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         tags: ["manual", "example"],
         priority: :medium
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("HIR created: #{hir.id}")

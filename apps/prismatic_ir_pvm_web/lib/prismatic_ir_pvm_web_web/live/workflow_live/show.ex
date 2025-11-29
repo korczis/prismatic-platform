@@ -83,7 +83,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
         started_by: user_id,
         runtime_state: %{},
         metadata: %{},
-        started_at: DateTime.utc_now()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     # Start execution async
@@ -527,7 +527,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
         # Update execution in store
         ExecutionStore.update_execution(execution.id, %{
           status: "failed",
-          completed_at: DateTime.utc_now(),
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           runtime_state: %{error: Exception.message(error)}
         })
 

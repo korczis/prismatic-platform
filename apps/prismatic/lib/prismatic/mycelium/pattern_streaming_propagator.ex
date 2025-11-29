@@ -368,7 +368,7 @@ defmodule Prismatic.Mycelium.PatternStreamingPropagator do
          success_metrics: pattern.success_metrics,
          encoding_version: pattern.encoding_version,
          priority: priority,
-         timestamp: DateTime.utc_now()
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
 
     # Events 2-N: Pattern propagated (per target domain)
@@ -382,7 +382,7 @@ defmodule Prismatic.Mycelium.PatternStreamingPropagator do
            target_domain: target_domain,
            adapted_context: adapt_pattern_context(pattern, target_domain),
            priority: priority,
-           timestamp: DateTime.utc_now()
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
       end)
 

@@ -143,7 +143,7 @@ defmodule Prismatic.AgentCoordination.Protocol do
       type: type,
       sender: sender,
       receiver: Keyword.get(opts, :receiver),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       correlation_id: Keyword.get(opts, :correlation_id),
       reply_to: Keyword.get(opts, :reply_to),
       ttl: Keyword.get(opts, :ttl),

@@ -439,7 +439,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
          to: "SystemMonitor",
          message:
            "Agent coordination operational - #{agent_summary.registered_agents} agents registered",
-         timestamp: DateTime.utc_now(),
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
          metadata: %{priority: :normal, type: :status_update}
        }}
     )
@@ -453,7 +453,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
       old_status: old_status,
       new_status: new_status,
       severity: calculate_severity(old_status, new_status),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Post alert to blackboard as high-priority event

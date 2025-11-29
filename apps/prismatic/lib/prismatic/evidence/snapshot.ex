@@ -486,7 +486,7 @@ defmodule Prismatic.Evidence.Snapshot do
       merkle_root: merkle_root,
       chain_length: length(chain),
       timestamp_range: timestamp_range,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       entry_hashes: entry_hashes,
       entry_data: entry_data,
       metadata: custom_metadata

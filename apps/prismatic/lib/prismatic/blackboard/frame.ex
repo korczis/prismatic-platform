@@ -200,7 +200,7 @@ defmodule Prismatic.Blackboard.Frame do
       slots: slots,
       tags: tags,
       meta: %{
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
         version: 1,
         source: "api",
         provenance: provenance

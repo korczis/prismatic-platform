@@ -32,7 +32,7 @@ defmodule PrismaticWeb.InvestigationsController do
       |> json(%{
         data: format_investigation_response(investigation),
         meta: %{
-          created_at: DateTime.utc_now(),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second),
           rate_limit_remaining: rate_limit.remaining
         }
       })
@@ -163,7 +163,7 @@ defmodule PrismaticWeb.InvestigationsController do
       json(conn, %{
         data: format_investigation_response(updated_investigation),
         meta: %{
-          updated_at: DateTime.utc_now(),
+          updated_at: DateTime.utc_now() |> DateTime.truncate(:second),
           version: updated_investigation.version
         }
       })
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.InvestigationsController do
       description: params["description"],
       status: :active,
       verification_status: :pending,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: params["metadata"] || %{},
       priority: params["priority"] || "normal",
       modules: params["modules"] || [],

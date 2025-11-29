@@ -240,7 +240,7 @@ defmodule PrismaticCrawlerCore.CrawlCoordinator do
         active: true,
         tasks_completed: 0,
         avg_duration_ms: 0.0,
-        last_activity: DateTime.utc_now()
+        last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     %{state | workers: workers}
@@ -281,7 +281,7 @@ defmodule PrismaticCrawlerCore.CrawlCoordinator do
           worker_state
           | tasks_completed: new_tasks_completed,
             avg_duration_ms: new_avg_duration,
-            last_activity: DateTime.utc_now()
+            last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         workers = Map.put(state.workers, worker_pid, updated_worker)

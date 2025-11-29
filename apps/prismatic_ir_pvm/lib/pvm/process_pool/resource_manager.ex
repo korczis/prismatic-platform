@@ -351,7 +351,7 @@ defmodule PVM.ProcessPool.ResourceManager do
       acquisition_times: %{},
       pool_utilization: %{},
       error_counts: %{},
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

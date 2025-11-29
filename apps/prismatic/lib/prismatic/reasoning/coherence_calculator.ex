@@ -109,7 +109,7 @@ defmodule Prismatic.Reasoning.CoherenceCalculator do
         edge_distribution: calculate_edge_distribution(stats.edges_by_relation, total_edges),
         health_status: determine_health_status(coherence_idx, avg_conf, length(contradictions)),
         recommendations: generate_recommendations(coherence_idx, avg_conf, contradictions, stats),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       Logger.debug(

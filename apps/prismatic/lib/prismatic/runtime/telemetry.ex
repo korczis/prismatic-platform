@@ -204,7 +204,7 @@ defmodule Prismatic.Runtime.Telemetry do
         process_count: system["process_count"] || 0
       },
       %{
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end
@@ -241,7 +241,7 @@ defmodule Prismatic.Runtime.Telemetry do
         event_type: event_type,
         event_name: event_name,
         result: result,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end
@@ -259,7 +259,7 @@ defmodule Prismatic.Runtime.Telemetry do
         queue_depth: queue_depth
       },
       %{
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end
@@ -297,7 +297,7 @@ defmodule Prismatic.Runtime.Telemetry do
       %{
         old_health: old_health,
         new_health: new_health,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end

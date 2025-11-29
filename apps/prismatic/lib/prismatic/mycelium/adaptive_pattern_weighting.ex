@@ -325,7 +325,7 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
 
     cache_entry = %{
       weight: weight,
-      cached_at: DateTime.utc_now(),
+      cached_at: DateTime.utc_now() |> DateTime.truncate(:second),
       domain: domain,
       pattern_fingerprint: pattern_fingerprint
     }
@@ -411,7 +411,7 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
       weight_influence: weight_influence,
       confidence_adjustment: confidence_adjustment,
       priority_adjustment: priority_adjustment,
-      enhanced_at: DateTime.utc_now()
+      enhanced_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Apply enhancements to the pattern

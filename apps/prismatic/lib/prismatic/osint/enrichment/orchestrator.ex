@@ -334,7 +334,7 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
 
   defp init_state(total_files) do
     %{
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       total_files: total_files,
       processed: 0,
       enriched: 0,

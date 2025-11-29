@@ -158,7 +158,7 @@ defmodule Prismatic.Investigations.ErrorHandler do
       Map.merge(context, %{
         error_type: error_type,
         severity: severity,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     case severity do

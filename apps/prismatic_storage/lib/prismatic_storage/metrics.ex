@@ -270,7 +270,7 @@ defmodule PrismaticStorage.Metrics do
           summary: generate_summary(system_metrics),
           adapters: format_adapter_metrics(system_metrics.adapter_metrics),
           alerts: generate_metric_alerts(system_metrics),
-          generated_at: DateTime.utc_now()
+          generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, report}

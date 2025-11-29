@@ -185,7 +185,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
     new_state = %{
       state
       | state: :error,
-        completed_at: DateTime.utc_now(),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         load_result: %{error: reason}
     }
 

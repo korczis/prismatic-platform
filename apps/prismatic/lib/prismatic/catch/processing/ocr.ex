@@ -281,7 +281,7 @@ defmodule Prismatic.Catch.Processing.OCR do
       metadata: %{
         mock: true,
         filename: filename,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 
@@ -298,7 +298,7 @@ defmodule Prismatic.Catch.Processing.OCR do
       word_count: word_count,
       metadata: %{
         languages: languages,
-        extracted_at: DateTime.utc_now(),
+        extracted_at: DateTime.utc_now() |> DateTime.truncate(:second),
         tesseract_version: get_tesseract_version()
       }
     }

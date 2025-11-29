@@ -853,7 +853,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           type: "part_of",
           from: "conversation-parent",
           label: "Part of conversation",
-          created_at: DateTime.utc_now()
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       ],
       outgoing: []
@@ -1114,7 +1114,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         changes = %{
           system_prompt: prompt_content,
           system_prompt_id: prompt_id,
-          updated_at: DateTime.utc_now()
+          updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         agent

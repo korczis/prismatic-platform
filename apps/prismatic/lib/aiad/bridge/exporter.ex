@@ -138,7 +138,7 @@ defmodule AIAD.Bridge.Exporter do
        %{
          updated: path,
          backup: backup_path,
-         timestamp: DateTime.utc_now()
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     rescue
       e -> {:error, Exception.message(e)}

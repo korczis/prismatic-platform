@@ -113,7 +113,7 @@ defmodule PrismaticMcp.Cooperation.Session do
     %{
       session
       | status: :completed,
-        completed_at: DateTime.utc_now(),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         result: result
     }
   end
@@ -126,7 +126,7 @@ defmodule PrismaticMcp.Cooperation.Session do
     %{
       session
       | status: :failed,
-        completed_at: DateTime.utc_now(),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         result: %{error: reason}
     }
   end

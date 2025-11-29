@@ -233,7 +233,7 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
       total_checkouts: 0,
       total_checkins: 0,
       total_errors: 0,
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -258,7 +258,7 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
     connection = %{
       type: :database,
       id: System.unique_integer(),
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       config: opts,
       status: :connected
     }
@@ -272,7 +272,7 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
     connection = %{
       type: :http,
       id: System.unique_integer(),
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       config: opts,
       status: :connected,
       pool: :simulated_http_pool
@@ -287,7 +287,7 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
     connection = %{
       type: :file,
       id: System.unique_integer(),
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       config: opts,
       status: :open,
       handles: []
@@ -302,7 +302,7 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
     connection = %{
       type: :crypto,
       id: System.unique_integer(),
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       config: opts,
       status: :initialized,
       context: :crypto_context
@@ -317,7 +317,7 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
     connection = %{
       type: :memory,
       id: System.unique_integer(),
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       config: opts,
       status: :allocated,
       region: :memory_region

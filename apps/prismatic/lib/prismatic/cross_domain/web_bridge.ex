@@ -336,7 +336,7 @@ defmodule Prismatic.CrossDomain.WebBridge do
     data = %{
       step_id: step_id,
       result: result,
-      completed_at: DateTime.utc_now()
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     broadcast_workflow_event(workflow_id, :workflow_step_completed, data)

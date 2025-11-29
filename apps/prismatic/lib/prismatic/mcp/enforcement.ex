@@ -197,7 +197,7 @@ defmodule Prismatic.MCP.Enforcement do
       estimated_duration: Map.get(opts, :estimated_duration),
       dependencies: Map.get(opts, :dependencies, []),
       priority: Map.get(opts, :priority, :normal),
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :starting
     }
 
@@ -288,7 +288,7 @@ defmodule Prismatic.MCP.Enforcement do
     event =
       Map.merge(progress_data, %{
         deployment_id: deployment_id,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     Phoenix.PubSub.broadcast(
@@ -336,7 +336,7 @@ defmodule Prismatic.MCP.Enforcement do
     event =
       Map.merge(completion_data, %{
         deployment_id: deployment_id,
-        completed_at: DateTime.utc_now()
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     Phoenix.PubSub.broadcast(
@@ -382,7 +382,7 @@ defmodule Prismatic.MCP.Enforcement do
       to_agent: to_agent,
       request_type: request_type,
       payload: payload,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Phoenix.PubSub.broadcast(

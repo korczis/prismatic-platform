@@ -276,7 +276,7 @@ defmodule Prismatic.Evolution.Telemetry do
       event: event_name,
       measurements: measurements,
       metadata: metadata,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     # Forward to platform telemetry

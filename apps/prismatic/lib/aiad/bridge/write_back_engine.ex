@@ -147,7 +147,7 @@ defmodule AIAD.Bridge.WriteBackEngine do
 
     change = %{
       agent_id: registry_agent.id,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       source: :registry,
       changes: build_full_change_map(registry_agent)
     }
@@ -269,7 +269,7 @@ defmodule AIAD.Bridge.WriteBackEngine do
                          changes_applied: map_size(change.changes),
                          backup_created: backup,
                          validated: true,
-                         timestamp: DateTime.utc_now()
+                         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
                        }}
 
                     {:error, reason} ->
@@ -288,7 +288,7 @@ defmodule AIAD.Bridge.WriteBackEngine do
                      changes_applied: map_size(change.changes),
                      backup_created: backup,
                      validated: false,
-                     timestamp: DateTime.utc_now()
+                     timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
                    }}
                 end
 

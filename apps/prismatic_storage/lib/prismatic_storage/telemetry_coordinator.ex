@@ -86,7 +86,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
       # Build comprehensive dashboard data
       %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         overall_health: build_overall_health(health_data, system_metrics),
         performance: build_performance_summary(operation_metrics),
         system_resources: build_system_summary(system_metrics),
@@ -389,7 +389,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
                 else: :degraded
               ),
             components: health,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           }
       end
     rescue
@@ -544,7 +544,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       collectors: collector_status,
       overall_status:
         if(Enum.all?(collector_status, &(&1.status == :running)), do: :healthy, else: :degraded),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -804,7 +804,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
   defp get_fallback_dashboard_data do
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       overall_health: %{
         score: 85.0,
         status: :good,
@@ -911,7 +911,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   defp generate_mock_adapter_health(_adapter) do
     %{
       healthy: :rand.uniform() > 0.1,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -934,7 +934,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         avg_latency_ms: :rand.uniform(50) + 10,
         error_rate_percent: :rand.uniform() * 2,
         availability_percent: :rand.uniform(5) + 95,
-        last_check: DateTime.utc_now()
+        last_check: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end)
   end

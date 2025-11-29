@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
     task
     |> changeset(%{
       status: "in_progress",
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       progress_percentage: max(task.progress_percentage, 1)
     })
     |> Repo.update()

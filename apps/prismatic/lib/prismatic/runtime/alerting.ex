@@ -312,7 +312,7 @@ defmodule Prismatic.Runtime.Alerting do
       id: generate_alert_id(),
       type: alert_type,
       severity: Map.get(context, :severity, :warning),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       context: context,
       message: generate_alert_message(alert_type, context)
     }

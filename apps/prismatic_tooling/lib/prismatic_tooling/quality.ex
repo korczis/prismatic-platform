@@ -161,7 +161,7 @@ defmodule PrismaticTooling.Quality do
     results_with_meta =
       Map.put(results, :_metadata, %{
         total_duration_ms: total_duration,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         parallel_execution: parallel,
         checks_run: length(checks)
       })

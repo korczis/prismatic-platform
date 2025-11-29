@@ -425,7 +425,7 @@ defmodule Prismatic.Coherence.Orchestrator do
         priority_distribution: priority_counts,
         severity_distribution: severity_counts,
         type_distribution: type_counts,
-        checked_at: DateTime.utc_now()
+        checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, stats}
@@ -443,7 +443,7 @@ defmodule Prismatic.Coherence.Orchestrator do
       [:prismatic, :coherence, :orchestration, :started],
       %{count: 1, frames_count: length(frames)},
       %{
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end
@@ -460,7 +460,7 @@ defmodule Prismatic.Coherence.Orchestrator do
       },
       %{
         success: result.success,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end
@@ -471,7 +471,7 @@ defmodule Prismatic.Coherence.Orchestrator do
       %{count: 1, duration_ms: duration_ms},
       %{
         reason: reason,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end

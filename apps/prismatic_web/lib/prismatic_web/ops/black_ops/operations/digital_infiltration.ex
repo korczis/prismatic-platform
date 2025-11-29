@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
         operation_id: operation_id,
         target: target,
         status: :initiated,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         phase: :reconnaissance
       }
 
@@ -133,7 +133,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
           target: target,
           scan_type: scan_type,
           results: perform_reconnaissance_scan(target, scan_type),
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, result}
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
           target: target,
           port_range: safe_range,
           open_ports: perform_port_scan(target, safe_range),
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, result}
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
           target: target,
           scan_type: safe_scan_type,
           vulnerabilities: perform_vulnerability_scan(target, safe_scan_type),
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, result}
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
       status: :active,
       phase: :reconnaissance,
       progress: 0.25,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration do
       operation_id: operation_id,
       status: :terminated,
       reason: reason,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}

@@ -133,7 +133,7 @@ defmodule Prismatic.IR.Packet do
       operation: operation,
       payload: payload,
       metadata: Map.put_new(metadata, :priority, :normal),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       version: "1.0.0"
     }
 

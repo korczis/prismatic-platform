@@ -332,7 +332,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
           social_media: extract_social_media(html),
           reviews: extract_reviews(html),
           images: extract_images(html),
-          extracted_at: DateTime.utc_now()
+          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, detailed_info}

@@ -325,7 +325,7 @@ defmodule Prismatic.OSINT.CzechLegal.Supervisor do
     status = %{
       overall_status: if(overall_healthy, do: :healthy, else: :degraded),
       agents: health_checks,
-      checked_at: DateTime.utc_now()
+      checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, status}

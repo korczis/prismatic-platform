@@ -481,7 +481,7 @@ defmodule PrismaticClaude.Mendel do
       id: id,
       data: data,
       generation: 0,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       parent_ids: [],
       mutation_history: [],
       fitness_history: []

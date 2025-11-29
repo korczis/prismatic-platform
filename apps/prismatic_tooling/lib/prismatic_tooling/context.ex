@@ -113,7 +113,7 @@ defmodule PrismaticTooling.Context do
              state: :corrupted,
              issues: ["Session not found: #{session_id}"],
              metadata: %{session_id: session_id},
-             timestamp: DateTime.utc_now()
+             timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
            }}
 
         error ->
@@ -201,7 +201,7 @@ defmodule PrismaticTooling.Context do
             session_id: Map.get(validated_data, :id) || Map.get(validated_data, :session_id),
             context_data: validated_data,
             dependencies: extract_dependencies(validated_data),
-            created_at: DateTime.utc_now(),
+            created_at: DateTime.utc_now() |> DateTime.truncate(:second),
             metadata: build_snapshot_metadata(validated_data)
           }
 
@@ -252,7 +252,7 @@ defmodule PrismaticTooling.Context do
               restored_context =
                 Map.merge(context, %{
                   restored_from_snapshot: true,
-                  restored_at: DateTime.utc_now(),
+                  restored_at: DateTime.utc_now() |> DateTime.truncate(:second),
                   original_snapshot_created: snapshot.created_at
                 })
 
@@ -309,7 +309,7 @@ defmodule PrismaticTooling.Context do
         corrupted_sessions: staleness_distribution.corrupted,
         overall_health: calculate_overall_health(staleness_distribution),
         last_cleanup: get_last_cleanup_timestamp(),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, health_status}
@@ -364,7 +364,7 @@ defmodule PrismaticTooling.Context do
       state: state,
       issues: Enum.reverse(issues),
       metadata: build_validation_metadata(context),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}
@@ -565,7 +565,7 @@ defmodule PrismaticTooling.Context do
       status: Map.get(context, :status),
       has_errors: not is_nil(Map.get(context, :error_message)),
       field_count: map_size(context),
-      validation_timestamp: DateTime.utc_now()
+      validation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

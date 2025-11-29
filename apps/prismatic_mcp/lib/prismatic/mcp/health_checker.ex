@@ -157,7 +157,7 @@ defmodule Prismatic.MCP.HealthChecker do
     # Broadcast health check start event
     broadcast_health_event(:health_check_started, %{
       instance_count: instance_count,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     # Perform health checks asynchronously (with concurrency limit)
@@ -236,7 +236,7 @@ defmodule Prismatic.MCP.HealthChecker do
     broadcast_health_event(:instance_healthy, %{
       instance_id: instance_id,
       status: :online,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     # Update Blackboard with instance health
@@ -267,7 +267,7 @@ defmodule Prismatic.MCP.HealthChecker do
       instance_id: instance_id,
       status: :offline,
       reason: inspect(reason),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     # Update Blackboard with instance health
@@ -319,7 +319,7 @@ defmodule Prismatic.MCP.HealthChecker do
       "instance:#{instance_id}:health",
       %{
         status: status,
-        last_check: DateTime.utc_now(),
+        last_check: DateTime.utc_now() |> DateTime.truncate(:second),
         metadata: metadata
       },
       priority: :high,

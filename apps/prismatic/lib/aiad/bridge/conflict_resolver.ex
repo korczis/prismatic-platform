@@ -331,7 +331,7 @@ defmodule AIAD.Bridge.ConflictResolver do
             ours: aiad_value,
             # Registry changes
             theirs: registry_value,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           }
         ]
       else
@@ -398,7 +398,7 @@ defmodule AIAD.Bridge.ConflictResolver do
           field: conflict.field,
           resolved_value: conflict.ours,
           strategy_used: :aiad_wins,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       end)
 
@@ -428,7 +428,7 @@ defmodule AIAD.Bridge.ConflictResolver do
           field: conflict.field,
           resolved_value: conflict.theirs,
           strategy_used: :registry_wins,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       end)
 
@@ -474,7 +474,7 @@ defmodule AIAD.Bridge.ConflictResolver do
               field: field,
               resolved_value: resolved_value,
               strategy_used: :auto_merge,
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
             }
           end)
         else
@@ -568,7 +568,7 @@ defmodule AIAD.Bridge.ConflictResolver do
       field: conflict.field,
       resolved_value: resolved_value,
       strategy_used: :interactive,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

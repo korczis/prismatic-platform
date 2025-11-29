@@ -472,7 +472,7 @@ defmodule PrismaticStorage.Router do
         fallback_adapter: fallback_adapter,
         operation: operation,
         error: error,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end

@@ -137,7 +137,7 @@ defmodule PrismaticWeb.OsintReportsLive do
        report_id: id,
        format: format,
        size: byte_size(export_data),
-       timestamp: DateTime.utc_now()
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
      })}
   end
 

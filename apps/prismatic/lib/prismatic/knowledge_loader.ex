@@ -256,7 +256,7 @@ defmodule Prismatic.KnowledgeLoader do
             replay_mode: mode,
             speed: speed,
             subscriber: subscriber,
-            started_at: DateTime.utc_now()
+            started_at: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           case GenServer.start_link(__MODULE__, replay_state, name: {:global, replay_id}) do

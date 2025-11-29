@@ -302,7 +302,7 @@ defmodule Prismatic.LLM.Pipeline do
 
     context = %{
       session_id: session_id,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       sources: []
     }
 
@@ -381,7 +381,7 @@ defmodule Prismatic.LLM.Pipeline do
       provider: provider,
       session_id: session_id,
       request_id: request_id,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       length: String.length(response),
       quality_metrics: calculate_response_quality_metrics(response)
     }
@@ -778,7 +778,7 @@ defmodule Prismatic.LLM.Pipeline do
 
   defp fetch_context_source(:system_context, _session_id, _max_tokens) do
     system_context = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       platform: "Prismatic",
       version: "1.0.0"
     }

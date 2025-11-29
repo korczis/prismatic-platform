@@ -35,7 +35,7 @@ defmodule PrismaticStorageRedis.Observable do
     payload = %{
       event: event,
       metadata: metadata,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     PrismaticStorageRedis.publish(adapter, channel, payload)
@@ -136,7 +136,7 @@ defmodule PrismaticStorageRedis.Observable do
              %{
                channel: channel,
                callback: inspect(callback),
-               registered_at: DateTime.utc_now()
+               registered_at: DateTime.utc_now() |> DateTime.truncate(:second)
              },
              timeout: timeout
            ) do

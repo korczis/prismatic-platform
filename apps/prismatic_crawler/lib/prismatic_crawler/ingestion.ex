@@ -178,7 +178,7 @@ defmodule PrismaticCrawler.Ingestion do
       stage: :fetch,
       result: nil,
       error: nil,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       completed_at: nil,
       retry_count: 0,
       opts: opts
@@ -289,7 +289,7 @@ defmodule PrismaticCrawler.Ingestion do
           job
           | status: :completed,
             result: result,
-            completed_at: DateTime.utc_now()
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         new_state = %{
@@ -316,7 +316,7 @@ defmodule PrismaticCrawler.Ingestion do
           job
           | status: :failed,
             error: error,
-            completed_at: DateTime.utc_now()
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         new_state = %{

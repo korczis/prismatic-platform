@@ -228,7 +228,7 @@ defmodule Prismatic.Production.Deployment do
         migrations_applied: Map.get(migration_result, :migrations_applied) || [],
         health_checks: health_checks,
         smoke_tests: smoke_tests,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         correlation_id: correlation_id
       }
 

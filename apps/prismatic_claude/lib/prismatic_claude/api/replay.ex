@@ -38,7 +38,7 @@ defmodule PrismaticClaude.API.Replay do
       protocol: determine_protocol(route),
       tenant: Map.get(metadata, :tenant),
       model: Map.get(metadata, :model),
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       input: sanitize_input(metadata[:input] || %{}),
       frames: [],
       status: :started,

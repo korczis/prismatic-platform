@@ -311,7 +311,7 @@ defmodule PrismaticCore.Behaviour.Agent do
       output: output,
       duration_ms: duration_ms,
       metadata: metadata,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -362,7 +362,7 @@ defmodule PrismaticCore.Behaviour.Agent do
     case Registry.register(PrismaticCore.Registry, {:agent, name}, %{
       type: type,
       capabilities: capabilities,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }) do
       {:ok, _} ->
         PrismaticCore.Utils.Logging.info("Agent registered", %{

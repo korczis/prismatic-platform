@@ -44,7 +44,7 @@ defmodule Prismatic.System.SelfTest do
       checks: checks,
       verdict: verdict,
       duration_ms: duration_ms,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Emit telemetry

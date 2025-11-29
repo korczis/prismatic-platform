@@ -214,7 +214,7 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
       successful_tasks: 0,
       success_rate: 1.0,
       avg_response_time_ms: 0,
-      last_used: DateTime.utc_now()
+      last_used: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

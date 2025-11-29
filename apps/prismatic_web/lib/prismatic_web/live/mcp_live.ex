@@ -104,7 +104,7 @@ defmodule PrismaticWeb.McpLive do
       type: :blackboard,
       event_type: event_type,
       data: data,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     socket =
@@ -121,7 +121,7 @@ defmodule PrismaticWeb.McpLive do
       type: :pubsub,
       event_type: event_type,
       data: data,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     socket =

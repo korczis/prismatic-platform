@@ -85,7 +85,7 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
          consistency_status: result.consistency_status,
          confidence: result.confidence,
          contradictions: Map.get(result, :contradictions, []),
-         timestamp: DateTime.utc_now()
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     else
       {:error, reason} ->
@@ -105,7 +105,7 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
          contradictions: result.contradictions,
          consistency_status: result.consistency_status,
          facts_checked: length(Map.get(args, "facts", [])),
-         timestamp: DateTime.utc_now()
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     else
       {:error, reason} ->

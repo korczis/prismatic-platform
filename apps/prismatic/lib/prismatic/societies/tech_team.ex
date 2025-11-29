@@ -107,7 +107,7 @@ defmodule Prismatic.Societies.TechTeam do
           |> SocietyMember.changeset(
             Map.merge(member_attrs, %{
               society_id: society.id,
-              joined_at: DateTime.utc_now()
+              joined_at: DateTime.utc_now() |> DateTime.truncate(:second)
             })
           )
           |> Repo.insert()
@@ -193,7 +193,7 @@ defmodule Prismatic.Societies.TechTeam do
       society_id: society.id,
       task_id: task.id,
       run_number: run_number + 1,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
     |> Repo.insert()
   end
@@ -239,7 +239,7 @@ defmodule Prismatic.Societies.TechTeam do
           metadata: %{
             task_id: task.id,
             society_type: @society_type,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           }
         })
 
@@ -303,7 +303,7 @@ defmodule Prismatic.Societies.TechTeam do
           metadata: %{
             task_id: task.id,
             society_type: @society_type,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           }
         })
 

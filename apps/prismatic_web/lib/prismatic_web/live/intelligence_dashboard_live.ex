@@ -243,7 +243,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
       category: category,
       message: message,
       severity: severity,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     recent_events = Enum.take([event | socket.assigns.recent_events], 20)

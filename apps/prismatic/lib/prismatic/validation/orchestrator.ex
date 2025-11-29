@@ -420,7 +420,7 @@ defmodule Prismatic.Validation.Orchestrator do
         investigation_id: request.investigation_id,
         validation_type: request.validation_type,
         execution_time_ms: execution_time_ms,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
   end

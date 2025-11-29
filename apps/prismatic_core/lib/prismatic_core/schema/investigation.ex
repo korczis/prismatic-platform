@@ -242,7 +242,7 @@ defmodule PrismaticCore.Schema.Investigation do
   def start_investigation_changeset(investigation, started_by \\ "system") do
     changeset(investigation, %{
       status: "running",
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       modified_by: started_by
     })
   end

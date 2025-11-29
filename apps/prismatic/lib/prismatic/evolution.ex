@@ -54,7 +54,7 @@ defmodule Prismatic.Evolution do
         phases_executed: length(execution),
         successful_phases: Enum.count(execution, &(&1.status == :success)),
         duration_ms: duration,
-        completed_at: DateTime.utc_now()
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       result = %{

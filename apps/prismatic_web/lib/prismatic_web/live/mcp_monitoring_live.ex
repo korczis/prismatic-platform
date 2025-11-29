@@ -802,7 +802,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
     new_event = %{
       event_type: event_type,
       data: event_data,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     recent_events = Enum.take([new_event | socket.assigns.recent_events], 50)

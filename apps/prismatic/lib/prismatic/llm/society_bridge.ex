@@ -297,7 +297,7 @@ defmodule Prismatic.LLM.SocietyBridge do
            task_id: task_id,
            llm_analysis: llm_analysis,
            status: :demo_running,
-           created_at: DateTime.utc_now()
+           created_at: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
 
       {:error, reason} ->

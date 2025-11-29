@@ -245,7 +245,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
           rule_count: 0,
           query_count: 0,
           error_count: 0,
-          started_at: DateTime.utc_now()
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         Logger.info("Prolog engine started with PID #{inspect(self())}")

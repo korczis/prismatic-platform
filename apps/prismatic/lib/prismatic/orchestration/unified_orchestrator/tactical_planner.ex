@@ -82,7 +82,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.TacticalPlanner do
     |> Enum.map(fn {task, index} ->
       Map.merge(task, %{
         id: "task-#{index}",
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     end)
   end

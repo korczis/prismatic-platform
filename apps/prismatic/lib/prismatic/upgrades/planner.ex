@@ -396,7 +396,7 @@ defmodule Prismatic.Upgrades.Planner do
         module: step.module,
         version: step.from_version,
         state_snapshot: nil,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end)
   end

@@ -167,7 +167,7 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
   defp initial_stats do
     %{
       total_selections: 0,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

@@ -330,7 +330,7 @@ defmodule PrismaticCrawler.StateManager do
           url: url,
           error: error,
           attempt: attempt,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         updated_retry_queue = [retry_entry | session_state.retry_queue]

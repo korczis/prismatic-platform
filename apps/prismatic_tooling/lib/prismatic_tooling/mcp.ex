@@ -127,7 +127,7 @@ defmodule PrismaticTooling.Mcp do
         servers: servers,
         connector_status: connector_status,
         summary: summary,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, status}

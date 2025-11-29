@@ -36,7 +36,7 @@ defmodule Prismatic.PostgreSQLHealth do
            connection_time: total_time,
            transaction_test: transaction_time,
            query_test: query_time,
-           timestamp: DateTime.utc_now(),
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
            checks_passed: [:connection, :transaction, :query],
            message: "All database health checks passed successfully"
          }}
@@ -49,7 +49,7 @@ defmodule Prismatic.PostgreSQLHealth do
              status: :unhealthy,
              connection_time: total_time,
              reason: reason,
-             timestamp: DateTime.utc_now(),
+             timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
              message: "Database health check failed: #{inspect(reason)}"
            }}
       end
@@ -63,7 +63,7 @@ defmodule Prismatic.PostgreSQLHealth do
            status: :unhealthy,
            connection_time: total_time,
            reason: error,
-           timestamp: DateTime.utc_now(),
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
            message: "Database health check exception: #{Exception.message(error)}"
          }}
     end
@@ -87,7 +87,7 @@ defmodule Prismatic.PostgreSQLHealth do
            {:ok, performance_metrics} <- get_performance_metrics(repo) do
         metrics = %{
           status: :healthy,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           connection: connection_metrics,
           database: database_metrics,
           performance: performance_metrics,
@@ -101,7 +101,7 @@ defmodule Prismatic.PostgreSQLHealth do
           {:error,
            %{
              status: :unhealthy,
-             timestamp: DateTime.utc_now(),
+             timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
              reason: reason,
              message: "Failed to collect database metrics: #{inspect(reason)}"
            }}
@@ -113,7 +113,7 @@ defmodule Prismatic.PostgreSQLHealth do
         {:error,
          %{
            status: :unhealthy,
-           timestamp: DateTime.utc_now(),
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
            reason: error,
            message: "Database metrics collection exception: #{Exception.message(error)}"
          }}

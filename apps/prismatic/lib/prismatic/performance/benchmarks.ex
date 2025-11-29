@@ -54,7 +54,7 @@ defmodule Prismatic.Performance.Benchmarks do
     Logger.info("[Performance] Starting comprehensive benchmark suite...")
 
     results = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       budgets: @performance_budgets,
       benchmarks: %{
         investigation_list: benchmark_investigation_list(),

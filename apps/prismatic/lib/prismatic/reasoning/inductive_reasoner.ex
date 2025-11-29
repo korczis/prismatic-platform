@@ -238,7 +238,7 @@ defmodule Prismatic.Reasoning.InductiveReasoner do
              metadata: %{
                inductive_reasoning: true,
                cluster_size: length(cluster),
-               timestamp: DateTime.utc_now()
+               timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
              }
            ) do
         {:ok, generalization_node} ->

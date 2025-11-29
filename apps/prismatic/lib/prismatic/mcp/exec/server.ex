@@ -506,7 +506,7 @@ defmodule Prismatic.MCP.Exec.Server do
       response: result,
       status: status,
       duration_ms: duration_ms,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       # Would need user context in task_info
       user_id: nil,
       # Would need org context in task_info

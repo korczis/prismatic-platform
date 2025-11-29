@@ -162,7 +162,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
            id: operation_id,
            type: "ultimate_diagnostics",
            status: "running",
-           started_at: DateTime.utc_now(),
+           started_at: DateTime.utc_now() |> DateTime.truncate(:second),
            progress: 0,
            current_step: "Initializing"
          }
@@ -641,7 +641,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     end
 
     insights = %{
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       system_analysis: %{
         health_summary: "System operating at optimal levels with minor optimization opportunities",
         key_strengths: [
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
 
     report = %{
       id: report_id,
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       sections: [
         "Executive Summary",
         "System Health Overview",

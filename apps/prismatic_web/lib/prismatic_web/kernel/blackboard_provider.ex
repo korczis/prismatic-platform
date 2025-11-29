@@ -71,7 +71,7 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
           recent_entries: recent,
           last_activity: get_last_activity(recent),
           stats: stats,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, metrics}
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
         table_type: :set,
         table_size: 0
       },
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

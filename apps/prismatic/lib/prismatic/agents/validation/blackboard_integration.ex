@@ -169,7 +169,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
       agent_type: agent_type,
       capabilities: capabilities,
       consciousness_level: consciousness_level,
-      registered_at: DateTime.utc_now(),
+      registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
       last_seen: DateTime.utc_now()
     }
 
@@ -220,7 +220,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
           Map.put(state.active_validations, request_id, %{
             request_data: request_data,
             status: :pending,
-            started_at: DateTime.utc_now()
+            started_at: DateTime.utc_now() |> DateTime.truncate(:second)
           })
 
         updated_stats =
@@ -352,7 +352,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
       [
         %{
           result: result_data,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
         | agent_knowledge
       ]

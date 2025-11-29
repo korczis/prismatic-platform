@@ -166,7 +166,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
         :ok ->
           service_info = %{
             service_name: config.service_name,
-            registered_at: DateTime.utc_now(),
+            registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
             capabilities: service_metadata.capabilities,
             status: :active,
             config: config
@@ -301,7 +301,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
       :ok = MyceliumIntegration.report_health(%{
         status: :healthy,
         latency_ms: 15,
-        last_check: DateTime.utc_now()
+        last_check: DateTime.utc_now() |> DateTime.truncate(:second)
       })
   """
   @spec report_health(map()) :: :ok | {:error, term()}
@@ -420,7 +420,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
           Coordinator.emit_signal(:growth_opportunity, :strong, %{
             service: service_name,
             metadata: metadata,
-            registered_at: DateTime.utc_now()
+            registered_at: DateTime.utc_now() |> DateTime.truncate(:second)
           })
 
           :ok

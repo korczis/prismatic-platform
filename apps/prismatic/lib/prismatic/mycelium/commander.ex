@@ -251,7 +251,7 @@ defmodule Prismatic.Mycelium.Commander do
 
     state = %{
       commander_id: commander_id,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       opts: opts,
       propagation_history: [],
       evolution_generation: 0,
@@ -315,7 +315,7 @@ defmodule Prismatic.Mycelium.Commander do
           |> update_in([:propagation_history], fn history ->
             [
               %{
-                timestamp: DateTime.utc_now(),
+                timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
                 scope: scope,
                 patterns: Map.get(propagation_result, :patterns_discovered, 0),
                 duration_ms: duration_ms
@@ -714,7 +714,7 @@ defmodule Prismatic.Mycelium.Commander do
         },
         context: %{
           pattern_type: Enum.random([:optimization, :coordination, :intelligence]),
-          generated_at: DateTime.utc_now()
+          generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
     end)

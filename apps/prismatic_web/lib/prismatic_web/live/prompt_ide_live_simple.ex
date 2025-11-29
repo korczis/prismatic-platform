@@ -37,7 +37,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
         data: %{
           user_id: user_id,
           mounted_at: DateTime.utc_now(),
-          last_activity: DateTime.utc_now()
+          last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
         },
         # 1 day in seconds
         metadata: %{ttl: 86_400}

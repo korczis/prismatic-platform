@@ -58,7 +58,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
       coordination_buffer: [],
       message_queue: :queue.new(),
       retry_count: 0,
-      last_heartbeat: DateTime.utc_now(),
+      last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second),
       tools_registered: false,
       opts: opts
     }
@@ -109,7 +109,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     heartbeat_result = send_claude_heartbeat()
 
     state = %{state |
-      last_heartbeat: DateTime.utc_now(),
+      last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second),
       claude_connection: if(heartbeat_result == :ok, do: :connected, else: :disconnected)
     }
 

@@ -155,7 +155,7 @@ defmodule Prismatic.MycelialHub.Events do
           visited_nodes: MapSet.new(propagation_path ++ [to_string(source)]),
           max_hops: max_hops,
           current_hop: length(propagation_path) + 1,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         },
         extra_metadata
       )
@@ -167,7 +167,7 @@ defmodule Prismatic.MycelialHub.Events do
       target: target,
       payload: payload,
       metadata: metadata,
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

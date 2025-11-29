@@ -98,7 +98,7 @@ defmodule Prismatic.Evolution.Coordination do
 
     session_data = %{
       id: session_id,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       triggered_by: Keyword.get(opts, :triggered_by, "manual"),
       mode: Keyword.get(opts, :mode, "full"),
       scope: Keyword.get(opts, :scope, ["all"]),
@@ -220,7 +220,7 @@ defmodule Prismatic.Evolution.Coordination do
       triggered_by: session_data.triggered_by,
       mode: session_data.mode,
       scope: session_data.scope,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Notify subscribed agents

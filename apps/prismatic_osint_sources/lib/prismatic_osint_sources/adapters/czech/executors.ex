@@ -355,7 +355,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Executors do
         status: proceeding.status
       },
       confidence: calculate_confidence(proceeding),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         source: "Czech Executors",
         data_type: "enforcement_proceeding",

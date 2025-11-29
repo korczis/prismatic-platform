@@ -358,7 +358,7 @@ defmodule PrismaticOsintCore.Behaviours.Source do
      %{
        reason: reason,
        message: message,
-       timestamp: DateTime.utc_now()
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
 end

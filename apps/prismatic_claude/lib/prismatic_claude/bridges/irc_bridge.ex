@@ -248,7 +248,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
     token_data = %{
       session_id: session_id,
       expires_at: expires_at,
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     updated_tokens = Map.put(state.anti_loop_tokens, token, token_data)

@@ -370,7 +370,7 @@ defmodule LLM.OsintIRGenerator do
       nodes: nodes,
       edges: edges,
       outputs: outputs,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         investigation_type: params.investigation_type,
         entity: params.entity,

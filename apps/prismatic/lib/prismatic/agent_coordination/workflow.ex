@@ -79,7 +79,7 @@ defmodule Prismatic.AgentCoordination.Workflow do
       id: workflow_id,
       tasks: normalize_tasks(workflow_def.tasks),
       state: :pending,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       config: build_config(opts),
       callbacks: Map.get(workflow_def, :callbacks, %{}),
       metadata: Keyword.get(opts, :metadata, %{}),

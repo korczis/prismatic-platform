@@ -215,7 +215,7 @@ defmodule Prismatic.Runtime.ReplayManager do
 
     capture = %{
       id: capture_id,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       stopped_at: nil,
       event_count: 0,
       filters: Keyword.get(opts, :filters, []),
@@ -266,7 +266,7 @@ defmodule Prismatic.Runtime.ReplayManager do
         replay = %{
           id: replay_id,
           capture_id: capture_id,
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           status: :running,
           speed: Keyword.get(opts, :speed, 1.0),
           mode: Keyword.get(opts, :mode, :live),
@@ -413,7 +413,7 @@ defmodule Prismatic.Runtime.ReplayManager do
     if state.auto_capture do
       event = %{
         id: generate_id("event"),
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         topic: topic,
         payload: payload,
         metadata: extract_metadata(payload)

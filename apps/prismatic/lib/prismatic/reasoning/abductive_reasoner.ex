@@ -337,7 +337,7 @@ defmodule Prismatic.Reasoning.AbductiveReasoner do
            metadata: %{
              abductive_reasoning: true,
              source: hypothesis_candidate.source,
-             timestamp: DateTime.utc_now()
+             timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
            }
          ) do
       {:ok, hypothesis_node} ->

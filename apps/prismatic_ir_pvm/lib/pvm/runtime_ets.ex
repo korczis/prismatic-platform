@@ -522,7 +522,7 @@ defmodule PVM.RuntimeETS do
     checkpoint = %{
       registers: registers,
       metadata: metadata,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Store checkpoint if table exists
@@ -548,7 +548,7 @@ defmodule PVM.RuntimeETS do
       name: checkpoint_name,
       registers: registers,
       metadata: metadata,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Store checkpoint if table exists with the provided name

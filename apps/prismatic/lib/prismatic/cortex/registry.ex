@@ -305,7 +305,7 @@ defmodule Prismatic.Cortex.Registry do
           content: %{
             agents: Enum.map(agents, & &1.id),
             status: :ready,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           }
         }
 
@@ -336,7 +336,7 @@ defmodule Prismatic.Cortex.Registry do
               idle: Enum.count(agents, &(&1.status == :idle)),
               failed: Enum.count(agents, &(&1.status == :failed))
             },
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           }
         }
 

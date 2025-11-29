@@ -211,7 +211,7 @@ defmodule PrismaticStorageCore.Health do
              name: name,
              status: status,
              latency_ms: latency,
-             last_check: DateTime.utc_now(),
+             last_check: DateTime.utc_now() |> DateTime.truncate(:second),
              error: error
            }}
         end,
@@ -382,7 +382,7 @@ defmodule PrismaticStorageCore.Health do
            name: name,
            status: status,
            latency_ms: latency,
-           last_check: DateTime.utc_now(),
+           last_check: DateTime.utc_now() |> DateTime.truncate(:second),
            error: error,
            checks_total: 0,
            checks_failed: 0

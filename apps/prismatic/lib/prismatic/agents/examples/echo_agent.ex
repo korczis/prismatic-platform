@@ -54,7 +54,7 @@ defmodule Prismatic.Agents.Examples.EchoAgent do
 
     result = %{
       echoed: task.payload,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       agent_id: state.agent_id
     }
 

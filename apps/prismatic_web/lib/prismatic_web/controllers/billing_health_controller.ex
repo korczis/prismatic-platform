@@ -24,7 +24,7 @@ defmodule PrismaticWeb.BillingHealthController do
   def health(conn, _params) do
     health_status = %{
       status: "healthy",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       components: %{
         supervisor: check_supervisor(),
         subscription_sync: check_subscription_sync_worker(),

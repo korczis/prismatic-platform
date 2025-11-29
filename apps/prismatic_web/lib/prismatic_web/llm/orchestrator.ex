@@ -835,7 +835,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
       total_tokens: 0,
       total_cost: 0.0,
       provider_metrics: %{},
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -896,7 +896,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         request_info = %{
           id: request_id,
           provider: selected_provider,
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           # Since we're replying immediately
           from: nil
         }
@@ -1255,7 +1255,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "llm_metrics", %{
       orchestrator_metrics: state.metrics,
       memory_usage: memory_usage,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     state

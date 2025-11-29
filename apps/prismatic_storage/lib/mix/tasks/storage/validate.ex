@@ -601,7 +601,7 @@ defmodule Mix.Tasks.Storage.Validate do
 
   defp write_json_report(validation_results, output_path) do
     json_report = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       total_adapters: length(validation_results),
       passed_adapters: Enum.count(validation_results, &(&1.overall_status == :pass)),
       failed_adapters: Enum.count(validation_results, &(&1.overall_status == :fail)),

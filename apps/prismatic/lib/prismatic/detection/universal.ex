@@ -556,7 +556,7 @@ defmodule Prismatic.Detection.Universal do
               signal
             end)
         ),
-      updated_at: DateTime.utc_now()
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     updated_context = Map.put(session_context, :detection_state, updated_detection_state)

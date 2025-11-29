@@ -73,14 +73,14 @@ defmodule PrismaticClaude.TaskContext do
       temperature: Map.get(opts, :temperature, 0.7),
       metadata: Map.merge(
         %{
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           protocol: origin,
           task_type: purpose
         },
         Map.get(opts, :metadata, %{})
       ),
       traces: [],
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       processed_at: nil,
       completed_at: nil
     }
@@ -95,7 +95,7 @@ defmodule PrismaticClaude.TaskContext do
     trace = %{
       stage: stage,
       agent_id: agent_id,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       data: data
     }
 

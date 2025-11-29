@@ -159,7 +159,7 @@ defmodule Prismatic.Agents.Agent do
           agent_id: agent_id,
           agent_type: agent_type,
           config: config,
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           task_queue: :queue.new(),
           active_tasks: %{},
           task_count: 0,

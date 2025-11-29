@@ -307,7 +307,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
         final_state = %{
           new_state
           | running: false,
-            last_check: DateTime.utc_now(),
+            last_check: DateTime.utc_now() |> DateTime.truncate(:second),
             metrics: updated_metrics,
             active_violations: violations
         }
@@ -661,7 +661,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
         nodes_involved: violation.nodes_involved,
         evidence: violation.evidence,
         suggested_actions: [violation.suggested_resolution],
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
         status: :pending
       }
 

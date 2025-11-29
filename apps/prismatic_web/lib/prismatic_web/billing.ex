@@ -437,7 +437,7 @@ defmodule PrismaticWeb.Billing do
        subscription_id: Map.get(attrs, :subscription_id),
        reason: Map.get(attrs, :reason),
        revoked_at: Map.get(attrs, :revoked_at),
-       created_at: DateTime.utc_now()
+       created_at: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
 

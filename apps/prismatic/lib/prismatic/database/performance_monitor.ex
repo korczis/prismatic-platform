@@ -378,7 +378,7 @@ defmodule Prismatic.Database.PerformanceMonitor do
     slow_query = %{
       query: extract_query(metadata),
       duration_ms: duration_ms,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       explain_plan: nil,
       params: extract_params(metadata)
     }

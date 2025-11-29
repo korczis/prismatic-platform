@@ -210,7 +210,7 @@ defmodule Prismatic.Storage.StreamProcessor do
         operations_succeeded: 0,
         operations_failed: 0,
         batches_processed: 0,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 

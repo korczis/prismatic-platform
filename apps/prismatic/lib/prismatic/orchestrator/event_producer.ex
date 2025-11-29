@@ -194,7 +194,7 @@ defmodule Prismatic.Orchestrator.EventProducer do
         enqueued: 0,
         dispatched: 0,
         dropped: 0,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 

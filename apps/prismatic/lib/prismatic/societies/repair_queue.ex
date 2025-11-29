@@ -207,7 +207,7 @@ defmodule Prismatic.Societies.RepairQueue do
       tickets: %{},
       stats: initialize_stats(),
       processing: false,
-      last_processed_at: DateTime.utc_now()
+      last_processed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("[RepairQueue] Started with automatic processing every #{@process_interval_ms}ms")
@@ -228,7 +228,7 @@ defmodule Prismatic.Societies.RepairQueue do
       nodes_involved: Map.get(ticket_data, :nodes_involved, []),
       evidence: Map.get(ticket_data, :evidence, %{}),
       suggested_actions: Map.get(ticket_data, :suggested_actions, []),
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :pending,
       assigned_to: nil,
       assigned_at: nil,
@@ -317,7 +317,7 @@ defmodule Prismatic.Societies.RepairQueue do
         | tickets: updated_tickets,
           stats: updated_stats,
           processing: false,
-          last_processed_at: DateTime.utc_now()
+          last_processed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:reply, {:ok, processed_count}, final_state}
@@ -433,7 +433,7 @@ defmodule Prismatic.Societies.RepairQueue do
             ticket
             | status: :assigned,
               assigned_to: "society_#{society}",
-              assigned_at: DateTime.utc_now(),
+              assigned_at: DateTime.utc_now() |> DateTime.truncate(:second),
               society_task_id: society_task_id
           }
 
@@ -576,7 +576,7 @@ defmodule Prismatic.Societies.RepairQueue do
       completed_count: 0,
       failed_count: 0,
       average_resolution_time_hours: 0.0,
-      last_processed_at: DateTime.utc_now()
+      last_processed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

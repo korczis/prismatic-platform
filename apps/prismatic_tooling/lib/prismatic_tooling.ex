@@ -232,7 +232,7 @@ defmodule PrismaticTooling do
           mcp: :disconnected,
           context: :critical,
           active_sessions: 0,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
     end
   end
@@ -273,7 +273,7 @@ defmodule PrismaticTooling do
       mcp_servers_healthy: mcp_servers_healthy,
       context_health: context_health,
       active_sessions: active_sessions,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       duration_ms: duration,
       details: %{
         quality: quality_result,

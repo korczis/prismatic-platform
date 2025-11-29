@@ -207,7 +207,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
       phases_completed: 5,
       total_phases: 5,
       started_at: DateTime.add(DateTime.utc_now(), -3600, :second),
-      completed_at: DateTime.utc_now(),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       resource_authority: :unlimited,
       confidence_level: :archer_level
     }

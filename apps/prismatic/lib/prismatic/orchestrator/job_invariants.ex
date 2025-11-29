@@ -23,7 +23,7 @@ defmodule Prismatic.Orchestrator.JobInvariants do
         status: :pending,
         type: :data_collection,
         dependencies: [],
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
       # Invalid job (circular dependency)

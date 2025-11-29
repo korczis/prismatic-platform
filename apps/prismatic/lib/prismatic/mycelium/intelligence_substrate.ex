@@ -232,7 +232,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
       event = %{
         type: :ir_graph_stored,
         data: %{graph_id: "graph-123", complexity: :moderate},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         source: :ir_pipeline
       }
 
@@ -372,7 +372,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
     event = %{
       type: event_type,
       data: data,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       source: Map.get(data, :source, :unknown),
       correlation_id: Map.get(data, :correlation_id)
     }

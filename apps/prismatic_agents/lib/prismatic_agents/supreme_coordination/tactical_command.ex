@@ -190,7 +190,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
       operation_history: [],
       capabilities: capabilities(),
       deployed_agents: %{},
-      last_activity: DateTime.utc_now()
+      last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Register with Agent Registry
@@ -233,7 +233,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
       priority: Map.get(params, :priority, :normal),
       status: :executing,
       agents_deployed: [],
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       results: %{}
     }
 
@@ -272,7 +272,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
       agents_deployed: length(deployed),
       deployed_agent_types: emergency_agents,
       eta: estimate_response_time(crisis_params),
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Broadcast emergency status
@@ -391,7 +391,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
 
         %{
           status: :completed,
-          completed_at: DateTime.utc_now(),
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           results: %{
             success: success_count == total_count,
             agents_used: operation.agents_deployed,
@@ -409,7 +409,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
 
         %{
           status: :failed,
-          completed_at: DateTime.utc_now(),
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           results: %{
             success: false,
             agents_used: operation.agents_deployed,

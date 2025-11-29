@@ -158,7 +158,7 @@ defmodule AIAD.InjectionCoordinator do
       report = %{
         success: true,
         project_path: target_path,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         analysis: analysis,
         selection: selection,
         deployment: deployment,

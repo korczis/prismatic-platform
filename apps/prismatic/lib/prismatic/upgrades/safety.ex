@@ -414,7 +414,7 @@ defmodule Prismatic.Upgrades.Safety do
       response_time_p50: 0,
       response_time_p99: 0,
       gc_pressure: calculate_gc_pressure(),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

@@ -224,7 +224,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
           author: author,
           message: message,
           content: prompt.content,
-          created_at: DateTime.utc_now(),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second),
           metadata: %{published: true}
         }
 

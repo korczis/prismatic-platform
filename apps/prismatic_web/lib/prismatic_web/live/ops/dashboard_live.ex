@@ -371,7 +371,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
       category: "White Ops",
       status: "success",
       duration: 2.3,
-      completed_at: DateTime.utc_now()
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

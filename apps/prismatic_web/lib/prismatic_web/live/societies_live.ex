@@ -113,7 +113,7 @@ defmodule PrismaticWeb.SocietiesLive do
 
       # Create audit entry
       audit_entry = %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         action: "society.launch.started",
         user: "current_user",
         details: %{
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.SocietiesLive do
           |> assign(:audit_bundle, %{
             path: bundle_path,
             session_id: session_id,
-            generated_at: DateTime.utc_now(),
+            generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
             download_ready: true
           })
           |> put_flash(:success, "Audit bundle generated: #{Path.basename(bundle_path)}")

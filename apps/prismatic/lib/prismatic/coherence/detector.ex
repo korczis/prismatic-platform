@@ -598,7 +598,7 @@ defmodule Prismatic.Coherence.Detector do
       [:prismatic, :coherence, :detection, :started],
       %{count: 1, frames_count: length(frames)},
       %{
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end
@@ -612,7 +612,7 @@ defmodule Prismatic.Coherence.Detector do
         duration_microseconds: duration
       },
       %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         has_violations: length(violations) > 0
       }
     )

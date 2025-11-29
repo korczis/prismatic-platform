@@ -290,7 +290,7 @@ defmodule Prismatic.Orchestrator.Invariants do
       audit_mode: audit_mode,
       strict_mode: strict_mode,
       validation_cache: %{},
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("Started Invariant validation server", %{
@@ -395,7 +395,7 @@ defmodule Prismatic.Orchestrator.Invariants do
   defp build_validation_evidence(validation_id, stage, data, opts, determinism_hash) do
     %{
       validation_id: validation_id,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       stage: stage,
       checks_performed: get_checks_for_stage(stage),
       evidence_collected: extract_evidence(data, opts),

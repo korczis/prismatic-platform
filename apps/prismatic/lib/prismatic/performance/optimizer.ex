@@ -197,7 +197,7 @@ defmodule Prismatic.Performance.Optimizer do
             entity_id,
             %{
               investigation_id: investigation_id,
-              timestamp: DateTime.utc_now(),
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
               context: context
             },
             ttl: Map.get(opts, :cache_ttl)
@@ -218,7 +218,7 @@ defmodule Prismatic.Performance.Optimizer do
       investigation_id: investigation_id,
       duration: duration,
       cached: cached? == {:cached, :_},
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     :ok

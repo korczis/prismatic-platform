@@ -134,7 +134,7 @@ defmodule PrismaticClaude.Tickets.CompressionWorker do
       source: :compression_worker,
       event: :compression_complete,
       data: results,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # NOTE: DirectChannel.broadcast/2 doesn't exist - only send/5 is available

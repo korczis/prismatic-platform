@@ -315,7 +315,7 @@ defmodule Prismatic.MycelialHub do
     # Initialize state
     state = %{
       opts: opts,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       health_timer: nil,
       sync_timer: nil,
       stats: %{

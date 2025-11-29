@@ -318,7 +318,7 @@ defmodule Prismatic.Modalities.Engine do
       old_value: old_value,
       new_value: new_value,
       metadata: metadata,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Broadcast to agent-specific topic

@@ -28,7 +28,7 @@ defmodule Prismatic.PromptEngine.ResultStore do
       result = %{
         content: "Analysis complete",
         metadata: %{...},
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         execution_time_ms: 1500
       }
       :ok = ResultStore.put("analysis-prompt", %{company: "Acme"}, result)
@@ -223,7 +223,7 @@ defmodule Prismatic.PromptEngine.ResultStore do
       prompt_name: prompt_name,
       params: params,
       result: result,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     :ets.insert(@history_table, {prompt_name, history_entry})

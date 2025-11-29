@@ -352,7 +352,7 @@ defmodule Prismatic.LLM.RoutingProtocol.RequestBased do
 
     defp create_trace_entry(stage, reasoning, provider, metadata) do
       %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         strategy: __MODULE__,
         stage: stage,
         reasoning: reasoning,

@@ -663,7 +663,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
       %{
         status: overall_status,
-        last_check: DateTime.utc_now(),
+        last_check: DateTime.utc_now() |> DateTime.truncate(:second),
         services: services,
         checks_passed: count_healthy_services(services),
         checks_total: map_size(services)
@@ -674,7 +674,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
         %{
           status: :degraded,
-          last_check: DateTime.utc_now(),
+          last_check: DateTime.utc_now() |> DateTime.truncate(:second),
           services: %{},
           error: inspect(error)
         }

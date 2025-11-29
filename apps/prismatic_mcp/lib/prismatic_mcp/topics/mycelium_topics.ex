@@ -76,7 +76,7 @@ defmodule Prismatic.MCP.Topics.MyceliumTopics do
         domain: :osint,
         agent_id: "email-intelligence-specialist",
         fitness_score: 0.87,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
       # Request pattern validation
@@ -212,7 +212,7 @@ defmodule Prismatic.MCP.Topics.MyceliumTopics do
         domain: :osint,
         agent_id: "email-intelligence-specialist",
         fitness_score: 0.87,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
       # Request validation

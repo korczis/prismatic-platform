@@ -79,7 +79,7 @@ defmodule PrismaticMcp.Cooperation.Tools do
         session_id: args.session_id,
         agent_id: args.agent_id,
         payload: args.payload,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         metadata: Map.get(args, :metadata, %{})
       },
       source: "mcp_cooperation_tool"
@@ -123,7 +123,7 @@ defmodule PrismaticMcp.Cooperation.Tools do
       dump_id: args.dump_id,
       session_id: args.session_id,
       agent_id: args.agent_id,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       redacted_fields: Map.get(args, :redacted_fields, []),
       content: args.content
     }
@@ -176,7 +176,7 @@ defmodule PrismaticMcp.Cooperation.Tools do
       session_id: Map.get(args, :session_id),
       dismissible: Map.get(args, :dismissible, true),
       timeout_ms: Map.get(args, :timeout_ms),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Phoenix.PubSub.broadcast(

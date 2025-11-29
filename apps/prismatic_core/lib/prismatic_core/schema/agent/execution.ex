@@ -40,7 +40,7 @@ defmodule PrismaticCore.Schema.Agent.Execution do
           target: "example.com",
           analysis_type: "domain_intel"
         },
-        started_at: DateTime.utc_now()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
   """

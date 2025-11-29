@@ -726,7 +726,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     broadcast_event(:metrics, %{
       type: :pubsub_metrics,
       metrics: metrics,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       priority: :normal
     })
   end

@@ -232,7 +232,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
           query: query,
           type: Map.get(options, :type),
           duration_ms: duration,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         })
 
       {:error, reason} ->

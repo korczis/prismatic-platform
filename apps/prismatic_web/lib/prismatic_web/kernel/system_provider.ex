@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Kernel.SystemProvider do
       distribution: get_distribution_metrics(),
       io: get_io_metrics(),
       gc: get_gc_metrics(),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, metrics}

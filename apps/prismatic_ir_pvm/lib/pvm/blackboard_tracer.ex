@@ -353,7 +353,7 @@ defmodule PVM.BlackboardTracer do
       buffer_count: 0,
       flush_timer: flush_timer,
       total_traces: 0,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, state}

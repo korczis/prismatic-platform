@@ -226,7 +226,7 @@ defmodule PrismaticWeb.LLM.Providers.Behaviour do
        type: type,
        message: message,
        details: details,
-       timestamp: DateTime.utc_now()
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
 end

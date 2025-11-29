@@ -141,7 +141,7 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
 
     # Add to history
     history_entry = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       status: health_status,
       details: %{previous_status: previous_status}
     }

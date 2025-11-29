@@ -278,7 +278,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
       priority: :normal,
       message: message,
       data: data,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

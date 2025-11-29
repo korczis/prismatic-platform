@@ -769,7 +769,7 @@ defmodule Prismatic.ApplicationRegistry do
               metadata: %{}
             },
             dependencies: Map.get(metadata, :dependencies, []),
-            registered_at: DateTime.utc_now(),
+            registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
             runtime_metadata: %{},
             telemetry_refs: []
           }
@@ -876,7 +876,7 @@ defmodule Prismatic.ApplicationRegistry do
 
         updated_health = %{
           status: status,
-          last_check: DateTime.utc_now(),
+          last_check: DateTime.utc_now() |> DateTime.truncate(:second),
           failure_count: Map.get(app_data.health_status, :failure_count, 0),
           metadata: metadata
         }
@@ -983,7 +983,7 @@ defmodule Prismatic.ApplicationRegistry do
       content = %{
         event_type: event_type,
         app_name: app_name,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       content =

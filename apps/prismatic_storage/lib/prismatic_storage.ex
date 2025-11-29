@@ -837,8 +837,8 @@ defmodule PrismaticStorage do
          metrics: metrics,
          config: extract_adapter_config(adapter),
          module: adapter.__struct__,
-         created_at: DateTime.utc_now(),
-         updated_at: DateTime.utc_now()
+         created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+         updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     else
       {:error, :adapter_not_found} -> {:error, :adapter_not_found}
@@ -892,7 +892,7 @@ defmodule PrismaticStorage do
          type: detect_adapter_type(adapter),
          status: :active,
          health: health.status,
-         created_at: DateTime.utc_now()
+         created_at: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     else
       {:error, reason} -> {:error, reason}
@@ -931,7 +931,7 @@ defmodule PrismaticStorage do
          name: format_adapter_name(adapter_id),
          type: detect_adapter_type(updated_adapter),
          status: :active,
-         updated_at: DateTime.utc_now()
+         updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     else
       {:error, :adapter_not_found} -> {:error, :adapter_not_found}
@@ -1003,7 +1003,7 @@ defmodule PrismaticStorage do
                response_time: response_time,
                connection: :established,
                message: "Connection successful",
-               timestamp: DateTime.utc_now()
+               timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
              }}
 
           {:error, reason} ->
@@ -1015,7 +1015,7 @@ defmodule PrismaticStorage do
                response_time: response_time,
                connection: :failed,
                message: format_error_message(reason),
-               timestamp: DateTime.utc_now()
+               timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
              }}
         end
 
@@ -1187,7 +1187,7 @@ defmodule PrismaticStorage do
            type: detect_adapter_type(adapter),
            status: status,
            enabled: enabled,
-           updated_at: DateTime.utc_now()
+           updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
 
       {:error, :adapter_not_found} ->

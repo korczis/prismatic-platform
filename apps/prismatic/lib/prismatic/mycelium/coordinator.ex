@@ -147,7 +147,7 @@ defmodule Prismatic.Mycelium.Coordinator do
 
     state = %{
       mycelium_id: mycelium_id,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
 
       # Network components
       mcp_servers: discover_mcp_servers(),
@@ -411,9 +411,9 @@ defmodule Prismatic.Mycelium.Coordinator do
     |> Map.values()
     |> Enum.reduce(%{}, fn frame, acc ->
       Map.put(acc, frame, %{
-        initialized_at: DateTime.utc_now(),
+        initialized_at: DateTime.utc_now() |> DateTime.truncate(:second),
         entry_count: 0,
-        last_activity: DateTime.utc_now()
+        last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     end)
   end
@@ -436,7 +436,7 @@ defmodule Prismatic.Mycelium.Coordinator do
           agent_nodes: length(discover_agents()),
           substrate_frames: Map.keys(@mycelium_frames)
         },
-        initialized_at: DateTime.utc_now()
+        initialized_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       case store_in_blackboard(

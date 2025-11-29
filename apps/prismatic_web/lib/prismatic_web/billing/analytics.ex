@@ -218,7 +218,7 @@ defmodule PrismaticWeb.Billing.Analytics do
         churn_rate: get_metric(:churn_rate),
         ltv: get_metric(:customer_ltv)
       },
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

@@ -125,7 +125,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
         professional: professional,
         risk_score: calculate_risk_score(breaches, social_profiles),
         confidence: calculate_confidence(validation, domain_info, social_profiles),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, results}

@@ -726,7 +726,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
       author: author,
       message: message,
       content: prompt.content,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{prompt_metadata: prompt.metadata}
     }
   end
@@ -748,7 +748,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
       content: version_record.content,
       status: :draft,
       created_at: version_record.created_at,
-      updated_at: DateTime.utc_now(),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: version_record.metadata[:prompt_metadata] || %{}
     }
   end

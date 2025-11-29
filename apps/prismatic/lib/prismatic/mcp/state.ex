@@ -104,7 +104,7 @@ defmodule Prismatic.MCP.State do
       agents: agents_state(detail),
       storage: storage_state(detail),
       llm: llm_state(detail),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

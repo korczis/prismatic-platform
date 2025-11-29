@@ -429,7 +429,7 @@ defmodule Prismatic.Societies.InteractionLayer do
       content: Keyword.fetch!(opts, :content),
       attachments: Keyword.get(opts, :attachments),
       metadata: Keyword.get(opts, :metadata, %{}),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

@@ -191,7 +191,7 @@ defmodule Prismatic.Mycelium.BroadwayPatternPipeline do
         enriched_metadata = %{
           broadway_processed: true,
           processing_time_ms: processing_time,
-          processed_at: DateTime.utc_now(),
+          processed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           domain: pattern_data.domain,
           compatible_domains: PatternStreamingPropagator.compatible_domains(pattern_data)
         }

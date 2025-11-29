@@ -40,7 +40,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     evaluate_overall_health(%{
       healthy: true,
       status: "ok",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       version: :prismatic_web |> Application.spec(:vsn) |> to_string(),
       checks: %{
         database: check_database(),
@@ -60,7 +60,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     %{
       healthy: database_healthy and memory_healthy,
       status: if(database_healthy and memory_healthy, do: "ready", else: "not_ready"),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       checks: %{
         database: database_healthy,
         memory: memory_healthy
@@ -73,7 +73,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     %{
       healthy: true,
       status: "alive",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       uptime: get_uptime()
     }
   end
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     %{
       healthy: overall_healthy,
       status: if(overall_healthy, do: "healthy", else: "degraded"),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       version: :prismatic_web |> Application.spec(:vsn) |> to_string(),
       check_duration_ms: check_duration,
       uptime: get_uptime(),

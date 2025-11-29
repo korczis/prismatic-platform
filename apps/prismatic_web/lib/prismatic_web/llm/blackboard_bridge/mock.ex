@@ -126,7 +126,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
     result = %{
       thread_id: thread_id,
       summary: summary,
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       focus: focus,
       length: String.length(summary)
     }
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
       type: "summary",
       content: summary,
       focus: focus,
-      generated_at: DateTime.utc_now()
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     case put_fact(scope, summary_fact) do
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
      %{
        consolidated_count: Enum.random(10..100),
        memory_score: :rand.uniform(),
-       timestamp: DateTime.utc_now()
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
 

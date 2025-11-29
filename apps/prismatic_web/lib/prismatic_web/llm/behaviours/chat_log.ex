@@ -132,7 +132,7 @@ defmodule PrismaticWeb.LLM.Behaviours.ChatLog do
         content: "Hello",
         author: "user_name",
         author_id: "user_123",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         provider: :openai,
         society_id: "society_1",
         channel_id: "general"

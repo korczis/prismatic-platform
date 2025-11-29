@@ -175,7 +175,7 @@ defmodule Prismatic.Database.TransactionCoordinator do
         old_value: investigation.status,
         new_value: new_status,
         reason: reason,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     end)
     |> execute_with_telemetry(:update_investigation_status, opts)
@@ -230,8 +230,8 @@ defmodule Prismatic.Database.TransactionCoordinator do
       title: Map.get(attrs, :title),
       description: Map.get(attrs, :description),
       status: Map.get(attrs, :status, :active),
-      created_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -240,8 +240,8 @@ defmodule Prismatic.Database.TransactionCoordinator do
     %{
       email: Map.get(attrs, :email),
       password_hash: hash_password(Map.get(attrs, :password)),
-      created_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -261,7 +261,7 @@ defmodule Prismatic.Database.TransactionCoordinator do
       Enum.map(sources_attrs, fn attrs ->
         Map.merge(attrs, %{
           investigation_id: investigation.id,
-          created_at: DateTime.utc_now()
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
       end)
 
@@ -278,7 +278,7 @@ defmodule Prismatic.Database.TransactionCoordinator do
     profile_data =
       Map.merge(profile_attrs, %{
         user_id: user.id,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     {:ok, profile_data}

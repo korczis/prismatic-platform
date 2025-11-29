@@ -640,7 +640,7 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
       decision_type: decision_type,
       proposer_id: proposer_id,
       status: :pending,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       votes: []
     }
 

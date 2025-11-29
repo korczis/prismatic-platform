@@ -253,7 +253,7 @@ defmodule Prismatic.Upgrades.Executor do
           version: step.from_version,
           beam_code: get_beam_code(step.module),
           process_states: capture_process_states(step.module),
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       end)
 
@@ -462,7 +462,7 @@ defmodule Prismatic.Upgrades.Executor do
       module: nil,
       phase: :unknown,
       reason: reason,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

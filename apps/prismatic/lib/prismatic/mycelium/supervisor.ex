@@ -277,7 +277,7 @@ defmodule Prismatic.Mycelium.Supervisor do
         type: "mycelial_network",
         capabilities: ["biological_coordination", "emergent_behaviors", "signal_propagation"],
         integration_status: :active,
-        integrated_at: DateTime.utc_now()
+        integrated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       case Prismatic.MCP.Blackboard.put("system", "mycelial_network", mycelium_metadata) do
@@ -312,7 +312,7 @@ defmodule Prismatic.Mycelium.Supervisor do
         case Prismatic.MCP.Blackboard.put(frame, "initialized", %{
                frame: frame,
                purpose: get_frame_purpose(frame),
-               initialized_at: DateTime.utc_now()
+               initialized_at: DateTime.utc_now() |> DateTime.truncate(:second)
              }) do
           {:ok, _} -> :ok
           {:error, reason} -> {:error, {frame, reason}}
@@ -421,7 +421,7 @@ defmodule Prismatic.Mycelium.Supervisor do
       event: "mycelial_network_online",
       capabilities: ["full_coordination", "emergent_intelligence", "biological_behaviors"],
       integration_status: :complete,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 

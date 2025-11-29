@@ -370,7 +370,7 @@ defmodule Prismatic.Societies.Orchestrator do
                     task
                     |> Ecto.Changeset.change(%{
                       status: :completed,
-                      completed_at: DateTime.utc_now(),
+                      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
                       result: elem(result, 1)
                     })
                     |> Repo.update()
@@ -379,7 +379,7 @@ defmodule Prismatic.Societies.Orchestrator do
                     task
                     |> Ecto.Changeset.change(%{
                       status: :failed,
-                      completed_at: DateTime.utc_now()
+                      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
                     })
                     |> Repo.update()
                 end
@@ -462,7 +462,7 @@ defmodule Prismatic.Societies.Orchestrator do
           status: :completed,
           result: result,
           progress_percentage: 100,
-          completed_at: DateTime.utc_now()
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
         |> Repo.update()
 
@@ -503,7 +503,7 @@ defmodule Prismatic.Societies.Orchestrator do
         |> Ecto.Changeset.change(%{
           status: :failed,
           result: %{error: error},
-          completed_at: DateTime.utc_now()
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
         |> Repo.update()
 

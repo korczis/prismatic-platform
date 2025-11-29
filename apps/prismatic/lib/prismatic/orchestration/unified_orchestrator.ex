@@ -267,7 +267,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
       user_id: user_id,
       priority: priority,
       phase: :analysis,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Add to missions
@@ -322,7 +322,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
         updated_mission = %{
           mission
           | phase: :failed,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             result: %{status: :cancelled}
         }
 
@@ -373,7 +373,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
         updated_mission = %{
           mission
           | phase: :complete,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             result: result
         }
 
@@ -400,7 +400,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
         updated_mission = %{
           mission
           | phase: :failed,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             result: %{status: :failed, error: error}
         }
 
@@ -491,7 +491,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
     %{
       status: :success,
       execution: execution_result,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

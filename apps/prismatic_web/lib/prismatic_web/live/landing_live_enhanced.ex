@@ -336,7 +336,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
          event_type: event_type,
          mission_id: socket.assigns.mission_id,
          authority: socket.assigns.authority,
-         timestamp: DateTime.utc_now()
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
        })}
     )
   end
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
       metadata: %{
         session_id: session_id,
         authority: authority,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 
@@ -391,7 +391,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
       metadata: %{
         session_id: socket.assigns.session_id,
         authority: socket.assigns.authority,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 

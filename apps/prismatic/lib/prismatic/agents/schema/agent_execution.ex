@@ -138,7 +138,7 @@ defmodule Prismatic.Agents.Schema.AgentExecution do
       status: "failed",
       error_message: error_message,
       error_stacktrace: stacktrace,
-      completed_at: DateTime.utc_now()
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     )
     |> calculate_duration()
   end
@@ -152,7 +152,7 @@ defmodule Prismatic.Agents.Schema.AgentExecution do
     |> change(
       status: "timeout",
       error_message: "Execution exceeded timeout limit",
-      completed_at: DateTime.utc_now()
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     )
     |> calculate_duration()
   end

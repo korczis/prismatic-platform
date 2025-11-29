@@ -107,7 +107,7 @@ defmodule Prismatic.OSINT.SyncValidator do
         meilisearch: meili_stats,
         validation: validation,
         duration_ms: duration,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, report}

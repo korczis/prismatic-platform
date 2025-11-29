@@ -219,7 +219,7 @@ defmodule PVM.PhoenixHealthDashboard do
       current_metrics: %{},
       alert_history: [],
       health_status: %{},
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       monitoring_interval: @monitoring_interval,
       alert_thresholds: alert_thresholds
     }
@@ -325,7 +325,7 @@ defmodule PVM.PhoenixHealthDashboard do
       process_pool: collect_pool_metrics(Map.get(components, :process_pool)),
       scheduler: collect_scheduler_metrics(Map.get(components, :scheduler)),
       state_manager: collect_state_manager_metrics(Map.get(components, :state_manager)),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

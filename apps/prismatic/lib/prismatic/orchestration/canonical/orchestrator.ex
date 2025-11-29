@@ -254,7 +254,7 @@ defmodule Prismatic.Orchestration.Canonical.Orchestrator do
         raw_input: raw_input,
         orchestration_type: :canonical
       },
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     case Session.start(session) do

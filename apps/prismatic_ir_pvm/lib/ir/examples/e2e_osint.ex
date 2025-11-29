@@ -36,7 +36,7 @@ defmodule IR.Examples.E2EOSINT do
     ir_case = %Case{
       case_id: case_id,
       version: "1.0.0",
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       pilot_scenario: "e2e_osint_investigation_v1",
       metadata: %{
         author: :llm,

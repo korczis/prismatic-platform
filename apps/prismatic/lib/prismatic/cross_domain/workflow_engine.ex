@@ -254,7 +254,7 @@ defmodule Prismatic.CrossDomain.WorkflowEngine do
       failed_steps: MapSet.new(),
       step_results: %{},
       context: workflow.context || %{},
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Broadcast workflow started

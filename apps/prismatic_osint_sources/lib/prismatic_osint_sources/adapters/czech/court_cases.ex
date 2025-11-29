@@ -329,7 +329,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
         status: case_data.status
       },
       confidence: calculate_confidence(case_data),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         source: "InfoSoud",
         data_type: "court_case",

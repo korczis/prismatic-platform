@@ -127,7 +127,7 @@ defmodule Prismatic.Agents.Health do
           score: score,
           metrics: all_metrics,
           checks: checks,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         # Emit health telemetry
@@ -356,7 +356,7 @@ defmodule Prismatic.Agents.Health do
       score: 0.0,
       metrics: %{},
       checks: %{process_alive: false},
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 end

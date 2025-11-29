@@ -110,7 +110,7 @@ defmodule PrismaticCzechCourts do
   def health_check do
     %{
       status: :healthy,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       components: %{
         http: check_http()
       }

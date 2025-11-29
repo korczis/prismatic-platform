@@ -70,7 +70,7 @@ defmodule Prismatic.Rollback.StateSnapshot do
     snapshot = %{
       id: snapshot_id,
       type: config.type,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       data: data,
       checksum: checksum,
       item_count: item_count,

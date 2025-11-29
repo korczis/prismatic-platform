@@ -398,7 +398,7 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
       content: "Original test prompt for ethical dilemma testing",
       type: :test_prompt,
       metadata: %{
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
         test_environment: true
       }
     }

@@ -534,12 +534,12 @@ defmodule PrismaticWeb.Billing.Notifier do
       stripe_event_type: "internal.#{event_type}",
       event_data: %{
         email_sent: true,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         metadata: metadata
       },
       stripe_api_version: "2024-10-01",
       processed: true,
-      processed_at: DateTime.utc_now()
+      processed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     case %BillingEvent{}

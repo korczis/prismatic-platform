@@ -232,7 +232,7 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
 
       # Collect metrics
       batch_result = %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         success: match?({:ok, _}, result),
         duration_us: batch_duration,
         health_status: if(dashboard_pid, do: get_health_status(dashboard_pid), else: nil)
@@ -427,7 +427,7 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
       # Take memory snapshot
       memory_info = :erlang.memory()
       snapshot = %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         total_memory: Keyword.get(memory_info, :total),
         process_memory: Keyword.get(memory_info, :processes),
         ets_memory: Keyword.get(memory_info, :ets),
@@ -812,7 +812,7 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
 
   defp save_results(results, filename) do
     data = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       phoenix_phase: "Phase 3 - Stage 3",
       test_type: "Load Testing",
       results: results,

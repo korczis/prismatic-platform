@@ -303,7 +303,7 @@ defmodule Prismatic.Crypto.Signer do
       algorithm: :ed25519,
       public_key: public_key,
       private_key: private_key,
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("Generated ED25519 keypair", public_key_size: byte_size(public_key))
@@ -324,7 +324,7 @@ defmodule Prismatic.Crypto.Signer do
       algorithm: :rsa,
       public_key: :public_key.der_encode(:RSAPublicKey, public_key),
       private_key: :public_key.der_encode(:RSAPrivateKey, private_key),
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("Generated RSA-#{bits} keypair")

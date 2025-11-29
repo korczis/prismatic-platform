@@ -506,7 +506,7 @@ defmodule Prismatic.Investigations.OsintCollector do
       run_id: run_id,
       event: event,
       data: data,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     PubSub.broadcast(

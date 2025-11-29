@@ -78,7 +78,7 @@ defmodule Prismatic.Agents.Eliminator.Supervisor do
       {:ok, pid} ->
         # Register in local registry
         Registry.register(@registry_name, agent_id, %{
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           restarts: 0
         })
 

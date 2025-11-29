@@ -106,7 +106,7 @@ defmodule PVM.Tracer do
       trace_enabled: true,
       trace_id: generate_trace_id(),
       step_traces: [],
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     %{runtime | metadata: Map.merge(runtime.metadata, trace_metadata)}
@@ -190,7 +190,7 @@ defmodule PVM.Tracer do
       outputs: outputs,
       duration_ms: duration_ms,
       fault: fault_info,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         node_id: instruction.node_id,
         args: instruction.args

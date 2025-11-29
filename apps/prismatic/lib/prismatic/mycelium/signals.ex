@@ -219,7 +219,7 @@ defmodule Prismatic.Mycelium.Signals do
       propagation_speed: signal_config.propagation_speed,
       metadata: metadata,
       origin: determine_signal_origin(metadata),
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       last_propagation: DateTime.utc_now(),
       propagation_count: 0,
       network_id: network_id,

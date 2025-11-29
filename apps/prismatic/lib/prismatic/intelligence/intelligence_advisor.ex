@@ -194,7 +194,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
           investigation_type: investigation_type,
           identifier: identifier,
           pattern_types_used: Map.keys(patterns),
-          generated_at: DateTime.utc_now()
+          generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
 
@@ -626,7 +626,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
             "Entity appears in #{entity_data.investigation_count} investigations within short timeframe",
           evidence: [%{investigation_count: entity_data.investigation_count}],
           recommended_action: "Prioritize investigation and enable enhanced monitoring",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       ]
     else
@@ -653,7 +653,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
             "Entity belongs to highly connected cluster of #{length(community.members)} entities",
           evidence: [%{cluster_size: length(community.members), cohesion: community.cohesion}],
           recommended_action: "Investigate related entities in cluster for additional context",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       ]
     else

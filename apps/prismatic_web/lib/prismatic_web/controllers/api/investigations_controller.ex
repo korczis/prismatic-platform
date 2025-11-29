@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Api.InvestigationsController do
         |> json(%{
           investigation_id: investigation_id,
           status: "running",
-          created_at: DateTime.utc_now()
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
 
       {:error, reason} ->

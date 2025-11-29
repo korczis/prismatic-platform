@@ -343,7 +343,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
       influence_scores: %{},
       anomalies: [],
       inference_metadata: %{
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
         node_count: map_size(updated_nodes),
         edge_count: length(edges),
         density: calculate_graph_density(updated_nodes, edges)

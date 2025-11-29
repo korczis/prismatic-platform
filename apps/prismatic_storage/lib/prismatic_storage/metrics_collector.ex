@@ -135,7 +135,7 @@ defmodule PrismaticStorage.MetricsCollector do
 
       # Create metrics snapshot
       snapshot = %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         operations_per_second: chart_data.operations_analytics.current_ops_per_second,
         average_latency: chart_data.latency_analytics.average_latency,
         error_rate: chart_data.error_tracking.total_error_rate,

@@ -182,7 +182,7 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
           capabilities: Map.get(config, :capabilities) || [],
           societies: Map.get(config, :societies) || [],
           status: :active,
-          started_at: DateTime.utc_now()
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         :ets.insert(@ets_table, {agent_id, agent_info})

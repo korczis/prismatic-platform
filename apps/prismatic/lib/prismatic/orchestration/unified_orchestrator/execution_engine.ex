@@ -157,7 +157,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
     session_struct = %Session{
       id: session_id,
       status: :new,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         source: :unified_orchestrator,
         strategic_plan: strategic_plan,

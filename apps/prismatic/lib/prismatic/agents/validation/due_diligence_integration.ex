@@ -153,7 +153,7 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
         investigation_type: investigation_type,
         validation_requirements: Keyword.get(opts, :validation_requirements, %{}),
         priority: Keyword.get(opts, :priority, :normal),
-        registered_at: DateTime.utc_now(),
+        registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
         status: :registered
       }
 
@@ -207,7 +207,7 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
               investigation_id: investigation_id,
               session_id: session_id,
               findings_count: length(findings),
-              started_at: DateTime.utc_now(),
+              started_at: DateTime.utc_now() |> DateTime.truncate(:second),
               status: :running
             })
 
@@ -341,7 +341,7 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
         validation_status: determine_overall_validation_status(validation_sessions),
         last_validation: get_latest_validation_result(validation_sessions)
       },
-      enhanced_at: DateTime.utc_now()
+      enhanced_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

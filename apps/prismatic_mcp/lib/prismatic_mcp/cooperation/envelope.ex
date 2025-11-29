@@ -86,7 +86,7 @@ defmodule PrismaticMcp.Cooperation.Envelope do
         from: envelope_data.from,
         to: envelope_data.to,
         session_id: session.id,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         payload: envelope_data.payload,
         metadata: Map.get(envelope_data, :metadata, %{})
       }

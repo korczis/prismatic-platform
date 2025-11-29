@@ -206,7 +206,7 @@ defmodule Prismatic.StrategicOps.Planner do
           "standard",
       status: :planning,
       progress: 0.0,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       started_at: nil,
       completed_at: nil,
       metadata: Map.get(attrs, :metadata, %{})
@@ -312,7 +312,7 @@ defmodule Prismatic.StrategicOps.Planner do
            execution_id: execution_id,
            campaign_id: campaign_id,
            status: :started,
-           started_at: DateTime.utc_now(),
+           started_at: DateTime.utc_now() |> DateTime.truncate(:second),
            estimated_completion: estimate_completion(campaign)
          }}
 

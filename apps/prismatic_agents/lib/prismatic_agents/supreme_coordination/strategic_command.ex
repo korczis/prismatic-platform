@@ -191,7 +191,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
       active_missions: %{},
       mission_history: [],
       capabilities: capabilities(),
-      last_activity: DateTime.utc_now()
+      last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Register with Agent Registry
@@ -232,7 +232,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
       resources: allocate_resources(params),
       timeline: create_timeline(params),
       risk_assessment: assess_risks(params),
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :planned
     }
 
@@ -355,7 +355,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   defp create_timeline(params) do
     %{
       target_completion: Map.get(params, :timeline) || "unknown",
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       estimated_completion: estimate_completion(params),
       milestones: []
     }

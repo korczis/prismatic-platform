@@ -161,7 +161,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
       subject: subject,
       providers_used: state.providers |> Enum.map(&provider_name/1),
       findings: [],
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       completed_at: nil,
       status: :running,
       errors: []

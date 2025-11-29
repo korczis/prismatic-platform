@@ -2025,7 +2025,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     PrismaticStorageMeilisearch.put(adapter, "target", %{
       email: target_email,
       analysis_id: analysis_id,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       type: "target_email"
     })
 

@@ -350,7 +350,7 @@ defmodule Prismatic.ADR.MCPIntegration do
         # Cache results for faster subsequent queries
         cache_data = %{
           adrs: adrs,
-          cached_at: DateTime.utc_now(),
+          cached_at: DateTime.utc_now() |> DateTime.truncate(:second),
           context: context,
           result_count: length(adrs)
         }

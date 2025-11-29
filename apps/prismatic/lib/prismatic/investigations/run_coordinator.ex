@@ -341,7 +341,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
         phase: :init,
         status: :running,
         progress: 0.0,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
         agents_selected: agents,
         agents_active: [],
         mcp_context: mcp_context,
@@ -639,7 +639,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
         status: run_state.status,
         progress: run_state.progress,
         message: message,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     })
   end

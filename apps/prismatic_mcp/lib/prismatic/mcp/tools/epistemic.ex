@@ -965,7 +965,7 @@ defmodule Prismatic.MCP.Tools.Epistemic do
          event: :belief_added,
          agent_id: agent_id,
          node_id: node.id,
-         timestamp: DateTime.utc_now(),
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
          graph_stats: get_graph_stats()
        }}
     )
@@ -982,7 +982,7 @@ defmodule Prismatic.MCP.Tools.Epistemic do
          event: :inference_made,
          strategy: strategy,
          results: results,
-         timestamp: DateTime.utc_now(),
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
          graph_stats: get_graph_stats()
        }}
     )
@@ -998,7 +998,7 @@ defmodule Prismatic.MCP.Tools.Epistemic do
        %{
          event: :coherence_calculated,
          coherence: coherence_score,
-         timestamp: DateTime.utc_now(),
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
          graph_stats: get_graph_stats()
        }}
     )
@@ -1014,7 +1014,7 @@ defmodule Prismatic.MCP.Tools.Epistemic do
        %{
          event: :contradiction_detected,
          count: length(contradictions),
-         timestamp: DateTime.utc_now(),
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
          graph_stats: get_graph_stats()
        }}
     )

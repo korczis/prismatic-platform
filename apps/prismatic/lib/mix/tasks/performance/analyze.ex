@@ -126,7 +126,7 @@ defmodule Mix.Tasks.Performance.Analyze do
     IO.puts("Collecting metrics...")
 
     metrics = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       system: collect_system_metrics(),
       config: collect_config_metrics()
     }

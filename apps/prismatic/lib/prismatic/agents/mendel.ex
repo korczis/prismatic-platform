@@ -312,7 +312,7 @@ defmodule Prismatic.Agents.Mendel do
       [
         %{
           cycle: state.stats.cycles_completed + 1,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           config: final_config,
           fitness: fitness,
           metrics: state.cycle_metrics
@@ -704,7 +704,7 @@ defmodule Prismatic.Agents.Mendel do
   defp publish_config_change_event(changes) do
     event = %{
       type: :mendel_config_change,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       changes: changes
     }
 

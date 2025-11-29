@@ -117,7 +117,7 @@ defmodule PrismaticBrowser.Sources.RZP do
        trade_licenses: [],
        statutory_bodies: [],
        source: "rzp",
-       extracted_at: DateTime.utc_now(),
+       extracted_at: DateTime.utc_now() |> DateTime.truncate(:second),
        screenshot_path:
          if(Keyword.get(opts, :screenshot, true), do: "evidence/screenshots/...", else: nil)
      }}

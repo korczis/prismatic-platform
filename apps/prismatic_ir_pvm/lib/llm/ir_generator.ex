@@ -186,7 +186,7 @@ defmodule LLM.IRGenerator do
       nodes: Enum.map(data["nodes"], &map_to_node/1),
       edges: Enum.map(data["edges"], &map_to_edge/1),
       outputs: Enum.map(data["outputs"], &map_to_output/1),
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: data["metadata"] || %{}
     }
   end
@@ -261,7 +261,7 @@ defmodule LLM.IRGenerator do
       success: false,
       validation_errors: [],
       generation_time_ms: 0,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       completed_at: nil
     }
   end

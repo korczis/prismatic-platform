@@ -206,7 +206,7 @@ defmodule PrismaticCore.SessionContext.IRBridge do
       id: snapshot_id,
       graph: graph_data,
       label: label,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     existing_snapshots = Map.get(ctx, :graph_snapshots, [])

@@ -22,7 +22,7 @@ defmodule Prismatic.MA.Reports.ReportGenerator do
         legal: %{insolvencies: [], cases: [], ...},
         risk: %{composite: 35, ...},
         red_flags: [],
-        generated_at: DateTime.utc_now(),
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
         sources: %{}
       }
 

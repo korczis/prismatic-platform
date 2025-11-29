@@ -265,7 +265,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
       id: task_id,
       society_type: society_type,
       status: :running,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       title: Map.get(event, :title, "Task"),
       priority: Map.get(event, :priority, :normal)
     }
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
           %{
             task
             | status: :completed,
-              completed_at: DateTime.utc_now(),
+              completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
               quality_score: quality,
               result: Map.get(event, :result)
           }
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
       from: from_society,
       to: to_society,
       data: Map.get(request, :data, %{}),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :pending
     }
 

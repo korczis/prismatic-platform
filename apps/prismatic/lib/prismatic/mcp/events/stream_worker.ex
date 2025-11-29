@@ -100,7 +100,7 @@ defmodule Prismatic.MCP.Events.StreamWorker do
       last_event_id: last_event_id,
       filter: filter,
       topics: topics,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       event_count: 0
     }
 

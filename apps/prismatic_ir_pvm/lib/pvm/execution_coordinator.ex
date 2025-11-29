@@ -565,7 +565,7 @@ defmodule PVM.ExecutionCoordinator do
       program: request.program,
       priority: request.priority,
       status: :running,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       executor_pid: executor_pid,
       breaker_pid: breaker_pid,
       result: nil,

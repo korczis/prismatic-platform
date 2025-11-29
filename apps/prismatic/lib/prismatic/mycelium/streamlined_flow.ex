@@ -623,7 +623,7 @@ defmodule Prismatic.Mycelium.StreamlinedFlow do
   defp normalize_event_data(item) when is_map(item) do
     Map.merge(
       %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         source: :streamlined_flow
       },
       item

@@ -230,7 +230,7 @@ defmodule Prismatic.Chaos.Types do
       type: type,
       target: target,
       payload: payload,
-      inserted_at: DateTime.utc_now(),
+      inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
       detected_at: nil,
       resolved_at: nil,
       outcome: nil,

@@ -354,7 +354,7 @@ defmodule PrismaticMcp.Cooperation.Templates do
           phase: phase,
           session_id: Map.get(context, :session_id),
           agent_id: Map.get(context, :agent_id),
-          created_at: DateTime.utc_now(),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second),
           items:
             Enum.map(template.items, fn item ->
               Map.put(item, :completed, false)

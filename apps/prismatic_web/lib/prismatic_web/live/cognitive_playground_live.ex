@@ -267,7 +267,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
           old_value: old_value,
           new_value: new_value,
           metadata: metadata,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         new_buffer = Enum.take([event | socket.assigns.event_buffer], 1000)
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
       generic_event = %{
         type: :system_event,
         event: event,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       new_buffer = Enum.take([generic_event | socket.assigns.event_buffer], 1000)

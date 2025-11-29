@@ -107,7 +107,7 @@ defmodule PrismaticCore.Schema.ValidationSession do
   def start_session_changeset(session) do
     changeset(session, %{
       status: :running,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 
@@ -120,7 +120,7 @@ defmodule PrismaticCore.Schema.ValidationSession do
 
     changeset(session, %{
       status: :completed,
-      completed_at: DateTime.utc_now(),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       session_metadata: updated_metadata
     })
   end
@@ -134,7 +134,7 @@ defmodule PrismaticCore.Schema.ValidationSession do
 
     changeset(session, %{
       status: :failed,
-      completed_at: DateTime.utc_now(),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       session_metadata: metadata
     })
   end

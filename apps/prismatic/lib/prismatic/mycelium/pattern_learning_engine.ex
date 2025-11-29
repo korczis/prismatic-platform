@@ -256,7 +256,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
     outcome_record = %PatternOutcome{
       pattern_fingerprint: pattern_fingerprint,
       outcome: outcome,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       domain: Map.get(context, :domain, :unknown),
       confidence: Map.get(context, :confidence),
       user_validation: Map.get(context, :user_validation),

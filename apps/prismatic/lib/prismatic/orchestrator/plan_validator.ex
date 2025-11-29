@@ -124,7 +124,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
       feasibility: feasibility,
       metadata: %{
         total_jobs: length(jobs),
-        validation_timestamp: DateTime.utc_now(),
+        validation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         validator_version: "1.0.0"
       }
     }

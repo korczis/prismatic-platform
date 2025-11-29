@@ -179,7 +179,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
       health_status = %{
         status: :healthy,
         latency_ms: latency_ms,
-        last_check: DateTime.utc_now()
+        last_check: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       # Optional: Report health to Mycelium network

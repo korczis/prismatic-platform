@@ -601,7 +601,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
         type: "coordination_orchestrator",
         status: :active,
         capabilities: ["multi_agent_coordination", "task_routing", "performance_monitoring"],
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
         active_coordinations: 0,
         total_coordinations: 0
       }
@@ -628,7 +628,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
         priority: Map.get(params, :priority, :normal),
         timeout: Map.get(params, :timeout, :timer.minutes(10)),
         status: :coordinating,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
         agent_results: %{},
         errors: []
       }

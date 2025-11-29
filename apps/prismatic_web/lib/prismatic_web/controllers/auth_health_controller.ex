@@ -60,7 +60,7 @@ defmodule PrismaticWeb.AuthHealthController do
       status: http_status,
       health: overall_status,
       details: health_data,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     conn
@@ -80,7 +80,7 @@ defmodule PrismaticWeb.AuthHealthController do
       status: http_status,
       health: health.status,
       metrics: health,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     conn
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.AuthHealthController do
       status: http_status,
       health: health.status,
       metrics: health,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     conn
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.AuthHealthController do
       status: http_status,
       health: health.status,
       metrics: health,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     conn
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.AuthHealthController do
       status: http_status,
       health: health.status,
       metrics: health,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     conn

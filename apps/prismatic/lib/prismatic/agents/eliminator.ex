@@ -165,7 +165,7 @@ defmodule Prismatic.Agents.Eliminator do
 
     state = %{
       agent_id: agent_id,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       runs: %{},
       status: :idle
     }

@@ -158,7 +158,7 @@ defmodule PrismaticKernel.Core.DecisionEngine do
       operation_id: operation_id,
       diagnostic_results: diagnostic_results,
       mode: get_operation_mode(operation_id),
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       timeout_ref: timeout_ref
     }
 

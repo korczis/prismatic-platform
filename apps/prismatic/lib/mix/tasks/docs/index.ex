@@ -501,7 +501,7 @@ defmodule Mix.Tasks.Docs.Index do
     log_verbose(verbose, "Generating statistics...")
 
     stats = %{
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       total_documents: index.total_count,
       total_words: index.total_words,
       categories:

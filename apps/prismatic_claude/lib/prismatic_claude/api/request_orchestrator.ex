@@ -342,7 +342,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
         temperature: Map.get(opts, :temperature, 0.7),
         metadata: opts,
         traces: [],
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       case PrismaticClaude.MCP.route_energy(task_context) do
@@ -371,7 +371,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
                 from: "orchestrator",
                 to: response.agent,
                 reason: "mcp_routing",
-                timestamp: DateTime.utc_now()
+                timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
               }
             ]
           }

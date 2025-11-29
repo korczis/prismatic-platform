@@ -86,7 +86,7 @@ defmodule Prismatic.CzechCrawler.ExtractionJob do
          evidence_id: evidence.id,
          source: source,
          type: get_in(evidence.meta, ["data_classification"]),
-         timestamp: DateTime.utc_now()
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     )
   end

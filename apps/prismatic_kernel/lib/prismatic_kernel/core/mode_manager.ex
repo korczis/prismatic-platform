@@ -188,7 +188,7 @@ defmodule PrismaticKernel.Core.ModeManager do
     initial_transition = %{
       from: nil,
       to: default_mode,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       reason: "Initial mode setting",
       approved_by: "system"
     }
@@ -280,7 +280,7 @@ defmodule PrismaticKernel.Core.ModeManager do
     transition = %{
       from: from_mode,
       to: to_mode,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       reason: reason,
       approved_by: approved_by
     }

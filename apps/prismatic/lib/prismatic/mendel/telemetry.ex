@@ -661,7 +661,7 @@ defmodule Prismatic.Mendel.Telemetry do
       name: event_name,
       measurements: measurements,
       metadata: metadata,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -1022,7 +1022,7 @@ defmodule Prismatic.Mendel.Telemetry do
         dashboard_data = %{
           name: dashboard.name,
           panels: panels_data,
-          generated_at: DateTime.utc_now()
+          generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, dashboard_data}

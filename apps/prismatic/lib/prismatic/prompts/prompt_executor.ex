@@ -100,7 +100,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
 
     state = %__MODULE__{
       worker_id: worker_id,
-      last_activity: DateTime.utc_now()
+      last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("PromptExecutor #{worker_id} started")
@@ -183,14 +183,14 @@ defmodule Prismatic.Prompts.PromptExecutor do
         # Broadcast start event
         broadcast_event(run_id, :start, %{
           worker_id: state.worker_id,
-          started_at: DateTime.utc_now()
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
 
         %{
           state
           | current_run: run_id,
             task_ref: task.ref,
-            last_activity: DateTime.utc_now()
+            last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
         }
     end
   end
@@ -296,7 +296,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
           | current_run: nil,
             task_ref: nil,
             processed_count: state.processed_count + 1,
-            last_activity: DateTime.utc_now()
+            last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:noreply, new_state}
@@ -346,7 +346,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
       | current_run: nil,
         task_ref: nil,
         error_count: state.error_count + 1,
-        last_activity: DateTime.utc_now()
+        last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:noreply, new_state}
@@ -377,7 +377,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
       result: execution_data.result,
       token_usage: execution_data.token_usage,
       duration_ms: execution_data.duration_ms,
-      completed_at: DateTime.utc_now()
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     try do

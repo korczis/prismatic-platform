@@ -50,7 +50,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     event = %{
       id: generate_event_id(),
       type: "stream_chunk",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       stream_ref: stream_ref,
       content: chunk.content,
       metadata: %{
@@ -68,7 +68,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     event = %{
       id: generate_event_id(),
       type: "stream_done",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       stream_ref: stream_ref,
       content: "Stream completed",
       metadata: %{
@@ -87,7 +87,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     event = %{
       id: generate_event_id(),
       type: "stream_started",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       content: "Stream started",
       metadata: payload
     }
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
       Map.merge(
         %{
           id: generate_event_id(),
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         },
         event_data
       )

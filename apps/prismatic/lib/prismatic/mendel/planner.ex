@@ -121,7 +121,7 @@ defmodule Prismatic.Mendel.Planner do
             estimated_duration_ms: estimated_duration_ms,
             resource_requirements: resource_requirements,
             risk_assessment: risk_assessment,
-            created_at: DateTime.utc_now()
+            created_at: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           {:ok, plan}

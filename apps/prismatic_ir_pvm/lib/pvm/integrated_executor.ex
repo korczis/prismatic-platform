@@ -192,7 +192,7 @@ defmodule PVM.IntegratedExecutor do
       scheduler: scheduler,
       config: config,
       stats: initial_stats(),
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, state}

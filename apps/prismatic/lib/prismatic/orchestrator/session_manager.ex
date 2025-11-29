@@ -369,7 +369,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
         updated_session = %{
           session
           | status: :failed,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             error: error
         }
 

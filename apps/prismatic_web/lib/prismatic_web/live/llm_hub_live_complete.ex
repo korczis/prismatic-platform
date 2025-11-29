@@ -104,7 +104,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
         id: System.unique_integer([:positive]),
         content: message,
         role: "user",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         streaming: false
       }
 
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
       content:
         "Thank you for your message! This is a simulated AI response with **markdown support** and `code highlighting`. The actual OpenAI integration would stream the response here.\n\n```elixir\n# Example code\ndefmodule Example do\n  def hello, do: \"World\"\nend\n```",
       role: "assistant",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       streaming: false
     }
 

@@ -462,7 +462,7 @@ defmodule PrismaticIrPvm.WorkflowExecutor do
     {:ok, execution} =
       ExecutionStore.update_execution(execution, %{
         status: "running",
-        started_at: DateTime.utc_now()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     # Execute program with configured options
@@ -497,7 +497,7 @@ defmodule PrismaticIrPvm.WorkflowExecutor do
     {:ok, updated_execution} =
       ExecutionStore.update_execution(execution, %{
         status: "completed",
-        completed_at: DateTime.utc_now(),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         duration_ms: duration_ms,
         runtime_state: runtime.registers,
         outputs: outputs,
@@ -525,7 +525,7 @@ defmodule PrismaticIrPvm.WorkflowExecutor do
     {:ok, updated_execution} =
       ExecutionStore.update_execution(execution, %{
         status: "failed",
-        completed_at: DateTime.utc_now(),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         duration_ms: duration_ms,
         error: reason,
         audit_trail: []

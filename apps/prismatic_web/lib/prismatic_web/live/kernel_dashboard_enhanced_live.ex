@@ -157,7 +157,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
            id: operation_id,
            type: "ultimate_heal",
            status: "running",
-           started_at: DateTime.utc_now(),
+           started_at: DateTime.utc_now() |> DateTime.truncate(:second),
            progress: 0,
            current_step: "Initializing"
          }
@@ -463,7 +463,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     end
 
     documentation = %{
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       sections: [
         "System Architecture Overview",
         "Performance Optimization Guide",
@@ -506,7 +506,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       level: level,
       title: title,
       message: message,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       actions: generate_alert_actions(level)
     }
   end

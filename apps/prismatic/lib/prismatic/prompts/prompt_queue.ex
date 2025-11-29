@@ -137,7 +137,7 @@ defmodule Prismatic.Prompts.PromptQueue do
             %{
               queue_item_uuid: locked_item.uuid,
               status: "running",
-              started_at: DateTime.utc_now(),
+              started_at: DateTime.utc_now() |> DateTime.truncate(:second),
               metrics: %{"worker_id" => to_string(worker_id)},
               log: %{}
             }

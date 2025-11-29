@@ -138,7 +138,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
         registers: %{},
         variables: %{},
         step_count: 0,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
         paused_at: nil,
         completed_at: nil,
         callback: callback,
@@ -494,7 +494,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
       instruction_pointer: state.instruction_pointer,
       node_id: instruction.node_id,
       operation: instruction.op,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       result: result
     }
 

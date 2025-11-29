@@ -344,7 +344,7 @@ defmodule PrismaticClaude.Energy do
           consumption_entry = %{
             component: component,
             amount: amount,
-            timestamp: DateTime.utc_now(),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
             metadata: Keyword.get(opts, :metadata, %{})
           }
 

@@ -329,7 +329,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         updated_investigation = %{
           investigation
           | state: :stopped,
-            completed_at: DateTime.utc_now()
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         :ets.insert(:osint_investigations, {investigation_id, updated_investigation})
@@ -519,7 +519,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
           | state: :completed,
             progress: 100,
             results: results_with_confidence,
-            completed_at: DateTime.utc_now()
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         :ets.insert(:osint_investigations, {investigation_id, final_investigation})
@@ -661,7 +661,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
       sources: Map.get(params, :sources, :all),
       state: :queued,
       progress: 0,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       results: %{},
       errors: [],
       callbacks: params[:callbacks] || %{},

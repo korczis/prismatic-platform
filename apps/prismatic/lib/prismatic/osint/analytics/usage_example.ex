@@ -193,7 +193,7 @@ defmodule Prismatic.OSINT.Analytics.UsageExample do
       duration_ms: Enum.random(3000..8000),
       signal_count: signal_count,
       detections_count: Enum.random(0..5),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     receive do

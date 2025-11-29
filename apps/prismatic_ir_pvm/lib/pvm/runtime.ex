@@ -110,7 +110,7 @@ defmodule PVM.Runtime do
     %{
       runtime
       | status: :failed,
-        completed_at: DateTime.utc_now(),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         errors: [error | runtime.errors]
     }
   end
@@ -206,7 +206,7 @@ defmodule PVM.Runtime do
   def start_event(%Instruction{} = instruction) do
     %{
       instruction_id: instruction.id,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :started,
       duration_ms: nil,
       error: nil,
@@ -221,7 +221,7 @@ defmodule PVM.Runtime do
   def complete_event(%Instruction{} = instruction, duration_ms) do
     %{
       instruction_id: instruction.id,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :completed,
       duration_ms: duration_ms,
       error: nil,
@@ -236,7 +236,7 @@ defmodule PVM.Runtime do
   def fail_event(%Instruction{} = instruction, error, duration_ms) do
     %{
       instruction_id: instruction.id,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :failed,
       duration_ms: duration_ms,
       error: error,

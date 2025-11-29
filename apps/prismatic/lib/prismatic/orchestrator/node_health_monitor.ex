@@ -301,7 +301,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
       node: state.node_name,
       state: :healthy,
       capabilities: capabilities,
-      last_heartbeat: DateTime.utc_now(),
+      last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second),
       uptime_seconds: :erlang.statistics(:wall_clock) |> elem(0) |> div(1000),
       metadata: %{
         otp_release: :erlang.system_info(:otp_release) |> to_string(),
@@ -445,7 +445,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
       node: node,
       state: :healthy,
       capabilities: capabilities,
-      last_heartbeat: DateTime.utc_now(),
+      last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second),
       uptime_seconds: 0,
       metadata: %{test_injection: true}
     }

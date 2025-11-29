@@ -369,7 +369,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
       request_id: request_id,
       session_id: session_id,
       event_data: event_data,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       source: "validation_orchestrator"
     }
 

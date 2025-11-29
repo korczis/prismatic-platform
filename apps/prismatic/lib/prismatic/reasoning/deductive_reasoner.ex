@@ -323,7 +323,7 @@ defmodule Prismatic.Reasoning.DeductiveReasoner do
            metadata: %{
              derived: true,
              source_node: source_node.id,
-             timestamp: DateTime.utc_now()
+             timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
            }
          ) do
       {:ok, new_node} ->

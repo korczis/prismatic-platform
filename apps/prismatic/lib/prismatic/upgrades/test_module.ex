@@ -191,7 +191,7 @@ defmodule Prismatic.Upgrades.TestModule do
         history: history
       },
       metadata: %{
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
         version: "1.2.0",
         migrated_from: "1.1.0"
       }

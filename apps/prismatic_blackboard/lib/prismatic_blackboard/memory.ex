@@ -76,7 +76,7 @@ defmodule PrismaticBlackboard.Memory do
         id: "frame-123",
         type: :task,
         data: %{result: "success"},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
       :ok = Memory.put(pid, frame)
 
@@ -176,7 +176,7 @@ defmodule PrismaticBlackboard.Memory do
         id: "task-123",
         type: :task,
         data: %{status: "completed"},
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
       :ok = Memory.put(pid, frame)
   """
@@ -554,7 +554,7 @@ defmodule PrismaticBlackboard.Memory do
   defp update_statistics do
     # Update global statistics in stats tier
     stats = %{
-      updated_at: DateTime.utc_now(),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       hot_count: :ets.info(:blackboard_hot, :size),
       warm_count: :ets.info(:blackboard_warm, :size),
       cold_count: :ets.info(:blackboard_cold, :size),

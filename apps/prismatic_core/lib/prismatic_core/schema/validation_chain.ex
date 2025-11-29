@@ -91,7 +91,7 @@ defmodule PrismaticCore.Schema.ValidationChain do
   @spec start_chain_changeset(term()) :: {:ok, pid()} | {:error, term()}
   def start_chain_changeset(chain) do
     changeset(chain, %{
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 
@@ -136,7 +136,7 @@ defmodule PrismaticCore.Schema.ValidationChain do
       final_result: final_result,
       confidence_aggregate: confidence_aggregate,
       weakest_link_confidence: weakest_link_confidence,
-      completed_at: DateTime.utc_now()
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 

@@ -54,7 +54,7 @@ defmodule Prismatic.OSINT.DDInvestigation do
       investigation_id: investigation_id,
       subject: subject,
       status: "running",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
     |> Repo.insert()
   end

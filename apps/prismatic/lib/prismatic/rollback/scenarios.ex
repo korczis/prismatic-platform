@@ -181,8 +181,8 @@ defmodule Prismatic.Rollback.Scenarios do
       version: current_version,
       environment: "drill",
       status: "success",
-      started_at: DateTime.utc_now(),
-      completed_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     :ok
@@ -199,8 +199,8 @@ defmodule Prismatic.Rollback.Scenarios do
       version: bad_version,
       environment: "drill",
       status: "failed",
-      started_at: DateTime.utc_now(),
-      completed_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       error_message: "Simulated deployment failure - bad code"
     })
 

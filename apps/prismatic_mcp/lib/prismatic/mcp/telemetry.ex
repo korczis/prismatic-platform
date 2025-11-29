@@ -96,7 +96,7 @@ defmodule Prismatic.MCP.Telemetry do
       worker: worker_metrics(),
       discovery: discovery_metrics(),
       cache: cache_metrics(),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

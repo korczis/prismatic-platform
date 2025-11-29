@@ -189,7 +189,7 @@ defmodule Prismatic.LLM.Clients.Local do
           total_tokens: tokens_in + tokens_out
         },
         processing_time_ms: if(simulate_delay, do: Enum.random(100..500), else: 0),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
   end

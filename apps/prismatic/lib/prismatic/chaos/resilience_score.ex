@@ -131,7 +131,7 @@ defmodule Prismatic.Chaos.ResilienceScore do
         stability_score: Float.round(stability_score, 2),
         quality_score: Float.round(quality_score, 2),
         factors: extract_factors(result),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, score_result}

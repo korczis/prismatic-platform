@@ -465,7 +465,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
           agent_type: "prolog_validation",
           capabilities: @agent_capabilities,
           consciousness_level: consciousness_level,
-          registered_at: DateTime.utc_now()
+          registered_at: DateTime.utc_now() |> DateTime.truncate(:second)
         },
         metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
       }
@@ -540,7 +540,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
         confidence: confidence,
         contradictions: contradictions,
         inference_chain: build_inference_chain(consistency_result),
-        validation_timestamp: DateTime.utc_now()
+        validation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, result}
@@ -628,7 +628,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
         },
         metadata: %{
           agent_type: "prolog_validation",
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
 
@@ -742,7 +742,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
         step: query,
         status: status,
         results: results,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end)
   end

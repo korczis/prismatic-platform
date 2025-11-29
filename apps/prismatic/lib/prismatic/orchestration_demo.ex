@@ -43,7 +43,7 @@ defmodule Prismatic.OrchestrationDemo do
     session = %Session{
       id: session_id,
       status: :new,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         operation: "osint_investigation",
         target: "example.com",
@@ -163,7 +163,7 @@ defmodule Prismatic.OrchestrationDemo do
     session = %Session{
       id: session_id,
       status: :new,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{operation: "failure_test"}
     }
 
@@ -180,7 +180,7 @@ defmodule Prismatic.OrchestrationDemo do
     error_details = %{
       error_type: "timeout",
       message: "Operation exceeded 100ms timeout",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       stack_trace: ["line 1", "line 2"]
     }
 
@@ -239,7 +239,7 @@ defmodule Prismatic.OrchestrationDemo do
           session = %Session{
             id: session_id,
             status: :new,
-            started_at: DateTime.utc_now(),
+            started_at: DateTime.utc_now() |> DateTime.truncate(:second),
             metadata: %{worker: i}
           }
 

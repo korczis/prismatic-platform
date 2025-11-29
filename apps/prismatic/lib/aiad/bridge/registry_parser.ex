@@ -138,7 +138,7 @@ defmodule AIAD.Bridge.RegistryParser do
         %{
           type: :modified,
           agent_id: id,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           source: :registry,
           changes: detect_field_changes(registry_agent, aiad_agent)
         }
@@ -159,7 +159,7 @@ defmodule AIAD.Bridge.RegistryParser do
        modified: modified,
        unchanged: unchanged,
        total_changes: length(modified),
-       timestamp: DateTime.utc_now()
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
 

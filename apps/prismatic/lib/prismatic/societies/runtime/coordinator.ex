@@ -333,7 +333,7 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
           society_id: society.id,
           task_id: task_id,
           run_number: run_number,
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           execution_plan: %{
             phases: ["analysis", "data_collection", "synthesis", "reporting"],
             estimated_duration_ms: :timer.hours(2)
@@ -422,7 +422,7 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
         metadata: %{
           channel: channel,
           message_type: :regular,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
     )
@@ -463,7 +463,7 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
       source: "society_coordinator",
       metadata: %{
         investigation_id: investigation_id,
-        completed_at: DateTime.utc_now()
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 
@@ -482,7 +482,7 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
   defp log_event(state, event) do
     log_entry = %{
       event: event,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       processed_by: self()
     }
 

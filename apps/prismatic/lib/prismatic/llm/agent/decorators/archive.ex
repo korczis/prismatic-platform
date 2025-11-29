@@ -259,7 +259,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
         tokens_used: Map.get(turn, :tokens_used),
         duration_ms: Map.get(turn, :duration_ms),
         metadata: Map.get(turn, :metadata),
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       Logger.debug(
@@ -299,7 +299,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
           tokens_used: Map.get(turn, :tokens_used),
           duration_ms: Map.get(turn, :duration_ms),
           metadata: Map.get(turn, :metadata),
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         # In production, this would write to blackboard:

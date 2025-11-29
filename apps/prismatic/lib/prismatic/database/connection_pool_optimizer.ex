@@ -289,7 +289,7 @@ defmodule Prismatic.Database.ConnectionPoolOptimizer do
       metrics: initial_metrics(),
       query_latencies: [],
       wait_times: [],
-      last_check: DateTime.utc_now()
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Schedule first health check

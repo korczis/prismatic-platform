@@ -192,7 +192,7 @@ defmodule PrismaticCore.Schema.Agent.Registry do
       status: :active,
       capabilities: Keyword.get(opts, :capabilities, []),
       metadata: Keyword.get(opts, :metadata, %{}),
-      last_heartbeat: DateTime.utc_now()
+      last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     changeset(%__MODULE__{}, attrs)

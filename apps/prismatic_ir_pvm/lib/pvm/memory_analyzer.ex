@@ -231,7 +231,7 @@ defmodule PVM.MemoryAnalyzer do
       binary_kb: div(Keyword.get(memory, :binary), 1024),
       code_kb: div(Keyword.get(memory, :code), 1024),
       ets_kb: div(Keyword.get(memory, :ets), 1024),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -319,7 +319,7 @@ defmodule PVM.MemoryAnalyzer do
     state = %{
       snapshots: [],
       leak_detection_active: false,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("PVM MemoryAnalyzer started")
@@ -389,7 +389,7 @@ defmodule PVM.MemoryAnalyzer do
     new_state = %{
       state
       | snapshots: [],
-        started_at: DateTime.utc_now()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:reply, :ok, new_state}
@@ -466,7 +466,7 @@ defmodule PVM.MemoryAnalyzer do
       end
 
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       system: system_memory,
       processes: processes,
       ets_tables: ets_tables,

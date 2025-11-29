@@ -116,7 +116,7 @@ defmodule Prismatic.Orchestration.Canonical.IRCase do
           hypotheses: hypotheses,
           tasks: tasks,
           invariants: invariants,
-          created_at: DateTime.utc_now()
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, ir_case}

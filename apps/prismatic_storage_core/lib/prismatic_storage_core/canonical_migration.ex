@@ -164,7 +164,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
       filters: Keyword.get(opts, :filters),
       options: build_migration_options(opts),
       status: :pending,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       started_at: nil,
       completed_at: nil,
       progress: build_initial_progress(),

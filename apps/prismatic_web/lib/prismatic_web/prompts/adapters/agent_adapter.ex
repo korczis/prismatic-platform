@@ -444,7 +444,7 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
 
   defp get_health_status do
     %{
-      last_check: DateTime.utc_now(),
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second),
       response_time_ms: 200,
       error_rate: 0.01
     }

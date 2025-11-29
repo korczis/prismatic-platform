@@ -485,7 +485,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
         quality_debt: :decreasing,
         performance: :stable
       },
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, health}
@@ -596,7 +596,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
         %{date: Date.utc_today() |> Date.add(3), value: 148, confidence: 0.80}
       ],
       model_accuracy: 0.87,
-      generated_at: DateTime.utc_now()
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, forecast}
@@ -614,7 +614,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
         value: 87.5,
         expected_range: {40.0, 70.0},
         deviation: 2.3,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         description: "CPU usage 2.3σ above normal range"
       }
     ]
@@ -631,7 +631,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
          {:ok, agents} <- compute_agent_performance(state),
          {:ok, anomalies} <- detect_platform_anomalies(state.anomaly_threshold, state) do
       report = %{
-        generated_at: DateTime.utc_now(),
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
         period: period,
         platform_health: health,
         quality_debt: debt,

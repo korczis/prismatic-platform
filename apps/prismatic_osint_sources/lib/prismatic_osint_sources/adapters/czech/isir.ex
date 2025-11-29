@@ -313,7 +313,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
         administrator_name: proceeding.administrator_name
       },
       confidence: calculate_confidence(proceeding),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         source: "ISIR",
         data_type: "insolvency_proceeding",

@@ -172,7 +172,7 @@ defmodule Prismatic.Performance.ParallelCoordinator do
       entity_type: context.entity_type,
       entity_name: Map.get(context, :entity_name),
       state: :in_progress,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, investigation} =
@@ -228,7 +228,7 @@ defmodule Prismatic.Performance.ParallelCoordinator do
         # Update investigation state
         Prismatic.OSINT.Investigations.update_investigation(investigation, %{
           state: :completed,
-          completed_at: DateTime.utc_now(),
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           results: aggregated
         })
 
@@ -243,7 +243,7 @@ defmodule Prismatic.Performance.ParallelCoordinator do
       {:error, reason} ->
         Prismatic.OSINT.Investigations.update_investigation(investigation, %{
           state: :failed,
-          completed_at: DateTime.utc_now(),
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           error: inspect(reason)
         })
 

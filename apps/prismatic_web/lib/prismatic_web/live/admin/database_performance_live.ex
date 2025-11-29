@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
       type: :warning,
       title: "Slow Query Detected",
       message: "Query took #{query_info.duration}ms (threshold: #{@slow_query_threshold}ms)",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       details: query_info
     }
 
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
       type: :error,
       title: "Database Health Degraded",
       message: "Health status: #{health_info.status}",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       details: health_info
     }
 
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
       type: :info,
       title: "Cache Eviction",
       message: "#{eviction_info.count} entries evicted (reason: #{eviction_info.reason})",
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       details: eviction_info
     }
 

@@ -290,7 +290,7 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
         empty_snapshot = %__MODULE__{
           session_id: session_id,
           sequence: 0,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           session: nil,
           jobs: %{},
           artifacts: %{},

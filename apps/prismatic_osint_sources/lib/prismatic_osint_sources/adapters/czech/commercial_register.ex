@@ -307,7 +307,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
         status: company.status
       },
       confidence: calculate_confidence(company),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         source: "Commercial Register",
         data_type: "company_registration",

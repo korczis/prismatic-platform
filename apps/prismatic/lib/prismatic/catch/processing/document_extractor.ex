@@ -417,7 +417,7 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
       word_count: word_count,
       metadata: %{
         filename: Path.basename(file_path),
-        extracted_at: DateTime.utc_now(),
+        extracted_at: DateTime.utc_now() |> DateTime.truncate(:second),
         extractor_version: "1.0.0"
       }
     }

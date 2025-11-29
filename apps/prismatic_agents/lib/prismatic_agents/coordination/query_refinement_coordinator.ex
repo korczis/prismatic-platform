@@ -198,7 +198,7 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinator do
       average_consensus_score: 0.0,
       average_agents_consulted: 0.0,
       refinement_history: [],
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     :telemetry.execute(
@@ -1134,7 +1134,7 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinator do
 
     # Keep limited history
     history_entry = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       command: query.command,
       success: match?({:ok, _}, result),
       duration: duration

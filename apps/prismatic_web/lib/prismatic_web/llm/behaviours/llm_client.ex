@@ -73,7 +73,7 @@ defmodule PrismaticWeb.LLM.Behaviours.LLMClient do
         content: "Hello, AI!",
         author: "user_name",
         author_id: "user_123",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, _} = LLMClient.send(:openai, "society_1", "general", message)

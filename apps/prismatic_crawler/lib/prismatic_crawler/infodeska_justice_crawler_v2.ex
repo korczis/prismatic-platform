@@ -121,7 +121,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawlerV2 do
 
     state = %__MODULE__{
       session_id: session_id,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       options: options,
       status: :initializing
     }

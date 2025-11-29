@@ -206,7 +206,7 @@ defmodule PrismaticClaude.Gateway do
       purpose: task_type,
       temperature: extract_temperature(params),
       metadata: %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         protocol: protocol,
         task_type: task_type,
         raw_params: params
@@ -459,7 +459,7 @@ defmodule PrismaticClaude.Gateway do
       growth_rate: get_evolution_score(),
       memory_usage: get_blackboard_utilization(),
       active_agents: count_active_agents(),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

@@ -75,7 +75,7 @@ defmodule PrismaticClaude.Diff.Strategies do
       id: batch_id,
       society_id: society_id,
       session_id: session_id,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       entries: processed_entries,
       status: :pending,
       preview_results: nil,
@@ -766,7 +766,7 @@ defmodule PrismaticClaude.Diff.Strategies do
         %{
           file_path: entry.file_path,
           content: entry.current_content,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       end)
 
@@ -775,7 +775,7 @@ defmodule PrismaticClaude.Diff.Strategies do
       batch_id: batch.id,
       society_id: batch.society_id,
       session_id: batch.session_id,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       entries: snapshot_entries
     }
 

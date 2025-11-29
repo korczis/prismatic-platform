@@ -241,7 +241,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
             metadata: %{
               is_summary: true,
               compressed_turns: length(turns_to_summarize),
-              created_at: DateTime.utc_now()
+              created_at: DateTime.utc_now() |> DateTime.truncate(:second)
             }
           }
 

@@ -131,7 +131,7 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
         component: adapter_name,
         status: health.status,
         message: generate_alert_message(adapter_name, health),
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
         consecutive_failures: health.consecutive_failures,
         last_check: health.last_check,
         metadata: %{

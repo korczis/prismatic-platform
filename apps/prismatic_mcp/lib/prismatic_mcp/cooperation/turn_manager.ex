@@ -50,7 +50,7 @@ defmodule PrismaticMcp.Cooperation.TurnManager do
   def init_turn(session_id, initial_agent) do
     turn_state = %{
       current_agent: initial_agent,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       turn_count: 0,
       last_pass_at: DateTime.utc_now()
     }
@@ -331,7 +331,7 @@ defmodule PrismaticMcp.Cooperation.TurnManager do
       from: from_agent,
       to: to_agent,
       reason: reason,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Ensure turn history table exists

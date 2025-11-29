@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
       operation_id: operation_id,
       user_id: user_id,
       status: :running,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       completed_at: nil,
       progress: 0.0,
       resource_usage: %{memory: 0, cpu: 0}

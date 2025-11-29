@@ -87,7 +87,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
       {:pubsub_event, event_type,
        %{
          message: generate_message(event_type),
-         timestamp: DateTime.utc_now(),
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
          priority: Enum.random([:low, :normal, :high])
        }}
     )
@@ -98,7 +98,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
       {:pubsub_event, event_type,
        %{
          message: generate_message(event_type),
-         timestamp: DateTime.utc_now()
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     )
   end
@@ -131,7 +131,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
          from: Enum.random(agents),
          message: Enum.random(messages),
          message_type: "status",
-         timestamp: DateTime.utc_now(),
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
          instance_id: "agent-#{System.unique_integer([:positive])}"
        }}
     )
@@ -171,7 +171,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
          from: "Agent-#{:rand.uniform(10)}",
          to: "Agent-#{:rand.uniform(10)}",
          message: "Coordination signal - task handoff",
-         timestamp: DateTime.utc_now(),
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
          metadata: %{priority: :normal, type: :coordination}
        }}
     )
@@ -191,7 +191,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
          agent: "Agent-#{:rand.uniform(10)}",
          path: "/tmp/artifacts/#{Enum.random(artifacts)}",
          size: :rand.uniform(1000) * 1024,
-         timestamp: DateTime.utc_now()
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     )
   end
@@ -231,7 +231,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
          ks_id: Enum.random(ks_modules),
          salience: :rand.uniform() |> Float.round(2),
          status: Enum.random(statuses),
-         timestamp: DateTime.utc_now()
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     )
   end

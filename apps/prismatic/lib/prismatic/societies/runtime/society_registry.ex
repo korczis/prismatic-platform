@@ -45,7 +45,7 @@ defmodule Prismatic.Societies.Runtime.SocietyRegistry do
   @spec register_society(binary()) :: {:ok, pid()} | {:error, term()}
   def register_society(society_id) do
     case Registry.register(@registry_name, {:society, society_id}, %{
-           started_at: DateTime.utc_now(),
+           started_at: DateTime.utc_now() |> DateTime.truncate(:second),
            society_id: society_id
          }) do
       {:ok, _partition_pid} ->

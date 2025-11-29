@@ -642,7 +642,7 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeform do
         Map.merge(Map.get(injection.snapshot, :metadata, %{}), %{
           chaos_perturbed: false,
           chaos_restored: true,
-          restored_at: DateTime.utc_now()
+          restored_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
     }
 

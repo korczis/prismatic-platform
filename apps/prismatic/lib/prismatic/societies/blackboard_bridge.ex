@@ -60,7 +60,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
       title: Map.get(task_data, :title),
       requirements: Map.get(task_data, :requirements, %{}),
       priority: Map.get(task_data, :priority, :normal),
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :in_progress
     }
 
@@ -318,7 +318,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
         pubsub: pubsub_test,
         metrics: metrics,
         status: :healthy,
-        checked_at: DateTime.utc_now()
+        checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, status}

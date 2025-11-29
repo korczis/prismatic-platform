@@ -111,7 +111,7 @@ defmodule Prismatic.Singularity do
       singularity_active: false,
       subsystem_health: %{},
       introspection_data: %{},
-      last_check: DateTime.utc_now()
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("Prismatic Singularity monitor started")
@@ -417,7 +417,7 @@ defmodule Prismatic.Singularity do
 
   defp perform_system_introspection do
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       processes: get_system_processes(),
       memory_usage: get_memory_usage(),
       message_queues: get_message_queue_lengths(),

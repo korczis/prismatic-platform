@@ -156,7 +156,7 @@ defmodule Prismatic.FeatureFlags do
       enabled: true,
       percentage: percentage,
       user_overrides: user_overrides,
-      updated_at: DateTime.utc_now()
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     store_flag_config(flag_name, config)
@@ -177,7 +177,7 @@ defmodule Prismatic.FeatureFlags do
       enabled: false,
       percentage: 0,
       user_overrides: [],
-      updated_at: DateTime.utc_now()
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     store_flag_config(flag_name, config)

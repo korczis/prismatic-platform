@@ -365,7 +365,7 @@ defmodule PrismaticWeb.MCPBlackboardController do
           tables: tables_status,
           stats: stats,
           memory_kb: memory_kb,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         json(conn, response)
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.MCPBlackboardController do
           |> json(%{
             status: "unhealthy",
             error: "Health check failed",
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           })
       end
     end)

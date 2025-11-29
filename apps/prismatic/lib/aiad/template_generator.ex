@@ -584,7 +584,7 @@ defmodule AIAD.TemplateGenerator do
       metadata = %{
         total_files: map_size(files),
         total_size_bytes: files |> Map.values() |> Enum.map(&byte_size/1) |> Enum.sum(),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, %{files: files, metadata: metadata}}

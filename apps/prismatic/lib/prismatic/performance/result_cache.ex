@@ -22,7 +22,7 @@ defmodule Prismatic.Performance.ResultCache do
       ResultCache.put("12345678", %{
         investigation_id: "inv-abc",
         results: %{...},
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }, ttl: 3600)
 
       # Retrieve cached result

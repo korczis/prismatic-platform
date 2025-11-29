@@ -30,7 +30,7 @@ defmodule PrismaticWeb.LandingAI.Telemetry do
       %{count: 1, system_time: System.system_time()},
       Map.merge(metadata, %{
         session_id: session_id,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -57,7 +57,7 @@ defmodule PrismaticWeb.LandingAI.Telemetry do
       %{count: 1, system_time: System.system_time()},
       Map.merge(activity_data, %{
         session_id: session_id,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.LandingAI.Telemetry do
       %{system_time: System.system_time()},
       Map.merge(metadata, %{
         session_id: session_id,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -122,7 +122,7 @@ defmodule PrismaticWeb.LandingAI.Telemetry do
         session_id: session_id,
         model: model,
         cost_breakdown: cost_info,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end

@@ -423,7 +423,7 @@ defmodule PrismaticWeb.MCPProtocolController do
         args: args,
         dry_run: dry_run,
         caller: get_caller_info(conn),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
       try do

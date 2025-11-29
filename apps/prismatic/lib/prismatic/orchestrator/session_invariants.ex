@@ -20,8 +20,8 @@ defmodule Prismatic.Orchestrator.SessionInvariants do
         id: "sess-12345",
         status: :running,
         context: %{analyst: "john.doe"},
-        created_at: DateTime.utc_now(),
-        updated_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
       # Invalid session (missing context)

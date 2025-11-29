@@ -49,7 +49,7 @@ defmodule PVM.ProcessPool.Monitor do
     state = %State{
       pool_name: pool_name,
       config: config,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, state}

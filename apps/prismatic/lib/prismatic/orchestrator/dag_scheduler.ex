@@ -292,7 +292,7 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
       completed_job = %{
         started_job
         | status: :completed,
-          completed_at: DateTime.utc_now(),
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           result: job_result
       }
 

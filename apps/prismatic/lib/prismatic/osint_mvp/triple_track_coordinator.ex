@@ -208,7 +208,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
       squads: %{},
       gates: %{},
       dependencies: [],
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("[TripleTrackCoordinator] Started successfully")

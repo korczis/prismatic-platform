@@ -270,7 +270,7 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
     enriched_metadata =
       Map.merge(event.metadata, %{
         processor: __MODULE__,
-        processed_at: DateTime.utc_now(),
+        processed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         stage: :enrichment,
         partition: partition_key(event)
       })

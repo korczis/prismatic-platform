@@ -330,7 +330,7 @@ defmodule IRPipeline.SessionContextAdapter do
       ],
       errors: [],
       metadata: %{},
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       completed_at: nil,
       status: :running
     }

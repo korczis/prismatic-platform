@@ -1024,7 +1024,7 @@ defmodule PrismaticWeb.LlmHubLive do
       content: "Recent conversation about: #{String.slice(turn.content, 0..100)}",
       conversation_id: conversation.id,
       turn_id: turn.id,
-      extracted_at: DateTime.utc_now()
+      extracted_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     BlackboardBridge.put_fact(scope, fact)

@@ -373,7 +373,7 @@ defmodule AIAD.VerificationEngine do
 
     %{
       project_path: project_path,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       all_checks_passed: all_checks_passed,
       checks: checks,
       failures: failures,

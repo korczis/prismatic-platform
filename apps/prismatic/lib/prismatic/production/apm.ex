@@ -192,7 +192,7 @@ defmodule Prismatic.Production.APM do
         alert_thresholds: Keyword.get(opts, :alert_thresholds, @default_thresholds),
         metric_store: metric_store,
         alert_history: alert_history,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       Logger.info("APM system started with #{map_size(state.alert_thresholds)} alert thresholds")

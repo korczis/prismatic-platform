@@ -107,7 +107,7 @@ defmodule Prismatic.Agents.Schema.AgentCoordinationState do
     coordination
     |> change(
       status: "executing",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     )
   end
 
@@ -119,7 +119,7 @@ defmodule Prismatic.Agents.Schema.AgentCoordinationState do
     coordination
     |> change(
       status: "completed",
-      completed_at: DateTime.utc_now(),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       results: results
     )
   end
@@ -132,7 +132,7 @@ defmodule Prismatic.Agents.Schema.AgentCoordinationState do
     coordination
     |> change(
       status: "failed",
-      completed_at: DateTime.utc_now(),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       results: %{error: error_message}
     )
   end

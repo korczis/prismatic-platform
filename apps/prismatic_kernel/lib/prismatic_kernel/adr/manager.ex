@@ -194,7 +194,7 @@ defmodule PrismaticKernel.ADR.Manager do
       adr ->
         updated_adr = %{adr |
           status: new_status,
-          updated_at: DateTime.utc_now()
+          updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         new_records = Map.put(state.adr_records, adr_id, updated_adr)
@@ -232,8 +232,8 @@ defmodule PrismaticKernel.ADR.Manager do
       decision: generate_decision_section(context, result),
       consequences: generate_consequences_section(context, result),
       alternatives: generate_alternatives_section(context),
-      created_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       author: "PrismaticKernel",
       operation_id: operation_id,
       supersedes: [],

@@ -690,7 +690,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
       graph_snapshot_created: true,
       status: :completed,
       confidence_score: calculate_reasoning_confidence(reasoning_result),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Update IR context with new state
@@ -863,7 +863,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
       execution_depth: 0,
       metadata: %{
         created_for_job: job.id,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
   end

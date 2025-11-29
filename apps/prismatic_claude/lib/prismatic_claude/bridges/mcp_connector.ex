@@ -497,7 +497,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
               type: event_type,
               id: event_id,
               data: data,
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
             }}
 
           {:error, reason} ->

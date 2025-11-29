@@ -176,7 +176,7 @@ defmodule Prismatic.MCP.Orchestrator do
             task_info =
               Map.merge(task, %{
                 assigned_to: worker_id,
-                assigned_at: DateTime.utc_now(),
+                assigned_at: DateTime.utc_now() |> DateTime.truncate(:second),
                 status: :assigned
               })
 
@@ -427,7 +427,7 @@ defmodule Prismatic.MCP.Orchestrator do
       is_new_worker = not Map.has_key?(state.workers, worker_id)
 
       worker_info = %{
-        last_heartbeat: DateTime.utc_now(),
+        last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second),
         capabilities: Map.get(data, :capabilities, [])
       }
 

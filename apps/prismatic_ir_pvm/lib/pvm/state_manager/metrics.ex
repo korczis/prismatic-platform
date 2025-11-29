@@ -19,7 +19,7 @@ defmodule PVM.StateManager.Metrics do
 
     initial_metrics = %{
       execution_id: execution_id,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       operations: %{
         read: %{count: 0, total_time_us: 0, avg_time_us: 0, min_time_us: nil, max_time_us: 0},
         write: %{count: 0, total_time_us: 0, avg_time_us: 0, min_time_us: nil, max_time_us: 0},

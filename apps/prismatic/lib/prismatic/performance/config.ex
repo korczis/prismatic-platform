@@ -389,7 +389,7 @@ defmodule Prismatic.Performance.Config do
     state = %{
       config: config,
       update_history: [],
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("[Performance.Config] Initialized with #{map_size(config)} parameters")
@@ -439,7 +439,7 @@ defmodule Prismatic.Performance.Config do
             key: key,
             old_value: old_value,
             new_value: value,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           new_history = [update_record | Enum.take(state.update_history, 99)]

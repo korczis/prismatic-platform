@@ -255,7 +255,7 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
           pattern_type: pattern_type,
           source: "mycelial_orchestrator",
           data: pattern_data,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         },
         state.commander_pid
       )
@@ -362,7 +362,7 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
           pattern_type: pattern_type,
           source: "mycelial_orchestrator",
           data: pattern_data,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           confidence: calculate_pattern_confidence(pattern_type, pattern_data)
         },
         state.commander_pid

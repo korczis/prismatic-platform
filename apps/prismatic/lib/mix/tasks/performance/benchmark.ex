@@ -121,7 +121,7 @@ defmodule Mix.Tasks.Performance.Benchmark do
 
   defp run_category("investigations") do
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       category: :investigations,
       benchmarks: %{
         investigation_list: Prismatic.Performance.Benchmarks.benchmark_investigation_list(),
@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Performance.Benchmark do
 
   defp run_category("cases") do
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       category: :cases,
       benchmarks: %{
         case_operations: Prismatic.Performance.Benchmarks.benchmark_case_operations()
@@ -143,7 +143,7 @@ defmodule Mix.Tasks.Performance.Benchmark do
 
   defp run_category("runs") do
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       category: :runs,
       benchmarks: %{
         run_operations: Prismatic.Performance.Benchmarks.benchmark_run_operations(),

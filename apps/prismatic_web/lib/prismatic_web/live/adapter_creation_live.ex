@@ -600,7 +600,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       description: form_data.description,
       configuration: form_data.configuration,
       status: :active,
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, adapter}

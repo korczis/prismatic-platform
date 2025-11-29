@@ -134,7 +134,7 @@ defmodule Prismatic.PubSub.Bridge do
       stats: %{
         events_published: 0,
         commands_received: 0,
-        last_heartbeat: DateTime.utc_now(),
+        last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second),
         latency_samples: []
       },
       config: load_config()
@@ -206,7 +206,7 @@ defmodule Prismatic.PubSub.Bridge do
   def handle_cast({:publish_heartbeat, agents_state, metrics}, state) do
     # Following the specification heartbeat contract
     heartbeat_payload = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       agents: format_agents_for_heartbeat(agents_state),
       metrics: metrics,
       bridge_stats: state.stats
@@ -264,7 +264,7 @@ defmodule Prismatic.PubSub.Bridge do
     if time_since_last > @target_latency_ms * 2 do
       # Send backup heartbeat
       backup_heartbeat = %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         agents: %{},
         metrics: %{},
         bridge_stats: state.stats,
@@ -353,7 +353,7 @@ defmodule Prismatic.PubSub.Bridge do
       build_event(:command_result, %{
         command: command,
         result: result,
-        processed_at: DateTime.utc_now()
+        processed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     publish_with_latency_tracking("#{@topics.commands}:result", result_event, state)
@@ -433,7 +433,7 @@ defmodule Prismatic.PubSub.Bridge do
   defp build_event(type, data) do
     %{
       type: type,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       data: data
     }
   end

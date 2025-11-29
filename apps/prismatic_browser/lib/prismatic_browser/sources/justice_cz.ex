@@ -196,7 +196,7 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
          court: nil,
          file_number: nil,
          source: "justice_cz",
-         extracted_at: DateTime.utc_now(),
+         extracted_at: DateTime.utc_now() |> DateTime.truncate(:second),
          screenshot_path: if(Keyword.get(opts, :screenshot, true), do: "evidence/screenshots/...", else: nil)
        }}
     end

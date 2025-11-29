@@ -286,7 +286,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
           proof_count: 0,
           verification_count: 0,
           error_count: 0,
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           performance_stats: %{
             total_verification_time_ms: 0,
             avg_verification_time_ms: 0.0,

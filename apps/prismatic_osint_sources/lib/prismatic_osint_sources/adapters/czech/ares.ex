@@ -360,7 +360,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       url: "https://ares.gov.cz/ekonomicke-subjekty-v-be/detail/#{entity.ico}",
       data: entity,
       confidence: calculate_confidence(entity),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         status: entity.status,
         legal_form: entity.legal_form,

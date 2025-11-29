@@ -109,7 +109,7 @@ defmodule PrismaticCrawler.Examples.LLMExtractionExample do
         source: "ares",
         registry_type: "business",
         country: "CZ",
-        extracted_at: DateTime.utc_now()
+        extracted_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 

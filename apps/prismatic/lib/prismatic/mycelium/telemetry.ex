@@ -179,7 +179,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       Map.merge(metadata, %{
         pattern_type: pattern_type,
         target_editors: target_editors,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -200,7 +200,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       },
       Map.merge(metadata, %{
         pattern_type: pattern_type,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -216,7 +216,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       Map.merge(metadata, %{
         pattern_type: pattern_type,
         exception: exception,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -234,7 +234,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       %{
         pattern_type: Map.get(pattern, :type),
         pattern: pattern,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end
@@ -250,7 +250,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       %{
         pattern_type: Map.get(pattern, :type),
         pattern: pattern,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end
@@ -267,7 +267,7 @@ defmodule Prismatic.Mycelium.Telemetry do
         pattern_type: Map.get(pattern, :type),
         pattern: pattern,
         reason: reason,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end
@@ -285,7 +285,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       Map.merge(metadata, %{
         sync_type: sync_type,
         editors: editors,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -304,7 +304,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       Map.merge(metadata, %{
         sync_type: sync_type,
         results: results,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -321,7 +321,7 @@ defmodule Prismatic.Mycelium.Telemetry do
         pattern_type: pattern_type,
         editor: editor,
         conflict: conflict_details,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -338,7 +338,7 @@ defmodule Prismatic.Mycelium.Telemetry do
         pattern_type: pattern_type,
         editor: editor,
         strategy: resolution_strategy,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -356,7 +356,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       Map.merge(metadata, %{
         overall: overall_health,
         components: component_health,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -372,7 +372,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       Map.merge(metadata, %{
         component: component,
         reason: reason,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -387,7 +387,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       %{system_time: System.system_time()},
       Map.merge(metadata, %{
         component: component,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -404,7 +404,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       %{system_time: System.system_time()},
       Map.merge(metadata, %{
         editor: editor,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end
@@ -420,7 +420,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       Map.merge(metadata, %{
         editor: editor,
         reason: reason,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     )
   end

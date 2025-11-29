@@ -174,7 +174,7 @@ defmodule Prismatic.MA.DataCollector do
        legal: legal_data,
        risk: risk,
        red_flags: red_flags,
-       generated_at: DateTime.utc_now(),
+       generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
        sources: sources
      }}
   end

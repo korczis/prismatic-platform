@@ -119,7 +119,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
           workflow_version: Map.get(workflow, :version, "1.0.0"),
           params: params
         },
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
         finished_at: nil,
         root_job_id: nil
       }
@@ -456,7 +456,7 @@ defmodule Prismatic.Orchestration.Workflow.Executor do
           output: result.output,
           duration_ms: result.duration_ms,
           metadata: result.metadata,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           execution_path: "agent_bridge"
         }
 

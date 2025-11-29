@@ -178,7 +178,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     # Refresh all Chart.js visualizations
     push_event(socket, "refresh_all_charts", %{
       chart_data: socket.assigns.chart_data,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     {:noreply, socket}

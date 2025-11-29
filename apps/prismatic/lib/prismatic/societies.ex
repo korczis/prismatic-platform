@@ -296,7 +296,7 @@ defmodule Prismatic.Societies do
             society_id: society.id,
             agent_id: agent_id,
             role: role,
-            joined_at: DateTime.utc_now()
+            joined_at: DateTime.utc_now() |> DateTime.truncate(:second)
           })
           |> Repo.insert()
           |> case do
@@ -824,7 +824,7 @@ defmodule Prismatic.Societies do
           status: :completed,
           result: report,
           progress_percentage: 100,
-          completed_at: DateTime.utc_now()
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
         |> Repo.update()
         |> case do
@@ -896,7 +896,7 @@ defmodule Prismatic.Societies do
       slug: Map.get(attrs, :slug) || "general",
       name: Map.get(attrs, :name) || "General",
       kind: Map.get(attrs, :kind, :general),
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Emit telemetry
@@ -921,7 +921,7 @@ defmodule Prismatic.Societies do
       channel_id: channel.id,
       author: author,
       payload: payload,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Emit telemetry

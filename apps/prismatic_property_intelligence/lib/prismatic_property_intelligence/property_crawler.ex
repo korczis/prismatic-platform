@@ -191,7 +191,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
       visited: MapSet.new(),
       results: [],
       status: :pending,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       last_checkpoint: nil,
       errors: [],
       statistics: %{
@@ -352,7 +352,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
             type: :owner_search,
             owner: %{name: name, birth_date: birth_date},
             properties: properties,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           {:ok, result, state}
@@ -379,7 +379,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
             type: :address_search,
             address: components,
             properties: properties,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           {:ok, result, state}
@@ -412,7 +412,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
           result = %{
             type: :property_detail,
             property: property,
-            timestamp: DateTime.utc_now()
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           {:ok, result, state}
@@ -479,7 +479,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
     error = %{
       target: target,
       reason: reason,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     %{state | errors: [error | state.errors]}
@@ -508,7 +508,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
       results: Enum.reverse(state.results),
       statistics: state.statistics,
       errors: Enum.reverse(state.errors),
-      completed_at: DateTime.utc_now()
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 
@@ -521,7 +521,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
       visited: MapSet.to_list(state.visited),
       results_count: length(state.results),
       statistics: state.statistics,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Storage.put({:crawler_checkpoint, state.job_id}, checkpoint)

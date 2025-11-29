@@ -185,7 +185,7 @@ defmodule Prismatic.Investigations.Template do
       metadata: Map.merge(template.metadata, params[:metadata] || %{}),
       priority: Map.get(params, :priority, :normal),
       status: :active,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Prismatic.Investigations.create_investigation(attrs)

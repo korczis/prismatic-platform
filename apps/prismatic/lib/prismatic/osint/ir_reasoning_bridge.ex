@@ -353,7 +353,7 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
           current_signals: [initial_signal],
           signal_history: [],
           graph_history: [],
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           last_progress: DateTime.utc_now(),
           all_signals: [initial_signal]
         }
@@ -460,7 +460,7 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
       context: build_task_context(signals),
       priority: determine_task_priority(signals),
       metadata: %{
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
         signal_count: length(signals),
         avg_score: Enum.sum(Enum.map(signals, & &1.score)) / length(signals)
       }

@@ -199,7 +199,7 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
 
     # Add current throughput to history
     throughput_point = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       ops_per_second: Float.round(ops_per_second, 2),
       total_operations: total_ops
     }

@@ -283,7 +283,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
         failed: 0,
         cancelled: 0
       },
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, state}
@@ -336,7 +336,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
             requirements: requirements,
             opts: opts
           },
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           progress_tracker: initialize_progress_tracker(workflow_definition.steps)
         }
 
@@ -391,7 +391,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
         updated_context = %{
           workflow_context
           | execution_state: :cancelled,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             error_info: %{reason: reason, cancelled_by: "user"}
         }
 
@@ -471,7 +471,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
         updated_context = %{
           workflow_context
           | execution_state: :completed,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             step_results: Map.put(workflow_context.step_results, :final_result, result)
         }
 
@@ -499,7 +499,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
         updated_context = %{
           workflow_context
           | execution_state: :failed,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             error_info: error
         }
 
@@ -1379,7 +1379,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
           workflow_id: workflow_id,
           event_type: event_type,
           data: data,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         },
         metadata: %{
           source: "workflow_engine",
@@ -1406,7 +1406,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
           step_id: step_id,
           event_type: event_type,
           data: data,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         },
         metadata: %{
           source: "workflow_engine",

@@ -18,7 +18,7 @@ defmodule PVM.RuntimeRegistry do
 
       # Register PVM execution
       :ok = PVM.RuntimeRegistry.register("exec-123", %{
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
         program_id: "osint-email-investigation"
       })
 
@@ -136,7 +136,7 @@ defmodule PVM.RuntimeRegistry do
       # Registration with metadata
       :ok = PVM.RuntimeRegistry.register("exec-456", %{
         program_id: "email-investigation",
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
         priority: :high
       })
 

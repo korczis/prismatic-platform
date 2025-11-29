@@ -350,7 +350,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
       signal_type: signal_type,
       strength: strength,
       metadata: metadata,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       message_id: generate_message_id()
     }
 

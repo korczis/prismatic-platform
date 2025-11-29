@@ -349,7 +349,7 @@ defmodule PrismaticCrawler.ExtractionJob do
         data: validation_result.validated_data,
         validation_report: validation_result.validation_report,
         field_confidence: validation_result.field_confidence,
-        extracted_at: DateTime.utc_now(),
+        extracted_at: DateTime.utc_now() |> DateTime.truncate(:second),
         source_url: job.url,
         metadata: job.metadata || %{}
       }

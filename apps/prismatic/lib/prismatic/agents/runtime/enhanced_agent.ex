@@ -152,7 +152,7 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
       task_queue: [],
       active_tasks: [],
       metadata: Keyword.get(opts, :metadata, %{}),
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("Enhanced agent #{agent_id} started with LLM provider #{llm_provider_id}")
@@ -202,7 +202,7 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
     # Update modality via Engine
     Engine.update_modality(state.agent_id, modality_id, value, %{
       source: "agent_self",
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     {:noreply, state}
@@ -216,7 +216,7 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
       to: recipient_id,
       type: Map.get(message, :type),
       content: Map.get(message, :content),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Phoenix.PubSub.broadcast(
@@ -307,7 +307,7 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
       content: %{
         event: :agent_started,
         agent_id: agent_id,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       },
       source: agent_id
     })

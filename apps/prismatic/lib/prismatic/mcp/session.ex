@@ -231,8 +231,8 @@ defmodule Prismatic.MCP.Session do
       id: session_id,
       client_name: client_name,
       metadata: metadata,
-      created_at: DateTime.utc_now(),
-      last_activity: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      last_activity: DateTime.utc_now() |> DateTime.truncate(:second),
       state: :active,
       context: %{},
       executions: [],
@@ -340,7 +340,7 @@ defmodule Prismatic.MCP.Session do
           id: execution_id,
           tool: tool_name,
           result: result,
-          timestamp: DateTime.utc_now()
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         # Add to execution history (keep last N)
@@ -352,7 +352,7 @@ defmodule Prismatic.MCP.Session do
           session
           | executions: updated_executions,
             execution_count: session.execution_count + 1,
-            last_activity: DateTime.utc_now()
+            last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         new_sessions = Map.put(state.sessions, session_id, updated_session)

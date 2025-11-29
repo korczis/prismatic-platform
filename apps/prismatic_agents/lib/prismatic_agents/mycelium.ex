@@ -188,7 +188,7 @@ defmodule PrismaticAgents.Mycelium do
       capabilities: capabilities_table,
       connections: %{},
       message_count: 0,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("Mycelium network initialized")

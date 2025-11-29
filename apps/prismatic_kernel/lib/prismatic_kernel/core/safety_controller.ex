@@ -128,7 +128,7 @@ defmodule PrismaticKernel.Core.SafetyController do
     point = %{
       id: rollback_id,
       operation_id: operation_id,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       state_snapshot: state
     }
     new_state = Map.update!(state, :rollback_points, &[point | &1])
@@ -212,7 +212,7 @@ defmodule PrismaticKernel.Core.SafetyController do
     violation = %{
       operation_type: operation_type,
       reason: reason,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     violations =

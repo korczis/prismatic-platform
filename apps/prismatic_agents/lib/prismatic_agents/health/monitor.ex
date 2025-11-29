@@ -65,7 +65,7 @@ defmodule PrismaticAgents.Health.Monitor do
       unhealthy_agents: Map.get(health, :unhealthy_agent_ids),
       degraded_agents: Map.get(health[:log_context], :degraded_agents, []),
       last_health_check: Map.get(health, :last_health_check),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -402,7 +402,7 @@ defmodule PrismaticAgents.Health.Monitor do
       unhealthy_agent_ids: MapSet.to_list(state.unhealthy_agents),
       stale_agent_ids: MapSet.to_list(state.stale_agents),
       log_context: %{
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
   end
@@ -440,7 +440,7 @@ defmodule PrismaticAgents.Health.Monitor do
     total_tasks = Enum.sum(Enum.map(all_agents, & &1.task_count))
 
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       total_agents: length(all_agents),
       total_tasks: total_tasks,
       average_tasks: if(length(all_agents) > 0, do: total_tasks / length(all_agents), else: 0)

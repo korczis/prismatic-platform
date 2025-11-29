@@ -172,11 +172,11 @@ defmodule IRPipeline do
       metadata: %{
         author: :llm,
         model: "claude-3-opus-20240229",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         tags: ["auto_generated"],
         priority: :medium
       },
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     case Workflow.validate(hir) do

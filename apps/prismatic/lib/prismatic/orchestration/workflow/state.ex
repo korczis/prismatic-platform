@@ -140,7 +140,7 @@ defmodule Prismatic.Orchestration.Workflow.State do
       current_phase: :init,
       error: nil,
       metadata: %{
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
   end
@@ -178,7 +178,7 @@ defmodule Prismatic.Orchestration.Workflow.State do
     %{
       run
       | status: :running,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
         job_states: job_states,
         execution_plan: execution_plan,
         current_phase: :osint_collection

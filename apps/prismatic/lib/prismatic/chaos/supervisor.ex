@@ -274,7 +274,7 @@ defmodule Prismatic.Chaos.Supervisor do
           metrics: check_child_health(children, Prismatic.Chaos.Metrics),
           injector_supervisor: check_child_health(children, Prismatic.Chaos.InjectorSupervisor),
           emergency_stop: Safety.emergency_stop_status(),
-          checked_at: DateTime.utc_now()
+          checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, health}

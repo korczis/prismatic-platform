@@ -180,7 +180,7 @@ defmodule Mix.Tasks.Kernel.Status do
 
   defp output_json(health_status, active_operations, operation_history) do
     output = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       health_status: health_status,
       active_operations: active_operations,
       operation_history: operation_history,

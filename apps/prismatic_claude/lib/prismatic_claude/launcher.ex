@@ -203,7 +203,7 @@ defmodule PrismaticClaude.Launcher do
           task_ref: task.ref,
           task_pid: task.pid,
           config: config,
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           completed_at: nil,
           result: nil,
           error: nil
@@ -401,7 +401,7 @@ defmodule PrismaticClaude.Launcher do
         updated_metadata = %{
           metadata
           | status: :completed,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             result: result
         }
 
@@ -445,7 +445,7 @@ defmodule PrismaticClaude.Launcher do
         updated_metadata = %{
           metadata
           | status: status,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             error: if(status == :failed, do: reason, else: nil)
         }
 
@@ -512,7 +512,7 @@ defmodule PrismaticClaude.Launcher do
       agent_id: agent_id,
       status: :completed,
       output: "Agent execution completed successfully (stub)",
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

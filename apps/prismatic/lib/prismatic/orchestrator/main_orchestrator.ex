@@ -361,7 +361,7 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
             result: cleaned_job_result,
             status: :completed,
             duration_ms: job_duration,
-            completed_at: DateTime.utc_now()
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
           })
 
         # Log job completion

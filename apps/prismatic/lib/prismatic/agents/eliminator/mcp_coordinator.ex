@@ -187,7 +187,7 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
       id: execution_id,
       input: input,
       opts: opts,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       phase: :starting,
       progress: 0.0
     }
@@ -280,7 +280,7 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
         type: "collaboration_request",
         request: request,
         partners: partners,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       Phoenix.PubSub.broadcast(Prismatic.PubSub, @coordination_topic, collaboration_message)
@@ -374,7 +374,7 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
       execution_id: execution_id,
       phase: phase,
       progress: progress,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       type: "execution_progress"
     }
 
@@ -397,7 +397,7 @@ defmodule Prismatic.Agents.Eliminator.MCPCoordinator do
         data: result["AUDIT_REPORT"],
         metadata: %{
           execution_id: execution_id,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           format: "json"
         }
       }

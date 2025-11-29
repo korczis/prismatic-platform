@@ -319,7 +319,7 @@ defmodule PrismaticCrawler.CLI do
 
     export_data = %{
       query: query,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       total_results: length(results),
       companies: results
     }

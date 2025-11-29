@@ -132,7 +132,7 @@ defmodule PrismaticWeb.BlackboardLive do
       action: "tab_switch",
       from_tab: socket.assigns.active_tab,
       to_tab: tab,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     # Navigate to the appropriate route based on the tab
@@ -1890,7 +1890,7 @@ defmodule PrismaticWeb.BlackboardLive do
       metadata: %{
         session_id: session_id,
         user_id: user_id,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 

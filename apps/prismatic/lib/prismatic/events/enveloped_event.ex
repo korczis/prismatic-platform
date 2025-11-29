@@ -111,7 +111,7 @@ defmodule Prismatic.Events.EnvelopedEvent do
       event_type: event_type,
       payload: payload,
       metadata: metadata,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       correlation_id: correlation_id,
       version: "1.0.0"
     }

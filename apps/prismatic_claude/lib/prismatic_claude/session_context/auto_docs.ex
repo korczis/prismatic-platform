@@ -145,7 +145,7 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
         metadata: %{
           doc_type: "technical_documentation",
           sessions_used: session_ids,
-          generated_at: DateTime.utc_now(),
+          generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
           confidence: calculate_doc_confidence(session_data),
           focus: focus,
           format: format

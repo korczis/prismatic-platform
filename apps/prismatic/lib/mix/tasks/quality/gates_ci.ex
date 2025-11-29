@@ -353,7 +353,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
   defp generate_report(results, score, :json) do
     %{
       quality_score: score,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       results: results,
       status: if(score >= 80, do: "passed", else: "failed")
     }

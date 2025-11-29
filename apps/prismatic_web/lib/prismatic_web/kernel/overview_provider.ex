@@ -56,7 +56,7 @@ defmodule PrismaticWeb.Kernel.OverviewProvider do
       ets: get_ets_metrics(),
       phoenix: get_phoenix_metrics(),
       processes: get_process_metrics(),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, metrics}

@@ -129,7 +129,7 @@ defmodule Prismatic.Orchestrator.EventLoggerConsumer do
         batches_written: 0,
         events_written: 0,
         errors: 0,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 

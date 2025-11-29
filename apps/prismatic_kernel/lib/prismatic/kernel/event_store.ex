@@ -414,7 +414,7 @@ defmodule Prismatic.Kernel.EventStore do
     %{
       id: generate_event_id(),
       type: type,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       data: data,
       metadata: metadata
     }

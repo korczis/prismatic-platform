@@ -301,7 +301,7 @@ defmodule Prismatic.OSINT.CzechLegal.CrawlJob do
     job
     |> change(%{
       status: :running,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       worker_id: worker_id,
       worker_node: worker_node
     })

@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       precedent_analysis: analyze_relevant_precedents(case_params),
       risk_assessment: assess_case_risks(case_params),
       test_results: run_comprehensive_tests(case_params),
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, test_suite}

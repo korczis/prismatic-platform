@@ -150,7 +150,7 @@ defmodule PVM.Profiler do
     profile_data = %{
       name: name,
       duration_us: duration,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {result, profile_data}
@@ -293,7 +293,7 @@ defmodule PVM.Profiler do
       ets_monitors: %{},
       telemetry_events: %{},
       telemetry_handler_id: nil,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("PVM Profiler started with config: #{inspect(config)}")
@@ -401,7 +401,7 @@ defmodule PVM.Profiler do
         process_monitors: %{},
         ets_monitors: %{},
         telemetry_events: %{},
-        started_at: DateTime.utc_now()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:reply, :ok, new_state}
@@ -573,7 +573,7 @@ defmodule PVM.Profiler do
       processes: state.process_monitors,
       ets_tables: state.ets_monitors,
       telemetry_events: state.telemetry_events,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

@@ -410,7 +410,7 @@ defmodule Prismatic.Production.HealthChecks do
     %{
       status: overall_status,
       checks: checks,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       version: Application.spec(:prismatic, :vsn) |> to_string() || "unknown"
     }
   end

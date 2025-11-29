@@ -307,7 +307,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
               metrics_after: %{},
               duration_ms: 0,
               recommendations: [],
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
             }
         end
       end)

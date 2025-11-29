@@ -121,7 +121,7 @@ defmodule PVM.ProcessPool.Worker do
       instruction_cache: %{},
       resource_connections: %{},
       stats: initial_stats(),
-      last_used: DateTime.utc_now(),
+      last_used: DateTime.utc_now() |> DateTime.truncate(:second),
       warmup_complete: false
     }
 
@@ -244,7 +244,7 @@ defmodule PVM.ProcessPool.Worker do
       avg_execution_time_us: 0,
       min_execution_time_us: nil,
       max_execution_time_us: 0,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

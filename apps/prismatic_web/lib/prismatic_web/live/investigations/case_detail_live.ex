@@ -140,7 +140,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
           case_id: case_id,
           agent: agent,
           execution_id: execution_id,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           retry_reason: "manual_retry_from_ui"
         }
 

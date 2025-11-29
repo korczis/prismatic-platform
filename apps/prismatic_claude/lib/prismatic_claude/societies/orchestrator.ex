@@ -170,7 +170,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
       irc_enabled: plan.irc_enabled,
       mcp_enabled: plan.mcp_enabled,
       status: "initializing",
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       active_runs: [],
       completed_runs: [],
       total_planned_runs: calculate_total_runs(plan)
@@ -375,7 +375,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
       [run] ->
         completed_run_with_results = %{run |
           status: "completed",
-          completed_at: DateTime.utc_now(),
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           results: results
         }
 
@@ -433,7 +433,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
 
     %{session |
       status: "completed",
-      completed_at: DateTime.utc_now(),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       eval_report: eval_report
     }
   end

@@ -231,8 +231,8 @@ defmodule Prismatic.GeoNames.Loader do
 
   defp build_attrs(parsed) do
     Map.merge(parsed, %{
-      inserted_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 

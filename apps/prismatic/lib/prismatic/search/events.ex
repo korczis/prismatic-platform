@@ -353,7 +353,7 @@ defmodule Prismatic.Search.Events do
       document_count: length(documents),
       payload: documents,
       metadata: %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         batch_size: length(documents)
       }
     }
@@ -436,7 +436,7 @@ defmodule Prismatic.Search.Events do
     metadata = Map.get(payload, :metadata, %{})
 
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       user_id: Map.get(payload, :user_id) || Map.get(metadata, :user_id),
       org_id: Map.get(payload, :org_id) || Map.get(metadata, :org_id),
       correlation_id: Map.get(metadata, :correlation_id) || generate_correlation_id()

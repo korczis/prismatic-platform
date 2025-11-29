@@ -214,7 +214,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
 
     state = %{
       bridge_id: bridge_id,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
 
       # Editor states
       editors: initialize_editor_states(),
@@ -240,7 +240,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
       # Health status
       health: %{
         overall: :healthy,
-        last_check: DateTime.utc_now(),
+        last_check: DateTime.utc_now() |> DateTime.truncate(:second),
         editor_health: %{}
       }
     }
@@ -442,7 +442,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
     history_entry = %{
       id: propagation_id,
       pattern_type: pattern_type,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       results: results,
       latency_ms: latency
     }
@@ -632,7 +632,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
 
     new_health = %{
       overall: overall_health,
-      last_check: DateTime.utc_now(),
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second),
       editor_health: editor_health
     }
 

@@ -95,7 +95,7 @@ defmodule Prismatic.Societies.RepairSociety do
         total_failed: 0,
         average_duration_ms: 0
       },
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info(
@@ -134,7 +134,7 @@ defmodule Prismatic.Societies.RepairSociety do
     health = %{
       status: determine_health_status(state),
       agents_online: online_agents,
-      last_activity: DateTime.utc_now(),
+      last_activity: DateTime.utc_now() |> DateTime.truncate(:second),
       metrics: %{
         active_tasks: map_size(state.active_tasks),
         total_received: state.task_metrics.total_received,
@@ -268,7 +268,7 @@ defmodule Prismatic.Societies.RepairSociety do
          status: :active,
          specialization: type,
          tasks_completed: 0,
-         last_activity: DateTime.utc_now()
+         last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     end)
     |> Enum.into(%{})
@@ -480,7 +480,7 @@ defmodule Prismatic.Societies.RepairSociety do
     active_tasks =
       Map.put(state.active_tasks, task.task_id, %{
         task: task,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
         status: :in_progress
       })
 

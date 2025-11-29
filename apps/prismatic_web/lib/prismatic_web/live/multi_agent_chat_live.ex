@@ -69,7 +69,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
       id: generate_id(),
       role: :user,
       content: message,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     socket =
@@ -110,7 +110,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
       agent_name: agent.configuration["name"] || agent.agent_id,
       agent_provider: agent.configuration["llm_provider"],
       content: response,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Check if this is the last agent response

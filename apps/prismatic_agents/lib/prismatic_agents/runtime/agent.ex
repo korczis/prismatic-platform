@@ -243,7 +243,7 @@ defmodule PrismaticAgents.Runtime.Agent do
           success_count: 0,
           error_count: 0,
           current_task: nil,
-          started_at: DateTime.utc_now(),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
           last_task_at: nil
         }
 
@@ -349,7 +349,7 @@ defmodule PrismaticAgents.Runtime.Agent do
     Registry.update_metadata(state.id, %{
       status: :idle,
       task_count: new_state.task_count,
-      last_heartbeat: DateTime.utc_now()
+      last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     # Emit task completion telemetry

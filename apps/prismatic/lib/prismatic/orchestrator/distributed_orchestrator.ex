@@ -277,7 +277,7 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
     emit_event(:coordinator_started, %{
       coordinator_id: coordinator_id,
       node: node(),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     })
 
     Logger.info(
@@ -507,7 +507,7 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
         updated_job = %{
           job_entry
           | status: :failed,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             error: error
         }
 
@@ -617,7 +617,7 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
             updated_job = %{
               job_entry
               | status: :failed,
-                completed_at: DateTime.utc_now(),
+                completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
                 error: :no_available_nodes_for_reassignment
             }
 
@@ -665,7 +665,7 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
                 updated_job = %{
                   job_entry
                   | status: :failed,
-                    completed_at: DateTime.utc_now(),
+                    completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
                     error: :reassignment_failed
                 }
 

@@ -190,7 +190,7 @@ defmodule Prismatic.MCP.ClaudeClient do
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     state = %{
-      initialized_at: DateTime.utc_now(),
+      initialized_at: DateTime.utc_now() |> DateTime.truncate(:second),
       claude_session_id: generate_session_id(),
       last_health_check: nil,
       metrics_cache: %{},

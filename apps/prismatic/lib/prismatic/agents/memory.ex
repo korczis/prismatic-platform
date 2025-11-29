@@ -277,7 +277,7 @@ defmodule Prismatic.Agents.Memory do
     entry = %{
       value: value,
       expires_at: expires_at,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       accessed_at: DateTime.utc_now(),
       namespace: Keyword.get(opts, :namespace)
     }

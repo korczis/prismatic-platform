@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
       total_requests: total_requests,
       overall_success_rate: overall_success_rate,
       backends: backends,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, metrics}
@@ -222,7 +222,7 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
       error_count: error_count,
       success_rate: success_rate,
       requests_total: requests_total,
-      last_check: DateTime.utc_now(),
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second),
       config_status: config_status
     }
   end

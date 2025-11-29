@@ -468,7 +468,7 @@ defmodule PVM.ProcessPool.Stats do
     end
 
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       total_executions: total_executions,
       overall_avg_duration_us: overall_avg_duration,
       overall_throughput_per_second: overall_throughput,

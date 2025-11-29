@@ -309,7 +309,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     # Generate report data from investigation
     report_data = %{
       investigation_id: socket.assigns.investigation_id,
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       summary: socket.assigns[:summary],
       findings: socket.assigns[:findings] || [],
       status: socket.assigns[:status],
@@ -1403,7 +1403,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
         risk_assessment: risk_assessment,
         strategic_recommendation: strategic_recommendation,
         investigation_type: "strategic_merger",
-        completed_at: DateTime.utc_now(),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         confidence_score: 0.87,
         recommendation: strategic_recommendation.overall_recommendation
       }

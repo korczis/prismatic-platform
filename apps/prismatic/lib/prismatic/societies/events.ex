@@ -235,7 +235,7 @@ defmodule Prismatic.Societies.Events do
     test_event =
       {:test_event,
        %{
-         timestamp: DateTime.utc_now(),
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
          test_id: Ecto.UUID.generate()
        }}
 

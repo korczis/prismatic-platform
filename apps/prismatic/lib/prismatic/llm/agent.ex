@@ -324,7 +324,7 @@ defmodule Prismatic.LLM.Agent do
               },
               tokens_used: estimate_tokens(messages, content),
               duration_ms: duration,
-              created_at: DateTime.utc_now()
+              created_at: DateTime.utc_now() |> DateTime.truncate(:second)
             }
 
             # Update conversation
@@ -337,7 +337,7 @@ defmodule Prismatic.LLM.Agent do
                       updated_message,
                       %{role: :assistant, content: content, name: nil, function_call: nil}
                     ],
-                updated_at: DateTime.utc_now()
+                updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
             }
 
             # Update stats
@@ -490,8 +490,8 @@ defmodule Prismatic.LLM.Agent do
       context_window: [],
       summary: nil,
       metadata: %{},
-      created_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

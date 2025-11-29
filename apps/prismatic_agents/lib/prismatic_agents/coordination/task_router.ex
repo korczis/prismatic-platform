@@ -122,7 +122,7 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
       failed_routes: 0,
       route_history: [],
       agent_task_counts: %{},
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Emit telemetry
@@ -377,7 +377,7 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
 
     # Update route history (keep last 100)
     route_entry = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       task_type: Map.get(task, :type),
       requirements: Map.get(task, :requirements, []),
       duration: duration,

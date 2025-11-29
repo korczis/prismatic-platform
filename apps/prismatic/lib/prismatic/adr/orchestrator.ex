@@ -171,7 +171,7 @@ defmodule Prismatic.ADR.Orchestrator do
       id: generate_plan_id(),
       adr_id: adr_id,
       params: params,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       steps: [
         %{name: "validate", description: "Validate ADR exists and params"},
         %{name: "prepare", description: "Prepare execution environment"},
@@ -210,7 +210,7 @@ defmodule Prismatic.ADR.Orchestrator do
       id: run_id,
       adr_id: plan.adr_id,
       status: :pending,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       finished_at: nil,
       params: plan.params,
       plan: plan,

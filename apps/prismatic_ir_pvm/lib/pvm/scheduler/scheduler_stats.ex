@@ -62,7 +62,7 @@ defmodule PVM.Scheduler.SchedulerStats do
       min_dequeue_latency_us: nil,
       max_dequeue_latency_us: 0,
       batch_schedule_count: 0,
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

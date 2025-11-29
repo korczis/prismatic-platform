@@ -467,7 +467,7 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
     time_since_last_report = current_time - metrics.last_report
 
     %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       uptime_ms: uptime_ms,
       report_interval_ms: time_since_last_report,
       throughput: %{

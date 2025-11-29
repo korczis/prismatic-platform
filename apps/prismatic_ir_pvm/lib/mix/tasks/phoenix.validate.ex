@@ -815,7 +815,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
 
   defp save_results(results, filename) do
     data = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       phoenix_phase: "Phase 3 - Stage 2",
       validation_type: "Performance Targets",
       results: results,

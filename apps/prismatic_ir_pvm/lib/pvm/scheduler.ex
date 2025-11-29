@@ -306,7 +306,7 @@ defmodule PVM.Scheduler do
     new_worker_registry = Map.put(state.worker_registry, worker_id, %{
       capabilities: capabilities,
       weight: weight,
-      registered_at: DateTime.utc_now(),
+      registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
       tasks_completed: 0
     })
 

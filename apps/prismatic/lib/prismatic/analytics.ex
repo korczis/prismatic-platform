@@ -188,7 +188,7 @@ defmodule Prismatic.Analytics do
       event_name: event_name,
       measurements: measurements,
       metadata: metadata,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Process different event types

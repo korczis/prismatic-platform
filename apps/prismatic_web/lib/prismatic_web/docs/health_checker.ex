@@ -267,7 +267,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
       cross_references: scan_result.cross_references,
       validation_summary: validation_result.summary,
       summary: summary,
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       # Actual timing data tracked for performance monitoring (PLAT-329)
       scan_duration: scan_duration,
       validation_duration: validation_duration

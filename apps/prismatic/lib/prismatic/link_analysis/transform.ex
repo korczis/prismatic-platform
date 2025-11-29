@@ -313,7 +313,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
           depth: depth,
           node_count: map_size(subgraph_nodes),
           edge_count: map_size(subgraph_edges),
-          extracted_at: DateTime.utc_now()
+          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
 

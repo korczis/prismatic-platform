@@ -117,7 +117,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
       {:ok, entry} = AuditLog.create_entry(%{
         event_id: "evt_1234567890",
         event_type: "checkout.session.completed",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         status: :processing,
         remote_ip: "192.168.1.1",
         raw_data: %{...}
@@ -686,7 +686,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
   defp export_to_structured(audit_logs) do
     %{
       title: "Audit Log Report",
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       total_entries: length(audit_logs),
       entries:
         Enum.map(audit_logs, fn audit_log ->

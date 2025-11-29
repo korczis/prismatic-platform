@@ -251,7 +251,7 @@ defmodule Prismatic.MCP.AgentInvoker do
         agent_type: invocation.agent_type,
         task: invocation.task,
         status: :executing,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
       },
       priority: invocation.priority,
       tags: ["agent_invocation", invocation.agent_type]
@@ -266,7 +266,7 @@ defmodule Prismatic.MCP.AgentInvoker do
       message:
         "Agent invocation queued successfully. In production, this would execute: #{invocation.agent_type}",
       task: invocation.task,
-      completed_at: DateTime.utc_now()
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     duration = System.monotonic_time() - start_time
@@ -280,7 +280,7 @@ defmodule Prismatic.MCP.AgentInvoker do
         task: invocation.task,
         status: :completed,
         result: result,
-        completed_at: DateTime.utc_now()
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       },
       priority: invocation.priority,
       tags: ["agent_invocation", invocation.agent_type, "completed"]

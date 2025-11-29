@@ -86,7 +86,7 @@ defmodule PrismaticClaude.Replay.Aggregator do
     # For now, generate a comprehensive stub report
     report = %{
       society_id: society_id,
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       execution_summary: generate_execution_summary(society_id),
       agent_performance: analyze_agent_performance(society_id),
       collaboration_metrics: calculate_collaboration_metrics(society_id),
@@ -123,7 +123,7 @@ defmodule PrismaticClaude.Replay.Aggregator do
     comparison = %{
       run_ids: run_ids,
       comparison_type: :multi_run,
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       performance_delta: %{
         fastest_run: Enum.at(run_ids, 0),
         slowest_run: Enum.at(run_ids, -1),
@@ -163,7 +163,7 @@ defmodule PrismaticClaude.Replay.Aggregator do
     trends = %{
       society_id: society_id,
       time_range: time_range,
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       performance_trend: %{
         direction: :stable,
         # :improving | :stable | :degrading
@@ -216,7 +216,7 @@ defmodule PrismaticClaude.Replay.Aggregator do
 
     patterns = %{
       society_id: society_id,
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       communication_patterns: [
         %{
           pattern: :broadcast,

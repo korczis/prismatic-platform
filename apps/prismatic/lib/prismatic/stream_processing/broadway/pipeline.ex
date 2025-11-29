@@ -157,7 +157,7 @@ defmodule Prismatic.StreamProcessing.Broadway.Pipeline do
       Map.merge(processed_event.metadata, %{
         broadway_processor: true,
         processing_time_ms: processing_time,
-        processed_at: DateTime.utc_now()
+        processed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     enriched_event = %{processed_event | metadata: enriched_metadata}

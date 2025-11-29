@@ -647,8 +647,8 @@ defmodule Prismatic.Catch.Society.Instance do
           agents: %{},
           chat_buffer: [],
           metadata: society.metadata,
-          started_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now()
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, state}
@@ -807,7 +807,7 @@ defmodule Prismatic.Catch.Society.Instance do
       current_state
       | ir: ir,
         agents: agents,
-        updated_at: DateTime.utc_now()
+        updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, new_state}

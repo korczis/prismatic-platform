@@ -389,7 +389,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
     execution
     |> changeset(%{
       status: "running",
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       progress_percentage: max(execution.progress_percentage, 1)
     })
     |> Repo.update()

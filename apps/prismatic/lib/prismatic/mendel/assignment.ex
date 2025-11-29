@@ -589,7 +589,7 @@ defmodule Prismatic.Mendel.Assignment do
             },
             requirements: requirements,
             options: options,
-            assigned_at: DateTime.utc_now()
+            assigned_at: DateTime.utc_now() |> DateTime.truncate(:second)
           }
         }
 
@@ -688,7 +688,7 @@ defmodule Prismatic.Mendel.Assignment do
       status: :healthy,
       latency_ms: 50,
       load: 0.3,
-      last_check: DateTime.utc_now()
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -698,7 +698,7 @@ defmodule Prismatic.Mendel.Assignment do
       status: :healthy,
       latency_ms: 100,
       load: 0.2,
-      last_check: DateTime.utc_now()
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -712,7 +712,7 @@ defmodule Prismatic.Mendel.Assignment do
               status: status,
               latency_ms: Map.get(health, :latency_ms, 1000),
               load: 0.5,
-              last_check: DateTime.utc_now()
+              last_check: DateTime.utc_now() |> DateTime.truncate(:second)
             }
         end
       rescue
@@ -721,7 +721,7 @@ defmodule Prismatic.Mendel.Assignment do
             status: :unknown,
             latency_ms: nil,
             load: 1.0,
-            last_check: DateTime.utc_now()
+            last_check: DateTime.utc_now() |> DateTime.truncate(:second)
           }
       end
     else
@@ -729,7 +729,7 @@ defmodule Prismatic.Mendel.Assignment do
         status: :unknown,
         latency_ms: nil,
         load: 1.0,
-        last_check: DateTime.utc_now()
+        last_check: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end
   end
@@ -740,7 +740,7 @@ defmodule Prismatic.Mendel.Assignment do
       status: :healthy,
       latency_ms: 200,
       load: 0.4,
-      last_check: DateTime.utc_now()
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

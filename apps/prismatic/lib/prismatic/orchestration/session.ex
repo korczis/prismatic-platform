@@ -279,7 +279,7 @@ defmodule Prismatic.Orchestration.Session do
         id: session_context.id,
         status: :new,
         metadata: get_in(session_context, [:metadata, "orchestration", "metadata"]) || %{},
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
         finished_at: nil,
         root_job_id: nil
       }

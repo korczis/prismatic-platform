@@ -548,7 +548,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
     # In production, this would generate actual PDF using a library like PdfGenerator
     report_data = %{
       entity_id: entity_id,
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       financial_overview: assigns.financial_overview,
       revenue_metrics: assigns.revenue_metrics,
       cost_analysis: assigns.cost_analysis,

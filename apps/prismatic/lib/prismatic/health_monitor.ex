@@ -510,7 +510,7 @@ defmodule Prismatic.HealthMonitor do
         status: health_status,
         failure_count: failure_count,
         last_error: reason,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       :ok =

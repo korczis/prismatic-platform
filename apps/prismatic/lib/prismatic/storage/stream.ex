@@ -331,7 +331,7 @@ defmodule Prismatic.Storage.Stream do
         operations_enqueued: 0,
         operations_dispatched: 0,
         operations_dropped: 0,
-        started_at: DateTime.utc_now()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 
@@ -417,7 +417,7 @@ defmodule Prismatic.Storage.Stream do
       value: value,
       query: query,
       metadata: Keyword.get(opts, :metadata, %{}),
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       correlation_id: Keyword.get(opts, :correlation_id)
     }
   end

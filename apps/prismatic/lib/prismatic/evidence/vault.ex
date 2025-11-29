@@ -461,7 +461,7 @@ defmodule Prismatic.Evidence.Vault do
       timestamp: DateTime.to_iso8601(entry.timestamp),
       chain_index: entry.chain_index,
       metadata: entry.metadata,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       version: "1.0.0"
     }
 
@@ -497,7 +497,7 @@ defmodule Prismatic.Evidence.Vault do
       chain_length: state.chain_length,
       last_hash: if(state.last_hash, do: Base.encode64(state.last_hash), else: nil),
       last_snapshot_at: state.last_snapshot_at,
-      updated_at: DateTime.utc_now(),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       version: "1.0.0"
     }
 

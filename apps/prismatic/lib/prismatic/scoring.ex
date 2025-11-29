@@ -203,7 +203,7 @@ defmodule Prismatic.Scoring do
       task_success: task_success(timeline),
       response_coherence: response_coherence(timeline),
       latency_analysis: latency_analysis(timeline),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

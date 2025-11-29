@@ -683,7 +683,7 @@ defmodule Mix.Tasks.Docs.Validate do
   # Output results as JSON
   defp output_json(results, duration_ms) do
     output = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       duration_ms: duration_ms,
       summary: %{
         errors: results.errors,

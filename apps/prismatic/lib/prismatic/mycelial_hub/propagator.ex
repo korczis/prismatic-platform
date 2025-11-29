@@ -354,7 +354,7 @@ defmodule Prismatic.MycelialHub.Propagator do
            command: command,
            result: result,
            artifacts: artifacts,
-           timestamp: DateTime.utc_now()
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
          }) do
       {:ok, _} ->
         {:ok,

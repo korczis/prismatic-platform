@@ -79,8 +79,8 @@ defmodule PrismaticAgents.Registry do
       type: agent_spec.type,
       capabilities: agent_spec.capabilities,
       status: :idle,
-      registered_at: DateTime.utc_now(),
-      last_heartbeat: DateTime.utc_now(),
+      registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second),
       task_count: 0,
       metadata: Map.get(agent_spec, :metadata, %{})
     }

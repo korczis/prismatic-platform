@@ -441,7 +441,7 @@ defmodule Prismatic.Blackboard do
   @impl true
   def init(opts) do
     state = %{
-      initialized_at: DateTime.utc_now(),
+      initialized_at: DateTime.utc_now() |> DateTime.truncate(:second),
       opts: opts,
       delegation_stats: %{
         successful_delegations: 0,

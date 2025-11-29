@@ -845,7 +845,7 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
       config: merged_config,
       type: :meilisearch,
       healthy: false,
-      initialized_at: DateTime.utc_now()
+      initialized_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Optionally validate connection on initialization

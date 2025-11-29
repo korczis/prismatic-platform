@@ -418,7 +418,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
   defp init_health_monitor do
     %{
       status: :healthy,
-      last_check: DateTime.utc_now(),
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second),
       error_rate: 0.0,
       avg_execution_time_ms: 0.0,
       circuit_breaker_trips: 0
@@ -456,7 +456,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
       max_retries: Keyword.get(options, :max_retries, @max_retries),
       correlation_id: Keyword.get(options, :correlation_id),
       metadata: Keyword.get(options, :metadata, %{}),
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :queued,
       reply_to: nil
     }
@@ -510,7 +510,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
     execution_with_pid = %{
       execution
       | status: :running,
-        started_at: DateTime.utc_now(),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
         task_pid: task_pid
     }
 
@@ -725,7 +725,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
           execution
           | status: :completed,
             result: result,
-            completed_at: DateTime.utc_now(),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             execution_time_ms:
               DateTime.diff(DateTime.utc_now(), execution.started_at, :millisecond)
         }
@@ -766,7 +766,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
             execution
             | status: :failed,
               error: error,
-              completed_at: DateTime.utc_now(),
+              completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
               execution_time_ms:
                 DateTime.diff(DateTime.utc_now(), execution.started_at, :millisecond)
           }
@@ -922,7 +922,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
     updated_health_monitor = %{
       state.health_monitor
       | status: health_status,
-        last_check: DateTime.utc_now(),
+        last_check: DateTime.utc_now() |> DateTime.truncate(:second),
         error_rate:
           if(state.statistics.total_executions > 0,
             do: state.statistics.failed_executions / state.statistics.total_executions,

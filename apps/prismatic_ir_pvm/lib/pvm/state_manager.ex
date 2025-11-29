@@ -399,7 +399,7 @@ defmodule PVM.StateManager do
     snapshot = Snapshot.create(%{
       execution_id: state.execution_id,
       registers: registers,
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: get_current_metadata(state)
     })
 

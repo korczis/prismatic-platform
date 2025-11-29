@@ -344,7 +344,7 @@ defmodule PrismaticKernel.Core.Kernel do
       implementation_steps: nil,
       verification_results: nil,
       rollback_point_id: nil,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       current_step: 0
     }
 

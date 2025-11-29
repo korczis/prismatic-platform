@@ -456,7 +456,7 @@ defmodule Prismatic.MCP.Health do
 
     %{
       status: health_result,
-      last_check: DateTime.utc_now(),
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second),
       response_time_ms: response_time_ms,
       consecutive_failures: consecutive_failures,
       total_checks: total_checks,
@@ -516,7 +516,7 @@ defmodule Prismatic.MCP.Health do
       not_loaded_count: not_loaded,
       avg_response_time_ms: avg_response_time,
       overall_uptime_percentage: overall_uptime,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

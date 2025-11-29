@@ -143,7 +143,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
          {:ok, debt} <- DataAggregator.aggregate_quality_debt() do
       report = %{
         type: :executive_summary,
-        generated_at: DateTime.utc_now(),
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
         period: period,
         summary: build_executive_summary(health, sessions, debt),
         insights: generate_executive_insights(health, sessions, debt),
@@ -186,7 +186,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
 
       report = %{
         type: :detailed_analytics,
-        generated_at: DateTime.utc_now(),
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
         period: period,
         summary: build_detailed_summary(health, sessions, agents, debt),
         insights: generate_detailed_insights(health, sessions, agents, debt, anomalies),
@@ -221,7 +221,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
 
     report = %{
       type: :predictive,
-      generated_at: DateTime.utc_now(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       period: horizon,
       summary: %{},
       insights: [],
@@ -241,7 +241,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
     with {:ok, debt} <- DataAggregator.aggregate_quality_debt() do
       report = %{
         type: :quality,
-        generated_at: DateTime.utc_now(),
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
         period: :current,
         summary: build_quality_summary(debt),
         insights: generate_quality_insights(debt),

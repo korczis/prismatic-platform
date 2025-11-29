@@ -197,7 +197,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
     # Pattern already encoded, extract directly
     Map.merge(payload, %{
       source_event_type: :pattern_encoded,
-      extracted_at: DateTime.utc_now()
+      extracted_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 
@@ -206,7 +206,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
     Map.merge(payload, %{
       source_event_type: :agent_success,
       needs_encoding: true,
-      extracted_at: DateTime.utc_now()
+      extracted_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 
@@ -214,7 +214,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
     # Other pattern-related events
     Map.merge(payload, %{
       source_event_type: type,
-      extracted_at: DateTime.utc_now()
+      extracted_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 

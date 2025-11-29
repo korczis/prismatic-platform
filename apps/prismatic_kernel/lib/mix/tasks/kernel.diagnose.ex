@@ -193,7 +193,7 @@ defmodule Mix.Tasks.Kernel.Diagnose do
 
   defp output_json(results, duration) do
     output = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       duration_ms: duration,
       results: results,
       summary: calculate_summary(results)
