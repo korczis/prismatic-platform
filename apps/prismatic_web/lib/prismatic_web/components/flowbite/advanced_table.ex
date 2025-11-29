@@ -192,14 +192,14 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               <th
                 :for={col <- @col}
                 scope="col"
-                class={"px-6 py-3 #{col[:class] || ""} #{if col[:sortable], do: "cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600", else: ""}"}
-                phx-click={if col[:sortable], do: "sort_table", else: nil}
-                phx-value-field={col[:field]}
+                class={"px-6 py-3 #{Map.get(col, :class, "")} #{if Map.get(col, :sortable), do: "cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600", else: ""}"}
+                phx-click={if Map.get(col, :sortable), do: "sort_table", else: nil}
+                phx-value-field={Map.get(col, :field)}
               >
                 <div class="flex items-center">
-                  {col[:label]}
+                  {Map.get(col, :label)}
                   <svg
-                    :if={col[:sortable] && @sort_by == col[:field]}
+                    :if={Map.get(col, :sortable) && @sort_by == Map.get(col, :field)}
                     class="w-3 h-3 ml-1.5"
                     aria-hidden="true"
                     fill="currentColor"
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               </td>
               
     <!-- Column Data -->
-              <td :for={col <- @col} class={"px-6 py-4 #{col[:class] || ""}"}>
+              <td :for={col <- @col} class={"px-6 py-4 #{Map.get(col, :class, "")}"}>
                 {render_slot(col, row)}
               </td>
               

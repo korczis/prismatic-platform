@@ -211,7 +211,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   %{
                     active_instances: length(@instances),
                     active_tools: length(@tools),
-                    total_events: @metrics[:total_events] || 0,
+                    total_events: Map.get(@metrics, :total_events, 0),
                     subscriptions: length(@subscriptions)
                   }
                 }
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Executions/min</p>
                   <p class="text-2xl font-bold text-gray-900" id="executions-per-min-value">
-                    {@metrics[:executions_per_min] || 0}
+                    {Map.get(@metrics, :executions_per_min, 0)}
                   </p>
                   <p class="text-xs font-medium text-green-600 flex items-center">
                     <.icon name="hero-arrow-trending-up" class="w-3 h-3 mr-1" /> +8% from last hour
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Events/sec</p>
-                  <p class="text-2xl font-bold text-gray-900">{@metrics[:events_per_sec] || 0}</p>
+                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :events_per_sec, 0)}</p>
                   <p class="text-xs font-medium text-gray-500 flex items-center">
                     <.icon name="hero-minus" class="w-3 h-3 mr-1" /> stable
                   </p>
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 <div class="grid grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
                     <div class="text-2xl font-bold text-gray-900">
-                      {@metrics[:executions_per_min] || 0}
+                      {Map.get(@metrics, :executions_per_min, 0)}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Current/min</div>
                   </div>
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   </div>
                   <div class="text-center">
                     <div class="text-lg font-semibold text-gray-700">
-                      {@metrics[:peak_executions_today] || 0}
+                      {Map.get(@metrics, :peak_executions_today, 0)}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Peak Today</div>
                   </div>
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 <div class="grid grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
                     <div class="text-2xl font-bold text-gray-900">
-                      {@metrics[:events_per_sec] || 0}
+                      {Map.get(@metrics, :events_per_sec, 0)}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Current/sec</div>
                   </div>
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   </div>
                   <div class="text-center">
                     <div class="text-lg font-semibold text-gray-700">
-                      {@metrics[:total_events] || 0}
+                      {Map.get(@metrics, :total_events, 0)}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Total Today</div>
                   </div>
@@ -791,7 +791,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
       |> Map.put(:events_per_sec, current_events)
       |> Map.put(
         :peak_executions_today,
-        max(current_executions, socket.assigns.metrics[:peak_executions_today] || 0)
+        max(current_executions, Map.get(socket.assigns.metrics, :peak_executions_today, 0))
       )
       |> Map.update(:total_events, 0, &(&1 + current_events))
 

@@ -502,7 +502,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
           </div>
 
           <div class="text-xs text-gray-500 dark:text-gray-400">
-            {@network_data[:node_count] || 0} nodes, {@network_data[:edge_count] || 0} connections
+            {Map.get(@network_data, :node_count, 0)} nodes, {Map.get(@network_data, :edge_count, 0)} connections
           </div>
         </div>
       </div>
@@ -653,21 +653,21 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="text-center">
             <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-              {@metrics[:total_entities] || 0}
+              {Map.get(@metrics, :total_entities, 0)}
             </div>
             <div class="text-sm text-gray-600 dark:text-gray-400">Total Entities</div>
           </div>
 
           <div class="text-center">
             <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-              {@metrics[:active_processes] || 0}
+              {Map.get(@metrics, :active_processes, 0)}
             </div>
             <div class="text-sm text-gray-600 dark:text-gray-400">Active Processes</div>
           </div>
 
           <div class="text-center">
             <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
-              {@metrics[:events_per_minute] || 0}
+              {Map.get(@metrics, :events_per_minute, 0)}
             </div>
             <div class="text-sm text-gray-600 dark:text-gray-400">Events/min</div>
           </div>
@@ -811,8 +811,8 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
         <button
           phx-click="select_entity"
-          phx-value-type={@event[:entity_type]}
-          phx-value-id={@event[:entity_id]}
+          phx-value-type={Map.get(@event, :entity_type)}
+          phx-value-id={Map.get(@event, :entity_id)}
           class="ml-2 text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
         >
           <.icon name="hero-magnifying-glass" class="w-4 h-4" />
@@ -1054,7 +1054,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   defp update_agent_status_in_network(socket, agent_id, new_status) do
     # Update specific node status without full rebuild
     updated_nodes =
-      Enum.map(socket.assigns[:network_nodes] || [], fn node ->
+      Enum.map(Map.get(socket.assigns, :network_nodes, []), fn node ->
         if node.id == agent_id do
           %{node | status: new_status, updated_at: DateTime.utc_now()}
         else
