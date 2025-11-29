@@ -290,7 +290,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
   def flowbite_input(%{type: "checkbox"} = assigns) do
     assigns =
       assign_new(assigns, :checked, fn ->
-        Phoenix.HTML.Form.normalize_value("checkbox", assigns[:value])
+        Phoenix.HTML.Form.normalize_value("checkbox", Map.get(assigns, :value))
       end)
 
     ~H"""

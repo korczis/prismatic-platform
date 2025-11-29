@@ -302,11 +302,11 @@ defmodule PrismaticWeb.SystemOperations do
 
     memory_info = :erlang.memory()
 
-    total = memory_info[:total]
-    processes = memory_info[:processes]
-    system = memory_info[:system]
-    atom = memory_info[:atom]
-    binary = memory_info[:binary]
+    total = Keyword.get(memory_info, :total)
+    processes = Keyword.get(memory_info, :processes)
+    system = Keyword.get(memory_info, :system)
+    atom = Keyword.get(memory_info, :atom)
+    binary = Keyword.get(memory_info, :binary)
 
     broadcast_command_output(command_id, "Total memory: #{format_bytes(total)}")
 
@@ -488,7 +488,7 @@ defmodule PrismaticWeb.SystemOperations do
   defp get_memory_usage do
     # Get actual Erlang VM memory usage
     memory_info = :erlang.memory()
-    total = memory_info[:total]
+    total = Keyword.get(memory_info, :total)
 
     # Simulate system memory total (in production, get from OS)
     # Assume VM uses ~50% of system memory

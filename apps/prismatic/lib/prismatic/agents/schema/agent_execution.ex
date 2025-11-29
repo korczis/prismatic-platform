@@ -111,7 +111,7 @@ defmodule Prismatic.Agents.Schema.AgentExecution do
       :context
     ])
     |> validate_required([:agent_id, :task_type])
-    |> put_change(:execution_id, attrs[:execution_id] || Ecto.UUID.generate())
+    |> put_change(:execution_id, Map.get(attrs, :execution_id) || Ecto.UUID.generate())
     |> put_change(:started_at, DateTime.utc_now())
     |> put_change(:status, "running")
   end

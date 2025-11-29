@@ -80,7 +80,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
     Logger.info("Executing society tool: #{tool_name}",
       tool: tool_name,
       params: redact_sensitive_params(params),
-      timeout: options[:timeout]
+      timeout: Map.get(options, :timeout)
     )
 
     # Add telemetry for monitoring
@@ -93,7 +93,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
     start_time = System.monotonic_time()
 
     result =
-      if options[:async] do
+      if Map.get(options, :async) do
         execute_async(tool_name, params, options)
       else
         execute_sync(tool_name, params, options)
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
     Logger.info("Executing investigation tool: #{tool_name}",
       tool: tool_name,
       params: redact_sensitive_params(params),
-      timeout: options[:timeout]
+      timeout: Map.get(options, :timeout)
     )
 
     # Add telemetry
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
     start_time = System.monotonic_time()
 
     result =
-      if options[:async] do
+      if Map.get(options, :async) do
         execute_async(tool_name, params, options)
       else
         execute_sync(tool_name, params, options)
@@ -227,14 +227,14 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
     case result do
       {:ok, data} ->
         socket =
-          if message = options[:success_message] do
+          if message = Map.get(options, :success_message) do
             Phoenix.LiveView.put_flash(socket, :info, message)
           else
             socket
           end
 
         socket =
-          if assigns = options[:success_assigns] do
+          if assigns = Map.get(options, :success_assigns) do
             Enum.reduce(assigns, socket, fn {key, value}, acc ->
               Phoenix.Component.assign(acc, key, value)
             end)
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
 
       {:error, reason} ->
         error_message =
-          case options[:error_prefix] do
+          case Map.get(options, :error_prefix) do
             nil -> "Operation failed: #{reason}"
             prefix -> "#{prefix}: #{reason}"
           end
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
         socket = Phoenix.LiveView.put_flash(socket, :error, error_message)
 
         socket =
-          if assigns = options[:error_assigns] do
+          if assigns = Map.get(options, :error_assigns) do
             Enum.reduce(assigns, socket, fn {key, value}, acc ->
               Phoenix.Component.assign(acc, key, value)
             end)
@@ -397,7 +397,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
 
   # Execute MCP tool synchronously
   defp execute_sync(tool_name, params, options) do
-    timeout = options[:timeout]
+    timeout = Map.get(options, :timeout)
 
     try do
       # Use Task.await for timeout control

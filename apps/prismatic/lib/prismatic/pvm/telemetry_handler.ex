@@ -190,11 +190,11 @@ defmodule Prismatic.PVM.TelemetryHandler do
   # IR Handlers
 
   defp handle_ir_normalize_start(_event, _measurements, metadata, _config) do
-    Logger.debug("IR normalize started", ir_type: metadata[:ir_type])
+    Logger.debug("IR normalize started", ir_type: Map.get(metadata, :ir_type))
   end
 
   defp handle_ir_normalize_stop(_event, measurements, metadata, _config) do
-    duration = measurements[:duration] || 0
+    duration = Map.get(measurements, :duration, 0)
 
     level =
       cond do
@@ -205,8 +205,8 @@ defmodule Prismatic.PVM.TelemetryHandler do
 
     Logger.log(level, "IR normalize completed",
       duration_ms: duration,
-      ir_type: metadata[:ir_type],
-      status: metadata[:status]
+      ir_type: Map.get(metadata, :ir_type),
+      status: Map.get(metadata, :status)
     )
 
     if duration > @normalize_critical_ms do
@@ -222,7 +222,7 @@ defmodule Prismatic.PVM.TelemetryHandler do
   end
 
   defp handle_ir_validate_stop(_event, measurements, metadata, _config) do
-    duration = measurements[:duration] || 0
+    duration = Map.get(measurements, :duration, 0)
 
     level =
       cond do
@@ -233,8 +233,8 @@ defmodule Prismatic.PVM.TelemetryHandler do
 
     Logger.log(level, "IR validate completed",
       duration_ms: duration,
-      status: metadata[:status],
-      error_count: metadata[:error_count]
+      status: Map.get(metadata, :status),
+      error_count: Map.get(metadata, :error_count)
     )
   end
 
@@ -242,14 +242,14 @@ defmodule Prismatic.PVM.TelemetryHandler do
 
   defp handle_compile_start(_event, _measurements, metadata, _config) do
     Logger.debug("PVM compile started",
-      case_id: metadata[:case_id],
-      session_id: metadata[:session_id],
-      task_count: metadata[:task_count]
+      case_id: Map.get(metadata, :case_id),
+      session_id: Map.get(metadata, :session_id),
+      task_count: Map.get(metadata, :task_count)
     )
   end
 
   defp handle_compile_stop(_event, measurements, metadata, _config) do
-    duration = convert_duration(measurements[:duration])
+    duration = convert_duration(Map.get(measurements, :duration))
 
     level =
       cond do
@@ -260,9 +260,9 @@ defmodule Prismatic.PVM.TelemetryHandler do
 
     Logger.log(level, "PVM compile completed",
       duration_ms: duration,
-      case_id: metadata[:case_id],
-      session_id: metadata[:session_id],
-      success: metadata[:success]
+      case_id: Map.get(metadata, :case_id),
+      session_id: Map.get(metadata, :session_id),
+      success: Map.get(metadata, :success)
     )
 
     if duration > @compile_critical_ms do
@@ -274,12 +274,12 @@ defmodule Prismatic.PVM.TelemetryHandler do
   end
 
   defp handle_compile_exception(_event, measurements, metadata, _config) do
-    duration = convert_duration(measurements[:duration])
+    duration = convert_duration(Map.get(measurements, :duration))
 
     Logger.error("PVM compile exception",
       duration_ms: duration,
-      error: metadata[:error],
-      case_id: metadata[:case_id]
+      error: Map.get(metadata, :error),
+      case_id: Map.get(metadata, :case_id)
     )
   end
 
@@ -287,14 +287,14 @@ defmodule Prismatic.PVM.TelemetryHandler do
 
   defp handle_step_start(_event, _measurements, metadata, _config) do
     Logger.debug("PVM step started",
-      step: metadata[:step],
-      instruction: metadata[:instruction],
-      session_id: metadata[:session_id]
+      step: Map.get(metadata, :step),
+      instruction: Map.get(metadata, :instruction),
+      session_id: Map.get(metadata, :session_id)
     )
   end
 
   defp handle_step_stop(_event, measurements, metadata, _config) do
-    duration = measurements[:duration_ms] || 0
+    duration = Map.get(measurements, :duration_ms, 0)
 
     level =
       cond do
@@ -304,41 +304,41 @@ defmodule Prismatic.PVM.TelemetryHandler do
       end
 
     Logger.log(level, "PVM step completed",
-      step: measurements[:step],
+      step: Map.get(measurements, :step),
       duration_ms: duration,
-      instruction: metadata[:instruction],
-      session_id: metadata[:session_id]
+      instruction: Map.get(metadata, :instruction),
+      session_id: Map.get(metadata, :session_id)
     )
   end
 
   defp handle_error(_event, measurements, metadata, _config) do
     Logger.error("PVM execution error",
-      step: measurements[:step],
-      duration_ms: measurements[:duration_ms],
-      reason: metadata[:reason],
-      session_id: metadata[:session_id]
+      step: Map.get(measurements, :step),
+      duration_ms: Map.get(measurements, :duration_ms),
+      reason: Map.get(metadata, :reason),
+      session_id: Map.get(metadata, :session_id)
     )
   end
 
   defp handle_halt(_event, measurements, metadata, _config) do
     Logger.info("PVM execution halted",
-      step: measurements[:step],
-      session_id: metadata[:session_id]
+      step: Map.get(measurements, :step),
+      session_id: Map.get(metadata, :session_id)
     )
   end
 
   defp handle_resume(_event, measurements, metadata, _config) do
     Logger.info("PVM execution resumed",
-      step: measurements[:step],
-      session_id: metadata[:session_id]
+      step: Map.get(measurements, :step),
+      session_id: Map.get(metadata, :session_id)
     )
   end
 
   defp handle_complete(_event, measurements, metadata, _config) do
     Logger.info("PVM execution completed",
-      total_steps: measurements[:total_steps],
-      duration_ms: measurements[:duration_ms],
-      session_id: metadata[:session_id]
+      total_steps: Map.get(measurements, :total_steps),
+      duration_ms: Map.get(measurements, :duration_ms),
+      session_id: Map.get(metadata, :session_id)
     )
   end
 
@@ -346,21 +346,21 @@ defmodule Prismatic.PVM.TelemetryHandler do
 
   defp handle_trace_start(_event, _measurements, metadata, _config) do
     Logger.debug("Execution trace started",
-      trace_id: metadata[:trace_id],
-      session_id: metadata[:session_id]
+      trace_id: Map.get(metadata, :trace_id),
+      session_id: Map.get(metadata, :session_id)
     )
   end
 
   defp handle_trace_stop(_event, measurements, metadata, _config) do
     Logger.info("Execution trace completed",
-      trace_id: metadata[:trace_id],
-      session_id: metadata[:session_id],
-      duration_ms: measurements[:duration_ms]
+      trace_id: Map.get(metadata, :trace_id),
+      session_id: Map.get(metadata, :session_id),
+      duration_ms: Map.get(measurements, :duration_ms)
     )
   end
 
   defp handle_memory_snapshot(_event, measurements, metadata, _config) do
-    total_memory = measurements[:total_memory] || 0
+    total_memory = Map.get(measurements, :total_memory, 0)
 
     level =
       cond do
@@ -370,44 +370,44 @@ defmodule Prismatic.PVM.TelemetryHandler do
       end
 
     Logger.log(level, "Memory snapshot recorded",
-      session_id: metadata[:session_id],
-      step: metadata[:step],
-      heap_size: measurements[:heap_size],
-      total_memory: measurements[:total_memory],
-      reductions: measurements[:reductions]
+      session_id: Map.get(metadata, :session_id),
+      step: Map.get(metadata, :step),
+      heap_size: Map.get(measurements, :heap_size),
+      total_memory: Map.get(measurements, :total_memory),
+      reductions: Map.get(measurements, :reductions)
     )
 
     if total_memory > @memory_critical_bytes do
       Logger.warning("Memory usage exceeded critical threshold",
         total_memory_bytes: total_memory,
         threshold_bytes: @memory_critical_bytes,
-        session_id: metadata[:session_id]
+        session_id: Map.get(metadata, :session_id)
       )
     end
   end
 
   defp handle_register_access(_event, measurements, metadata, _config) do
     Logger.debug("Register access",
-      session_id: metadata[:session_id],
-      step: metadata[:step],
-      register: metadata[:register],
-      operation: metadata[:operation],
-      value_size: measurements[:value_size]
+      session_id: Map.get(metadata, :session_id),
+      step: Map.get(metadata, :step),
+      register: Map.get(metadata, :register),
+      operation: Map.get(metadata, :operation),
+      value_size: Map.get(measurements, :value_size)
     )
   end
 
   defp handle_pipeline_start(_event, _measurements, metadata, _config) do
     Logger.info("PVM pipeline started",
-      session_id: metadata[:session_id]
+      session_id: Map.get(metadata, :session_id)
     )
   end
 
   defp handle_pipeline_complete(_event, measurements, metadata, _config) do
     Logger.info("PVM pipeline completed",
-      session_id: metadata[:session_id],
-      total_duration_ms: measurements[:total_duration_ms],
-      step_count: measurements[:step_count],
-      status: metadata[:status]
+      session_id: Map.get(metadata, :session_id),
+      total_duration_ms: Map.get(measurements, :total_duration_ms),
+      step_count: Map.get(measurements, :step_count),
+      status: Map.get(metadata, :status)
     )
   end
 

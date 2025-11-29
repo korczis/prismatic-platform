@@ -339,7 +339,7 @@ defmodule Prismatic.RegisteredApplication do
          :ok <- validate_required_field(metadata, :display_name, &is_binary/1),
          :ok <- validate_required_field(metadata, :version, &is_binary/1),
          :ok <- validate_required_field(metadata, :description, &is_binary/1),
-         :ok <- validate_version_format(metadata[:version]) do
+         :ok <- validate_version_format(Map.get(metadata, :version)) do
       :ok
     end
   end

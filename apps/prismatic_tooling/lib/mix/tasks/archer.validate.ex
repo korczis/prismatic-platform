@@ -70,9 +70,9 @@ defmodule Mix.Tasks.Archer.Validate do
         aliases: [q: :quick, o: :output, t: :threshold]
       )
 
-    quick = opts[:quick] || false
-    output_file = opts[:output] || @output_file
-    threshold = opts[:threshold] || 0
+    quick = Map.get(opts, :quick, false)
+    output_file = Map.get(opts, :output) || @output_file
+    threshold = Map.get(opts, :threshold, 0)
 
     Mix.shell().info("🎯 ARCHER SUPREME - Quality Gate Validation")
     Mix.shell().info("")

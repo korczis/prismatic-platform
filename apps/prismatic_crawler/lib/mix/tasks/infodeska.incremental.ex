@@ -78,8 +78,8 @@ defmodule Mix.Tasks.Infodeska.Incremental do
     config = %{
       since_date: parse_since_date(Map.get(opts, :since)),
       court_filter: parse_courts(Map.get(opts, :courts)),
-      storage_path: opts[:storage] || "./tmp/infodeska_justice_cz",
-      meilisearch_url: opts[:meilisearch] || "http://localhost:7700",
+      storage_path: Map.get(opts, :storage) || "./tmp/infodeska_justice_cz",
+      meilisearch_url: Map.get(opts, :meilisearch) || "http://localhost:7700",
       use_broadway: Map.get(opts, :broadway, false),
       dry_run: Map.get(opts, :dry_run, false),
       force_check: Map.get(opts, :force_check, false),

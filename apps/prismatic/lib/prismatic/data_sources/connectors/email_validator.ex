@@ -337,7 +337,7 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
     # Add risk for breaches
     score =
       if breaches[:checked] and breaches[:found] do
-        score + min(breaches[:breach_count] * 0.10, 0.40)
+        score + min(Map.get(breaches, :breach_count) * 0.10, 0.40)
       else
         score
       end

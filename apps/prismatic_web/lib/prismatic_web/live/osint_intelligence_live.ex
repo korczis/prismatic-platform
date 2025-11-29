@@ -168,13 +168,16 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
 
   defp update_investigation_metrics(socket, data) do
     socket
-    |> assign(:active_investigations, data[:active_investigations] || socket.assigns.active_investigations)
-    |> assign(:entities_discovered_today, data[:entities_discovered] || socket.assigns.entities_discovered_today)
+    |> assign(:active_investigations, Map.get(data, :active_investigations) || socket.assigns.active_investigations)
+    |> assign(
+      :entities_discovered_today,
+      Map.get(data, :entities_discovered) || socket.assigns.entities_discovered_today
+    )
     |> update(:investigation_activity_data, fn activity_data ->
       new_point = %{
         timestamp: DateTime.truncate(DateTime.utc_now(), :second),
-        investigations: data[:active_investigations] || 0,
-        discoveries: data[:entities_discovered] || 0
+        investigations: Map.get(data, :active_investigations, 0),
+        discoveries: Map.get(data, :entities_discovered, 0)
       }
 
       Enum.take([new_point | activity_data], @max_chart_points)
@@ -183,11 +186,14 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
 
   defp update_sources_performance(socket, data) do
     socket
-    |> assign(:sources_queried_per_minute, data[:sources_per_minute] || socket.assigns.sources_queried_per_minute)
-    |> assign(:top_sources, data[:top_sources] || socket.assigns.top_sources)
+    |> assign(
+      :sources_queried_per_minute,
+      Map.get(data, :sources_per_minute) || socket.assigns.sources_queried_per_minute
+    )
+    |> assign(:top_sources, Map.get(data, :top_sources) || socket.assigns.top_sources)
     |> update(:sources_performance_data, fn performance_data ->
-      if data[:performance_data] do
-        data[:performance_data]
+      if Map.get(data, :performance_data) do
+        Map.get(data, :performance_data)
       else
         performance_data
       end

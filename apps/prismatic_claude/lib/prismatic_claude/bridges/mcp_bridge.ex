@@ -690,7 +690,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
 
   defp collect_evidence(opts, state) do
     tools = Map.get(opts, :tools, [])
-    query = opts[:query] || ""
+    query = Map.get(opts, :query) || ""
     max_results = Map.get(opts, :max_results, 10)
 
     evidence_results = Enum.flat_map(tools, fn tool ->

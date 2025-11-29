@@ -161,8 +161,8 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapter do
   defp format_messages(messages) do
     Enum.map(messages, fn msg ->
       %{
-        role: to_string(msg[:role] || "user"),
-        content: msg[:content] || ""
+        role: to_string(Map.get(msg, :role) || "user"),
+        content: Map.get(msg, :content) || ""
       }
     end)
   end

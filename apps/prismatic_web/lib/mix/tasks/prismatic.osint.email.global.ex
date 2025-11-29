@@ -69,10 +69,10 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   end
 
   defp execute_investigation(target_email, opts) do
-    depth = opts[:depth] || "standard"
-    sources = parse_sources(opts[:sources])
-    output_format = opts[:output] || "console"
-    real_time = opts[:real_time] || false
+    depth = Map.get(opts, :depth) || "standard"
+    sources = parse_sources(Map.get(opts, :sources))
+    output_format = Map.get(opts, :output) || "console"
+    real_time = Map.get(opts, :real_time, false)
 
     display_investigation_banner(target_email, depth)
 

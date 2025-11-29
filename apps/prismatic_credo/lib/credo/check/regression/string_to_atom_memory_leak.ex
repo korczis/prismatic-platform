@@ -66,7 +66,7 @@ defmodule Credo.Check.Regression.StringToAtomMemoryLeak do
   end
 
   defp traverse({:., _, [{:__aliases__, meta, [:String]}, :to_atom]} = ast, issues, issue_meta) do
-    {ast, [issue_for(issue_meta, meta[:line]) | issues]}
+    {ast, [issue_for(issue_meta, Keyword.get(meta, :line)) | issues]}
   end
 
   defp traverse(ast, issues, _issue_meta) do

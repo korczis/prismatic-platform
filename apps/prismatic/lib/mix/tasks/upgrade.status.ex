@@ -47,7 +47,7 @@ defmodule Mix.Tasks.Upgrade.Status do
     # Start application
     Mix.Task.run("app.start")
 
-    if opts[:watch] do
+    if Map.get(opts, :watch) do
       watch_mode(opts)
     else
       display_status(opts)
@@ -71,12 +71,12 @@ defmodule Mix.Tasks.Upgrade.Status do
     Mix.shell().info("  System health: #{format_health_status(status.health_status)}")
 
     # Module versions
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       display_module_versions(opts)
     end
 
     # Health metrics
-    if opts[:health] do
+    if Map.get(opts, :health) do
       display_health_metrics()
     end
 
@@ -87,8 +87,8 @@ defmodule Mix.Tasks.Upgrade.Status do
     Mix.shell().info("\n📦 Module Versions:")
 
     modules =
-      if opts[:modules] do
-        opts[:modules]
+      if Map.get(opts, :modules) do
+        Map.get(opts, :modules)
         |> String.split(",")
         |> Enum.map(&String.trim/1)
         |> Enum.map(&Module.concat([&1]))
@@ -121,7 +121,7 @@ defmodule Mix.Tasks.Upgrade.Status do
     # Try to get detailed metrics
     try do
       memory = :erlang.memory()
-      total_mb = div(memory[:total], 1024 * 1024)
+      total_mb = div(Keyword.get(memory, :total), 1024 * 1024)
       process_count = length(Process.list())
 
       Mix.shell().info("\n  System:")
@@ -208,7 +208,7 @@ defmodule Mix.Tasks.Upgrade.Status do
   end
 
   defp clear_screen_if_watch(opts) do
-    if opts[:watch] do
+    if Map.get(opts, :watch) do
       IO.write(IO.ANSI.clear() <> IO.ANSI.home())
     end
   end

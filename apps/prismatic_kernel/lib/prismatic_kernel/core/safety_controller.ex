@@ -180,8 +180,8 @@ defmodule PrismaticKernel.Core.SafetyController do
   defp check_resource_usage do
     # Check memory usage
     memory_data = :erlang.memory()
-    total_memory = memory_data[:total]
-    system_memory = memory_data[:system]
+    total_memory = Keyword.get(memory_data, :total)
+    system_memory = Keyword.get(memory_data, :system)
 
     memory_percent = total_memory / system_memory * 100
 

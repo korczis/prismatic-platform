@@ -131,9 +131,13 @@ defmodule Prismatic.Graph.EntityGraph do
     config = Application.get_env(:prismatic, :graph_database, [])
 
     adapter_opts = [
-      host: Keyword.get(opts, :host, config[:host] || "http://localhost:8000"),
+      host: Keyword.get(opts, :host, Map.get(config, :host) || "http://localhost:8000"),
       database_path:
-        Keyword.get(opts, :database_path, config[:database_path] || "/tmp/investigation_graph")
+        Keyword.get(
+          opts,
+          :database_path,
+          Map.get(config, :database_path) || "/tmp/investigation_graph"
+        )
     ]
 
     adapter = KuzuAdapter.new(adapter_opts)

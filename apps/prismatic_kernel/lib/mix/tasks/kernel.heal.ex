@@ -68,7 +68,7 @@ defmodule Mix.Tasks.Kernel.Heal do
   def run(args) do
     {opts, _args} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
       :ok
     end
@@ -76,11 +76,11 @@ defmodule Mix.Tasks.Kernel.Heal do
     # Start the application if not already started
     Mix.Task.run("app.start")
 
-    mode = parse_mode(opts[:mode])
-    dry_run = opts[:dry_run] || false
-    force = opts[:force] || false
-    timeout = opts[:timeout] || 300_000
-    verbose = opts[:verbose] || false
+    mode = parse_mode(Map.get(opts, :mode))
+    dry_run = Map.get(opts, :dry_run, false)
+    force = Map.get(opts, :force, false)
+    timeout = Map.get(opts, :timeout) || 300_000
+    verbose = Map.get(opts, :verbose, false)
 
     if verbose do
       Logger.configure(level: :debug)
@@ -92,7 +92,7 @@ defmodule Mix.Tasks.Kernel.Heal do
     Mix.shell().info("Force: #{force}")
 
     # Set mode if specified
-    if opts[:mode] do
+    if Map.get(opts, :mode) do
       case PrismaticKernel.Core.ModeManager.set_mode(mode, reason: "Mix task mode change") do
         :ok ->
           Mix.shell().info("Mode set to #{mode}")

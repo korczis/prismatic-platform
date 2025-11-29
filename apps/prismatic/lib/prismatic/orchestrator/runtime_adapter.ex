@@ -371,7 +371,7 @@ defmodule Prismatic.Orchestrator.RuntimeAdapter do
   ## Examples
 
       iex> stats = RuntimeAdapter.system_stats()
-      iex> stats[:process_count]
+      iex> Map.get(stats, :process_count)
       1234
 
   """

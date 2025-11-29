@@ -366,7 +366,7 @@ defmodule PVM.BlackboardTracer do
       event_type: event_type,
       data: data,
       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-      duration_ms: data[:duration_ms]
+      duration_ms: Map.get(data, :duration_ms)
     }
 
     # Add to buffer
@@ -468,7 +468,7 @@ defmodule PVM.BlackboardTracer do
     |> Enum.with_index(start_index)
     |> Enum.each(fn {trace, trace_index} ->
       # Only index traces with duration
-      if duration_ms = trace[:duration_ms] do
+      if duration_ms = Map.get(trace, :duration_ms) do
         percentile = classify_performance(duration_ms)
         index_key = "pvm:traces:performance:#{percentile}:list"
 
@@ -535,7 +535,7 @@ defmodule PVM.BlackboardTracer do
     # Count faults
     fault_count = traces
       |> Enum.count(fn trace ->
-        event_type = trace["event_type"] || trace[:event_type]
+        event_type = trace["event_type"] || Map.get(trace, :event_type)
         event_type == "fault_occurred" or event_type == :fault_occurred
       end)
 
@@ -545,7 +545,7 @@ defmodule PVM.BlackboardTracer do
     operation_counts = traces
       |> Enum.map(fn trace ->
         data = trace["data"] || trace[:data] || %{}
-        data["op"] || data[:op]
+        data["op"] || Map.get(data, :op)
       end)
       |> Enum.filter(& &1)
       |> Enum.frequencies()

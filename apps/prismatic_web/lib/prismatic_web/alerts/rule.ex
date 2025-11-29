@@ -52,14 +52,14 @@ defmodule PrismaticWeb.Alerts.Rule do
     now = DateTime.utc_now()
 
     %__MODULE__{
-      id: params[:id] || generate_id(),
-      name: params[:name],
-      description: params[:description],
-      metric_name: params[:metric_name],
-      threshold: params[:threshold],
-      operator: params[:operator],
-      severity: params[:severity] || :warning,
-      enabled: params[:enabled] || true,
+      id: Map.get(params, :id) || generate_id(),
+      name: Map.get(params, :name),
+      description: Map.get(params, :description),
+      metric_name: Map.get(params, :metric_name),
+      threshold: Map.get(params, :threshold),
+      operator: Map.get(params, :operator),
+      severity: Map.get(params, :severity, :warning),
+      enabled: Map.get(params, :enabled, true),
       created_at: now,
       updated_at: now,
       metadata: params[:metadata] || %{}
@@ -86,12 +86,12 @@ defmodule PrismaticWeb.Alerts.Rule do
   def update(rule, params) do
     updated_rule = %{
       rule
-      | name: params[:name] || rule.name,
-        description: params[:description] || rule.description,
-        metric_name: params[:metric_name] || rule.metric_name,
-        threshold: params[:threshold] || rule.threshold,
-        operator: params[:operator] || rule.operator,
-        severity: params[:severity] || rule.severity,
+      | name: Map.get(params, :name) || rule.name,
+        description: Map.get(params, :description) || rule.description,
+        metric_name: Map.get(params, :metric_name) || rule.metric_name,
+        threshold: Map.get(params, :threshold) || rule.threshold,
+        operator: Map.get(params, :operator) || rule.operator,
+        severity: Map.get(params, :severity) || rule.severity,
         enabled: Map.get(params, :enabled, rule.enabled),
         updated_at: DateTime.utc_now(),
         metadata: Map.merge(rule.metadata, params[:metadata] || %{})

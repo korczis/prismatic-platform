@@ -155,7 +155,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   """
   @spec validate_config(map()) :: :ok | {:error, term()}
   def validate_config(config) do
-    base_url = config[:base_url] || @default_base_url
+    base_url = Map.get(config, :base_url) || @default_base_url
     url = "#{base_url}/api/tags"
 
     request = Finch.build(:get, url, [{"Content-Type", "application/json"}])
@@ -240,19 +240,19 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
     ollama_config = get_in(llm_config, [:providers, "ollama"]) || %{}
 
     base_url =
-      config[:base_url] ||
-        ollama_config[:base_url] ||
+      Map.get(config, :base_url) ||
+        Map.get(ollama_config, :base_url) ||
         System.get_env("OLLAMA_BASE_URL") ||
         @default_base_url
 
     timeout =
-      config[:timeout] ||
-        ollama_config[:timeout] ||
+      Map.get(config, :timeout) ||
+        Map.get(ollama_config, :timeout) ||
         parse_timeout_env("OLLAMA_TIMEOUT", @default_timeout)
 
     max_retries =
-      config[:max_retries] ||
-        ollama_config[:max_retries] ||
+      Map.get(config, :max_retries) ||
+        Map.get(ollama_config, :max_retries) ||
         @default_max_retries
 
     {:ok,

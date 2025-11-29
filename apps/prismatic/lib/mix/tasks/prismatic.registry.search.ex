@@ -122,7 +122,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   end
 
   defp normalize_type(options) do
-    type = options[:type] || "auto"
+    type = Map.get(options, :type) || "auto"
 
     valid_types = ["auto", "person", "business", "property"]
 
@@ -138,7 +138,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   end
 
   defp normalize_format(options) do
-    format = options[:format] || "summary"
+    format = Map.get(options, :format) || "summary"
 
     valid_formats = ["summary", "detailed", "json"]
 

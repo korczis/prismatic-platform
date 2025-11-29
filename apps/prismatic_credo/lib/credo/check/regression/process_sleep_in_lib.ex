@@ -73,11 +73,11 @@ defmodule Credo.Check.Regression.ProcessSleepInLib do
   end
 
   defp traverse({:., _, [{:__aliases__, meta, [:Process]}, :sleep]} = ast, issues, issue_meta) do
-    {ast, [issue_for(issue_meta, meta[:line], "Process.sleep") | issues]}
+    {ast, [issue_for(issue_meta, Keyword.get(meta, :line), "Process.sleep") | issues]}
   end
 
   defp traverse({{:., _, [:timer, :sleep]}, meta, _} = ast, issues, issue_meta) do
-    {ast, [issue_for(issue_meta, meta[:line], ":timer.sleep") | issues]}
+    {ast, [issue_for(issue_meta, Keyword.get(meta, :line), ":timer.sleep") | issues]}
   end
 
   defp traverse(ast, issues, _issue_meta) do

@@ -845,7 +845,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-125: Validate name updates
   defp validate_update_name(updates) do
-    name = updates[:name] || updates["name"]
+    name = Map.get(updates, :name) || updates["name"]
 
     if name do
       validate_adapter_name(%{name: name})
@@ -856,7 +856,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-125: Validate config updates
   defp validate_update_config(updates) do
-    config = updates[:config] || updates["config"]
+    config = Map.get(updates, :config) || updates["config"]
 
     if config && is_map(config) do
       # Can't validate fully without knowing the adapter type
@@ -871,9 +871,9 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   defp apply_filters(adapters, opts) do
     adapters
-    |> filter_by_type(opts[:type])
-    |> filter_by_status(opts[:status])
-    |> filter_by_search(opts[:search])
+    |> filter_by_type(Map.get(opts, :type))
+    |> filter_by_status(Map.get(opts, :status))
+    |> filter_by_search(Map.get(opts, :search))
   end
 
   defp filter_by_type(adapters, nil), do: adapters
@@ -901,8 +901,8 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
   end
 
   defp apply_pagination(adapters, opts) do
-    page = opts[:page] || 1
-    page_size = opts[:page_size] || 10
+    page = Map.get(opts, :page, 1)
+    page_size = Map.get(opts, :page_size, 10)
     offset = (page - 1) * page_size
 
     paginated = adapters |> Enum.drop(offset) |> Enum.take(page_size)

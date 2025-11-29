@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Components.Marketing do
                 <div class="grid grid-cols-1 md:grid-cols-2 h-full">
                   <!-- Image Column -->
                   <div class="relative overflow-hidden bg-gradient-to-br from-indigo-600 to-purple-700">
-                    <%= if item[:img] do %>
+                    <%= if Map.get(item, :img) do %>
                       <img
                         src={item.img}
                         alt={item.quote}

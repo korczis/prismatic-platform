@@ -103,7 +103,7 @@ defmodule PrismaticCzechCourts.Telemetry do
     record_duration(:http_request_duration, measurements.duration)
 
     # Track by source if available
-    if source = metadata[:source] do
+    if source = Map.get(metadata, :source) do
       increment_counter({:source_requests, source})
     end
 
@@ -119,7 +119,7 @@ defmodule PrismaticCzechCourts.Telemetry do
     increment_counter(:http_errors_total)
 
     # Track error by kind
-    if kind = metadata[:kind] do
+    if kind = Map.get(metadata, :kind) do
       increment_counter({:error_kind, kind})
     end
 
@@ -132,10 +132,10 @@ defmodule PrismaticCzechCourts.Telemetry do
         state
       ) do
     # Client request event
-    source = metadata[:source] || :unknown
+    source = Map.get(metadata, :source, :unknown)
     increment_counter({:client_requests, source})
 
-    if duration = measurements[:duration] do
+    if duration = Map.get(measurements, :duration) do
       record_duration({:client_duration, source}, duration)
     end
 
@@ -149,7 +149,7 @@ defmodule PrismaticCzechCourts.Telemetry do
         state
       ) do
     # Rate limiter throttle event
-    source = metadata[:source] || :unknown
+    source = Map.get(metadata, :source, :unknown)
     increment_counter(:rate_limiter_throttles)
     increment_counter({:throttles_by_source, source})
 

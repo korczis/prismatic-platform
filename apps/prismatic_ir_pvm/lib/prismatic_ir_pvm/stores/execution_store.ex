@@ -32,8 +32,8 @@ defmodule PrismaticIrPvm.Stores.ExecutionStore do
     tenant_id
     |> base_query()
     |> apply_filters(opts)
-    |> apply_limit(opts[:limit])
-    |> apply_preloads(opts[:preload])
+    |> apply_limit(Map.get(opts, :limit))
+    |> apply_preloads(Map.get(opts, :preload))
     |> Repo.all()
   end
 
@@ -47,7 +47,7 @@ defmodule PrismaticIrPvm.Stores.ExecutionStore do
     tenant_id
     |> base_query()
     |> where([e], e.id == ^id)
-    |> apply_preloads(opts[:preload])
+    |> apply_preloads(Map.get(opts, :preload))
     |> Repo.one!()
   end
 
@@ -62,7 +62,7 @@ defmodule PrismaticIrPvm.Stores.ExecutionStore do
     case tenant_id
          |> base_query()
          |> where([e], e.execution_id == ^execution_id)
-         |> apply_preloads(opts[:preload])
+         |> apply_preloads(Map.get(opts, :preload))
          |> Repo.one() do
       nil -> {:error, :not_found}
       execution -> {:ok, execution}

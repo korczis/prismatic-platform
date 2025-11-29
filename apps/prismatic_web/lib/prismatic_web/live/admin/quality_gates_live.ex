@@ -72,9 +72,9 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
   @impl true
   def handle_info(%{event: "gate_check", payload: gate_data}, socket) do
     Logger.info("Quality Gates: Gate check received",
-      gate: gate_data[:gate_name],
-      status: gate_data[:status],
-      score: gate_data[:score]
+      gate: Map.get(gate_data, :gate_name),
+      status: Map.get(gate_data, :status),
+      score: Map.get(gate_data, :score)
     )
 
     socket =
@@ -88,9 +88,9 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
   @impl true
   def handle_info(%{event: "violation_detected", payload: violation_data}, socket) do
     Logger.warning("Quality Gates: Violation detected",
-      type: violation_data[:violation_type],
-      file: violation_data[:file],
-      line: violation_data[:line]
+      type: Map.get(violation_data, :violation_type),
+      file: Map.get(violation_data, :file),
+      line: Map.get(violation_data, :line)
     )
 
     {:noreply, load_metrics(socket)}

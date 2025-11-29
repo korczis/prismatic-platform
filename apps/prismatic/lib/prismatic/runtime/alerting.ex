@@ -311,7 +311,7 @@ defmodule Prismatic.Runtime.Alerting do
     %{
       id: generate_alert_id(),
       type: alert_type,
-      severity: context[:severity] || :warning,
+      severity: Map.get(context, :severity, :warning),
       timestamp: DateTime.utc_now(),
       context: context,
       message: generate_alert_message(alert_type, context)
@@ -411,7 +411,7 @@ defmodule Prismatic.Runtime.Alerting do
 
   defp send_slack_notification(alert, slack_config) do
     # PLAT-3019: Implement Slack webhook call
-    webhook_url = slack_config[:webhook_url]
+    webhook_url = Map.get(slack_config, :webhook_url)
 
     if webhook_url do
       payload = %{
@@ -455,7 +455,7 @@ defmodule Prismatic.Runtime.Alerting do
   defp send_email_notification(alert, email_config) do
     # PLAT-3020: Implement email sending using Swoosh
     to_address = email_config[:to] || email_config[:recipients]
-    from_address = email_config[:from] || "alerts@prismatic.platform"
+    from_address = Map.get(email_config, :from) || "alerts@prismatic.platform"
 
     if to_address do
       import Swoosh.Email

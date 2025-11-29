@@ -171,9 +171,9 @@ defmodule Prismatic.WebFetch.HttpClient do
       iex>   :nxdomain => :dns_error,
       iex>   :enetunreach => :connection_failed
       iex> }
-      iex> transport_errors[:timeout]
+      iex> Map.get(transport_errors, :timeout)
       :timeout
-      iex> transport_errors[:nxdomain]
+      iex> Map.get(transport_errors, :nxdomain)
       :dns_error
 
   ## SSL/TLS Configuration Examples

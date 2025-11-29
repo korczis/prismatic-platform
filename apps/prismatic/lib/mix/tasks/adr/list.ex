@@ -54,7 +54,7 @@ defmodule Mix.Tasks.Adr.List do
         ADR.list_adrs(build_filter_opts(opts))
       end
 
-    format = opts[:format] || "table"
+    format = Map.get(opts, :format) || "table"
 
     case format do
       "table" -> print_table(adrs)

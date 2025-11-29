@@ -101,10 +101,10 @@ defmodule PrismaticWeb.CoreComponents do
 
     assigns =
       assign_new(assigns, :class, fn ->
-        ["btn", Map.fetch!(variants, assigns[:variant])]
+        ["btn", Map.fetch!(variants, Map.get(assigns, :variant))]
       end)
 
-    if rest[:href] || rest[:navigate] || rest[:patch] do
+    if rest[:href] || rest[:navigate] || Map.get(rest, :patch) do
       ~H"""
       <.link class={@class} {@rest}>
         {render_slot(@inner_block)}
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.CoreComponents do
   def input(%{type: "checkbox"} = assigns) do
     assigns =
       assign_new(assigns, :checked, fn ->
-        Phoenix.HTML.Form.normalize_value("checkbox", assigns[:value])
+        Phoenix.HTML.Form.normalize_value("checkbox", Map.get(assigns, :value))
       end)
 
     ~H"""
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.CoreComponents do
     <table class="table table-zebra">
       <thead>
         <tr>
-          <th :for={col <- @col}>{col[:label]}</th>
+          <th :for={col <- @col}>{Map.get(col, :label)}</th>
           <th :if={@action != []}>
             <span class="sr-only">{gettext("Actions")}</span>
           </th>
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.CoreComponents do
     # dynamically, so we need to translate them by calling Gettext
     # with our gettext backend as first argument. Translations are
     # available in the errors.po file (as we use the "errors" domain).
-    if count = opts[:count] do
+    if count = Map.get(opts, :count) do
       Gettext.dngettext(PrismaticWeb.Gettext, "errors", msg, msg, count, opts)
     else
       Gettext.dgettext(PrismaticWeb.Gettext, "errors", msg, opts)

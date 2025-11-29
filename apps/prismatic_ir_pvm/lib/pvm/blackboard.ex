@@ -255,9 +255,9 @@ defmodule PVM.Blackboard do
         # Request agents from AgentSociety via mycelium
         agent_request = %{
           execution_id: exec_id,
-          capabilities: requirements[:capabilities] || [],
-          count: requirements[:count] || 1,
-          priority: requirements[:priority] || :normal,
+          capabilities: Map.get(requirements, :capabilities) || [],
+          count: Map.get(requirements, :count, 1),
+          priority: Map.get(requirements, :priority, :normal),
           constraints: requirements[:constraints] || %{}
         }
 
@@ -412,7 +412,7 @@ defmodule PVM.Blackboard do
           instructions_failed: failed,
           instructions_remaining: total - completed - failed,
           started_at: execution_data.started_at,
-          updated_at: execution_data[:updated_at],
+          updated_at: Map.get(execution_data, :updated_at),
           estimated_completion: estimate_completion(execution_data)
         }
 
@@ -569,12 +569,12 @@ defmodule PVM.Blackboard do
   defp simulate_agent_allocation(request) do
     # In real implementation, this would call AgentSociety
     # For now, return simulated agents
-    count = request[:count] || 1
+    count = Map.get(request, :count, 1)
 
     Enum.map(1..count, fn i ->
       %{
         agent_id: "agent_#{i}_#{:rand.uniform(10000)}",
-        capabilities: request[:capabilities] || [],
+        capabilities: Map.get(request, :capabilities) || [],
         status: :allocated,
         allocated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }

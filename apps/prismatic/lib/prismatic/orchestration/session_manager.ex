@@ -19,10 +19,10 @@ defmodule Prismatic.Orchestration.SessionManager do
   @spec create_session(term()) :: {:ok, term()} | {:error, term()}
   def create_session(params) do
     case_params = %{
-      identifier: params[:identifier] || params["identifier"],
+      identifier: Map.get(params, :identifier) || params["identifier"],
       identifier_type:
-        parse_identifier_type(params[:identifier_type] || params["identifier_type"]),
-      priority: parse_priority(params[:priority] || params["priority"] || :normal),
+        parse_identifier_type(Map.get(params, :identifier_type) || params["identifier_type"]),
+      priority: parse_priority(Map.get(params, :priority) || params["priority"] || :normal),
       metadata: %{
         orchestration_session: true,
         created_via: "api",

@@ -404,7 +404,7 @@ defmodule PrismaticWeb.MyceliumApiController do
 
   defp filter_by_type(patterns, type) when is_binary(type) do
     Enum.filter(patterns, fn pattern ->
-      pattern_type = pattern[:type] || pattern["type"]
+      pattern_type = Map.get(pattern, :type) || pattern["type"]
       to_string(pattern_type) == type
     end)
   end
@@ -413,10 +413,10 @@ defmodule PrismaticWeb.MyceliumApiController do
 
   defp format_pattern(pattern) do
     %{
-      type: pattern[:type] || pattern["type"],
-      confidence: pattern[:confidence] || pattern["confidence"],
-      description: pattern[:description] || pattern["description"],
-      timestamp: pattern[:timestamp] || pattern["timestamp"]
+      type: Map.get(pattern, :type) || pattern["type"],
+      confidence: Map.get(pattern, :confidence) || pattern["confidence"],
+      description: Map.get(pattern, :description) || pattern["description"],
+      timestamp: Map.get(pattern, :timestamp) || pattern["timestamp"]
     }
   end
 
@@ -433,8 +433,8 @@ defmodule PrismaticWeb.MyceliumApiController do
   defp format_propagation_results(_), do: []
 
   defp determine_overall_health(bridge_health, coordinator_health) do
-    bridge = bridge_health[:overall] || :unknown
-    coordinator = coordinator_health[:overall_health] || :unknown
+    bridge = Map.get(bridge_health, :overall, :unknown)
+    coordinator = Map.get(coordinator_health, :overall_health, :unknown)
 
     cond do
       bridge == :healthy and coordinator == :healthy -> :healthy

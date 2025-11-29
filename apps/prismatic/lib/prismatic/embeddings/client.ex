@@ -418,7 +418,7 @@ defmodule Prismatic.Embeddings.Client do
 
   defp default_provider do
     config = load_config()
-    config[:provider] || :openai
+    Map.get(config, :provider, :openai)
   end
 
   defp get_provider_config(provider) do

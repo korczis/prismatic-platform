@@ -195,7 +195,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   @impl true
   def handle_info({:society_broadcast, message}, socket) do
     # Update relevant society status based on broadcast
-    society_id = message[:society]
+    society_id = Map.get(message, :society)
 
     new_statuses =
       Map.update(

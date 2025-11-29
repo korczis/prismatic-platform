@@ -109,9 +109,9 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
     )
 
     # CASCADE: Use safe_config_atom with explicit scenario whitelist
-    scenario = safe_config_atom(opts[:scenario] || "all", @valid_scenarios, :all)
-    monitor_enabled = opts[:monitor] || false
-    output_file = opts[:output]
+    scenario = safe_config_atom(Map.get(opts, :scenario) || "all", @valid_scenarios, :all)
+    monitor_enabled = Map.get(opts, :monitor, false)
+    output_file = Map.get(opts, :output)
 
     unless scenario in @scenarios do
       Mix.shell().error("Unknown scenario: #{scenario}")
@@ -428,10 +428,10 @@ defmodule Mix.Tasks.Phoenix.LoadTest do
       memory_info = :erlang.memory()
       snapshot = %{
         timestamp: DateTime.utc_now(),
-        total_memory: memory_info[:total],
-        process_memory: memory_info[:processes],
-        ets_memory: memory_info[:ets],
-        binary_memory: memory_info[:binary]
+        total_memory: Keyword.get(memory_info, :total),
+        process_memory: Keyword.get(memory_info, :processes),
+        ets_memory: Keyword.get(memory_info, :ets),
+        binary_memory: Keyword.get(memory_info, :binary)
       }
 
       progress = ((current_time - (end_time - config.duration_seconds)) / config.duration_seconds * 100)

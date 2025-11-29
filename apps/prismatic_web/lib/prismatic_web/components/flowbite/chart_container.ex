@@ -242,7 +242,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
       if Enum.empty?(assigns.datasets) do
         [
           %{
-            label: assigns[:title] || "Data",
+            label: Map.get(assigns, :title) || "Data",
             data: assigns.data,
             borderColor: default_color(assigns.type, 0),
             backgroundColor: default_background_color(assigns.type, 0),

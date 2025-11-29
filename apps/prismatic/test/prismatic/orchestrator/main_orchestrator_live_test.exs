@@ -492,8 +492,10 @@ defmodule Prismatic.Orchestrator.MainOrchestratorLiveTest do
        %{
          session: %Session{
            id: session_id,
-           status: :completed,
-           context: session_event.data.input.context
+           created_at: DateTime.truncate(DateTime.utc_now(), :second),
+           metadata: session_event.data.input[:metadata] || %{},
+           context: session_event.data.input.context,
+           status: :completed
          },
          jobs: completion_event.data.job_count || 0,
          artifacts: completion_event.data.artifact_count || 0,

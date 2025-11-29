@@ -211,10 +211,10 @@ defmodule PrismaticWeb.Kernel.OverviewProvider do
     if info do
       %{
         name: table,
-        size: info[:size] || 0,
-        memory_bytes: (info[:memory] || 0) * :erlang.system_info(:wordsize),
-        type: info[:type] || :unknown,
-        owner: info[:owner] || :unknown
+        size: Map.get(info, :size, 0),
+        memory_bytes: Map.get(info, :memory, 0) * :erlang.system_info(:wordsize),
+        type: Map.get(info, :type, :unknown),
+        owner: Map.get(info, :owner, :unknown)
       }
     end
   rescue

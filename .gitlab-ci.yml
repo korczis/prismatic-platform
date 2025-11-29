@@ -292,6 +292,95 @@ quality:gates:summary:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   allow_failure: false  # Block pipeline if QDP increases
 
+# UnsafeMapAccess Prevention Gate - Blocks NEW bracket map access patterns
+quality:unsafe_map_access:
+  stage: quality-debt-prevention
+  <<: *elixir_job
+  <<: *elixir_cache
+  variables:
+    UNSAFE_ACCESS_ENFORCEMENT: "strict"
+  script:
+    - echo "🛡️ UnsafeMapAccess Prevention Gate"
+    - echo "===================================="
+    - echo ""
+    - echo "📊 Checking for NEW bracket map access patterns..."
+    - echo "   Pattern: map[:key] should be Map.get(map, :key)"
+    - echo ""
+
+    # Get the diff from merge base (for MRs) or previous commit (for main)
+    - |
+      if [ "$CI_MERGE_REQUEST_IID" ]; then
+        # Merge request - diff against target branch
+        DIFF_BASE="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --depth=100
+      else
+        # Direct push to main - diff against previous commit
+        DIFF_BASE="HEAD~1"
+      fi
+      echo "📌 Comparing against: $DIFF_BASE"
+
+    # Count NEW UnsafeMapAccess violations in added lines
+    # Pattern: word followed by [: and atom key, excluding Map.get patterns
+    - |
+      NEW_VIOLATIONS=$(git diff "$DIFF_BASE" -- '*.ex' '*.exs' | \
+        grep "^+" | \
+        grep -v "^+++" | \
+        grep '\w\[:[a-z_][a-z0-9_]*\]' | \
+        grep -v "Map\.get" | \
+        grep -v "# TODO\|# FIXME\|@doc\|@moduledoc" || true)
+
+      if [ -n "$NEW_VIOLATIONS" ]; then
+        VIOLATION_COUNT=$(echo "$NEW_VIOLATIONS" | wc -l | tr -d ' ')
+        QDP_IMPACT=$((VIOLATION_COUNT * 2))
+
+        echo ""
+        echo "❌ UNSAFE MAP ACCESS VIOLATION DETECTED"
+        echo "========================================"
+        echo ""
+        echo "Found $VIOLATION_COUNT NEW bracket access pattern(s) = $QDP_IMPACT QDP"
+        echo ""
+        echo "📋 Violations:"
+        echo "$NEW_VIOLATIONS" | head -20
+        echo ""
+        echo "🔧 Required Fix:"
+        echo "   Replace: map[:key]"
+        echo "   With:    Map.get(map, :key)"
+        echo "   Or:      Map.get(map, :key, default)"
+        echo ""
+        echo "📚 Why: Bracket access raises KeyError on missing keys"
+        echo "       Map.get/2 returns nil, Map.get/3 returns default"
+        echo ""
+        echo "⚠️  All NEW code MUST use explicit Map.get patterns"
+        echo ""
+
+        # Export metrics
+        echo "UNSAFE_ACCESS_NEW_VIOLATIONS=$VIOLATION_COUNT" >> qdp-metrics.env
+        echo "UNSAFE_ACCESS_QDP=$QDP_IMPACT" >> qdp-metrics.env
+
+        exit 1
+      fi
+
+      echo "✅ No NEW UnsafeMapAccess violations detected"
+      echo "UNSAFE_ACCESS_NEW_VIOLATIONS=0" >> qdp-metrics.env
+      echo "UNSAFE_ACCESS_QDP=0" >> qdp-metrics.env
+
+    # Optional: Report existing violations (informational only)
+    - |
+      echo ""
+      echo "📊 Existing UnsafeMapAccess violations (informational):"
+      EXISTING_COUNT=$(find apps/ -name "*.ex" | xargs grep -l '\w\[:[a-z_][a-z0-9_]*\]' 2>/dev/null | wc -l | tr -d ' ' || echo "0")
+      echo "   Files with bracket access: $EXISTING_COUNT"
+      echo "   (These are tracked and addressed separately)"
+
+  artifacts:
+    reports:
+      dotenv: qdp-metrics.env
+    expire_in: 2 hours
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: false  # Block pipeline on NEW violations
+
 # =============================================================================
 # Stage 3: Parallel Test Execution
 # =============================================================================

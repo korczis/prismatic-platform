@@ -403,14 +403,14 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
           {:ok, sessions} ->
             decisions = Enum.flat_map(sessions, & &1.key_decisions)
             relevant_decision = Enum.find(decisions, fn d ->
-              String.contains?(d["description"] || "", decision_data[:title] || "")
+              String.contains?(d["description"] || "", Map.get(decision_data, :title) || "")
             end)
 
             enriched = if relevant_decision do
               Map.merge(decision_data, %{
-                context: decision_data[:context] || relevant_decision["rationale"],
-                alternatives: decision_data[:alternatives] || relevant_decision["alternatives_considered"],
-                consequences: decision_data[:consequences] || relevant_decision["impact"]
+                context: Map.get(decision_data, :context) || relevant_decision["rationale"],
+                alternatives: Map.get(decision_data, :alternatives) || relevant_decision["alternatives_considered"],
+                consequences: Map.get(decision_data, :consequences) || relevant_decision["impact"]
               })
             else
               decision_data

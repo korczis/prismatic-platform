@@ -774,7 +774,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
               ]}>
                 {@value}
               </dd>
-              <%= if assigns[:subtitle] do %>
+              <%= if Map.get(assigns, :subtitle) do %>
                 <dd class="text-sm text-gray-500 dark:text-gray-400">
                   {@subtitle}
                 </dd>

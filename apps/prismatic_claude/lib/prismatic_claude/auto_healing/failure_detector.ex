@@ -1232,7 +1232,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
 
           {:error, error_info} ->
             # Health check error - report failure
-            reason = error_info[:reason] || inspect(error_info)
+            reason = Map.get(error_info, :reason) || inspect(error_info)
             report_failure(component, "Health check error: #{inspect(reason)}", severity: :high)
             {healthy, unhealthy + 1}
         end

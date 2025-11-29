@@ -385,9 +385,9 @@ defmodule Prismatic.MCP.Introspection do
 
   defp apply_module_filters(modules, opts) do
     modules
-    |> filter_by_pattern(opts[:pattern])
-    |> filter_by_application(opts[:application])
-    |> filter_by_behaviours(opts[:behaviours])
+    |> filter_by_pattern(Map.get(opts, :pattern))
+    |> filter_by_application(Map.get(opts, :application))
+    |> filter_by_behaviours(Map.get(opts, :behaviours))
   end
 
   defp filter_by_pattern(modules, nil), do: modules
@@ -565,7 +565,7 @@ defmodule Prismatic.MCP.Introspection do
   end
 
   defp do_list_genservers(opts) do
-    filter = opts[:filter]
+    filter = Map.get(opts, :filter)
 
     processes =
       Process.list()

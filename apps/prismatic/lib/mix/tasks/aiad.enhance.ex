@@ -171,7 +171,7 @@ defmodule Mix.Tasks.Aiad.Enhance do
 
   # Main enhancement execution
   defp execute_enhancement(agent_files, template, opts) do
-    parallel_workers = opts[:parallel] || @default_parallel
+    parallel_workers = Map.get(opts, :parallel) || @default_parallel
     dry_run = Map.get(opts, :dry_run, false)
     skip_validation = Map.get(opts, :skip_validation, false)
     verbose = Map.get(opts, :verbose, false)

@@ -27,7 +27,7 @@ defmodule Mix.Tasks.Routes.Snapshot do
         aliases: [o: :output]
       )
 
-    output_path = opts[:output] || "tmp/routes_snapshot.json"
+    output_path = Map.get(opts, :output) || "tmp/routes_snapshot.json"
 
     routes = get_all_routes()
 

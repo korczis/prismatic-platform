@@ -113,14 +113,14 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
         # Add conditional tasks
         tasks =
-          if opts[:include_properties] == false do
+          if Map.get(opts, :include_properties) == false do
             tasks
           else
             tasks ++ [Task.async(fn -> fetch_cuzk_data(:ico, ico) end)]
           end
 
         tasks =
-          if opts[:include_proceedings] == false do
+          if Map.get(opts, :include_proceedings) == false do
             tasks
           else
             tasks ++ [Task.async(fn -> fetch_infosoud_data(:ico, ico) end)]
@@ -206,14 +206,14 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
         ]
 
         tasks =
-          if opts[:include_properties] == false do
+          if Map.get(opts, :include_properties) == false do
             tasks
           else
             tasks ++ [Task.async(fn -> fetch_cuzk_data(:person, opts) end)]
           end
 
         tasks =
-          if opts[:include_proceedings] == false do
+          if Map.get(opts, :include_proceedings) == false do
             tasks
           else
             tasks ++ [Task.async(fn -> fetch_infosoud_data(:person, opts) end)]
@@ -461,9 +461,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
     %{
       person: %{
-        first_name: opts[:first_name],
-        last_name: opts[:last_name],
-        dob: opts[:dob]
+        first_name: Map.get(opts, :first_name),
+        last_name: Map.get(opts, :last_name),
+        dob: Map.get(opts, :dob)
       },
       investigation_type: :person,
       companies: Map.get(results_map, :justice_cz, []),
@@ -507,9 +507,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   defp determine_cuzk_search_type(opts) do
     cond do
-      opts[:ico] -> :ico
-      opts[:person_name] -> :person
-      opts[:lv_number] -> :lv
+      Map.get(opts, :ico) -> :ico
+      Map.get(opts, :person_name) -> :person
+      Map.get(opts, :lv_number) -> :lv
       true -> :unknown
     end
   end
@@ -528,7 +528,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
     # Phase 2: Related entities (if comprehensive)
     related_entities =
-      if depth == :comprehensive and opts[:include_network] != false do
+      if depth == :comprehensive and Map.get(opts, :include_network) != false do
         discover_related_entities(core_data)
       else
         %{}

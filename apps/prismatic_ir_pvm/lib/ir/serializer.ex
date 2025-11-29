@@ -333,7 +333,7 @@ defmodule IR.Serializer do
       artifact: output_spec.artifact,
       type: Atom.to_string(output_spec.type)
     }
-    |> maybe_add(:schema, output_spec[:schema])
+    |> maybe_add(:schema, Map.get(output_spec, :schema))
   end
 
   # Convert constraints to map (idempotent is optional)
@@ -344,7 +344,7 @@ defmodule IR.Serializer do
       timeout_ms: constraints.timeout_ms
     }
 
-    maybe_add(base, :idempotent, constraints[:idempotent])
+    maybe_add(base, :idempotent, Map.get(constraints, :idempotent))
   end
 
   # Helper to add optional field to map
@@ -392,8 +392,8 @@ defmodule IR.Serializer do
         case_id: map.case_id,
         version: map.version,
         pilot_scenario: map.pilot_scenario,
-        created_at: parse_datetime(map[:created_at]),
-        metadata: map[:metadata],
+        created_at: parse_datetime(Map.get(map, :created_at)),
+        metadata: Map.get(map, :metadata),
         nodes: nodes,
         edges: edges,
         outputs: map.outputs
@@ -448,10 +448,10 @@ defmodule IR.Serializer do
         inputs: map.inputs || [],
         outputs: parse_output_specs(map.outputs),
         constraints: parse_constraints(map.constraints),
-        description: map[:description],
-        params: map[:params],
-        guards: map[:guards],
-        tags: map[:tags] || []
+        description: Map.get(map, :description),
+        params: Map.get(map, :params),
+        guards: Map.get(map, :guards),
+        tags: Map.get(map, :tags) || []
       }
 
       if TypeGuards.valid_node?(node) do
@@ -492,7 +492,7 @@ defmodule IR.Serializer do
         to: map.to,
         artifacts: map.artifacts || [],
         kind: parse_atom(map.kind, [:data, :control]),
-        conditions: map[:conditions]
+        conditions: Map.get(map, :conditions)
       }
 
       if TypeGuards.valid_edge?(edge) do
@@ -513,7 +513,7 @@ defmodule IR.Serializer do
       %{
         artifact: spec.artifact,
         type: parse_atom(spec.type, [:text, :json, :id, :score, :boolean, :embedding]),
-        schema: spec[:schema]
+        schema: Map.get(spec, :schema)
       }
     end)
   end
@@ -526,7 +526,7 @@ defmodule IR.Serializer do
       required: constraints.required,
       max_retries: constraints.max_retries,
       timeout_ms: constraints.timeout_ms,
-      idempotent: constraints[:idempotent]
+      idempotent: Map.get(constraints, :idempotent)
     }
   end
 

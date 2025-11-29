@@ -132,7 +132,7 @@ defmodule PrismaticWeb.Plugs.OrchestrationAuth do
   defp get_valid_keys(config) do
     # Try config first, then environment variable
     keys_string =
-      config[:api_keys] || System.get_env("PRISMATIC_ORCHESTRATION_API_KEYS") || ""
+      Map.get(config, :api_keys) || System.get_env("PRISMATIC_ORCHESTRATION_API_KEYS") || ""
 
     keys_string
     |> String.split(",", trim: true)

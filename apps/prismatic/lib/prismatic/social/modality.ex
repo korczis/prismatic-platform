@@ -159,10 +159,10 @@ defmodule Prismatic.Social.Modality do
     if existing_modality && content_changed?(existing_modality, attrs) do
       changeset
       |> put_change(:version, existing_modality.version + 1)
-      |> put_change(:changed_by, attrs[:changed_by] || "registry")
+      |> put_change(:changed_by, Map.get(attrs, :changed_by) || "registry")
     else
       changeset
-      |> put_change(:changed_by, attrs[:changed_by] || "registry")
+      |> put_change(:changed_by, Map.get(attrs, :changed_by) || "registry")
     end
   end
 

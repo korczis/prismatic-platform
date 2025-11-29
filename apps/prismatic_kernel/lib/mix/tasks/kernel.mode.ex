@@ -69,7 +69,7 @@ defmodule Mix.Tasks.Kernel.Mode do
   def run(args) do
     {opts, args} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
       :ok
     end
@@ -78,10 +78,10 @@ defmodule Mix.Tasks.Kernel.Mode do
     Mix.Task.run("app.start")
 
     cond do
-      opts[:list] ->
+      Map.get(opts, :list) ->
         list_modes()
 
-      opts[:history] ->
+      Map.get(opts, :history) ->
         show_mode_history()
 
       match?([_], args) ->
@@ -171,8 +171,8 @@ defmodule Mix.Tasks.Kernel.Mode do
       :ok
     end
 
-    reason = opts[:reason] || "Mode change via mix task"
-    force = opts[:force] || false
+    reason = Map.get(opts, :reason) || "Mode change via mix task"
+    force = Map.get(opts, :force, false)
 
     # Validate transition unless forced
     unless force do

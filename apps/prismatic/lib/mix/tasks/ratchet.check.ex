@@ -38,7 +38,7 @@ defmodule Mix.Tasks.Ratchet.Check do
         aliases: [b: :baseline, u: :update, v: :verbose]
       )
 
-    baseline_path = opts[:baseline] || "ratchet/baseline.json"
+    baseline_path = Map.get(opts, :baseline) || "ratchet/baseline.json"
     verbose = Map.get(opts, :verbose, false)
     update_baseline = Map.get(opts, :update, false)
 

@@ -1095,7 +1095,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp extract_address_from_result(result) do
-    result[:address] || result["adresa"] || ""
+    Map.get(result, :address) || result["adresa"] || ""
   end
 
   defp extract_dates_from_result(result) do
@@ -1456,14 +1456,14 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp count_active_entities(entities) do
     Enum.count(entities, fn entity ->
-      status = entity[:status] || entity["stav"] || ""
+      status = Map.get(entity, :status) || entity["stav"] || ""
       String.downcase(status) =~ ~r/aktiv|active/
     end)
   end
 
   defp count_inactive_entities(entities) do
     Enum.count(entities, fn entity ->
-      status = entity[:status] || entity["stav"] || ""
+      status = Map.get(entity, :status) || entity["stav"] || ""
       String.downcase(status) =~ ~r/neaktiv|inactive|zrušen|canceled/
     end)
   end
@@ -1471,7 +1471,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp analyze_entity_types(entities) do
     entities
     |> Enum.map(fn entity ->
-      entity[:legal_form] || entity["pravni_forma"] || "Unknown"
+      Map.get(entity, :legal_form) || entity["pravni_forma"] || "Unknown"
     end)
     |> Enum.frequencies()
   end
@@ -1479,7 +1479,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp analyze_business_sectors(entities) do
     entities
     |> Enum.map(fn entity ->
-      entity[:business_activity] || entity["cinnost"] || "Unknown"
+      Map.get(entity, :business_activity) || entity["cinnost"] || "Unknown"
     end)
     |> Enum.frequencies()
   end
@@ -1487,7 +1487,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp analyze_geographic_distribution(entities) do
     entities
     |> Enum.map(fn entity ->
-      address = entity[:address] || entity["adresa"] || ""
+      address = Map.get(entity, :address) || entity["adresa"] || ""
       extract_city_from_address(address)
     end)
     |> Enum.frequencies()
@@ -1506,7 +1506,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp analyze_business_timeline(entities) do
     entities
     |> Enum.map(fn entity ->
-      date = entity[:founded_date] || entity["datum_vzniku"] || ""
+      date = Map.get(entity, :founded_date) || entity["datum_vzniku"] || ""
       extract_year_from_date(date)
     end)
     |> Enum.filter(&(&1 != "Unknown"))
@@ -1537,7 +1537,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp analyze_property_types(properties) do
     properties
     |> Enum.map(fn property ->
-      property[:property_type] || "Unknown"
+      Map.get(property, :property_type) || "Unknown"
     end)
     |> Enum.frequencies()
   end
@@ -1546,7 +1546,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     shares =
       properties
       |> Enum.map(fn property ->
-        share = property[:ownership_share] || "1/1"
+        share = Map.get(property, :ownership_share) || "1/1"
         parse_ownership_share(share)
       end)
       |> Enum.filter(&(&1 != nil))
@@ -1572,7 +1572,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp analyze_property_locations(properties) do
     properties
     |> Enum.map(fn property ->
-      address = property[:address] || ""
+      address = Map.get(property, :address) || ""
       extract_city_from_address(address)
     end)
     |> Enum.frequencies()
@@ -1621,11 +1621,11 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp analyze_insolvency_proceedings(insolvency_results) do
     proceeding_types = Enum.frequencies(Enum.map(insolvency_results, fn proc ->
-      proc[:proceeding_type] || "Unknown"
+      Map.get(proc, :proceeding_type) || "Unknown"
     end))
 
     statuses = Enum.frequencies(Enum.map(insolvency_results, fn proc ->
-      proc[:status] || "Unknown"
+      Map.get(proc, :status) || "Unknown"
     end))
 
     %{
@@ -1639,7 +1639,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp analyze_insolvency_timeline(insolvency_results) do
     insolvency_results
     |> Enum.map(fn proc ->
-      date = proc[:filed_date] || ""
+      date = Map.get(proc, :filed_date) || ""
       extract_year_from_date(date)
     end)
     |> Enum.filter(&(&1 != "Unknown"))
@@ -1870,7 +1870,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp analyze_family_case_timeline(family_cases) do
     family_cases
     |> Enum.map(fn case ->
-      date = case[:date_filed] || ""
+      date = Map.get(case, :date_filed) || ""
       extract_year_from_date(date)
     end)
     |> Enum.filter(&(&1 != "Unknown"))
@@ -1879,7 +1879,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp analyze_family_case_patterns(family_cases) do
     divorce_cases = Enum.filter(family_cases, fn case ->
-      case_type = String.downcase(case[:case_type] || "")
+      case_type = String.downcase(Map.get(case, :case_type) || "")
       String.contains?(case_type, "rozvod") or String.contains?(case_type, "divorce")
     end)
 
@@ -1893,7 +1893,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp analyze_divorce_patterns(family_cases) do
     divorce_cases = Enum.filter(family_cases, fn case ->
-      case_type = String.downcase(case[:case_type] || "")
+      case_type = String.downcase(Map.get(case, :case_type) || "")
       String.contains?(case_type, "rozvod") or String.contains?(case_type, "divorce")
     end)
 
@@ -1901,7 +1901,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       %{
         confirmed_divorces: length(divorce_cases),
         divorce_years: Enum.map(divorce_cases, fn case ->
-          extract_year_from_date(case[:date_filed] || "")
+          extract_year_from_date(Map.get(case, :date_filed) || "")
         end),
         assessment: "Multiple divorce proceedings identified - consistent with investigation context"
       }

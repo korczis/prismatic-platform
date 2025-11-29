@@ -271,13 +271,13 @@ defmodule PrismaticWeb.AdapterLive do
   @spec render(term()) :: term()
   def render(assigns) do
     cond do
-      assigns[:show_new_adapter] -> render_adapter_new(assigns)
-      assigns[:show_status_overview] -> render_adapter_status(assigns)
-      assigns[:show_health_overview] -> render_adapter_health(assigns)
-      assigns[:show_test_overview] -> render_adapter_test(assigns)
-      assigns[:show_deploy_overview] -> render_adapter_deploy(assigns)
-      assigns[:show_adapter_specific] -> render_adapter_specific(assigns)
-      assigns[:adapter_id] -> render_adapter_show(assigns)
+      Map.get(assigns, :show_new_adapter) -> render_adapter_new(assigns)
+      Map.get(assigns, :show_status_overview) -> render_adapter_status(assigns)
+      Map.get(assigns, :show_health_overview) -> render_adapter_health(assigns)
+      Map.get(assigns, :show_test_overview) -> render_adapter_test(assigns)
+      Map.get(assigns, :show_deploy_overview) -> render_adapter_deploy(assigns)
+      Map.get(assigns, :show_adapter_specific) -> render_adapter_specific(assigns)
+      Map.get(assigns, :adapter_id) -> render_adapter_show(assigns)
       true -> render_adapter_index(assigns)
     end
   end

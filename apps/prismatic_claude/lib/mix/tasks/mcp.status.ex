@@ -42,10 +42,10 @@ defmodule Mix.Tasks.Mcp.Status do
 
     status_data = gather_status_data()
 
-    if opts[:json] do
+    if Map.get(opts, :json) do
       print_json(status_data)
     else
-      print_status(status_data, opts[:detailed] || false)
+      print_status(status_data, Map.get(opts, :detailed, false))
     end
   end
 

@@ -274,9 +274,9 @@ defmodule IRPipeline.SessionContextAdapter do
     runtime = %Runtime{
       program: program,
       registers: runtime_state[:registers] || runtime_state["registers"] || %{},
-      instruction_pointer: runtime_state[:instruction_pointer] || runtime_state["instruction_pointer"] || 0,
-      audit_trail: runtime_state[:audit_trail] || runtime_state["audit_trail"] || [],
-      errors: runtime_state[:errors] || runtime_state["errors"] || [],
+      instruction_pointer: Map.get(runtime_state, :instruction_pointer) || runtime_state["instruction_pointer"] || 0,
+      audit_trail: Map.get(runtime_state, :audit_trail) || runtime_state["audit_trail"] || [],
+      errors: Map.get(runtime_state, :errors) || runtime_state["errors"] || [],
       metadata: ir_context.metadata || %{},
       started_at:
         parse_datetime(
@@ -288,7 +288,7 @@ defmodule IRPipeline.SessionContextAdapter do
           get_in(ir_context, [:metadata, :completed_at]) ||
             get_in(ir_context, [:metadata, "completed_at"])
         ),
-      status: parse_status(runtime_state[:status] || runtime_state["status"])
+      status: parse_status(Map.get(runtime_state, :status) || runtime_state["status"])
     }
 
     {:ok, runtime}
@@ -307,7 +307,7 @@ defmodule IRPipeline.SessionContextAdapter do
   defp create_stub_program(metadata) do
     # Create minimal program stub for runtime reconstruction
     %PVM.Program{
-      source_ir_id: metadata[:program_id] || metadata["program_id"] || "unknown",
+      source_ir_id: Map.get(metadata, :program_id) || metadata["program_id"] || "unknown",
       instructions: [],
       metadata: metadata
     }

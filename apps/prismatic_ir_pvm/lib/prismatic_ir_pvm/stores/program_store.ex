@@ -26,7 +26,7 @@ defmodule PrismaticIrPvm.Stores.ProgramStore do
     tenant_id
     |> base_query()
     |> apply_filters(opts)
-    |> apply_preloads(opts[:preload])
+    |> apply_preloads(Map.get(opts, :preload))
     |> Repo.all()
   end
 
@@ -40,7 +40,7 @@ defmodule PrismaticIrPvm.Stores.ProgramStore do
     tenant_id
     |> base_query()
     |> where([p], p.id == ^id)
-    |> apply_preloads(opts[:preload])
+    |> apply_preloads(Map.get(opts, :preload))
     |> Repo.one!()
   end
 
@@ -55,7 +55,7 @@ defmodule PrismaticIrPvm.Stores.ProgramStore do
     case tenant_id
          |> base_query()
          |> where([p], p.program_id == ^program_id)
-         |> apply_preloads(opts[:preload])
+         |> apply_preloads(Map.get(opts, :preload))
          |> Repo.one() do
       nil -> {:error, :not_found}
       program -> {:ok, program}

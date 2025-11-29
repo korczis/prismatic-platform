@@ -42,10 +42,10 @@ defmodule Mix.Tasks.Prismatic.Claude.Diff.Preview do
         aliases: [b: :base, c: :current, p: :patch, f: :format]
       )
 
-    base_path = opts[:base]
-    current_path = opts[:current]
-    patch_path = opts[:patch]
-    format = opts[:format] || "text"
+    base_path = Map.get(opts, :base)
+    current_path = Map.get(opts, :current)
+    patch_path = Map.get(opts, :patch)
+    format = Map.get(opts, :format) || "text"
 
     unless patch_path do
       Mix.shell().error("Error: --patch is required")

@@ -129,7 +129,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
 
   defp get_config do
     config = Application.get_env(:prismatic_web, __MODULE__, [])
-    api_key = config[:api_key] || System.get_env("OPENAI_API_KEY")
+    api_key = Map.get(config, :api_key) || System.get_env("OPENAI_API_KEY")
 
     case api_key do
       nil ->
@@ -142,9 +142,9 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
         {:ok,
          %{
            api_key: key,
-           base_url: config[:base_url] || @default_base_url,
-           timeout: config[:timeout] || 60_000,
-           max_retries: config[:max_retries] || 3
+           base_url: Map.get(config, :base_url) || @default_base_url,
+           timeout: Map.get(config, :timeout) || 60_000,
+           max_retries: Map.get(config, :max_retries, 3)
          }}
 
       _ ->
@@ -495,7 +495,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
       is_batch = is_list(text_or_texts)
       input = if is_batch, do: text_or_texts, else: [text_or_texts]
 
-      model = opts[:model] || "text-embedding-3-small"
+      model = Map.get(opts, :model) || "text-embedding-3-small"
 
       payload = Jason.encode!(%{model: model, input: input})
 

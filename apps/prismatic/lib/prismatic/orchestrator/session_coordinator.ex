@@ -476,7 +476,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   @impl GenServer
   def handle_call({:create_job, job_spec}, _from, %{status: status} = state)
       when status in [:active, :executing_job] do
-    job_type = job_spec[:type]
+    job_type = Map.get(job_spec, :type)
 
     unless job_type in @job_types do
       {:reply, {:error, {:invalid_job_type, job_type}}, state}
@@ -505,8 +505,8 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
         started_at: nil,
         completed_at: nil,
         duration_ms: nil,
-        timeout_ms: job_spec[:timeout_ms] || @default_job_timeout,
-        dependencies: job_spec[:dependencies] || []
+        timeout_ms: Map.get(job_spec, :timeout_ms) || @default_job_timeout,
+        dependencies: Map.get(job_spec, :dependencies) || []
       }
 
       state = put_in(state, [:jobs, job_id], job)
@@ -517,7 +517,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
         %{
           job_id: job_id,
           job_type: job_type,
-          payload: job_spec[:payload],
+          payload: Map.get(job_spec, :payload),
           created_at: now |> DateTime.to_iso8601()
         }
       )
@@ -776,7 +776,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     if Code.ensure_loaded?(pipeline_module) and
          function_exported?(pipeline_module, :execute_from_intent, 2) do
       apply(pipeline_module, :execute_from_intent, [
-        payload[:intent_text],
+        Map.get(payload, :intent_text),
         payload[:options] || %{}
       ])
     else

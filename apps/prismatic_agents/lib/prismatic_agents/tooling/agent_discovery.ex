@@ -188,7 +188,7 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
       graph = %{
         agent_id: agent_id,
         coordinates_with: extract_coordination_partners(agent, all_agents),
-        coordination_patterns: agent[:coordination_patterns] || [],
+        coordination_patterns: Map.get(agent, :coordination_patterns) || [],
         dependencies: extract_dependencies(agent, all_agents),
         reports_to: extract_reports_to(agent),
         commands: extract_commands(agent)
@@ -224,7 +224,7 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
 
       matrix =
         Enum.map(agents, fn agent ->
-          agent_caps = agent[:capabilities] || []
+          agent_caps = Map.get(agent, :capabilities) || []
           Enum.map(all_capabilities, &(&1 in agent_caps))
         end)
 
@@ -409,16 +409,16 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
 
   defp filter_agents(agents, opts) do
     agents
-    |> filter_by_capabilities(opts[:capabilities])
-    |> filter_by_domains(opts[:domains])
-    |> filter_by_hierarchy(opts[:hierarchy_level])
+    |> filter_by_capabilities(Map.get(opts, :capabilities))
+    |> filter_by_domains(Map.get(opts, :domains))
+    |> filter_by_hierarchy(Map.get(opts, :hierarchy_level))
   end
 
   defp filter_by_capabilities(agents, nil), do: agents
 
   defp filter_by_capabilities(agents, required_caps) do
     Enum.filter(agents, fn agent ->
-      agent_caps = agent[:capabilities] || []
+      agent_caps = Map.get(agent, :capabilities) || []
       Enum.all?(required_caps, &(&1 in agent_caps))
     end)
   end
@@ -427,7 +427,7 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
 
   defp filter_by_domains(agents, required_domains) do
     Enum.filter(agents, fn agent ->
-      agent_domains = agent[:primary_domains] || []
+      agent_domains = Map.get(agent, :primary_domains) || []
       Enum.any?(required_domains, &(&1 in agent_domains))
     end)
   end
@@ -436,7 +436,7 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
 
   defp filter_by_hierarchy(agents, level) do
     Enum.filter(agents, fn agent ->
-      agent[:hierarchy_level] == level
+      Map.get(agent, :hierarchy_level) == level
     end)
   end
 
@@ -466,31 +466,31 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
   end
 
   defp calculate_domain_score(agent, opts) do
-    required_domains = opts[:domains] || []
+    required_domains = Map.get(opts, :domains) || []
 
     if Enum.empty?(required_domains) do
       1.0
     else
-      agent_domains = agent[:primary_domains] || []
+      agent_domains = Map.get(agent, :primary_domains) || []
       matches = Enum.count(required_domains, &(&1 in agent_domains))
       matches / length(required_domains)
     end
   end
 
   defp calculate_capability_score(agent, opts) do
-    required_caps = opts[:capabilities] || []
+    required_caps = Map.get(opts, :capabilities) || []
 
     if Enum.empty?(required_caps) do
       1.0
     else
-      agent_caps = agent[:capabilities] || []
+      agent_caps = Map.get(agent, :capabilities) || []
       matches = Enum.count(required_caps, &(&1 in agent_caps))
       matches / length(required_caps)
     end
   end
 
   defp calculate_authority_score(agent) do
-    case agent[:hierarchy_level] do
+    case Map.get(agent, :hierarchy_level) do
       "L0" -> 1.0
       "L1" -> 0.9
       "L2" -> 0.7
@@ -511,7 +511,7 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
   end
 
   defp limit_results(agents, opts) do
-    case opts[:limit] do
+    case Map.get(opts, :limit) do
       nil -> agents
       limit -> Enum.take(agents, limit)
     end
@@ -519,32 +519,32 @@ defmodule PrismaticAgents.Tooling.AgentDiscovery do
 
   defp extract_coordination_partners(agent, all_agents) do
     # Extract from coordination_patterns field
-    patterns = agent[:coordination_patterns] || []
+    patterns = Map.get(agent, :coordination_patterns) || []
 
     all_agents
     |> Enum.filter(fn other ->
-      other_id = other[:agent_id]
-      other_id != agent[:agent_id] && Enum.any?(patterns, &String.contains?(&1, other_id))
+      other_id = Map.get(other, :agent_id)
+      other_id != Map.get(agent, :agent_id) && Enum.any?(patterns, &String.contains?(&1, other_id))
     end)
     |> Enum.map(& &1[:agent_id])
   end
 
   defp extract_dependencies(agent, all_agents) do
     # Extract from dependencies field
-    deps = agent[:dependencies] || []
+    deps = Map.get(agent, :dependencies) || []
 
     all_agents
     |> Enum.filter(fn other ->
-      other[:agent_id] in deps
+      Map.get(other, :agent_id) in deps
     end)
     |> Enum.map(& &1[:agent_id])
   end
 
   defp extract_reports_to(agent) do
-    agent[:command_authority]
+    Map.get(agent, :command_authority)
   end
 
   defp extract_commands(agent) do
-    agent[:supported_commands] || []
+    Map.get(agent, :supported_commands) || []
   end
 end

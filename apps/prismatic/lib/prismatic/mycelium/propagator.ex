@@ -346,7 +346,7 @@ defmodule Prismatic.Mycelium.Propagator do
 
   @spec try_propagate_to_domain(pattern(), atom(), atom(), atom()) :: propagation_result()
   defp try_propagate_to_domain(pattern, source_domain, target_domain, conflict_strategy) do
-    pattern_id = pattern[:fingerprint] || generate_pattern_id(pattern)
+    pattern_id = Map.get(pattern, :fingerprint) || generate_pattern_id(pattern)
     adaptation_type = get_adaptation_type(source_domain, target_domain)
 
     # Skip if same domain

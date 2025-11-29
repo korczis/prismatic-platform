@@ -265,7 +265,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
             >
             </div>
           </div>
-          <%= if assigns[:current_stage] do %>
+          <%= if Map.get(assigns, :current_stage) do %>
             <p class="mt-2 text-xs text-blue-200">{@current_stage}</p>
           <% end %>
         </div>

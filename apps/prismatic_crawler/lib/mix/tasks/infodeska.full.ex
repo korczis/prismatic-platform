@@ -157,8 +157,8 @@ defmodule Mix.Tasks.Infodeska.Full do
     # Configuration
     config = %{
       max_docs_per_court: Map.get(opts, :max_docs),  # nil = unlimited
-      storage_path: opts[:storage] || "./tmp/infodeska_justice_cz",
-      meilisearch_url: opts[:meilisearch] || "http://localhost:7700",
+      storage_path: Map.get(opts, :storage) || "./tmp/infodeska_justice_cz",
+      meilisearch_url: Map.get(opts, :meilisearch) || "http://localhost:7700",
       use_broadway: Map.get(opts, :broadway, false),
       resume: Map.get(opts, :resume, false),
       parallel_courts: Map.get(opts, :parallel, 8),

@@ -118,8 +118,8 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   @impl true
   def handle_info(%{event: "agent_registered", payload: agent_data}, socket) do
     Logger.info("Agent Monitoring: Agent registered",
-      agent_id: agent_data[:agent_id],
-      agent_type: agent_data[:agent_type]
+      agent_id: Map.get(agent_data, :agent_id),
+      agent_type: Map.get(agent_data, :agent_type)
     )
 
     # Emit telemetry for agent registration
@@ -135,9 +135,9 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   @impl true
   def handle_info(%{event: "agent_status_change", payload: status_data}, socket) do
     Logger.debug("Agent Monitoring: Agent status changed",
-      agent_id: status_data[:agent_id],
-      old_status: status_data[:old_status],
-      new_status: status_data[:new_status]
+      agent_id: Map.get(status_data, :agent_id),
+      old_status: Map.get(status_data, :old_status),
+      new_status: Map.get(status_data, :new_status)
     )
 
     {:noreply, load_dashboard_data(socket)}
@@ -146,8 +146,8 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   @impl true
   def handle_info(%{event: "coordination_event", payload: coord_data}, socket) do
     Logger.debug("Agent Monitoring: Coordination event",
-      event_type: coord_data[:event_type],
-      participants: length(coord_data[:participants] || [])
+      event_type: Map.get(coord_data, :event_type),
+      participants: length(Map.get(coord_data, :participants) || [])
     )
 
     {:noreply, socket}

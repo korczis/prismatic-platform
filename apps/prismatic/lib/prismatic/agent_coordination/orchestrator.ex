@@ -652,7 +652,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   defp build_dependency_graph(tasks) do
     # Create adjacency list: task_id => [dependent_task_ids]
     Enum.reduce(tasks, %{}, fn task, acc ->
-      task_id = task[:id] || task.id
+      task_id = Map.get(task, :id) || task.id
       dependencies = task[:dependencies] || task[:depends_on] || []
 
       Map.put(acc, task_id, dependencies)

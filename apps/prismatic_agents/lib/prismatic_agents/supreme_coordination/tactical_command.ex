@@ -228,9 +228,9 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
     # Create operation record
     operation = %{
       operation_id: operation_id,
-      type: params[:operation_type],
-      target: params[:target],
-      priority: params[:priority] || :normal,
+      type: Map.get(params, :operation_type),
+      target: Map.get(params, :target),
+      priority: Map.get(params, :priority, :normal),
       status: :executing,
       agents_deployed: [],
       started_at: DateTime.utc_now(),
@@ -262,13 +262,13 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
     Logger.warning("EMERGENCY RESPONSE: #{crisis_params[:crisis_type]} - Severity: #{crisis_params[:severity]}")
 
     # Immediate agent deployment
-    emergency_agents = select_emergency_agents(crisis_params[:crisis_type])
+    emergency_agents = select_emergency_agents(Map.get(crisis_params, :crisis_type))
     {:ok, deployed} = deploy_operation_agents(emergency_agents, %{priority: :critical})
 
     response = %{
       status: :responding,
-      crisis_type: crisis_params[:crisis_type],
-      severity: crisis_params[:severity],
+      crisis_type: Map.get(crisis_params, :crisis_type),
+      severity: Map.get(crisis_params, :severity),
       agents_deployed: length(deployed),
       deployed_agent_types: emergency_agents,
       eta: estimate_response_time(crisis_params),

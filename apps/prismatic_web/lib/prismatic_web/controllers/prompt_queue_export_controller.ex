@@ -165,11 +165,11 @@ defmodule PrismaticWeb.PromptQueueExportController do
   end
 
   defp fetch_export_data(options) do
-    filters = maybe_add_filter([], :status, options[:status])
+    filters = maybe_add_filter([], :status, Map.get(options, :status))
 
     history_options = [
-      limit: options[:limit],
-      offset: options[:offset]
+      limit: Map.get(options, :limit),
+      offset: Map.get(options, :offset)
     ]
 
     items =

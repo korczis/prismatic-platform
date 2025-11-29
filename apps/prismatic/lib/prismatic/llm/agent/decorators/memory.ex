@@ -386,8 +386,8 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
   defp retrieve_relevant_messages(all_turns, current_query, decorator_state) do
     # Retrieve semantically similar messages using embeddings
     try do
-      embedding_model = decorator_state[:embedding_model] || "text-embedding-ada-002"
-      max_results = decorator_state[:rag_max_results] || 5
+      embedding_model = Map.get(decorator_state, :embedding_model) || "text-embedding-ada-002"
+      max_results = Map.get(decorator_state, :rag_max_results, 5)
 
       # Generate embedding for current query
       # generate_embedding always returns {:ok, query_embedding}

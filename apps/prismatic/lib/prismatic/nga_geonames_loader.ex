@@ -623,9 +623,9 @@ defmodule Prismatic.NGAGeonamesLoader do
     # Update import batch record
     attrs = %{
       status: to_string(status),
-      successful_records: metadata[:loaded] || 0,
-      failed_records: metadata[:failed] || 0,
-      processing_time_ms: metadata[:duration_ms],
+      successful_records: Map.get(metadata, :loaded, 0),
+      failed_records: Map.get(metadata, :failed, 0),
+      processing_time_ms: Map.get(metadata, :duration_ms),
       metadata: metadata
     }
 

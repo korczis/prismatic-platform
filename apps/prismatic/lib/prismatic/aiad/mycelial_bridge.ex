@@ -495,13 +495,13 @@ defmodule Prismatic.AIAD.MycelialBridge do
   end
 
   defp format_pattern_as_markdown(pattern_type, pattern_data) do
-    title = pattern_data[:name] || pattern_data["name"] || to_string(pattern_type)
-    trigger = pattern_data[:trigger] || pattern_data["trigger"] || "Manual"
-    mode = pattern_data[:mode] || pattern_data["mode"] || "Manual"
-    description = pattern_data[:description] || pattern_data["description"] || ""
+    title = Map.get(pattern_data, :name) || pattern_data["name"] || to_string(pattern_type)
+    trigger = Map.get(pattern_data, :trigger) || pattern_data["trigger"] || "Manual"
+    mode = Map.get(pattern_data, :mode) || pattern_data["mode"] || "Manual"
+    description = Map.get(pattern_data, :description) || pattern_data["description"] || ""
 
     rules =
-      (pattern_data[:rules] || pattern_data["rules"] || [])
+      (Map.get(pattern_data, :rules) || pattern_data["rules"] || [])
       |> Enum.map_join("\n", fn rule -> "- #{rule}" end)
 
     """

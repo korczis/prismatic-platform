@@ -261,18 +261,18 @@ defmodule PrismaticWeb.Contexts.Osint do
   @spec create_report(map()) :: {:ok, report()} | {:error, String.t()}
   def create_report(attrs \\ %{}) do
     # Generate unique ID and analysis ID if not provided
-    id = attrs[:id] || generate_report_id()
-    analysis_id = attrs[:analysis_id] || generate_analysis_id()
+    id = Map.get(attrs, :id) || generate_report_id()
+    analysis_id = Map.get(attrs, :analysis_id) || generate_analysis_id()
 
     report_data = %{
       id: id,
       analysis_id: analysis_id,
-      target: attrs[:target],
-      report_type: attrs[:report_type] || "email",
+      target: Map.get(attrs, :target),
+      report_type: Map.get(attrs, :report_type) || "email",
       status: "queued",
       progress: 0,
-      operation_profile: attrs[:operation_profile] || "comprehensive",
-      selected_modules: attrs[:selected_modules] || [],
+      operation_profile: Map.get(attrs, :operation_profile) || "comprehensive",
+      selected_modules: Map.get(attrs, :selected_modules) || [],
 
       # Enterprise Intelligence Consolidation Fields
       consolidated_intelligence: %{
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.Contexts.Osint do
         update_attrs =
           if progress >= 100 do
             duration =
-              if report[:started_at] do
+              if Map.get(report, :started_at) do
                 DateTime.diff(DateTime.utc_now(), report.started_at)
               else
                 0
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.Contexts.Osint do
 
       report ->
         duration =
-          if report[:started_at] do
+          if Map.get(report, :started_at) do
             DateTime.diff(DateTime.utc_now(), report.started_at)
           else
             0
@@ -450,7 +450,7 @@ defmodule PrismaticWeb.Contexts.Osint do
         {:error, "Report not found"}
 
       report ->
-        metadata = Map.put(report[:investigation_metadata] || %{}, :error, error_reason)
+        metadata = Map.put(Map.get(report, :investigation_metadata, %{}), :error, error_reason)
 
         update_report(report, %{
           status: "failed",
@@ -491,8 +491,8 @@ defmodule PrismaticWeb.Contexts.Osint do
 
     reports
     |> filter_by_query(query)
-    |> filter_by_type(filters[:type])
-    |> filter_by_status(filters[:status])
+    |> filter_by_type(Map.get(filters, :type))
+    |> filter_by_status(Map.get(filters, :status))
     |> sort_reports()
   end
 
@@ -621,7 +621,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   end
 
   defp completed_today?(report) do
-    case report[:completed_at] do
+    case Map.get(report, :completed_at) do
       nil ->
         false
 

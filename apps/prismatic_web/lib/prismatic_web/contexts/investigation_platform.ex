@@ -357,7 +357,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
       capabilities: ["data_collection", "analysis", "reporting"],
       configuration: %{
         investigation_mode: true,
-        subject_ico: params[:ico]
+        subject_ico: Map.get(params, :ico)
       },
       metadata: %{
         created_by: "investigation_platform",
@@ -393,8 +393,8 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
       description: "Investigation of #{company_data.name} (IČO: #{ico})",
       status: "active",
       progress: 0,
-      priority: params[:priority] || "normal",
-      operation_profile: params[:operation_profile] || "comprehensive",
+      priority: Map.get(params, :priority) || "normal",
+      operation_profile: Map.get(params, :operation_profile) || "comprehensive",
       metadata: %{
         society_id: society.id,
         company_data: company_data,
@@ -549,7 +549,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
   defp generate_package(investigation, findings) do
     package_id = Base.url_encode64("evidence_" <> :crypto.strong_rand_bytes(8), padding: false)
 
-    anomalies = Enum.filter(findings, fn f -> f[:type] == :anomaly end)
+    anomalies = Enum.filter(findings, fn f -> Map.get(f, :type) == :anomaly end)
 
     package = %{
       package_id: package_id,

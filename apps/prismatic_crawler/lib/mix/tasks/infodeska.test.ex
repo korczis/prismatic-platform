@@ -228,7 +228,7 @@ defmodule Mix.Tasks.Infodeska.Test do
   defp test_legacy_crawler(opts) do
     max_courts = Map.get(opts, :courts, 2)
     max_docs = Map.get(opts, :docs, 5)
-    storage_path = opts[:storage] || "./tmp/test_legacy"
+    storage_path = Map.get(opts, :storage) || "./tmp/test_legacy"
 
     IO.puts("\n🚀 Testing Legacy GenServer Crawler")
     IO.puts("   Max courts: #{max_courts}")
@@ -256,7 +256,7 @@ defmodule Mix.Tasks.Infodeska.Test do
   defp test_broadway_pipeline(opts) do
     max_courts = Map.get(opts, :courts, 3)
     max_docs = Map.get(opts, :docs, 10)
-    storage_path = opts[:storage] || "./tmp/test_broadway"
+    storage_path = Map.get(opts, :storage) || "./tmp/test_broadway"
 
     IO.puts("\n🎭 Testing Broadway Pipeline Crawler")
     IO.puts("   Max courts: #{max_courts}")

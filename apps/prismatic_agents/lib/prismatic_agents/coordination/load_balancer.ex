@@ -82,7 +82,7 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
 
   @spec select_agent(term(), term()) :: term()
   def select_agent(agents, opts) do
-    strategy = opts[:strategy] || :least_loaded
+    strategy = Map.get(opts, :strategy, :least_loaded)
     GenServer.call(__MODULE__, {:select_agent, agents, strategy})
   end
 
@@ -146,8 +146,8 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
     stats = Map.get(state.agent_stats, agent_id, default_agent_stats(agent_id))
 
     # Update statistics
-    total_tasks = (stats[:total_tasks] || 0) + 1
-    successful_tasks = stats[:successful_tasks] || 0
+    total_tasks = (Map.get(stats, :total_tasks, 0)) + 1
+    successful_tasks = Map.get(stats, :successful_tasks, 0)
     successful_tasks = if success, do: successful_tasks + 1, else: successful_tasks
 
     updated_stats = %{
@@ -167,7 +167,7 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
   def handle_cast({:update_load, agent_id, operation}, state) do
     stats = Map.get(state.agent_stats, agent_id, default_agent_stats(agent_id))
 
-    current_load = stats[:current_load] || 0
+    current_load = Map.get(stats, :current_load, 0)
 
     updated_load =
       case operation do
@@ -191,14 +191,14 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
   defp do_select_agent(agents, :least_loaded, state) do
     Enum.min_by(agents, fn agent ->
       stats = Map.get(state.agent_stats, agent.id, default_agent_stats(agent.id))
-      stats[:current_load] || 0
+      Map.get(stats, :current_load, 0)
     end)
   end
 
   defp do_select_agent(agents, :performance_based, state) do
     Enum.max_by(agents, fn agent ->
       stats = Map.get(state.agent_stats, agent.id, default_agent_stats(agent.id))
-      stats[:success_rate] || 0.5
+      Map.get(stats, :success_rate, 0.5)
     end)
   end
 
@@ -219,8 +219,8 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
   end
 
   defp calculate_avg_response(stats, new_duration) do
-    current_avg = stats[:avg_response_time_ms] || 0
-    total_tasks = stats[:total_tasks] || 0
+    current_avg = Map.get(stats, :avg_response_time_ms, 0)
+    total_tasks = Map.get(stats, :total_tasks, 0)
 
     # Moving average
     if total_tasks == 0 do

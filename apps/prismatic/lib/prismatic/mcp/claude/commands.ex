@@ -92,9 +92,9 @@ defmodule Prismatic.MCP.Claude.Commands do
     try do
       commands =
         get_all_commands()
-        |> filter_by_category(params[:category])
-        |> filter_by_search(params[:search])
-        |> limit_results(params[:limit] || 100)
+        |> filter_by_category(Map.get(params, :category))
+        |> filter_by_search(Map.get(params, :search))
+        |> limit_results(Map.get(params, :limit, 100))
 
       {:ok,
        %{

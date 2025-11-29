@@ -58,7 +58,7 @@ defmodule Credo.Check.Regression.MissingErrorHandling do
     rescue_clauses = Keyword.get(try_block, :rescue, [])
 
     if has_silent_rescue?(rescue_clauses) do
-      {ast, [issue_for(issue_meta, meta[:line]) | issues]}
+      {ast, [issue_for(issue_meta, Keyword.get(meta, :line)) | issues]}
     else
       {ast, issues}
     end

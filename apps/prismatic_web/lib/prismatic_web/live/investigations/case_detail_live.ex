@@ -216,8 +216,8 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
         |> Enum.sort_by(& &1.ts, {:desc, DateTime})
 
       # Calculate entity and relation counts
-      entity_count = if case_ir, do: length(case_ir[:entities] || []), else: 0
-      relation_count = if case_ir, do: length(case_ir[:relations] || []), else: 0
+      entity_count = if case_ir, do: length(Map.get(case_ir, :entities) || []), else: 0
+      relation_count = if case_ir, do: length(Map.get(case_ir, :relations) || []), else: 0
 
       # Build agent status map
       agent_status = build_agent_status(events)

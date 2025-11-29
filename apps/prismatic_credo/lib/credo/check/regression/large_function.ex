@@ -59,7 +59,8 @@ defmodule Credo.Check.Regression.LargeFunction do
     line_count = count_lines(body)
 
     if line_count > max_lines do
-      {ast, [issue_for(issue_meta, meta[:line], name, line_count, max_lines) | issues]}
+      {ast,
+       [issue_for(issue_meta, Keyword.get(meta, :line), name, line_count, max_lines) | issues]}
     else
       {ast, issues}
     end
@@ -69,7 +70,8 @@ defmodule Credo.Check.Regression.LargeFunction do
     line_count = count_lines(body)
 
     if line_count > max_lines do
-      {ast, [issue_for(issue_meta, meta[:line], name, line_count, max_lines) | issues]}
+      {ast,
+       [issue_for(issue_meta, Keyword.get(meta, :line), name, line_count, max_lines) | issues]}
     else
       {ast, issues}
     end

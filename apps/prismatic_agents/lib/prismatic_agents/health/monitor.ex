@@ -61,10 +61,10 @@ defmodule PrismaticAgents.Health.Monitor do
   def healthz_summary do
     {:ok, health} = system_health()
     %{
-      status: health[:overall_status],
-      unhealthy_agents: health[:unhealthy_agent_ids],
+      status: Map.get(health, :overall_status),
+      unhealthy_agents: Map.get(health, :unhealthy_agent_ids),
       degraded_agents: Map.get(health[:log_context], :degraded_agents, []),
-      last_health_check: health[:last_health_check],
+      last_health_check: Map.get(health, :last_health_check),
       timestamp: DateTime.utc_now()
     }
   end

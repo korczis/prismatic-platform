@@ -82,7 +82,7 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
         ]
       )
 
-    if options[:help] do
+    if Map.get(options, :help) do
       show_help()
     else
       process_command(options)
@@ -90,8 +90,8 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
   end
 
   defp process_command(options) do
-    if options[:validate] do
-      validate_complaint_file(options[:validate])
+    if Map.get(options, :validate) do
+      validate_complaint_file(Map.get(options, :validate))
     else
       generate_template(options)
     end
@@ -101,11 +101,11 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
   @valid_formats %{"text" => :text, "json" => :json, "html" => :html, "markdown" => :markdown, "pdf" => :pdf}
 
   defp generate_template(options) do
-    template_type = options[:type] || "basic"
-    format_string = options[:format] || "text"
+    template_type = Map.get(options, :type) || "basic"
+    format_string = Map.get(options, :format) || "text"
     format = Map.get(@valid_formats, format_string, :text)
-    authority = options[:authority] || "Policie České republiky"
-    location = options[:location] || "[Místo podání]"
+    authority = Map.get(options, :authority) || "Policie České republiky"
+    location = Map.get(options, :location) || "[Místo podání]"
 
     template_options = [
       authority: authority,
@@ -134,7 +134,7 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
   end
 
   defp output_template(template, options) do
-    case options[:output] do
+    case Map.get(options, :output) do
       nil ->
         # Print to stdout
         Mix.shell().info(template)

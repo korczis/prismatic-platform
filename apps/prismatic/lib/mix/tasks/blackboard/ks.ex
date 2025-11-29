@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
       filters = build_ks_filters(opts)
       knowledge_sources = list_knowledge_sources(filters)
 
-      case opts[:format] || "table" do
+      case Map.get(opts, :format) || "table" do
         "json" ->
           Mix.shell().info(Jason.encode!(knowledge_sources, pretty: true))
 
@@ -1399,7 +1399,7 @@ defmodule Mix.Tasks.Blackboard.Ks.Show do
   end
 
   defp display_knowledge_source(ks, opts) do
-    case opts[:format] || "pretty" do
+    case Map.get(opts, :format) || "pretty" do
       "json" ->
         Mix.shell().info(Jason.encode!(ks, pretty: true))
 

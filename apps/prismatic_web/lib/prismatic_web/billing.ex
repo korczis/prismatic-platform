@@ -234,9 +234,9 @@ defmodule PrismaticWeb.Billing do
   """
   @spec create_stripe_subscription(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_stripe_subscription(stripe_customer_id, local_subscription, opts \\ %{}) do
-    tier = opts[:tier] || :professional
-    billing_interval = opts[:billing_interval] || "monthly"
-    trial_days = opts[:trial_days]
+    tier = Map.get(opts, :tier, :professional)
+    billing_interval = Map.get(opts, :billing_interval) || "monthly"
+    trial_days = Map.get(opts, :trial_days)
 
     price_id = get_price_id_for_tier(tier, billing_interval)
 
@@ -433,10 +433,10 @@ defmodule PrismaticWeb.Billing do
     {:ok,
      %{
        id: "access_revocation_#{:rand.uniform(999_999)}",
-       user_id: attrs[:user_id],
-       subscription_id: attrs[:subscription_id],
-       reason: attrs[:reason],
-       revoked_at: attrs[:revoked_at],
+       user_id: Map.get(attrs, :user_id),
+       subscription_id: Map.get(attrs, :subscription_id),
+       reason: Map.get(attrs, :reason),
+       revoked_at: Map.get(attrs, :revoked_at),
        created_at: DateTime.utc_now()
      }}
   end
@@ -466,7 +466,7 @@ defmodule PrismaticWeb.Billing do
   defp get_price_id_for_tier(tier, billing_interval \\ "annual") do
     # Get from config or environment
     config = Application.get_env(:prismatic_web, :stripe, %{})
-    price_ids = config[:price_ids] || %{}
+    price_ids = Map.get(config, :price_ids, %{})
 
     # Normalize tier to atom if string
     tier_atom =

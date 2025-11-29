@@ -73,7 +73,7 @@ defmodule Credo.Check.Regression.MissingModuledoc do
     module_name = Enum.map_join(module_parts, ".", &Atom.to_string/1)
 
     if not has_moduledoc?(ast) do
-      {ast, [issue_for(issue_meta, meta[:line], module_name) | issues]}
+      {ast, [issue_for(issue_meta, Keyword.get(meta, :line), module_name) | issues]}
     else
       {ast, issues}
     end

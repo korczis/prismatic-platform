@@ -146,23 +146,23 @@ defmodule PVM.MemoryAnalyzer do
         %{error: :process_not_found}
 
       info ->
-        gc_info = info[:garbage_collection]
+        gc_info = Map.get(info, :garbage_collection)
 
         %{
           pid: pid,
-          registered_name: info[:registered_name],
-          total_memory_bytes: info[:memory],
-          total_memory_kb: div(info[:memory], 1024),
-          heap_size_words: info[:heap_size],
-          stack_size_words: info[:stack_size],
-          message_queue_len: info[:message_queue_len],
-          reductions: info[:reductions],
+          registered_name: Map.get(info, :registered_name),
+          total_memory_bytes: Map.get(info, :memory),
+          total_memory_kb: div(Map.get(info, :memory), 1024),
+          heap_size_words: Map.get(info, :heap_size),
+          stack_size_words: Map.get(info, :stack_size),
+          message_queue_len: Map.get(info, :message_queue_len),
+          reductions: Map.get(info, :reductions),
           garbage_collection: %{
-            minor_gcs: gc_info[:minor_gcs],
-            major_gcs: gc_info[:major_gcs] || 0,
-            max_heap_size: gc_info[:max_heap_size],
-            min_heap_size: gc_info[:min_heap_size],
-            fullsweep_after: gc_info[:fullsweep_after]
+            minor_gcs: Map.get(gc_info, :minor_gcs),
+            major_gcs: Map.get(gc_info, :major_gcs, 0),
+            max_heap_size: Map.get(gc_info, :max_heap_size),
+            min_heap_size: Map.get(gc_info, :min_heap_size),
+            fullsweep_after: Map.get(gc_info, :fullsweep_after)
           }
         }
     end
@@ -192,13 +192,13 @@ defmodule PVM.MemoryAnalyzer do
 
           info ->
             %{
-              name: info[:name],
-              size: info[:size],
-              memory_words: info[:memory],
-              memory_kb: div(info[:memory] * :erlang.system_info(:wordsize), 1024),
-              type: info[:type],
-              owner: info[:owner],
-              compressed: info[:compressed]
+              name: Map.get(info, :name),
+              size: Map.get(info, :size),
+              memory_words: Map.get(info, :memory),
+              memory_kb: div(Map.get(info, :memory) * :erlang.system_info(:wordsize), 1024),
+              type: Map.get(info, :type),
+              owner: Map.get(info, :owner),
+              compressed: Map.get(info, :compressed)
             }
         end
       end)
@@ -222,15 +222,15 @@ defmodule PVM.MemoryAnalyzer do
     memory = :erlang.memory()
 
     %{
-      total_kb: div(memory[:total], 1024),
-      processes_kb: div(memory[:processes], 1024),
-      processes_used_kb: div(memory[:processes_used], 1024),
-      system_kb: div(memory[:system], 1024),
-      atom_kb: div(memory[:atom], 1024),
-      atom_used_kb: div(memory[:atom_used], 1024),
-      binary_kb: div(memory[:binary], 1024),
-      code_kb: div(memory[:code], 1024),
-      ets_kb: div(memory[:ets], 1024),
+      total_kb: div(Keyword.get(memory, :total), 1024),
+      processes_kb: div(Keyword.get(memory, :processes), 1024),
+      processes_used_kb: div(Keyword.get(memory, :processes_used), 1024),
+      system_kb: div(Keyword.get(memory, :system), 1024),
+      atom_kb: div(Keyword.get(memory, :atom), 1024),
+      atom_used_kb: div(Keyword.get(memory, :atom_used), 1024),
+      binary_kb: div(Keyword.get(memory, :binary), 1024),
+      code_kb: div(Keyword.get(memory, :code), 1024),
+      ets_kb: div(Keyword.get(memory, :ets), 1024),
       timestamp: DateTime.utc_now()
     }
   end

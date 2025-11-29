@@ -139,21 +139,21 @@ defmodule Prismatic.Orchestrator.Workflow do
 
     # Parse steps from definition
     steps =
-      (definition[:steps] || [])
+      (Map.get(definition, :steps) || [])
       |> Enum.map(&WorkflowStep.from_definition/1)
 
     %__MODULE__{
       id: workflow_id,
-      name: definition[:name] || raise(ArgumentError, "Workflow name is required"),
-      description: definition[:description],
+      name: Map.get(definition, :name) || raise(ArgumentError, "Workflow name is required"),
+      description: Map.get(definition, :description),
       steps: steps,
       dependencies: definition[:dependencies] || %{},
       status: :pending,
       metadata: metadata,
       created_at: timestamp,
       updated_at: timestamp,
-      version: definition[:version] || "1.0.0",
-      tags: definition[:tags] || [],
+      version: Map.get(definition, :version) || "1.0.0",
+      tags: Map.get(definition, :tags) || [],
       execution_context: execution_context
     }
   end

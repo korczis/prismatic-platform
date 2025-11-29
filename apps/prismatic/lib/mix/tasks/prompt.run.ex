@@ -206,7 +206,7 @@ defmodule Mix.Tasks.Prompt.Run do
         execution_time = end_time - start_time
 
         # Output result
-        output_format = opts[:output] || "text"
+        output_format = Map.get(opts, :output) || "text"
         output_result(result, output_format)
 
         # Show metadata

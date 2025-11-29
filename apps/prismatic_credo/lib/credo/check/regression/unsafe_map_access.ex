@@ -10,7 +10,7 @@ defmodule Credo.Check.Regression.UnsafeMapAccess do
   ## Example
 
       # Bad
-      value = user[:email]  # ❌ Raises if :email missing
+      value = Map.get(user, :email)  # ❌ Raises if :email missing
 
       # Good
       value = Map.get(user, :email)  # ✅ Returns nil if missing

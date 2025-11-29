@@ -129,8 +129,8 @@ defmodule Prismatic.Production.StructuredLogging do
   def error(message, context \\ %{}, opts \\ []) do
     enriched_context =
       context
-      |> maybe_add_exception(opts[:exception])
-      |> maybe_add_stacktrace(opts[:stacktrace])
+      |> maybe_add_exception(Map.get(opts, :exception))
+      |> maybe_add_stacktrace(Map.get(opts, :stacktrace))
 
     log(:error, message, enriched_context)
   end
@@ -154,8 +154,8 @@ defmodule Prismatic.Production.StructuredLogging do
       context
       |> Map.put(:severity, :critical)
       |> Map.put(:alert_required, true)
-      |> maybe_add_exception(opts[:exception])
-      |> maybe_add_stacktrace(opts[:stacktrace])
+      |> maybe_add_exception(Map.get(opts, :exception))
+      |> maybe_add_stacktrace(Map.get(opts, :stacktrace))
 
     log(:error, "[CRITICAL] #{message}", enriched_context)
 

@@ -510,8 +510,8 @@ defmodule Prismatic.Rollback.DrillReporter do
 
   defp determine_report_type(opts) do
     cond do
-      opts[:strict] -> "Go/No-Go Production Readiness Validation"
-      opts[:continuous] -> "Continuous Rollback Drill"
+      Map.get(opts, :strict) -> "Go/No-Go Production Readiness Validation"
+      Map.get(opts, :continuous) -> "Continuous Rollback Drill"
       true -> "Standard Rollback Drill Validation"
     end
   end

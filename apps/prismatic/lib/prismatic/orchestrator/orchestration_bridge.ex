@@ -126,7 +126,7 @@ defmodule Prismatic.Orchestrator.OrchestrationBridge do
 
     Logger.info("OrchestrationBridge: Starting investigation",
       session_id: session_id,
-      identifier_type: input[:identifier_type]
+      identifier_type: Map.get(input, :identifier_type)
     )
 
     # Log start event
@@ -439,9 +439,9 @@ defmodule Prismatic.Orchestrator.OrchestrationBridge do
 
   @spec build_intent_from_input(investigation_input()) :: String.t()
   defp build_intent_from_input(input) do
-    identifier = input[:identifier]
-    identifier_type = input[:identifier_type]
-    priority = input[:priority] || :normal
+    identifier = Map.get(input, :identifier)
+    identifier_type = Map.get(input, :identifier_type)
+    priority = Map.get(input, :priority, :normal)
 
     "Investigate #{identifier_type} '#{identifier}' with #{priority} priority"
   end

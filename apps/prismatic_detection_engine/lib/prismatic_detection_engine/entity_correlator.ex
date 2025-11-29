@@ -420,8 +420,8 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
   List of correlated entities with confidence scores.
   """
   def correlate_entities(search_results, opts \\ []) do
-    threshold = opts[:correlation_threshold] || 0.7
-    max_results = opts[:max_results] || 100
+    threshold = Map.get(opts, :correlation_threshold, 0.7)
+    max_results = Map.get(opts, :max_results, 100)
 
     Logger.info("Starting entity correlation across #{length(search_results)} domains")
 
@@ -690,7 +690,7 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
   end
 
   defp normalize_name(entity) do
-    entity[:name]
+    Map.get(entity, :name)
     |> to_string()
     |> String.downcase()
     # Remove special chars

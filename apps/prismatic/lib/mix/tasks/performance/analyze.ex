@@ -213,13 +213,13 @@ defmodule Mix.Tasks.Performance.Analyze do
       end)
 
     %{
-      total_bytes: memory[:total],
-      total_mb: Float.round(memory[:total] / 1_048_576, 2),
-      processes_mb: Float.round(memory[:processes] / 1_048_576, 2),
-      ets_mb: Float.round(memory[:ets] / 1_048_576, 2),
-      binary_mb: Float.round(memory[:binary] / 1_048_576, 2),
-      code_mb: Float.round(memory[:code] / 1_048_576, 2),
-      atom_mb: Float.round(memory[:atom] / 1_048_576, 2),
+      total_bytes: Keyword.get(memory, :total),
+      total_mb: Float.round(Keyword.get(memory, :total) / 1_048_576, 2),
+      processes_mb: Float.round(Keyword.get(memory, :processes) / 1_048_576, 2),
+      ets_mb: Float.round(Keyword.get(memory, :ets) / 1_048_576, 2),
+      binary_mb: Float.round(Keyword.get(memory, :binary) / 1_048_576, 2),
+      code_mb: Float.round(Keyword.get(memory, :code) / 1_048_576, 2),
+      atom_mb: Float.round(Keyword.get(memory, :atom) / 1_048_576, 2),
       ets_table_count: ets_count,
       ets_calculated_mb: Float.round(ets_memory / 1_048_576, 2),
       ets_total_objects: ets_objects

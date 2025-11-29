@@ -181,7 +181,7 @@ defmodule Prismatic.AIAD.Enhancement.Reporter do
 
     passed_validations =
       Enum.count(success_results, fn result ->
-        validation = result[:validation]
+        validation = Map.get(result, :validation)
         validation && Map.get(validation, :all_passed, false)
       end)
 
@@ -200,7 +200,7 @@ defmodule Prismatic.AIAD.Enhancement.Reporter do
 
     passed =
       Enum.count(success_results, fn result ->
-        validation = result[:validation]
+        validation = Map.get(result, :validation)
         validation && Map.get(validation[:validations] || %{}, validation_key) == :ok
       end)
 

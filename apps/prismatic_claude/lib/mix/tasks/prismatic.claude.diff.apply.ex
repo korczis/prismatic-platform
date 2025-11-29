@@ -53,12 +53,12 @@ defmodule Mix.Tasks.Prismatic.Claude.Diff.Apply do
         aliases: [b: :base, c: :current, p: :patch, o: :output, f: :format]
       )
 
-    base_path = opts[:base]
-    current_path = opts[:current]
-    patch_path = opts[:patch]
-    output_path = opts[:output]
-    format = opts[:format] || "json"
-    force = opts[:force] || false
+    base_path = Map.get(opts, :base)
+    current_path = Map.get(opts, :current)
+    patch_path = Map.get(opts, :patch)
+    output_path = Map.get(opts, :output)
+    format = Map.get(opts, :format) || "json"
+    force = Map.get(opts, :force, false)
 
     unless patch_path && output_path do
       Mix.shell().error("Error: --patch and --output are required")

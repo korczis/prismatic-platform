@@ -63,7 +63,7 @@ defmodule Mix.Tasks.Kernel.Adr do
   def run(args) do
     {opts, args} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
       :ok
     end
@@ -88,9 +88,9 @@ defmodule Mix.Tasks.Kernel.Adr do
   end
 
   defp list_adrs(opts) do
-    limit = if opts[:recent], do: 10, else: 50
-    status_filter = parse_status(opts[:status])
-    format = opts[:format] || "table"
+    limit = if Map.get(opts, :recent), do: 10, else: 50
+    status_filter = parse_status(Map.get(opts, :status))
+    format = Map.get(opts, :format) || "table"
 
     list_opts = [limit: limit]
     list_opts = if status_filter, do: Keyword.put(list_opts, :status, status_filter), else: list_opts
@@ -111,7 +111,7 @@ defmodule Mix.Tasks.Kernel.Adr do
   defp show_adr(adr_id, opts) do
     case Manager.get_adr(adr_id) do
       {:ok, adr} ->
-        format = opts[:format] || "markdown"
+        format = Map.get(opts, :format) || "markdown"
 
         case format do
           "json" -> output_json([adr])

@@ -69,7 +69,7 @@ defmodule Mix.Tasks.Kernel.Rollback do
   def run(args) do
     {opts, args} = OptionParser.parse!(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
       :ok
     end
@@ -78,13 +78,13 @@ defmodule Mix.Tasks.Kernel.Rollback do
     Mix.Task.run("app.start")
 
     cond do
-      opts[:list] ->
+      Map.get(opts, :list) ->
         list_rollback_points()
 
-      opts[:last] ->
+      Map.get(opts, :last) ->
         rollback_last_operation(opts)
 
-      opts[:dry_run] and length(args) == 1 ->
+      Map.get(opts, :dry_run) and length(args) == 1 ->
         simulate_rollback(List.first(args), opts)
 
       length(args) == 1 ->
@@ -135,8 +135,8 @@ defmodule Mix.Tasks.Kernel.Rollback do
   end
 
   defp rollback_operation(operation_id, opts) do
-    force = opts[:force] || false
-    reason = opts[:reason] || "Manual rollback via mix task"
+    force = Map.get(opts, :force, false)
+    reason = Map.get(opts, :reason) || "Manual rollback via mix task"
 
     # Find rollback point for the operation
     rollback_points = SafetyController.list_rollback_points()

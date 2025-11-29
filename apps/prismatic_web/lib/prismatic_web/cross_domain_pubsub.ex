@@ -600,7 +600,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
     # Add target/subject information
     entities =
-      case event[:target] do
+      case Map.get(event, :target) do
         nil -> entities
         target -> MapSet.put(entities, target)
       end
@@ -675,8 +675,8 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     time_diff =
       abs(
         DateTime.diff(
-          event1[:timestamp] || DateTime.utc_now(),
-          event2[:timestamp] || DateTime.utc_now()
+          Map.get(event1, :timestamp) || DateTime.utc_now(),
+          Map.get(event2, :timestamp) || DateTime.utc_now()
         )
       )
 

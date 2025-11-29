@@ -148,18 +148,18 @@ defmodule Prismatic.MA.DataCollector do
     company = %{
       name: subject_ref.name,
       ico: subject_ref.ico,
-      legal_form: company_data[:legal_form],
-      address: company_data[:address],
-      nace: company_data[:nace] || [],
+      legal_form: Map.get(company_data, :legal_form),
+      address: Map.get(company_data, :address),
+      nace: Map.get(company_data, :nace) || [],
       registration: %{
         registry: "OR",
-        court: company_data[:court],
-        file_number: company_data[:file_number],
-        since: company_data[:registration_date]
+        court: Map.get(company_data, :court),
+        file_number: Map.get(company_data, :file_number),
+        since: Map.get(company_data, :registration_date)
       },
-      officers: company_data[:officers] || [],
-      owners: company_data[:owners] || [],
-      history: company_data[:history] || []
+      officers: Map.get(company_data, :officers) || [],
+      owners: Map.get(company_data, :owners) || [],
+      history: Map.get(company_data, :history) || []
     }
 
     # Calculate basic risk score

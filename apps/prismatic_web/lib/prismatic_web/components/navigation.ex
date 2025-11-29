@@ -892,7 +892,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   @spec notification_button(term()) :: term()
   def notification_button(assigns) do
-    assigns = assign(assigns, :dropdown_id, assigns[:id_prefix] || "notification-dropdown")
+    assigns = assign(assigns, :dropdown_id, Map.get(assigns, :id_prefix) || "notification-dropdown")
 
     ~H"""
     <button
@@ -918,10 +918,10 @@ defmodule PrismaticWeb.Components.Navigation do
 
   @spec profile_dropdown(term()) :: term()
   def profile_dropdown(assigns) do
-    assigns = assign(assigns, :dropdown_id, assigns[:id_prefix] || "user-dropdown")
+    assigns = assign(assigns, :dropdown_id, Map.get(assigns, :id_prefix) || "user-dropdown")
 
     # Get user initials for avatar
-    assigns = assign(assigns, :user_initials, get_user_initials(assigns[:current_user]))
+    assigns = assign(assigns, :user_initials, get_user_initials(Map.get(assigns, :current_user)))
 
     ~H"""
     <%= if @current_user do %>
@@ -1049,8 +1049,8 @@ defmodule PrismaticWeb.Components.Navigation do
   def dark_mode_toggle(assigns) do
     # Use predictable IDs that match the JavaScript hook expectations
     theme_prefix =
-      if assigns[:id_prefix] && assigns[:id_prefix] != "",
-        do: assigns[:id_prefix],
+      if Map.get(assigns, :id_prefix) && Map.get(assigns, :id_prefix) != "",
+        do: Map.get(assigns, :id_prefix),
         else: "desktop"
 
     assigns = assign(assigns, :theme_prefix, theme_prefix)

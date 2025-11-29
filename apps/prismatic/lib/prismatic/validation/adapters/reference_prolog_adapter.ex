@@ -96,9 +96,9 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter do
 
     try do
       # Parse input
-      facts = parse_facts(input["facts"] || input[:facts] || [])
-      rules = parse_rules(input["rules"] || input[:rules] || [])
-      query = parse_query(input["query"] || input[:query])
+      facts = parse_facts(input["facts"] || Map.get(input, :facts) || [])
+      rules = parse_rules(input["rules"] || Map.get(input, :rules) || [])
+      query = parse_query(input["query"] || Map.get(input, :query))
 
       # Load facts and rules into state
       state = %{state | facts: facts, rules: rules}

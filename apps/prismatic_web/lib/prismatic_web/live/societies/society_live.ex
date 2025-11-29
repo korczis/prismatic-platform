@@ -70,9 +70,9 @@ defmodule PrismaticWeb.Societies.SocietyLive do
         |> assign(:current_page, :societies)
         |> assign(:society_id, society_id)
         |> assign(:society, initial_state)
-        |> assign(:messages, initial_state[:chat_buffer] || [])
+        |> assign(:messages, Map.get(initial_state, :chat_buffer) || [])
         |> assign(:agents, initial_state[:agents] || %{})
-        |> assign(:status, initial_state[:status] || :initializing)
+        |> assign(:status, Map.get(initial_state, :status, :initializing))
         |> assign(:progress, 0)
         |> assign(:command_input, "")
         |> assign(:command_history, [])
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
             "/investigate" -> SocietyInstance.execute_command(pid, :investigate, args)
             "/assign" -> SocietyInstance.execute_command(pid, :assign_agent, args)
             "/snapshot" -> SocietyInstance.execute_command(pid, :create_snapshot, args)
-            "/pause" -> SocietyInstance.pause(pid, args[:reason] || "user request")
+            "/pause" -> SocietyInstance.pause(pid, Map.get(args, :reason) || "user request")
             "/resume" -> SocietyInstance.resume(pid)
             "/status" -> get_status(pid)
             "/help" -> {:ok, help_text()}
@@ -781,10 +781,10 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   ## Helper Functions
 
   defp format_sender(message) do
-    case message[:sender_type] do
+    case Map.get(message, :sender_type) do
       :user -> "You"
       :system -> "System"
-      :agent -> message[:sender_id] || "Agent"
+      :agent -> Map.get(message, :sender_id) || "Agent"
       _ -> "Unknown"
     end
   end

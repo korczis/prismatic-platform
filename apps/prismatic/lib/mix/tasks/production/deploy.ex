@@ -54,7 +54,7 @@ defmodule Mix.Tasks.Production.Deploy do
       )
 
     # Validate required arguments
-    version = opts[:version] || Mix.raise("--version is required")
+    version = Map.get(opts, :version) || Mix.raise("--version is required")
 
     strategy =
       case Map.get(opts, :strategy) do

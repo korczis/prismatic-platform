@@ -95,7 +95,7 @@ defmodule PrismaticWeb.CustomerDiscovery.LinkedInService do
       Logger.info("LinkedIn connection request sent successfully",
         prospect_id: prospect.id,
         template_id: template_id,
-        connection_id: connection_info[:connection_id]
+        connection_id: Map.get(connection_info, :connection_id)
       )
 
       # Broadcast event via PubSub
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.CustomerDiscovery.LinkedInService do
       Logger.info("LinkedIn message sent successfully",
         prospect_id: prospect.id,
         template_id: template_id,
-        message_id: message_info[:message_id]
+        message_id: Map.get(message_info, :message_id)
       )
 
       # Broadcast event

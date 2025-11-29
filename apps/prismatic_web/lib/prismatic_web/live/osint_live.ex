@@ -600,9 +600,9 @@ defmodule PrismaticWeb.OsintLive do
     case Osint.get_system_stats() do
       %{} = stats ->
         %{
-          total_reports: stats[:total_reports] || 0,
-          active_analyses: stats[:active_analyses] || 0,
-          data_sources: stats[:data_sources] || 0
+          total_reports: Map.get(stats, :total_reports, 0),
+          active_analyses: Map.get(stats, :active_analyses, 0),
+          data_sources: Map.get(stats, :data_sources, 0)
         }
 
       _ ->

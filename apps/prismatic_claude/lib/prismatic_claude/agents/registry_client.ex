@@ -175,7 +175,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
     {:ok, updated_state} = maybe_refresh_cache(state)
 
     agents = Enum.filter(updated_state.agents, fn agent ->
-      capabilities = agent[:capabilities] || []
+      capabilities = Map.get(agent, :capabilities) || []
       capability in capabilities
     end)
 
@@ -186,7 +186,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
     {:ok, updated_state} = maybe_refresh_cache(state)
 
     agents = Enum.filter(updated_state.agents, fn agent ->
-      agent[:hierarchy] == level
+      Map.get(agent, :hierarchy) == level
     end)
 
     {:reply, {:ok, agents}, updated_state}
@@ -196,7 +196,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
     {:ok, updated_state} = maybe_refresh_cache(state)
 
     agents = Enum.filter(updated_state.agents, fn agent ->
-      domains = agent[:domains] || []
+      domains = Map.get(agent, :domains) || []
       domain in domains
     end)
 

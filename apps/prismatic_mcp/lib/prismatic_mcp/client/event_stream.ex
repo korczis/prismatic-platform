@@ -131,7 +131,7 @@ defmodule PrismaticMcp.Client.EventStream do
 
   # SSE Subscription
   defp try_sse_subscription(base_url, endpoints, auth_token, subscriber_pid, timeout) do
-    events_url = build_url(base_url, endpoints[:events] || "/mcp/events")
+    events_url = build_url(base_url, Map.get(endpoints, :events) || "/mcp/events")
 
     state = %{
       url: events_url,
@@ -344,8 +344,11 @@ defmodule PrismaticMcp.Client.EventStream do
 
   defp process_polled_events(events, subscriber_pid, last_event_id) do
     Enum.reduce(events, last_event_id, fn event, current_last_id ->
-      event_id = event["id"] || event[:id]
-      event_type = event["event_type"] || event["event"] || event[:event_type] || "message"
+      event_id = event["id"] || Map.get(event, :id)
+
+      event_type =
+        event["event_type"] || event["event"] || Map.get(event, :event_type) || "message"
+
       payload = event["data"] || event["payload"] || event[:data] || event[:payload] || %{}
 
       send(subscriber_pid, {:mcp_event, event_type, payload})

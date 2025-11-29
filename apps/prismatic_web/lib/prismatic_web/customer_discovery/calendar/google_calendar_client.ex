@@ -101,7 +101,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
   """
   @spec create_event(map()) :: {:ok, map()} | {:error, term()}
   def create_event(event_data) do
-    Logger.info("Creating Google Calendar event", summary: event_data[:summary])
+    Logger.info("Creating Google Calendar event", summary: Map.get(event_data, :summary))
 
     with {:ok, access_token} <- get_access_token(),
          {:ok, request_body} <- build_event_request(event_data),
@@ -386,18 +386,18 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
 
   defp build_event_request(event_data) do
     request = %{
-      summary: event_data[:summary],
-      description: event_data[:description],
+      summary: Map.get(event_data, :summary),
+      description: Map.get(event_data, :description),
       start: %{
-        dateTime: DateTime.to_iso8601(event_data[:start]),
-        timeZone: event_data[:time_zone] || "UTC"
+        dateTime: DateTime.to_iso8601(Map.get(event_data, :start)),
+        timeZone: Map.get(event_data, :time_zone) || "UTC"
       },
       end: %{
-        dateTime: DateTime.to_iso8601(event_data[:end]),
-        timeZone: event_data[:time_zone] || "UTC"
+        dateTime: DateTime.to_iso8601(Map.get(event_data, :end)),
+        timeZone: Map.get(event_data, :time_zone) || "UTC"
       },
-      attendees: build_attendees(event_data[:attendees]),
-      reminders: build_reminders(event_data[:reminders]),
+      attendees: build_attendees(Map.get(event_data, :attendees)),
+      reminders: build_reminders(Map.get(event_data, :reminders)),
       conferenceData: %{
         createRequest: %{
           requestId: generate_request_id(),
@@ -414,8 +414,8 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
   defp build_attendees(attendees) do
     Enum.map(attendees, fn attendee ->
       %{
-        email: attendee[:email],
-        displayName: attendee[:name],
+        email: Map.get(attendee, :email),
+        displayName: Map.get(attendee, :name),
         optional: not Map.get(attendee, :required, false)
       }
     end)
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
   defp merge_event_updates(current_event, updates) do
     updated_event =
       current_event
-      |> maybe_update_start(updates[:start])
+      |> maybe_update_start(Map.get(updates, :start))
       |> maybe_update_end(updates[:start], updates[:duration])
 
     {:ok, updated_event}

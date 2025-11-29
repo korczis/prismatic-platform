@@ -84,9 +84,9 @@ defmodule Mix.Tasks.Systematic.Plan do
     Mix.shell().info("")
 
     # Default pattern is Process.sleep detection
-    pattern = opts[:pattern] || "Process.sleep"
+    pattern = Map.get(opts, :pattern) || "Process.sleep"
 
-    if opts[:analyze_only] do
+    if Map.get(opts, :analyze_only) do
       analyze_targets(pattern)
     else
       generate_campaign_plan(opts, pattern)
@@ -113,17 +113,17 @@ defmodule Mix.Tasks.Systematic.Plan do
 
   # Generate comprehensive campaign plan
   defp generate_campaign_plan(opts, pattern) do
-    wave = opts[:wave] || "X"
+    wave = Map.get(opts, :wave) || "X"
     # Memory Safety: Whitelist validation for strategy option
-    strategy = safe_strategy_atom(opts[:strategy] || "consolidated")
+    strategy = safe_strategy_atom(Map.get(opts, :strategy) || "consolidated")
 
     Mix.shell().info("📋 Planning Wave #{wave} (#{strategy} strategy)...")
     Mix.shell().info("")
 
     # Get targets
     targets =
-      if opts[:targets] do
-        parse_target_list(opts[:targets])
+      if Map.get(opts, :targets) do
+        parse_target_list(Map.get(opts, :targets))
       else
         scan_violations(pattern)
       end
@@ -135,7 +135,7 @@ defmodule Mix.Tasks.Systematic.Plan do
     else
       # Form squads based on strategy
       squad_names =
-        parse_squad_names(opts[:squads]) ||
+        parse_squad_names(Map.get(opts, :squads)) ||
           Map.get(@squad_names, strategy, ["Alpha", "Bravo", "Charlie"])
 
       squads = form_squads(targets, strategy, squad_names)
@@ -144,7 +144,7 @@ defmodule Mix.Tasks.Systematic.Plan do
       todo_content = generate_todo_content(wave, strategy, squads, targets)
 
       # Write TODO file
-      output_path = opts[:output_path] || generate_todo_path(wave)
+      output_path = Map.get(opts, :output_path) || generate_todo_path(wave)
       write_todo_file(output_path, todo_content)
 
       # Display summary

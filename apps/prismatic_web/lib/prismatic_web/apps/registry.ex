@@ -423,8 +423,14 @@ defmodule PrismaticWeb.Apps.Registry do
   defp get_cache_stats do
     stats = @table_apps_metadata |> :ets.tab2list() |> Map.new()
 
-    total_hits = stats[:cache_hits_by_id] + stats[:cache_hits_by_slug] + stats[:cache_hits_by_capability]
-    total_misses = stats[:cache_misses_by_id] + stats[:cache_misses_by_slug] + stats[:cache_misses_by_capability]
+    total_hits =
+      Map.get(stats, :cache_hits_by_id) + Map.get(stats, :cache_hits_by_slug) +
+        Map.get(stats, :cache_hits_by_capability)
+
+    total_misses =
+      Map.get(stats, :cache_misses_by_id) + Map.get(stats, :cache_misses_by_slug) +
+        Map.get(stats, :cache_misses_by_capability)
+
     total_requests = total_hits + total_misses
 
     hit_rate = if total_requests > 0, do: total_hits / total_requests, else: 0.0

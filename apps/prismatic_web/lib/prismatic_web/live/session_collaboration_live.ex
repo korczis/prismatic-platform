@@ -563,7 +563,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
   end
 
   defp stub_add_participant(collaboration, participant) do
-    updated_participants = (collaboration[:participants] || []) ++ [participant]
+    updated_participants = (Map.get(collaboration, :participants) || []) ++ [participant]
     Map.put(collaboration, :participants, updated_participants)
   end
 end

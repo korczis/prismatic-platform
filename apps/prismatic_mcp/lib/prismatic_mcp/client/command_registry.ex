@@ -110,7 +110,7 @@ defmodule PrismaticMcp.Client.CommandRegistry do
 
     case validate_command_spec(command_spec) do
       :ok ->
-        commands_url = build_url(base_url, endpoints[:commands] || "/mcp/commands")
+        commands_url = build_url(base_url, Map.get(endpoints, :commands) || "/mcp/commands")
 
         payload = build_registration_payload(command_spec)
         headers = build_auth_headers(auth_token)
@@ -162,7 +162,7 @@ defmodule PrismaticMcp.Client.CommandRegistry do
   """
   @spec list(term(), term(), term()) :: term()
   def list(base_url, endpoints, auth_token) do
-    commands_url = build_url(base_url, endpoints[:commands] || "/mcp/commands")
+    commands_url = build_url(base_url, Map.get(endpoints, :commands) || "/mcp/commands")
     headers = build_auth_headers(auth_token)
 
     case http_get(commands_url, :timer.seconds(10), headers) do
@@ -207,10 +207,10 @@ defmodule PrismaticMcp.Client.CommandRegistry do
     %{
       name: command_spec.name,
       description: command_spec.description,
-      parameters: command_spec[:parameters] || [],
-      category: command_spec[:category] || "general",
-      examples: command_spec[:examples] || [],
-      permissions: command_spec[:permissions] || []
+      parameters: Map.get(command_spec, :parameters) || [],
+      category: Map.get(command_spec, :category) || "general",
+      examples: Map.get(command_spec, :examples) || [],
+      permissions: Map.get(command_spec, :permissions) || []
     }
   end
 

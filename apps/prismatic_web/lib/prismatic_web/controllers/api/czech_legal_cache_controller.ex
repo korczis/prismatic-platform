@@ -36,8 +36,8 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
       data: entities,
       meta: %{
         total: total,
-        limit: opts[:limit],
-        offset: opts[:offset]
+        limit: Map.get(opts, :limit),
+        offset: Map.get(opts, :offset)
       }
     })
   end
@@ -256,9 +256,9 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
       data: %{
         evicted_count: count,
         options: %{
-          days: opts[:days],
-          priority: opts[:priority],
-          limit: opts[:limit]
+          days: Map.get(opts, :days),
+          priority: Map.get(opts, :priority),
+          limit: Map.get(opts, :limit)
         },
         message: "Successfully evicted #{count} stale entries"
       }

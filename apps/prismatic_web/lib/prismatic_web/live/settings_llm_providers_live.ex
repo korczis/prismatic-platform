@@ -65,7 +65,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
     current_key =
       case ProviderRegistry.get_provider_info(provider_atom) do
         {:ok, info} ->
-          if info[:configured], do: "••••••••••••••••", else: ""
+          if Map.get(info, :configured), do: "••••••••••••••••", else: ""
 
         _ ->
           ""
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
     # Note: This requires application restart in production
 
     {:ok, provider_info} = ProviderRegistry.get_provider_info(provider_id)
-    env_var = provider_info[:env_var]
+    env_var = Map.get(provider_info, :env_var)
 
     if env_var do
       System.put_env(env_var, api_key)
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
               <!-- Provider Header -->
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center">
-                  <%= if provider[:type] == :cloud do %>
+                  <%= if Map.get(provider, :type) == :cloud do %>
                     <svg
                       class="h-8 w-8 text-indigo-600"
                       fill="none"
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                   </div>
                 </div>
                 {provider_status_badge(%{
-                  configured: provider[:configured],
+                  configured: Map.get(provider, :configured),
                   health_status: Map.get(@health_statuses, provider[:id])
                 })}
               </div>
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Capabilities</dt>
                   <dd class="mt-1 flex flex-wrap gap-1">
-                    <%= for capability <- provider[:capabilities] || [] do %>
+                    <%= for capability <- Map.get(provider, :capabilities) || [] do %>
                       <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
                         {capability}
                       </span>
@@ -440,7 +440,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
               
     <!-- Action Buttons -->
               <div class="mt-6 flex gap-3">
-                <%= if provider[:requires_api_key] do %>
+                <%= if Map.get(provider, :requires_api_key) do %>
                   <button
                     type="button"
                     phx-click="show_configure_modal"

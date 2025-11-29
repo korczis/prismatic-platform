@@ -461,8 +461,8 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
   defp format_risk_assessment(nil), do: "No risk assessment available."
 
   defp format_risk_assessment(risk) when is_map(risk) do
-    level = risk["level"] || risk[:level] || "Unknown"
-    factors = risk["factors"] || risk[:factors] || []
+    level = risk["level"] || Map.get(risk, :level) || "Unknown"
+    factors = risk["factors"] || Map.get(risk, :factors) || []
 
     """
     **Risk Level**: #{String.upcase(to_string(level))}
@@ -484,9 +484,9 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
   end
 
   defp format_evidence_item(item) when is_map(item) do
-    type = item["type"] || item[:type] || "Unknown"
-    source = item["source"] || item[:source] || "Unknown source"
-    severity = item["severity"] || item[:severity] || ""
+    type = item["type"] || Map.get(item, :type) || "Unknown"
+    source = item["source"] || Map.get(item, :source) || "Unknown source"
+    severity = item["severity"] || Map.get(item, :severity) || ""
 
     "**#{type}** from #{source}" <> if severity != "", do: " (#{severity})", else: ""
   end
@@ -498,8 +498,8 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
   defp format_recommendations(recommendations) when is_list(recommendations) do
     recommendations
     |> Enum.map(fn rec ->
-      priority = rec["priority"] || rec[:priority] || "normal"
-      action = rec["action"] || rec[:action] || to_string(rec)
+      priority = rec["priority"] || Map.get(rec, :priority) || "normal"
+      action = rec["action"] || Map.get(rec, :action) || to_string(rec)
       "- **#{String.upcase(priority)}**: #{action}"
     end)
     |> Enum.join("\n")
@@ -511,9 +511,9 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
     sources
     |> Enum.with_index(1)
     |> Enum.map(fn {source, index} ->
-      type = source["type"] || source[:type] || "Unknown"
-      url = source["url"] || source[:url] || ""
-      timestamp = source["timestamp"] || source[:timestamp] || ""
+      type = source["type"] || Map.get(source, :type) || "Unknown"
+      url = source["url"] || Map.get(source, :url) || ""
+      timestamp = source["timestamp"] || Map.get(source, :timestamp) || ""
 
       "#{index}. **#{type}**" <>
         if(url != "", do: " - #{url}", else: "") <>
@@ -1028,10 +1028,10 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
     base_confidence = 0.7
 
     # Adjust based on reasoning steps
-    steps_bonus = min(0.2, length(reasoning_result[:reasoning_steps] || []) * 0.02)
+    steps_bonus = min(0.2, length(Map.get(reasoning_result, :reasoning_steps) || []) * 0.02)
 
     # Adjust based on conclusions quality
-    conclusions_bonus = min(0.1, length(reasoning_result[:conclusions] || []) * 0.03)
+    conclusions_bonus = min(0.1, length(Map.get(reasoning_result, :conclusions) || []) * 0.03)
 
     base_confidence + steps_bonus + conclusions_bonus
   end

@@ -208,9 +208,9 @@ defmodule Prismatic.Mendel.Assignment do
   @spec update_assignment_metrics(assignment(), map(), learning_engine()) :: learning_engine()
   def update_assignment_metrics(assignment, result, learning_engine) do
     # Extract key metrics from result
-    success = result[:success] || false
-    duration_ms = result[:duration_ms] || 0
-    quality_score = result[:quality_score] || 0.5
+    success = Map.get(result, :success, false)
+    duration_ms = Map.get(result, :duration_ms, 0)
+    quality_score = Map.get(result, :quality_score, 0.5)
 
     # Update executor-specific metrics
     executor_key = "#{assignment.executor_type}:#{assignment.executor_id}"
@@ -255,7 +255,7 @@ defmodule Prismatic.Mendel.Assignment do
 
   defp extract_task_requirements(task) do
     content = task[:content] || task[:description] || ""
-    task_type = task[:type] || :general
+    task_type = Map.get(task, :type, :general)
 
     # Extract capabilities from content analysis
     inferred_capabilities = infer_capabilities_from_content(content)
@@ -269,8 +269,8 @@ defmodule Prismatic.Mendel.Assignment do
       content: content,
       type: task_type,
       complexity: estimate_task_complexity(task),
-      priority: task[:priority] || :normal,
-      timeout_ms: task[:timeout_ms] || 30_000,
+      priority: Map.get(task, :priority, :normal),
+      timeout_ms: Map.get(task, :timeout_ms) || 30_000,
       constraints: task[:constraints] || %{}
     }
   end
@@ -323,7 +323,7 @@ defmodule Prismatic.Mendel.Assignment do
   end
 
   defp estimate_task_complexity(task) do
-    content_length = String.length(task[:content] || "")
+    content_length = String.length(Map.get(task, :content) || "")
 
     base_complexity =
       cond do
@@ -334,7 +334,7 @@ defmodule Prismatic.Mendel.Assignment do
       end
 
     # Adjust for explicit complexity
-    case task[:complexity] do
+    case Map.get(task, :complexity) do
       :low -> max(base_complexity, 1)
       :medium -> max(base_complexity, 3)
       :high -> max(base_complexity, 6)
@@ -375,7 +375,7 @@ defmodule Prismatic.Mendel.Assignment do
 
   defp filter_by_capabilities(executors, required_capabilities) do
     Enum.filter(executors, fn {_id, executor} ->
-      executor_capabilities = executor[:capabilities] || []
+      executor_capabilities = Map.get(executor, :capabilities) || []
       # Check if executor has at least one required capability
       Enum.any?(required_capabilities, fn req_cap ->
         Enum.any?(executor_capabilities, fn exec_cap ->
@@ -406,7 +406,7 @@ defmodule Prismatic.Mendel.Assignment do
 
   defp filter_local_llm_adapters(llm_adapters) do
     Enum.filter(llm_adapters, fn {_id, adapter} ->
-      adapter[:type] == :local
+      Map.get(adapter, :type) == :local
     end)
     |> Enum.into(%{})
   end
@@ -424,7 +424,7 @@ defmodule Prismatic.Mendel.Assignment do
   defp filter_healthy_executors(executor_type, executors) do
     Enum.filter(executors, fn {id, _executor} ->
       health = check_executor_health(executor_type, id)
-      health[:status] == :healthy
+      Map.get(health, :status) == :healthy
     end)
     |> Enum.into(%{})
   end
@@ -470,7 +470,10 @@ defmodule Prismatic.Mendel.Assignment do
     Enum.map(executors, fn {id, executor} ->
       # Capability match score (0.0 - 1.0)
       capability_score =
-        calculate_capability_score(executor[:capabilities] || [], requirements.capabilities)
+        calculate_capability_score(
+          Map.get(executor, :capabilities) || [],
+          requirements.capabilities
+        )
 
       # Performance score from learning engine (0.0 - 1.0)
       performance_score = calculate_performance_score(executor_type, id, learning_engine)
@@ -546,7 +549,7 @@ defmodule Prismatic.Mendel.Assignment do
   end
 
   defp calculate_health_score(health) do
-    case health[:status] do
+    case Map.get(health, :status) do
       :healthy -> 1.0
       :degraded -> 0.6
       :unhealthy -> 0.2
@@ -617,7 +620,7 @@ defmodule Prismatic.Mendel.Assignment do
       end
 
     # Adjust for executor type
-    case executor[:type] do
+    case Map.get(executor, :type) do
       :local -> base_duration
       # Remote calls are slower
       :remote -> round(base_duration * 1.5)
@@ -707,7 +710,7 @@ defmodule Prismatic.Mendel.Assignment do
           %{status: status} = health ->
             %{
               status: status,
-              latency_ms: health[:latency_ms] || 1000,
+              latency_ms: Map.get(health, :latency_ms, 1000),
               load: 0.5,
               last_check: DateTime.utc_now()
             }

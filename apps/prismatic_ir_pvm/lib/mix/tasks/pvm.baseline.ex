@@ -71,11 +71,11 @@ defmodule Mix.Tasks.Pvm.Baseline do
         ]
       )
 
-    category = parse_category(opts[:category])
-    iterations = opts[:iterations] || 1_000
-    detailed = opts[:detailed] || false
-    save_name = opts[:save]
-    output_path = opts[:output]
+    category = parse_category(Map.get(opts, :category))
+    iterations = Map.get(opts, :iterations) || 1_000
+    detailed = Map.get(opts, :detailed, false)
+    save_name = Map.get(opts, :save)
+    output_path = Map.get(opts, :output)
 
     Mix.shell().info("Starting PVM baseline measurement...")
     Mix.shell().info("Category: #{category || "all"}")

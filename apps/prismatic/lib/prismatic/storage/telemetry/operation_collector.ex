@@ -69,7 +69,7 @@ defmodule Prismatic.Storage.Telemetry.OperationCollector do
   def start_link(opts \\ []) do
     # Override the name to ensure it's registered as expected
     opts = Keyword.put(opts, :name, :prismatic_telemetry_collector)
-    GenServer.start_link(__MODULE__, opts, name: opts[:name])
+    GenServer.start_link(__MODULE__, opts, name: Keyword.get(opts, :name))
   end
 
   @doc """

@@ -100,12 +100,15 @@ defmodule Prismatic.CrossDomain.StorageBridge do
   """
   @spec execute_step(Step.t(), map()) :: operation_result()
   def execute_step(%Step{type: :storage, data: data} = step, context) do
-    Logger.debug("StorageBridge executing step", step_id: step.id, operation: data[:operation])
+    Logger.debug("StorageBridge executing step",
+      step_id: step.id,
+      operation: Map.get(data, :operation)
+    )
 
     start_time = System.monotonic_time(:millisecond)
 
     result =
-      case data[:operation] do
+      case Map.get(data, :operation) do
         :put ->
           put(data[:adapter], data[:key], data[:value])
 

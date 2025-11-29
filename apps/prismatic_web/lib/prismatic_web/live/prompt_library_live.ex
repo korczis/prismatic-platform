@@ -569,9 +569,9 @@ defmodule PrismaticWeb.PromptLibraryLive do
     {:ok,
      %{
        id: "prompt-#{attrs[:slug]}",
-       slug: attrs[:slug],
-       title: attrs[:title] || "Untitled Prompt",
-       content: attrs[:content] || "",
+       slug: Map.get(attrs, :slug),
+       title: Map.get(attrs, :title) || "Untitled Prompt",
+       content: Map.get(attrs, :content) || "",
        version: "1.0.0",
        created_at: DateTime.utc_now()
      }}

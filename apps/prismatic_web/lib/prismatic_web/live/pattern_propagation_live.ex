@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
                     <div class="flex items-center space-x-3">
                       <span class={[
                         "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
-                        event_type_color(event[:type])
+                        event_type_color(Map.get(event, :type))
                       ]}>
                         {event[:type]}
                       </span>
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
                       {format_relative_time(event[:timestamp])}
                     </span>
                   </div>
-                  <%= if event[:details] do %>
+                  <%= if Map.get(event, :details) do %>
                     <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">
                       {event[:details]}
                     </p>
@@ -430,8 +430,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     # Add new event to real-time feed
     new_event = %{
       type: :pattern_propagated,
-      domain: event_data[:domain],
-      target_domains: event_data[:target_domains],
+      domain: Map.get(event_data, :domain),
+      target_domains: Map.get(event_data, :target_domains),
       timestamp: DateTime.utc_now(),
       details: "Pattern #{String.slice(event_data[:fingerprint] || "", 0, 8)}... propagated"
     }
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     # Add learning event to real-time feed
     new_event = %{
       type: :pattern_learned,
-      domain: learning_data[:domain],
+      domain: Map.get(learning_data, :domain),
       timestamp: DateTime.utc_now(),
       details: "Pattern weight updated: #{learning_data[:old_weight]} → #{learning_data[:new_weight]}"
     }

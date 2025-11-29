@@ -364,10 +364,10 @@ defmodule Prismatic.PVM.Telemetry do
     snapshot = %{
       step: step,
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-      heap_size: memory_info[:heap_size] * 8,
-      stack_size: memory_info[:stack_size] * 8,
+      heap_size: Map.get(memory_info, :heap_size) * 8,
+      stack_size: Map.get(memory_info, :stack_size) * 8,
       total_memory: (memory_info[:heap_size] + memory_info[:stack_size]) * 8,
-      reductions: memory_info[:reductions]
+      reductions: Map.get(memory_info, :reductions)
     }
 
     case :ets.lookup(@traces_table, session_id) do

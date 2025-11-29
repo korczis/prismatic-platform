@@ -68,7 +68,7 @@ defmodule Mix.Tasks.Test.Coverage.Check do
         ]
       )
 
-    overall_threshold = opts[:threshold] || @default_threshold
+    overall_threshold = Map.get(opts, :threshold) || @default_threshold
     target_apps = parse_apps(Map.get(opts, :apps))
     verbose = Map.get(opts, :verbose, false)
 

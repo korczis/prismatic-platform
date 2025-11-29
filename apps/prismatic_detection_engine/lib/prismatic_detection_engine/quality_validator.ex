@@ -420,8 +420,8 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   Completeness score and detailed field analysis.
   """
   def check_completeness(dataset, opts \\ []) do
-    required_fields = opts[:required_fields] || default_required_fields()
-    optional_fields = opts[:optional_fields] || default_optional_fields()
+    required_fields = Map.get(opts, :required_fields) || default_required_fields()
+    optional_fields = Map.get(opts, :optional_fields) || default_optional_fields()
 
     Logger.info("Checking data completeness for #{map_size(dataset)} sources")
 
@@ -461,7 +461,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   Accuracy score and validation results.
   """
   def check_accuracy(dataset, opts \\ []) do
-    validation_rules = opts[:validation_rules] || default_validation_rules()
+    validation_rules = Map.get(opts, :validation_rules) || default_validation_rules()
     reference_data = opts[:reference_data] || %{}
 
     Logger.info("Checking data accuracy with #{length(validation_rules)} validation rules")
@@ -539,7 +539,9 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   Timeliness score and freshness analysis.
   """
   def check_timeliness(dataset, opts \\ []) do
-    freshness_requirements = opts[:freshness_requirements] || default_freshness_requirements()
+    freshness_requirements =
+      Map.get(opts, :freshness_requirements) || default_freshness_requirements()
+
     current_time = DateTime.truncate(DateTime.utc_now(), :second)
 
     Logger.info("Checking data timeliness against freshness requirements")

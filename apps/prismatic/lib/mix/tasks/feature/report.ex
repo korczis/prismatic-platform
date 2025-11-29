@@ -44,12 +44,12 @@ defmodule Mix.Tasks.Feature.Report do
 
     Mix.Task.run("app.start")
 
-    format = parse_format(opts[:format] || "text")
+    format = parse_format(Map.get(opts, :format) || "text")
 
     if Map.get(opts, :all) do
       generate_all_reports(format)
     else
-      slug = opts[:slug] || Mix.raise("--slug option is required")
+      slug = Map.get(opts, :slug) || Mix.raise("--slug option is required")
       generate_report(slug, format)
     end
   end

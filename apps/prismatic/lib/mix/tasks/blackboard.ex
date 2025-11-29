@@ -470,7 +470,7 @@ defmodule Mix.Tasks.Blackboard.Metrics do
   defp show_metrics(opts) do
     metrics = get_system_metrics()
 
-    case opts[:format] || "table" do
+    case Map.get(opts, :format) || "table" do
       "json" ->
         Mix.shell().info(Jason.encode!(metrics, pretty: true))
 

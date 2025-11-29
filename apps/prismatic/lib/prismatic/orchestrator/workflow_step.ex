@@ -154,16 +154,16 @@ defmodule Prismatic.Orchestrator.WorkflowStep do
   @spec from_definition(map()) :: t()
   def from_definition(definition) when is_map(definition) do
     %__MODULE__{
-      id: definition[:id] || raise(ArgumentError, "Step id is required"),
-      name: definition[:name] || raise(ArgumentError, "Step name is required"),
-      description: definition[:description],
+      id: Map.get(definition, :id) || raise(ArgumentError, "Step id is required"),
+      name: Map.get(definition, :name) || raise(ArgumentError, "Step name is required"),
+      description: Map.get(definition, :description),
       agent_selector: parse_agent_selector(definition),
-      input: definition[:input],
+      input: Map.get(definition, :input),
       output: nil,
       status: :pending,
       retry_count: 0,
-      max_retries: definition[:max_retries] || @default_max_retries,
-      timeout_ms: definition[:timeout_ms] || @default_timeout,
+      max_retries: Map.get(definition, :max_retries) || @default_max_retries,
+      timeout_ms: Map.get(definition, :timeout_ms) || @default_timeout,
       metadata: definition[:metadata] || %{},
       error: nil,
       started_at: nil,

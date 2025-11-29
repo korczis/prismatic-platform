@@ -92,8 +92,8 @@ defmodule Mix.Tasks.Mcp.Vector.Backfill do
     # Parse options
     indexes = parse_indexes(Map.get(opts, :indexes))
     date_range = parse_date_range(Map.get(opts, :from), Map.get(opts, :to))
-    batch_size = opts[:batch_size] || @default_batch_size
-    concurrency = opts[:concurrency] || @default_concurrency
+    batch_size = Map.get(opts, :batch_size) || @default_batch_size
+    concurrency = Map.get(opts, :concurrency) || @default_concurrency
     dry_run = Map.get(opts, :dry_run, false)
 
     Mix.shell().info("🔄 Meilisearch Vector Memory Backfill")

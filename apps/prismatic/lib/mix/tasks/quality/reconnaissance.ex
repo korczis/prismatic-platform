@@ -167,7 +167,7 @@ defmodule Mix.Tasks.Quality.Reconnaissance do
         aliases: [f: :format, t: :inject_todos, p: :priority, s: :scope, o: :output]
       )
 
-    scope = opts[:scope] || "."
+    scope = Map.get(opts, :scope) || "."
     priority_filter = parse_priority(Map.get(opts, :priority))
 
     Mix.shell().info("🔍 Code Reconnaissance Specialist - Initiating Deep Scan...")

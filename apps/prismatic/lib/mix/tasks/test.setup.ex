@@ -40,13 +40,13 @@ defmodule Mix.Tasks.Test.Setup do
 
     Mix.shell().info("Setting up test environment...")
 
-    if opts[:reset] do
-      reset_databases(opts[:quiet])
+    if Map.get(opts, :reset) do
+      reset_databases(Map.get(opts, :quiet))
     end
 
-    ensure_databases_exist(opts[:quiet])
-    run_migrations(opts[:quiet])
-    seed_test_data(opts[:quiet])
+    ensure_databases_exist(Map.get(opts, :quiet))
+    run_migrations(Map.get(opts, :quiet))
+    seed_test_data(Map.get(opts, :quiet))
 
     Mix.shell().info("Test environment ready!")
   end

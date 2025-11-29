@@ -81,7 +81,7 @@ defmodule PrismaticWeb.Contexts.Prompts do
     # Generate slug if not provided
     attrs_with_slug =
       case Map.get(attrs_with_user, :slug) do
-        nil -> Map.put(attrs_with_user, :slug, generate_slug(attrs_with_user[:title]))
+        nil -> Map.put(attrs_with_user, :slug, generate_slug(Map.get(attrs_with_user, :title)))
         slug -> Map.put(attrs_with_user, :slug, slug)
       end
 

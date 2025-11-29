@@ -87,15 +87,15 @@ defmodule PrismaticMcp.Client.Handshake do
          {:ok, tools} <- fetch_tools_registry(base_url, endpoints, timeout),
          {:ok, auth_result} <- perform_authentication(base_url, endpoints, auth, timeout),
          {:ok, streaming_capability} <-
-           test_streaming(base_url, endpoints, auth_result[:token], timeout),
+           test_streaming(base_url, endpoints, Map.get(auth_result, :token), timeout),
          {:ok, probe_result} <- probe_tool_call(base_url, endpoints, auth_result[:token], timeout) do
       capabilities = %{
-        server_version: heartbeat_result[:version] || "unknown",
-        protocol_version: heartbeat_result[:protocol] || "unknown",
+        server_version: Map.get(heartbeat_result, :version) || "unknown",
+        protocol_version: Map.get(heartbeat_result, :protocol) || "unknown",
         tools: tools,
         features: detect_features(endpoints, streaming_capability),
-        auth_required: auth_result[:required] || false,
-        auth_token: auth_result[:token],
+        auth_required: Map.get(auth_result, :required, false),
+        auth_token: Map.get(auth_result, :token),
         streaming_available: streaming_capability,
         probe_result: probe_result
       }
@@ -114,7 +114,7 @@ defmodule PrismaticMcp.Client.Handshake do
     Logger.debug("[MCP Handshake] Step 1: Heartbeat check")
 
     # Try /describe first as it's the most informative
-    describe_url = build_url(base_url, endpoints[:describe] || "/mcp/describe")
+    describe_url = build_url(base_url, Map.get(endpoints, :describe) || "/mcp/describe")
 
     case http_get(describe_url, @heartbeat_timeout) do
       {:ok, %{status: 200, body: body}} ->
@@ -136,7 +136,7 @@ defmodule PrismaticMcp.Client.Handshake do
 
       _ ->
         # Fallback to OPTIONS on base MCP path
-        mcp_base = endpoints[:describe] || "/mcp" |> String.trim_trailing("/describe")
+        mcp_base = Map.get(endpoints, :describe) || "/mcp" |> String.trim_trailing("/describe")
         mcp_url = build_url(base_url, mcp_base)
 
         case http_options(mcp_url, @heartbeat_timeout) do
@@ -153,7 +153,7 @@ defmodule PrismaticMcp.Client.Handshake do
   defp fetch_tools_registry(base_url, endpoints, timeout) do
     Logger.debug("[MCP Handshake] Step 2: Fetching tools registry")
 
-    tools_url = build_url(base_url, endpoints[:tools] || "/mcp/tools")
+    tools_url = build_url(base_url, Map.get(endpoints, :tools) || "/mcp/tools")
 
     case http_get(tools_url, timeout) do
       {:ok, %{status: 200, body: body}} ->
@@ -206,7 +206,7 @@ defmodule PrismaticMcp.Client.Handshake do
 
       {:handshake, client_id} ->
         # Perform handshake protocol
-        handshake_url = build_url(base_url, endpoints[:handshake] || "/mcp/handshake")
+        handshake_url = build_url(base_url, Map.get(endpoints, :handshake) || "/mcp/handshake")
 
         payload = %{
           client_id: client_id,
@@ -262,7 +262,7 @@ defmodule PrismaticMcp.Client.Handshake do
   defp probe_tool_call(base_url, endpoints, auth_token, timeout) do
     Logger.debug("[MCP Handshake] Step 5: Probe tool call")
 
-    exec_url = build_url(base_url, endpoints[:exec] || "/mcp/exec")
+    exec_url = build_url(base_url, Map.get(endpoints, :exec) || "/mcp/exec")
 
     # Try probe tools in order until one succeeds
     Enum.reduce_while(@probe_tools, {:error, :all_probes_failed}, fn tool_name, _acc ->
@@ -311,8 +311,8 @@ defmodule PrismaticMcp.Client.Handshake do
     Enum.map(tools, fn tool ->
       # Ensure tool has required fields
       %{
-        name: tool["name"] || tool[:name] || "unknown",
-        description: tool["description"] || tool[:description] || "",
+        name: tool["name"] || Map.get(tool, :name) || "unknown",
+        description: tool["description"] || Map.get(tool, :description) || "",
         input_schema: tool["inputSchema"] || tool["input_schema"] || tool[:input_schema] || %{},
         output_schema:
           tool["outputSchema"] || tool["output_schema"] || tool[:output_schema] || %{}

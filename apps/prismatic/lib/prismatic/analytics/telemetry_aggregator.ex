@@ -270,7 +270,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     else
       timestamp = System.system_time(:millisecond)
       # Convert from native to milliseconds
-      duration_ms = measurements[:duration] / 1_000_000
+      duration_ms = Map.get(measurements, :duration) / 1_000_000
 
       # Store event
       event_id = {timestamp, :erlang.unique_integer([:monotonic])}

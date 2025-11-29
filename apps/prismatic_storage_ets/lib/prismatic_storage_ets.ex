@@ -260,7 +260,7 @@ defmodule PrismaticStorageEts do
   @spec put_batch(t(), [{key(), value()}], opts()) :: :ok | {:error, term()}
   def put_batch(%__MODULE__{table: table, config: config} = adapter, items, opts \\ [])
       when is_list(items) do
-    ttl = Keyword.get(opts, :ttl, config[:default_ttl])
+    ttl = Keyword.get(opts, :ttl, Map.get(config, :default_ttl))
     expires_at = calculate_expiration(ttl)
 
     entries =

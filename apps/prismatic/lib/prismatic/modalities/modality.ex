@@ -168,15 +168,15 @@ defmodule Prismatic.Modalities.AgentModality do
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
-      id: map[:id] || map["id"],
-      value: map[:value] || map["value"],
-      decay_rate: map[:decay_rate] || map["decay_rate"] || 0.0,
-      min_value: map[:min_value] || map["min_value"] || 0.0,
-      max_value: map[:max_value] || map["max_value"] || 1.0,
-      layer: map[:layer] || map["layer"] || :cognitive,
-      correlations: map[:correlations] || map["correlations"] || [],
-      allowed_values: map[:allowed_values] || map["allowed_values"],
-      last_updated: map[:last_updated] || map["last_updated"] || DateTime.utc_now()
+      id: Map.get(map, :id) || map["id"],
+      value: Map.get(map, :value) || map["value"],
+      decay_rate: Map.get(map, :decay_rate) || map["decay_rate"] || 0.0,
+      min_value: Map.get(map, :min_value) || map["min_value"] || 0.0,
+      max_value: Map.get(map, :max_value) || map["max_value"] || 1.0,
+      layer: Map.get(map, :layer) || map["layer"] || :cognitive,
+      correlations: Map.get(map, :correlations) || map["correlations"] || [],
+      allowed_values: Map.get(map, :allowed_values) || map["allowed_values"],
+      last_updated: Map.get(map, :last_updated) || map["last_updated"] || DateTime.utc_now()
     }
   end
 

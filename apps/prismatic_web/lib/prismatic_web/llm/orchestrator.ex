@@ -974,12 +974,12 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         Logger.debug("LLM cache HIT for model #{agent.model} (saved API call)")
 
         # Track cost savings (even for cached responses)
-        if request[:track_cost] do
+        if Map.get(request, :track_cost) do
           CostTracker.track_usage(agent.id, cached_response)
         end
 
         # Update memory if enabled
-        if request[:update_memory] do
+        if Map.get(request, :update_memory) do
           MemoryManager.process_interaction(
             agent.id,
             request.conversation_id,
@@ -1000,12 +1000,12 @@ defmodule PrismaticWeb.LLM.Orchestrator do
             LLMCache.cache_response(cache_request, response, ttl: to_timeout(day: 1))
 
             # Track cost if enabled
-            if request[:track_cost] do
+            if Map.get(request, :track_cost) do
               CostTracker.track_usage(agent.id, response)
             end
 
             # Update memory if enabled
-            if request[:update_memory] do
+            if Map.get(request, :update_memory) do
               MemoryManager.process_interaction(
                 agent.id,
                 request.conversation_id,
@@ -1028,12 +1028,12 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         case adapter_module.chat(messages, opts) do
           {:ok, response} ->
             # Track cost if enabled
-            if request[:track_cost] do
+            if Map.get(request, :track_cost) do
               CostTracker.track_usage(agent.id, response)
             end
 
             # Update memory if enabled
-            if request[:update_memory] do
+            if Map.get(request, :update_memory) do
               MemoryManager.process_interaction(
                 agent.id,
                 request.conversation_id,
@@ -1056,12 +1056,12 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         case adapter_module.chat(messages, opts) do
           {:ok, response} ->
             # Track cost if enabled
-            if request[:track_cost] do
+            if Map.get(request, :track_cost) do
               CostTracker.track_usage(agent.id, response)
             end
 
             # Update memory if enabled
-            if request[:update_memory] do
+            if Map.get(request, :update_memory) do
               MemoryManager.process_interaction(
                 agent.id,
                 request.conversation_id,
@@ -1289,12 +1289,12 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     memory_info = :erlang.memory()
 
     %{
-      total: memory_info[:total],
-      processes: memory_info[:processes],
-      system: memory_info[:system],
-      atom: memory_info[:atom],
-      binary: memory_info[:binary],
-      ets: memory_info[:ets]
+      total: Keyword.get(memory_info, :total),
+      processes: Keyword.get(memory_info, :processes),
+      system: Keyword.get(memory_info, :system),
+      atom: Keyword.get(memory_info, :atom),
+      binary: Keyword.get(memory_info, :binary),
+      ets: Keyword.get(memory_info, :ets)
     }
   end
 end

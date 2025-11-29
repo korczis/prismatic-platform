@@ -75,7 +75,7 @@ defmodule Mix.Tasks.Systematic.Integrate do
     start_time = System.monotonic_time(:millisecond)
 
     # Step 1: Clean build (unless skipped)
-    unless opts[:skip_clean] do
+    unless Map.get(opts, :skip_clean) do
       clean_result = clean_build()
 
       if clean_result != :ok do
@@ -90,8 +90,8 @@ defmodule Mix.Tasks.Systematic.Integrate do
 
     # Step 3: Optional Credo check
     credo_result =
-      if opts[:check_credo] do
-        files = parse_modified_files(opts[:files])
+      if Map.get(opts, :check_credo) do
+        files = parse_modified_files(Map.get(opts, :files))
         verify_credo(files)
       else
         {:skipped, []}
@@ -142,13 +142,13 @@ defmodule Mix.Tasks.Systematic.Integrate do
     Mix.shell().info("")
 
     if opts[:squad] || opts[:wave] do
-      squad = opts[:squad] || "Unknown"
-      wave = opts[:wave] || "X"
+      squad = Map.get(opts, :squad) || "Unknown"
+      wave = Map.get(opts, :wave) || "X"
       Mix.shell().info("Squad: #{squad}")
       Mix.shell().info("Wave: #{wave}")
 
-      if opts[:files] do
-        file_count = opts[:files] |> String.split(",", trim: true) |> length()
+      if Map.get(opts, :files) do
+        file_count = Map.get(opts, :files) |> String.split(",", trim: true) |> length()
         Mix.shell().info("Modified Files: #{file_count}")
       end
 
@@ -333,10 +333,10 @@ defmodule Mix.Tasks.Systematic.Integrate do
       opts[:squad] and opts[:wave] ->
         "Squad #{opts[:squad]} (Wave #{opts[:wave]})"
 
-      opts[:squad] ->
+      Map.get(opts, :squad) ->
         "Squad #{opts[:squad]}"
 
-      opts[:wave] ->
+      Map.get(opts, :wave) ->
         "Wave #{opts[:wave]}"
 
       true ->

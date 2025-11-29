@@ -395,7 +395,7 @@ defmodule AIAD.Bridge.RegistryParser do
   end
 
   defp get_agent_id(agent) do
-    agent[:id] || agent["id"] || "unknown"
+    Map.get(agent, :id) || agent["id"] || "unknown"
   end
 
   defp agent_modified?(registry_agent, aiad_agent) do

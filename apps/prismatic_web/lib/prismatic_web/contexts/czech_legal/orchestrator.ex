@@ -81,12 +81,12 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
 
     try do
       # Emit investigation enqueued
-      depth = opts[:depth] || @default_depth
-      sources_to_query = opts[:sources] || select_sources(entity_id, entity_type, depth, opts)
+      depth = Map.get(opts, :depth) || @default_depth
+      sources_to_query = Map.get(opts, :sources) || select_sources(entity_id, entity_type, depth, opts)
       :ok = emit_investigation_enqueued(investigation_id, entity_id, entity_type, depth, length(sources_to_query), opts)
 
       # Check cache first (unless skipped)
-      if !opts[:skip_cache] do
+      if !Map.get(opts, :skip_cache) do
         case CacheManager.get(entity_id, entity_type) do
           {:ok, cached_data} ->
             duration_ms = System.monotonic_time(:millisecond) - start_time
@@ -137,8 +137,8 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   """
   @spec investigate_stream(entity_id(), entity_type(), keyword()) :: Enumerable.t()
   def investigate_stream(entity_id, entity_type, opts \\ []) do
-    depth = opts[:depth] || @default_depth
-    sources = opts[:sources] || select_sources(entity_id, entity_type, depth, opts)
+    depth = Map.get(opts, :depth) || @default_depth
+    sources = Map.get(opts, :sources) || select_sources(entity_id, entity_type, depth, opts)
 
     Stream.resource(
       fn -> {:continue, sources, entity_id, entity_type, opts} end,
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
     sorted = Enum.sort_by(filtered, &source_priority/1, :desc)
 
     # Respect max_sources limit
-    max_sources = opts[:max_sources] || default_max_sources(depth)
+    max_sources = Map.get(opts, :max_sources) || default_max_sources(depth)
     Enum.take(sorted, max_sources)
   end
 
@@ -223,8 +223,8 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   ## Private Functions - Parallel Fetch
 
   defp parallel_fetch(sources, entity_id, entity_type, opts) do
-    max_concurrent = opts[:max_concurrent] || @default_max_concurrent
-    timeout = opts[:timeout] || @default_timeout
+    max_concurrent = Map.get(opts, :max_concurrent) || @default_max_concurrent
+    timeout = Map.get(opts, :timeout) || @default_timeout
 
     sources
     |> Task.async_stream(
@@ -395,31 +395,31 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   end
 
   # Profile data extraction helpers
-  defp get_ico(data), do: data[:ares][:ico] || data[:justice_cz][:ico]
-  defp get_company_name(data), do: data[:ares][:name] || data[:justice_cz][:name]
-  defp get_legal_form(data), do: data[:ares][:legal_form] || data[:justice_cz][:legal_form]
-  defp get_company_status(data), do: data[:ares][:status] || data[:justice_cz][:status]
-  defp get_address(data), do: data[:ares][:address] || data[:justice_cz][:address]
-  defp get_registration_date(data), do: data[:justice_cz][:registration_date]
-  defp get_business_activities(data), do: data[:ares][:activities] || []
-  defp get_directors(data), do: data[:justice_cz][:directors] || []
-  defp get_shareholders(data), do: data[:justice_cz][:shareholders] || []
-  defp get_properties(data), do: data[:cuzk][:properties] || []
-  defp get_trade_licenses(data), do: data[:rzp][:licenses] || []
-  defp get_court_proceedings(data), do: data[:infosoud][:proceedings] || []
-  defp get_insolvency_status(data), do: data[:isir][:status]
-  defp get_financial_data(data), do: data[:justice_cz][:financial_statements]
+  defp get_ico(data), do: get_in(data, [:ares, :ico]) || get_in(data, [:justice_cz, :ico])
+  defp get_company_name(data), do: get_in(data, [:ares, :name]) || get_in(data, [:justice_cz, :name])
+  defp get_legal_form(data), do: get_in(data, [:ares, :legal_form]) || get_in(data, [:justice_cz, :legal_form])
+  defp get_company_status(data), do: get_in(data, [:ares, :status]) || get_in(data, [:justice_cz, :status])
+  defp get_address(data), do: get_in(data, [:ares, :address]) || get_in(data, [:justice_cz, :address])
+  defp get_registration_date(data), do: get_in(data, [:justice_cz, :registration_date])
+  defp get_business_activities(data), do: get_in(data, [:ares, :activities]) || []
+  defp get_directors(data), do: get_in(data, [:justice_cz, :directors]) || []
+  defp get_shareholders(data), do: get_in(data, [:justice_cz, :shareholders]) || []
+  defp get_properties(data), do: get_in(data, [:cuzk, :properties]) || []
+  defp get_trade_licenses(data), do: get_in(data, [:rzp, :licenses]) || []
+  defp get_court_proceedings(data), do: get_in(data, [:infosoud, :proceedings]) || []
+  defp get_insolvency_status(data), do: get_in(data, [:isir, :status])
+  defp get_financial_data(data), do: get_in(data, [:justice_cz, :financial_statements])
 
-  defp get_person_name(data), do: data[:justice_cz][:name]
-  defp get_dob(data), do: data[:justice_cz][:dob]
-  defp get_person_companies(data), do: data[:justice_cz][:companies] || []
-  defp get_person_positions(data), do: data[:justice_cz][:positions] || []
+  defp get_person_name(data), do: get_in(data, [:justice_cz, :name])
+  defp get_dob(data), do: get_in(data, [:justice_cz, :dob])
+  defp get_person_companies(data), do: get_in(data, [:justice_cz, :companies]) || []
+  defp get_person_positions(data), do: get_in(data, [:justice_cz, :positions]) || []
 
-  defp get_lv_number(data), do: data[:cuzk][:lv_number]
-  defp get_cadastral_area(data), do: data[:cuzk][:cadastral_area]
-  defp get_owners(data), do: data[:cuzk][:owners] || []
-  defp get_parcels(data), do: data[:cuzk][:parcels] || []
-  defp get_buildings(data), do: data[:cuzk][:buildings] || []
+  defp get_lv_number(data), do: get_in(data, [:cuzk, :lv_number])
+  defp get_cadastral_area(data), do: get_in(data, [:cuzk, :cadastral_area])
+  defp get_owners(data), do: get_in(data, [:cuzk, :owners]) || []
+  defp get_parcels(data), do: get_in(data, [:cuzk, :parcels]) || []
+  defp get_buildings(data), do: get_in(data, [:cuzk, :buildings]) || []
 
   defp calculate_verification_score(source_data) do
     # Cross-validate data from multiple sources
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   end
 
   defp stream_next_result({:continue, [source | rest], entity_id, entity_type, opts}) do
-    timeout = opts[:timeout] || @default_timeout
+    timeout = Map.get(opts, :timeout) || @default_timeout
     result = fetch_with_resilience(source, entity_id, entity_type, timeout)
 
     {[result], {:continue, rest, entity_id, entity_type, opts}}
@@ -477,8 +477,8 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
         entity_type: entity_type,
         depth: depth,
         source_count: source_count,
-        max_concurrent: opts[:max_concurrent] || @default_max_concurrent,
-        skip_cache: opts[:skip_cache] || false
+        max_concurrent: Map.get(opts, :max_concurrent) || @default_max_concurrent,
+        skip_cache: Map.get(opts, :skip_cache, false)
       },
       :czech_legal_orchestrator,
       "czech-legal-orchestrator"
@@ -506,7 +506,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   end
 
   defp emit_investigation_finished(investigation_id, entity_id, entity_type, consolidated, duration_ms, cache_status) do
-    metadata = consolidated[:metadata] || %{}
+    metadata = Map.get(consolidated, :metadata, %{})
 
     RuntimeAdapter.step_finished(
       investigation_id,
@@ -515,11 +515,11 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
       %{
         entity_id: entity_id,
         entity_type: entity_type,
-        total_sources: metadata[:total_sources] || 0,
-        successful_sources: metadata[:successful_sources] || 0,
-        failed_sources: metadata[:failed_sources] || 0,
-        data_completeness: metadata[:data_completeness] || 0.0,
-        verification_score: metadata[:verification_score] || 0.0,
+        total_sources: Map.get(metadata, :total_sources, 0),
+        successful_sources: Map.get(metadata, :successful_sources, 0),
+        failed_sources: Map.get(metadata, :failed_sources, 0),
+        data_completeness: Map.get(metadata, :data_completeness, 0.0),
+        verification_score: Map.get(metadata, :verification_score, 0.0),
         cache_status: cache_status
       },
       duration_ms,

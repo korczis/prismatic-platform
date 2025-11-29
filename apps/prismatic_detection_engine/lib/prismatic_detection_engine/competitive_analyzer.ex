@@ -49,9 +49,9 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   Comprehensive market analysis data.
   """
   def gather_market_data(params) do
-    market_sector = params[:market_sector] || "technology"
-    geography = params[:geography] || "global"
-    timeframe = params[:timeframe] || "12_months"
+    market_sector = Map.get(params, :market_sector) || "technology"
+    geography = Map.get(params, :geography) || "global"
+    timeframe = Map.get(params, :timeframe) || "12_months"
 
     Logger.info("Gathering market data for #{market_sector} sector")
 
@@ -84,10 +84,10 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   Comprehensive competitor analysis.
   """
   def analyze_competitors(params) do
-    competitors = params[:competitors] || []
+    competitors = Map.get(params, :competitors) || []
 
     analysis_scope =
-      params[:analysis_scope] || [:financial, :strategic, :innovation, :market_position]
+      Map.get(params, :analysis_scope) || [:financial, :strategic, :innovation, :market_position]
 
     Logger.info("Analyzing #{length(competitors)} competitors")
 
@@ -118,8 +118,8 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   Innovation and technology analysis results.
   """
   def analyze_innovation(params) do
-    focus_areas = params[:focus_areas] || []
-    timeframe = params[:timeframe] || "24_months"
+    focus_areas = Map.get(params, :focus_areas) || []
+    timeframe = Map.get(params, :timeframe) || "24_months"
 
     Logger.info("Analyzing innovation patterns for #{length(focus_areas)} focus areas")
 
@@ -148,8 +148,8 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   Strategic analysis results and recommendations.
   """
   def perform_strategic_analysis(params) do
-    focus_company = params[:focus_company]
-    market_context = params[:market_context]
+    focus_company = Map.get(params, :focus_company)
+    market_context = Map.get(params, :market_context)
 
     Logger.info("Performing strategic analysis for #{focus_company}")
 
@@ -176,7 +176,7 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   Real-time competitive intelligence updates.
   """
   def monitor_competitive_intelligence(monitoring_config) do
-    watch_list = monitoring_config[:watch_list] || []
+    watch_list = Map.get(monitoring_config, :watch_list) || []
     alert_thresholds = monitoring_config[:alert_thresholds] || %{}
 
     Logger.info("Starting competitive intelligence monitoring for #{length(watch_list)} entities")
@@ -343,8 +343,8 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
   # Competitor Analysis Functions
   defp analyze_single_competitor(competitor, analysis_scope) do
     base_profile = %{
-      name: competitor[:name] || "Unknown",
-      industry: competitor[:industry] || "Unknown"
+      name: Map.get(competitor, :name) || "Unknown",
+      industry: Map.get(competitor, :industry) || "Unknown"
     }
 
     analysis_scope
@@ -373,10 +373,10 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
 
   defp analyze_competitor_financials(competitor) do
     %{
-      revenue: competitor[:revenue] || "Unknown",
-      profit_margin: competitor[:profit_margin] || "Unknown",
-      growth_rate: competitor[:growth_rate] || "Unknown",
-      valuation: competitor[:valuation] || "Unknown",
+      revenue: Map.get(competitor, :revenue) || "Unknown",
+      profit_margin: Map.get(competitor, :profit_margin) || "Unknown",
+      growth_rate: Map.get(competitor, :growth_rate) || "Unknown",
+      valuation: Map.get(competitor, :valuation) || "Unknown",
       # Simplified assessment
       financial_health: :stable,
       funding_history: [],
@@ -386,7 +386,7 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
 
   defp analyze_competitor_strategy(competitor) do
     %{
-      strategic_focus: competitor[:strategic_focus] || [],
+      strategic_focus: Map.get(competitor, :strategic_focus) || [],
       competitive_advantages: identify_competitive_advantages(competitor),
       strategic_weaknesses: identify_strategic_weaknesses(competitor),
       recent_strategic_moves: [],
@@ -396,7 +396,7 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
 
   defp analyze_competitor_innovation(competitor) do
     %{
-      rd_investment: competitor[:rd_investment] || "Unknown",
+      rd_investment: Map.get(competitor, :rd_investment) || "Unknown",
       patent_portfolio: analyze_patent_portfolio(competitor),
       innovation_focus: [],
       technology_partnerships: [],
@@ -406,7 +406,7 @@ defmodule PrismaticDetectionEngine.CompetitiveAnalyzer do
 
   defp analyze_competitor_position(competitor) do
     %{
-      market_share: competitor[:market_share] || "Unknown",
+      market_share: Map.get(competitor, :market_share) || "Unknown",
       brand_strength: assess_brand_strength(competitor),
       customer_loyalty: :moderate,
       distribution_channels: [],

@@ -813,7 +813,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     network_anomaly = calculate_network_anomaly(behavior_data[:network] || %{})
 
     # Process behavior anomalies
-    process_anomaly = calculate_process_anomaly(behavior_data[:processes] || [])
+    process_anomaly = calculate_process_anomaly(Map.get(behavior_data, :processes) || [])
 
     # User behavior anomalies
     user_anomaly = calculate_user_anomaly(behavior_data[:user_activity] || %{})
@@ -831,7 +831,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
     # Extract network indicators
     indicators =
-      if behavior_data[:network] do
+      if Map.get(behavior_data, :network) do
         [extract_network_indicators(behavior_data.network) | indicators]
       else
         indicators
@@ -839,7 +839,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
     # Extract process indicators
     indicators =
-      if behavior_data[:processes] do
+      if Map.get(behavior_data, :processes) do
         [extract_process_indicators(behavior_data.processes) | indicators]
       else
         indicators
@@ -1007,7 +1007,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
         intel.type in [:malicious_ip, :malicious_domain, :malicious_url]
       end)
       |> Enum.any?(fn intel ->
-        :command_control in (intel[:threat_types] || [])
+        :command_control in (Map.get(intel, :threat_types) || [])
       end)
 
     if c2_indicators do

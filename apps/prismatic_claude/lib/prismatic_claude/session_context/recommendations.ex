@@ -315,11 +315,11 @@ defmodule PrismaticClaude.SessionContext.Recommendations do
   defp analyze_current_state(context) do
     state = %{
       quality_score: Map.get(context, :quality_score, 0),
-      complexity: context[:estimated_complexity] || "moderate",
+      complexity: Map.get(context, :estimated_complexity) || "moderate",
       technical_debt: length(Map.get(context, :technical_debt_identified, [])),
-      test_coverage: context[:metadata]["test_coverage"] || 0,
-      documentation_completeness: context[:metadata]["doc_completeness"] || 0,
-      credo_violations: context[:metadata]["credo_violations"] || 0
+      test_coverage: Map.get(context, :metadata)["test_coverage"] || 0,
+      documentation_completeness: Map.get(context, :metadata)["doc_completeness"] || 0,
+      credo_violations: Map.get(context, :metadata)["credo_violations"] || 0
     }
 
     {:ok, state}
@@ -615,9 +615,9 @@ defmodule PrismaticClaude.SessionContext.Recommendations do
 
   defp calculate_resource_profile(complexity) do
     profile = %{
-      complexity_level: complexity[:estimated_complexity] || "moderate",
+      complexity_level: Map.get(complexity, :estimated_complexity) || "moderate",
       parallel_tasks: Map.get(complexity, :parallel_tasks, 1),
-      data_volume: complexity[:data_volume] || "medium"
+      data_volume: Map.get(complexity, :data_volume) || "medium"
     }
 
     {:ok, profile}

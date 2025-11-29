@@ -105,10 +105,10 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
     display_deployment_banner()
 
     cond do
-      opts[:validate] ->
+      Map.get(opts, :validate) ->
         validate_deployment()
 
-      opts[:dry_run] ->
+      Map.get(opts, :dry_run) ->
         show_deployment_plan(opts)
 
       true ->
@@ -133,9 +133,9 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
   end
 
   defp execute_deployment(opts) do
-    meta_coordinators = parse_meta_coordinators(opts[:meta_coordinators])
-    countries = parse_countries(opts[:countries])
-    monitor = opts[:monitor] || false
+    meta_coordinators = parse_meta_coordinators(Map.get(opts, :meta_coordinators))
+    countries = parse_countries(Map.get(opts, :countries))
+    monitor = Map.get(opts, :monitor, false)
 
     IO.puts("🚀 Initiating European OSINT deployment sequence...\n")
 
@@ -324,8 +324,8 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
   end
 
   defp show_deployment_plan(opts) do
-    meta_coordinators = parse_meta_coordinators(opts[:meta_coordinators])
-    countries = parse_countries(opts[:countries])
+    meta_coordinators = parse_meta_coordinators(Map.get(opts, :meta_coordinators))
+    countries = parse_countries(Map.get(opts, :countries))
 
     IO.puts("#{IO.ANSI.yellow()}═══ DEPLOYMENT PLAN ═══#{IO.ANSI.reset()}")
     IO.puts("Meta-Coordinators to deploy: #{length(meta_coordinators)}")

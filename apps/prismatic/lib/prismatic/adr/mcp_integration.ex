@@ -393,7 +393,7 @@ defmodule Prismatic.ADR.MCPIntegration do
 
     # Category match (40% weight)
     scores =
-      if category = context[:category] do
+      if category = Map.get(context, :category) do
         score = if adr.category == category, do: 0.4, else: 0.0
         [score | scores]
       else
@@ -402,7 +402,7 @@ defmodule Prismatic.ADR.MCPIntegration do
 
     # Impact match (20% weight)
     scores =
-      if impact = context[:impact] do
+      if impact = Map.get(context, :impact) do
         score = if adr.impact == impact, do: 0.2, else: 0.0
         [score | scores]
       else
@@ -411,7 +411,7 @@ defmodule Prismatic.ADR.MCPIntegration do
 
     # Status match (10% weight)
     scores =
-      if status = context[:status] do
+      if status = Map.get(context, :status) do
         score = if adr.status == status, do: 0.1, else: 0.0
         [score | scores]
       else
@@ -420,7 +420,7 @@ defmodule Prismatic.ADR.MCPIntegration do
 
     # Module overlap (20% weight)
     scores =
-      if modules = context[:modules] do
+      if modules = Map.get(context, :modules) do
         adr_modules = MapSet.new(adr.modules || [])
         context_modules = MapSet.new(modules)
         overlap = MapSet.intersection(adr_modules, context_modules) |> MapSet.size()
@@ -434,7 +434,7 @@ defmodule Prismatic.ADR.MCPIntegration do
 
     # Keyword match (10% weight)
     scores =
-      if keywords = context[:keywords] do
+      if keywords = Map.get(context, :keywords) do
         text = "#{adr.title} #{adr.summary || ""}"
         matches = Enum.count(keywords, &String.contains?(text, &1))
         score = matches / max(length(keywords), 1) * 0.1

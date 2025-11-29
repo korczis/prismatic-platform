@@ -721,7 +721,7 @@ defmodule Prismatic.Analysis.PatternDetector do
     scores = [revenue_score | scores]
 
     # No physical office
-    office_score = if metrics[:has_office] == false, do: 0.6, else: 0.1
+    office_score = if Map.get(metrics, :has_office) == false, do: 0.6, else: 0.1
     scores = [office_score | scores]
 
     Enum.sum(scores) / length(scores)

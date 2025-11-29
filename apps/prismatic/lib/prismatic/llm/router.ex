@@ -797,7 +797,7 @@ defmodule Prismatic.LLM.Router do
 
   # Get cost per token for provider (in USD)
   defp get_cost_per_token(_provider, info) do
-    case info[:cost_tier] do
+    case Map.get(info, :cost_tier) do
       :free -> 0.0
       # $0.001 per 1K tokens
       :low -> 0.000001

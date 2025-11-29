@@ -336,10 +336,10 @@ defmodule Prismatic.PVM.Replay do
   defp normalize_tasks_for_compiler(tasks) do
     Enum.map(tasks, fn task ->
       %{
-        id: task[:id] || task["id"] || generate_task_id(),
-        type: normalize_task_type(task[:type] || task["type"]),
-        operation: task[:operation] || task["operation"] || :unknown,
-        dependencies: task[:dependencies] || task["dependencies"] || []
+        id: Map.get(task, :id) || task["id"] || generate_task_id(),
+        type: normalize_task_type(Map.get(task, :type) || task["type"]),
+        operation: Map.get(task, :operation) || task["operation"] || :unknown,
+        dependencies: Map.get(task, :dependencies) || task["dependencies"] || []
       }
     end)
   end

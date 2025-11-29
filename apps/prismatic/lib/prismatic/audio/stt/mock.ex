@@ -55,7 +55,7 @@ defmodule Prismatic.Audio.STT.Mock do
   @spec transcribe(term(), term()) :: term()
   def transcribe(audio, opts \\ []) do
     config = get_config()
-    delay_ms = Keyword.get(opts, :delay_ms, config[:delay_ms])
+    delay_ms = Keyword.get(opts, :delay_ms, Map.get(config, :delay_ms))
 
     # Simulate processing delay with interruptible timing
     # Using receive/after pattern for non-blocking, interruptible simulation
@@ -67,8 +67,8 @@ defmodule Prismatic.Audio.STT.Mock do
 
     # Generate mock transcript
     text = generate_mock_transcript(audio, opts)
-    confidence = Keyword.get(opts, :confidence, config[:confidence])
-    language = Keyword.get(opts, :language, config[:language])
+    confidence = Keyword.get(opts, :confidence, Map.get(config, :confidence))
+    language = Keyword.get(opts, :language, Map.get(config, :language))
 
     # Generate word-level timestamps if requested
     words =

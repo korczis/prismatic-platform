@@ -91,10 +91,10 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   end
 
   defp execute_legal_investigation(subject1, subject2, opts) do
-    case_id = opts[:case_id] || generate_case_id()
-    investigation_type = opts[:investigation_type] || "civil"
-    _depth = opts[:depth] || "comprehensive"
-    court = opts[:court] || "czech"
+    case_id = Map.get(opts, :case_id) || generate_case_id()
+    investigation_type = Map.get(opts, :investigation_type) || "civil"
+    _depth = Map.get(opts, :depth) || "comprehensive"
+    court = Map.get(opts, :court) || "czech"
 
     display_investigation_banner(subject1, subject2, case_id, investigation_type)
 
@@ -117,7 +117,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
 
     # Generate comprehensive evidence package
     investigation_results =
-      if opts[:generate_timeline] do
+      if Map.get(opts, :generate_timeline) do
         timeline_analysis =
           generate_comprehensive_timeline(investigation_results, evidence_package)
 
@@ -127,7 +127,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
       end
 
     investigation_results =
-      if opts[:network_analysis] do
+      if Map.get(opts, :network_analysis) do
         network_graph = generate_network_graph(investigation_results, evidence_package)
         Map.put(investigation_results, :network_graph, network_graph)
       else
@@ -135,7 +135,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
       end
 
     investigation_results =
-      if opts[:financial_analysis] do
+      if Map.get(opts, :financial_analysis) do
         financial_flows = analyze_financial_flows(investigation_results, evidence_package)
         Map.put(investigation_results, :financial_flows, financial_flows)
       else
@@ -143,7 +143,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
       end
 
     # Verify evidence integrity and generate court-admissible package
-    if opts[:verify_integrity] do
+    if Map.get(opts, :verify_integrity) do
       verify_evidence_integrity(evidence_package)
     end
 
@@ -151,7 +151,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     legal_report =
       generate_court_admissible_report(investigation_results, evidence_package, court)
 
-    if opts[:save_evidence] do
+    if Map.get(opts, :save_evidence) do
       save_evidence_package(legal_report, evidence_package, case_id)
     end
 
@@ -188,7 +188,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
       subjects: [subject1, subject2],
       investigation_started: timestamp,
       investigator: System.get_env("USER") || "system",
-      jurisdiction: opts[:court] || "czech",
+      jurisdiction: Map.get(opts, :court) || "czech",
       evidence_chain: [],
       integrity_hashes: %{},
       source_verification: %{},

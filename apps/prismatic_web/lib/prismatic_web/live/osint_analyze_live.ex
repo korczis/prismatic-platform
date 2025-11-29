@@ -2450,10 +2450,10 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   defp calculate_domain_findings(results) do
     # Count various types of findings
-    dns_count = if results[:dns_records], do: 1, else: 0
-    security_count = if results[:security], do: 1, else: 0
-    subdomain_count = length(results[:subdomains] || [])
-    tech_count = length(results[:technologies] || [])
+    dns_count = if Map.get(results, :dns_records), do: 1, else: 0
+    security_count = if Map.get(results, :security), do: 1, else: 0
+    subdomain_count = length(Map.get(results, :subdomains) || [])
+    tech_count = length(Map.get(results, :technologies) || [])
 
     dns_count + security_count + subdomain_count + tech_count
   end

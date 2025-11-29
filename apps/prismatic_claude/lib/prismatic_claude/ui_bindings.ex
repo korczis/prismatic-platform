@@ -57,14 +57,14 @@ defmodule PrismaticClaude.UIBindings do
 
   defp refresh_panes(socket, %{"panes" => list}) when is_list(list) do
     Enum.reduce(list, socket, fn pane, sock ->
-      action = pane["action"] || pane[:action] || "refresh"
+      action = pane["action"] || Map.get(pane, :action) || "refresh"
       push_event_safe(sock, "pane:" <> to_string(action), pane)
     end)
   end
 
   defp refresh_panes(socket, %{panes: list}) when is_list(list) do
     Enum.reduce(list, socket, fn pane, sock ->
-      action = pane[:action] || "refresh"
+      action = Map.get(pane, :action) || "refresh"
       push_event_safe(sock, "pane:" <> to_string(action), pane)
     end)
   end

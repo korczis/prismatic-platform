@@ -785,16 +785,17 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @spec create_investigation(term()) :: {:ok, term()} | {:error, term()}
   def create_investigation(params) do
     investigation_attrs = %{
-      "investigation_id" => params[:id] || params["id"],
-      "target" => params[:target] || params["target"],
-      "type" => params[:type] || params["type"],
-      "description" => params[:description] || params["description"],
-      "status" => to_string(params[:status] || params["status"] || "active"),
-      "verification_status" => to_string(params[:verification_status] || params["verification_status"] || "pending"),
+      "investigation_id" => Map.get(params, :id) || params["id"],
+      "target" => Map.get(params, :target) || params["target"],
+      "type" => Map.get(params, :type) || params["type"],
+      "description" => Map.get(params, :description) || params["description"],
+      "status" => to_string(Map.get(params, :status) || params["status"] || "active"),
+      "verification_status" =>
+        to_string(Map.get(params, :verification_status) || params["verification_status"] || "pending"),
       "metadata" => params[:metadata] || params["metadata"] || %{},
-      "priority" => params[:priority] || params["priority"] || "normal",
-      "selected_modules" => params[:modules] || params["modules"] || [],
-      "version" => params[:version] || params["version"] || 1,
+      "priority" => Map.get(params, :priority) || params["priority"] || "normal",
+      "selected_modules" => Map.get(params, :modules) || params["modules"] || [],
+      "version" => Map.get(params, :version) || params["version"] || 1,
       "created_by" => "osint_persistent"
     }
 

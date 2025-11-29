@@ -78,7 +78,7 @@ defmodule Mix.Tasks.Upgrade.Plan do
       exit({:shutdown, 1})
     end
 
-    to_version = opts[:to]
+    to_version = Map.get(opts, :to)
 
     unless to_version do
       Mix.shell().error("Error: --to VERSION required")
@@ -89,7 +89,7 @@ defmodule Mix.Tasks.Upgrade.Plan do
     Mix.shell().info("Target version: #{to_version}")
 
     plan_opts = [
-      from_version: opts[:from],
+      from_version: Map.get(opts, :from),
       to_version: to_version
     ]
 
@@ -97,11 +97,11 @@ defmodule Mix.Tasks.Upgrade.Plan do
       {:ok, plan} ->
         display_plan(plan, opts)
 
-        if opts[:output] do
-          save_plan(plan, opts[:output])
+        if Map.get(opts, :output) do
+          save_plan(plan, Map.get(opts, :output))
         end
 
-        unless opts[:dry_run] do
+        unless Map.get(opts, :dry_run) do
           Mix.shell().info("\n✓ Plan created successfully")
         end
 
@@ -112,7 +112,7 @@ defmodule Mix.Tasks.Upgrade.Plan do
   end
 
   defp plan_system_upgrade(opts) do
-    modules_spec = opts[:modules]
+    modules_spec = Map.get(opts, :modules)
 
     unless modules_spec do
       Mix.shell().error("Error: --modules required for system upgrade")
@@ -147,11 +147,11 @@ defmodule Mix.Tasks.Upgrade.Plan do
       {:ok, plan} ->
         display_plan(plan, opts)
 
-        if opts[:output] do
-          save_plan(plan, opts[:output])
+        if Map.get(opts, :output) do
+          save_plan(plan, Map.get(opts, :output))
         end
 
-        unless opts[:dry_run] do
+        unless Map.get(opts, :dry_run) do
           Mix.shell().info("\n✓ System upgrade plan created successfully")
         end
 
@@ -186,7 +186,7 @@ defmodule Mix.Tasks.Upgrade.Plan do
     end)
 
     # Verbose output
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       display_verbose_plan(plan)
     end
 

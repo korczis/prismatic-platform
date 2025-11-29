@@ -243,8 +243,8 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
     # PLAT-344: Add latency sample
     sample = %{
       latency_ms: latency_ms,
-      operation_type: metadata[:operation_type],
-      adapter: metadata[:adapter],
+      operation_type: Map.get(metadata, :operation_type),
+      adapter: Map.get(metadata, :adapter),
       timestamp: System.system_time(:millisecond)
     }
 
@@ -302,7 +302,7 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
     end
 
     # Track operation count
-    operation_type = metadata[:operation_type] || :unknown
+    operation_type = Map.get(metadata, :operation_type, :unknown)
     safe_send({:increment_operation, operation_type})
   end
 
@@ -316,7 +316,7 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
     Logger.warning("Operation exception: #{inspect(metadata)}")
 
     error_type = metadata[:error_type] || metadata[:kind] || :unknown
-    adapter = metadata[:adapter] || :unknown
+    adapter = Map.get(metadata, :adapter, :unknown)
 
     # ARCHER SUPREME: Safe PID-based messaging
     safe_send({:record_error, error_type, adapter, metadata})

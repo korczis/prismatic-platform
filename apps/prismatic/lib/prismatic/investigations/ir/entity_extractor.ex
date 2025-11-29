@@ -327,9 +327,9 @@ defmodule Prismatic.Investigations.IR.EntityExtractor do
       end
 
     llm_options = [
-      model: get_model_for_provider(provider, opts[:model]),
-      temperature: opts[:temperature],
-      timeout: opts[:timeout]
+      model: get_model_for_provider(provider, Map.get(opts, :model)),
+      temperature: Map.get(opts, :temperature),
+      timeout: Map.get(opts, :timeout)
     ]
 
     case Prismatic.LLM.Client.run(llm_provider, prompt, llm_options) do
@@ -442,7 +442,7 @@ defmodule Prismatic.Investigations.IR.EntityExtractor do
   defp ensure_float(_), do: 0.5
 
   defp handle_fallback(text, opts, _start_time) do
-    case opts[:fallback] do
+    case Map.get(opts, :fallback) do
       :regex ->
         Logger.info("LLM unavailable, falling back to regex extraction")
         extract_entities_regex(text)

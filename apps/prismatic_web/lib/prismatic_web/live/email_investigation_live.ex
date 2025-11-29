@@ -159,7 +159,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
       socket =
         socket
         |> assign(:analysis_progress, progress)
-        |> assign(:current_phase, phase_info[:phase])
+        |> assign(:current_phase, Map.get(phase_info, :phase))
         |> update_investigation_phases(phase_info)
         |> add_log_entry(phase_info[:message] || "Phase #{phase_info[:phase]} in progress...")
         |> update_estimated_completion(progress)
@@ -489,7 +489,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
 
     # Add or update phase
     updated_phases =
-      case Enum.find_index(current_phases, &(&1.phase == phase_info[:phase])) do
+      case Enum.find_index(current_phases, &(&1.phase == Map.get(phase_info, :phase))) do
         nil -> [phase_info | current_phases]
         index -> List.replace_at(current_phases, index, phase_info)
       end

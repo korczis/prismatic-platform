@@ -295,7 +295,7 @@ defmodule PrismaticClaude.Gateway do
   end
 
   defp extract_model_id(%TaskContext{content: content}) do
-    content[:model] || "prismatic-organism"
+    Map.get(content, :model) || "prismatic-organism"
   end
 
   defp extract_messages(%TaskContext{content: content}) do
@@ -306,7 +306,7 @@ defmodule PrismaticClaude.Gateway do
     %{
       request_id: uuid,
       temperature: temp,
-      route: metadata[:route] || "/unknown",
+      route: Map.get(metadata, :route) || "/unknown",
       tenant: Map.get(metadata, :tenant)
     }
   end

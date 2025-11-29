@@ -111,10 +111,10 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     display_investigation_banner()
 
     cond do
-      opts[:dry_run] ->
+      Map.get(opts, :dry_run) ->
         show_investigation_plan(opts)
 
-      opts[:target] ->
+      Map.get(opts, :target) ->
         execute_investigation(opts)
 
       true ->
@@ -157,12 +157,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
   defp execute_investigation(opts) do
     import PrismaticCore.SafeAtoms
 
-    target = opts[:target]
-    properties = parse_properties(opts[:properties])
+    target = Map.get(opts, :target)
+    properties = parse_properties(Map.get(opts, :properties))
     # CASCADE: Use safe_config_atom with explicit depth whitelist
-    depth = safe_config_atom(opts[:registry_depth] || "comprehensive", @valid_depths, :comprehensive)
-    monitor = opts[:monitor] || false
-    confidence_threshold = opts[:confidence_threshold] || 0.7
+    depth = safe_config_atom(Map.get(opts, :registry_depth) || "comprehensive", @valid_depths, :comprehensive)
+    monitor = Map.get(opts, :monitor, false)
+    confidence_threshold = Map.get(opts, :confidence_threshold, 0.7)
 
     IO.puts("🚀 Initiating Czech property investigation for: #{IO.ANSI.cyan()}#{target}#{IO.ANSI.reset()}\n")
 
@@ -233,12 +233,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
       investigation_metadata: %{
         investigation_type: "czech_property_registry",
         target_properties: properties,
-        registry_depth: opts[:registry_depth] || "comprehensive",
-        include_transactions: opts[:include_transactions] || false,
-        include_valuations: opts[:include_valuations] || false,
-        include_liens: opts[:include_liens] || false,
-        include_inheritance: opts[:include_inheritance] || false,
-        confidence_threshold: opts[:confidence_threshold] || 0.7,
+        registry_depth: Map.get(opts, :registry_depth) || "comprehensive",
+        include_transactions: Map.get(opts, :include_transactions, false),
+        include_valuations: Map.get(opts, :include_valuations, false),
+        include_liens: Map.get(opts, :include_liens, false),
+        include_inheritance: Map.get(opts, :include_inheritance, false),
+        confidence_threshold: Map.get(opts, :confidence_threshold, 0.7),
         mock_mode: true
       },
       created_at: DateTime.utc_now(),
@@ -255,12 +255,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
       investigation_metadata: %{
         investigation_type: "czech_property_registry",
         target_properties: properties,
-        registry_depth: opts[:registry_depth] || "comprehensive",
-        include_transactions: opts[:include_transactions] || false,
-        include_valuations: opts[:include_valuations] || false,
-        include_liens: opts[:include_liens] || false,
-        include_inheritance: opts[:include_inheritance] || false,
-        confidence_threshold: opts[:confidence_threshold] || 0.7
+        registry_depth: Map.get(opts, :registry_depth) || "comprehensive",
+        include_transactions: Map.get(opts, :include_transactions, false),
+        include_valuations: Map.get(opts, :include_valuations, false),
+        include_liens: Map.get(opts, :include_liens, false),
+        include_inheritance: Map.get(opts, :include_inheritance, false),
+        confidence_threshold: Map.get(opts, :confidence_threshold, 0.7)
       },
       domain_integration: %{
         cuzk_cadastral_database: %{status: "queued"},
@@ -398,7 +398,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     }
 
     investigation_data =
-      if opts[:include_transactions] do
+      if Map.get(opts, :include_transactions) do
         transaction_data = investigate_transaction_history(property)
         Map.put(investigation_data, :transaction_history, transaction_data)
       else
@@ -406,7 +406,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
       end
 
     investigation_data =
-      if opts[:include_valuations] do
+      if Map.get(opts, :include_valuations) do
         valuation_data = investigate_property_valuations(property)
         Map.put(investigation_data, :valuation_assessment, valuation_data)
       else
@@ -414,7 +414,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
       end
 
     investigation_data =
-      if opts[:include_liens] do
+      if Map.get(opts, :include_liens) do
         lien_data = investigate_liens_encumbrances(property)
         Map.put(investigation_data, :lien_analysis, lien_data)
       else
@@ -422,7 +422,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
       end
 
     investigation_data =
-      if opts[:include_inheritance] do
+      if Map.get(opts, :include_inheritance) do
         inheritance_data = investigate_inheritance_patterns(property)
         Map.put(investigation_data, :inheritance_analysis, inheritance_data)
       else
@@ -814,20 +814,20 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     base_score = 0.7
 
     # Boost confidence based on data quality
-    score = base_score + 0.1 * if cuzk_data[:data_quality] == "high", do: 1, else: 0.5
-    score = score + 0.05 * if ownership_data[:verification_confidence] > 0.8, do: 1, else: 0.5
+    score = base_score + 0.1 * if Map.get(cuzk_data, :data_quality) == "high", do: 1, else: 0.5
+    score = score + 0.05 * if Map.get(ownership_data, :verification_confidence) > 0.8, do: 1, else: 0.5
 
     # Additional modules boost confidence
-    score = if opts[:include_transactions], do: score + 0.05, else: score
-    score = if opts[:include_valuations], do: score + 0.05, else: score
-    score = if opts[:include_liens], do: score + 0.05, else: score
-    score = if opts[:include_inheritance], do: score + 0.05, else: score
+    score = if Map.get(opts, :include_transactions), do: score + 0.05, else: score
+    score = if Map.get(opts, :include_valuations), do: score + 0.05, else: score
+    score = if Map.get(opts, :include_liens), do: score + 0.05, else: score
+    score = if Map.get(opts, :include_inheritance), do: score + 0.05, else: score
 
     min(score, 1.0)
   end
 
   defp get_status_indicator(data) do
-    case data[:registry_access] do
+    case Map.get(data, :registry_access) do
       "successful" -> "#{IO.ANSI.green()}VERIFIED#{IO.ANSI.reset()}"
       _ -> "#{IO.ANSI.yellow()}PARTIAL#{IO.ANSI.reset()}"
     end
@@ -847,7 +847,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
   end
 
   defp get_verification_status(ownership_data, threshold) do
-    confidence = ownership_data[:verification_confidence] || 0.0
+    confidence = Map.get(ownership_data, :verification_confidence, 0.0)
 
     if confidence >= threshold do
       "#{IO.ANSI.green()}VERIFIED#{IO.ANSI.reset()}"
@@ -898,7 +898,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     base_modules = [:property_ownership, :transaction_history]
 
     modules =
-      if opts[:include_transactions],
+      if Map.get(opts, :include_transactions),
         do: base_modules ++ [:transaction_history],
         else: base_modules
 
@@ -910,9 +910,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
   end
 
   defp show_investigation_plan(opts) do
-    target = opts[:target] || "Adam Vasina"
-    properties = parse_properties(opts[:properties])
-    depth = opts[:registry_depth] || "comprehensive"
+    target = Map.get(opts, :target) || "Adam Vasina"
+    properties = parse_properties(Map.get(opts, :properties))
+    depth = Map.get(opts, :registry_depth) || "comprehensive"
     modules = get_selected_modules(opts)
 
     IO.puts("#{IO.ANSI.yellow()}═══ CZECH PROPERTY INVESTIGATION PLAN ═══#{IO.ANSI.reset()}")

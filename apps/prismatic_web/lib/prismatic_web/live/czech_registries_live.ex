@@ -255,7 +255,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
                 {company[:name] || company["name"] || "N/A"}
               </h3>
               <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-                <%= if company[:ico] || company["ico"] do %>
+                <%= if Map.get(company, :ico) || company["ico"] do %>
                   <div>
                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">IČO</dt>
                     <dd class="mt-1 text-sm text-gray-900 dark:text-white">
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
                     </dd>
                   </div>
                 <% end %>
-                <%= if company[:dic] || company["dic"] do %>
+                <%= if Map.get(company, :dic) || company["dic"] do %>
                   <div>
                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">DIČ</dt>
                     <dd class="mt-1 text-sm text-gray-900 dark:text-white">
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
             {entry[:name] || entry["name"] || "N/A"}
           </h3>
           <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-            <%= if entry[:ico] || entry["ico"] do %>
+            <%= if Map.get(entry, :ico) || entry["ico"] do %>
               <div>
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">IČO</dt>
                 <dd class="mt-1 text-sm text-gray-900 dark:text-white">
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
       <%= for property <- @normalized do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-            <%= if property[:address] || property["address"] do %>
+            <%= if Map.get(property, :address) || property["address"] do %>
               <div>
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Address</dt>
                 <dd class="mt-1 text-sm text-gray-900 dark:text-white">
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.CzechRegistriesLive do
                 </dd>
               </div>
             <% end %>
-            <%= if property[:owner] || property["owner"] do %>
+            <%= if Map.get(property, :owner) || property["owner"] do %>
               <div>
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Owner</dt>
                 <dd class="mt-1 text-sm text-gray-900 dark:text-white">

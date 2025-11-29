@@ -769,14 +769,14 @@ defmodule Prismatic.Societies do
       %Society{} = society ->
         # Create investigation task
         task_attrs = %{
-          title: params[:topic] || "Investigation",
+          title: Map.get(params, :topic) || "Investigation",
           description: "Investigation of #{params[:target] || "unknown target"}",
-          priority: params[:priority] || :normal,
+          priority: Map.get(params, :priority, :normal),
           requirements: %{
             type: "investigation",
-            target: params[:target],
-            scope: params[:scope] || [],
-            deadline: params[:deadline]
+            target: Map.get(params, :target),
+            scope: Map.get(params, :scope) || [],
+            deadline: Map.get(params, :deadline)
           }
         }
 
@@ -874,7 +874,7 @@ defmodule Prismatic.Societies do
           name: "investigation_report.md",
           type: :report,
           description: "Investigation report",
-          content: report_data[:content] || "",
+          content: Map.get(report_data, :content) || "",
           metadata: Map.drop(report_data, [:content])
         })
         |> Repo.insert()
@@ -893,9 +893,9 @@ defmodule Prismatic.Societies do
     channel = %{
       id: Ecto.UUID.generate(),
       society_id: society.id,
-      slug: attrs[:slug] || "general",
-      name: attrs[:name] || "General",
-      kind: attrs[:kind] || :general,
+      slug: Map.get(attrs, :slug) || "general",
+      name: Map.get(attrs, :name) || "General",
+      kind: Map.get(attrs, :kind, :general),
       created_at: DateTime.utc_now()
     }
 

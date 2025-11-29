@@ -102,7 +102,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   @spec put(String.t(), atom(), map(), keyword()) :: :ok
   def put(entity_id, entity_type, data, opts \\ []) do
     cache_key = build_cache_key(entity_id, entity_type)
-    priority = opts[:priority] || calculate_priority(cache_key, data)
+    priority = Map.get(opts, :priority) || calculate_priority(cache_key, data)
 
     case priority do
       :hot ->

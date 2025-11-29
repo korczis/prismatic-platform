@@ -152,7 +152,7 @@ defmodule Prismatic.MCP.Events.SSESupervisor do
         case Process.alive?(pid) do
           true ->
             info = Process.info(pid, :memory)
-            acc + (info[:memory] || 0)
+            acc + Map.get(info, :memory, 0)
 
           false ->
             acc

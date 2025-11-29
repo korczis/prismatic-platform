@@ -418,8 +418,8 @@ defmodule Prismatic.PVM.Optimizer do
           # Fuse: embed constant value into call
           fused_instr =
             Map.put(call_instr, :embedded_constant, %{
-              register: const_instr[:target_register],
-              value: const_instr[:value]
+              register: Map.get(const_instr, :target_register),
+              value: Map.get(const_instr, :value)
             })
 
           {acc ++ [fused_instr], nil}
@@ -591,28 +591,28 @@ defmodule Prismatic.PVM.Optimizer do
 
   @spec fast_dispatch(instruction(), map()) :: {:ok, map(), term()} | {:error, term()}
   defp fast_dispatch(%{opcode: "LOAD_CONSTANT"} = instr, registers) do
-    target = instr[:target_register]
-    value = instr[:value]
+    target = Map.get(instr, :target_register)
+    value = Map.get(instr, :value)
     {:ok, Map.put(registers, target, value), value}
   end
 
   defp fast_dispatch(%{opcode: "MOVE"} = instr, registers) do
-    source = instr[:source_register]
-    target = instr[:target_register]
+    source = Map.get(instr, :source_register)
+    target = Map.get(instr, :target_register)
     value = Map.get(registers, source)
     {:ok, Map.put(registers, target, value), value}
   end
 
   defp fast_dispatch(%{opcode: "RETURN"} = instr, registers) do
-    source = instr[:source_register]
+    source = Map.get(instr, :source_register)
     value = Map.get(registers, source)
     {:complete, registers, value}
   end
 
   defp fast_dispatch(%{opcode: opcode} = instr, registers) when is_binary(opcode) do
     if String.starts_with?(opcode, "CALL_") do
-      target = instr[:target_register]
-      operation = instr[:operation]
+      target = Map.get(instr, :target_register)
+      operation = Map.get(instr, :operation)
 
       result = %{
         operation: operation,

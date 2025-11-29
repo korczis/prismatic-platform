@@ -21,11 +21,11 @@ defmodule PrismaticWeb.Billing.PricingLive do
     price_ids = pricing_config[:price_ids] || %{}
 
     # Fallback test price IDs if not configured
-    starter_monthly = price_ids[:starter_monthly] || "price_starter_monthly_test"
-    starter_annual = price_ids[:starter_annual] || "price_starter_annual_test"
-    professional_monthly = price_ids[:professional_monthly] || "price_pro_monthly_test"
-    professional_annual = price_ids[:professional_annual] || "price_pro_annual_test"
-    enterprise_monthly = price_ids[:enterprise_monthly] || "price_ent_monthly_test"
+    starter_monthly = Map.get(price_ids, :starter_monthly) || "price_starter_monthly_test"
+    starter_annual = Map.get(price_ids, :starter_annual) || "price_starter_annual_test"
+    professional_monthly = Map.get(price_ids, :professional_monthly) || "price_pro_monthly_test"
+    professional_annual = Map.get(price_ids, :professional_annual) || "price_pro_annual_test"
+    enterprise_monthly = Map.get(price_ids, :enterprise_monthly) || "price_ent_monthly_test"
 
     pricing_tiers = [
       %{

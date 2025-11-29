@@ -50,19 +50,19 @@ defmodule Mix.Tasks.Prismatic.Osint.Status do
     display_banner()
     display_system_overview()
 
-    if opts[:detailed] do
+    if Map.get(opts, :detailed) do
       display_detailed_breakdown()
     end
 
-    if opts[:health_check] do
+    if Map.get(opts, :health_check) do
       display_health_checks()
     end
 
-    if opts[:performance] do
+    if Map.get(opts, :performance) do
       display_performance_metrics()
     end
 
-    if opts[:sources] do
+    if Map.get(opts, :sources) do
       display_source_inventory()
     end
 

@@ -110,7 +110,7 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
       :ets.tab2list(@ets_table)
       |> Enum.map(fn {_key, info} -> info end)
       |> Enum.filter(fn agent ->
-        capability in (agent[:capabilities] || [])
+        capability in (Map.get(agent, :capabilities) || [])
       end)
 
     {:ok, agents}
@@ -125,7 +125,7 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
       :ets.tab2list(@ets_table)
       |> Enum.map(fn {_key, info} -> info end)
       |> Enum.filter(fn agent ->
-        society_id in (agent[:societies] || [])
+        society_id in (Map.get(agent, :societies) || [])
       end)
 
     {:ok, agents}
@@ -160,15 +160,15 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
 
   @impl GenServer
   def handle_call({:start_agent, config}, _from, state) do
-    agent_id = config[:agent_id] || generate_agent_id()
+    agent_id = Map.get(config, :agent_id) || generate_agent_id()
 
     # Prepare agent spec
     agent_spec = {
       EnhancedAgent,
       agent_id: agent_id,
-      llm_provider: config[:llm_provider] || :claude,
-      modalities: config[:modalities] || [],
-      societies: config[:societies] || [],
+      llm_provider: Map.get(config, :llm_provider, :claude),
+      modalities: Map.get(config, :modalities) || [],
+      societies: Map.get(config, :societies) || [],
       metadata: config[:metadata] || %{}
     }
 
@@ -178,9 +178,9 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
         agent_info = %{
           agent_id: agent_id,
           pid: pid,
-          llm_provider: config[:llm_provider],
-          capabilities: config[:capabilities] || [],
-          societies: config[:societies] || [],
+          llm_provider: Map.get(config, :llm_provider),
+          capabilities: Map.get(config, :capabilities) || [],
+          societies: Map.get(config, :societies) || [],
           status: :active,
           started_at: DateTime.utc_now()
         }

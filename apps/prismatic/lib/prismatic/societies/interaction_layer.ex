@@ -76,8 +76,8 @@ defmodule Prismatic.Societies.InteractionLayer do
         to: nil,
         channel_type: :society,
         channel: society_id,
-        content: message_data[:content],
-        attachments: message_data[:attachments],
+        content: Map.get(message_data, :content),
+        attachments: Map.get(message_data, :attachments),
         metadata: message_data[:metadata] || %{}
       )
 
@@ -194,8 +194,8 @@ defmodule Prismatic.Societies.InteractionLayer do
         to: to_agent_id,
         channel_type: :direct,
         channel: "dm:#{from_agent_id}:#{to_agent_id}",
-        content: message_data[:content],
-        attachments: message_data[:attachments],
+        content: Map.get(message_data, :content),
+        attachments: Map.get(message_data, :attachments),
         metadata: message_data[:metadata] || %{}
       )
 
@@ -273,7 +273,7 @@ defmodule Prismatic.Societies.InteractionLayer do
       |> Enum.filter(fn frame ->
         content = frame.content
 
-        content[:channel_type] == :direct &&
+        Map.get(content, :channel_type) == :direct &&
           ((content[:from] == agent1_id && content[:to] == agent2_id) ||
              (content[:from] == agent2_id && content[:to] == agent1_id))
       end)
@@ -300,8 +300,8 @@ defmodule Prismatic.Societies.InteractionLayer do
         to: nil,
         channel_type: :system,
         channel: "system:broadcast",
-        content: message_data[:content],
-        attachments: message_data[:attachments],
+        content: Map.get(message_data, :content),
+        attachments: Map.get(message_data, :attachments),
         metadata: message_data[:metadata] || %{}
       )
 

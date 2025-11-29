@@ -365,7 +365,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
 
     # Update real-time system health score if available
     new_health_score =
-      if system_type == :aggregated and metrics[:health_score] do
+      if system_type == :aggregated and Map.get(metrics, :health_score) do
         metrics.health_score
       else
         state.system_health_score
@@ -424,15 +424,15 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
     new_state =
       case metric_type do
         :throughput ->
-          ops_per_sec = metrics[:current_ops_per_sec] || state.operations_per_second
+          ops_per_sec = Map.get(metrics, :current_ops_per_sec) || state.operations_per_second
           %{state | operations_per_second: ops_per_sec}
 
         :latency ->
-          avg_latency = metrics[:avg_latency_ms] || state.avg_latency_ms
+          avg_latency = Map.get(metrics, :avg_latency_ms) || state.avg_latency_ms
           %{state | avg_latency_ms: avg_latency}
 
         :errors ->
-          error_rate = metrics[:error_rate_percent] || state.error_rate_percent
+          error_rate = Map.get(metrics, :error_rate_percent) || state.error_rate_percent
           %{state | error_rate_percent: error_rate}
 
         _ ->
@@ -676,8 +676,8 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
 
           %{
             timestamp: window.window_end,
-            operations_per_second: ops_data[:operations_per_second] || 0,
-            total_operations: ops_data[:count] || 0
+            operations_per_second: Map.get(ops_data, :operations_per_second, 0),
+            total_operations: Map.get(ops_data, :count, 0)
           }
 
         :latency ->
@@ -685,7 +685,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
 
           %{
             timestamp: window.window_end,
-            avg_latency_ms: latency_data[:avg_latency_ms] || 0
+            avg_latency_ms: Map.get(latency_data, :avg_latency_ms, 0)
           }
 
         :errors ->
@@ -693,7 +693,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
 
           %{
             timestamp: window.window_end,
-            error_rate: error_data[:error_rate] || 0
+            error_rate: Map.get(error_data, :error_rate, 0)
           }
 
         :system_health ->
@@ -701,7 +701,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
 
           %{
             timestamp: window.window_end,
-            health_score: health_data[:health_score] || 100
+            health_score: Map.get(health_data, :health_score, 100)
           }
 
         _ ->
@@ -719,7 +719,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
 
       %{
         timestamp: DateTime.to_unix(window.window_end),
-        value: ops_data[:operations_per_second] || 0
+        value: Map.get(ops_data, :operations_per_second, 0)
       }
     end)
     |> Enum.reverse()
@@ -732,7 +732,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
 
       %{
         timestamp: DateTime.to_unix(window.window_end),
-        value: latency_data[:avg_latency_ms] || 0
+        value: Map.get(latency_data, :avg_latency_ms, 0)
       }
     end)
     |> Enum.reverse()
@@ -746,7 +746,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
       %{
         timestamp: DateTime.to_unix(window.window_end),
         # Convert to percentage
-        value: (error_data[:error_rate] || 0) * 100
+        value: Map.get(error_data, :error_rate, 0) * 100
       }
     end)
     |> Enum.reverse()
@@ -775,8 +775,8 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
             do: metrics.errors / metrics.total_operations * 100,
             else: 0
           ),
-        healthy: (health_data[:healthy] || 0) > 0,
-        status: if((health_data[:healthy] || 0) > 0, do: "healthy", else: "degraded")
+        healthy: Map.get(health_data, :healthy, 0) > 0,
+        status: if(Map.get(health_data, :healthy, 0) > 0, do: "healthy", else: "degraded")
       }
     end)
   end

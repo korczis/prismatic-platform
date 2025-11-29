@@ -74,21 +74,21 @@ defmodule Mix.Tasks.Infodeska.Reset do
       ]
     )
 
-    if Map.get(opts, :verbose) do
+    if Keyword.get(opts, :verbose, false) do
       Logger.configure(level: :debug)
     end
 
     # Configuration
     config = %{
-      storage_path: opts[:storage] || @storage_base,
-      meilisearch_url: opts[:meilisearch] || "http://localhost:7700",
-      storage_only: Map.get(opts, :storage_only, false),
-      meilisearch_only: Map.get(opts, :meilisearch_only, false),
-      state_only: Map.get(opts, :state_only, false),
-      oban_only: Map.get(opts, :oban_only, false),
-      sessions_only: Map.get(opts, :sessions_only, false),
-      force: Map.get(opts, :force, false),
-      keep_backups: Map.get(opts, :keep_backups, false)
+      storage_path: Keyword.get(opts, :storage) || @storage_base,
+      meilisearch_url: Keyword.get(opts, :meilisearch) || "http://localhost:7700",
+      storage_only: Keyword.get(opts, :storage_only, false),
+      meilisearch_only: Keyword.get(opts, :meilisearch_only, false),
+      state_only: Keyword.get(opts, :state_only, false),
+      oban_only: Keyword.get(opts, :oban_only, false),
+      sessions_only: Keyword.get(opts, :sessions_only, false),
+      force: Keyword.get(opts, :force, false),
+      keep_backups: Keyword.get(opts, :keep_backups, false)
     }
 
     IO.puts("\n🧹 InfodeskaJustice Reset Tool")
@@ -182,7 +182,7 @@ defmodule Mix.Tasks.Infodeska.Reset do
 
       %{
         broadway_sessions: length(broadway_sessions),
-        active_count: Enum.count(broadway_sessions, &(&1[:status] in [:running, :in_progress]))
+        active_count: Enum.count(broadway_sessions, &(Map.get(&1, :status) in [:running, :in_progress]))
       }
     rescue
       _ ->
@@ -202,25 +202,27 @@ defmodule Mix.Tasks.Infodeska.Reset do
     IO.puts("\n📊 Current State:")
 
     # Storage
-    if state.storage[:exists] do
-      s = state.storage
-      IO.puts("   Storage: #{s[:file_count]} files (#{s[:pdf_files]} PDF, #{s[:json_files]} JSON), #{s[:size_mb]} MB")
+    storage = state.storage
+
+    if Map.get(storage, :exists) do
+      IO.puts("   Storage: #{Map.get(storage, :file_count)} files (#{Map.get(storage, :pdf_files)} PDF, #{Map.get(storage, :json_files)} JSON), #{Map.get(storage, :size_mb)} MB")
     else
       IO.puts("   Storage: Empty")
     end
 
     # Meilisearch
-    if state.meilisearch[:exists] do
-      m = state.meilisearch
-      status = if Map.get(m, :is_indexing), do: "indexing", else: "ready"
-      IO.puts("   Meilisearch: #{m[:document_count]} documents, #{status}")
+    meilisearch = state.meilisearch
+
+    if Map.get(meilisearch, :exists) do
+      status = if Map.get(meilisearch, :is_indexing), do: "indexing", else: "ready"
+      IO.puts("   Meilisearch: #{Map.get(meilisearch, :document_count)} documents, #{status}")
     else
       IO.puts("   Meilisearch: No index")
     end
 
     # Sessions
-    if state.sessions[:active_count] > 0 do
-      IO.puts("   Sessions: #{state.sessions[:active_count]} active")
+    if Map.get(state.sessions, :active_count, 0) > 0 do
+      IO.puts("   Sessions: #{Map.get(state.sessions, :active_count)} active")
     else
       IO.puts("   Sessions: None active")
     end
@@ -228,8 +230,8 @@ defmodule Mix.Tasks.Infodeska.Reset do
     # State files
     state_files =
       []
-      |> then(fn files -> if state.state[:incremental_state], do: files ++ ["incremental"], else: files end)
-      |> then(fn files -> if state.state[:temp_files] > 0, do: files ++ ["#{state.state[:temp_files]} temp files"], else: files end)
+      |> then(fn files -> if Map.get(state.state, :incremental_state), do: files ++ ["incremental"], else: files end)
+      |> then(fn files -> if Map.get(state.state, :temp_files, 0) > 0, do: files ++ ["#{Map.get(state.state, :temp_files)} temp files"], else: files end)
 
     if length(state_files) > 0 do
       IO.puts("   State: #{Enum.join(state_files, ", ")}")
@@ -242,14 +244,18 @@ defmodule Mix.Tasks.Infodeska.Reset do
     operations = []
 
     # Storage operations
-    operations = if (config.storage_only or not any_only_mode?(config)) and state.storage[:exists] do
+    storage = state.storage
+
+    operations = if (config.storage_only or not any_only_mode?(config)) and Map.get(storage, :exists) do
       operations ++ [:reset_storage]
     else
       operations
     end
 
     # Meilisearch operations
-    operations = if (config.meilisearch_only or not any_only_mode?(config)) and state.meilisearch[:exists] do
+    meilisearch = state.meilisearch
+
+    operations = if (config.meilisearch_only or not any_only_mode?(config)) and Map.get(meilisearch, :exists) do
       operations ++ [:reset_meilisearch]
     else
       operations
@@ -263,7 +269,7 @@ defmodule Mix.Tasks.Infodeska.Reset do
     end
 
     # Sessions operations
-    operations = if (config.sessions_only or not any_only_mode?(config)) and state.sessions[:active_count] > 0 do
+    operations = if (config.sessions_only or not any_only_mode?(config)) and Map.get(state.sessions, :active_count, 0) > 0 do
       operations ++ [:stop_sessions]
     else
       operations
@@ -285,11 +291,11 @@ defmodule Mix.Tasks.Infodeska.Reset do
   end
 
   defp has_state_files?(state) do
-    state.state[:incremental_state] or state.state[:temp_files] > 0
+    Map.get(state.state, :incremental_state) or Map.get(state.state, :temp_files, 0) > 0
   end
 
   defp has_oban_jobs?(state) do
-    state.oban[:pdf_queue_size] > 0 or state.oban[:indexing_queue_size] > 0
+    Map.get(state.oban, :pdf_queue_size, 0) > 0 or Map.get(state.oban, :indexing_queue_size, 0) > 0
   end
 
   defp confirm_reset(operations) do

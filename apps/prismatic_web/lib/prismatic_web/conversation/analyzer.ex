@@ -157,7 +157,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
 
   defp assess_communication_quality(analysis) do
     sentiment_score = get_in(analysis, [:sentiment, :score]) || 0.0
-    fallacy_count = length(analysis[:fallacies] || [])
+    fallacy_count = length(Map.get(analysis, :fallacies) || [])
 
     base_score = 0.5
     sentiment_impact = sentiment_score * 0.3
@@ -197,9 +197,10 @@ defmodule PrismaticWeb.Conversation.Analyzer do
 
     # Fallacy-based recommendations
     recommendations =
-      if length(analysis[:fallacies] || []) > 0 do
+      if length(Map.get(analysis, :fallacies) || []) > 0 do
         fallacy_types =
-          analysis[:fallacies]
+          analysis
+          |> Map.get(:fallacies)
           |> Enum.map(& &1.type)
           |> Enum.uniq()
           |> Enum.take(3)
@@ -268,7 +269,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
 
     # Clean reasoning (no fallacies)
     highlights =
-      if Enum.empty?(analysis[:fallacies] || []) do
+      if Enum.empty?(Map.get(analysis, :fallacies) || []) do
         highlights ++ [%{type: :reasoning, message: "Logical and well-reasoned discussion"}]
       else
         highlights

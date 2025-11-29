@@ -53,9 +53,9 @@ defmodule Prismatic.OSINT.Enrichment.Agents.BaseAgent do
         config = get_agent_config()
 
         ClaudeClient.chat(prompt,
-          model: config[:model],
-          max_tokens: config[:max_tokens],
-          temperature: config[:temperature]
+          model: Map.get(config, :model),
+          max_tokens: Map.get(config, :max_tokens),
+          temperature: Map.get(config, :temperature)
         )
       end
 

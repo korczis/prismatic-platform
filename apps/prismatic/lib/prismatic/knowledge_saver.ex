@@ -237,7 +237,7 @@ defmodule Prismatic.KnowledgeSaver do
 
       Logger.info("Knowledge recording started",
         session_id: session_id,
-        user_id: metadata[:user_id]
+        user_id: Map.get(metadata, :user_id)
       )
 
       {:ok, session_id}
@@ -924,10 +924,10 @@ defmodule Prismatic.KnowledgeSaver do
     # Create index entry
     index_entry = %{
       session_id: session_state.session_id,
-      started_at: summary[:started_at],
-      completed_at: summary[:completed_at],
-      duration_ms: summary[:duration_ms],
-      event_count: summary[:event_count],
+      started_at: Map.get(summary, :started_at),
+      completed_at: Map.get(summary, :completed_at),
+      duration_ms: Map.get(summary, :duration_ms),
+      event_count: Map.get(summary, :event_count),
       user_id: session_state.user_id,
       session_type: session_state.session_type,
       metadata: Map.take(summary, [:reason, :message_count])

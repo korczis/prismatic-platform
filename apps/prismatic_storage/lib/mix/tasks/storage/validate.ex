@@ -113,7 +113,7 @@ defmodule Mix.Tasks.Storage.Validate do
     IO.puts("")
 
     adapters_to_validate =
-      case opts[:adapter] do
+      case Map.get(opts, :adapter) do
         nil ->
           @adapters
 
@@ -498,15 +498,15 @@ defmodule Mix.Tasks.Storage.Validate do
   # ============================================================================
 
   defp generate_validation_report(validation_results, opts) do
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       print_detailed_report(validation_results)
     else
       print_summary_report(validation_results)
     end
 
     # Generate JSON report if requested
-    if opts[:output] do
-      write_json_report(validation_results, opts[:output])
+    if Map.get(opts, :output) do
+      write_json_report(validation_results, Map.get(opts, :output))
     end
   end
 

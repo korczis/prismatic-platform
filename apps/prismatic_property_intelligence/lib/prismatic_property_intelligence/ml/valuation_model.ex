@@ -206,34 +206,34 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
     # Extract and normalize features
     feature_vector = [
       # Property characteristics
-      normalize_area(features[:area] || 0),
-      normalize_year(features[:year_built] || 2000),
-      encode_property_type(features[:type] || :apartment),
-      features[:num_rooms] || 2,
-      features[:floor] || 1,
-      features[:has_elevator] |> encode_boolean(),
-      features[:has_parking] |> encode_boolean(),
-      features[:has_balcony] |> encode_boolean(),
-      features[:has_cellar] |> encode_boolean(),
+      normalize_area(Map.get(features, :area, 0)),
+      normalize_year(Map.get(features, :year_built, 2000)),
+      encode_property_type(Map.get(features, :type, :apartment)),
+      Map.get(features, :num_rooms, 2),
+      Map.get(features, :floor, 1),
+      Map.get(features, :has_elevator) |> encode_boolean(),
+      Map.get(features, :has_parking) |> encode_boolean(),
+      Map.get(features, :has_balcony) |> encode_boolean(),
+      Map.get(features, :has_cellar) |> encode_boolean(),
 
       # Location features
-      features[:location_score] || 0.5,
-      features[:distance_to_center] || 5.0,
-      features[:public_transport_score] || 0.5,
+      Map.get(features, :location_score, 0.5),
+      Map.get(features, :distance_to_center, 5.0),
+      Map.get(features, :public_transport_score, 0.5),
 
       # Market indicators
-      features[:market_trend] || 1.0,
-      features[:neighborhood_avg_price] || 50_000,
-      features[:price_per_sqm_avg] || 50_000,
+      Map.get(features, :market_trend, 1.0),
+      Map.get(features, :neighborhood_avg_price) || 50_000,
+      Map.get(features, :price_per_sqm_avg) || 50_000,
 
       # Economic indicators
-      features[:gdp_growth] || 0.03,
-      features[:interest_rate] || 0.05,
-      features[:inflation_rate] || 0.02,
+      Map.get(features, :gdp_growth, 0.03),
+      Map.get(features, :interest_rate, 0.05),
+      Map.get(features, :inflation_rate, 0.02),
 
       # Additional features
-      features[:building_condition] || 3,
-      features[:energy_efficiency] || 3
+      Map.get(features, :building_condition, 3),
+      Map.get(features, :energy_efficiency, 3)
     ]
 
     tensor =

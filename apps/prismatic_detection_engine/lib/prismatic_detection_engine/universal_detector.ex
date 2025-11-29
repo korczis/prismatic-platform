@@ -116,7 +116,8 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             primary_entity: extract_primary_entity(correlations),
             correlations: correlations,
             risk_assessment: risk_assessment,
-            domains_searched: params[:domains] || [:czech_legal, :eu, :business, :social],
+            domains_searched:
+              Map.get(params, :domains) || [:czech_legal, :eu, :business, :social],
             search_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
 
@@ -180,8 +181,8 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
       [:prismatic_detection_engine, :threat],
       %{
         vector: :threat,
-        indicator_count: length(params[:indicators] || []),
-        severity_threshold: params[:severity_threshold]
+        indicator_count: length(Map.get(params, :indicators) || []),
+        severity_threshold: Map.get(params, :severity_threshold)
       },
       fn ->
         Logger.info(
@@ -192,7 +193,8 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
              {:ok, behavioral} <- ThreatAnalyzer.analyze_behavior(params[:behavior_data]),
              {:ok, patterns} <- ThreatAnalyzer.detect_attack_patterns(threat_intel, behavioral) do
           result = %{
-            threats_detected: filter_by_severity(threat_intel, params[:severity_threshold]),
+            threats_detected:
+              filter_by_severity(threat_intel, Map.get(params, :severity_threshold)),
             behavioral_assessment: behavioral,
             attack_patterns: patterns,
             recommendations: generate_threat_recommendations(threat_intel, behavioral),
@@ -414,8 +416,8 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
       [:prismatic_detection_engine, :competitive],
       %{
         vector: :competitive,
-        focus_company: params[:focus_company],
-        market_sector: params[:market_sector]
+        focus_company: Map.get(params, :focus_company),
+        market_sector: Map.get(params, :market_sector)
       },
       fn ->
         Logger.info("Vector E: Starting competitive intelligence analysis")
@@ -458,7 +460,7 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
   Complete analysis results from all enabled vectors.
   """
   def detect_all(target, opts \\ []) do
-    vectors = opts[:vectors] || [:entity, :threat, :quality, :pattern, :competitive]
+    vectors = Map.get(opts, :vectors) || [:entity, :threat, :quality, :pattern, :competitive]
 
     PrismaticDetectionEngine.Telemetry.with_telemetry(
       [:prismatic_detection_engine, :unified],

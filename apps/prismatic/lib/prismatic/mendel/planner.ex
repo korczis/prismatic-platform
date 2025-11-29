@@ -299,7 +299,7 @@ defmodule Prismatic.Mendel.Planner do
 
     # Explicit complexity indicators
     explicit_complexity =
-      case task[:complexity] do
+      case Map.get(task, :complexity) do
         :low -> 1
         :medium -> 3
         :high -> 5
@@ -318,13 +318,13 @@ defmodule Prismatic.Mendel.Planner do
       memory: estimate_memory_requirement(task),
       time: estimate_time_requirement(task),
       external_services: extract_external_services(task),
-      dependencies: task[:depends_on] || []
+      dependencies: Map.get(task, :depends_on) || []
     }
   end
 
   defp estimate_compute_requirement(task) do
     # Simple compute estimation
-    case task[:type] do
+    case Map.get(task, :type) do
       :analysis -> :medium
       :processing -> :high
       :query -> :low
@@ -334,7 +334,7 @@ defmodule Prismatic.Mendel.Planner do
   end
 
   defp estimate_memory_requirement(task) do
-    content_size = String.length(task[:content] || "")
+    content_size = String.length(Map.get(task, :content) || "")
 
     cond do
       content_size > 10_000 -> :high
@@ -359,7 +359,7 @@ defmodule Prismatic.Mendel.Planner do
   end
 
   defp extract_external_services(task) do
-    content = String.downcase(task[:content] || "")
+    content = String.downcase(Map.get(task, :content) || "")
 
     services = []
 
@@ -609,7 +609,7 @@ defmodule Prismatic.Mendel.Planner do
   end
 
   defp apply_config_override(strategy, config) do
-    case config[:force_strategy] do
+    case Map.get(config, :force_strategy) do
       nil -> strategy
       forced when forced in [:direct, :parallel, :ensemble] -> forced
       _ -> strategy

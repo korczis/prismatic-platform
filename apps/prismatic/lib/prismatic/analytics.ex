@@ -429,7 +429,7 @@ defmodule Prismatic.Analytics do
           trait_changes =
             Enum.count(events, fn {_timestamp, data} ->
               (data[:type] == :trait or data[:metadata][:entity_id] == agent_id) and
-                data[:event] in [:trait_attached, :trait_detached]
+                Map.get(data, :event) in [:trait_attached, :trait_detached]
             end)
 
           # Stability is inverse of change frequency
@@ -538,7 +538,7 @@ defmodule Prismatic.Analytics do
           interaction_events =
             Enum.count(events, fn {_timestamp, data} ->
               data[:metadata][:agent_id] == agent_id and
-                data[:type] in [:collaboration, :message, :task_delegation]
+                Map.get(data, :type) in [:collaboration, :message, :task_delegation]
             end)
 
           # Boost score based on active interactions
@@ -720,7 +720,7 @@ defmodule Prismatic.Analytics do
           society_events =
             Enum.filter(events, fn {_timestamp, data} ->
               data[:metadata][:society_id] == society_id and
-                data[:type] in [:message, :collaboration, :communication]
+                Map.get(data, :type) in [:message, :collaboration, :communication]
             end)
 
           event_count = length(society_events)
@@ -1247,10 +1247,10 @@ defmodule Prismatic.Analytics do
     # Process task events for analytics aggregation
     try do
       # Extract key metrics from task events
-      task_id = event_data[:task_id]
-      agent_id = event_data[:agent_id]
-      duration_ms = event_data[:duration_ms]
-      status = event_data[:status]
+      task_id = Map.get(event_data, :task_id)
+      agent_id = Map.get(event_data, :agent_id)
+      duration_ms = Map.get(event_data, :duration_ms)
+      status = Map.get(event_data, :status)
 
       # Store in telemetry aggregator
       case event_type do
@@ -1288,10 +1288,10 @@ defmodule Prismatic.Analytics do
   defp process_modality_event(event_type, event_data) do
     # Process modality events for analytics
     try do
-      modality_id = event_data[:modality_id]
-      entity_type = event_data[:entity_type]
-      entity_id = event_data[:entity_id]
-      value = event_data[:value]
+      modality_id = Map.get(event_data, :modality_id)
+      entity_type = Map.get(event_data, :entity_type)
+      entity_id = Map.get(event_data, :entity_id)
+      value = Map.get(event_data, :value)
 
       :telemetry.execute(
         [:prismatic, :analytics, :modality, event_type],
@@ -1308,10 +1308,10 @@ defmodule Prismatic.Analytics do
   defp process_trait_event(event_type, event_data) do
     # Process trait events for analytics
     try do
-      trait_id = event_data[:trait_id]
-      entity_type = event_data[:entity_type]
-      entity_id = event_data[:entity_id]
-      strength = event_data[:strength]
+      trait_id = Map.get(event_data, :trait_id)
+      entity_type = Map.get(event_data, :entity_type)
+      entity_id = Map.get(event_data, :entity_id)
+      strength = Map.get(event_data, :strength)
 
       :telemetry.execute(
         [:prismatic, :analytics, :trait, event_type],
@@ -1328,9 +1328,9 @@ defmodule Prismatic.Analytics do
   defp process_blackboard_event(event_type, event_data) do
     # Process blackboard events for analytics
     try do
-      frame_id = event_data[:frame_id]
-      operation = event_data[:operation]
-      data_size = event_data[:data_size] || 0
+      frame_id = Map.get(event_data, :frame_id)
+      operation = Map.get(event_data, :operation)
+      data_size = Map.get(event_data, :data_size, 0)
 
       :telemetry.execute(
         [:prismatic, :analytics, :blackboard, event_type],
@@ -1347,9 +1347,9 @@ defmodule Prismatic.Analytics do
   defp process_generic_event(event_data) do
     # Process generic events for analytics
     try do
-      event_type = event_data[:type] || :unknown
-      category = event_data[:category] || :general
-      value = event_data[:value] || 1
+      event_type = Map.get(event_data, :type, :unknown)
+      category = Map.get(event_data, :category, :general)
+      value = Map.get(event_data, :value, 1)
 
       :telemetry.execute(
         [:prismatic, :analytics, :generic, event_type],

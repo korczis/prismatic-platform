@@ -130,7 +130,7 @@ defmodule Mix.Tasks.Adr.Create do
 
   @spec get_title(keyword()) :: String.t()
   defp get_title(opts) do
-    opts[:title] || Mix.shell().prompt("Title: ") |> String.trim()
+    Map.get(opts, :title) || Mix.shell().prompt("Title: ") |> String.trim()
   end
 
   @spec get_category(keyword()) :: atom()
@@ -185,7 +185,7 @@ defmodule Mix.Tasks.Adr.Create do
 
   @spec get_summary(keyword()) :: String.t()
   defp get_summary(opts) do
-    opts[:summary] || Mix.shell().prompt("Summary (optional): ") |> String.trim()
+    Map.get(opts, :summary) || Mix.shell().prompt("Summary (optional): ") |> String.trim()
   end
 
   @spec get_authors(keyword()) :: [String.t()]

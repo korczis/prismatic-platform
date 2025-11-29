@@ -89,13 +89,13 @@ defmodule PrismaticAudio.STT.Providers.Deepgram do
   defp build_params(config) do
     %{
       model: "nova-2",
-      language: config[:language] || "cs",
+      language: Map.get(config, :language) || "cs",
       punctuate: true,
       smart_format: true,
       diarize: false,
       utterances: false,
-      sample_rate: config[:sample_rate] || 16000,
-      encoding: config[:encoding] || "opus"
+      sample_rate: Map.get(config, :sample_rate, 16000),
+      encoding: Map.get(config, :encoding) || "opus"
     }
   end
 

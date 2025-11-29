@@ -302,7 +302,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
         ]
       )
 
-    mode = opts[:mode] || "comprehensive"
+    mode = Map.get(opts, :mode) || "comprehensive"
 
     unless Map.get(opts, :count_only) do
       Mix.shell().info("🛡️ ARCHER SUPREME - Regression Prevention System")

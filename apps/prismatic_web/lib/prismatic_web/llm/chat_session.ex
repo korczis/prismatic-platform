@@ -361,7 +361,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
 
       # Start streaming
       stream_opts = %{
-        model: opts[:model] || agent.model || "gpt-4o",
+        model: Map.get(opts, :model) || agent.model || "gpt-4o",
         stream?: true,
         temperature: opts[:temperature] || agent.params["temperature"] || 0.7
       }
@@ -754,7 +754,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   defp start_streaming(messages, opts, provider) do
-    model = opts[:model] || "gpt-4o"
+    model = Map.get(opts, :model) || "gpt-4o"
 
     case ProviderManager.chat(provider, model, messages, %{}, Map.to_list(opts)) do
       {:ok, %{stream?: true, chunks: stream}} -> {:ok, stream}
@@ -837,8 +837,8 @@ defmodule PrismaticWeb.LLM.ChatSession do
     # Load agent to get provider and model
     case load_agent(conversation.agent_ref) do
       {:ok, agent} ->
-        input_tokens = usage[:input_tokens] || 0
-        output_tokens = usage[:output_tokens] || 0
+        input_tokens = Map.get(usage, :input_tokens, 0)
+        output_tokens = Map.get(usage, :output_tokens, 0)
 
         # Calculate cost using ProviderManager
         {:ok, total_price} =

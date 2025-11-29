@@ -132,7 +132,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
 
   defp get_config do
     config = Application.get_env(:prismatic_web, __MODULE__, [])
-    api_key = config[:api_key] || System.get_env("ANTHROPIC_API_KEY")
+    api_key = Map.get(config, :api_key) || System.get_env("ANTHROPIC_API_KEY")
 
     case api_key do
       nil ->
@@ -145,10 +145,10 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
         {:ok,
          %{
            api_key: key,
-           base_url: config[:base_url] || @default_base_url,
-           api_version: config[:api_version] || @default_api_version,
-           timeout: config[:timeout] || 60_000,
-           max_retries: config[:max_retries] || 3
+           base_url: Map.get(config, :base_url) || @default_base_url,
+           api_version: Map.get(config, :api_version) || @default_api_version,
+           timeout: Map.get(config, :timeout) || 60_000,
+           max_retries: Map.get(config, :max_retries, 3)
          }}
 
       _ ->

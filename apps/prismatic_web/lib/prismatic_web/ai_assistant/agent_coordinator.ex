@@ -1068,7 +1068,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
         health = Map.get(health_results, provider)
 
         new_cb =
-          case health[:status] do
+          case Map.get(health, :status) do
             :healthy -> CircuitBreaker.record_success(cb)
             _ -> CircuitBreaker.record_failure(cb)
           end
@@ -1103,8 +1103,8 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
     )
 
     %{
-      status: health[:status] || :unknown,
-      latency_ms: health[:latency_ms],
+      status: Map.get(health, :status, :unknown),
+      latency_ms: Map.get(health, :latency_ms),
       last_check: DateTime.utc_now(),
       error_rate: 0.0
     }

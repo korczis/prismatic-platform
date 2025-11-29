@@ -223,7 +223,7 @@ defmodule Prismatic.Upgrades.Planner do
         {:error, {:module_not_loaded, module}}
 
       info ->
-        vsn = Keyword.get(info[:attributes] || [], :vsn, []) |> List.first()
+        vsn = Keyword.get(Map.get(info, :attributes) || [], :vsn, []) |> List.first()
         {:ok, vsn}
     end
   end

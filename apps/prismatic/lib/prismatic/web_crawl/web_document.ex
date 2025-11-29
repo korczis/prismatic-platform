@@ -769,10 +769,10 @@ defmodule Prismatic.WebCrawl.WebDocument do
     query = base_query()
 
     query
-    |> maybe_filter_domain(opts[:domain])
-    |> maybe_filter_language(opts[:language])
-    |> maybe_filter_quality_score(opts[:min_quality_score])
-    |> maybe_filter_tags(opts[:tags])
+    |> maybe_filter_domain(Map.get(opts, :domain))
+    |> maybe_filter_language(Map.get(opts, :language))
+    |> maybe_filter_quality_score(Map.get(opts, :min_quality_score))
+    |> maybe_filter_tags(Map.get(opts, :tags))
     |> limit(^Keyword.get(opts, :limit, 100))
     |> offset(^Keyword.get(opts, :offset, 0))
     |> order_by(desc: :crawled_at)
@@ -812,8 +812,8 @@ defmodule Prismatic.WebCrawl.WebDocument do
         ilike(d.content, ^search_query) or
         ilike(d.summary, ^search_query)
     )
-    |> maybe_filter_domain(opts[:domain])
-    |> maybe_filter_language(opts[:language])
+    |> maybe_filter_domain(Map.get(opts, :domain))
+    |> maybe_filter_language(Map.get(opts, :language))
     |> limit(^Keyword.get(opts, :limit, 50))
     |> order_by([d], desc: d.quality_score, desc: d.crawled_at)
     |> Repo.all()

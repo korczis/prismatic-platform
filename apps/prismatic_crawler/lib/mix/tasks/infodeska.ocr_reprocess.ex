@@ -56,7 +56,7 @@ defmodule Mix.Tasks.Infodeska.OcrReprocess do
       Logger.configure(level: :debug)
     end
 
-    dir = opts[:dir] || "./tmp/infodeska_justice_cz"
+    dir = Map.get(opts, :dir) || "./tmp/infodeska_justice_cz"
     dry_run = Map.get(opts, :dry_run, false)
     limit = Map.get(opts, :limit)
 

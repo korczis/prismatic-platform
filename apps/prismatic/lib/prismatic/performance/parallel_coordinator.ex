@@ -170,7 +170,7 @@ defmodule Prismatic.Performance.ParallelCoordinator do
     investigation_params = %{
       entity_id: entity_id,
       entity_type: context.entity_type,
-      entity_name: context[:entity_name],
+      entity_name: Map.get(context, :entity_name),
       state: :in_progress,
       started_at: DateTime.utc_now()
     }
@@ -304,7 +304,7 @@ defmodule Prismatic.Performance.ParallelCoordinator do
   defp execute_court_cases_agent(entity_id, context, timeout) do
     task =
       Task.async(fn ->
-        CourtCasesAgent.search(entity_id, context[:entity_name])
+        CourtCasesAgent.search(entity_id, Map.get(context, :entity_name))
       end)
 
     case Task.yield(task, timeout) || Task.shutdown(task) do

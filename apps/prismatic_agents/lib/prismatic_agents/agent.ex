@@ -16,7 +16,7 @@ defmodule PrismaticAgents.Agent do
 
         def init(opts) do
           state = %{
-            agent_id: opts[:agent_id],
+            agent_id: Map.get(opts, :agent_id),
             capabilities: [:analysis, :coordination]
           }
           {:ok, state}

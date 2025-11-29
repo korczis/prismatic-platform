@@ -385,7 +385,7 @@ defmodule PrismaticClaude.SessionContext.NLQuery do
     base_score = (Map.get(result, :quality_score, 50)) / 100.0
 
     # Boost if summary contains intent keywords
-    summary = result[:summary] || ""
+    summary = Map.get(result, :summary) || ""
     intent_match = if String.downcase(summary) =~ String.downcase(intent), do: 0.3, else: 0.0
 
     # Boost for recent sessions

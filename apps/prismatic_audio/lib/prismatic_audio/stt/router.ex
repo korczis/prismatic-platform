@@ -243,7 +243,7 @@ defmodule PrismaticAudio.STT.Router do
 
   defp update_latency_stats(state, {:ok, %{provider: provider}}, latency) do
     current_stats = get_in(state.latency_stats, [provider]) || %{samples: []}
-    new_samples = [latency | current_stats[:samples]] |> Enum.take(@latency_window)
+    new_samples = [latency | Map.get(current_stats, :samples)] |> Enum.take(@latency_window)
 
     sorted = Enum.sort(new_samples)
     p50_idx = div(length(sorted) * 50, 100)

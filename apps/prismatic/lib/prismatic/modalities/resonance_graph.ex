@@ -307,7 +307,7 @@ defmodule Prismatic.Modalities.ResonanceGraph do
       iex> graph = ResonanceGraph.add_edge(graph, :attention, :memory, 0.5)
       iex> state = %{attention: 1.0, memory: 0.5}
       iex> new_state = ResonanceGraph.propagate(state, graph)
-      iex> new_state[:memory] > 0.5
+      iex> Map.get(new_state, :memory) > 0.5
       true
   """
   @spec propagate(activation_state(), t(), keyword()) :: activation_state()

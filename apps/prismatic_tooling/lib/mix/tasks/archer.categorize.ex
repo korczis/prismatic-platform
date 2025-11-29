@@ -85,8 +85,8 @@ defmodule Mix.Tasks.Archer.Categorize do
         aliases: [i: :input, o: :output]
       )
 
-    input_file = opts[:input] || @input_file
-    output_file = opts[:output] || @output_file
+    input_file = Map.get(opts, :input) || @input_file
+    output_file = Map.get(opts, :output) || @output_file
 
     Mix.shell().info("🎯 ARCHER SUPREME - Warning Categorizer")
     Mix.shell().info("")

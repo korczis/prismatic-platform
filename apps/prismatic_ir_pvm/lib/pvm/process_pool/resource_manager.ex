@@ -378,10 +378,10 @@ defmodule PVM.ProcessPool.ResourceManager do
   defp create_resource_pool(resource_type, config, pool_name) do
     pool_opts = [
       name: :"#{pool_name}.#{resource_type}",
-      pool_size: config[:pool_size],
-      max_overflow: config[:max_overflow],
+      pool_size: Map.get(config, :pool_size),
+      max_overflow: Map.get(config, :max_overflow),
       resource_type: resource_type,
-      connection_opts: config[:connection_opts]
+      connection_opts: Map.get(config, :connection_opts)
     ]
 
     ConnectionPool.start_link(pool_opts)

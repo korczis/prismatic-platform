@@ -284,7 +284,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               >
               </div>
             </div>
-            <%= if assigns[:current_stage] do %>
+            <%= if Map.get(assigns, :current_stage) do %>
               <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
                 Current Stage: {@current_stage}
               </p>
@@ -803,7 +803,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
   defp optimize_chart_data_for_transfer(results) do
     # Optimize data structure for minimal transfer
     %{
-      business_flow: compress_timeline_data(results[:financial_timeline] || []),
+      business_flow: compress_timeline_data(Map.get(results, :financial_timeline) || []),
       investment_timeline: compress_investment_data(results[:investment_analysis] || %{}),
       risk_metrics: compress_risk_data(results[:risk_assessment] || %{}),
       revenue_projections: compress_projection_data(results[:ml_insights] || %{})
@@ -820,7 +820,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
 
   defp compress_investment_data(investment_analysis) do
     # Extract only chart-relevant data
-    case investment_analysis[:investment_timeline] do
+    case Map.get(investment_analysis, :investment_timeline) do
       timeline when is_list(timeline) -> Enum.take(timeline, 10)
       _ -> []
     end
@@ -828,7 +828,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
 
   defp compress_risk_data(risk_assessment) do
     # Compress risk data for efficient transfer
-    case risk_assessment[:risk_categories] do
+    case Map.get(risk_assessment, :risk_categories) do
       categories when is_map(categories) ->
         Enum.map(categories, fn {category, data} ->
           %{category: category, score: data[:score] || 0}
@@ -841,7 +841,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
 
   defp compress_projection_data(ml_insights) do
     # Keep projections minimal
-    case ml_insights[:predictive_analytics] do
+    case Map.get(ml_insights, :predictive_analytics) do
       predictions when is_map(predictions) ->
         # Return only last 12 data points
         generate_compressed_projections()

@@ -468,7 +468,7 @@ defmodule PrismaticBlackboard.Memory do
     aged_frames =
       :ets.tab2list(from_table)
       |> Enum.filter(fn {_id, frame} ->
-        created_at = frame[:created_at]
+        created_at = Map.get(frame, :created_at)
         created_at != nil and DateTime.compare(created_at, cutoff_time) == :lt
       end)
 
@@ -500,7 +500,7 @@ defmodule PrismaticBlackboard.Memory do
     old_frames =
       :ets.tab2list(table)
       |> Enum.filter(fn {_id, frame} ->
-        created_at = frame[:created_at]
+        created_at = Map.get(frame, :created_at)
         created_at != nil and DateTime.compare(created_at, cutoff_time) == :lt
       end)
 

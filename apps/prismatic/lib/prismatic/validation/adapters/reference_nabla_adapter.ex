@@ -87,10 +87,14 @@ defmodule Prismatic.Validation.Adapters.ReferenceNablaAdapter do
 
     try do
       # Parse input
-      claim = parse_claim(input["claim"] || input[:claim])
-      evidence = parse_evidence(input["evidence"] || input[:evidence] || [])
-      belief_strength = parse_belief_strength(input["belief_strength"] || input[:belief_strength])
-      justification = parse_justification(input["justification"] || input[:justification])
+      claim = parse_claim(input["claim"] || Map.get(input, :claim))
+      evidence = parse_evidence(input["evidence"] || Map.get(input, :evidence) || [])
+
+      belief_strength =
+        parse_belief_strength(input["belief_strength"] || Map.get(input, :belief_strength))
+
+      justification =
+        parse_justification(input["justification"] || Map.get(input, :justification))
 
       # Load claims and evidence into state
       state = %{state | claims: [claim], evidence: evidence}

@@ -202,10 +202,10 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     Logger.info("[InvestigationOrchestrator] Starting new investigation",
       investigation_id: investigation_id,
-      type: params[:type],
-      target: params[:target],
-      operation_profile: params[:operation_profile] || :balanced,
-      priority: params[:priority] || :normal,
+      type: Map.get(params, :type),
+      target: Map.get(params, :target),
+      operation_profile: Map.get(params, :operation_profile, :balanced),
+      priority: Map.get(params, :priority, :normal),
       active_count: state.active_count
     )
 
@@ -649,7 +649,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   end
 
   defp initialize_investigation(investigation_id, params) do
-    operation_profile = params[:operation_profile] || :balanced
+    operation_profile = Map.get(params, :operation_profile, :balanced)
     pubsub_topic = "osint:investigation:#{investigation_id}"
 
     %__MODULE__{
@@ -657,8 +657,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
       type: params.type,
       target: params.target,
       operation_profile: operation_profile,
-      priority: params[:priority] || :normal,
-      sources: params[:sources] || :all,
+      priority: Map.get(params, :priority, :normal),
+      sources: Map.get(params, :sources, :all),
       state: :queued,
       progress: 0,
       started_at: DateTime.utc_now(),
@@ -1095,7 +1095,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     # Extract from business_name field (ARES)
     entities =
-      if name = data[:business_name] || data["business_name"] do
+      if name = Map.get(data, :business_name) || data["business_name"] do
         entities ++
           [
             %{
@@ -1111,8 +1111,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     # Extract from company_info.name (CzechJustice)
     entities =
-      if company_info = data[:company_info] || data["company_info"] do
-        if name = company_info[:name] || company_info["name"] do
+      if company_info = Map.get(data, :company_info) || data["company_info"] do
+        if name = Map.get(company_info, :name) || company_info["name"] do
           entities ++
             [
               %{
@@ -1137,16 +1137,16 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     # Extract from beneficial_owners (CzechJustice)
     entities =
-      if owners = data[:beneficial_owners] || data["beneficial_owners"] do
+      if owners = Map.get(data, :beneficial_owners) || data["beneficial_owners"] do
         entities ++
           Enum.map(owners, fn owner ->
             %{
               type: :person,
-              identifier: owner[:name] || owner["name"],
+              identifier: Map.get(owner, :name) || owner["name"],
               source: source,
               metadata: %{
                 role: "beneficial_owner",
-                share: owner[:share] || owner["share"]
+                share: Map.get(owner, :share) || owner["share"]
               }
             }
           end)
@@ -1162,9 +1162,9 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     # Extract from registered_address (ARES)
     entities =
-      if address = data[:registered_address] || data["registered_address"] do
-        city = address[:city] || address["city"]
-        full = address[:full] || address["full"]
+      if address = Map.get(data, :registered_address) || data["registered_address"] do
+        city = Map.get(address, :city) || address["city"]
+        full = Map.get(address, :full) || address["full"]
 
         entities =
           if city do
@@ -1191,14 +1191,14 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
   defp extract_email_entities(data, source) do
     # Extract from email validation results
-    if email = data[:email] || data["email"] do
+    if email = Map.get(data, :email) || data["email"] do
       [
         %{
           type: :email,
           identifier: email,
           source: source,
           metadata: %{
-            valid: data[:valid] || data["valid"],
+            valid: Map.get(data, :valid) || data["valid"],
             is_disposable: get_in(data, [:metadata, :is_disposable]) || false
           }
         }
@@ -1284,18 +1284,18 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
   # Extract company establishment/termination dates
   defp extract_company_dates(result_data, source) do
-    business_name = result_data[:business_name] || result_data["business_name"]
+    business_name = Map.get(result_data, :business_name) || result_data["business_name"]
 
     [
       create_event_if_date(
-        result_data[:establishment_date] || result_data["establishment_date"],
+        Map.get(result_data, :establishment_date) || result_data["establishment_date"],
         :company_established,
         "Company established",
         source,
         business_name
       ),
       create_event_if_date(
-        result_data[:termination_date] || result_data["termination_date"],
+        Map.get(result_data, :termination_date) || result_data["termination_date"],
         :company_terminated,
         "Company terminated",
         source,
@@ -1306,13 +1306,13 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
   # Extract court proceedings dates
   defp extract_court_proceedings(result_data, source) do
-    case result_data[:court_proceedings] || result_data["court_proceedings"] do
+    case Map.get(result_data, :court_proceedings) || result_data["court_proceedings"] do
       nil ->
         []
 
       proceedings ->
         Enum.flat_map(proceedings, fn proc ->
-          case proc[:filed_date] || proc["filed_date"] do
+          case Map.get(proc, :filed_date) || proc["filed_date"] do
             nil ->
               []
 
@@ -1323,10 +1323,10 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
                   event_type: :court_case_filed,
                   description: "Court case filed: #{proc[:case_number] || proc["case_number"]}",
                   source: source,
-                  entity: proc[:case_number] || proc["case_number"],
+                  entity: Map.get(proc, :case_number) || proc["case_number"],
                   metadata: %{
-                    court: proc[:court] || proc["court"],
-                    type: proc[:type] || proc["type"]
+                    court: Map.get(proc, :court) || proc["court"],
+                    type: Map.get(proc, :type) || proc["type"]
                   }
                 }
               ]
@@ -1344,14 +1344,14 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
       breaches ->
         Enum.map(breaches, fn breach ->
           %{
-            date: normalize_date(breach[:breach_date] || breach["breach_date"]),
+            date: normalize_date(Map.get(breach, :breach_date) || breach["breach_date"]),
             event_type: :data_breach,
             description: "Data breach: #{breach[:name] || breach["name"]}",
             source: source,
-            entity: breach[:name] || breach["name"],
+            entity: Map.get(breach, :name) || breach["name"],
             metadata: %{
-              pwn_count: breach[:pwn_count] || breach["pwn_count"],
-              data_classes: breach[:data_classes] || breach["data_classes"]
+              pwn_count: Map.get(breach, :pwn_count) || breach["pwn_count"],
+              data_classes: Map.get(breach, :data_classes) || breach["data_classes"]
             }
           }
         end)
@@ -1360,21 +1360,21 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
   # Extract media article dates
   defp extract_media_dates(result_data, source) do
-    case result_data[:results] || result_data["results"] do
+    case Map.get(result_data, :results) || result_data["results"] do
       nil ->
         []
 
       results ->
         Enum.map(results, fn article ->
           %{
-            date: normalize_date(article[:published_at] || article["published_at"]),
+            date: normalize_date(Map.get(article, :published_at) || article["published_at"]),
             event_type: :media_mention,
-            description: article[:title] || article["title"] || "Media mention",
+            description: Map.get(article, :title) || article["title"] || "Media mention",
             source: source,
-            entity: article[:source] || article["source"],
+            entity: Map.get(article, :source) || article["source"],
             metadata: %{
-              sentiment: article[:sentiment_label] || article["sentiment_label"],
-              url: article[:url] || article["url"]
+              sentiment: Map.get(article, :sentiment_label) || article["sentiment_label"],
+              url: Map.get(article, :url) || article["url"]
             }
           }
         end)
@@ -1446,7 +1446,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     # Extract company node (ARES)
     nodes =
-      if name = data[:business_name] || data["business_name"] do
+      if name = Map.get(data, :business_name) || data["business_name"] do
         nodes ++
           [
             %{
@@ -1455,9 +1455,9 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
               label: name,
               source: source,
               attributes: %{
-                ico: data[:ico] || data["ico"],
-                legal_form: data[:legal_form] || data["legal_form"],
-                status: data[:legal_status] || data["legal_status"]
+                ico: Map.get(data, :ico) || data["ico"],
+                legal_form: Map.get(data, :legal_form) || data["legal_form"],
+                status: Map.get(data, :legal_status) || data["legal_status"]
               }
             }
           ]
@@ -1467,18 +1467,18 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     # Extract person nodes (beneficial owners)
     nodes =
-      if owners = data[:beneficial_owners] || data["beneficial_owners"] do
+      if owners = Map.get(data, :beneficial_owners) || data["beneficial_owners"] do
         nodes ++
           Enum.map(owners, fn owner ->
             %{
-              id: owner[:name] || owner["name"],
+              id: Map.get(owner, :name) || owner["name"],
               type: :person,
-              label: owner[:name] || owner["name"],
+              label: Map.get(owner, :name) || owner["name"],
               source: source,
               attributes: %{
                 role: "beneficial_owner",
-                share: owner[:share] || owner["share"],
-                birth_year: owner[:birth_year] || owner["birth_year"]
+                share: Map.get(owner, :share) || owner["share"],
+                birth_year: Map.get(owner, :birth_year) || owner["birth_year"]
               }
             }
           end)
@@ -1488,8 +1488,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     # Extract location node (address)
     nodes =
-      if address = data[:registered_address] || data["registered_address"] do
-        city = address[:city] || address["city"]
+      if address = Map.get(data, :registered_address) || data["registered_address"] do
+        city = Map.get(address, :city) || address["city"]
 
         nodes =
           if city do
@@ -1501,8 +1501,8 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
                   label: city,
                   source: source,
                   attributes: %{
-                    full_address: address[:full] || address["full"],
-                    postal_code: address[:postal_code] || address["postal_code"]
+                    full_address: Map.get(address, :full) || address["full"],
+                    postal_code: Map.get(address, :postal_code) || address["postal_code"]
                   }
                 }
               ]
@@ -1517,7 +1517,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     # Extract email node
     nodes =
-      if email = data[:email] || data["email"] do
+      if email = Map.get(data, :email) || data["email"] do
         nodes ++
           [
             %{
@@ -1526,7 +1526,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
               label: email,
               source: source,
               attributes: %{
-                valid: data[:valid] || data["valid"],
+                valid: Map.get(data, :valid) || data["valid"],
                 is_disposable: get_in(data, [:metadata, :is_disposable]) || false
               }
             }
@@ -1543,14 +1543,14 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     # Create ownership edges (person -> company)
     edges =
-      if owners = data[:beneficial_owners] || data["beneficial_owners"] do
-        company_name = data[:business_name] || data["business_name"]
+      if owners = Map.get(data, :beneficial_owners) || data["beneficial_owners"] do
+        company_name = Map.get(data, :business_name) || data["business_name"]
 
         company_node = find_node_by_id(nodes, company_name, :company)
 
         owner_nodes =
           Enum.map(owners, fn owner ->
-            find_node_by_id(nodes, owner[:name] || owner["name"], :person)
+            find_node_by_id(nodes, Map.get(owner, :name) || owner["name"], :person)
           end)
 
         edges ++
@@ -1566,7 +1566,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
                   label: "owns #{owner[:share] || owner["share"] || "?"}%",
                   source: source,
                   attributes: %{
-                    share_percentage: owner[:share] || owner["share"]
+                    share_percentage: Map.get(owner, :share) || owner["share"]
                   }
                 }
               ]
@@ -1580,9 +1580,9 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     # Create location edges (company -> location)
     edges =
-      if address = data[:registered_address] || data["registered_address"] do
-        city = address[:city] || address["city"]
-        company_name = data[:business_name] || data["business_name"]
+      if address = Map.get(data, :registered_address) || data["registered_address"] do
+        city = Map.get(address, :city) || address["city"]
+        company_name = Map.get(data, :business_name) || data["business_name"]
 
         company_node = find_node_by_id(nodes, company_name, :company)
         location_node = find_node_by_id(nodes, city, :location)
@@ -1598,7 +1598,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
                   label: "registered in",
                   source: source,
                   attributes: %{
-                    address: address[:full] || address["full"]
+                    address: Map.get(address, :full) || address["full"]
                   }
                 }
               ]

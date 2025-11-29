@@ -430,8 +430,8 @@ defmodule Prismatic.Investigations.IRAnalyzer do
       confidence: calculate_analysis_confidence(osint_results),
       analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       context: %{
-        identifier: context[:identifier],
-        identifier_type: context[:identifier_type],
+        identifier: Map.get(context, :identifier),
+        identifier_type: Map.get(context, :identifier_type),
         osint_sources_count: length(osint_results)
       }
     }
@@ -666,8 +666,8 @@ defmodule Prismatic.Investigations.IRAnalyzer do
       flags: flags,
       analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       context: %{
-        identifier: context[:identifier],
-        identifier_type: context[:identifier_type],
+        identifier: Map.get(context, :identifier),
+        identifier_type: Map.get(context, :identifier_type),
         osint_sources_count: length(osint_results)
       }
     }

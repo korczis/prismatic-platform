@@ -109,11 +109,11 @@ defmodule Mix.Tasks.Phoenix.Validate do
       )
 
     # CASCADE: Use safe_config_atom with explicit whitelists
-    component = safe_config_atom(opts[:component] || "all", @valid_components, :all)
-    iterations = opts[:iterations] || @benchmark_iterations[:component]
-    report_type = safe_config_atom(opts[:report] || "summary", @valid_report_types, :summary)
-    output_file = opts[:output]
-    workload_size = safe_config_atom(opts[:workload] || "medium", @valid_workload_sizes, :medium)
+    component = safe_config_atom(Map.get(opts, :component) || "all", @valid_components, :all)
+    iterations = Map.get(opts, :iterations) || Map.get(@benchmark_iterations, :component)
+    report_type = safe_config_atom(Map.get(opts, :report) || "summary", @valid_report_types, :summary)
+    output_file = Map.get(opts, :output)
+    workload_size = safe_config_atom(Map.get(opts, :workload) || "medium", @valid_workload_sizes, :medium)
 
     print_header()
 
@@ -166,7 +166,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
   defp establish_baseline(iterations, workload_size) do
     Mix.shell().info("\n📊 Establishing Baseline Performance...")
 
-    instruction_count = @workload_sizes[workload_size]
+    instruction_count = Map.get(@workload_sizes, workload_size)
     program = create_sequential_program("baseline", instruction_count)
 
     Mix.shell().info("Workload: #{instruction_count} sequential instructions")
@@ -202,7 +202,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
     Mix.shell().info("Target: 3-5× improvement")
 
     baseline = establish_baseline(iterations, workload_size)
-    instruction_count = @workload_sizes[workload_size]
+    instruction_count = Map.get(@workload_sizes, workload_size)
 
     # Alpha Squad: GenServer-based concurrent execution
     {:ok, executor} =
@@ -228,7 +228,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
 
     stats = calculate_statistics(times)
     improvement = baseline.stats.mean / stats.mean
-    target = @targets[:alpha]
+    target = Map.get(@targets, :alpha)
     target_met = improvement >= target.min and improvement <= target.max * 1.5
 
     %{
@@ -249,7 +249,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
     Mix.shell().info("Target: 1.5-2× improvement")
 
     baseline = establish_baseline(iterations, workload_size)
-    instruction_count = @workload_sizes[workload_size]
+    instruction_count = Map.get(@workload_sizes, workload_size)
 
     # Bravo Squad: Optimized state management with ETS caching
     {:ok, executor} =
@@ -277,7 +277,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
 
     stats = calculate_statistics(times)
     improvement = baseline.stats.mean / stats.mean
-    target = @targets[:bravo]
+    target = Map.get(@targets, :bravo)
     target_met = improvement >= target.min and improvement <= target.max * 1.5
 
     %{
@@ -298,7 +298,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
     Mix.shell().info("Target: 2-3× improvement")
 
     baseline = establish_baseline(iterations, workload_size)
-    instruction_count = @workload_sizes[workload_size]
+    instruction_count = Map.get(@workload_sizes, workload_size)
 
     # Charlie Squad: Process pool for parallel execution
     {:ok, executor} =
@@ -326,7 +326,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
 
     stats = calculate_statistics(times)
     improvement = baseline.stats.mean / stats.mean
-    target = @targets[:charlie]
+    target = Map.get(@targets, :charlie)
     target_met = improvement >= target.min and improvement <= target.max * 1.5
 
     %{
@@ -347,7 +347,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
     Mix.shell().info("Target: 1.2-1.5× improvement")
 
     baseline = establish_baseline(iterations, workload_size)
-    instruction_count = @workload_sizes[workload_size]
+    instruction_count = Map.get(@workload_sizes, workload_size)
 
     # Delta Squad: Priority-based scheduler with work-stealing
     {:ok, executor} =
@@ -376,7 +376,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
 
     stats = calculate_statistics(times)
     improvement = baseline.stats.mean / stats.mean
-    target = @targets[:delta]
+    target = Map.get(@targets, :delta)
     target_met = improvement >= target.min and improvement <= target.max * 1.5
 
     %{
@@ -397,7 +397,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
     Mix.shell().info("Target: 10× improvement (stretch: 15×)")
 
     baseline = establish_baseline(iterations, workload_size)
-    instruction_count = @workload_sizes[workload_size]
+    instruction_count = Map.get(@workload_sizes, workload_size)
 
     # Full integration: All optimizations enabled
     {:ok, executor} =
@@ -429,7 +429,7 @@ defmodule Mix.Tasks.Phoenix.Validate do
 
     stats = calculate_statistics(times)
     improvement = baseline.stats.mean / stats.mean
-    target = @targets[:integrated]
+    target = Map.get(@targets, :integrated)
     target_met = improvement >= target.min
 
     %{
@@ -698,37 +698,37 @@ defmodule Mix.Tasks.Phoenix.Validate do
 
   defp display_component_summary(result) do
     status =
-      if result[:target_met] == :baseline do
+      if Map.get(result, :target_met) == :baseline do
         "📏 BASELINE"
       else
-        if result[:target_met], do: "✅ PASS", else: "❌ FAIL"
+        if Map.get(result, :target_met), do: "✅ PASS", else: "❌ FAIL"
       end
 
-    component_name = format_component_name(result[:component])
+    component_name = format_component_name(Map.get(result, :component))
 
     Mix.shell().info("\n#{status} #{component_name}")
 
-    if result[:component] != :baseline do
-      Mix.shell().info("  Target: #{result[:target].min}×-#{result[:target].max}× improvement")
-      Mix.shell().info("  Actual: #{Float.round(result[:improvement], 2)}× improvement")
+    if Map.get(result, :component) != :baseline do
+      Mix.shell().info("  Target: #{Map.get(result, :target).min}×-#{Map.get(result, :target).max}× improvement")
+      Mix.shell().info("  Actual: #{Float.round(Map.get(result, :improvement), 2)}× improvement")
     end
 
-    Mix.shell().info("  Mean: #{format_time(result[:stats].mean)}")
-    Mix.shell().info("  P95:  #{format_time(result[:stats].p95)}")
-    Mix.shell().info("  P99:  #{format_time(result[:stats].p99)}")
-    Mix.shell().info("  Throughput: #{format_throughput(result[:stats].ops_per_second)} ops/sec")
+    Mix.shell().info("  Mean: #{format_time(Map.get(result, :stats).mean)}")
+    Mix.shell().info("  P95:  #{format_time(Map.get(result, :stats).p95)}")
+    Mix.shell().info("  P99:  #{format_time(Map.get(result, :stats).p99)}")
+    Mix.shell().info("  Throughput: #{format_throughput(Map.get(result, :stats).ops_per_second)} ops/sec")
   end
 
   defp display_component_detailed(result) do
     display_component_summary(result)
 
     Mix.shell().info("\n  Detailed Statistics:")
-    Mix.shell().info("    Count:      #{result[:stats].count} iterations")
-    Mix.shell().info("    Min:        #{format_time(result[:stats].min)}")
-    Mix.shell().info("    Max:        #{format_time(result[:stats].max)}")
-    Mix.shell().info("    Median:     #{format_time(result[:stats].median)}")
-    Mix.shell().info("    Std Dev:    #{format_time(result[:stats].stddev)}")
-    Mix.shell().info("    Workload:   #{result[:instruction_count]} instructions")
+    Mix.shell().info("    Count:      #{Map.get(result, :stats).count} iterations")
+    Mix.shell().info("    Min:        #{format_time(Map.get(result, :stats).min)}")
+    Mix.shell().info("    Max:        #{format_time(Map.get(result, :stats).max)}")
+    Mix.shell().info("    Median:     #{format_time(Map.get(result, :stats).median)}")
+    Mix.shell().info("    Std Dev:    #{format_time(Map.get(result, :stats).stddev)}")
+    Mix.shell().info("    Workload:   #{Map.get(result, :instruction_count)} instructions")
   end
 
   defp validate_targets(results) do
@@ -736,9 +736,9 @@ defmodule Mix.Tasks.Phoenix.Validate do
     Mix.shell().info("TARGET VALIDATION")
     Mix.shell().info(String.duplicate("=", 80))
 
-    component_results = Enum.filter(results, fn r -> r[:component] != :baseline end)
+    component_results = Enum.filter(results, fn r -> Map.get(r, :component) != :baseline end)
 
-    passed = Enum.count(component_results, fn r -> r[:target_met] end)
+    passed = Enum.count(component_results, fn r -> Map.get(r, :target_met) end)
     total = length(component_results)
 
     Mix.shell().info("\nComponents Passed: #{passed}/#{total}")
@@ -751,21 +751,21 @@ defmodule Mix.Tasks.Phoenix.Validate do
   end
 
   defp generate_summary(results) do
-    baseline = Enum.find(results, fn r -> r[:component] == :baseline end)
-    integrated = Enum.find(results, fn r -> r[:component] == :integrated end)
+    baseline = Enum.find(results, fn r -> Map.get(r, :component) == :baseline end)
+    integrated = Enum.find(results, fn r -> Map.get(r, :component) == :integrated end)
 
     if baseline && integrated do
-      improvement = integrated[:improvement]
-      target = integrated[:target].min
+      improvement = Map.get(integrated, :improvement)
+      target = Map.get(integrated, :target).min
 
       """
       ╔══════════════════════════════════════════════════════════════════════════════╗
       ║                          VALIDATION COMPLETE                                 ║
       ╠══════════════════════════════════════════════════════════════════════════════╣
-      ║  Baseline:    #{format_time(baseline[:stats].mean)} (mean execution time)
-      ║  Integrated:  #{format_time(integrated[:stats].mean)} (mean execution time)
+      ║  Baseline:    #{format_time(Map.get(baseline, :stats).mean)} (mean execution time)
+      ║  Integrated:  #{format_time(Map.get(integrated, :stats).mean)} (mean execution time)
       ║  Improvement: #{Float.round(improvement, 2)}× (target: #{Float.round(target, 1)}×)
-      ║  Status:      #{if integrated[:target_met], do: "✅ TARGET MET", else: "❌ BELOW TARGET"}
+      ║  Status:      #{if Map.get(integrated, :target_met), do: "✅ TARGET MET", else: "❌ BELOW TARGET"}
       ╚══════════════════════════════════════════════════════════════════════════════╝
       """
     else

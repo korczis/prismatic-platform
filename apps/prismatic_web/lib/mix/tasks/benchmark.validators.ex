@@ -81,7 +81,7 @@ defmodule Mix.Tasks.Benchmark.Validators do
         ]
       )
 
-    validators_to_run = parse_only_option(opts[:only])
+    validators_to_run = parse_only_option(Map.get(opts, :only))
     benchmark_config = build_config(opts)
 
     IO.puts("\n🏹 ARCHER SUPREME PERFORMANCE BASELINE")
@@ -121,9 +121,9 @@ defmodule Mix.Tasks.Benchmark.Validators do
   # Build benchee configuration
   defp build_config(opts) do
     base_config = %{
-      warmup: opts[:warmup] || 2,
+      warmup: Map.get(opts, :warmup, 2),
       time: opts[:time] || if(opts[:extended], do: 10, else: 5),
-      memory_time: if(opts[:memory], do: 2, else: 0),
+      memory_time: if(Map.get(opts, :memory), do: 2, else: 0),
       print: [
         benchmarking: true,
         fast_warning: false,
@@ -139,14 +139,14 @@ defmodule Mix.Tasks.Benchmark.Validators do
     formatters = [Benchee.Formatters.Console]
 
     formatters =
-      if opts[:html] do
+      if Map.get(opts, :html) do
         [Benchee.Formatters.HTML | formatters]
       else
         formatters
       end
 
     formatters =
-      if opts[:json] do
+      if Map.get(opts, :json) do
         [Benchee.Formatters.JSON | formatters]
       else
         formatters

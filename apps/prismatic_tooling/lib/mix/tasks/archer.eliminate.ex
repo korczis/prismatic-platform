@@ -72,12 +72,12 @@ defmodule Mix.Tasks.Archer.Eliminate do
         aliases: [i: :input, o: :output, p: :priority, l: :limit, d: :dry_run, b: :batch_size]
       )
 
-    input_file = opts[:input] || @input_file
-    output_file = opts[:output] || @output_file
-    priority = opts[:priority] || "P0"
-    limit = opts[:limit]
-    dry_run = opts[:dry_run] || false
-    batch_size = opts[:batch_size] || @default_batch_size
+    input_file = Map.get(opts, :input) || @input_file
+    output_file = Map.get(opts, :output) || @output_file
+    priority = Map.get(opts, :priority) || "P0"
+    limit = Map.get(opts, :limit)
+    dry_run = Map.get(opts, :dry_run, false)
+    batch_size = Map.get(opts, :batch_size) || @default_batch_size
 
     Mix.shell().info("🎯 ARCHER SUPREME - Automated Warning Elimination")
     Mix.shell().info("")

@@ -194,7 +194,7 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
     # Get memory usage of agent registry
     registry_info = Process.info(Process.whereis(Registry) || self())
 
-    memory_bytes = if registry_info, do: registry_info[:memory] || 0, else: 0
+    memory_bytes = if registry_info, do: Map.get(registry_info, :memory, 0), else: 0
 
     %{
       memory_mb: Float.round(memory_bytes / 1_048_576, 2),

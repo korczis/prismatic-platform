@@ -63,10 +63,10 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.DashboardManager do
 
   defp calculate_phase_completion(execution_state) do
     completed_phases =
-      execution_state[:phases]
+      Map.get(execution_state, :phases)
       |> Enum.count(& &1.success)
 
-    total_phases = length(execution_state[:phases] || [])
+    total_phases = length(Map.get(execution_state, :phases) || [])
 
     if total_phases > 0 do
       completed_phases / total_phases * 100
@@ -121,9 +121,9 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.DashboardManager do
       state ->
         %{
           status: :active,
-          phases: build_phase_status(state[:phases] || []),
-          quality_gates: build_gate_status(state[:quality_gates] || []),
-          duration_ms: state[:total_duration_ms] || 0
+          phases: build_phase_status(Map.get(state, :phases) || []),
+          quality_gates: build_gate_status(Map.get(state, :quality_gates) || []),
+          duration_ms: Map.get(state, :total_duration_ms, 0)
         }
     end
   end
@@ -231,7 +231,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.DashboardManager do
 
         state ->
           failed_phases =
-            state[:phases]
+            Map.get(state, :phases)
             |> Enum.filter(&(not &1.success))
 
           if Enum.empty?(failed_phases) do
@@ -249,7 +249,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.DashboardManager do
 
         state ->
           failed_gates =
-            state[:quality_gates]
+            Map.get(state, :quality_gates)
             |> Enum.filter(&(not &1.passed))
 
           if Enum.empty?(failed_gates) do

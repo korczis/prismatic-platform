@@ -60,11 +60,11 @@ defmodule Mix.Tasks.Upgrade.Rollback do
 
     plan =
       cond do
-        opts[:plan] ->
-          load_plan(opts[:plan])
+        Map.get(opts, :plan) ->
+          load_plan(Map.get(opts, :plan))
 
-        opts[:modules] ->
-          create_rollback_plan_from_modules(opts[:modules])
+        Map.get(opts, :modules) ->
+          create_rollback_plan_from_modules(Map.get(opts, :modules))
 
         true ->
           Mix.shell().error("Error: --plan or --modules required")
@@ -76,13 +76,13 @@ defmodule Mix.Tasks.Upgrade.Rollback do
     # Display rollback plan
     display_rollback_plan(plan, opts)
 
-    if opts[:dry_run] do
+    if Map.get(opts, :dry_run) do
       Mix.shell().info("\n✓ Dry-run complete (no changes made)")
       exit({:shutdown, 0})
     end
 
     # Confirm rollback
-    unless opts[:force] do
+    unless Map.get(opts, :force) do
       unless confirm_rollback(plan) do
         Mix.shell().info("Rollback cancelled")
         exit({:shutdown, 0})
@@ -97,7 +97,7 @@ defmodule Mix.Tasks.Upgrade.Rollback do
         Mix.shell().error("⚠️  System health is CRITICAL")
         Mix.shell().info("    Proceeding with rollback may be risky")
 
-        unless opts[:force] do
+        unless Map.get(opts, :force) do
           unless Mix.shell().prompt("\nProceed anyway? (yes/no)")
                  |> String.trim()
                  |> String.downcase() == "yes" do
@@ -110,7 +110,7 @@ defmodule Mix.Tasks.Upgrade.Rollback do
     end
 
     # Execute rollback
-    reason = opts[:reason] || "manual rollback"
+    reason = Map.get(opts, :reason) || "manual rollback"
     Mix.shell().info("\n🔄 Executing rollback...")
     Mix.shell().info("  Reason: #{reason}")
 

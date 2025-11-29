@@ -484,7 +484,7 @@ defmodule Prismatic.Societies.Runtime.Router do
 
       society ->
         # SECURITY: Validate role with whitelist to prevent atom table exhaustion
-        role_string = command[:role] || "worker"
+        role_string = Map.get(command, :role) || "worker"
 
         role =
           case role_string do

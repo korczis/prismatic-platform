@@ -35,11 +35,11 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   def list_investigations(filters \\ %{}) do
     # Convert filters to the new format
     opts = [
-      status: filters[:status],
+      status: Map.get(filters, :status),
       type: "email",
-      limit: filters[:limit] || 50,
-      offset: filters[:offset] || 0,
-      sort_by: filters[:sort_by] || :inserted_at
+      limit: Map.get(filters, :limit, 50),
+      offset: Map.get(filters, :offset, 0),
+      sort_by: Map.get(filters, :sort_by, :inserted_at)
     ]
 
     case Investigations.list_investigations(opts) do
@@ -160,10 +160,10 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
 
   defp apply_legacy_filters(investigations, filters) do
     investigations
-    |> filter_by_date_range(filters[:date_from], filters[:date_to])
-    |> filter_by_risk_level(filters[:risk_level])
-    |> filter_by_domain(filters[:domain])
-    |> sort_investigations(filters[:sort_by] || :created_at)
+    |> filter_by_date_range(Map.get(filters, :date_from), Map.get(filters, :date_to))
+    |> filter_by_risk_level(Map.get(filters, :risk_level))
+    |> filter_by_domain(Map.get(filters, :domain))
+    |> sort_investigations(Map.get(filters, :sort_by, :created_at))
   end
 
   # Reserved for future OSINT report integration

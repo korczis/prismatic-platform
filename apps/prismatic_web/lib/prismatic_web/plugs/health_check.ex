@@ -204,8 +204,8 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
           status: if(healthy, do: "ok", else: "slow_response"),
           average_response_time_ms: avg_response_time,
           total_requests: Map.get(metrics, :total_requests, 0),
-          status_200_count: metrics[:status_200] || 0,
-          status_500_count: metrics[:status_500] || 0
+          status_200_count: Map.get(metrics, :status_200, 0),
+          status_500_count: Map.get(metrics, :status_500, 0)
         }
     end
   end

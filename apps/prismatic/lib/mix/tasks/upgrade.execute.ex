@@ -53,7 +53,7 @@ defmodule Mix.Tasks.Upgrade.Execute do
         ]
       )
 
-    plan_file = opts[:plan]
+    plan_file = Map.get(opts, :plan)
 
     unless plan_file do
       Mix.shell().error("Error: --plan required")
@@ -76,7 +76,7 @@ defmodule Mix.Tasks.Upgrade.Execute do
     display_execution_summary(plan)
 
     # Confirm execution
-    unless opts[:force] do
+    unless Map.get(opts, :force) do
       unless confirm_execution(plan) do
         Mix.shell().info("Execution cancelled")
         exit({:shutdown, 0})
@@ -85,8 +85,8 @@ defmodule Mix.Tasks.Upgrade.Execute do
 
     # Configure execution options
     exec_opts = [
-      health_check_interval: opts[:health_check_interval] || 1000,
-      rollback_on_error: !opts[:no_rollback]
+      health_check_interval: Map.get(opts, :health_check_interval, 1000),
+      rollback_on_error: !Map.get(opts, :no_rollback)
     ]
 
     # Run pre-flight safety checks
@@ -107,7 +107,7 @@ defmodule Mix.Tasks.Upgrade.Execute do
           )
         end)
 
-        unless opts[:force] do
+        unless Map.get(opts, :force) do
           Mix.shell().error("\nAborting upgrade due to failed safety checks")
           Mix.shell().info("Use --force to override (not recommended)")
           exit({:shutdown, 1})
@@ -132,7 +132,7 @@ defmodule Mix.Tasks.Upgrade.Execute do
       {:error, reason} ->
         Mix.shell().error("\n✗ Upgrade failed: #{inspect(reason)}")
 
-        if exec_opts[:rollback_on_error] do
+        if Map.get(exec_opts, :rollback_on_error) do
           Mix.shell().info("\n🔄 Automatic rollback initiated...")
 
           case Executor.perform_rollback(plan, reason) do
@@ -244,7 +244,7 @@ defmodule Mix.Tasks.Upgrade.Execute do
     Mix.shell().info("  Modules upgraded: #{length(result.modules_upgraded)}")
     Mix.shell().info("  Health status: #{format_health(result.health_status)}")
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       Mix.shell().info("\n📝 Details:")
       Mix.shell().info("  Modules:")
 
@@ -285,7 +285,7 @@ defmodule Mix.Tasks.Upgrade.Execute do
           )
         end)
 
-        if opts[:verbose] do
+        if Map.get(opts, :verbose) do
           Mix.shell().info(
             "\n💡 Recommendation: Monitor system and consider rollback if issues persist"
           )

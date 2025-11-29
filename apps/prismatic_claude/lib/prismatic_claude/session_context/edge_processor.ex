@@ -435,7 +435,7 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
       }
     }
 
-    country_code = client_location[:country] || "default"
+    country_code = Map.get(client_location, :country) || "default"
     region_latencies = Map.get(base_latencies, region, %{})
 
     Map.get(region_latencies, country_code, Map.get(region_latencies, "default", 100))

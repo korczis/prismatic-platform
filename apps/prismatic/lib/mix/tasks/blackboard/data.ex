@@ -83,11 +83,11 @@ defmodule Mix.Tasks.Blackboard.Export do
 
   defp build_export_config(opts) do
     output_file =
-      opts[:output] ||
+      Map.get(opts, :output) ||
         "blackboard_export_#{DateTime.to_unix(DateTime.truncate(DateTime.utc_now(), :second))}.json"
 
     format =
-      case opts[:format] || "json" do
+      case Map.get(opts, :format) || "json" do
         "json" -> :json
         "msgpack" -> :msgpack
         "etf" -> :etf
@@ -1359,7 +1359,7 @@ defmodule Mix.Tasks.Blackboard.Backup do
   defp build_backup_config(opts) do
     timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()
     backup_name = opts[:name] || "backup_#{timestamp}"
-    backup_dir = opts[:path] || "backups"
+    backup_dir = Map.get(opts, :path) || "backups"
     backup_filename = "#{backup_name}.json"
 
     backup_filename =
@@ -1586,7 +1586,7 @@ defmodule Mix.Tasks.Blackboard.Restore do
       :ok
     end
 
-    backup_dir = opts[:backup_dir] || "backups"
+    backup_dir = Map.get(opts, :backup_dir) || "backups"
 
     cond do
       Map.get(opts, :list_backups) ->

@@ -468,7 +468,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
   defp collect_node_capabilities do
     # Get Erlang memory info
     memory_data = :erlang.memory()
-    erlang_total_bytes = memory_data[:total]
+    erlang_total_bytes = Keyword.get(memory_data, :total)
 
     # Estimate available memory: use 50% of Erlang total as a reasonable heuristic
     # In production, use :memsup.get_system_memory_data() if available

@@ -41,17 +41,17 @@ defmodule Mix.Tasks.Mcp.Config do
     )
 
     cond do
-      opts[:validate] ->
+      Map.get(opts, :validate) ->
         validate_config()
 
-      opts[:enable] ->
-        enable_server(opts[:enable])
+      Map.get(opts, :enable) ->
+        enable_server(Map.get(opts, :enable))
 
-      opts[:disable] ->
-        disable_server(opts[:disable])
+      Map.get(opts, :disable) ->
+        disable_server(Map.get(opts, :disable))
 
-      opts[:set_priority] && length(positional) > 0 ->
-        set_priority(opts[:set_priority], List.first(positional))
+      Map.get(opts, :set_priority) && length(positional) > 0 ->
+        set_priority(Map.get(opts, :set_priority), List.first(positional))
 
       true ->
         show_config()

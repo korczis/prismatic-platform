@@ -178,12 +178,12 @@ defmodule PVM.Instruction do
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
-      op: normalize_op(map["op"] || map[:op]),
-      id: map["id"] || map[:id],
-      node_id: map["node_id"] || map[:node_id],
+      op: normalize_op(map["op"] || Map.get(map, :op)),
+      id: map["id"] || Map.get(map, :id),
+      node_id: map["node_id"] || Map.get(map, :node_id),
       args: normalize_args(map["args"] || map[:args] || %{}),
-      inputs: map["inputs"] || map[:inputs] || [],
-      outputs: map["outputs"] || map[:outputs] || [],
+      inputs: map["inputs"] || Map.get(map, :inputs) || [],
+      outputs: map["outputs"] || Map.get(map, :outputs) || [],
       metadata: map["metadata"] || map[:metadata] || %{}
     }
   end

@@ -84,7 +84,7 @@ defmodule Prismatic.Reports.Builder do
   """
   @spec render_html(term(), term(), term()) :: term()
   def render_html(%Investigation{template: template} = investigation, data, opts) do
-    template_path = opts[:template] || get_default_template(template)
+    template_path = Map.get(opts, :template) || get_default_template(template)
 
     assigns = %{
       investigation: investigation,
@@ -107,8 +107,8 @@ defmodule Prismatic.Reports.Builder do
   """
   @spec save_report(term(), term(), term()) :: term()
   def save_report(%Investigation{} = investigation, html, opts) do
-    format = opts[:format] || :pdf
-    output_dir = opts[:output_dir] || get_output_dir(investigation)
+    format = Map.get(opts, :format, :pdf)
+    output_dir = Map.get(opts, :output_dir) || get_output_dir(investigation)
     filename = generate_filename(investigation, format)
     output_path = Path.join(output_dir, filename)
 

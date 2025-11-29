@@ -74,13 +74,13 @@ defmodule Credo.Check.Regression.SpawnWithoutLink do
   # spawn/1 - spawning with anonymous function
   defp traverse({:spawn, meta, [_fun]} = ast, issues, issue_meta) when is_list(meta) do
     # Make sure it's not spawn_link or spawn_monitor
-    {ast, [issue_for(issue_meta, meta[:line], "spawn/1") | issues]}
+    {ast, [issue_for(issue_meta, Keyword.get(meta, :line), "spawn/1") | issues]}
   end
 
   # spawn/3 - spawning with module, function, args
   defp traverse({:spawn, meta, [_mod, _fun, _args]} = ast, issues, issue_meta)
        when is_list(meta) do
-    {ast, [issue_for(issue_meta, meta[:line], "spawn/3") | issues]}
+    {ast, [issue_for(issue_meta, Keyword.get(meta, :line), "spawn/3") | issues]}
   end
 
   # Kernel.spawn/1
@@ -89,7 +89,7 @@ defmodule Credo.Check.Regression.SpawnWithoutLink do
          issues,
          issue_meta
        ) do
-    {ast, [issue_for(issue_meta, meta[:line], "Kernel.spawn/1") | issues]}
+    {ast, [issue_for(issue_meta, Keyword.get(meta, :line), "Kernel.spawn/1") | issues]}
   end
 
   # Kernel.spawn/3
@@ -98,7 +98,7 @@ defmodule Credo.Check.Regression.SpawnWithoutLink do
          issues,
          issue_meta
        ) do
-    {ast, [issue_for(issue_meta, meta[:line], "Kernel.spawn/3") | issues]}
+    {ast, [issue_for(issue_meta, Keyword.get(meta, :line), "Kernel.spawn/3") | issues]}
   end
 
   defp traverse(ast, issues, _issue_meta) do

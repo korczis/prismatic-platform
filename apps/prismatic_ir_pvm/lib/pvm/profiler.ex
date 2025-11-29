@@ -489,9 +489,9 @@ defmodule PVM.Profiler do
           info ->
             sample = %{
               timestamp: System.monotonic_time(:millisecond),
-              message_queue_len: info[:message_queue_len],
-              memory: info[:memory],
-              reductions: info[:reductions]
+              message_queue_len: Map.get(info, :message_queue_len),
+              memory: Map.get(info, :memory),
+              reductions: Map.get(info, :reductions)
             }
 
             new_samples = [sample | monitor_state.samples]
@@ -529,8 +529,8 @@ defmodule PVM.Profiler do
           info ->
             sample = %{
               timestamp: System.monotonic_time(:millisecond),
-              size: info[:size],
-              memory: info[:memory]
+              size: Map.get(info, :size),
+              memory: Map.get(info, :memory)
             }
 
             new_samples = [sample | monitor_state.samples]

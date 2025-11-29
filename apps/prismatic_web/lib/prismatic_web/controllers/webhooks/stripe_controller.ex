@@ -728,7 +728,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
         Logger.info("[StripeWebhook] Welcome email sent successfully",
           user_id: user.id,
           email: user.email,
-          message_id: result[:message_id]
+          message_id: Map.get(result, :message_id)
         )
 
         # Emit telemetry for email success monitoring

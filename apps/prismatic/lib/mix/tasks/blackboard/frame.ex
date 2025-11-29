@@ -216,7 +216,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
   end
 
   defp build_frame_params(opts) do
-    frame_id = opts[:id] || generate_frame_id()
+    frame_id = Map.get(opts, :id) || generate_frame_id()
     # Use validate_atom! for required type field - loud failure for invalid types
     frame_type = Support.AtomValidator.validate_atom!(Map.get(opts, :type), @valid_frame_types)
     # Use validate_atom with default for optional level field
@@ -409,7 +409,7 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
       filters = build_filters(opts)
       frames = list_frames(filters)
 
-      case opts[:format] || "table" do
+      case Map.get(opts, :format) || "table" do
         "json" ->
           Mix.shell().info(Jason.encode!(frames, pretty: true))
 
@@ -708,7 +708,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Show do
   end
 
   defp display_frame(frame, opts) do
-    case opts[:format] || "pretty" do
+    case Map.get(opts, :format) || "pretty" do
       "json" ->
         Mix.shell().info(Jason.encode!(frame, pretty: true))
 
@@ -1169,7 +1169,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
   end
 
   defp export_frames(frames, opts) do
-    format = opts[:format] || "json"
+    format = Map.get(opts, :format) || "json"
     output_file = Map.get(opts, :output)
     compress = Map.get(opts, :compress, false)
 
@@ -1384,7 +1384,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
       level: validated_level,
       tags: parse_tags(Map.get(opts, :tags)),
       limit: Map.get(opts, :limit, 50),
-      sort: parse_sort(opts[:sort] || "relevance")
+      sort: parse_sort(Map.get(opts, :sort) || "relevance")
     }
   end
 
@@ -1525,7 +1525,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
       :ok
     end
 
-    case opts[:format] || "table" do
+    case Map.get(opts, :format) || "table" do
       "json" ->
         Mix.shell().info(Jason.encode!(results, pretty: true))
 

@@ -17,10 +17,10 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   """
   @spec get(term(), term()) :: term()
   def get(url, opts \\ []) do
-    headers = build_headers(opts[:headers] || [])
-    params = opts[:params] || []
-    timeout = opts[:timeout] || @default_timeout
-    retry_attempts = opts[:retry_attempts] || @default_retry_attempts
+    headers = build_headers(Map.get(opts, :headers) || [])
+    params = Map.get(opts, :params) || []
+    timeout = Map.get(opts, :timeout) || @default_timeout
+    retry_attempts = Map.get(opts, :retry_attempts) || @default_retry_attempts
 
     request =
       Req.new(
@@ -66,9 +66,9 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   """
   @spec post(term(), term(), term()) :: term()
   def post(url, body, opts \\ []) do
-    headers = build_headers(opts[:headers] || [])
-    timeout = opts[:timeout] || @default_timeout
-    retry_attempts = opts[:retry_attempts] || @default_retry_attempts
+    headers = build_headers(Map.get(opts, :headers) || [])
+    timeout = Map.get(opts, :timeout) || @default_timeout
+    retry_attempts = Map.get(opts, :retry_attempts) || @default_retry_attempts
 
     request =
       Req.new(

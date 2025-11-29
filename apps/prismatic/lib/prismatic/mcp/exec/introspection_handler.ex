@@ -258,7 +258,7 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
             modules: Enum.map(child.modules, &to_string/1)
           }
 
-          if child[:children] do
+          if Map.get(child, :children) do
             Map.put(base, :children, Enum.map(child.children, &serialize_supervision_tree/1))
           else
             base

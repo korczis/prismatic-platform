@@ -277,7 +277,7 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
 
     # Convert tuple range to list for JSON serialization
     range_value =
-      case trait_data[:range] do
+      case Map.get(trait_data, :range) do
         {min, max} -> [min, max]
         other -> other
       end
@@ -287,8 +287,8 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
     specification =
       %{
         "range" => range_value,
-        "scale" => trait_data[:scale],
-        "impact_score" => trait_data[:impact_score]
+        "scale" => Map.get(trait_data, :scale),
+        "impact_score" => Map.get(trait_data, :impact_score)
       }
       |> Enum.reject(fn {_k, v} -> is_nil(v) end)
       |> Map.new()
@@ -299,8 +299,8 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
       category: trait_data.category,
       description: trait_data.description,
       specification: specification,
-      interactions: trait_data[:interactions] || [],
-      use_cases: trait_data[:use_cases] || [],
+      interactions: Map.get(trait_data, :interactions) || [],
+      use_cases: Map.get(trait_data, :use_cases) || [],
       metadata: %{
         registry_version: TraitsRegistry.registry_version()
       },

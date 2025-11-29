@@ -190,11 +190,11 @@ defmodule PrismaticWeb.Billing.FakeStripeClient do
         "object" =>
           Map.merge(
             %{
-              "id" => data[:session_id] || generate_session_id(),
-              "customer" => data[:customer_id] || generate_customer_id(),
-              "customer_email" => data[:customer_email] || "test@example.com",
-              "payment_status" => data[:payment_status] || "paid",
-              "metadata" => data[:metadata] || %{}
+              "id" => Map.get(data, :session_id) || generate_session_id(),
+              "customer" => Map.get(data, :customer_id) || generate_customer_id(),
+              "customer_email" => Map.get(data, :customer_email) || "test@example.com",
+              "payment_status" => Map.get(data, :payment_status) || "paid",
+              "metadata" => Map.get(data, :metadata, %{})
             },
             data
           )

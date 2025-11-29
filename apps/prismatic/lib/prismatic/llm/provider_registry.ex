@@ -200,8 +200,8 @@ defmodule Prismatic.LLM.ProviderRegistry do
         id: provider_id,
         module: module,
         configured: is_provider_configured?(provider_id),
-        capabilities: config[:capabilities] || [],
-        default_model: config[:default_model]
+        capabilities: Map.get(config, :capabilities) || [],
+        default_model: Map.get(config, :default_model)
       }
 
       {:ok, Map.merge(metadata, info)}
@@ -253,7 +253,7 @@ defmodule Prismatic.LLM.ProviderRegistry do
       |> Enum.filter(fn provider_id ->
         case get_provider_info(provider_id) do
           {:ok, info} ->
-            capabilities = info[:capabilities] || []
+            capabilities = Map.get(info, :capabilities) || []
             Enum.all?(required_capabilities, &(&1 in capabilities))
 
           {:error, _} ->
@@ -473,7 +473,7 @@ defmodule Prismatic.LLM.ProviderRegistry do
     candidates
     |> Enum.map(fn provider_id ->
       metadata = Map.get(@provider_metadata, provider_id, %{})
-      cost_score = cost_tier_to_score(metadata[:cost_tier])
+      cost_score = cost_tier_to_score(Map.get(metadata, :cost_tier))
       {provider_id, cost_score}
     end)
     |> Enum.sort_by(fn {_id, score} -> score end)
@@ -488,7 +488,7 @@ defmodule Prismatic.LLM.ProviderRegistry do
     candidates
     |> Enum.map(fn provider_id ->
       metadata = Map.get(@provider_metadata, provider_id, %{})
-      latency_score = latency_to_score(metadata[:latency])
+      latency_score = latency_to_score(Map.get(metadata, :latency))
       {provider_id, latency_score}
     end)
     |> Enum.sort_by(fn {_id, score} -> score end)

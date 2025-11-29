@@ -950,7 +950,7 @@ defmodule Prismatic.Mendel.Health do
 
     # Get memory usage
     memory_info = :erlang.memory()
-    total_memory = memory_info[:total]
+    total_memory = Keyword.get(memory_info, :total)
     system_memory = get_system_memory_total()
 
     memory_usage_percent =

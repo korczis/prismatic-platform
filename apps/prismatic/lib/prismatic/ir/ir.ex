@@ -739,7 +739,7 @@ defmodule Prismatic.IR do
         tasks
         |> Enum.flat_map(fn task ->
           missing_deps =
-            (task[:dependencies] || [])
+            (Map.get(task, :dependencies) || [])
             |> Enum.reject(&MapSet.member?(task_ids, &1))
 
           if Enum.empty?(missing_deps) do

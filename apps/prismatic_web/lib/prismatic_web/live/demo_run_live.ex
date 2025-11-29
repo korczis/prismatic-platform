@@ -118,7 +118,7 @@ defmodule PrismaticWeb.DemoRunLive do
         run_id: demo_run_id,
         scenario_key: scenario_key,
         scenario_name: scenario.name,
-        mode: scenario[:mode] || :real,
+        mode: Map.get(scenario, :mode, :real),
         status: "running",
         started_at: start_time
       })

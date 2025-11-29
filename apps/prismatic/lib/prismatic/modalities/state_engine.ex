@@ -329,7 +329,7 @@ defmodule Prismatic.Modalities.StateEngine do
 
       iex> state = StateEngine.new() |> StateEngine.set_modality(:visual, 0.9)
       iex> activations = StateEngine.get_all(state)
-      iex> activations[:visual]
+      iex> Map.get(activations, :visual)
       0.9
   """
   @spec get_all(t()) :: %{modality_id() => activation()}

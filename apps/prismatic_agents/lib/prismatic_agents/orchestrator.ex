@@ -346,13 +346,13 @@ defmodule PrismaticAgents.Orchestrator do
 
   @impl true
   def handle_call({:execute_agent, opts}, from, state) do
-    agent_id = opts[:agent_id]
+    agent_id = Map.get(opts, :agent_id)
     context = opts[:context] || %{}
-    timeout = opts[:timeout] || @default_timeout
-    priority = opts[:priority] || :normal
+    timeout = Map.get(opts, :timeout) || @default_timeout
+    priority = Map.get(opts, :priority, :normal)
 
     # Generate unique task ID or use provided one (for testing)
-    task_id = opts[:task_id] || generate_task_id()
+    task_id = Map.get(opts, :task_id) || generate_task_id()
 
     # Create task structure
     task = %{
@@ -361,9 +361,9 @@ defmodule PrismaticAgents.Orchestrator do
       context: context,
       timeout: timeout,
       priority: priority,
-      retries: opts[:retries] || @max_retries,
-      dependencies: opts[:dependencies] || [],
-      fallback_strategy: opts[:fallback_strategy] || :retry,
+      retries: Map.get(opts, :retries) || @max_retries,
+      dependencies: Map.get(opts, :dependencies) || [],
+      fallback_strategy: Map.get(opts, :fallback_strategy, :retry),
       state: :queued,
       created_at: DateTime.truncate(DateTime.utc_now(), :second),
       started_at: nil,

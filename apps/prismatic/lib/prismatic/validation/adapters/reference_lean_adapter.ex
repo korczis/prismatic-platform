@@ -109,9 +109,9 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
 
     try do
       # Parse input
-      theorem = parse_theorem(input["theorem"] || input[:theorem])
-      proof = parse_proof(input["proof"] || input[:proof])
-      axioms = parse_axioms(input["axioms"] || input[:axioms] || [])
+      theorem = parse_theorem(input["theorem"] || Map.get(input, :theorem))
+      proof = parse_proof(input["proof"] || Map.get(input, :proof))
+      axioms = parse_axioms(input["axioms"] || Map.get(input, :axioms) || [])
 
       # Load theorems and axioms into state
       state = %{state | theorems: [theorem], axioms: axioms}
@@ -283,8 +283,8 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
 
   @spec publish_to_mycelium(map(), map()) :: :ok | {:error, term()}
   defp publish_to_mycelium(input, result) do
-    theorem = input["theorem"] || input[:theorem]
-    proof = input["proof"] || input[:proof]
+    theorem = input["theorem"] || Map.get(input, :theorem)
+    proof = input["proof"] || Map.get(input, :proof)
 
     # Only publish successful validations or important failures
     case result.status do

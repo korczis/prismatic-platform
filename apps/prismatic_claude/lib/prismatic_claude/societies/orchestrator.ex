@@ -310,8 +310,8 @@ defmodule PrismaticClaude.Societies.Orchestrator do
     for agent <- session.agents,
         cohort <- ["A", "B"] do
       %{
-        agent_id: agent[:id] || agent["id"],
-        agent_name: agent[:name] || agent["name"],
+        agent_id: Map.get(agent, :id) || agent["id"],
+        agent_name: Map.get(agent, :name) || agent["name"],
         cohort: cohort,
         sample_size: sample_size,
         status: "queued"

@@ -165,7 +165,7 @@ defmodule Mix.Tasks.Performance.Benchmark do
     ╚════════════════════════════════════════════════════════════════════════════╝
     """)
 
-    if results[:benchmarks][:investigation_list] do
+    if get_in(results, [:benchmarks, :investigation_list]) do
       display_operation(
         "Investigation List",
         results.benchmarks.investigation_list.no_filters,
@@ -173,7 +173,7 @@ defmodule Mix.Tasks.Performance.Benchmark do
       )
     end
 
-    if results[:benchmarks][:investigation_get] do
+    if get_in(results, [:benchmarks, :investigation_get]) do
       display_operation(
         "Investigation Get",
         results.benchmarks.investigation_get.simple_get,
@@ -181,7 +181,7 @@ defmodule Mix.Tasks.Performance.Benchmark do
       )
     end
 
-    if results[:benchmarks][:investigation_create] do
+    if get_in(results, [:benchmarks, :investigation_create]) do
       display_operation(
         "Investigation Create",
         results.benchmarks.investigation_create.create,
@@ -189,7 +189,7 @@ defmodule Mix.Tasks.Performance.Benchmark do
       )
     end
 
-    if results[:benchmarks][:case_operations] do
+    if get_in(results, [:benchmarks, :case_operations]) do
       display_operation(
         "Case List",
         results.benchmarks.case_operations.list_cases,
@@ -203,7 +203,7 @@ defmodule Mix.Tasks.Performance.Benchmark do
       )
     end
 
-    if results[:benchmarks][:run_operations] do
+    if get_in(results, [:benchmarks, :run_operations]) do
       display_operation(
         "Start Run",
         results.benchmarks.run_operations.start_run,
@@ -211,7 +211,7 @@ defmodule Mix.Tasks.Performance.Benchmark do
       )
     end
 
-    if results[:benchmarks][:ir_result_operations] do
+    if get_in(results, [:benchmarks, :ir_result_operations]) do
       display_operation(
         "IR Result Create",
         results.benchmarks.ir_result_operations.create_result,
@@ -225,7 +225,7 @@ defmodule Mix.Tasks.Performance.Benchmark do
       )
     end
 
-    if results[:benchmarks][:batch_operations] do
+    if get_in(results, [:benchmarks, :batch_operations]) do
       display_operation(
         "Batch Insert (10)",
         results.benchmarks.batch_operations.batch_10,
@@ -300,43 +300,43 @@ defmodule Mix.Tasks.Performance.Benchmark do
   end
 
   defp extract_metric(results, :investigation_list) do
-    results[:benchmarks][:investigation_list][:no_filters][:avg_ms]
+    get_in(results, [:benchmarks, :investigation_list, :no_filters, :avg_ms])
   end
 
   defp extract_metric(results, :investigation_get) do
-    results[:benchmarks][:investigation_get][:simple_get][:avg_ms]
+    get_in(results, [:benchmarks, :investigation_get, :simple_get, :avg_ms])
   end
 
   defp extract_metric(results, :investigation_create) do
-    results[:benchmarks][:investigation_create][:create][:avg_ms]
+    get_in(results, [:benchmarks, :investigation_create, :create, :avg_ms])
   end
 
   defp extract_metric(results, :case_list) do
-    results[:benchmarks][:case_operations][:list_cases][:avg_ms]
+    get_in(results, [:benchmarks, :case_operations, :list_cases, :avg_ms])
   end
 
   defp extract_metric(results, :case_get_with_runs) do
-    results[:benchmarks][:case_operations][:get_with_runs][:avg_ms]
+    get_in(results, [:benchmarks, :case_operations, :get_with_runs, :avg_ms])
   end
 
   defp extract_metric(results, :run_create) do
-    results[:benchmarks][:run_operations][:start_run][:avg_ms]
+    get_in(results, [:benchmarks, :run_operations, :start_run, :avg_ms])
   end
 
   defp extract_metric(results, :ir_result_create) do
-    results[:benchmarks][:ir_result_operations][:create_result][:avg_ms]
+    get_in(results, [:benchmarks, :ir_result_operations, :create_result, :avg_ms])
   end
 
   defp extract_metric(results, :ir_result_list) do
-    results[:benchmarks][:ir_result_operations][:list_results][:avg_ms]
+    get_in(results, [:benchmarks, :ir_result_operations, :list_results, :avg_ms])
   end
 
   defp extract_metric(results, :batch_insert_10) do
-    results[:benchmarks][:batch_operations][:batch_10][:avg_ms]
+    get_in(results, [:benchmarks, :batch_operations, :batch_10, :avg_ms])
   end
 
   defp extract_metric(results, :batch_insert_100) do
-    results[:benchmarks][:batch_operations][:batch_100][:avg_ms]
+    get_in(results, [:benchmarks, :batch_operations, :batch_100, :avg_ms])
   end
 
   defp extract_metric(_results, _key), do: nil

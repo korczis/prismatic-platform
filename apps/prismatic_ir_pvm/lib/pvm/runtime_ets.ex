@@ -568,13 +568,13 @@ defmodule PVM.RuntimeETS do
     :ets.delete_all_objects(metadata_table)
 
     # Restore registers
-    if registers = checkpoint[:registers] do
+    if registers = Map.get(checkpoint, :registers) do
       register_list = Map.to_list(registers)
       :ets.insert(registers_table, register_list)
     end
 
     # Restore metadata (update timestamps)
-    if metadata = checkpoint[:metadata] do
+    if metadata = Map.get(checkpoint, :metadata) do
       updated_metadata = metadata
         |> Map.put(:last_access, DateTime.utc_now())
         |> Map.put(:restored_at, DateTime.utc_now())

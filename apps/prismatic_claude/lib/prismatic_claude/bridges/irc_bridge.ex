@@ -541,12 +541,12 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
 
   defp validate_anti_loop_token(parsed_command, context) do
     # Check if message contains anti-loop token to prevent loops
-    case extract_anti_loop_token(context[:raw_message] || "") do
+    case extract_anti_loop_token(Map.get(context, :raw_message) || "") do
       nil ->
         :ok
 
       token ->
-        case verify_anti_loop_token(token, parsed_command[:session_id] || "unknown") do
+        case verify_anti_loop_token(token, Map.get(parsed_command, :session_id) || "unknown") do
           {:ok, :valid} -> {:error, :anti_loop_detected}
           _ -> :ok
         end

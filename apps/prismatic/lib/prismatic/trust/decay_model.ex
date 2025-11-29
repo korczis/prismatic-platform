@@ -83,12 +83,12 @@ defmodule Prismatic.Trust.DecayModel do
   """
   @spec calculate_trust(trust_params()) :: float()
   def calculate_trust(params) do
-    initial_trust = params[:initial_trust] || @default_initial_trust
-    elapsed_days = params[:elapsed_days] || 0
-    contradictions = params[:contradictions] || 0
-    severities = params[:contradiction_severities] || []
-    decay_rate = params[:decay_rate] || @default_decay_rate
-    threshold = params[:threshold] || @default_contradiction_threshold
+    initial_trust = Map.get(params, :initial_trust) || @default_initial_trust
+    elapsed_days = Map.get(params, :elapsed_days, 0)
+    contradictions = Map.get(params, :contradictions, 0)
+    severities = Map.get(params, :contradiction_severities) || []
+    decay_rate = Map.get(params, :decay_rate) || @default_decay_rate
+    threshold = Map.get(params, :threshold) || @default_contradiction_threshold
 
     # Natural exponential decay over time
     time_decay = :math.exp(-decay_rate * elapsed_days)

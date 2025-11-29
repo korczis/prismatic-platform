@@ -77,7 +77,7 @@ defmodule Prismatic.MCP.Audit do
   def log_exec_success(execution_id, result_data) do
     Logger.info("MCP exec success",
       execution_id: execution_id,
-      execution_time_ms: result_data[:execution_time_ms]
+      execution_time_ms: Map.get(result_data, :execution_time_ms)
     )
 
     emit_telemetry([:audit, :exec_success], %{timestamp: timestamp_ms()}, %{
@@ -158,13 +158,13 @@ defmodule Prismatic.MCP.Audit do
       :success ->
         Logger.info("MCP auth success",
           user: data.user,
-          ip: data[:ip]
+          ip: Map.get(data, :ip)
         )
 
       :failure ->
         Logger.warning("MCP auth failure",
-          ip: data[:ip],
-          reason: data[:reason]
+          ip: Map.get(data, :ip),
+          reason: Map.get(data, :reason)
         )
     end
 
@@ -186,9 +186,9 @@ defmodule Prismatic.MCP.Audit do
   @spec log_rate_limit(map()) :: :ok
   def log_rate_limit(data) do
     Logger.warning("MCP rate limit",
-      ip: data[:ip],
-      endpoint: data[:endpoint],
-      limit_hit: data[:limit_hit]
+      ip: Map.get(data, :ip),
+      endpoint: Map.get(data, :endpoint),
+      limit_hit: Map.get(data, :limit_hit)
     )
 
     emit_telemetry([:audit, :rate_limit], %{timestamp: timestamp_ms()}, data)
@@ -214,7 +214,7 @@ defmodule Prismatic.MCP.Audit do
     # Create concise summary for audit log (avoid logging full data)
     %{
       has_data: Map.has_key?(result_data, :data),
-      execution_time_ms: result_data[:execution_time_ms]
+      execution_time_ms: Map.get(result_data, :execution_time_ms)
     }
   end
 

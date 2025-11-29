@@ -301,7 +301,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
         objectives: ["Execute core tasks", "Coordinate agents", "Monitor progress"],
         duration: "60%",
         dependencies: ["phase-1"],
-        agents: params[:agents_required] || []
+        agents: Map.get(params, :agents_required) || []
       },
       %{
         phase_id: "phase-3",
@@ -317,7 +317,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   end
 
   defp assign_agents(params) do
-    required_agents = params[:agents_required] || []
+    required_agents = Map.get(params, :agents_required) || []
 
     Enum.map(required_agents, fn agent_type ->
       %{
@@ -330,7 +330,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   end
 
   defp allocate_resources(params) do
-    case params[:resources] do
+    case Map.get(params, :resources) do
       :unlimited ->
         %{
           allocation: :unlimited,
@@ -347,14 +347,14 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
           allocation: :normal,
           cpu_priority: :normal,
           memory_limit: "2GB",
-          time_budget: params[:timeline]
+          time_budget: Map.get(params, :timeline)
         }
     end
   end
 
   defp create_timeline(params) do
     %{
-      target_completion: params[:timeline] || "unknown",
+      target_completion: Map.get(params, :timeline) || "unknown",
       started_at: DateTime.utc_now(),
       estimated_completion: estimate_completion(params),
       milestones: []

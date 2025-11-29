@@ -76,7 +76,7 @@ defmodule Credo.Check.Regression.IoInspectInProduction do
 
   # IO.inspect/1
   defp traverse({:., _, [{:__aliases__, meta, [:IO]}, :inspect]} = ast, issues, issue_meta) do
-    {ast, [issue_for(issue_meta, meta[:line]) | issues]}
+    {ast, [issue_for(issue_meta, Keyword.get(meta, :line)) | issues]}
   end
 
   # IO.inspect/2 with options
@@ -85,7 +85,7 @@ defmodule Credo.Check.Regression.IoInspectInProduction do
          issues,
          issue_meta
        ) do
-    {ast, [issue_for(issue_meta, meta[:line]) | issues]}
+    {ast, [issue_for(issue_meta, Keyword.get(meta, :line)) | issues]}
   end
 
   defp traverse(ast, issues, _issue_meta) do

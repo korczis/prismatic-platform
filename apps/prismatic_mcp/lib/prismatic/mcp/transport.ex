@@ -29,7 +29,7 @@ defmodule Prismatic.MCP.Transport do
   """
   @spec start_link(Keyword.t()) :: GenServer.on_start()
   def start_link(opts) do
-    GenServer.start_link(__MODULE__, opts, name: opts[:name] || __MODULE__)
+    GenServer.start_link(__MODULE__, opts, name: Map.get(opts, :name) || __MODULE__)
   end
 
   @doc """
@@ -60,7 +60,7 @@ defmodule Prismatic.MCP.Transport do
 
   @impl true
   def init(opts) do
-    uri = opts[:uri] || raise ArgumentError, "uri is required"
+    uri = Map.get(opts, :uri) || raise ArgumentError, "uri is required"
 
     state = %{
       uri: URI.parse(uri),
@@ -230,13 +230,13 @@ defmodule Prismatic.MCP.Transport do
     ]
 
     headers =
-      if token = opts[:token] do
+      if token = Map.get(opts, :token) do
         [{"Authorization", "Bearer #{token}"} | headers]
       else
         headers
       end
 
-    headers ++ (opts[:headers] || [])
+    headers ++ (Map.get(opts, :headers) || [])
   end
 
   defp default_port("ws"), do: 80
@@ -247,7 +247,11 @@ defmodule Prismatic.MCP.Transport do
 
   # HTTP-based MCP transport implementation
   defp http_connect(url, headers, opts) do
-    case Req.new(base_url: url, headers: headers, connect_options: opts[:connect_options] || []) do
+    case Req.new(
+           base_url: url,
+           headers: headers,
+           connect_options: Map.get(opts, :connect_options) || []
+         ) do
       %Req.Request{} = req ->
         {:ok, req}
 

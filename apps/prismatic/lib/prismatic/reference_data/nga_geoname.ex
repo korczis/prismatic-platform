@@ -258,11 +258,11 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   @spec by_admin_hierarchy(term()) :: term()
   def by_admin_hierarchy(query \\ base_query(), opts) do
     query
-    |> filter_if_present(:country_code, opts[:country_code])
-    |> filter_if_present(:admin1_code, opts[:admin1_code])
-    |> filter_if_present(:admin2_code, opts[:admin2_code])
-    |> filter_if_present(:admin3_code, opts[:admin3_code])
-    |> filter_if_present(:admin4_code, opts[:admin4_code])
+    |> filter_if_present(:country_code, Map.get(opts, :country_code))
+    |> filter_if_present(:admin1_code, Map.get(opts, :admin1_code))
+    |> filter_if_present(:admin2_code, Map.get(opts, :admin2_code))
+    |> filter_if_present(:admin3_code, Map.get(opts, :admin3_code))
+    |> filter_if_present(:admin4_code, Map.get(opts, :admin4_code))
   end
 
   @doc """

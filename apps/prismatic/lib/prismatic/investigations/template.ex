@@ -140,14 +140,14 @@ defmodule Prismatic.Investigations.Template do
     query = from t in __MODULE__, where: t.active == true
 
     query =
-      if category = opts[:category] do
+      if category = Map.get(opts, :category) do
         from t in query, where: t.category == ^category
       else
         query
       end
 
     query =
-      if order_by = opts[:order_by] do
+      if order_by = Map.get(opts, :order_by) do
         from t in query, order_by: ^order_by
       else
         from t in query, order_by: [asc: t.category, asc: t.name]
@@ -172,9 +172,9 @@ defmodule Prismatic.Investigations.Template do
   def create_investigation(%__MODULE__{} = template, params) do
     # Build investigation attrs from template and params
     attrs = %{
-      title: params[:title] || template.name,
-      description: params[:description] || template.description,
-      target_type: params[:target_type] || :organization,
+      title: Map.get(params, :title) || template.name,
+      description: Map.get(params, :description) || template.description,
+      target_type: Map.get(params, :target_type, :organization),
       target_value: params[:target_value] || params[:target][:name] || "",
       template: %{
         template_id: template.id,
@@ -183,7 +183,7 @@ defmodule Prismatic.Investigations.Template do
         params: params
       },
       metadata: Map.merge(template.metadata, params[:metadata] || %{}),
-      priority: params[:priority] || :normal,
+      priority: Map.get(params, :priority, :normal),
       status: :active,
       started_at: DateTime.utc_now()
     }

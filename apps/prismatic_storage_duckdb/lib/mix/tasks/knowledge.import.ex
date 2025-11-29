@@ -89,10 +89,10 @@ defmodule Mix.Tasks.Knowledge.Import do
     start_time = System.monotonic_time(:millisecond)
 
     stats = cond do
-      opts[:agents_only] -> import_agents(verbose, dry_run, force_merge)
-      opts[:commands_only] -> import_commands(verbose, dry_run, force_merge)
-      opts[:workflows_only] -> import_workflows(verbose, dry_run)
-      opts[:docs_only] -> import_documentation(verbose, dry_run)
+      Map.get(opts, :agents_only) -> import_agents(verbose, dry_run, force_merge)
+      Map.get(opts, :commands_only) -> import_commands(verbose, dry_run, force_merge)
+      Map.get(opts, :workflows_only) -> import_workflows(verbose, dry_run)
+      Map.get(opts, :docs_only) -> import_documentation(verbose, dry_run)
       true -> import_all(verbose, dry_run, force_merge)
     end
 

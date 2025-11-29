@@ -239,16 +239,16 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
     info = :ets.info(table_name)
 
     if info do
-      memory_words = info[:memory] || 0
+      memory_words = Map.get(info, :memory, 0)
       memory_bytes = memory_words * :erlang.system_info(:wordsize)
 
       %{
-        entry_count: info[:size] || 0,
+        entry_count: Map.get(info, :size, 0),
         memory_mb: Float.round(memory_bytes / 1_048_576, 2),
-        table_type: info[:type] || :unknown,
-        table_size: info[:size] || 0,
-        owner: info[:owner] || :unknown,
-        protection: info[:protection] || :unknown
+        table_type: Map.get(info, :type, :unknown),
+        table_size: Map.get(info, :size, 0),
+        owner: Map.get(info, :owner, :unknown),
+        protection: Map.get(info, :protection, :unknown)
       }
     else
       %{entry_count: 0, memory_mb: 0.0, table_type: :unknown, table_size: 0}

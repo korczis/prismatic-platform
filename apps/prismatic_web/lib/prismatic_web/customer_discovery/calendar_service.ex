@@ -120,11 +120,11 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
   def create_interview_event(%Prospect{} = prospect, params) do
     Logger.info("Creating calendar event for interview",
       prospect_id: prospect.id,
-      scheduled_at: params[:scheduled_at]
+      scheduled_at: Map.get(params, :scheduled_at)
     )
 
     with :ok <- validate_interview_params(params),
-         :ok <- check_business_hours(params[:scheduled_at]),
+         :ok <- check_business_hours(Map.get(params, :scheduled_at)),
          {:ok, []} <- check_conflicts(params[:scheduled_at], params[:duration] || @default_duration),
          {:ok, event_data} <- build_event_data(prospect, params),
          {:ok, calendar_event} <- create_event_with_provider(event_data),
@@ -348,13 +348,13 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
 
   defp validate_interview_params(params) do
     cond do
-      is_nil(params[:scheduled_at]) ->
+      is_nil(Map.get(params, :scheduled_at)) ->
         {:error, :missing_scheduled_at}
 
-      not is_struct(params[:scheduled_at], DateTime) ->
+      not is_struct(Map.get(params, :scheduled_at), DateTime) ->
         {:error, :invalid_scheduled_at}
 
-      DateTime.before?(params[:scheduled_at], DateTime.utc_now()) ->
+      DateTime.before?(Map.get(params, :scheduled_at), DateTime.utc_now()) ->
         {:error, :scheduled_at_in_past}
 
       true ->
@@ -385,11 +385,11 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
   end
 
   defp build_event_data(%Prospect{} = prospect, params) do
-    scheduled_at = params[:scheduled_at]
-    duration = params[:duration] || @default_duration
+    scheduled_at = Map.get(params, :scheduled_at)
+    duration = Map.get(params, :duration) || @default_duration
     end_time = DateTime.add(scheduled_at, duration * 60, :second)
-    interviewer_email = params[:interviewer_email] || @default_interviewer
-    time_zone = params[:time_zone] || @default_time_zone
+    interviewer_email = Map.get(params, :interviewer_email) || @default_interviewer
+    time_zone = Map.get(params, :time_zone) || @default_time_zone
 
     event_data = %{
       summary: "Customer Discovery Interview - #{prospect.company}",
@@ -477,9 +477,9 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
   end
 
   defp build_invitation_email(prospect, calendar_event, params) do
-    scheduled_at = params[:scheduled_at]
-    duration = params[:duration] || @default_duration
-    time_zone = params[:time_zone] || @default_time_zone
+    scheduled_at = Map.get(params, :scheduled_at)
+    duration = Map.get(params, :duration) || @default_duration
+    time_zone = Map.get(params, :time_zone) || @default_time_zone
 
     local_time = DateTime.shift_zone!(scheduled_at, time_zone)
 
@@ -523,8 +523,8 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
   end
 
   defp overlaps?(event, start_time, end_time) do
-    event_start = event[:start]
-    event_end = event[:end]
+    event_start = Map.get(event, :start)
+    event_end = Map.get(event, :end)
 
     # Events overlap if one starts before the other ends
     DateTime.before?(event_start, end_time) and

@@ -78,8 +78,8 @@ defmodule LLM.GPT4Client do
   end
 
   defp do_generate(prompt, config, opts) do
-    max_retries = Keyword.get(opts, :max_retries, config[:max_retries])
-    timeout = Keyword.get(opts, :timeout, config[:timeout])
+    max_retries = Keyword.get(opts, :max_retries, Map.get(config, :max_retries))
+    timeout = Keyword.get(opts, :timeout, Map.get(config, :timeout))
     json_mode = Keyword.get(opts, :json_mode, false)
 
     request_body = build_request(prompt, config, json_mode)
@@ -97,8 +97,8 @@ defmodule LLM.GPT4Client do
 
   defp build_request(prompt, config, json_mode) do
     base_request = %{
-      model: config[:model],
-      max_tokens: config[:max_tokens],
+      model: Map.get(config, :model),
+      max_tokens: Map.get(config, :max_tokens),
       messages: [
         %{
           role: "user",
@@ -259,14 +259,14 @@ defmodule LLM.GPT4Client do
         config = Config.get(:gpt4)
 
         request_body = %{
-          model: config[:model],
+          model: Map.get(config, :model),
           max_tokens: 10,
           messages: [%{role: "user", content: test_prompt}]
         }
 
-        case Req.post(config[:endpoint],
+        case Req.post(Map.get(config, :endpoint),
                json: request_body,
-               headers: config[:headers],
+               headers: Map.get(config, :headers),
                receive_timeout: 10_000
              ) do
           {:ok, %{status: 200}} ->

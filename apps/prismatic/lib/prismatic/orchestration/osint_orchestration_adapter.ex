@@ -123,7 +123,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       workflow_spec = YamlElixir.read_from_string!(yaml_content)
 
       jobs =
-        workflow_spec["jobs"]
+        Map.get(workflow_spec, "jobs")
         |> Enum.with_index(1)
         |> Enum.map(fn {job_spec, index} ->
           convert_yaml_job_to_canonical(job_spec, session_id, index)
@@ -280,13 +280,13 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   ## Private Functions - Session Creation
 
   defp build_osint_session_spec(investigation_spec) do
-    target = investigation_spec[:target] || investigation_spec["target"]
+    target = Map.get(investigation_spec, :target) || investigation_spec["target"]
 
     investigation_type =
-      investigation_spec[:investigation_type] || investigation_spec["investigation_type"] ||
+      Map.get(investigation_spec, :investigation_type) || investigation_spec["investigation_type"] ||
         :domain
 
-    priority = investigation_spec[:priority] || investigation_spec["priority"] || :normal
+    priority = Map.get(investigation_spec, :priority) || investigation_spec["priority"] || :normal
 
     session_id = "osint-investigation-" <> generate_investigation_id(target)
 
@@ -299,10 +299,10 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         investigation_type: investigation_type,
         target: target,
         priority: priority,
-        agents: investigation_spec[:agents] || investigation_spec["agents"] || [],
-        depth: investigation_spec[:depth] || investigation_spec["depth"] || 1,
+        agents: Map.get(investigation_spec, :agents) || investigation_spec["agents"] || [],
+        depth: Map.get(investigation_spec, :depth) || investigation_spec["depth"] || 1,
         osint_workflow_version: "canonical-1.0.0",
-        tags: ["osint", "canonical-orchestration"] ++ (investigation_spec[:tags] || [])
+        tags: ["osint", "canonical-orchestration"] ++ (Map.get(investigation_spec, :tags) || [])
       }
     }
 
@@ -310,14 +310,14 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   end
 
   defp create_osint_jobs(investigation_spec, session_id) do
-    target = investigation_spec[:target] || investigation_spec["target"]
+    target = Map.get(investigation_spec, :target) || investigation_spec["target"]
 
     investigation_type =
-      investigation_spec[:investigation_type] || investigation_spec["investigation_type"] ||
+      Map.get(investigation_spec, :investigation_type) || investigation_spec["investigation_type"] ||
         :domain
 
     agents =
-      investigation_spec[:agents] || investigation_spec["agents"] ||
+      Map.get(investigation_spec, :agents) || investigation_spec["agents"] ||
         default_agents_for_type(investigation_type)
 
     Job.init_storage()
@@ -589,13 +589,13 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   end
 
   defp execute_osint_collection_job(job, _session, context) do
-    Logger.debug("Executing OSINT collection job: #{job.spec["job_type"]}")
+    Logger.debug("Executing OSINT collection job: #{Map.get(job.spec, "job_type")}")
 
     # Extract job parameters
-    agent_id = job.spec["agent_id"]
-    target = job.spec["target"]
-    job_type = job.spec["job_type"]
-    inputs = job.spec["inputs"] || %{}
+    agent_id = Map.get(job.spec, "agent_id")
+    target = Map.get(job.spec, "target")
+    job_type = Map.get(job.spec, "job_type")
+    inputs = Map.get(job.spec, "inputs") || %{}
 
     # Simulate agent execution (real implementation would call actual agents)
     execution_result = simulate_osint_agent_execution(agent_id, target, job_type, inputs, context)
@@ -663,10 +663,10 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   end
 
   defp execute_email_intelligence_job(job, _session, context) do
-    Logger.debug("Executing email intelligence job: #{job.spec["job_type"]}")
+    Logger.debug("Executing email intelligence job: #{Map.get(job.spec, "job_type")}")
 
-    email = job.spec["target"]
-    inputs = job.spec["inputs"] || %{}
+    email = Map.get(job.spec, "target")
+    inputs = Map.get(job.spec, "inputs") || %{}
 
     # Simulate email intelligence gathering
     email_intel = simulate_email_intelligence(email, inputs, context)
@@ -687,10 +687,10 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   end
 
   defp execute_business_intelligence_job(job, _session, context) do
-    Logger.debug("Executing business intelligence job: #{job.spec["job_type"]}")
+    Logger.debug("Executing business intelligence job: #{Map.get(job.spec, "job_type")}")
 
-    target = job.spec["target"]
-    inputs = job.spec["inputs"] || %{}
+    target = Map.get(job.spec, "target")
+    inputs = Map.get(job.spec, "inputs") || %{}
 
     # Simulate business intelligence gathering (Czech IČO analysis)
     business_intel = simulate_business_intelligence(target, inputs, context)
@@ -711,17 +711,17 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   end
 
   defp execute_generic_osint_job(job, _session, _context) do
-    Logger.debug("Executing generic OSINT job: #{job.spec["job_type"]}")
+    Logger.debug("Executing generic OSINT job: #{Map.get(job.spec, "job_type")}")
 
     # Generic OSINT execution
     execution_result = %{
       job_type: "generic_osint",
-      target: job.spec["target"],
+      target: Map.get(job.spec, "target"),
       status: "completed",
       data: %{
         message: "Generic OSINT job executed successfully",
-        target: job.spec["target"],
-        agent_id: job.spec["agent_id"]
+        target: Map.get(job.spec, "target"),
+        agent_id: Map.get(job.spec, "agent_id")
       },
       duration_ms: 1000,
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
@@ -746,11 +746,11 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       session_id: job.session_id,
       data: execution_result.data,
       metadata: %{
-        agent_id: job.spec["agent_id"],
-        target: job.spec["target"],
-        job_type: job.spec["job_type"],
-        confidence_score: execution_result[:confidence_score] || 0.8,
-        sources: execution_result[:sources] || [],
+        agent_id: Map.get(job.spec, "agent_id"),
+        target: Map.get(job.spec, "target"),
+        job_type: Map.get(job.spec, "job_type"),
+        confidence_score: Map.get(execution_result, :confidence_score, 0.8),
+        sources: Map.get(execution_result, :sources) || [],
         created_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       created_at: DateTime.truncate(DateTime.utc_now(), :second)
@@ -770,8 +770,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         mitigation_recommendations: risk_analysis.mitigation || []
       },
       metadata: %{
-        agent_id: job.spec["agent_id"],
-        assessment_type: job.spec["inputs"]["assessment_type"],
+        agent_id: Map.get(job.spec, "agent_id"),
+        assessment_type: get_in(job.spec, ["inputs", "assessment_type"]),
         confidence_score: risk_analysis.confidence_score,
         analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       },
@@ -794,7 +794,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         markdown_content: report.markdown_content
       },
       metadata: %{
-        report_type: job.spec["inputs"]["report_type"],
+        report_type: get_in(job.spec, ["inputs", "report_type"]),
         artifacts_analyzed: report.artifacts_analyzed_count,
         generated_at: DateTime.truncate(DateTime.utc_now(), :second),
         format: "markdown"
@@ -810,9 +810,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       kind: :raw_response,
       job_id: job.id,
       session_id: job.session_id,
-      data: execution_result[:raw_response] || execution_result.data,
+      data: Map.get(execution_result, :raw_response) || execution_result.data,
       metadata: %{
-        agent_id: job.spec["agent_id"],
+        agent_id: Map.get(job.spec, "agent_id"),
         response_type: "raw_agent_output",
         captured_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
@@ -828,7 +828,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       session_id: job.session_id,
       data: email_intel.intelligence_summary,
       metadata: %{
-        email: job.spec["target"],
+        email: Map.get(job.spec, "target"),
         breach_count: length(email_intel.breach_data),
         reputation_score: email_intel.reputation_score,
         deliverable: email_intel.deliverable
@@ -877,7 +877,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       session_id: job.session_id,
       data: business_intel.business_summary,
       metadata: %{
-        ico: job.spec["target"],
+        ico: Map.get(job.spec, "target"),
         registry_sources: business_intel.sources_used,
         court_cases_found: length(business_intel.court_data),
         risk_indicators: business_intel.risk_indicators
@@ -926,8 +926,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       session_id: job.session_id,
       data: execution_result.data,
       metadata: %{
-        agent_id: job.spec["agent_id"],
-        job_type: job.spec["job_type"],
+        agent_id: Map.get(job.spec, "agent_id"),
+        job_type: Map.get(job.spec, "job_type"),
         execution_duration: execution_result.duration_ms
       },
       created_at: DateTime.truncate(DateTime.utc_now(), :second)
@@ -1284,8 +1284,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   end
 
   defp convert_yaml_job_to_canonical(job_spec, session_id, index) do
-    job_id = job_spec["id"] || "job-#{index}"
-    agent_id = job_spec["agent"]
+    job_id = Map.get(job_spec, "id") || "job-#{index}"
+    agent_id = Map.get(job_spec, "agent")
 
     %{
       id: "#{session_id}-#{job_id}",
@@ -1295,9 +1295,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         job_type: job_id,
         # Will be filled from workflow params
         target: nil,
-        inputs: job_spec["inputs"] || %{},
-        timeout_ms: job_spec["timeout_ms"] || 30_000,
-        dependencies: job_spec["depends_on"] || []
+        inputs: Map.get(job_spec, "inputs") || %{},
+        timeout_ms: Map.get(job_spec, "timeout_ms") || 30_000,
+        dependencies: Map.get(job_spec, "depends_on") || []
       }
     }
   end

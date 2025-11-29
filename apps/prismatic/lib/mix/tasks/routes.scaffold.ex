@@ -48,7 +48,7 @@ defmodule Mix.Tasks.Routes.Scaffold do
           generate_controller_tests(controller, routes, opts)
         end)
 
-      if opts[:dry_run] do
+      if Map.get(opts, :dry_run) do
         Mix.shell().info("\n🔍 Dry run - no files created")
         Mix.shell().info("Would create #{length(generated_files)} test files:")
 
@@ -141,14 +141,14 @@ defmodule Mix.Tasks.Routes.Scaffold do
     test_path = controller_to_test_path(controller)
 
     # Check if file already exists
-    if File.exists?(test_path) and not opts[:force] do
+    if File.exists?(test_path) and not Map.get(opts, :force) do
       Mix.shell().info("⏭️  Skipping #{test_path} (already exists, use --force to overwrite)")
       []
     else
       # Generate test content
       content = generate_test_content(controller, routes)
 
-      unless opts[:dry_run] do
+      unless Map.get(opts, :dry_run) do
         # Ensure directory exists
         test_path |> Path.dirname() |> File.mkdir_p!()
         File.write!(test_path, content)

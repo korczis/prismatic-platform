@@ -104,12 +104,12 @@ defmodule Prismatic.MCP.Claude.Agents do
     try do
       agents =
         get_all_agents()
-        |> filter_by_classification(params[:classification])
-        |> filter_by_domain(params[:domain])
-        |> filter_by_authority(params[:authority_level])
-        |> filter_by_status(params[:status])
-        |> filter_by_capabilities(params[:capabilities])
-        |> limit_results(params[:limit] || 50)
+        |> filter_by_classification(Map.get(params, :classification))
+        |> filter_by_domain(Map.get(params, :domain))
+        |> filter_by_authority(Map.get(params, :authority_level))
+        |> filter_by_status(Map.get(params, :status))
+        |> filter_by_capabilities(Map.get(params, :capabilities))
+        |> limit_results(Map.get(params, :limit, 50))
 
       {:ok,
        %{
@@ -189,16 +189,16 @@ defmodule Prismatic.MCP.Claude.Agents do
 
       # Filter by domain hint if provided
       agents =
-        if params[:domain_hint] do
-          filter_by_domain(agents, params[:domain_hint])
+        if Map.get(params, :domain_hint) do
+          filter_by_domain(agents, Map.get(params, :domain_hint))
         else
           agents
         end
 
       # Filter by minimum authority if provided
       agents =
-        if params[:min_authority] do
-          filter_by_authority(agents, params[:min_authority])
+        if Map.get(params, :min_authority) do
+          filter_by_authority(agents, Map.get(params, :min_authority))
         else
           agents
         end
@@ -340,22 +340,23 @@ defmodule Prismatic.MCP.Claude.Agents do
         end
 
       # Extract from markdown if YAML not available
-      agent_id = metadata[:id] || filename_to_id(filename)
-      name = metadata[:name] || extract_title(content) || humanize_filename(filename)
-      description = metadata[:description] || extract_description(content)
+      agent_id = Map.get(metadata, :id) || filename_to_id(filename)
+      name = Map.get(metadata, :name) || extract_title(content) || humanize_filename(filename)
+      description = Map.get(metadata, :description) || extract_description(content)
 
       %{
         id: agent_id,
         name: name,
         filename: filename,
         description: description,
-        classification: metadata[:classification] || infer_classification(filename, content),
-        domain: metadata[:domain] || infer_domain(filename, content),
-        authority_level: metadata[:authority_level] || "standard",
-        status: metadata[:status] || "active",
-        capabilities: metadata[:capabilities] || extract_capabilities(content),
-        tools: metadata[:tools] || extract_tools(content),
-        coordination_type: metadata[:coordination_type],
+        classification:
+          Map.get(metadata, :classification) || infer_classification(filename, content),
+        domain: Map.get(metadata, :domain) || infer_domain(filename, content),
+        authority_level: Map.get(metadata, :authority_level) || "standard",
+        status: Map.get(metadata, :status) || "active",
+        capabilities: Map.get(metadata, :capabilities) || extract_capabilities(content),
+        tools: Map.get(metadata, :tools) || extract_tools(content),
+        coordination_type: Map.get(metadata, :coordination_type),
         file_path: file_path
       }
     rescue

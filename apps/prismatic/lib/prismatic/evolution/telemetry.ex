@@ -51,10 +51,11 @@ defmodule Prismatic.Evolution.Telemetry do
     }
 
     metadata = %{
-      session_id: session_data[:id] || session_data["id"],
-      mode: session_data[:mode] || session_data["mode"] || "full",
-      scope: session_data[:scope] || session_data["scope"] || ["all"],
-      triggered_by: session_data[:triggered_by] || session_data["triggered_by"] || "manual",
+      session_id: Map.get(session_data, :id) || session_data["id"],
+      mode: Map.get(session_data, :mode) || session_data["mode"] || "full",
+      scope: Map.get(session_data, :scope) || session_data["scope"] || ["all"],
+      triggered_by:
+        Map.get(session_data, :triggered_by) || session_data["triggered_by"] || "manual",
       options: sanitize_opts(opts)
     }
 
@@ -83,8 +84,8 @@ defmodule Prismatic.Evolution.Telemetry do
 
     metadata = %{
       session_id: extract_session_id(evolution_result),
-      success: evolution_result[:success] || true,
-      mode: evolution_result[:mode] || "full",
+      success: Map.get(evolution_result, :success, true),
+      mode: Map.get(evolution_result, :mode) || "full",
       recommendations_count: count_recommendations(evolution_result),
       actions_taken: count_actions_taken(evolution_result),
       files_modified: count_files_modified(evolution_result),
@@ -114,8 +115,8 @@ defmodule Prismatic.Evolution.Telemetry do
   def analysis_completed(session_id, analysis_result, opts \\ []) do
     measurements = %{
       timestamp: System.system_time(:microsecond),
-      duration_microseconds: (analysis_result[:duration_ms] || 0) * 1000,
-      health_score: analysis_result[:overall_health] || 0.0,
+      duration_microseconds: Map.get(analysis_result, :duration_ms, 0) * 1000,
+      health_score: Map.get(analysis_result, :overall_health, 0.0),
       warnings_count: get_warnings_count(analysis_result),
       credo_violations: get_credo_violations_count(analysis_result),
       todo_count: get_todo_count(analysis_result),
@@ -145,7 +146,7 @@ defmodule Prismatic.Evolution.Telemetry do
 
     metadata = %{
       session_id: session_id,
-      execution_mode: execution_plan[:mode] || "automatic",
+      execution_mode: Map.get(execution_plan, :mode) || "automatic",
       rollback_enabled: Keyword.get(opts, :rollback_enabled, true),
       auto_apply: Keyword.get(opts, :auto_apply, false)
     }
@@ -165,10 +166,10 @@ defmodule Prismatic.Evolution.Telemetry do
 
     metadata = %{
       session_id: session_id,
-      overall_success: execution_result[:overall_success] || false,
-      rollback_triggered: execution_result[:rollback_triggered] || false,
+      overall_success: Map.get(execution_result, :overall_success, false),
+      rollback_triggered: Map.get(execution_result, :rollback_triggered, false),
       files_modified: count_files_modified(execution_result),
-      backup_created: execution_result[:backup_created] || false,
+      backup_created: Map.get(execution_result, :backup_created, false),
       options: sanitize_opts(opts)
     }
 
@@ -321,7 +322,7 @@ defmodule Prismatic.Evolution.Telemetry do
   end
 
   defp count_phases_executed(result) do
-    case result[:execution] do
+    case Map.get(result, :execution) do
       nil -> 0
       execution when is_list(execution) -> length(execution)
       _ -> 0
@@ -329,7 +330,7 @@ defmodule Prismatic.Evolution.Telemetry do
   end
 
   defp count_successful_phases(result) do
-    case result[:execution] do
+    case Map.get(result, :execution) do
       nil ->
         0
 
@@ -350,13 +351,13 @@ defmodule Prismatic.Evolution.Telemetry do
   end
 
   defp count_actions_taken(result) do
-    case result[:execution] do
+    case Map.get(result, :execution) do
       nil ->
         0
 
       execution when is_list(execution) ->
         Enum.reduce(execution, 0, fn phase, acc ->
-          acc + length(phase[:actions_taken] || [])
+          acc + length(Map.get(phase, :actions_taken) || [])
         end)
 
       _ ->
@@ -390,12 +391,20 @@ defmodule Prismatic.Evolution.Telemetry do
     initial_scope = []
 
     analyzed_scope =
-      if analysis[:compilation], do: ["compilation" | initial_scope], else: initial_scope
+      if Map.get(analysis, :compilation), do: ["compilation" | initial_scope], else: initial_scope
 
-    analyzed_scope = if analysis[:credo], do: ["credo" | analyzed_scope], else: analyzed_scope
-    analyzed_scope = if analysis[:todos], do: ["todos" | analyzed_scope], else: analyzed_scope
-    analyzed_scope = if analysis[:tests], do: ["tests" | analyzed_scope], else: analyzed_scope
-    analyzed_scope = if analysis[:aiad], do: ["aiad" | analyzed_scope], else: analyzed_scope
+    analyzed_scope =
+      if Map.get(analysis, :credo), do: ["credo" | analyzed_scope], else: analyzed_scope
+
+    analyzed_scope =
+      if Map.get(analysis, :todos), do: ["todos" | analyzed_scope], else: analyzed_scope
+
+    analyzed_scope =
+      if Map.get(analysis, :tests), do: ["tests" | analyzed_scope], else: analyzed_scope
+
+    analyzed_scope =
+      if Map.get(analysis, :aiad), do: ["aiad" | analyzed_scope], else: analyzed_scope
+
     analyzed_scope
   end
 
@@ -408,17 +417,17 @@ defmodule Prismatic.Evolution.Telemetry do
   end
 
   defp count_planned_phases(execution_plan) do
-    length(execution_plan[:phases] || [])
+    length(Map.get(execution_plan, :phases) || [])
   end
 
   defp count_planned_actions(execution_plan) do
     Enum.reduce(execution_plan[:phases] || [], 0, fn phase, acc ->
-      acc + length(phase[:actions] || [])
+      acc + length(Map.get(phase, :actions) || [])
     end)
   end
 
   defp calculate_execution_duration_us(result) do
-    case result[:duration_ms] do
+    case Map.get(result, :duration_ms) do
       nil -> 0
       ms when is_integer(ms) -> ms * 1000
       _ -> 0

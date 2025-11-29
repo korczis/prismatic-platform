@@ -406,9 +406,9 @@ defmodule Prismatic.Investigations.ReportExporter do
       No risk assessment available.
       """
     else
-      level = risk["level"] || risk[:overall_risk] || "Unknown"
-      score = format_risk_score(risk["score"] || risk[:score])
-      factors = risk["factors"] || risk[:factors] || []
+      level = risk["level"] || Map.get(risk, :overall_risk) || "Unknown"
+      score = format_risk_score(risk["score"] || Map.get(risk, :score))
+      factors = risk["factors"] || Map.get(risk, :factors) || []
       mitigation = risk["mitigation"] || []
 
       factors_text =
@@ -462,10 +462,10 @@ defmodule Prismatic.Investigations.ReportExporter do
       rows =
         evidence
         |> Enum.map(fn item ->
-          type = item["type"] || item[:type] || "Unknown"
-          source = item["source"] || item[:source] || "N/A"
-          severity = item["severity"] || item[:severity] || "N/A"
-          details = truncate_string(item["description"] || item[:details] || "...", 50)
+          type = item["type"] || Map.get(item, :type) || "Unknown"
+          source = item["source"] || Map.get(item, :source) || "N/A"
+          severity = item["severity"] || Map.get(item, :severity) || "N/A"
+          details = truncate_string(item["description"] || Map.get(item, :details) || "...", 50)
 
           "| #{type} | #{source} | #{severity} | #{details} |"
         end)
@@ -493,9 +493,9 @@ defmodule Prismatic.Investigations.ReportExporter do
       source_list =
         sources
         |> Enum.map(fn source ->
-          name = source["name"] || source[:name] || "Unknown"
-          reliability = source["reliability"] || source[:reliability] || "Unknown"
-          url = source["url"] || source[:url]
+          name = source["name"] || Map.get(source, :name) || "Unknown"
+          reliability = source["reliability"] || Map.get(source, :reliability) || "Unknown"
+          url = source["url"] || Map.get(source, :url)
 
           if url do
             "- [#{name}](#{url}) (#{reliability} reliability)"
@@ -524,9 +524,9 @@ defmodule Prismatic.Investigations.ReportExporter do
         |> Enum.with_index(1)
         |> Enum.map(fn {section, idx} ->
           title = section["title"] || section[:title] || "Section #{idx}"
-          content = section["content"] || section[:content] || ""
-          confidence = format_confidence(section["confidence"] || section[:confidence])
-          sources = section["sources"] || section[:sources] || []
+          content = section["content"] || Map.get(section, :content) || ""
+          confidence = format_confidence(section["confidence"] || Map.get(section, :confidence))
+          sources = section["sources"] || Map.get(section, :sources) || []
 
           sources_text =
             if sources == [] do
@@ -686,7 +686,7 @@ defmodule Prismatic.Investigations.ReportExporter do
       <p>No risk assessment available.</p>
       """
     else
-      level = risk["level"] || risk[:overall_risk] || "Unknown"
+      level = risk["level"] || Map.get(risk, :overall_risk) || "Unknown"
       level_str = to_string(level) |> String.downcase()
 
       badge_class =
@@ -696,8 +696,8 @@ defmodule Prismatic.Investigations.ReportExporter do
           _ -> "risk-low"
         end
 
-      score = format_risk_score(risk["score"] || risk[:score])
-      factors = risk["factors"] || risk[:factors] || []
+      score = format_risk_score(risk["score"] || Map.get(risk, :score))
+      factors = risk["factors"] || Map.get(risk, :factors) || []
       mitigation = risk["mitigation"] || []
 
       factors_html =
@@ -748,10 +748,10 @@ defmodule Prismatic.Investigations.ReportExporter do
       rows =
         evidence
         |> Enum.map(fn item ->
-          type = item["type"] || item[:type] || "Unknown"
-          source = item["source"] || item[:source] || "N/A"
-          severity = item["severity"] || item[:severity] || "N/A"
-          details = truncate_string(item["description"] || item[:details] || "...", 100)
+          type = item["type"] || Map.get(item, :type) || "Unknown"
+          source = item["source"] || Map.get(item, :source) || "N/A"
+          severity = item["severity"] || Map.get(item, :severity) || "N/A"
+          details = truncate_string(item["description"] || Map.get(item, :details) || "...", 100)
 
           """
           <tr>
@@ -795,9 +795,9 @@ defmodule Prismatic.Investigations.ReportExporter do
       items =
         sources
         |> Enum.map(fn source ->
-          name = source["name"] || source[:name] || "Unknown"
-          reliability = source["reliability"] || source[:reliability] || "Unknown"
-          url = source["url"] || source[:url]
+          name = source["name"] || Map.get(source, :name) || "Unknown"
+          reliability = source["reliability"] || Map.get(source, :reliability) || "Unknown"
+          url = source["url"] || Map.get(source, :url)
 
           if url do
             "<li><a href=\"#{escape_html(url)}\">#{escape_html(name)}</a> (#{escape_html(reliability)} reliability)</li>"
@@ -825,9 +825,9 @@ defmodule Prismatic.Investigations.ReportExporter do
         |> Enum.with_index(1)
         |> Enum.map(fn {section, idx} ->
           title = section["title"] || section[:title] || "Section #{idx}"
-          content = section["content"] || section[:content] || ""
-          confidence = format_confidence(section["confidence"] || section[:confidence])
-          sources = section["sources"] || section[:sources] || []
+          content = section["content"] || Map.get(section, :content) || ""
+          confidence = format_confidence(section["confidence"] || Map.get(section, :confidence))
+          sources = section["sources"] || Map.get(section, :sources) || []
 
           sources_html =
             if sources == [] do

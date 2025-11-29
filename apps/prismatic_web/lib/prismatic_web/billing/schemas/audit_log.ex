@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
   @spec payment_event_changeset(term()) :: term()
   def payment_event_changeset(attrs) do
     severity =
-      case attrs[:event_type] do
+      case Map.get(attrs, :event_type) do
         :payment_failed -> :error
         :payment_disputed -> :critical
         _ -> :info

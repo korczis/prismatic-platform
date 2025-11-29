@@ -321,10 +321,10 @@ defmodule PVM.PhoenixHealthDashboard do
     components = state.components
 
     %{
-      integrated_executor: collect_executor_metrics(components[:integrated_executor]),
-      process_pool: collect_pool_metrics(components[:process_pool]),
-      scheduler: collect_scheduler_metrics(components[:scheduler]),
-      state_manager: collect_state_manager_metrics(components[:state_manager]),
+      integrated_executor: collect_executor_metrics(Map.get(components, :integrated_executor)),
+      process_pool: collect_pool_metrics(Map.get(components, :process_pool)),
+      scheduler: collect_scheduler_metrics(Map.get(components, :scheduler)),
+      state_manager: collect_state_manager_metrics(Map.get(components, :state_manager)),
       timestamp: DateTime.utc_now()
     }
   end

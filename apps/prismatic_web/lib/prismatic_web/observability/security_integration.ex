@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
   end
 
   defp detect_brute_force_pattern(metadata) do
-    ip_address = metadata[:ip_address]
+    ip_address = Map.get(metadata, :ip_address)
 
     if ip_address do
       recent_failures = get_recent_failures_by_ip(ip_address)
@@ -339,8 +339,8 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
   end
 
   defp detect_privilege_escalation(metadata) do
-    action = metadata[:action]
-    resource = metadata[:resource]
+    action = Map.get(metadata, :action)
+    resource = Map.get(metadata, :resource)
 
     String.contains?(to_string(resource), "admin") and
       not String.contains?(to_string(action), "admin")

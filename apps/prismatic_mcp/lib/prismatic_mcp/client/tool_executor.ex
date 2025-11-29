@@ -88,7 +88,7 @@ defmodule PrismaticMcp.Client.ToolExecutor do
   def execute(base_url, endpoints, auth_token, tool_name, args, timeout) do
     Logger.debug("[MCP ToolExecutor] Executing tool: #{tool_name}")
 
-    exec_url = build_url(base_url, endpoints[:exec] || "/mcp/exec")
+    exec_url = build_url(base_url, Map.get(endpoints, :exec) || "/mcp/exec")
 
     payload = %{
       tool: tool_name,

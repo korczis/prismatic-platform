@@ -66,7 +66,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
       %{
         commit_sha: params.commit_sha,
         success: params.success,
-        environment: params[:environment] || "production"
+        environment: Map.get(params, :environment) || "production"
       }
     )
 

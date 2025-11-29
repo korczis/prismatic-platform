@@ -273,7 +273,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
   def schedule_interview(prospect_id, params) do
     Logger.info("Scheduling interview with calendar integration",
       prospect_id: prospect_id,
-      scheduled_at: params["scheduled_at"] || params[:scheduled_at]
+      scheduled_at: params["scheduled_at"] || Map.get(params, :scheduled_at)
     )
 
     case Repo.get(Prospect, prospect_id) do
@@ -283,11 +283,11 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
       prospect ->
         # Normalize params to use atoms for consistency
         normalized_params = %{
-          scheduled_at: params["scheduled_at"] || params[:scheduled_at],
-          duration: params["duration"] || params[:duration],
-          notes: params["notes"] || params[:notes] || "",
-          interviewer_email: params["interviewer_email"] || params[:interviewer_email],
-          time_zone: params["time_zone"] || params[:time_zone]
+          scheduled_at: params["scheduled_at"] || Map.get(params, :scheduled_at),
+          duration: params["duration"] || Map.get(params, :duration),
+          notes: params["notes"] || Map.get(params, :notes) || "",
+          interviewer_email: params["interviewer_email"] || Map.get(params, :interviewer_email),
+          time_zone: params["time_zone"] || Map.get(params, :time_zone)
         }
 
         # Create calendar event first (validates time, checks conflicts, sends invite)
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
   end
 
   defp build_interview_notes(params, calendar_event) do
-    base_notes = params[:notes] || ""
+    base_notes = Map.get(params, :notes) || ""
 
     calendar_info = """
 
@@ -514,9 +514,9 @@ defmodule PrismaticWeb.CustomerDiscovery.ProspectManager do
   def list_prospects(opts \\ []) do
     query =
       Prospect
-      |> maybe_filter_segment(opts[:segment])
-      |> maybe_filter_status(opts[:status])
-      |> maybe_include_deleted(opts[:include_deleted])
+      |> maybe_filter_segment(Map.get(opts, :segment))
+      |> maybe_filter_status(Map.get(opts, :status))
+      |> maybe_include_deleted(Map.get(opts, :include_deleted))
       |> limit(^Keyword.get(opts, :limit, 1000))
       |> offset(^Keyword.get(opts, :offset, 0))
       |> order_by(^Keyword.get(opts, :order_by, desc: :created_at))

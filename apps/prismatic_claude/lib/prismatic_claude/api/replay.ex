@@ -30,14 +30,14 @@ defmodule PrismaticClaude.API.Replay do
   """
   @spec start(String.t(), map()) :: String.t()
   def start(route, metadata) do
-    request_id = metadata[:request_id] || PrismaticClaude.UuidV4.uuid4()
+    request_id = Map.get(metadata, :request_id) || PrismaticClaude.UuidV4.uuid4()
 
     replay_data = %{
       request_id: request_id,
       route: route,
       protocol: determine_protocol(route),
-      tenant: metadata[:tenant],
-      model: metadata[:model],
+      tenant: Map.get(metadata, :tenant),
+      model: Map.get(metadata, :model),
       started_at: DateTime.utc_now(),
       input: sanitize_input(metadata[:input] || %{}),
       frames: [],
@@ -300,9 +300,9 @@ defmodule PrismaticClaude.API.Replay do
 
   defp get_usage_tokens(usage, type) do
     case type do
-      :prompt -> usage[:prompt_tokens] || 0
-      :completion -> usage[:completion_tokens] || 0
-      :total -> usage[:total_tokens] || 0
+      :prompt -> Map.get(usage, :prompt_tokens, 0)
+      :completion -> Map.get(usage, :completion_tokens, 0)
+      :total -> Map.get(usage, :total_tokens, 0)
     end
   end
 
@@ -381,19 +381,19 @@ defmodule PrismaticClaude.API.Replay do
   end
 
   defp extract_messages(input) when is_map(input) do
-    input[:messages] || []
+    Map.get(input, :messages) || []
   end
 
   defp extract_messages(_), do: []
 
   defp extract_prompt(input) when is_map(input) do
-    input[:prompt] || ""
+    Map.get(input, :prompt) || ""
   end
 
   defp extract_prompt(_), do: ""
 
   defp extract_temperature(input) when is_map(input) do
-    case input[:opts] do
+    case Map.get(input, :opts) do
       %{temperature: temp} when is_number(temp) -> temp
       _ -> 0.7
     end
@@ -515,8 +515,8 @@ defmodule PrismaticClaude.API.Replay do
 
   defp analyze_input_pattern(input) when is_map(input) do
     %{
-      has_messages: is_list(input[:messages]),
-      has_prompt: is_binary(input[:prompt]),
+      has_messages: is_list(Map.get(input, :messages)),
+      has_prompt: is_binary(Map.get(input, :prompt)),
       complexity: estimate_input_complexity(input)
     }
   end

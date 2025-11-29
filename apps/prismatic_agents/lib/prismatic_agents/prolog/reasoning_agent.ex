@@ -37,7 +37,7 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
     result =
       try do
         # Create KB if not exists
-        kb = state[:kb] || create_kb()
+        kb = Map.get(state, :kb) || create_kb()
 
         # Parse goal string to term
         goal = parse_goal(goal_str)
@@ -96,7 +96,7 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
 
     try do
       # Create KB if not exists
-      kb = state[:kb] || create_kb()
+      kb = Map.get(state, :kb) || create_kb()
 
       results =
         Enum.map(clauses, fn clause ->
@@ -151,7 +151,7 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
 
     try do
       # Create KB if not exists
-      kb = state[:kb] || create_kb()
+      kb = Map.get(state, :kb) || create_kb()
       term = parse_term(clause_str)
       :ok = Prolog.retract(kb, term)
       new_state = Map.put(state, :kb, kb)
@@ -169,15 +169,15 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
 
     try do
       # Create KB if not exists
-      kb = state[:kb] || create_kb()
+      kb = Map.get(state, :kb) || create_kb()
       stats = Prolog.stats(kb)
 
       {:ok,
        %{
          status: "success",
          stats: stats,
-         query_count: state[:query_count] || 0,
-         total_solutions: state[:total_solutions] || 0
+         query_count: Map.get(state, :query_count, 0),
+         total_solutions: Map.get(state, :total_solutions, 0)
        }, state}
     rescue
       error ->

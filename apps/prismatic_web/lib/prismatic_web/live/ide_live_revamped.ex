@@ -324,10 +324,10 @@ defmodule PrismaticWeb.IdeLiveRevamped do
       id: System.unique_integer([:positive]),
       timestamp: DateTime.utc_now(),
       topic: topic,
-      type: event_data[:type] || "info",
-      message: event_data[:message] || inspect(event_data),
-      severity: event_data[:severity] || "info",
-      source: event_data[:source] || topic
+      type: Map.get(event_data, :type) || "info",
+      message: Map.get(event_data, :message) || inspect(event_data),
+      severity: Map.get(event_data, :severity) || "info",
+      source: Map.get(event_data, :source) || topic
     }
 
     events = Enum.take([event | socket.assigns.events], 1000)
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     scheduler_usage = :erlang.statistics(:scheduler_wall_time)
 
     # Calculate memory usage percentage (assuming 2GB max for demo)
-    total_memory_bytes = memory_info[:total]
+    total_memory_bytes = Map.get(memory_info, :total)
     # 2GB
     max_memory_bytes = 2_147_483_648
     memory_usage_percent = min(100, round(total_memory_bytes / max_memory_bytes * 100))
@@ -704,7 +704,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   end
 
   defp execute_entity_via_coordination(socket, entity) do
-    case entity[:type] do
+    case Map.get(entity, :type) do
       "agent" ->
         execute_agent(socket, entity)
 
@@ -724,9 +724,9 @@ defmodule PrismaticWeb.IdeLiveRevamped do
 
     # Execute via MCP coordination layer
     _task_params = %{
-      agent_id: agent[:id],
-      agent_name: agent[:name],
-      system_prompt: agent[:prompt] || "",
+      agent_id: Map.get(agent, :id),
+      agent_name: Map.get(agent, :name),
+      system_prompt: Map.get(agent, :prompt) || "",
       capabilities: get_in(agent, [:properties, :capabilities]) || [],
       execution_mode: :immediate
     }

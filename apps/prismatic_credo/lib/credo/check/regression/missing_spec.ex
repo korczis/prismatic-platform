@@ -134,7 +134,7 @@ defmodule Credo.Check.Regression.MissingSpec do
             {:def, meta, [{name, _, args}, _body]} when is_list(args) ->
               if (not ignore_private or is_public_function?(name)) and
                    not has_spec_for_function?(specs, name) do
-                issue = issue_for(issue_meta, meta[:line], name, length(args))
+                issue = issue_for(issue_meta, Keyword.get(meta, :line), name, length(args))
                 {ast, [issue | issues]}
               else
                 {ast, issues}

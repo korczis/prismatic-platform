@@ -357,9 +357,9 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
     %{
       cpu_usage: cpu_usage,
       memory_usage: memory_usage,
-      latency_p50: latency_stats[:p50] || 0,
-      latency_p95: latency_stats[:p95] || 0,
-      latency_p99: latency_stats[:p99] || 0,
+      latency_p50: Map.get(latency_stats, :p50, 0),
+      latency_p95: Map.get(latency_stats, :p95, 0),
+      latency_p99: Map.get(latency_stats, :p99, 0),
       throughput_rps: throughput,
       error_rate: error_rate,
       active_sessions: Map.get(cluster_status, :active_sessions, 0),

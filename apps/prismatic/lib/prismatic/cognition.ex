@@ -229,8 +229,8 @@ defmodule Prismatic.Cognition do
           relationships: get_frame_relationships(frame),
           metadata: %{
             frame: frame,
-            frame_type: frame[:type],
-            content: frame[:content]
+            frame_type: Map.get(frame, :type),
+            content: Map.get(frame, :content)
           },
           timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
@@ -287,7 +287,7 @@ defmodule Prismatic.Cognition do
     Repo.transaction(fn ->
       # Apply trait changes
       trait_effects =
-        if changes[:traits] do
+        if Map.get(changes, :traits) do
           apply_trait_changes(:agent, agent_id, changes.traits, actor)
         else
           []
@@ -295,7 +295,7 @@ defmodule Prismatic.Cognition do
 
       # Apply modality changes
       modality_effects =
-        if changes[:modalities] do
+        if Map.get(changes, :modalities) do
           apply_modality_changes(:agent, agent_id, changes.modalities, actor)
         else
           []
@@ -343,7 +343,7 @@ defmodule Prismatic.Cognition do
       society ->
         # Update society if metadata changes
         _updated_society =
-          if changes[:metadata] do
+          if Map.get(changes, :metadata) do
             current_meta = society.metadata || %{}
             new_metadata = Map.merge(current_meta, changes.metadata)
 
@@ -875,7 +875,7 @@ defmodule Prismatic.Cognition do
 
   defp get_frame_relationships(frame) do
     # Extract relationships from frame content
-    dependencies = frame[:dependencies] || []
+    dependencies = Map.get(frame, :dependencies) || []
 
     Enum.map(dependencies, fn dep_id ->
       %{type: :depends_on, target_type: :blackboard, target_id: dep_id}
@@ -1311,7 +1311,7 @@ defmodule Prismatic.Cognition do
           # Query frames related to this entity within time range
           :ets.foldl(
             fn {_key, frame}, acc ->
-              with timestamp when not is_nil(timestamp) <- frame[:timestamp],
+              with timestamp when not is_nil(timestamp) <- Map.get(frame, :timestamp),
                    true <- DateTime.compare(timestamp, from_time) != :lt,
                    true <- DateTime.compare(timestamp, to_time) != :gt,
                    true <- frame_relates_to_entity?(frame, entity_type, entity_id) do
@@ -1331,7 +1331,7 @@ defmodule Prismatic.Cognition do
 
   defp frame_relates_to_entity?(frame, entity_type, entity_id) do
     # Check if frame is related to entity
-    case frame[:metadata] do
+    case Map.get(frame, :metadata) do
       %{entity_type: ^entity_type, entity_id: ^entity_id} -> true
       _ -> frame[:source] == "#{entity_type}:#{entity_id}"
     end
@@ -1343,12 +1343,12 @@ defmodule Prismatic.Cognition do
       entity_type: entity_type,
       entity_id: entity_id,
       event_data: %{
-        frame_id: frame[:id],
-        frame_type: frame[:type],
-        content: frame[:content],
-        source: frame[:source]
+        frame_id: Map.get(frame, :id),
+        frame_type: Map.get(frame, :type),
+        content: Map.get(frame, :content),
+        source: Map.get(frame, :source)
       },
-      timestamp: frame[:timestamp] || DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: Map.get(frame, :timestamp) || DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -1709,7 +1709,7 @@ defmodule Prismatic.Cognition do
 
     # Restore societies
     societies_restored =
-      (entities[:societies] || [])
+      (Map.get(entities, :societies) || [])
       |> Enum.map(&restore_society/1)
       |> Enum.count(fn
         {:ok, _} -> true
@@ -1718,7 +1718,7 @@ defmodule Prismatic.Cognition do
 
     # Restore agents
     agents_restored =
-      (entities[:agents] || [])
+      (Map.get(entities, :agents) || [])
       |> Enum.map(&restore_agent/1)
       |> Enum.count(fn
         {:ok, _} -> true
@@ -1727,7 +1727,7 @@ defmodule Prismatic.Cognition do
 
     # Restore blackboard state
     blackboard_restored =
-      case entities[:blackboard] do
+      case Map.get(entities, :blackboard) do
         frames when is_map(frames) and map_size(frames) > 0 ->
           restore_blackboard_frames(frames)
 
@@ -1752,7 +1752,7 @@ defmodule Prismatic.Cognition do
     # Restore society state from snapshot
     # For now, this is a placeholder that would integrate with Societies context
     try do
-      society_id = society_snapshot[:id]
+      society_id = Map.get(society_snapshot, :id)
 
       # Check if society exists
       case Societies.get_society(society_id) do
@@ -1772,7 +1772,7 @@ defmodule Prismatic.Cognition do
   defp restore_agent(agent_snapshot) do
     # Restore agent state from snapshot
     try do
-      agent_id = agent_snapshot[:id]
+      agent_id = Map.get(agent_snapshot, :id)
 
       # Update agent registry entry if it exists
       case Repo.get(Prismatic.Agents.Schema.AgentRegistry, agent_id) do
@@ -1807,8 +1807,8 @@ defmodule Prismatic.Cognition do
     entities = snapshot[:entities] || %{}
 
     %{
-      societies: length(entities[:societies] || []),
-      agents: length(entities[:agents] || []),
+      societies: length(Map.get(entities, :societies) || []),
+      agents: length(Map.get(entities, :agents) || []),
       blackboard_frames: map_size(entities[:blackboard] || %{})
     }
   end
@@ -1826,8 +1826,8 @@ defmodule Prismatic.Cognition do
     conflicts = []
 
     # Check for ID conflicts with existing entities
-    society_conflicts = detect_society_conflicts(entities[:societies] || [])
-    agent_conflicts = detect_agent_conflicts(entities[:agents] || [])
+    society_conflicts = detect_society_conflicts(Map.get(entities, :societies) || [])
+    agent_conflicts = detect_agent_conflicts(Map.get(entities, :agents) || [])
     blackboard_conflicts = detect_blackboard_conflicts(entities[:blackboard] || %{})
 
     conflicts
@@ -1839,7 +1839,7 @@ defmodule Prismatic.Cognition do
   defp detect_society_conflicts(societies) do
     societies
     |> Enum.flat_map(fn society ->
-      society_id = society[:id]
+      society_id = Map.get(society, :id)
 
       case Societies.get_society(society_id) do
         {:ok, existing} ->
@@ -1874,7 +1874,7 @@ defmodule Prismatic.Cognition do
   defp detect_agent_conflicts(agents) do
     agents
     |> Enum.flat_map(fn agent ->
-      agent_id = agent[:id]
+      agent_id = Map.get(agent, :id)
 
       case Repo.get(Prismatic.Agents.Schema.AgentRegistry, agent_id) do
         nil ->
@@ -1883,7 +1883,7 @@ defmodule Prismatic.Cognition do
 
         existing ->
           # Check for capability conflicts
-          snapshot_caps = agent[:capabilities] || []
+          snapshot_caps = Map.get(agent, :capabilities) || []
           existing_caps = existing.capabilities || []
 
           if snapshot_caps != existing_caps do

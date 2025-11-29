@@ -490,11 +490,11 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   defp prepare_export_data(assigns) do
     %{
       exported_at: DateTime.utc_now(),
-      provider_health: assigns[:provider_health] || %{},
-      orchestrator_status: assigns[:orchestrator_status] || %{},
-      cost_metrics: assigns[:cost_metrics] || %{},
-      routing_metrics: assigns[:routing_metrics] || %{},
-      society_status: assigns[:society_status] || %{}
+      provider_health: Map.get(assigns, :provider_health, %{}),
+      orchestrator_status: Map.get(assigns, :orchestrator_status, %{}),
+      cost_metrics: Map.get(assigns, :cost_metrics, %{}),
+      routing_metrics: Map.get(assigns, :routing_metrics, %{}),
+      society_status: Map.get(assigns, :society_status, %{})
     }
   end
 
@@ -641,28 +641,28 @@ defmodule PrismaticWeb.LLM.DashboardLive do
         />
         <.llm_stat_card
           title="Cache Hit Rate"
-          value={format_percentage(@assigns.cache_metrics[:hit_rate] || 0.0)}
+          value={format_percentage(Map.get(@assigns.cache_metrics, :hit_rate, 0.0))}
           subtitle="efficiency"
           icon="hero-bolt"
-          color={if((@assigns.cache_metrics[:hit_rate] || 0.0) >= 0.8, do: "green", else: "yellow")}
+          color={if(Map.get(@assigns.cache_metrics, :hit_rate, 0.0) >= 0.8, do: "green", else: "yellow")}
         />
         <.llm_stat_card
           title="Active Requests"
-          value={@assigns.orchestrator_status[:active_requests] || 0}
+          value={Map.get(@assigns.orchestrator_status, :active_requests, 0)}
           subtitle="in progress"
           icon="hero-clock"
           color="blue"
         />
         <.llm_stat_card
           title="Queue Length"
-          value={@assigns.orchestrator_status[:queue_length] || 0}
+          value={Map.get(@assigns.orchestrator_status, :queue_length, 0)}
           subtitle="pending"
           icon="hero-queue-list"
           color="orange"
         />
         <.llm_stat_card
           title="Total Cost"
-          value={"$#{format_cost(@assigns.cost_metrics[:total_cost] || 0.0)}"}
+          value={"$#{format_cost(Map.get(@assigns.cost_metrics, :total_cost, 0.0))}"}
           subtitle="lifetime"
           icon="hero-currency-dollar"
           color="purple"
@@ -689,15 +689,15 @@ defmodule PrismaticWeb.LLM.DashboardLive do
         <div class="space-y-4">
           <.metric_row
             label="Total Requests"
-            value={@assigns.orchestrator_status[:metrics][:total_requests] || 0}
+            value={get_in(@assigns.orchestrator_status, [:metrics, :total_requests]) || 0}
           />
           <.metric_row
             label="Success Rate"
-            value={calculate_success_rate(@assigns.orchestrator_status[:metrics])}
+            value={calculate_success_rate(Map.get(@assigns.orchestrator_status, :metrics))}
           />
           <.metric_row
             label="Average Response Time"
-            value={format_duration(@assigns.orchestrator_status[:metrics][:average_response_time] || 0)}
+            value={format_duration(get_in(@assigns.orchestrator_status, [:metrics, :average_response_time]) || 0)}
           />
         </div>
       </div>
@@ -849,11 +849,11 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           <div class="mt-6 space-y-3">
             <.metric_row
               label="Total Routed Requests"
-              value={@routing_metrics[:total_requests] || 0}
+              value={Map.get(@routing_metrics, :total_requests, 0)}
             />
             <.metric_row
               label="Average Routing Time"
-              value={format_duration(@routing_metrics[:avg_routing_time_ms] || 0)}
+              value={format_duration(Map.get(@routing_metrics, :avg_routing_time_ms, 0))}
             />
           </div>
         </div>
@@ -873,19 +873,19 @@ defmodule PrismaticWeb.LLM.DashboardLive do
         <div class="space-y-4">
           <.metric_row
             label="Total Lifetime Cost"
-            value={"$#{format_cost(@cost_metrics[:total_cost] || 0.0)}"}
+            value={"$#{format_cost(Map.get(@cost_metrics, :total_cost, 0.0))}"}
           />
           <.metric_row
             label="Current Month Cost"
-            value={"$#{format_cost(@cost_metrics[:month_cost] || 0.0)}"}
+            value={"$#{format_cost(Map.get(@cost_metrics, :month_cost, 0.0))}"}
           />
           <.metric_row
             label="Average Cost Per Request"
-            value={"$#{format_cost(@cost_metrics[:avg_per_request] || 0.0)}"}
+            value={"$#{format_cost(Map.get(@cost_metrics, :avg_per_request, 0.0))}"}
           />
           <.metric_row
             label="Cost Savings (Routing Optimization)"
-            value={"$#{format_cost(@cost_metrics[:savings] || 0.0)}"}
+            value={"$#{format_cost(Map.get(@cost_metrics, :savings, 0.0))}"}
           />
         </div>
       </div>
@@ -904,14 +904,14 @@ defmodule PrismaticWeb.LLM.DashboardLive do
         <div class="space-y-4">
           <.metric_row
             label="Cache Hit Rate"
-            value={format_cache_hit_rate(@cache_metrics[:hit_rate] || 0.0)}
+            value={format_cache_hit_rate(Map.get(@cache_metrics, :hit_rate, 0.0))}
           />
-          <.metric_row label="Cache Hits" value={@cache_metrics[:cache_hits] || 0} />
-          <.metric_row label="Cache Misses" value={@cache_metrics[:cache_misses] || 0} />
-          <.metric_row label="Cache Errors" value={@cache_metrics[:cache_errors] || 0} />
+          <.metric_row label="Cache Hits" value={Map.get(@cache_metrics, :cache_hits, 0)} />
+          <.metric_row label="Cache Misses" value={Map.get(@cache_metrics, :cache_misses, 0)} />
+          <.metric_row label="Cache Errors" value={Map.get(@cache_metrics, :cache_errors, 0)} />
           <.metric_row
             label="Estimated Cost Savings"
-            value={"$#{format_cost(@cache_metrics[:estimated_savings_usd] || 0.0)}"}
+            value={"$#{format_cost(Map.get(@cache_metrics, :estimated_savings_usd, 0.0))}"}
           />
         </div>
       </div>
@@ -930,12 +930,12 @@ defmodule PrismaticWeb.LLM.DashboardLive do
             <span class="text-gray-600 dark:text-gray-400">Current Hit Rate:</span>
             <span class={[
               "font-medium",
-              if((@cache_metrics[:hit_rate] || 0.0) >= 0.8,
+              if(Map.get(@cache_metrics, :hit_rate, 0.0) >= 0.8,
                 do: "text-green-600 dark:text-green-400",
                 else: "text-yellow-600 dark:text-yellow-400"
               )
             ]}>
-              {format_percentage(@cache_metrics[:hit_rate] || 0.0)}
+              {format_percentage(Map.get(@cache_metrics, :hit_rate, 0.0))}
             </span>
           </div>
           <!-- Progress Bar -->
@@ -943,12 +943,12 @@ defmodule PrismaticWeb.LLM.DashboardLive do
             <div
               class={[
                 "h-2.5 rounded-full",
-                if((@cache_metrics[:hit_rate] || 0.0) >= 0.8,
+                if(Map.get(@cache_metrics, :hit_rate, 0.0) >= 0.8,
                   do: "bg-green-600 dark:bg-green-400",
                   else: "bg-yellow-600 dark:bg-yellow-400"
                 )
               ]}
-              style={"width: #{min((@cache_metrics[:hit_rate] || 0.0) * 100, 100)}%"}
+              style={"width: #{min(Map.get(@cache_metrics, :hit_rate, 0.0) * 100, 100)}%"}
             >
             </div>
           </div>
@@ -976,7 +976,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
             <span>
               Estimated savings of
               <span class="font-medium text-gray-900 dark:text-white">
-                $#{format_cost(@cache_metrics[:estimated_savings_usd] || 0.0)}
+                $#{format_cost(Map.get(@cache_metrics, :estimated_savings_usd, 0.0))}
               </span>
               from reduced API calls
             </span>
@@ -1008,16 +1008,16 @@ defmodule PrismaticWeb.LLM.DashboardLive do
         <div class="space-y-4">
           <.metric_row
             label="Active Delegations"
-            value={@society_status[:active_delegations] || 0}
+            value={Map.get(@society_status, :active_delegations, 0)}
           />
           <.metric_row
             label="Completed Tasks"
-            value={@society_status[:completed_tasks] || 0}
+            value={Map.get(@society_status, :completed_tasks, 0)}
           />
-          <.metric_row label="Pending Tasks" value={@society_status[:pending_tasks] || 0} />
+          <.metric_row label="Pending Tasks" value={Map.get(@society_status, :pending_tasks, 0)} />
           <.metric_row
             label="Average Completion Time"
-            value={format_duration(@society_status[:avg_completion_time_ms] || 0)}
+            value={format_duration(Map.get(@society_status, :avg_completion_time_ms, 0))}
           />
         </div>
       </div>
@@ -1065,20 +1065,20 @@ defmodule PrismaticWeb.LLM.DashboardLive do
     <div class="p-4 border rounded-lg border-gray-200 dark:border-gray-700">
       <div class="flex items-center justify-between">
         <div class="flex-1">
-          <h3 class="font-semibold text-gray-900 dark:text-white">{@provider_info[:name]}</h3>
+          <h3 class="font-semibold text-gray-900 dark:text-white">{Map.get(@provider_info, :name)}</h3>
           <div class="mt-2 space-y-1">
             <p class="text-sm text-gray-600 dark:text-gray-400">
-              Type: <span class="font-medium">{@provider_info[:type]}</span>
+              Type: <span class="font-medium">{Map.get(@provider_info, :type)}</span>
             </p>
             <p class="text-sm text-gray-600 dark:text-gray-400">
-              Cost Tier: <span class="font-medium">{@provider_info[:cost_tier]}</span>
+              Cost Tier: <span class="font-medium">{Map.get(@provider_info, :cost_tier)}</span>
             </p>
             <p class="text-sm text-gray-600 dark:text-gray-400">
-              Default Model: <span class="font-medium">{@provider_info[:default_model]}</span>
+              Default Model: <span class="font-medium">{Map.get(@provider_info, :default_model)}</span>
             </p>
           </div>
         </div>
-        <.health_badge status={if(@provider_info[:configured], do: :healthy, else: :not_configured)} />
+        <.health_badge status={if(Map.get(@provider_info, :configured), do: :healthy, else: :not_configured)} />
       </div>
     </div>
     """

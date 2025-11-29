@@ -63,7 +63,7 @@ defmodule Mix.Tasks.Infodeska.Sync do
     )
 
     # Configure options
-    meilisearch_url = opts[:meilisearch] || "http://localhost:7700"
+    meilisearch_url = Map.get(opts, :meilisearch) || "http://localhost:7700"
     dry_run = Map.get(opts, :dry_run, false)
     force_reindex = Map.get(opts, :force, false)
     category_filter = Map.get(opts, :category)

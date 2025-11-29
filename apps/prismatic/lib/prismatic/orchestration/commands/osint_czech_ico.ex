@@ -52,7 +52,7 @@ defmodule Prismatic.Orchestration.Commands.OSINTCzechICO do
   """
   @spec execute(term()) :: term()
   def execute(params) do
-    execution_mode = params[:execution_mode] || params["execution_mode"] || :canonical
+    execution_mode = Map.get(params, :execution_mode) || params["execution_mode"] || :canonical
 
     case execution_mode do
       :canonical ->
@@ -129,9 +129,9 @@ defmodule Prismatic.Orchestration.Commands.OSINTCzechICO do
 
   @spec validate_params(term()) :: :ok | {:error, term()}
   def validate_params(params) do
-    ico = params[:ico] || params["ico"]
-    depth = params[:depth] || params["depth"] || 1
-    priority = params[:priority] || params["priority"] || :normal
+    ico = Map.get(params, :ico) || params["ico"]
+    depth = Map.get(params, :depth) || params["depth"] || 1
+    priority = Map.get(params, :priority) || params["priority"] || :normal
 
     cond do
       is_nil(ico) ->

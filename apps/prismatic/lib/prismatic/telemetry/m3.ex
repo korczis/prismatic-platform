@@ -169,7 +169,7 @@ defmodule Prismatic.Telemetry.M3 do
     increment_metric(:web_fetch_requests_success)
     update_latency(:web_fetch_latency, duration_ms)
 
-    if metadata[:cache_hit] do
+    if Map.get(metadata, :cache_hit) do
       increment_metric(:web_fetch_cache_hits)
     end
 
@@ -199,7 +199,7 @@ defmodule Prismatic.Telemetry.M3 do
   @spec handle_web_crawl_stop(term(), term(), term(), term()) :: term()
   def handle_web_crawl_stop(_event, measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
-    pages_crawled = metadata[:pages_crawled] || 0
+    pages_crawled = Map.get(metadata, :pages_crawled, 0)
 
     increment_metric(:web_crawl_total)
     increment_metric(:web_crawl_success)
@@ -227,7 +227,7 @@ defmodule Prismatic.Telemetry.M3 do
   @spec handle_html_extract_stop(term(), term(), term(), term()) :: term()
   def handle_html_extract_stop(_event, measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
-    word_count = metadata[:word_count] || 0
+    word_count = Map.get(metadata, :word_count, 0)
 
     increment_metric(:html_extract_total)
     increment_metric(:html_extract_success)
@@ -252,7 +252,7 @@ defmodule Prismatic.Telemetry.M3 do
   @spec handle_meilisearch_index(term(), term(), term(), term()) :: term()
   def handle_meilisearch_index(_event, measurements, metadata, _config) do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
-    documents = metadata[:document_count] || 0
+    documents = Map.get(metadata, :document_count, 0)
 
     increment_metric(:meilisearch_index_total)
     increment_metric(:meilisearch_index_success)
@@ -285,7 +285,7 @@ defmodule Prismatic.Telemetry.M3 do
 
     increment_metric(:web_document_saves_total)
 
-    if metadata[:duplicate_detected] do
+    if Map.get(metadata, :duplicate_detected) do
       increment_metric(:web_document_duplicates)
     else
       increment_metric(:web_document_saves_success)

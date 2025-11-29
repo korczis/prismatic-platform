@@ -619,7 +619,7 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
       )
 
     [
-      investigation_type: parse_investigation_type(opts[:type] || "email"),
+      investigation_type: parse_investigation_type(Map.get(opts, :type) || "email"),
       identifier:
         opts[:identifier] || "smoke-test-#{System.unique_integer([:positive])}@example.com"
     ]

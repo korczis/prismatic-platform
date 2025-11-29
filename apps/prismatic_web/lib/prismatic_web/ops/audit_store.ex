@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
       id: event_id,
       timestamp: timestamp,
       event: event,
-      severity: event[:severity] || "info"
+      severity: Map.get(event, :severity) || "info"
     }
 
     try do
@@ -304,7 +304,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
   defp aggregate_by_severity(events) do
     Enum.reduce(events, %{}, fn record, acc ->
-      severity = record[:severity] || "info"
+      severity = Map.get(record, :severity) || "info"
       Map.update(acc, severity, 1, &(&1 + 1))
     end)
   end
@@ -356,8 +356,8 @@ defmodule PrismaticWeb.Ops.AuditStore do
           [
             elem(Map.get(record, :id), 1),
             DateTime.to_iso8601(Map.get(record, :timestamp)),
-            event[:event_type] || "",
-            record[:severity] || "",
+            Map.get(event, :event_type) || "",
+            Map.get(record, :severity) || "",
             event |> Jason.encode!() |> String.replace("\"", "\"\"")
           ],
           ","

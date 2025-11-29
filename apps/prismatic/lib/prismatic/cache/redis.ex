@@ -194,11 +194,11 @@ defmodule Prismatic.Cache.Redis do
     config = get_config(opts)
 
     # Validate configuration
-    unless config[:url] do
+    unless Keyword.get(config, :url) do
       raise ArgumentError, "Redis URL is required. Set REDIS_URL environment variable."
     end
 
-    pool_size = config[:pool_size]
+    pool_size = Keyword.get(config, :pool_size)
 
     Logger.info("Starting Redis connection pool (#{pool_size} connections)")
 
@@ -210,7 +210,7 @@ defmodule Prismatic.Cache.Redis do
           port: config[:port] || extract_port(config[:url]),
           database: config[:database] || extract_database(config[:url]),
           password: config[:password] || extract_password(config[:url]),
-          timeout: config[:timeout],
+          timeout: Keyword.get(config, :timeout),
           name: :"redis_#{i}"
         ]
 
@@ -244,7 +244,7 @@ defmodule Prismatic.Cache.Redis do
 
   defp get_connection(_pool_name) do
     config = get_config([])
-    pool_size = config[:pool_size]
+    pool_size = Map.get(config, :pool_size)
 
     # Simple round-robin selection
     worker_id = :erlang.phash2(self(), pool_size) + 1

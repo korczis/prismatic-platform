@@ -25,8 +25,8 @@ defmodule Mix.Tasks.Users.CreateAdmin do
         strict: [email: :string, password: :string]
       )
 
-    email = opts[:email] || "admin@prismatic.storage"
-    password = opts[:password] || "admin123"
+    email = Map.get(opts, :email) || "admin@prismatic.storage"
+    password = Map.get(opts, :password) || "admin123"
 
     # Create user
     user =

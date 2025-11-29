@@ -284,10 +284,10 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
       code_id: code_id,
       name: modality_data.name,
       dimension: modality_data.dimension,
-      sub_dimension: modality_data[:sub_dimension],
+      sub_dimension: Map.get(modality_data, :sub_dimension),
       description: modality_data.description,
-      use_cases: modality_data[:use_cases] || [],
-      related_modalities: modality_data[:related_modalities] || [],
+      use_cases: Map.get(modality_data, :use_cases) || [],
+      related_modalities: Map.get(modality_data, :related_modalities) || [],
       metadata: %{
         registry_version: ModalitiesRegistry.registry_version()
       },

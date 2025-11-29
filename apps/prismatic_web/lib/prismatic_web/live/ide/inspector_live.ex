@@ -158,7 +158,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           %{count: 1},
           %{
             prompt_id: socket.assigns.selected_entity,
-            version: version_info[:version] || "unknown"
+            version: Map.get(version_info, :version) || "unknown"
           }
         )
 

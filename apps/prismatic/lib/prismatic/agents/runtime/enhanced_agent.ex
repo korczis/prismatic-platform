@@ -214,8 +214,8 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
     mcp_message = %{
       from: state.agent_id,
       to: recipient_id,
-      type: message[:type],
-      content: message[:content],
+      type: Map.get(message, :type),
+      content: Map.get(message, :content),
       timestamp: DateTime.utc_now()
     }
 
@@ -416,7 +416,7 @@ defmodule Prismatic.Agents.Runtime.EnhancedAgent do
 
   defp handle_mcp_message(message, state) do
     # Handle different MCP message types
-    case message[:type] do
+    case Map.get(message, :type) do
       :coordination_request ->
         # Handle coordination request
         Logger.info("Agent #{state.agent_id} handling coordination request")

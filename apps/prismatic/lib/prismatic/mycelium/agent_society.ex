@@ -716,9 +716,9 @@ defmodule Prismatic.Mycelium.AgentSociety do
   defp filter_agents(agents, opts) do
     agents
     |> Enum.filter(fn {_id, agent} ->
-      matches_domain?(agent, opts[:domain]) and
-        matches_status?(agent, opts[:status]) and
-        matches_capability?(agent, opts[:capability])
+      matches_domain?(agent, Map.get(opts, :domain)) and
+        matches_status?(agent, Map.get(opts, :status)) and
+        matches_capability?(agent, Map.get(opts, :capability))
     end)
     |> Map.new()
   end

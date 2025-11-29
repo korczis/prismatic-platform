@@ -308,7 +308,7 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
     # Extract business entity
     entities =
-      if business_name = business_data[:business_name] || business_data["business_name"] do
+      if business_name = Map.get(business_data, :business_name) || business_data["business_name"] do
         [
           %{
             id: generate_entity_id(business_name),
@@ -324,7 +324,7 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
     # Extract person entities
     entities =
-      if directors = business_data[:directors] || business_data["directors"] do
+      if directors = Map.get(business_data, :directors) || business_data["directors"] do
         person_entities =
           directors
           |> List.wrap()
@@ -353,7 +353,7 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
     # Business registration facts
     facts =
-      if ico = business_data[:ico] || business_data["ico"] do
+      if ico = Map.get(business_data, :ico) || business_data["ico"] do
         [
           %{
             id: generate_fact_id("registration", ico),
@@ -372,12 +372,12 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
     # Address facts
     facts =
-      if address = business_data[:address] || business_data["address"] do
+      if address = Map.get(business_data, :address) || business_data["address"] do
         [
           %{
             id: generate_fact_id("address", address),
             type: :address,
-            subject: business_data[:business_name] || business_data["business_name"],
+            subject: Map.get(business_data, :business_name) || business_data["business_name"],
             predicate: :located_at,
             object: address,
             source: source,
@@ -434,7 +434,7 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
     # Business node
     nodes =
-      if business_name = business_data[:business_name] || business_data["business_name"] do
+      if business_name = Map.get(business_data, :business_name) || business_data["business_name"] do
         [
           %{
             id: generate_node_id(business_name),
@@ -451,7 +451,7 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
     # Person nodes (directors, etc.)
     nodes =
-      if directors = business_data[:directors] || business_data["directors"] do
+      if directors = Map.get(business_data, :directors) || business_data["directors"] do
         director_nodes =
           directors
           |> List.wrap()
@@ -477,10 +477,10 @@ defmodule Prismatic.OSINT.InvestigationFlow do
     # Extract relationships (edges) from data
     business_data = Map.get(data, :data, %{})
     edges = []
-    business_name = business_data[:business_name] || business_data["business_name"]
+    business_name = Map.get(business_data, :business_name) || business_data["business_name"]
 
     # Director relationships
-    directors = business_data[:directors] || business_data["directors"]
+    directors = Map.get(business_data, :directors) || business_data["directors"]
 
     edges =
       if business_name && directors do
@@ -578,18 +578,18 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
   # Date extraction functions (same as original)
   defp extract_company_dates(result_data, source) do
-    business_name = result_data[:business_name] || result_data["business_name"]
+    business_name = Map.get(result_data, :business_name) || result_data["business_name"]
 
     [
       create_event_if_date(
-        result_data[:establishment_date] || result_data["establishment_date"],
+        Map.get(result_data, :establishment_date) || result_data["establishment_date"],
         :company_established,
         "Company established",
         business_name,
         source
       ),
       create_event_if_date(
-        result_data[:termination_date] || result_data["termination_date"],
+        Map.get(result_data, :termination_date) || result_data["termination_date"],
         :company_terminated,
         "Company terminated",
         business_name,
@@ -601,24 +601,25 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
   defp extract_court_proceedings(result_data, source) do
     # Extract court case dates
-    proceedings = result_data[:court_proceedings] || result_data["court_proceedings"] || []
+    proceedings =
+      Map.get(result_data, :court_proceedings) || result_data["court_proceedings"] || []
 
     proceedings
     |> List.wrap()
     |> Enum.flat_map(fn proceeding ->
       [
         create_event_if_date(
-          proceeding[:filing_date] || proceeding["filing_date"],
+          Map.get(proceeding, :filing_date) || proceeding["filing_date"],
           :court_filing,
           "Court case filed",
-          proceeding[:case_number] || proceeding["case_number"],
+          Map.get(proceeding, :case_number) || proceeding["case_number"],
           source
         ),
         create_event_if_date(
-          proceeding[:resolution_date] || proceeding["resolution_date"],
+          Map.get(proceeding, :resolution_date) || proceeding["resolution_date"],
           :court_resolution,
           "Court case resolved",
-          proceeding[:case_number] || proceeding["case_number"],
+          Map.get(proceeding, :case_number) || proceeding["case_number"],
           source
         )
       ]
@@ -628,16 +629,16 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
   defp extract_breach_dates(result_data, source) do
     # Extract security breach dates
-    breaches = result_data[:security_breaches] || result_data["security_breaches"] || []
+    breaches = Map.get(result_data, :security_breaches) || result_data["security_breaches"] || []
 
     breaches
     |> List.wrap()
     |> Enum.map(fn breach ->
       create_event_if_date(
-        breach[:breach_date] || breach["breach_date"],
+        Map.get(breach, :breach_date) || breach["breach_date"],
         :security_breach,
         "Security breach occurred",
-        breach[:service] || breach["service"],
+        Map.get(breach, :service) || breach["service"],
         source
       )
     end)
@@ -646,16 +647,16 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
   defp extract_media_dates(result_data, source) do
     # Extract media mention dates
-    articles = result_data[:media_articles] || result_data["media_articles"] || []
+    articles = Map.get(result_data, :media_articles) || result_data["media_articles"] || []
 
     articles
     |> List.wrap()
     |> Enum.map(fn article ->
       create_event_if_date(
-        article[:publication_date] || article["publication_date"],
+        Map.get(article, :publication_date) || article["publication_date"],
         :media_mention,
         "Media mention",
-        article[:title] || article["title"],
+        Map.get(article, :title) || article["title"],
         source
       )
     end)
@@ -724,10 +725,10 @@ defmodule Prismatic.OSINT.InvestigationFlow do
 
   defp extract_business_attributes(business_data) do
     %{
-      ico: business_data[:ico] || business_data["ico"],
-      address: business_data[:address] || business_data["address"],
-      legal_form: business_data[:legal_form] || business_data["legal_form"],
-      status: business_data[:status] || business_data["status"]
+      ico: Map.get(business_data, :ico) || business_data["ico"],
+      address: Map.get(business_data, :address) || business_data["address"],
+      legal_form: Map.get(business_data, :legal_form) || business_data["legal_form"],
+      status: Map.get(business_data, :status) || business_data["status"]
     }
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Map.new()

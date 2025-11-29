@@ -579,9 +579,9 @@ defmodule Prismatic.LLM.IR.V2 do
       "agent" => step.agent,
       "action" => step.action,
       "parameters" => step.parameters || %{},
-      "timeout_seconds" => step[:timeout_seconds] || 300,
-      "retry_count" => step[:retry_count] || 0,
-      "dependencies" => step[:dependencies] || []
+      "timeout_seconds" => Map.get(step, :timeout_seconds, 300),
+      "retry_count" => Map.get(step, :retry_count, 0),
+      "dependencies" => Map.get(step, :dependencies) || []
     }
   end
 
@@ -589,7 +589,7 @@ defmodule Prismatic.LLM.IR.V2 do
     %{
       "from" => conn.from,
       "to" => conn.to,
-      "condition" => conn[:condition]
+      "condition" => Map.get(conn, :condition)
     }
   end
 

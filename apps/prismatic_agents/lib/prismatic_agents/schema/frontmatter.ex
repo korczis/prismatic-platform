@@ -365,7 +365,7 @@ defmodule PrismaticAgents.Schema.Frontmatter do
   # Private functions
 
   defp validate_required_fields(errors, schema, frontmatter) do
-    required = schema[:required] || []
+    required = Map.get(schema, :required) || []
 
     missing =
       Enum.filter(required, fn field ->
@@ -408,7 +408,7 @@ defmodule PrismaticAgents.Schema.Frontmatter do
   end
 
   defp validate_type(field_schema, key, value, errors) do
-    type = field_schema[:type]
+    type = Map.get(field_schema, :type)
 
     case {type, value} do
       {:string, v} when is_binary(v) -> errors
@@ -433,7 +433,7 @@ defmodule PrismaticAgents.Schema.Frontmatter do
   end
 
   defp validate_pattern(errors, field_schema, key, value) do
-    case field_schema[:pattern] do
+    case Map.get(field_schema, :pattern) do
       nil ->
         errors
 
@@ -450,7 +450,7 @@ defmodule PrismaticAgents.Schema.Frontmatter do
   end
 
   defp validate_enum(errors, field_schema, key, value) do
-    case field_schema[:values] do
+    case Map.get(field_schema, :values) do
       nil ->
         errors
 
@@ -510,7 +510,7 @@ defmodule PrismaticAgents.Schema.Frontmatter do
       if Map.has_key?(acc, key) or Map.has_key?(acc, to_string(key)) do
         acc
       else
-        case field_schema[:default] do
+        case Map.get(field_schema, :default) do
           nil -> acc
           default -> Map.put(acc, key, default)
         end

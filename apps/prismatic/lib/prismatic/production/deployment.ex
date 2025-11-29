@@ -225,7 +225,7 @@ defmodule Prismatic.Production.Deployment do
         status: :success,
         version: version,
         duration_ms: duration_ms,
-        migrations_applied: migration_result[:migrations_applied] || [],
+        migrations_applied: Map.get(migration_result, :migrations_applied) || [],
         health_checks: health_checks,
         smoke_tests: smoke_tests,
         timestamp: DateTime.utc_now(),

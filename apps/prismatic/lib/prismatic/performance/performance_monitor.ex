@@ -354,10 +354,10 @@ defmodule Prismatic.Performance.PerformanceMonitor do
          _config
        ) do
     record_investigation(%{
-      investigation_id: metadata[:investigation_id],
-      duration: measurements[:duration],
-      cached: metadata[:cached],
-      success: metadata[:success]
+      investigation_id: Map.get(metadata, :investigation_id),
+      duration: Map.get(measurements, :duration),
+      cached: Map.get(metadata, :cached),
+      success: Map.get(metadata, :success)
     })
   end
 
@@ -367,9 +367,9 @@ defmodule Prismatic.Performance.PerformanceMonitor do
          metadata,
          _config
        ) do
-    record_agent(metadata[:agent], %{
-      duration: measurements[:duration],
-      success: metadata[:success]
+    record_agent(Map.get(metadata, :agent), %{
+      duration: Map.get(measurements, :duration),
+      success: Map.get(metadata, :success)
     })
   end
 

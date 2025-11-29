@@ -216,7 +216,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         _pid ->
           metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
           # PLAT-344: Get latency metrics from OperationCollector ✅
-          latency_samples = metrics[:latency_samples] || []
+          latency_samples = Map.get(metrics, :latency_samples) || []
 
           # Build latency history from samples (group by timestamp)
           latency_history =
@@ -246,10 +246,10 @@ defmodule PrismaticStorage.TelemetryCoordinator do
             |> Enum.take(60)
 
           %{
-            avg_latency_ms: metrics[:avg_latency_ms] || 0.0,
-            p50_latency_ms: metrics[:p50_latency_ms] || 0.0,
-            p95_latency_ms: metrics[:p95_latency_ms] || 0.0,
-            p99_latency_ms: metrics[:p99_latency_ms] || 0.0,
+            avg_latency_ms: Map.get(metrics, :avg_latency_ms, 0.0),
+            p50_latency_ms: Map.get(metrics, :p50_latency_ms, 0.0),
+            p95_latency_ms: Map.get(metrics, :p95_latency_ms, 0.0),
+            p99_latency_ms: Map.get(metrics, :p99_latency_ms, 0.0),
             latency_history: format_history_for_charts(latency_history)
           }
       end
@@ -273,10 +273,10 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         _pid ->
           metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
           # PLAT-345: Get error metrics from OperationCollector ✅
-          total_errors = metrics[:total_errors] || 0
+          total_errors = Map.get(metrics, :total_errors, 0)
           errors_by_type = metrics[:errors_by_type] || %{}
           errors_by_adapter = metrics[:errors_by_adapter] || %{}
-          error_rate = metrics[:error_rate] || 0.0
+          error_rate = Map.get(metrics, :error_rate, 0.0)
 
           # Error rate history can be derived from throughput history
           # Will be implemented with historical tracking
@@ -353,11 +353,11 @@ defmodule PrismaticStorage.TelemetryCoordinator do
             name: to_string(adapter),
             healthy: Map.get(health_data, :healthy, false),
             status: determine_adapter_status(health_data, performance_data),
-            operations_per_second: operation_data[:operations_per_second] || 0.0,
-            avg_latency_ms: performance_data[:avg_response_time] || 0.0,
-            error_rate_percent: operation_data[:error_rate] || 0.0,
-            availability_percent: performance_data[:availability_percent] || 0.0,
-            last_check: health_data[:timestamp] || DateTime.utc_now()
+            operations_per_second: Map.get(operation_data, :operations_per_second, 0.0),
+            avg_latency_ms: Map.get(performance_data, :avg_response_time, 0.0),
+            error_rate_percent: Map.get(operation_data, :error_rate, 0.0),
+            availability_percent: Map.get(performance_data, :availability_percent, 0.0),
+            last_check: Map.get(health_data, :timestamp) || DateTime.utc_now()
           }
         end)
 
@@ -668,7 +668,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   ## Private Functions - Data Formatting
 
   defp build_overall_health(health_data, _system_metrics) do
-    health_score = health_data[:overall_health] || 85.0
+    health_score = Map.get(health_data, :overall_health, 85.0)
 
     status =
       cond do
@@ -697,10 +697,10 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
   defp build_performance_summary(operation_metrics) do
     %{
-      operations_per_second: operation_metrics[:operations_per_second] || 0.0,
-      avg_latency_ms: operation_metrics[:avg_latency_ms] || 0.0,
-      error_rate_percent: operation_metrics[:error_rate] || 0.0,
-      total_operations: operation_metrics[:total_operations] || 0,
+      operations_per_second: Map.get(operation_metrics, :operations_per_second, 0.0),
+      avg_latency_ms: Map.get(operation_metrics, :avg_latency_ms, 0.0),
+      error_rate_percent: Map.get(operation_metrics, :error_rate, 0.0),
+      total_operations: Map.get(operation_metrics, :total_operations, 0),
       throughput_trend: get_trend_data()[:operations] || []
     }
   end
@@ -782,8 +782,8 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   defp determine_adapter_status(health_data, performance_data) do
     cond do
       not Map.get(health_data, :healthy, false) -> "error"
-      (performance_data[:avg_response_time] || 0) > 1000 -> "warning"
-      (performance_data[:availability_percent] || 100) < 95 -> "warning"
+      Map.get(performance_data, :avg_response_time, 0) > 1000 -> "warning"
+      Map.get(performance_data, :availability_percent, 100) < 95 -> "warning"
       true -> "healthy"
     end
   end

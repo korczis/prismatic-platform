@@ -156,7 +156,7 @@ defmodule PrismaticIrPvmWebWeb.ExecutionLive.Show do
                             <p class="text-sm text-gray-500 dark:text-gray-400">
                               {event["event"] || event[:event] || "Event"}
                             </p>
-                            <%= if event["timestamp"] || event[:timestamp] do %>
+                            <%= if event["timestamp"] || Map.get(event, :timestamp) do %>
                               <p class="mt-0.5 text-xs text-gray-400 dark:text-gray-500">
                                 {event["timestamp"] || event[:timestamp]}
                               </p>

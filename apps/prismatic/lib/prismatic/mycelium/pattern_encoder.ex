@@ -283,19 +283,19 @@ defmodule Prismatic.Mycelium.PatternEncoder do
       case domain do
         :osint ->
           metrics[:investigation_accuracy] || metrics[:accuracy] ||
-            metrics[:data_reliability] || 0.5
+            Map.get(metrics, :data_reliability, 0.5)
 
         :nabla ->
           metrics[:computational_accuracy] || metrics[:convergence_rate] ||
-            metrics[:accuracy] || 0.5
+            Map.get(metrics, :accuracy, 0.5)
 
         :catch ->
           metrics[:detection_accuracy] || metrics[:threat_accuracy] ||
-            metrics[:accuracy] || 0.5
+            Map.get(metrics, :accuracy, 0.5)
 
         :societies ->
           metrics[:consensus_accuracy] || metrics[:coordination_success] ||
-            metrics[:accuracy] || 0.5
+            Map.get(metrics, :accuracy, 0.5)
       end
 
     # Ensure value is in 0.0..1.0 range
@@ -310,9 +310,9 @@ defmodule Prismatic.Mycelium.PatternEncoder do
     # Extract processing time and normalize to milliseconds
     # Default 1 second
     processing_time =
-      metrics[:processing_time_ms] ||
-        metrics[:execution_time] ||
-        metrics[:response_time] ||
+      Map.get(metrics, :processing_time_ms) ||
+        Map.get(metrics, :execution_time) ||
+        Map.get(metrics, :response_time) ||
         1000
 
     # Ensure reasonable bounds
@@ -327,10 +327,10 @@ defmodule Prismatic.Mycelium.PatternEncoder do
     # Extract completeness/coverage metrics
     # Default reasonable completeness
     completeness =
-      metrics[:data_completeness] ||
-        metrics[:coverage] ||
-        metrics[:completeness] ||
-        metrics[:result_completeness] ||
+      Map.get(metrics, :data_completeness) ||
+        Map.get(metrics, :coverage) ||
+        Map.get(metrics, :completeness) ||
+        Map.get(metrics, :result_completeness) ||
         0.7
 
     # Ensure 0.0..1.0 range
@@ -345,10 +345,10 @@ defmodule Prismatic.Mycelium.PatternEncoder do
     # Extract efficiency-related metrics
     # Default efficiency
     efficiency =
-      metrics[:efficiency] ||
-        metrics[:resource_efficiency] ||
-        metrics[:optimization_ratio] ||
-        metrics[:source_reliability] ||
+      Map.get(metrics, :efficiency) ||
+        Map.get(metrics, :resource_efficiency) ||
+        Map.get(metrics, :optimization_ratio) ||
+        Map.get(metrics, :source_reliability) ||
         0.6
 
     # Calculate composite efficiency if multiple factors available
@@ -398,46 +398,46 @@ defmodule Prismatic.Mycelium.PatternEncoder do
 
   defp standardize_osint_context(context) do
     %{
-      investigation_type: context[:investigation_type] || :general,
+      investigation_type: Map.get(context, :investigation_type, :general),
       target_identifier: context[:target_domain] || context[:target_email] || context[:target_ip],
-      data_sources: context[:data_sources] || [],
+      data_sources: Map.get(context, :data_sources) || [],
       query_parameters: context[:query_parameters] || %{},
       result_count: context[:breach_count] || context[:result_count] || 0,
-      time_range: context[:time_range] || "recent",
-      confidence_threshold: context[:confidence_threshold] || 0.7
+      time_range: Map.get(context, :time_range) || "recent",
+      confidence_threshold: Map.get(context, :confidence_threshold, 0.7)
     }
   end
 
   defp standardize_nabla_context(context) do
     %{
-      computation_type: context[:computation_type] || :optimization,
-      algorithm: context[:algorithm] || "unknown",
+      computation_type: Map.get(context, :computation_type, :optimization),
+      algorithm: Map.get(context, :algorithm) || "unknown",
       parameters: context[:parameters] || %{},
       convergence_criteria: context[:convergence_criteria] || %{},
-      iteration_count: context[:iteration_count] || 0,
-      optimization_target: context[:optimization_target] || "minimize_error"
+      iteration_count: Map.get(context, :iteration_count, 0),
+      optimization_target: Map.get(context, :optimization_target) || "minimize_error"
     }
   end
 
   defp standardize_catch_context(context) do
     %{
-      security_domain: context[:security_domain] || :general,
-      threat_type: context[:threat_type] || :unknown,
-      detection_method: context[:detection_method] || "heuristic",
-      severity_level: context[:severity_level] || :medium,
-      indicators: context[:indicators] || [],
-      mitigation_strategy: context[:mitigation_strategy] || "default"
+      security_domain: Map.get(context, :security_domain, :general),
+      threat_type: Map.get(context, :threat_type, :unknown),
+      detection_method: Map.get(context, :detection_method) || "heuristic",
+      severity_level: Map.get(context, :severity_level, :medium),
+      indicators: Map.get(context, :indicators) || [],
+      mitigation_strategy: Map.get(context, :mitigation_strategy) || "default"
     }
   end
 
   defp standardize_societies_context(context) do
     %{
-      coordination_type: context[:coordination_type] || :consensus,
-      agent_count: context[:agent_count] || 1,
-      interaction_pattern: context[:interaction_pattern] || :direct,
-      consensus_mechanism: context[:consensus_mechanism] || :majority,
-      resource_allocation: context[:resource_allocation] || :equal,
-      task_distribution: context[:task_distribution] || :random
+      coordination_type: Map.get(context, :coordination_type, :consensus),
+      agent_count: Map.get(context, :agent_count, 1),
+      interaction_pattern: Map.get(context, :interaction_pattern, :direct),
+      consensus_mechanism: Map.get(context, :consensus_mechanism, :majority),
+      resource_allocation: Map.get(context, :resource_allocation, :equal),
+      task_distribution: Map.get(context, :task_distribution, :random)
     }
   end
 

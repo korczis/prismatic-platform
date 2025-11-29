@@ -1266,7 +1266,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
         _ -> 1.96
       end
 
-    base_forecast = forecasts[:linear_regression] || []
+    base_forecast = Map.get(forecasts, :linear_regression) || []
 
     Enum.map(base_forecast, fn period ->
       # Assume 15% standard error

@@ -185,12 +185,12 @@ defmodule Prismatic.Traits do
       # INTEGRATION_SEAM: Implement with actual Ecto schema
       trait = %Trait{
         id: Ecto.UUID.generate(),
-        slug: attrs[:slug] || attrs["slug"],
-        name: attrs[:name] || attrs["name"],
-        category: attrs[:category] || attrs["category"],
-        description: attrs[:description] || attrs["description"],
+        slug: Map.get(attrs, :slug) || attrs["slug"],
+        name: Map.get(attrs, :name) || attrs["name"],
+        category: Map.get(attrs, :category) || attrs["category"],
+        description: Map.get(attrs, :description) || attrs["description"],
         metadata: attrs[:metadata] || attrs["metadata"] || %{},
-        version: attrs[:version] || attrs["version"] || "1.0",
+        version: Map.get(attrs, :version) || attrs["version"] || "1.0",
         active: Map.get(attrs, :active, Map.get(attrs, "active", true)),
         inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
         updated_at: DateTime.truncate(DateTime.utc_now(), :second)
@@ -224,7 +224,7 @@ defmodule Prismatic.Traits do
   end
 
   defp validate_trait_values(attrs) do
-    name = attrs[:name] || attrs["name"]
+    name = Map.get(attrs, :name) || attrs["name"]
 
     cond do
       is_nil(name) or String.trim(name) == "" ->
@@ -260,8 +260,8 @@ defmodule Prismatic.Traits do
     # INTEGRATION_SEAM: Implement with actual Ecto update
     updated_trait = %{
       trait
-      | name: attrs[:name] || trait.name,
-        description: attrs[:description] || trait.description,
+      | name: Map.get(attrs, :name) || trait.name,
+        description: Map.get(attrs, :description) || trait.description,
         metadata: Map.merge(trait.metadata, attrs[:metadata] || %{}),
         updated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
@@ -327,8 +327,8 @@ defmodule Prismatic.Traits do
           entity_id: entity_id,
           trait_id: trait_id,
           params: params,
-          strength: params[:strength] || 1.0,
-          confidence: params[:confidence] || 1.0,
+          strength: Map.get(params, :strength, 1.0),
+          confidence: Map.get(params, :confidence, 1.0),
           inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 

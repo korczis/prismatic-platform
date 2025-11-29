@@ -363,7 +363,7 @@ defmodule PrismaticTooling do
     critical_quality_failure?(quality_result) or
       Map.has_key?(mcp_result, :error) or
       Map.has_key?(context_result, :error) or
-      context_result[:overall_health] == :critical
+      Map.get(context_result, :overall_health) == :critical
   end
 
   defp critical_quality_failure?(quality_result) do
@@ -385,7 +385,7 @@ defmodule PrismaticTooling do
   defp any_unhealthy_subsystems?(quality_result, mcp_result, context_result) do
     quality_unhealthy?(quality_result) or
       mcp_unhealthy?(mcp_result) or
-      context_result[:overall_health] == :unhealthy
+      Map.get(context_result, :overall_health) == :unhealthy
   end
 
   defp quality_unhealthy?(quality_result) do
@@ -411,7 +411,7 @@ defmodule PrismaticTooling do
   defp any_degraded_subsystems?(quality_result, mcp_result, context_result) do
     quality_degraded?(quality_result) or
       mcp_degraded?(mcp_result) or
-      context_result[:overall_health] == :degraded
+      Map.get(context_result, :overall_health) == :degraded
   end
 
   defp quality_degraded?(quality_result) do

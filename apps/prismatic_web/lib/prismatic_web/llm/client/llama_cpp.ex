@@ -197,8 +197,8 @@ defmodule PrismaticWeb.LLM.Client.LlamaCPP do
     payload = %{
       prompt: request.prompt,
       stream: true,
-      temperature: request[:temperature] || 0.7,
-      n_predict: request[:max_tokens] || 512
+      temperature: Map.get(request, :temperature, 0.7),
+      n_predict: Map.get(request, :max_tokens, 512)
     }
 
     # Spawn async process to handle streaming
@@ -247,8 +247,8 @@ defmodule PrismaticWeb.LLM.Client.LlamaCPP do
     payload = %{
       prompt: request.prompt,
       stream: false,
-      temperature: request[:temperature] || 0.7,
-      n_predict: request[:max_tokens] || 512
+      temperature: Map.get(request, :temperature, 0.7),
+      n_predict: Map.get(request, :max_tokens, 512)
     }
 
     case Req.post(state.req_client, url: "/completion", json: payload) do

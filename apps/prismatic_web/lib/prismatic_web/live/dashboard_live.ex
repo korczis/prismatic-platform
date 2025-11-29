@@ -157,7 +157,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   @impl true
   def handle_info(%{event: "adapter_metrics", payload: adapter_data}, socket) do
-    Logger.debug("Dashboard received adapter metrics update", adapter_id: adapter_data[:adapter_id])
+    Logger.debug("Dashboard received adapter metrics update", adapter_id: Map.get(adapter_data, :adapter_id))
 
     {:noreply, socket}
   end
@@ -165,8 +165,8 @@ defmodule PrismaticWeb.DashboardLive do
   @impl true
   def handle_info(%{event: "quality_gate_check", payload: gate_data}, socket) do
     Logger.debug("Dashboard received quality gate update",
-      gate: gate_data[:gate_name],
-      status: gate_data[:status]
+      gate: Map.get(gate_data, :gate_name),
+      status: Map.get(gate_data, :status)
     )
 
     {:noreply, socket}
@@ -181,8 +181,8 @@ defmodule PrismaticWeb.DashboardLive do
     if other_user_id != current_user do
       Logger.debug("Dashboard received widget state change from another user",
         user_id: other_user_id,
-        widget_id: data[:widget_id],
-        action: data[:action]
+        widget_id: Map.get(data, :widget_id),
+        action: Map.get(data, :action)
       )
     end
 
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.DashboardLive do
     if other_user_id != current_user do
       Logger.debug("Dashboard received filter change from another user",
         user_id: other_user_id,
-        filter_type: data[:filter_type]
+        filter_type: Map.get(data, :filter_type)
       )
     end
 
@@ -216,8 +216,8 @@ defmodule PrismaticWeb.DashboardLive do
     else
       Logger.info("Dashboard received adapter action from another user",
         user_id: other_user_id,
-        adapter_id: data[:adapter_id],
-        action: data[:action]
+        adapter_id: Map.get(data, :adapter_id),
+        action: Map.get(data, :action)
       )
 
       updated_socket = assign(socket, :loading_adapters, true)
@@ -322,7 +322,7 @@ defmodule PrismaticWeb.DashboardLive do
           type: "adapter_created",
           source: "dashboard_live",
           content: %{
-            adapter_id: adapter[:id] || name,
+            adapter_id: Map.get(adapter, :id) || name,
             adapter_type: type,
             created_by: get_user_id(socket),
             timestamp: DateTime.truncate(DateTime.utc_now(), :second)

@@ -270,8 +270,9 @@ defmodule Prismatic.Crypto.Signer do
         algorithm: String.to_existing_atom(decoded.algorithm),
         signature: signature_binary,
         public_key: public_key_binary,
-        signed_at: if(decoded[:signed_at], do: parse_datetime(decoded.signed_at), else: nil),
-        version: decoded[:version] || "1.0.0"
+        signed_at:
+          if(Map.get(decoded, :signed_at), do: parse_datetime(decoded.signed_at), else: nil),
+        version: Map.get(decoded, :version) || "1.0.0"
       }
 
       {:ok, signature}

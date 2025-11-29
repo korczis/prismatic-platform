@@ -91,7 +91,7 @@ defmodule Mix.Tasks.Ir.Lint do
     # Parse rules option
     _rules =
       try do
-        case opts[:rules] do
+        case Map.get(opts, :rules) do
           nil ->
             IR.Linter.default_rules()
 
@@ -119,7 +119,7 @@ defmodule Mix.Tasks.Ir.Lint do
       end
 
     if files_to_lint == [] do
-      unless opts[:quiet] do
+      unless Map.get(opts, :quiet) do
         Mix.shell().info("No IR files found to lint")
       end
 
@@ -136,7 +136,7 @@ defmodule Mix.Tasks.Ir.Lint do
             end)
 
           {:error, message} ->
-            unless opts[:quiet] do
+            unless Map.get(opts, :quiet) do
               Mix.shell().error("Failed to lint #{file}: #{message}")
             end
 
@@ -145,7 +145,7 @@ defmodule Mix.Tasks.Ir.Lint do
       end)
 
     # Output results
-    case opts[:format] do
+    case Map.get(opts, :format) do
       "json" ->
         output_json(all_issues)
 
@@ -175,7 +175,7 @@ defmodule Mix.Tasks.Ir.Lint do
 
   defp output_text(issues, opts) do
     if issues == [] do
-      unless opts[:quiet] do
+      unless Map.get(opts, :quiet) do
         Mix.shell().info("")
         Mix.shell().info("✅ No issues found! All IR files are clean.")
         Mix.shell().info("")
@@ -186,7 +186,7 @@ defmodule Mix.Tasks.Ir.Lint do
       warnings = Enum.filter(issues, &(&1.severity == :warning))
       infos = Enum.filter(issues, &(&1.severity == :info))
 
-      unless opts[:quiet] do
+      unless Map.get(opts, :quiet) do
         Mix.shell().info("")
         Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
         Mix.shell().info("🔍 IR LINTING RESULTS")
@@ -219,7 +219,7 @@ defmodule Mix.Tasks.Ir.Lint do
       end
 
       # Display infos (only in verbose mode)
-      if infos != [] and opts[:verbose] do
+      if infos != [] and Map.get(opts, :verbose) do
         Mix.shell().info("ℹ️  INFO (#{length(infos)}):")
         Mix.shell().info("")
 
@@ -231,7 +231,7 @@ defmodule Mix.Tasks.Ir.Lint do
       end
 
       # Summary
-      unless opts[:quiet] do
+      unless Map.get(opts, :quiet) do
         Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
         Mix.shell().info("SUMMARY:")
         Mix.shell().info("  Errors:   #{length(errors)}")
@@ -256,7 +256,7 @@ defmodule Mix.Tasks.Ir.Lint do
     Mix.shell().info("     #{issue.location}")
     Mix.shell().info("     #{issue.message}")
 
-    if opts[:verbose] and issue.suggestion do
+    if Map.get(opts, :verbose) and issue.suggestion do
       Mix.shell().info("     💡 #{issue.suggestion}")
     end
 

@@ -114,10 +114,13 @@ defmodule Prismatic.CrossDomain.WebBridge do
   """
   @spec execute_step(Step.t(), map()) :: {:ok, term()} | {:error, term()}
   def execute_step(%Step{type: :web, data: data} = step, context) do
-    Logger.debug("WebBridge executing step", step_id: step.id, operation: data[:operation])
+    Logger.debug("WebBridge executing step",
+      step_id: step.id,
+      operation: Map.get(data, :operation)
+    )
 
     result =
-      case data[:operation] do
+      case Map.get(data, :operation) do
         :broadcast ->
           :ok = broadcast(data[:topic], data[:event], data[:data])
           {:ok, %{operation: :broadcast, topic: data[:topic], event: data[:event]}}
@@ -130,7 +133,7 @@ defmodule Prismatic.CrossDomain.WebBridge do
           update_dashboard(data[:dashboard_type], data[:metrics])
 
         :subscribe ->
-          :ok = subscribe_to_topic(data[:topic])
+          :ok = subscribe_to_topic(Map.get(data, :topic))
           {:ok, %{operation: :subscribe, topic: data[:topic]}}
 
         op ->

@@ -205,10 +205,10 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
     # Apply additional filters
     filtered_nodes =
       nodes
-      |> filter_by_confidence(filters[:min_confidence])
-      |> filter_by_entropy(filters[:max_entropy])
-      |> filter_by_context(filters[:context])
-      |> filter_by_timestamp(filters[:since])
+      |> filter_by_confidence(Map.get(filters, :min_confidence))
+      |> filter_by_entropy(Map.get(filters, :max_entropy))
+      |> filter_by_context(Map.get(filters, :context))
+      |> filter_by_timestamp(Map.get(filters, :since))
 
     {:ok, filtered_nodes}
   end

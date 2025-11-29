@@ -174,8 +174,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
         processing_time = end_time - start_time
 
         Logger.error("ISIR search failed",
-          query: search_params[:query],
-          case_id: search_params[:case_id],
+          query: Map.get(search_params, :query),
+          case_id: Map.get(search_params, :case_id),
           category: category,
           reason: inspect(reason),
           processing_time_ms: processing_time
@@ -188,7 +188,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Justice do
           %{
             source: :isir,
             error_category: category,
-            case_id: search_params[:case_id],
+            case_id: Map.get(search_params, :case_id),
             success: false
           }
         )

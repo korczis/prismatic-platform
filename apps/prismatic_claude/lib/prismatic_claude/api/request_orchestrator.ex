@@ -40,8 +40,8 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   @impl true
   @spec chat_completion(term(), term(), term(), term()) :: term()
   def chat_completion(tenant, model_id, messages, opts) do
-    request_id = opts[:request_id] || PrismaticClaude.UuidV4.uuid4()
-    route = opts[:route] || "/v1/chat/completions"
+    request_id = Map.get(opts, :request_id) || PrismaticClaude.UuidV4.uuid4()
+    route = Map.get(opts, :route) || "/v1/chat/completions"
     started = System.monotonic_time()
 
     # Emit mycelial step_enqueued event
@@ -53,7 +53,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
       %{
         route: route,
         model: model_id,
-        tenant: tenant[:id],
+        tenant: Map.get(tenant, :id),
         message_count: length(messages)
       }
     )
@@ -64,13 +64,13 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     }, %{
       route: route,
       request_id: request_id,
-      tenant: tenant[:id],
+      tenant: Map.get(tenant, :id),
       model: model_id
     })
 
     Replay.start(route, %{
       request_id: request_id,
-      tenant: tenant[:id],
+      tenant: Map.get(tenant, :id),
       model: model_id,
       input: %{
         messages: messages,
@@ -99,8 +99,8 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
   @impl true
   @spec embeddings(term(), term(), term(), term()) :: term()
   def embeddings(tenant, model_id, inputs, opts) do
-    request_id = opts[:request_id] || PrismaticClaude.UuidV4.uuid4()
-    route = opts[:route] || "/v1/embeddings"
+    request_id = Map.get(opts, :request_id) || PrismaticClaude.UuidV4.uuid4()
+    route = Map.get(opts, :route) || "/v1/embeddings"
     started = System.monotonic_time()
 
     # Emit mycelial step_enqueued event
@@ -112,7 +112,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
       %{
         route: route,
         model: model_id,
-        tenant: tenant[:id],
+        tenant: Map.get(tenant, :id),
         input_count: length(inputs)
       }
     )
@@ -123,13 +123,13 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     }, %{
       route: route,
       request_id: request_id,
-      tenant: tenant[:id],
+      tenant: Map.get(tenant, :id),
       model: model_id
     })
 
     Replay.start(route, %{
       request_id: request_id,
-      tenant: tenant[:id],
+      tenant: Map.get(tenant, :id),
       model: model_id,
       input: %{
         inputs: inputs,
@@ -166,7 +166,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     case find_runtime_adapter() do
       {:ok, {module, function}} ->
         # Emit mycelial step_started event
-        request_id = opts[:request_id] || PrismaticClaude.UuidV4.uuid4()
+        request_id = Map.get(opts, :request_id) || PrismaticClaude.UuidV4.uuid4()
         RuntimeAdapter.step_started(
           request_id,
           request_id,
@@ -191,7 +191,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     case find_runtime_adapter() do
       {:ok, {module, function}} ->
         # Emit mycelial step_started event
-        request_id = opts[:request_id] || PrismaticClaude.UuidV4.uuid4()
+        request_id = Map.get(opts, :request_id) || PrismaticClaude.UuidV4.uuid4()
         RuntimeAdapter.step_started(
           request_id,
           request_id,
@@ -331,7 +331,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     try do
       # Create TaskContext from request
       task_context = %TaskContext{
-        uuid: opts[:request_id] || PrismaticClaude.UuidV4.uuid4(),
+        uuid: Map.get(opts, :request_id) || PrismaticClaude.UuidV4.uuid4(),
         content: %{
           messages: messages,
           model: model_id,
@@ -339,7 +339,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
         },
         origin: "orchestrator",
         purpose: "chat",
-        temperature: opts[:temperature] || 0.7,
+        temperature: Map.get(opts, :temperature, 0.7),
         metadata: opts,
         traces: [],
         created_at: DateTime.utc_now()
@@ -420,7 +420,7 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
       %{
         route: route,
         usage: meta[:usage] || %{},
-        mcp_switches: meta[:mcp_switches] || []
+        mcp_switches: Map.get(meta, :mcp_switches) || []
       },
       duration_ms,
       :api_request_orchestrator,
@@ -440,8 +440,8 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
     # Complete replay session
     Replay.finish(request_id, %{
       usage: meta[:usage] || %{},
-      mcp_switches: meta[:mcp_switches] || [],
-      error: if(success, do: nil, else: meta[:error])
+      mcp_switches: Map.get(meta, :mcp_switches) || [],
+      error: if(success, do: nil, else: Map.get(meta, :error))
     })
   end
 

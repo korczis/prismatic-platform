@@ -221,8 +221,8 @@ defmodule PrismaticAudio.Session do
           %{latency_ms: latency},
           %{
             session_id: state.session_id,
-            provider: transcription[:provider],
-            confidence: transcription[:confidence]
+            provider: Map.get(transcription, :provider),
+            confidence: Map.get(transcription, :confidence)
           }
         )
 
@@ -241,7 +241,7 @@ defmodule PrismaticAudio.Session do
     # Calculate chunk size based on sample rate and chunk duration
     # Opus frame size is typically 20ms at 48kHz = 960 samples
     # For 512ms at 16kHz: 8192 samples * 2 bytes/sample = 16384 bytes
-    sample_rate = config[:sample_rate] || 16000
+    sample_rate = Map.get(config, :sample_rate, 16000)
     div(sample_rate * @chunk_duration_ms * 2, 1000)
   end
 

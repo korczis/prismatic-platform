@@ -188,7 +188,7 @@ defmodule PrismaticClaude.Launcher do
     # Validate config
     case validate_config(config) do
       :ok ->
-        agent_id = config[:agent_id] || config["agent_id"]
+        agent_id = Map.get(config, :agent_id) || config["agent_id"]
 
         # Start task asynchronously
         task =
@@ -504,7 +504,7 @@ defmodule PrismaticClaude.Launcher do
     # In production, this would call the appropriate agent runtime
     Logger.debug("Executing agent run: #{run_id} with config: #{inspect(config)}")
 
-    agent_id = config[:agent_id] || config["agent_id"]
+    agent_id = Map.get(config, :agent_id) || config["agent_id"]
 
     # Stub result - in production, this would be the actual agent output
     %{

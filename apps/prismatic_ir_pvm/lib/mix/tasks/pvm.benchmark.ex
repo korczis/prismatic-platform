@@ -78,12 +78,12 @@ defmodule Mix.Tasks.Pvm.Benchmark do
       compare: :string
     ])
 
-    suite = opts[:suite] || "all"
-    size = String.to_existing_atom(opts[:size] || "medium")
-    iterations = opts[:iterations] || @default_iterations
-    continuous = opts[:continuous] || false
-    interval = opts[:interval] || 60
-    output_file = opts[:output]
+    suite = Map.get(opts, :suite) || "all"
+    size = String.to_existing_atom(Map.get(opts, :size) || "medium")
+    iterations = Map.get(opts, :iterations) || @default_iterations
+    continuous = Map.get(opts, :continuous, false)
+    interval = Map.get(opts, :interval, 60)
+    output_file = Map.get(opts, :output)
 
     register_count = @benchmark_sizes[size]
 
@@ -345,7 +345,7 @@ defmodule Mix.Tasks.Pvm.Benchmark do
     # Get ETS table info
     registers_table = :"pvm_registers_#{execution_id}"
     ets_info = :ets.info(registers_table)
-    ets_memory = ets_info[:memory] * :erlang.system_info(:wordsize)  # Convert words to bytes
+    ets_memory = Map.get(ets_info, :memory) * :erlang.system_info(:wordsize)  # Convert words to bytes
 
     # Cleanup
     GenServer.stop(via_name(execution_id))
@@ -381,7 +381,7 @@ defmodule Mix.Tasks.Pvm.Benchmark do
   end
 
   defp analyze_times(times, opts) when is_list(times) and is_list(opts) do
-    target_microseconds = opts[:target_microseconds] || 10
+    target_microseconds = Map.get(opts, :target_microseconds, 10)
 
     sorted_times = Enum.sort(times)
     count = length(sorted_times)
@@ -420,8 +420,8 @@ defmodule Mix.Tasks.Pvm.Benchmark do
     Mix.shell().info("   Size: #{benchmark[:size]}, Registers: #{benchmark[:register_count]}")
 
     Enum.each(results, fn {operation, stats} ->
-      status = if stats[:target_met], do: "✅", else: "❌"
-      ratio = :erlang.float_to_binary(stats[:performance_ratio], decimals: 2)
+      status = if Map.get(stats, :target_met), do: "✅", else: "❌"
+      ratio = :erlang.float_to_binary(Map.get(stats, :performance_ratio), decimals: 2)
 
       Mix.shell().info("   #{status} #{operation}:")
       Mix.shell().info("      Mean: #{:erlang.float_to_binary(stats[:mean_microseconds], decimals: 2)}μs (target: #{stats[:target_microseconds]}μs)")

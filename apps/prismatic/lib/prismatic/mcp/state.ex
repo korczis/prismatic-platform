@@ -50,8 +50,8 @@ defmodule Prismatic.MCP.State do
   @spec snapshot(keyword()) :: {:ok, map()} | {:error, term()}
   def snapshot(opts \\ []) do
     # Use || to handle explicit nil values, not just missing keys
-    scope = opts[:scope] || :all
-    detail = opts[:detail] || :normal
+    scope = Map.get(opts, :scope, :all)
+    detail = Map.get(opts, :detail, :normal)
     start_time = System.monotonic_time()
 
     metadata = %{scope: scope, detail: detail}

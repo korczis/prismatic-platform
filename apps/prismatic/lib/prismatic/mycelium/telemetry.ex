@@ -232,7 +232,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       @prefix ++ [:emergence, :detected],
       %{confidence: pattern[:confidence] || 0.0, system_time: System.system_time()},
       %{
-        pattern_type: pattern[:type],
+        pattern_type: Map.get(pattern, :type),
         pattern: pattern,
         timestamp: DateTime.utc_now()
       }
@@ -248,7 +248,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       @prefix ++ [:emergence, :confirmed],
       %{confidence: pattern[:confidence] || 0.0, stability: pattern[:stability] || 0.0},
       %{
-        pattern_type: pattern[:type],
+        pattern_type: Map.get(pattern, :type),
         pattern: pattern,
         timestamp: DateTime.utc_now()
       }
@@ -264,7 +264,7 @@ defmodule Prismatic.Mycelium.Telemetry do
       @prefix ++ [:emergence, :dissolved],
       %{system_time: System.system_time()},
       %{
-        pattern_type: pattern[:type],
+        pattern_type: Map.get(pattern, :type),
         pattern: pattern,
         reason: reason,
         timestamp: DateTime.utc_now()
@@ -428,9 +428,9 @@ defmodule Prismatic.Mycelium.Telemetry do
   ## Handler Implementations
 
   defp handle_propagation_stop(_event, measurements, metadata, _config) do
-    latency = measurements[:latency_ms] || 0
-    successful = measurements[:successful] || 0
-    failed = measurements[:failed] || 0
+    latency = Map.get(measurements, :latency_ms, 0)
+    successful = Map.get(measurements, :successful, 0)
+    failed = Map.get(measurements, :failed, 0)
 
     Logger.info(
       "[Mycelium.Telemetry] Propagation completed: pattern=#{metadata[:pattern_type]}, " <>
@@ -446,7 +446,7 @@ defmodule Prismatic.Mycelium.Telemetry do
   end
 
   defp handle_emergence_detected(_event, measurements, metadata, _config) do
-    confidence = measurements[:confidence] || 0.0
+    confidence = Map.get(measurements, :confidence, 0.0)
 
     Logger.info(
       "[Mycelium.Telemetry] Emergence detected: type=#{metadata[:pattern_type]}, " <>
@@ -455,7 +455,7 @@ defmodule Prismatic.Mycelium.Telemetry do
   end
 
   defp handle_sync_stop(_event, measurements, metadata, _config) do
-    latency = measurements[:latency_ms] || 0
+    latency = Map.get(measurements, :latency_ms, 0)
 
     Logger.info(
       "[Mycelium.Telemetry] Sync completed: type=#{metadata[:sync_type]}, " <>

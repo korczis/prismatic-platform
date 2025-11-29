@@ -257,7 +257,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
       Map.merge(progress_data, %{
         squad: squad,
         reported_at: DateTime.utc_now() |> DateTime.to_iso8601(),
-        mission_day: progress_data[:day] || calculate_mission_day(state)
+        mission_day: Map.get(progress_data, :day) || calculate_mission_day(state)
       })
 
     # Update current progress (stub always returns :ok)
@@ -270,7 +270,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
     Logger.info("[TripleTrackCoordinator] Progress reported",
       squad: squad,
       day: progress_record.mission_day,
-      progress: progress_data[:progress]
+      progress: Map.get(progress_data, :progress)
     )
 
     {:reply, :ok, state}
@@ -290,7 +290,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
     Blackboard.put(@gates_namespace, gate_key, gate_record)
 
     Logger.info("[TripleTrackCoordinator] Gate #{gate_number} updated",
-      status: gate_data[:status]
+      status: Map.get(gate_data, :status)
     )
 
     {:reply, :ok, state}
@@ -320,8 +320,8 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
     Blackboard.put(@integration_namespace, dependency_id, dependency_record)
 
     Logger.info("[TripleTrackCoordinator] Dependency reported",
-      from: dependency_data[:from_squad],
-      to: dependency_data[:to_squad]
+      from: Map.get(dependency_data, :from_squad),
+      to: Map.get(dependency_data, :to_squad)
     )
 
     {:reply, :ok, state}

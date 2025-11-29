@@ -109,7 +109,7 @@ defmodule PrismaticWeb.LLM.Client.Gateway do
         %{
           id: "agent_#{runtime}",
           name: format_agent_name(runtime),
-          status: format_agent_status(health[:status]),
+          status: format_agent_status(Map.get(health, :status)),
           model: get_model_for_runtime(runtime)
         }
       end)

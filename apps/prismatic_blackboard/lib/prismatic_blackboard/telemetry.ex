@@ -466,14 +466,14 @@ defmodule PrismaticBlackboard.Telemetry do
         [:blackboard, :query | _] ->
           increment_counter(:query_count)
 
-          if duration = measurements[:duration] do
+          if duration = Map.get(measurements, :duration) do
             add_to_counter(:query_duration_total, duration)
           end
 
         [:blackboard, :error | _] ->
           increment_counter(:error_count)
 
-          if metadata[:event] == :opened do
+          if Map.get(metadata, :event) == :opened do
             increment_counter(:circuit_breaker_opens)
           end
 
@@ -529,7 +529,7 @@ defmodule PrismaticBlackboard.Telemetry do
   defp handle_query_event(event, measurements, metadata, _config) do
     Logger.debug("Query event",
       event: event,
-      duration: measurements[:duration],
+      duration: Map.get(measurements, :duration),
       metadata: metadata
     )
   end

@@ -51,8 +51,8 @@ defmodule Mix.Tasks.Kernel.Status do
     # Start the application if not already started
     Mix.Task.run("app.start")
 
-    format = opts[:format] || "table"
-    history_limit = opts[:history] || 10
+    format = Map.get(opts, :format) || "table"
+    history_limit = Map.get(opts, :history, 10)
 
     Mix.shell().info("Prismatic Kernel Status")
 

@@ -85,17 +85,17 @@ defmodule PrismaticBlackboard.Query.Executor do
   @spec plan(map()) :: {:ok, map()}
   def plan(query) when is_map(query) do
     plan = %{
-      memory_tiers: query[:memory_tiers] || [:hot, :warm, :cold],
-      tier_scan_order: query[:memory_tiers] || [:hot, :warm, :cold],
-      conditions: query[:conditions] || [],
-      logical_operators: query[:logical_operators] || [],
+      memory_tiers: Map.get(query, :memory_tiers) || [:hot, :warm, :cold],
+      tier_scan_order: Map.get(query, :memory_tiers) || [:hot, :warm, :cold],
+      conditions: Map.get(query, :conditions) || [],
+      logical_operators: Map.get(query, :logical_operators) || [],
       temporal_filters: query[:temporal_filters] || %{},
-      aggregations: query[:aggregations] || [],
-      ordering: query[:ordering] || [],
-      limit: query[:limit],
-      skip: query[:skip],
+      aggregations: Map.get(query, :aggregations) || [],
+      ordering: Map.get(query, :ordering) || [],
+      limit: Map.get(query, :limit),
+      skip: Map.get(query, :skip),
       scan_strategy: determine_scan_strategy(query),
-      search_query: query[:search_query],
+      search_query: Map.get(query, :search_query),
       search_options: query[:search_options] || %{}
     }
 
@@ -184,8 +184,8 @@ defmodule PrismaticBlackboard.Query.Executor do
   # Private Execution Functions
 
   defp determine_scan_strategy(query) do
-    tier_count = length(query[:memory_tiers] || [])
-    has_limit = query[:limit] != nil
+    tier_count = length(Map.get(query, :memory_tiers) || [])
+    has_limit = Map.get(query, :limit) != nil
 
     cond do
       tier_count == 1 or has_limit -> :sequential

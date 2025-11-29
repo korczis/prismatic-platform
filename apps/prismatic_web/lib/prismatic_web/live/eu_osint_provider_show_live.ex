@@ -37,7 +37,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
           |> assign(:provider, provider)
           |> assign(:provider_id, provider_id)
           |> assign(:test_running, false)
-          |> assign(:test_result, provider[:last_test_result])
+          |> assign(:test_result, Map.get(provider, :last_test_result))
           |> assign(:metrics_period, :last_24h)
           |> assign(:metrics, %{})
           |> assign(:loading_metrics, true)
@@ -98,7 +98,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
         socket =
           socket
           |> assign(:provider, provider)
-          |> assign(:test_result, provider[:last_test_result])
+          |> assign(:test_result, Map.get(provider, :last_test_result))
           |> put_flash(:info, "Provider data refreshed")
 
         {:noreply, socket}

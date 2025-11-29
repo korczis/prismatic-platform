@@ -397,12 +397,12 @@ defmodule PrismaticKernel.Health.Diagnostics do
     memory = :erlang.memory()
 
     %{
-      total: memory[:total],
-      processes: memory[:processes],
-      system: memory[:system],
-      atom: memory[:atom],
-      binary: memory[:binary],
-      ets: memory[:ets]
+      total: Keyword.get(memory, :total),
+      processes: Keyword.get(memory, :processes),
+      system: Keyword.get(memory, :system),
+      atom: Keyword.get(memory, :atom),
+      binary: Keyword.get(memory, :binary),
+      ets: Keyword.get(memory, :ets)
     }
   end
 

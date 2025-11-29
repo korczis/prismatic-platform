@@ -242,21 +242,22 @@ defmodule PrismaticStorage.Telemetry do
   end
 
   defp build_memory_stats(memory) do
+    # memory is a keyword list from :erlang.memory()
     %{
       memory: %{
-        total: memory[:total] || 0,
-        atom: memory[:atom] || 0,
-        binary: memory[:binary] || 0,
-        code: memory[:code] || 0,
-        ets: memory[:ets] || 0,
-        processes: memory[:processes] || 0,
-        system: memory[:system] || 0
+        total: Keyword.get(memory, :total, 0),
+        atom: Keyword.get(memory, :atom, 0),
+        binary: Keyword.get(memory, :binary, 0),
+        code: Keyword.get(memory, :code, 0),
+        ets: Keyword.get(memory, :ets, 0),
+        processes: Keyword.get(memory, :processes, 0),
+        system: Keyword.get(memory, :system, 0)
       },
-      memory_total: memory[:total] || 0,
-      memory_used: memory[:total] || 0,
-      memory_processes: memory[:processes] || 0,
-      memory_binary: memory[:binary] || 0,
-      memory_ets: memory[:ets] || 0
+      memory_total: Keyword.get(memory, :total, 0),
+      memory_used: Keyword.get(memory, :total, 0),
+      memory_processes: Keyword.get(memory, :processes, 0),
+      memory_binary: Keyword.get(memory, :binary, 0),
+      memory_ets: Keyword.get(memory, :ets, 0)
     }
   end
 

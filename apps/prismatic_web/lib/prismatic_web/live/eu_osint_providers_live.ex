@@ -892,8 +892,8 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     # Build query params for non-filter fields (page, view, search, language)
     query_params =
       %{}
-      |> maybe_put_filter(:search, filters[:search])
-      |> maybe_put_filter(:language, filters[:language])
+      |> maybe_put_filter(:search, Map.get(filters, :search))
+      |> maybe_put_filter(:language, Map.get(filters, :language))
       |> maybe_put_filter(:page, if(pagination.page == 1, do: nil, else: pagination.page))
       |> maybe_put_filter(:view, if(view && view != "tiles", do: view))
       |> Enum.reject(fn {_k, v} -> is_nil(v) or v == "" end)
@@ -918,29 +918,29 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     segments = []
 
     segments =
-      if filters[:country] do
-        segments ++ [filters[:country]]
+      if Map.get(filters, :country) do
+        segments ++ [Map.get(filters, :country)]
       else
         segments
       end
 
     segments =
-      if filters[:category] do
-        segments ++ [filters[:category]]
+      if Map.get(filters, :category) do
+        segments ++ [Map.get(filters, :category)]
       else
         segments
       end
 
     segments =
-      if filters[:tier] do
-        segments ++ [filters[:tier]]
+      if Map.get(filters, :tier) do
+        segments ++ [Map.get(filters, :tier)]
       else
         segments
       end
 
     segments =
-      if filters[:health_status] do
-        segments ++ [filters[:health_status]]
+      if Map.get(filters, :health_status) do
+        segments ++ [Map.get(filters, :health_status)]
       else
         segments
       end

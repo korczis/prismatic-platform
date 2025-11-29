@@ -79,7 +79,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.CalendlyClient do
   """
   @spec create_event(map()) :: {:ok, map()} | {:error, term()}
   def create_event(event_data) do
-    Logger.info("Generating Calendly scheduling link", summary: event_data[:summary])
+    Logger.info("Generating Calendly scheduling link", summary: Map.get(event_data, :summary))
 
     if is_nil(@api_key) or is_nil(@event_type_uuid) do
       {:error, :missing_calendly_credentials}
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.CalendlyClient do
     # Get event type scheduling URL
     case get_event_type() do
       {:ok, event_type} ->
-        base_url = event_type[:scheduling_url]
+        base_url = Map.get(event_type, :scheduling_url)
 
         # Add prospect email as prefill parameter
         prospect_email = get_prospect_email(event_data)

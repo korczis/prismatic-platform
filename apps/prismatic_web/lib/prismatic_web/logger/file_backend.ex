@@ -190,7 +190,7 @@ defmodule PrismaticWeb.Logger.FileBackend do
       # Check for crash-related metadata
       Keyword.has_key?(metadata, :crash_reason) or
         Keyword.has_key?(metadata, :initial_call) or
-          String.contains?(to_string(metadata[:module] || ""), "GenServer") ->
+          String.contains?(to_string(Map.get(metadata, :module) || ""), "GenServer") ->
         state.io_device_crash
 
       # Error level logs

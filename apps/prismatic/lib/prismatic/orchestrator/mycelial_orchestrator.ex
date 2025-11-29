@@ -402,14 +402,14 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
   defp find_context_patterns(context, pattern_cache) do
     # Find patterns based on context analysis - build list functionally
     analyst_patterns =
-      if analyst = context[:analyst] do
+      if analyst = Map.get(context, :analyst) do
         Map.get(pattern_cache, {:analyst, analyst}, [])
       else
         []
       end
 
     type_patterns =
-      if investigation_type = context[:investigation_type] do
+      if investigation_type = Map.get(context, :investigation_type) do
         Map.get(pattern_cache, {:investigation_type, investigation_type}, [])
       else
         []

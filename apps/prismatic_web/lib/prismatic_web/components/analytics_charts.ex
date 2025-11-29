@@ -159,7 +159,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
   attr :options, :map, default: %{}
 
   def pie_chart(assigns) do
-    assigns = assign_chart_config(assigns, if(assigns[:donut], do: "doughnut", else: "pie"))
+    assigns = assign_chart_config(assigns, if(Map.get(assigns, :donut), do: "doughnut", else: "pie"))
 
     ~H"""
     <div class="chart-container">
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
   def area_chart(assigns) do
     # Area chart is a line chart with fill enabled
     datasets =
-      Enum.map(assigns[:datasets] || [], fn dataset ->
+      Enum.map(Map.get(assigns, :datasets, []), fn dataset ->
         Map.put(dataset, :fill, true)
       end)
 
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
       }
     }
 
-    chart_options = Map.merge(default_options, assigns[:options] || %{})
+    chart_options = Map.merge(default_options, Map.get(assigns, :options, %{}))
     Map.put(assigns, :chart_options, chart_options)
   end
 

@@ -107,7 +107,7 @@ defmodule PrismaticStorage.Config do
   def get_adapter_config(adapter_name) do
     case get_config() do
       {:ok, config} ->
-        adapters = config[:adapters] || []
+        adapters = Map.get(config, :adapters) || []
 
         case Keyword.get(adapters, adapter_name) do
           nil -> {:error, :adapter_not_configured}
@@ -299,11 +299,11 @@ defmodule PrismaticStorage.Config do
   """
   @spec validate_config(map()) :: :ok | {:error, term()}
   def validate_config(config) when is_map(config) do
-    with :ok <- validate_adapters_config(config[:adapters]),
+    with :ok <- validate_adapters_config(Map.get(config, :adapters)),
          :ok <- validate_default_adapter(config[:default_adapter], config[:adapters]),
-         :ok <- validate_routing_config(config[:routing]),
-         :ok <- validate_monitoring_config(config[:monitoring]) do
-      validate_timeouts_config(config[:timeouts])
+         :ok <- validate_routing_config(Map.get(config, :routing)),
+         :ok <- validate_monitoring_config(Map.get(config, :monitoring)) do
+      validate_timeouts_config(Map.get(config, :timeouts))
     end
   end
 

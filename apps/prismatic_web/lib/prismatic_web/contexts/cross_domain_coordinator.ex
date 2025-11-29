@@ -379,7 +379,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     event = %{
       type: :intelligence_gathered,
       canonical_id: canonical_id,
-      data_type: osint_data[:type],
+      data_type: Map.get(osint_data, :type),
       timestamp: DateTime.utc_now()
     }
 
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     event = %{
       type: :enterprise_updated,
       canonical_id: canonical_id,
-      metrics_type: business_data[:type],
+      metrics_type: Map.get(business_data, :type),
       timestamp: DateTime.utc_now()
     }
 
@@ -440,7 +440,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     event = %{
       type: :legal_case_updated,
       canonical_id: canonical_id,
-      case_type: case_data[:type],
+      case_type: Map.get(case_data, :type),
       intelligence_correlated: length(intelligence_correlation) > 0,
       timestamp: DateTime.utc_now()
     }
@@ -470,8 +470,8 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     event = %{
       type: :ai_memory_updated,
       canonical_id: canonical_id,
-      agent_id: agent_data[:agent_id],
-      memory_type: agent_data[:memory_type],
+      agent_id: Map.get(agent_data, :agent_id),
+      memory_type: Map.get(agent_data, :memory_type),
       timestamp: DateTime.utc_now()
     }
 

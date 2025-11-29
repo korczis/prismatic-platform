@@ -228,7 +228,7 @@ defmodule PrismaticWeb.MirrorController do
       end
 
       # Apply chaos: status override
-      status = chaos_config[:status_override] || :ok
+      status = Map.get(chaos_config, :status_override, :ok)
 
       conn
       |> put_status(status)
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.MirrorController do
       chaos_applied: %{
         delay_applied: chaos_config.delay_ms > 0 or chaos_config.jitter_ms > 0,
         drop_risk: chaos_config.drop_rate,
-        status_override: chaos_config[:status_override]
+        status_override: Map.get(chaos_config, :status_override)
       }
     }
   end

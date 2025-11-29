@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
     Logger.debug("Webhook event",
       event: event_name,
       duration_ms: measurements.duration,
-      stripe_event_type: metadata[:stripe_event_type]
+      stripe_event_type: Map.get(metadata, :stripe_event_type)
     )
 
     # Increment counters for Prometheus/StatsD
@@ -111,16 +111,16 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
   defp handle_email_event(event_name, _measurements, metadata, _config) do
     Logger.debug("Email event",
       event: event_name,
-      email_type: metadata[:email_type],
-      recipient: metadata[:recipient]
+      email_type: Map.get(metadata, :email_type),
+      recipient: Map.get(metadata, :recipient)
     )
   end
 
   defp handle_subscription_event(event_name, _measurements, metadata, _config) do
     Logger.debug("Subscription event",
       event: event_name,
-      subscription_id: metadata[:subscription_id],
-      status: metadata[:status]
+      subscription_id: Map.get(metadata, :subscription_id),
+      status: Map.get(metadata, :status)
     )
   end
 

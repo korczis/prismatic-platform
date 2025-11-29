@@ -197,9 +197,9 @@ defmodule Prismatic.Modalities do
       # INTEGRATION_SEAM: Implement with actual Ecto schema
       modality = %Modality{
         id: Ecto.UUID.generate(),
-        slug: attrs[:slug] || attrs["slug"],
-        name: attrs[:name] || attrs["name"],
-        dtype: parse_dtype(attrs[:dtype] || attrs["dtype"] || :scalar),
+        slug: Map.get(attrs, :slug) || attrs["slug"],
+        name: Map.get(attrs, :name) || attrs["name"],
+        dtype: parse_dtype(Map.get(attrs, :dtype) || attrs["dtype"] || :scalar),
         domain_spec: attrs[:domain_spec] || attrs["domain_spec"] || %{},
         metadata: attrs[:metadata] || attrs["metadata"] || %{},
         inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
@@ -234,8 +234,8 @@ defmodule Prismatic.Modalities do
   end
 
   defp validate_modality_values(attrs) do
-    name = attrs[:name] || attrs["name"]
-    dtype = attrs[:dtype] || attrs["dtype"]
+    name = Map.get(attrs, :name) || attrs["name"]
+    dtype = Map.get(attrs, :dtype) || attrs["dtype"]
 
     cond do
       is_nil(name) or String.trim(name) == "" ->
@@ -385,8 +385,8 @@ defmodule Prismatic.Modalities do
               modality_id: modality_def.id,
               old_value: old_value,
               new_value: value,
-              cause: meta[:reason] || "manual_update",
-              actor: meta[:actor] || "system",
+              cause: Map.get(meta, :reason) || "manual_update",
+              actor: Map.get(meta, :actor) || "system",
               inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
             }
 
@@ -625,8 +625,8 @@ defmodule Prismatic.Modalities do
   end
 
   defp validate_scalar_value(value, domain_spec) when is_number(value) do
-    min = domain_spec[:min] || 0.0
-    max = domain_spec[:max] || 1.0
+    min = Map.get(domain_spec, :min, 0.0)
+    max = Map.get(domain_spec, :max, 1.0)
 
     if value >= min and value <= max do
       :ok
@@ -638,7 +638,7 @@ defmodule Prismatic.Modalities do
   defp validate_scalar_value(_value, _domain_spec), do: {:error, :invalid_scalar_value}
 
   defp validate_vector_value(value, domain_spec) when is_list(value) do
-    expected_dimensions = domain_spec[:dimensions] || 3
+    expected_dimensions = Map.get(domain_spec, :dimensions, 3)
 
     if length(value) == expected_dimensions and Enum.all?(value, &is_number/1) do
       :ok
@@ -650,7 +650,7 @@ defmodule Prismatic.Modalities do
   defp validate_vector_value(_value, _domain_spec), do: {:error, :invalid_vector_value}
 
   defp validate_enum_value(value, domain_spec) when is_binary(value) do
-    valid_values = domain_spec[:values] || []
+    valid_values = Map.get(domain_spec, :values) || []
 
     if value in valid_values do
       :ok

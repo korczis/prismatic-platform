@@ -25,7 +25,7 @@ defmodule LLM.Config do
   ## Usage
 
       config = LLM.Config.get(:claude)
-      api_key = config[:api_key]
+      api_key = Map.get(config, :api_key)
   """
 
   @type client_type :: :claude | :gpt4 | :mock

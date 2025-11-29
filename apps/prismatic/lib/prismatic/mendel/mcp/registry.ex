@@ -634,12 +634,14 @@ defmodule Prismatic.Mendel.MCP.Registry do
 
   defp normalize_tool_details(tool_details) do
     %{
-      name: tool_details[:name] || tool_details["name"] || "unknown",
-      description: tool_details[:description] || tool_details["description"] || "",
-      capabilities: List.wrap(tool_details[:capabilities] || tool_details["capabilities"] || []),
-      category: tool_details[:category] || tool_details["category"] || "general",
-      health: tool_details[:health] || tool_details["health"] || :unknown,
-      last_seen: tool_details[:last_seen] || tool_details["last_seen"] || DateTime.utc_now(),
+      name: Map.get(tool_details, :name) || tool_details["name"] || "unknown",
+      description: Map.get(tool_details, :description) || tool_details["description"] || "",
+      capabilities:
+        List.wrap(Map.get(tool_details, :capabilities) || tool_details["capabilities"] || []),
+      category: Map.get(tool_details, :category) || tool_details["category"] || "general",
+      health: Map.get(tool_details, :health) || tool_details["health"] || :unknown,
+      last_seen:
+        Map.get(tool_details, :last_seen) || tool_details["last_seen"] || DateTime.utc_now(),
       metadata: tool_details[:metadata] || tool_details["metadata"] || %{}
     }
   end

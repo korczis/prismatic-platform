@@ -97,7 +97,7 @@ defmodule PrismaticAudio.STT.Providers.AssemblyAI do
   defp submit_transcription(audio_url, config, api_key) do
     params = %{
       audio_url: audio_url,
-      language_code: language_code(config[:language] || "cs"),
+      language_code: language_code(Map.get(config, :language) || "cs"),
       punctuate: true,
       format_text: true
     }

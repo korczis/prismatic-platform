@@ -201,8 +201,8 @@ defmodule PrismaticWeb.LLM.Client.LMStudio do
       model: request.model,
       messages: [%{role: "user", content: request.prompt}],
       stream: true,
-      temperature: request[:temperature] || 0.7,
-      max_tokens: request[:max_tokens] || 512
+      temperature: Map.get(request, :temperature, 0.7),
+      max_tokens: Map.get(request, :max_tokens, 512)
     }
 
     # Spawn async process to handle streaming
@@ -252,8 +252,8 @@ defmodule PrismaticWeb.LLM.Client.LMStudio do
       model: request.model,
       messages: [%{role: "user", content: request.prompt}],
       stream: false,
-      temperature: request[:temperature] || 0.7,
-      max_tokens: request[:max_tokens] || 512
+      temperature: Map.get(request, :temperature, 0.7),
+      max_tokens: Map.get(request, :max_tokens, 512)
     }
 
     case Req.post(state.req_client, url: "/v1/chat/completions", json: payload) do

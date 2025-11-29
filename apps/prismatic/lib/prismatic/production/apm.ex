@@ -364,13 +364,13 @@ defmodule Prismatic.Production.APM do
     duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
 
     track_business_metric(:http_request, 1, %{
-      path: metadata[:request_path] || "unknown",
-      status: metadata[:status] || 200,
-      method: metadata[:method] || "GET"
+      path: Map.get(metadata, :request_path) || "unknown",
+      status: Map.get(metadata, :status, 200),
+      method: Map.get(metadata, :method) || "GET"
     })
 
     record_latency(:http_request, duration_ms, %{
-      path: metadata[:request_path] || "unknown"
+      path: Map.get(metadata, :request_path) || "unknown"
     })
   end
 
@@ -380,11 +380,11 @@ defmodule Prismatic.Production.APM do
     duration_ms = System.convert_time_unit(measurements.total_time, :native, :millisecond)
 
     track_business_metric(:db_query, 1, %{
-      source: metadata[:source] || "unknown"
+      source: Map.get(metadata, :source) || "unknown"
     })
 
     record_latency(:db_query, duration_ms, %{
-      source: metadata[:source] || "unknown"
+      source: Map.get(metadata, :source) || "unknown"
     })
   end
 

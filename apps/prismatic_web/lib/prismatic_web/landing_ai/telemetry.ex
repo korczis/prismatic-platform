@@ -106,16 +106,16 @@ defmodule PrismaticWeb.LandingAI.Telemetry do
   """
   @spec request_stop(String.t(), non_neg_integer(), map(), map()) :: :ok
   def request_stop(session_id, duration_ms, token_usage, metadata \\ %{}) do
-    model = metadata[:model] || "gpt-4o-mini"
+    model = Map.get(metadata, :model) || "gpt-4o-mini"
     cost_info = calculate_cost(token_usage, model)
 
     emit(
       [:landing_ai, :request, :stop],
       %{
         duration_ms: duration_ms,
-        prompt_tokens: token_usage[:prompt_tokens] || 0,
-        completion_tokens: token_usage[:completion_tokens] || 0,
-        total_tokens: token_usage[:total_tokens] || 0,
+        prompt_tokens: Map.get(token_usage, :prompt_tokens, 0),
+        completion_tokens: Map.get(token_usage, :completion_tokens, 0),
+        total_tokens: Map.get(token_usage, :total_tokens, 0),
         cost_usd: cost_info.total_cost_usd
       },
       Map.merge(metadata, %{
@@ -146,8 +146,8 @@ defmodule PrismaticWeb.LandingAI.Telemetry do
   defp calculate_cost(token_usage, model) do
     pricing = get_pricing(model)
 
-    input_tokens = token_usage[:prompt_tokens] || 0
-    output_tokens = token_usage[:completion_tokens] || 0
+    input_tokens = Map.get(token_usage, :prompt_tokens, 0)
+    output_tokens = Map.get(token_usage, :completion_tokens, 0)
 
     input_cost_usd = input_tokens / 1_000_000 * pricing.input_price_per_1m
     output_cost_usd = output_tokens / 1_000_000 * pricing.output_price_per_1m

@@ -305,8 +305,8 @@ defmodule Prismatic.Orchestrator.IRExecutor do
               result: "analysis_completed",
               confidence: 0.85,
               details: %{
-                target: ir_payload[:target] || "unknown",
-                analysis_depth: ir_payload[:analysis_depth] || :standard,
+                target: Map.get(ir_payload, :target) || "unknown",
+                analysis_depth: Map.get(ir_payload, :analysis_depth, :standard),
                 timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
               }
             }
@@ -316,9 +316,9 @@ defmodule Prismatic.Orchestrator.IRExecutor do
       metadata: %{
         execution_mode: "stub",
         session_id: extract_session_id(context),
-        target: ir_payload[:target],
+        target: Map.get(ir_payload, :target),
         sources_requested: ir_payload[:sources] || [:default],
-        analysis_depth: ir_payload[:analysis_depth] || :standard
+        analysis_depth: Map.get(ir_payload, :analysis_depth, :standard)
       },
       confidence_score: 0.85,
       stub_execution: true

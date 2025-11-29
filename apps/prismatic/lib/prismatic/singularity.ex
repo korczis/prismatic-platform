@@ -437,9 +437,9 @@ defmodule Prismatic.Singularity do
         info ->
           %{
             pid: inspect(pid),
-            name: info[:registered_name],
-            queue_len: info[:message_queue_len],
-            memory: info[:memory]
+            name: Map.get(info, :registered_name),
+            queue_len: Map.get(info, :message_queue_len),
+            memory: Map.get(info, :memory)
           }
       end
     end)

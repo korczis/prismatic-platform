@@ -61,11 +61,11 @@ defmodule Prismatic.Orchestration.CommandRouter do
 
   defp create_session_for_command(params, identifier_type) do
     session_params = %{
-      identifier: params[:identifier] || params["identifier"],
+      identifier: Map.get(params, :identifier) || params["identifier"],
       identifier_type: identifier_type,
-      priority: params[:priority] || params["priority"] || :normal,
+      priority: Map.get(params, :priority) || params["priority"] || :normal,
       metadata: %{
-        command: params[:command] || params["command"],
+        command: Map.get(params, :command) || params["command"],
         api_version: "v1"
       }
     }

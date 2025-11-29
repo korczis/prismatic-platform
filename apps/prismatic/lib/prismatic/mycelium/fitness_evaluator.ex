@@ -191,8 +191,8 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
           novelty_score: novelty_score
         },
         %{
-          domain: pattern[:domain],
-          agent_id: pattern[:agent_id],
+          domain: Map.get(pattern, :domain),
+          agent_id: Map.get(pattern, :agent_id),
           category: category,
           propagation_eligible: propagation_eligible
         }
@@ -205,7 +205,7 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
   ## Private Functions
 
   defp evaluate_performance(pattern) do
-    metrics = pattern[:success_metrics]
+    metrics = Map.get(pattern, :success_metrics)
 
     if metrics do
       accuracy = Map.get(metrics, :accuracy, 0.5)
@@ -244,7 +244,7 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
     # Reliability based on pattern consistency and context quality
     metrics = pattern[:success_metrics] || %{}
     context = pattern[:context] || %{}
-    domain = pattern[:domain]
+    domain = Map.get(pattern, :domain)
 
     # Base reliability from accuracy consistency
     base_reliability = Map.get(metrics, :accuracy, 0.5)
@@ -312,7 +312,7 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
     context = pattern[:context] || %{}
 
     resource_efficiency =
-      case pattern[:domain] do
+      case Map.get(pattern, :domain) do
         :osint ->
           # Fewer data sources for same result = more efficient
           source_count = length(Map.get(context, :data_sources, []))
@@ -356,8 +356,8 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
     # Novelty evaluation (simplified for MVP)
     # In production, this would compare against pattern repository
 
-    domain = pattern[:domain]
-    agent_id = pattern[:agent_id] || ""
+    domain = Map.get(pattern, :domain)
+    agent_id = Map.get(pattern, :agent_id) || ""
     context = pattern[:context] || %{}
 
     # Base novelty from pattern uniqueness

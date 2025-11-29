@@ -194,7 +194,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
       session_id: session_id,
       job_id: job_id,
       status: status,
-      agent_id: metadata[:agent_id]
+      agent_id: Map.get(metadata, :agent_id)
     })
 
     :ok
@@ -233,7 +233,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
     Logger.info("Broadcast workflow completion", %{
       session_id: session_id,
       final_status: final_status,
-      duration_ms: metadata[:duration_ms]
+      duration_ms: Map.get(metadata, :duration_ms)
     })
 
     :ok
@@ -276,7 +276,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
       session_id: session_id,
       error_type: error_type,
       error: inspect(error_details),
-      job_id: metadata[:job_id]
+      job_id: Map.get(metadata, :job_id)
     })
 
     :ok
@@ -308,7 +308,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
     Logger.debug("Broadcast agent status", %{
       agent_id: agent_id,
       status: status,
-      load: metadata[:load]
+      load: Map.get(metadata, :load)
     })
 
     :ok
@@ -341,7 +341,7 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
     Logger.debug("Broadcast artifact created", %{
       session_id: session_id,
       artifact_id: artifact_id,
-      name: metadata[:name]
+      name: Map.get(metadata, :name)
     })
 
     :ok
@@ -459,9 +459,9 @@ defmodule Prismatic.Orchestration.Workflow.PubSubEvents do
     )
 
     Logger.debug("Broadcast workflow metrics", %{
-      total_workflows: metrics[:total_workflows],
-      active_workflows: metrics[:active_workflows],
-      avg_duration_ms: metrics[:avg_duration_ms]
+      total_workflows: Map.get(metrics, :total_workflows),
+      active_workflows: Map.get(metrics, :active_workflows),
+      avg_duration_ms: Map.get(metrics, :avg_duration_ms)
     })
 
     :ok

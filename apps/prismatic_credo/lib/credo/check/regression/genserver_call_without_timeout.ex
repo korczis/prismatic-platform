@@ -75,7 +75,7 @@ defmodule Credo.Check.Regression.GenServerCallWithoutTimeout do
          issues,
          issue_meta
        ) do
-    {ast, [issue_for(issue_meta, meta[:line]) | issues]}
+    {ast, [issue_for(issue_meta, Keyword.get(meta, :line)) | issues]}
   end
 
   # GenServer.call with 3 arguments is OK (has timeout)

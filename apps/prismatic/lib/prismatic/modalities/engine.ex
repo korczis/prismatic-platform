@@ -257,18 +257,18 @@ defmodule Prismatic.Modalities.Engine do
   # Private Functions
 
   defp normalize_modality(modality) when is_map(modality) do
-    id = modality[:id] || modality["id"]
-    value = modality[:value] || modality["value"] || 0.0
+    id = Map.get(modality, :id) || modality["id"]
+    value = Map.get(modality, :value) || modality["value"] || 0.0
 
     %AgentModality{
       id: id,
       value: value,
-      decay_rate: modality[:decay_rate] || modality["decay_rate"] || 0.0,
-      min_value: modality[:min_value] || modality["min_value"] || 0.0,
-      max_value: modality[:max_value] || modality["max_value"] || 1.0,
-      layer: modality[:layer] || modality["layer"] || :cognitive,
-      correlations: modality[:correlations] || modality["correlations"] || [],
-      allowed_values: modality[:allowed_values] || modality["allowed_values"] || nil,
+      decay_rate: Map.get(modality, :decay_rate) || modality["decay_rate"] || 0.0,
+      min_value: Map.get(modality, :min_value) || modality["min_value"] || 0.0,
+      max_value: Map.get(modality, :max_value) || modality["max_value"] || 1.0,
+      layer: Map.get(modality, :layer) || modality["layer"] || :cognitive,
+      correlations: Map.get(modality, :correlations) || modality["correlations"] || [],
+      allowed_values: Map.get(modality, :allowed_values) || modality["allowed_values"] || nil,
       last_updated: DateTime.utc_now()
     }
   end

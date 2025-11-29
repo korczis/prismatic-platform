@@ -226,11 +226,11 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
 
   defp fetch_property_data(opts) do
     cond do
-      opts[:lv_number] ->
-        fetch_property_by_lv(opts[:lv_number])
+      Map.get(opts, :lv_number) ->
+        fetch_property_by_lv(Map.get(opts, :lv_number))
 
-      opts[:address] ->
-        fetch_property_by_address(opts[:address])
+      Map.get(opts, :address) ->
+        fetch_property_by_address(Map.get(opts, :address))
 
       true ->
         # Use provided data directly
@@ -284,8 +284,8 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
   defp fetch_location_data(property_data) do
     location = %{
       municipality: property_data.municipality,
-      cadastral_area: property_data[:cadastral_area] || property_data.municipality,
-      district: property_data[:district]
+      cadastral_area: Map.get(property_data, :cadastral_area) || property_data.municipality,
+      district: Map.get(property_data, :district)
     }
 
     {:ok, location}

@@ -82,10 +82,10 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
     display_deployment_banner()
 
     cond do
-      opts[:validate] ->
+      Map.get(opts, :validate) ->
         validate_deployment()
 
-      opts[:dry_run] ->
+      Map.get(opts, :dry_run) ->
         show_deployment_plan(opts)
 
       true ->
@@ -111,10 +111,10 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
   end
 
   defp execute_deployment(opts) do
-    coordinators = parse_coordinators(opts[:coordinators])
-    domains = parse_domains(opts[:domains])
-    include_gems = opts[:include_hidden_gems] || false
-    monitor = opts[:monitor] || false
+    coordinators = parse_coordinators(Map.get(opts, :coordinators))
+    domains = parse_domains(Map.get(opts, :domains))
+    include_gems = Map.get(opts, :include_hidden_gems, false)
+    monitor = Map.get(opts, :monitor, false)
 
     IO.puts("🚀 Initiating Global OSINT deployment sequence...\n")
 
@@ -413,9 +413,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
   end
 
   defp show_deployment_plan(opts) do
-    coordinators = parse_coordinators(opts[:coordinators])
-    domains = parse_domains(opts[:domains])
-    include_gems = opts[:include_hidden_gems] || false
+    coordinators = parse_coordinators(Map.get(opts, :coordinators))
+    domains = parse_domains(Map.get(opts, :domains))
+    include_gems = Map.get(opts, :include_hidden_gems, false)
 
     IO.puts("#{IO.ANSI.yellow()}═══ GLOBAL DEPLOYMENT PLAN ═══#{IO.ANSI.reset()}")
     IO.puts("Coordinators to deploy: #{length(coordinators)}")

@@ -97,7 +97,7 @@ defmodule Mix.Tasks.Agents.Discover do
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       print_help()
     else
       execute_discovery(opts)
@@ -106,13 +106,13 @@ defmodule Mix.Tasks.Agents.Discover do
 
   defp execute_discovery(opts) do
     cond do
-      opts[:graph] ->
-        show_coordination_graph(opts[:graph], opts)
+      Map.get(opts, :graph) ->
+        show_coordination_graph(Map.get(opts, :graph), opts)
 
-      opts[:matrix] ->
+      Map.get(opts, :matrix) ->
         show_capability_matrix(opts)
 
-      opts[:best] ->
+      Map.get(opts, :best) ->
         find_best_agent(opts)
 
       true ->
@@ -125,10 +125,10 @@ defmodule Mix.Tasks.Agents.Discover do
 
     case AgentDiscovery.discover(discovery_opts) do
       {:ok, agents} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           print_json(agents)
         else
-          print_agents(agents, opts[:verbose])
+          print_agents(agents, Map.get(opts, :verbose))
         end
 
         Mix.shell().info("\n✅ Found #{length(agents)} matching agents")
@@ -146,7 +146,7 @@ defmodule Mix.Tasks.Agents.Discover do
       {:ok, agent} ->
         Mix.shell().info("🎯 Best Match:\n")
 
-        if opts[:json] do
+        if Map.get(opts, :json) do
           print_json(agent)
         else
           print_agent_detailed(agent)
@@ -165,7 +165,7 @@ defmodule Mix.Tasks.Agents.Discover do
   defp show_coordination_graph(agent_id, opts) do
     case AgentDiscovery.coordination_graph(agent_id) do
       {:ok, graph} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           print_json(graph)
         else
           print_coordination_graph(graph)
@@ -184,7 +184,7 @@ defmodule Mix.Tasks.Agents.Discover do
   defp show_capability_matrix(opts) do
     case AgentDiscovery.capability_matrix() do
       {:ok, matrix} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           print_json(matrix)
         else
           print_capability_matrix(matrix)
@@ -200,36 +200,36 @@ defmodule Mix.Tasks.Agents.Discover do
     discovery_opts = %{}
 
     discovery_opts =
-      if opts[:capability] do
-        Map.put(discovery_opts, :capabilities, opts[:capability])
+      if Map.get(opts, :capability) do
+        Map.put(discovery_opts, :capabilities, Map.get(opts, :capability))
       else
         discovery_opts
       end
 
     discovery_opts =
-      if opts[:domain] do
-        Map.put(discovery_opts, :domains, opts[:domain])
+      if Map.get(opts, :domain) do
+        Map.put(discovery_opts, :domains, Map.get(opts, :domain))
       else
         discovery_opts
       end
 
     discovery_opts =
-      if opts[:hierarchy] do
-        Map.put(discovery_opts, :hierarchy_level, opts[:hierarchy])
+      if Map.get(opts, :hierarchy) do
+        Map.put(discovery_opts, :hierarchy_level, Map.get(opts, :hierarchy))
       else
         discovery_opts
       end
 
     discovery_opts =
-      if opts[:min_score] do
-        Map.put(discovery_opts, :min_score, opts[:min_score])
+      if Map.get(opts, :min_score) do
+        Map.put(discovery_opts, :min_score, Map.get(opts, :min_score))
       else
         discovery_opts
       end
 
     discovery_opts =
-      if opts[:limit] do
-        Map.put(discovery_opts, :limit, opts[:limit])
+      if Map.get(opts, :limit) do
+        Map.put(discovery_opts, :limit, Map.get(opts, :limit))
       else
         discovery_opts
       end
@@ -251,33 +251,33 @@ defmodule Mix.Tasks.Agents.Discover do
   end
 
   defp print_agent_summary(agent) do
-    score_color = score_color(agent[:score])
+    score_color = score_color(Map.get(agent, :score))
 
     Mix.shell().info([
       "\n",
       IO.ANSI.bright(),
-      agent[:name] || agent[:agent_id],
+      Map.get(agent, :name) || Map.get(agent, :agent_id),
       IO.ANSI.reset(),
       " ",
       IO.ANSI.faint(),
-      "(#{agent[:agent_id]})",
+      "(#{Map.get(agent, :agent_id)})",
       IO.ANSI.reset()
     ])
 
     Mix.shell().info([
       "  Type: ",
-      agent[:type],
+      Map.get(agent, :type),
       "  |  Level: ",
-      agent[:hierarchy_level],
+      Map.get(agent, :hierarchy_level),
       "  |  Score: ",
       score_color,
-      format_score(agent[:score]),
+      format_score(Map.get(agent, :score)),
       IO.ANSI.reset()
     ])
 
-    if agent[:capabilities] && !Enum.empty?(agent[:capabilities]) do
-      caps = Enum.take(agent[:capabilities], 5)
-      remaining = length(agent[:capabilities]) - 5
+    if Map.get(agent, :capabilities) && !Enum.empty?(Map.get(agent, :capabilities)) do
+      caps = Enum.take(Map.get(agent, :capabilities), 5)
+      remaining = length(Map.get(agent, :capabilities)) - 5
 
       Mix.shell().info([
         "  Capabilities: ",
@@ -292,19 +292,19 @@ defmodule Mix.Tasks.Agents.Discover do
   defp print_agent_detailed(agent) do
     print_agent_summary(agent)
 
-    if agent[:primary_domains] && !Enum.empty?(agent[:primary_domains]) do
+    if Map.get(agent, :primary_domains) && !Enum.empty?(Map.get(agent, :primary_domains)) do
       Mix.shell().info([
         "  Domains: ",
         IO.ANSI.cyan(),
-        Enum.join(agent[:primary_domains], ", "),
+        Enum.join(Map.get(agent, :primary_domains), ", "),
         IO.ANSI.reset()
       ])
     end
 
-    if agent[:score_breakdown] do
+    if Map.get(agent, :score_breakdown) do
       Mix.shell().info("  Score Breakdown:")
 
-      Enum.each(agent[:score_breakdown], fn {key, value} ->
+      Enum.each(Map.get(agent, :score_breakdown), fn {key, value} ->
         Mix.shell().info([
           "    ",
           String.pad_trailing("#{key}:", 15),
@@ -313,11 +313,11 @@ defmodule Mix.Tasks.Agents.Discover do
       end)
     end
 
-    if agent[:command_authority] do
+    if Map.get(agent, :command_authority) do
       Mix.shell().info([
         "  Reports To: ",
         IO.ANSI.magenta(),
-        agent[:command_authority],
+        Map.get(agent, :command_authority),
         IO.ANSI.reset()
       ])
     end
@@ -328,65 +328,65 @@ defmodule Mix.Tasks.Agents.Discover do
   defp print_coordination_graph(graph) do
     Mix.shell().info("\n" <> IO.ANSI.cyan() <> "🔗 Coordination Graph" <> IO.ANSI.reset())
     Mix.shell().info(String.duplicate("═", 80))
-    Mix.shell().info("Agent: #{IO.ANSI.bright()}#{graph[:agent_id]}#{IO.ANSI.reset()}\n")
+    Mix.shell().info("Agent: #{IO.ANSI.bright()}#{Map.get(graph, :agent_id)}#{IO.ANSI.reset()}\n")
 
-    if graph[:coordinates_with] && !Enum.empty?(graph[:coordinates_with]) do
+    if Map.get(graph, :coordinates_with) && !Enum.empty?(Map.get(graph, :coordinates_with)) do
       Mix.shell().info(IO.ANSI.yellow() <> "Coordinates With:" <> IO.ANSI.reset())
 
-      Enum.each(graph[:coordinates_with], fn partner ->
+      Enum.each(Map.get(graph, :coordinates_with), fn partner ->
         Mix.shell().info("  • #{partner}")
       end)
 
       Mix.shell().info("")
     end
 
-    if graph[:dependencies] && !Enum.empty?(graph[:dependencies]) do
+    if Map.get(graph, :dependencies) && !Enum.empty?(Map.get(graph, :dependencies)) do
       Mix.shell().info(IO.ANSI.red() <> "Dependencies:" <> IO.ANSI.reset())
 
-      Enum.each(graph[:dependencies], fn dep ->
+      Enum.each(Map.get(graph, :dependencies), fn dep ->
         Mix.shell().info("  • #{dep}")
       end)
 
       Mix.shell().info("")
     end
 
-    if graph[:coordination_patterns] && !Enum.empty?(graph[:coordination_patterns]) do
+    if Map.get(graph, :coordination_patterns) && !Enum.empty?(Map.get(graph, :coordination_patterns)) do
       Mix.shell().info(IO.ANSI.green() <> "Coordination Patterns:" <> IO.ANSI.reset())
 
-      Enum.each(graph[:coordination_patterns], fn pattern ->
+      Enum.each(Map.get(graph, :coordination_patterns), fn pattern ->
         Mix.shell().info("  • #{pattern}")
       end)
 
       Mix.shell().info("")
     end
 
-    if graph[:reports_to] do
+    if Map.get(graph, :reports_to) do
       Mix.shell().info(IO.ANSI.magenta() <> "Reports To:" <> IO.ANSI.reset())
-      Mix.shell().info("  #{graph[:reports_to]}\n")
+      Mix.shell().info("  #{Map.get(graph, :reports_to)}\n")
     end
   end
 
   defp print_capability_matrix(matrix) do
     Mix.shell().info("\n" <> IO.ANSI.cyan() <> "📊 Capability Matrix" <> IO.ANSI.reset())
     Mix.shell().info(String.duplicate("═", 80))
-    Mix.shell().info("Agents: #{length(matrix[:agents])}")
-    Mix.shell().info("Capabilities: #{length(matrix[:capabilities])}\n")
+    Mix.shell().info("Agents: #{length(Map.get(matrix, :agents))}")
+    Mix.shell().info("Capabilities: #{length(Map.get(matrix, :capabilities))}\n")
 
     Mix.shell().info(IO.ANSI.yellow() <> "Top Capabilities:" <> IO.ANSI.reset())
 
     # Calculate capability counts
     capability_counts =
-      matrix[:capabilities]
+      Map.get(matrix, :capabilities)
       |> Enum.with_index()
       |> Enum.map(fn {cap, idx} ->
-        count = Enum.count(matrix[:matrix], fn row -> Enum.at(row, idx) end)
+        count = Enum.count(Map.get(matrix, :matrix), fn row -> Enum.at(row, idx) end)
         {cap, count}
       end)
       |> Enum.sort_by(&elem(&1, 1), :desc)
       |> Enum.take(20)
 
     Enum.each(capability_counts, fn {cap, count} ->
-      percentage = count / length(matrix[:agents]) * 100
+      percentage = count / length(Map.get(matrix, :agents)) * 100
       bar = String.duplicate("█", round(percentage / 5))
 
       Mix.shell().info([

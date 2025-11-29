@@ -168,7 +168,7 @@ defmodule PrismaticClaude.Mendel.Launcher do
         :ok
 
       storage_keys ->
-        plan_key = storage_keys["plan"] || storage_keys[:plan] || "plan.yaml"
+        plan_key = storage_keys["plan"] || Map.get(storage_keys, :plan) || "plan.yaml"
         scope = "mendel/#{run_id}"
 
         plan_yaml =
@@ -191,7 +191,7 @@ defmodule PrismaticClaude.Mendel.Launcher do
         :ok
 
       storage_keys ->
-        results_key = storage_keys["results"] || storage_keys[:results] || "results.json"
+        results_key = storage_keys["results"] || Map.get(storage_keys, :results) || "results.json"
         scope = "mendel/#{run_id}"
 
         results_json = Jason.encode!(results, pretty: true)
@@ -209,7 +209,7 @@ defmodule PrismaticClaude.Mendel.Launcher do
         :ok
 
       storage_keys ->
-        eval_key = storage_keys["eval_spec"] || storage_keys[:eval_spec] || "eval_spec.json"
+        eval_key = storage_keys["eval_spec"] || Map.get(storage_keys, :eval_spec) || "eval_spec.json"
         scope = "mendel/#{run_id}"
 
         eval_json = Jason.encode!(eval, pretty: true)

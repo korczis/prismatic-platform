@@ -647,10 +647,10 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
 
   # Helper functions
   defp get_overall_health(nil), do: :unknown
-  defp get_overall_health(health), do: health[:overall] || :unknown
+  defp get_overall_health(health), do: Map.get(health, :overall, :unknown)
 
   defp get_editors(nil), do: []
-  defp get_editors(status), do: status[:editors] || []
+  defp get_editors(status), do: Map.get(status, :editors) || []
 
   defp health_text_color(:healthy), do: "text-green-600 dark:text-green-400"
   defp health_text_color(:degraded), do: "text-yellow-600 dark:text-yellow-400"
@@ -660,7 +660,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   defp health_text_color(_), do: "text-gray-600 dark:text-gray-300"
 
   defp propagation_result_class(entry) do
-    results = entry[:results] || []
+    results = Map.get(entry, :results) || []
     failed = Enum.count(results, fn {_, r} -> r != :ok end)
 
     cond do
@@ -671,7 +671,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   end
 
   defp propagation_result_label(entry) do
-    results = entry[:results] || []
+    results = Map.get(entry, :results) || []
     successful = Enum.count(results, fn {_, r} -> r == :ok end)
     total = length(results)
 

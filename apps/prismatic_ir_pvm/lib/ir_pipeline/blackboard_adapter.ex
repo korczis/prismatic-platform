@@ -128,7 +128,7 @@ defmodule IRPipeline.BlackboardAdapter do
     graph_id = generate_graph_id(ir_case)
 
     # Compute complexity if not provided
-    complexity = metadata[:complexity] || compute_complexity(ir_case)
+    complexity = Map.get(metadata, :complexity) || compute_complexity(ir_case)
 
     # Serialize IR.Case to JSON
     case Serializer.to_json(ir_case) do
@@ -149,7 +149,7 @@ defmodule IRPipeline.BlackboardAdapter do
 
         with {:ok, _} <- MCPClient.store(primary_key, graph_data, frame: @frame, metadata: enriched_metadata),
              :ok <- update_complexity_index(graph_id, complexity),
-             :ok <- update_domain_index(graph_id, metadata[:domain]),
+             :ok <- update_domain_index(graph_id, Map.get(metadata, :domain)),
              :ok <- update_node_count_index(graph_id, length(ir_case.nodes)),
              :ok <- store_metadata(graph_id, enriched_metadata) do
 
@@ -381,7 +381,7 @@ defmodule IRPipeline.BlackboardAdapter do
       |> Enum.map(&get_graph_with_metadata/1)
       |> Enum.filter(fn
         {:ok, _graph, metadata} ->
-          node_count = metadata[:node_count] || 0
+          node_count = Map.get(metadata, :node_count, 0)
           node_count >= min and node_count <= max
         _ ->
           false

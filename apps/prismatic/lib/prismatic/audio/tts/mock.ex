@@ -82,7 +82,7 @@ defmodule Prismatic.Audio.TTS.Mock do
   @spec synthesize(term(), term()) :: term()
   def synthesize(text, opts \\ []) do
     config = get_config()
-    delay_ms = Keyword.get(opts, :delay_ms, config[:delay_ms])
+    delay_ms = Keyword.get(opts, :delay_ms, Map.get(config, :delay_ms))
     streaming = Keyword.get(opts, :streaming, false)
 
     # Simulate processing delay with interruptible timing (only for non-streaming)
@@ -150,8 +150,8 @@ defmodule Prismatic.Audio.TTS.Mock do
 
   defp synthesize_complete(text, opts) do
     config = get_config()
-    sample_rate = Keyword.get(opts, :sample_rate, config[:sample_rate])
-    format = Keyword.get(opts, :format, config[:format])
+    sample_rate = Keyword.get(opts, :sample_rate, Map.get(config, :sample_rate))
+    format = Keyword.get(opts, :format, Map.get(config, :format))
 
     # Estimate duration: 200ms per word
     word_count = text |> String.split(~r/\s+/) |> length()
@@ -178,8 +178,8 @@ defmodule Prismatic.Audio.TTS.Mock do
 
   defp synthesize_streaming(text, opts) do
     config = get_config()
-    sample_rate = Keyword.get(opts, :sample_rate, config[:sample_rate])
-    format = Keyword.get(opts, :format, config[:format])
+    sample_rate = Keyword.get(opts, :sample_rate, Map.get(config, :sample_rate))
+    format = Keyword.get(opts, :format, Map.get(config, :format))
     _chunk_duration_ms = Keyword.get(opts, :chunk_duration_ms, 200)
 
     # Split text into chunks (words)

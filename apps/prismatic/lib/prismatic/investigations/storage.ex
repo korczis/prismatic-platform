@@ -319,7 +319,7 @@ defmodule Prismatic.Investigations.Storage do
         )
 
       # Add results if provided
-      if results = investigation_data[:results] do
+      if results = Map.get(investigation_data, :results) do
         {:ok, _count} = add_ir_results(run.id, results)
       end
 
@@ -330,7 +330,7 @@ defmodule Prismatic.Investigations.Storage do
       {:ok, report} =
         generate_report(
           run.id,
-          investigation_data[:report_attrs] ||
+          Map.get(investigation_data, :report_attrs) ||
             %{
               summary: "Investigation completed",
               sections: []

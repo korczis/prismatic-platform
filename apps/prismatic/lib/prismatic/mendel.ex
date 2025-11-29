@@ -247,7 +247,7 @@ defmodule Prismatic.Mendel do
         log_decision(
           :task_assigned,
           %{
-            task_id: task[:id],
+            task_id: Map.get(task, :id),
             assignment: assignment
           },
           state

@@ -161,7 +161,7 @@ defmodule Prismatic.Crawler.IdnerClient do
 
   defp save_place_for_article(article, place_data) do
     # Check if place already exists
-    case Repo.get_by(Place, source_url: place_data[:source_url]) do
+    case Repo.get_by(Place, source_url: Map.get(place_data, :source_url)) do
       nil ->
         # Create new place
         changeset = Place.changeset(%Place{}, place_data)

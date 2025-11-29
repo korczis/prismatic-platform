@@ -493,7 +493,9 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     }
 
     # Update state with recent events (keep last 100)
-    recent_events = [event_summary | state[:recent_telemetry_events] || []] |> Enum.take(100)
+    recent_events =
+      [event_summary | Map.get(state, :recent_telemetry_events) || []] |> Enum.take(100)
+
     Map.put(state, :recent_telemetry_events, recent_events)
   end
 

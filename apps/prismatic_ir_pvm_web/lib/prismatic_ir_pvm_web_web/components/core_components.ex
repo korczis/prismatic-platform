@@ -308,7 +308,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
   def input(%{type: "checkbox"} = assigns) do
     assigns =
       assign_new(assigns, :checked, fn ->
-        Phoenix.HTML.Form.normalize_value("checkbox", assigns[:value])
+        Phoenix.HTML.Form.normalize_value("checkbox", Map.get(assigns, :value))
       end)
 
     ~H"""
@@ -509,7 +509,7 @@ defmodule PrismaticIrPvmWebWeb.CoreComponents do
   """
   @spec translate_error({term(), term()}) :: term()
   def translate_error({msg, opts}) do
-    if count = opts[:count] do
+    if count = Map.get(opts, :count) do
       Gettext.dngettext(PrismaticIrPvmWebWeb.Gettext, "errors", msg, msg, count, opts)
     else
       Gettext.dgettext(PrismaticIrPvmWebWeb.Gettext, "errors", msg, opts)

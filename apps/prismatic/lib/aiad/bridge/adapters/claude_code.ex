@@ -83,7 +83,8 @@ defmodule AIAD.Bridge.Adapters.ClaudeCode do
   Ensures active session context is not lost during sync operations.
   """
   def preserve_session_context(sync_opts) do
-    session_context_dir = Path.join([sync_opts[:base_path] || ".", ".claude", "session-context"])
+    session_context_dir =
+      Path.join([Map.get(sync_opts, :base_path) || ".", ".claude", "session-context"])
 
     if File.dir?(session_context_dir) do
       # Find latest session context

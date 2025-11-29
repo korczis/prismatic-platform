@@ -89,7 +89,7 @@ defmodule Mix.Tasks.Agents.Validate do
   end
 
   defp validate_all(opts) do
-    if opts[:report] do
+    if Map.get(opts, :report) do
       Validator.validate_and_report()
     else
       Mix.shell().info("\n🔍 Validating all specifications...\n")
@@ -163,7 +163,7 @@ defmodule Mix.Tasks.Agents.Validate do
       not result.valid ->
         System.halt(1)
 
-      opts[:strict] and length(result.warnings) > 0 ->
+      Map.get(opts, :strict) and length(result.warnings) > 0 ->
         Mix.shell().error("\n❌ Failed (strict mode): File has warnings")
         System.halt(1)
 
@@ -180,7 +180,7 @@ defmodule Mix.Tasks.Agents.Validate do
       invalid > 0 ->
         System.halt(1)
 
-      opts[:strict] and warnings > 0 ->
+      Map.get(opts, :strict) and warnings > 0 ->
         Mix.shell().error("\n❌ Failed (strict mode): #{warnings} warnings found")
         System.halt(1)
 

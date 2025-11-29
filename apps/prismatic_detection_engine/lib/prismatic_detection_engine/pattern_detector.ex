@@ -528,8 +528,10 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   List of detected patterns with confidence scores.
   """
   def detect_patterns(data, opts \\ []) do
-    pattern_types = opts[:pattern_types] || [:behavioral, :financial, :network, :temporal]
-    ml_config = opts[:ml_config] || default_ml_config()
+    pattern_types =
+      Map.get(opts, :pattern_types) || [:behavioral, :financial, :network, :temporal]
+
+    ml_config = Map.get(opts, :ml_config) || default_ml_config()
 
     Logger.info("Starting pattern detection for #{inspect(pattern_types)}")
 
@@ -578,8 +580,8 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   List of detected anomalies with severity scores.
   """
   def detect_anomalies(data, opts \\ []) do
-    threshold = opts[:anomaly_threshold] || 0.8
-    algorithms = opts[:algorithms] || [:statistical, :isolation_forest, :clustering]
+    threshold = Map.get(opts, :anomaly_threshold, 0.8)
+    algorithms = Map.get(opts, :algorithms) || [:statistical, :isolation_forest, :clustering]
 
     Logger.info("Starting anomaly detection with threshold #{threshold}")
 
@@ -622,7 +624,8 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   Network analysis results including communities and influential nodes.
   """
   def analyze_networks(data, opts \\ []) do
-    analysis_types = opts[:analysis_types] || [:communities, :centrality, :clustering, :influence]
+    analysis_types =
+      Map.get(opts, :analysis_types) || [:communities, :centrality, :clustering, :influence]
 
     Logger.info("Starting network analysis for #{inspect(analysis_types)}")
 
@@ -685,7 +688,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   Time series analysis results including trends and forecasts.
   """
   def analyze_time_series(time_series_data, opts \\ []) do
-    analysis_config = opts[:analysis_config] || default_time_series_config()
+    analysis_config = Map.get(opts, :analysis_config) || default_time_series_config()
 
     Logger.info("Starting time series analysis")
 
@@ -714,7 +717,8 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   """
   def detect_fraud_patterns(financial_data, opts \\ []) do
     fraud_models =
-      opts[:fraud_models] || [:transaction_anomalies, :behavioral_patterns, :network_analysis]
+      Map.get(opts, :fraud_models) ||
+        [:transaction_anomalies, :behavioral_patterns, :network_analysis]
 
     Logger.info("Starting fraud pattern detection")
 

@@ -94,7 +94,7 @@ defmodule PrismaticWeb.PromptLibrary do
   """
   @spec search(term(), term()) :: term()
   def search(query_text, opts \\ []) when is_binary(query_text) do
-    limit = opts[:limit] || 20
+    limit = Map.get(opts, :limit, 20)
 
     query =
       from(p in LlmPrompts,
@@ -338,10 +338,10 @@ defmodule PrismaticWeb.PromptLibrary do
 
       version_attrs = %{
         prompt_id: prompt_id,
-        version: attrs["version"] || attrs[:version],
+        version: attrs["version"] || Map.get(attrs, :version),
         checksum: checksum,
-        author: attrs["author"] || attrs[:author],
-        message: attrs["message"] || attrs[:message],
+        author: attrs["author"] || Map.get(attrs, :author),
+        message: attrs["message"] || Map.get(attrs, :message),
         content: prompt.content,
         metadata: attrs["metadata"] || attrs[:metadata] || %{}
       }
@@ -386,8 +386,8 @@ defmodule PrismaticWeb.PromptLibrary do
   """
   @spec paginate(term()) :: term()
   def paginate(opts \\ []) do
-    page = opts[:page] || 1
-    per_page = min(opts[:per_page] || 20, 100)
+    page = Map.get(opts, :page, 1)
+    per_page = min(Map.get(opts, :per_page, 20), 100)
 
     query = apply_filters(LlmPrompts, opts)
 
@@ -416,8 +416,8 @@ defmodule PrismaticWeb.PromptLibrary do
 
   defp apply_filters(query, opts) do
     query
-    |> maybe_filter_status(opts[:status])
-    |> maybe_filter_tags(opts[:tags])
+    |> maybe_filter_status(Map.get(opts, :status))
+    |> maybe_filter_tags(Map.get(opts, :tags))
   end
 
   defp maybe_filter_status(query, nil), do: query
@@ -435,8 +435,8 @@ defmodule PrismaticWeb.PromptLibrary do
 
   defp apply_limit_offset(query, opts) do
     query
-    |> maybe_apply_limit(opts[:limit])
-    |> maybe_apply_offset(opts[:offset])
+    |> maybe_apply_limit(Map.get(opts, :limit))
+    |> maybe_apply_offset(Map.get(opts, :offset))
   end
 
   defp maybe_apply_limit(query, nil), do: query
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.PromptLibrary do
   def create_or_update_version(slug, attrs) when is_binary(slug) and is_map(attrs) do
     Logger.debug("PromptLibrary.create_or_update_version/2 called",
       slug: slug,
-      version: attrs[:version]
+      version: Map.get(attrs, :version)
     )
 
     # Validate required attributes
@@ -519,10 +519,10 @@ defmodule PrismaticWeb.PromptLibrary do
   # Helper: Validate version attributes
   defp validate_version_attrs(attrs) do
     cond do
-      is_nil(attrs[:content]) and is_nil(attrs["content"]) ->
+      is_nil(Map.get(attrs, :content)) and is_nil(attrs["content"]) ->
         {:error, :missing_content}
 
-      is_nil(attrs[:version]) and is_nil(attrs["version"]) ->
+      is_nil(Map.get(attrs, :version)) and is_nil(attrs["version"]) ->
         {:error, :missing_version}
 
       true ->
@@ -536,8 +536,8 @@ defmodule PrismaticWeb.PromptLibrary do
     # For full implementation, add version schema and database persistence
     version_record = %{
       slug: slug,
-      version: attrs[:version] || attrs["version"] || "1.0.0",
-      content: attrs[:content] || attrs["content"],
+      version: Map.get(attrs, :version) || attrs["version"] || "1.0.0",
+      content: Map.get(attrs, :content) || attrs["content"],
       created_at: DateTime.utc_now()
     }
 

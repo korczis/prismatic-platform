@@ -388,8 +388,8 @@ defmodule Prismatic.Upgrades.Safety do
   defp collect_health_metrics do
     # Collect real system metrics
     memory = :erlang.memory()
-    total_memory = memory[:total]
-    system_memory = memory[:system]
+    total_memory = Keyword.get(memory, :total)
+    system_memory = Keyword.get(memory, :system)
 
     # Get process information
     process_count = length(Process.list())

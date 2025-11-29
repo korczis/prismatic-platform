@@ -231,9 +231,9 @@ defmodule PrismaticStorage.Metrics do
       {:ok, system_metrics} ->
         kpis = %{
           availability: calculate_availability(system_metrics),
-          average_response_time: system_metrics[:average_system_latency] || 0.0,
-          throughput: system_metrics[:total_operations_per_second] || 0.0,
-          error_rate: system_metrics[:overall_error_rate] || 0.0,
+          average_response_time: Map.get(system_metrics, :average_system_latency, 0.0),
+          throughput: Map.get(system_metrics, :total_operations_per_second, 0.0),
+          error_rate: Map.get(system_metrics, :overall_error_rate, 0.0),
           capacity_utilization: calculate_capacity_utilization(system_metrics)
         }
 
@@ -442,7 +442,7 @@ defmodule PrismaticStorage.Metrics do
 
   defp calculate_availability(system_metrics) do
     # Calculate availability based on error rates and uptime
-    error_rate = system_metrics[:overall_error_rate] || 0.0
+    error_rate = Map.get(system_metrics, :overall_error_rate, 0.0)
     availability = (1.0 - error_rate) * 100.0
     Float.round(availability, 2)
   end
@@ -523,16 +523,16 @@ defmodule PrismaticStorage.Metrics do
       %{
         name: name,
         status: determine_adapter_status(metrics),
-        throughput: metrics[:operations_per_second] || 0.0,
-        latency: metrics[:average_latency] || 0.0,
-        error_rate: metrics[:error_rate] || 0.0
+        throughput: Map.get(metrics, :operations_per_second, 0.0),
+        latency: Map.get(metrics, :average_latency, 0.0),
+        error_rate: Map.get(metrics, :error_rate, 0.0)
       }
     end)
   end
 
   defp determine_adapter_status(metrics) do
-    error_rate = metrics[:error_rate] || 0.0
-    latency = metrics[:average_latency] || 0.0
+    error_rate = Map.get(metrics, :error_rate, 0.0)
+    latency = Map.get(metrics, :average_latency, 0.0)
 
     cond do
       error_rate > 0.05 -> "unhealthy"
@@ -563,7 +563,7 @@ defmodule PrismaticStorage.Metrics do
     # Check individual adapter health
     Enum.reduce(system_metrics.adapter_metrics, alerts, fn {adapter_name, metrics}, acc ->
       cond do
-        metrics[:error_rate] > 0.1 ->
+        Map.get(metrics, :error_rate) > 0.1 ->
           [
             %{
               type: "adapter_error",
@@ -573,7 +573,7 @@ defmodule PrismaticStorage.Metrics do
             | acc
           ]
 
-        metrics[:average_latency] > 10.0 ->
+        Map.get(metrics, :average_latency) > 10.0 ->
           [
             %{
               type: "adapter_latency",

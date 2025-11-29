@@ -271,15 +271,17 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
 
     name_sim =
       if fuzzy_matching do
-        fuzzy_string_similarity(attrs1[:name] || "", attrs2[:name] || "")
+        fuzzy_string_similarity(Map.get(attrs1, :name, ""), Map.get(attrs2, :name, ""))
       else
-        exact_match_score(attrs1[:name], attrs2[:name])
+        exact_match_score(Map.get(attrs1, :name), Map.get(attrs2, :name))
       end
 
     # Additional person-specific similarity factors
-    age_sim = numeric_similarity(attrs1[:age], attrs2[:age], tolerance: 2)
-    email_sim = exact_match_score(attrs1[:email], attrs2[:email])
-    location_sim = fuzzy_string_similarity(attrs1[:location] || "", attrs2[:location] || "")
+    age_sim = numeric_similarity(Map.get(attrs1, :age), Map.get(attrs2, :age), tolerance: 2)
+    email_sim = exact_match_score(Map.get(attrs1, :email), Map.get(attrs2, :email))
+
+    location_sim =
+      fuzzy_string_similarity(Map.get(attrs1, :location, ""), Map.get(attrs2, :location, ""))
 
     # Weighted combination
     name_sim * 0.5 + age_sim * 0.2 + email_sim * 0.2 + location_sim * 0.1
@@ -291,15 +293,19 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
 
     name_sim =
       if fuzzy_matching do
-        fuzzy_string_similarity(attrs1[:name] || "", attrs2[:name] || "")
+        fuzzy_string_similarity(Map.get(attrs1, :name, ""), Map.get(attrs2, :name, ""))
       else
-        exact_match_score(attrs1[:name], attrs2[:name])
+        exact_match_score(Map.get(attrs1, :name), Map.get(attrs2, :name))
       end
 
     # Company-specific similarity factors
-    domain_sim = exact_match_score(attrs1[:domain], attrs2[:domain])
-    industry_sim = fuzzy_string_similarity(attrs1[:industry] || "", attrs2[:industry] || "")
-    location_sim = fuzzy_string_similarity(attrs1[:location] || "", attrs2[:location] || "")
+    domain_sim = exact_match_score(Map.get(attrs1, :domain), Map.get(attrs2, :domain))
+
+    industry_sim =
+      fuzzy_string_similarity(Map.get(attrs1, :industry, ""), Map.get(attrs2, :industry, ""))
+
+    location_sim =
+      fuzzy_string_similarity(Map.get(attrs1, :location, ""), Map.get(attrs2, :location, ""))
 
     # Weighted combination
     name_sim * 0.4 + domain_sim * 0.3 + industry_sim * 0.2 + location_sim * 0.1
@@ -307,20 +313,20 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
 
   defp calculate_email_similarity(email1, email2) do
     # For emails, exact match is required
-    exact_match_score(email1.attributes[:address], email2.attributes[:address])
+    exact_match_score(Map.get(email1.attributes, :address), Map.get(email2.attributes, :address))
   end
 
   defp calculate_phone_similarity(phone1, phone2) do
     # Normalize phone numbers before comparison
-    norm1 = normalize_phone_number(phone1.attributes[:number] || "")
-    norm2 = normalize_phone_number(phone2.attributes[:number] || "")
+    norm1 = normalize_phone_number(Map.get(phone1.attributes, :number, ""))
+    norm2 = normalize_phone_number(Map.get(phone2.attributes, :number, ""))
     exact_match_score(norm1, norm2)
   end
 
   defp calculate_url_similarity(url1, url2) do
     # Normalize URLs before comparison
-    norm1 = normalize_url(url1.attributes[:url] || "")
-    norm2 = normalize_url(url2.attributes[:url] || "")
+    norm1 = normalize_url(Map.get(url1.attributes, :url, ""))
+    norm2 = normalize_url(Map.get(url2.attributes, :url, ""))
     exact_match_score(norm1, norm2)
   end
 
@@ -336,8 +342,8 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
     else
       similarities =
         Enum.map(common_keys, fn key ->
-          val1 = attrs1[key]
-          val2 = attrs2[key]
+          val1 = Map.get(attrs1, key)
+          val2 = Map.get(attrs2, key)
 
           cond do
             is_binary(val1) and is_binary(val2) and fuzzy_matching ->
@@ -677,12 +683,12 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
     attrs = entity.attributes
 
     case entity.type do
-      :person -> attrs[:name] || attrs[:email] || "unknown"
-      :company -> attrs[:name] || attrs[:domain] || "unknown"
-      :email -> attrs[:address] || "unknown"
-      :phone -> attrs[:number] || "unknown"
-      :url -> attrs[:url] || "unknown"
-      _ -> attrs[:name] || Map.values(attrs) |> hd() || "unknown"
+      :person -> Map.get(attrs, :name) || Map.get(attrs, :email) || "unknown"
+      :company -> Map.get(attrs, :name) || Map.get(attrs, :domain) || "unknown"
+      :email -> Map.get(attrs, :address) || "unknown"
+      :phone -> Map.get(attrs, :number) || "unknown"
+      :url -> Map.get(attrs, :url) || "unknown"
+      _ -> Map.get(attrs, :name) || Map.values(attrs) |> hd() || "unknown"
     end
   end
 
@@ -717,7 +723,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
           # Conflict detected
           resolved = resolve_attribute_conflicts(unique_values, conflict_resolution)
 
-          if resolved[:resolution_needed] do
+          if Map.get(resolved, :resolution_needed) do
             {acc_attrs,
              [%{key: key, values: unique_values, resolution: resolved} | acc_conflicts]}
           else

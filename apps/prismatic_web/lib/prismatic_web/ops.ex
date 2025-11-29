@@ -970,8 +970,8 @@ defmodule PrismaticWeb.Ops do
      %{
        type: "black_ops_red_team",
        data: %{
-         scope: params[:scope] || "isolated_test_env",
-         audit_trail_id: audit_event[:timestamp]
+         scope: Map.get(params, :scope) || "isolated_test_env",
+         audit_trail_id: Map.get(audit_event, :timestamp)
        },
        status: "in_progress"
      }}

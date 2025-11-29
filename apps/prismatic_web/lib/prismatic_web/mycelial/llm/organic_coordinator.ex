@@ -1005,9 +1005,9 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
     }
 
     assistant_msg = %{
-      id: response[:message_id] || generate_message_id(),
+      id: Map.get(response, :message_id) || generate_message_id(),
       role: :assistant,
-      content: response[:content] || response["content"] || "",
+      content: Map.get(response, :content) || response["content"] || "",
       provider: provider,
       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }

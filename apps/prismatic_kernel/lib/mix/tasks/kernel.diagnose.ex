@@ -56,9 +56,9 @@ defmodule Mix.Tasks.Kernel.Diagnose do
     # Start the application if not already started
     Mix.Task.run("app.start")
 
-    checks = parse_checks(opts[:checks])
-    format = opts[:format] || "table"
-    save_results = opts[:save] || false
+    checks = parse_checks(Map.get(opts, :checks))
+    format = Map.get(opts, :format) || "table"
+    save_results = Map.get(opts, :save, false)
 
     Mix.shell().info("Running Prismatic Kernel diagnostics...")
     Mix.shell().info("Checks: #{inspect(checks)}")

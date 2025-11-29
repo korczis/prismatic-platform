@@ -333,10 +333,10 @@ defmodule PrismaticPropertyIntelligence do
 
   defp validate_search_params(opts) do
     cond do
-      is_nil(opts[:name]) ->
+      is_nil(Map.get(opts, :name)) ->
         {:error, :name_required}
 
-      String.length(opts[:name]) < 3 ->
+      String.length(Map.get(opts, :name)) < 3 ->
         {:error, :name_too_short}
 
       true ->

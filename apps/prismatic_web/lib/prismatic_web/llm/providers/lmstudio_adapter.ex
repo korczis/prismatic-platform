@@ -146,11 +146,11 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
   """
   @spec validate_config(map()) :: :ok | {:error, term()}
   def validate_config(config) do
-    base_url = config[:base_url] || @default_base_url
+    base_url = Map.get(config, :base_url) || @default_base_url
     url = "#{base_url}/v1/models"
 
     headers =
-      if config[:api_key] do
+      if Map.get(config, :api_key) do
         [{"Authorization", "Bearer #{config[:api_key]}"}, {"Content-Type", "application/json"}]
       else
         [{"Content-Type", "application/json"}]
@@ -236,15 +236,15 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
     app_config = Application.get_env(:prismatic_web, __MODULE__, [])
 
     base_url =
-      app_config[:base_url] ||
+      Map.get(app_config, :base_url) ||
         System.get_env("LMSTUDIO_BASE_URL") ||
         @default_base_url
 
     # Optional API key support (LM Studio doesn't require it by default)
-    api_key = app_config[:api_key] || System.get_env("LMSTUDIO_API_KEY")
+    api_key = Map.get(app_config, :api_key) || System.get_env("LMSTUDIO_API_KEY")
 
     timeout_str =
-      if app_config[:timeout] do
+      if Map.get(app_config, :timeout) do
         "#{app_config[:timeout]}"
       else
         System.get_env("LMSTUDIO_TIMEOUT") || "#{@default_timeout}"
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
         :error -> @default_timeout
       end
 
-    max_retries = app_config[:max_retries] || 3
+    max_retries = Map.get(app_config, :max_retries, 3)
 
     {:ok,
      %{

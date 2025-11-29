@@ -227,9 +227,9 @@ defmodule Prismatic.Database.TransactionCoordinator do
     # Assuming Prismatic.Investigations.Investigation schema exists
     # This is a placeholder - replace with actual schema
     %{
-      title: attrs[:title],
-      description: attrs[:description],
-      status: attrs[:status] || :active,
+      title: Map.get(attrs, :title),
+      description: Map.get(attrs, :description),
+      status: Map.get(attrs, :status, :active),
       created_at: DateTime.utc_now(),
       updated_at: DateTime.utc_now()
     }
@@ -238,8 +238,8 @@ defmodule Prismatic.Database.TransactionCoordinator do
   defp build_user_changeset(attrs) do
     # Placeholder for user changeset
     %{
-      email: attrs[:email],
-      password_hash: hash_password(attrs[:password]),
+      email: Map.get(attrs, :email),
+      password_hash: hash_password(Map.get(attrs, :password)),
       created_at: DateTime.utc_now(),
       updated_at: DateTime.utc_now()
     }

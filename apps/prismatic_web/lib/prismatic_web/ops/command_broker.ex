@@ -82,8 +82,8 @@ defmodule PrismaticWeb.Ops.CommandBroker do
        %{
          command: command,
          audit_events: audit_events,
-         created_at: command[:created_at] || DateTime.utc_now(),
-         last_modified: command[:last_modified] || DateTime.utc_now()
+         created_at: Map.get(command, :created_at) || DateTime.utc_now(),
+         last_modified: Map.get(command, :last_modified) || DateTime.utc_now()
        }}
     end
   end
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
   """
   @spec request_dry_run(term()) :: term()
   def request_dry_run(command) when is_map(command) do
-    command_name = command[:name] || command["name"] || "unknown"
+    command_name = Map.get(command, :name) || command["name"] || "unknown"
 
     dry_run_result = %{
       command: command_name,
@@ -178,9 +178,9 @@ defmodule PrismaticWeb.Ops.CommandBroker do
   """
   @spec list_commands(term()) :: list()
   def list_commands(filters \\ %{}) do
-    status_filter = filters[:status] || filters["status"]
-    limit = filters[:limit] || filters["limit"] || 100
-    offset = filters[:offset] || filters["offset"] || 0
+    status_filter = Map.get(filters, :status) || filters["status"]
+    limit = Map.get(filters, :limit) || filters["limit"] || 100
+    offset = Map.get(filters, :offset) || filters["offset"] || 0
 
     commands =
       try do
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
 
     command = %{
       id: command_id,
-      name: attrs[:name] || attrs["name"],
+      name: Map.get(attrs, :name) || attrs["name"],
       params: attrs[:params] || attrs["params"] || %{},
       status: "pending",
       created_at: DateTime.utc_now(),

@@ -84,9 +84,9 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
     {opts, _args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
     cond do
-      opts[:help] -> show_help()
-      opts[:demo] -> run_demo_investigation(opts)
-      opts[:generate_template] -> generate_investigation_template(opts)
+      Map.get(opts, :help) -> show_help()
+      Map.get(opts, :demo) -> run_demo_investigation(opts)
+      Map.get(opts, :generate_template) -> generate_investigation_template(opts)
       opts[:validate_auth] -> validate_authorization_file(opts[:validate_auth], opts)
       opts[:case_type] && opts[:subjects] && opts[:auth_file] -> run_investigation(opts)
       true -> show_usage()
@@ -102,7 +102,7 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
     # Create demo case data
     demo_case = create_demo_case()
 
-    if opts[:verbose] do
+    if Map.get(opts, :verbose) do
       IO.puts("\n📋 Demo Case Overview:")
       display_case_overview(demo_case)
     end
@@ -140,7 +140,7 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
 
   defp generate_investigation_template(opts) do
     template = create_investigation_template()
-    output_file = opts[:output] || "fraud_investigation_template.json"
+    output_file = Map.get(opts, :output) || "fraud_investigation_template.json"
 
     case File.write(output_file, Jason.encode!(template, pretty: true)) do
       :ok ->
@@ -202,7 +202,7 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
         case execute_investigation_step(step_function, case_acc, opts) do
           {:ok, result} ->
             IO.puts("✅ Completed")
-            if opts[:verbose], do: display_step_summary(step_name, result)
+            if Map.get(opts, :verbose), do: display_step_summary(step_name, result)
 
             # Update case with results
             update_case_with_results(case_acc, step_name, result)
@@ -229,7 +229,7 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
 
   defp execute_investigation_step(step_function, fraud_case, opts) do
     # ARCHER SUPREME: Async processing delay for demo mode with cancellation
-    if opts[:demo] do
+    if Map.get(opts, :demo) do
       receive do
         {:cancel_operation} -> {:error, :operation_cancelled}
       after
@@ -414,7 +414,7 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
 
     if Enum.all?(results, &(&1 == :ok)) do
       IO.puts("\n✅ Authorization validation passed")
-      if opts[:verbose], do: display_authorization_details(auth_data)
+      if Map.get(opts, :verbose), do: display_authorization_details(auth_data)
     else
       IO.puts("\n❌ Authorization validation failed")
       System.halt(1)

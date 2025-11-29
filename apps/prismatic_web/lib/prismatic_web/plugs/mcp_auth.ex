@@ -80,7 +80,7 @@ defmodule PrismaticWeb.Plugs.McpAuth do
 
   # Validate API key from request header
   defp validate_api_key(conn, config) do
-    configured_key = config[:api_key] || System.get_env("MCP_API_KEY")
+    configured_key = Map.get(config, :api_key) || System.get_env("MCP_API_KEY")
 
     case get_req_header(conn, "x-mcp-api-key") do
       [provided_key] when is_binary(provided_key) ->

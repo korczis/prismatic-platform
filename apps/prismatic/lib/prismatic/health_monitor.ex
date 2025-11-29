@@ -261,9 +261,9 @@ defmodule Prismatic.HealthMonitor do
     Process.flag(:trap_exit, true)
 
     state = %State{
-      check_interval: opts[:check_interval] || @default_check_interval,
-      failure_threshold: opts[:failure_threshold] || @default_failure_threshold,
-      check_timeout: opts[:check_timeout] || @default_check_timeout,
+      check_interval: Keyword.get(opts, :check_interval) || @default_check_interval,
+      failure_threshold: Keyword.get(opts, :failure_threshold) || @default_failure_threshold,
+      check_timeout: Keyword.get(opts, :check_timeout) || @default_check_timeout,
       parallel_checks: Keyword.get(opts, :parallel_checks, true),
       notify_on_change: Keyword.get(opts, :notify_on_change, true),
       include_metadata: Keyword.get(opts, :include_metadata, true)

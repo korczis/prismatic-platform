@@ -563,8 +563,8 @@ defmodule Prismatic.LLM.Agent do
 
   defp build_llm_opts(config, opts) do
     base_opts = [
-      provider: config[:provider],
-      model: config[:model]
+      provider: Map.get(config, :provider),
+      model: Map.get(config, :model)
     ]
 
     optional_opts =

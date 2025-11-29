@@ -576,7 +576,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
               <div class="flex items-center space-x-2">
                 <div class={[
                   "w-2 h-2 rounded-full",
-                  case status[:health] do
+                  case Map.get(status, :health) do
                     :healthy -> "bg-green-500"
                     :degraded -> "bg-yellow-500"
                     _ -> "bg-red-500"

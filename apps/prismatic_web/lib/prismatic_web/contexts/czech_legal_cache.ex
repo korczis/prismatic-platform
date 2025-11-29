@@ -447,10 +447,10 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
 
   defp apply_list_filters(query, opts) do
     query
-    |> filter_by_priority(opts[:priority])
-    |> filter_by_entity_type(opts[:entity_type])
-    |> filter_by_min_quality(opts[:min_quality])
-    |> filter_by_investigation(opts[:investigation_id])
+    |> filter_by_priority(Map.get(opts, :priority))
+    |> filter_by_entity_type(Map.get(opts, :entity_type))
+    |> filter_by_min_quality(Map.get(opts, :min_quality))
+    |> filter_by_investigation(Map.get(opts, :investigation_id))
   end
 
   defp filter_by_priority(query, nil), do: query

@@ -172,9 +172,9 @@ defmodule PrismaticWeb.PromptAnalytics do
 
   @spec get_analytics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_analytics(prompt_id, date_range) do
-    start_date = date_range[:start_date] || Date.add(Date.utc_today(), -30)
-    end_date = date_range[:end_date] || Date.utc_today()
-    granularity = date_range[:granularity] || "day"
+    start_date = Map.get(date_range, :start_date) || Date.add(Date.utc_today(), -30)
+    end_date = Map.get(date_range, :end_date) || Date.utc_today()
+    granularity = Map.get(date_range, :granularity) || "day"
 
     analytics = %{
       total_executions: count_executions(prompt_id, start_date, end_date),
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.PromptAnalytics do
   defp usage_over_time(prompt_id, start_date, end_date, _), do: usage_over_time(prompt_id, start_date, end_date, "day")
 
   defp top_users(prompt_id, start_date, end_date, opts) do
-    limit = opts[:limit] || 10
+    limit = Map.get(opts, :limit, 10)
 
     query =
       from(a in LlmPromptAnalytics,
@@ -396,8 +396,8 @@ defmodule PrismaticWeb.PromptAnalytics do
   """
   @spec get_user_analytics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_user_analytics(user_id, date_range \\ %{}) do
-    start_date = date_range[:start_date] || Date.add(Date.utc_today(), -30)
-    end_date = date_range[:end_date] || Date.utc_today()
+    start_date = Map.get(date_range, :start_date) || Date.add(Date.utc_today(), -30)
+    end_date = Map.get(date_range, :end_date) || Date.utc_today()
 
     analytics = %{
       total_executions: user_execution_count(user_id, start_date, end_date),
@@ -435,7 +435,7 @@ defmodule PrismaticWeb.PromptAnalytics do
   end
 
   defp user_favorite_prompts(user_id, start_date, end_date, opts) do
-    limit = opts[:limit] || 5
+    limit = Map.get(opts, :limit, 5)
 
     query =
       from(a in LlmPromptAnalytics,

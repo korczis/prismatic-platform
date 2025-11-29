@@ -461,8 +461,8 @@ defmodule Prismatic.ADR.PatternMiner do
   end
 
   defp estimate_timeline(attrs, patterns) do
-    category = attrs[:category] || :infrastructure
-    impact = attrs[:impact] || :medium
+    category = Map.get(attrs, :category, :infrastructure)
+    impact = Map.get(attrs, :impact, :medium)
 
     temporal = patterns.temporal
 
@@ -480,7 +480,7 @@ defmodule Prismatic.ADR.PatternMiner do
   end
 
   defp calculate_success_probability(attrs, patterns) do
-    category = attrs[:category] || :infrastructure
+    category = Map.get(attrs, :category, :infrastructure)
     has_alternatives = Map.has_key?(attrs, :alternatives)
     has_baselines = Map.has_key?(attrs, :baselines)
 
@@ -499,7 +499,7 @@ defmodule Prismatic.ADR.PatternMiner do
   end
 
   defp find_best_patterns(attrs, patterns) do
-    category = attrs[:category] || :infrastructure
+    category = Map.get(attrs, :category, :infrastructure)
 
     patterns.structural
     |> Map.get(category, %{})
@@ -511,9 +511,9 @@ defmodule Prismatic.ADR.PatternMiner do
 
   defp calculate_similarity(attrs, adr) do
     scores = [
-      category_similarity(attrs[:category], adr.category) * 30.0,
-      text_similarity(attrs[:title] || "", adr.title) * 40.0,
-      text_similarity(attrs[:summary] || "", adr.summary || "") * 30.0
+      category_similarity(Map.get(attrs, :category), adr.category) * 30.0,
+      text_similarity(Map.get(attrs, :title) || "", adr.title) * 40.0,
+      text_similarity(Map.get(attrs, :summary) || "", adr.summary || "") * 30.0
     ]
 
     Enum.sum(scores) / 100.0

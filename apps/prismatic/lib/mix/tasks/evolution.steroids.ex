@@ -65,7 +65,7 @@ defmodule Mix.Tasks.Evolution.Steroids do
       run_performance_benchmark(opts)
     end
 
-    if opts[:all] || opts == [] do
+    if Map.get(opts, :all) || opts == [] do
       apply_all_steroids(opts)
     else
       apply_selective_steroids(opts)

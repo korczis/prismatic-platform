@@ -202,8 +202,8 @@ defmodule PrismaticWeb.Accounts.UserCache do
     info = :ets.info(@table_name)
 
     %{
-      size: info[:size] || 0,
-      memory_bytes: (info[:memory] || 0) * :erlang.system_info(:wordsize),
+      size: Map.get(info, :size, 0),
+      memory_bytes: Map.get(info, :memory, 0) * :erlang.system_info(:wordsize),
       table_name: @table_name
     }
   end

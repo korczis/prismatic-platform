@@ -286,8 +286,8 @@ defmodule PrismaticWeb.MCP.Helpers do
   """
   @spec get_available_topics(term()) :: {:ok, term()} | {:error, term()}
   def get_available_topics(mcp_config) do
-    default_society = mcp_config[:default_society] || "osint"
-    default_room = mcp_config[:default_room] || "agents"
+    default_society = Map.get(mcp_config, :default_society) || "osint"
+    default_room = Map.get(mcp_config, :default_room) || "agents"
 
     [
       "mcp:broadcast",

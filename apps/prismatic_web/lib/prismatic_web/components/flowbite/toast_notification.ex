@@ -59,8 +59,8 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
           type={toast.type}
           message={toast.message}
           duration={toast.duration}
-          action={toast[:action]}
-          dismissible={toast[:dismissible] != false}
+          action={Map.get(toast, :action)}
+          dismissible={Map.get(toast, :dismissible) != false}
         />
       <% end %>
     </div>

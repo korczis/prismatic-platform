@@ -134,7 +134,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   # Private functions
 
   defp calculate_performance_metrics(status) do
-    start_time = status[:started_at] || DateTime.utc_now()
+    start_time = Map.get(status, :started_at) || DateTime.utc_now()
     current_time = DateTime.utc_now()
     elapsed_time = DateTime.diff(current_time, start_time)
 
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   end
 
   defp cache_valid?(cached_data) do
-    expiry_time = cached_data[:expires_at] || DateTime.utc_now()
+    expiry_time = Map.get(cached_data, :expires_at) || DateTime.utc_now()
     DateTime.before?(DateTime.utc_now(), expiry_time)
   end
 

@@ -89,7 +89,7 @@ defmodule PrismaticWeb.CustomerDiscovery.EmailService do
         prospect_id: prospect.id,
         prospect_email: prospect.email,
         template_id: template_id,
-        message_id: delivery_info[:message_id]
+        message_id: Map.get(delivery_info, :message_id)
       )
 
       {:ok, delivery_info}

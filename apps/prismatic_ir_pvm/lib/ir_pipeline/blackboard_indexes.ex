@@ -240,12 +240,12 @@ defmodule IRPipeline.BlackboardIndexes do
         graphs_processed =
           entries
           |> Enum.filter(fn entry ->
-            key = entry["key"] || entry[:key]
+            key = entry["key"] || Map.get(entry, :key)
             String.starts_with?(key, "ir:graphs:id:")
           end)
           |> Enum.map(fn entry ->
             # Extract graph_id from key
-            key = entry["key"] || entry[:key]
+            key = entry["key"] || Map.get(entry, :key)
             graph_id = String.replace(key, "ir:graphs:id:", "")
 
             # Get metadata
@@ -255,10 +255,10 @@ defmodule IRPipeline.BlackboardIndexes do
               {:ok, metadata} ->
                 # Rebuild indexes
                 attributes = %{
-                  complexity: string_to_atom(metadata["complexity"] || metadata[:complexity]),
-                  domain: metadata["domain"] || metadata[:domain],
+                  complexity: string_to_atom(metadata["complexity"] || Map.get(metadata, :complexity)),
+                  domain: metadata["domain"] || Map.get(metadata, :domain),
                   node_range:
-                    compute_node_range(metadata["node_count"] || metadata[:node_count] || 0)
+                    compute_node_range(metadata["node_count"] || Map.get(metadata, :node_count, 0))
                 }
 
                 update_composite_indexes(graph_id, attributes)
@@ -340,7 +340,7 @@ defmodule IRPipeline.BlackboardIndexes do
     # Add complexity-domain key
     index_keys =
       if attributes[:complexity] && attributes[:domain] do
-        sanitized_domain = sanitize_key_component(attributes[:domain])
+        sanitized_domain = sanitize_key_component(Map.get(attributes, :domain))
         key = "ir:composite:complexity-domain:#{attributes[:complexity]}-#{sanitized_domain}:list"
         [key | index_keys]
       else
@@ -350,7 +350,7 @@ defmodule IRPipeline.BlackboardIndexes do
     # Add domain-nodecount key
     index_keys =
       if attributes[:domain] && attributes[:node_range] do
-        sanitized_domain = sanitize_key_component(attributes[:domain])
+        sanitized_domain = sanitize_key_component(Map.get(attributes, :domain))
         key = "ir:composite:domain-nodecount:#{sanitized_domain}-#{attributes[:node_range]}:list"
         [key | index_keys]
       else

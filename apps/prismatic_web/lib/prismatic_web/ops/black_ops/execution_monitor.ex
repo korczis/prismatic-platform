@@ -388,7 +388,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   defp get_memory_usage do
     # Memory usage in MB
     memory_data = :erlang.memory()
-    total = Map.get(memory_data, :total, 0)
+    total = Keyword.get(memory_data, :total, 0)
     total / (1024 * 1024)
   end
 

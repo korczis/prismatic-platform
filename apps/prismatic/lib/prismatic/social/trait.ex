@@ -159,10 +159,10 @@ defmodule Prismatic.Social.Trait do
     if existing_trait && content_changed?(existing_trait, attrs) do
       changeset
       |> put_change(:version, existing_trait.version + 1)
-      |> put_change(:changed_by, attrs[:changed_by] || "registry")
+      |> put_change(:changed_by, Map.get(attrs, :changed_by) || "registry")
     else
       changeset
-      |> put_change(:changed_by, attrs[:changed_by] || "registry")
+      |> put_change(:changed_by, Map.get(attrs, :changed_by) || "registry")
     end
   end
 

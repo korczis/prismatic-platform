@@ -121,14 +121,14 @@ defmodule Prismatic.Investigations.IR.CaseIR do
   """
   @spec from_hard_data(map()) :: {:ok, t()} | {:error, term()}
   def from_hard_data(%{} = data) do
-    entities = normalize_entities(data[:entities] || [])
-    relations = normalize_relations(data[:relations] || [])
+    entities = normalize_entities(Map.get(data, :entities) || [])
+    relations = normalize_relations(Map.get(data, :relations) || [])
 
     case_ir = %__MODULE__{
-      title: data[:title] || "Investigation Case",
+      title: Map.get(data, :title) || "Investigation Case",
       entities: entities,
       relations: relations,
-      notes: data[:notes]
+      notes: Map.get(data, :notes)
     }
 
     case validate_case_ir(case_ir) do

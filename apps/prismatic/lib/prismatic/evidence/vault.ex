@@ -654,9 +654,9 @@ defmodule Prismatic.Evidence.Vault do
           state
           | chain: chain,
             entries_by_id: entries_by_id,
-            last_hash: metadata[:last_hash],
+            last_hash: Map.get(metadata, :last_hash),
             chain_length: length(chain),
-            last_snapshot_at: metadata[:last_snapshot_at]
+            last_snapshot_at: Map.get(metadata, :last_snapshot_at)
         }
 
         Logger.info(

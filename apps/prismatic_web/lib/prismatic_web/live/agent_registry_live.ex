@@ -2076,9 +2076,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
       health: health_data,
       agents: agent_metrics,
       summary: %{
-        total_tasks: orchestrator_metrics[:total_tasks] || 0,
-        success_rate: orchestrator_metrics[:success_rate] || 0.0,
-        avg_execution_time: orchestrator_metrics[:average_execution_time] || 0,
+        total_tasks: Map.get(orchestrator_metrics, :total_tasks, 0),
+        success_rate: Map.get(orchestrator_metrics, :success_rate, 0.0),
+        avg_execution_time: Map.get(orchestrator_metrics, :average_execution_time, 0),
         active_agents: orchestrator_metrics[:agent_states][:active] || 0
       }
     }
@@ -2088,12 +2088,12 @@ defmodule PrismaticWeb.AgentRegistryLive do
     case apply(Monitor, :system_health, []) do
       {:ok, health} ->
         %{
-          overall_status: health[:overall_status] || :unknown,
-          total_agents: health[:total_agents] || 0,
-          healthy: health[:healthy_agents] || 0,
-          degraded: health[:degraded_agents] || 0,
-          unhealthy: health[:unhealthy_agents] || 0,
-          stale: health[:stale_agents] || 0
+          overall_status: Map.get(health, :overall_status, :unknown),
+          total_agents: Map.get(health, :total_agents, 0),
+          healthy: Map.get(health, :healthy_agents, 0),
+          degraded: Map.get(health, :degraded_agents, 0),
+          unhealthy: Map.get(health, :unhealthy_agents, 0),
+          stale: Map.get(health, :stale_agents, 0)
         }
 
       _ ->

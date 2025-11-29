@@ -166,8 +166,8 @@ defmodule Prismatic.Investigations.MCPContextManager do
       from_phase: from_phase,
       to_phase: to_phase,
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-      blackboard_key: mcp_context[:blackboard_key],
-      agents: mcp_context[:agents] || []
+      blackboard_key: Map.get(mcp_context, :blackboard_key),
+      agents: Map.get(mcp_context, :agents) || []
     }
 
     # Broadcast to MCP topic

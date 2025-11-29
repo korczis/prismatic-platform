@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
               <p class="text-sm font-medium text-green-800 dark:text-green-200">
                 Connection successful
               </p>
-              <%= if details[:latency_ms] do %>
+              <%= if Map.get(details, :latency_ms) do %>
                 <p class="text-xs text-green-600 dark:text-green-300">
                   Latency: {details.latency_ms}ms
                 </p>

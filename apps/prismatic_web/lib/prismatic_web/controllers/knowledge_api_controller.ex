@@ -660,7 +660,7 @@ defmodule PrismaticWeb.KnowledgeApiController do
     values = []
 
     {conditions, values} =
-      if params[:q] do
+      if Map.get(params, :q) do
         condition =
           "(name LIKE ? OR CAST(spec AS VARCHAR) LIKE ? OR CAST(capabilities AS VARCHAR) LIKE ?)"
 
@@ -671,14 +671,14 @@ defmodule PrismaticWeb.KnowledgeApiController do
       end
 
     {conditions, values} =
-      if params[:domain] do
+      if Map.get(params, :domain) do
         {["domain = ?" | conditions], [params.domain] ++ values}
       else
         {conditions, values}
       end
 
     {conditions, values} =
-      if params[:hierarchy_level] do
+      if Map.get(params, :hierarchy_level) do
         {["hierarchy_level = ?" | conditions], [params.hierarchy_level] ++ values}
       else
         {conditions, values}
@@ -692,7 +692,7 @@ defmodule PrismaticWeb.KnowledgeApiController do
     values = []
 
     {conditions, values} =
-      if params[:q] do
+      if Map.get(params, :q) do
         condition = "(name LIKE ? OR CAST(definition AS VARCHAR) LIKE ?)"
         pattern = "%#{params.q}%"
         {[condition | conditions], [pattern, pattern] ++ values}
@@ -701,7 +701,7 @@ defmodule PrismaticWeb.KnowledgeApiController do
       end
 
     {conditions, values} =
-      if params[:agent_id] do
+      if Map.get(params, :agent_id) do
         {["agent_id = ?" | conditions], [params.agent_id] ++ values}
       else
         {conditions, values}
@@ -715,7 +715,7 @@ defmodule PrismaticWeb.KnowledgeApiController do
     values = []
 
     {conditions, values} =
-      if params[:q] do
+      if Map.get(params, :q) do
         condition = "(title LIKE ? OR content LIKE ?)"
         pattern = "%#{params.q}%"
         {[condition | conditions], [pattern, pattern] ++ values}
@@ -724,14 +724,14 @@ defmodule PrismaticWeb.KnowledgeApiController do
       end
 
     {conditions, values} =
-      if params[:category] do
+      if Map.get(params, :category) do
         {["category = ?" | conditions], [params.category] ++ values}
       else
         {conditions, values}
       end
 
     {conditions, values} =
-      if params[:tags] do
+      if Map.get(params, :tags) do
         # Split comma-separated tags
         tags = String.split(params.tags, ",", trim: true)
 
@@ -853,7 +853,7 @@ defmodule PrismaticWeb.KnowledgeApiController do
   end
 
   defp get_search_types(params) do
-    case params[:types] do
+    case Map.get(params, :types) do
       nil -> ["agent", "command", "workflow", "documentation"]
       types_str -> String.split(types_str, ",", trim: true)
     end

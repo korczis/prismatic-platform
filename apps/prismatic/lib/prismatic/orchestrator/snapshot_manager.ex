@@ -378,7 +378,7 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
     timestamp = DateTime.utc_now()
 
     snapshot_data = %{
-      session: orchestrator_state[:session],
+      session: Map.get(orchestrator_state, :session),
       jobs: orchestrator_state[:jobs] || %{},
       artifacts: orchestrator_state[:artifacts] || %{},
       metadata: orchestrator_state[:metadata] || %{}
