@@ -337,7 +337,12 @@ defmodule Prismatic.Database.ConnectionPoolOptimizer do
     # Schedule next check
     schedule_health_check(state.check_interval)
 
-    {:noreply, %{state | metrics: updated_metrics, last_check: DateTime.utc_now()}}
+    {:noreply,
+     %{
+       state
+       | metrics: updated_metrics,
+         last_check: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
   end
 
   # ============================================================================
@@ -399,7 +404,7 @@ defmodule Prismatic.Database.ConnectionPoolOptimizer do
         available_connections: metrics.available_connections,
         queue_length: metrics.queue_length
       },
-      %{timestamp: DateTime.utc_now()}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 

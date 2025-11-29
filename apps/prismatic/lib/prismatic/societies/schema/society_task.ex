@@ -115,7 +115,7 @@ defmodule Prismatic.Societies.Schema.SocietyTask do
   """
   @spec status_changeset(t(), atom()) :: Ecto.Changeset.t()
   def status_changeset(task, status) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     changes =
       case status do

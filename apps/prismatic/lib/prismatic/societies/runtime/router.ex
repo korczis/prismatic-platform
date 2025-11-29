@@ -184,7 +184,8 @@ defmodule Prismatic.Societies.Runtime.Router do
   @impl GenServer
   def handle_call({:route_event, event}, _from, state) do
     # Enrich event with timestamp if not present
-    enriched_event = Map.put_new(event, :timestamp, DateTime.utc_now())
+    enriched_event =
+      Map.put_new(event, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
 
     # Find matching rules
     matching_rules = find_matching_rules(enriched_event, state.routing_rules)

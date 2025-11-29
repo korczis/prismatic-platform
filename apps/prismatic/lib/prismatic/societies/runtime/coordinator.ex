@@ -504,7 +504,7 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
       channels_connected: length(state.channels),
       blackboard_connected: length(state.blackboard_subscriptions) > 0,
       active_investigations: MapSet.size(state.active_investigations),
-      last_health_check: DateTime.utc_now()
+      last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Emit telemetry

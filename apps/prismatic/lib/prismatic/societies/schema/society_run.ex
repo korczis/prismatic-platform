@@ -100,7 +100,7 @@ defmodule Prismatic.Societies.Schema.SocietyRun do
   """
   @spec complete_changeset(t(), map()) :: Ecto.Changeset.t()
   def complete_changeset(run, result) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     duration = DateTime.diff(now, run.started_at, :millisecond)
 
     run
@@ -117,7 +117,7 @@ defmodule Prismatic.Societies.Schema.SocietyRun do
   """
   @spec fail_changeset(t(), map()) :: Ecto.Changeset.t()
   def fail_changeset(run, error_details) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     duration = DateTime.diff(now, run.started_at, :millisecond)
 
     run
@@ -134,7 +134,7 @@ defmodule Prismatic.Societies.Schema.SocietyRun do
   """
   @spec add_log_entry(t(), map()) :: Ecto.Changeset.t()
   def add_log_entry(run, log_entry) do
-    entry = Map.put(log_entry, :timestamp, DateTime.utc_now())
+    entry = Map.put(log_entry, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
     updated_log = run.execution_log ++ [entry]
 
     run

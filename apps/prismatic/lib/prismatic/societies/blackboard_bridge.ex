@@ -449,7 +449,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
         strategy: pattern.strategy,
         success_rate: pattern.success_rate || 0.5,
         usage_count: pattern.usage_count || 1,
-        last_used: pattern.last_used || DateTime.utc_now()
+        last_used: pattern.last_used || DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end)
     # Limit for performance
@@ -563,7 +563,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
 
   defp get_last_activity_timestamp do
     # Placeholder - would get from actual activity log
-    DateTime.utc_now()
+    DateTime.utc_now() |> DateTime.truncate(:second)
   end
 
   defp calculate_task_quality(result) do

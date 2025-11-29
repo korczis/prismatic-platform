@@ -553,11 +553,11 @@ defmodule Prismatic.Societies.RepairQueue do
   end
 
   defp maybe_set_completed_at(ticket, :completed) do
-    Map.put(ticket, :completed_at, DateTime.utc_now())
+    Map.put(ticket, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
   end
 
   defp maybe_set_completed_at(ticket, :failed) do
-    Map.put(ticket, :completed_at, DateTime.utc_now())
+    Map.put(ticket, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
   end
 
   defp maybe_set_completed_at(ticket, _), do: ticket
