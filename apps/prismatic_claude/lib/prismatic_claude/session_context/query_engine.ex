@@ -86,7 +86,8 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
 
   import Ecto.Query, except: [limit: 2, order_by: 3]
 
-  alias PrismaticClaude.SessionContext.{Metadata, PVMStorage}
+  alias PrismaticClaude.SessionContext.Metadata
+  alias PrismaticClaude.SessionContext.PVMStorage
 
   require Logger
 
@@ -309,7 +310,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
     })
     |> PrismaticClaude.Repo.all()
     |> Enum.filter(fn session ->
-      metrics = session.quality_metrics || %{}
+      metrics = Map.get(session, :quality_metrics, %{})
       Map.get(metrics, "credo_violations", 0) > 0 || Map.get(metrics, "warnings", 0) > 0
     end)
   end
@@ -420,12 +421,10 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
 
     query_string = String.trim(query_string)
 
-    cond do
-      String.starts_with?(query_string, "SELECT") ->
-        parse_select_query(query_string)
-
-      true ->
-        {:error, :unsupported_query_syntax}
+    if String.starts_with?(query_string, "SELECT") do
+      parse_select_query(query_string)
+    else
+      {:error, :unsupported_query_syntax}
     end
   end
 
@@ -452,7 +451,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
   end
 
   defp parse_columns("*"), do: :all
-  defp parse_columns(columns), do: String.split(columns, ",") |> Enum.map(&String.trim/1)
+  defp parse_columns(columns), do: columns |> String.split(",") |> Enum.map(&String.trim/1)
 
   defp parse_where(""), do: nil
   defp parse_where(nil), do: nil
@@ -548,7 +547,8 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
 
     if File.exists?(base_dir) do
       files =
-        Path.wildcard("#{base_dir}/**/*.pvm")
+        "#{base_dir}/**/*.pvm"
+        |> Path.wildcard()
         |> Enum.sort()
 
       {:ok, files}
@@ -585,30 +585,35 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
   end
 
   defp instruction_to_queryable(%PVM.Instruction{op: :record_decision} = instruction) do
+    args = instruction.args || %{}
+
     %{
       type: :decision,
-      decision: instruction.args[:decision],
-      impact: instruction.args[:impact],
-      rationale: instruction.args[:rationale],
+      decision: Map.get(args, :decision),
+      impact: Map.get(args, :impact),
+      rationale: Map.get(args, :rationale),
       session_id: instruction.node_id
     }
   end
 
   defp instruction_to_queryable(%PVM.Instruction{op: op} = instruction)
        when op in [:file_create, :file_modify, :file_delete] do
+    args = instruction.args || %{}
+
     %{
       type: :file,
       operation: op,
-      path: instruction.args[:path],
+      path: Map.get(args, :path),
       session_id: instruction.node_id
     }
   end
 
-  defp instruction_to_queryable(%PVM.Instruction{op: op} = instruction)
-       when op in [:ticket_create, :ticket_complete] do
+  defp instruction_to_queryable(%PVM.Instruction{op: op} = instruction) when op in [:ticket_create, :ticket_complete] do
+    args = instruction.args || %{}
+
     %{
       type: :ticket,
-      ticket_id: instruction.args[:ticket_id],
+      ticket_id: Map.get(args, :ticket_id),
       status: if(op == :ticket_complete, do: "closed", else: "open"),
       session_id: instruction.node_id
     }
