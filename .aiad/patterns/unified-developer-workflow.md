@@ -93,7 +93,35 @@ quality:check:
 - ❌ Justfile recipes that don't wrap mix aliases
 - ❌ Multiple definitions of same check logic
 
+## Enforcement
+
+This pattern is enforced by:
+- **Agent**: `cicd-guardrails-enforcer`
+- **Command**: `/guardrails check`
+- **Pattern**: `gitlab-ci-validation.md`
+
+### Enforcement Triggers
+1. **Manual**: Run `/guardrails check` before major CI/CD changes
+2. **Automatic**: Pre-commit hooks validate canonical command usage
+3. **CI**: GitLab CI jobs verify alignment on every push
+
+## GitHub Actions Policy
+
+GitHub Actions is **secondary** to GitLab CI:
+- Only smoke tests permitted
+- Must not duplicate GitLab CI jobs
+- Use canonical commands where applicable
+- Deprecated workflows moved to `.github/workflows/deprecated/`
+
 ## Related Documents
 
+- [Tooling & CI Overview](../../docs/TOOLING_AND_CI_OVERVIEW.md)
 - [CLI Cheatsheet](../../docs/CLI-CHEATSHEET.md)
 - [GitLab CI Overview](../../docs/GITLAB-CI-OVERVIEW.md)
+
+## Related AIAD Entities
+
+- **Agent**: `cicd-guardrails-enforcer` - Enforcement agent
+- **Command**: `/guardrails` - Enforcement command
+- **Command**: `/cicd-unified` - Workflow management
+- **Pattern**: `gitlab-ci-validation.md` - CI validation checklist
