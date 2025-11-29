@@ -230,7 +230,7 @@ defmodule PrismaticBlackboard.Query.Executor do
 
     first_results = scan_memory_tier(blackboard_pid, first_tier)
 
-    if length(first_results) > 100 and length(remaining_tiers) > 0 do
+    if length(first_results) > 100 and remaining_tiers != [] do
       # Switch to parallel for remaining tiers
       Logger.debug("Adaptive execution: Switching to parallel scan")
 

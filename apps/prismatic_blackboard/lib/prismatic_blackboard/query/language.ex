@@ -387,9 +387,9 @@ defmodule PrismaticBlackboard.Query.Language do
 
   defp get_query_type(%Builder{} = builder) do
     cond do
-      length(builder.search_terms || []) > 0 -> :full_text_search
-      length(builder.aggregations || []) > 0 -> :aggregation
-      length(builder.logical_operators || []) > 0 -> :complex_logical
+      (builder.search_terms || []) != [] -> :full_text_search
+      (builder.aggregations || []) != [] -> :aggregation
+      (builder.logical_operators || []) != [] -> :complex_logical
       true -> :simple_filter
     end
   end

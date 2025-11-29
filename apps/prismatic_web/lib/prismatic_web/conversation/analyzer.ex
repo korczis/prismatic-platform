@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
     high_severity_fallacies = Enum.filter(analysis[:fallacies] || [], &(&1.severity > 0.7))
 
     issues =
-      if length(high_severity_fallacies) > 0 do
+      if high_severity_fallacies != [] do
         issues ++ [%{type: :fallacy, severity: :high, count: length(high_severity_fallacies)}]
       else
         issues

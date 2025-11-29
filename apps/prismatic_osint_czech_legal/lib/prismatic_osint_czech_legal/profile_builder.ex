@@ -207,15 +207,15 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilder do
     # Quick risk calculation based on presence of proceedings
     risk = 0.0
 
-    risk = if Map.has_key?(sources, :isir) && length(sources.isir) > 0, do: risk + 0.3, else: risk
+    risk = if Map.has_key?(sources, :isir) && sources.isir != [], do: risk + 0.3, else: risk
 
     risk =
-      if Map.has_key?(sources, :executors) && length(sources.executors) > 0,
+      if Map.has_key?(sources, :executors) && sources.executors != [],
         do: risk + 0.2,
         else: risk
 
     risk =
-      if Map.has_key?(sources, :court_cases) && length(sources.court_cases) > 0,
+      if Map.has_key?(sources, :court_cases) && sources.court_cases != [],
         do: risk + 0.1,
         else: risk
 
@@ -237,12 +237,12 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilder do
         else: flags
 
     flags =
-      if Map.has_key?(sources, :court_cases) && length(sources.court_cases) > 0,
+      if Map.has_key?(sources, :court_cases) && sources.court_cases != [],
         do: [:court_cases | flags],
         else: flags
 
     flags =
-      if Map.has_key?(sources, :isir) && !has_active?(sources.isir) && length(sources.isir) > 0,
+      if Map.has_key?(sources, :isir) && !has_active?(sources.isir) && sources.isir != [],
         do: [:past_insolvency | flags],
         else: flags
 

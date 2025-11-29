@@ -123,7 +123,7 @@ defmodule PrismaticOsintCzechLegal.RiskAssessment do
   defp has_active_executions?(_), do: false
 
   defp has_past_executions?(executor_data) when is_list(executor_data) do
-    length(executor_data) > 0 && !has_active_executions?(executor_data)
+    executor_data != [] && !has_active_executions?(executor_data)
   end
 
   defp has_past_executions?(_), do: false

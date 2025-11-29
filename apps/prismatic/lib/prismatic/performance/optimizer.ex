@@ -192,7 +192,7 @@ defmodule Prismatic.Performance.Optimizer do
     case ParallelCoordinator.execute(entity_id, context, opts) do
       {:ok, investigation_id} = result ->
         # Cache successful result
-        if Map.get(opts, :enable_cache) do
+        if opts[:enable_cache] do
           ResultCache.put(
             entity_id,
             %{
@@ -200,7 +200,7 @@ defmodule Prismatic.Performance.Optimizer do
               timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
               context: context
             },
-            ttl: Map.get(opts, :cache_ttl)
+            ttl: opts[:cache_ttl]
           )
         end
 

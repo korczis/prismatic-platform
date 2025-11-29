@@ -95,7 +95,7 @@ defmodule PrismaticOsintCzechLegal.Correlation do
         |> Enum.map(&{source, &1})
       end)
 
-    if length(related_records) > 0 do
+    if related_records != [] do
       %{
         ico: ico,
         entity_type: :company,
