@@ -518,7 +518,7 @@ defmodule PVM.BlackboardTracer do
   defp compute_patterns(traces) do
     # Extract durations
     durations = traces
-      |> Enum.map(fn trace -> trace["duration_ms"] || trace[:duration_ms] end)
+      |> Enum.map(fn trace -> Map.get(trace, "duration_ms") || Map.get(trace, :duration_ms) end)
       |> Enum.filter(& &1)
       |> Enum.sort()
 
@@ -544,8 +544,8 @@ defmodule PVM.BlackboardTracer do
     # Top operations
     operation_counts = traces
       |> Enum.map(fn trace ->
-        data = trace["data"] || trace[:data] || %{}
-        data["op"] || Map.get(data, :op)
+        data = Map.get(trace, "data") || Map.get(trace, :data) || %{}
+        Map.get(data, "op") || Map.get(data, :op)
       end)
       |> Enum.filter(& &1)
       |> Enum.frequencies()

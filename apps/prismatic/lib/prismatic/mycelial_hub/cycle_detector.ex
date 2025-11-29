@@ -338,8 +338,8 @@ defmodule Prismatic.MycelialHub.CycleDetector do
   end
 
   defp recent_propagation?(metadata) do
-    if metadata[:last_seen] do
-      age_seconds = DateTime.diff(DateTime.utc_now(), metadata[:last_seen], :second)
+    if Map.get(metadata, :last_seen) do
+      age_seconds = DateTime.diff(DateTime.utc_now(), Map.get(metadata, :last_seen), :second)
       # Consider it a cycle if seen within last 60 seconds
       age_seconds < 60
     else
@@ -403,7 +403,9 @@ defmodule Prismatic.MycelialHub.CycleDetector do
     sorted =
       all_entries
       |> Enum.sort_by(fn {_hash, metadata} ->
-        DateTime.to_unix(metadata[:last_seen] || metadata[:created_at] || DateTime.utc_now())
+        DateTime.to_unix(
+          Map.get(metadata, :last_seen) || Map.get(metadata, :created_at) || DateTime.utc_now()
+        )
       end)
 
     # Delete oldest N entries

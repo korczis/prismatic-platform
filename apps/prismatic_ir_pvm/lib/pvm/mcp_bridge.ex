@@ -630,14 +630,14 @@ defmodule PVM.MCPBridge do
   # ============================================================================
 
   defp authenticate_github(opts) do
-    case MCPClient.call_tool("mcp__github__authenticate", opts[:credentials] || %{}) do
+    case MCPClient.call_tool("mcp__github__authenticate", Keyword.get(opts, :credentials) || %{}) do
       {:ok, token} -> {:ok, %{access_token: token, provider: "github"}}
       {:error, reason} -> {:error, reason}
     end
   end
 
   defp authenticate_slack(opts) do
-    case MCPClient.call_tool("mcp__slack__authenticate", opts[:credentials] || %{}) do
+    case MCPClient.call_tool("mcp__slack__authenticate", Keyword.get(opts, :credentials) || %{}) do
       {:ok, token} -> {:ok, %{access_token: token, provider: "slack"}}
       {:error, reason} -> {:error, reason}
     end

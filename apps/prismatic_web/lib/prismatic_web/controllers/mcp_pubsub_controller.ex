@@ -190,10 +190,10 @@ defmodule PrismaticWeb.MCPPubSubController do
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,
           validated_topic,
-          {:pubsub_event, event[:event_type], event}
+          {:pubsub_event, Map.get(event, :event_type), event}
         )
 
-        Logger.info("MCP pub: #{validated_topic} - #{event[:event_type]}")
+        Logger.info("MCP pub: #{validated_topic} - #{Map.get(event, :event_type)}")
 
         conn
         |> put_status(:ok)

@@ -521,8 +521,8 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   """
   @impl true
   def terminate(reason, socket) do
-    session_id = socket.assigns[:session_id]
-    user_id = socket.assigns[:user_id]
+    session_id = Map.get(socket.assigns, :session_id)
+    user_id = Map.get(socket.assigns, :user_id)
 
     if session_id && user_id do
       # Remove user from collaboration - TODO(PLAT-12087): Implement SessionCollaboration.remove_participant

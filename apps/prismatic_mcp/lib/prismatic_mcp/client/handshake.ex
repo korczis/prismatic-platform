@@ -314,9 +314,12 @@ defmodule PrismaticMcp.Client.Handshake do
       %{
         name: tool["name"] || Map.get(tool, :name) || "unknown",
         description: tool["description"] || Map.get(tool, :description) || "",
-        input_schema: tool["inputSchema"] || tool["input_schema"] || tool[:input_schema] || %{},
+        input_schema:
+          Map.get(tool, "inputSchema") || Map.get(tool, "input_schema") ||
+            Map.get(tool, :input_schema) || %{},
         output_schema:
-          tool["outputSchema"] || tool["output_schema"] || tool[:output_schema] || %{}
+          Map.get(tool, "outputSchema") || Map.get(tool, "output_schema") ||
+            Map.get(tool, :output_schema) || %{}
       }
     end)
   end

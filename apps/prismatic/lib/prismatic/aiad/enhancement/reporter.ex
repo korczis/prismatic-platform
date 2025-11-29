@@ -201,7 +201,7 @@ defmodule Prismatic.AIAD.Enhancement.Reporter do
     passed =
       Enum.count(success_results, fn result ->
         validation = Map.get(result, :validation)
-        validation && Map.get(validation[:validations] || %{}, validation_key) == :ok
+        validation && Map.get(Map.get(validation, :validations) || %{}, validation_key) == :ok
       end)
 
     "#{passed}/#{length(success_results)}"
@@ -249,9 +249,9 @@ defmodule Prismatic.AIAD.Enhancement.Reporter do
     else
       Enum.map(error_results, fn error ->
         """
-        - **#{error[:file]}**
-          - Reason: #{inspect(error[:reason])}
-          - Status: ❌ Failed
+        - **#{Map.get(error, :file)}**
+          - Reason: #{inspect(Map.get(error, :reason))}
+          - Status: Failed
         """
       end)
       |> Enum.join("\n")

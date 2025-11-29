@@ -515,12 +515,10 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
 
   # Safe coordinator atom conversion - validates against known coordinators
   defp safe_coordinator_atom(coord_str, valid_keys) do
-    try do
-      atom = String.to_existing_atom(coord_str)
-      if atom in valid_keys, do: atom, else: nil
-    rescue
-      ArgumentError -> nil
-    end
+    atom = String.to_existing_atom(coord_str)
+    if atom in valid_keys, do: atom
+  rescue
+    ArgumentError -> nil
   end
 
   defp parse_domains(nil), do: @domain_categories

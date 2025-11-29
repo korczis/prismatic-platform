@@ -381,8 +381,8 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
       key_metrics: %{
         active_sessions: health.active_sessions,
         agent_utilization: health.agent_utilization,
-        resource_cpu: health.resource_usage[:cpu],
-        resource_memory: health.resource_usage[:memory]
+        resource_cpu: Map.get(health.resource_usage, :cpu),
+        resource_memory: Map.get(health.resource_usage, :memory)
       }
     }
   end

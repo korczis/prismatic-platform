@@ -209,7 +209,7 @@ defmodule PrismaticWeb.SocietyChatLive do
             <div class="flex items-center space-x-2">
               <div class={"w-2 h-2 rounded-full #{status_color(member.status)}"} />
               <span class="text-sm text-gray-700 dark:text-gray-300">{member.id}</span>
-              <%= if member.modalities[:focus] do %>
+              <%= if Map.get(member.modalities, :focus) do %>
                 <span class="text-xs text-gray-500" title="Focus">
                   🎯 {Float.round(member.modalities.focus, 2)}
                 </span>
@@ -387,6 +387,6 @@ defmodule PrismaticWeb.SocietyChatLive do
   end
 
   defp format_content(content) when is_binary(content), do: content
-  defp format_content(content) when is_map(content), do: content[:text] || inspect(content)
+  defp format_content(content) when is_map(content), do: Map.get(content, :text) || inspect(content)
   defp format_content(content), do: inspect(content)
 end

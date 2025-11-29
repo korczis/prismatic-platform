@@ -179,7 +179,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.CalendlyClient do
       # Calculate free slots based on scheduled events
       busy_periods =
         Enum.map(scheduled_events, fn event ->
-          {event[:start], event[:end]}
+          {Map.get(event, :start), Map.get(event, :end)}
         end)
 
       free_slots = calculate_free_slots(busy_periods, start_time, end_time)

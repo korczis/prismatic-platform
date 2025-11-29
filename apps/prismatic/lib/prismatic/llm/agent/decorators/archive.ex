@@ -251,14 +251,14 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
       # This would require a ConversationTurn schema
       # For now, log the data that would be saved
       turn_data = %{
-        agent_id: agent_state[:agent_id] || agent_state.agent_id,
-        conversation_id: turn[:conversation_id],
-        turn_id: turn[:turn_id],
-        user_message: turn[:user_message],
-        assistant_message: turn[:assistant_message],
-        tokens_used: turn[:tokens_used],
-        duration_ms: turn[:duration_ms],
-        metadata: turn[:metadata],
+        agent_id: Map.get(agent_state, :agent_id) || agent_state.agent_id,
+        conversation_id: Map.get(turn, :conversation_id),
+        turn_id: Map.get(turn, :turn_id),
+        user_message: Map.get(turn, :user_message),
+        assistant_message: Map.get(turn, :assistant_message),
+        tokens_used: Map.get(turn, :tokens_used),
+        duration_ms: Map.get(turn, :duration_ms),
+        metadata: Map.get(turn, :metadata),
         created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
@@ -284,21 +284,21 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
   defp save_to_blackboard(turn, agent_state) do
     # Persist turn to Blackboard for cross-agent access
     try do
-      agent_id = agent_state[:agent_id] || agent_state.agent_id
+      agent_id = Map.get(agent_state, :agent_id) || agent_state.agent_id
 
       # Check if PrismaticClaude.Blackboard module is available
       if Code.ensure_loaded?(PrismaticClaude.Blackboard) do
         # Write turn to blackboard frame for conversation history
-        frame_key = "conversation:#{turn[:conversation_id]}:turns"
+        frame_key = "conversation:#{Map.get(turn, :conversation_id)}:turns"
 
         turn_entry = %{
-          turn_id: turn[:turn_id],
+          turn_id: Map.get(turn, :turn_id),
           agent_id: agent_id,
-          user_message: turn[:user_message],
-          assistant_message: turn[:assistant_message],
-          tokens_used: turn[:tokens_used],
-          duration_ms: turn[:duration_ms],
-          metadata: turn[:metadata],
+          user_message: Map.get(turn, :user_message),
+          assistant_message: Map.get(turn, :assistant_message),
+          tokens_used: Map.get(turn, :tokens_used),
+          duration_ms: Map.get(turn, :duration_ms),
+          metadata: Map.get(turn, :metadata),
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
@@ -323,14 +323,14 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
   defp save_to_file(turn, agent_state) do
     # Persist turn to file system (JSON format)
     try do
-      agent_id = agent_state[:agent_id] || agent_state.agent_id
-      conversation_id = turn[:conversation_id]
-      turn_id = turn[:turn_id]
+      agent_id = Map.get(agent_state, :agent_id) || agent_state.agent_id
+      conversation_id = Map.get(turn, :conversation_id)
+      turn_id = Map.get(turn, :turn_id)
 
       # Base directory for conversation archives
       base_path = System.get_env("CONVERSATION_ARCHIVE_PATH") || "priv/conversations"
 
-      # Organize by agent → conversation
+      # Organize by agent -> conversation
       file_path = Path.join([base_path, agent_id, "#{conversation_id}.jsonl"])
 
       # Ensure directory exists
@@ -376,7 +376,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
 
           {:error, reason} ->
             Logger.error(
-              "[Archive] Failed to save turn #{turn[:turn_id]} in batch: #{inspect(reason)}"
+              "[Archive] Failed to save turn #{Map.get(turn, :turn_id)} in batch: #{inspect(reason)}"
             )
 
             count

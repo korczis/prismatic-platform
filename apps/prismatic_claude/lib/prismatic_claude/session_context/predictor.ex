@@ -297,7 +297,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
   end
 
   defp train_model(dataset, opts) do
-    Logger.info("Training model with algorithm: #{opts[:algorithm]}")
+    Logger.info("Training model with algorithm: #{Keyword.get(opts, :algorithm)}")
 
     # Simplified training - in production, use Nx/Axon for real ML
     # For now, return a basic decision tree model structure
@@ -324,7 +324,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
   end
 
   defp store_model(model_data, opts) do
-    model_name = "#{opts[:model_type]}_predictor_v#{generate_version()}"
+    model_name = "#{Keyword.get(opts, :model_type)}_predictor_v#{generate_version()}"
 
     attrs = %{
       model_name: model_name,

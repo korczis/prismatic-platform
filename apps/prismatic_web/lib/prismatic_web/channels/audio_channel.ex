@@ -139,7 +139,7 @@ if Code.ensure_loaded?(PrismaticAudio.Session) do
     @impl true
     @spec terminate(term(), term()) :: term()
     def terminate(_reason, socket) do
-      session_id = socket.assigns[:session_id]
+      session_id = Map.get(socket.assigns, :session_id)
 
       if session_id do
         Logger.info("Audio channel terminating, stopping session: #{session_id}")
@@ -156,7 +156,7 @@ if Code.ensure_loaded?(PrismaticAudio.Session) do
     defp authorized?(socket, user_id) do
       # Check if socket's current_user matches the requested user_id
       # In production, this should validate against the session/token
-      current_user = socket.assigns[:current_user]
+      current_user = Map.get(socket.assigns, :current_user)
 
       case current_user do
         %{id: ^user_id} -> true

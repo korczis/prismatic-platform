@@ -317,11 +317,11 @@ defmodule Mix.Tasks.Archer.Eliminate do
   end
 
   defp count_successful(results) do
-    Enum.count(results, &(&1[:status] == "success"))
+    Enum.count(results, &(Map.get(&1, :status) == "success"))
   end
 
   defp count_failed(results) do
-    Enum.count(results, &(&1[:status] in ["failed", "rollback"]))
+    Enum.count(results, &(Map.get(&1, :status) in ["failed", "rollback"]))
   end
 
   defp print_summary(results) do

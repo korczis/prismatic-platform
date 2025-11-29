@@ -59,17 +59,19 @@ defmodule Credo.Check.Regression.TodoWithoutTicket do
     # Only check lines that start with a comment and contain "TODO" followed by a colon
     # This targets actual TODO tasks like "# TODO: fix this" but NOT references like
     # "See module-level TODO(PLAT-123)" or documentation mentioning TODO patterns
-    has_actionable_todo = Regex.match?(~r/^\s*#\s*TODO\s*:/, line) or
-                          Regex.match?(~r/^\s*#\s*TODO\s+[^(]/, line)
+    has_actionable_todo =
+      Regex.match?(~r/^\s*#\s*TODO\s*:/, line) or
+        Regex.match?(~r/^\s*#\s*TODO\s+[^(]/, line)
 
     # Check if there's a valid ticket reference anywhere in the line
     has_ticket = Regex.match?(ticket_pattern, line)
 
     # Skip lines that are test fixtures, documentation, or pattern detection code
-    is_pattern_detection = String.contains?(line, "~r/") or
-                           String.contains?(line, "Regex.match?") or
-                           String.contains?(line, "String.contains?") or
-                           String.contains?(line, "\"# TODO")
+    is_pattern_detection =
+      String.contains?(line, "~r/") or
+        String.contains?(line, "Regex.match?") or
+        String.contains?(line, "String.contains?") or
+        String.contains?(line, "\"# TODO")
 
     has_actionable_todo and not has_ticket and not is_pattern_detection
   end

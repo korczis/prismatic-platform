@@ -130,7 +130,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
     # Convert string keys to atoms for Ecto schema
     normalized_attrs =
       attrs
-      |> Map.put_new(:event_timestamp, attrs[:timestamp] || DateTime.utc_now())
+      |> Map.put_new(:event_timestamp, Map.get(attrs, :timestamp) || DateTime.utc_now())
       |> Map.put_new(:severity, :info)
       |> Map.put_new(:status, :pending)
       # Remove old key after normalizing
@@ -578,7 +578,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
   defp normalize_update_keys(updates) do
     # Convert legacy keys to schema fields
     updates
-    |> Map.put_new_lazy(:error_message, fn -> updates[:error_reason] end)
+    |> Map.put_new_lazy(:error_message, fn -> Map.get(updates, :error_reason) end)
     |> Map.drop([:error_reason, :user_id, :timestamp])
   end
 

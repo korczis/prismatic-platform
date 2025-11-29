@@ -237,8 +237,8 @@ defmodule Prismatic.MCP.Events do
   end
 
   defp format_sse(event) do
-    id_line = if event[:id], do: "id: #{event.id}\n", else: ""
-    event_line = if event[:event], do: "event: #{event.event}\n", else: ""
+    id_line = if Map.get(event, :id), do: "id: #{event.id}\n", else: ""
+    event_line = if Map.get(event, :event), do: "event: #{event.event}\n", else: ""
     data_line = "data: #{Jason.encode!(event.data)}\n"
 
     "#{id_line}#{event_line}#{data_line}\n"

@@ -167,7 +167,7 @@ defmodule Prismatic.Performance.Optimizer do
   end
 
   defp check_cache(entity_id, opts) do
-    if opts[:enable_cache] and not opts[:force_refresh] do
+    if Keyword.get(opts, :enable_cache) and not Keyword.get(opts, :force_refresh) do
       case ResultCache.get(entity_id) do
         {:ok, cached_result} ->
           Logger.info("Cache HIT for entity #{entity_id}")
@@ -192,7 +192,7 @@ defmodule Prismatic.Performance.Optimizer do
     case ParallelCoordinator.execute(entity_id, context, opts) do
       {:ok, investigation_id} = result ->
         # Cache successful result
-        if opts[:enable_cache] do
+        if Keyword.get(opts, :enable_cache) do
           ResultCache.put(
             entity_id,
             %{
@@ -200,7 +200,7 @@ defmodule Prismatic.Performance.Optimizer do
               timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
               context: context
             },
-            ttl: opts[:cache_ttl]
+            ttl: Keyword.get(opts, :cache_ttl)
           )
         end
 

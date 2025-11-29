@@ -317,7 +317,7 @@ defmodule PrismaticClaude.Launcher do
     runs =
       :ets.tab2list(@ets_table)
       |> Enum.filter(fn {_run_id, metadata} ->
-        config_agent_id = metadata.config[:agent_id] || metadata.config["agent_id"]
+        config_agent_id = Map.get(metadata.config, :agent_id) || Map.get(metadata.config, "agent_id")
         config_agent_id == agent_id
       end)
       |> Enum.map(fn {_run_id, metadata} ->

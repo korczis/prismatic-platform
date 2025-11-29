@@ -181,10 +181,10 @@ defmodule PVM.Instruction do
       op: normalize_op(map["op"] || Map.get(map, :op)),
       id: map["id"] || Map.get(map, :id),
       node_id: map["node_id"] || Map.get(map, :node_id),
-      args: normalize_args(map["args"] || map[:args] || %{}),
-      inputs: map["inputs"] || Map.get(map, :inputs) || [],
-      outputs: map["outputs"] || Map.get(map, :outputs) || [],
-      metadata: map["metadata"] || map[:metadata] || %{}
+      args: normalize_args(Map.get(map, "args") || Map.get(map, :args) || %{}),
+      inputs: Map.get(map, "inputs") || Map.get(map, :inputs) || [],
+      outputs: Map.get(map, "outputs") || Map.get(map, :outputs) || [],
+      metadata: Map.get(map, "metadata") || Map.get(map, :metadata) || %{}
     }
   end
 

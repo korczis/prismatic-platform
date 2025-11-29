@@ -127,7 +127,7 @@ defmodule Mix.Tasks.Knowledge.Import do
       documentation: doc_stats,
       total_success: agent_stats.success + command_stats.success + workflow_stats.success + doc_stats.success,
       total_failed: agent_stats.failed + command_stats.failed + workflow_stats.failed + doc_stats.failed,
-      duplicates_merged: (agent_stats[:duplicates_merged] || 0) + (command_stats[:duplicates_merged] || 0)
+      duplicates_merged: (Map.get(agent_stats, :duplicates_merged) || 0) + (Map.get(command_stats, :duplicates_merged) || 0)
     }
   end
 

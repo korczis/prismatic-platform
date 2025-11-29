@@ -898,8 +898,8 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
   # Meilisearch helper functions
 
   defp get_meilisearch_client do
-    host = @meilisearch_config[:host] || "http://localhost:7700"
-    api_key = @meilisearch_config[:api_key]
+    host = Keyword.get(@meilisearch_config, :host) || "http://localhost:7700"
+    api_key = Keyword.get(@meilisearch_config, :api_key)
 
     client = %{
       host: String.trim_trailing(host, "/"),

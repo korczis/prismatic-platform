@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
         |> :ets.tab2list()
         |> Enum.map(fn {_id, command} -> command end)
         |> maybe_filter_by_status(status_filter)
-        |> Enum.sort_by(& &1[:created_at], {:desc, DateTime})
+        |> Enum.sort_by(&Map.get(&1, :created_at), {:desc, DateTime})
         |> Enum.drop(offset)
         |> Enum.take(limit)
       rescue
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
     command = %{
       id: command_id,
       name: Map.get(attrs, :name) || attrs["name"],
-      params: attrs[:params] || attrs["params"] || %{},
+      params: Map.get(attrs, :params) || Map.get(attrs, "params") || %{},
       status: "pending",
       created_at: DateTime.truncate(DateTime.utc_now(), :second),
       last_modified: DateTime.utc_now()
