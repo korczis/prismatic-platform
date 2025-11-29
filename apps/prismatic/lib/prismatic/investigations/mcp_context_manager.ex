@@ -51,10 +51,13 @@ defmodule Prismatic.Investigations.MCPContextManager do
   @type run_id :: Ecto.UUID.t()
   @type phase ::
           :init
+          | :agent_selection
           | :osint_collection
           | :ir_analysis
           | :quality_validation
           | :report_synthesis
+          | :completion
+          | :cleanup
           | :complete
   @type mcp_context :: %{
           blackboard_key: String.t(),
@@ -349,10 +352,13 @@ defmodule Prismatic.Investigations.MCPContextManager do
   """
   @spec mcp_topic_for_phase(phase()) :: String.t()
   def mcp_topic_for_phase(:init), do: "mcp:epistemic:init"
+  def mcp_topic_for_phase(:agent_selection), do: "mcp:epistemic:init"
   def mcp_topic_for_phase(:osint_collection), do: "mcp:epistemic:osint_collection"
   def mcp_topic_for_phase(:ir_analysis), do: "mcp:epistemic:ir_analysis"
   def mcp_topic_for_phase(:quality_validation), do: "mcp:epistemic:quality_validation"
   def mcp_topic_for_phase(:report_synthesis), do: "mcp:epistemic:report_synthesis"
+  def mcp_topic_for_phase(:completion), do: "mcp:epistemic:complete"
+  def mcp_topic_for_phase(:cleanup), do: "mcp:epistemic:complete"
   def mcp_topic_for_phase(:complete), do: "mcp:epistemic:complete"
 
   ## Private Functions
