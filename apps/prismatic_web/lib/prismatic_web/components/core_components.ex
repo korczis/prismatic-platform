@@ -104,7 +104,7 @@ defmodule PrismaticWeb.CoreComponents do
         ["btn", Map.fetch!(variants, Map.get(assigns, :variant))]
       end)
 
-    if rest[:href] || rest[:navigate] || Map.get(rest, :patch) do
+    if Map.get(rest, :href) || Map.get(rest, :navigate) || Map.get(rest, :patch) do
       ~H"""
       <.link class={@class} {@rest}>
         {render_slot(@inner_block)}
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.CoreComponents do
     ~H"""
     <div class="fieldset mb-2">
       <label>
-        <input type="hidden" name={@name} value="false" disabled={@rest[:disabled]} />
+        <input type="hidden" name={@name} value="false" disabled={Map.get(@rest, :disabled)} />
         <span class="label">
           <input
             type="checkbox"

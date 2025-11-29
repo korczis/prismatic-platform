@@ -281,7 +281,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
 
             # Continue processing if deep crawl enabled
             state =
-              if state.options[:deep_crawl] do
+              if Keyword.get(state.options, :deep_crawl) do
                 discover_related_properties(state, result)
               else
                 state
@@ -342,7 +342,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
 
           # Enrich with valuation if requested
           properties =
-            if state.options[:include_valuation] do
+            if Keyword.get(state.options, :include_valuation) do
               Enum.map(properties, &add_valuation/1)
             else
               properties
@@ -403,7 +403,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
           state = update_statistics(state, :api_call)
 
           property =
-            if state.options[:include_valuation] do
+            if Keyword.get(state.options, :include_valuation) do
               add_valuation(property)
             else
               property

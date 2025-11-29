@@ -70,7 +70,7 @@ defmodule Mix.Tasks.Osint.MvpSmoke do
     OSINT MVP SMOKE TEST - SessionContext API Validation
     ================================================================================
 
-    Target: #{opts[:investigation_type]} investigation for "#{opts[:identifier]}"
+    Target: #{Keyword.get(opts, :investigation_type)} investigation for "#{Keyword.get(opts, :identifier)}"
     """)
 
     # Run smoke test sequence

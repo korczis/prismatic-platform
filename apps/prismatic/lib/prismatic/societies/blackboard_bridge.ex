@@ -436,7 +436,7 @@ defmodule Prismatic.Societies.BlackboardBridge do
         action: entry.action,
         timestamp: entry.timestamp,
         duration_ms: entry.duration_ms,
-        success: entry.metadata[:success] != false
+        success: Map.get(entry.metadata, :success) != false
       }
     end)
     # Limit for performance

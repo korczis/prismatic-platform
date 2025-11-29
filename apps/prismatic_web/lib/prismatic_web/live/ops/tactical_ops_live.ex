@@ -431,19 +431,19 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
                 <div class="text-center">
                   <div class="text-gray-500 dark:text-gray-400">OPS/SEC</div>
                   <div class="font-bold text-gray-900 dark:text-white">
-                    {@live_telemetry[:operations_per_second] || 0}
+                    {Map.get(@live_telemetry, :operations_per_second, 0)}
                   </div>
                 </div>
                 <div class="text-center">
                   <div class="text-gray-500 dark:text-gray-400">LATENCY</div>
                   <div class="font-bold text-gray-900 dark:text-white">
-                    {@live_telemetry[:average_latency_ms] || 0}ms
+                    {Map.get(@live_telemetry, :average_latency_ms, 0)}ms
                   </div>
                 </div>
                 <div class="text-center">
                   <div class="text-gray-500 dark:text-gray-400">SUCCESS</div>
                   <div class="font-bold text-gray-900 dark:text-white">
-                    {Float.round(@live_telemetry[:success_rate] || 100.0, 1)}%
+                    {Float.round(Map.get(@live_telemetry, :success_rate, 100.0), 1)}%
                   </div>
                 </div>
               </div>

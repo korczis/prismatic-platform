@@ -1183,11 +1183,11 @@ defmodule PrismaticWeb.AiadDashboardLive do
 
     agent = %{
       id: agent_id,
-      name: params["name"],
-      version: params["version"] || "1.0.0",
-      roles: (params["roles"] || "") |> String.split(",") |> Enum.map(&String.trim/1),
-      capabilities: (params["capabilities"] || "") |> String.split(",") |> Enum.map(&String.trim/1),
-      description: params["description"],
+      name: Map.get(params, "name"),
+      version: Map.get(params, "version", "1.0.0"),
+      roles: params |> Map.get("roles", "") |> String.split(",") |> Enum.map(&String.trim/1),
+      capabilities: params |> Map.get("capabilities", "") |> String.split(",") |> Enum.map(&String.trim/1),
+      description: Map.get(params, "description"),
       status: :active,
       created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }

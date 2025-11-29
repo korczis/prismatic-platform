@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
                       Total Apps
                     </dt>
                     <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                      {@stats[:total_apps]}
+                      {Map.get(@stats, :total_apps, 0)}
                     </dd>
                   </dl>
                 </div>
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
                       Running Apps
                     </dt>
                     <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                      {@stats[:running_apps]}
+                      {Map.get(@stats, :running_apps, 0)}
                     </dd>
                   </dl>
                 </div>
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
                       Deployments
                     </dt>
                     <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                      {@stats[:deployments]}
+                      {Map.get(@stats, :deployments, 0)}
                     </dd>
                   </dl>
                 </div>

@@ -136,13 +136,13 @@ defmodule Prismatic.LLM.Adapters.ClaudeAdapter do
     # Separate system messages from conversation
     {system_messages, conversation_messages} =
       Enum.split_with(messages, fn msg ->
-        msg[:role] == "system" || msg[:role] == :system
+        Map.get(msg, :role) == "system" || Map.get(msg, :role) == :system
       end)
 
     system_prompt =
       case system_messages do
         [] -> nil
-        msgs -> msgs |> Enum.map(& &1[:content]) |> Enum.join("\n\n")
+        msgs -> msgs |> Enum.map(&Map.get(&1, :content)) |> Enum.join("\n\n")
       end
 
     body = %{

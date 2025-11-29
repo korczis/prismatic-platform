@@ -238,9 +238,9 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
           %{
             label: "Latency (ms)",
             data: [
-              metrics.performance.percentiles[:p50] || 0,
-              metrics.performance.percentiles[:p95] || 0,
-              metrics.performance.percentiles[:p99] || 0
+              Map.get(metrics.performance.percentiles, :p50, 0),
+              Map.get(metrics.performance.percentiles, :p95, 0),
+              Map.get(metrics.performance.percentiles, :p99, 0)
             ],
             backgroundColor: ["#10B981", "#F59E0B", "#EF4444"],
             borderColor: ["#059669", "#D97706", "#DC2626"],

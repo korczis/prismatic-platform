@@ -88,8 +88,8 @@ defmodule Mix.Tasks.Benchmark.Validators do
     IO.puts("\n🏹 ARCHER SUPREME PERFORMANCE BASELINE")
     "=" |> String.duplicate(80) |> IO.puts()
     IO.puts("Validators: #{length(validators_to_run)}")
-    IO.puts("Memory Profiling: #{if opts[:memory], do: "ENABLED", else: "DISABLED"}")
-    IO.puts("Iterations: #{if opts[:extended], do: "EXTENDED (10s)", else: "STANDARD (5s)"}")
+    IO.puts("Memory Profiling: #{if Map.get(opts, :memory), do: "ENABLED", else: "DISABLED"}")
+    IO.puts("Iterations: #{if Map.get(opts, :extended), do: "EXTENDED (10s)", else: "STANDARD (5s)"}")
     "=" |> String.duplicate(80) |> IO.puts()
     IO.puts("")
 
@@ -123,7 +123,7 @@ defmodule Mix.Tasks.Benchmark.Validators do
   defp build_config(opts) do
     base_config = %{
       warmup: Map.get(opts, :warmup, 2),
-      time: opts[:time] || if(opts[:extended], do: 10, else: 5),
+      time: Map.get(opts, :time) || if(Map.get(opts, :extended), do: 10, else: 5),
       memory_time: if(Map.get(opts, :memory), do: 2, else: 0),
       print: [
         benchmarking: true,

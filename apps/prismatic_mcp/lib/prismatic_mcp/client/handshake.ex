@@ -88,7 +88,8 @@ defmodule PrismaticMcp.Client.Handshake do
          {:ok, auth_result} <- perform_authentication(base_url, endpoints, auth, timeout),
          {:ok, streaming_capability} <-
            test_streaming(base_url, endpoints, Map.get(auth_result, :token), timeout),
-         {:ok, probe_result} <- probe_tool_call(base_url, endpoints, auth_result[:token], timeout) do
+         {:ok, probe_result} <-
+           probe_tool_call(base_url, endpoints, Map.get(auth_result, :token), timeout) do
       capabilities = %{
         server_version: Map.get(heartbeat_result, :version) || "unknown",
         protocol_version: Map.get(heartbeat_result, :protocol) || "unknown",

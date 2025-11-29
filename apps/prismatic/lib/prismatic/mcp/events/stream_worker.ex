@@ -252,8 +252,8 @@ defmodule Prismatic.MCP.Events.StreamWorker do
   end
 
   defp format_sse(event) do
-    id_line = if event[:id], do: "id: #{event.id}\n", else: ""
-    event_line = if event[:event], do: "event: #{event.event}\n", else: ""
+    id_line = if Map.has_key?(event, :id), do: "id: #{event.id}\n", else: ""
+    event_line = if Map.has_key?(event, :event), do: "event: #{event.event}\n", else: ""
     data_line = "data: #{Jason.encode!(event.data)}\n"
 
     "#{id_line}#{event_line}#{data_line}\n"

@@ -238,7 +238,7 @@ defmodule Prismatic.Mendel do
 
   @impl true
   def handle_call({:assign, task, options}, _from, state) do
-    Logger.debug("🧬 Mendel: Assigning task #{task[:id] || "unknown"}")
+    Logger.debug("🧬 Mendel: Assigning task #{Map.get(task, :id) || "unknown"}")
 
     # Delegate to assignment module
     case Prismatic.Mendel.Assignment.assign_task(task, options, state.learning_engine) do
@@ -329,9 +329,10 @@ defmodule Prismatic.Mendel do
 
     # Update last tick time in statistics
     updated_state =
-      put_in(
-        updated_state.statistics[:last_tick_time],
-        DateTime.truncate(DateTime.utc_now(), :second)
+      update_in(
+        updated_state,
+        [:statistics],
+        &Map.put(&1, :last_tick_time, DateTime.truncate(DateTime.utc_now(), :second))
       )
 
     schedule_tick()

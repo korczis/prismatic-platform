@@ -634,15 +634,20 @@ defmodule Prismatic.Mendel.MCP.Registry do
 
   defp normalize_tool_details(tool_details) do
     %{
-      name: Map.get(tool_details, :name) || tool_details["name"] || "unknown",
-      description: Map.get(tool_details, :description) || tool_details["description"] || "",
+      name: Map.get(tool_details, :name) || Map.get(tool_details, "name") || "unknown",
+      description:
+        Map.get(tool_details, :description) || Map.get(tool_details, "description") || "",
       capabilities:
-        List.wrap(Map.get(tool_details, :capabilities) || tool_details["capabilities"] || []),
-      category: Map.get(tool_details, :category) || tool_details["category"] || "general",
-      health: Map.get(tool_details, :health) || tool_details["health"] || :unknown,
+        List.wrap(
+          Map.get(tool_details, :capabilities) || Map.get(tool_details, "capabilities") || []
+        ),
+      category:
+        Map.get(tool_details, :category) || Map.get(tool_details, "category") || "general",
+      health: Map.get(tool_details, :health) || Map.get(tool_details, "health") || :unknown,
       last_seen:
-        Map.get(tool_details, :last_seen) || tool_details["last_seen"] || DateTime.utc_now(),
-      metadata: tool_details[:metadata] || tool_details["metadata"] || %{}
+        Map.get(tool_details, :last_seen) || Map.get(tool_details, "last_seen") ||
+          DateTime.utc_now(),
+      metadata: Map.get(tool_details, :metadata) || Map.get(tool_details, "metadata") || %{}
     }
   end
 
@@ -719,14 +724,14 @@ defmodule Prismatic.Mendel.MCP.Registry do
   end
 
   defp check_tool_health(tool) do
-    case tool.metadata[:source] do
+    case Map.get(tool.metadata, :source) do
       :mcp_tools ->
         # Check MCP tool availability
         check_mcp_tool_health(tool.name)
 
       :llm_gateway ->
         # Check LLM adapter health
-        runtime = tool.metadata[:runtime]
+        runtime = Map.get(tool.metadata, :runtime)
         get_llm_health(runtime)
 
       :mendel_internal ->

@@ -368,7 +368,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     ]
 
     Enum.each(optional_steps, fn {opt_key, start_pct, end_pct, msg, delay, inv_fn, data_key} ->
-      if opts[opt_key] do
+      if Map.get(opts, opt_key) do
         run_property_investigation_step(report, start_pct, end_pct, msg, delay, inv_fn, data_key)
       end
     end)
@@ -903,9 +903,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
         do: base_modules ++ [:transaction_history],
         else: base_modules
 
-    modules = if opts[:include_valuations], do: modules ++ [:valuation_assessment], else: modules
-    modules = if opts[:include_liens], do: modules ++ [:lien_encumbrance], else: modules
-    modules = if opts[:include_inheritance], do: modules ++ [:inheritance_patterns], else: modules
+    modules = if Map.get(opts, :include_valuations), do: modules ++ [:valuation_assessment], else: modules
+    modules = if Map.get(opts, :include_liens), do: modules ++ [:lien_encumbrance], else: modules
+    modules = if Map.get(opts, :include_inheritance), do: modules ++ [:inheritance_patterns], else: modules
 
     Enum.uniq(modules)
   end

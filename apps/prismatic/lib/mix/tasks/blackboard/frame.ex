@@ -1070,7 +1070,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
             Map.put(filters, :since, date)
 
           {:error, _} ->
-            Mix.shell().error("Invalid date format for --since: #{opts[:since]}")
+            Mix.shell().error("Invalid date format for --since: #{Map.get(opts, :since)}")
             filters
         end
       else
@@ -1084,7 +1084,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
             Map.put(filters, :until, date)
 
           {:error, _} ->
-            Mix.shell().error("Invalid date format for --until: #{opts[:until]}")
+            Mix.shell().error("Invalid date format for --until: #{Map.get(opts, :until)}")
             filters
         end
       else
