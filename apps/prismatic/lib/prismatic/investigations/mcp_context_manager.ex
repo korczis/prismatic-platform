@@ -425,17 +425,10 @@ defmodule Prismatic.Investigations.MCPContextManager do
   end
 
   @spec ets_table_name(run_id()) :: atom()
-  defp ets_table_name(run_id) do
-    # Memory Safety: Use a registry to manage limited atom creation
-    # Instead of creating unbounded atoms from user UUIDs, use a pre-allocated pool
-    case Registry.lookup(EpistemicRunRegistry, run_id) do
-      [{pid, _metadata}] when is_pid(pid) ->
-        # Use existing registry entry as table atom reference
-        :epistemic_context
-
-      [] ->
-        # Use generic fallback atom instead of creating per-run atoms
-        :epistemic_context_fallback
-    end
+  defp ets_table_name(_run_id) do
+    # Memory Safety: Use a single shared ETS table for all epistemic contexts
+    # Instead of creating unbounded atoms from user UUIDs, use a single table
+    # with run_id as part of the key structure
+    :epistemic_context
   end
 end

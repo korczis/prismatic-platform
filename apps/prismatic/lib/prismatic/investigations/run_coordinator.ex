@@ -183,8 +183,10 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
   @impl GenServer
   def init(opts) do
-    # Start circuit breaker
-    {:ok, circuit_breaker} = CircuitBreaker.start_link([])
+    # Use existing circuit breaker from supervision tree (don't start a new one)
+    # Note: CircuitBreaker registers as Prismatic.Investigations.MCPClient.CircuitBreaker
+    circuit_breaker =
+      Process.whereis(Prismatic.Investigations.MCPClient.CircuitBreaker) || CircuitBreaker
 
     # Schedule telemetry
     telemetry_ref = Process.send_after(self(), :emit_telemetry, @telemetry_interval_ms)
@@ -556,7 +558,16 @@ defmodule Prismatic.Investigations.RunCoordinator do
   end
 
   defp fetch_epistemic_run(run_id) do
-    case Investigations.get_run!(run_id) do
+    import Ecto.Query, only: [from: 2]
+
+    run =
+      Prismatic.Repo.one(
+        from r in Prismatic.Investigations.EpistemicRun,
+          where: r.id == ^run_id,
+          preload: [:case]
+      )
+
+    case run do
       nil -> {:error, :run_not_found}
       run -> {:ok, run}
     end
@@ -631,7 +642,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   end
 
   defp broadcast_run_update(run_state, message) do
-    PubSub.broadcast(PrismaticWeb.PubSub, "#{@pubsub_topic}:#{run_state.run_id}", {
+    payload = {
       :run_update,
       %{
         run_id: run_state.run_id,
@@ -641,7 +652,21 @@ defmodule Prismatic.Investigations.RunCoordinator do
         message: message,
         timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
-    })
+    }
+
+    # Try both PubSub instances - PrismaticWeb.PubSub for LiveView and Prismatic.PubSub for core
+    # Wrap in try/rescue in case PubSub isn't started (e.g., during rpc calls)
+    try do
+      PubSub.broadcast(Prismatic.PubSub, "#{@pubsub_topic}:#{run_state.run_id}", payload)
+    rescue
+      ArgumentError -> :ok
+    end
+
+    try do
+      PubSub.broadcast(PrismaticWeb.PubSub, "#{@pubsub_topic}:#{run_state.run_id}", payload)
+    rescue
+      ArgumentError -> :ok
+    end
   end
 
   defp get_runs_by_phase(runs) do

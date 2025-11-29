@@ -586,12 +586,23 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   defp get_active_session_count do
     # Get count from session registry if available
     try do
-      case Registry.count(PrismaticWeb.LLM.ChatRegistry) do
-        count when is_integer(count) -> count
-        _ -> 0
+      # Check if registry exists first to avoid ArgumentError
+      case Process.whereis(PrismaticWeb.LLM.ChatRegistry) do
+        nil ->
+          0
+
+        _pid ->
+          case Registry.count(PrismaticWeb.LLM.ChatRegistry) do
+            count when is_integer(count) -> count
+            _ -> 0
+          end
       end
     rescue
+      # Catch any error including ArgumentError for unknown registry
       _ -> 0
+    catch
+      # Handle exit signals from registry calls
+      :exit, _ -> 0
     end
   end
 end

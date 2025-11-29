@@ -81,15 +81,24 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
     case_params = parse_tags(case_params)
 
     case Prismatic.Investigations.create_case(case_params) do
-      {:ok, _case} ->
+      {:ok, created_case} ->
+        # Create and start epistemic run automatically
+        run_result = start_investigation_run(created_case)
+
         # Reload cases list
         {:ok, cases} = Prismatic.Investigations.list_cases()
+
+        flash_message =
+          case run_result do
+            {:ok, _run} -> "Case created and investigation started"
+            {:error, reason} -> "Case created but run failed: #{inspect(reason)}"
+          end
 
         socket =
           socket
           |> assign(:cases, cases)
           |> assign(:show_modal, false)
-          |> put_flash(:info, "Case created successfully")
+          |> put_flash(:info, flash_message)
 
         {:noreply, socket}
 
@@ -646,15 +655,12 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                                 {Calendar.strftime(case.inserted_at, "%Y-%m-%d %H:%M")}
                               </td>
                               <td class="px-6 py-4">
-                                <button
-                                  type="button"
-                                  phx-click="view_case"
-                                  phx-value-case_id={case.id}
+                                <.link
+                                  navigate={~p"/investigations/cases/#{case.id}"}
                                   class="font-medium text-blue-600 dark:text-blue-500 hover:underline"
-                                  onclick="event.stopPropagation()"
                                 >
                                   View
-                                </button>
+                                </.link>
                               </td>
                             </tr>
                           <% end %>
@@ -677,7 +683,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
           class="fixed top-0 left-0 right-0 z-50 flex items-center justify-center w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full bg-gray-900 bg-opacity-50"
           phx-click="hide_modal"
         >
-          <div class="relative w-full max-w-2xl max-h-full" phx-click="prevent_close">
+          <div class="relative w-full max-w-2xl max-h-full" onclick="event.stopPropagation()">
             <!-- Modal content -->
             <div class="relative bg-white rounded-lg shadow dark:bg-gray-800">
               <!-- Modal header -->
@@ -1008,6 +1014,34 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
   # ============================================================================
   # Private Functions
   # ============================================================================
+
+  # Start investigation run for a case
+  defp start_investigation_run(case_record) do
+    alias Prismatic.Investigations.RunCoordinator
+    alias Prismatic.Investigations.Storage.EpistemicRunStorage
+
+    # Create epistemic run
+    run_attrs = %{
+      case_id: case_record.id,
+      status: :pending,
+      progress: %{
+        current_phase: "initializing",
+        completion_pct: 0,
+        agents_active: [],
+        agents_completed: [],
+        artifacts_collected: 0
+      }
+    }
+
+    case EpistemicRunStorage.create(run_attrs) do
+      {:ok, run} ->
+        # Start the run coordinator
+        RunCoordinator.start_run(run.id)
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
 
   defp get_summary_stats do
     [

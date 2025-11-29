@@ -67,7 +67,11 @@ defmodule Prismatic.Investigations.Supervisor do
       {Task.Supervisor, name: @task_supervisor_name},
 
       # Circuit Breaker for MCP client fault tolerance - prevents cascading failures
-      Prismatic.Investigations.MCPClient.CircuitBreaker
+      Prismatic.Investigations.MCPClient.CircuitBreaker,
+
+      # Singleton RunCoordinator - manages all investigation runs
+      # This is required for RunCoordinator.start_run/1 which uses __MODULE__ as process name
+      Prismatic.Investigations.RunCoordinator
     ]
 
     Logger.info("Starting Investigations supervisor with #{length(children)} children")
