@@ -423,7 +423,7 @@ defmodule Prismatic.Embeddings.Client do
 
   defp get_provider_config(provider) do
     config = load_config()
-    providers = config[:providers] || %{}
+    providers = Map.get(config, :providers, %{})
     Map.get(providers, provider, %{})
   end
 

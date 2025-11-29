@@ -436,7 +436,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
       useDefault: false,
       overrides:
         Enum.map(reminders, fn reminder ->
-          %{method: reminder[:method], minutes: reminder[:minutes]}
+          %{method: Map.get(reminder, :method), minutes: Map.get(reminder, :minutes)}
         end)
     }
   end
@@ -445,7 +445,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Calendar.GoogleCalendarClient do
     updated_event =
       current_event
       |> maybe_update_start(Map.get(updates, :start))
-      |> maybe_update_end(updates[:start], updates[:duration])
+      |> maybe_update_end(Map.get(updates, :start), Map.get(updates, :duration))
 
     {:ok, updated_event}
   end

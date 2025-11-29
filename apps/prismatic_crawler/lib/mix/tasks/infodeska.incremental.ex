@@ -401,10 +401,10 @@ defmodule Mix.Tasks.Infodeska.Incremental do
         courts = Map.get(progress, :courts, %{})
         docs = Map.get(progress, :documents, %{})
 
-        IO.puts("   Courts processed: #{courts[:processed] || 0}/#{courts[:total] || 0}")
-        IO.puts("   Documents found: #{docs[:total] || 0}")
-        IO.puts("   Documents downloaded: #{docs[:downloaded] || 0}")
-        IO.puts("   Documents indexed: #{docs[:indexed] || 0}")
+        IO.puts("   Courts processed: #{Map.get(courts, :processed, 0)}/#{Map.get(courts, :total, 0)}")
+        IO.puts("   Documents found: #{Map.get(docs, :total, 0)}")
+        IO.puts("   Documents downloaded: #{Map.get(docs, :downloaded, 0)}")
+        IO.puts("   Documents indexed: #{Map.get(docs, :indexed, 0)}")
 
       _ ->
         IO.puts("   Progress information unavailable")

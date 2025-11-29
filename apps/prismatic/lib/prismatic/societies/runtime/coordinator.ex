@@ -549,8 +549,8 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
     Society: #{society.name} (#{society.type})
     Status: #{society.status}
     Members: #{length(society.members || [])}
-    Active Investigations: #{stats[:investigations_started] || 0}
-    Events Processed: #{stats[:events_processed] || 0}
+    Active Investigations: #{Map.get(stats, :investigations_started, 0)}
+    Events Processed: #{Map.get(stats, :events_processed, 0)}
     Last Active: #{society.last_active_at || "Never"}
     """
   end

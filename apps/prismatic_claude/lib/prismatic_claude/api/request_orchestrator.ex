@@ -419,8 +419,8 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
       "ok",
       %{
         route: route,
-        usage: meta[:usage] || %{},
-        mcp_switches: Map.get(meta, :mcp_switches) || []
+        usage: Map.get(meta, :usage, %{}),
+        mcp_switches: Map.get(meta, :mcp_switches, [])
       },
       duration_ms,
       :api_request_orchestrator,
@@ -434,13 +434,13 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
       ok: success,
       request_id: request_id,
       route: route,
-      usage: meta[:usage] || %{}
+      usage: Map.get(meta, :usage, %{})
     })
 
     # Complete replay session
     Replay.finish(request_id, %{
-      usage: meta[:usage] || %{},
-      mcp_switches: Map.get(meta, :mcp_switches) || [],
+      usage: Map.get(meta, :usage, %{}),
+      mcp_switches: Map.get(meta, :mcp_switches, []),
       error: if(success, do: nil, else: Map.get(meta, :error))
     })
   end

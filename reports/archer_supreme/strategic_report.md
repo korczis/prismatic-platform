@@ -1,10 +1,9 @@
 # Strategic Report
 
-## Mission Alpha
+## Test
 
-**Summary:** Success
+**Summary:** Test
 
 ## Actions
 
-- Recon
-- Extract
+- Action1

@@ -309,13 +309,17 @@ defmodule Prismatic.Investigations.Storage do
     Repo.transaction(fn ->
       # Find or create case
       {:ok, case, _status} =
-        find_or_create_case(identifier, identifier_type, investigation_data[:case_attrs] || %{})
+        find_or_create_case(
+          identifier,
+          identifier_type,
+          Map.get(investigation_data, :case_attrs, %{})
+        )
 
       # Start run
       {:ok, run} =
         start_epistemic_run(
           case.id,
-          investigation_data[:run_attrs] || %{}
+          Map.get(investigation_data, :run_attrs, %{})
         )
 
       # Add results if provided

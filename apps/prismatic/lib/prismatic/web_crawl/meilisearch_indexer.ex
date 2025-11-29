@@ -154,7 +154,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
   def index_document(document_map, opts)
       when is_map(document_map) and is_list(opts) and not is_struct(document_map) do
     start_time = System.monotonic_time()
-    metadata = %{operation: :index_document, document_id: document_map[:id] || "unknown"}
+    metadata = %{operation: :index_document, document_id: Map.get(document_map, :id, "unknown")}
 
     :telemetry.execute(
       [:prismatic, :meilisearch, :index, :start],
@@ -174,7 +174,7 @@ defmodule Prismatic.WebCrawl.MeilisearchIndexer do
 
           {:error, reason} = error ->
             Logger.error(
-              "Failed to index document #{document_map[:id] || "unknown"}: #{inspect(reason)}"
+              "Failed to index document #{Map.get(document_map, :id, "unknown")}: #{inspect(reason)}"
             )
 
             error

@@ -485,7 +485,7 @@ defmodule PrismaticWeb.MirrorController do
       headers: redact_pii_in_headers(conn.req_headers),
       # Request body
       body: get_request_body(conn),
-      body_length: byte_size(conn.assigns[:raw_body] || ""),
+      body_length: byte_size(Map.get(conn.assigns, :raw_body) || ""),
       # Client info
       remote_ip: format_ip(conn.remote_ip),
       # Timing
@@ -503,9 +503,9 @@ defmodule PrismaticWeb.MirrorController do
 
   defp get_request_body(conn) do
     case conn.body_params do
-      %Plug.Conn.Unfetched{} -> conn.assigns[:raw_body] || ""
+      %Plug.Conn.Unfetched{} -> Map.get(conn.assigns, :raw_body) || ""
       body_params when is_map(body_params) -> body_params
-      _ -> conn.assigns[:raw_body] || ""
+      _ -> Map.get(conn.assigns, :raw_body) || ""
     end
   end
 

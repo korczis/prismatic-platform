@@ -86,7 +86,7 @@ defmodule PrismaticClaude.Application do
   @spec handle_mcp_event(list(atom()), term(), term(), term()) :: :ok
   def handle_mcp_event([:prismatic_claude, :mcp_auto_loader, :servers_loaded], measurements, metadata, _config) do
     require Logger
-    Logger.info("[MCP] Loaded #{metadata.count} MCP servers in #{measurements[:timestamp]}ms")
+    Logger.info("[MCP] Loaded #{metadata.count} MCP servers in #{Map.get(measurements, :timestamp)}ms")
   end
 
   def handle_mcp_event([:prismatic_claude, :mcp_auto_loader, :server_loaded], _measurements, metadata, _config) do
@@ -137,7 +137,7 @@ defmodule PrismaticClaude.Application do
   @spec handle_launcher_event(list(atom()), term(), term(), term()) :: :ok
   def handle_launcher_event([:prismatic_claude, :launcher, :run_started], _measurements, metadata, _config) do
     require Logger
-    Logger.info("[Launcher] ▶ Run started: #{metadata.run_id} (agent: #{metadata[:agent_id]})")
+    Logger.info("[Launcher] ▶ Run started: #{metadata.run_id} (agent: #{Map.get(metadata, :agent_id)})")
   end
 
   def handle_launcher_event([:prismatic_claude, :launcher, :run_completed], measurements, metadata, _config) do
@@ -148,7 +148,7 @@ defmodule PrismaticClaude.Application do
 
   def handle_launcher_event([:prismatic_claude, :launcher, :run_failed], _measurements, metadata, _config) do
     require Logger
-    Logger.warning("[Launcher] ✗ Run failed: #{metadata.run_id} - #{inspect(metadata[:error])}")
+    Logger.warning("[Launcher] ✗ Run failed: #{metadata.run_id} - #{inspect(Map.get(metadata, :error))}")
   end
 
   def handle_launcher_event([:prismatic_claude, :launcher, :run_cancelled], _measurements, metadata, _config) do

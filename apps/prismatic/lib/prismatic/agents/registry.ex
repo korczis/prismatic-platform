@@ -229,7 +229,7 @@ defmodule Prismatic.Agents.Registry do
     # Store in state
     state = %{state | agents: Map.put(state.agents, agent_id, agent_data)}
 
-    Logger.info("Registered agent: #{agent_id} (#{metadata[:type]})")
+    Logger.info("Registered agent: #{agent_id} (#{Map.get(metadata, :type)})")
 
     # Broadcast registration event via MCP
     broadcast_agent_event(:registered, agent_data)

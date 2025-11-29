@@ -492,7 +492,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
         DeterministicUUID.job_uuid(
           state.session_id,
           job_sequence,
-          job_spec[:payload] || %{},
+          Map.get(job_spec, :payload, %{}),
           DateTime.utc_now()
         )
 
@@ -502,7 +502,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
         id: job_id,
         type: job_type,
         status: :pending,
-        payload: job_spec[:payload] || %{},
+        payload: Map.get(job_spec, :payload, %{}),
         result: nil,
         error: nil,
         created_at: now,
@@ -784,7 +784,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
          function_exported?(pipeline_module, :execute_from_intent, 2) do
       apply(pipeline_module, :execute_from_intent, [
         Map.get(payload, :intent_text),
-        payload[:options] || %{}
+        Map.get(payload, :options, %{})
       ])
     else
       # Fallback to IR execution

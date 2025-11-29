@@ -147,7 +147,7 @@ defmodule Prismatic.Orchestrator.Workflow do
       name: Map.get(definition, :name) || raise(ArgumentError, "Workflow name is required"),
       description: Map.get(definition, :description),
       steps: steps,
-      dependencies: definition[:dependencies] || %{},
+      dependencies: Map.get(definition, :dependencies, %{}),
       status: :pending,
       metadata: metadata,
       created_at: timestamp,

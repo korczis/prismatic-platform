@@ -22,8 +22,8 @@ defmodule PrismaticWeb.MCP.Auth do
 
         @spec secure_action(term(), term()) :: term()
         def secure_action(conn, _params) do
-          # conn.assigns[:mcp_user] available here
-          json(conn, %{user: conn.assigns[:mcp_user]})
+          # conn.assigns.mcp_user available here
+          json(conn, %{user: Map.get(conn.assigns, :mcp_user)})
         end
       end
   """
@@ -146,7 +146,7 @@ defmodule PrismaticWeb.MCP.Auth do
   @doc """
   Plug to authenticate MCP requests.
 
-  Validates authentication token and assigns user info to conn.assigns[:mcp_user].
+  Validates authentication token and assigns user info to conn.assigns.mcp_user.
   Returns 401 Unauthorized if authentication fails.
 
   ## Configuration
@@ -157,7 +157,7 @@ defmodule PrismaticWeb.MCP.Auth do
   ## Connection Assigns
 
   On successful authentication, assigns:
-  - `conn.assigns[:mcp_user]` - User information map
+  - `conn.assigns.mcp_user` - User information map
   """
   @spec authenticate_mcp(term(), term()) :: term()
   def authenticate_mcp(conn, _opts) do
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.MCP.Auth do
 
   ## Required Assigns
 
-  - `conn.assigns[:mcp_user]` - Set by `authenticate_mcp/2`
+  - `conn.assigns.mcp_user` - Set by `authenticate_mcp/2`
   """
   @spec authorize_mcp_exec(term(), term()) :: term()
   def authorize_mcp_exec(conn, _opts) do

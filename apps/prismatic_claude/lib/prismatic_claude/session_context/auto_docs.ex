@@ -438,11 +438,11 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
 
     ## Context
 
-    #{decision_data[:context] || "Context not provided"}
+    #{Map.get(decision_data, :context, "Context not provided")}
 
     ## Decision
 
-    #{decision_data[:decision] || "Decision description not provided"}
+    #{Map.get(decision_data, :decision, "Decision description not provided")}
 
     ## Alternatives Considered
 

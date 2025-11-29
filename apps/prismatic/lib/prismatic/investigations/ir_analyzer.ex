@@ -372,7 +372,7 @@ defmodule Prismatic.Investigations.IRAnalyzer do
       coordination_params = %{
         task: task.task_type,
         target: task.context[:identifier],
-        priority: task.context[:priority] || :normal,
+        priority: Map.get(task.context, :priority, :normal),
         timeout: timeout,
         data: %{
           osint_results: Enum.map(task.osint_results, &extract_osint_data/1),

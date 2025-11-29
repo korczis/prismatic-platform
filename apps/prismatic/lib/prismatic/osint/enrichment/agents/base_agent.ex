@@ -21,7 +21,7 @@ defmodule Prismatic.OSINT.Enrichment.Agents.BaseAgent do
       @spec process(term()) :: term()
       def process(context) do
         agent_name = __MODULE__ |> Module.split() |> List.last()
-        Logger.info("#{agent_name} processing: #{context[:file_path] || "unknown"}")
+        Logger.info("#{agent_name} processing: #{Map.get(context, :file_path, "unknown")}")
 
         with {:ok, prompt} <- build_prompt(context),
              {:ok, response} <- call_claude(prompt, context),

@@ -377,7 +377,7 @@ defmodule Prismatic.Investigations.ReportExporter do
       end
 
     if include_metadata do
-      confidence = format_confidence(report.metadata["confidence_score"])
+      confidence = format_confidence(get_in(report.metadata, ["confidence_score"]))
 
       header <>
         """
@@ -523,10 +523,13 @@ defmodule Prismatic.Investigations.ReportExporter do
         sections
         |> Enum.with_index(1)
         |> Enum.map(fn {section, idx} ->
-          title = section["title"] || section[:title] || "Section #{idx}"
-          content = section["content"] || Map.get(section, :content) || ""
-          confidence = format_confidence(section["confidence"] || Map.get(section, :confidence))
-          sources = section["sources"] || Map.get(section, :sources) || []
+          title = Map.get(section, "title") || Map.get(section, :title, "Section #{idx}")
+          content = Map.get(section, "content") || Map.get(section, :content, "")
+
+          confidence =
+            format_confidence(Map.get(section, "confidence") || Map.get(section, :confidence))
+
+          sources = Map.get(section, "sources") || Map.get(section, :sources, [])
 
           sources_text =
             if sources == [] do
@@ -653,7 +656,7 @@ defmodule Prismatic.Investigations.ReportExporter do
 
     metadata_html =
       if include_metadata do
-        confidence = format_confidence(report.metadata["confidence_score"])
+        confidence = format_confidence(get_in(report.metadata, ["confidence_score"]))
         "<p><strong>Confidence Score:</strong> #{escape_html(confidence)}</p>"
       else
         ""
@@ -824,10 +827,13 @@ defmodule Prismatic.Investigations.ReportExporter do
         sections
         |> Enum.with_index(1)
         |> Enum.map(fn {section, idx} ->
-          title = section["title"] || section[:title] || "Section #{idx}"
-          content = section["content"] || Map.get(section, :content) || ""
-          confidence = format_confidence(section["confidence"] || Map.get(section, :confidence))
-          sources = section["sources"] || Map.get(section, :sources) || []
+          title = Map.get(section, "title") || Map.get(section, :title, "Section #{idx}")
+          content = Map.get(section, "content") || Map.get(section, :content, "")
+
+          confidence =
+            format_confidence(Map.get(section, "confidence") || Map.get(section, :confidence))
+
+          sources = Map.get(section, "sources") || Map.get(section, :sources, [])
 
           sources_html =
             if sources == [] do
@@ -892,7 +898,10 @@ defmodule Prismatic.Investigations.ReportExporter do
   defp format_risk_score(_), do: "N/A"
 
   defp format_factor(factor) when is_binary(factor), do: factor
-  defp format_factor(factor) when is_map(factor), do: factor["name"] || factor[:name] || "Unknown"
+
+  defp format_factor(factor) when is_map(factor),
+    do: Map.get(factor, "name") || Map.get(factor, :name, "Unknown")
+
   defp format_factor(factor), do: to_string(factor)
 
   defp truncate_string(str, max_length) when is_binary(str) do

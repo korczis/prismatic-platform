@@ -701,7 +701,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
         metadata:
           Map.merge(ir_context.metadata, %{
             last_execution: execution_result,
-            total_executions: (ir_context.metadata[:total_executions] || 0) + 1
+            total_executions: Map.get(ir_context.metadata, :total_executions, 0) + 1
           })
     }
 

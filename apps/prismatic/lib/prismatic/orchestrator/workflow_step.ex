@@ -164,7 +164,7 @@ defmodule Prismatic.Orchestrator.WorkflowStep do
       retry_count: 0,
       max_retries: Map.get(definition, :max_retries) || @default_max_retries,
       timeout_ms: Map.get(definition, :timeout_ms) || @default_timeout,
-      metadata: definition[:metadata] || %{},
+      metadata: Map.get(definition, :metadata, %{}),
       error: nil,
       started_at: nil,
       completed_at: nil

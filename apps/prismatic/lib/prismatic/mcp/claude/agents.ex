@@ -208,7 +208,7 @@ defmodule Prismatic.MCP.Claude.Agents do
         agents
         |> Enum.map(&calculate_match_score(&1, task))
         |> Enum.sort_by(fn {_agent, score} -> score end, :desc)
-        |> Enum.take(params[:max_agents] || 8)
+        |> Enum.take(Map.get(params, :max_agents, 8))
 
       # Extract agents and scores
       matched_agents =

@@ -287,7 +287,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   """
   @spec authenticated?(Plug.Conn.t()) :: boolean()
   def authenticated?(conn) do
-    not is_nil(conn.assigns[:current_user_id])
+    not is_nil(Map.get(conn.assigns, :current_user_id))
   end
 
   @doc """
@@ -297,7 +297,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   """
   @spec current_user_id(Plug.Conn.t()) :: String.t() | nil
   def current_user_id(conn) do
-    conn.assigns[:current_user_id]
+    Map.get(conn.assigns, :current_user_id)
   end
 
   @doc """
@@ -307,7 +307,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   """
   @spec current_user_role(Plug.Conn.t()) :: String.t() | nil
   def current_user_role(conn) do
-    conn.assigns[:current_user_role]
+    Map.get(conn.assigns, :current_user_role)
   end
 
   @doc """

@@ -169,7 +169,7 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
       llm_provider: Map.get(config, :llm_provider, :claude),
       modalities: Map.get(config, :modalities) || [],
       societies: Map.get(config, :societies) || [],
-      metadata: config[:metadata] || %{}
+      metadata: Map.get(config, :metadata) || %{}
     }
 
     case DynamicSupervisor.start_child(state.supervisor, agent_spec) do
@@ -179,8 +179,8 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
           agent_id: agent_id,
           pid: pid,
           llm_provider: Map.get(config, :llm_provider),
-          capabilities: Map.get(config, :capabilities) || [],
-          societies: Map.get(config, :societies) || [],
+          capabilities: Map.get(config, :capabilities, []),
+          societies: Map.get(config, :societies, []),
           status: :active,
           started_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
