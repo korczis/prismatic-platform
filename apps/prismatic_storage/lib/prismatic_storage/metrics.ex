@@ -395,14 +395,14 @@ defmodule PrismaticStorage.Metrics do
     metrics_list = Map.values(adapter_metrics)
     count = length(metrics_list)
 
-    total_ops_per_sec = Enum.sum(Enum.map(metrics_list, &(&1[:operations_per_second] || 0.0)))
-    avg_latency = Enum.sum(Enum.map(metrics_list, &(&1[:average_latency] || 0.0))) / count
+    total_ops_per_sec = Enum.sum(Enum.map(metrics_list, &(Map.get(&1, :operations_per_second, 0.0))))
+    avg_latency = Enum.sum(Enum.map(metrics_list, &(Map.get(&1, :average_latency, 0.0)))) / count
 
-    total_operations = Enum.sum(Enum.map(metrics_list, &(&1[:total_operations] || 0)))
-    total_failed = Enum.sum(Enum.map(metrics_list, &(&1[:failed_operations] || 0)))
+    total_operations = Enum.sum(Enum.map(metrics_list, &(Map.get(&1, :total_operations, 0))))
+    total_failed = Enum.sum(Enum.map(metrics_list, &(Map.get(&1, :failed_operations, 0))))
     overall_error_rate = if total_operations > 0, do: total_failed / total_operations, else: 0.0
 
-    total_uptime = Enum.sum(Enum.map(metrics_list, &(&1[:uptime_seconds] || 0)))
+    total_uptime = Enum.sum(Enum.map(metrics_list, &(Map.get(&1, :uptime_seconds, 0))))
 
     %{
       total_operations_per_second: total_ops_per_sec,

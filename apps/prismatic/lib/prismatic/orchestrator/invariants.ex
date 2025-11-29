@@ -354,7 +354,7 @@ defmodule Prismatic.Orchestrator.Invariants do
   end
 
   defp validate_orchestration_invariants(_data, _opts) do
-    # TODO(PLAT-DB-001): Implement orchestration-level validation [priority:medium]
+    # TODO(PLAT-001): Implement orchestration-level validation [priority:medium]
     # - Resource constraints
     # - Timeline consistency
     # - Event ordering
@@ -362,7 +362,7 @@ defmodule Prismatic.Orchestrator.Invariants do
   end
 
   defp validate_complete_pipeline_invariants(_data, _opts) do
-    # TODO(PLAT-DB-002): Implement end-to-end validation [priority:medium]
+    # TODO(PLAT-002): Implement end-to-end validation [priority:medium]
     # - Data flow integrity
     # - Determinism verification
     # - Audit trail completeness

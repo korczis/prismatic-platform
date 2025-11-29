@@ -203,13 +203,15 @@ defmodule Prismatic.Cache.Redis do
     Logger.info("Starting Redis connection pool (#{pool_size} connections)")
 
     # Create pool of Redix connections
+    url = Keyword.get(config, :url)
+
     children =
       for i <- 1..pool_size do
         connection_opts = [
-          host: config[:host] || extract_host(config[:url]),
-          port: config[:port] || extract_port(config[:url]),
-          database: config[:database] || extract_database(config[:url]),
-          password: config[:password] || extract_password(config[:url]),
+          host: Keyword.get(config, :host) || extract_host(url),
+          port: Keyword.get(config, :port) || extract_port(url),
+          database: Keyword.get(config, :database) || extract_database(url),
+          password: Keyword.get(config, :password) || extract_password(url),
           timeout: Keyword.get(config, :timeout),
           name: :"redis_#{i}"
         ]

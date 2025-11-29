@@ -7,6 +7,7 @@ defmodule Mix.Tasks.Aiad.Inject.Test do
 
   @shortdoc "Test AIAD injection system"
 
+  @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start")
 

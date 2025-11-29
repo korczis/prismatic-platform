@@ -8,6 +8,7 @@ defmodule Mix.Tasks.Prismatic.Db.Setup do
 
   @shortdoc "Sets up Prismatic database with TimescaleDB"
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(_args) do
     # Start required applications

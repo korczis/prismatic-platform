@@ -351,8 +351,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   def handle_call({:analyze_sessions, opts}, _from, state) do
     time_range = Keyword.get(opts, :time_range, :last_24h)
 
-    # TODO(PLAT-12002): Add error handling when analytics computation implements failure paths [priority:low]
-    # Current stub only returns {:ok, analytics}
+    # See module-level TODO(CLAUDE-12000) for error handling implementation
     case compute_session_analytics(time_range, state) do
       {:ok, analytics} -> {:reply, {:ok, analytics}, state}
     end
@@ -373,8 +372,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
     metric = Keyword.get(opts, :metric, :session_completion)
     horizon = Keyword.get(opts, :horizon, :next_7d)
 
-    # TODO(PLAT-12003): Add error handling when forecast computation implements failure paths [priority:low]
-    # Current stub only returns {:ok, forecast}
+    # See module-level TODO(CLAUDE-12000) for error handling implementation
     case compute_forecast(metric, horizon, state) do
       {:ok, forecast} -> {:reply, {:ok, forecast}, state}
     end
@@ -384,8 +382,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   def handle_call({:detect_anomalies, opts}, _from, state) do
     threshold = Keyword.get(opts, :threshold, state.anomaly_threshold)
 
-    # TODO(PLAT-12004): Add error handling when anomaly detection implements failure paths [priority:low]
-    # Current stub only returns {:ok, anomalies}
+    # See module-level TODO(CLAUDE-12000) for error handling implementation
     case detect_platform_anomalies(threshold, state) do
       {:ok, anomalies} ->
         # Send alerts if anomalies detected
@@ -462,12 +459,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp compute_platform_health(_state) do
-    # TODO(CLAUDE-6365): Implement real platform health calculation [priority:low]
-    # This should aggregate data from:
-    # - Active sessions (from distributed_sessions table)
-    # - Quality debt (from quality_debt_metrics table)
-    # - Agent utilization (from agent_analytics table)
-    # - Resource usage (from performance_metrics table)
+    # See module-level TODO(CLAUDE-12001) for analytics implementation
 
     health = %{
       score: 85,
@@ -492,8 +484,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp compute_quality_debt_analysis(_state) do
-    # TODO(CLAUDE-7202): Implement quality debt analysis [priority:low]
-    # Query quality_debt_metrics table and calculate trends
+    # See module-level TODO(CLAUDE-12001) for analytics implementation
 
     analysis = %{
       total_points: 100,
@@ -518,8 +509,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp compute_session_analytics(time_range, _state) do
-    # TODO(CLAUDE-3360): Implement session analytics [priority:low]
-    # Query session_analytics table with time range filter
+    # See module-level TODO(CLAUDE-12001) for analytics implementation
 
     hours = time_range_to_hours(time_range)
 
@@ -554,8 +544,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp compute_agent_performance(_state) do
-    # TODO(CLAUDE-10460): Implement agent performance calculation [priority:low]
-    # Query agent_analytics table
+    # See module-level TODO(CLAUDE-12001) for analytics implementation
 
     performance = [
       %{
@@ -584,8 +573,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp compute_forecast(metric, horizon, _state) do
-    # TODO(CLAUDE-9250): Implement ML-based forecasting [priority:low]
-    # Use Predictor from STEROID 3 for ML predictions
+    # See module-level TODO(CLAUDE-12002) for ML/AI implementation
 
     forecast = %{
       metric: metric,
@@ -603,8 +591,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   end
 
   defp detect_platform_anomalies(_threshold, _state) do
-    # TODO(CLAUDE-7637): Implement anomaly detection [priority:low]
-    # Statistical analysis + pattern detection
+    # See module-level TODO(CLAUDE-12002) for ML/AI implementation
 
     anomalies = [
       %{

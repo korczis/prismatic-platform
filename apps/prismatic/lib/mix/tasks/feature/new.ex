@@ -40,6 +40,7 @@ defmodule Mix.Tasks.Feature.New do
     path: :string
   ]
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
     {opts, [slug | _], _} = OptionParser.parse(args, switches: @switches)

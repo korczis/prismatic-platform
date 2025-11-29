@@ -193,6 +193,7 @@ defmodule Mix.Tasks.Generate27kOsint do
     %{id: "10-analytics-dashboard", name: "Analytics Dashboard"}
   ]
 
+  @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
     {opts, _, _} =
