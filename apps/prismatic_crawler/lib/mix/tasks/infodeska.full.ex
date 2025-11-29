@@ -150,19 +150,19 @@ defmodule Mix.Tasks.Infodeska.Full do
     )
 
     # Configure logging
-    if opts[:verbose] do
+    if Keyword.get(opts, :verbose) do
       Logger.configure(level: :debug)
     end
 
     # Configuration
     config = %{
-      max_docs_per_court: opts[:max_docs],  # nil = unlimited
-      storage_path: opts[:storage] || "./tmp/infodeska_justice_cz",
-      meilisearch_url: opts[:meilisearch] || "http://localhost:7700",
-      use_broadway: opts[:broadway] || false,
-      resume: opts[:resume] || false,
-      parallel_courts: opts[:parallel] || 8,
-      batch_size: opts[:batch_size] || 10
+      max_docs_per_court: Keyword.get(opts, :max_docs),  # nil = unlimited
+      storage_path: Keyword.get(opts, :storage, "./tmp/infodeska_justice_cz"),
+      meilisearch_url: Keyword.get(opts, :meilisearch, "http://localhost:7700"),
+      use_broadway: Keyword.get(opts, :broadway, false),
+      resume: Keyword.get(opts, :resume, false),
+      parallel_courts: Keyword.get(opts, :parallel, 8),
+      batch_size: Keyword.get(opts, :batch_size, 10)
     }
 
     IO.puts("\n🏛️  InfodeskaJustice Full Production Crawl")

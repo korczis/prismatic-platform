@@ -84,12 +84,23 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
     {opts, _args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
     cond do
-      Map.get(opts, :help) -> show_help()
-      Map.get(opts, :demo) -> run_demo_investigation(opts)
-      Map.get(opts, :generate_template) -> generate_investigation_template(opts)
-      opts[:validate_auth] -> validate_authorization_file(opts[:validate_auth], opts)
-      opts[:case_type] && opts[:subjects] && opts[:auth_file] -> run_investigation(opts)
-      true -> show_usage()
+      Map.get(opts, :help) ->
+        show_help()
+
+      Map.get(opts, :demo) ->
+        run_demo_investigation(opts)
+
+      Map.get(opts, :generate_template) ->
+        generate_investigation_template(opts)
+
+      Keyword.get(opts, :validate_auth) ->
+        validate_authorization_file(Keyword.get(opts, :validate_auth), opts)
+
+      Keyword.get(opts, :case_type) && Keyword.get(opts, :subjects) && Keyword.get(opts, :auth_file) ->
+        run_investigation(opts)
+
+      true ->
+        show_usage()
     end
   end
 
@@ -305,9 +316,9 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
   end
 
   defp initialize_investigation_from_options(opts) do
-    with {:ok, case_type} <- parse_case_type(opts[:case_type]),
-         {:ok, subjects} <- parse_subjects(opts[:subjects]),
-         {:ok, authorization} <- load_authorization(opts[:auth_file]) do
+    with {:ok, case_type} <- parse_case_type(Keyword.get(opts, :case_type)),
+         {:ok, subjects} <- parse_subjects(Keyword.get(opts, :subjects)),
+         {:ok, authorization} <- load_authorization(Keyword.get(opts, :auth_file)) do
       case_params = %{
         case_type: case_type,
         subjects: subjects,

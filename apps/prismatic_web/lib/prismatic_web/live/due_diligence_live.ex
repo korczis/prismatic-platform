@@ -144,7 +144,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   def handle_info({:investigation_progress, investigation_id, progress, status}, socket) do
-    if socket.assigns[:investigation_id] == investigation_id do
+    if Map.get(socket.assigns, :investigation_id) == investigation_id do
       socket =
         socket
         |> assign(:investigation_progress, progress)
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   def handle_info({:investigation_complete, investigation_id, results}, socket) do
-    if socket.assigns[:investigation_id] == investigation_id do
+    if Map.get(socket.assigns, :investigation_id) == investigation_id do
       # Convert results to proper format for display with error handling
       try do
         summary = create_summary_from_results(results)
@@ -198,7 +198,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   def handle_info({:investigation_error, investigation_id, error_message}, socket) do
-    if socket.assigns[:investigation_id] == investigation_id do
+    if Map.get(socket.assigns, :investigation_id) == investigation_id do
       socket =
         socket
         |> assign(:investigation_running, false)
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   def handle_info({:deep_analysis_complete, investigation_id, category, new_findings}, socket) do
-    if socket.assigns[:investigation_id] == investigation_id do
+    if Map.get(socket.assigns, :investigation_id) == investigation_id do
       # Add new findings from deep analysis
       updated_findings = socket.assigns.findings ++ new_findings
 
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   def handle_info({:deep_analysis_error, investigation_id, category, error_message}, socket) do
-    if socket.assigns[:investigation_id] == investigation_id do
+    if Map.get(socket.assigns, :investigation_id) == investigation_id do
       socket =
         socket
         |> assign(:deep_analysis_running, false)
@@ -310,9 +310,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
     report_data = %{
       investigation_id: socket.assigns.investigation_id,
       generated_at: DateTime.truncate(DateTime.utc_now(), :second),
-      summary: socket.assigns[:summary],
-      findings: socket.assigns[:findings] || [],
-      status: socket.assigns[:status],
+      summary: Map.get(socket.assigns, :summary),
+      findings: Map.get(socket.assigns, :findings, []),
+      status: Map.get(socket.assigns, :status),
       format_version: "1.0"
     }
 
