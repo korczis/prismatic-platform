@@ -358,11 +358,6 @@ defmodule Mix.Tasks.Mycelialize do
     end
   end
 
-  @spec valid_domain?(atom()) :: boolean()
-  defp valid_domain?(domain) do
-    domain in @valid_domains
-  end
-
   # Safe domain atom conversion - uses String.to_existing_atom with whitelist validation
   @spec safe_domain_atom(String.t()) :: atom() | nil
   defp safe_domain_atom(domain_str) when is_binary(domain_str) do

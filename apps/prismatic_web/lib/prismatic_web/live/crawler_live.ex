@@ -68,7 +68,7 @@ defmodule PrismaticWeb.CrawlerLive do
           failed: Map.get(progress.result, :failed, 0),
           # Would need to track places separately
           places: 0,
-          timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         })
       else
         socket

@@ -84,7 +84,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
       target: target_name,
       analysis_scope: analysis_scope,
       modules: modules,
-      operation_start: DateTime.utc_now() |> DateTime.truncate(:second),
+      operation_start: DateTime.truncate(DateTime.utc_now(), :second),
       intelligence_sources: [
         "Czech Business Registry (ARES)",
         "Court Proceedings Database",
@@ -927,7 +927,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
         business_license_status: "Active",
         health_department_compliance: "Current",
         tax_registration: "Compliant",
-        last_verification: DateTime.utc_now() |> DateTime.truncate(:second)
+        last_verification: DateTime.truncate(DateTime.utc_now(), :second)
       },
       financial_indicators_from_registry: %{
         declared_capital: "200,000 CZK",

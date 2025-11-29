@@ -41,7 +41,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   require Logger
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{MCPContextManager}
+  alias Prismatic.Investigations.{MCPContextManager, Storage}
   alias Prismatic.Investigations.MCPClient.CircuitBreaker
   alias Phoenix.PubSub
 
@@ -493,7 +493,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
     # Update database
     {:ok, _} =
-      Investigations.update_run_progress(
+      Storage.update_run_progress(
         run_state.run_id,
         new_phase,
         progress,
@@ -508,6 +508,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
       agents_active: updated_run_state.agents_active,
       progress: progress
     })
+
     broadcast_run_update(updated_run_state, "Phase: #{new_phase}")
 
     # Schedule next transition (mock timing for now)
