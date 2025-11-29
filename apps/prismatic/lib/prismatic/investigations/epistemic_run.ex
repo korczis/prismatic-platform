@@ -366,7 +366,7 @@ defmodule Prismatic.Investigations.EpistemicRun do
 
   @spec phase_to_status(phase()) :: status()
   defp phase_to_status(:init), do: :initializing
-  defp phase_to_status(:agent_selection), do: :running
+  defp phase_to_status(:agent_selection), do: :initializing
   defp phase_to_status(:osint_collection), do: :collecting
   defp phase_to_status(:ir_analysis), do: :analyzing
   defp phase_to_status(:quality_validation), do: :validating
