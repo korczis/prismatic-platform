@@ -648,7 +648,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
                   <div class="flex items-center">
                     <div class="flex-shrink-0 w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                     <span class="ml-3 text-sm text-gray-900">
-                      {assigns[:current_stage] || "Initializing financial intelligence modules..."}
+                      {Map.get(assigns, :current_stage, "Initializing financial intelligence modules...")}
                     </span>
                   </div>
                 </div>
@@ -725,7 +725,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
   defp progress_should_update?(_, _), do: false
 
   defp should_refresh_charts?(socket) do
-    last_refresh = socket.assigns[:last_chart_refresh] || 0
+    last_refresh = Map.get(socket.assigns, :last_chart_refresh, 0)
     now = System.monotonic_time(:millisecond)
     now - last_refresh > @chart_update_interval
   end
@@ -803,10 +803,10 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
   defp optimize_chart_data_for_transfer(results) do
     # Optimize data structure for minimal transfer
     %{
-      business_flow: compress_timeline_data(Map.get(results, :financial_timeline) || []),
-      investment_timeline: compress_investment_data(results[:investment_analysis] || %{}),
-      risk_metrics: compress_risk_data(results[:risk_assessment] || %{}),
-      revenue_projections: compress_projection_data(results[:ml_insights] || %{})
+      business_flow: compress_timeline_data(Map.get(results, :financial_timeline, [])),
+      investment_timeline: compress_investment_data(Map.get(results, :investment_analysis, %{})),
+      risk_metrics: compress_risk_data(Map.get(results, :risk_assessment, %{})),
+      revenue_projections: compress_projection_data(Map.get(results, :ml_insights, %{}))
     }
   end
 
@@ -831,7 +831,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     case Map.get(risk_assessment, :risk_categories) do
       categories when is_map(categories) ->
         Enum.map(categories, fn {category, data} ->
-          %{category: category, score: data[:score] || 0}
+          %{category: category, score: Map.get(data, :score, 0)}
         end)
 
       _ ->

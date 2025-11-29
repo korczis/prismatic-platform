@@ -355,8 +355,8 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
         _ -> []
       end
 
-    base = if opts[:include_properties] == false, do: base, else: base ++ [:cuzk]
-    base = if opts[:include_proceedings] == false, do: base, else: base ++ [:infosoud]
+    base = if Keyword.get(opts, :include_properties) == false, do: base, else: base ++ [:cuzk]
+    base = if Keyword.get(opts, :include_proceedings) == false, do: base, else: base ++ [:infosoud]
 
     Enum.uniq(base)
   end
@@ -381,7 +381,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   end
 
   defp fetch_justice_cz_data(:person, opts) do
-    {:error, reason} = JusticeCz.search_person(opts[:first_name], opts[:last_name], opts)
+    first_name = Keyword.get(opts, :first_name)
+    last_name = Keyword.get(opts, :last_name)
+    {:error, reason} = JusticeCz.search_person(first_name, last_name, opts)
     Logger.warning("Justice.cz person fetch failed: #{inspect(reason)}")
     {:justice_cz, %{error: reason}}
   end
@@ -461,9 +463,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
     %{
       person: %{
-        first_name: Map.get(opts, :first_name),
-        last_name: Map.get(opts, :last_name),
-        dob: Map.get(opts, :dob)
+        first_name: Keyword.get(opts, :first_name),
+        last_name: Keyword.get(opts, :last_name),
+        dob: Keyword.get(opts, :dob)
       },
       investigation_type: :person,
       companies: Map.get(results_map, :justice_cz, []),
@@ -497,19 +499,23 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   end
 
   defp build_property_identifier(opts) do
+    ico = Keyword.get(opts, :ico)
+    person_name = Keyword.get(opts, :person_name)
+    lv_number = Keyword.get(opts, :lv_number)
+
     cond do
-      opts[:ico] -> "ico_#{opts[:ico]}"
-      opts[:person_name] -> "person_#{opts[:person_name]}"
-      opts[:lv_number] -> "lv_#{opts[:lv_number]}"
+      ico -> "ico_#{ico}"
+      person_name -> "person_#{person_name}"
+      lv_number -> "lv_#{lv_number}"
       true -> "unknown"
     end
   end
 
   defp determine_cuzk_search_type(opts) do
     cond do
-      Map.get(opts, :ico) -> :ico
-      Map.get(opts, :person_name) -> :person
-      Map.get(opts, :lv_number) -> :lv
+      Keyword.get(opts, :ico) -> :ico
+      Keyword.get(opts, :person_name) -> :person
+      Keyword.get(opts, :lv_number) -> :lv
       true -> :unknown
     end
   end
@@ -528,7 +534,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
     # Phase 2: Related entities (if comprehensive)
     related_entities =
-      if depth == :comprehensive and Map.get(opts, :include_network) != false do
+      if depth == :comprehensive and Keyword.get(opts, :include_network) != false do
         discover_related_entities(core_data)
       else
         %{}

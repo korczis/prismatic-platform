@@ -322,7 +322,7 @@ defmodule PVM.ProcessPool.Worker do
     try do
       # Instruction validation expects :source in args
       # For read_data, we treat :source as data source and store in first output register
-      source = instruction.args[:source] || instruction.args["source"]
+      source = Map.get(instruction.args, :source) || Map.get(instruction.args, "source")
 
       if source && !Enum.empty?(instruction.outputs) do
         # Simulate reading from source
@@ -348,7 +348,7 @@ defmodule PVM.ProcessPool.Worker do
     try do
       # Instruction validation expects :operation in args
       # Use inputs/outputs from instruction struct
-      operation = instruction.args[:operation] || instruction.args["operation"]
+      operation = Map.get(instruction.args, :operation) || Map.get(instruction.args, "operation")
 
       if operation && !Enum.empty?(instruction.inputs) && !Enum.empty?(instruction.outputs) do
         input_reg = hd(instruction.inputs)
@@ -377,7 +377,7 @@ defmodule PVM.ProcessPool.Worker do
     try do
       # Instruction validation expects :destination in args
       # Use inputs from instruction struct
-      destination = instruction.args[:destination] || instruction.args["destination"]
+      destination = Map.get(instruction.args, :destination) || Map.get(instruction.args, "destination")
 
       if destination && !Enum.empty?(instruction.inputs) do
         source_reg = hd(instruction.inputs)
@@ -404,7 +404,7 @@ defmodule PVM.ProcessPool.Worker do
     try do
       # Instruction doesn't have specific validation for compute, but we expect :operation
       # Use inputs/outputs from instruction struct
-      operation = instruction.args[:operation] || instruction.args["operation"]
+      operation = Map.get(instruction.args, :operation) || Map.get(instruction.args, "operation")
 
       if operation && !Enum.empty?(instruction.inputs) && !Enum.empty?(instruction.outputs) do
         # Get input values
@@ -433,9 +433,9 @@ defmodule PVM.ProcessPool.Worker do
   defp execute_control_flow(runtime, instruction) do
     try do
       # Use atom keys matching Instruction validation
-      condition = instruction.args[:condition] || instruction.args["condition"]
-      true_branch = instruction.args[:on_true] || instruction.args["on_true"]
-      false_branch = instruction.args[:on_false] || instruction.args["on_false"]
+      condition = Map.get(instruction.args, :condition) || Map.get(instruction.args, "condition")
+      true_branch = Map.get(instruction.args, :on_true) || Map.get(instruction.args, "on_true")
+      false_branch = Map.get(instruction.args, :on_false) || Map.get(instruction.args, "on_false")
 
       if condition && true_branch && false_branch do
         # For now, condition is a string, not a register lookup

@@ -50,16 +50,16 @@ defmodule PrismaticWeb.Components.SocietyForm do
           <select
             name="society_id"
             class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm"
-            value={@society["id"] || ""}
+            value={Map.get(@society, "id", "")}
           >
             <option value="">Select society...</option>
-            <option value="lamas" selected={@society["id"] == "lamas"}>
+            <option value="lamas" selected={Map.get(@society, "id") == "lamas"}>
               Lamas (Creative Agents)
             </option>
-            <option value="wolves" selected={@society["id"] == "wolves"}>
+            <option value="wolves" selected={Map.get(@society, "id") == "wolves"}>
               Wolves (Strategic Agents)
             </option>
-            <option value="eagles" selected={@society["id"] == "eagles"}>
+            <option value="eagles" selected={Map.get(@society, "id") == "eagles"}>
               Eagles (Analysis Agents)
             </option>
           </select>
@@ -79,11 +79,11 @@ defmodule PrismaticWeb.Components.SocietyForm do
                   :for={agent <- @selected_agents}
                   class="flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-xs"
                 >
-                  <span>{agent["name"] || agent[:name]}</span>
+                  <span>{Map.get(agent, "name") || Map.get(agent, :name)}</span>
                   <button
                     type="button"
                     phx-click="remove_agent"
-                    phx-value-agent-id={agent["id"] || agent[:id]}
+                    phx-value-agent-id={Map.get(agent, "id") || Map.get(agent, :id)}
                     class="text-blue-600 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-100"
                   >
                     ×
@@ -110,14 +110,14 @@ defmodule PrismaticWeb.Components.SocietyForm do
                 <button
                   type="button"
                   phx-click="add_agent"
-                  phx-value-agent-id={agent["id"] || agent[:id]}
+                  phx-value-agent-id={Map.get(agent, "id") || Map.get(agent, :id)}
                   class="w-full text-left text-sm"
                 >
                   <div class="font-medium text-gray-900 dark:text-white">
-                    {agent["name"] || agent[:name]}
+                    {Map.get(agent, "name") || Map.get(agent, :name)}
                   </div>
                   <div class="text-xs text-gray-500 dark:text-gray-400">
-                    {agent["description"] || agent[:description] || "No description"}
+                    {Map.get(agent, "description") || Map.get(agent, :description, "No description")}
                   </div>
                 </button>
               </div>
@@ -134,7 +134,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
             <input
               type="number"
               name="sample_size"
-              value={@plan_config["sample_size"] || 20}
+              value={Map.get(@plan_config, "sample_size", 20)}
               min="1"
               max="100"
               class="w-full rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm"
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
             <input
               type="number"
               name="max_concurrent_runs"
-              value={@plan_config["max_concurrent_runs"] || 2}
+              value={Map.get(@plan_config, "max_concurrent_runs", 2)}
               min="1"
               max="5"
               class="w-full rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm"
@@ -165,19 +165,19 @@ defmodule PrismaticWeb.Components.SocietyForm do
             >
               <option
                 value="trust_recovery"
-                selected={@plan_config["primary_metric"] == "trust_recovery"}
+                selected={Map.get(@plan_config, "primary_metric") == "trust_recovery"}
               >
                 Trust Recovery
               </option>
               <option
                 value="task_completion"
-                selected={@plan_config["primary_metric"] == "task_completion"}
+                selected={Map.get(@plan_config, "primary_metric") == "task_completion"}
               >
                 Task Completion
               </option>
               <option
                 value="cost_efficiency"
-                selected={@plan_config["primary_metric"] == "cost_efficiency"}
+                selected={Map.get(@plan_config, "primary_metric") == "cost_efficiency"}
               >
                 Cost Efficiency
               </option>
@@ -194,16 +194,16 @@ defmodule PrismaticWeb.Components.SocietyForm do
             >
               <option
                 value="sequential_prob_test"
-                selected={@plan_config["stopping_rule"] == "sequential_prob_test"}
+                selected={Map.get(@plan_config, "stopping_rule") == "sequential_prob_test"}
               >
                 Sequential Probability Test (p≤0.05)
               </option>
-              <option value="max_runs_60" selected={@plan_config["stopping_rule"] == "max_runs_60"}>
+              <option value="max_runs_60" selected={Map.get(@plan_config, "stopping_rule") == "max_runs_60"}>
                 Max Runs (60)
               </option>
               <option
                 value="time_budget_1h"
-                selected={@plan_config["stopping_rule"] == "time_budget_1h"}
+                selected={Map.get(@plan_config, "stopping_rule") == "time_budget_1h"}
               >
                 Time Budget (1h)
               </option>
@@ -282,16 +282,16 @@ defmodule PrismaticWeb.Components.SocietyForm do
                 class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded border"
               >
                 <div class="text-sm">
-                  <span class="font-medium">{diff["agent"] || diff[:agent]}</span>
+                  <span class="font-medium">{Map.get(diff, "agent") || Map.get(diff, :agent)}</span>
                   <span class="text-gray-500 dark:text-gray-400">
-                    • {diff["paths_count"] || length(diff["paths"] || [])} paths
+                    • {Map.get(diff, "paths_count") || length(Map.get(diff, "paths", []))} paths
                   </span>
                 </div>
                 <div class="flex gap-1">
                   <button
                     type="button"
                     phx-click="preview_diff"
-                    phx-value-diff-id={diff["id"] || diff[:id]}
+                    phx-value-diff-id={Map.get(diff, "id") || Map.get(diff, :id)}
                     class="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded hover:bg-blue-200 dark:hover:bg-blue-800"
                   >
                     Preview
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
                   <button
                     type="button"
                     phx-click="resolve_diff"
-                    phx-value-diff-id={diff["id"] || diff[:id]}
+                    phx-value-diff-id={Map.get(diff, "id") || Map.get(diff, :id)}
                     class="px-2 py-1 text-xs bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 rounded hover:bg-amber-200 dark:hover:bg-amber-800"
                   >
                     Resolve

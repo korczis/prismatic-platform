@@ -41,14 +41,14 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
   def confidence_generator do
     frequency([
-      # Low confidence
-      {1, 0.0..0.3},
-      # Medium confidence
-      {3, 0.3..0.7},
-      # High confidence
-      {4, 0.7..0.9},
-      # Very high confidence
-      {2, 0.9..1.0}
+      # Low confidence (0.0-0.3)
+      {1, let x <- choose(0, 30), do: x / 100.0},
+      # Medium confidence (0.3-0.7)
+      {3, let x <- choose(30, 70), do: x / 100.0},
+      # High confidence (0.7-0.9)
+      {4, let x <- choose(70, 90), do: x / 100.0},
+      # Very high confidence (0.9-1.0)
+      {2, let x <- choose(90, 100), do: x / 100.0}
     ])
   end
 

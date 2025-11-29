@@ -105,7 +105,7 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
   def detect_entities(params) do
     PrismaticDetectionEngine.Telemetry.with_telemetry(
       [:prismatic_detection_engine, :entity],
-      %{vector: :entity, entity_name: params[:entity_name], domains: params[:domains]},
+      %{vector: :entity, entity_name: Map.get(params, :entity_name), domains: Map.get(params, :domains)},
       fn ->
         Logger.info("Vector A: Starting entity detection for #{inspect(params)}")
 
@@ -186,11 +186,11 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
       },
       fn ->
         Logger.info(
-          "Vector B: Starting threat detection with #{length(params[:indicators] || [])} indicators"
+          "Vector B: Starting threat detection with #{length(Map.get(params, :indicators, []))} indicators"
         )
 
-        with {:ok, threat_intel} <- ThreatAnalyzer.gather_intelligence(params[:indicators]),
-             {:ok, behavioral} <- ThreatAnalyzer.analyze_behavior(params[:behavior_data]),
+        with {:ok, threat_intel} <- ThreatAnalyzer.gather_intelligence(Map.get(params, :indicators)),
+             {:ok, behavioral} <- ThreatAnalyzer.analyze_behavior(Map.get(params, :behavior_data)),
              {:ok, patterns} <- ThreatAnalyzer.detect_attack_patterns(threat_intel, behavioral) do
           result = %{
             threats_detected:
@@ -435,7 +435,7 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
 
-          Logger.info("Vector E: Competitive analysis complete for #{params[:market_sector]}")
+          Logger.info("Vector E: Competitive analysis complete for #{Map.get(params, :market_sector)}")
           {:ok, result}
         else
           {:error, reason} = error ->

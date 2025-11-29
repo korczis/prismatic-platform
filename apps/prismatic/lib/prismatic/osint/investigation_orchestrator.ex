@@ -281,7 +281,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         :telemetry.execute(
           [:prismatic, :osint, :investigation, :validation_failed],
           %{count: 1, duration_ms: duration_ms},
-          %{error: reason, type: params[:type]}
+          %{error: reason, type: Map.get(params, :type)}
         )
 
         {:reply, {:error, reason}, state}
@@ -664,7 +664,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
       started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       results: %{},
       errors: [],
-      callbacks: params[:callbacks] || %{},
+      callbacks: Map.get(params, :callbacks, %{}),
       pubsub_topic: pubsub_topic,
       task_refs: %{},
       source_results: %{}
@@ -1102,7 +1102,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
               type: :company,
               identifier: name,
               source: source,
-              metadata: %{ico: data[:ico] || data["ico"]}
+              metadata: %{ico: Map.get(data, :ico) || data["ico"]}
             }
           ]
       else
@@ -1119,7 +1119,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
                 type: :company,
                 identifier: name,
                 source: source,
-                metadata: %{ico: company_info[:ico] || company_info["ico"]}
+                metadata: %{ico: Map.get(company_info, :ico) || company_info["ico"]}
               }
             ]
         else
@@ -1321,7 +1321,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
                 %{
                   date: normalize_date(date),
                   event_type: :court_case_filed,
-                  description: "Court case filed: #{proc[:case_number] || proc["case_number"]}",
+                  description: "Court case filed: #{Map.get(proc, :case_number) || proc["case_number"]}",
                   source: source,
                   entity: Map.get(proc, :case_number) || proc["case_number"],
                   metadata: %{
@@ -1346,7 +1346,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
           %{
             date: normalize_date(Map.get(breach, :breach_date) || breach["breach_date"]),
             event_type: :data_breach,
-            description: "Data breach: #{breach[:name] || breach["name"]}",
+            description: "Data breach: #{Map.get(breach, :name) || breach["name"]}",
             source: source,
             entity: Map.get(breach, :name) || breach["name"],
             metadata: %{
@@ -1556,14 +1556,14 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         edges ++
           Enum.flat_map(owner_nodes, fn owner_node ->
             if company_node && owner_node do
-              owner = Enum.find(owners, fn o -> (o[:name] || o["name"]) == owner_node.id end)
+              owner = Enum.find(owners, fn o -> (Map.get(o, :name) || o["name"]) == owner_node.id end)
 
               [
                 %{
                   from_node: owner_node.node_id,
                   to_node: company_node.node_id,
                   relationship_type: :owns,
-                  label: "owns #{owner[:share] || owner["share"] || "?"}%",
+                  label: "owns #{Map.get(owner, :share) || owner["share"] || "?"}%",
                   source: source,
                   attributes: %{
                     share_percentage: Map.get(owner, :share) || owner["share"]

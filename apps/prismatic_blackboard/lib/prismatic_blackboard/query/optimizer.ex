@@ -265,7 +265,7 @@ defmodule PrismaticBlackboard.Query.Optimizer do
   end
 
   defp optimize_temporal_filters(query, _opts) do
-    temporal_filters = query[:temporal_filters] || %{}
+    temporal_filters = Map.get(query, :temporal_filters, %{})
 
     # Convert relative times to absolute for more efficient comparison
     optimized_filters =
@@ -542,7 +542,7 @@ defmodule PrismaticBlackboard.Query.Optimizer do
 
     # Suggest temporal filters for multi-tier queries
     hints =
-      if length(memory_tiers) > 2 and (query[:temporal_filters] || %{}) == %{} do
+      if length(memory_tiers) > 2 and Map.get(query, :temporal_filters, %{}) == %{} do
         [
           "Consider adding temporal filters to reduce the search scope across multiple tiers"
           | hints
@@ -587,7 +587,7 @@ defmodule PrismaticBlackboard.Query.Optimizer do
     """
     Query Optimization Summary:
     - Memory tiers: #{original_tiers} → #{optimized_tiers}
-    - Conditions: #{length(original[:conditions] || [])} optimized
+    - Conditions: #{length(Map.get(original, :conditions, []))} optimized
     - Estimated cost reduction: #{calculate_cost_reduction_pct(original, optimized)}%
     """
   end
@@ -606,7 +606,7 @@ defmodule PrismaticBlackboard.Query.Optimizer do
       original_tiers: Map.get(original, :memory_tiers) || [],
       optimized_tiers: Map.get(optimized, :memory_tiers) || [],
       pruning_applied:
-        length(optimized[:memory_tiers] || []) < length(original[:memory_tiers] || [])
+        length(Map.get(optimized, :memory_tiers, [])) < length(Map.get(original, :memory_tiers, []))
     }
   end
 
@@ -652,7 +652,7 @@ defmodule PrismaticBlackboard.Query.Optimizer do
 
     # Check for full table scans
     recommendations =
-      if length(query[:memory_tiers] || []) == 3 and query[:limit] == nil do
+      if length(Map.get(query, :memory_tiers, [])) == 3 and Map.get(query, :limit) == nil do
         ["Query scans all tiers - consider adding temporal filter or limit" | recommendations]
       else
         recommendations

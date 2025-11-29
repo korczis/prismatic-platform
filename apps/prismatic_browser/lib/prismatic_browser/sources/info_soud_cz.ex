@@ -115,10 +115,15 @@ defmodule PrismaticBrowser.Sources.InfoSoudCz do
   end
 
   defp build_query_description(opts) do
+    ico = Keyword.get(opts, :ico)
+    company_name = Keyword.get(opts, :company_name)
+    first_name = Keyword.get(opts, :first_name)
+    last_name = Keyword.get(opts, :last_name)
+
     cond do
-      opts[:ico] -> "IČO: #{opts[:ico]}"
-      opts[:company_name] -> "Company: #{opts[:company_name]}"
-      opts[:first_name] && opts[:last_name] -> "#{opts[:first_name]} #{opts[:last_name]}"
+      ico -> "IČO: #{ico}"
+      company_name -> "Company: #{company_name}"
+      first_name && last_name -> "#{first_name} #{last_name}"
       true -> "unknown"
     end
   end

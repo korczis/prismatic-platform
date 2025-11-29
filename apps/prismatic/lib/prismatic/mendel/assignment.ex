@@ -137,13 +137,13 @@ defmodule Prismatic.Mendel.Assignment do
       case select_optimal_assignment(scored_executors, requirements, options) do
         {:ok, assignment} ->
           Logger.debug(
-            "🧬 Assignment: Task #{task[:id]} → #{assignment.executor_type}:#{assignment.executor_id}"
+            "🧬 Assignment: Task #{Map.get(task, :id)} → #{assignment.executor_type}:#{assignment.executor_id}"
           )
 
           {:ok, assignment}
 
         {:error, reason} ->
-          Logger.warning("🧬 Assignment failed for task #{task[:id]}: #{inspect(reason)}")
+          Logger.warning("🧬 Assignment failed for task #{Map.get(task, :id)}: #{inspect(reason)}")
           {:error, reason}
       end
     rescue
@@ -254,14 +254,14 @@ defmodule Prismatic.Mendel.Assignment do
   # ===== Private Functions =====
 
   defp extract_task_requirements(task) do
-    content = task[:content] || task[:description] || ""
+    content = Map.get(task, :content) || Map.get(task, :description) || ""
     task_type = Map.get(task, :type, :general)
 
     # Extract capabilities from content analysis
     inferred_capabilities = infer_capabilities_from_content(content)
 
     # Explicit requirements
-    explicit_capabilities = task[:capabilities] || task[:requires] || []
+    explicit_capabilities = Map.get(task, :capabilities) || Map.get(task, :requires) || []
 
     # Combine all requirements
     %{
@@ -270,8 +270,8 @@ defmodule Prismatic.Mendel.Assignment do
       type: task_type,
       complexity: estimate_task_complexity(task),
       priority: Map.get(task, :priority, :normal),
-      timeout_ms: Map.get(task, :timeout_ms) || 30_000,
-      constraints: task[:constraints] || %{}
+      timeout_ms: Map.get(task, :timeout_ms, 30_000),
+      constraints: Map.get(task, :constraints, %{})
     }
   end
 
@@ -575,7 +575,7 @@ defmodule Prismatic.Mendel.Assignment do
         assignment = %{
           executor_type: best.executor_type,
           executor_id: best.executor_id,
-          capabilities: best.executor[:capabilities] || [],
+          capabilities: Map.get(best.executor, :capabilities, []),
           confidence: best.score,
           estimated_duration_ms: estimate_execution_duration(best.executor, requirements),
           fallback_chain: fallback_chain,

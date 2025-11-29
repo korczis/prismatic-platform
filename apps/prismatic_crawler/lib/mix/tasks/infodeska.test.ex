@@ -131,16 +131,16 @@ defmodule Mix.Tasks.Infodeska.Test do
     )
 
     # Configure logging
-    if opts[:verbose] do
+    if Keyword.get(opts, :verbose) do
       Logger.configure(level: :debug)
     end
 
     # Run tests
     cond do
-      opts[:meilisearch_only] ->
+      Keyword.get(opts, :meilisearch_only) ->
         test_meilisearch_connection()
 
-      opts[:broadway] ->
+      Keyword.get(opts, :broadway) ->
         test_broadway_pipeline(opts)
 
       true ->
@@ -226,9 +226,9 @@ defmodule Mix.Tasks.Infodeska.Test do
   end
 
   defp test_legacy_crawler(opts) do
-    max_courts = opts[:courts] || 2
-    max_docs = opts[:docs] || 5
-    storage_path = opts[:storage] || "./tmp/test_legacy"
+    max_courts = Keyword.get(opts, :courts, 2)
+    max_docs = Keyword.get(opts, :docs, 5)
+    storage_path = Keyword.get(opts, :storage, "./tmp/test_legacy")
 
     IO.puts("\n🚀 Testing Legacy GenServer Crawler")
     IO.puts("   Max courts: #{max_courts}")
@@ -254,9 +254,9 @@ defmodule Mix.Tasks.Infodeska.Test do
   end
 
   defp test_broadway_pipeline(opts) do
-    max_courts = opts[:courts] || 3
-    max_docs = opts[:docs] || 10
-    storage_path = opts[:storage] || "./tmp/test_broadway"
+    max_courts = Keyword.get(opts, :courts, 3)
+    max_docs = Keyword.get(opts, :docs, 10)
+    storage_path = Keyword.get(opts, :storage, "./tmp/test_broadway")
 
     IO.puts("\n🎭 Testing Broadway Pipeline Crawler")
     IO.puts("   Max courts: #{max_courts}")
@@ -415,7 +415,7 @@ defmodule Mix.Tasks.Infodeska.Test do
       {:ok, %{status: 200, body: body}} ->
         case Jason.decode(body) do
           {:ok, stats} ->
-            doc_count = stats["numberOfDocuments"] || 0
+            doc_count = Map.get(stats, "numberOfDocuments", 0)
             IO.puts("   Index: infodeska_justice_cz")
             IO.puts("   Documents indexed: #{doc_count}")
 

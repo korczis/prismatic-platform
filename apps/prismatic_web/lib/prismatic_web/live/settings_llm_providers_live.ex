@@ -404,13 +404,13 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                     </svg>
                   <% end %>
                   <div class="ml-3">
-                    <h3 class="text-lg font-medium text-gray-900">{provider[:name]}</h3>
-                    <p class="text-xs text-gray-500 uppercase tracking-wide">{provider[:type]}</p>
+                    <h3 class="text-lg font-medium text-gray-900">{Map.get(provider, :name)}</h3>
+                    <p class="text-xs text-gray-500 uppercase tracking-wide">{Map.get(provider, :type)}</p>
                   </div>
                 </div>
                 {provider_status_badge(%{
                   configured: Map.get(provider, :configured),
-                  health_status: Map.get(@health_statuses, provider[:id])
+                  health_status: Map.get(@health_statuses, Map.get(provider, :id))
                 })}
               </div>
               
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
               <dl class="mt-4 space-y-2">
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Default Model</dt>
-                  <dd class="mt-1 text-sm text-gray-900">{provider[:default_model] || "N/A"}</dd>
+                  <dd class="mt-1 text-sm text-gray-900">{Map.get(provider, :default_model, "N/A")}</dd>
                 </div>
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Capabilities</dt>
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Cost Tier</dt>
                   <dd class="mt-1">
-                    {cost_tier_badge(%{tier: provider[:cost_tier]})}
+                    {cost_tier_badge(%{tier: Map.get(provider, :cost_tier)})}
                   </dd>
                 </div>
               </dl>
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                   <button
                     type="button"
                     phx-click="show_configure_modal"
-                    phx-value-provider={provider[:id]}
+                    phx-value-provider={Map.get(provider, :id)}
                     class="flex-1 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
                   >
                     <svg
@@ -471,9 +471,9 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                 <button
                   type="button"
                   phx-click="check_health"
-                  phx-value-provider={provider[:id]}
+                  phx-value-provider={Map.get(provider, :id)}
                   class="flex-1 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
-                  disabled={!provider[:configured]}
+                  disabled={!Map.get(provider, :configured)}
                 >
                   <svg
                     class="-ml-0.5 mr-1.5 h-4 w-4"

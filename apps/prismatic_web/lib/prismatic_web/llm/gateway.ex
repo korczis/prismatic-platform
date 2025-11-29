@@ -343,10 +343,10 @@ defmodule PrismaticWeb.LLM.Gateway do
     # Determine overall status
     overall_status =
       cond do
-        Enum.any?(all_health, fn {_runtime, health} -> health[:status] == :healthy end) ->
+        Enum.any?(all_health, fn {_runtime, health} -> Map.get(health, :status) == :healthy end) ->
           :healthy
 
-        Enum.all?(all_health, fn {_runtime, health} -> health[:status] == :unknown end) ->
+        Enum.all?(all_health, fn {_runtime, health} -> Map.get(health, :status) == :unknown end) ->
           :unknown
 
         true ->
@@ -631,8 +631,8 @@ defmodule PrismaticWeb.LLM.Gateway do
 
         :telemetry.execute(
           [:llm_gateway, :runtime, :health_check],
-          %{duration: duration, latency_ms: health_status[:latency_ms] || 0},
-          %{runtime: runtime, status: health_status[:status]}
+          %{duration: duration, latency_ms: Map.get(health_status, :latency_ms, 0)},
+          %{runtime: runtime, status: Map.get(health_status, :status)}
         )
 
         # Update cache and last health check timestamp
@@ -688,7 +688,7 @@ defmodule PrismaticWeb.LLM.Gateway do
             :telemetry.execute(
               [:llm_gateway, :stream, :start],
               %{},
-              %{runtime: runtime, model: request[:model]}
+              %{runtime: runtime, model: Map.get(request, :model)}
             )
 
             {:reply, {:ok, stream_ref}, updated_state}
@@ -702,7 +702,7 @@ defmodule PrismaticWeb.LLM.Gateway do
                 operation: :stream_request,
                 error_type: :stream_failed,
                 runtime: runtime,
-                details: %{reason: reason, model: request[:model]}
+                details: %{reason: reason, model: Map.get(request, :model)}
               }
             )
 

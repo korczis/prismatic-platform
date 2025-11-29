@@ -468,17 +468,17 @@ defmodule PrismaticWeb.DueDiligenceLive do
                         <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
                           {display_investigation_subject(investigation)}
                         </h3>
-                        <span class={"px-3 py-1 rounded-full text-xs font-medium #{recommendation_badge_class(safe_string_to_atom(investigation.summary["recommendation"]))}"}>
-                          {String.upcase(investigation.summary["recommendation"] || "UNKNOWN")}
+                        <span class={"px-3 py-1 rounded-full text-xs font-medium #{recommendation_badge_class(safe_string_to_atom(Map.get(investigation.summary, "recommendation")))}"}>
+                          {String.upcase(Map.get(investigation.summary, "recommendation") || "UNKNOWN")}
                         </span>
-                        <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(safe_string_to_atom(investigation.summary["overall_risk"]))}"}>
-                          {String.upcase(investigation.summary["overall_risk"] || "UNKNOWN")} RISK
+                        <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(safe_string_to_atom(Map.get(investigation.summary, "overall_risk")))}"}>
+                          {String.upcase(Map.get(investigation.summary, "overall_risk") || "UNKNOWN")} RISK
                         </span>
                       </div>
 
                       <div class="mt-2 flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
                         <span>
-                          {investigation.summary["findings_count"]} findings
+                          {Map.get(investigation.summary, "findings_count", 0)} findings
                         </span>
                         <span>•</span>
                         <span>
@@ -994,7 +994,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   defp display_investigation_subject(%{subject: subject}) when is_binary(subject), do: subject
 
-  defp display_investigation_subject(%{subject: %{"name" => name}}) when is_binary(name), do: name
+  defp display_investigation_subject(%{subject: subject}) when is_map(subject), do: Map.get(subject, "name", "Unknown Subject")
 
   defp display_investigation_subject(_), do: "Unknown Subject"
 
@@ -1308,7 +1308,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp get_investigation_subject_display(investigation) do
     cond do
       is_binary(investigation.target) -> investigation.target
-      is_map(investigation.subject) && Map.has_key?(investigation.subject, "name") -> investigation.subject["name"]
+      is_map(investigation.subject) && Map.has_key?(investigation.subject, "name") -> Map.get(investigation.subject, "name", "Unknown Subject")
       is_map(investigation.subject) && Map.has_key?(investigation.subject, :name) -> investigation.subject.name
       true -> "Unknown Subject"
     end

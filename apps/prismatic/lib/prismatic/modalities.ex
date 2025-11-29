@@ -200,8 +200,8 @@ defmodule Prismatic.Modalities do
         slug: Map.get(attrs, :slug) || attrs["slug"],
         name: Map.get(attrs, :name) || attrs["name"],
         dtype: parse_dtype(Map.get(attrs, :dtype) || attrs["dtype"] || :scalar),
-        domain_spec: attrs[:domain_spec] || attrs["domain_spec"] || %{},
-        metadata: attrs[:metadata] || attrs["metadata"] || %{},
+        domain_spec: Map.get(attrs, :domain_spec) || attrs["domain_spec"] || %{},
+        metadata: Map.get(attrs, :metadata) || attrs["metadata"] || %{},
         inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
         updated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
@@ -601,10 +601,10 @@ defmodule Prismatic.Modalities do
 
   defp get_default_value(modality) do
     case modality.dtype do
-      :scalar -> modality.domain_spec[:default] || 0.0
-      :vector -> modality.domain_spec[:default] || [0.0, 0.0, 0.0]
-      :enum -> modality.domain_spec[:default] || List.first(modality.domain_spec[:values] || [])
-      :boolean -> modality.domain_spec[:default] || false
+      :scalar -> Map.get(modality.domain_spec, :default, 0.0)
+      :vector -> Map.get(modality.domain_spec, :default, [0.0, 0.0, 0.0])
+      :enum -> Map.get(modality.domain_spec, :default) || List.first(Map.get(modality.domain_spec, :values, []))
+      :boolean -> Map.get(modality.domain_spec, :default, false)
     end
   end
 

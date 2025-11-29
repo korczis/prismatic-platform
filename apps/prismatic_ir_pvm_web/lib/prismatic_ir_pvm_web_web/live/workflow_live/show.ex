@@ -298,10 +298,10 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
               <%= for node <- @workflow.nodes do %>
                 <div class="relative rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-6 py-5 shadow-sm">
                   <div class="text-sm font-medium text-gray-900 dark:text-white">
-                    {node["id"] || node[:id]}
+                    {Map.get(node, "id") || Map.get(node, :id)}
                   </div>
                   <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    Type: {node["type"] || node[:type] || "unknown"}
+                    Type: {Map.get(node, "type") || Map.get(node, :type, "unknown")}
                   </div>
                 </div>
               <% end %>
@@ -341,13 +341,13 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
                   <%= for edge <- @workflow.edges do %>
                     <tr>
                       <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 dark:text-white sm:pl-6">
-                        {edge["from"] || edge[:from]}
+                        {Map.get(edge, "from") || Map.get(edge, :from)}
                       </td>
                       <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400">
-                        {edge["to"] || edge[:to]}
+                        {Map.get(edge, "to") || Map.get(edge, :to)}
                       </td>
                       <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400">
-                        {edge["type"] || edge[:type] || "—"}
+                        {Map.get(edge, "type") || Map.get(edge, :type, "—")}
                       </td>
                     </tr>
                   <% end %>
@@ -367,7 +367,7 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
                   <li class="flex items-center justify-between py-3 pl-3 pr-4 text-sm">
                     <div class="flex w-0 flex-1 items-center">
                       <span class="ml-2 w-0 flex-1 truncate text-gray-900 dark:text-white">
-                        {output["name"] || output[:name] || "Unnamed output"}
+                        {Map.get(output, "name") || Map.get(output, :name, "Unnamed output")}
                       </span>
                     </div>
                   </li>
@@ -468,11 +468,11 @@ defmodule PrismaticIrPvmWebWeb.WorkflowLive.Show do
   defp execution_status_color(_), do: "bg-gray-50 text-gray-600 ring-gray-500/10"
 
   defp get_tenant_id(socket) do
-    socket.assigns[:tenant_id] || "default-tenant"
+    Map.get(socket.assigns, :tenant_id, "default-tenant")
   end
 
   defp get_user_id(socket) do
-    socket.assigns[:current_user_id] || "anonymous"
+    Map.get(socket.assigns, :current_user_id, "anonymous")
   end
 
   defp get_or_create_program(workflow) do
