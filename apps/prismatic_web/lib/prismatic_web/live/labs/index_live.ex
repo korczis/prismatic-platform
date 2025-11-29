@@ -59,7 +59,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
                       Total Concepts
                     </dt>
                     <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                      {@stats[:total_concepts]}
+                      {Map.get(@stats, :total_concepts)}
                     </dd>
                   </dl>
                 </div>
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
                       Active Experiments
                     </dt>
                     <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                      {@stats[:active_experiments]}
+                      {Map.get(@stats, :active_experiments)}
                     </dd>
                   </dl>
                 </div>
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
                       Successful Runs
                     </dt>
                     <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                      {@stats[:successful_runs]}
+                      {Map.get(@stats, :successful_runs)}
                     </dd>
                   </dl>
                 </div>

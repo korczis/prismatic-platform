@@ -1109,14 +1109,14 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     risk_factors = []
 
     # Check DNS indicators
-    dns_artifacts = Enum.filter(osint_artifacts, &(&1.metadata[:job_type] == "dns_lookup"))
+    dns_artifacts = Enum.filter(osint_artifacts, &(Map.get(&1.metadata, :job_type) == "dns_lookup"))
 
     if length(dns_artifacts) > 0 do
       _risk_factors = risk_factors ++ ["DNS analysis completed"]
     end
 
     # Check domain age from WHOIS
-    whois_artifacts = Enum.filter(osint_artifacts, &(&1.metadata[:job_type] == "whois_query"))
+    whois_artifacts = Enum.filter(osint_artifacts, &(Map.get(&1.metadata, :job_type) == "whois_query"))
 
     if length(whois_artifacts) > 0 do
       _risk_factors = risk_factors ++ ["Domain registration verified"]
@@ -1281,8 +1281,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   defp build_execution_context(session, previous_artifacts, execution_options) do
     %{
       session_id: session.id,
-      investigation_type: session.metadata[:investigation_type],
-      target: session.metadata[:target],
+      investigation_type: Map.get(session.metadata, :investigation_type),
+      target: Map.get(session.metadata, :target),
       previous_artifacts: previous_artifacts,
       execution_options: execution_options
     }

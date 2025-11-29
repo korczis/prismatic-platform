@@ -1156,7 +1156,7 @@ defmodule PrismaticClaude.Mendel do
 
   defp function_name(fun) when is_function(fun) do
     info = Function.info(fun)
-    "#{info[:module]}.#{info[:name]}/#{info[:arity]}"
+    "#{Keyword.get(info, :module)}.#{Keyword.get(info, :name)}/#{Keyword.get(info, :arity)}"
   end
 
   defp calculate_trend([]), do: 0.0
