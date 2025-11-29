@@ -133,7 +133,7 @@ deploy:rollback:
       exit 1
   environment:
     name: production
-    action: rollback
+    action: stop
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_failure

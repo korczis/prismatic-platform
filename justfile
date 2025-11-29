@@ -439,13 +439,21 @@ default: status
 # ============================================================================
 #
 # These are THE canonical commands for the developer workflow.
-# All other commands are implementation details.
+# They wrap mix aliases, ensuring local ↔ CI consistency.
 #
 # QUICK START:
 #   just setup      - Run after cloning the repo
 #   just check      - Quick feedback while coding (~30s)
 #   just precommit  - Run before committing (~2-3min)
 #   just ci         - Run before opening a merge request (~5-10min)
+#
+# TESTING:
+#   just test-fast  - Quick tests (exclude slow)
+#   just test-all   - Full test suite with coverage
+#
+# COMMAND EQUIVALENCE:
+#   just precommit  ↔  mix check.precommit  ↔  .githooks/pre-commit
+#   just ci         ↔  mix check.ci         ↔  GitLab quality:ci
 #
 # ============================================================================
 
@@ -480,6 +488,24 @@ ci:
 strict:
     @echo -e "{{RED}}🔒 Strict checks (all environments + dialyzer)...{{NC}}"
     mix check.strict
+
+# Fast tests - exclude slow tests (~1-2min)
+[group('canonical')]
+test-fast:
+    @echo -e "{{CYAN}}⚡ Fast tests (excluding slow)...{{NC}}"
+    MIX_ENV=test mix test --exclude slow
+
+# Full test suite with coverage (~5-10min)
+[group('canonical')]
+test-all:
+    @echo -e "{{PURPLE}}🧪 Full test suite with coverage...{{NC}}"
+    MIX_ENV=test mix test.all
+
+# Check formatting without modifying (read-only)
+[group('canonical')]
+format-check:
+    @echo -e "{{CYAN}}📋 Checking format (read-only)...{{NC}}"
+    mix format --check-formatted
 
 # ============================================================================
 # ⚡ QUICK COMMANDS - Convenience Aliases
