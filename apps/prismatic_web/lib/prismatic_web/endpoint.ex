@@ -1,18 +1,16 @@
 defmodule PrismaticWeb.Endpoint do
   use Phoenix.Endpoint, otp_app: :prismatic_web
 
-  # Redis-backed session configuration for 25× performance improvement
-  # Session GET: 2ms (vs 50ms cookie parsing)
-  # Session persistence: 100% (survives application restart)
-  # Horizontal scaling: Enabled (distributed sessions)
+  # Cookie-based session configuration (fallback from Redis due to connection issues)
+  # TODO(PLAT-3001): Re-enable Redis sessions when Upstash connection is fixed
+  # Redis session store caused infinite loading loop when Redis is unavailable
   @session_options [
-    store: PrismaticWeb.Session.RedisStore,
+    store: :cookie,
     key: "_prismatic_session",
     signing_salt: "yRbdc1FR",
     same_site: "Lax",
-    # 24 hours (in milliseconds for RedisStore)
-    ttl: 24 * 60 * 60 * 1000,
-    namespace: "session",
+    # 24 hours (in seconds for cookie store)
+    max_age: 24 * 60 * 60,
     secure: System.get_env("MIX_ENV") != "dev",
     http_only: true
   ]
