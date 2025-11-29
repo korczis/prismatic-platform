@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Billing.WebhookEvent do
       status: "failed",
       error_message: error_message,
       processing_duration_ms: duration_ms,
-      processed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      processed_at: DateTime.truncate(DateTime.utc_now(), :second)
     )
   end
 end

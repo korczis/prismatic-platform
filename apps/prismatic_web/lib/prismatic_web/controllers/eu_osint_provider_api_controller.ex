@@ -64,7 +64,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
         response =
           Map.put(result, :metadata, %{
             filters_applied: filters,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             api_version: "v1"
           })
 
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
           test_id: test_id,
           status: "started",
           provider_id: provider_id,
-          started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          started_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         :telemetry.execute(
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
           metrics: metrics,
           period: period,
           provider_id: provider_id,
-          generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          generated_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         :telemetry.execute(
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
           last_seen: provider.last_seen,
           response_time: provider.response_time_ms,
           uptime_percentage: provider.uptime_percentage,
-          checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          checked_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         :telemetry.execute(

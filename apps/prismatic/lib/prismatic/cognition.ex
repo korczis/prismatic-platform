@@ -148,7 +148,7 @@ defmodule Prismatic.Cognition do
           traits: get_entity_traits(:agent, agent_id),
           modalities: get_entity_modalities(:agent, agent_id),
           relationships: get_entity_relationships(:agent, agent_id),
-          metadata: agent_state[:metadata] || %{},
+          metadata: Map.get(agent_state, :metadata, %{}),
           timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
@@ -1194,10 +1194,15 @@ defmodule Prismatic.Cognition do
 
     from_time =
       cond do
-        opts[:from] -> opts[:from]
-        opts[:last] -> DateTime.add(to_time, -duration_to_seconds(opts[:last]), :second)
+        Keyword.has_key?(opts, :from) ->
+          Keyword.get(opts, :from)
+
+        Keyword.has_key?(opts, :last) ->
+          DateTime.add(to_time, -duration_to_seconds(Keyword.get(opts, :last)), :second)
+
         # Default: last hour
-        true -> DateTime.add(to_time, -3600, :second)
+        true ->
+          DateTime.add(to_time, -3600, :second)
       end
 
     {from_time, to_time}
@@ -1311,9 +1316,11 @@ defmodule Prismatic.Cognition do
           # Query frames related to this entity within time range
           :ets.foldl(
             fn {_key, frame}, acc ->
-              with timestamp when not is_nil(timestamp) <- Map.get(frame, :timestamp),
-                   true <- DateTime.compare(timestamp, from_time) != :lt,
-                   true <- DateTime.compare(timestamp, to_time) != :gt,
+              frame_timestamp = Map.get(frame, :timestamp)
+
+              with true <- not is_nil(frame_timestamp),
+                   true <- DateTime.compare(frame_timestamp, from_time) != :lt,
+                   true <- DateTime.compare(frame_timestamp, to_time) != :gt,
                    true <- frame_relates_to_entity?(frame, entity_type, entity_id) do
                 [frame_to_event(frame, entity_type, entity_id) | acc]
               else
@@ -1333,7 +1340,7 @@ defmodule Prismatic.Cognition do
     # Check if frame is related to entity
     case Map.get(frame, :metadata) do
       %{entity_type: ^entity_type, entity_id: ^entity_id} -> true
-      _ -> frame[:source] == "#{entity_type}:#{entity_id}"
+      _ -> Map.get(frame, :source) == "#{entity_type}:#{entity_id}"
     end
   end
 
@@ -1473,14 +1480,14 @@ defmodule Prismatic.Cognition do
     # Calculate derived metrics
     completion_rate =
       if stats.task_count > 0 do
-        (stats.tasks_by_status[:completed] || 0) / stats.task_count
+        Map.get(stats.tasks_by_status, :completed, 0) / stats.task_count
       else
         0.0
       end
 
     efficiency =
       if stats.member_count > 0 do
-        (stats.tasks_by_status[:completed] || 0) / stats.member_count
+        Map.get(stats.tasks_by_status, :completed, 0) / stats.member_count
       else
         0.0
       end
@@ -1510,8 +1517,8 @@ defmodule Prismatic.Cognition do
       end
 
     # Calculate resilience from failure recovery rate
-    failed_tasks = stats.tasks_by_status[:failed] || 0
-    retried_tasks = stats.tasks_by_status[:retrying] || 0
+    failed_tasks = Map.get(stats.tasks_by_status, :failed, 0)
+    retried_tasks = Map.get(stats.tasks_by_status, :retrying, 0)
 
     resilience =
       if failed_tasks > 0 do
@@ -1705,7 +1712,7 @@ defmodule Prismatic.Cognition do
 
   defp apply_snapshot_restoration(snapshot) do
     start_time = System.monotonic_time(:millisecond)
-    entities = snapshot[:entities] || %{}
+    entities = Map.get(snapshot, :entities, %{})
 
     # Restore societies
     societies_restored =
@@ -1804,12 +1811,12 @@ defmodule Prismatic.Cognition do
   end
 
   defp count_entities_in_snapshot(snapshot) do
-    entities = snapshot[:entities] || %{}
+    entities = Map.get(snapshot, :entities, %{})
 
     %{
-      societies: length(Map.get(entities, :societies) || []),
-      agents: length(Map.get(entities, :agents) || []),
-      blackboard_frames: map_size(entities[:blackboard] || %{})
+      societies: length(Map.get(entities, :societies, [])),
+      agents: length(Map.get(entities, :agents, [])),
+      blackboard_frames: map_size(Map.get(entities, :blackboard, %{}))
     }
   end
 
@@ -1822,13 +1829,13 @@ defmodule Prismatic.Cognition do
   end
 
   defp detect_restoration_conflicts(snapshot) do
-    entities = snapshot[:entities] || %{}
+    entities = Map.get(snapshot, :entities, %{})
     conflicts = []
 
     # Check for ID conflicts with existing entities
-    society_conflicts = detect_society_conflicts(Map.get(entities, :societies) || [])
-    agent_conflicts = detect_agent_conflicts(Map.get(entities, :agents) || [])
-    blackboard_conflicts = detect_blackboard_conflicts(entities[:blackboard] || %{})
+    society_conflicts = detect_society_conflicts(Map.get(entities, :societies, []))
+    agent_conflicts = detect_agent_conflicts(Map.get(entities, :agents, []))
+    blackboard_conflicts = detect_blackboard_conflicts(Map.get(entities, :blackboard, %{}))
 
     conflicts
     |> Enum.concat(society_conflicts)
@@ -1844,7 +1851,7 @@ defmodule Prismatic.Cognition do
       case Societies.get_society(society_id) do
         {:ok, existing} ->
           # Check if snapshot version is older than current
-          snapshot_updated = society[:updated_at] || society[:created_at]
+          snapshot_updated = Map.get(society, :updated_at) || Map.get(society, :created_at)
           existing_updated = existing.updated_at
 
           if snapshot_updated && DateTime.compare(snapshot_updated, existing_updated) == :lt do

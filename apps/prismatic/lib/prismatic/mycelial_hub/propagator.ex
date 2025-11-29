@@ -280,12 +280,15 @@ defmodule Prismatic.MycelialHub.Propagator do
   ## Private Propagation Logic
 
   defp perform_propagation(%Events{type: :mcp_tool_created, target: :aiad} = event) do
-    Logger.info("[Propagator] MCP → AIAD: #{event.payload["tool_name"] || event.payload[:name]}")
+    # Extract MCP tool metadata with safe access (supports both string and atom keys)
+    tool_name =
+      get_payload_value(event.payload, [:tool_name, "tool_name"]) ||
+        get_payload_value(event.payload, [:name, "name"])
 
-    # Extract MCP tool metadata
-    tool_name = event.payload["tool_name"] || event.payload[:name]
-    description = event.payload["description"] || event.payload[:description]
-    capabilities = event.payload["capabilities"] || event.payload[:capabilities] || []
+    description = get_payload_value(event.payload, [:description, "description"])
+    capabilities = get_payload_value(event.payload, [:capabilities, "capabilities"]) || []
+
+    Logger.info("[Propagator] MCP → AIAD: #{tool_name}")
 
     # Generate AIAD agent spec
     agent_id = generate_agent_id(tool_name)
@@ -308,14 +311,12 @@ defmodule Prismatic.MycelialHub.Propagator do
   end
 
   defp perform_propagation(%Events{type: :aiad_agent_created, target: :claude} = event) do
-    Logger.info(
-      "[Propagator] AIAD → Claude: #{event.payload["agent_id"] || event.payload[:agent_id]}"
-    )
+    # Extract AIAD agent metadata with safe access (supports both string and atom keys)
+    agent_id = get_payload_value(event.payload, [:agent_id, "agent_id"])
+    agent_name = get_payload_value(event.payload, [:name, "name"])
+    capabilities = get_payload_value(event.payload, [:capabilities, "capabilities"]) || []
 
-    # Extract AIAD agent metadata
-    agent_id = event.payload["agent_id"] || event.payload[:agent_id]
-    agent_name = event.payload["name"] || event.payload[:name]
-    capabilities = event.payload["capabilities"] || event.payload[:capabilities] || []
+    Logger.info("[Propagator] AIAD → Claude: #{agent_id}")
 
     # Generate Claude command
     command_name = generate_command_name(agent_id)
@@ -338,14 +339,12 @@ defmodule Prismatic.MycelialHub.Propagator do
   end
 
   defp perform_propagation(%Events{type: :claude_command_executed, target: :mcp} = event) do
-    Logger.info(
-      "[Propagator] Claude → MCP: #{event.payload["command"] || event.payload[:command]}"
-    )
+    # Extract Claude execution result with safe access (supports both string and atom keys)
+    command = get_payload_value(event.payload, [:command, "command"])
+    result = get_payload_value(event.payload, [:result, "result"])
+    artifacts = get_payload_value(event.payload, [:artifacts, "artifacts"]) || []
 
-    # Extract Claude execution result
-    command = event.payload["command"] || event.payload[:command]
-    result = event.payload["result"] || event.payload[:result]
-    artifacts = event.payload["artifacts"] || event.payload[:artifacts] || []
+    Logger.info("[Propagator] Claude → MCP: #{command}")
 
     # Store artifacts in MCP blackboard
     blackboard_key = "claude_artifacts:#{generate_artifact_id(command)}"
@@ -509,4 +508,11 @@ defmodule Prismatic.MycelialHub.Propagator do
   end
 
   defp maybe_increment_error_stat(stats, _result), do: stats
+
+  # Safe payload value extraction supporting both atom and string keys
+  # Returns first found value or nil
+  @spec get_payload_value(map(), [atom() | String.t()]) :: term() | nil
+  defp get_payload_value(payload, keys) when is_map(payload) and is_list(keys) do
+    Enum.find_value(keys, fn key -> Map.get(payload, key) end)
+  end
 end

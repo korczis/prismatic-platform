@@ -162,7 +162,7 @@ defmodule Prismatic.Agents.Schema.AgentCoordinationState do
           Map.merge(assignment, %{
             "status" => status,
             "result" => result,
-            "updated_at" => DateTime.utc_now()
+            "updated_at" => DateTime.utc_now() |> DateTime.truncate(:second)
           })
         else
           assignment

@@ -400,13 +400,13 @@ defmodule PrismaticPropertyIntelligence do
          ownership_share: owner_match.share,
          ownership_type: determine_ownership_type(owner_match.share),
          registration_date: owner_match.registration_date,
-         verified_at: DateTime.utc_now()
+         verified_at: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     else
       {:ok,
        %{
          is_owner: false,
-         verified_at: DateTime.utc_now()
+         verified_at: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     end
   end

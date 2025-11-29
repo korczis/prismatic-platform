@@ -215,9 +215,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         identifier: extract_investigation_target(session),
         identifier_type: determine_identifier_type(session),
         status: map_session_status_to_case_status(session.status),
-        priority: session.metadata[:priority] || :normal,
+        priority: Map.get(session.metadata, :priority, :normal),
         metadata: session.metadata,
-        tags: session.metadata[:tags] || [],
+        tags: Map.get(session.metadata, :tags, []),
         created_at: session.started_at
       }
 
@@ -230,7 +230,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         agents_used: extract_agents_used(jobs),
         started_at: session.started_at,
         completed_at: session.finished_at,
-        duration_ms: session.metadata[:total_duration_ms],
+        duration_ms: Map.get(session.metadata, :total_duration_ms),
         metadata: %{
           canonical_orchestration: true,
           original_session_id: session.id,
@@ -245,12 +245,12 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
           %{
             id: artifact.id,
             run_id: run_export.id,
-            agent_id: artifact.metadata[:agent_id] || "unknown",
+            agent_id: Map.get(artifact.metadata, :agent_id, "unknown"),
             result_type: map_artifact_kind_to_ir_type(artifact.kind),
             osint_data: extract_osint_data(artifact),
             analysis: extract_analysis_data(artifact),
             evidence: extract_evidence_data(artifact),
-            confidence_score: artifact.metadata[:confidence_score] || 0.5,
+            confidence_score: Map.get(artifact.metadata, :confidence_score, 0.5),
             timestamp: artifact.created_at,
             metadata: artifact.metadata
           }
@@ -280,13 +280,15 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   ## Private Functions - Session Creation
 
   defp build_osint_session_spec(investigation_spec) do
-    target = Map.get(investigation_spec, :target) || investigation_spec["target"]
+    target = Map.get(investigation_spec, :target) || Map.get(investigation_spec, "target")
 
     investigation_type =
-      Map.get(investigation_spec, :investigation_type) || investigation_spec["investigation_type"] ||
+      Map.get(investigation_spec, :investigation_type) ||
+        Map.get(investigation_spec, "investigation_type") ||
         :domain
 
-    priority = Map.get(investigation_spec, :priority) || investigation_spec["priority"] || :normal
+    priority =
+      Map.get(investigation_spec, :priority) || Map.get(investigation_spec, "priority", :normal)
 
     session_id = "osint-investigation-" <> generate_investigation_id(target)
 
@@ -299,10 +301,10 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         investigation_type: investigation_type,
         target: target,
         priority: priority,
-        agents: Map.get(investigation_spec, :agents) || investigation_spec["agents"] || [],
-        depth: Map.get(investigation_spec, :depth) || investigation_spec["depth"] || 1,
+        agents: Map.get(investigation_spec, :agents) || Map.get(investigation_spec, "agents", []),
+        depth: Map.get(investigation_spec, :depth) || Map.get(investigation_spec, "depth", 1),
         osint_workflow_version: "canonical-1.0.0",
-        tags: ["osint", "canonical-orchestration"] ++ (Map.get(investigation_spec, :tags) || [])
+        tags: ["osint", "canonical-orchestration"] ++ Map.get(investigation_spec, :tags, [])
       }
     }
 
@@ -310,14 +312,15 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   end
 
   defp create_osint_jobs(investigation_spec, session_id) do
-    target = Map.get(investigation_spec, :target) || investigation_spec["target"]
+    target = Map.get(investigation_spec, :target) || Map.get(investigation_spec, "target")
 
     investigation_type =
-      Map.get(investigation_spec, :investigation_type) || investigation_spec["investigation_type"] ||
+      Map.get(investigation_spec, :investigation_type) ||
+        Map.get(investigation_spec, "investigation_type") ||
         :domain
 
     agents =
-      Map.get(investigation_spec, :agents) || investigation_spec["agents"] ||
+      Map.get(investigation_spec, :agents) || Map.get(investigation_spec, "agents") ||
         default_agents_for_type(investigation_type)
 
     Job.init_storage()
@@ -595,7 +598,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     agent_id = Map.get(job.spec, "agent_id")
     target = Map.get(job.spec, "target")
     job_type = Map.get(job.spec, "job_type")
-    inputs = Map.get(job.spec, "inputs") || %{}
+    inputs = Map.get(job.spec, "inputs", %{})
 
     # Simulate agent execution (real implementation would call actual agents)
     execution_result = simulate_osint_agent_execution(agent_id, target, job_type, inputs, context)
@@ -666,7 +669,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     Logger.debug("Executing email intelligence job: #{Map.get(job.spec, "job_type")}")
 
     email = Map.get(job.spec, "target")
-    inputs = Map.get(job.spec, "inputs") || %{}
+    inputs = Map.get(job.spec, "inputs", %{})
 
     # Simulate email intelligence gathering
     email_intel = simulate_email_intelligence(email, inputs, context)
@@ -690,7 +693,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     Logger.debug("Executing business intelligence job: #{Map.get(job.spec, "job_type")}")
 
     target = Map.get(job.spec, "target")
-    inputs = Map.get(job.spec, "inputs") || %{}
+    inputs = Map.get(job.spec, "inputs", %{})
 
     # Simulate business intelligence gathering (Czech IČO analysis)
     business_intel = simulate_business_intelligence(target, inputs, context)
@@ -750,7 +753,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         target: Map.get(job.spec, "target"),
         job_type: Map.get(job.spec, "job_type"),
         confidence_score: Map.get(execution_result, :confidence_score, 0.8),
-        sources: Map.get(execution_result, :sources) || [],
+        sources: Map.get(execution_result, :sources, []),
         created_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       created_at: DateTime.truncate(DateTime.utc_now(), :second)
@@ -895,7 +898,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       data: registry_data,
       metadata: %{
         sources: [:ares, :justice, :isir],
-        companies_found: length(registry_data.companies || []),
+        companies_found: length(Map.get(registry_data, :companies, [])),
         updated_at: registry_data.last_updated
       },
       created_at: DateTime.truncate(DateTime.utc_now(), :second)
@@ -903,6 +906,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   end
 
   defp create_court_cases_artifact(job, court_data) do
+    cases = Map.get(court_data, :cases, [])
+
     %{
       id: "artifact-court-" <> generate_artifact_id(),
       kind: :court_cases,
@@ -910,9 +915,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       session_id: job.session_id,
       data: court_data,
       metadata: %{
-        cases_count: length(court_data.cases || []),
-        active_cases: Enum.count(court_data.cases || [], &(&1.status == "active")),
-        case_types: Enum.uniq(Enum.map(court_data.cases || [], & &1.type))
+        cases_count: length(cases),
+        active_cases: Enum.count(cases, &(&1.status == "active")),
+        case_types: Enum.uniq(Enum.map(cases, & &1.type))
       },
       created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
@@ -1137,9 +1142,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
       Enum.map(all_artifacts, fn artifact ->
         %{
           type: artifact.kind,
-          agent: artifact.metadata[:agent_id],
+          agent: Map.get(artifact.metadata, :agent_id),
           summary: extract_artifact_summary(artifact),
-          confidence: artifact.metadata[:confidence_score] || 0.5
+          confidence: Map.get(artifact.metadata, :confidence_score, 0.5)
         }
       end)
 
@@ -1186,11 +1191,11 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   ## Private Functions - Export Helpers
 
   defp extract_investigation_target(session) do
-    session.metadata[:target] || "unknown"
+    Map.get(session.metadata, :target, "unknown")
   end
 
   defp determine_identifier_type(session) do
-    session.metadata[:investigation_type] || :unknown
+    Map.get(session.metadata, :investigation_type, :unknown)
   end
 
   defp map_session_status_to_case_status(:completed), do: :completed
@@ -1295,9 +1300,9 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
         job_type: job_id,
         # Will be filled from workflow params
         target: nil,
-        inputs: Map.get(job_spec, "inputs") || %{},
-        timeout_ms: Map.get(job_spec, "timeout_ms") || 30_000,
-        dependencies: Map.get(job_spec, "depends_on") || []
+        inputs: Map.get(job_spec, "inputs", %{}),
+        timeout_ms: Map.get(job_spec, "timeout_ms", 30_000),
+        dependencies: Map.get(job_spec, "depends_on", [])
       }
     }
   end
@@ -1361,13 +1366,13 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   defp extract_artifact_summary(artifact) do
     case artifact.kind do
       :osint_data ->
-        "OSINT data collected from #{artifact.metadata[:agent_id]}"
+        "OSINT data collected from #{Map.get(artifact.metadata, :agent_id)}"
 
       :risk_assessment ->
-        "Risk level: #{artifact.data[:risk_level]}"
+        "Risk level: #{Map.get(artifact.data, :risk_level)}"
 
       :investigation_report ->
-        "Investigation complete with #{length(artifact.data[:findings])} findings"
+        "Investigation complete with #{length(Map.get(artifact.data, :findings, []))} findings"
 
       _ ->
         "Artifact of type #{artifact.kind}"
@@ -1375,8 +1380,8 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   end
 
   defp generate_investigation_summary(session, artifacts) do
-    target = session.metadata[:target]
-    investigation_type = session.metadata[:investigation_type]
+    target = Map.get(session.metadata, :target)
+    investigation_type = Map.get(session.metadata, :investigation_type)
     artifact_count = length(artifacts)
 
     "OSINT investigation of #{investigation_type} '#{target}' completed with #{artifact_count} artifacts collected and analyzed."
@@ -1401,7 +1406,7 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
     if Enum.empty?(artifacts) do
       0.0
     else
-      confidence_scores = Enum.map(artifacts, &(&1.metadata[:confidence_score] || 0.5))
+      confidence_scores = Enum.map(artifacts, &Map.get(&1.metadata, :confidence_score, 0.5))
       Enum.sum(confidence_scores) / length(confidence_scores)
     end
   end
@@ -1409,14 +1414,14 @@ defmodule Prismatic.Orchestration.OSINTOrchestrationAdapter do
   defp extract_source_list(artifacts) do
     artifacts
     |> Enum.flat_map(fn artifact ->
-      artifact.metadata[:sources] || []
+      Map.get(artifact.metadata, :sources, [])
     end)
     |> Enum.uniq()
   end
 
   defp generate_markdown_report(session, findings, summary, recommendations) do
-    target = session.metadata[:target]
-    investigation_type = session.metadata[:investigation_type]
+    target = Map.get(session.metadata, :target)
+    investigation_type = Map.get(session.metadata, :investigation_type)
 
     """
     # OSINT Investigation Report

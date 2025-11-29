@@ -209,7 +209,7 @@ defmodule PrismaticWeb.MirrorController do
       |> json(%{
         error: "Request dropped by chaos engineering",
         chaos_config: chaos_config,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
     else
       # Apply chaos: delay + jitter
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.MirrorController do
       data: %{
         message: "Stream complete",
         total_events: count,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     }
 
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.MirrorController do
     %{
       event: "heartbeat",
       data: %{
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         uptime_ms: System.monotonic_time(:millisecond) - start_time,
         event_count: count,
         dropped: true
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.MirrorController do
       query_string: Plug.Conn.fetch_query_params(conn).query_string,
       headers: redact_pii_in_headers(conn.req_headers),
       remote_ip: format_ip(conn.remote_ip),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       uptime_ms: event_start - start_time,
       chaos_config: chaos_config,
       chaos_applied: %{
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.MirrorController do
       heartbeat = %{
         event: "heartbeat",
         data: %{
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           uptime_ms: System.monotonic_time(:millisecond) - start_time,
           event_count: count
         }
@@ -489,7 +489,7 @@ defmodule PrismaticWeb.MirrorController do
       # Client info
       remote_ip: format_ip(conn.remote_ip),
       # Timing
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       processing_time_ms: processing_time_ms,
       # Chaos engineering
       chaos_config: chaos_config,
@@ -614,7 +614,7 @@ defmodule PrismaticWeb.MirrorController do
       protocol: protocol,
       type: type,
       data: data,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     PubSub.broadcast(Prismatic.PubSub, "mirror:events", {:mirror_event, event})

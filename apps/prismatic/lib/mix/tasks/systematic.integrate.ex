@@ -141,7 +141,7 @@ defmodule Mix.Tasks.Systematic.Integrate do
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     Mix.shell().info("")
 
-    if opts[:squad] || opts[:wave] do
+    if Map.get(opts, :squad) || Map.get(opts, :wave) do
       squad = Map.get(opts, :squad) || "Unknown"
       wave = Map.get(opts, :wave) || "X"
       Mix.shell().info("Squad: #{squad}")
@@ -329,15 +329,18 @@ defmodule Mix.Tasks.Systematic.Integrate do
 
   # Format squad context
   defp format_squad_context(opts) do
+    squad = Map.get(opts, :squad)
+    wave = Map.get(opts, :wave)
+
     cond do
-      opts[:squad] and opts[:wave] ->
-        "Squad #{opts[:squad]} (Wave #{opts[:wave]})"
+      squad && wave ->
+        "Squad #{squad} (Wave #{wave})"
 
-      Map.get(opts, :squad) ->
-        "Squad #{opts[:squad]}"
+      squad ->
+        "Squad #{squad}"
 
-      Map.get(opts, :wave) ->
-        "Wave #{opts[:wave]}"
+      wave ->
+        "Wave #{wave}"
 
       true ->
         "Integration"
@@ -373,7 +376,7 @@ defmodule Mix.Tasks.Systematic.Integrate do
     Mix.shell().info("")
     Mix.shell().info("Duration: #{duration_ms}ms")
 
-    if opts[:squad] || opts[:wave] do
+    if Map.get(opts, :squad) || Map.get(opts, :wave) do
       Mix.shell().info("Context: #{format_squad_context(opts)}")
     end
 

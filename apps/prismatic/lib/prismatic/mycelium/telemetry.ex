@@ -230,7 +230,7 @@ defmodule Prismatic.Mycelium.Telemetry do
   def emit_emergence_detected(pattern) do
     :telemetry.execute(
       @prefix ++ [:emergence, :detected],
-      %{confidence: pattern[:confidence] || 0.0, system_time: System.system_time()},
+      %{confidence: Map.get(pattern, :confidence, 0.0), system_time: System.system_time()},
       %{
         pattern_type: Map.get(pattern, :type),
         pattern: pattern,
@@ -246,7 +246,10 @@ defmodule Prismatic.Mycelium.Telemetry do
   def emit_emergence_confirmed(pattern) do
     :telemetry.execute(
       @prefix ++ [:emergence, :confirmed],
-      %{confidence: pattern[:confidence] || 0.0, stability: pattern[:stability] || 0.0},
+      %{
+        confidence: Map.get(pattern, :confidence, 0.0),
+        stability: Map.get(pattern, :stability, 0.0)
+      },
       %{
         pattern_type: Map.get(pattern, :type),
         pattern: pattern,
@@ -433,15 +436,15 @@ defmodule Prismatic.Mycelium.Telemetry do
     failed = Map.get(measurements, :failed, 0)
 
     Logger.info(
-      "[Mycelium.Telemetry] Propagation completed: pattern=#{metadata[:pattern_type]}, " <>
+      "[Mycelium.Telemetry] Propagation completed: pattern=#{Map.get(metadata, :pattern_type)}, " <>
         "successful=#{successful}, failed=#{failed}, latency=#{latency}ms"
     )
   end
 
   defp handle_propagation_exception(_event, _measurements, metadata, _config) do
     Logger.error(
-      "[Mycelium.Telemetry] Propagation exception: pattern=#{metadata[:pattern_type]}, " <>
-        "error=#{inspect(metadata[:exception])}"
+      "[Mycelium.Telemetry] Propagation exception: pattern=#{Map.get(metadata, :pattern_type)}, " <>
+        "error=#{inspect(Map.get(metadata, :exception))}"
     )
   end
 
@@ -449,7 +452,7 @@ defmodule Prismatic.Mycelium.Telemetry do
     confidence = Map.get(measurements, :confidence, 0.0)
 
     Logger.info(
-      "[Mycelium.Telemetry] Emergence detected: type=#{metadata[:pattern_type]}, " <>
+      "[Mycelium.Telemetry] Emergence detected: type=#{Map.get(metadata, :pattern_type)}, " <>
         "confidence=#{Float.round(confidence * 100, 1)}%"
     )
   end
@@ -458,36 +461,36 @@ defmodule Prismatic.Mycelium.Telemetry do
     latency = Map.get(measurements, :latency_ms, 0)
 
     Logger.info(
-      "[Mycelium.Telemetry] Sync completed: type=#{metadata[:sync_type]}, " <>
+      "[Mycelium.Telemetry] Sync completed: type=#{Map.get(metadata, :sync_type)}, " <>
         "latency=#{latency}ms"
     )
   end
 
   defp handle_sync_conflict(_event, _measurements, metadata, _config) do
     Logger.warning(
-      "[Mycelium.Telemetry] Sync conflict: pattern=#{metadata[:pattern_type]}, " <>
-        "editor=#{metadata[:editor]}"
+      "[Mycelium.Telemetry] Sync conflict: pattern=#{Map.get(metadata, :pattern_type)}, " <>
+        "editor=#{Map.get(metadata, :editor)}"
     )
   end
 
   defp handle_health_check(_event, _measurements, metadata, _config) do
-    Logger.debug("[Mycelium.Telemetry] Health check: overall=#{metadata[:overall]}")
+    Logger.debug("[Mycelium.Telemetry] Health check: overall=#{Map.get(metadata, :overall)}")
   end
 
   defp handle_health_degraded(_event, _measurements, metadata, _config) do
     Logger.warning(
-      "[Mycelium.Telemetry] Health degraded: component=#{metadata[:component]}, " <>
-        "reason=#{inspect(metadata[:reason])}"
+      "[Mycelium.Telemetry] Health degraded: component=#{Map.get(metadata, :component)}, " <>
+        "reason=#{inspect(Map.get(metadata, :reason))}"
     )
   end
 
   defp handle_editor_connected(_event, _measurements, metadata, _config) do
-    Logger.info("[Mycelium.Telemetry] Editor connected: #{metadata[:editor]}")
+    Logger.info("[Mycelium.Telemetry] Editor connected: #{Map.get(metadata, :editor)}")
   end
 
   defp handle_editor_disconnected(_event, _measurements, metadata, _config) do
     Logger.info(
-      "[Mycelium.Telemetry] Editor disconnected: #{metadata[:editor]}, reason=#{inspect(metadata[:reason])}"
+      "[Mycelium.Telemetry] Editor disconnected: #{Map.get(metadata, :editor)}, reason=#{inspect(Map.get(metadata, :reason))}"
     )
   end
 

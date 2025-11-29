@@ -1090,12 +1090,12 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp extract_name_from_result(result) do
-    result[:name] || result[:debtor_name] || result[:subject_name] ||
-    result["nazev"] || result["jmeno"] || ""
+    Map.get(result, :name) || Map.get(result, :debtor_name) || Map.get(result, :subject_name) ||
+    Map.get(result, "nazev") || Map.get(result, "jmeno") || ""
   end
 
   defp extract_address_from_result(result) do
-    Map.get(result, :address) || result["adresa"] || ""
+    Map.get(result, :address) || Map.get(result, "adresa") || ""
   end
 
   defp extract_dates_from_result(result) do
@@ -1103,7 +1103,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
     dates = if Map.get(result, :filed_date), do: [Map.get(result, :filed_date) | dates], else: dates
     dates = if Map.get(result, :date_filed), do: [Map.get(result, :date_filed) | dates], else: dates
-    dates = if result["datum_zalozeni"], do: [result["datum_zalozeni"] | dates], else: dates
+    dates = if Map.get(result, "datum_zalozeni"), do: [Map.get(result, "datum_zalozeni") | dates], else: dates
 
     dates
   end
@@ -1111,7 +1111,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp extract_identifiers_from_result(result) do
     identifiers = []
 
-    identifiers = if result[:ico] || result["ico"], do: [result[:ico] || result["ico"] | identifiers], else: identifiers
+    identifiers = if Map.get(result, :ico) || Map.get(result, "ico"), do: [Map.get(result, :ico) || Map.get(result, "ico") | identifiers], else: identifiers
     identifiers = if Map.get(result, :registration_number), do: [Map.get(result, :registration_number) | identifiers], else: identifiers
     identifiers = if Map.get(result, :case_number), do: [Map.get(result, :case_number) | identifiers], else: identifiers
 
@@ -1610,11 +1610,11 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       total_court_cases: length(court_results),
       family_cases: %{
         count: length(family_cases),
-        types: Enum.frequencies(Enum.map(family_cases, fn case -> case[:case_type] || "Unknown" end))
+        types: Enum.frequencies(Enum.map(family_cases, fn case -> Map.get(case, :case_type) || "Unknown" end))
       },
       civil_cases: %{
         count: length(civil_cases),
-        types: Enum.frequencies(Enum.map(civil_cases, fn case -> case[:case_type] || "Unknown" end))
+        types: Enum.frequencies(Enum.map(civil_cases, fn case -> Map.get(case, :case_type) || "Unknown" end))
       }
     }
   end
@@ -1863,7 +1863,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp analyze_family_case_types(family_cases) do
     family_cases
-    |> Enum.map(fn case -> case[:case_type] || "Unknown" end)
+    |> Enum.map(fn case -> Map.get(case, :case_type) || "Unknown" end)
     |> Enum.frequencies()
   end
 
@@ -1938,19 +1938,19 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp analyze_professional_types(professional_results) do
     professional_results
-    |> Enum.map(fn prof -> prof[:professional_type] || "Unknown" end)
+    |> Enum.map(fn prof -> Map.get(prof, :professional_type) || "Unknown" end)
     |> Enum.frequencies()
   end
 
   defp analyze_specializations(professional_results) do
     professional_results
-    |> Enum.map(fn prof -> prof[:specialization] || "General" end)
+    |> Enum.map(fn prof -> Map.get(prof, :specialization) || "General" end)
     |> Enum.frequencies()
   end
 
   defp analyze_credentialing_bodies(professional_results) do
     professional_results
-    |> Enum.map(fn prof -> prof[:chamber] || "Unknown" end)
+    |> Enum.map(fn prof -> Map.get(prof, :chamber) || "Unknown" end)
     |> Enum.frequencies()
   end
 
@@ -2362,13 +2362,16 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp identify_confidence_factors(correlation_data) do
     factors = []
 
-    factors = if correlation_data[:name_correlations][:significant_matches] > 0 do
+    name_correlations = Map.get(correlation_data, :name_correlations, %{})
+    address_correlations = Map.get(correlation_data, :address_correlations, %{})
+
+    factors = if Map.get(name_correlations, :significant_matches, 0) > 0 do
       ["Strong name correlation across registries" | factors]
     else
       factors
     end
 
-    factors = if correlation_data[:address_correlations][:shared_addresses] > 0 do
+    factors = if Map.get(address_correlations, :shared_addresses, 0) > 0 do
       ["Address correlation identified" | factors]
     else
       factors

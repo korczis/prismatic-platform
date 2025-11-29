@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Ops.Execution do
   defp add_audit_event(changeset, event_type, metadata \\ %{}) do
     audit_event = %{
       event_type: event_type,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: metadata
     }
 

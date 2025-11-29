@@ -49,23 +49,28 @@ defmodule Mix.Tasks.Quality.Performance do
     )
 
     # Default: run all checks
-    run_all = !opts[:compilation] && !opts[:warnings] && !opts[:regression]
+    run_all =
+      !Keyword.get(opts, :compilation) && !Keyword.get(opts, :warnings) &&
+        !Keyword.get(opts, :regression)
 
     baseline = load_baseline()
 
     results = %{
-      compilation: if(run_all || opts[:compilation], do: check_compilation(baseline), else: nil),
-      warnings: if(run_all || opts[:warnings], do: check_warnings(baseline), else: nil),
-      regression: if(run_all || opts[:regression], do: check_regression(baseline), else: nil)
+      compilation:
+        if(run_all || Keyword.get(opts, :compilation), do: check_compilation(baseline), else: nil),
+      warnings:
+        if(run_all || Keyword.get(opts, :warnings), do: check_warnings(baseline), else: nil),
+      regression:
+        if(run_all || Keyword.get(opts, :regression), do: check_regression(baseline), else: nil)
     }
 
-    if opts[:set_baseline] do
+    if Keyword.get(opts, :set_baseline) do
       save_baseline(results)
       Mix.shell().info("✅ Baseline updated")
     end
 
     # Display results
-    display_results(results, baseline, opts[:verbose])
+    display_results(results, baseline, Keyword.get(opts, :verbose))
 
     # Exit with appropriate code
     exit_code = calculate_exit_code(results)
@@ -146,7 +151,7 @@ defmodule Mix.Tasks.Quality.Performance do
     # Get memory stats (approximate)
     memory_mb = div(:erlang.memory(:total), 1_024 * 1_024)
 
-    baseline_ms = baseline[:compile_time_ms] || 22_200
+    baseline_ms = Map.get(baseline, :compile_time_ms, 22_200)
     regression_ms = time_ms - baseline_ms
     regression_pct = (regression_ms / baseline_ms * 100) |> Float.round(1)
 
@@ -168,7 +173,7 @@ defmodule Mix.Tasks.Quality.Performance do
 
     warnings = parse_warnings(compile_output)
     warning_count = length(warnings)
-    baseline_count = baseline[:warning_count] || 52
+    baseline_count = Map.get(baseline, :warning_count, 52)
 
     high_impact_warnings = Enum.count(warnings, fn w ->
       w.type in [:never_match, :typing_violation]
@@ -190,13 +195,13 @@ defmodule Mix.Tasks.Quality.Performance do
     Mix.shell().info("🔍 Detecting performance regressions...")
 
     current = %{
-      compile_time_ms: baseline[:compile_time_ms] || 22_200,
-      warning_count: baseline[:warning_count] || 52
+      compile_time_ms: Map.get(baseline, :compile_time_ms, 22_200),
+      warning_count: Map.get(baseline, :warning_count, 52)
     }
 
     # Compare with baseline
-    compile_regression = current.compile_time_ms > baseline[:compile_time_ms]
-    warning_regression = current.warning_count > baseline[:warning_count]
+    compile_regression = current.compile_time_ms > Map.get(baseline, :compile_time_ms, 0)
+    warning_regression = current.warning_count > Map.get(baseline, :warning_count, 0)
 
     %{
       compile_regression: compile_regression,

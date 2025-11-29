@@ -270,7 +270,7 @@ defmodule PrismaticWeb.AnalyticsLive do
   defp update_historical_analytics(socket, current_data) do
     new_point = %{
       timestamp: DateTime.to_unix(DateTime.utc_now()),
-      value: current_data.current_value
+      value: Map.get(current_data, :current_value)
     }
 
     # Keep last 30 data points for analytics
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                 <div>
                   <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Current Ops/sec</p>
                   <p class="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
-                    {@metrics[:current_value] || 0}
+                    {Map.get(@metrics, :current_value, 0)}
                   </p>
                 </div>
                 <.icon name="hero-chart-bar" class="w-8 h-8 text-indigo-500 dark:text-indigo-400" />
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                 <div>
                   <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Peak Today</p>
                   <p class="text-2xl font-bold text-green-600 dark:text-green-400">
-                    {@metrics[:peak_value] || 0}
+                    {Map.get(@metrics, :peak_value, 0)}
                   </p>
                 </div>
                 <.icon
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                 <div>
                   <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Success Rate</p>
                   <p class="text-2xl font-bold text-green-600 dark:text-green-400">
-                    {@metrics[:success_rate] || 0}%
+                    {Map.get(@metrics, :success_rate, 0)}%
                   </p>
                 </div>
                 <.icon
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                 <div>
                   <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Today</p>
                   <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                    {format_number(@metrics[:total_today] || 0)}
+                    {format_number(Map.get(@metrics, :total_today, 0))}
                   </p>
                 </div>
                 <.icon name="hero-calculator" class="w-8 h-8 text-gray-500 dark:text-gray-400" />
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                 <div>
                   <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Current Latency</p>
                   <p class="text-3xl font-bold text-blue-600 dark:text-blue-400">
-                    {@metrics[:current_value] || 0}ms
+                    {Map.get(@metrics, :current_value, 0)}ms
                   </p>
                 </div>
                 <.icon name="hero-clock" class="w-8 h-8 text-blue-500 dark:text-blue-400" />
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                 <div>
                   <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Best Today</p>
                   <p class="text-2xl font-bold text-green-600 dark:text-green-400">
-                    {@metrics[:best_value] || 0}ms
+                    {Map.get(@metrics, :best_value, 0)}ms
                   </p>
                 </div>
                 <.icon name="hero-bolt" class="w-8 h-8 text-green-500 dark:text-green-400" />
@@ -427,7 +427,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                 <div>
                   <p class="text-sm font-medium text-gray-600 dark:text-gray-400">P95 Latency</p>
                   <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-                    {@metrics[:p95_latency] || 0}ms
+                    {Map.get(@metrics, :p95_latency, 0)}ms
                   </p>
                 </div>
                 <.icon
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                 <div>
                   <p class="text-sm font-medium text-gray-600 dark:text-gray-400">P99 Latency</p>
                   <p class="text-2xl font-bold text-red-600 dark:text-red-400">
-                    {@metrics[:p99_latency] || 0}ms
+                    {Map.get(@metrics, :p99_latency, 0)}ms
                   </p>
                 </div>
                 <.icon
@@ -485,7 +485,7 @@ defmodule PrismaticWeb.AnalyticsLive do
               </div>
               <div class="p-6">
                 <div class="space-y-4">
-                  <%= for {adapter, index} <- Enum.with_index(@metrics[:top_adapters] || []) do %>
+                  <%= for {adapter, index} <- Enum.with_index(Map.get(@metrics, :top_adapters, [])) do %>
                     <div class="flex items-center justify-between">
                       <div class="flex items-center space-x-3">
                         <div class={"flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium #{if index == 0, do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-400", else: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400"}"}>
@@ -527,7 +527,7 @@ defmodule PrismaticWeb.AnalyticsLive do
               </div>
               <div class="p-6">
                 <div class="space-y-4">
-                  <%= for adapter <- @metrics[:adapter_latencies] || [] do %>
+                  <%= for adapter <- Map.get(@metrics, :adapter_latencies, []) do %>
                     <div class="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-800 last:border-0">
                       <div>
                         <p class="text-sm font-medium text-gray-900 dark:text-white">
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                       Average Ops/sec
                     </span>
                     <span class="text-sm text-gray-900 dark:text-white">
-                      {@metrics[:average_value] || 0}
+                      {Map.get(@metrics, :average_value, 0)}
                     </span>
                   </div>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800">
@@ -571,7 +571,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                       Error Rate
                     </span>
                     <span class="text-sm text-red-600 dark:text-red-400">
-                      {@metrics[:error_rate] || 0}%
+                      {Map.get(@metrics, :error_rate, 0)}%
                     </span>
                   </div>
                   <div class="flex justify-between items-center py-2">
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                       Total Operations Today
                     </span>
                     <span class="text-sm text-gray-900 dark:text-white">
-                      {format_number(@metrics[:total_today] || 0)}
+                      {format_number(Map.get(@metrics, :total_today, 0))}
                     </span>
                   </div>
                 <% end %>
@@ -590,7 +590,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                       Average Latency
                     </span>
                     <span class="text-sm text-gray-900 dark:text-white">
-                      {@metrics[:average_value] || 0}ms
+                      {Map.get(@metrics, :average_value, 0)}ms
                     </span>
                   </div>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800">
@@ -598,7 +598,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                       Timeout Rate
                     </span>
                     <span class="text-sm text-red-600 dark:text-red-400">
-                      {@metrics[:timeout_rate] || 0}%
+                      {Map.get(@metrics, :timeout_rate, 0)}%
                     </span>
                   </div>
                   <div class="flex justify-between items-center py-2">
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.AnalyticsLive do
                       Best Latency Today
                     </span>
                     <span class="text-sm text-green-600 dark:text-green-400">
-                      {@metrics[:best_value] || 0}ms
+                      {Map.get(@metrics, :best_value, 0)}ms
                     </span>
                   </div>
                 <% end %>

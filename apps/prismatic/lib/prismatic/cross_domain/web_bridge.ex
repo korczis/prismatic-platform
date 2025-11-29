@@ -122,19 +122,27 @@ defmodule Prismatic.CrossDomain.WebBridge do
     result =
       case Map.get(data, :operation) do
         :broadcast ->
-          :ok = broadcast(data[:topic], data[:event], data[:data])
-          {:ok, %{operation: :broadcast, topic: data[:topic], event: data[:event]}}
+          :ok = broadcast(Map.get(data, :topic), Map.get(data, :event), Map.get(data, :data))
+
+          {:ok,
+           %{operation: :broadcast, topic: Map.get(data, :topic), event: Map.get(data, :event)}}
 
         :broadcast_workflow_event ->
-          :ok = broadcast_workflow_event(data[:workflow_id], data[:event_type], data[:data])
-          {:ok, %{operation: :broadcast_workflow_event, workflow_id: data[:workflow_id]}}
+          :ok =
+            broadcast_workflow_event(
+              Map.get(data, :workflow_id),
+              Map.get(data, :event_type),
+              Map.get(data, :data)
+            )
+
+          {:ok, %{operation: :broadcast_workflow_event, workflow_id: Map.get(data, :workflow_id)}}
 
         :update_dashboard ->
-          update_dashboard(data[:dashboard_type], data[:metrics])
+          update_dashboard(Map.get(data, :dashboard_type), Map.get(data, :metrics))
 
         :subscribe ->
           :ok = subscribe_to_topic(Map.get(data, :topic))
-          {:ok, %{operation: :subscribe, topic: data[:topic]}}
+          {:ok, %{operation: :subscribe, topic: Map.get(data, :topic)}}
 
         op ->
           {:error, {:unsupported_operation, op}}
@@ -143,7 +151,7 @@ defmodule Prismatic.CrossDomain.WebBridge do
     emit_telemetry(
       [:web_bridge, :operation, :complete],
       %{},
-      %{step_id: step.id, operation: data[:operation], context: context}
+      %{step_id: step.id, operation: Map.get(data, :operation), context: context}
     )
 
     result

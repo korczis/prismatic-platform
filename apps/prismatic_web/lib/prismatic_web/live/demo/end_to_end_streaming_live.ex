@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
           %{
             type: :llm_chunk,
             content: chunk,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         ]
 
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
       id: task_id,
       society_type: society_type,
       status: :started,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     tasks = socket.assigns.society_tasks ++ [task]
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
           %{
             type: :society_task_started,
             content: "#{society_type} task started: #{task_id}",
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             task_id: task_id
           }
         ]
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
           %{
             type: :society_task_completed,
             content: "Task completed with quality score: #{Float.round(quality, 2)}",
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             task_id: task_id,
             result: result
           }
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
     initial_chunk = %{
       type: :demo_start,
       content: "🚀 Starting End-to-End Demo: #{demo_id}",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     socket = assign(socket, :streaming_chunks, [initial_chunk])

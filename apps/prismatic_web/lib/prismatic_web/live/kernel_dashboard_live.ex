@@ -209,7 +209,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
       status: :healthy,
       score: 85.0,
       checks: [],
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -251,14 +251,14 @@ defmodule PrismaticWeb.KernelDashboardLive do
     alerts = []
 
     alerts =
-      if socket.assigns.health_status[:status] == :critical do
+      if Map.get(socket.assigns.health_status, :status) == :critical do
         [create_alert("critical", "System Health Critical", "Multiple diagnostic checks are failing") | alerts]
       else
         alerts
       end
 
     alerts =
-      if socket.assigns.system_metrics[:cpu_usage] > 80 do
+      if Map.get(socket.assigns.system_metrics, :cpu_usage, 0) > 80 do
         [create_alert("warning", "High CPU Usage", "CPU usage is above 80%") | alerts]
       else
         alerts
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
       level: level,
       title: title,
       message: message,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -392,18 +392,18 @@ defmodule PrismaticWeb.KernelDashboardLive do
     <!-- Status Overview -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <!-- System Health -->
-          <div class={"bg-white rounded-lg shadow-md border-2 p-6 #{get_status_bg(@health_status[:status])}"}>
+          <div class={"bg-white rounded-lg shadow-md border-2 p-6 #{get_status_bg(Map.get(@health_status, :status))}"}>
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">System Health</p>
-                <p class={"text-2xl font-bold #{get_status_color(@health_status[:status])}"}>
-                  {String.capitalize(to_string(@health_status[:status] || :unknown))}
+                <p class={"text-2xl font-bold #{get_status_color(Map.get(@health_status, :status))}"}>
+                  {String.capitalize(to_string(Map.get(@health_status, :status, :unknown)))}
                 </p>
                 <p class="text-xs text-gray-500 mt-1">
-                  Score: {Float.round(@health_status[:score] || 0.0, 1)}%
+                  Score: {Float.round(Map.get(@health_status, :score, 0.0), 1)}%
                 </p>
               </div>
-              <.icon name="hero-heart" class={"w-8 h-8 #{get_status_color(@health_status[:status])}"} />
+              <.icon name="hero-heart" class={"w-8 h-8 #{get_status_color(Map.get(@health_status, :status))}"} />
             </div>
           </div>
           
@@ -454,10 +454,10 @@ defmodule PrismaticWeb.KernelDashboardLive do
               <div>
                 <p class="text-sm font-medium text-gray-600">System Uptime</p>
                 <p class="text-2xl font-bold text-green-600">
-                  {@system_metrics[:uptime] || "Unknown"}
+                  {Map.get(@system_metrics, :uptime, "Unknown")}
                 </p>
                 <p class="text-xs text-gray-500 mt-1">
-                  Version {@system_metrics[:kernel_version] || "0.1.0"}
+                  Version {Map.get(@system_metrics, :kernel_version, "0.1.0")}
                 </p>
               </div>
               <.icon name="hero-clock" class="w-8 h-8 text-green-500" />
@@ -519,11 +519,11 @@ defmodule PrismaticWeb.KernelDashboardLive do
                     <div class="w-24 bg-gray-200 rounded-full h-2">
                       <div
                         class="bg-blue-600 h-2 rounded-full"
-                        style={"width: #{@system_metrics[:cpu_usage] || 0}%"}
+                        style={"width: #{Map.get(@system_metrics, :cpu_usage, 0)}%"}
                       >
                       </div>
                     </div>
-                    <span class="text-sm text-gray-900">{@system_metrics[:cpu_usage] || 0}%</span>
+                    <span class="text-sm text-gray-900">{Map.get(@system_metrics, :cpu_usage, 0)}%</span>
                   </div>
                 </div>
 
@@ -533,11 +533,11 @@ defmodule PrismaticWeb.KernelDashboardLive do
                     <div class="w-24 bg-gray-200 rounded-full h-2">
                       <div
                         class="bg-green-600 h-2 rounded-full"
-                        style={"width: #{@system_metrics[:memory_usage] || 0}%"}
+                        style={"width: #{Map.get(@system_metrics, :memory_usage, 0)}%"}
                       >
                       </div>
                     </div>
-                    <span class="text-sm text-gray-900">{@system_metrics[:memory_usage] || 0}%</span>
+                    <span class="text-sm text-gray-900">{Map.get(@system_metrics, :memory_usage, 0)}%</span>
                   </div>
                 </div>
 
@@ -547,17 +547,17 @@ defmodule PrismaticWeb.KernelDashboardLive do
                     <div class="w-24 bg-gray-200 rounded-full h-2">
                       <div
                         class="bg-yellow-600 h-2 rounded-full"
-                        style={"width: #{@system_metrics[:disk_usage] || 0}%"}
+                        style={"width: #{Map.get(@system_metrics, :disk_usage, 0)}%"}
                       >
                       </div>
                     </div>
-                    <span class="text-sm text-gray-900">{@system_metrics[:disk_usage] || 0}%</span>
+                    <span class="text-sm text-gray-900">{Map.get(@system_metrics, :disk_usage, 0)}%</span>
                   </div>
                 </div>
 
                 <div class="flex justify-between items-center pt-2 border-t border-gray-100">
                   <span class="text-sm font-medium text-gray-600">Active Processes</span>
-                  <span class="text-sm text-gray-900">{@system_metrics[:active_processes] || 0}</span>
+                  <span class="text-sm text-gray-900">{Map.get(@system_metrics, :active_processes, 0)}</span>
                 </div>
               </div>
             </div>

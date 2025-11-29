@@ -239,7 +239,7 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
       token_cleanup: get_cleanup_stats(),
       rate_limiting: get_rate_limit_stats(),
       account_security: get_account_stats(),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:reply, stats, state}

@@ -328,7 +328,7 @@ defmodule PrismaticAgents.Runtime.Agent do
             | task_count: state.task_count + 1,
               total_duration: state.total_duration + duration,
               success_count: state.success_count + 1,
-              last_task_at: DateTime.utc_now(),
+              last_task_at: DateTime.utc_now() |> DateTime.truncate(:second),
               status: :idle,
               current_task: nil
           }
@@ -339,7 +339,7 @@ defmodule PrismaticAgents.Runtime.Agent do
             | task_count: state.task_count + 1,
               total_duration: state.total_duration + duration,
               error_count: state.error_count + 1,
-              last_task_at: DateTime.utc_now(),
+              last_task_at: DateTime.utc_now() |> DateTime.truncate(:second),
               status: :idle,
               current_task: nil
           }

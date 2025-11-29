@@ -86,7 +86,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
       memory: get_memory_metrics(),
       storage: get_storage_metrics(),
       system: get_system_info(),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

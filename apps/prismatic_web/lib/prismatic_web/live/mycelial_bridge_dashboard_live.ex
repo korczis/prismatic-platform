@@ -461,11 +461,13 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         <span class="font-semibold text-gray-900 dark:text-white capitalize">
           {@editor |> to_string() |> String.replace("_", " ")}
         </span>
-        <.connection_badge connected={@status[:connected]} />
+        <.connection_badge connected={Map.get(@status, :connected)} />
       </div>
       <div class="text-sm text-gray-500 dark:text-gray-400">
-        <div>Synced: {@status[:patterns_synced] || 0} patterns</div>
-        <div>Health: <span class={health_text_color(@status[:health])}>{@status[:health] || "unknown"}</span></div>
+        <div>Synced: {Map.get(@status, :patterns_synced, 0)} patterns</div>
+        <div>
+          Health: <span class={health_text_color(Map.get(@status, :health))}>{Map.get(@status, :health, "unknown")}</span>
+        </div>
       </div>
     </div>
     """
@@ -492,15 +494,15 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     <div class="p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800">
       <div class="flex items-center justify-between">
         <span class="font-medium text-purple-800 dark:text-purple-200 capitalize">
-          {@pattern[:type] |> to_string() |> String.replace("_", " ")}
+          {Map.get(@pattern, :type) |> to_string() |> String.replace("_", " ")}
         </span>
         <span class="text-xs text-purple-600 dark:text-purple-400">
-          {format_confidence(@pattern[:confidence])}
+          {format_confidence(Map.get(@pattern, :confidence))}
         </span>
       </div>
-      <%= if @pattern[:description] do %>
+      <%= if Map.get(@pattern, :description) do %>
         <p class="text-sm text-purple-700 dark:text-purple-300 mt-1">
-          {@pattern[:description]}
+          {Map.get(@pattern, :description)}
         </p>
       <% end %>
     </div>
@@ -513,10 +515,10 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     <div class="p-2 rounded bg-gray-50 dark:bg-gray-700 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="text-xs text-gray-500 dark:text-gray-400">
-          {format_time(@entry[:timestamp] || @entry.timestamp)}
+          {format_time(Map.get(@entry, :timestamp, Map.get(@entry, "timestamp")))}
         </span>
         <span class="font-medium text-gray-900 dark:text-white capitalize">
-          {(@entry[:pattern_type] || @entry.pattern_type) |> to_string() |> String.replace("_", " ")}
+          {Map.get(@entry, :pattern_type, Map.get(@entry, "pattern_type")) |> to_string() |> String.replace("_", " ")}
         </span>
       </div>
       <span class={"text-xs px-2 py-0.5 rounded #{propagation_result_class(@entry)}"}>
@@ -535,15 +537,17 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         <dl class="space-y-1">
           <div class="flex justify-between">
             <dt class="text-sm text-gray-600 dark:text-gray-300">Enabled</dt>
-            <dd class="text-sm font-medium text-gray-900 dark:text-white">{@status[:enabled] |> to_string()}</dd>
+            <dd class="text-sm font-medium text-gray-900 dark:text-white">{Map.get(@status, :enabled) |> to_string()}</dd>
           </div>
           <div class="flex justify-between">
             <dt class="text-sm text-gray-600 dark:text-gray-300">Connected</dt>
-            <dd class="text-sm font-medium text-gray-900 dark:text-white">{@status[:connected] |> to_string()}</dd>
+            <dd class="text-sm font-medium text-gray-900 dark:text-white">{Map.get(@status, :connected) |> to_string()}</dd>
           </div>
           <div class="flex justify-between">
             <dt class="text-sm text-gray-600 dark:text-gray-300">Health</dt>
-            <dd class={"text-sm font-medium #{health_text_color(@status[:health])}"}>{@status[:health] || "unknown"}</dd>
+            <dd class={"text-sm font-medium #{health_text_color(Map.get(@status, :health))}"}>
+              {Map.get(@status, :health, "unknown")}
+            </dd>
           </div>
         </dl>
       </div>
@@ -552,16 +556,16 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         <dl class="space-y-1">
           <div class="flex justify-between">
             <dt class="text-sm text-gray-600 dark:text-gray-300">Patterns Synced</dt>
-            <dd class="text-sm font-medium text-gray-900 dark:text-white">{@status[:patterns_synced] || 0}</dd>
+            <dd class="text-sm font-medium text-gray-900 dark:text-white">{Map.get(@status, :patterns_synced, 0)}</dd>
           </div>
           <div class="flex justify-between">
             <dt class="text-sm text-gray-600 dark:text-gray-300">Error Count</dt>
-            <dd class="text-sm font-medium text-gray-900 dark:text-white">{@status[:error_count] || 0}</dd>
+            <dd class="text-sm font-medium text-gray-900 dark:text-white">{Map.get(@status, :error_count, 0)}</dd>
           </div>
           <div class="flex justify-between">
             <dt class="text-sm text-gray-600 dark:text-gray-300">Last Sync</dt>
             <dd class="text-sm font-medium text-gray-900 dark:text-white">
-              {format_time(@status[:last_sync])}
+              {format_time(Map.get(@status, :last_sync))}
             </dd>
           </div>
         </dl>

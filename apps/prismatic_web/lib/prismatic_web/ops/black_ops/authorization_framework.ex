@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
       requested_by: user.id,
       authorization_level: level,
       purpose: purpose,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
 
     {:ok, request}
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
           user_id: user_id,
           biometric_type: biometric_type,
           verified: verified,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
         {:ok, %{verified: verified, biometric_type: biometric_type}}
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
           user_id: user_id,
           biometric_type: biometric_type,
           reason: reason,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
         {:error, reason}
@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
         approver_role: approver_role,
         decision: decision,
         justification: justification,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       updated_approvals = [approval | request.approvals_received]
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
         approver_role: approver_role,
         decision: decision,
         new_status: status,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       {:ok, %{request | approvals_received: updated_approvals, status: status}}
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
           request_id: request_id,
           abort_authority: abort_authority,
           reason: reason,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
         # Immediately revoke authorization

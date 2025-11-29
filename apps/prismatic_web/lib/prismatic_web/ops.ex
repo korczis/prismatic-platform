@@ -961,7 +961,7 @@ defmodule PrismaticWeb.Ops do
       event_type: "black_ops_execution_started",
       operation_type: "authorized_red_team_campaign",
       execution_id: execution.id,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     PrismaticWeb.Ops.AuditStore.log_event("execution.black_ops_started", audit_event)

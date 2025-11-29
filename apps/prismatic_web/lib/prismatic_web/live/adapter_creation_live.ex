@@ -496,7 +496,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
 
     errors =
       Enum.reduce(required_fields, errors, fn field, acc ->
-        if String.trim(config[field] || "") == "",
+        if String.trim(Map.get(config, field, "") || "") == "",
           do:
             Map.put(
               acc,
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
 
     errors =
       Enum.reduce(required_fields, errors, fn field, acc ->
-        if String.trim(config[field] || "") == "",
+        if String.trim(Map.get(config, field, "") || "") == "",
           do:
             Map.put(
               acc,
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
     errors = %{}
 
     errors =
-      if String.trim(config["database_path"] || "") == "",
+      if String.trim(Map.get(config, "database_path", "") || "") == "",
         do: Map.put(errors, :config_database_path, "Database path is required"),
         else: errors
 
@@ -561,13 +561,13 @@ defmodule PrismaticWeb.AdapterCreationLive do
 
     case form_data.type do
       "postgresql" ->
-        if form_data.configuration["hostname"] != "" and
-             form_data.configuration["database"] != "",
+        if Map.get(form_data.configuration, "hostname", "") != "" and
+             Map.get(form_data.configuration, "database", "") != "",
            do: {:success, "PostgreSQL connection successful"},
            else: {:error, "Invalid PostgreSQL configuration"}
 
       "meilisearch" ->
-        if form_data.configuration["host"] == "",
+        if Map.get(form_data.configuration, "host", "") == "",
           do: {:error, "Invalid Meilisearch configuration"},
           else: {:success, "Meilisearch connection successful"}
 
@@ -575,7 +575,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         {:success, "ETS adapter configuration valid"}
 
       "kuzudb" ->
-        if form_data.configuration["database_path"] == "",
+        if Map.get(form_data.configuration, "database_path", "") == "",
           do: {:error, "Invalid KuzuDB configuration"},
           else: {:success, "KuzuDB configuration valid"}
 
@@ -600,7 +600,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       description: form_data.description,
       configuration: form_data.configuration,
       status: :active,
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, adapter}
@@ -646,7 +646,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <div class={[
               "flex items-center justify-center w-8 h-8 text-sm font-medium rounded-full border-2 transition-all duration-200",
               cond do
-                step < @current_step or @step_completed[step] ->
+                step < @current_step or Map.get(@step_completed, step) ->
                   "bg-indigo-600 border-indigo-600 text-white"
 
                 step == @current_step ->
@@ -656,7 +656,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
                   "bg-gray-100 border-gray-300 text-gray-400 dark:bg-gray-700 dark:border-gray-600"
               end
             ]}>
-              <%= if step < @current_step or @step_completed[step] do %>
+              <%= if step < @current_step or Map.get(@step_completed, step) do %>
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                   <path
                     fill-rule="evenodd"
@@ -736,7 +736,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       </div>
       
     <!-- General Error Display -->
-      <%= if error = @form_errors[:general] do %>
+      <%= if error = Map.get(@form_errors, :general) do %>
         <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
           <div class="flex items-center">
             <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
@@ -771,14 +771,14 @@ defmodule PrismaticWeb.AdapterCreationLive do
             "w-full px-4 py-3 border rounded-lg shadow-sm transition-colors duration-200",
             "focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500",
             "dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400",
-            if(@form_errors[:name],
+            if(Map.get(@form_errors, :name),
               do: "border-red-300 dark:border-red-500",
               else: "border-gray-300 dark:border-gray-600"
             )
           ]}
           required
         />
-        <%= if error = @form_errors[:name] do %>
+        <%= if error = Map.get(@form_errors, :name) do %>
           <p class="mt-1 text-sm text-red-600 dark:text-red-400 flex items-center">
             <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -963,7 +963,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <% end %>
       </div>
 
-      <%= if error = @form_errors[:type] do %>
+      <%= if error = Map.get(@form_errors, :type) do %>
         <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
           <div class="flex items-center">
             <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
@@ -1243,7 +1243,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
           <select
             id="config_table_type"
             name="table_type"
-            value={@form_data.configuration["table_type"] || "set"}
+            value={Map.get(@form_data.configuration, "table_type", "set")}
             phx-change="update_form"
             phx-value-field="config_table_type"
             class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
@@ -1270,7 +1270,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="number"
             id="config_max_size"
             name="max_size"
-            value={@form_data.configuration["max_size"] || "1000000"}
+            value={Map.get(@form_data.configuration, "max_size", "1000000")}
             phx-blur="update_form"
             phx-value-field="config_max_size"
             min="1"
@@ -1295,7 +1295,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="number"
             id="config_ttl_seconds"
             name="ttl_seconds"
-            value={@form_data.configuration["ttl_seconds"] || "3600"}
+            value={Map.get(@form_data.configuration, "ttl_seconds", "3600")}
             phx-blur="update_form"
             phx-value-field="config_ttl_seconds"
             min="0"
@@ -1317,7 +1317,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
                 type="radio"
                 name="compressed"
                 value="true"
-                checked={@form_data.configuration["compressed"] == "true"}
+                checked={Map.get(@form_data.configuration, "compressed") == "true"}
                 phx-change="update_form"
                 phx-value-field="config_compressed"
                 phx-value-value="true"
@@ -1330,7 +1330,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
                 type="radio"
                 name="compressed"
                 value="false"
-                checked={@form_data.configuration["compressed"] != "true"}
+                checked={Map.get(@form_data.configuration, "compressed") != "true"}
                 phx-change="update_form"
                 phx-value-field="config_compressed"
                 phx-value-value="false"
@@ -1364,20 +1364,20 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="text"
             id="config_hostname"
             name="hostname"
-            value={@form_data.configuration["hostname"] || "localhost"}
+            value={Map.get(@form_data.configuration, "hostname", "localhost")}
             phx-blur="update_form"
             phx-value-field="config_hostname"
             placeholder="localhost"
             class={[
               "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
-              if(@form_errors[:config_hostname],
+              if(Map.get(@form_errors, :config_hostname),
                 do: "border-red-300 dark:border-red-500",
                 else: "border-gray-300 dark:border-gray-600"
               )
             ]}
             required
           />
-          <%= if error = @form_errors[:config_hostname] do %>
+          <%= if error = Map.get(@form_errors, :config_hostname) do %>
             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
           <% end %>
         </div>
@@ -1394,7 +1394,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="number"
             id="config_port"
             name="port"
-            value={@form_data.configuration["port"] || "5432"}
+            value={Map.get(@form_data.configuration, "port", "5432")}
             phx-blur="update_form"
             phx-value-field="config_port"
             min="1"
@@ -1417,20 +1417,20 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="text"
             id="config_database"
             name="database"
-            value={@form_data.configuration["database"] || ""}
+            value={Map.get(@form_data.configuration, "database", "")}
             phx-blur="update_form"
             phx-value-field="config_database"
             placeholder="prismatic_storage"
             class={[
               "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
-              if(@form_errors[:config_database],
+              if(Map.get(@form_errors, :config_database),
                 do: "border-red-300 dark:border-red-500",
                 else: "border-gray-300 dark:border-gray-600"
               )
             ]}
             required
           />
-          <%= if error = @form_errors[:config_database] do %>
+          <%= if error = Map.get(@form_errors, :config_database) do %>
             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
           <% end %>
         </div>
@@ -1447,20 +1447,20 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="text"
             id="config_username"
             name="username"
-            value={@form_data.configuration["username"] || ""}
+            value={Map.get(@form_data.configuration, "username", "")}
             phx-blur="update_form"
             phx-value-field="config_username"
             placeholder="postgres"
             class={[
               "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
-              if(@form_errors[:config_username],
+              if(Map.get(@form_errors, :config_username),
                 do: "border-red-300 dark:border-red-500",
                 else: "border-gray-300 dark:border-gray-600"
               )
             ]}
             required
           />
-          <%= if error = @form_errors[:config_username] do %>
+          <%= if error = Map.get(@form_errors, :config_username) do %>
             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
           <% end %>
         </div>
@@ -1479,7 +1479,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="password"
             id="config_password"
             name="password"
-            value={@form_data.configuration["password"] || ""}
+            value={Map.get(@form_data.configuration, "password", "")}
             phx-blur="update_form"
             phx-value-field="config_password"
             placeholder="Enter password"
@@ -1502,7 +1502,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="number"
             id="config_pool_size"
             name="pool_size"
-            value={@form_data.configuration["pool_size"] || "10"}
+            value={Map.get(@form_data.configuration, "pool_size", "10")}
             phx-blur="update_form"
             phx-value-field="config_pool_size"
             min="1"
@@ -1530,7 +1530,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
               type="number"
               id="config_timeout"
               name="timeout"
-              value={@form_data.configuration["timeout"] || "15000"}
+              value={Map.get(@form_data.configuration, "timeout", "15000")}
               phx-blur="update_form"
               phx-value-field="config_timeout"
               min="1000"
@@ -1559,20 +1559,20 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="url"
             id="config_host"
             name="host"
-            value={@form_data.configuration["host"] || "localhost:7700"}
+            value={Map.get(@form_data.configuration, "host", "localhost:7700")}
             phx-blur="update_form"
             phx-value-field="config_host"
             placeholder="localhost:7700"
             class={[
               "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
-              if(@form_errors[:config_host],
+              if(Map.get(@form_errors, :config_host),
                 do: "border-red-300 dark:border-red-500",
                 else: "border-gray-300 dark:border-gray-600"
               )
             ]}
             required
           />
-          <%= if error = @form_errors[:config_host] do %>
+          <%= if error = Map.get(@form_errors, :config_host) do %>
             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
           <% end %>
         </div>
@@ -1589,7 +1589,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="password"
             id="config_api_key"
             name="api_key"
-            value={@form_data.configuration["api_key"] || ""}
+            value={Map.get(@form_data.configuration, "api_key", "")}
             phx-blur="update_form"
             phx-value-field="config_api_key"
             placeholder="Master key for authentication"
@@ -1614,20 +1614,20 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="text"
             id="config_index_name"
             name="index_name"
-            value={@form_data.configuration["index_name"] || "prismatic_storage"}
+            value={Map.get(@form_data.configuration, "index_name", "prismatic_storage")}
             phx-blur="update_form"
             phx-value-field="config_index_name"
             placeholder="prismatic_storage"
             class={[
               "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
-              if(@form_errors[:config_index_name],
+              if(Map.get(@form_errors, :config_index_name),
                 do: "border-red-300 dark:border-red-500",
                 else: "border-gray-300 dark:border-gray-600"
               )
             ]}
             required
           />
-          <%= if error = @form_errors[:config_index_name] do %>
+          <%= if error = Map.get(@form_errors, :config_index_name) do %>
             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
           <% end %>
         </div>
@@ -1644,7 +1644,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="text"
             id="config_primary_key"
             name="primary_key"
-            value={@form_data.configuration["primary_key"] || "id"}
+            value={Map.get(@form_data.configuration, "primary_key", "id")}
             phx-blur="update_form"
             phx-value-field="config_primary_key"
             placeholder="id"
@@ -1666,7 +1666,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="text"
             id="config_searchable_attributes"
             name="searchable_attributes"
-            value={@form_data.configuration["searchable_attributes"] || "*"}
+            value={Map.get(@form_data.configuration, "searchable_attributes", "*")}
             phx-blur="update_form"
             phx-value-field="config_searchable_attributes"
             placeholder="* (all attributes) or name,description,tags"
@@ -1691,7 +1691,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="text"
             id="config_filterable_attributes"
             name="filterable_attributes"
-            value={@form_data.configuration["filterable_attributes"] || ""}
+            value={Map.get(@form_data.configuration, "filterable_attributes", "")}
             phx-blur="update_form"
             phx-value-field="config_filterable_attributes"
             placeholder="status,category,created_at"
@@ -1721,20 +1721,20 @@ defmodule PrismaticWeb.AdapterCreationLive do
           type="text"
           id="config_database_path"
           name="database_path"
-          value={@form_data.configuration["database_path"] || "/var/lib/kuzu/prismatic.db"}
+          value={Map.get(@form_data.configuration, "database_path", "/var/lib/kuzu/prismatic.db")}
           phx-blur="update_form"
           phx-value-field="config_database_path"
           placeholder="/var/lib/kuzu/prismatic.db"
           class={[
             "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
-            if(@form_errors[:config_database_path],
+            if(Map.get(@form_errors, :config_database_path),
               do: "border-red-300 dark:border-red-500",
               else: "border-gray-300 dark:border-gray-600"
             )
           ]}
           required
         />
-        <%= if error = @form_errors[:config_database_path] do %>
+        <%= if error = Map.get(@form_errors, :config_database_path) do %>
           <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
         <% end %>
         <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -1755,7 +1755,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="text"
             id="config_memory_limit"
             name="memory_limit"
-            value={@form_data.configuration["memory_limit"] || "1GB"}
+            value={Map.get(@form_data.configuration, "memory_limit", "1GB")}
             phx-blur="update_form"
             phx-value-field="config_memory_limit"
             placeholder="1GB"
@@ -1778,7 +1778,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             type="number"
             id="config_num_threads"
             name="num_threads"
-            value={@form_data.configuration["num_threads"] || "4"}
+            value={Map.get(@form_data.configuration, "num_threads", "4")}
             phx-blur="update_form"
             phx-value-field="config_num_threads"
             min="1"
@@ -1802,7 +1802,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
               type="radio"
               name="read_only"
               value="false"
-              checked={@form_data.configuration["read_only"] != "true"}
+              checked={Map.get(@form_data.configuration, "read_only") != "true"}
               phx-change="update_form"
               phx-value-field="config_read_only"
               phx-value-value="false"
@@ -1815,7 +1815,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
               type="radio"
               name="read_only"
               value="true"
-              checked={@form_data.configuration["read_only"] == "true"}
+              checked={Map.get(@form_data.configuration, "read_only") == "true"}
               phx-change="update_form"
               phx-value-field="config_read_only"
               phx-value-value="true"
@@ -1847,20 +1847,20 @@ defmodule PrismaticWeb.AdapterCreationLive do
           type="text"
           id="config_module_name"
           name="module_name"
-          value={@form_data.configuration["module_name"] || ""}
+          value={Map.get(@form_data.configuration, "module_name", "")}
           phx-blur="update_form"
           phx-value-field="config_module_name"
           placeholder="MyApp.CustomAdapter"
           class={[
             "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
-            if(@form_errors[:config_module_name],
+            if(Map.get(@form_errors, :config_module_name),
               do: "border-red-300 dark:border-red-500",
               else: "border-gray-300 dark:border-gray-600"
             )
           ]}
           required
         />
-        <%= if error = @form_errors[:config_module_name] do %>
+        <%= if error = Map.get(@form_errors, :config_module_name) do %>
           <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
         <% end %>
         <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -1879,7 +1879,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <textarea
           id="config_options"
           name="options"
-          value={@form_data.configuration["options"] || "{}"}
+          value={Map.get(@form_data.configuration, "options", "{}")}
           phx-blur="update_form"
           phx-value-field="config_options"
           rows="6"
@@ -2031,7 +2031,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       </div>
       
     <!-- General Error Display -->
-      <%= if error = @form_errors[:general] do %>
+      <%= if error = Map.get(@form_errors, :general) do %>
         <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
           <div class="flex items-center">
             <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">

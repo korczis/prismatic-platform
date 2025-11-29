@@ -250,7 +250,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
     new_state = %{
       state
       | tasks_processed: state.tasks_processed + 1,
-        last_task_at: DateTime.utc_now()
+        last_task_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:reply, result, new_state}

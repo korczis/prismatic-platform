@@ -110,22 +110,22 @@ defmodule Prismatic.CrossDomain.StorageBridge do
     result =
       case Map.get(data, :operation) do
         :put ->
-          put(data[:adapter], data[:key], data[:value])
+          put(Map.get(data, :adapter), Map.get(data, :key), Map.get(data, :value))
 
         :get ->
-          get(data[:adapter], data[:key])
+          get(Map.get(data, :adapter), Map.get(data, :key))
 
         :delete ->
-          delete(data[:adapter], data[:key])
+          delete(Map.get(data, :adapter), Map.get(data, :key))
 
         :batch_put ->
-          batch_put(data[:adapter], data[:items])
+          batch_put(Map.get(data, :adapter), Map.get(data, :items))
 
         :put_all ->
-          put_all(data[:adapters], data[:key], data[:value])
+          put_all(Map.get(data, :adapters), Map.get(data, :key), Map.get(data, :value))
 
         :transaction ->
-          execute_with_transaction(data[:adapter], data[:function])
+          execute_with_transaction(Map.get(data, :adapter), Map.get(data, :function))
 
         op ->
           {:error, {:unsupported_operation, op}}
@@ -136,7 +136,12 @@ defmodule Prismatic.CrossDomain.StorageBridge do
     emit_telemetry(
       [:storage_bridge, :operation, :complete],
       %{duration_ms: duration},
-      %{step_id: step.id, operation: data[:operation], adapter: data[:adapter], context: context}
+      %{
+        step_id: step.id,
+        operation: Map.get(data, :operation),
+        adapter: Map.get(data, :adapter),
+        context: context
+      }
     )
 
     result

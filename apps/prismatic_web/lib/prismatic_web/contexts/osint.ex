@@ -302,8 +302,8 @@ defmodule PrismaticWeb.Contexts.Osint do
       findings: [],
       sources: [],
       investigation_metadata: %{},
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Store in Prismatic Storage (with fallback for CLI mode)
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.Contexts.Osint do
               end
 
             Map.merge(update_attrs, %{
-              completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+              completed_at: DateTime.truncate(DateTime.utc_now(), :second),
               duration_seconds: duration
             })
           else
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Contexts.Osint do
       report ->
         update_report(report, %{
           status: "running",
-          started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          started_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
     end
   end
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Contexts.Osint do
           Map.merge(final_data, %{
             status: "completed",
             progress: 100,
-            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            completed_at: DateTime.truncate(DateTime.utc_now(), :second),
             duration_seconds: duration
           })
 

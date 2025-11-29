@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
         Map.put(state.active_exports, export_request.export_id, %{
           request: export_request,
           pid: pid,
-          started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          started_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       # Broadcast MCP event
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
       content: formatted_content,
       index: index,
       metadata: build_export_metadata(export_request, filtered_intelligence),
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     case save_export(export_result) do
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
       format: export_request.format,
       options: export_request.options,
       requested_at: export_request.requested_at,
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
       intelligence_snapshot: %{
         total_files: intelligence.total_files,
         categories: map_size(intelligence.categories),
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   defp broadcast_mcp_event(event_type, data) do
     mcp_message = %{
       event: event_type,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       data: data,
       source: "intelligence_export_system"
     }

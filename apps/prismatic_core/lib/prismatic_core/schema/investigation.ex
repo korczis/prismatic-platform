@@ -270,7 +270,7 @@ defmodule PrismaticCore.Schema.Investigation do
       Map.merge(string_final_data, %{
         "status" => "completed",
         "progress" => 100,
-        "completed_at" => DateTime.utc_now(),
+        "completed_at" => DateTime.utc_now() |> DateTime.truncate(:second),
         "duration_seconds" => duration,
         "modified_by" => completed_by
       })

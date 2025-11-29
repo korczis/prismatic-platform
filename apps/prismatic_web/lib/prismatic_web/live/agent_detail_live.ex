@@ -55,14 +55,14 @@ defmodule PrismaticWeb.AgentDetailLive do
       id: System.unique_integer([:positive]),
       type: "user",
       content: message,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     agent_response = %{
       id: System.unique_integer([:positive]),
       type: "agent",
       content: generate_mock_response(message, socket.assigns.agent),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     updated_messages = socket.assigns.chat_messages ++ [user_message, agent_response]

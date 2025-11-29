@@ -118,7 +118,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
       thread_id: thread_id,
       summary: summary_text,
       fact_count: length(facts),
-      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     summary =

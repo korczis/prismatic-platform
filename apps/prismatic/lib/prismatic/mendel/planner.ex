@@ -150,15 +150,15 @@ defmodule Prismatic.Mendel.Planner do
     backlog
     |> Enum.with_index()
     |> Enum.map(fn {raw_task, index} ->
-      task_id = raw_task[:id] || "task_#{index}"
+      task_id = Map.get(raw_task, :id) || "task_#{index}"
 
       analyzed_task = %{
         id: task_id,
-        content: raw_task[:content] || raw_task[:description] || "",
+        content: Map.get(raw_task, :content) || Map.get(raw_task, :description) || "",
         entropy: calculate_task_entropy(raw_task),
         complexity: calculate_complexity(raw_task),
         requirements: extract_requirements(raw_task),
-        metadata: raw_task[:metadata] || %{},
+        metadata: Map.get(raw_task, :metadata) || %{},
         original: raw_task
       }
 
@@ -182,7 +182,7 @@ defmodule Prismatic.Mendel.Planner do
   def build_dependencies(tasks) do
     Enum.reduce(tasks, %{}, fn {task_id, task}, acc ->
       # Extract explicit dependencies
-      explicit_deps = task.original[:depends_on] || []
+      explicit_deps = Map.get(task.original, :depends_on) || []
 
       # Infer implicit dependencies from content analysis
       implicit_deps = infer_dependencies(task, tasks)
@@ -273,18 +273,22 @@ defmodule Prismatic.Mendel.Planner do
   # ===== Private Functions =====
 
   defp calculate_task_entropy(task) do
-    content = task[:content] || task[:description] || ""
+    content = Map.get(task, :content) || Map.get(task, :description) || ""
 
     # Simple entropy calculation based on content characteristics
     base_entropy = String.length(content) / 1000
-    complexity_entropy = if task[:complex] || task[:requires_analysis], do: 0.3, else: 0.0
-    uncertainty_entropy = if task[:uncertain] || task[:exploratory], do: 0.4, else: 0.0
+
+    complexity_entropy =
+      if Map.get(task, :complex) || Map.get(task, :requires_analysis), do: 0.3, else: 0.0
+
+    uncertainty_entropy =
+      if Map.get(task, :uncertain) || Map.get(task, :exploratory), do: 0.4, else: 0.0
 
     min(base_entropy + complexity_entropy + uncertainty_entropy, 1.0)
   end
 
   defp calculate_complexity(task) do
-    content = task[:content] || task[:description] || ""
+    content = Map.get(task, :content) || Map.get(task, :description) || ""
 
     # Complexity scoring based on multiple factors
     base_complexity = String.length(content) |> div(100) |> min(10)
@@ -334,7 +338,7 @@ defmodule Prismatic.Mendel.Planner do
   end
 
   defp estimate_memory_requirement(task) do
-    content_size = String.length(Map.get(task, :content) || "")
+    content_size = String.length(Map.get(task, :content, ""))
 
     cond do
       content_size > 10_000 -> :high
@@ -359,7 +363,7 @@ defmodule Prismatic.Mendel.Planner do
   end
 
   defp extract_external_services(task) do
-    content = String.downcase(Map.get(task, :content) || "")
+    content = String.downcase(Map.get(task, :content, ""))
 
     services = []
 
@@ -609,7 +613,7 @@ defmodule Prismatic.Mendel.Planner do
   end
 
   defp apply_config_override(strategy, config) do
-    case Map.get(config, :force_strategy) do
+    case config[:force_strategy] do
       nil -> strategy
       forced when forced in [:direct, :parallel, :ensemble] -> forced
       _ -> strategy

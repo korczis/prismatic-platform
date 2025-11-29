@@ -413,7 +413,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
         set: [
           status: status,
           last_health_check_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
         ]
       )
 

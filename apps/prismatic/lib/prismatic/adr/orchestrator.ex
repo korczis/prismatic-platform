@@ -413,7 +413,7 @@ defmodule Prismatic.ADR.Orchestrator do
                     "execution_log" => "ADR #{run.adr_id} executed via MCP",
                     "result" => %{
                       "status" => "success",
-                      "timestamp" => DateTime.utc_now(),
+                      "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second),
                       "executor" => "mcp",
                       "mcp_result" => result
                     }
@@ -445,7 +445,7 @@ defmodule Prismatic.ADR.Orchestrator do
       "execution_log" => "ADR #{run.adr_id} executed via MCP (fallback)",
       "result" => %{
         "status" => "simulated",
-        "timestamp" => DateTime.utc_now(),
+        "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second),
         "executor" => "mcp_fallback",
         "note" => "MCP client not available - using simulation"
       }
@@ -461,7 +461,7 @@ defmodule Prismatic.ADR.Orchestrator do
           "execution_log" => "ADR #{run.adr_id} executed internally",
           "result" => %{
             "status" => "success",
-            "timestamp" => DateTime.utc_now(),
+            "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second),
             "executor" => "internal",
             "adr_context" => %{
               adr_id: run.adr_id,

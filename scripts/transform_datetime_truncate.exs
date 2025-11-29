@@ -35,8 +35,12 @@ defmodule DateTimeTruncateTransformer do
   @target_pattern ~r/DateTime\.utc_now\(\)(?!\s*\|>)/
 
   # Patterns that indicate Ecto schema context (field assignments in struct literals)
+  # Includes both atom keys (field: value) and string keys ("field" => value)
   @schema_context_patterns [
-    ~r/^\s*(inserted_at|updated_at|created_at|started_at|completed_at|timestamp|registered_at|last_heartbeat|last_activity|checked_at|extracted_at|processed_at|synchronized_at|cached_at|enhanced_at|initialized_at|integrated_at|joined_at|assigned_at|generated_at|validation_timestamp|restored_at|last_reset|last_used|last_active|opens_at|last_check|last_active_at|last_processed_at):\s*DateTime\.utc_now\(\)/
+    # Atom key patterns: field: DateTime.utc_now()
+    ~r/^\s*(inserted_at|updated_at|created_at|started_at|completed_at|timestamp|registered_at|last_heartbeat|last_activity|checked_at|extracted_at|processed_at|synchronized_at|cached_at|enhanced_at|initialized_at|integrated_at|joined_at|assigned_at|generated_at|validation_timestamp|restored_at|last_reset|last_used|last_active|opens_at|last_check|last_active_at|last_processed_at|last_task_at|duration_ms|modified_at|accessed_at|synced_at|verified_at):\s*DateTime\.utc_now\(\)/,
+    # String key patterns: "field" => DateTime.utc_now()
+    ~r/"(inserted_at|updated_at|created_at|started_at|completed_at|timestamp|registered_at|last_heartbeat|last_activity|checked_at|extracted_at|processed_at|synchronized_at|cached_at|enhanced_at|initialized_at|integrated_at|joined_at|assigned_at|generated_at|validation_timestamp|restored_at|last_reset|last_used|last_active|opens_at|last_check|last_active_at|last_processed_at|last_task_at|duration_ms|modified_at|accessed_at|synced_at|verified_at|notified_at|updated|modified|accessed|modified_by_date)"\s*=>\s*DateTime\.utc_now\(\)/
   ]
 
   def run(args) do

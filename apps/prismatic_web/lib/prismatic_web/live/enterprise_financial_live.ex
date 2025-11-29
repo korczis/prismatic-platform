@@ -1464,7 +1464,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   defp push_chart_updates(socket) do
     push_event(socket, "update_financial_chart", %{
       chart_data: socket.assigns.chart_data,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 

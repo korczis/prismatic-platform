@@ -308,8 +308,8 @@ defmodule Prismatic.Analytics do
         {:ok, events} ->
           agent_events =
             Enum.filter(events, fn {_timestamp, data} ->
-              data[:metadata][:agent_id] == agent_id or
-                data[:metadata][:source_agent] == agent_id
+              get_in(data, [:metadata, :agent_id]) == agent_id or
+                get_in(data, [:metadata, :source_agent]) == agent_id
             end)
 
           # Calculate message volume (events per second * duration)
@@ -428,7 +428,7 @@ defmodule Prismatic.Analytics do
         {:ok, events} ->
           trait_changes =
             Enum.count(events, fn {_timestamp, data} ->
-              (data[:type] == :trait or data[:metadata][:entity_id] == agent_id) and
+              (Map.get(data, :type) == :trait or get_in(data, [:metadata, :entity_id]) == agent_id) and
                 Map.get(data, :event) in [:trait_attached, :trait_detached]
             end)
 
@@ -537,7 +537,7 @@ defmodule Prismatic.Analytics do
         {:ok, events} ->
           interaction_events =
             Enum.count(events, fn {_timestamp, data} ->
-              data[:metadata][:agent_id] == agent_id and
+              get_in(data, [:metadata, :agent_id]) == agent_id and
                 Map.get(data, :type) in [:collaboration, :message, :task_delegation]
             end)
 
@@ -637,9 +637,9 @@ defmodule Prismatic.Analytics do
 
       # Get task completion metrics
       total_tasks = society_stats.task_count
-      completed_tasks = society_stats.tasks_by_status[:completed] || 0
-      in_progress_tasks = society_stats.tasks_by_status[:in_progress] || 0
-      failed_tasks = society_stats.tasks_by_status[:failed] || 0
+      completed_tasks = Map.get(society_stats.tasks_by_status, :completed, 0)
+      in_progress_tasks = Map.get(society_stats.tasks_by_status, :in_progress, 0)
+      failed_tasks = Map.get(society_stats.tasks_by_status, :failed, 0)
 
       # Coordination efficiency based on:
       # - Completion rate (40%)
@@ -682,7 +682,7 @@ defmodule Prismatic.Analytics do
     society_stats = Societies.get_society_stats(society_id)
 
     total_tasks = society_stats.task_count
-    completed_tasks = society_stats.tasks_by_status[:completed] || 0
+    completed_tasks = Map.get(society_stats.tasks_by_status, :completed, 0)
 
     if total_tasks > 0 do
       completed_tasks / total_tasks
@@ -719,7 +719,7 @@ defmodule Prismatic.Analytics do
         {:ok, events} ->
           society_events =
             Enum.filter(events, fn {_timestamp, data} ->
-              data[:metadata][:society_id] == society_id and
+              get_in(data, [:metadata, :society_id]) == society_id and
                 Map.get(data, :type) in [:message, :collaboration, :communication]
             end)
 
@@ -842,7 +842,7 @@ defmodule Prismatic.Analytics do
           frame_count =
             :ets.foldl(
               fn {_key, frame}, acc ->
-                if frame[:metadata][:society_id] == society_id do
+                if get_in(frame, [:metadata, :society_id]) == society_id do
                   acc + 1
                 else
                   acc
@@ -871,8 +871,8 @@ defmodule Prismatic.Analytics do
       society_stats = Societies.get_society_stats(society_id)
 
       total_tasks = society_stats.task_count
-      failed_tasks = society_stats.tasks_by_status[:failed] || 0
-      completed_tasks = society_stats.tasks_by_status[:completed] || 0
+      failed_tasks = Map.get(society_stats.tasks_by_status, :failed, 0)
+      completed_tasks = Map.get(society_stats.tasks_by_status, :completed, 0)
 
       # Resilience factors:
       # - Low failure rate (50%)

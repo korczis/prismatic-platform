@@ -67,7 +67,7 @@ defmodule Prismatic.Investigations.DataCollector do
           Map.put(investigation.metadata, "progress", %{
             "percent" => progress,
             "stage" => "research",
-            "updated_at" => DateTime.utc_now()
+            "updated_at" => DateTime.utc_now() |> DateTime.truncate(:second)
           })
 
         case Prismatic.Investigations.update_investigation(investigation, %{

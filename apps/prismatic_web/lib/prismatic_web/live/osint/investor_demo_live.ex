@@ -272,7 +272,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
   defp generate_evidence_package(assigns) do
     %{
       metadata: %{
-        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        generated_at: DateTime.truncate(DateTime.utc_now(), :second),
         target_entity: assigns.target_entity,
         platform: "Prismatic OSINT Platform",
         case_reference: "INVESTOR_DEMO_#{System.system_time(:second)}"

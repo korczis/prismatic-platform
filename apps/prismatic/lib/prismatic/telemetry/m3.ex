@@ -174,7 +174,7 @@ defmodule Prismatic.Telemetry.M3 do
     end
 
     if duration_ms > 5000 do
-      Logger.warning("Slow WebFetch request: #{metadata[:url]} took #{duration_ms}ms")
+      Logger.warning("Slow WebFetch request: #{Map.get(metadata, :url)} took #{duration_ms}ms")
     end
   end
 
@@ -184,7 +184,9 @@ defmodule Prismatic.Telemetry.M3 do
     increment_metric(:web_fetch_requests_total)
     increment_metric(:web_fetch_requests_error)
 
-    Logger.error("WebFetch error: #{metadata[:url]} - #{inspect(metadata[:reason])}")
+    Logger.error(
+      "WebFetch error: #{Map.get(metadata, :url)} - #{inspect(Map.get(metadata, :reason))}"
+    )
   end
 
   @doc false
@@ -192,7 +194,7 @@ defmodule Prismatic.Telemetry.M3 do
   def handle_rate_limit(_event, _measurements, metadata, _config) do
     increment_metric(:web_fetch_rate_limits)
 
-    Logger.debug("Rate limit hit for domain: #{metadata[:domain]}")
+    Logger.debug("Rate limit hit for domain: #{Map.get(metadata, :domain)}")
   end
 
   @doc false
@@ -211,7 +213,9 @@ defmodule Prismatic.Telemetry.M3 do
       update_metric(:crawl_pages_per_second, throughput)
     end
 
-    Logger.info("Crawl completed: #{metadata[:url]} - #{pages_crawled} pages in #{duration_ms}ms")
+    Logger.info(
+      "Crawl completed: #{Map.get(metadata, :url)} - #{pages_crawled} pages in #{duration_ms}ms"
+    )
   end
 
   @doc false
@@ -220,7 +224,9 @@ defmodule Prismatic.Telemetry.M3 do
     increment_metric(:web_crawl_total)
     increment_metric(:web_crawl_error)
 
-    Logger.error("Crawl error: #{metadata[:url]} - #{inspect(metadata[:reason])}")
+    Logger.error(
+      "Crawl error: #{Map.get(metadata, :url)} - #{inspect(Map.get(metadata, :reason))}"
+    )
   end
 
   @doc false
@@ -245,7 +251,9 @@ defmodule Prismatic.Telemetry.M3 do
     increment_metric(:html_extract_total)
     increment_metric(:html_extract_error)
 
-    Logger.error("HTML extract error: #{metadata[:url]} - #{inspect(metadata[:reason])}")
+    Logger.error(
+      "HTML extract error: #{Map.get(metadata, :url)} - #{inspect(Map.get(metadata, :reason))}"
+    )
   end
 
   @doc false
@@ -274,7 +282,7 @@ defmodule Prismatic.Telemetry.M3 do
     update_latency(:meilisearch_search_duration, duration_ms)
 
     if duration_ms > 1000 do
-      Logger.warning("Slow Meilisearch query: #{metadata[:query]} took #{duration_ms}ms")
+      Logger.warning("Slow Meilisearch query: #{Map.get(metadata, :query)} took #{duration_ms}ms")
     end
   end
 

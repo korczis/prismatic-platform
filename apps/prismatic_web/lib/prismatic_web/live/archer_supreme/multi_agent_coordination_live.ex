@@ -191,7 +191,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
       agents_deployed: 15,
       overall_confidence: 0.92,
       started_at: DateTime.add(DateTime.utc_now(), -900, :second),
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
       status: :completed
     }
   end

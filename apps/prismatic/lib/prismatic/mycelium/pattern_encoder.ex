@@ -282,19 +282,19 @@ defmodule Prismatic.Mycelium.PatternEncoder do
     accuracy_value =
       case domain do
         :osint ->
-          metrics[:investigation_accuracy] || metrics[:accuracy] ||
+          Map.get(metrics, :investigation_accuracy) || Map.get(metrics, :accuracy) ||
             Map.get(metrics, :data_reliability, 0.5)
 
         :nabla ->
-          metrics[:computational_accuracy] || metrics[:convergence_rate] ||
+          Map.get(metrics, :computational_accuracy) || Map.get(metrics, :convergence_rate) ||
             Map.get(metrics, :accuracy, 0.5)
 
         :catch ->
-          metrics[:detection_accuracy] || metrics[:threat_accuracy] ||
+          Map.get(metrics, :detection_accuracy) || Map.get(metrics, :threat_accuracy) ||
             Map.get(metrics, :accuracy, 0.5)
 
         :societies ->
-          metrics[:consensus_accuracy] || metrics[:coordination_success] ||
+          Map.get(metrics, :consensus_accuracy) || Map.get(metrics, :coordination_success) ||
             Map.get(metrics, :accuracy, 0.5)
       end
 
@@ -353,7 +353,7 @@ defmodule Prismatic.Mycelium.PatternEncoder do
 
     # Calculate composite efficiency if multiple factors available
     efficiency =
-      case {metrics[:cpu_usage], metrics[:memory_usage]} do
+      case {Map.get(metrics, :cpu_usage), Map.get(metrics, :memory_usage)} do
         {cpu, memory} when is_number(cpu) and is_number(memory) ->
           # Inverse efficiency: lower usage = higher efficiency
           cpu_eff = max(0.0, 1.0 - cpu / 100.0)
@@ -399,11 +399,13 @@ defmodule Prismatic.Mycelium.PatternEncoder do
   defp standardize_osint_context(context) do
     %{
       investigation_type: Map.get(context, :investigation_type, :general),
-      target_identifier: context[:target_domain] || context[:target_email] || context[:target_ip],
-      data_sources: Map.get(context, :data_sources) || [],
-      query_parameters: context[:query_parameters] || %{},
-      result_count: context[:breach_count] || context[:result_count] || 0,
-      time_range: Map.get(context, :time_range) || "recent",
+      target_identifier:
+        Map.get(context, :target_domain) || Map.get(context, :target_email) ||
+          Map.get(context, :target_ip),
+      data_sources: Map.get(context, :data_sources, []),
+      query_parameters: Map.get(context, :query_parameters, %{}),
+      result_count: Map.get(context, :breach_count) || Map.get(context, :result_count, 0),
+      time_range: Map.get(context, :time_range, "recent"),
       confidence_threshold: Map.get(context, :confidence_threshold, 0.7)
     }
   end
@@ -411,11 +413,11 @@ defmodule Prismatic.Mycelium.PatternEncoder do
   defp standardize_nabla_context(context) do
     %{
       computation_type: Map.get(context, :computation_type, :optimization),
-      algorithm: Map.get(context, :algorithm) || "unknown",
-      parameters: context[:parameters] || %{},
-      convergence_criteria: context[:convergence_criteria] || %{},
+      algorithm: Map.get(context, :algorithm, "unknown"),
+      parameters: Map.get(context, :parameters, %{}),
+      convergence_criteria: Map.get(context, :convergence_criteria, %{}),
       iteration_count: Map.get(context, :iteration_count, 0),
-      optimization_target: Map.get(context, :optimization_target) || "minimize_error"
+      optimization_target: Map.get(context, :optimization_target, "minimize_error")
     }
   end
 
@@ -423,10 +425,10 @@ defmodule Prismatic.Mycelium.PatternEncoder do
     %{
       security_domain: Map.get(context, :security_domain, :general),
       threat_type: Map.get(context, :threat_type, :unknown),
-      detection_method: Map.get(context, :detection_method) || "heuristic",
+      detection_method: Map.get(context, :detection_method, "heuristic"),
       severity_level: Map.get(context, :severity_level, :medium),
-      indicators: Map.get(context, :indicators) || [],
-      mitigation_strategy: Map.get(context, :mitigation_strategy) || "default"
+      indicators: Map.get(context, :indicators, []),
+      mitigation_strategy: Map.get(context, :mitigation_strategy, "default")
     }
   end
 

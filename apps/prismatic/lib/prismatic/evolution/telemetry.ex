@@ -305,7 +305,7 @@ defmodule Prismatic.Evolution.Telemetry do
   end
 
   defp calculate_duration_us(result) do
-    case result[:summary][:duration_ms] do
+    case get_in(result, [:summary, :duration_ms]) do
       nil -> 0
       ms when is_integer(ms) -> ms * 1000
       _ -> 0
@@ -318,7 +318,7 @@ defmodule Prismatic.Evolution.Telemetry do
   end
 
   defp get_health_score(result, :after) do
-    result[:analysis][:overall_health] || 0.0
+    get_in(result, [:analysis, :overall_health]) || 0.0
   end
 
   defp count_phases_executed(result) do
@@ -335,7 +335,7 @@ defmodule Prismatic.Evolution.Telemetry do
         0
 
       execution when is_list(execution) ->
-        Enum.count(execution, &(&1[:status] == :success))
+        Enum.count(execution, &(Map.get(&1, :status) == :success))
 
       _ ->
         0
@@ -343,7 +343,7 @@ defmodule Prismatic.Evolution.Telemetry do
   end
 
   defp count_recommendations(result) do
-    case result[:analysis][:recommendations] do
+    case get_in(result, [:analysis, :recommendations]) do
       nil -> 0
       recs when is_list(recs) -> length(recs)
       _ -> 0
@@ -371,19 +371,19 @@ defmodule Prismatic.Evolution.Telemetry do
   end
 
   defp extract_session_id(result) do
-    result[:session_id] || result[:analysis][:session_id] || "unknown"
+    Map.get(result, :session_id) || get_in(result, [:analysis, :session_id]) || "unknown"
   end
 
   defp get_warnings_count(analysis) do
-    analysis[:compilation][:warning_count] || 0
+    get_in(analysis, [:compilation, :warning_count]) || 0
   end
 
   defp get_credo_violations_count(analysis) do
-    analysis[:credo][:total_issues] || 0
+    get_in(analysis, [:credo, :total_issues]) || 0
   end
 
   defp get_todo_count(analysis) do
-    analysis[:todos][:total] || 0
+    get_in(analysis, [:todos, :total]) || 0
   end
 
   defp extract_analysis_scope(analysis) do
@@ -409,9 +409,9 @@ defmodule Prismatic.Evolution.Telemetry do
   end
 
   defp check_quality_gates_status(analysis) do
-    compilation_ok = analysis[:compilation][:status] == :pass
-    credo_ok = analysis[:credo][:total_issues] == 0
-    tests_ok = analysis[:tests][:status] == :pass
+    compilation_ok = get_in(analysis, [:compilation, :status]) == :pass
+    credo_ok = get_in(analysis, [:credo, :total_issues]) == 0
+    tests_ok = get_in(analysis, [:tests, :status]) == :pass
 
     compilation_ok and credo_ok and tests_ok
   end
@@ -421,7 +421,7 @@ defmodule Prismatic.Evolution.Telemetry do
   end
 
   defp count_planned_actions(execution_plan) do
-    Enum.reduce(execution_plan[:phases] || [], 0, fn phase, acc ->
+    Enum.reduce(Map.get(execution_plan, :phases) || [], 0, fn phase, acc ->
       acc + length(Map.get(phase, :actions) || [])
     end)
   end

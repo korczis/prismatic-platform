@@ -140,7 +140,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
           case_id: case_id,
           agent: agent,
           execution_id: execution_id,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
           retry_reason: "manual_retry_from_ui"
         }
 
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
   end
 
   defp describe_event(%{type: :case_created, data: data}) do
-    "Case created with #{data[:entity_count] || 0} entities and #{data[:relation_count] || 0} relations"
+    "Case created with #{Map.get(data, :entity_count, 0)} entities and #{Map.get(data, :relation_count, 0)} relations"
   end
 
   defp describe_event(%{type: :agent_started, agent: agent}) do
@@ -259,19 +259,20 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
   end
 
   defp describe_event(%{type: :entity_added, data: data}) do
-    "Added #{data[:entity_type]} entity: #{data[:entity][:value] || "N/A"}"
+    entity = Map.get(data, :entity, %{})
+    "Added #{Map.get(data, :entity_type)} entity: #{Map.get(entity, :value, "N/A")}"
   end
 
   defp describe_event(%{type: :edge_added, data: data}) do
-    "Added relation: #{data[:from]} → #{data[:to]} (#{data[:type]})"
+    "Added relation: #{Map.get(data, :from)} → #{Map.get(data, :to)} (#{Map.get(data, :type)})"
   end
 
   defp describe_event(%{type: :indexed, data: data}) do
-    "Indexed document (schema v#{data[:schema_version]})"
+    "Indexed document (schema v#{Map.get(data, :schema_version)})"
   end
 
   defp describe_event(%{type: :failed, data: data}) do
-    "Failed: #{data[:reason] || "Unknown error"}"
+    "Failed: #{Map.get(data, :reason, "Unknown error")}"
   end
 
   defp describe_event(%{type: type}) do
@@ -470,17 +471,17 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
           <div class="mb-8">
             <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Case Data</h2>
 
-            <%= if @case_ir[:entities] && !Enum.empty?(@case_ir.entities) do %>
+            <%= if Map.get(@case_ir, :entities) && !Enum.empty?(Map.get(@case_ir, :entities, [])) do %>
               <div class="mb-6">
                 <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Entities</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <%= for entity <- @case_ir.entities do %>
+                  <%= for entity <- Map.get(@case_ir, :entities, []) do %>
                     <div class="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
                       <div class="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">
-                        {entity[:type]}
+                        {Map.get(entity, :type)}
                       </div>
                       <div class="mt-1 text-sm text-gray-900 dark:text-white font-mono">
-                        {entity[:value]}
+                        {Map.get(entity, :value)}
                       </div>
                     </div>
                   <% end %>
@@ -488,18 +489,18 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
               </div>
             <% end %>
 
-            <%= if @case_ir[:relations] && !Enum.empty?(@case_ir.relations) do %>
+            <%= if Map.get(@case_ir, :relations) && !Enum.empty?(Map.get(@case_ir, :relations, [])) do %>
               <div>
                 <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Relations</h3>
                 <div class="space-y-2">
-                  <%= for relation <- @case_ir.relations do %>
+                  <%= for relation <- Map.get(@case_ir, :relations, []) do %>
                     <div class="bg-green-50 dark:bg-green-900 border border-green-200 dark:border-green-700 rounded-lg p-3">
                       <div class="text-sm text-gray-900 dark:text-white">
-                        <span class="font-mono">{relation[:from]}</span>
+                        <span class="font-mono">{Map.get(relation, :from)}</span>
                         <span class="mx-2 text-gray-500">→</span>
-                        <span class="font-mono">{relation[:to]}</span>
+                        <span class="font-mono">{Map.get(relation, :to)}</span>
                         <span class="ml-2 text-xs text-green-600 dark:text-green-400 uppercase">
-                          {relation[:type]}
+                          {Map.get(relation, :type)}
                         </span>
                       </div>
                     </div>

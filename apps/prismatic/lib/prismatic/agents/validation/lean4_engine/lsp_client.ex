@@ -843,7 +843,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
       theorem_name: theorem_info.name,
       type_signature: theorem_info.type_signature,
       proof_hash: :crypto.hash(:sha256, theorem_info.full_theorem) |> Base.encode16(),
-      verified_at: DateTime.utc_now()
+      verified_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

@@ -418,7 +418,7 @@ defmodule PrismaticWeb.EvidenceLive do
               {:ok, :valid} -> :verified
               {:error, _} -> :invalid
             end,
-          verified_at: DateTime.utc_now(),
+          verified_at: DateTime.truncate(DateTime.utc_now(), :second),
           chain_length: stats.chain_length,
           last_snapshot_at: stats.last_snapshot_at,
           entries_count: stats.entries_count,

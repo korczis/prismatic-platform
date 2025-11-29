@@ -182,28 +182,28 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <.metric_card
             title="Total Patterns"
-            value={@dashboard_state.propagation_stats[:patterns_processed] || 0}
+            value={Map.get(@dashboard_state.propagation_stats || %{}, :patterns_processed, 0)}
             change="+12.5%"
             trend="up"
             icon="🧩"
           />
           <.metric_card
             title="Propagation Rate"
-            value={"#{format_number(@dashboard_state.propagation_stats[:propagation_rate] || 0)}/sec"}
+            value={"#{format_number(Map.get(@dashboard_state.propagation_stats || %{}, :propagation_rate, 0))}/sec"}
             change="+8.3%"
             trend="up"
             icon="⚡"
           />
           <.metric_card
             title="Success Rate"
-            value={"#{Float.round((@dashboard_state.learning_metrics[:success_rate] || 0.0) * 100, 1)}%"}
+            value={"#{Float.round((Map.get(@dashboard_state.learning_metrics || %{}, :success_rate, 0.0)) * 100, 1)}%"}
             change="+2.1%"
             trend="up"
             icon="✅"
           />
           <.metric_card
             title="Avg Latency"
-            value={"#{@dashboard_state.propagation_stats[:processing_latency_ms] || 0}ms"}
+            value={"#{Map.get(@dashboard_state.propagation_stats || %{}, :processing_latency_ms, 0)}ms"}
             change="-5.7%"
             trend="down"
             icon="⏱️"
@@ -271,24 +271,25 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
                   <div class="flex items-center space-x-3">
                     <div class="flex-shrink-0">
                       <span class="text-sm font-mono bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">
-                        {String.slice(pattern[:pattern_fingerprint] || "", 0, 8)}...
+                        {String.slice(Map.get(pattern, :pattern_fingerprint, ""), 0, 8)}...
                       </span>
                     </div>
                     <div>
                       <p class="text-sm font-medium text-gray-900 dark:text-white">
-                        {String.capitalize(to_string(pattern[:domain] || :unknown))}
+                        {String.capitalize(to_string(Map.get(pattern, :domain, :unknown)))}
                       </p>
                       <p class="text-xs text-gray-500 dark:text-gray-400">
-                        {pattern[:outcome_count] || 0} outcomes
+                        {Map.get(pattern, :outcome_count, 0)} outcomes
                       </p>
                     </div>
                   </div>
                   <div class="text-right">
                     <p class="text-sm font-medium text-gray-900 dark:text-white">
-                      {Float.round(pattern[:weight] || 0.0, 3)}
+                      {Float.round(Map.get(pattern, :weight, 0.0), 3)}
                     </p>
                     <div class="w-16 bg-gray-200 rounded-full h-2 dark:bg-gray-600">
-                      <div class="bg-blue-600 h-2 rounded-full" style={"width: #{(pattern[:weight] || 0.0) * 100}%"}></div>
+                      <div class="bg-blue-600 h-2 rounded-full" style={"width: #{Map.get(pattern, :weight, 0.0) * 100}%"}>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -318,19 +319,19 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
                         "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
                         event_type_color(Map.get(event, :type))
                       ]}>
-                        {event[:type]}
+                        {Map.get(event, :type)}
                       </span>
                       <span class="text-sm text-gray-900 dark:text-white">
-                        {event[:domain]} → {Enum.join(event[:target_domains] || [], ", ")}
+                        {Map.get(event, :domain)} → {Enum.join(Map.get(event, :target_domains) || [], ", ")}
                       </span>
                     </div>
                     <span class="text-xs text-gray-500 dark:text-gray-400">
-                      {format_relative_time(event[:timestamp])}
+                      {format_relative_time(Map.get(event, :timestamp))}
                     </span>
                   </div>
                   <%= if Map.get(event, :details) do %>
                     <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">
-                      {event[:details]}
+                      {Map.get(event, :details)}
                     </p>
                   <% end %>
                 </div>
@@ -432,8 +433,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
       type: :pattern_propagated,
       domain: Map.get(event_data, :domain),
       target_domains: Map.get(event_data, :target_domains),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-      details: "Pattern #{String.slice(event_data[:fingerprint] || "", 0, 8)}... propagated"
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      details: "Pattern #{String.slice(Map.get(event_data, :fingerprint, ""), 0, 8)}... propagated"
     }
 
     updated_events = Enum.take([new_event | socket.assigns.dashboard_state.real_time_events], 50)
@@ -447,7 +448,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     new_event = %{
       type: :pattern_learned,
       domain: Map.get(learning_data, :domain),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       details: "Pattern weight updated: #{learning_data[:old_weight]} → #{learning_data[:new_weight]}"
     }
 
@@ -548,7 +549,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     %{
       status: if(streaming_active, do: :healthy, else: :degraded),
       streaming_active: streaming_active,
-      last_check: DateTime.utc_now() |> DateTime.truncate(:second)
+      last_check: DateTime.truncate(DateTime.utc_now(), :second)
     }
   rescue
     _ -> %{status: :unknown, last_check: DateTime.utc_now()}

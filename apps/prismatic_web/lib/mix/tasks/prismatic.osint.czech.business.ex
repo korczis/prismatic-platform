@@ -240,8 +240,8 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
         confidence_threshold: Map.get(opts, :confidence_threshold, 0.7),
         mock_mode: true
       },
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

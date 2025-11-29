@@ -293,9 +293,9 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
     current_errors = get_in(state.current_window, [window_key, :errors]) || 0
 
     # Extract metrics from event
-    duration_us = event.measurements[:duration] || 0
+    duration_us = Map.get(event.measurements, :duration, 0)
     is_error = operation_type == :exception
-    adapter = event.metadata[:adapter]
+    adapter = Map.get(event.metadata, :adapter)
 
     # Update window aggregations
     updated_window =
@@ -327,29 +327,29 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
       case system_type do
         :cpu ->
           %{
-            usage_percent: event.measurements[:usage_percent] || 0,
-            load_average: event.measurements[:load_average] || 0,
-            temperature: event.measurements[:temperature] || 0
+            usage_percent: Map.get(event.measurements, :usage_percent, 0),
+            load_average: Map.get(event.measurements, :load_average, 0),
+            temperature: Map.get(event.measurements, :temperature, 0)
           }
 
         :memory ->
           %{
-            usage_percent: event.measurements[:usage_percent] || 0,
-            available_bytes: event.measurements[:available_bytes] || 0,
-            vm_usage_bytes: event.measurements[:vm_usage_bytes] || 0
+            usage_percent: Map.get(event.measurements, :usage_percent, 0),
+            available_bytes: Map.get(event.measurements, :available_bytes, 0),
+            vm_usage_bytes: Map.get(event.measurements, :vm_usage_bytes, 0)
           }
 
         :disk ->
           %{
-            usage_percent: event.measurements[:usage_percent] || 0,
-            read_bytes_per_sec: event.measurements[:read_bytes_per_sec] || 0,
-            write_bytes_per_sec: event.measurements[:write_bytes_per_sec] || 0
+            usage_percent: Map.get(event.measurements, :usage_percent, 0),
+            read_bytes_per_sec: Map.get(event.measurements, :read_bytes_per_sec, 0),
+            write_bytes_per_sec: Map.get(event.measurements, :write_bytes_per_sec, 0)
           }
 
         :aggregated ->
           %{
-            health_score: event.measurements[:overall_health_score] || 100,
-            uptime_seconds: event.measurements[:uptime_seconds] || 0
+            health_score: Map.get(event.measurements, :overall_health_score, 100),
+            uptime_seconds: Map.get(event.measurements, :uptime_seconds, 0)
           }
 
         _ ->
@@ -375,23 +375,23 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
   end
 
   defp aggregate_adapter_event(state, adapter_event, event) do
-    adapter = event.metadata[:adapter]
+    adapter = Map.get(event.metadata, :adapter)
     window_key = {:adapter, adapter, adapter_event}
 
     metrics =
       case adapter_event do
         :health_check ->
           %{
-            healthy: event.measurements[:healthy] || 0,
-            response_time_ms: event.measurements[:response_time_ms] || 0,
-            memory_usage_bytes: event.measurements[:memory_usage_bytes] || 0
+            healthy: Map.get(event.measurements, :healthy, 0),
+            response_time_ms: Map.get(event.measurements, :response_time_ms, 0),
+            memory_usage_bytes: Map.get(event.measurements, :memory_usage_bytes, 0)
           }
 
         :performance ->
           %{
-            avg_response_time: event.measurements[:avg_response_time] || 0,
-            availability_percent: event.measurements[:availability_percent] || 0,
-            total_checks: event.measurements[:total_checks] || 0
+            avg_response_time: Map.get(event.measurements, :avg_response_time, 0),
+            availability_percent: Map.get(event.measurements, :availability_percent, 0),
+            total_checks: Map.get(event.measurements, :total_checks, 0)
           }
 
         _ ->

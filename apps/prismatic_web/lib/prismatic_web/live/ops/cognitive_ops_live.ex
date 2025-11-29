@@ -110,7 +110,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
       event_type: "cognitive_ops_authorization_requested",
       operation_id: operation_id,
       requested_by: user.id,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     AuditStore.log_event("authorization.requested", audit_event)
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
           event_type: "cognitive_ops_execution_started",
           operation_id: operation_id,
           executed_by: user.id,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         AuditStore.log_event("execution.cognitive_ops_started", audit_event)
@@ -538,7 +538,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
     audit_trail = [
       %{
         event_type: "operation_selected",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         user_id: socket.assigns.current_user.id,
         operation_id: operation_id
       }
@@ -651,7 +651,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
           convergence_status: Enum.random([:converged, :converging, :training]),
           checkpoints_created: :rand.uniform(10)
         },
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, %{execution_result: result}}

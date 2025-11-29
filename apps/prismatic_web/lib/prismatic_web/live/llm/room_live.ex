@@ -109,7 +109,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
       # Track user presence
       @presence_module.track(self(), provider, society_id, channel_id, %{
         user_id: get_user_id(session),
-        joined_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        joined_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
     end
 
@@ -204,7 +204,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
       /clear - Clear local message history
       /quit - Leave channel
       """,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     socket =
@@ -230,7 +230,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
           id: generate_message_id(),
           role: :system,
           content: "Active agents:\n#{agents_list}",
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         socket =
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
       id: generate_message_id(),
       role: :system,
       content: "Nickname changed to: #{String.trim(new_nick)}",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     socket =
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
       id: generate_message_id(),
       role: :system,
       content: "Switched to model: #{String.trim(model_name)}",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     socket =
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
       id: generate_message_id(),
       role: :system,
       content: "Unknown command: #{unknown_command}. Type /help for available commands.",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     socket =
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
       content: content,
       author: socket.assigns.current_user.name,
       author_id: socket.assigns.current_user.id,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       provider: socket.assigns.provider,
       society_id: socket.assigns.society_id,
       channel_id: socket.assigns.channel_id
@@ -427,7 +427,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
           content: chunk,
           author: "AI Assistant",
           author_id: "ai_assistant",
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         socket

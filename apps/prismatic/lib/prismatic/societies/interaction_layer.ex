@@ -78,7 +78,7 @@ defmodule Prismatic.Societies.InteractionLayer do
         channel: society_id,
         content: Map.get(message_data, :content),
         attachments: Map.get(message_data, :attachments),
-        metadata: message_data[:metadata] || %{}
+        metadata: Map.get(message_data, :metadata, %{})
       )
 
     # MYCELIZATION: Direct Communication Pattern
@@ -161,8 +161,8 @@ defmodule Prismatic.Societies.InteractionLayer do
     messages =
       Blackboard.get_frames_by_type(:event)
       |> Enum.filter(fn frame ->
-        frame.content[:channel_type] == :society &&
-          frame.content[:channel] == society_id
+        Map.get(frame.content, :channel_type) == :society &&
+          Map.get(frame.content, :channel) == society_id
       end)
       |> Enum.filter(fn frame ->
         if since do
@@ -196,7 +196,7 @@ defmodule Prismatic.Societies.InteractionLayer do
         channel: "dm:#{from_agent_id}:#{to_agent_id}",
         content: Map.get(message_data, :content),
         attachments: Map.get(message_data, :attachments),
-        metadata: message_data[:metadata] || %{}
+        metadata: Map.get(message_data, :metadata, %{})
       )
 
     # MYCELIZATION: Direct Communication Pattern
@@ -274,8 +274,8 @@ defmodule Prismatic.Societies.InteractionLayer do
         content = frame.content
 
         Map.get(content, :channel_type) == :direct &&
-          ((content[:from] == agent1_id && content[:to] == agent2_id) ||
-             (content[:from] == agent2_id && content[:to] == agent1_id))
+          ((Map.get(content, :from) == agent1_id && Map.get(content, :to) == agent2_id) ||
+             (Map.get(content, :from) == agent2_id && Map.get(content, :to) == agent1_id))
       end)
       |> Enum.take(limit)
       |> Enum.map(& &1.content)
@@ -302,7 +302,7 @@ defmodule Prismatic.Societies.InteractionLayer do
         channel: "system:broadcast",
         content: Map.get(message_data, :content),
         attachments: Map.get(message_data, :attachments),
-        metadata: message_data[:metadata] || %{}
+        metadata: Map.get(message_data, :metadata, %{})
       )
 
     # Broadcast to system channel
@@ -326,7 +326,7 @@ defmodule Prismatic.Societies.InteractionLayer do
     :telemetry.execute(
       [:prismatic, :system, :broadcast, :sent],
       %{message_size: byte_size(inspect(message))},
-      %{type: message_data[:type]}
+      %{type: Map.get(message_data, :type)}
     )
 
     :ok
@@ -472,7 +472,7 @@ defmodule Prismatic.Societies.InteractionLayer do
   end
 
   defp get_message_priority(message) do
-    case message.metadata[:priority] do
+    case Map.get(message.metadata, :priority) do
       :critical -> 10
       :high -> 8
       :normal -> 5
@@ -484,7 +484,7 @@ defmodule Prismatic.Societies.InteractionLayer do
   defp format_content(content) when is_binary(content), do: content
 
   defp format_content(content) when is_map(content) do
-    content[:text] || content[:message] || inspect(content)
+    Map.get(content, :text) || Map.get(content, :message) || inspect(content)
   end
 
   defp format_content(content), do: inspect(content)

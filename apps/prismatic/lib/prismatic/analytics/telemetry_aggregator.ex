@@ -270,7 +270,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     else
       timestamp = System.system_time(:millisecond)
       # Convert from native to milliseconds
-      duration_ms = Map.get(measurements, :duration) / 1_000_000
+      duration_ms = Map.get(measurements, :duration, 0) / 1_000_000
 
       # Store event
       event_id = {timestamp, :erlang.unique_integer([:monotonic])}
@@ -332,7 +332,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
   end
 
   defp extract_error_type(metadata) do
-    metadata[:kind] || metadata[:reason] || :unknown
+    Map.get(metadata, :kind) || Map.get(metadata, :reason) || :unknown
   end
 
   defp table_exists?(table_name) do
@@ -500,10 +500,20 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     # Calculate trends
     %{
       throughput_trend:
-        calculate_trend(current_metrics[:throughput], previous_metrics[:throughput]),
-      error_trend: calculate_trend(current_metrics[:error_rate], previous_metrics[:error_rate]),
+        calculate_trend(
+          Map.get(current_metrics, :throughput, 0.0),
+          Map.get(previous_metrics, :throughput, 0.0)
+        ),
+      error_trend:
+        calculate_trend(
+          Map.get(current_metrics, :error_rate, 0.0),
+          Map.get(previous_metrics, :error_rate, 0.0)
+        ),
       response_time_trend:
-        calculate_trend(current_metrics[:response_time], previous_metrics[:response_time]),
+        calculate_trend(
+          Map.get(current_metrics, :response_time, 0.0),
+          Map.get(previous_metrics, :response_time, 0.0)
+        ),
       # Would require resource monitoring integration
       resource_trend: :stable
     }
@@ -548,7 +558,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     # Get error types distribution
     error_types =
       errors
-      |> Enum.map(fn {_, data} -> data[:error_type] || :unknown end)
+      |> Enum.map(fn {_, data} -> Map.get(data, :error_type, :unknown) end)
       |> Enum.frequencies()
 
     # Calculate peak errors in sub-windows

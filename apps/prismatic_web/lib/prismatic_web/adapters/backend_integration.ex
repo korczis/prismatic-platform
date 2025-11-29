@@ -749,14 +749,17 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-124: Ecto-specific validation
   defp validate_ecto_config(config) do
+    pool_size = Map.get(config, :pool_size)
+    timeout = Map.get(config, :timeout)
+
     cond do
-      config[:pool_size] && config[:pool_size] < 1 ->
+      pool_size && pool_size < 1 ->
         {:error, "Ecto pool_size must be at least 1"}
 
-      config[:pool_size] && config[:pool_size] > 100 ->
+      pool_size && pool_size > 100 ->
         {:error, "Ecto pool_size must not exceed 100"}
 
-      config[:timeout] && config[:timeout] < 1000 ->
+      timeout && timeout < 1000 ->
         {:error, "Ecto timeout must be at least 1000ms"}
 
       true ->
@@ -766,11 +769,14 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-124: Meilisearch-specific validation
   defp validate_meilisearch_config(config) do
+    host = Map.get(config, :host)
+    index = Map.get(config, :index)
+
     cond do
-      config[:host] && not is_binary(config[:host]) ->
+      host && not is_binary(host) ->
         {:error, "Meilisearch host must be a string"}
 
-      config[:index] && not is_binary(config[:index]) ->
+      index && not is_binary(index) ->
         {:error, "Meilisearch index must be a string"}
 
       true ->
@@ -780,7 +786,9 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-124: KuzuDB-specific validation
   defp validate_kuzu_config(config) do
-    if config[:database_path] && not is_binary(config[:database_path]) do
+    database_path = Map.get(config, :database_path)
+
+    if database_path && not is_binary(database_path) do
       {:error, "KuzuDB database_path must be a string"}
     else
       :ok
@@ -789,11 +797,14 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-124: Redis-specific validation
   defp validate_redis_config(config) do
+    host = Map.get(config, :host)
+    port = Map.get(config, :port)
+
     cond do
-      config[:host] && not is_binary(config[:host]) ->
+      host && not is_binary(host) ->
         {:error, "Redis host must be a string"}
 
-      config[:port] && (config[:port] < 1 or config[:port] > 65_535) ->
+      port && (port < 1 or port > 65_535) ->
         {:error, "Redis port must be between 1 and 65535"}
 
       true ->
@@ -803,11 +814,14 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-124: S3-specific validation
   defp validate_s3_config(config) do
+    bucket = Map.get(config, :bucket)
+    region = Map.get(config, :region)
+
     cond do
-      config[:bucket] && not is_binary(config[:bucket]) ->
+      bucket && not is_binary(bucket) ->
         {:error, "S3 bucket must be a string"}
 
-      config[:region] && not is_binary(config[:region]) ->
+      region && not is_binary(region) ->
         {:error, "S3 region must be a string"}
 
       true ->
@@ -845,7 +859,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-125: Validate name updates
   defp validate_update_name(updates) do
-    name = Map.get(updates, :name) || updates["name"]
+    name = Map.get(updates, :name) || Map.get(updates, "name")
 
     if name do
       validate_adapter_name(%{name: name})
@@ -856,7 +870,7 @@ defmodule PrismaticWeb.Adapters.BackendIntegration do
 
   # PLAT-125: Validate config updates
   defp validate_update_config(updates) do
-    config = Map.get(updates, :config) || updates["config"]
+    config = Map.get(updates, :config) || Map.get(updates, "config")
 
     if config && is_map(config) do
       # Can't validate fully without knowing the adapter type

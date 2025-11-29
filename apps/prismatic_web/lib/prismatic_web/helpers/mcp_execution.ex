@@ -294,7 +294,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       case_id: data["case_id"],
       room_url: data["room_url"],
       status: data["status"],
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
       ui_message: "Society created successfully with ID: #{data["society_id"]}"
     }
   end
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       success: data["success"],
       agent_id: data["agent_id"],
       message: data["message"],
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
     %{
       success: data["success"],
       message: data["message"],
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       case_id: data["case_id"],
       society_id: data["society_id"],
       room_url: data["room_url"],
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
       status: :active,
       ui_message: "Investigation created with case ID: #{data["case_id"]}"
     }
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       plan: data["plan"],
       steps: data["steps"] || [],
       validation: data["validation"] || %{},
-      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       status: data["status"],
       progress: data["progress"] || %{},
       estimated_completion: data["estimated_completion"],
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -387,7 +387,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       hash: data["hash"],
       timestamp: data["timestamp"],
       components: data["components"] || %{},
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

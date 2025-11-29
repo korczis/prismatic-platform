@@ -322,7 +322,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     # Add event to transcript
     event = %{
       id: System.unique_integer([:positive]),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       topic: topic,
       type: Map.get(event_data, :type) || "info",
       message: Map.get(event_data, :message) || inspect(event_data),
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     # Handle LLM streaming chunks
     event = %{
       id: System.unique_integer([:positive]),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       topic: "llm:stream",
       type: "stream",
       message: chunk,
@@ -509,8 +509,8 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             name: "Entity #{entity_id} (Not Found)",
             type: "unknown",
             properties: %{
-              created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-              updated_at: DateTime.utc_now() |> DateTime.truncate(:second),
+              created_at: DateTime.truncate(DateTime.utc_now(), :second),
+              updated_at: DateTime.truncate(DateTime.utc_now(), :second),
               author: "system",
               version: "1.0.0",
               source: :placeholder

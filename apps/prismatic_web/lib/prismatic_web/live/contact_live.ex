@@ -85,7 +85,7 @@ defmodule PrismaticWeb.ContactLive do
              inquiry_id: inquiry.id,
              inquiry_type: inquiry.inquiry_type,
              email: inquiry.email,
-             timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+             timestamp: DateTime.truncate(DateTime.utc_now(), :second)
            }}
         )
 
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.ContactLive do
            %{
              reason: :validation_error,
              error_fields: error_fields,
-             timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+             timestamp: DateTime.truncate(DateTime.utc_now(), :second)
            }}
         )
 

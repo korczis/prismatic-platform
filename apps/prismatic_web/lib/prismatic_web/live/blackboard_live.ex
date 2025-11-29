@@ -41,7 +41,7 @@ defmodule PrismaticWeb.BlackboardLive do
       [:prismatic_web, :blackboard, :mount],
       %{timestamp: System.system_time()},
       %{
-        user_id: socket.assigns[:current_user][:id],
+        user_id: get_in(socket.assigns, [:current_user, :id]),
         source: "blackboard_live"
       }
     )
@@ -109,12 +109,14 @@ defmodule PrismaticWeb.BlackboardLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    user_id = get_in(socket.assigns, [:current_user, :id])
+
     # Emit telemetry event for tab switch
     :telemetry.execute(
       [:prismatic_web, :blackboard, :tab_switched],
       %{timestamp: System.system_time()},
       %{
-        user_id: socket.assigns[:current_user][:id],
+        user_id: user_id,
         from_tab: socket.assigns.active_tab,
         to_tab: tab
       }
@@ -124,7 +126,7 @@ defmodule PrismaticWeb.BlackboardLive do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "blackboard:navigation",
-      {:tab_switched, %{tab: tab, user_id: socket.assigns[:current_user][:id]}}
+      {:tab_switched, %{tab: tab, user_id: user_id}}
     )
 
     # Alpine-Mycelial: Self-referential Blackboard write (meta-integration)
@@ -132,7 +134,7 @@ defmodule PrismaticWeb.BlackboardLive do
       action: "tab_switch",
       from_tab: socket.assigns.active_tab,
       to_tab: tab,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
 
     # Navigate to the appropriate route based on the tab
@@ -159,13 +161,14 @@ defmodule PrismaticWeb.BlackboardLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("create_frame", %{"frame" => frame_params}, socket) do
     {:ok, frame} = create_test_frame(frame_params)
+    user_id = get_in(socket.assigns, [:current_user, :id])
 
     # Emit telemetry event for frame creation
     :telemetry.execute(
       [:prismatic_web, :blackboard, :frame_created],
       %{timestamp: System.system_time()},
       %{
-        user_id: socket.assigns[:current_user][:id],
+        user_id: user_id,
         frame_id: frame.id,
         frame_type: Map.get(frame_params, "type", "unknown")
       }
@@ -175,7 +178,7 @@ defmodule PrismaticWeb.BlackboardLive do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "blackboard:frames",
-      {:frame_created, %{frame_id: frame.id, user_id: socket.assigns[:current_user][:id]}}
+      {:frame_created, %{frame_id: frame.id, user_id: user_id}}
     )
 
     socket =
@@ -189,6 +192,8 @@ defmodule PrismaticWeb.BlackboardLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("register_ks", %{"ks_module" => module_name}, socket) do
+    user_id = get_in(socket.assigns, [:current_user, :id])
+
     # Security: Validate module_name against whitelist
     if module_name in @allowed_ks_modules do
       try do
@@ -202,7 +207,7 @@ defmodule PrismaticWeb.BlackboardLive do
           [:prismatic_web, :blackboard, :ks_registered],
           %{timestamp: System.system_time()},
           %{
-            user_id: socket.assigns[:current_user][:id],
+            user_id: user_id,
             module_name: module_name
           }
         )
@@ -211,7 +216,7 @@ defmodule PrismaticWeb.BlackboardLive do
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,
           "blackboard:system",
-          {:ks_registered, %{module_name: module_name, user_id: socket.assigns[:current_user][:id]}}
+          {:ks_registered, %{module_name: module_name, user_id: user_id}}
         )
 
         socket =
@@ -227,7 +232,7 @@ defmodule PrismaticWeb.BlackboardLive do
             [:prismatic_web, :blackboard, :error],
             %{timestamp: System.system_time()},
             %{
-              user_id: socket.assigns[:current_user][:id],
+              user_id: user_id,
               error: :invalid_module,
               action: "register_ks"
             }
@@ -241,7 +246,7 @@ defmodule PrismaticWeb.BlackboardLive do
         [:prismatic_web, :blackboard, :error],
         %{timestamp: System.system_time()},
         %{
-          user_id: socket.assigns[:current_user][:id],
+          user_id: user_id,
           error: :module_not_whitelisted,
           action: "register_ks",
           attempted_module: module_name
@@ -279,13 +284,14 @@ defmodule PrismaticWeb.BlackboardLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("search_frames", %{"query" => query}, socket) do
     socket = assign(socket, :searching, true)
+    user_id = get_in(socket.assigns, [:current_user, :id])
 
     # Emit telemetry
     :telemetry.execute(
       [:prismatic_web, :blackboard, :search],
       %{timestamp: System.system_time()},
       %{
-        user_id: socket.assigns[:current_user][:id],
+        user_id: user_id,
         query: query
       }
     )
@@ -321,7 +327,7 @@ defmodule PrismaticWeb.BlackboardLive do
       [:prismatic_web, :blackboard, :filter_applied],
       %{timestamp: System.system_time()},
       %{
-        user_id: socket.assigns[:current_user][:id],
+        user_id: get_in(socket.assigns, [:current_user, :id]),
         filter: filter_params
       }
     )
@@ -333,13 +339,13 @@ defmodule PrismaticWeb.BlackboardLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("select_namespace", %{"namespace" => namespace}, socket) do
-    old_namespace = socket.assigns[:selected_namespace]
+    old_namespace = Map.get(socket.assigns, :selected_namespace)
 
     :telemetry.execute(
       [:prismatic_web, :blackboard, :namespace_selected],
       %{timestamp: System.system_time()},
       %{
-        user_id: socket.assigns[:current_user][:id],
+        user_id: get_in(socket.assigns, [:current_user, :id]),
         namespace: namespace
       }
     )
@@ -359,18 +365,20 @@ defmodule PrismaticWeb.BlackboardLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_frames", %{"format" => format}, socket) do
     socket = assign(socket, :exporting, true)
+    user_id = get_in(socket.assigns, [:current_user, :id])
+    selected_namespace = Map.get(socket.assigns, :selected_namespace)
 
     :telemetry.execute(
       [:prismatic_web, :blackboard, :export_data],
       %{timestamp: System.system_time()},
       %{
-        user_id: socket.assigns[:current_user][:id],
+        user_id: user_id,
         format: format
       }
     )
 
     frames_to_export =
-      case socket.assigns[:selected_namespace] do
+      case selected_namespace do
         nil ->
           Blackboard.get_all_frames()
 
@@ -383,14 +391,14 @@ defmodule PrismaticWeb.BlackboardLive do
       action: "export",
       frame_count: length(frames_to_export),
       format: format,
-      namespace: socket.assigns[:selected_namespace]
+      namespace: selected_namespace
     })
 
     # Broadcast user action
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "blackboard:user:actions",
-      {:export_initiated, %{user_id: socket.assigns[:current_user][:id], count: length(frames_to_export)}}
+      {:export_initiated, %{user_id: user_id, count: length(frames_to_export)}}
     )
 
     socket =
@@ -411,7 +419,7 @@ defmodule PrismaticWeb.BlackboardLive do
       [:prismatic_web, :blackboard, :import_data],
       %{timestamp: System.system_time()},
       %{
-        user_id: socket.assigns[:current_user][:id]
+        user_id: get_in(socket.assigns, [:current_user, :id])
       }
     )
 
@@ -523,7 +531,7 @@ defmodule PrismaticWeb.BlackboardLive do
     :telemetry.execute(
       [:prismatic_web, :blackboard, :frame_updated],
       %{timestamp: System.system_time()},
-      %{frame_id: frame.id, user_id: socket.assigns[:current_user][:id]}
+      %{frame_id: frame.id, user_id: get_in(socket.assigns, [:current_user, :id])}
     )
 
     Phoenix.PubSub.broadcast(
@@ -540,7 +548,7 @@ defmodule PrismaticWeb.BlackboardLive do
     :telemetry.execute(
       [:prismatic_web, :blackboard, :frame_deleted],
       %{timestamp: System.system_time()},
-      %{frame_id: frame_id, user_id: socket.assigns[:current_user][:id]}
+      %{frame_id: frame_id, user_id: get_in(socket.assigns, [:current_user, :id])}
     )
 
     Phoenix.PubSub.broadcast(
@@ -1890,7 +1898,7 @@ defmodule PrismaticWeb.BlackboardLive do
       metadata: %{
         session_id: session_id,
         user_id: user_id,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     }
 

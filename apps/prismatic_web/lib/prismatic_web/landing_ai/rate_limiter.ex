@@ -106,7 +106,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
      %{
        # Map of session_id => %{minute: [...timestamps], hour: [...timestamps]}
        buckets: %{},
-       started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+       started_at: DateTime.truncate(DateTime.utc_now(), :second)
      }}
   end
 

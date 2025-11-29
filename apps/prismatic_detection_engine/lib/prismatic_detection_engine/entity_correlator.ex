@@ -680,11 +680,11 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
   defp extract_primary_identifier(entity) do
     # Extract the most reliable identifier
     cond do
-      entity[:ico] -> {:ico, entity[:ico]}
-      entity[:lei] -> {:lei, entity[:lei]}
-      entity[:vat_number] -> {:vat, entity[:vat_number]}
-      entity[:company_number] -> {:company_number, entity[:company_number]}
-      entity[:birth_number] -> {:birth_number, entity[:birth_number]}
+      Map.get(entity, :ico) -> {:ico, Map.get(entity, :ico)}
+      Map.get(entity, :lei) -> {:lei, Map.get(entity, :lei)}
+      Map.get(entity, :vat_number) -> {:vat, Map.get(entity, :vat_number)}
+      Map.get(entity, :company_number) -> {:company_number, Map.get(entity, :company_number)}
+      Map.get(entity, :birth_number) -> {:birth_number, Map.get(entity, :birth_number)}
       true -> nil
     end
   end
@@ -710,7 +710,7 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
     %{
       entities: [entity1, entity2],
       score: similarity_score,
-      variants_detected: detect_name_variants(entity1[:name], entity2[:name])
+      variants_detected: detect_name_variants(Map.get(entity1, :name), Map.get(entity2, :name))
     }
   end
 

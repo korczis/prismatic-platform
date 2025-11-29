@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
           company_name: company_data.name,
           legal_form: company_data.legal_form
         },
-        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        created_at: DateTime.truncate(DateTime.utc_now(), :second),
         metadata: %{
           investigation_db_id: investigation.id,
           society_db_id: society.id
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
         company_data: company_data,
         created_via: "investigation_platform"
       },
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       created_by: "investigation_platform"
     }
 
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
     package = %{
       package_id: package_id,
       investigation_id: investigation.investigation_id,
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
       format: :json,
       status: :ready,
       findings_count: length(findings),

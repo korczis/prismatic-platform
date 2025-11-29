@@ -240,12 +240,7 @@ defmodule Prismatic.Evolution.Executor do
 
     - **Status**: #{analysis.aiad.status}
     #{if analysis.aiad.status == :available do
-      """
-      - **Agents**: #{analysis.aiad.agents}
-      - **Commands**: #{analysis.aiad.commands}
-      - **Workflows**: #{analysis.aiad.workflows}
-      - **Index Age**: #{analysis.aiad.index_age_hours}h
-      """
+      "- **Agents**: #{analysis.aiad.agents}\n- **Commands**: #{analysis.aiad.commands}\n- **Workflows**: #{analysis.aiad.workflows}\n- **Index Age**: #{analysis.aiad.index_age_hours}h"
     else
       "- **Error**: #{Map.get(analysis.aiad, :error, "Unknown")}"
     end}

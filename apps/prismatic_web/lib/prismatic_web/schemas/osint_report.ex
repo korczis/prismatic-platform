@@ -116,7 +116,7 @@ defmodule PrismaticWeb.Schemas.OsintReport do
   def start_investigation_changeset(report) do
     changeset(report, %{
       status: "running",
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 
@@ -133,7 +133,7 @@ defmodule PrismaticWeb.Schemas.OsintReport do
       Map.merge(final_data, %{
         status: "completed",
         progress: 100,
-        completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        completed_at: DateTime.truncate(DateTime.utc_now(), :second),
         duration_seconds: duration
       })
 

@@ -820,7 +820,7 @@ defmodule PrismaticWeb.DashboardLive do
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Operations/sec</p>
                   <p class="text-2xl font-bold text-gray-900" id="ops-per-sec-value">
-                    {@metrics[:ops_per_sec] || 0}
+                    {Map.get(@metrics, :ops_per_sec, 0)}
                   </p>
                   <p class="text-xs font-medium text-green-600 flex items-center">
                     <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
@@ -859,7 +859,7 @@ defmodule PrismaticWeb.DashboardLive do
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Avg Latency</p>
                   <p class="text-2xl font-bold text-gray-900">
-                    {@metrics[:avg_latency] || "0ms"}
+                    {Map.get(@metrics, :avg_latency, "0ms")}
                   </p>
                   <p class="text-xs font-medium text-gray-500 flex items-center">
                     <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
@@ -897,7 +897,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Error Rate</p>
-                  <p class="text-2xl font-bold text-gray-900">{@metrics[:error_rate] || "0.02%"}</p>
+                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :error_rate, "0.02%")}</p>
                   <p class="text-xs font-medium text-green-600 flex items-center">
                     <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                       <path
@@ -1171,7 +1171,7 @@ defmodule PrismaticWeb.DashboardLive do
     <!-- BI Summary Stats -->
                 <div class="grid grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
-                    <div class="text-2xl font-bold text-gray-900">{@metrics[:ops_per_sec] || 0}</div>
+                    <div class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :ops_per_sec, 0)}</div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Current</div>
                   </div>
                   <div class="text-center">
@@ -1189,7 +1189,7 @@ defmodule PrismaticWeb.DashboardLive do
                   </div>
                   <div class="text-center">
                     <div class="text-lg font-semibold text-gray-700">
-                      {@metrics[:peak_ops_today] || 0}
+                      {Map.get(@metrics, :peak_ops_today, 0)}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Peak Today</div>
                   </div>
@@ -1296,8 +1296,8 @@ defmodule PrismaticWeb.DashboardLive do
                 </div>
                 
     <!-- BI Summary Stats -->
-                <% current_latency = extract_latency_ms(@metrics[:avg_latency]) %>
-                <% trend_direction = get_latency_trend(@metrics[:latency_trend]) %>
+                <% current_latency = extract_latency_ms(Map.get(@metrics, :avg_latency)) %>
+                <% trend_direction = get_latency_trend(Map.get(@metrics, :latency_trend)) %>
                 <div class="grid grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
                     <div class="text-2xl font-bold text-gray-900">{current_latency}ms</div>
@@ -1328,7 +1328,7 @@ defmodule PrismaticWeb.DashboardLive do
                   </div>
                   <div class="text-center">
                     <div class="text-lg font-semibold text-gray-700">
-                      {@metrics[:best_latency_today] || "0ms"}
+                      {Map.get(@metrics, :best_latency_today, "0ms")}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Best Today</div>
                   </div>
@@ -1401,9 +1401,9 @@ defmodule PrismaticWeb.DashboardLive do
                 </.link>
               </div>
               <div class="p-4 space-y-5">
-                <% cpu_usage = @metrics[:cpu_usage] || 0 %>
-                <% memory_usage = @metrics[:memory_usage] || 0 %>
-                <% disk_usage = @metrics[:disk_usage] || 0 %>
+                <% cpu_usage = Map.get(@metrics, :cpu_usage, 0) %>
+                <% memory_usage = Map.get(@metrics, :memory_usage, 0) %>
+                <% disk_usage = Map.get(@metrics, :disk_usage, 0) %>
                 
     <!-- CPU Usage Metric -->
                 <.link
@@ -1928,18 +1928,20 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   defp update_real_time_metrics(socket, current_ops, current_latency) do
+    metrics = socket.assigns.metrics
+
     updated_metrics =
-      socket.assigns.metrics
+      metrics
       |> Map.put(:ops_per_sec, current_ops)
       |> Map.put(:avg_latency, "#{current_latency}ms")
-      |> Map.put(:peak_ops_today, max(current_ops, socket.assigns.metrics[:peak_ops_today] || 0))
+      |> Map.put(:peak_ops_today, max(current_ops, Map.get(metrics, :peak_ops_today, 0)))
       |> Map.put(
         :best_latency_today,
-        "#{min(current_latency, extract_latency_ms(socket.assigns.metrics[:best_latency_today]) || 999)}ms"
+        "#{min(current_latency, extract_latency_ms(Map.get(metrics, :best_latency_today)) || 999)}ms"
       )
       |> Map.put(
         :latency_trend,
-        calculate_latency_trend(current_latency, socket.assigns.metrics[:avg_latency])
+        calculate_latency_trend(current_latency, Map.get(metrics, :avg_latency))
       )
       |> Map.put(:cpu_usage, get_cpu_usage())
       |> Map.put(:memory_usage, get_memory_usage())
@@ -2082,7 +2084,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   # Helper functions for Alpine-Mycelial integration
   defp get_user_id(socket) do
-    case socket.assigns[:current_user] do
+    case Map.get(socket.assigns, :current_user) do
       %{id: id} -> id
       _ -> "anonymous"
     end
@@ -2090,7 +2092,7 @@ defmodule PrismaticWeb.DashboardLive do
 
   defp get_session_id(socket) do
     # Generate or retrieve session ID
-    case socket.private[:connect_params] do
+    case Map.get(socket.private, :connect_params) do
       %{"_csrf_token" => token} -> :sha256 |> :crypto.hash(token) |> Base.encode16()
       _ -> 16 |> :crypto.strong_rand_bytes() |> Base.encode16()
     end

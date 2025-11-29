@@ -356,7 +356,7 @@ defmodule PrismaticWeb.LLM.Gateway do
     %{
       status: overall_status,
       runtimes: all_health,
-      checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      checked_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.LLM.Gateway do
                 [:active_streams, stream_ref],
                 %{
                   runtime: runtime,
-                  started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+                  started_at: DateTime.truncate(DateTime.utc_now(), :second),
                   request: request
                 }
               )
