@@ -286,7 +286,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   """
   @spec create_society_collaboration(term()) :: {:ok, term()} | {:error, term()}
   def create_society_collaboration(attrs \\ %{}) do
-    attrs = Map.put_new(attrs, :started_at, DateTime.utc_now())
+    attrs = Map.put_new(attrs, :started_at, DateTime.utc_now() |> DateTime.truncate(:second))
 
     %__MODULE__{}
     |> changeset(attrs)
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
     |> changeset(%{
       communication_log: updated_log,
       interaction_count: collaboration.interaction_count + 1,
-      last_interaction_at: DateTime.utc_now()
+      last_interaction_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
     |> Repo.update()
   end
@@ -416,7 +416,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
     |> changeset(%{
       decisions: updated_decisions,
       decision_count: collaboration.decision_count + 1,
-      last_interaction_at: DateTime.utc_now()
+      last_interaction_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
     |> Repo.update()
   end
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
     collaboration
     |> changeset(%{
       shared_context: updated_context,
-      last_interaction_at: DateTime.utc_now()
+      last_interaction_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
     |> Repo.update()
   end
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
     collaboration
     |> changeset(%{
       shared_memory: updated_memory,
-      last_interaction_at: DateTime.utc_now()
+      last_interaction_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
     |> Repo.update()
   end
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
     collaboration
     |> changeset(%{
       status: final_status,
-      ended_at: DateTime.utc_now()
+      ended_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
     |> Repo.update()
   end

@@ -307,7 +307,7 @@ defmodule PrismaticCrawlerCore.CrawlStrategy do
     # 3. Create IRResult artifact
     #
     # For now, return mock data
-    {:ok, [], %{url: url, content_type: "text/html", timestamp: DateTime.utc_now()}}
+    {:ok, [], %{url: url, content_type: "text/html", timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   defp default_link_extractor(_content) do

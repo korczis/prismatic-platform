@@ -764,7 +764,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       pid: subscriber_pid,
       domains: domains,
       event_types: event_types,
-      subscribed_at: DateTime.utc_now()
+      subscribed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     updated_subscribers =

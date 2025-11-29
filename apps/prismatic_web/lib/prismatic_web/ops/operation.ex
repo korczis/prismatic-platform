@@ -260,7 +260,7 @@ defmodule PrismaticWeb.Ops.Operation do
     case get_change(changeset, :status) do
       :in_progress ->
         if is_nil(get_field(changeset, :started_at)) do
-          put_change(changeset, :started_at, DateTime.utc_now())
+          put_change(changeset, :started_at, DateTime.utc_now() |> DateTime.truncate(:second))
         else
           changeset
         end
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.Ops.Operation do
     case get_change(changeset, :status) do
       status when status in [:completed, :failed, :cancelled] ->
         if is_nil(get_field(changeset, :completed_at)) do
-          put_change(changeset, :completed_at, DateTime.utc_now())
+          put_change(changeset, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
         else
           changeset
         end

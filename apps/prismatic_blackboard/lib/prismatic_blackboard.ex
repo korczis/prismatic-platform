@@ -159,7 +159,7 @@ defmodule PrismaticBlackboard do
         id: "inv-123",
         type: "investigation",
         content: %{target: "example.com", status: "active"},
-        metadata: %{priority: "high", created_at: DateTime.utc_now()}
+        metadata: %{priority: "high", created_at: DateTime.utc_now() |> DateTime.truncate(:second)}
       }
 
       :ok = PrismaticBlackboard.put(blackboard, frame)

@@ -483,7 +483,7 @@ defmodule PrismaticStorageMeilisearch do
 
   defp check_index_operations(adapter, _index_name) do
     test_key = "health_check_#{:erlang.system_time(:millisecond)}"
-    test_value = %{check: "health", timestamp: DateTime.utc_now()}
+    test_value = %{check: "health", timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
 
     case put(adapter, test_key, test_value) do
       :ok ->

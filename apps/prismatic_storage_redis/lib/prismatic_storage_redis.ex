@@ -623,7 +623,7 @@ defmodule PrismaticStorageRedis do
 
   defp check_write_read_operations(adapter) do
     test_key = "health_check_#{:erlang.system_time(:millisecond)}"
-    test_value = %{check: :health, timestamp: DateTime.utc_now()}
+    test_value = %{check: :health, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
 
     try do
       case put(adapter, test_key, test_value, timeout: 5_000) do

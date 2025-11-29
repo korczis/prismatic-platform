@@ -394,7 +394,7 @@ defmodule PrismaticStorageCore.Health do
 
   defp perform_health_check(adapter_module, adapter_instance) do
     test_key = @health_check_key
-    test_value = %{timestamp: DateTime.utc_now(), check: :health}
+    test_value = %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second), check: :health}
 
     with :ok <- test_write(adapter_module, adapter_instance, test_key, test_value),
          {:ok, ^test_value} <- test_read(adapter_module, adapter_instance, test_key),

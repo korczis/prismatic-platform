@@ -424,7 +424,7 @@ defmodule Prismatic.Database.QueryCache do
     :telemetry.execute(
       [:prismatic, :database, :query_cache, event_type],
       %{count: 1},
-      %{timestamp: DateTime.utc_now()}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 end

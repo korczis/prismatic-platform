@@ -424,7 +424,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         "Schedule disk defragmentation for low-traffic period"
       ],
       confidence: 0.89,
-      analysis_timestamp: DateTime.utc_now()
+      analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     send(parent_pid, {:predictive_analysis_complete, insights})

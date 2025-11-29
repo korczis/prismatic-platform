@@ -126,7 +126,7 @@ defmodule PrismaticKernel.Operations.Manager do
     # Emit telemetry event
     :telemetry.execute(
       [:prismatic_kernel, :operation, :start],
-      %{timestamp: DateTime.utc_now()},
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)},
       %{
         operation_id: operation.operation_id,
         operation_type: operation.operation_type,

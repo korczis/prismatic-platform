@@ -315,7 +315,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   @spec touch_last_executed(term()) :: term()
   def touch_last_executed(%__MODULE__{} = workflow) do
     workflow
-    |> changeset(%{last_executed_at: DateTime.utc_now()})
+    |> changeset(%{last_executed_at: DateTime.utc_now() |> DateTime.truncate(:second)})
     |> Repo.update()
   end
 
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
     workflow
     |> changeset(%{
       execution_count: workflow.execution_count + 1,
-      last_executed_at: DateTime.utc_now()
+      last_executed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
     |> Repo.update()
   end

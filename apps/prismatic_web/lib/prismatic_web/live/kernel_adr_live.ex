@@ -418,7 +418,7 @@ defmodule PrismaticWeb.KernelAdrLive do
         implementation_readiness: "High - decision is well-defined and actionable",
         risk_level: "Medium - manageable risks with proper controls",
         confidence: 0.87,
-        analysis_timestamp: DateTime.utc_now()
+        analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       send(parent_pid, {:prompt_analysis_complete, adr_id, analysis_results})

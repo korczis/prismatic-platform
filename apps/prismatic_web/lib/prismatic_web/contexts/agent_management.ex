@@ -216,7 +216,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
         agent
         |> Ecto.Changeset.change(
           health_score: health_score,
-          last_health_check_at: DateTime.utc_now()
+          last_health_check_at: DateTime.utc_now() |> DateTime.truncate(:second)
         )
         |> Repo.update()
 
@@ -690,7 +690,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
       specialization_domain: specialization_domain,
       hierarchy_level: hierarchy_level,
       health_score: 1.0,
-      last_health_check_at: DateTime.utc_now()
+      last_health_check_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, attrs}

@@ -160,14 +160,14 @@ defmodule PrismaticIrPvm.Schemas.PredictionResult do
 
   defp put_predicted_at(changeset) do
     case get_field(changeset, :predicted_at) do
-      nil -> put_change(changeset, :predicted_at, DateTime.utc_now())
+      nil -> put_change(changeset, :predicted_at, DateTime.utc_now() |> DateTime.truncate(:second))
       _ -> changeset
     end
   end
 
   defp put_verified_at(changeset) do
     case get_field(changeset, :verified_at) do
-      nil -> put_change(changeset, :verified_at, DateTime.utc_now())
+      nil -> put_change(changeset, :verified_at, DateTime.utc_now() |> DateTime.truncate(:second))
       _ -> changeset
     end
   end

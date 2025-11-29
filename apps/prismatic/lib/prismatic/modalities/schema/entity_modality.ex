@@ -180,7 +180,7 @@ defmodule Prismatic.Modalities.Schema.EntityModality do
     if get_change(changeset, :last_update) do
       changeset
     else
-      put_change(changeset, :last_update, DateTime.utc_now())
+      put_change(changeset, :last_update, DateTime.utc_now() |> DateTime.truncate(:second))
     end
   end
 

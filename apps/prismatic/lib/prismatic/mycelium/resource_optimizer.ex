@@ -346,7 +346,7 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
     usage_entry =
       Map.merge(usage, %{
         run_id: run_id,
-        reported_at: DateTime.utc_now()
+        reported_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     new_history = [usage_entry | state.usage_history] |> Enum.take(1000)

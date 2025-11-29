@@ -901,7 +901,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
            status: "success",
            tool: tool_name,
            duration_ms: :rand.uniform(500) + 50,
-           executed_at: DateTime.utc_now()
+           executed_at: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
     end
   rescue

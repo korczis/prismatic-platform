@@ -596,7 +596,7 @@ defmodule PrismaticStorageEts do
 
   defp check_write_operation(adapter) do
     test_key = "health_check_#{:erlang.system_time(:millisecond)}"
-    test_value = %{check: :write, timestamp: DateTime.utc_now()}
+    test_value = %{check: :write, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
 
     case put(adapter, test_key, test_value) do
       :ok -> :ok
@@ -606,7 +606,7 @@ defmodule PrismaticStorageEts do
 
   defp check_read_operation(adapter) do
     test_key = "health_check_#{:erlang.system_time(:millisecond)}"
-    test_value = %{check: :read, timestamp: DateTime.utc_now()}
+    test_value = %{check: :read, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
 
     # First write a test value
     put(adapter, test_key, test_value)

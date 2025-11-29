@@ -361,7 +361,7 @@ defmodule PrismaticKernel.Core.Kernel do
     # Emit telemetry
     :telemetry.execute(
       [:prismatic_kernel, :operation, :start],
-      %{timestamp: DateTime.utc_now()},
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)},
       %{operation_id: operation_id, operation_type: "healing", mode: mode}
     )
 

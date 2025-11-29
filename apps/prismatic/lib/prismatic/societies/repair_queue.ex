@@ -589,7 +589,7 @@ defmodule Prismatic.Societies.RepairQueue do
   end
 
   defp update_stats_on_process(stats, _processed_count, _duration_ms) do
-    %{stats | last_processed_at: DateTime.utc_now()}
+    %{stats | last_processed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
   end
 
   defp update_stats_on_status_change(stats, old_status, new_status) do

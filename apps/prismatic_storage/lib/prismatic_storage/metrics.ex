@@ -159,7 +159,7 @@ defmodule PrismaticStorage.Metrics do
     :telemetry.execute(
       [:prismatic_storage, :custom_metric],
       %{value: value},
-      Map.merge(tags, %{metric_name: metric_name, timestamp: DateTime.utc_now()})
+      Map.merge(tags, %{metric_name: metric_name, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
     )
 
     # Store metric for historical tracking

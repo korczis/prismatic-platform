@@ -523,8 +523,8 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
         state
 
       society ->
-        Repo.update(Society.changeset(society, %{last_active_at: DateTime.utc_now()}))
-        %{state | society: %{state.society | last_active_at: DateTime.utc_now()}}
+        Repo.update(Society.changeset(society, %{last_active_at: DateTime.utc_now() |> DateTime.truncate(:second)}))
+        %{state | society: %{state.society | last_active_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
     end
   end
 

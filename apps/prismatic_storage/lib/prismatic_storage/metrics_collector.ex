@@ -171,7 +171,7 @@ defmodule PrismaticStorage.MetricsCollector do
         :telemetry.execute(
           [:prismatic_storage, :metrics_collector, :error],
           %{error_count: 1},
-          %{error: inspect(error), timestamp: DateTime.utc_now()}
+          %{error: inspect(error), timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
         )
 
         state

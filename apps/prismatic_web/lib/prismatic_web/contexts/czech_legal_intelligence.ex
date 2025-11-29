@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
         search_criteria: opts,
         properties: enriched_properties,
         total_count: length(enriched_properties),
-        investigated_at: DateTime.utc_now()
+        investigated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       Osint.complete_investigation(report.analysis_id, consolidated)
@@ -610,7 +610,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
       financial_risk: assess_financial_risk(data),
       # Will be calculated
       overall_score: 0.0,
-      assessed_at: DateTime.utc_now()
+      assessed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

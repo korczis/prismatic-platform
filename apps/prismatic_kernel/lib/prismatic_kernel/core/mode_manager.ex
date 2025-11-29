@@ -294,7 +294,7 @@ defmodule PrismaticKernel.Core.ModeManager do
     # Emit telemetry
     :telemetry.execute(
       [:prismatic_kernel, :mode, :changed],
-      %{timestamp: DateTime.utc_now()},
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)},
       %{
         from_mode: from_mode,
         to_mode: to_mode,

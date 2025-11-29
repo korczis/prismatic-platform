@@ -162,7 +162,7 @@ defmodule SocialCore.Schema.Post do
     if get_field(changeset, :captured_at) do
       changeset
     else
-      put_change(changeset, :captured_at, DateTime.utc_now())
+      put_change(changeset, :captured_at, DateTime.utc_now() |> DateTime.truncate(:second))
     end
   end
 end

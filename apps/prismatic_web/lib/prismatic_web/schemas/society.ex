@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Schemas.Society do
   @spec touch_last_active(t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def touch_last_active(%__MODULE__{} = society) do
     society
-    |> changeset(%{last_active_at: DateTime.utc_now()})
+    |> changeset(%{last_active_at: DateTime.utc_now() |> DateTime.truncate(:second)})
     |> Repo.update()
   end
 

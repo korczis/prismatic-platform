@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
     session
     |> LabSession.update_changeset(%{
       state: Map.merge(session.state || %{}, state_updates),
-      last_activity_at: DateTime.utc_now()
+      last_activity_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
     |> Repo.update()
   end

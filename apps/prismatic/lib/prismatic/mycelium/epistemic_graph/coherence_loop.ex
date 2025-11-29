@@ -301,7 +301,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
             active_violations: violations,
             total_violations_detected:
               new_state.metrics.total_violations_detected + length(new_violations),
-            last_audit_timestamp: DateTime.utc_now()
+            last_audit_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         final_state = %{
@@ -805,7 +805,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
       total_violations_detected: 0,
       violations_resolved: 0,
       average_resolution_time_hours: 0.0,
-      last_audit_timestamp: DateTime.utc_now()
+      last_audit_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

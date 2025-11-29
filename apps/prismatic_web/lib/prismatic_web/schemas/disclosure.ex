@@ -350,7 +350,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
       stakeholder_id: stakeholder_id,
       channel: channel,
       status: status,
-      sent_at: DateTime.utc_now()
+      sent_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     updated_notifications = [notification | disclosure.notifications]

@@ -329,7 +329,7 @@ defmodule PrismaticStorage.Config do
         :telemetry.execute(
           [:prismatic_storage, :config, :reloaded],
           %{},
-          %{config: config, timestamp: DateTime.utc_now()}
+          %{config: config, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
         )
 
         Logger.info("Prismatic Storage configuration reloaded")

@@ -148,7 +148,7 @@ defmodule PrismaticKernel.ADR.Manager do
     # Emit telemetry
     :telemetry.execute(
       [:prismatic_kernel, :adr, :created],
-      %{timestamp: DateTime.utc_now()},
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)},
       %{
         adr_id: adr.id,
         operation_id: operation_id,
@@ -206,7 +206,7 @@ defmodule PrismaticKernel.ADR.Manager do
         # Emit telemetry
         :telemetry.execute(
           [:prismatic_kernel, :adr, :status_updated],
-          %{timestamp: DateTime.utc_now()},
+          %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)},
           %{
             adr_id: adr_id,
             old_status: adr.status,

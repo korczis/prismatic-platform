@@ -153,7 +153,7 @@ defmodule PrismaticKernel.Schemas.KernelOperation do
     status = get_change(changeset, :status)
 
     if status in ["completed", "failed", "cancelled"] do
-      put_change(changeset, :completed_at, DateTime.utc_now())
+      put_change(changeset, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
     else
       changeset
     end

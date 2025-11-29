@@ -189,7 +189,7 @@ defmodule Prismatic.Mycelium.Propagator do
       adaptation_type: adaptation_type,
       original_context: pattern.context,
       compatibility_score: calculate_compatibility(pattern, target_domain),
-      adapted_at: DateTime.utc_now()
+      adapted_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     adapted_metrics = adapt_metrics(pattern.success_metrics, adaptation_type)
@@ -302,7 +302,7 @@ defmodule Prismatic.Mycelium.Propagator do
           },
           context: %{
             pattern_type: Enum.random([:optimization, :coordination, :intelligence]),
-            discovered_at: DateTime.utc_now()
+            discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
           },
           fingerprint: "pattern-#{domain}-#{i}-#{:rand.uniform(100_000)}"
         }
@@ -454,7 +454,7 @@ defmodule Prismatic.Mycelium.Propagator do
       status: :success,
       confidence: Float.round(confidence, 3),
       adaptation_type: adaptation_type,
-      applied_at: DateTime.utc_now()
+      applied_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -476,7 +476,7 @@ defmodule Prismatic.Mycelium.Propagator do
         context:
           Map.merge(existing.context, %{
             merged_with: incoming.fingerprint,
-            merged_at: DateTime.utc_now()
+            merged_at: DateTime.utc_now() |> DateTime.truncate(:second)
           })
     }
 

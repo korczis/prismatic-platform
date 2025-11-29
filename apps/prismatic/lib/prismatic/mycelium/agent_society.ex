@@ -418,7 +418,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
             agent
             | status: :busy,
               load: min(1.0, agent.load + 0.3),
-              last_seen_at: DateTime.utc_now()
+              last_seen_at: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           new_agents = Map.put(state.agents, agent_id, updated_agent)
@@ -451,7 +451,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
           agent
           | status: :available,
             load: max(0.0, agent.load - 0.3),
-            last_seen_at: DateTime.utc_now()
+            last_seen_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         new_agents = Map.put(state.agents, agent_id, updated_agent)
@@ -497,7 +497,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
           | health: max(0.0, agent.health - 0.1),
             status: if(agent.health < 0.3, do: :error, else: agent.status),
             metadata: Map.put(agent.metadata, :last_error, reason),
-            last_seen_at: DateTime.utc_now()
+            last_seen_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         new_agents = Map.put(state.agents, agent_id, updated_agent)
@@ -533,7 +533,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
           | health: min(1.0, agent.health + 0.05),
             status: :available,
             metadata: Map.put(agent.metadata, :last_success_duration, duration_ms),
-            last_seen_at: DateTime.utc_now()
+            last_seen_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         new_agents = Map.put(state.agents, agent_id, updated_agent)

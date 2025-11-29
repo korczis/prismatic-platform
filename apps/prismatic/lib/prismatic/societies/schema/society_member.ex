@@ -99,7 +99,7 @@ defmodule Prismatic.Societies.Schema.SocietyMember do
   @spec status_changeset(t(), atom()) :: Ecto.Changeset.t()
   def status_changeset(member, status) do
     member
-    |> change(status: status, last_active_at: DateTime.utc_now())
+    |> change(status: status, last_active_at: DateTime.utc_now() |> DateTime.truncate(:second))
     |> validate_required([:status])
   end
 end

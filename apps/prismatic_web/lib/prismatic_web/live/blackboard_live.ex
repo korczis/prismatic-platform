@@ -2012,7 +2012,7 @@ defmodule PrismaticWeb.BlackboardLive do
       agents: %{total_agent_traces: 0, agent_efficiency: %{}, stage_performance: %{}},
       quality: %{total_responses: 0, agent_quality: %{}, quality_latency_correlation: 0.0},
       evolution: %{total_cycles: 0, fitness_trend: 0.0, diversity_trend: 0.0, evolution_health: 0.0},
-      analyzed_at: DateTime.utc_now()
+      analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

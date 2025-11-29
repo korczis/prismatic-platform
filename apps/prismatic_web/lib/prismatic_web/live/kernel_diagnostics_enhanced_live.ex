@@ -599,7 +599,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         "Review and update monitoring thresholds"
       ],
       confidence: 0.91,
-      analysis_timestamp: DateTime.utc_now()
+      analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     send(parent_pid, {:predictive_analysis_complete, insights})
