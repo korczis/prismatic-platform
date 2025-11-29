@@ -1,8 +1,9 @@
 # /debug-investigation - Investigation Run Debugger
 
 **Command**: `/debug-investigation`
-**Version**: 1.0.0
+**Version**: 1.1.0
 **Created**: 2025-11-29 (Evolved from Production Session)
+**Updated**: 2025-11-29 (Added 4 new FunctionClauseError fixes from session)
 
 ## Purpose
 
@@ -80,6 +81,29 @@ fly logs --app prismatic-prod --no-tail | grep -i "<run-id>"
 
 ## Common Issues & Fixes
 
+### Issue: FunctionClauseError in phase_to_status/1
+**Error**: `no function clause matching in Prismatic.Investigations.EpistemicRun.phase_to_status/1`
+**Cause**: RunCoordinator uses 8 phases but phase_to_status only has clauses for some
+**Fix**: Add missing clauses for `:agent_selection`, `:completion`, `:cleanup` in `epistemic_run.ex`
+**File**: `apps/prismatic/lib/prismatic/investigations/epistemic_run.ex`
+
+### Issue: FunctionClauseError in mcp_topic_for_phase/1
+**Error**: `no function clause matching in Prismatic.Investigations.MCPContextManager.mcp_topic_for_phase/1`
+**Cause**: MCPContextManager missing clauses for phases used by RunCoordinator
+**Fix**: Add missing clauses for `:agent_selection`, `:completion`, `:cleanup` in `mcp_context_manager.ex`
+**File**: `apps/prismatic/lib/prismatic/investigations/mcp_context_manager.ex`
+
+### Issue: Ecto.ChangeError for invalid status
+**Error**: `value :running for status does not match type Ecto.Enum`
+**Cause**: phase_to_status returns `:running` but valid statuses are: pending, initializing, collecting, analyzing, validating, synthesizing, completed, failed, cancelled
+**Fix**: Map phases to valid status values (e.g., `:agent_selection` → `:initializing`)
+
+### Issue: FunctionClauseError in update_run_progress/4
+**Error**: `no function clause matching in Prismatic.Investigations.update_run_progress/4`
+**Cause**: `Investigations.update_run_progress` expects `%EpistemicRun{}` struct, but code passes `run_id` string
+**Fix**: Use `Storage.update_run_progress/4` which accepts `run_id` string
+**File**: `apps/prismatic/lib/prismatic/investigations/run_coordinator.ex`
+
 ### Issue: CircuitBreaker Already Started
 **Error**: `{:error, {:already_started, pid}}`
 **Fix**: Use `Process.whereis` with full module name
@@ -95,6 +119,20 @@ fly logs --app prismatic-prod --no-tail | grep -i "<run-id>"
 ### Issue: PubSub Not Available
 **Error**: `unknown registry: PrismaticWeb.PubSub`
 **Fix**: Wrap broadcasts in try/rescue
+
+## Phase-Status Mapping Reference
+
+RunCoordinator uses these **8 phases**:
+1. `:init` → status `:initializing`
+2. `:agent_selection` → status `:initializing`
+3. `:osint_collection` → status `:collecting`
+4. `:ir_analysis` → status `:analyzing`
+5. `:quality_validation` → status `:validating`
+6. `:report_synthesis` → status `:synthesizing`
+7. `:completion` → status `:completed`
+8. `:cleanup` → status `:completed`
+
+Valid **Ecto.Enum status values**: `pending`, `initializing`, `collecting`, `analyzing`, `validating`, `synthesizing`, `completed`, `failed`, `cancelled`
 
 ## Example Session
 
