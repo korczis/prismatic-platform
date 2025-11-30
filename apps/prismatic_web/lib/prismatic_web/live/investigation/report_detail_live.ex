@@ -46,7 +46,8 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
   defp load_report(socket) do
     report_id = socket.assigns.report_id
 
-    case Investigations.get_report!(report_id) do
+    # Use Repo.get (not get_report!) to return nil instead of raising
+    case Prismatic.Repo.get(Prismatic.Investigations.EpistemicReport, report_id) do
       nil ->
         socket
         |> assign(:loading, false)
@@ -55,17 +56,26 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
 
       report ->
         # Preload run and case
-        {:ok, run} = Investigations.get_run_with_results(report.run_id)
+        case Investigations.get_run_with_results(report.run_id) do
+          {:ok, run} ->
+            socket
+            |> assign(:loading, false)
+            |> assign(:report, report)
+            |> assign(:run, run)
+            |> assign(:case, run.case)
+            |> assign(:page_title, "Report: #{String.slice(report_id, 0, 8)}")
 
-        socket
-        |> assign(:loading, false)
-        |> assign(:report, report)
-        |> assign(:run, run)
-        |> assign(:case, run.case)
-        |> assign(:page_title, "Report: #{String.slice(report_id, 0, 8)}")
+          {:error, _reason} ->
+            socket
+            |> assign(:loading, false)
+            |> put_flash(:error, "Failed to load run data")
+            |> push_navigate(to: ~p"/investigations/cases")
+        end
     end
   rescue
-    _ ->
+    e ->
+      Logger.error("Failed to load report: #{inspect(e)}")
+
       socket
       |> assign(:loading, false)
       |> put_flash(:error, "Failed to load report")
