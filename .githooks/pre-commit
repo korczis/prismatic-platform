@@ -6,7 +6,7 @@
 # to ensure consistency between local development and CI.
 #
 # What it runs:
-#   mix check.precommit  →  format --check, compile --wae, credo, test
+#   mix check.precommit  →  format --check, compile --wae, credo (non-strict), test
 #
 # For extended checks (static analysis, QDP, etc.), run:
 #   ./.githooks/pre-commit-extended
@@ -36,7 +36,7 @@ if [ ! -f "mix.exs" ]; then
 fi
 
 # Run the canonical pre-commit check
-# This runs: format --check, compile --wae, credo --strict, test
+# This runs: format --check, compile --wae, credo (non-strict), test
 echo -e "${BLUE}Running canonical checks (mix check.precommit)...${NC}"
 echo ""
 

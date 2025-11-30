@@ -33,15 +33,17 @@ Hooks delegate to canonical mix aliases defined in `mix.exs`:
 pre-commit  →  mix check.precommit
                 └─> format --check-formatted
                 └─> compile --warnings-as-errors --force
-                └─> credo --strict
+                └─> credo (reports errors only, not warnings)
                 └─> test
 
 pre-push    →  mix check.ci
                 └─> format --check-formatted
                 └─> compile --warnings-as-errors --force
-                └─> credo --strict
+                └─> credo (reports errors only, not warnings)
                 └─> test --cover
                 └─> audit
+
+Note: For strict credo checks, use `mix check.strict` manually.
 ```
 
 This ensures consistency across:
