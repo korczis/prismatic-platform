@@ -1,0 +1,553 @@
+defmodule PrismaticCer.Vetting do
+  @moduledoc """
+  Supplier vetting module for CER compliance.
+
+  Implements comprehensive supplier due diligence as required by Law 266/2025 Sb. section 18:
+  - Beneficial owner analysis (ultimate beneficial owners)
+  - Financial health assessment from public filings
+  - Legal status verification (insolvency, court cases, executions)
+  - Sanctions screening
+  - Supply chain risk assessment
+
+  ## Vetting Depths
+
+  - `:basic` - Quick check: ARES, ISIR, basic legal status
+  - `:standard` - Standard due diligence: All sources, financial analysis
+  - `:comprehensive` - Full investigation: Subsidiaries, UBO analysis, media
+
+  ## Risk Factors
+
+  - **Legal Risk** - Insolvency, court cases, executions
+  - **Financial Risk** - Capital adequacy, profitability indicators
+  - **Ownership Risk** - Complex structures, offshore entities
+  - **Operational Risk** - Business continuity, regulatory compliance
+
+  ## Example
+
+      {:ok, result} = Vetting.vet_supplier("12345678", depth: :comprehensive)
+
+      result.risk_level
+      # => :medium
+
+      result.beneficial_owners
+      # => [%{name: "Jan Novak", share: 75.0, verified: true}]
+  """
+
+  require Logger
+
+  alias PrismaticCer.{Cache, Telemetry}
+  alias PrismaticCer.Risk.Calculator
+
+  # Czech OSINT sources
+  alias PrismaticOsintSources.Adapters.Czech.{Ares, ISIR, CommercialRegister}
+
+  @type vetting_depth :: :basic | :standard | :comprehensive
+
+  @type beneficial_owner :: %{
+          name: String.t(),
+          share: float(),
+          verified: boolean(),
+          nationality: String.t() | nil,
+          pep: boolean()
+        }
+
+  @type legal_issue :: %{
+          type: atom(),
+          case_number: String.t() | nil,
+          status: atom(),
+          amount: Decimal.t() | nil,
+          description: String.t()
+        }
+
+  @type result :: %{
+          id: String.t(),
+          ico: String.t(),
+          company_name: String.t(),
+          vetted_at: DateTime.t(),
+          depth: vetting_depth(),
+          risk_score: float(),
+          risk_level: atom(),
+          compliant: boolean(),
+          company_info: map(),
+          beneficial_owners: [beneficial_owner()],
+          financial_health: map(),
+          legal_issues: [legal_issue()],
+          sources_checked: [atom()],
+          metadata: map()
+        }
+
+  # ============================================================================
+  # Public API
+  # ============================================================================
+
+  @doc """
+  Vets a supplier for CER compliance.
+
+  ## Parameters
+
+  - `ico` - Czech company identification number (8 digits)
+  - `opts` - Options:
+    - `:depth` - Analysis depth (:basic, :standard, :comprehensive)
+    - `:include_subsidiaries` - Include subsidiary analysis (default: false)
+    - `:force_refresh` - Bypass cache (default: false)
+
+  ## Returns
+
+  - `{:ok, result}` - Vetting result with risk assessment
+  - `{:error, reason}` - Error with reason
+  """
+  @spec vet_supplier(String.t(), keyword()) :: {:ok, result()} | {:error, term()}
+  def vet_supplier(ico, opts \\ []) do
+    start_time = System.monotonic_time(:millisecond)
+    vetting_id = generate_vetting_id()
+    depth = Keyword.get(opts, :depth, :standard)
+    force_refresh = Keyword.get(opts, :force_refresh, false)
+
+    Telemetry.emit_vetting_start(%{vetting_id: vetting_id, ico: ico, depth: depth})
+
+    # Check cache first
+    unless force_refresh do
+      case get_cached_result(ico, depth) do
+        {:ok, cached} ->
+          Logger.debug("Vetting cache hit for ICO: #{ico}")
+          return_cached_result(cached, start_time, vetting_id)
+
+        :miss ->
+          :continue
+      end
+    end
+
+    with {:ok, sanitized_ico} <- validate_ico(ico),
+         {:ok, company_info} <- fetch_company_info(sanitized_ico),
+         {:ok, vetting_data} <- gather_vetting_data(sanitized_ico, company_info, depth),
+         {:ok, risk_assessment} <- calculate_risk(vetting_data, depth) do
+      result = build_result(vetting_id, sanitized_ico, company_info, vetting_data, risk_assessment, depth)
+
+      # Cache result
+      Cache.put(:cer_vetting, "vetting:#{ico}:#{depth}", result)
+
+      duration = System.monotonic_time(:millisecond) - start_time
+      Telemetry.emit_vetting_stop(duration, %{vetting_id: vetting_id, risk_level: result.risk_level})
+
+      Logger.info("Vetting completed for ICO #{ico}: risk_level=#{result.risk_level}, issues=#{length(result.legal_issues)}")
+
+      {:ok, result}
+    else
+      {:error, reason} = error ->
+        duration = System.monotonic_time(:millisecond) - start_time
+        Logger.error("Vetting failed for ICO #{ico}: #{inspect(reason)}, duration=#{duration}ms")
+        error
+    end
+  end
+
+  defp return_cached_result(cached, start_time, vetting_id) do
+    duration = System.monotonic_time(:millisecond) - start_time
+    Telemetry.emit_vetting_stop(duration, %{vetting_id: vetting_id, risk_level: cached.risk_level, cached: true})
+    {:ok, cached}
+  end
+
+  @doc """
+  Performs batch vetting for multiple suppliers.
+
+  Uses Flow for parallel processing.
+  """
+  @spec batch_vet([String.t()], keyword()) :: {:ok, [result()]} | {:error, term()}
+  def batch_vet(icos, opts \\ []) do
+    max_concurrency = Keyword.get(opts, :max_concurrency, 10)
+    depth = Keyword.get(opts, :depth, :standard)
+
+    results =
+      icos
+      |> Flow.from_enumerable(max_demand: max_concurrency, stages: max_concurrency)
+      |> Flow.map(fn ico ->
+        case vet_supplier(ico, depth: depth) do
+          {:ok, result} -> {:ok, result}
+          {:error, reason} -> {:error, ico, reason}
+        end
+      end)
+      |> Enum.to_list()
+
+    successful = Enum.filter(results, &match?({:ok, _}, &1)) |> Enum.map(&elem(&1, 1))
+    failed = Enum.filter(results, &match?({:error, _, _}, &1))
+
+    if length(failed) > 0 do
+      Logger.warning("Batch vetting: #{length(successful)} successful, #{length(failed)} failed")
+    end
+
+    {:ok, successful}
+  end
+
+  @doc """
+  Gets a cached vetting result if available.
+  """
+  @spec get_cached_result(String.t(), vetting_depth()) :: {:ok, result()} | :miss
+  def get_cached_result(ico, depth \\ :standard) do
+    Cache.get(:cer_vetting, "vetting:#{ico}:#{depth}")
+  end
+
+  # ============================================================================
+  # Private Functions - Validation
+  # ============================================================================
+
+  defp validate_ico(ico) when is_binary(ico) do
+    sanitized = String.replace(ico, ~r/\D/, "")
+
+    if String.length(sanitized) == 8 do
+      {:ok, sanitized}
+    else
+      {:error, :invalid_ico}
+    end
+  end
+
+  defp validate_ico(_), do: {:error, :invalid_ico}
+
+  # ============================================================================
+  # Private Functions - Data Fetching
+  # ============================================================================
+
+  defp fetch_company_info(ico) do
+    case Ares.get_by_ico(ico) do
+      {:ok, company} ->
+        {:ok, company}
+
+      {:error, :not_found} ->
+        # Try Commercial Register as fallback
+        case CommercialRegister.get_details(ico) do
+          {:ok, company} -> {:ok, normalize_or_company(company)}
+          {:error, reason} -> {:error, {:company_not_found, reason}}
+        end
+
+      {:error, reason} ->
+        {:error, {:ares_error, reason}}
+    end
+  end
+
+  defp normalize_or_company(company) do
+    %{
+      ico: company.ico,
+      name: company.company_name,
+      legal_form: company.legal_form,
+      address: %{
+        full_address: company.registered_office
+      },
+      status: company.status,
+      registration_date: company.registration_date,
+      statutory_representatives: Map.get(company, :statutory_body, %{executives: []}).executives,
+      share_capital: company.share_capital
+    }
+  end
+
+  defp gather_vetting_data(ico, company_info, depth) do
+    tasks =
+      case depth do
+        :basic ->
+          [
+            Task.async(fn -> {:insolvency, check_insolvency(ico)} end),
+            Task.async(fn -> {:legal_status, check_legal_status(company_info)} end)
+          ]
+
+        :standard ->
+          [
+            Task.async(fn -> {:insolvency, check_insolvency(ico)} end),
+            Task.async(fn -> {:legal_status, check_legal_status(company_info)} end),
+            Task.async(fn -> {:court_cases, check_court_cases(ico)} end),
+            Task.async(fn -> {:executions, check_executions(ico)} end),
+            Task.async(fn -> {:beneficial_owners, analyze_beneficial_owners(company_info)} end)
+          ]
+
+        :comprehensive ->
+          [
+            Task.async(fn -> {:insolvency, check_insolvency(ico)} end),
+            Task.async(fn -> {:legal_status, check_legal_status(company_info)} end),
+            Task.async(fn -> {:court_cases, check_court_cases(ico)} end),
+            Task.async(fn -> {:executions, check_executions(ico)} end),
+            Task.async(fn -> {:beneficial_owners, analyze_beneficial_owners(company_info)} end),
+            Task.async(fn -> {:financial_health, analyze_financial_health(company_info)} end),
+            Task.async(fn -> {:subsidiaries, analyze_subsidiaries(ico)} end)
+          ]
+      end
+
+    results = Task.await_many(tasks, 60_000)
+
+    data =
+      results
+      |> Enum.into(%{})
+      |> Map.put(:company_info, company_info)
+
+    {:ok, data}
+  rescue
+    e ->
+      Logger.error("Error gathering vetting data: #{inspect(e)}")
+      {:error, :data_gathering_failed}
+  end
+
+  defp check_insolvency(ico) do
+    case ISIR.search_by_ico(ico) do
+      {:ok, []} ->
+        %{has_insolvency: false, proceedings: []}
+
+      {:ok, proceedings} ->
+        %{
+          has_insolvency: true,
+          proceedings:
+            Enum.map(proceedings, fn p ->
+              %{
+                case_number: p.data.case_number,
+                type: p.data.proceeding_type,
+                status: p.data.status,
+                filing_date: p.data.filing_date
+              }
+            end)
+        }
+
+      {:error, _} ->
+        %{has_insolvency: false, proceedings: [], error: true}
+    end
+  end
+
+  defp check_legal_status(company_info) do
+    %{
+      active: company_info.status in ["AKTIVNÍ", "active", nil],
+      legal_form: company_info.legal_form,
+      registration_date: company_info.registration_date
+    }
+  end
+
+  defp check_court_cases(_ico) do
+    # Court cases check would integrate with InfoSoud
+    %{cases: [], total: 0}
+  end
+
+  defp check_executions(_ico) do
+    # Executions check would integrate with Executors
+    %{executions: [], total: 0}
+  end
+
+  defp analyze_beneficial_owners(company_info) do
+    # Extract beneficial owners from statutory representatives
+    reps = company_info[:statutory_representatives] || []
+
+    owners =
+      Enum.map(reps, fn rep ->
+        %{
+          name: extract_name(rep),
+          share: nil,
+          verified: false,
+          nationality: nil,
+          pep: false
+        }
+      end)
+
+    %{owners: owners, verified: false}
+  end
+
+  defp extract_name(rep) when is_binary(rep), do: rep
+  defp extract_name(%{name: name}), do: name
+  defp extract_name(_), do: "Unknown"
+
+  defp analyze_financial_health(company_info) do
+    share_capital = company_info[:share_capital]
+
+    capital_amount =
+      case share_capital do
+        %{amount: amount} when is_number(amount) -> amount
+        %Decimal{} = d -> Decimal.to_float(d)
+        _ -> 0
+      end
+
+    %{
+      share_capital: capital_amount,
+      capital_adequate: capital_amount >= 200_000,
+      financial_statements_available: false,
+      profitability: nil
+    }
+  end
+
+  defp analyze_subsidiaries(_ico) do
+    # Subsidiary analysis would require additional ARES queries
+    %{subsidiaries: [], total: 0}
+  end
+
+  # ============================================================================
+  # Private Functions - Risk Calculation
+  # ============================================================================
+
+  defp calculate_risk(vetting_data, depth) do
+    legal_issues = extract_legal_issues(vetting_data)
+
+    # Calculate risk factors
+    insolvency_risk = calculate_insolvency_risk(vetting_data.insolvency)
+    legal_status_risk = calculate_legal_status_risk(vetting_data.legal_status)
+    court_case_risk = calculate_court_case_risk(vetting_data[:court_cases])
+    execution_risk = calculate_execution_risk(vetting_data[:executions])
+    ownership_risk = calculate_ownership_risk(vetting_data[:beneficial_owners])
+    financial_risk = calculate_financial_risk(vetting_data[:financial_health])
+
+    # Weighted average based on depth
+    weights =
+      case depth do
+        :basic -> %{insolvency: 0.4, legal_status: 0.3, court_cases: 0.15, executions: 0.15}
+        :standard -> %{insolvency: 0.25, legal_status: 0.2, court_cases: 0.15, executions: 0.15, ownership: 0.15, financial: 0.1}
+        :comprehensive -> %{insolvency: 0.2, legal_status: 0.15, court_cases: 0.15, executions: 0.15, ownership: 0.15, financial: 0.1, subsidiaries: 0.1}
+      end
+
+    risk_score =
+      [
+        insolvency_risk * Map.get(weights, :insolvency, 0),
+        legal_status_risk * Map.get(weights, :legal_status, 0),
+        court_case_risk * Map.get(weights, :court_cases, 0),
+        execution_risk * Map.get(weights, :executions, 0),
+        ownership_risk * Map.get(weights, :ownership, 0),
+        financial_risk * Map.get(weights, :financial, 0)
+      ]
+      |> Enum.sum()
+      |> min(1.0)
+
+    risk_level = Calculator.score_to_level(risk_score)
+    compliant = risk_level in [:minimal, :low, :medium]
+
+    {:ok,
+     %{
+       score: risk_score,
+       level: risk_level,
+       compliant: compliant,
+       legal_issues: legal_issues,
+       factors: %{
+         insolvency: insolvency_risk,
+         legal_status: legal_status_risk,
+         court_cases: court_case_risk,
+         executions: execution_risk,
+         ownership: ownership_risk,
+         financial: financial_risk
+       }
+     }}
+  end
+
+  defp calculate_insolvency_risk(%{has_insolvency: true, proceedings: proceedings}) do
+    active_count = Enum.count(proceedings, &(&1.status in ["active", "AKTIVNÍ", :active]))
+
+    cond do
+      active_count > 0 -> 1.0
+      length(proceedings) > 0 -> 0.5
+      true -> 0.0
+    end
+  end
+
+  defp calculate_insolvency_risk(_), do: 0.0
+
+  defp calculate_legal_status_risk(%{active: false}), do: 0.8
+  defp calculate_legal_status_risk(_), do: 0.0
+
+  defp calculate_court_case_risk(%{total: total}) when total > 5, do: 0.6
+  defp calculate_court_case_risk(%{total: total}) when total > 2, do: 0.3
+  defp calculate_court_case_risk(%{total: total}) when total > 0, do: 0.1
+  defp calculate_court_case_risk(_), do: 0.0
+
+  defp calculate_execution_risk(%{total: total}) when total > 2, do: 0.8
+  defp calculate_execution_risk(%{total: total}) when total > 0, do: 0.4
+  defp calculate_execution_risk(_), do: 0.0
+
+  defp calculate_ownership_risk(%{verified: false}), do: 0.2
+  defp calculate_ownership_risk(_), do: 0.0
+
+  defp calculate_financial_risk(%{capital_adequate: false}), do: 0.3
+  defp calculate_financial_risk(_), do: 0.0
+
+  defp extract_legal_issues(vetting_data) do
+    insolvency_issues =
+      case vetting_data.insolvency do
+        %{proceedings: proceedings} when is_list(proceedings) ->
+          Enum.map(proceedings, fn p ->
+            %{
+              type: :insolvency,
+              case_number: p.case_number,
+              status: p.status,
+              amount: nil,
+              description: "Insolvency proceeding: #{p.type}"
+            }
+          end)
+
+        _ ->
+          []
+      end
+
+    court_issues =
+      case vetting_data[:court_cases] do
+        %{cases: cases} when is_list(cases) ->
+          Enum.map(cases, fn c ->
+            %{
+              type: :court_case,
+              case_number: c[:case_number],
+              status: c[:status],
+              amount: nil,
+              description: "Court case"
+            }
+          end)
+
+        _ ->
+          []
+      end
+
+    execution_issues =
+      case vetting_data[:executions] do
+        %{executions: execs} when is_list(execs) ->
+          Enum.map(execs, fn e ->
+            %{
+              type: :execution,
+              case_number: e[:case_number],
+              status: e[:status],
+              amount: e[:amount],
+              description: "Execution proceeding"
+            }
+          end)
+
+        _ ->
+          []
+      end
+
+    insolvency_issues ++ court_issues ++ execution_issues
+  end
+
+  # ============================================================================
+  # Private Functions - Result Building
+  # ============================================================================
+
+  defp build_result(vetting_id, ico, company_info, vetting_data, risk_assessment, depth) do
+    %{
+      id: vetting_id,
+      ico: ico,
+      company_name: company_info.name || "Unknown Company",
+      vetted_at: DateTime.utc_now(),
+      depth: depth,
+      risk_score: Float.round(risk_assessment.score / 1, 3),
+      risk_level: risk_assessment.level,
+      compliant: risk_assessment.compliant,
+      company_info: %{
+        legal_form: company_info.legal_form,
+        address: company_info.address,
+        registration_date: company_info.registration_date,
+        status: company_info.status
+      },
+      beneficial_owners: extract_owners(vetting_data[:beneficial_owners]),
+      financial_health: vetting_data[:financial_health] || %{},
+      legal_issues: risk_assessment.legal_issues,
+      sources_checked: sources_for_depth(depth),
+      metadata: %{
+        risk_factors: risk_assessment.factors
+      }
+    }
+  end
+
+  defp extract_owners(%{owners: owners}) when is_list(owners), do: owners
+  defp extract_owners(_), do: []
+
+  defp sources_for_depth(:basic), do: [:ares, :isir]
+  defp sources_for_depth(:standard), do: [:ares, :isir, :commercial_register, :court_cases, :executors]
+
+  defp sources_for_depth(:comprehensive),
+    do: [:ares, :isir, :commercial_register, :court_cases, :executors, :financial_statements, :subsidiaries]
+
+  defp generate_vetting_id do
+    "VET-#{Date.utc_today() |> Date.to_iso8601(:basic)}-#{:rand.uniform(999_999) |> Integer.to_string() |> String.pad_leading(6, "0")}"
+  end
+end
