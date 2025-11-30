@@ -176,7 +176,8 @@ defmodule Prismatic.Modalities.AgentModality do
       layer: Map.get(map, :layer) || Map.get(map, "layer") || :cognitive,
       correlations: Map.get(map, :correlations) || Map.get(map, "correlations") || [],
       allowed_values: Map.get(map, :allowed_values) || Map.get(map, "allowed_values"),
-      last_updated: Map.get(map, :last_updated) || Map.get(map, "last_updated") || DateTime.utc_now()
+      last_updated:
+        Map.get(map, :last_updated) || Map.get(map, "last_updated") || DateTime.utc_now()
     }
   end
 
