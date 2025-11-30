@@ -44,8 +44,12 @@ defmodule Prismatic.Agents.Executor do
   require Logger
 
   alias Prismatic.Agents.Osint.{
+    CzechBusiness,
     EmailIntelligence,
+    IpIntelligence,
     OsintEngines,
+    PersonIntelligence,
+    PhoneIntelligence,
     RiskAssessment
   }
 
@@ -114,6 +118,26 @@ defmodule Prismatic.Agents.Executor do
         :pattern_analysis_specialist ->
           # Pattern analysis - aggregate and analyze collected data
           RiskAssessment.execute_pattern_analysis(identifier, params)
+
+        :phone_intelligence_specialist ->
+          # Phone number intelligence
+          PhoneIntelligence.execute(identifier, params)
+
+        :ip_intelligence_specialist ->
+          # IP address intelligence with geolocation
+          IpIntelligence.execute(identifier, params)
+
+        :person_intelligence_specialist ->
+          # Person/name intelligence
+          PersonIntelligence.execute(identifier, params)
+
+        :domain_intelligence_specialist ->
+          # Domain intelligence - uses OsintEngines for DNS/domain analysis
+          OsintEngines.execute(identifier, params)
+
+        :url_intelligence_specialist ->
+          # URL intelligence - web crawling
+          OsintEngines.execute_web_crawl(identifier, params)
 
         unknown ->
           Logger.warning("Unknown agent type: #{inspect(unknown)}")
@@ -216,7 +240,6 @@ defmodule Prismatic.Agents.Executor do
   @spec execute_czech_business_intelligence(String.t(), map()) :: result()
   defp execute_czech_business_intelligence(ico, params) do
     # Real ARES API integration via CzechBusiness module
-    alias Prismatic.Agents.Osint.CzechBusiness
     CzechBusiness.execute(ico, params)
   end
 

@@ -76,14 +76,23 @@ defmodule Prismatic.Investigations.OsintCollector do
 
   # Agent pools by identifier type (string agent IDs for MCP compatibility)
   @osint_agents %{
-    email: ["email-intelligence-specialist", "osint-engines-specialist"],
+    email: [
+      "email-intelligence-specialist",
+      "osint-engines-specialist",
+      "risk-intelligence-commander"
+    ],
     ico: ["czech-business-intelligence-specialist", "osint-engines-specialist"],
-    domain: ["osint-engines-specialist", "google-hacking-specialist"],
-    url: ["osint-engines-specialist", "web-crawler-specialist"],
-    phone: ["osint-engines-specialist"],
-    ip: ["osint-engines-specialist"],
-    person: ["osint-engines-specialist", "czech-business-intelligence-specialist"],
-    organization: ["czech-business-intelligence-specialist", "osint-engines-specialist"]
+    domain: [
+      "domain-intelligence-specialist",
+      "osint-engines-specialist",
+      "google-hacking-specialist"
+    ],
+    url: ["url-intelligence-specialist", "web-crawler-specialist", "osint-engines-specialist"],
+    phone: ["phone-intelligence-specialist", "osint-engines-specialist"],
+    ip: ["ip-intelligence-specialist", "osint-engines-specialist"],
+    person: ["person-intelligence-specialist", "osint-engines-specialist"],
+    organization: ["czech-business-intelligence-specialist", "osint-engines-specialist"],
+    address: ["osint-engines-specialist", "google-hacking-specialist"]
   }
 
   # Configuration
