@@ -64,7 +64,8 @@ defmodule Prismatic.Investigations.OsintCollector do
   require Logger
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{IRResult, MockAgents}
+  alias Prismatic.Investigations.IRResult
+  alias Prismatic.Agents.Executor
   alias Phoenix.PubSub
 
   @type run_id :: String.t()
@@ -395,28 +396,33 @@ defmodule Prismatic.Investigations.OsintCollector do
 
   @spec execute_fallback_agent(agent_id(), String.t()) :: agent_result()
   defp execute_fallback_agent(agent_id, identifier) do
-    # Convert string agent_id to atom for MockAgents
-    agent_atom = string_to_agent_atom(agent_id)
+    # Use real OSINT Executor for actual data collection
+    Logger.info("Executing real OSINT agent: #{agent_id} for identifier: #{identifier}")
 
-    # Generate mock response with minimal delay for testing
-    response = MockAgents.generate_response(agent_atom, identifier, delay_ms: 100)
+    case Executor.execute(agent_id, %{identifier: identifier}) do
+      {:ok, response} ->
+        {:ok, response}
 
-    {:ok, response}
-  end
-
-  @spec string_to_agent_atom(String.t()) :: atom()
-  defp string_to_agent_atom(agent_id) do
-    # Map agent string IDs to MockAgents atom format
-    case agent_id do
-      "email-intelligence-specialist" -> :email_intelligence_specialist
-      "osint-engines-specialist" -> :osint_engines_specialist
-      "czech-business-intelligence-specialist" -> :czech_business_intelligence_specialist
-      "google-hacking-specialist" -> :google_hacking_specialist
-      "web-crawler-specialist" -> :web_crawler_specialist
-      "risk-intelligence-commander" -> :risk_intelligence_commander
-      "identity-intelligence-commander" -> :identity_intelligence_commander
-      "pattern-analysis-specialist" -> :pattern_analysis_specialist
-      _ -> :osint_engines_specialist
+      {:error, reason} ->
+        Logger.warning("Agent #{agent_id} failed: #{inspect(reason)}, returning empty result")
+        # Return a minimal valid response on error
+        {:ok,
+         %{
+           agent_id: agent_id,
+           artifact_type: :osint_data,
+           confidence: 0.0,
+           data: %{
+             identifier: identifier,
+             error: inspect(reason),
+             status: "agent_execution_failed"
+           },
+           source: "osint_collector",
+           metadata: %{
+             real_data: false,
+             error: true,
+             generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+           }
+         }}
     end
   end
 

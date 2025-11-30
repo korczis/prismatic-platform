@@ -45,7 +45,8 @@ defmodule Prismatic.Investigations.PhaseExecutor do
   require Logger
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{MockAgents, MCPContextManager}
+  alias Prismatic.Investigations.MCPContextManager
+  alias Prismatic.Agents.Executor
 
   @type run_id :: Ecto.UUID.t()
   @type phase_opts :: map()
@@ -98,8 +99,8 @@ defmodule Prismatic.Investigations.PhaseExecutor do
         identifier: identifier
       })
 
-      # Generate mock agent responses (MVP - replace with real agent calls in production)
-      agent_responses = MockAgents.generate_batch(agents, identifier, delay_ms: 100)
+      # Execute real OSINT agents for data collection
+      agent_responses = execute_agents_batch(agents, identifier)
 
       # Create IRResult records in database
       ir_results =
@@ -216,8 +217,8 @@ defmodule Prismatic.Investigations.PhaseExecutor do
 
       detection_result = nil
 
-      # Generate reasoning agent responses
-      analysis_responses = MockAgents.generate_batch(reasoning_agents, identifier, delay_ms: 150)
+      # Execute real reasoning agents for analysis
+      analysis_responses = execute_agents_batch(reasoning_agents, identifier)
 
       # Enhance analysis responses with detection insights if available
       enhanced_responses =
@@ -542,6 +543,63 @@ defmodule Prismatic.Investigations.PhaseExecutor do
       response
       |> Map.put(:data, enhanced_data)
       |> Map.put(:confidence, adjusted_confidence)
+    end)
+  end
+
+  # Execute multiple agents in parallel and collect responses
+  @spec execute_agents_batch(list(atom()), String.t()) :: list(map())
+  defp execute_agents_batch(agents, identifier) do
+    agents
+    |> Task.async_stream(
+      fn agent ->
+        # Convert atom agent ID to string for Executor
+        agent_id = agent |> to_string() |> String.replace("_", "-")
+
+        case Executor.execute(agent_id, %{identifier: identifier}) do
+          {:ok, response} ->
+            response
+
+          {:error, reason} ->
+            Logger.warning("Agent #{agent_id} failed: #{inspect(reason)}")
+            # Return minimal valid response on error
+            %{
+              agent_id: agent_id,
+              artifact_type: :osint_data,
+              confidence: 0.0,
+              data: %{
+                identifier: identifier,
+                error: inspect(reason),
+                status: "agent_execution_failed"
+              },
+              source: "phase_executor",
+              metadata: %{
+                real_data: false,
+                error: true,
+                generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+              }
+            }
+        end
+      end,
+      timeout: 30_000,
+      on_timeout: :kill_task
+    )
+    |> Enum.map(fn
+      {:ok, result} ->
+        result
+
+      {:exit, :timeout} ->
+        %{
+          agent_id: "timeout",
+          artifact_type: :osint_data,
+          confidence: 0.0,
+          data: %{identifier: identifier, error: "timeout", status: "agent_timeout"},
+          source: "phase_executor",
+          metadata: %{
+            real_data: false,
+            error: true,
+            generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+        }
     end)
   end
 end
