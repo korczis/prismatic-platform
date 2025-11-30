@@ -214,26 +214,10 @@ defmodule Prismatic.Agents.Executor do
   end
 
   @spec execute_czech_business_intelligence(String.t(), map()) :: result()
-  defp execute_czech_business_intelligence(ico, _params) do
-    # TODO: Integrate with Czech ARES API
-    # For now, return structured placeholder
-    {:ok,
-     %{
-       agent_id: "czech_business_intelligence_specialist",
-       artifact_type: :osint_data,
-       confidence: 0.0,
-       data: %{
-         ico: ico,
-         status: "api_integration_pending",
-         message: "Czech ARES API integration coming soon"
-       },
-       source: "czech_business_intelligence",
-       metadata: %{
-         real_data: false,
-         api_status: "pending_integration",
-         generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
-       }
-     }}
+  defp execute_czech_business_intelligence(ico, params) do
+    # Real ARES API integration via CzechBusiness module
+    alias Prismatic.Agents.Osint.CzechBusiness
+    CzechBusiness.execute(ico, params)
   end
 
   defp calculate_combined_confidence(email_data, risk_data) do
