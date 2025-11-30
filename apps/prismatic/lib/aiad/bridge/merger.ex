@@ -349,7 +349,11 @@ defmodule AIAD.Bridge.Merger do
     conflicts =
       if MapSet.size(aiad_caps) > 0 and MapSet.size(registry_caps) > 0 and
            MapSet.intersection(aiad_caps, registry_caps) != aiad_caps do
-        [{:capabilities, Map.get(aiad_agent, "capabilities"), Map.get(registry_agent, "capabilities")} | conflicts]
+        [
+          {:capabilities, Map.get(aiad_agent, "capabilities"),
+           Map.get(registry_agent, "capabilities")}
+          | conflicts
+        ]
       else
         conflicts
       end

@@ -1358,7 +1358,7 @@ defmodule Mix.Tasks.Blackboard.Backup do
 
   defp build_backup_config(opts) do
     timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()
-    backup_name = opts[:name] || "backup_#{timestamp}"
+    backup_name = Map.get(opts, :name, "backup_#{timestamp}")
     backup_dir = Map.get(opts, :path) || "backups"
     backup_filename = "#{backup_name}.json"
 

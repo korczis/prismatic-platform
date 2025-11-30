@@ -133,13 +133,13 @@ defmodule AIAD.IntelligenceSelector do
     # Separate core agents (always included)
     core_agents =
       Enum.filter(scored_agents, fn {agent, _score, _priority} ->
-        agent["name"] in @core_agents
+        Map.get(agent, "name") in @core_agents
       end)
 
     # Select other agents above threshold
     other_agents =
       scored_agents
-      |> Enum.reject(fn {agent, _score, _priority} -> agent["name"] in @core_agents end)
+      |> Enum.reject(fn {agent, _score, _priority} -> Map.get(agent, "name") in @core_agents end)
       |> Enum.filter(fn {_agent, score, _priority} -> score >= threshold end)
       |> Enum.sort_by(fn {_agent, score, _priority} -> score end, :desc)
       |> Enum.take(max_agents - length(core_agents))
@@ -150,7 +150,7 @@ defmodule AIAD.IntelligenceSelector do
     with_deps = resolve_dependencies(selected, all_agents)
 
     # Extract agent IDs
-    agent_ids = Enum.map(with_deps, fn {agent, _score, _priority} -> agent["name"] end)
+    agent_ids = Enum.map(with_deps, fn {agent, _score, _priority} -> Map.get(agent, "name") end)
 
     {:ok, agent_ids}
   end
@@ -168,9 +168,9 @@ defmodule AIAD.IntelligenceSelector do
 
   # Score language match (0.0 to 1.0)
   defp score_language_match(agent, language) do
-    agent_domains = agent["primary_domains"] || []
-    agent_capabilities = agent["capabilities"] || []
-    agent_name = agent["name"]
+    agent_domains = Map.get(agent, "primary_domains", [])
+    agent_capabilities = Map.get(agent, "capabilities", [])
+    agent_name = Map.get(agent, "name", "")
 
     cond do
       # Exact language match in name or domains
@@ -182,7 +182,7 @@ defmodule AIAD.IntelligenceSelector do
       Enum.any?(agent_domains, &String.contains?(&1, "Generic")) or
           Enum.any?(
             agent_capabilities,
-            &(is_map(&1) and String.contains?(&1["name"] || "", "Polyglot"))
+            &(is_map(&1) and String.contains?(Map.get(&1, "name", ""), "Polyglot"))
           ) ->
         0.5
 
@@ -196,8 +196,8 @@ defmodule AIAD.IntelligenceSelector do
   defp score_framework_match(_agent, framework) when framework == :unknown, do: 0.5
 
   defp score_framework_match(agent, framework) do
-    agent_domains = agent["primary_domains"] || []
-    agent_name = agent["name"]
+    agent_domains = Map.get(agent, "primary_domains", [])
+    agent_name = Map.get(agent, "name", "")
 
     cond do
       # Exact framework match
@@ -217,7 +217,7 @@ defmodule AIAD.IntelligenceSelector do
 
   # Score domain match (0.0 to 1.0)
   defp score_domain_match(agent, structure) do
-    agent_domains = agent["primary_domains"] || []
+    agent_domains = Map.get(agent, "primary_domains", [])
 
     scores = [
       if(structure.has_api, do: domain_contains?(agent_domains, "API"), else: 0.0),
@@ -246,7 +246,7 @@ defmodule AIAD.IntelligenceSelector do
   # Determine priority for agent
   @spec determine_priority(map(), map()) :: priority()
   defp determine_priority(agent, analysis) do
-    agent_name = agent["name"]
+    agent_name = Map.get(agent, "name", "")
 
     cond do
       # P0: Core agents
@@ -273,7 +273,7 @@ defmodule AIAD.IntelligenceSelector do
   end
 
   defp is_domain_specialist?(agent, analysis) do
-    agent_domains = agent["primary_domains"] || []
+    agent_domains = Map.get(agent, "primary_domains", [])
 
     (analysis.structure.has_api and Enum.any?(agent_domains, &String.contains?(&1, "API"))) or
       (analysis.structure.has_tests and Enum.any?(agent_domains, &String.contains?(&1, "Testing"))) or
@@ -286,7 +286,7 @@ defmodule AIAD.IntelligenceSelector do
           [{map(), score(), priority()}]
   defp resolve_dependencies(selected, all_agents) do
     # Resolve agent dependencies by checking metadata and adding required agents
-    selected_ids = MapSet.new(selected, fn {agent, _, _} -> agent["id"] end)
+    selected_ids = MapSet.new(selected, fn {agent, _, _} -> Map.get(agent, "id") end)
 
     # Find missing dependencies
     missing_deps =
@@ -305,7 +305,7 @@ defmodule AIAD.IntelligenceSelector do
     # Add missing dependency agents with lower priority
     additional =
       all_agents
-      |> Enum.filter(fn agent -> agent["id"] in missing_deps end)
+      |> Enum.filter(fn agent -> Map.get(agent, "id") in missing_deps end)
       |> Enum.map(fn agent -> {agent, 0.5, :low} end)
 
     selected ++ additional

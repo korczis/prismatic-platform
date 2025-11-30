@@ -190,7 +190,7 @@ defmodule Prismatic.Investigations.IR.EntityExtractor do
     start_time = System.monotonic_time(:millisecond)
 
     with :ok <- validate_text(text),
-         {:ok, provider} <- select_provider(opts[:provider]),
+         {:ok, provider} <- select_provider(Keyword.get(opts, :provider)),
          {:ok, raw_entities} <- call_llm_extractor(text, provider, opts),
          {:ok, validated_entities} <- validate_and_enrich_entities(raw_entities, text) do
       processing_time = System.monotonic_time(:millisecond) - start_time

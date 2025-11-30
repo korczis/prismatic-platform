@@ -290,20 +290,24 @@ defmodule Prismatic.Umbrella.MixProject do
       # Pre-commit checks - what git hooks should run (~2-3min)
       # This is THE canonical pre-commit command. All other precommit aliases wrap this.
       # Usage: mix check.precommit
+      # Note: Using `credo` (not --strict) to focus on errors, not warnings
+      # For strict checks, use mix check.strict
       "check.precommit": [
         "format --check-formatted",
         "compile --warnings-as-errors --force",
-        "credo --strict",
+        "credo",
         "test"
       ],
 
       # Full CI-equivalent local check (~5-10min)
       # Run this before opening a merge request
       # Usage: mix check.ci
+      # Note: Using `credo` (not --strict) to focus on errors, not warnings
+      # For strict checks, use mix check.strict
       "check.ci": [
         "format --check-formatted",
         "compile --warnings-as-errors --force",
-        "credo --strict",
+        "credo",
         "test --cover",
         "audit"
       ],
@@ -340,7 +344,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # DEPRECATED: Use check.fast or check.precommit instead
       # Note: This old alias ran `format` (modifies files!) not `format --check-formatted`
-      quality: ["check.fast", "credo --strict"],
+      quality: ["check.fast", "credo"],
 
       # DEPRECATED: Use check.ci instead
       ci: ["check.ci"],

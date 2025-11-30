@@ -89,7 +89,7 @@ defmodule Mix.Tasks.Feature.New do
 
     file_name = "#{String.replace(slug, "-", "_")}_live.ex"
     test_file_name = "#{String.replace(slug, "-", "_")}_live_test.exs"
-    route_path = opts[:path] || "/#{slug}"
+    route_path = Map.get(opts, :path, "/#{slug}")
 
     %{
       slug: slug,

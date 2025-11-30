@@ -232,7 +232,7 @@ defmodule Prismatic.KnowledgeSaver do
       :telemetry.execute(
         [:prismatic, :knowledge_saver, :session, :started],
         %{count: 1},
-        %{session_id: session_id, user_id: metadata[:user_id]}
+        %{session_id: session_id, user_id: Map.get(metadata, :user_id)}
       )
 
       Logger.info("Knowledge recording started",
