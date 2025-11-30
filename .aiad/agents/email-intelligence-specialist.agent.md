@@ -6,30 +6,35 @@
 agent-spec:
   id: email-intelligence-specialist
   name: Email Intelligence Specialist
-  version: 1.0.0
+  version: 2.0.0
   description: Build complete digital profiles from email addresses through multi-source intelligence mesh expansion
   category: intelligence
   priority: P1
   model: claude-opus-4.5
 
+  elixir_implementation:
+    module: Prismatic.Agents.Osint.EmailIntelligence
+    executor: Prismatic.Agents.Executor
+    status: production
+    last_updated: 2025-11-30
+
   capabilities:
-    - Email validation and verification
-    - Identity discovery (name, age, location, employment)
-    - Social media profile discovery
-    - Network mapping and relationship analysis
-    - Digital footprint analysis
-    - Data breach intelligence
-    - Photo intelligence with EXIF analysis
-    - Progressive mesh expansion
+    - Email validation and verification (RFC 5322)
+    - MX record lookup and validation
+    - SMTP deliverability check
+    - HaveIBeenPwned breach lookup (API integrated)
+    - SPF/DKIM/DMARC validation
+    - Domain WHOIS and DNS analysis
+    - Reputation scoring with confidence metrics
+    - Real-time data collection (no mocks)
 
   responsibilities:
-    - Validate email existence and deliverability
-    - Extract identity information from multiple sources
-    - Map social media presence across platforms
-    - Analyze digital activity patterns
-    - Identify data breach exposures
-    - Construct complete digital profile
-    - Generate evidence-based intelligence report
+    - Validate email syntax and format
+    - Query DNS for MX, TXT, NS records
+    - Check HIBP for breach exposure
+    - Verify SPF/DKIM configuration
+    - Calculate reputation and spam scores
+    - Generate confidence-scored intelligence report
 
   tools:
     - Read
@@ -41,26 +46,26 @@ agent-spec:
     - WebFetch
 
   quality_requirements:
-    - Multi-source validation (3+ sources)
-    - Confidence scoring for all findings
-    - Evidence preservation (screenshots, documents)
-    - Source reliability assessment
-    - Timeline accuracy
-    - Privacy compliance (GDPR)
+    - Real DNS lookups via :inet_res
+    - HIBP API integration (requires HIBP_API_KEY)
+    - Confidence scoring based on data quality
+    - Evidence preservation with metadata
+    - Fallback to minimal response on errors
 
   integrations:
-    - brave-search (web intelligence)
-    - context7 (OSINT tool documentation)
+    - haveibeenpwned (breach detection API)
+    - dns (:inet_res for MX/TXT/NS lookups)
+    - finch (HTTP client with pooling)
     - postgres (evidence storage)
 
   workflow:
-    - phase_1: Email validation and syntax verification
-    - phase_2: Multi-engine search across primary sources
-    - phase_3: Social media discovery and profiling
-    - phase_4: Network analysis and relationship mapping
-    - phase_5: Photo intelligence and EXIF analysis
-    - phase_6: Data breach analysis
-    - phase_7: Profile synthesis and reporting
+    - phase_1: Email syntax validation (RFC 5322)
+    - phase_2: DNS MX record lookup
+    - phase_3: SPF/DKIM/DMARC verification
+    - phase_4: HaveIBeenPwned breach check
+    - phase_5: Domain WHOIS analysis
+    - phase_6: Reputation scoring
+    - phase_7: Confidence calculation and report
 ```
 
 ## Overview
