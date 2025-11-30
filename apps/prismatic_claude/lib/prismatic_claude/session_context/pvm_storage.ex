@@ -519,13 +519,13 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   defp reconstruct_instruction(map) when is_map(map) do
     # Handle map-based instructions (from older formats)
     %PVM.Instruction{
-      op: Map.get(map, :op) || map["op"],
-      id: Map.get(map, :id) || map["id"],
-      node_id: Map.get(map, :node_id) || map["node_id"],
-      args: Map.get(map, :args) || map["args"],
-      inputs: Map.get(map, :inputs) || map["inputs"],
-      outputs: Map.get(map, :outputs) || map["outputs"],
-      metadata: Map.get(map, :metadata) || map["metadata"]
+      op: Map.get(map, :op) || Map.get(map, "op"),
+      id: Map.get(map, :id) || Map.get(map, "id"),
+      node_id: Map.get(map, :node_id) || Map.get(map, "node_id"),
+      args: Map.get(map, :args) || Map.get(map, "args"),
+      inputs: Map.get(map, :inputs) || Map.get(map, "inputs"),
+      outputs: Map.get(map, :outputs) || Map.get(map, "outputs"),
+      metadata: Map.get(map, :metadata) || Map.get(map, "metadata")
     }
   end
 

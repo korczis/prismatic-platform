@@ -155,30 +155,30 @@ defmodule Prismatic.MycelialHub.EventsTest do
       event = Events.new(:mcp_tool_created, :mcp, :aiad, %{tool_name: "test"})
       map = Events.to_map(event)
 
-      assert map["id"] == event.id
-      assert map["type"] == "mcp_tool_created"
-      assert map["source"] == "mcp"
-      assert map["target"] == "aiad"
-      assert map["payload"] == %{tool_name: "test"}
-      assert map["version"] == "1.0.0"
-      assert is_binary(map["created_at"])
+      assert Map.get(map, "id") == event.id
+      assert Map.get(map, "type") == "mcp_tool_created"
+      assert Map.get(map, "source") == "mcp"
+      assert Map.get(map, "target") == "aiad"
+      assert Map.get(map, "payload") == %{tool_name: "test"}
+      assert Map.get(map, "version") == "1.0.0"
+      assert is_binary(Map.get(map, "created_at"))
     end
 
     test "serializes visited nodes as list" do
       event = Events.new(:mcp_tool_created, :mcp, :aiad, %{})
       map = Events.to_map(event)
 
-      assert is_list(map["metadata"]["visited_nodes"])
-      assert "mcp" in map["metadata"]["visited_nodes"]
+      assert is_list(Map.get(Map.get(map, "metadata"), "visited_nodes"))
+      assert "mcp" in Map.get(Map.get(map, "metadata"), "visited_nodes")
     end
 
     test "serializes timestamps as ISO8601" do
       event = Events.new(:mcp_tool_created, :mcp, :aiad, %{})
       map = Events.to_map(event)
 
-      assert is_binary(map["created_at"])
-      assert String.contains?(map["created_at"], "T")
-      assert String.contains?(map["created_at"], "Z")
+      assert is_binary(Map.get(map, "created_at"))
+      assert String.contains?(Map.get(map, "created_at"), "T")
+      assert String.contains?(Map.get(map, "created_at"), "Z")
     end
   end
 

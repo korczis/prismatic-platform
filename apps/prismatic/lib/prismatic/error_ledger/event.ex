@@ -221,25 +221,25 @@ defmodule Prismatic.ErrorLedger.Event do
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
   def from_map(map) when is_map(map) do
-    with {:ok, ts} <- parse_timestamp(map["ts"]),
-         {:ok, level} <- parse_level(map["level"]),
-         {:ok, node_atom} <- parse_node(map["node"]) do
+    with {:ok, ts} <- parse_timestamp(Map.get(map, "ts")),
+         {:ok, level} <- parse_level(Map.get(map, "level")),
+         {:ok, node_atom} <- parse_node(Map.get(map, "node")) do
       event = %__MODULE__{
-        id: map["id"],
+        id: Map.get(map, "id"),
         ts: ts,
         level: level,
         node: node_atom,
-        component: map["component"],
-        message: map["message"],
-        metadata: map["metadata"],
-        stacktrace: map["stacktrace"],
-        session_id: map["session_id"],
-        job_id: map["job_id"],
-        artifact_id: map["artifact_id"],
-        file: map["file"],
-        line: map["line"],
-        function: map["function"],
-        pid: map["pid"]
+        component: Map.get(map, "component"),
+        message: Map.get(map, "message"),
+        metadata: Map.get(map, "metadata"),
+        stacktrace: Map.get(map, "stacktrace"),
+        session_id: Map.get(map, "session_id"),
+        job_id: Map.get(map, "job_id"),
+        artifact_id: Map.get(map, "artifact_id"),
+        file: Map.get(map, "file"),
+        line: Map.get(map, "line"),
+        function: Map.get(map, "function"),
+        pid: Map.get(map, "pid")
       }
 
       {:ok, event}

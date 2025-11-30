@@ -374,31 +374,31 @@ defmodule Prismatic.OrchestratorDAGTest do
 
       # A must complete before B and C start
       assert DateTime.compare(
-               completed_map[job_a.id].completed_at,
-               completed_map[job_b.id].started_at
+               Map.get(completed_map, job_a.id).completed_at,
+               Map.get(completed_map, job_b.id).started_at
              ) == :lt
 
       assert DateTime.compare(
-               completed_map[job_a.id].completed_at,
-               completed_map[job_c.id].started_at
+               Map.get(completed_map, job_a.id).completed_at,
+               Map.get(completed_map, job_c.id).started_at
              ) == :lt
 
       # D must start after both B and C complete
       assert DateTime.compare(
-               completed_map[job_b.id].completed_at,
-               completed_map[job_d.id].started_at
+               Map.get(completed_map, job_b.id).completed_at,
+               Map.get(completed_map, job_d.id).started_at
              ) == :lt
 
       assert DateTime.compare(
-               completed_map[job_c.id].completed_at,
-               completed_map[job_d.id].started_at
+               Map.get(completed_map, job_c.id).completed_at,
+               Map.get(completed_map, job_d.id).started_at
              ) == :lt
 
       # B and C should execute in parallel
       parallel =
         DateTime.compare(
-          completed_map[job_b.id].started_at,
-          completed_map[job_c.id].completed_at
+          Map.get(completed_map, job_b.id).started_at,
+          Map.get(completed_map, job_c.id).completed_at
         ) == :lt
 
       assert parallel

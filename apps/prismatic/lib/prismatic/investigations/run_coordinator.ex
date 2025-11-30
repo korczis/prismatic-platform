@@ -662,11 +662,24 @@ defmodule Prismatic.Investigations.RunCoordinator do
   end
 
   # Convert agent string IDs to atoms for PhaseExecutor
+  # Uses whitelist to prevent memory leak from arbitrary atom creation
+  @allowed_agents ~w(
+    email_intelligence_specialist osint_engines_specialist
+    risk_intelligence_commander identity_intelligence_commander
+    czech_business_intelligence_specialist google_hacking_specialist
+    multi_engine_osint_specialist crawler_development_specialist
+  )a
+
   defp convert_agents_to_atoms(agents) do
     Enum.map(agents, fn agent ->
-      agent
-      |> String.replace("-", "_")
-      |> String.to_atom()
+      normalized = String.replace(agent, "-", "_")
+
+      if normalized in Enum.map(@allowed_agents, &Atom.to_string/1) do
+        String.to_existing_atom(normalized)
+      else
+        # Return default if not in whitelist
+        :osint_engines_specialist
+      end
     end)
   rescue
     _ -> [:email_intelligence_specialist, :osint_engines_specialist]

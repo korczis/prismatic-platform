@@ -299,16 +299,16 @@ defmodule Prismatic.Chaos.Ledger do
   defp decode_event(map) do
     # Convert string keys and ISO8601 timestamps back to atoms/DateTime
     %{
-      id: map["id"],
-      type: String.to_existing_atom(map["type"]),
-      target: map["target"],
-      payload: map["payload"],
-      inserted_at: parse_datetime(map["inserted_at"]),
-      detected_at: parse_datetime(map["detected_at"]),
-      resolved_at: parse_datetime(map["resolved_at"]),
-      outcome: maybe_to_atom(map["outcome"]),
-      resilience_score: map["resilience_score"],
-      metadata: map["metadata"] || %{}
+      id: Map.get(map, "id"),
+      type: String.to_existing_atom(Map.get(map, "type")),
+      target: Map.get(map, "target"),
+      payload: Map.get(map, "payload"),
+      inserted_at: parse_datetime(Map.get(map, "inserted_at")),
+      detected_at: parse_datetime(Map.get(map, "detected_at")),
+      resolved_at: parse_datetime(Map.get(map, "resolved_at")),
+      outcome: maybe_to_atom(Map.get(map, "outcome")),
+      resilience_score: Map.get(map, "resilience_score"),
+      metadata: Map.get(map, "metadata", %{})
     }
   end
 

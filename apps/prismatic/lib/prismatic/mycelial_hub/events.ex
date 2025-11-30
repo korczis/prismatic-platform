@@ -271,19 +271,19 @@ defmodule Prismatic.MycelialHub.Events do
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, term()}
   def from_map(map) when is_map(map) do
-    with {:ok, type} <- parse_event_type(map["type"]),
-         {:ok, source} <- parse_system(map["source"]),
-         {:ok, target} <- parse_system(map["target"]) do
+    with {:ok, type} <- parse_event_type(Map.get(map, "type")),
+         {:ok, source} <- parse_system(Map.get(map, "source")),
+         {:ok, target} <- parse_system(Map.get(map, "target")) do
       event = %__MODULE__{
-        id: map["id"] || generate_event_id(),
+        id: Map.get(map, "id") || generate_event_id(),
         type: type,
         source: source,
         target: target,
-        payload: map["payload"] || %{},
-        metadata: deserialize_metadata(map["metadata"] || %{}),
-        version: map["version"] || "1.0.0",
-        created_at: parse_datetime(map["created_at"]),
-        propagated_at: parse_datetime(map["propagated_at"])
+        payload: Map.get(map, "payload", %{}),
+        metadata: deserialize_metadata(Map.get(map, "metadata", %{})),
+        version: Map.get(map, "version", "1.0.0"),
+        created_at: parse_datetime(Map.get(map, "created_at")),
+        propagated_at: parse_datetime(Map.get(map, "propagated_at"))
       }
 
       {:ok, event}

@@ -239,17 +239,17 @@ defmodule PrismaticIrPvm.WorkflowExecutor do
   defp convert_nodes(nodes_data) when is_list(nodes_data) do
     Enum.map(nodes_data, fn node_map ->
       %IR.Node{
-        id: node_map["id"],
-        kind: String.to_existing_atom(node_map["kind"]),
-        name: node_map["name"],
-        description: node_map["description"],
-        op: node_map["op"],
-        params: node_map["params"] || %{},
-        inputs: convert_node_inputs(node_map["inputs"] || []),
-        outputs: convert_node_outputs(node_map["outputs"] || []),
-        constraints: convert_constraints(node_map["constraints"] || %{}),
-        guards: convert_guards(node_map["guards"]),
-        tags: node_map["tags"] || []
+        id: Map.get(node_map, "id"),
+        kind: String.to_existing_atom(Map.get(node_map, "kind")),
+        name: Map.get(node_map, "name"),
+        description: Map.get(node_map, "description"),
+        op: Map.get(node_map, "op"),
+        params: Map.get(node_map, "params", %{}),
+        inputs: convert_node_inputs(Map.get(node_map, "inputs", [])),
+        outputs: convert_node_outputs(Map.get(node_map, "outputs", [])),
+        constraints: convert_constraints(Map.get(node_map, "constraints", %{})),
+        guards: convert_guards(Map.get(node_map, "guards")),
+        tags: Map.get(node_map, "tags", [])
       }
     end)
   end
@@ -307,11 +307,11 @@ defmodule PrismaticIrPvm.WorkflowExecutor do
   defp convert_edges(edges_data) when is_list(edges_data) do
     Enum.map(edges_data, fn edge_map ->
       %IR.Edge{
-        from: edge_map["from"],
-        to: edge_map["to"],
-        artifacts: edge_map["artifacts"] || [],
-        kind: String.to_existing_atom(edge_map["kind"] || "data"),
-        conditions: edge_map["conditions"]
+        from: Map.get(edge_map, "from"),
+        to: Map.get(edge_map, "to"),
+        artifacts: Map.get(edge_map, "artifacts", []),
+        kind: String.to_existing_atom(Map.get(edge_map, "kind", "data")),
+        conditions: Map.get(edge_map, "conditions")
       }
     end)
   end
