@@ -83,8 +83,10 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
         categorize_error: &categorize_error/1
       )
 
-    # Execute request
-    case Req.get(req, url: url, domain: domain) do
+    # Execute request using Req.Request.run/1 which returns {:ok, response} | {:error, exception}
+    req = Req.Request.merge_options(req, url: url, domain: domain)
+
+    case Req.Request.run(req) do
       {:ok, %Req.Response{status: status} = response} when status in 200..299 ->
         {:ok, response}
 
@@ -134,7 +136,10 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
       |> Req.Request.append_response_steps(log_response: &log_response/1)
       |> Req.Request.append_error_steps(log_error: &log_error/1)
 
-    case Req.post(req, url: url, body: body) do
+    # Execute request using Req.Request.run/1 which returns {:ok, response} | {:error, exception}
+    req = Req.Request.merge_options(req, method: :post, url: url, body: body)
+
+    case Req.Request.run(req) do
       {:ok, %Req.Response{status: status} = response} when status in 200..299 ->
         {:ok, response}
 
@@ -214,12 +219,12 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
 
   defp log_request(%Req.Request{url: url, method: method} = request) do
     Logger.info("HTTP Request: #{method} #{url}")
-    {request, nil}
+    request
   end
 
   defp track_rate_limit(%Req.Request{options: %{domain: domain}} = request) do
     :ets.insert(:rate_limiter, {domain, System.monotonic_time(:millisecond)})
-    {request, nil}
+    request
   end
 
   defp log_response({%Req.Request{} = request, %Req.Response{status: status} = response}) do

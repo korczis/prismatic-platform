@@ -220,9 +220,15 @@ defmodule PrismaticCzechCourts.Clients.InfoDeskaClient do
 
   defp extract_documents(document) do
     # InfoDeska uses tables for document listings
-    # Look for specific table structure
-    document
-    |> Floki.find("table.dokumenty tr")
+    # Table class is "bezskupin" (without groups) or could have other structures
+    # Try multiple selectors
+    rows =
+      case Floki.find(document, "table.bezskupin tr") do
+        [] -> Floki.find(document, "table.dokumenty tr")
+        rows -> rows
+      end
+
+    rows
     |> Enum.drop(1)
     |> Enum.map(&parse_document_row/1)
     |> Enum.reject(&is_nil/1)
@@ -231,7 +237,20 @@ defmodule PrismaticCzechCourts.Clients.InfoDeskaClient do
   defp parse_document_row(row) do
     cells = Floki.find(row, "td")
 
+    # InfoDeska table structure: Od | Popis | Značka | Agenda | Soubory | Umístění
     case cells do
+      [date_cell, desc_cell, case_number_cell, agenda_cell, files_cell | _rest] ->
+        %{
+          published_at: parse_date(Floki.text(date_cell)),
+          description: Floki.text(desc_cell) |> String.trim(),
+          case_number: Floki.text(case_number_cell) |> String.trim(),
+          agenda: Floki.text(agenda_cell) |> String.trim(),
+          document_id: extract_vyveseni_id(date_cell),
+          file_url: extract_document_url(files_cell),
+          file_name: extract_file_name(files_cell)
+        }
+
+      # Fallback for older structure with 3 columns
       [date_cell, title_cell, type_cell | _] ->
         %{
           published_at: parse_date(Floki.text(date_cell)),
@@ -244,6 +263,33 @@ defmodule PrismaticCzechCourts.Clients.InfoDeskaClient do
       _ ->
         nil
     end
+  end
+
+  defp extract_vyveseni_id(cell) do
+    case Floki.find(cell, "a") do
+      [{_, attrs, _} | _] ->
+        Enum.find_value(attrs, fn
+          {"href", href} ->
+            # Extract vyveseniid from URL like "vyveseni.aspx?vyveseniid=9198767"
+            case Regex.run(~r/vyveseniid=(\d+)/, href) do
+              [_, id] -> id
+              _ -> nil
+            end
+
+          _ ->
+            nil
+        end)
+
+      _ ->
+        nil
+    end
+  end
+
+  defp extract_file_name(cell) do
+    cell
+    |> Floki.find("a")
+    |> Floki.text()
+    |> String.trim()
   end
 
   defp extract_document_id(cell) do
