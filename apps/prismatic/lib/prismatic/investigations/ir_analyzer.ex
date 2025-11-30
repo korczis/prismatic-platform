@@ -371,7 +371,7 @@ defmodule Prismatic.Investigations.IRAnalyzer do
     if Code.ensure_loaded?(AgentOrchestrator) and Process.whereis(AgentOrchestrator) do
       coordination_params = %{
         task: task.task_type,
-        target: task.context[:identifier],
+        target: Map.get(task.context, :identifier),
         priority: Map.get(task.context, :priority, :normal),
         timeout: timeout,
         data: %{

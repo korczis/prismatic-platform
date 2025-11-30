@@ -233,7 +233,10 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
 
   defp get_config do
     # Check application config first, then fall back to env vars
-    app_config = Application.get_env(:prismatic_web, __MODULE__, [])
+    app_config =
+      :prismatic_web
+      |> Application.get_env(__MODULE__, [])
+      |> Map.new()
 
     base_url =
       Map.get(app_config, :base_url) ||
@@ -245,7 +248,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
 
     timeout_str =
       if Map.get(app_config, :timeout) do
-        "#{app_config[:timeout]}"
+        "#{Map.get(app_config, :timeout)}"
       else
         System.get_env("LMSTUDIO_TIMEOUT") || "#{@default_timeout}"
       end

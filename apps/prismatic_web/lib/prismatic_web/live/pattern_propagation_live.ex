@@ -449,7 +449,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
       type: :pattern_learned,
       domain: Map.get(learning_data, :domain),
       timestamp: DateTime.truncate(DateTime.utc_now(), :second),
-      details: "Pattern weight updated: #{learning_data[:old_weight]} → #{learning_data[:new_weight]}"
+      details: "Pattern weight updated: #{Map.get(learning_data, :old_weight)} → #{Map.get(learning_data, :new_weight)}"
     }
 
     updated_events = Enum.take([new_event | socket.assigns.dashboard_state.real_time_events], 50)

@@ -699,8 +699,8 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   defp count_total_matches(results) do
     results
     |> Map.values()
-    |> Enum.filter(&(is_map(&1) and &1[:status] == :success))
-    |> Enum.map(&length(&1[:data] || []))
+    |> Enum.filter(&(is_map(&1) and Map.get(&1, :status) == :success))
+    |> Enum.map(&length(Map.get(&1, :data, [])))
     |> Enum.sum()
   end
 

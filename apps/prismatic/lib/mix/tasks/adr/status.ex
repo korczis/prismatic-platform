@@ -54,7 +54,7 @@ defmodule Mix.Tasks.Adr.Status do
         if superseding_adr do
           Map.put(updates, :superseded_by_id, superseding_adr.id)
         else
-          Mix.raise("Superseding ADR-#{opts[:superseded_by]} not found")
+          Mix.raise("Superseding ADR-#{Map.get(opts, :superseded_by)} not found")
         end
       else
         updates

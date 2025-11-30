@@ -580,7 +580,7 @@ defmodule Prismatic.Mycelium.Coordinator do
 
   defp optimize_pathway_allocations(state) do
     # Implement resource flow optimization
-    case state.resource_flows[:analysis] do
+    case Map.get(state.resource_flows, :analysis) do
       nil ->
         state
 

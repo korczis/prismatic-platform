@@ -680,7 +680,7 @@ defmodule Mix.Tasks.Quality.RegressionPrevention do
     end
 
     if Map.get(enforcement, :warnings_issued) > 0 do
-      Mix.shell().info("⚠️ #{enforcement[:warnings_issued]} regression warnings issued")
+      Mix.shell().info("⚠️ #{Map.get(enforcement, :warnings_issued)} regression warnings issued")
     end
   end
 

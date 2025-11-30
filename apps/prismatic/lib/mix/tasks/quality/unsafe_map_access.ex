@@ -259,7 +259,7 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
     else
       by_category =
         violations
-        |> Enum.group_by(& &1.category)
+        |> Enum.group_by(&Map.get(&1, :category))
         |> Enum.map(fn {cat, items} -> {cat, length(items)} end)
         |> Enum.sort_by(fn {_, count} -> -count end)
 
@@ -273,7 +273,7 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
 
       automatable =
         Enum.count(violations, fn v ->
-          v.category in [:a_simple, :a_scalar_default]
+          Map.get(v, :category) in [:a_simple, :a_scalar_default]
         end)
 
       Mix.shell().info("")
@@ -284,12 +284,12 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
       )
 
       Mix.shell().info(
-        "  Semi-auto (B): #{Enum.count(violations, &(&1.category in [:b_nested, :b_conditional]))}"
+        "  Semi-auto (B): #{Enum.count(violations, &(Map.get(&1, :category) in [:b_nested, :b_conditional]))}"
       )
 
       manual_count =
         total - automatable -
-          Enum.count(violations, &(&1.category in [:b_nested, :b_conditional]))
+          Enum.count(violations, &(Map.get(&1, :category) in [:b_nested, :b_conditional]))
 
       Mix.shell().info("  Manual (C): #{manual_count}")
     end

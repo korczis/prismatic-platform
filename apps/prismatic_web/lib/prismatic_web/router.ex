@@ -168,20 +168,21 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :browser
 
-    # Root route - Investigation Platform (Slack-like OSINT interface with top navbar)
-    # Uses full-width layout to accommodate fixed sidebar
-    live_session :default,
-      root_layout: {PrismaticWeb.Layouts, :root},
-      layout: {PrismaticWeb.Layouts, :app_fullwidth} do
-      live "/", InvestigationDashboardLive, :index
-    end
-
-    # Prismatic Catch landing page (public, no navigation)
+    # Root route - Sleek landing page (public, no navigation)
     live_session :landing, root_layout: {PrismaticWeb.Layouts, :landing} do
+      live "/", HomeLive, :index
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
       # Enhanced Alpine-Mycelial Framework 2.0 Landing Page
       live "/landing-enhanced", LandingLiveEnhanced, :index
+    end
+
+    # Investigation Platform (Slack-like OSINT interface with top navbar)
+    # Uses full-width layout to accommodate fixed sidebar
+    live_session :default,
+      root_layout: {PrismaticWeb.Layouts, :root},
+      layout: {PrismaticWeb.Layouts, :app_fullwidth} do
+      live "/app", InvestigationDashboardLive, :index
     end
 
     # Not implemented placeholder for cleanup

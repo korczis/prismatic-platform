@@ -38,7 +38,7 @@ defmodule Prismatic.Rollback.DrillReporter do
 
     **Generated:** #{format_datetime(timestamp)}
     **Report Type:** #{determine_report_type(opts)}
-    **Drill Mode:** #{if opts[:dry_run], do: "DRY RUN (Simulation)", else: "LIVE EXECUTION"}
+    **Drill Mode:** #{if Map.get(opts, :dry_run), do: "DRY RUN (Simulation)", else: "LIVE EXECUTION"}
 
     ---
 

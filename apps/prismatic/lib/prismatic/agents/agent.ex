@@ -19,7 +19,7 @@ defmodule Prismatic.Agents.Agent do
 
         @impl true
         def init(opts) do
-          {:ok, %{agent_id: opts[:agent_id], data: []}}
+          {:ok, %{agent_id: Map.get(opts, :agent_id), data: []}}
         end
 
         @impl true

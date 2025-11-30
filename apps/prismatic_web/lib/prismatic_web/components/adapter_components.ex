@@ -72,11 +72,11 @@ defmodule PrismaticWeb.Components.AdapterComponents do
         <% end %>
       </div>
 
-      <%= if @adapter[:test_result] do %>
+      <%= if Map.get(@adapter, :test_result) do %>
         <.connection_test_result result={@adapter.test_result} class="mt-4" />
       <% end %>
 
-      <%= if @adapter[:health] == :unhealthy do %>
+      <%= if Map.get(@adapter, :health) == :unhealthy do %>
         <.health_alert adapter={@adapter} class="mt-4" />
       <% end %>
     </div>

@@ -224,7 +224,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
                 >
                 </div>
                 <span class="text-sm text-gray-600 dark:text-gray-400">
-                  {dataset[:label] || "Dataset #{index + 1}"}
+                  {Map.get(dataset, :label) || "Dataset #{index + 1}"}
                 </span>
               </div>
             <% end %>

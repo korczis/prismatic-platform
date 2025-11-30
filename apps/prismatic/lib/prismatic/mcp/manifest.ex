@@ -492,7 +492,7 @@ defmodule Prismatic.MCP.Manifest do
           frames = Prismatic.Blackboard.get_all_frames()
 
           frames
-          |> Enum.map(& &1[:type])
+          |> Enum.map(&Map.get(&1, :type))
           |> Enum.uniq()
           |> Enum.filter(&is_binary/1)
           |> Enum.sort()

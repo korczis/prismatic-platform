@@ -380,7 +380,7 @@ defmodule Prismatic.Performance.PerformanceMonitor do
          _config
        ) do
     # Query metrics handled by QueryOptimizer directly
-    Logger.debug("Query executed in #{measurements[:duration]}ms")
+    Logger.debug("Query executed in #{Map.get(measurements, :duration)}ms")
   end
 
   defp handle_telemetry_event(_event, _measurements, _metadata, _config) do

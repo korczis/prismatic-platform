@@ -531,7 +531,7 @@ defmodule PrismaticBlackboard.Memory do
       # Get oldest frames (by created_at)
       frames_to_evict =
         :ets.tab2list(table)
-        |> Enum.sort_by(fn {_id, frame} -> frame[:created_at] end, DateTime)
+        |> Enum.sort_by(fn {_id, frame} -> Map.get(frame, :created_at) end, DateTime)
         |> Enum.take(excess)
 
       # Delete oldest frames

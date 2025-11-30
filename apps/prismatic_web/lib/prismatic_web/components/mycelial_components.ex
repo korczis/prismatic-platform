@@ -404,11 +404,11 @@ defmodule PrismaticWeb.Components.MycelialComponents do
             <p class="font-medium capitalize">
               {@pattern.type |> to_string() |> String.replace("_", " ")}
             </p>
-            <%= if @pattern[:description] do %>
+            <%= if Map.get(@pattern, :description) do %>
               <p class="mt-1">{@pattern.description}</p>
             <% end %>
             <p class="mt-1 text-xs">
-              Confidence: {format_percentage(@pattern[:confidence])}
+              Confidence: {format_percentage(Map.get(@pattern, :confidence))}
             </p>
           </div>
         </div>

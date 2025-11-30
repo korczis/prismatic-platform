@@ -435,7 +435,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
     validation_conf = if validation.valid, do: 0.3, else: 0.0
 
     # Domain confidence
-    domain_conf = if domain_info.corporate[:is_corporate], do: 0.3, else: 0.1
+    domain_conf = if Map.get(domain_info.corporate, :is_corporate), do: 0.3, else: 0.1
 
     # Social profile confidence
     social_conf = min(length(social_profiles) * 0.1, 0.4)

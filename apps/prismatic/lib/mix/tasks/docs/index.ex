@@ -547,7 +547,7 @@ defmodule Mix.Tasks.Docs.Index do
     broken_links =
       index.cross_references
       |> Enum.flat_map(fn {source, links} ->
-        Enum.filter(links, & &1[:broken])
+        Enum.filter(links, &Map.get(&1, :broken))
         |> Enum.map(fn link -> {source, link} end)
       end)
 

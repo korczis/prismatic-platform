@@ -161,7 +161,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
         |> assign(:analysis_progress, progress)
         |> assign(:current_phase, Map.get(phase_info, :phase))
         |> update_investigation_phases(phase_info)
-        |> add_log_entry(phase_info[:message] || "Phase #{phase_info[:phase]} in progress...")
+        |> add_log_entry(Map.get(phase_info, :message) || "Phase #{Map.get(phase_info, :phase)} in progress...")
         |> update_estimated_completion(progress)
 
       {:noreply, socket}

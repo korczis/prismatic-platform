@@ -197,7 +197,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     start_time = System.monotonic_time(:millisecond)
 
     if Map.get(options, :verbose) do
-      Mix.shell().info("Performing #{options[:type]} search for: #{query}")
+      Mix.shell().info("Performing #{Map.get(options, :type)} search for: #{query}")
     end
 
     result =

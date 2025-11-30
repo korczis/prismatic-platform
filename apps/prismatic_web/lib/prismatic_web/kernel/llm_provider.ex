@@ -360,8 +360,8 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
       table ->
         case :ets.lookup(table, backend_name) do
           [{^backend_name, stats}] ->
-            error_count = stats[:error_count] || 0
-            requests_total = stats[:requests_total] || 0
+            error_count = Map.get(stats, :error_count, 0)
+            requests_total = Map.get(stats, :requests_total, 0)
 
             success_rate =
               if requests_total > 0 do

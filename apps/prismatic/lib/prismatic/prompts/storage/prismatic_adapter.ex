@@ -749,7 +749,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
       status: :draft,
       created_at: version_record.created_at,
       updated_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      metadata: version_record.metadata[:prompt_metadata] || %{}
+      metadata: Map.get(version_record.metadata, :prompt_metadata, %{})
     }
   end
 

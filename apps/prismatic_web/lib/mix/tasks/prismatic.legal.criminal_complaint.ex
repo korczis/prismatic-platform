@@ -83,10 +83,12 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
         ]
       )
 
-    if Map.get(options, :help) do
+    options_map = Map.new(options)
+
+    if Map.get(options_map, :help) do
       show_help()
     else
-      process_command(options)
+      process_command(options_map)
     end
   end
 

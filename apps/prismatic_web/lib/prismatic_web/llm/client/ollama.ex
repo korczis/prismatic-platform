@@ -361,7 +361,7 @@ defmodule PrismaticWeb.LLM.Client.Ollama do
     %{}
     |> maybe_put(:temperature, Map.get(request, :temperature))
     |> maybe_put(:num_predict, Map.get(request, :max_tokens))
-    |> Map.merge(request[:options] || %{})
+    |> Map.merge(Map.get(request, :options) || %{})
   end
 
   defp maybe_put(map, _key, nil), do: map

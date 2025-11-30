@@ -213,7 +213,7 @@ defmodule Prismatic.Prompts.PromptQueue do
       # Emit telemetry with score
       :telemetry.execute(
         [:prismatic, :prompt_queue, :finish],
-        %{count: 1, score: metrics_with_score[:score] || 0},
+        %{count: 1, score: Map.get(metrics_with_score, :score, 0)},
         %{uuid: uuid, status: :success}
       )
 

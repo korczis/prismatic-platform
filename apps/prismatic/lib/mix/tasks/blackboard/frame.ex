@@ -746,7 +746,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Show do
       Mix.shell().info("Version: #{frame.meta.version}")
       Mix.shell().info("Source: #{frame.meta.source}")
 
-      if frame.meta[:provenance] do
+      if Map.get(frame.meta, :provenance) do
         Mix.shell().info("")
         Mix.shell().info("🔗 Provenance")
         Mix.shell().info("Session: #{frame.meta.provenance.session_id}")

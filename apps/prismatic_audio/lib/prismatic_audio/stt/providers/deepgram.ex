@@ -37,7 +37,7 @@ defmodule PrismaticAudio.STT.Providers.Deepgram do
       case Req.post(url,
              headers: [
                {"Authorization", "Token #{api_key}"},
-               {"Content-Type", "audio/#{config[:encoding] || :opus}"}
+               {"Content-Type", "audio/#{Map.get(config, :encoding) || :opus}"}
              ],
              body: audio_data
            ) do

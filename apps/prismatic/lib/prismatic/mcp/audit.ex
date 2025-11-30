@@ -207,7 +207,7 @@ defmodule Prismatic.MCP.Audit do
   end
 
   defp format_caller(caller) do
-    "#{caller[:user] || "anonymous"}@#{caller[:ip]}"
+    "#{Map.get(caller, :user, "anonymous")}@#{Map.get(caller, :ip)}"
   end
 
   defp summarize_result(result_data) do

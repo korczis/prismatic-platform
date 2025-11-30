@@ -102,7 +102,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
         <button
           type="button"
           phx-click={@action.event}
-          phx-value-id={@action[:value]}
+          phx-value-id={Map.get(@action, :value)}
           class="ml-3 -mx-1.5 -my-1.5 text-indigo-600 hover:text-indigo-700 rounded-lg focus:ring-2 focus:ring-indigo-300 p-1.5 hover:bg-indigo-100 inline-flex h-8 w-8 dark:text-indigo-400 dark:hover:text-indigo-300 dark:hover:bg-gray-700"
         >
           <span class="sr-only">{@action.label}</span>

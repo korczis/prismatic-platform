@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Auth.JWT do
 
       case generate_and_sign(enriched_claims) do
         {:ok, token, _claims} ->
-          Logger.debug("Generated JWT token for user_id: #{claims[:user_id]}")
+          Logger.debug("Generated JWT token for user_id: #{Map.get(claims, :user_id)}")
           {:ok, token}
 
         {:error, reason} ->

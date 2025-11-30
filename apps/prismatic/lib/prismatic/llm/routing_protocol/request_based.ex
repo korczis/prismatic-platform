@@ -307,7 +307,7 @@ defmodule Prismatic.LLM.RoutingProtocol.RequestBased do
         complexity_match: provider_suitable_for_request?(provider, request),
         cost_tier: get_provider_tier(provider),
         feature_support: check_feature_support(provider, request.features),
-        performance_preference: request.preferences[:performance] || :balanced
+        performance_preference: Map.get(request.preferences, :performance, :balanced)
       }
     end
 

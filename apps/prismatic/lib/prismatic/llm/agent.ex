@@ -295,7 +295,7 @@ defmodule Prismatic.LLM.Agent do
 
         # Add system prompt if configured
         messages =
-          case updated_state.config[:system_prompt] do
+          case Map.get(updated_state.config, :system_prompt) do
             nil -> context_messages
             system_prompt -> [%{role: :system, content: system_prompt} | context_messages]
           end
@@ -389,7 +389,7 @@ defmodule Prismatic.LLM.Agent do
 
         # Add system prompt if configured
         messages =
-          case updated_state.config[:system_prompt] do
+          case Map.get(updated_state.config, :system_prompt) do
             nil -> context_messages
             system_prompt -> [%{role: :system, content: system_prompt} | context_messages]
           end

@@ -613,7 +613,7 @@ defmodule Prismatic.Mendel.Planner do
   end
 
   defp apply_config_override(strategy, config) do
-    case config[:force_strategy] do
+    case Map.get(config, :force_strategy) do
       nil -> strategy
       forced when forced in [:direct, :parallel, :ensemble] -> forced
       _ -> strategy

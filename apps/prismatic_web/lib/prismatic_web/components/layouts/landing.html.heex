@@ -4,37 +4,50 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
-    <.live_title default="Prismatic Catch - Digital Due Diligence">
+    <.live_title default="Prismatic - AI-Powered OSINT Intelligence Platform">
       {assigns[:page_title]}
     </.live_title>
     
 <!-- SEO Meta Tags -->
     <meta
       name="description"
-      content="Epistemická analýza konzistence výpovědí. Nástroj pro ověření pravdy s AI-powered trust analysis. Digital Due Diligence pro český trh."
+      content={
+        assigns[:meta_description] ||
+          "AI-powered OSINT intelligence platform. Due diligence za minuty, ne dny. 233 AI agentu, napojeni na ceske registry, real-time monitoring. Compliance, AML, investigace."
+      }
     />
     <meta
       name="keywords"
-      content="trust analysis, due diligence, ověření pravdy, epistemická analýza, AI analýza, důvěryhodnost"
+      content="OSINT, due diligence, intelligence, AI, compliance, AML, KYC, investigace, ceske registry, ARES, Justice.cz"
     />
     
 <!-- Open Graph Tags -->
-    <meta property="og:title" content="Prismatic Catch - Digital Due Diligence & Trust Analysis" />
+    <meta property="og:title" content={assigns[:og_title] || "Prismatic - AI-Powered OSINT Intelligence Platform"} />
     <meta
       property="og:description"
-      content="Epistemická analýza konzistence výpovědí. Měříme důvěru, ne drby."
+      content={
+        assigns[:og_description] ||
+          "Due diligence za minuty, ne dny. 233 AI agentu automatizuje proverovani z 50+ zdroju. OSINT, compliance, AML na jednom miste."
+      }
     />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Prismatic Catch" />
+    <meta property="og:site_name" content="Prismatic" />
     <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:url" content={assigns[:og_url] || "https://prismatic.fly.dev"} />
+    <meta property="og:image" content={assigns[:og_image] || "https://prismatic.fly.dev/images/og-prismatic.png"} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     
 <!-- Twitter Card Tags -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Prismatic Catch - Digital Due Diligence" />
+    <meta name="twitter:title" content={assigns[:og_title] || "Prismatic - AI-Powered OSINT Intelligence"} />
     <meta
       name="twitter:description"
-      content="Epistemická analýza konzistence výpovědí s AI."
+      content={
+        assigns[:og_description] || "Due diligence za minuty. 233 AI agentu, ceske registry, real-time monitoring."
+      }
     />
+    <meta name="twitter:image" content={assigns[:og_image] || "https://prismatic.fly.dev/images/og-prismatic.png"} />
     
 <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />

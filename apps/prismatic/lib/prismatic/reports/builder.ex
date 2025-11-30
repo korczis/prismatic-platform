@@ -123,7 +123,7 @@ defmodule Prismatic.Reports.Builder do
         convert_to_pdf(html, output_path)
 
       :json ->
-        json = Jason.encode!(opts[:data] || %{}, pretty: true)
+        json = Jason.encode!(Map.get(opts, :data, %{}), pretty: true)
         File.write!(output_path, json)
         {:ok, output_path}
 

@@ -334,7 +334,7 @@ defmodule Prismatic.MCP.Protocol do
       !Map.has_key?(message, :id) -> {:error, :missing_id}
       !Map.has_key?(message, :method) -> {:error, :missing_method}
       !is_binary(message.method) -> {:error, :invalid_method}
-      !valid_params?(message[:params]) -> {:error, :invalid_params}
+      !valid_params?(Map.get(message, :params)) -> {:error, :invalid_params}
       true -> :ok
     end
   end

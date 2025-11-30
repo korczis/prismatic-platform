@@ -534,7 +534,7 @@ defmodule Mix.Tasks.Blackboard.Debug do
     Mix.shell().info(String.duplicate("-", 40))
     Mix.shell().info("Uptime: #{format_uptime(data.uptime)}")
     Mix.shell().info("Process Count: #{data.process_count}")
-    Mix.shell().info("Memory Usage: #{format_memory(data.memory_usage[:total])}")
+    Mix.shell().info("Memory Usage: #{format_memory(Map.get(data.memory_usage, :total))}")
 
     if data.message_queue_lengths.top_message_queues != [] do
       Mix.shell().info("Top Message Queues:")

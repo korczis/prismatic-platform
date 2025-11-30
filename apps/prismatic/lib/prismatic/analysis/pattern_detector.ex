@@ -128,7 +128,7 @@ defmodule Prismatic.Analysis.PatternDetector do
       analysis = %{
         entity_id: entity_id,
         entity_type: entity.type,
-        entity_name: entity.properties[:name],
+        entity_name: Map.get(entity.properties, :name),
         analyzed_at: DateTime.utc_now(),
         patterns: unwrap_pattern_results(patterns),
         risk_score: risk_score,

@@ -544,7 +544,7 @@ defmodule Prismatic.Evidence.Snapshot do
   @spec find_entry_index(t(), String.t()) :: {:ok, non_neg_integer()} | {:error, :not_found}
   defp find_entry_index(snapshot, entry_id) do
     if snapshot.entry_data do
-      case Enum.find_index(snapshot.entry_data, &(&1[:id] == entry_id)) do
+      case Enum.find_index(snapshot.entry_data, &(Map.get(&1, :id) == entry_id)) do
         nil -> {:error, :not_found}
         index -> {:ok, index}
       end
