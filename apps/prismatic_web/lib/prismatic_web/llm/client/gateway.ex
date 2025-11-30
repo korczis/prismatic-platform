@@ -104,7 +104,7 @@ defmodule PrismaticWeb.LLM.Client.Gateway do
 
     agents =
       all_health
-      |> Enum.filter(fn {_runtime, health} -> health[:status] != :unknown end)
+      |> Enum.filter(fn {_runtime, health} -> Map.get(health, :status) != :unknown end)
       |> Enum.map(fn {runtime, health} ->
         %{
           id: "agent_#{runtime}",

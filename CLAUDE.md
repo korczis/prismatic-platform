@@ -1,9 +1,9 @@
 # CLAUDE.md - Prismatic Platform
 
-**Version**: 3.4.0 (Platform Statistics Sync)
-**Last Updated**: 2025-11-29
-**Platform Statistics**: 205 agents | 75 commands | 38 workflows | 43 apps | 6,280 Elixir files | 497K LOC | 8,500+ docs | 1,517 test files | **0 warnings** (100% clean) | **Quality Score 82/100**
-**Recent Evolution**: **UnsafeMapAccess CASCADE** (251 violations remaining, 46 eliminated in latest session), **Zero Compilation Warnings** achieved, **Documentation Sync** (statistics aligned with actual platform state)
+**Version**: 3.5.0 (AIAD Registry Synchronization)
+**Last Updated**: 2025-11-30
+**Platform Statistics**: 214 agents | 81 commands | 31 pipelines | 43 apps | 6,280 Elixir files | 497K LOC | 8,500+ docs | 1,517 test files | **0 warnings** (100% clean) | **Quality Score 82/100**
+**Recent Evolution**: **AIAD Registry Sync** (214 agents fully indexed, 23 agent gap eliminated), **UnsafeMapAccess CASCADE** (251 violations remaining), **Zero Compilation Warnings** achieved
 
 ---
 
@@ -12,9 +12,9 @@
 ### 🎯 Essential Documentation
 - **[AIAD Standard](.aiad/README.md)** - AI-Assisted Development standard (vendor-neutral, polyglot)
 - **[AIAD Specification](.aiad/SPEC.md)** - Complete technical specification
-- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 205 AIAD agents
-- **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 75 slash commands
-- **[Workflows](.claude/workflows/)** - 38 standard workflows and SOPs
+- **[Agent Registry](.claude/AGENT_REGISTRY.md)** - 214 AIAD agents
+- **[Command Registry](.claude/COMMAND_REGISTRY.md)** - 81 slash commands
+- **[Workflows](.claude/workflows/)** - 31 pipelines + 38 standard workflows
 - **[Knowledge Index](.claude/KNOWLEDGE_INDEX.md)** - 8,500+ document cross-reference
 - **[Latest Session](.claude/session-context/LATEST_SESSION.md)** - Current platform state
 

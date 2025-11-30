@@ -147,8 +147,8 @@ defmodule Mix.Tasks.Prismatic.Legal.CriminalComplaint do
         case File.write(output_file, template) do
           :ok ->
             Mix.shell().info("✅ Template saved to: #{output_file}")
-            Mix.shell().info("📄 Template type: #{options[:type] || "basic"}")
-            Mix.shell().info("📝 Format: #{options[:format] || "text"}")
+            Mix.shell().info("📄 Template type: #{Map.get(options, :type, "basic")}")
+            Mix.shell().info("📝 Format: #{Map.get(options, :format, "text")}")
 
           {:error, reason} ->
             Mix.shell().error("❌ Failed to save template: #{reason}")

@@ -302,7 +302,7 @@ defmodule Prismatic.Database.TransactionCoordinator do
 
   defp deduplicate_sources(_repo, sources_attrs) do
     # Group sources by URL to detect duplicates
-    sources_by_url = Enum.group_by(sources_attrs, & &1[:url])
+    sources_by_url = Enum.group_by(sources_attrs, &Map.get(&1, :url))
 
     unique_sources =
       Enum.map(sources_by_url, fn {_url, sources} ->

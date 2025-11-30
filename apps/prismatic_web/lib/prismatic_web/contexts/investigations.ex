@@ -356,7 +356,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
       # Use analysis_id as investigation_id for compatibility
       "investigation_id" => analysis_id,
       "type" => "email",
-      "target" => metadata[:target_email] || Map.get(metadata, "target_email"),
+      "target" => Map.get(metadata, :target_email) || Map.get(metadata, "target_email"),
       "results" => results,
       "metadata" => metadata,
       "status" => "completed",

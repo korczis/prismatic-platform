@@ -177,7 +177,7 @@ defmodule Prismatic.Mycelium.BroadwayPatternPipeline do
     raw_pattern_data = message.data
 
     Logger.debug(
-      "[BroadwayPatternPipeline] Processing pattern: #{inspect(raw_pattern_data[:agent_id])}"
+      "[BroadwayPatternPipeline] Processing pattern: #{inspect(Map.get(raw_pattern_data, :agent_id))}"
     )
 
     # Process pattern through encoding and enrichment

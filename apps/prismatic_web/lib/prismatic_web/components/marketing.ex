@@ -136,7 +136,7 @@ defmodule PrismaticWeb.Components.Marketing do
                     <!-- CTA Button -->
                     <.link
                       navigate={item.href}
-                      aria-label={item[:aria] || "Navigate to #{item.id}"}
+                      aria-label={Map.get(item, :aria) || "Navigate to #{item.id}"}
                       class="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300 focus:ring-4 focus:ring-indigo-500/50 focus:outline-none"
                     >
                       Explore {String.capitalize(item.id)}

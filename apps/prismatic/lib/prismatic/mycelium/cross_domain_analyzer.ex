@@ -670,7 +670,7 @@ defmodule Prismatic.Mycelium.CrossDomainAnalyzer do
   @spec find_index_optimization([event()], map()) :: [optimization()]
   defp find_index_optimization(_events, routing_stats) do
     # Check if blackboard operations are high volume
-    blackboard_events = Map.get(routing_stats[:events_by_type], :blackboard, 0)
+    blackboard_events = Map.get(Map.get(routing_stats, :events_by_type, %{}), :blackboard, 0)
 
     if blackboard_events > 1000 do
       [
