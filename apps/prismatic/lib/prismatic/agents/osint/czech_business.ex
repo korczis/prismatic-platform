@@ -318,8 +318,10 @@ defmodule Prismatic.Agents.Osint.CzechBusiness do
 
   @spec http_get(String.t(), list()) :: {:ok, map()} | {:error, term()}
   defp http_get(url, headers) do
-    # Use Finch if available, otherwise fall back to httpc
-    if Code.ensure_loaded?(Finch) do
+    # Try Finch if available and running, otherwise fall back to httpc
+    finch_available = Code.ensure_loaded?(Finch) and Process.whereis(Prismatic.Finch) != nil
+
+    if finch_available do
       request = Finch.build(:get, url, headers)
 
       case Finch.request(request, Prismatic.Finch, receive_timeout: @http_timeout) do
@@ -327,22 +329,43 @@ defmodule Prismatic.Agents.Osint.CzechBusiness do
           {:ok, %{status: status, body: body}}
 
         {:error, reason} ->
-          {:error, reason}
+          # Finch failed, try httpc fallback
+          Logger.warning("Finch request failed: #{inspect(reason)}, trying httpc")
+          http_get_with_httpc(url, headers)
       end
     else
       # Fallback to httpc
-      url_charlist = String.to_charlist(url)
+      http_get_with_httpc(url, headers)
+    end
+  rescue
+    error ->
+      # On any error, try httpc as last resort
+      Logger.warning("HTTP error: #{inspect(error)}, trying httpc fallback")
+      http_get_with_httpc(url, headers)
+  end
 
-      headers_charlist =
-        Enum.map(headers, fn {k, v} -> {String.to_charlist(k), String.to_charlist(v)} end)
+  @spec http_get_with_httpc(String.t(), list()) :: {:ok, map()} | {:error, term()}
+  defp http_get_with_httpc(url, headers) do
+    # Ensure inets is started
+    :inets.start()
+    :ssl.start()
 
-      case :httpc.request(:get, {url_charlist, headers_charlist}, [timeout: @http_timeout], []) do
-        {:ok, {{_, status, _}, _resp_headers, body}} ->
-          {:ok, %{status: status, body: to_string(body)}}
+    url_charlist = String.to_charlist(url)
 
-        {:error, reason} ->
-          {:error, reason}
-      end
+    headers_charlist =
+      Enum.map(headers, fn {k, v} -> {String.to_charlist(k), String.to_charlist(v)} end)
+
+    http_options = [
+      timeout: @http_timeout,
+      ssl: [verify: :verify_none]
+    ]
+
+    case :httpc.request(:get, {url_charlist, headers_charlist}, http_options, []) do
+      {:ok, {{_, status, _}, _resp_headers, body}} ->
+        {:ok, %{status: status, body: to_string(body)}}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   rescue
     error ->
