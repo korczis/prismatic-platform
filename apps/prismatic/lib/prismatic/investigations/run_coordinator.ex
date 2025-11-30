@@ -41,7 +41,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   require Logger
 
   alias Prismatic.Investigations
-  alias Prismatic.Investigations.{MCPContextManager, Storage}
+  alias Prismatic.Investigations.{MCPContextManager, Storage, PhaseExecutor}
   alias Prismatic.Investigations.MCPClient.CircuitBreaker
   alias Phoenix.PubSub
 
@@ -62,6 +62,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
   @type run_state :: %{
           run_id: run_id(),
           case_id: String.t(),
+          identifier: String.t(),
+          identifier_type: atom(),
           phase: phase(),
           status: atom(),
           progress: float(),
@@ -71,7 +73,9 @@ defmodule Prismatic.Investigations.RunCoordinator do
           mcp_context: map(),
           artifacts_count: non_neg_integer(),
           error_count: non_neg_integer(),
-          phase_durations: map()
+          phase_durations: map(),
+          osint_results: list(),
+          analysis_results: list()
         }
   @type coordinator_state :: %{
           runs: %{run_id() => run_state()},
@@ -337,9 +341,15 @@ defmodule Prismatic.Investigations.RunCoordinator do
          {:ok, run} <- fetch_epistemic_run(run_id),
          {:ok, mcp_context} <- initialize_mcp_context(run),
          {:ok, agents} <- select_agents_for_case(run.case_id) do
+      # Extract identifier info from the case
+      identifier = run.case.identifier
+      identifier_type = run.case.identifier_type
+
       run_state = %{
         run_id: run_id,
         case_id: run.case_id,
+        identifier: identifier,
+        identifier_type: identifier_type,
         phase: :init,
         status: :running,
         progress: 0.0,
@@ -349,7 +359,9 @@ defmodule Prismatic.Investigations.RunCoordinator do
         mcp_context: mcp_context,
         artifacts_count: 0,
         error_count: 0,
-        phase_durations: %{}
+        phase_durations: %{},
+        osint_results: [],
+        analysis_results: []
       }
 
       new_state = %{
@@ -483,40 +495,13 @@ defmodule Prismatic.Investigations.RunCoordinator do
     phase_index = Enum.find_index(@phases, &(&1 == new_phase))
     progress = if phase_index, do: phase_index / length(@phases) * 100, else: 0
 
-    # Update run state
+    # Update run state with phase change
     updated_run_state = %{
       run_state
       | phase: new_phase,
         progress: progress,
         phase_durations: updated_durations
     }
-
-    # Update database
-    {:ok, _} =
-      Storage.update_run_progress(
-        run_state.run_id,
-        new_phase,
-        progress,
-        %{
-          agents_active: updated_run_state.agents_active,
-          artifacts_count: updated_run_state.artifacts_count
-        }
-      )
-
-    # Broadcast phase transition
-    MCPContextManager.broadcast_phase_start(run_state.run_id, new_phase, %{
-      agents_active: updated_run_state.agents_active,
-      progress: progress
-    })
-
-    broadcast_run_update(updated_run_state, "Phase: #{new_phase}")
-
-    # Schedule next transition (mock timing for now)
-    transition_delay = get_phase_duration(new_phase)
-    Process.send_after(self(), {:phase_transition, run_state.run_id}, transition_delay)
-
-    # Update state
-    new_state = put_in(state, [:runs, run_state.run_id], updated_run_state)
 
     Logger.info("Phase transition",
       run_id: run_state.run_id,
@@ -525,7 +510,165 @@ defmodule Prismatic.Investigations.RunCoordinator do
       progress: progress
     )
 
-    new_state
+    # Execute phase-specific work using PhaseExecutor
+    {final_run_state, final_state} =
+      execute_phase_work(updated_run_state, new_phase, state)
+
+    # Update database with progress
+    {:ok, _} =
+      Storage.update_run_progress(
+        run_state.run_id,
+        new_phase,
+        final_run_state.progress,
+        %{
+          agents_active: final_run_state.agents_active,
+          artifacts_count: final_run_state.artifacts_count
+        }
+      )
+
+    broadcast_run_update(final_run_state, "Phase: #{new_phase}")
+
+    # Schedule next transition after work is done
+    # Short delay for init/agent_selection, completion handled by PhaseExecutor
+    transition_delay = get_phase_delay(new_phase)
+    if transition_delay > 0 do
+      Process.send_after(self(), {:phase_transition, run_state.run_id}, transition_delay)
+    end
+
+    # Update coordinator state with final run state
+    put_in(final_state, [:runs, run_state.run_id], final_run_state)
+  end
+
+  # Execute actual work for each phase
+  defp execute_phase_work(run_state, phase, state) do
+    opts = %{
+      identifier: run_state.identifier,
+      identifier_type: run_state.identifier_type,
+      case_id: run_state.case_id,
+      agents: convert_agents_to_atoms(run_state.agents_selected)
+    }
+
+    case phase do
+      :init ->
+        # Init phase - just setup, no heavy work
+        Logger.info("Init phase - setup complete for run: #{run_state.run_id}")
+        {run_state, state}
+
+      :agent_selection ->
+        # Agent selection already done in start_run, just mark active
+        updated = %{run_state | agents_active: run_state.agents_selected}
+        Logger.info("Agent selection complete: #{inspect(run_state.agents_selected)}")
+        {updated, state}
+
+      :osint_collection ->
+        # Execute OSINT collection via PhaseExecutor
+        Logger.info("Executing OSINT collection for run: #{run_state.run_id}")
+        case PhaseExecutor.execute_osint_collection(run_state.run_id, opts) do
+          {:ok, ir_results} ->
+            updated = %{run_state |
+              osint_results: ir_results,
+              artifacts_count: length(ir_results),
+              progress: 35.0
+            }
+            {updated, state}
+
+          {:error, reason} ->
+            Logger.error("OSINT collection failed: #{inspect(reason)}")
+            {%{run_state | error_count: run_state.error_count + 1}, state}
+        end
+
+      :ir_analysis ->
+        # Execute IR analysis via PhaseExecutor
+        Logger.info("Executing IR analysis for run: #{run_state.run_id}")
+        analysis_opts = Map.merge(opts, %{
+          reasoning_agents: [:risk_intelligence_commander, :identity_intelligence_commander]
+        })
+        case PhaseExecutor.execute_ir_analysis(run_state.run_id, run_state.osint_results, analysis_opts) do
+          {:ok, analysis_results} ->
+            total_artifacts = length(run_state.osint_results) + length(analysis_results)
+            updated = %{run_state |
+              analysis_results: analysis_results,
+              artifacts_count: total_artifacts,
+              progress: 65.0
+            }
+            {updated, state}
+
+          {:error, reason} ->
+            Logger.error("IR analysis failed: #{inspect(reason)}")
+            {%{run_state | error_count: run_state.error_count + 1}, state}
+        end
+
+      :quality_validation ->
+        # Execute quality validation via PhaseExecutor
+        Logger.info("Executing quality validation for run: #{run_state.run_id}")
+        all_results = run_state.osint_results ++ run_state.analysis_results
+        case PhaseExecutor.execute_quality_validation(run_state.run_id, all_results, opts) do
+          {:ok, _validation} ->
+            updated = %{run_state | progress: 85.0}
+            {updated, state}
+
+          {:error, reason} ->
+            Logger.error("Quality validation failed: #{inspect(reason)}")
+            {%{run_state | error_count: run_state.error_count + 1}, state}
+        end
+
+      :report_synthesis ->
+        # Execute report synthesis via PhaseExecutor
+        Logger.info("Executing report synthesis for run: #{run_state.run_id}")
+        all_results = run_state.osint_results ++ run_state.analysis_results
+        case PhaseExecutor.execute_report_synthesis(run_state.run_id, all_results, opts) do
+          {:ok, _report} ->
+            updated = %{run_state | progress: 95.0}
+            {updated, state}
+
+          {:error, reason} ->
+            Logger.error("Report synthesis failed: #{inspect(reason)}")
+            {%{run_state | error_count: run_state.error_count + 1}, state}
+        end
+
+      :completion ->
+        # Completion phase - trigger final completion
+        Logger.info("Completion phase for run: #{run_state.run_id}")
+        updated = %{run_state | progress: 100.0}
+        {updated, state}
+
+      :cleanup ->
+        # Cleanup phase - handled by complete_run_transition
+        Logger.info("Cleanup phase for run: #{run_state.run_id}")
+        {run_state, state}
+
+      _ ->
+        Logger.warning("Unknown phase: #{phase}")
+        {run_state, state}
+    end
+  end
+
+  # Convert agent string IDs to atoms for PhaseExecutor
+  defp convert_agents_to_atoms(agents) do
+    Enum.map(agents, fn agent ->
+      agent
+      |> String.replace("-", "_")
+      |> String.to_atom()
+    end)
+  rescue
+    _ -> [:email_intelligence_specialist, :osint_engines_specialist]
+  end
+
+  # Get delay before next transition
+  # Work phases (osint, ir_analysis, etc) return 100ms delay since work is done synchronously
+  # Init/agent_selection have short delays
+  defp get_phase_delay(phase) do
+    case phase do
+      :init -> 500
+      :agent_selection -> 500
+      :osint_collection -> 100
+      :ir_analysis -> 100
+      :quality_validation -> 100
+      :report_synthesis -> 100
+      :completion -> 100
+      :cleanup -> 0  # Final phase, no next transition
+      _ -> 500
+    end
   end
 
   defp complete_run_transition(run_state, state) do
@@ -628,20 +771,6 @@ defmodule Prismatic.Investigations.RunCoordinator do
       nil -> :error
       index when index == length(@phases) - 1 -> :completed
       index -> Enum.at(@phases, index + 1)
-    end
-  end
-
-  defp get_phase_duration(phase) do
-    case phase do
-      :init -> 2_000
-      :agent_selection -> 1_000
-      :osint_collection -> 15_000
-      :ir_analysis -> 10_000
-      :quality_validation -> 5_000
-      :report_synthesis -> 8_000
-      :completion -> 2_000
-      :cleanup -> 1_000
-      _ -> 5_000
     end
   end
 
