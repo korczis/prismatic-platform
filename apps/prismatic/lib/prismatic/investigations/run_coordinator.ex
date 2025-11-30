@@ -75,7 +75,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
           error_count: non_neg_integer(),
           phase_durations: map(),
           osint_results: list(),
-          analysis_results: list()
+          analysis_results: list(),
+          timeout_ref: reference() | nil
         }
   @type coordinator_state :: %{
           runs: %{run_id() => run_state()},
@@ -345,6 +346,9 @@ defmodule Prismatic.Investigations.RunCoordinator do
       identifier = run.case.identifier
       identifier_type = run.case.identifier_type
 
+      # Schedule phase timeout and store the reference so we can cancel it
+      timeout_ref = Process.send_after(self(), {:phase_timeout, run_id}, @phase_timeout_ms)
+
       run_state = %{
         run_id: run_id,
         case_id: run.case_id,
@@ -361,7 +365,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
         error_count: 0,
         phase_durations: %{},
         osint_results: [],
-        analysis_results: []
+        analysis_results: [],
+        timeout_ref: timeout_ref
       }
 
       new_state = %{
@@ -372,9 +377,6 @@ defmodule Prismatic.Investigations.RunCoordinator do
 
       # Schedule first phase transition
       Process.send_after(self(), {:phase_transition, run_id}, 100)
-
-      # Schedule phase timeout
-      Process.send_after(self(), {:phase_timeout, run_id}, @phase_timeout_ms)
 
       # Broadcast start
       broadcast_run_update(run_state, "Run started")
@@ -672,6 +674,11 @@ defmodule Prismatic.Investigations.RunCoordinator do
   end
 
   defp complete_run_transition(run_state, state) do
+    # Cancel the timeout timer to prevent false failure
+    if run_state.timeout_ref do
+      Process.cancel_timer(run_state.timeout_ref)
+    end
+
     # Mark as completed
     {:ok, _} = Investigations.complete_run(run_state.run_id)
 
