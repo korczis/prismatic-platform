@@ -194,6 +194,53 @@ defmodule Prismatic.Evolution.Executor do
   defp generate_report_content(analysis) do
     health_pct = Float.round(analysis.overall_health * 100, 1)
 
+    compilation_warnings =
+      if length(analysis.compilation.details) > 0 do
+        "\n### Sample Warnings\n\n```\n#{Enum.join(analysis.compilation.details, "\n")}\n```\n"
+      else
+        ""
+      end
+
+    credo_details =
+      if Map.has_key?(analysis.credo, :total_issues) do
+        """
+        - **Total Issues**: #{analysis.credo.total_issues}
+        - **High Priority**: #{Map.get(analysis.credo.by_priority || %{}, :high, 0)}
+        - **Normal Priority**: #{Map.get(analysis.credo.by_priority || %{}, :normal, 0)}
+        - **Low Priority**: #{Map.get(analysis.credo.by_priority || %{}, :low, 0)}
+        """
+      else
+        "- **Error**: #{Map.get(analysis.credo, :error, "Analysis failed")}\n"
+      end
+
+    tests_details =
+      if Map.has_key?(analysis.tests, :total) do
+        """
+        - **Total**: #{analysis.tests.total}
+        - **Passed**: #{analysis.tests.passed}
+        - **Failed**: #{analysis.tests.failed}
+        """
+      else
+        "- **Error**: #{Map.get(analysis.tests, :error, "Analysis failed")}\n"
+      end
+
+    aiad_details =
+      if analysis.aiad.status == :available do
+        """
+        - **Agents**: #{analysis.aiad.agents}
+        - **Commands**: #{analysis.aiad.commands}
+        - **Workflows**: #{analysis.aiad.workflows}
+        - **Index Age**: #{analysis.aiad.index_age_hours}h
+        """
+      else
+        "- **Error**: #{Map.get(analysis.aiad, :error, "Unknown")}\n"
+      end
+
+    recommendations =
+      Enum.map_join(analysis.recommendations, "\n", fn rec ->
+        "- **[#{rec.priority}]** #{rec.message}\n  - Action: `#{rec.action}`"
+      end)
+
     """
     # Evolution Report
 
@@ -205,22 +252,11 @@ defmodule Prismatic.Evolution.Executor do
 
     - **Status**: #{analysis.compilation.status}
     - **Warnings**: #{analysis.compilation.warning_count}
-
-    #{if length(analysis.compilation.details) > 0 do
-      "### Sample Warnings\n\n```\n#{Enum.join(analysis.compilation.details, "\n")}\n```"
-    else
-      ""
-    end}
-
+    #{compilation_warnings}
     ## Credo Analysis
 
     - **Status**: #{analysis.credo.status}
-    #{if Map.has_key?(analysis.credo, :total_issues) do
-      "- **Total Issues**: #{analysis.credo.total_issues}\n- **High Priority**: #{Map.get(analysis.credo.by_priority || %{}, :high, 0)}\n- **Normal Priority**: #{Map.get(analysis.credo.by_priority || %{}, :normal, 0)}\n- **Low Priority**: #{Map.get(analysis.credo.by_priority || %{}, :low, 0)}"
-    else
-      "- **Error**: #{Map.get(analysis.credo, :error, "Analysis failed")}"
-    end}
-
+    #{credo_details}
     ## Placeholder Comments
 
     - **Total**: #{analysis.todos.total}
@@ -230,24 +266,14 @@ defmodule Prismatic.Evolution.Executor do
     ## Tests
 
     - **Status**: #{analysis.tests.status}
-    #{if Map.has_key?(analysis.tests, :total) do
-      "- **Total**: #{analysis.tests.total}\n- **Passed**: #{analysis.tests.passed}\n- **Failed**: #{analysis.tests.failed}"
-    else
-      "- **Error**: #{Map.get(analysis.tests, :error, "Analysis failed")}"
-    end}
-
+    #{tests_details}
     ## AIAD Registry
 
     - **Status**: #{analysis.aiad.status}
-    #{if analysis.aiad.status == :available do
-      "- **Agents**: #{analysis.aiad.agents}\n- **Commands**: #{analysis.aiad.commands}\n- **Workflows**: #{analysis.aiad.workflows}\n- **Index Age**: #{analysis.aiad.index_age_hours}h"
-    else
-      "- **Error**: #{Map.get(analysis.aiad, :error, "Unknown")}"
-    end}
-
+    #{aiad_details}
     ## Recommendations
 
-    #{Enum.map_join(analysis.recommendations, "\n", fn rec -> "- **[#{rec.priority}]** #{rec.message}\n  - Action: `#{rec.action}`" end)}
+    #{recommendations}
 
     ---
 
