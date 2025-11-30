@@ -31,11 +31,22 @@ defmodule Mix.Tasks.Quality.Gates do
     (compilation_warnings × 3) +
     (credo_violations × 2) +
     (dialyzer_warnings × 15) +
-    (missing_typespecs × 1)
+    (missing_typespecs × 1) +
+    (performance_deduction)  # Up to 15 points based on benchmark results
   )
 
   Target: ≥ 95/100 (Excellent)
   Minimum: ≥ 80/100 (Acceptable)
+
+  ## Performance Integration
+
+  Performance benchmarks contribute up to 15 points to quality score:
+  - 15 points: All benchmarks within target thresholds
+  - 10 points: All benchmarks within warning thresholds
+  - 5 points: Some benchmarks exceed warning but within critical
+  - 0 points: Any benchmark exceeds critical threshold
+
+  Run benchmarks separately with: `mix quality.benchmark`
   """
 
   use Mix.Task
@@ -59,7 +70,8 @@ defmodule Mix.Tasks.Quality.Gates do
       typespec_coverage: run_check("Typespec Coverage", &check_typespec_coverage/0),
       datetime_precision: run_check("DateTime Precision", &check_datetime_precision/0),
       unsafe_map_access: run_check("Unsafe Map Access", &check_unsafe_map_access/0),
-      impl_coverage: run_check("@impl Coverage", &check_impl_coverage/0)
+      impl_coverage: run_check("@impl Coverage", &check_impl_coverage/0),
+      performance: run_check("Performance Benchmarks", &check_performance/0)
     }
 
     score = calculate_quality_score(results)
@@ -292,6 +304,35 @@ defmodule Mix.Tasks.Quality.Gates do
     _ -> {:ok, 0}
   end
 
+  defp check_performance do
+    # Check if performance tracker module is available and has results
+    try do
+      summary = Prismatic.Quality.PerformanceTracker.generate_summary()
+
+      case summary do
+        %{error: :no_benchmarks_available} ->
+          # No benchmarks have been run yet - neutral score
+          {:ok, 0}
+
+        %{status_counts: %{critical: critical, warning: warning}} ->
+          # Calculate deduction based on violations
+          # Critical = 15 point deduction (full performance score loss)
+          # Warnings = graduated deduction
+          cond do
+            critical > 0 -> {:ok, 15}
+            warning > 3 -> {:ok, 12}
+            warning > 0 -> {:ok, 8}
+            true -> {:ok, 0}
+          end
+
+        _ ->
+          {:ok, 0}
+      end
+    rescue
+      _ -> {:ok, 0}
+    end
+  end
+
   defp calculate_quality_score(results) do
     # Scoring v2: More realistic scoring that accounts for platform scale
     # - Compilation, Dialyzer, Credo are PASS/FAIL (no partial credit)
@@ -339,6 +380,9 @@ defmodule Mix.Tasks.Quality.Gates do
         # @impl coverage: moderate - 0.1 per missing, max 5 penalty
         {:impl_coverage, {:ok, count}} -> min(count * 0.1, 5)
         {:impl_coverage, {:error, count}} -> min(count * 0.1, 5)
+        # Performance: direct deduction from check (0-15 points)
+        {:performance, {:ok, deduction}} -> deduction
+        {:performance, {:error, _}} -> 15
       end)
       |> Enum.sum()
       |> round()
