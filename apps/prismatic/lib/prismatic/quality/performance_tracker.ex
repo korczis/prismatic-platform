@@ -435,14 +435,29 @@ defmodule Prismatic.Quality.PerformanceTracker do
 
   defp get_avg_us(_), do: 0
 
+  # Known threshold keys - allowlist for safe atom conversion
+  # This prevents memory leaks from dynamic atom creation
+  @known_threshold_keys ~w(
+    quality_gate_full_scan memory_safety_scan unsafe_map_access_scan
+    datetime_precision_scan timing_patterns_scan pattern_match_1k_lines
+    ets_put ets_get ets_batch_100 full_scan pattern_ ets_ unknown
+  )a
+
   @spec extract_threshold_key(String.t()) :: atom()
   defp extract_threshold_key(key) do
-    key
-    |> String.replace(~r/^[a-z_]+_quality_gate_/, "")
-    |> String.replace(~r/^[a-z_]+_pattern_/, "pattern_")
-    |> String.replace(~r/^[a-z_]+_storage_ets_/, "ets_")
-    |> String.to_atom()
+    normalized =
+      key
+      |> String.replace(~r/^[a-z_]+_quality_gate_/, "")
+      |> String.replace(~r/^[a-z_]+_pattern_/, "pattern_")
+      |> String.replace(~r/^[a-z_]+_storage_ets_/, "ets_")
+
+    # Safe atom conversion using existing atom check
+    if normalized in Enum.map(@known_threshold_keys, &Atom.to_string/1) do
+      String.to_existing_atom(normalized)
+    else
+      :unknown
+    end
   rescue
-    _ -> :unknown
+    ArgumentError -> :unknown
   end
 end

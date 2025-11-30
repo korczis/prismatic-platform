@@ -108,7 +108,7 @@ defmodule AIAD.Bridge.Merger do
       registry_agents
       |> Enum.map(fn agent ->
         # Normalize ID to AIAD format
-        id = normalize_agent_id(agent["id"])
+        id = normalize_agent_id(Map.get(agent, "id", "unknown"))
         {id, agent}
       end)
       |> Enum.into(%{})
@@ -124,8 +124,8 @@ defmodule AIAD.Bridge.Merger do
     conflicts =
       existing
       |> Enum.map(fn id ->
-        aiad_agent = aiad_agents[id]
-        registry_agent = registry_map[id]
+        aiad_agent = Map.get(aiad_agents, id)
+        registry_agent = Map.get(registry_map, id)
         detect_conflicts(id, aiad_agent, registry_agent)
       end)
       |> Enum.reject(&is_nil/1)
@@ -176,7 +176,7 @@ defmodule AIAD.Bridge.Merger do
       registry_agents
       |> Enum.map(&AIAD.Bridge.Parser.to_aiad_format/1)
       |> Enum.map(fn agent ->
-        {agent["id"], agent}
+        {Map.get(agent, "id", "unknown"), agent}
       end)
       |> Enum.into(%{})
 
@@ -319,34 +319,37 @@ defmodule AIAD.Bridge.Merger do
   defp detect_conflicts(id, aiad_agent, registry_agent) do
     conflicts = []
 
+    aiad_version = Map.get(aiad_agent, "version")
+    registry_version = Map.get(registry_agent, "version")
+
     # Check version conflict
     conflicts =
-      if aiad_agent["version"] != registry_agent["version"] do
-        [{:version, aiad_agent["version"], registry_agent["version"]} | conflicts]
+      if aiad_version != registry_version do
+        [{:version, aiad_version, registry_version} | conflicts]
       else
         conflicts
       end
 
     # Check role conflicts
-    aiad_roles = MapSet.new(aiad_agent["roles"] || [])
-    registry_roles = MapSet.new(registry_agent["roles"] || [])
+    aiad_roles = MapSet.new(Map.get(aiad_agent, "roles") || [])
+    registry_roles = MapSet.new(Map.get(registry_agent, "roles") || [])
 
     conflicts =
       if MapSet.size(aiad_roles) > 0 and MapSet.size(registry_roles) > 0 and
            MapSet.intersection(aiad_roles, registry_roles) != aiad_roles do
-        [{:roles, aiad_agent["roles"], registry_agent["roles"]} | conflicts]
+        [{:roles, Map.get(aiad_agent, "roles"), Map.get(registry_agent, "roles")} | conflicts]
       else
         conflicts
       end
 
     # Check capability conflicts
-    aiad_caps = MapSet.new(aiad_agent["capabilities"] || [])
-    registry_caps = MapSet.new(registry_agent["capabilities"] || [])
+    aiad_caps = MapSet.new(Map.get(aiad_agent, "capabilities") || [])
+    registry_caps = MapSet.new(Map.get(registry_agent, "capabilities") || [])
 
     conflicts =
       if MapSet.size(aiad_caps) > 0 and MapSet.size(registry_caps) > 0 and
            MapSet.intersection(aiad_caps, registry_caps) != aiad_caps do
-        [{:capabilities, aiad_agent["capabilities"], registry_agent["capabilities"]} | conflicts]
+        [{:capabilities, Map.get(aiad_agent, "capabilities"), Map.get(registry_agent, "capabilities")} | conflicts]
       else
         conflicts
       end
@@ -362,8 +365,8 @@ defmodule AIAD.Bridge.Merger do
   end
 
   defp auto_resolve_conflict(conflict) do
-    agent_id = conflict["agent_id"]
-    conflict_types = conflict["conflicts"]
+    agent_id = Map.get(conflict, "agent_id")
+    conflict_types = Map.get(conflict, "conflicts", [])
 
     resolutions =
       Enum.map(conflict_types, fn
