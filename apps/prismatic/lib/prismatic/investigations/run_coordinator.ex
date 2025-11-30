@@ -533,6 +533,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
     # Schedule next transition after work is done
     # Short delay for init/agent_selection, completion handled by PhaseExecutor
     transition_delay = get_phase_delay(new_phase)
+
     if transition_delay > 0 do
       Process.send_after(self(), {:phase_transition, run_state.run_id}, transition_delay)
     end
@@ -565,13 +566,16 @@ defmodule Prismatic.Investigations.RunCoordinator do
       :osint_collection ->
         # Execute OSINT collection via PhaseExecutor
         Logger.info("Executing OSINT collection for run: #{run_state.run_id}")
+
         case PhaseExecutor.execute_osint_collection(run_state.run_id, opts) do
           {:ok, ir_results} ->
-            updated = %{run_state |
-              osint_results: ir_results,
-              artifacts_count: length(ir_results),
-              progress: 35.0
+            updated = %{
+              run_state
+              | osint_results: ir_results,
+                artifacts_count: length(ir_results),
+                progress: 35.0
             }
+
             {updated, state}
 
           {:error, reason} ->
@@ -582,17 +586,27 @@ defmodule Prismatic.Investigations.RunCoordinator do
       :ir_analysis ->
         # Execute IR analysis via PhaseExecutor
         Logger.info("Executing IR analysis for run: #{run_state.run_id}")
-        analysis_opts = Map.merge(opts, %{
-          reasoning_agents: [:risk_intelligence_commander, :identity_intelligence_commander]
-        })
-        case PhaseExecutor.execute_ir_analysis(run_state.run_id, run_state.osint_results, analysis_opts) do
+
+        analysis_opts =
+          Map.merge(opts, %{
+            reasoning_agents: [:risk_intelligence_commander, :identity_intelligence_commander]
+          })
+
+        case PhaseExecutor.execute_ir_analysis(
+               run_state.run_id,
+               run_state.osint_results,
+               analysis_opts
+             ) do
           {:ok, analysis_results} ->
             total_artifacts = length(run_state.osint_results) + length(analysis_results)
-            updated = %{run_state |
-              analysis_results: analysis_results,
-              artifacts_count: total_artifacts,
-              progress: 65.0
+
+            updated = %{
+              run_state
+              | analysis_results: analysis_results,
+                artifacts_count: total_artifacts,
+                progress: 65.0
             }
+
             {updated, state}
 
           {:error, reason} ->
@@ -604,6 +618,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
         # Execute quality validation via PhaseExecutor
         Logger.info("Executing quality validation for run: #{run_state.run_id}")
         all_results = run_state.osint_results ++ run_state.analysis_results
+
         case PhaseExecutor.execute_quality_validation(run_state.run_id, all_results, opts) do
           {:ok, _validation} ->
             updated = %{run_state | progress: 85.0}
@@ -618,6 +633,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
         # Execute report synthesis via PhaseExecutor
         Logger.info("Executing report synthesis for run: #{run_state.run_id}")
         all_results = run_state.osint_results ++ run_state.analysis_results
+
         case PhaseExecutor.execute_report_synthesis(run_state.run_id, all_results, opts) do
           {:ok, _report} ->
             updated = %{run_state | progress: 95.0}
@@ -668,7 +684,8 @@ defmodule Prismatic.Investigations.RunCoordinator do
       :quality_validation -> 100
       :report_synthesis -> 100
       :completion -> 100
-      :cleanup -> 0  # Final phase, no next transition
+      # Final phase, no next transition
+      :cleanup -> 0
       _ -> 500
     end
   end

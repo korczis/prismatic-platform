@@ -997,8 +997,8 @@ defmodule Prismatic.Investigations.ReportSynthesizer do
       generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata:
         Map.merge(report_data.metadata, %{
-          recommendations: report_data.recommendations,
-          confidence_score: report_data.confidence_score
+          "recommendations" => report_data.recommendations,
+          "confidence_score" => report_data.confidence_score
         })
     }
 

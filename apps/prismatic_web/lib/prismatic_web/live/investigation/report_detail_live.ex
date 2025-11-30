@@ -72,6 +72,41 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
       |> push_navigate(to: ~p"/investigations/cases")
   end
 
+  # Helper to get confidence score from schema field or metadata
+  defp get_confidence_score(report) do
+    # Try direct field first (for future schema), then metadata (for current data)
+    Map.get(report, :confidence_score) ||
+      get_in(report.metadata || %{}, ["confidence_score"])
+  end
+
+  # Helper to get recommendations from schema field or metadata
+  defp get_recommendations(report) do
+    # Try direct field first, then metadata
+    Map.get(report, :recommendations) ||
+      get_in(report.metadata || %{}, ["recommendations"]) ||
+      []
+  end
+
+  # Helper to get risk level from risk_assessment (handles both "level" and "overall_risk" keys)
+  defp get_risk_level_str(risk_assessment) do
+    Map.get(risk_assessment, "level") ||
+      Map.get(risk_assessment, "overall_risk") ||
+      "low"
+  end
+
+  # Helper to get risk score from risk_assessment (handles both "score" and "risk_score" keys)
+  defp get_risk_score(risk_assessment) do
+    Map.get(risk_assessment, "score") ||
+      Map.get(risk_assessment, "risk_score")
+  end
+
+  # Helper to get mitigation strategies (handles both "mitigation" and "mitigation_strategies" keys)
+  defp get_mitigation(risk_assessment) do
+    Map.get(risk_assessment, "mitigation") ||
+      Map.get(risk_assessment, "mitigation_strategies") ||
+      []
+  end
+
   defp risk_level_color(:low), do: "text-green-600 dark:text-green-400"
   defp risk_level_color(:medium), do: "text-yellow-600 dark:text-yellow-400"
   defp risk_level_color(:high), do: "text-orange-600 dark:text-orange-400"
@@ -242,13 +277,14 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
             </p>
           </div>
 
-          <%= if @report.confidence_score do %>
+          <% confidence = get_confidence_score(@report) %>
+          <%= if confidence do %>
             <div class="mt-4 flex items-center gap-2">
               <span class="text-sm text-gray-600 dark:text-gray-400">
                 Overall Confidence:
               </span>
-              <span class={"text-sm font-semibold #{confidence_color(@report.confidence_score)}"}>
-                {Float.round(@report.confidence_score * 100, 1)}%
+              <span class={"text-sm font-semibold #{confidence_color(confidence)}"}>
+                {Float.round(confidence * 100, 1)}%
               </span>
             </div>
           <% end %>
@@ -268,7 +304,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                     Risk Level
                   </span>
                   <% # Valid risk levels whitelist for memory safety
-                  risk_level_str = Map.get(@report.risk_assessment, "level", "low")
+                  risk_level_str = get_risk_level_str(@report.risk_assessment)
 
                   risk_level =
                     case risk_level_str do
@@ -279,33 +315,25 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                       _ -> :low
                     end %>
                   <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{risk_level_bg(risk_level)}"}>
-                    {String.upcase(risk_level_str)}
+                    {String.upcase(to_string(risk_level_str))}
                   </span>
                 </div>
 
-                <%= if Map.get(@report.risk_assessment, "score") do %>
+                <% risk_score = get_risk_score(@report.risk_assessment) %>
+                <%= if risk_score do %>
                   <div class="mb-4">
                     <div class="flex items-center justify-between mb-2">
                       <span class="text-sm text-gray-600 dark:text-gray-400">
                         Risk Score
                       </span>
-                      <% # Valid risk levels whitelist for memory safety
-                      risk_level =
-                        case Map.get(@report.risk_assessment, "level", "low") do
-                          "low" -> :low
-                          "medium" -> :medium
-                          "high" -> :high
-                          "critical" -> :critical
-                          _ -> :low
-                        end %>
                       <span class={"text-sm font-semibold #{risk_level_color(risk_level)}"}>
-                        {Float.round(Map.get(@report.risk_assessment, "score") * 100, 1)}/100
+                        {Float.round(risk_score * 100, 1)}/100
                       </span>
                     </div>
                     <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
                       <div
-                        class={"h-2.5 rounded-full #{if Map.get(@report.risk_assessment, "score", 0) >= 0.7, do: "bg-red-600", else: if(Map.get(@report.risk_assessment, "score", 0) >= 0.4, do: "bg-yellow-500", else: "bg-green-500")}"}
-                        style={"width: #{Map.get(@report.risk_assessment, "score", 0) * 100}%"}
+                        class={"h-2.5 rounded-full #{if risk_score >= 0.7, do: "bg-red-600", else: if(risk_score >= 0.4, do: "bg-yellow-500", else: "bg-green-500")}"}
+                        style={"width: #{risk_score * 100}%"}
                       />
                     </div>
                   </div>
@@ -334,13 +362,14 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                 <% end %>
               </div>
 
-              <%= if Map.get(@report.risk_assessment, "mitigation") do %>
+              <% mitigation_list = get_mitigation(@report.risk_assessment) %>
+              <%= if length(mitigation_list) > 0 do %>
                 <div>
                   <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
                     Recommended Mitigation
                   </h3>
                   <ul class="space-y-1">
-                    <%= for mitigation <- Map.get(@report.risk_assessment, "mitigation", []) do %>
+                    <%= for mitigation <- mitigation_list do %>
                       <li class="text-sm text-gray-700 dark:text-gray-300 flex items-start">
                         <svg class="h-4 w-4 text-green-500 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                           <path
@@ -454,14 +483,15 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         <% end %>
         
     <!-- Recommendations -->
-        <%= if @report.recommendations && length(@report.recommendations) > 0 do %>
+        <% recommendations = get_recommendations(@report) %>
+        <%= if length(recommendations) > 0 do %>
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
             <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
               Recommendations
             </h2>
 
             <div class="space-y-3">
-              <%= for rec <- @report.recommendations do %>
+              <%= for rec <- recommendations do %>
                 <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4">
                   <div class="flex items-start">
                     <div class="flex-shrink-0">
