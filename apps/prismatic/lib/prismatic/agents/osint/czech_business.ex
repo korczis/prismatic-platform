@@ -165,19 +165,28 @@ defmodule Prismatic.Agents.Osint.CzechBusiness do
   @spec build_response(String.t(), map()) :: result()
   defp build_response(ico, ares_data) do
     # Extract key fields from ARES response
-    company_name = get_in(ares_data, ["obchodniJmeno"]) || get_in(ares_data, ["nazev"])
-    legal_form = get_in(ares_data, ["pravniForma", "nazev"])
-    legal_form_code = get_in(ares_data, ["pravniForma", "kod"])
+    # Note: ARES API returns pravniForma as a string code (e.g., "112"), not a nested object
+    company_name = Map.get(ares_data, "obchodniJmeno") || Map.get(ares_data, "nazev")
+
+    # pravniForma is a string code in the actual API response
+    legal_form_raw = Map.get(ares_data, "pravniForma")
+
+    {legal_form_code, legal_form} =
+      case legal_form_raw do
+        %{"kod" => code, "nazev" => name} -> {code, name}
+        code when is_binary(code) -> {code, legal_form_name(code)}
+        _ -> {nil, nil}
+      end
 
     # Address extraction
     address = extract_address(ares_data)
 
     # Dates
-    creation_date = get_in(ares_data, ["datumVzniku"])
-    termination_date = get_in(ares_data, ["datumZaniku"])
+    creation_date = Map.get(ares_data, "datumVzniku")
+    termination_date = Map.get(ares_data, "datumZaniku")
 
     # Additional identifiers
-    dic = get_in(ares_data, ["dic"])
+    dic = Map.get(ares_data, "dic")
 
     # Status
     is_active = is_nil(termination_date)
@@ -315,6 +324,29 @@ defmodule Prismatic.Agents.Osint.CzechBusiness do
 
     Enum.sum(scores) |> Float.round(2)
   end
+
+  # Czech legal form codes - common types
+  @spec legal_form_name(String.t()) :: String.t()
+  defp legal_form_name("101"), do: "Fyzická osoba podnikající"
+  defp legal_form_name("102"), do: "Fyzická osoba nepodnikající"
+  defp legal_form_name("111"), do: "Veřejná obchodní společnost"
+  defp legal_form_name("112"), do: "Společnost s ručením omezeným"
+  defp legal_form_name("113"), do: "Společnost komanditní"
+  defp legal_form_name("116"), do: "Zájmové sdružení"
+  defp legal_form_name("117"), do: "Nadace"
+  defp legal_form_name("118"), do: "Nadační fond"
+  defp legal_form_name("121"), do: "Akciová společnost"
+  defp legal_form_name("141"), do: "Obecně prospěšná společnost"
+  defp legal_form_name("205"), do: "Družstvo"
+  defp legal_form_name("301"), do: "Státní podnik"
+  defp legal_form_name("325"), do: "Organizační složka státu"
+  defp legal_form_name("331"), do: "Příspěvková organizace"
+  defp legal_form_name("421"), do: "Zahraniční osoba"
+  defp legal_form_name("706"), do: "Spolek"
+  defp legal_form_name("736"), do: "Pobočný spolek"
+  defp legal_form_name("801"), do: "Obec"
+  defp legal_form_name("804"), do: "Kraj"
+  defp legal_form_name(code), do: "Legal form code: #{code}"
 
   @spec http_get(String.t(), list()) :: {:ok, map()} | {:error, term()}
   defp http_get(url, headers) do
