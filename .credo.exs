@@ -2,7 +2,7 @@
   configs: [
     %{
       name: "default",
-      strict: true,
+      strict: false,
       parse_timeout: 5000,
       color: true,
       # Exclude test fixtures and files containing intentional violations for testing

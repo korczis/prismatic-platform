@@ -390,20 +390,20 @@ defmodule Prismatic.Mycelium.PatternEncoder do
     # Extract accuracy-related metrics based on domain
     accuracy_value = case domain do
       :osint ->
-        metrics[:investigation_accuracy] || metrics[:accuracy] ||
-        metrics[:data_reliability] || 0.5
+        Map.get(metrics, :investigation_accuracy) || Map.get(metrics, :accuracy) ||
+        Map.get(metrics, :data_reliability) || 0.5
 
       :nabla ->
-        metrics[:computational_accuracy] || metrics[:convergence_rate] ||
-        metrics[:accuracy] || 0.5
+        Map.get(metrics, :computational_accuracy) || Map.get(metrics, :convergence_rate) ||
+        Map.get(metrics, :accuracy) || 0.5
 
       :catch ->
-        metrics[:detection_accuracy] || metrics[:threat_accuracy] ||
-        metrics[:accuracy] || 0.5
+        Map.get(metrics, :detection_accuracy) || Map.get(metrics, :threat_accuracy) ||
+        Map.get(metrics, :accuracy) || 0.5
 
       :societies ->
-        metrics[:consensus_accuracy] || metrics[:coordination_success] ||
-        metrics[:accuracy] || 0.5
+        Map.get(metrics, :consensus_accuracy) || Map.get(metrics, :coordination_success) ||
+        Map.get(metrics, :accuracy) || 0.5
     end
 
     # Ensure value is in 0.0..1.0 range
@@ -416,9 +416,9 @@ defmodule Prismatic.Mycelium.PatternEncoder do
 
   defp normalize_speed(metrics) do
     # Extract processing time and normalize to milliseconds
-    processing_time = metrics[:processing_time_ms] ||
-                      metrics[:execution_time] ||
-                      metrics[:response_time] ||
+    processing_time = Map.get(metrics, :processing_time_ms) ||
+                      Map.get(metrics, :execution_time) ||
+                      Map.get(metrics, :response_time) ||
                       1000  # Default 1 second
 
     # Ensure reasonable bounds
@@ -431,10 +431,10 @@ defmodule Prismatic.Mycelium.PatternEncoder do
 
   defp normalize_completeness(metrics) do
     # Extract completeness/coverage metrics
-    completeness = metrics[:data_completeness] ||
-                   metrics[:coverage] ||
-                   metrics[:completeness] ||
-                   metrics[:result_completeness] ||
+    completeness = Map.get(metrics, :data_completeness) ||
+                   Map.get(metrics, :coverage) ||
+                   Map.get(metrics, :completeness) ||
+                   Map.get(metrics, :result_completeness) ||
                    0.7  # Default reasonable completeness
 
     # Ensure 0.0..1.0 range
@@ -447,14 +447,14 @@ defmodule Prismatic.Mycelium.PatternEncoder do
 
   defp normalize_efficiency(metrics) do
     # Extract efficiency-related metrics
-    efficiency = metrics[:efficiency] ||
-                 metrics[:resource_efficiency] ||
-                 metrics[:optimization_ratio] ||
-                 metrics[:source_reliability] ||
+    efficiency = Map.get(metrics, :efficiency) ||
+                 Map.get(metrics, :resource_efficiency) ||
+                 Map.get(metrics, :optimization_ratio) ||
+                 Map.get(metrics, :source_reliability) ||
                  0.6  # Default efficiency
 
     # Calculate composite efficiency if multiple factors available
-    efficiency = case {metrics[:cpu_usage], metrics[:memory_usage]} do
+    efficiency = case {Map.get(metrics, :cpu_usage), Map.get(metrics, :memory_usage)} do
       {cpu, memory} when is_number(cpu) and is_number(memory) ->
         # Inverse efficiency: lower usage = higher efficiency
         cpu_eff = max(0.0, 1.0 - (cpu / 100.0))
@@ -498,46 +498,46 @@ defmodule Prismatic.Mycelium.PatternEncoder do
 
   defp standardize_osint_context(context) do
     %{
-      investigation_type: context[:investigation_type] || :general,
-      target_identifier: context[:target_domain] || context[:target_email] || context[:target_ip],
-      data_sources: context[:data_sources] || [],
-      query_parameters: context[:query_parameters] || %{},
-      result_count: context[:breach_count] || context[:result_count] || 0,
-      time_range: context[:time_range] || "recent",
-      confidence_threshold: context[:confidence_threshold] || 0.7
+      investigation_type: Map.get(context, :investigation_type) || :general,
+      target_identifier: Map.get(context, :target_domain) || Map.get(context, :target_email) || Map.get(context, :target_ip),
+      data_sources: Map.get(context, :data_sources) || [],
+      query_parameters: Map.get(context, :query_parameters) || %{},
+      result_count: Map.get(context, :breach_count) || Map.get(context, :result_count) || 0,
+      time_range: Map.get(context, :time_range) || "recent",
+      confidence_threshold: Map.get(context, :confidence_threshold) || 0.7
     }
   end
 
   defp standardize_nabla_context(context) do
     %{
-      computation_type: context[:computation_type] || :optimization,
-      algorithm: context[:algorithm] || "unknown",
-      parameters: context[:parameters] || %{},
-      convergence_criteria: context[:convergence_criteria] || %{},
-      iteration_count: context[:iteration_count] || 0,
-      optimization_target: context[:optimization_target] || "minimize_error"
+      computation_type: Map.get(context, :computation_type) || :optimization,
+      algorithm: Map.get(context, :algorithm) || "unknown",
+      parameters: Map.get(context, :parameters) || %{},
+      convergence_criteria: Map.get(context, :convergence_criteria) || %{},
+      iteration_count: Map.get(context, :iteration_count) || 0,
+      optimization_target: Map.get(context, :optimization_target) || "minimize_error"
     }
   end
 
   defp standardize_catch_context(context) do
     %{
-      security_domain: context[:security_domain] || :general,
-      threat_type: context[:threat_type] || :unknown,
-      detection_method: context[:detection_method] || "heuristic",
-      severity_level: context[:severity_level] || :medium,
-      indicators: context[:indicators] || [],
-      mitigation_strategy: context[:mitigation_strategy] || "default"
+      security_domain: Map.get(context, :security_domain) || :general,
+      threat_type: Map.get(context, :threat_type) || :unknown,
+      detection_method: Map.get(context, :detection_method) || "heuristic",
+      severity_level: Map.get(context, :severity_level) || :medium,
+      indicators: Map.get(context, :indicators) || [],
+      mitigation_strategy: Map.get(context, :mitigation_strategy) || "default"
     }
   end
 
   defp standardize_societies_context(context) do
     %{
-      coordination_type: context[:coordination_type] || :consensus,
-      agent_count: context[:agent_count] || 1,
-      interaction_pattern: context[:interaction_pattern] || :direct,
-      consensus_mechanism: context[:consensus_mechanism] || :majority,
-      resource_allocation: context[:resource_allocation] || :equal,
-      task_distribution: context[:task_distribution] || :random
+      coordination_type: Map.get(context, :coordination_type) || :consensus,
+      agent_count: Map.get(context, :agent_count) || 1,
+      interaction_pattern: Map.get(context, :interaction_pattern) || :direct,
+      consensus_mechanism: Map.get(context, :consensus_mechanism) || :majority,
+      resource_allocation: Map.get(context, :resource_allocation) || :equal,
+      task_distribution: Map.get(context, :task_distribution) || :random
     }
   end
 
@@ -560,8 +560,8 @@ defmodule Prismatic.Mycelium.PatternEncoder do
         # OSINT → CATCH: Investigation patterns → Security patterns
         %{
           security_domain: :threat_intelligence,
-          threat_type: context[:investigation_type] || :unknown,
-          indicators: context[:data_sources] || [],
+          threat_type: Map.get(context, :investigation_type) || :unknown,
+          indicators: Map.get(context, :data_sources) || [],
           severity_level: infer_severity_from_investigation(context),
           detection_method: "osint_derived"
         }
@@ -571,7 +571,7 @@ defmodule Prismatic.Mycelium.PatternEncoder do
         %{
           computation_type: :optimization,
           algorithm: "osint_query_optimizer",
-          parameters: context[:query_parameters] || %{},
+          parameters: Map.get(context, :query_parameters) || %{},
           optimization_target: "maximize_data_quality"
         }
 
@@ -596,7 +596,7 @@ defmodule Prismatic.Mycelium.PatternEncoder do
 
   defp infer_severity_from_investigation(context) do
     # Infer security severity from OSINT investigation context
-    breach_count = context[:breach_count] || context[:result_count] || 0
+    breach_count = Map.get(context, :breach_count) || Map.get(context, :result_count) || 0
 
     cond do
       breach_count > 5 -> :high
