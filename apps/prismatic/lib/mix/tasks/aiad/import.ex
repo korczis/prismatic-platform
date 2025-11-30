@@ -315,7 +315,7 @@ defmodule Mix.Tasks.Aiad.Import do
       |> Path.wildcard()
       |> Enum.map(&load_agent_file/1)
       |> Enum.reject(&is_nil/1)
-      |> Enum.into(%{}, fn agent -> {agent["id"], agent} end)
+      |> Enum.into(%{}, fn agent -> {Map.get(agent, "id"), agent} end)
     else
       %{}
     end
@@ -355,7 +355,7 @@ defmodule Mix.Tasks.Aiad.Import do
     if strategy == :manual do
       registry_agents
       |> Enum.map(fn agent ->
-        id = agent["id"]
+        id = Map.get(agent, "id")
 
         case Map.get(existing_agents, id) do
           nil ->
@@ -378,9 +378,9 @@ defmodule Mix.Tasks.Aiad.Import do
 
   # Check if two agents have conflicts
   defp has_conflicts?(agent1, agent2) do
-    agent1["version"] != agent2["version"] or
-      agent1["roles"] != agent2["roles"] or
-      agent1["capabilities"] != agent2["capabilities"]
+    Map.get(agent1, "version") != Map.get(agent2, "version") or
+      Map.get(agent1, "roles") != Map.get(agent2, "roles") or
+      Map.get(agent1, "capabilities") != Map.get(agent2, "capabilities")
   end
 
   # Validate agents
@@ -390,7 +390,7 @@ defmodule Mix.Tasks.Aiad.Import do
       errors = validate_agent(agent)
 
       if errors != [] do
-        {agent["id"], errors}
+        {Map.get(agent, "id"), errors}
       else
         nil
       end
@@ -401,23 +401,26 @@ defmodule Mix.Tasks.Aiad.Import do
   # Validate single agent
   defp validate_agent(agent) do
     errors = []
+    agent_id = Map.get(agent, "id")
+    agent_version = Map.get(agent, "version")
+    agent_roles = Map.get(agent, "roles")
 
     errors =
-      if is_nil(agent["id"]) or agent["id"] == "" do
+      if is_nil(agent_id) or agent_id == "" do
         ["Missing agent ID" | errors]
       else
         errors
       end
 
     errors =
-      if is_nil(agent["version"]) or agent["version"] == "" do
+      if is_nil(agent_version) or agent_version == "" do
         ["Missing version" | errors]
       else
         errors
       end
 
     errors =
-      if is_nil(agent["roles"]) or agent["roles"] == [] do
+      if is_nil(agent_roles) or agent_roles == [] do
         ["Missing roles" | errors]
       else
         errors
@@ -428,7 +431,7 @@ defmodule Mix.Tasks.Aiad.Import do
 
   # Write agent to AIAD file
   defp write_agent_file(agent, aiad_dir, strategy, existing_agents, dry_run, backup) do
-    id = agent["id"]
+    id = Map.get(agent, "id", "unknown")
     filename = "#{String.replace(id, ".", "-")}.agent.md"
     filepath = Path.join(aiad_dir, filename)
 
@@ -474,13 +477,13 @@ defmodule Mix.Tasks.Aiad.Import do
 
   # Convert agent to AIAD markdown format
   defp agent_to_aiad_markdown(agent) do
-    id = agent["id"]
-    name = agent["name"] || format_name_from_id(id)
-    version = agent["version"] || "1.0.0"
-    roles = agent["roles"] || []
-    capabilities = agent["capabilities"] || []
-    description = agent["description"] || ""
-    metadata = agent["metadata"] || %{}
+    id = Map.get(agent, "id", "unknown")
+    name = Map.get(agent, "name") || format_name_from_id(id)
+    version = Map.get(agent, "version", "1.0.0")
+    roles = Map.get(agent, "roles", [])
+    capabilities = Map.get(agent, "capabilities", [])
+    description = Map.get(agent, "description", "")
+    metadata = Map.get(agent, "metadata", %{})
 
     """
     # #{name}

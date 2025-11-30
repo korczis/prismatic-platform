@@ -1081,3 +1081,4 @@ Individual implementations may have their own licenses.
 *Version: 3.4.0*
 *Model: Claude Opus 4.5 (Platform-wide upgrade complete)*
 - Streamlined architecture focus: Flow, GenStage, Broadway for high-throughput event processing
+- asap enforce strict credo, full ctest covrrage, property test + ui tests are king, improve in each session

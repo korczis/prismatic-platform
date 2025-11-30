@@ -443,7 +443,7 @@ defmodule AIAD.Loader do
           if Map.has_key?(context.agents, agent_id) do
             acc
           else
-            [{:missing_agent, :command, command["id"], agent_id} | acc]
+            [{:missing_agent, :command, Map.get(command, "id"), agent_id} | acc]
           end
       end
     end)
@@ -469,7 +469,7 @@ defmodule AIAD.Loader do
                 if Map.has_key?(context.agents, agent_id) do
                   step_acc
                 else
-                  [{:missing_agent, :pipeline, pipeline["id"], agent_id} | step_acc]
+                  [{:missing_agent, :pipeline, Map.get(pipeline, "id"), agent_id} | step_acc]
                 end
             end
 
