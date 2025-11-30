@@ -680,6 +680,300 @@ defmodule Prismatic.Investigations do
   @spec get_report!(binary()) :: EpistemicReport.t()
   def get_report!(id), do: Repo.get!(EpistemicReport, id)
 
+  @doc """
+  Update an existing epistemic report.
+
+  ## Examples
+
+      iex> update_report(report, %{summary: "Updated summary"})
+      {:ok, %EpistemicReport{}}
+  """
+  @spec update_report(EpistemicReport.t(), map()) :: {:ok, EpistemicReport.t()} | {:error, term()}
+  def update_report(%EpistemicReport{} = report, attrs) do
+    report
+    |> EpistemicReport.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Synthesize report data from IR results for a given run.
+
+  Extracts evidence and sources from IR result data and formats them
+  for display in the report detail view.
+
+  ## Returns
+  Map with:
+  - `:evidence` - List of evidence items from IR results
+  - `:sources` - List of source references
+  - `:risk_assessment` - Aggregated risk assessment
+  - `:recommendations` - List of recommendations
+
+  ## Examples
+
+      iex> synthesize_report_data(run_id)
+      %{
+        evidence: [%{"type" => "social_profile", "source" => "LinkedIn"}],
+        sources: [%{"type" => "osint", "url" => "..."}],
+        risk_assessment: %{"level" => "low", "score" => 0.2},
+        recommendations: []
+      }
+  """
+  @spec synthesize_report_data(binary()) :: map()
+  def synthesize_report_data(run_id) when is_binary(run_id) do
+    ir_results = list_ir_results(run_id)
+
+    evidence = extract_evidence_from_results(ir_results)
+    sources = extract_sources_from_results(ir_results)
+    risk_assessment = aggregate_risk_assessment(ir_results)
+    recommendations = generate_recommendations(ir_results)
+
+    %{
+      evidence: evidence,
+      sources: sources,
+      risk_assessment: risk_assessment,
+      recommendations: recommendations
+    }
+  end
+
+  # Extract evidence items from IR results
+  defp extract_evidence_from_results(ir_results) do
+    ir_results
+    |> Enum.flat_map(fn result ->
+      data = result.data || %{}
+      extract_evidence_from_data(data, result.agent_id)
+    end)
+    |> Enum.take(20)
+  end
+
+  defp extract_evidence_from_data(data, agent_id) when is_map(data) do
+    evidence = []
+
+    # Extract potential usernames
+    evidence =
+      case Map.get(data, "potential_usernames") || Map.get(data, :potential_usernames) do
+        usernames when is_list(usernames) and length(usernames) > 0 ->
+          [
+            %{
+              "type" => "usernames",
+              "source" => agent_id,
+              "data" => Enum.join(Enum.take(usernames, 5), ", ")
+            }
+            | evidence
+          ]
+
+        _ ->
+          evidence
+      end
+
+    # Extract social profiles
+    evidence =
+      case Map.get(data, "social_profile_searches") || Map.get(data, :social_profile_searches) do
+        profiles when is_list(profiles) ->
+          profile_evidence =
+            profiles
+            |> Enum.take(5)
+            |> Enum.map(fn profile ->
+              %{
+                "type" => "social_profile",
+                "source" =>
+                  Map.get(profile, "platform") || Map.get(profile, :platform) || "Unknown",
+                "severity" => "info"
+              }
+            end)
+
+          profile_evidence ++ evidence
+
+        _ ->
+          evidence
+      end
+
+    # Extract name analysis
+    evidence =
+      case Map.get(data, "name_analysis") || Map.get(data, :name_analysis) do
+        analysis when is_map(analysis) ->
+          [
+            %{
+              "type" => "name_analysis",
+              "source" => agent_id,
+              "data" =>
+                Map.get(analysis, "full_name") || Map.get(analysis, :full_name) || "analyzed"
+            }
+            | evidence
+          ]
+
+        _ ->
+          evidence
+      end
+
+    # Extract search suggestions
+    evidence =
+      case Map.get(data, "search_suggestions") || Map.get(data, :search_suggestions) do
+        suggestions when is_list(suggestions) and length(suggestions) > 0 ->
+          [
+            %{
+              "type" => "search_suggestions",
+              "source" => agent_id,
+              "data" => "#{length(suggestions)} search queries generated"
+            }
+            | evidence
+          ]
+
+        _ ->
+          evidence
+      end
+
+    evidence
+  end
+
+  defp extract_evidence_from_data(_, _), do: []
+
+  # Extract sources from IR results
+  defp extract_sources_from_results(ir_results) do
+    ir_results
+    |> Enum.flat_map(fn result ->
+      data = result.data || %{}
+      _metadata = result.metadata || %{}
+      timestamp = result.inserted_at || DateTime.utc_now()
+
+      sources = []
+
+      # Add agent as source
+      sources = [
+        %{
+          "type" => result.agent_id || "osint_agent",
+          "url" => nil,
+          "timestamp" => DateTime.to_iso8601(timestamp)
+        }
+        | sources
+      ]
+
+      # Extract social profile URLs
+      sources =
+        case Map.get(data, "social_profile_searches") || Map.get(data, :social_profile_searches) do
+          profiles when is_list(profiles) ->
+            profile_sources =
+              profiles
+              |> Enum.take(5)
+              |> Enum.map(fn profile ->
+                %{
+                  "type" =>
+                    Map.get(profile, "platform") || Map.get(profile, :platform) || "Social",
+                  "url" => Map.get(profile, "url") || Map.get(profile, :url),
+                  "timestamp" => DateTime.to_iso8601(timestamp)
+                }
+              end)
+
+            profile_sources ++ sources
+
+          _ ->
+            sources
+        end
+
+      sources
+    end)
+    |> Enum.take(15)
+  end
+
+  # Aggregate risk assessment from IR results
+  defp aggregate_risk_assessment(ir_results) do
+    risk_data =
+      ir_results
+      |> Enum.map(fn result ->
+        data = result.data || %{}
+        Map.get(data, "risk_assessment") || Map.get(data, :risk_assessment) || %{}
+      end)
+      |> Enum.filter(&(&1 != %{}))
+
+    case risk_data do
+      [] ->
+        %{"level" => "low", "score" => 0.2, "factors" => ["Standard OSINT collection"]}
+
+      assessments ->
+        # Calculate average score
+        scores =
+          assessments
+          |> Enum.map(fn a ->
+            Map.get(a, "score") || Map.get(a, :score) || 0.2
+          end)
+
+        avg_score = Enum.sum(scores) / length(scores)
+
+        # Collect all factors
+        factors =
+          assessments
+          |> Enum.flat_map(fn a ->
+            Map.get(a, "factors") || Map.get(a, :factors) || []
+          end)
+          |> Enum.uniq()
+          |> Enum.take(5)
+
+        level =
+          cond do
+            avg_score >= 0.7 -> "high"
+            avg_score >= 0.4 -> "medium"
+            true -> "low"
+          end
+
+        %{
+          "level" => level,
+          "score" => Float.round(avg_score, 2),
+          "factors" => factors
+        }
+    end
+  end
+
+  # Generate recommendations based on IR results
+  defp generate_recommendations(ir_results) do
+    recommendations = []
+
+    # Check for social profiles
+    has_social =
+      Enum.any?(ir_results, fn r ->
+        data = r.data || %{}
+
+        profiles =
+          Map.get(data, "social_profile_searches") || Map.get(data, :social_profile_searches)
+
+        is_list(profiles) and length(profiles) > 0
+      end)
+
+    recommendations =
+      if has_social do
+        [
+          %{
+            "priority" => "medium",
+            "action" => "Review identified social media profiles for additional intelligence"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
+
+    # Check for usernames
+    has_usernames =
+      Enum.any?(ir_results, fn r ->
+        data = r.data || %{}
+        usernames = Map.get(data, "potential_usernames") || Map.get(data, :potential_usernames)
+        is_list(usernames) and length(usernames) > 0
+      end)
+
+    recommendations =
+      if has_usernames do
+        [
+          %{
+            "priority" => "low",
+            "action" => "Verify potential usernames across additional platforms"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
+
+    recommendations
+  end
+
   # ============================================================================
   # OSINT ENRICHMENT - COMPANY ENTITY FUNCTIONS
   # ============================================================================
