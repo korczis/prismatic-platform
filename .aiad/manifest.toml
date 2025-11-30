@@ -773,3 +773,63 @@ file_hardened = "[:prismatic, :cascade, :file, :hardened]"
 safety_verified = "[:prismatic, :cascade, :safety, :verified]"
 pattern_propagated = "[:prismatic, :cascade, :pattern, :propagated]"
 session_completed = "[:prismatic, :cascade, :session, :completed]"
+
+# Czech Legal Intelligence Integration (NEW - 2025-11-30)
+[tools.czech_legal_intelligence]
+name = "Czech Legal Intelligence"
+version = "1.0.0"
+description = "Entity extraction from Czech legal documents, court bulletins, and official publications"
+category = "osint"
+enabled = true
+
+# Core Capabilities
+capabilities = [
+  "entity_extraction.regex",      # Pattern-based extraction
+  "entity_extraction.llm",        # LLM semantic enrichment
+  "entity_extraction.ner",        # Local NER (Bumblebee)
+  "pdf_extraction",               # PDF text extraction
+  "flow_streaming",               # GenStage/Flow processing
+  "meilisearch_indexing",         # Full-text search indexing
+  "oban_background_jobs"          # Background crawling
+]
+
+# Supported Entity Types
+[tools.czech_legal_intelligence.entities]
+persons = { titles = ["Mgr.", "JUDr.", "Ing.", "PhDr.", "MUDr.", "RNDr.", "doc.", "prof."] }
+companies = { legal_forms = ["s.r.o.", "a.s.", "k.s.", "v.o.s.", "z.s.", "z.ú."] }
+identifiers = ["IČO", "DIČ", "case_numbers"]
+locations = ["addresses", "psc", "cities"]
+dates = ["czech_format", "iso_format"]
+
+# Data Sources
+[tools.czech_legal_intelligence.sources]
+infodeska = { url = "https://infodeska.justice.cz", status = "active" }
+ares = { url = "https://ares.gov.cz", status = "planned" }
+justice_cz = { url = "https://www.justice.cz", status = "planned" }
+
+# Agents
+[tools.czech_legal_intelligence.agents]
+primary = "czech-legal-extraction-specialist.agent.md"
+support = [
+  "czech-republic-supreme-commander.agent.md",
+  "district-court-specialist.agent.md",
+  "regional-court-specialist.agent.md"
+]
+
+# Implementation
+[tools.czech_legal_intelligence.implementation]
+app = "prismatic_czech_courts"
+modules = [
+  "EntityExtractor",
+  "LLMEntityExtractor",
+  "LocalNERExtractor",
+  "PDFExtractor",
+  "InfoDeskaCrawlerJob"
+]
+loc_added = 1720
+
+# Session Origin
+[tools.czech_legal_intelligence.session]
+created = "2025-11-30"
+commit = "8d2b08d44"
+description = "InfoDeska extraction pipeline evolution"

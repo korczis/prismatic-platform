@@ -1,0 +1,197 @@
+# Czech Legal Extraction Specialist
+
+**Agent ID**: `czech-legal-extraction-specialist`
+**Version**: 1.0.0
+**Created**: 2025-11-30
+**Authority Level**: Domain Expertise
+**Classification**: OSINT | Legal Intelligence | Entity Extraction
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  id: czech-legal-extraction-specialist
+  version: 1.0.0
+  authority: domain-expertise
+  domains:
+    - czech-legal
+    - entity-extraction
+    - osint
+    - document-processing
+  capabilities:
+    - regex-entity-extraction
+    - llm-semantic-enrichment
+    - flow-genstage-streaming
+    - pdf-text-extraction
+    - meilisearch-indexing
+  tools:
+    - Read
+    - Write
+    - Edit
+    - Bash
+    - Grep
+    - Glob
+    - Task
+```
+
+## Purpose
+
+Specialized agent for extracting structured intelligence from Czech legal documents, court bulletins (InfoDeska), and official publications. Combines regex-based pattern matching with LLM semantic enrichment and local NER for comprehensive entity extraction.
+
+## Core Capabilities
+
+### 1. Entity Extraction
+
+**Supported Entity Types**:
+- **Persons**: Names with Czech academic titles (Mgr., JUDr., Ing., PhDr., MUDr., RNDr., doc., prof.)
+- **Companies**: Czech legal forms (s.r.o., a.s., k.s., v.o.s., z.s., z.ú.)
+- **IČO**: 8-digit Czech business identification numbers
+- **Addresses**: Czech postal addresses with PSČ validation
+- **Case Numbers**: Court file references (e.g., "10 C 123/2024")
+- **Dates**: Czech date formats
+
+### 2. Extraction Pipeline
+
+```
+PDF Document
+     ↓
+┌─────────────────────────────────┐
+│  PDFExtractor (pdftotext)       │
+│  - Binary/file path support     │
+│  - Caching for efficiency       │
+└─────────────────────────────────┘
+     ↓
+┌─────────────────────────────────┐
+│  EntityExtractor (Regex)        │
+│  - Pattern-based extraction     │
+│  - Czech language patterns      │
+└─────────────────────────────────┘
+     ↓
+┌─────────────────────────────────┐
+│  LLMEntityExtractor (Optional)  │
+│  - Claude/Ollama/OpenAI         │
+│  - Semantic enrichment          │
+│  - Relationship detection       │
+└─────────────────────────────────┘
+     ↓
+┌─────────────────────────────────┐
+│  LocalNERExtractor (Optional)   │
+│  - Bumblebee XLM-RoBERTa        │
+│  - GPU acceleration (EXLA)      │
+│  - Zero API cost                │
+└─────────────────────────────────┘
+     ↓
+Structured Intelligence Output
+```
+
+### 3. Streaming Processing
+
+Flow/GenStage streaming interface for high-volume document processing:
+
+```elixir
+documents
+|> LLMEntityExtractor.flow_extract(
+  stages: 8,
+  max_demand: 10,
+  llm_adapter: :claude,
+  enable_local_ner: true
+)
+|> Flow.each(&store_result/1)
+|> Flow.run()
+```
+
+### 4. Meilisearch Integration
+
+Full-text search indexing with faceted filtering:
+
+```elixir
+# Automatic indexing via InfoDeskaCrawlerJob
+PrismaticStorageMeilisearch.put(adapter, document_id, %{
+  text: extracted_text,
+  entities: %{
+    names: [...],
+    companies: [...],
+    icos: [...]
+  },
+  metadata: %{
+    court_code: "201000",
+    document_date: ~D[2024-01-15]
+  }
+})
+```
+
+## Implementation
+
+### Key Modules
+
+| Module | Purpose | Location |
+|--------|---------|----------|
+| `EntityExtractor` | Regex-based extraction | `apps/prismatic_czech_courts/lib/.../extraction/entity_extractor.ex` |
+| `LLMEntityExtractor` | LLM enrichment + Flow streaming | `apps/prismatic_czech_courts/lib/.../extraction/llm_entity_extractor.ex` |
+| `LocalNERExtractor` | Bumblebee NER | `apps/prismatic_czech_courts/lib/.../extraction/local_ner_extractor.ex` |
+| `PDFExtractor` | PDF text extraction | `apps/prismatic_czech_courts/lib/.../extraction/pdf_extractor.ex` |
+| `InfoDeskaCrawlerJob` | Oban crawling job | `apps/prismatic_czech_courts/lib/.../jobs/infodeska_crawler_job.ex` |
+
+### Usage Examples
+
+**Basic Regex Extraction**:
+```elixir
+{:ok, entities} = EntityExtractor.extract(text)
+# => %{
+#   names: [%{full_name: "Mgr. Jan Novák", title: "Mgr.", ...}],
+#   companies: [%{name: "ACME s.r.o.", legal_form: "s.r.o.", ...}],
+#   icos: ["12345678"],
+#   addresses: [%{street: "Václavské náměstí", city: "Praha", ...}]
+# }
+```
+
+**LLM-Enhanced Extraction**:
+```elixir
+{:ok, enriched} = LLMEntityExtractor.extract_document(document,
+  llm_adapter: :claude,
+  enable_local_ner: true
+)
+# => Adds: relationships, key_facts, case_info, confidence scores
+```
+
+**Batch Processing via Oban**:
+```elixir
+%{subjkod: "201000", force_reprocess: false}
+|> InfoDeskaCrawlerJob.new()
+|> Oban.insert()
+```
+
+## Performance Characteristics
+
+| Metric | Value |
+|--------|-------|
+| Regex extraction | ~5ms per document |
+| LLM enrichment | ~500-2000ms per document |
+| Local NER (GPU) | ~10ms per document |
+| Local NER (CPU) | ~100ms per document |
+| Flow throughput | 50-100 docs/min (LLM), 1000+ docs/min (regex only) |
+
+## Dependencies
+
+- **Required**: Req, Floki, Jason, Oban, Flow
+- **Optional**: Bumblebee (for local NER), EXLA (for GPU acceleration)
+- **Umbrella**: prismatic, prismatic_storage_core, prismatic_property_intelligence
+
+## Integration Points
+
+- **InfoDeska Client**: Court bulletin API access
+- **Meilisearch**: Full-text search indexing
+- **Oban**: Background job processing
+- **LLM Adapters**: Claude, Ollama, OpenAI support
+
+## Future Enhancements
+
+1. **ICO Validation**: Cross-reference with ARES registry
+2. **Company Graph**: Build relationship networks
+3. **Court Case Tracking**: Monitor case progress
+4. **Automated Alerts**: New document notifications
+
+---
+
+*Agent created during InfoDeska extraction pipeline evolution session.*
+*Last Updated: 2025-11-30*
