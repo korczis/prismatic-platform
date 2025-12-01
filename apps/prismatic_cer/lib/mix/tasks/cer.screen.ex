@@ -1,6 +1,8 @@
 NimbleCSV.define(CerCSV, separator: ",", escape: "\"")
 
 defmodule Mix.Tasks.Cer.Screen do
+  @shortdoc "Screen employee for CER compliance"
+
   @moduledoc """
   Mix task for CER employee screening from command line.
 
@@ -80,8 +82,6 @@ defmodule Mix.Tasks.Cer.Screen do
 
   use Mix.Task
 
-  @shortdoc "Screen employee for CER compliance"
-
   @switches [
     birth_date: :string,
     position: :string,
@@ -154,7 +154,7 @@ defmodule Mix.Tasks.Cer.Screen do
   end
 
   defp run_batch_screening(file_path, opts) do
-    unless File.exists?(file_path) do
+    if !File.exists?(file_path) do
       Mix.shell().error("Error: File not found: #{file_path}")
       exit({:shutdown, 2})
     end
@@ -167,9 +167,8 @@ defmodule Mix.Tasks.Cer.Screen do
       |> Enum.to_list()
 
     employees =
-      rows
-      |> Enum.map(fn row ->
-        Enum.zip(headers, row) |> Map.new() |> csv_row_to_params()
+      Enum.map(rows, fn row ->
+        headers |> Enum.zip(row) |> Map.new() |> csv_row_to_params()
       end)
 
     Mix.shell().info("Screening #{length(employees)} employees...")
@@ -197,7 +196,9 @@ defmodule Mix.Tasks.Cer.Screen do
     params =
       if opts[:birth_date] do
         case Date.from_iso8601(opts[:birth_date]) do
-          {:ok, date} -> Map.put(params, :birth_date, date)
+          {:ok, date} ->
+            Map.put(params, :birth_date, date)
+
           {:error, _} ->
             Mix.shell().error("Invalid birth date format. Use YYYY-MM-DD")
             exit({:shutdown, 2})
@@ -240,9 +241,15 @@ defmodule Mix.Tasks.Cer.Screen do
 
   defp parse_access_level(level) do
     case String.downcase(level) do
-      "basic" -> :basic
-      "elevated" -> :elevated
-      "critical" -> :critical
+      "basic" ->
+        :basic
+
+      "elevated" ->
+        :elevated
+
+      "critical" ->
+        :critical
+
       _ ->
         Mix.shell().error("Invalid access level: #{level}. Use: basic, elevated, critical")
         exit({:shutdown, 2})
@@ -405,7 +412,7 @@ defmodule Mix.Tasks.Cer.Screen do
       :medium -> "MEDIUM"
       :high -> "HIGH [!]"
       :critical -> "CRITICAL [!!]"
-      _ -> to_string(level) |> String.upcase()
+      _ -> level |> to_string() |> String.upcase()
     end
   end
 
@@ -414,9 +421,7 @@ defmodule Mix.Tasks.Cer.Screen do
   defp format_confidence(conf), do: "#{conf}%"
 
   defp format_sources(sources) when is_list(sources) do
-    sources
-    |> Enum.map(&format_source/1)
-    |> Enum.join(", ")
+    Enum.map_join(sources, ", ", &format_source/1)
   end
 
   defp format_sources(_), do: "N/A"
@@ -426,8 +431,7 @@ defmodule Mix.Tasks.Cer.Screen do
     |> to_string()
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp format_source(source), do: to_string(source)
@@ -445,36 +449,33 @@ defmodule Mix.Tasks.Cer.Screen do
   defp format_findings(findings) do
     findings
     |> Enum.with_index(1)
-    |> Enum.map(fn {finding, idx} ->
-      severity_icon = case finding.severity do
-        :critical -> "[!!]"
-        :warning -> "[!]"
-        :info -> "[i]"
-        _ -> "[-]"
-      end
+    |> Enum.map_join("\n", fn {finding, idx} ->
+      severity_icon =
+        case finding.severity do
+          :critical -> "[!!]"
+          :warning -> "[!]"
+          :info -> "[i]"
+          _ -> "[-]"
+        end
 
-      "  #{idx}. #{severity_icon} [#{finding.source}] #{finding.type}: #{finding[:description] || "No description"}"
+      "  #{idx}. #{severity_icon} [#{finding.source}] #{finding.type}: #{Map.get(finding, :description) || "No description"}"
     end)
-    |> Enum.join("\n")
   end
 
   defp format_reasoning_path(nil), do: "  No reasoning path available"
   defp format_reasoning_path([]), do: "  No reasoning steps"
 
   defp format_reasoning_path(steps) do
-    steps
-    |> Enum.map(fn step ->
+    Enum.map_join(steps, "\n\n", fn step ->
       "  Step #{step.step_number}: #{step.action}\n    -> #{step.conclusion}"
     end)
-    |> Enum.join("\n\n")
   end
 
   defp format_evidence_nodes(nil), do: "  No evidence nodes"
   defp format_evidence_nodes([]), do: "  No evidence nodes"
 
   defp format_evidence_nodes(nodes) do
-    nodes
-    |> Enum.map(fn node ->
+    Enum.map_join(nodes, "\n", fn node ->
       """
         Source: #{node.source}
         Type: #{node.evidence_type}
@@ -483,7 +484,6 @@ defmodule Mix.Tasks.Cer.Screen do
         Reasoning: #{node.reasoning}
       """
     end)
-    |> Enum.join("\n")
   end
 
   defp print_help do

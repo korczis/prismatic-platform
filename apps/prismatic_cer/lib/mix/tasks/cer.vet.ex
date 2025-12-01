@@ -1,6 +1,8 @@
 NimbleCSV.define(CerVetCSV, separator: ",", escape: "\"")
 
 defmodule Mix.Tasks.Cer.Vet do
+  @shortdoc "Vet supplier for CER compliance"
+
   @moduledoc """
   Mix task for CER supplier vetting from command line.
 
@@ -73,8 +75,6 @@ defmodule Mix.Tasks.Cer.Vet do
 
   use Mix.Task
 
-  @shortdoc "Vet supplier for CER compliance"
-
   @switches [
     depth: :string,
     include_subsidiaries: :boolean,
@@ -143,7 +143,7 @@ defmodule Mix.Tasks.Cer.Vet do
   end
 
   defp run_batch_vetting(file_path, opts) do
-    unless File.exists?(file_path) do
+    if !File.exists?(file_path) do
       Mix.shell().error("Error: File not found: #{file_path}")
       exit({:shutdown, 2})
     end
@@ -222,9 +222,15 @@ defmodule Mix.Tasks.Cer.Vet do
 
   defp parse_depth(depth) do
     case String.downcase(depth) do
-      "basic" -> :basic
-      "standard" -> :standard
-      "comprehensive" -> :comprehensive
+      "basic" ->
+        :basic
+
+      "standard" ->
+        :standard
+
+      "comprehensive" ->
+        :comprehensive
+
       _ ->
         Mix.shell().error("Invalid depth: #{depth}. Use: basic, standard, comprehensive")
         exit({:shutdown, 2})
@@ -332,6 +338,7 @@ defmodule Mix.Tasks.Cer.Vet do
           length(result.legal_issues || []),
           format_datetime(result.vetted_at)
         ]
+
         Mix.shell().info(Enum.join(row, ","))
       end
     end
@@ -350,7 +357,7 @@ defmodule Mix.Tasks.Cer.Vet do
       :medium -> "MEDIUM"
       :high -> "HIGH [!]"
       :critical -> "CRITICAL [!!]"
-      _ -> to_string(level) |> String.upcase()
+      _ -> level |> to_string() |> String.upcase()
     end
   end
 
@@ -360,11 +367,10 @@ defmodule Mix.Tasks.Cer.Vet do
   defp format_beneficial_owners(owners) do
     owners
     |> Enum.with_index(1)
-    |> Enum.map(fn {owner, idx} ->
-      share = owner[:share] || owner[:ownership_share] || "N/A"
+    |> Enum.map_join("\n", fn {owner, idx} ->
+      share = Map.get(owner, :share) || Map.get(owner, :ownership_share) || "N/A"
       "  #{idx}. #{owner.name} (#{share}%)"
     end)
-    |> Enum.join("\n")
   end
 
   defp format_legal_issues(nil), do: "  No legal issues found"
@@ -373,24 +379,25 @@ defmodule Mix.Tasks.Cer.Vet do
   defp format_legal_issues(issues) do
     issues
     |> Enum.with_index(1)
-    |> Enum.map(fn {issue, idx} ->
-      severity_icon = case issue[:severity] do
-        :critical -> "[!!]"
-        :warning -> "[!]"
-        _ -> "[i]"
-      end
-      "  #{idx}. #{severity_icon} #{issue.type}: #{issue[:description] || "No description"}"
+    |> Enum.map_join("\n", fn {issue, idx} ->
+      severity_icon =
+        case Map.get(issue, :severity) do
+          :critical -> "[!!]"
+          :warning -> "[!]"
+          _ -> "[i]"
+        end
+
+      "  #{idx}. #{severity_icon} #{issue.type}: #{Map.get(issue, :description) || "No description"}"
     end)
-    |> Enum.join("\n")
   end
 
   defp format_financial_health(nil), do: "  No financial data available"
 
   defp format_financial_health(health) when is_map(health) do
     """
-      Status: #{health[:status] || "Unknown"}
-      Revenue Trend: #{health[:revenue_trend] || "N/A"}
-      Debt Ratio: #{health[:debt_ratio] || "N/A"}
+      Status: #{Map.get(health, :status) || "Unknown"}
+      Revenue Trend: #{Map.get(health, :revenue_trend) || "N/A"}
+      Debt Ratio: #{Map.get(health, :debt_ratio) || "N/A"}
     """
   end
 
@@ -400,8 +407,7 @@ defmodule Mix.Tasks.Cer.Vet do
     sources
     |> Enum.map(&to_string/1)
     |> Enum.map(&String.replace(&1, "_", " "))
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(", ")
+    |> Enum.map_join(", ", &String.capitalize/1)
   end
 
   defp format_sources(_), do: "N/A"
@@ -412,8 +418,7 @@ defmodule Mix.Tasks.Cer.Vet do
   defp format_recommendations(recs) do
     recs
     |> Enum.with_index(1)
-    |> Enum.map(fn {rec, idx} -> "  #{idx}. #{rec}" end)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", fn {rec, idx} -> "  #{idx}. #{rec}" end)
   end
 
   defp print_help do

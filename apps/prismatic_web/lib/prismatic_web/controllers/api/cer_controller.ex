@@ -483,11 +483,11 @@ defmodule PrismaticWeb.API.CerController do
     %{
       id: result.id,
       name: result.name,
-      risk_score: result[:risk_score] || result[:epistemic_score],
-      epistemic_score: result[:epistemic_score],
+      risk_score: Map.get(result, :risk_score) || Map.get(result, :epistemic_score),
+      epistemic_score: Map.get(result, :epistemic_score),
       risk_level: result.risk_level,
       compliant: result.compliant,
-      confidence_level: result[:confidence_level],
+      confidence_level: Map.get(result, :confidence_level),
       findings: format_findings(result.findings),
       sources_checked: result.sources_checked,
       metadata: result.metadata,
@@ -502,15 +502,15 @@ defmodule PrismaticWeb.API.CerController do
       risk_score: result.risk_score,
       risk_level: result.risk_level,
       compliant: result.compliant,
-      legal_form: result[:legal_form],
-      status: result[:status],
-      founded: result[:founded],
-      address: result[:address],
-      beneficial_owners: result[:beneficial_owners],
-      legal_issues: result[:legal_issues],
-      financial_health: result[:financial_health],
-      sources_checked: result[:sources_checked],
-      recommendations: result[:recommendations],
+      legal_form: Map.get(result, :legal_form),
+      status: Map.get(result, :status),
+      founded: Map.get(result, :founded),
+      address: Map.get(result, :address),
+      beneficial_owners: Map.get(result, :beneficial_owners),
+      legal_issues: Map.get(result, :legal_issues),
+      financial_health: Map.get(result, :financial_health),
+      sources_checked: Map.get(result, :sources_checked),
+      recommendations: Map.get(result, :recommendations),
       vetted_at: format_datetime(result.vetted_at)
     }
   end
@@ -520,9 +520,9 @@ defmodule PrismaticWeb.API.CerController do
       score: assessment.score,
       level: assessment.level,
       compliant: assessment.compliant,
-      factors: assessment[:factors],
-      recommendations: assessment[:recommendations],
-      assessed_at: format_datetime(assessment[:assessed_at])
+      factors: Map.get(assessment, :factors),
+      recommendations: Map.get(assessment, :recommendations),
+      assessed_at: format_datetime(Map.get(assessment, :assessed_at))
     }
   end
 
@@ -531,19 +531,19 @@ defmodule PrismaticWeb.API.CerController do
       id: report.id,
       type: report.type,
       generated_at: format_datetime(report.generated_at),
-      entity_count: report[:entity_count],
-      content: report[:content]
+      entity_count: Map.get(report, :entity_count),
+      content: Map.get(report, :content)
     }
   end
 
   defp format_findings(findings) when is_list(findings) do
     Enum.map(findings, fn finding ->
       %{
-        source: finding[:source],
-        type: finding[:type],
-        severity: finding[:severity],
-        description: finding[:description],
-        data: finding[:data]
+        source: Map.get(finding, :source),
+        type: Map.get(finding, :type),
+        severity: Map.get(finding, :severity),
+        description: Map.get(finding, :description),
+        data: Map.get(finding, :data)
       }
     end)
   end
