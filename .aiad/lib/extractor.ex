@@ -147,14 +147,25 @@ defmodule AIAD.Extractor do
     end
   end
 
+  # Whitelist of valid format atoms to prevent memory leak from String.to_atom
+  @valid_formats %{
+    "yaml" => :yaml,
+    "yml" => :yaml,
+    "toml" => :toml,
+    "json" => :json
+  }
+
   # Extract format from language tag (e.g., "agent-spec yaml" -> :yaml)
   defp extract_format(language) do
     case String.split(language, " ", parts: 2) do
       [_type, format] ->
-        format
-        |> String.trim()
-        |> String.downcase()
-        |> String.to_atom()
+        format_key =
+          format
+          |> String.trim()
+          |> String.downcase()
+
+        # Safe: Only use whitelisted formats, default to :yaml
+        Map.get(@valid_formats, format_key, :yaml)
 
       _ ->
         :yaml
