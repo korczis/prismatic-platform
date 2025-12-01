@@ -171,11 +171,11 @@ defmodule PrismaticCer.Monitoring do
         status = %{
           monitor_id: monitor_id,
           entity_id: config.entity_id,
-          status: state[:status] || :active,
-          last_check: state[:last_check],
-          next_check: calculate_next_check(state[:last_check], config.check_interval),
-          alerts_count: state[:alerts_count] || 0,
-          recent_alerts: state[:recent_alerts] || []
+          status: Map.get(state, :status, :active),
+          last_check: Map.get(state, :last_check),
+          next_check: calculate_next_check(Map.get(state, :last_check), config.check_interval),
+          alerts_count: Map.get(state, :alerts_count, 0),
+          recent_alerts: Map.get(state, :recent_alerts, [])
         }
 
         {:ok, status}

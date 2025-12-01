@@ -263,7 +263,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
     severity_text = severity_to_czech(finding.severity)
 
     "Krok #{idx + 1}: #{source_name} kontrola nalezla #{type_name} (#{severity_text}). " <>
-      (finding[:description] || "Detaily viz raw data.")
+      (Map.get(finding, :description) || "Detaily viz raw data.")
   end
 
   defp severity_to_czech(:critical), do: "kritické"
@@ -367,7 +367,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
   # ============================================================================
 
   defp calculate_base_score(nodes) do
-    positive_nodes = Enum.reject(nodes, &(&1.metadata[:is_negative_evidence] == true))
+    positive_nodes = Enum.reject(nodes, &(Map.get(&1.metadata, :is_negative_evidence) == true))
 
     if Enum.empty?(positive_nodes) do
       {:ok, 0.0}
@@ -500,7 +500,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
   defp build_reasoning_path(nodes, final_score) do
     positive_nodes =
       nodes
-      |> Enum.reject(&(&1.metadata[:is_negative_evidence] == true))
+      |> Enum.reject(&(Map.get(&1.metadata, :is_negative_evidence) == true))
       |> Enum.sort_by(&EvidenceNode.effective_contribution/1, :desc)
 
     steps =
@@ -539,7 +539,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
     if epistemic_score == 0 do
       %{total: 0, by_source: %{}, by_category: %{}}
     else
-      positive_nodes = Enum.reject(nodes, &(&1.metadata[:is_negative_evidence] == true))
+      positive_nodes = Enum.reject(nodes, &(Map.get(&1.metadata, :is_negative_evidence) == true))
 
       by_source =
         positive_nodes
@@ -594,7 +594,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
   defp build_decision_tree(nodes, score) do
     positive_nodes =
       nodes
-      |> Enum.reject(&(&1.metadata[:is_negative_evidence] == true))
+      |> Enum.reject(&(Map.get(&1.metadata, :is_negative_evidence) == true))
       |> Enum.sort_by(&EvidenceNode.effective_contribution/1, :desc)
 
     tree_lines =
@@ -619,7 +619,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
 
   defp build_evidence_weights_visualization(nodes) do
     nodes
-    |> Enum.reject(&(&1.metadata[:is_negative_evidence] == true))
+    |> Enum.reject(&(Map.get(&1.metadata, :is_negative_evidence) == true))
     |> Enum.map(fn node ->
       %{
         source: node.source,

@@ -193,13 +193,13 @@ defmodule PrismaticCer.Monitoring.Worker do
 
     # Check risk level change
     changes =
-      if last_state[:risk_level] != current_state[:risk_level] do
+      if Map.get(last_state, :risk_level) != Map.get(current_state, :risk_level) do
         [
           %{
             type: :risk_level_change,
-            from: last_state[:risk_level],
-            to: current_state[:risk_level],
-            severity: severity_for_risk_change(last_state[:risk_level], current_state[:risk_level])
+            from: Map.get(last_state, :risk_level),
+            to: Map.get(current_state, :risk_level),
+            severity: severity_for_risk_change(Map.get(last_state, :risk_level), Map.get(current_state, :risk_level))
           }
           | changes
         ]
@@ -208,8 +208,8 @@ defmodule PrismaticCer.Monitoring.Worker do
       end
 
     # Check for new legal issues
-    last_issues = MapSet.new(last_state[:legal_issues] || [], & &1.case_number)
-    current_issues = MapSet.new(current_state[:legal_issues] || [], & &1.case_number)
+    last_issues = MapSet.new(Map.get(last_state, :legal_issues, []), & &1.case_number)
+    current_issues = MapSet.new(Map.get(current_state, :legal_issues, []), & &1.case_number)
     new_issues = MapSet.difference(current_issues, last_issues)
 
     changes =
@@ -218,7 +218,7 @@ defmodule PrismaticCer.Monitoring.Worker do
           %{
             type: :new_legal_issues,
             count: MapSet.size(new_issues),
-            issues: Enum.filter(current_state[:legal_issues], &(&1.case_number in new_issues)),
+            issues: Enum.filter(Map.get(current_state, :legal_issues, []), &(&1.case_number in new_issues)),
             severity: :warning
           }
           | changes
@@ -229,13 +229,13 @@ defmodule PrismaticCer.Monitoring.Worker do
 
     # Check compliance status change
     changes =
-      if last_state[:compliant] != current_state[:compliant] do
+      if Map.get(last_state, :compliant) != Map.get(current_state, :compliant) do
         [
           %{
             type: :compliance_change,
-            from: last_state[:compliant],
-            to: current_state[:compliant],
-            severity: if(current_state[:compliant], do: :info, else: :critical)
+            from: Map.get(last_state, :compliant),
+            to: Map.get(current_state, :compliant),
+            severity: if(Map.get(current_state, :compliant), do: :info, else: :critical)
           }
           | changes
         ]
@@ -345,7 +345,7 @@ defmodule PrismaticCer.Monitoring.Worker do
     %{
       risk_level: current_state.risk_level,
       compliant: current_state.compliant,
-      issues_count: length(current_state[:legal_issues] || [])
+      issues_count: length(Map.get(current_state, :legal_issues, []))
     }
   end
 end

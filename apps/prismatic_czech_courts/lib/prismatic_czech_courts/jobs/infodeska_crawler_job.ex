@@ -80,8 +80,8 @@ defmodule PrismaticCzechCourts.Jobs.InfoDeskaCrawlerJob do
   end
 
   defp process_document(doc, subjkod) do
-    file_url = doc[:file_url] || doc["file_url"]
-    document_id = doc[:document_id] || doc["document_id"]
+    file_url = Map.get(doc, :file_url) || Map.get(doc, "file_url")
+    document_id = Map.get(doc, :document_id) || Map.get(doc, "document_id")
 
     if file_url && is_pdf?(file_url) do
       Logger.debug("Processing document #{document_id} from #{file_url}")
@@ -143,15 +143,15 @@ defmodule PrismaticCzechCourts.Jobs.InfoDeskaCrawlerJob do
   defp download_pdf(_), do: {:error, :invalid_url}
 
   defp store_extracted_data(doc, subjkod, result) do
-    document_id = doc[:document_id] || doc["document_id"]
+    document_id = Map.get(doc, :document_id) || Map.get(doc, "document_id")
 
     data = %{
       source: "infodeska",
       subjkod: subjkod,
       document_id: document_id,
-      case_number: doc[:case_number] || doc["case_number"],
-      description: doc[:description] || doc["description"],
-      published_at: doc[:published_at] || doc["published_at"],
+      case_number: Map.get(doc, :case_number) || Map.get(doc, "case_number"),
+      description: Map.get(doc, :description) || Map.get(doc, "description"),
+      published_at: Map.get(doc, :published_at) || Map.get(doc, "published_at"),
       text_length: result.text_length,
       entities: result.entities,
       metadata: result.metadata,
@@ -211,7 +211,7 @@ defmodule PrismaticCzechCourts.Jobs.InfoDeskaCrawlerJob do
   defp maybe_filter_existing(documents, true) do
     # Filter out already processed documents
     Enum.reject(documents, fn doc ->
-      document_id = doc[:document_id] || doc["document_id"]
+      document_id = Map.get(doc, :document_id) || Map.get(doc, "document_id")
 
       if document_id do
         try do

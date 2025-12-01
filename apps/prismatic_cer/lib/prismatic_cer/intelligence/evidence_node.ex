@@ -94,22 +94,22 @@ defmodule PrismaticCer.Intelligence.EvidenceNode do
   def new(attrs) when is_map(attrs) do
     with {:ok, source} <- validate_required(attrs, :source),
          {:ok, evidence_type} <- validate_required(attrs, :evidence_type),
-         {:ok, confidence} <- validate_confidence(attrs[:confidence]),
-         {:ok, weight} <- validate_weight(attrs[:weight]),
-         {:ok, reasoning} <- validate_reasoning(attrs[:reasoning]) do
+         {:ok, confidence} <- validate_confidence(Map.get(attrs, :confidence)),
+         {:ok, weight} <- validate_weight(Map.get(attrs, :weight)),
+         {:ok, reasoning} <- validate_reasoning(Map.get(attrs, :reasoning)) do
       node = %__MODULE__{
         id: generate_node_id(source, evidence_type),
         source: source,
         evidence_type: evidence_type,
-        finding_type: attrs[:finding_type],
-        severity: attrs[:severity],
+        finding_type: Map.get(attrs, :finding_type),
+        severity: Map.get(attrs, :severity),
         confidence: confidence,
         weight: weight,
         reasoning: reasoning,
-        raw_data: attrs[:raw_data] || %{},
-        dependencies: attrs[:dependencies] || [],
+        raw_data: Map.get(attrs, :raw_data, %{}),
+        dependencies: Map.get(attrs, :dependencies, []),
         timestamp: DateTime.utc_now(),
-        metadata: attrs[:metadata] || %{}
+        metadata: Map.get(attrs, :metadata, %{})
       }
 
       {:ok, node}
@@ -134,18 +134,20 @@ defmodule PrismaticCer.Intelligence.EvidenceNode do
   """
   @spec from_finding(map(), String.t()) :: {:ok, t()} | {:error, term()}
   def from_finding(finding, reasoning) when is_map(finding) and is_binary(reasoning) do
-    confidence = calculate_source_confidence(finding.source)
+    source = Map.get(finding, :source)
+    finding_type = Map.get(finding, :type)
+    confidence = calculate_source_confidence(source)
     weight = calculate_finding_weight(finding)
 
     new(%{
-      source: finding.source,
-      evidence_type: finding_to_evidence_type(finding.type),
-      finding_type: finding.type,
-      severity: finding.severity,
+      source: source,
+      evidence_type: finding_to_evidence_type(finding_type),
+      finding_type: finding_type,
+      severity: Map.get(finding, :severity),
       confidence: confidence,
       weight: weight,
       reasoning: reasoning,
-      raw_data: finding.data || %{},
+      raw_data: Map.get(finding, :data, %{}),
       dependencies: []
     })
   end
@@ -292,10 +294,10 @@ defmodule PrismaticCer.Intelligence.EvidenceNode do
   end
 
   defp calculate_finding_weight(finding) do
-    base_weight = finding_type_base_weight(finding.type)
+    base_weight = finding_type_base_weight(Map.get(finding, :type))
 
     severity_multiplier =
-      case finding.severity do
+      case Map.get(finding, :severity) do
         :critical -> 1.0
         :warning -> 0.7
         :info -> 0.3

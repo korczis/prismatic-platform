@@ -220,7 +220,7 @@ defmodule PrismaticCer.Risk do
       compliant: result.compliant,
       factors: factors,
       recommendations: Calculator.generate_recommendations(result.risk_level, factors),
-      assessed_at: result[:screened_at] || result[:vetted_at] || DateTime.utc_now()
+      assessed_at: Map.get(result, :screened_at) || Map.get(result, :vetted_at) || DateTime.utc_now()
     }
   end
 
@@ -241,7 +241,7 @@ defmodule PrismaticCer.Risk do
       entity_id: entity_id,
       compliant: result.compliant,
       risk_level: result.risk_level,
-      last_check: result[:screened_at] || result[:vetted_at] || DateTime.utc_now(),
+      last_check: Map.get(result, :screened_at) || Map.get(result, :vetted_at) || DateTime.utc_now(),
       issues: issues
     }
   end

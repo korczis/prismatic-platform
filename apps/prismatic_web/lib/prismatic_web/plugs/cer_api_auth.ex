@@ -257,13 +257,13 @@ defmodule PrismaticWeb.Plugs.CerApiAuth do
 
   defp normalize_api_key(key) when is_map(key) do
     %{
-      key: key[:key] || key["key"],
-      name: key[:name] || key["name"] || "Unknown",
-      client_id: key[:client_id] || key["client_id"] || generate_client_id(),
-      scopes: normalize_scopes(key[:scopes] || key["scopes"] || [:read]),
-      rate_limit: key[:rate_limit] || key["rate_limit"] || 100,
-      disabled: key[:disabled] || key["disabled"] || false,
-      expires_at: key[:expires_at] || key["expires_at"]
+      key: Map.get(key, :key) || Map.get(key, "key"),
+      name: Map.get(key, :name) || Map.get(key, "name") || "Unknown",
+      client_id: Map.get(key, :client_id) || Map.get(key, "client_id") || generate_client_id(),
+      scopes: normalize_scopes(Map.get(key, :scopes) || Map.get(key, "scopes") || [:read]),
+      rate_limit: Map.get(key, :rate_limit) || Map.get(key, "rate_limit") || 100,
+      disabled: Map.get(key, :disabled) || Map.get(key, "disabled") || false,
+      expires_at: Map.get(key, :expires_at) || Map.get(key, "expires_at")
     }
   end
 
@@ -298,10 +298,10 @@ defmodule PrismaticWeb.Plugs.CerApiAuth do
 
   defp basic_auth_to_client(cred) do
     %{
-      client_id: cred[:client_id] || cred.username,
-      name: cred[:name] || cred.username,
-      scopes: cred[:scopes] || [:read],
-      rate_limit: cred[:rate_limit] || 100
+      client_id: Map.get(cred, :client_id) || cred.username,
+      name: Map.get(cred, :name) || cred.username,
+      scopes: Map.get(cred, :scopes, [:read]),
+      rate_limit: Map.get(cred, :rate_limit, 100)
     }
   end
 

@@ -302,7 +302,7 @@ defmodule PrismaticCer.Reporting do
           <tr>
             <td>Obchodni rejstrik</td>
             <td>Overeno</td>
-            <td>#{data.vetting_results.company_info.status || "Aktivni"}</td>
+            <td>#{Map.get(data.vetting_results.company_info, :status) || "Aktivni"}</td>
           </tr>
           <tr>
             <td>Soudni pripady</td>
@@ -377,9 +377,9 @@ defmodule PrismaticCer.Reporting do
         """
         <tr>
           <td>#{owner.name}</td>
-          <td>#{owner[:share] || "-"}%</td>
+          <td>#{Map.get(owner, :share) || "-"}%</td>
           <td>#{if owner.verified, do: "Ano", else: "Ne"}</td>
-          <td>#{owner[:nationality] || "-"}</td>
+          <td>#{Map.get(owner, :nationality) || "-"}</td>
         </tr>
         """
       end)
@@ -404,7 +404,7 @@ defmodule PrismaticCer.Reporting do
         """
         <tr>
           <td>#{issue.type}</td>
-          <td>#{issue[:case_number] || "-"}</td>
+          <td>#{Map.get(issue, :case_number) || "-"}</td>
           <td>#{issue.status}</td>
           <td>#{issue.description}</td>
         </tr>

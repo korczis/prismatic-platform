@@ -76,7 +76,7 @@ defmodule Mix.Tasks.Cer.Report do
 
     {opts, args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
-    if opts[:help] do
+    if Keyword.get(opts, :help) do
       print_help()
     else
       run_report(args, opts)
@@ -85,7 +85,7 @@ defmodule Mix.Tasks.Cer.Report do
 
   defp run_report(args, opts) do
     # Validate type
-    type = opts[:type]
+    type = Keyword.get(opts, :type)
 
     unless type do
       Mix.shell().error("Error: --type is required")
@@ -100,7 +100,7 @@ defmodule Mix.Tasks.Cer.Report do
     end
 
     # Validate format
-    format = opts[:format] || "html"
+    format = Keyword.get(opts, :format, "html")
 
     unless format in @valid_formats do
       Mix.shell().error("Error: Invalid format '#{format}'")
@@ -109,7 +109,7 @@ defmodule Mix.Tasks.Cer.Report do
     end
 
     # Parse period
-    period = parse_period(opts[:period])
+    period = parse_period(Keyword.get(opts, :period))
 
     # Get ICO if provided
     ico = List.first(args)
@@ -123,14 +123,14 @@ defmodule Mix.Tasks.Cer.Report do
     report_opts = [
       format: String.to_atom(format),
       period: period,
-      verbose: opts[:verbose] || false
+      verbose: Keyword.get(opts, :verbose, false)
     ]
 
     Mix.shell().info("Generating #{format_type(type)} Report...")
 
     case generate_report(ico, String.to_atom(type), report_opts) do
       {:ok, report} ->
-        output_dir = opts[:output] || "./priv/reports"
+        output_dir = Keyword.get(opts, :output, "./priv/reports")
         save_report(report, output_dir, opts)
 
       {:error, reason} ->
@@ -152,7 +152,7 @@ defmodule Mix.Tasks.Cer.Report do
     # Ensure directory exists
     File.mkdir_p!(output_dir)
 
-    format = opts[:format] || "html"
+    format = Keyword.get(opts, :format, "html")
     extension = format_extension(format)
 
     filename = "#{report.type}_#{report.id}.#{extension}"
@@ -173,7 +173,7 @@ defmodule Mix.Tasks.Cer.Report do
     Mix.shell().info("  Type: #{format_type(report.type)}")
     Mix.shell().info("  Generated: #{format_datetime(report.generated_at)}")
 
-    if report[:entity_count] do
+    if Map.get(report, :entity_count) do
       Mix.shell().info("  Entities: #{report.entity_count}")
     end
 

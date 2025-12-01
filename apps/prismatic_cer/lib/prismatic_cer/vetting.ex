@@ -232,7 +232,7 @@ defmodule PrismaticCer.Vetting do
       },
       status: company.status,
       registration_date: company.registration_date,
-      statutory_representatives: Map.get(company, :statutory_body, %{executives: []}).executives,
+      statutory_representatives: get_in(company, [:statutory_body, :executives]) || [],
       share_capital: company.share_capital
     }
   end
@@ -325,7 +325,7 @@ defmodule PrismaticCer.Vetting do
 
   defp analyze_beneficial_owners(company_info) do
     # Extract beneficial owners from statutory representatives
-    reps = company_info[:statutory_representatives] || []
+    reps = Map.get(company_info, :statutory_representatives, [])
 
     owners =
       Enum.map(reps, fn rep ->
@@ -346,7 +346,7 @@ defmodule PrismaticCer.Vetting do
   defp extract_name(_), do: "Unknown"
 
   defp analyze_financial_health(company_info) do
-    share_capital = company_info[:share_capital]
+    share_capital = Map.get(company_info, :share_capital)
 
     capital_amount =
       case share_capital do
@@ -378,10 +378,10 @@ defmodule PrismaticCer.Vetting do
     # Calculate risk factors
     insolvency_risk = calculate_insolvency_risk(vetting_data.insolvency)
     legal_status_risk = calculate_legal_status_risk(vetting_data.legal_status)
-    court_case_risk = calculate_court_case_risk(vetting_data[:court_cases])
-    execution_risk = calculate_execution_risk(vetting_data[:executions])
-    ownership_risk = calculate_ownership_risk(vetting_data[:beneficial_owners])
-    financial_risk = calculate_financial_risk(vetting_data[:financial_health])
+    court_case_risk = calculate_court_case_risk(Map.get(vetting_data, :court_cases))
+    execution_risk = calculate_execution_risk(Map.get(vetting_data, :executions))
+    ownership_risk = calculate_ownership_risk(Map.get(vetting_data, :beneficial_owners))
+    financial_risk = calculate_financial_risk(Map.get(vetting_data, :financial_health))
 
     # Weighted average based on depth
     weights =
@@ -472,13 +472,13 @@ defmodule PrismaticCer.Vetting do
       end
 
     court_issues =
-      case vetting_data[:court_cases] do
+      case Map.get(vetting_data, :court_cases) do
         %{cases: cases} when is_list(cases) ->
           Enum.map(cases, fn c ->
             %{
               type: :court_case,
-              case_number: c[:case_number],
-              status: c[:status],
+              case_number: Map.get(c, :case_number),
+              status: Map.get(c, :status),
               amount: nil,
               description: "Court case"
             }
@@ -489,14 +489,14 @@ defmodule PrismaticCer.Vetting do
       end
 
     execution_issues =
-      case vetting_data[:executions] do
+      case Map.get(vetting_data, :executions) do
         %{executions: execs} when is_list(execs) ->
           Enum.map(execs, fn e ->
             %{
               type: :execution,
-              case_number: e[:case_number],
-              status: e[:status],
-              amount: e[:amount],
+              case_number: Map.get(e, :case_number),
+              status: Map.get(e, :status),
+              amount: Map.get(e, :amount),
               description: "Execution proceeding"
             }
           end)
@@ -528,8 +528,8 @@ defmodule PrismaticCer.Vetting do
         registration_date: company_info.registration_date,
         status: company_info.status
       },
-      beneficial_owners: extract_owners(vetting_data[:beneficial_owners]),
-      financial_health: vetting_data[:financial_health] || %{},
+      beneficial_owners: extract_owners(Map.get(vetting_data, :beneficial_owners)),
+      financial_health: Map.get(vetting_data, :financial_health, %{}),
       legal_issues: risk_assessment.legal_issues,
       sources_checked: sources_for_depth(depth),
       metadata: %{
