@@ -225,9 +225,9 @@ defmodule PrismaticWeb.API.CerController do
     with {:ok, report_params} <- validate_report_params(params),
          {:ok, report} <-
            PrismaticCer.generate_report(
-             report_params[:ico],
-             report_params[:type],
-             report_params[:opts]
+             Map.get(report_params, :ico),
+             Map.get(report_params, :type),
+             Map.get(report_params, :opts)
            ) do
       conn
       |> put_status(:ok)
