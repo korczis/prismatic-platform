@@ -265,7 +265,7 @@ defmodule StorageComprehensiveBenchmark do
   defp generate_time_series_dataset(count) do
     base_time = DateTime.truncate(DateTime.utc_now(), :second)
 
-    for i <- 0..(count-1) do
+    for i <- 0..(count - 1) do
       timestamp = DateTime.add(base_time, -i * 3600, :second)  # Hourly data
       key = "ts_#{i}"
       value = %{
