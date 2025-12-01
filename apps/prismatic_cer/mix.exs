@@ -73,6 +73,9 @@ defmodule PrismaticCer.MixProject do
       # UUID generation (using existing uuid library)
       {:uuid, "~> 1.1"},
 
+      # CSV parsing for batch operations
+      {:nimble_csv, "~> 1.2"},
+
       # Testing
       {:ex_machina, "~> 2.7", only: :test},
       {:mox, "~> 1.1", only: :test}

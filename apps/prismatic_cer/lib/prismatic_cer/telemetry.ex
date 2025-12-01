@@ -8,6 +8,7 @@ defmodule PrismaticCer.Telemetry do
   - Risk assessments
   - Monitoring checks
   - Report generation
+  - Dashboard metrics updates
 
   ## Event Prefixes
 
@@ -16,11 +17,22 @@ defmodule PrismaticCer.Telemetry do
   - `[:prismatic_cer, :risk, ...]`
   - `[:prismatic_cer, :monitoring, ...]`
   - `[:prismatic_cer, :reporting, ...]`
+  - `[:prismatic_cer, :dashboard, ...]`
+
+  ## PubSub Topics
+
+  The telemetry handler broadcasts to these PubSub topics for LiveView integration:
+  - `cer:metrics` - Dashboard metrics updates
+  - `cer:alerts` - New alert notifications
+  - `cer:screening` - Screening completion events
+  - `cer:vetting` - Vetting completion events
   """
 
   use GenServer
 
   require Logger
+
+  @pubsub PrismaticClaude.PubSub
 
   def start_link(_opts) do
     GenServer.start_link(__MODULE__, [], name: __MODULE__)
@@ -53,7 +65,9 @@ defmodule PrismaticCer.Telemetry do
       [:prismatic_cer, :monitoring, :check],
       [:prismatic_cer, :monitoring, :alert],
       # Reporting events
-      [:prismatic_cer, :reporting, :generated]
+      [:prismatic_cer, :reporting, :generated],
+      # Dashboard events (new)
+      [:prismatic_cer, :dashboard, :metrics_update]
     ]
 
     :telemetry.attach_many(
@@ -65,8 +79,73 @@ defmodule PrismaticCer.Telemetry do
   end
 
   @doc false
+  def handle_event([:prismatic_cer, :screening, :stop] = event, measurements, metadata, _config) do
+    Logger.debug("CER Event: #{inspect(event)}, measurements: #{inspect(measurements)}, metadata: #{inspect(metadata)}")
+    # Broadcast to LiveView dashboard
+    broadcast_screening_complete(metadata)
+  end
+
+  def handle_event([:prismatic_cer, :vetting, :stop] = event, measurements, metadata, _config) do
+    Logger.debug("CER Event: #{inspect(event)}, measurements: #{inspect(measurements)}, metadata: #{inspect(metadata)}")
+    # Broadcast to LiveView dashboard
+    broadcast_vetting_complete(metadata)
+  end
+
+  def handle_event([:prismatic_cer, :risk, :alert] = event, measurements, metadata, _config) do
+    Logger.debug("CER Event: #{inspect(event)}, measurements: #{inspect(measurements)}, metadata: #{inspect(metadata)}")
+    # Broadcast alert to LiveView dashboard
+    broadcast_alert(metadata)
+  end
+
+  def handle_event([:prismatic_cer, :monitoring, :alert] = event, measurements, metadata, _config) do
+    Logger.debug("CER Event: #{inspect(event)}, measurements: #{inspect(measurements)}, metadata: #{inspect(metadata)}")
+    # Broadcast monitoring alert to LiveView dashboard
+    broadcast_alert(metadata)
+  end
+
+  def handle_event([:prismatic_cer, :dashboard, :metrics_update] = event, measurements, metadata, _config) do
+    Logger.debug("CER Event: #{inspect(event)}, measurements: #{inspect(measurements)}, metadata: #{inspect(metadata)}")
+    # Broadcast metrics update to LiveView dashboard
+    broadcast_metrics(metadata)
+  end
+
   def handle_event(event, measurements, metadata, _config) do
     Logger.debug("CER Event: #{inspect(event)}, measurements: #{inspect(measurements)}, metadata: #{inspect(metadata)}")
+  end
+
+  # ============================================================================
+  # PubSub Broadcasting (LiveView Integration)
+  # ============================================================================
+
+  defp broadcast_screening_complete(metadata) do
+    Phoenix.PubSub.broadcast(@pubsub, "cer:screening", {:screening_complete, metadata})
+  rescue
+    _ -> :ok
+  end
+
+  defp broadcast_vetting_complete(metadata) do
+    Phoenix.PubSub.broadcast(@pubsub, "cer:vetting", {:vetting_complete, metadata})
+  rescue
+    _ -> :ok
+  end
+
+  defp broadcast_alert(metadata) do
+    alert = %{
+      message: Map.get(metadata, :message, "New alert"),
+      level: Map.get(metadata, :level, :medium),
+      entity_id: Map.get(metadata, :entity_id),
+      timestamp: DateTime.utc_now()
+    }
+
+    Phoenix.PubSub.broadcast(@pubsub, "cer:alerts", {:cer_alert, alert})
+  rescue
+    _ -> :ok
+  end
+
+  defp broadcast_metrics(metadata) do
+    Phoenix.PubSub.broadcast(@pubsub, "cer:metrics", {:cer_metrics, metadata})
+  rescue
+    _ -> :ok
   end
 
   # ============================================================================
@@ -192,5 +271,27 @@ defmodule PrismaticCer.Telemetry do
       %{duration: duration_ms},
       metadata
     )
+  end
+
+  @doc """
+  Emits a dashboard metrics update event.
+
+  This triggers a PubSub broadcast to update all connected LiveView dashboards.
+  """
+  def emit_dashboard_metrics_update(metrics) do
+    :telemetry.execute(
+      [:prismatic_cer, :dashboard, :metrics_update],
+      %{system_time: System.system_time()},
+      metrics
+    )
+  end
+
+  @doc """
+  Broadcasts dashboard metrics directly to PubSub without going through telemetry.
+
+  Use this for immediate dashboard updates when telemetry is not needed.
+  """
+  def broadcast_dashboard_metrics(metrics) do
+    broadcast_metrics(metrics)
   end
 end

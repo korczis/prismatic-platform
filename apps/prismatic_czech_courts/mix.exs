@@ -49,8 +49,8 @@ defmodule PrismaticCzechCourts.MixProject do
       # ML/NLP - Local NER with Bumblebee
       # Bumblebee requires Axon ~> 0.7.0 but platform has 0.8.0 - use umbrella dep when resolved
       # {:bumblebee, "~> 0.6"},
-      # For now, use prismatic_property_intelligence for Nx/EXLA access
-      {:prismatic_property_intelligence, in_umbrella: true, optional: true},
+      # NOTE: prismatic_property_intelligence removed - not available in production Docker build
+      # Re-enable when ML capabilities are needed: {:prismatic_property_intelligence, in_umbrella: true, optional: true},
 
       # Streaming
       {:flow, "~> 1.2"},

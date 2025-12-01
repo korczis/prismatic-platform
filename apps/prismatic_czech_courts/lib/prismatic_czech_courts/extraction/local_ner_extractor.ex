@@ -133,7 +133,8 @@ defmodule PrismaticCzechCourts.Extraction.LocalNERExtractor do
   @spec extract(term(), String.t()) :: {:ok, map()} | {:error, term()}
   def extract(serving, text) when is_binary(text) do
     try do
-      result = Nx.Serving.run(serving, text)
+      # Use dynamic call to avoid compile-time dependency on Nx.Serving
+      result = apply(Nx.Serving, :run, [serving, text])
       entities = aggregate_entities(result.entities)
       {:ok, entities}
     rescue
@@ -218,7 +219,8 @@ defmodule PrismaticCzechCourts.Extraction.LocalNERExtractor do
     case Code.ensure_loaded(EXLA) do
       {:module, _} ->
         try do
-          EXLA.Client.get_supported_platforms()
+          # Use dynamic call to avoid compile-time dependency on EXLA.Client
+          apply(EXLA.Client, :get_supported_platforms, [])
           |> Enum.any?(fn {name, _} -> name in [:cuda, :rocm, :metal] end)
         rescue
           _ -> false

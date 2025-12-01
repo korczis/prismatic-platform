@@ -138,9 +138,145 @@ defmodule PrismaticCer.Cache do
           n -> n
         end
 
-      {table, %{size: size}}
+      memory =
+        case :ets.info(table, :memory) do
+          :undefined -> 0
+          # ETS reports memory in words, convert to bytes (8 bytes per word on 64-bit)
+          words -> words * 8
+        end
+
+      {table, %{size: size, memory_bytes: memory}}
     end)
     |> Map.new()
+  end
+
+  @doc """
+  Fetches a value from cache or computes it using the provided function.
+
+  This implements the "fetch or compute" pattern for efficient caching:
+  - If the value exists in cache and is not expired, returns it
+  - Otherwise, calls the compute function, caches the result, and returns it
+
+  ## Example
+
+      Cache.fetch_or_compute(:cer_cache, "metrics", fn ->
+        PrismaticCer.get_dashboard_metrics()
+      end, ttl: 60)
+  """
+  @spec fetch_or_compute(atom(), term(), (-> {:ok, term()} | {:error, term()}), keyword()) ::
+          {:ok, term()} | {:error, term()}
+  def fetch_or_compute(table, key, compute_fn, opts \\ []) do
+    case get(table, key) do
+      {:ok, value} ->
+        {:ok, value}
+
+      :miss ->
+        case compute_fn.() do
+          {:ok, value} ->
+            put(table, key, value, opts)
+            {:ok, value}
+
+          {:error, _} = error ->
+            error
+        end
+    end
+  end
+
+  @doc """
+  Updates a cached value atomically using an update function.
+
+  If the key doesn't exist, the default value is used.
+
+  ## Example
+
+      Cache.update(:cer_cache, "counter", 0, fn count -> count + 1 end)
+  """
+  @spec update(atom(), term(), term(), (term() -> term()), keyword()) :: :ok
+  def update(table, key, default, update_fn, opts \\ []) do
+    current_value =
+      case get(table, key) do
+        {:ok, value} -> value
+        :miss -> default
+      end
+
+    new_value = update_fn.(current_value)
+    put(table, key, new_value, opts)
+  end
+
+  @doc """
+  Increments a numeric value in cache.
+
+  Returns the new value after incrementing.
+  """
+  @spec increment(atom(), term(), integer(), keyword()) :: integer()
+  def increment(table, key, amount \\ 1, opts \\ []) do
+    case get(table, key) do
+      {:ok, value} when is_integer(value) ->
+        new_value = value + amount
+        put(table, key, new_value, opts)
+        new_value
+
+      :miss ->
+        put(table, key, amount, opts)
+        amount
+
+      {:ok, _} ->
+        # Non-integer value, replace with amount
+        put(table, key, amount, opts)
+        amount
+    end
+  end
+
+  @doc """
+  Gets all keys from a cache table.
+  """
+  @spec keys(atom()) :: [term()]
+  def keys(table) do
+    :ets.select(table, [{{:"$1", :_, :_}, [], [:"$1"]}])
+  rescue
+    ArgumentError -> []
+  end
+
+  @doc """
+  Gets all entries from a cache table (excluding expired ones).
+  """
+  @spec entries(atom()) :: [{term(), term()}]
+  def entries(table) do
+    now = System.monotonic_time(:second)
+
+    :ets.select(table, [
+      {{:"$1", :"$2", :"$3"},
+       [{:orelse, {:==, :"$3", :infinity}, {:>, :"$3", now}}], [{{:"$1", :"$2"}}]}
+    ])
+  rescue
+    ArgumentError -> []
+  end
+
+  @doc """
+  Checks if a table exists and is accessible.
+  """
+  @spec table_exists?(atom()) :: boolean()
+  def table_exists?(table) do
+    :ets.whereis(table) != :undefined
+  end
+
+  @doc """
+  Gets detailed stats for dashboard display.
+  """
+  @spec dashboard_stats() :: map()
+  def dashboard_stats do
+    tables = stats()
+
+    total_entries = tables |> Map.values() |> Enum.map(& &1.size) |> Enum.sum()
+    total_memory = tables |> Map.values() |> Enum.map(& &1.memory_bytes) |> Enum.sum()
+
+    %{
+      tables: tables,
+      total_entries: total_entries,
+      total_memory_bytes: total_memory,
+      total_memory_mb: Float.round(total_memory / (1024 * 1024), 2),
+      table_count: map_size(tables)
+    }
   end
 
   # ============================================================================

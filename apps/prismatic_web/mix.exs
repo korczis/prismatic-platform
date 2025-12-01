@@ -66,6 +66,7 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic_agents, in_umbrella: true},
       {:prismatic_kernel, in_umbrella: true},
       {:prismatic_storage_duckdb, in_umbrella: true},
+      {:prismatic_cer, in_umbrella: true},
       # {:prismatic_storage_ecto, in_umbrella: true},  # Temporarily disabled
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},

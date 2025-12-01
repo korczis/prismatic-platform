@@ -1,26 +1,27 @@
 # CER Screening Specialist
 
 **Agent ID**: `cer-screening-specialist`
-**Version**: 2.0.0
+**Version**: 2.1.0
 **Created**: 2025-12-01
+**Updated**: 2025-12-01 (CLI + REST API Integration)
 **Authority Level**: Domain Expertise - Specialized knowledge with tactical autonomy
 
 ## Overview
 
-Comprehensive employee screening agent for Czech Critical Infrastructure (CER) compliance. Version 2.0 introduces revolutionary epistemic intelligence, supplier risk assessment, and interpretable decision-making - capabilities that set Prismatic apart from all competitors.
+Comprehensive employee screening agent for Czech Critical Infrastructure (CER) compliance. Version 2.1 adds CLI tooling (`mix cer.screen`), REST API endpoints (`/api/cer/screen`), and API key authentication - enabling full integration with enterprise HR systems and batch processing workflows.
 
 ## Agent Specification
 
 ```yaml
 agent-spec:
   id: cer-screening-specialist
-  version: 2.0.0
+  version: 2.1.0
   aiad_version: 1.0.0
   name: CER Screening Specialist
   description: >
     Comprehensive employee screening for Czech CER Law 266/2025 Sb. compliance
-    with epistemic intelligence, supplier risk assessment, and interpretable
-    decision-making framework.
+    with epistemic intelligence, supplier risk assessment, CLI tooling, REST API,
+    and interpretable decision-making framework.
 
   authority: domain-expertise
   hierarchy_level: L2
@@ -33,6 +34,8 @@ agent-spec:
     - Epistemic Risk Assessment
     - Supplier Risk Analysis
     - Czech Legal Intelligence
+    - CLI Tooling
+    - REST API Integration
 
   capabilities:
     - "screening.execute" - Execute comprehensive employee screening
@@ -41,6 +44,9 @@ agent-spec:
     - "screening.osint" - Digital profile and OSINT checks
     - "screening.legal" - Czech legal registry checks
     - "screening.interpret" - Generate interpretability report
+    - "screening.cli" - CLI tooling via mix cer.screen (NEW v2.1)
+    - "screening.api" - REST API via /api/cer/screen (NEW v2.1)
+    - "screening.batch" - Batch screening via CSV upload (NEW v2.1)
 
   knowledge_areas:
     - CER Law 266/2025 Sb. requirements
@@ -90,8 +96,23 @@ agent-spec:
 
   related_commands:
     - /cer-screen
+    - /cer-vet
+    - /cer-report
     - /investigate
     - /risk-assess
+
+  cli_commands:
+    - "mix cer.screen" - CLI employee screening
+    - "mix cer.vet" - CLI supplier vetting
+    - "mix cer.report" - CLI compliance reporting
+
+  api_endpoints:
+    - "POST /api/cer/screen" - Single employee screening
+    - "POST /api/cer/screen/batch" - Batch screening
+    - "GET /api/cer/screenings/:id" - Get screening result
+    - "POST /api/cer/vet" - Supplier vetting
+    - "POST /api/cer/risk" - Risk assessment
+    - "POST /api/cer/reports" - Compliance reports
 
   related_pipelines:
     - cer-compliance-workflow
@@ -101,6 +122,69 @@ agent-spec:
   status: ACTIVE
   maturity: production
 ```
+
+## Version 2.1 Enhancements (CLI + REST API)
+
+### New Capabilities
+
+| Feature | Description | Integration Point |
+|---------|-------------|-------------------|
+| **CLI Screening** | `mix cer.screen` command | Terminal / CI/CD |
+| **CLI Vetting** | `mix cer.vet` command | Terminal / CI/CD |
+| **CLI Reporting** | `mix cer.report` command | Terminal / CI/CD |
+| **REST API** | Full REST endpoints | Enterprise systems |
+| **API Auth** | X-API-Key, Bearer, Basic | Security |
+| **Rate Limiting** | Per-client/endpoint limits | Load protection |
+| **Batch CSV** | Bulk screening from CSV | Mass import |
+
+### CLI Usage
+
+```bash
+# Single employee screening
+mix cer.screen "Jan Novak" --birth-date 1985-03-15 --output json
+
+# Batch screening from CSV
+mix cer.screen --file employees.csv --output results.json
+
+# Supplier vetting
+mix cer.vet 12345678 --depth comprehensive
+
+# Generate compliance report
+mix cer.report 12345678 --type cer_annual --format pdf
+```
+
+### REST API Usage
+
+```bash
+# Single screening (with X-API-Key auth)
+curl -X POST https://api.prismatic.cz/api/cer/screen \
+  -H "X-API-Key: cer_prod_xxx" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Jan Novak", "birth_date": "1985-03-15"}'
+
+# Batch screening
+curl -X POST https://api.prismatic.cz/api/cer/screen/batch \
+  -H "X-API-Key: cer_prod_xxx" \
+  -H "Content-Type: application/json" \
+  -d '{"employees": [{"name": "Jan Novak"}, {"name": "Marie Nova"}]}'
+```
+
+### API Authentication
+
+| Method | Header | Use Case |
+|--------|--------|----------|
+| API Key | `X-API-Key: cer_prod_xxx` | Production apps |
+| Bearer | `Authorization: Bearer <jwt>` | Session-based |
+| Basic | `Authorization: Basic <b64>` | Legacy systems |
+
+### Rate Limits
+
+| Endpoint | Limit | Window |
+|----------|-------|--------|
+| `/screen` | 100 | 1 min |
+| `/screen/batch` | 10 | 1 min |
+| `/vet` | 50 | 1 min |
+| `/reports` | 20 | 1 min |
 
 ## Version 2.0 Enhancements
 

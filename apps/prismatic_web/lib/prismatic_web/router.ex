@@ -3,6 +3,8 @@ defmodule PrismaticWeb.Router do
 
   alias OpenApiSpex.Plug.PutApiSpec
   alias PrismaticWeb.Plugs.APIAuth
+  alias PrismaticWeb.Plugs.CerApiAuth
+  alias PrismaticWeb.Plugs.CerRateLimiter
   alias PrismaticWeb.Plugs.CORS
   alias PrismaticWeb.Plugs.InputValidator
   alias PrismaticWeb.Plugs.RateLimiter
@@ -164,6 +166,17 @@ defmodule PrismaticWeb.Router do
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
+  # CER API pipeline (Critical Entity Resilience - Law 266/2025, Law 264/2025)
+  # Dedicated authentication with X-API-Key, Bearer tokens, and per-endpoint rate limiting
+  pipeline :cer_api do
+    plug RequestLogger
+    plug CORS
+    plug :accepts, ["json"]
+    plug CerApiAuth
+    plug CerRateLimiter
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
+  end
+
   # Public landing page scope - NO authentication required
   scope "/", PrismaticWeb do
     pipe_through :browser
@@ -265,6 +278,9 @@ defmodule PrismaticWeb.Router do
 
     # Analytics Dashboard - STEROID 5: ML-powered platform intelligence
     live "/analytics/dashboard", AnalyticsDashboardLive, :index
+
+    # CER Compliance Dashboard - Critical Entity Resilience (Law 266/2025, Law 264/2025)
+    live "/cer/dashboard", CerDashboardLive, :index
 
     # Customer Discovery Dashboard - Beta Launch Initiative Week 2
     live "/customer-discovery", CustomerDiscoveryLive, :index
@@ -1131,6 +1147,30 @@ defmodule PrismaticWeb.Router do
       # Analytics and statistics
       get "/analytics", KnowledgeApiController, :analytics
     end
+  end
+
+  # CER API - Critical Entity Resilience compliance (Law 266/2025, Law 264/2025)
+  # Uses dedicated CerApiAuth (X-API-Key, Bearer, Basic) and per-endpoint rate limiting
+  scope "/api/cer", PrismaticWeb.API do
+    pipe_through :cer_api
+
+    # Health check (more permissive rate limit)
+    get "/health", CerController, :health
+
+    # Employee Screening
+    post "/screen", CerController, :screen
+    post "/screen/batch", CerController, :screen_batch
+    get "/screenings/:id", CerController, :get_screening
+
+    # Supplier Vetting
+    post "/vet", CerController, :vet
+    get "/vettings/:ico", CerController, :get_vetting
+
+    # Risk Assessment
+    post "/risk", CerController, :assess_risk
+
+    # Compliance Reports
+    post "/reports", CerController, :generate_report
   end
 
   # Orchestration API routes removed - feature not implemented in current architecture

@@ -219,6 +219,20 @@ defmodule PrismaticCer.Screening do
     Cache.get(:cer_screening, cache_key)
   end
 
+  @doc """
+  Gets a screening result by ID.
+
+  Returns `{:ok, result}` if found, `{:error, :not_found}` otherwise.
+  """
+  @spec get_result(String.t()) :: {:ok, result()} | {:error, :not_found}
+  def get_result(id) when is_binary(id) do
+    # Search for result by ID in cache
+    case Cache.get(:cer_screening, "id:#{id}") do
+      {:ok, result} -> {:ok, result}
+      :miss -> {:error, :not_found}
+    end
+  end
+
   # ============================================================================
   # Private Functions - Validation
   # ============================================================================

@@ -51,6 +51,7 @@ COPY apps/prismatic_compression/mix.exs apps/prismatic_compression/
 COPY apps/prismatic_core/mix.exs apps/prismatic_core/
 COPY apps/prismatic_crawler/mix.exs apps/prismatic_crawler/
 COPY apps/prismatic_crawler_core/mix.exs apps/prismatic_crawler_core/
+COPY apps/prismatic_cer/mix.exs apps/prismatic_cer/
 COPY apps/prismatic_credo/mix.exs apps/prismatic_credo/
 COPY apps/prismatic_czech_courts/mix.exs apps/prismatic_czech_courts/
 COPY apps/prismatic_detection_engine/mix.exs apps/prismatic_detection_engine/
