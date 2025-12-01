@@ -111,9 +111,11 @@ defmodule Credo.Check.Regression.WithClauseWithoutElse do
         _ -> false
       end)
 
+    line_no = Keyword.get(meta, :line)
+
     # Only flag if multiple match clauses and no else
     if not has_else and match_clause_count >= 2 do
-      {ast, [issue_for(issue_meta, meta[:line], match_clause_count) | issues]}
+      {ast, [issue_for(issue_meta, line_no, match_clause_count) | issues]}
     else
       {ast, issues}
     end

@@ -73,9 +73,10 @@ defmodule Credo.Check.Regression.UnusedAlias do
 
   defp collect_aliases({:alias, meta, [{:__aliases__, _, module_parts}]} = ast, aliases) do
     alias_name = module_parts |> Enum.filter(&is_atom/1) |> List.last()
+    line_no = Keyword.get(meta, :line)
 
     if alias_name do
-      {ast, [{alias_name, meta[:line]} | aliases]}
+      {ast, [{alias_name, line_no} | aliases]}
     else
       {ast, aliases}
     end

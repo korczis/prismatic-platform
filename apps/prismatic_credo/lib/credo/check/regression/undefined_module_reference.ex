@@ -56,8 +56,10 @@ defmodule Credo.Check.Regression.UndefinedModuleReference do
       |> Enum.filter(&is_atom/1)
       |> Enum.map_join(".", &Atom.to_string/1)
 
+    line_no = Keyword.get(meta, :line)
+
     if module_name != "" and module_name in known_undefined do
-      {ast, [issue_for(issue_meta, meta[:line], module_name) | issues]}
+      {ast, [issue_for(issue_meta, line_no, module_name) | issues]}
     else
       {ast, issues}
     end

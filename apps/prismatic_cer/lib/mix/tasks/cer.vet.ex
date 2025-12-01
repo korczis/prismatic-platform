@@ -101,11 +101,11 @@ defmodule Mix.Tasks.Cer.Vet do
     {opts, args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
     cond do
-      opts[:help] ->
+      Keyword.get(opts, :help) ->
         print_help()
 
-      opts[:file] ->
-        run_batch_vetting(opts[:file], opts)
+      Keyword.get(opts, :file) ->
+        run_batch_vetting(Keyword.get(opts, :file), opts)
 
       length(args) >= 1 ->
         ico = List.first(args)
@@ -203,15 +203,15 @@ defmodule Mix.Tasks.Cer.Vet do
     vetting_opts = []
 
     vetting_opts =
-      if opts[:depth] do
-        depth = parse_depth(opts[:depth])
-        Keyword.put(vetting_opts, :depth, depth)
-      else
-        vetting_opts
+      case Keyword.get(opts, :depth) do
+        nil -> vetting_opts
+        depth_str ->
+          depth = parse_depth(depth_str)
+          Keyword.put(vetting_opts, :depth, depth)
       end
 
     vetting_opts =
-      if opts[:include_subsidiaries] do
+      if Keyword.get(opts, :include_subsidiaries) do
         Keyword.put(vetting_opts, :include_subsidiaries, true)
       else
         vetting_opts
@@ -238,7 +238,7 @@ defmodule Mix.Tasks.Cer.Vet do
   end
 
   defp output_result(result, opts) do
-    format = opts[:output] || "text"
+    format = Keyword.get(opts, :output, "text")
 
     case format do
       "json" -> output_json(result)
@@ -248,7 +248,7 @@ defmodule Mix.Tasks.Cer.Vet do
   end
 
   defp output_batch_results(results, opts) do
-    format = opts[:output] || "text"
+    format = Keyword.get(opts, :output, "text")
 
     case format do
       "json" -> output_json(results)
@@ -258,8 +258,8 @@ defmodule Mix.Tasks.Cer.Vet do
   end
 
   defp output_text(result, opts) do
-    quiet = opts[:quiet]
-    verbose = opts[:verbose]
+    quiet = Keyword.get(opts, :quiet)
+    verbose = Keyword.get(opts, :verbose)
 
     if Map.has_key?(result, :error) do
       Mix.shell().error("[ERROR] #{result.ico}: #{inspect(result.error)}")
