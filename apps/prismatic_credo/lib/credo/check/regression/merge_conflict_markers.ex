@@ -34,17 +34,15 @@ defmodule Credo.Check.Regression.MergeConflictMarkers do
 
   alias Credo.SourceFile
 
-  # More precise patterns for actual git merge conflict markers
-  # - <<<<<<< is followed by a branch name or HEAD
-  # - ======= is EXACTLY 7 equals (separator line)
-  # - >>>>>>> is followed by a branch name
+  # Precise patterns for actual Git merge conflict markers only
+  # Git conflict markers are standalone lines, never embedded in comments
   @conflict_patterns [
-    # <<<<<<< followed by space (then branch name)
-    ~r/^<{7}\s/,
-    # Exactly 7 equals signs (conflict separator)
+    # <<<<<<< possibly followed by space or incomplete (standalone line only)
+    ~r/^<{7}/,
+    # Exactly 7 equals signs on standalone line (Git conflict separator)
     ~r/^={7}$/,
-    # >>>>>>> followed by space (then branch name)
-    ~r/^>{7}\s/
+    # >>>>>>> possibly followed by space or incomplete (standalone line only)
+    ~r/^>{7}/
   ]
 
   @doc false
