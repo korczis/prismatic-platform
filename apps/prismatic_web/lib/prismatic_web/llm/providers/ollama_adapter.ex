@@ -562,7 +562,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
           :telemetry.execute(
             [:prismatic, :llm, :ollama, :stream, :chunk],
             %{chunk_size: byte_size(content)},
-            %{model: state[:model] || "unknown"}
+            %{model: Map.get(state, :model) || "unknown"}
           )
         end)
 

@@ -161,13 +161,13 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
     end
 
     defp execute_phase_logic(:pattern_discovery, cycle, _opts) do
-      analysis = cycle.phase_results[:analysis] || %{}
+      analysis = cycle.Map.get(phase_results, :analysis) || %{}
 
       # Discover patterns based on analysis
       patterns = [
-        %{type: :warning_fix, count: div(analysis[:compilation_warnings] || 10, 5)},
-        %{type: :todo_resolution, count: div(analysis[:todo_count] || 10, 10)},
-        %{type: :credo_fix, count: div(analysis[:credo_violations] || 10, 8)}
+        %{type: :warning_fix, count: div(Map.get(analysis, :compilation_warnings) || 10, 5)},
+        %{type: :todo_resolution, count: div(Map.get(analysis, :todo_count) || 10, 10)},
+        %{type: :credo_fix, count: div(Map.get(analysis, :credo_violations) || 10, 8)}
       ]
 
       %{
@@ -179,7 +179,7 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
 
     defp execute_phase_logic(:qdp_elimination, cycle, opts) do
       elimination_count = Keyword.get(opts, :elimination_target, 10)
-      patterns = cycle.phase_results[:pattern_discovery][:discovered_patterns] || []
+      patterns = cycle.Map.get(phase_results, :pattern_discovery)[:discovered_patterns] || []
 
       eliminated = Enum.take(patterns, min(length(patterns), elimination_count))
 
@@ -192,8 +192,8 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
     end
 
     defp execute_phase_logic(:propagation, cycle, _opts) do
-      elimination = cycle.phase_results[:qdp_elimination] || %{}
-      patterns = elimination[:eliminated_patterns] || []
+      elimination = cycle.Map.get(phase_results, :qdp_elimination) || %{}
+      patterns = Map.get(elimination, :eliminated_patterns) || []
 
       propagation_results = Enum.map(patterns, fn pattern ->
         %{
@@ -226,7 +226,7 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
         session_id: cycle.id,
         documented_at: DateTime.utc_now(),
         phases_completed: cycle.phase_index + 1,
-        total_duration_us: Enum.sum(Map.values(cycle.metrics[:phase_durations] || %{}))
+        total_duration_us: Enum.sum(Map.values(cycle.Map.get(metrics, :phase_durations) || %{}))
       }
     end
   end
@@ -268,8 +268,8 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
       end
 
       # Verify metrics were collected
-      assert final_cycle.metrics[:phase_durations] != nil
-      assert map_size(final_cycle.metrics[:phase_durations]) == 6
+      assert final_cycle.Map.get(metrics, :phase_durations) != nil
+      assert map_size(final_cycle.Map.get(metrics, :phase_durations)) == 6
     end
 
     @tag :integration
@@ -305,7 +305,7 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
       end)
 
       # Verify all phase durations were recorded
-      durations = final_cycle.metrics[:phase_durations]
+      durations = final_cycle.Map.get(metrics, :phase_durations)
       assert map_size(durations) == 6
 
       # All durations should be positive
@@ -315,8 +315,8 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
 
       # Total duration should be sum of phases
       total = Enum.sum(Map.values(durations))
-      doc_result = final_cycle.phase_results[:documentation]
-      assert doc_result[:total_duration_us] == total
+      doc_result = final_cycle.Map.get(phase_results, :documentation)
+      assert Map.get(doc_result, :total_duration_us) == total
     end
   end
 
@@ -330,14 +330,14 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
       cycle = EvolutionCycleSimulator.start(cycle)
       cycle = EvolutionCycleSimulator.execute_phase(cycle)
 
-      result = cycle.phase_results[:analysis]
+      result = cycle.Map.get(phase_results, :analysis)
 
-      assert is_integer(result[:compilation_warnings])
-      assert is_integer(result[:todo_count])
-      assert is_integer(result[:credo_violations])
-      assert is_float(result[:test_pass_rate])
-      assert result[:test_pass_rate] >= 0.0 and result[:test_pass_rate] <= 1.0
-      assert is_number(result[:health_score])
+      assert is_integer(Map.get(result, :compilation_warnings))
+      assert is_integer(Map.get(result, :todo_count))
+      assert is_integer(Map.get(result, :credo_violations))
+      assert is_float(Map.get(result, :test_pass_rate))
+      assert Map.get(result, :test_pass_rate) >= 0.0 and Map.get(result, :test_pass_rate) <= 1.0
+      assert is_number(Map.get(result, :health_score))
     end
 
     @tag :integration
@@ -346,17 +346,17 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
 
       # Execute analysis
       cycle = EvolutionCycleSimulator.execute_phase(cycle)
-      analysis = cycle.phase_results[:analysis]
+      analysis = cycle.Map.get(phase_results, :analysis)
 
       # Execute pattern discovery
       cycle = EvolutionCycleSimulator.execute_phase(cycle)
-      discovery = cycle.phase_results[:pattern_discovery]
+      discovery = cycle.Map.get(phase_results, :pattern_discovery)
 
-      assert is_list(discovery[:discovered_patterns])
-      assert discovery[:total_patterns] == length(discovery[:discovered_patterns])
+      assert is_list(Map.get(discovery, :discovered_patterns))
+      assert Map.get(discovery, :total_patterns) == length(Map.get(discovery, :discovered_patterns))
 
       # Patterns should relate to analysis findings
-      assert discovery[:estimated_improvement] > 0
+      assert Map.get(discovery, :estimated_improvement) > 0
     end
 
     @tag :integration
@@ -368,13 +368,13 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
         EvolutionCycleSimulator.execute_phase(acc)
       end)
 
-      elimination = cycle.phase_results[:qdp_elimination]
+      elimination = cycle.Map.get(phase_results, :qdp_elimination)
 
-      assert is_list(elimination[:eliminated_patterns])
-      assert is_integer(elimination[:qdp_before])
-      assert is_integer(elimination[:qdp_after])
-      assert elimination[:qdp_after] <= elimination[:qdp_before]
-      assert elimination[:success_rate] >= 0.0 and elimination[:success_rate] <= 1.0
+      assert is_list(Map.get(elimination, :eliminated_patterns))
+      assert is_integer(Map.get(elimination, :qdp_before))
+      assert is_integer(Map.get(elimination, :qdp_after))
+      assert Map.get(elimination, :qdp_after) <= Map.get(elimination, :qdp_before)
+      assert Map.get(elimination, :success_rate) >= 0.0 and Map.get(elimination, :success_rate) <= 1.0
     end
 
     @tag :integration
@@ -386,11 +386,11 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
         EvolutionCycleSimulator.execute_phase(acc)
       end)
 
-      propagation = cycle.phase_results[:propagation]
+      propagation = cycle.Map.get(phase_results, :propagation)
 
-      assert is_list(propagation[:propagation_results])
-      assert is_integer(propagation[:success_count])
-      assert is_integer(propagation[:total_propagations])
+      assert is_list(Map.get(propagation, :propagation_results))
+      assert is_integer(Map.get(propagation, :success_count))
+      assert is_integer(Map.get(propagation, :total_propagations))
     end
 
     @tag :integration
@@ -402,12 +402,12 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
         EvolutionCycleSimulator.execute_phase(acc)
       end)
 
-      validation = cycle.phase_results[:validation]
+      validation = cycle.Map.get(phase_results, :validation)
 
-      assert is_boolean(validation[:compilation_passed])
-      assert is_boolean(validation[:tests_passed])
-      assert is_boolean(validation[:credo_passed])
-      assert is_number(validation[:quality_score])
+      assert is_boolean(Map.get(validation, :compilation_passed))
+      assert is_boolean(Map.get(validation, :tests_passed))
+      assert is_boolean(Map.get(validation, :credo_passed))
+      assert is_number(Map.get(validation, :quality_score))
     end
   end
 
@@ -515,12 +515,12 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
       |> EvolutionCycleSimulator.execute_phase()
       |> EvolutionCycleSimulator.execute_phase(elimination_target: 15)
 
-      elimination = cycle.phase_results[:qdp_elimination]
+      elimination = cycle.Map.get(phase_results, :qdp_elimination)
 
       # Verify debt reduction
-      assert elimination[:qdp_after] < elimination[:qdp_before]
+      assert Map.get(elimination, :qdp_after) < Map.get(elimination, :qdp_before)
 
-      reduction_rate = (elimination[:qdp_before] - elimination[:qdp_after]) / elimination[:qdp_before]
+      reduction_rate = (Map.get(elimination, :qdp_before) - Map.get(elimination, :qdp_after)) / Map.get(elimination, :qdp_before)
       assert reduction_rate > 0, "No QDP reduction occurred"
     end
 
@@ -537,10 +537,10 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
         |> EvolutionCycleSimulator.execute_phase()
         |> EvolutionCycleSimulator.execute_phase(elimination_target: target)
 
-        elimination = cycle.phase_results[:qdp_elimination]
+        elimination = cycle.Map.get(phase_results, :qdp_elimination)
 
         # Eliminated count should not exceed target (may be less if fewer patterns)
-        assert length(elimination[:eliminated_patterns]) <= target
+        assert length(Map.get(elimination, :eliminated_patterns)) <= target
       end
     end
   end
@@ -613,13 +613,13 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
       cycle = EvolutionCycleSimulator.start(cycle)
       cycle = EvolutionCycleSimulator.execute_phase(cycle)
 
-      result = cycle.phase_results[:analysis]
+      result = cycle.Map.get(phase_results, :analysis)
 
-      assert result[:compilation_warnings] >= 0
-      assert result[:todo_count] >= 0
-      assert result[:credo_violations] >= 0
-      assert result[:test_pass_rate] >= 0.0 and result[:test_pass_rate] <= 1.0
-      assert result[:health_score] >= 0 and result[:health_score] <= 100
+      assert Map.get(result, :compilation_warnings) >= 0
+      assert Map.get(result, :todo_count) >= 0
+      assert Map.get(result, :credo_violations) >= 0
+      assert Map.get(result, :test_pass_rate) >= 0.0 and Map.get(result, :test_pass_rate) <= 1.0
+      assert Map.get(result, :health_score) >= 0 and Map.get(result, :health_score) <= 100
     end
 
     @tag :integration
@@ -631,11 +631,11 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
         EvolutionCycleSimulator.execute_phase(acc)
       end)
 
-      propagation = cycle.phase_results[:propagation]
+      propagation = cycle.Map.get(phase_results, :propagation)
 
-      if length(propagation[:propagation_results]) > 0 do
-        expected_success_count = Enum.count(propagation[:propagation_results], & &1.success)
-        assert propagation[:success_count] == expected_success_count
+      if length(Map.get(propagation, :propagation_results)) > 0 do
+        expected_success_count = Enum.count(Map.get(propagation, :propagation_results), & &1.success)
+        assert Map.get(propagation, :success_count) == expected_success_count
       end
     end
 
@@ -651,12 +651,12 @@ defmodule IntegrationTest.EvolutionCycleIntegrationTest do
         end
       end)
 
-      doc = final_cycle.phase_results[:documentation]
+      doc = final_cycle.Map.get(phase_results, :documentation)
 
-      assert doc[:session_id] == final_cycle.id
-      assert doc[:documented_at] != nil
-      assert doc[:phases_completed] == 6
-      assert doc[:total_duration_us] > 0
+      assert Map.get(doc, :session_id) == final_cycle.id
+      assert Map.get(doc, :documented_at) != nil
+      assert Map.get(doc, :phases_completed) == 6
+      assert Map.get(doc, :total_duration_us) > 0
     end
   end
 end

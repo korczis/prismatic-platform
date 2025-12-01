@@ -225,7 +225,7 @@ defmodule PrismaticWeb.PromptIdeLive do
     health_status = Gateway.get_all_health_status()
 
     healthy_count =
-      Enum.count(health_status, fn {_runtime, status} -> status[:status] == :healthy end)
+      Enum.count(health_status, fn {_runtime, status} -> Map.get(status, :status) == :healthy end)
 
     {:noreply,
      socket

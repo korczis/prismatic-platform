@@ -676,7 +676,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
       # Emit telemetry for maintenance start
       :telemetry.execute(
         [:prismatic, :maintenance, :memory_cleanup, :start],
-        %{total_memory_bytes: initial_memory[:total]},
+        %{total_memory_bytes: Map.get(initial_memory, :total)},
         %{gc_threshold_mb: gc_threshold_mb}
       )
 

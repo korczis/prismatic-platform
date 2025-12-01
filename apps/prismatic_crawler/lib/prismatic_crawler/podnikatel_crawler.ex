@@ -303,7 +303,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
           enriched_company = Map.merge(company, detailed_info)
 
           # Index to Meilisearch if configured
-          if state.meilisearch_config[:enabled] do
+          if Map.get(state.meilisearch_config, :enabled) do
             index_company_to_meilisearch(enriched_company, state.search_query)
           end
 

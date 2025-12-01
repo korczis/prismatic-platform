@@ -567,7 +567,7 @@ defmodule PrismaticWeb.SocietiesLive do
           %{
             "id" => agent.slug || Map.get(agent, :slug),
             "name" => agent.name || Map.get(agent, :name) || agent.slug,
-            "description" => agent[:description] || "Agent: #{agent.name || agent.slug}"
+            "description" => Map.get(agent, :description) || "Agent: #{agent.name || agent.slug}"
           }
         end)
 
