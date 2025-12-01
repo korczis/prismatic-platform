@@ -194,17 +194,34 @@ defmodule Prismatic.Agents.Executor do
 
   # Private helpers
 
+  # Whitelist of valid agent atoms to prevent memory leak from String.to_atom
+  @valid_agent_atoms ~w(
+    email_intelligence_specialist
+    osint_engines_specialist
+    risk_intelligence_commander
+    identity_intelligence_commander
+    czech_business_intelligence_specialist
+    google_hacking_specialist
+    web_crawler_specialist
+    pattern_analysis_specialist
+    phone_intelligence_specialist
+    ip_intelligence_specialist
+    person_intelligence_specialist
+    domain_intelligence_specialist
+    url_intelligence_specialist
+  )a
+
   @spec normalize_agent_id(String.t()) :: atom()
   defp normalize_agent_id(agent_id) do
-    agent_id
-    |> String.replace("-", "_")
-    |> String.to_existing_atom()
-  rescue
-    ArgumentError ->
-      # Return the string as an atom if it doesn't exist
+    normalized =
       agent_id
       |> String.replace("-", "_")
-      |> String.to_atom()
+
+    # Safe: Only convert to atom if in whitelist, otherwise return unknown
+    case Enum.find(@valid_agent_atoms, fn atom -> Atom.to_string(atom) == normalized end) do
+      nil -> :unknown_agent
+      atom -> atom
+    end
   end
 
   @spec execute_identity_intelligence(String.t(), map()) :: result()
