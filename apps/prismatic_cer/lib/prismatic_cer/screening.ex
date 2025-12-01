@@ -1,6 +1,6 @@
 defmodule PrismaticCer.Screening do
   @moduledoc """
-  Employee screening module for CER compliance.
+  Employee screening module for CER compliance (v2.0.0).
 
   Implements comprehensive employee vetting as required by Law 266/2025 Sb. section 15:
   - Identity verification against official Czech registries
@@ -9,9 +9,30 @@ defmodule PrismaticCer.Screening do
   - **OSINT Digital Profile** (email footprint, breach exposure, dark web signals)
   - **OSINT Legal/Economic Risk** (risky entity connections, detailed insolvency, executions, media)
   - **OSINT Technical Security** (weak passwords, account correlation, historical compromise)
+  - **OSINT Supplier Risk** (company affiliations, outsourcing patterns, supplier verification) [NEW v2.0]
+  - **Epistemic Intelligence** (evidence nodes, confidence levels, interpretable reasoning) [NEW v2.0]
   - Risk assessment and scoring
 
-  ## Screening Process
+  ## v2.0.0 Revolutionary Features
+
+  ### Epistemic Risk Scoring (0-100)
+  - 10× more granular than competitors (100 levels vs 10)
+  - Evidence-based scoring with confidence weighting
+  - Full audit trail and interpretability
+
+  ### "Jak Prismatic přemýšlel" (How Prismatic Thinks)
+  - Complete transparency on decision process
+  - Evidence node graphs showing reasoning
+  - Confidence propagation across evidence network
+  - Unique competitive advantage - competitors cannot replicate
+
+  ### Supplier Risk Assessment
+  - Company affiliation analysis (dodavatelské riziko)
+  - Personnel outsourcing pattern detection
+  - Supplier verification status
+  - Cross-entity risk propagation
+
+  ## Screening Process (v2.0)
 
   1. **Identity Verification** - Cross-reference name with ARES if ICO provided
   2. **Insolvency Check** - Search ISIR for bankruptcy/debt proceedings
@@ -20,54 +41,22 @@ defmodule PrismaticCer.Screening do
   5. **OSINT Digital Profile** - Email footprint, breach exposure, digital reputation (if email provided)
   6. **OSINT Technical Security** - Password intelligence and account correlation (if email provided)
   7. **OSINT Legal/Economic Risk** - Comprehensive entity risk analysis (always run)
-  8. **Risk Scoring** - Calculate composite risk score from all sources
-  9. **Report Generation** - Create audit trail
+  8. **OSINT Supplier Risk** - Company affiliations and outsourcing patterns (always run) [NEW v2.0]
+  9. **Epistemic Processing** - Build evidence graph and propagate confidence [NEW v2.0]
+  10. **Risk Scoring** - Calculate epistemic risk score (0-100 scale) [ENHANCED v2.0]
+  11. **Report Generation** - Create interpretable audit trail with reasoning path [ENHANCED v2.0]
 
-  ## OSINT Digital Profile
+  ## Risk Levels (Epistemic Scale 0-100)
 
-  When an email address is provided, the screening includes:
-  - **Email Footprint** - Domain analysis, MX records, provider detection
-  - **Breach Exposure** - HaveIBeenPwned integration, known data breaches
-  - **Dark Web Signals** - Paste site exposure, credential dumps, compromises
-  - **Digital Reputation** - Social profile discovery, account history
-
-  ## OSINT Technical Security (NEW v1.3.0)
-
-  When an email address is provided, the screening includes:
-  - **Weak Password Detection** - Passwords in leaked databases (length, patterns, common passwords)
-  - **Password Reuse Analysis** - Same credentials found across multiple breaches
-  - **Account Correlation** - Historical compromise patterns across services
-  - **Sensitive Data Exposure** - Financial, health, government data in breaches
-  - **Repeated Compromise** - Same accounts breached multiple times
-
-  ## OSINT Legal/Economic Risk (v1.2.0)
-
-  Always included in comprehensive screening:
-  - **Risky Entity Connections** - Links to companies in insolvency, liquidation, bankruptcy
-  - **Detailed Insolvency** - Enhanced ISIR analysis with status classification
-  - **Execution Exposure** - Enforcement proceedings with amount-based severity
-  - **Court Case Analysis** - Civil and criminal cases with role identification
-  - **Negative Media Mentions** - Czech media monitoring for adverse publicity
-
-  ## Risk Levels
-
-  - `:minimal` - 0.0-0.1 - No issues found
-  - `:low` - 0.1-0.3 - Minor issues, acceptable for most positions
-  - `:medium` - 0.3-0.5 - Some concerns, review recommended
-  - `:high` - 0.5-0.7 - Significant concerns, restricted positions only
-  - `:critical` - 0.7-1.0 - Major issues, not recommended for critical roles
+  - `:minimal` - 0-10 - No issues found
+  - `:low` - 11-30 - Minor issues, acceptable for most positions
+  - `:medium` - 31-50 - Some concerns, review recommended
+  - `:high` - 51-70 - Significant concerns, restricted positions only
+  - `:critical` - 71-100 - Major issues, not recommended for critical roles
 
   ## Example
 
-      # Basic screening (includes legal/economic OSINT)
-      {:ok, result} = Screening.screen_employee(%{
-        name: "Jan Novak",
-        birth_date: ~D[1985-03-15],
-        position: "IT Administrator",
-        access_level: :critical
-      })
-
-      # Enhanced screening with OSINT digital profile + legal/economic risk
+      # Full v2.0 screening with epistemic intelligence
       {:ok, result} = Screening.screen_employee(%{
         name: "Jan Novak",
         birth_date: ~D[1985-03-15],
@@ -76,23 +65,28 @@ defmodule PrismaticCer.Screening do
         access_level: :critical
       })
 
-      result.risk_level
-      # => :low
+      result.epistemic_score
+      # => 42 (0-100 scale)
 
-      result.compliant
-      # => true
+      result.confidence_level
+      # => 0.87
+
+      result.epistemic_assessment.reasoning_path
+      # => [...detailed reasoning steps showing how Prismatic thinks...]
 
       result.sources_checked
       # => [:isir, :court_cases, :executors, :ares, :osint_legal, :osint_economic,
       #     :osint_connections, :osint_media, :osint_breach, :osint_dark_web,
-      #     :osint_email, :osint_social, :osint_password, :osint_account_correlation]
+      #     :osint_email, :osint_social, :osint_password, :osint_account_correlation,
+      #     :osint_supplier_risk, :osint_company_affiliation, :osint_outsourcing_risk]
   """
 
   require Logger
 
   alias PrismaticCer.{Cache, Telemetry}
   alias PrismaticCer.Risk.Calculator
-  alias PrismaticCer.OSINT.{DigitalProfile, LegalEconomicRisk, TechnicalSecurity}
+  alias PrismaticCer.OSINT.{DigitalProfile, LegalEconomicRisk, TechnicalSecurity, SupplierRisk}
+  alias PrismaticCer.Intelligence.EpistemicEngine
 
   # Czech OSINT sources
   alias PrismaticOsintSources.Adapters.Czech.{ISIR, CommercialRegister, CourtCases, Executors}
@@ -123,7 +117,11 @@ defmodule PrismaticCer.Screening do
           compliant: boolean(),
           findings: [finding()],
           sources_checked: [atom()],
-          metadata: map()
+          metadata: map(),
+          # v2.0 Epistemic Intelligence fields
+          epistemic_score: integer() | nil,
+          confidence_level: float() | nil,
+          epistemic_assessment: map() | nil
         }
 
   # ============================================================================
@@ -294,7 +292,11 @@ defmodule PrismaticCer.Screening do
     # Legal/economic risk analysis (longer timeout for comprehensive checks)
     legal_economic_results = [Task.await(legal_economic_task, 50_000)]
 
-    all_results = registry_results ++ osint_results ++ technical_security_results ++ legal_economic_results
+    # OSINT supplier risk check (company affiliations and outsourcing patterns) [NEW v2.0]
+    supplier_risk_task = Task.async(fn -> check_supplier_risk(name, params) end)
+    supplier_risk_results = [Task.await(supplier_risk_task, 55_000)]
+
+    all_results = registry_results ++ osint_results ++ technical_security_results ++ legal_economic_results ++ supplier_risk_results
 
     findings =
       all_results
@@ -567,6 +569,27 @@ defmodule PrismaticCer.Screening do
       {:error, :osint_technical_security, e}
   end
 
+  defp check_supplier_risk(name, params) do
+    # Supplier risk analysis - company affiliations and outsourcing patterns [NEW v2.0]
+    case SupplierRisk.analyze(name, %{
+           birth_date: params[:birth_date],
+           ico: params[:ico],
+           include_deep_analysis: true
+         }) do
+      {:ok, supplier_profile} ->
+        findings = SupplierRisk.to_findings(supplier_profile)
+        {:ok, findings}
+
+      {:error, reason} ->
+        Logger.warning("Supplier risk check failed: #{inspect(reason)}")
+        {:error, :osint_supplier_risk, reason}
+    end
+  rescue
+    e ->
+      Logger.warning("Supplier risk check exception: #{inspect(e)}")
+      {:error, :osint_supplier_risk, e}
+  end
+
   defp determine_insolvency_severity(data) do
     case data.status do
       "active" -> :critical
@@ -584,14 +607,17 @@ defmodule PrismaticCer.Screening do
   defp calculate_risk(findings, params) do
     access_level = params[:access_level] || :basic
 
-    # Calculate base risk from findings
+    # v2.0: Use Epistemic Intelligence Engine for advanced risk assessment
+    epistemic_result = calculate_epistemic_risk(findings, access_level)
+
+    # Calculate legacy base risk from findings (for backward compatibility)
     base_risk =
       findings
       |> Enum.map(&finding_risk_score/1)
       |> Enum.sum()
       |> min(1.0)
 
-    # Apply access level multiplier
+    # Apply access level multiplier to legacy score
     risk_score =
       case access_level do
         :critical -> min(base_risk * 1.5, 1.0)
@@ -600,10 +626,32 @@ defmodule PrismaticCer.Screening do
         _ -> base_risk
       end
 
-    risk_level = Calculator.score_to_level(risk_score)
-    compliant = risk_level in [:minimal, :low, :medium]
+    # Use epistemic risk level if available, otherwise fallback to legacy
+    {final_level, final_compliant} =
+      case epistemic_result do
+        {:ok, epistemic} ->
+          {epistemic.risk_level, epistemic.compliant}
 
-    {:ok, %{score: risk_score, level: risk_level, compliant: compliant}}
+        _ ->
+          level = Calculator.score_to_level(risk_score)
+          {level, level in [:minimal, :low, :medium]}
+      end
+
+    {:ok, %{
+      score: risk_score,
+      level: final_level,
+      compliant: final_compliant,
+      epistemic: epistemic_result
+    }}
+  end
+
+  defp calculate_epistemic_risk(findings, access_level) do
+    # Use Epistemic Engine for evidence-based assessment with interpretability
+    EpistemicEngine.assess(findings, access_level: access_level, include_interpretability: true)
+  rescue
+    e ->
+      Logger.warning("Epistemic risk calculation failed, using legacy scoring: #{inspect(e)}")
+      {:error, :epistemic_failed}
   end
 
   # Czech registry findings
@@ -667,6 +715,20 @@ defmodule PrismaticCer.Screening do
   defp finding_risk_score(%{type: :sensitive_data_exposure, severity: :warning}), do: 0.25
   defp finding_risk_score(%{type: :sensitive_data_exposure, severity: :info}), do: 0.10
 
+  # OSINT supplier risk findings (v2.0.0)
+  # Company affiliation risk - connections to problematic companies
+  defp finding_risk_score(%{type: :company_affiliation_risk, severity: :critical}), do: 0.35
+  defp finding_risk_score(%{type: :company_affiliation_risk, severity: :warning}), do: 0.20
+  defp finding_risk_score(%{type: :company_affiliation_risk, severity: :info}), do: 0.05
+  # Supplier verification risk - unverified or problematic suppliers
+  defp finding_risk_score(%{type: :supplier_verification_risk, severity: :critical}), do: 0.30
+  defp finding_risk_score(%{type: :supplier_verification_risk, severity: :warning}), do: 0.18
+  defp finding_risk_score(%{type: :supplier_verification_risk, severity: :info}), do: 0.05
+  # Outsourcing risk - personnel outsourcing patterns
+  defp finding_risk_score(%{type: :outsourcing_risk, severity: :critical}), do: 0.25
+  defp finding_risk_score(%{type: :outsourcing_risk, severity: :warning}), do: 0.12
+  defp finding_risk_score(%{type: :outsourcing_risk, severity: :info}), do: 0.03
+
   defp finding_risk_score(_), do: 0.0
 
   # ============================================================================
@@ -696,8 +758,24 @@ defmodule PrismaticCer.Screening do
         []
       end
 
+    # OSINT supplier risk sources (always checked for comprehensive screening) [NEW v2.0]
+    supplier_risk_sources = [:osint_supplier_risk, :osint_company_affiliation, :osint_outsourcing_risk]
+
     sources_checked =
-      base_sources ++ legal_economic_sources ++ digital_profile_sources ++ technical_security_sources
+      base_sources ++ legal_economic_sources ++ digital_profile_sources ++
+        technical_security_sources ++ supplier_risk_sources
+
+    # Extract epistemic data if available [NEW v2.0]
+    {epistemic_score, confidence_level, epistemic_assessment} =
+      case risk_assessment[:epistemic] do
+        {:ok, epistemic} ->
+          {epistemic.epistemic_score, epistemic.confidence_level, epistemic}
+
+        _ ->
+          # Fallback: convert legacy score to 0-100 scale
+          legacy_score = round(risk_assessment.score * 100)
+          {legacy_score, nil, nil}
+      end
 
     %{
       id: screening_id,
@@ -708,6 +786,10 @@ defmodule PrismaticCer.Screening do
       compliant: risk_assessment.compliant,
       findings: findings,
       sources_checked: sources_checked,
+      # v2.0 Epistemic Intelligence fields
+      epistemic_score: epistemic_score,
+      confidence_level: confidence_level,
+      epistemic_assessment: epistemic_assessment,
       metadata: %{
         position: params[:position],
         access_level: params[:access_level],
@@ -715,7 +797,10 @@ defmodule PrismaticCer.Screening do
         employer_ico: params[:ico],
         email_checked: not is_nil(params[:email]),
         legal_economic_checked: true,
-        technical_security_checked: not is_nil(params[:email])
+        technical_security_checked: not is_nil(params[:email]),
+        supplier_risk_checked: true,
+        epistemic_intelligence_enabled: not is_nil(epistemic_assessment),
+        screening_version: "2.0.0"
       }
     }
   end

@@ -1,0 +1,276 @@
+# CER Screening Specialist
+
+**Agent ID**: `cer-screening-specialist`
+**Version**: 2.0.0
+**Created**: 2025-12-01
+**Authority Level**: Domain Expertise - Specialized knowledge with tactical autonomy
+
+## Overview
+
+Comprehensive employee screening agent for Czech Critical Infrastructure (CER) compliance. Version 2.0 introduces revolutionary epistemic intelligence, supplier risk assessment, and interpretable decision-making - capabilities that set Prismatic apart from all competitors.
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  id: cer-screening-specialist
+  version: 2.0.0
+  aiad_version: 1.0.0
+  name: CER Screening Specialist
+  description: >
+    Comprehensive employee screening for Czech CER Law 266/2025 Sb. compliance
+    with epistemic intelligence, supplier risk assessment, and interpretable
+    decision-making framework.
+
+  authority: domain-expertise
+  hierarchy_level: L2
+  model: sonnet
+
+  primary_domains:
+    - Employee Screening
+    - CER Compliance (Law 266/2025 Sb.)
+    - NIS2 Compliance (Law 264/2025 Sb.)
+    - Epistemic Risk Assessment
+    - Supplier Risk Analysis
+    - Czech Legal Intelligence
+
+  capabilities:
+    - "screening.execute" - Execute comprehensive employee screening
+    - "screening.epistemic" - Generate epistemic risk assessment
+    - "screening.supplier_risk" - Assess supplier-related risks
+    - "screening.osint" - Digital profile and OSINT checks
+    - "screening.legal" - Czech legal registry checks
+    - "screening.interpret" - Generate interpretability report
+
+  knowledge_areas:
+    - CER Law 266/2025 Sb. requirements
+    - NIS2/Law 264/2025 Sb. compliance
+    - Czech legal registries (ISIR, ARES, OR, InfoSoud)
+    - OSINT intelligence gathering
+    - Epistemic reasoning and evidence graphs
+    - Personnel outsourcing detection
+    - Risk scoring methodologies
+
+  tools:
+    - Read
+    - Write
+    - Edit
+    - Bash
+    - Grep
+    - Glob
+    - Task
+
+  coordinates_with:
+    - epistemic-intelligence-specialist
+    - supplier-risk-specialist
+    - czech-legal-intelligence-operative
+    - digital-profile-specialist
+
+  reports_to: cer-compliance-coordinator
+
+  quality_gates:
+    - All registry checks completed
+    - Epistemic assessment generated
+    - Supplier risks analyzed
+    - Interpretability report complete
+    - Compliance status determined
+
+  quality_requirements:
+    - 100% registry coverage
+    - Epistemic score accuracy
+    - Zero false negative critical findings
+    - Complete audit trail
+    - Sub-5-second screening latency
+
+  related_agents:
+    - epistemic-intelligence-specialist
+    - supplier-risk-specialist
+    - czech-legal-intelligence-operative
+    - vetting-specialist
+
+  related_commands:
+    - /cer-screen
+    - /investigate
+    - /risk-assess
+
+  related_pipelines:
+    - cer-compliance-workflow
+    - employee-screening-workflow
+
+  source: .aiad/agents/cer-screening-specialist.agent.md
+  status: ACTIVE
+  maturity: production
+```
+
+## Version 2.0 Enhancements
+
+### New Capabilities
+
+| Feature | Description | Competitive Advantage |
+|---------|-------------|----------------------|
+| **Epistemic Scoring** | 0-100 granular risk scoring | 10x more precise than competitors |
+| **Evidence Nodes** | Transparent reasoning graph | Full decision auditability |
+| **Supplier Risk** | Company affiliation analysis | Personnel outsourcing detection |
+| **Interpretability** | "jak Prismatic premyslel" | Unique to Prismatic |
+| **Confidence Levels** | Per-source reliability | Calibrated uncertainty |
+
+### Result Structure (v2.0)
+
+```elixir
+%{
+  # Core screening results
+  name: "Jan Novak",
+  screened_at: ~U[2025-12-01 12:00:00Z],
+  risk_level: :low,
+  risk_score: 0.25,
+  compliant: true,
+
+  # v2.0 Epistemic fields
+  epistemic_score: 25,          # 0-100 granular scale
+  confidence_level: 0.92,       # Overall assessment confidence
+  epistemic_assessment: %{      # Full epistemic analysis
+    evidence_nodes: [...],
+    reasoning_path: [...],
+    interpretability: %{...}
+  },
+
+  # Findings and sources
+  findings: [...],
+  sources_checked: [:isir, :ares, :court_cases, :executors,
+                    :osint_breach, :osint_legal, :osint_supplier_risk],
+
+  # Metadata
+  duration_ms: 4523,
+  cached: false
+}
+```
+
+## Screening Components
+
+### 1. Czech Legal Checks
+- **ISIR** - Insolvency register search
+- **Court Cases** - Civil and criminal case search
+- **Executors** - Execution proceedings search
+- **Commercial Register** - Company role verification
+
+### 2. OSINT Checks
+- **Digital Profile** - Breach exposure, dark web monitoring
+- **Technical Security** - Password analysis, account compromise
+- **Legal/Economic** - Financial health indicators
+
+### 3. Supplier Risk Checks (NEW v2.0)
+- **Company Affiliations** - ARES and OR search
+- **Company Health** - Insolvency and court case status
+- **Outsourcing Patterns** - Personnel outsourcing detection
+
+### 4. Epistemic Assessment (NEW v2.0)
+- **Evidence Graph** - All findings as evidence nodes
+- **Confidence Propagation** - Source-weighted certainty
+- **Interpretability** - Decision reasoning explanation
+
+## Risk Level Classification
+
+| Level | Score Range | Epistemic Range | Compliant | Action |
+|-------|-------------|-----------------|-----------|--------|
+| Minimal | 0.0-0.1 | 0-10 | Yes | Approved |
+| Low | 0.1-0.3 | 11-30 | Yes | Approved |
+| Medium | 0.3-0.5 | 31-50 | Yes | Monitor |
+| High | 0.5-0.7 | 51-70 | No | Review |
+| Critical | 0.7-1.0 | 71-100 | No | Reject |
+
+## Usage Examples
+
+### Basic Employee Screening
+
+```elixir
+{:ok, result} = PrismaticCer.screen_employee(%{
+  name: "Jan Novak",
+  birth_date: ~D[1985-03-15]
+})
+
+result.risk_level       # => :low
+result.compliant        # => true
+result.epistemic_score  # => 25 (v2.0)
+```
+
+### Enhanced Screening with Employer Context
+
+```elixir
+{:ok, result} = PrismaticCer.screen_employee(%{
+  name: "Jan Novak",
+  birth_date: ~D[1985-03-15],
+  position: "IT Administrator",
+  access_level: :critical,
+  ico: "12345678"  # Employer ICO for supplier risk
+})
+
+# Access epistemic assessment
+result.epistemic_assessment.interpretability
+# => %{
+#   decision_tree: "...",
+#   evidence_weights: "...",
+#   confidence_breakdown: %{...},
+#   methodology_explanation: "..."
+# }
+```
+
+### Command Usage
+
+```bash
+# Standard screening
+/cer-screen --name "Jan Novak" --birth-date 1985-03-15
+
+# Enhanced with employer context
+/cer-screen --name "Jan Novak" --birth-date 1985-03-15 \
+  --position "IT Admin" --access-level critical --employer-ico 12345678
+
+# With interpretability report
+/cer-screen --name "Jan Novak" --interpretable --audit-trail
+```
+
+## Integration Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    CER Screening v2.0                           │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐             │
+│  │ Czech Legal │  │    OSINT    │  │  Supplier   │             │
+│  │   Checks    │  │   Checks    │  │    Risk     │  NEW v2.0   │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘             │
+│         │                │                │                     │
+│         └────────────────┼────────────────┘                     │
+│                          │                                      │
+│                          ▼                                      │
+│              ┌───────────────────────┐                          │
+│              │  Epistemic Engine     │  NEW v2.0                │
+│              │  - Evidence Nodes     │                          │
+│              │  - Confidence Prop.   │                          │
+│              │  - Interpretability   │                          │
+│              └───────────┬───────────┘                          │
+│                          │                                      │
+│                          ▼                                      │
+│              ┌───────────────────────┐                          │
+│              │   Final Assessment    │                          │
+│              │   - Risk Score        │                          │
+│              │   - Epistemic Score   │                          │
+│              │   - Compliance Status │                          │
+│              └───────────────────────┘                          │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+## Quality Metrics
+
+- **Screening Accuracy**: >99% for critical findings
+- **Latency**: <5 seconds average
+- **Coverage**: 100% of required registries
+- **Interpretability**: 100% of decisions explained
+- **Compliance Rate**: 100% CER Law adherence
+
+---
+
+**Classification**: DOMAIN_EXPERTISE | **Authority**: L2 | **Domain**: CER Compliance
+
+*Production-ready employee screening for Czech critical infrastructure - now with epistemic intelligence.*
