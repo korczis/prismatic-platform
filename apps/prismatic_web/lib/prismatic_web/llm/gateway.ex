@@ -887,7 +887,7 @@ defmodule PrismaticWeb.LLM.Gateway do
         Logger.warning("[LLM.Gateway] Adapter #{inspect(module)} failed to initialize: #{inspect(reason)}")
 
         # Return adapter with error state for graceful degradation
-        {module, %{error: reason, endpoint: opts[:endpoint]}}
+        {module, %{error: reason, endpoint: Map.get(opts, :endpoint)}}
     end
   end
 

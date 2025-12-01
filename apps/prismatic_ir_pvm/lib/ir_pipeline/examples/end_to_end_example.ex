@@ -108,7 +108,7 @@ defmodule IRPipeline.Examples.EndToEndExample do
 
     Logger.info("Intent: #{intent}")
     Logger.info("Strategy: comprehensive")
-    Logger.info("Constraints: #{inspect(opts[:constraints])}")
+    Logger.info("Constraints: #{inspect(Map.get(opts, :constraints))}")
 
     case IRPipeline.execute_from_intent(intent, opts) do
       {:ok, results} ->

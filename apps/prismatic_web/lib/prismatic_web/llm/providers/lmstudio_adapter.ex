@@ -151,7 +151,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
 
     headers =
       if Map.get(config, :api_key) do
-        [{"Authorization", "Bearer #{config[:api_key]}"}, {"Content-Type", "application/json"}]
+        [{"Authorization", "Bearer #{Map.get(config, :api_key)}"}, {"Content-Type", "application/json"}]
       else
         [{"Content-Type", "application/json"}]
       end

@@ -339,7 +339,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
             💾 ETS Cache
           </h2>
           <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">
-            {@queue_stats[:cache_size] || 0} items
+            {Map.get(@queue_stats, :cache_size) || 0} items
           </div>
           <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
             In-memory cache for fast access

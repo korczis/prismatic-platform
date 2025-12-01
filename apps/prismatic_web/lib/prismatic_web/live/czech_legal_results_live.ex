@@ -98,7 +98,7 @@ defmodule PrismaticWeb.CzechLegalResultsLive do
 
   @impl true
   def handle_info({:progress_update, _investigation_id, progress, meta}, socket) do
-    Logger.debug("Progress update: #{progress}% - #{inspect(meta[:current_source] || "initializing")}")
+    Logger.debug("Progress update: #{progress}% - #{inspect(Map.get(meta, :current_source) || "initializing")}")
 
     socket =
       socket

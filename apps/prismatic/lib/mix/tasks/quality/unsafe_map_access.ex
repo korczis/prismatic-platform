@@ -11,8 +11,8 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
 
   ## What It Detects
 
-  UnsafeMapAccess patterns like `map[:key]` that may raise issues when
-  keys are missing. Recommends `Map.get(map, :key)` or `Map.get(map, :key, default)`.
+  UnsafeMapAccess patterns like bracket access (map followed by [:key]) that may raise issues when
+  keys are missing. Recommends Map.get(map, :key) or Map.get(map, :key, default).
 
   ## Phoenix Framework Awareness (v2.0.0)
 
@@ -30,9 +30,9 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
 
   ## Pattern Categories
 
-  - **A (Automatable)**: Simple `map[:key]`, scalar defaults
-  - **B (Semi-Auto)**: `struct.field[:key]`, conditionals
-  - **C (Manual)**: Chained `[:a][:b]`, function defaults, captures
+  - **A (Automatable)**: Simple bracket access (map followed by [:key]), scalar defaults
+  - **B (Semi-Auto)**: Nested access (struct.field followed by [:key]), conditionals
+  - **C (Manual)**: Chained access ([:a] followed by [:b]), function defaults, captures
   - **P (Phoenix Safe)**: Framework patterns that safely handle nil
 
   ## QDP Impact

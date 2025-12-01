@@ -584,7 +584,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
                 ]}>
                 </div>
                 <span class="text-sm text-gray-600 dark:text-gray-400">
-                  {status[:health] || "unknown"}
+                  {Map.get(status, :health) || "unknown"}
                 </span>
               </div>
             </div>

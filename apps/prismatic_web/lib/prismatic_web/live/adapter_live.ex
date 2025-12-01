@@ -199,7 +199,7 @@ defmodule PrismaticWeb.AdapterLive do
     {flash_type, message} =
       case result do
         {:ok, details} ->
-          {:info, "Connection test successful - #{details[:message] || "All checks passed"}"}
+          {:info, "Connection test successful - #{Map.get(details, :message) || "All checks passed"}"}
 
         {:error, %{message: msg}} ->
           {:error, "Connection test failed: #{msg}"}

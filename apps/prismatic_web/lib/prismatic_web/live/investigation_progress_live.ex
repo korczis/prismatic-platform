@@ -167,7 +167,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
        updated_progress = Map.merge(run.progress || %{}, progress_data)
        %{run | progress: updated_progress}
      end)
-     |> add_activity_event("Progress updated to #{progress_data[:completion_pct] || 0}%")}
+     |> add_activity_event("Progress updated to #{Map.get(progress_data, :completion_pct) || 0}%")}
   end
 
   def handle_info({:artifact_received, artifact}, socket) do

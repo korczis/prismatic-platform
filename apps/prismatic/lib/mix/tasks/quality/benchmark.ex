@@ -598,7 +598,7 @@ defmodule Mix.Tasks.Quality.Benchmark do
   @spec generate_test_content(non_neg_integer()) :: [String.t()]
   defp generate_test_content(lines) do
     sample_lines = [
-      "def process(data), do: data[:key]",
+      "def process(data), do: Map.get(data, :key)",
       "socket.assigns[:current_user]",
       "String.to_atom(input)",
       "DateTime.utc_now() |> DateTime.truncate(:second)",

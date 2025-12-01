@@ -18,7 +18,7 @@ defmodule PrismaticWeb.Billing.PricingLive do
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     pricing_config = Application.get_env(:prismatic_web, :stripe, %{})
-    price_ids = pricing_config[:price_ids] || %{}
+    price_ids = Map.get(pricing_config, :price_ids) || %{}
 
     # Fallback test price IDs if not configured
     starter_monthly = Map.get(price_ids, :starter_monthly) || "price_starter_monthly_test"

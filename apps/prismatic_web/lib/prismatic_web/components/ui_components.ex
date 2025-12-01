@@ -234,7 +234,7 @@ defmodule PrismaticWeb.Components.UIComponents do
         name="password"
         label="Password"
         help_text="Must be at least 8 characters"
-        errors={@form.errors[:password]}
+        errors={Map.get(@form.errors, :password, [])}
       />
 
   ## Attributes

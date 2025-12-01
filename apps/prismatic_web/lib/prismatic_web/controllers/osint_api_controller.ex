@@ -560,7 +560,7 @@ defmodule PrismaticWeb.OsintApiController do
            priority: :normal,
            sources: [:all],
            metadata: %{
-             description: params[:description] || "OSINT investigation for #{params.target}",
+             description: Map.get(params, :description) || "OSINT investigation for #{params.target}",
              requested_via: "api",
              options: params.options
            }

@@ -462,7 +462,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               </div>
             </div>
           </div>
-          <%= if @session && @session.metadata && @session.metadata[:total_duration_ms] do %>
+          <%= if @session && @session.metadata && Map.get(@session.metadata, :total_duration_ms) do %>
             <div class="bg-gray-50 dark:bg-gray-700 px-5 py-3">
               <div class="text-sm text-gray-600 dark:text-gray-300">
                 Total: {@session.metadata.total_duration_ms}ms

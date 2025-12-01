@@ -162,7 +162,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           }
         )
 
-        socket = put_flash(socket, :info, "Saved prompt version #{version_info[:version]}")
+        socket = put_flash(socket, :info, "Saved prompt version #{Map.get(version_info, :version)}")
         {:noreply, socket}
 
       {:error, reason} ->

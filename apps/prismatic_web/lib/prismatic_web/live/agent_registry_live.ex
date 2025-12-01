@@ -2079,7 +2079,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         total_tasks: Map.get(orchestrator_metrics, :total_tasks, 0),
         success_rate: Map.get(orchestrator_metrics, :success_rate, 0.0),
         avg_execution_time: Map.get(orchestrator_metrics, :average_execution_time, 0),
-        active_agents: orchestrator_metrics[:agent_states][:active] || 0
+        active_agents: get_in(orchestrator_metrics, [:agent_states, :active]) || 0
       }
     }
   end

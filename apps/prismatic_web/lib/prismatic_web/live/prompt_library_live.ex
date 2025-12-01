@@ -568,7 +568,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
     # Mock implementation - replace with actual database operations
     {:ok,
      %{
-       id: "prompt-#{attrs[:slug]}",
+       id: "prompt-#{Map.get(attrs, :slug)}",
        slug: Map.get(attrs, :slug),
        title: Map.get(attrs, :title) || "Untitled Prompt",
        content: Map.get(attrs, :content) || "",

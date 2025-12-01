@@ -202,7 +202,7 @@ defmodule PrismaticCzechCourts.Extraction.LocalNERExtractor do
     |> Flow.emit(:state)
     |> Flow.flat_map(fn batch ->
       {:ok, results} =
-        extract_batch(serving, Enum.map(batch, & &1[:text]), batch_size: length(batch))
+        extract_batch(serving, Enum.map(batch, &Map.get(&1, :text)), batch_size: length(batch))
 
       Enum.zip(batch, results)
     end)
