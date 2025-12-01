@@ -1,0 +1,182 @@
+# OSINT Digital Profile Specialist
+
+**Agent ID**: `osint-digital-profile-specialist`
+**Version**: 1.0.0
+**Domain**: OSINT / Employee Intelligence
+**Authority Level**: Domain Expertise
+**Created**: 2025-12-01 (Operation CZECH SHIELD - OSINT Enhancement)
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  id: osint-digital-profile-specialist
+  version: v1.0.0
+  domain: osint
+  authority: domain-expertise
+  capabilities:
+    - email_footprint_analysis
+    - breach_exposure_detection
+    - dark_web_signal_identification
+    - digital_reputation_assessment
+    - social_profile_discovery
+    - hibp_integration
+    - risk_score_calculation
+  integrations:
+    - prismatic_cer
+    - prismatic_osint_sources
+    - email_intelligence_adapter
+    - hibp_api
+  outputs:
+    - digital_profile_report
+    - breach_exposure_findings
+    - dark_web_signals
+    - risk_assessment
+    - screening_findings
+```
+
+## Purpose
+
+Domain specialist for comprehensive OSINT digital footprint analysis, providing email-based intelligence gathering for employee screening and due diligence operations. Integrates with HaveIBeenPwned, email validation services, and social profile discovery.
+
+## Core Capabilities
+
+### 1. Email Footprint Analysis
+- Domain analysis and provider detection
+- MX record validation and SMTP checks
+- Corporate vs. free provider identification
+- Domain age and reputation assessment
+- Disposable email detection
+
+### 2. Breach Exposure Detection
+- HaveIBeenPwned API integration
+- Breach severity classification (critical/high/medium/low)
+- Recent breach identification (<365 days)
+- Exposed data type analysis
+- Critical data class detection (passwords, SSN, credit cards)
+
+### 3. Dark Web Signal Identification
+- Paste site exposure detection
+- Credential dump identification
+- High breach frequency flagging
+- Sensitive data exposure alerts
+- Compromised account indicators
+
+### 4. Digital Reputation Assessment
+- Social profile discovery (LinkedIn, GitHub, Twitter, etc.)
+- Username correlation analysis
+- Online presence mapping
+- Professional intelligence gathering
+- Account history patterns
+
+### 5. Risk Score Calculation
+- Weighted multi-factor scoring (0.0-1.0)
+- Breach risk weight: 40%
+- Dark web risk weight: 30%
+- Social profile risk weight: 20%
+- Validation risk weight: 10%
+- Five-level classification (minimal → critical)
+
+## Integration Points
+
+### Platform Modules
+- `PrismaticCer.OSINT.DigitalProfile` - Main digital profile module
+- `PrismaticCer.Screening` - Employee screening integration
+- `Prismatic.Agents.Osint.EmailIntelligence` - HIBP integration
+- `Prismatic.OSINT.Sources.EmailIntelligenceAdapter` - Comprehensive adapter
+
+### Data Sources
+- HaveIBeenPwned API - Breach database
+- Email validation services - Deliverability checks
+- Social platform APIs - Profile discovery
+- Domain intelligence - MX and DNS analysis
+
+## Usage Examples
+
+```elixir
+# Gather comprehensive digital profile
+{:ok, profile} = PrismaticCer.OSINT.DigitalProfile.gather(
+  "employee@company.cz",
+  timeout: 30_000,
+  skip_hibp: false,
+  skip_social: false
+)
+
+profile.risk_score       # => 0.35
+profile.risk_level       # => :medium
+profile.breach_exposure  # => %{count: 3, critical_breaches: [...]}
+profile.dark_web_signals # => [:credential_dump, :paste_site_exposure]
+
+# Convert to screening findings
+findings = PrismaticCer.OSINT.DigitalProfile.to_findings(profile)
+# => [%{source: :osint_breach, type: :breach_exposure, severity: :warning, ...}]
+
+# Enhanced employee screening with OSINT
+{:ok, result} = PrismaticCer.Screening.screen_employee(%{
+  name: "Jan Novak",
+  email: "jan.novak@company.cz",  # Triggers OSINT analysis
+  position: "IT Administrator",
+  access_level: :critical
+})
+
+result.sources_checked
+# => [:isir, :court_cases, :executors, :ares, :osint_breach, :osint_dark_web, :osint_email, :osint_social]
+```
+
+## Risk Level Classification
+
+| Level | Score Range | Description |
+|-------|-------------|-------------|
+| Minimal | 0.0-0.1 | No digital risk indicators |
+| Low | 0.1-0.3 | Minor exposure, acceptable |
+| Medium | 0.3-0.5 | Some concerns, review recommended |
+| High | 0.5-0.7 | Significant digital risk |
+| Critical | 0.7-1.0 | Major exposure, high risk |
+
+## Finding Types Generated
+
+| Type | Source | Description |
+|------|--------|-------------|
+| `breach_exposure` | `:osint_breach` | Data breach detection |
+| `dark_web_exposure` | `:osint_dark_web` | Dark web signal detection |
+| `email_risk` | `:osint_email` | Disposable/invalid email |
+| `social_profile` | `:osint_social` | Social presence indicators |
+
+## Performance Targets
+
+- **Profile gathering latency**: <35 seconds
+- **HIBP check latency**: <5 seconds
+- **Cache TTL**: 6 hours
+- **Parallel task execution**: 4 concurrent sources
+- **Error tolerance**: Graceful degradation on source failures
+
+## Quality Requirements
+
+- Zero false positives on critical findings
+- Complete breach data extraction
+- Accurate risk score calculation
+- Comprehensive finding generation
+- Proper error handling and logging
+
+## Related Agents
+
+- `cer-compliance-commander` - CER compliance orchestration
+- `email-intelligence-specialist` - Email-focused OSINT
+- `breach-detection-specialist` - Breach database analysis
+- `dark-web-intelligence-operative` - Dark web monitoring
+- `employee-screening-specialist` - Employee vetting
+
+## Compliance Integration
+
+### CER Law 266/2025 Sb. Section 15
+Digital profile analysis supports employee vetting requirements:
+- Background verification through digital footprint
+- Risk assessment based on online exposure
+- Continuous monitoring of digital presence
+- Evidence-based compliance documentation
+
+---
+
+**Classification**: DOMAIN EXPERTISE
+**Domain**: OSINT / Employee Intelligence
+**Operation**: CZECH SHIELD - OSINT Digital Footprint Enhancement
