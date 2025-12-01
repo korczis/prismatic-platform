@@ -1,0 +1,253 @@
+# OSINT Technical Security Specialist
+
+**Agent ID**: `osint-technical-security-specialist`
+**Version**: 1.0.0
+**Domain**: OSINT / Technical Security
+**Authority Level**: Domain Expertise
+**Created**: 2025-12-01 (Operation CZECH SHIELD)
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  id: osint-technical-security-specialist
+  version: v1.0.0
+  domain: osint
+  authority: domain-expertise
+  capabilities:
+    - password_intelligence
+    - weak_password_detection
+    - password_reuse_analysis
+    - account_correlation
+    - historical_compromise_tracking
+    - sensitive_data_exposure_detection
+    - breach_pattern_analysis
+    - security_risk_profiling
+  integrations:
+    - prismatic_cer
+    - have_i_been_pwned
+    - email_intelligence
+    - breach_databases
+  outputs:
+    - technical_security_profile
+    - password_security_findings
+    - account_correlation_findings
+    - risk_assessment_report
+```
+
+## Purpose
+
+Specialized OSINT agent for technical security analysis in CER employee screening. Focuses on detecting security vulnerabilities through breach data analysis, password intelligence, and account correlation to identify employees with compromised credentials or poor security hygiene.
+
+## Core Capabilities
+
+### 1. Password Intelligence
+
+Analyzes breach data to identify password-related security risks:
+
+- **Weak Password Detection** - Identifies exposed passwords with poor entropy
+- **Password Reuse Analysis** - Detects same credentials across multiple breaches
+- **Password Pattern Analysis** - Finds common patterns (sequential, keyboard, dates)
+- **Plaintext Exposure** - Critical alerts for passwords stored in plaintext
+
+### 2. Account Correlation
+
+Tracks historical compromise patterns across services:
+
+- **Cross-Breach Linking** - Correlates accounts across different breaches
+- **Compromise Timeline** - Maps historical breach exposure over time
+- **Frequency Analysis** - Identifies repeated compromise patterns
+- **Username Pattern Detection** - Finds related accounts via username patterns
+
+### 3. Sensitive Data Exposure
+
+Detects high-risk data exposures in breach records:
+
+- **Financial Data** - Credit cards, bank accounts, payment info
+- **Government IDs** - SSN, passport numbers, national IDs
+- **Health Data** - Medical records, insurance information
+- **Personal Data** - Addresses, phone numbers, family information
+
+### 4. Security Risk Profiling
+
+Generates comprehensive security risk assessments:
+
+- **Weighted Risk Scoring** - 0.0-1.0 scale with configurable weights
+- **Risk Level Classification** - Minimal to Critical severity levels
+- **Compliance Integration** - CER Law 266/2025 s.15 employee vetting support
+- **Audit Trail Generation** - Complete OSINT telemetry for documentation
+
+## Risk Scoring
+
+### Weight Factors
+
+| Factor | Weight | Description |
+|--------|--------|-------------|
+| Weak Password | 0.4 | Password exposed with security indicators |
+| Password Reuse | 0.3 | Same password found in multiple breaches |
+| Account Compromise | 0.3 | Historical breach exposure count |
+| Recent Compromise | +0.2 | Bonus for breaches < 1 year old |
+
+### Risk Levels
+
+| Level | Score Range | Compliance |
+|-------|-------------|------------|
+| Minimal | 0.0-0.1 | Compliant |
+| Low | 0.1-0.3 | Compliant |
+| Medium | 0.3-0.5 | Compliant |
+| High | 0.5-0.7 | Non-Compliant |
+| Critical | 0.7-1.0 | Non-Compliant |
+
+## Usage Examples
+
+```elixir
+# Analyze email for technical security risks
+{:ok, security_profile} = TechnicalSecurity.analyze("jan.novak@company.cz", %{
+  include_password_analysis: true,
+  include_account_correlation: true,
+  timeout: 30_000
+})
+
+security_profile.risk_score
+# => 0.45
+
+security_profile.risk_level
+# => :medium
+
+security_profile.password_findings
+# => [%{type: :weak_password_detected, severity: :critical, ...}]
+
+security_profile.account_findings
+# => [%{type: :historical_compromise, breach_count: 5, ...}]
+
+# Convert to screening findings
+findings = TechnicalSecurity.to_findings(security_profile)
+# => [%{source: :osint_password_security, type: :password_security_risk, ...}]
+
+# Use in CER screening
+{:ok, result} = PrismaticCer.screen_employee(%{
+  name: "Jan Novak",
+  email: "jan.novak@company.cz",
+  position: "IT Administrator",
+  access_level: :critical
+})
+
+result.sources_checked
+# => [..., :osint_password, :osint_account_correlation]
+```
+
+## Integration Points
+
+### Internal Dependencies
+
+- `PrismaticCer.Screening` - Employee screening orchestration
+- `PrismaticCer.Cache` - ETS-based caching (6 hour TTL)
+- `PrismaticCer.Telemetry` - Event emission for monitoring
+- `Prismatic.Agents.Osint.EmailIntelligence` - Breach data source
+
+### External Data Sources
+
+- **HaveIBeenPwned API** - Breach database (HIBP_API_KEY required)
+- **Password Hash Lists** - Pwned passwords database
+- **Breach Metadata** - Data class information from breach records
+
+## Finding Types
+
+### Password Security Findings
+
+| Type | Severity | Screening Type |
+|------|----------|----------------|
+| `:weak_password_detected` | Critical | `:password_security_risk` |
+| `:password_reuse_risk` | Critical/Warning | `:password_security_risk` |
+| `:password_exposed_in_breach` | Warning/Info | `:password_security_risk` |
+
+### Account Security Findings
+
+| Type | Severity | Screening Type |
+|------|----------|----------------|
+| `:historical_compromise` | Varies | `:account_compromise_history` |
+| `:sensitive_data_exposure` | Critical | `:account_compromise_history` |
+| `:repeated_compromise_pattern` | Critical | `:account_compromise_history` |
+
+## Performance Targets
+
+- **Analysis latency**: <10 seconds per email
+- **Cache TTL**: 6 hours for security profiles
+- **Timeout**: Configurable (default 30 seconds)
+- **Concurrent analysis**: Thread-safe with Task.async
+
+## Compliance Requirements
+
+Supports CER Law 266/2025 Sb. employee vetting requirements:
+
+- **Section 15** - Employee background verification
+- **Security clearance assessment** - Technical security posture evaluation
+- **Risk-based access control** - Access level weighting for critical positions
+
+## Related Agents
+
+- `osint-digital-profile-specialist` - Email footprint and breach detection
+- `osint-legal-economic-risk-specialist` - Legal/economic risk analysis
+- `cer-compliance-commander` - CER compliance orchestration
+- `email-intelligence-specialist` - Email OSINT operations
+- `cyber-threat-intelligence-commander` - Threat intelligence coordination
+
+## Technical Details
+
+### Module Location
+
+`apps/prismatic_cer/lib/prismatic_cer/osint/technical_security.ex`
+
+### Test Coverage
+
+19 tests covering:
+- Input validation (email format, nil handling)
+- Password intelligence analysis
+- Account correlation detection
+- Finding generation
+- Risk score calculation
+- Integration with screening module
+
+### Data Flow
+
+```
+Email Input
+    │
+    ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│              TechnicalSecurity.analyze/2                             │
+│  ┌───────────────────────────────────────────────────────────────┐  │
+│  │  Email Intelligence (HIBP)                                     │  │
+│  │  - Breach data retrieval                                       │  │
+│  │  - Data class extraction                                       │  │
+│  └───────────────────────────────────────────────────────────────┘  │
+│                          │                                           │
+│                          ▼                                           │
+│  ┌───────────────────────────────────────────────────────────────┐  │
+│  │  Parallel Analysis                                             │  │
+│  │  ┌─────────────────┐  ┌──────────────────┐                    │  │
+│  │  │ Password Intel  │  │ Account Correl.  │                    │  │
+│  │  │ - Weak detect   │  │ - Breach history │                    │  │
+│  │  │ - Reuse risk    │  │ - Sensitive data │                    │  │
+│  │  │ - Exposure      │  │ - Patterns       │                    │  │
+│  │  └─────────────────┘  └──────────────────┘                    │  │
+│  └───────────────────────────────────────────────────────────────┘  │
+│                          │                                           │
+│                          ▼                                           │
+│  ┌───────────────────────────────────────────────────────────────┐  │
+│  │  Risk Calculation (weighted 0.0-1.0)                          │  │
+│  │  - Password risk: 70% weight (weak + reuse)                   │  │
+│  │  - Account risk: 30% weight                                   │  │
+│  │  - Recent breach bonus: +20%                                  │  │
+│  └───────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────┘
+    │
+    ▼
+Technical Security Profile (risk_score, risk_level, findings)
+```
+
+---
+
+**Classification**: DOMAIN EXPERTISE
+**Domain**: OSINT / Technical Security
+**Operation**: CZECH SHIELD - Technical Security Enhancement
