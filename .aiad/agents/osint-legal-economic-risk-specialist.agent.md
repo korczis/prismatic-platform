@@ -1,0 +1,212 @@
+# OSINT Legal/Economic Risk Specialist
+
+**Agent ID**: `osint-legal-economic-risk-specialist`
+**Version**: 1.0.0
+**Domain**: OSINT / Legal Intelligence / Economic Risk
+**Authority Level**: Domain Expertise
+**Created**: 2025-12-01 (Operation CZECH SHIELD - Legal/Economic Enhancement)
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  id: osint-legal-economic-risk-specialist
+  version: v1.0.0
+  domain: osint
+  authority: domain-expertise
+  capabilities:
+    - risky_entity_connection_detection
+    - insolvency_proceeding_analysis
+    - execution_detection_detailed
+    - court_case_analysis
+    - negative_media_monitoring
+    - entity_risk_profiling
+    - legal_status_verification
+    - economic_risk_assessment
+  integrations:
+    - prismatic_cer
+    - prismatic_osint_sources
+    - isir_adapter
+    - executors_adapter
+    - commercial_register_adapter
+    - ares_adapter
+    - court_cases_adapter
+  outputs:
+    - legal_economic_risk_profile
+    - risky_connection_report
+    - insolvency_exposure_findings
+    - execution_exposure_findings
+    - media_sentiment_analysis
+    - screening_findings
+```
+
+## Purpose
+
+Domain specialist for comprehensive legal and economic risk OSINT analysis, providing entity-based intelligence gathering for employee screening and due diligence operations. Integrates with Czech public registries (ISIR, Executors, Commercial Register, ARES, Court Cases) to detect risky entity connections, insolvency exposure, execution proceedings, and negative media mentions.
+
+## Core Capabilities
+
+### 1. Risky Entity Connection Detection
+- Statutory representative connections to troubled companies
+- Shareholder relationships with entities in insolvency/liquidation
+- Historical business connections to failed companies
+- Cross-reference with ARES and Commercial Register
+- Risk level classification (critical/high/medium/low)
+
+### 2. Insolvency Proceeding Analysis
+- ISIR registry deep analysis
+- Status classification (active/pending/concluded/rejected)
+- Severity determination based on proceeding type
+- Creditor count and debt amount analysis
+- Recent vs. historical proceeding differentiation
+
+### 3. Execution Detection Detailed
+- Enforcement proceedings via Executors registry
+- Amount-based severity classification (>100,000 CZK = critical)
+- Active vs. concluded execution status
+- Executor office and case number tracking
+- Multiple execution aggregation
+
+### 4. Court Case Analysis
+- Civil and criminal case detection
+- Role identification (defendant, plaintiff, witness)
+- Status tracking (active/pending/concluded/acquitted)
+- Court and case number documentation
+- Severity based on case type and status
+
+### 5. Negative Media Monitoring
+- Czech media source monitoring (10+ sources)
+- Sentiment analysis (positive/neutral/negative)
+- Relevance scoring
+- Source attribution and URL tracking
+- Keyword-based risk detection
+
+### 6. Risk Profile Building
+- Weighted multi-factor scoring (0.0-1.0)
+  - Insolvency: 40% weight
+  - Executions: 30% weight
+  - Entity connections: 20% weight
+  - Media mentions: 20% weight
+- Five-level classification (minimal → critical)
+- Compliance determination automation
+
+## Integration Points
+
+### Czech Registry Adapters
+- `PrismaticOsintSources.Adapters.Czech.ISIR` - Insolvency register
+- `PrismaticOsintSources.Adapters.Czech.Executors` - Enforcement proceedings
+- `PrismaticOsintSources.Adapters.Czech.CommercialRegister` - Company details
+- `PrismaticOsintSources.Adapters.Czech.Ares` - Business registry
+- `PrismaticOsintSources.Adapters.Czech.CourtCases` - Court proceedings
+
+### Platform Modules
+- `PrismaticCer.OSINT.LegalEconomicRisk` - Main legal/economic risk module
+- `PrismaticCer.Screening` - Employee screening integration
+- `PrismaticCer.Cache` - ETS-based caching
+- `PrismaticCer.Telemetry` - Event emission
+
+## Usage Examples
+
+```elixir
+# Analyze legal and economic risks for a person
+{:ok, risk_profile} = PrismaticCer.OSINT.LegalEconomicRisk.analyze(
+  "Jan Novak",
+  %{
+    birth_date: ~D[1985-03-15],
+    ico: "12345678",
+    include_media: true,
+    include_connections: true
+  }
+)
+
+risk_profile.risk_score       # => 0.45
+risk_profile.risk_level       # => :medium
+risk_profile.legal_findings   # => [%{type: :insolvency, status: :active, ...}]
+risk_profile.risky_connections # => [%{entity_name: "ABC s.r.o.", risk_level: :critical}]
+
+# Convert to screening findings
+findings = PrismaticCer.OSINT.LegalEconomicRisk.to_findings(risk_profile)
+# => [%{source: :osint_legal, type: :insolvency_exposure, severity: :critical, ...}]
+
+# Integrated with employee screening (automatic)
+{:ok, result} = PrismaticCer.Screening.screen_employee(%{
+  name: "Jan Novak",
+  birth_date: ~D[1985-03-15],
+  position: "IT Administrator",
+  access_level: :critical
+})
+
+result.sources_checked
+# => [:isir, :court_cases, :executors, :ares, :osint_legal, :osint_economic,
+#     :osint_connections, :osint_media]
+```
+
+## Risk Level Classification
+
+| Level | Score Range | Description |
+|-------|-------------|-------------|
+| Minimal | 0.0-0.1 | No legal/economic risk indicators |
+| Low | 0.1-0.3 | Minor exposure, acceptable |
+| Medium | 0.3-0.5 | Some concerns, review recommended |
+| High | 0.5-0.7 | Significant legal/economic risk |
+| Critical | 0.7-1.0 | Major exposure, high risk |
+
+## Finding Types Generated
+
+| Type | Source | Description |
+|------|--------|-------------|
+| `insolvency_exposure` | `:osint_legal` | Insolvency proceeding detection |
+| `court_case_exposure` | `:osint_legal` | Court case detection (civil/criminal) |
+| `execution_exposure` | `:osint_economic` | Enforcement proceeding detection |
+| `risky_entity_connection` | `:osint_connections` | Risky business entity links |
+| `negative_media_exposure` | `:osint_media` | Negative media mention detection |
+
+## Performance Targets
+
+- **Risk profile generation latency**: <50 seconds
+- **ISIR check latency**: <15 seconds
+- **Executors check latency**: <15 seconds
+- **Entity connections check latency**: <20 seconds
+- **Cache TTL**: 4 hours
+- **Parallel task execution**: 5 concurrent sources
+- **Error tolerance**: Graceful degradation on source failures
+
+## Quality Requirements
+
+- Zero false positives on critical findings
+- Complete legal status extraction
+- Accurate risk score calculation
+- Comprehensive finding generation
+- Proper error handling and logging
+- GDPR-compliant data processing
+
+## Related Agents
+
+- `cer-compliance-commander` - CER compliance orchestration
+- `osint-digital-profile-specialist` - Email/digital footprint analysis
+- `czech-legal-intelligence-operative` - Czech legal domain expertise
+- `czech-business-intelligence-specialist` - Company research
+- `financial-forensics-specialist` - Financial analysis
+- `risk-assessment-commander` - Enterprise risk management
+
+## Compliance Integration
+
+### CER Law 266/2025 Sb. Section 15
+Legal/economic risk analysis supports employee vetting requirements:
+- Comprehensive background verification through public registries
+- Risk assessment based on legal and economic exposure
+- Entity connection analysis for conflict detection
+- Evidence-based compliance documentation
+
+### CER Law 266/2025 Sb. Section 18
+Supplier due diligence support:
+- Beneficial owner risk assessment
+- Business connection analysis
+- Legal status verification
+- Financial health indicators
+
+---
+
+**Classification**: DOMAIN EXPERTISE
+**Domain**: OSINT / Legal Intelligence / Economic Risk
+**Operation**: CZECH SHIELD - Legal/Economic Risk Enhancement
