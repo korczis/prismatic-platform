@@ -256,7 +256,7 @@ defmodule Archer.Safety do
   end
 
   defp create_git_stash(batch_id) do
-    message = "ARCHER_CHECKPOINT_#{batch_id}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    message = "ARCHER_CHECKPOINT_#{batch_id}_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
 
     {output, exit_code} = System.cmd("git", ["stash", "push", "-u", "-m", message])
 

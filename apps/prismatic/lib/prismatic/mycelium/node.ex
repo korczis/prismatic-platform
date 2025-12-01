@@ -280,7 +280,7 @@ defmodule Prismatic.Mycelium.Node do
       nodes_table: nodes_table,
       metrics_table: metrics_table,
       evolution_cycle: 0,
-      last_evolution: DateTime.utc_now(),
+      last_evolution: DateTime.utc_now() |> DateTime.truncate(:second),
       network_metrics: initialize_metrics(),
       domains: Keyword.get(opts, :domains, [:osint, :nabla, :catch, :societies])
     }
@@ -387,7 +387,7 @@ defmodule Prismatic.Mycelium.Node do
               # Update pattern with propagation timestamp
               updated_pattern = %{
                 pattern
-                | propagated_at: DateTime.utc_now(),
+                | propagated_at: DateTime.utc_now() |> DateTime.truncate(:second),
                   propagation_count: pattern.propagation_count + 1
               }
 
@@ -423,7 +423,7 @@ defmodule Prismatic.Mycelium.Node do
     active_domains = state.domains
 
     # Calculate propagation rate (patterns propagated in last hour)
-    one_hour_ago = DateTime.add(DateTime.utc_now(), -3600, :second)
+    one_hour_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
 
     propagated_recently =
       :ets.foldl(
@@ -558,7 +558,7 @@ defmodule Prismatic.Mycelium.Node do
       end
 
     # Check pattern freshness (patterns created in last hour)
-    one_hour_ago = DateTime.add(DateTime.utc_now(), -3600, :second)
+    one_hour_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
 
     recent_patterns =
       :ets.foldl(
@@ -600,7 +600,7 @@ defmodule Prismatic.Mycelium.Node do
             # Update propagation metrics
             updated_pattern = %{
               pattern
-              | propagated_at: DateTime.utc_now(),
+              | propagated_at: DateTime.utc_now() |> DateTime.truncate(:second),
                 propagation_count: pattern.propagation_count + 1
             }
 
@@ -766,11 +766,15 @@ defmodule Prismatic.Mycelium.Node do
       fitness_distribution: fitness_distribution
     )
 
-    %{state | evolution_cycle: state.evolution_cycle + 1, last_evolution: DateTime.utc_now()}
+    %{
+      state
+      | evolution_cycle: state.evolution_cycle + 1,
+        last_evolution: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   defp cleanup_poor_patterns(state) do
-    one_hour_ago = DateTime.add(DateTime.utc_now(), -3600, :second)
+    one_hour_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
 
     poor_patterns =
       :ets.foldl(
@@ -818,7 +822,7 @@ defmodule Prismatic.Mycelium.Node do
       patterns_propagated: 0,
       patterns_evolved: 0,
       average_fitness: 0.0,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

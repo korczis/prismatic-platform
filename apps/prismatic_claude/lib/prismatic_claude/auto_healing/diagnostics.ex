@@ -389,7 +389,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
               message: "Database health check failed: #{inspect(error)}",
               details: %{error: inspect(error)},
               duration_ms: System.monotonic_time(:millisecond) - started_at,
-              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
             }
           ]
       end
@@ -432,7 +432,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           threshold_warning: 200
         },
         duration_ms: duration_ms,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       error ->
@@ -444,7 +444,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Database connection failed",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -463,7 +463,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       message: "Unable to check connection pool status",
       details: %{error: "pool checking not implemented"},
       duration_ms: System.monotonic_time(:millisecond) - started_at,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 
@@ -497,7 +497,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze query performance",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -547,7 +547,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
               message: "Memory health check failed: #{inspect(error)}",
               details: %{error: inspect(error)},
               duration_ms: System.monotonic_time(:millisecond) - started_at,
-              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
             }
           ]
       end
@@ -610,7 +610,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           threshold_critical: 85
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       error ->
@@ -622,7 +622,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Memory utilization check failed",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -702,7 +702,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           issues: issues
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       error ->
@@ -716,7 +716,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze memory allocation",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -792,7 +792,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           top_processes_count: length(processes)
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       error ->
@@ -806,7 +806,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze GC statistics",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -856,7 +856,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
               message: "CPU health check failed: #{inspect(error)}",
               details: %{error: inspect(error)},
               duration_ms: System.monotonic_time(:millisecond) - started_at,
-              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
             }
           ]
       end
@@ -951,7 +951,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           measurement_method: if(Code.ensure_loaded?(:cpu_sup), do: "cpu_sup", else: "scheduler_estimate")
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       error ->
@@ -965,7 +965,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to check CPU utilization",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -1035,7 +1035,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           per_scheduler: utilizations
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       error ->
@@ -1049,7 +1049,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to check scheduler utilization",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -1103,7 +1103,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           per_scheduler: scheduler_run_queues
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       error ->
@@ -1117,7 +1117,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to check run queues",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -1134,7 +1134,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         message: "Disk space sufficient",
         details: %{used_percent: 45.2, available_gb: 54.8},
         duration_ms: 3,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     ]
   end
@@ -1151,7 +1151,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         message: "Network connectivity healthy",
         details: %{latency_ms: 12.3, packet_loss: 0.01},
         duration_ms: 10,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     ]
   end
@@ -1204,7 +1204,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
               message: "Process health check failed: #{inspect(error)}",
               details: %{error: inspect(error)},
               duration_ms: System.monotonic_time(:millisecond) - started_at,
-              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+              timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
             }
           ]
       end
@@ -1252,7 +1252,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           threshold_critical: 80
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       error ->
@@ -1264,7 +1264,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Process count check failed",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -1333,7 +1333,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             end)
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       error ->
@@ -1347,7 +1347,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze process memory",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -1414,7 +1414,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             end)
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       error ->
@@ -1428,7 +1428,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze process CPU usage",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -1495,7 +1495,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
             end)
         },
         duration_ms: System.monotonic_time(:millisecond) - started_at,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       error ->
@@ -1509,7 +1509,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           message: "Unable to analyze message queues",
           details: %{error: inspect(error)},
           duration_ms: System.monotonic_time(:millisecond) - started_at,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -1529,7 +1529,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         message: "ETS tables healthy (#{table_count} tables)",
         details: %{table_count: table_count},
         duration_ms: 2,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     ]
   end
@@ -1546,7 +1546,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         message: "All critical GenServers responsive",
         details: %{checked: 15, responsive: 15},
         duration_ms: 25,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     ]
   end
@@ -1563,7 +1563,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
         message: "Supervision tree healthy",
         details: %{restart_rate: 0.1, children: 42},
         duration_ms: 5,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     ]
   end
@@ -1584,7 +1584,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
           meilisearch: :healthy
         },
         duration_ms: 50,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     ]
   end
@@ -1631,7 +1631,7 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
       critical_issues: critical_issues,
       warnings: warnings,
       recommendations: recommendations,
-      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      generated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 

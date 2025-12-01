@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Alerts.Engine do
         true
 
       %{count: count, window_start: window_start} ->
-        now = DateTime.utc_now()
+        now = DateTime.truncate(DateTime.utc_now(), :second)
         window_elapsed = DateTime.diff(now, window_start, :millisecond)
 
         if window_elapsed > @rate_limit_window do
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   end
 
   defp update_rate_limits(rule_id, rate_limits) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     case Map.get(rate_limits, rule_id) do
       nil ->

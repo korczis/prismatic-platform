@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
       required_approvers: get_required_approvers(level),
       approvals_received: [],
       status: :pending,
-      request_timestamp: DateTime.utc_now(),
+      request_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       expiration_timestamp: calculate_expiration(opts),
       ethical_review_required: level in [:level_3_critical, :level_4_supreme],
       ethical_review_status: :pending,
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
       authorization_level: level,
       purpose: purpose,
       allocated_resources: allocated_resources,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
   end
 
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
         request_id: request_id,
         operation_id: operation_id,
         checks_passed: Enum.map(checks, fn {check, _} -> check end),
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       })
 
       {:ok, :compliant}
@@ -257,8 +257,8 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
         allocation_id: generate_allocation_id(),
         operation_id: operation_id,
         allocated_resources: required,
-        allocation_timestamp: DateTime.utc_now(),
-        expiration_timestamp: DateTime.add(DateTime.utc_now(), 4, :hour),
+        allocation_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        expiration_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(4, :hour),
         status: :active
       }
 
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
         allocation_id: allocation.allocation_id,
         operation_id: operation_id,
         resources: required,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       })
 
       {:ok, allocation}
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
       request_id: request_id,
       approver_id: approver_id,
       approval_notes: approval_notes,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     {:ok, :approved}
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
       request_id: request_id,
       approver_id: approver_id,
       denial_reason: denial_reason,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     {:ok, :denied}
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
   def release_resources(allocation_id) do
     AuditStore.log_event("cognitive_ops.resources.released", %{
       allocation_id: allocation_id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     {:ok, :released}
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
 
   defp calculate_expiration(opts) do
     hours = Keyword.get(opts, :duration_hours, 4)
-    DateTime.add(DateTime.utc_now(), hours, :hour)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(hours, :hour)
   end
 
   defp verify_resource_availability(operation, opts) do

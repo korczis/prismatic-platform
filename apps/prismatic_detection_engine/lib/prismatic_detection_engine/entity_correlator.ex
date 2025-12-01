@@ -576,7 +576,8 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
         confidence: calculate_resolution_confidence(conflicting_entities),
         manual_review_required: requires_manual_review?(conflicting_entities)
       },
-      merge_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      merge_timestamp:
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     {:ok, merged_entity}
@@ -646,7 +647,8 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
       correlation_factors: analyze_correlation_factors(entity_group),
       entity_count: length(entity_group),
       domains_involved: Enum.map(entity_group, & &1.source_domain) |> Enum.uniq(),
-      correlation_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      correlation_timestamp:
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 

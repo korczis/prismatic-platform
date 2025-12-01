@@ -72,7 +72,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
       agents_deployed: live_metrics.agents_deployed,
       operations_executed: live_metrics.operations_executed,
       warnings_eliminated: live_metrics.warnings_eliminated,
-      timestamp: DateTime.to_unix(DateTime.utc_now())
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     })
 
     {:noreply,
@@ -189,8 +189,8 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
       current_phase: :strategic_tactical_synthesis,
       phases_completed: 2,
       total_phases: 5,
-      started_at: DateTime.add(DateTime.utc_now(), -300, :second),
-      estimated_completion: DateTime.add(DateTime.utc_now(), 600, :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300, :second),
+      estimated_completion: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(600, :second),
       resource_authority: :unlimited,
       confidence_level: :high
     }
@@ -206,8 +206,8 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
       current_phase: :completed,
       phases_completed: 5,
       total_phases: 5,
-      started_at: DateTime.add(DateTime.utc_now(), -3600, :second),
-      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       resource_authority: :unlimited,
       confidence_level: :archer_level
     }
@@ -222,8 +222,8 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
         mission_type: :quality_gate_recovery,
         status: :completed,
         phases_completed: 5,
-        started_at: DateTime.add(DateTime.utc_now(), -7200, :second),
-        completed_at: DateTime.add(DateTime.utc_now(), -3600, :second),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-7200, :second),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second),
         result: :impossible_achieved
       },
       %{
@@ -232,8 +232,8 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
         mission_type: :technical_debt_elimination,
         status: :completed,
         phases_completed: 5,
-        started_at: DateTime.add(DateTime.utc_now(), -14_400, :second),
-        completed_at: DateTime.add(DateTime.utc_now(), -10_800, :second),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-14_400, :second),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-10_800, :second),
         result: :impossible_achieved
       }
     ]
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                 <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
                   <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Duration</p>
                   <p class="text-lg font-semibold text-gray-900 dark:text-white">
-                    {format_duration(@active_mission.started_at, DateTime.utc_now())}
+                    {format_duration(@active_mission.started_at, DateTime.utc_now() |> DateTime.truncate(:second))}
                   </p>
                 </div>
 

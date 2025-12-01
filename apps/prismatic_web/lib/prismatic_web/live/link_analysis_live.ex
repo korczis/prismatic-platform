@@ -320,7 +320,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     metadata = %{
       tool: "Prismatic Visual Link Analysis",
       case_id: socket.assigns.case_id,
-      timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       correlation_id: socket.assigns.correlation_id
     }
 
@@ -572,7 +572,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     <!-- Snapshot -->
           <button
             phx-click="snapshot"
-            phx-value-name={"Snapshot #{DateTime.utc_now() |> DateTime.to_date()}"}
+            phx-value-name={"Snapshot #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_date()}"}
             class="text-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg"
           >
             Snapshot
@@ -829,7 +829,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   end
 
   defp default_timeline_window do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     # 30 days ago
     start_time = DateTime.add(now, -30 * 24 * 60 * 60, :second)
     %{start: start_time, end: now}

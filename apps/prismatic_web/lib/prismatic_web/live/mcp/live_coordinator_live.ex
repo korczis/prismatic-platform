@@ -212,7 +212,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       active_tasks: "tasks" |> Blackboard.query() |> elem(1) |> length(),
       coordination_requests: "coordination" |> Blackboard.query() |> elem(1) |> length(),
       artifacts_shared: "artifacts" |> Blackboard.query() |> elem(1) |> length(),
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       ui_tools: ui_tools,
       api_tools: api_tools,
       total_count: length(ui_tools) + length(api_tools),
-      last_sync: DateTime.utc_now()
+      last_sync: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       error_rate: 0.0,
       uptime_seconds: 0,
       memory_usage_mb: 0,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       :ok ->
         # Update UI state
         socket
-        |> assign(:last_reload_time, DateTime.utc_now())
+        |> assign(:last_reload_time, DateTime.truncate(DateTime.utc_now(), :second))
         |> assign(:mcp_servers, get_mcp_servers())
         |> assign(:active_tools, get_active_tools())
         |> assign(:config_errors, [])
@@ -339,27 +339,27 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       metrics
       | uptime_seconds: div(wall_clock_time, 1000),
         memory_usage_mb: memory_usage,
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
   defp update_claude_metrics(metrics) do
     # Update metrics for Claude communication
-    %{metrics | last_updated: DateTime.utc_now()}
+    %{metrics | last_updated: DateTime.truncate(DateTime.utc_now(), :second)}
   end
 
   defp process_claude_message(state, message) do
     # Process incoming Claude message and update coordination state
     Logger.info("Processing Claude message in coordination state: #{inspect(message)}")
 
-    %{state | last_updated: DateTime.utc_now()}
+    %{state | last_updated: DateTime.truncate(DateTime.utc_now(), :second)}
   end
 
   defp test_claude_bidirectional_connection do
     # Test bidirectional communication with Claude
     test_payload = %{
       test: true,
-      timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       coordination_id: generate_test_id()
     }
 

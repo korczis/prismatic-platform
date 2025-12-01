@@ -157,7 +157,9 @@ defmodule Prismatic.E2ECase do
       osint_data: %{
         test_data: true,
         source: "test-source",
-        collected_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+        collected_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          |> DateTime.to_iso8601()
       },
       confidence_score: 0.85,
       metadata: %{
@@ -246,7 +248,9 @@ defmodule Prismatic.E2ECase do
       tool: tool_name,
       status: "success",
       data: response_data,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
+      timestamp:
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        |> DateTime.to_iso8601(),
       test_mode: true
     }
   end

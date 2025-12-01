@@ -280,7 +280,7 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
   @spec get_run_analytics(run_filters(), analytics_opts()) :: map()
   def get_run_analytics(filters \\ %{}, opts \\ %{}) do
     days = Map.get(opts, :days, 30)
-    since = DateTime.add(DateTime.utc_now(), -days, :day)
+    since = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days, :day)
 
     base_filters = Map.put(filters, :date_from, since)
     base_query = apply_run_filters(PromptRun, base_filters)
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
   """
   @spec cleanup_old_runs(integer()) :: {:ok, integer()}
   def cleanup_old_runs(days_to_keep) do
-    cutoff_date = DateTime.add(DateTime.utc_now(), -days_to_keep, :day)
+    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days_to_keep, :day)
 
     {count, _} =
       PromptRun

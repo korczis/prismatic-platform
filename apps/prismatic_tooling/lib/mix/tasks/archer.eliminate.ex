@@ -135,7 +135,7 @@ defmodule Mix.Tasks.Archer.Eliminate do
 
     # Generate output
     output = %{
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       priority: priority,
       batch_size: batch_size,
       dry_run: dry_run,
@@ -208,7 +208,7 @@ defmodule Mix.Tasks.Archer.Eliminate do
   end
 
   defp execute_batch(batch_num, warnings) do
-    batch_id = "batch_#{batch_num}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    batch_id = "batch_#{batch_num}_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
 
     # Create safety checkpoint
     case Archer.Safety.create_checkpoint(batch_id) do

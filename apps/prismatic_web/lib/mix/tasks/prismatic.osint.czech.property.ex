@@ -242,8 +242,8 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
         confidence_threshold: Map.get(opts, :confidence_threshold, 0.7),
         mock_mode: true
       },
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
-      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -448,7 +448,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
       property_type: classify_property_type(property),
       land_use: determine_land_use(property),
       building_records: extract_building_records(property),
-      registry_date: DateTime.utc_now(),
+      registry_date: DateTime.truncate(DateTime.utc_now(), :second),
       data_quality: "high",
       verification_status: "verified"
     }
@@ -488,7 +488,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
       tax_assessment: generate_tax_assessment(property),
       market_value: generate_market_value(property),
       valuation_method: "comparative_market_analysis",
-      valuation_date: DateTime.utc_now(),
+      valuation_date: DateTime.truncate(DateTime.utc_now(), :second),
       price_per_sqm: calculate_price_per_sqm(property),
       valuation_trend: "stable_increasing",
       assessment_confidence: 0.82,
@@ -505,7 +505,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
       debt_obligations: check_debt_obligations(property),
       lien_priority: establish_lien_priority(),
       clearance_status: "verified_clear",
-      verification_date: DateTime.utc_now()
+      verification_date: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

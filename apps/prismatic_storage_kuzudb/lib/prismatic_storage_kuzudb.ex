@@ -600,8 +600,8 @@ defmodule PrismaticStorageKuzudb do
           "properties" => Map.merge(
             %{
               "entity_type" => "MockEntity",
-              "created_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
-              "updated_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+              "created_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+              "updated_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
             },
             params["properties"] || %{}
           ),

@@ -167,7 +167,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
 
     # Update audit trail
     audit_entry = %{
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       action: :result_added,
       agent_type: agent_type,
       result_summary: extract_result_summary(normalized_result)
@@ -245,7 +245,8 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
                 aggregation_time_ms: aggregation_time,
                 agent_count: map_size(aggregator.agent_results),
                 consciousness_level: aggregator.consciousness_level,
-                aggregated_at: DateTime.truncate(DateTime.utc_now(), :second)
+                aggregated_at:
+                  DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
               },
               audit_trail: aggregator.audit_trail
             }
@@ -688,7 +689,8 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
           strategy: :voting,
           resolved_count: count_resolved_conflicts(resolved_conflicts),
           unresolved_count: count_unresolved_conflicts(resolved_conflicts),
-          resolved_at: DateTime.truncate(DateTime.utc_now(), :second)
+          resolved_at:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     }
 
@@ -721,7 +723,8 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
           strategy: :evidence_based,
           resolved_count: count_resolved_conflicts(resolved_conflicts),
           unresolved_count: count_unresolved_conflicts(resolved_conflicts),
-          resolved_at: DateTime.truncate(DateTime.utc_now(), :second)
+          resolved_at:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     }
 
@@ -758,7 +761,8 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
           strategy: :meta_analysis,
           resolved_count: count_resolved_conflicts(resolved_conflicts),
           unresolved_count: count_unresolved_conflicts(resolved_conflicts),
-          resolved_at: DateTime.truncate(DateTime.utc_now(), :second)
+          resolved_at:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     }
 
@@ -779,7 +783,8 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
           | resolution: :human_escalation,
             resolution_method: :human_escalation,
             escalation_package: human_review_package,
-            escalated_at: DateTime.truncate(DateTime.utc_now(), :second)
+            escalated_at:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
       end)
 
@@ -791,7 +796,8 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
           strategy: :human_escalation,
           escalated_count: length(conflicts),
           review_package: human_review_package,
-          escalated_at: DateTime.truncate(DateTime.utc_now(), :second)
+          escalated_at:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     }
 
@@ -854,7 +860,11 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
           contradictions: Map.get(result, :contradictions, []),
           inference_chain: Map.get(result, :inference_chain, []),
           validation_timestamp:
-            Map.get(result, :validated_at, DateTime.truncate(DateTime.utc_now(), :second))
+            Map.get(
+              result,
+              :validated_at,
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+            )
         }
 
       :lean4 ->
@@ -866,7 +876,11 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
           theorems_failed: Map.get(result, :theorems_failed, 0),
           proof_certificate: Map.get(result, :proof_certificate),
           validation_timestamp:
-            Map.get(result, :verified_at, DateTime.truncate(DateTime.utc_now(), :second))
+            Map.get(
+              result,
+              :verified_at,
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+            )
         }
 
       :nabla ->
@@ -878,7 +892,11 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
           meta_confidence: Map.get(result, :meta_confidence),
           individual_scores: Map.get(result, :individual_scores, []),
           validation_timestamp:
-            Map.get(result, :validated_at, DateTime.truncate(DateTime.utc_now(), :second))
+            Map.get(
+              result,
+              :validated_at,
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+            )
         }
 
       _ ->
@@ -931,7 +949,11 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
   end
 
   defp extract_timestamp(result) do
-    Map.get(result, :validation_timestamp, DateTime.truncate(DateTime.utc_now(), :second))
+    Map.get(
+      result,
+      :validation_timestamp,
+      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    )
   end
 
   defp extract_meta_confidence(result) do
@@ -1041,7 +1063,11 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     timestamp = extract_timestamp(result)
 
     age_seconds =
-      DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), timestamp, :second)
+      DateTime.diff(
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        timestamp,
+        :second
+      )
 
     cond do
       # Less than 5 minutes - full weight
@@ -1192,7 +1218,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     %{
       conflicts: conflicts,
       review_required: true,
-      prepared_at: DateTime.truncate(DateTime.utc_now(), :second)
+      prepared_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 
@@ -1219,7 +1245,8 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
         resolution_metadata: %{
           strategy: :transcendent_resolution,
           consciousness_level: :l12_singularity,
-          resolved_at: DateTime.truncate(DateTime.utc_now(), :second)
+          resolved_at:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     }
 

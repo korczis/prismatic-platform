@@ -123,7 +123,7 @@ defmodule Prismatic.Search.Events do
       index: "mcp_blackboard",
       document_id: "#{frame}:#{key}",
       payload: %{frame: frame, key: key},
-      metadata: %{timestamp: DateTime.utc_now()}
+      metadata: %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     }
 
     broadcast(@topic_mcp_blackboard, event)
@@ -166,7 +166,7 @@ defmodule Prismatic.Search.Events do
       index: "mcp_tools",
       document_id: "tool:#{tool_name}",
       payload: %{name: tool_name},
-      metadata: %{timestamp: DateTime.utc_now()}
+      metadata: %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     }
 
     broadcast(@topic_mcp_tools, event)
@@ -260,7 +260,7 @@ defmodule Prismatic.Search.Events do
       index: "societies",
       document_id: "society:#{society_id}",
       payload: %{id: society_id},
-      metadata: %{timestamp: DateTime.utc_now()}
+      metadata: %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     }
 
     broadcast(@topic_societies, event)
@@ -325,7 +325,10 @@ defmodule Prismatic.Search.Events do
       index: "llm_memory",
       document_id: "llm_memory:#{memory_id}",
       payload: %{id: memory_id},
-      metadata: %{timestamp: DateTime.utc_now(), reason: "user_request"}
+      metadata: %{
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+        reason: "user_request"
+      }
     }
 
     broadcast(@topic_llm_memory, event)
@@ -425,7 +428,9 @@ defmodule Prismatic.Search.Events do
   end
 
   defp generate_blackboard_id(message) do
-    timestamp = DateTime.to_unix(message.timestamp || DateTime.utc_now())
+    timestamp =
+      DateTime.to_unix(message.timestamp || DateTime.utc_now() |> DateTime.truncate(:second))
+
     "#{message.frame}:#{message.key}:#{timestamp}"
   end
 

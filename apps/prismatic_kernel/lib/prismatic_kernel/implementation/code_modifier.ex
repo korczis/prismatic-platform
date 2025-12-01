@@ -553,7 +553,7 @@ defmodule PrismaticKernel.Implementation.CodeModifier do
       backup_dir = backup_base_dir()
       File.mkdir_p!(backup_dir)
 
-      timestamp = DateTime.utc_now() |> DateTime.to_unix(:millisecond) |> to_string()
+      timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond) |> to_string()
       backup_filename = Path.basename(file_path) <> ".backup." <> timestamp
       backup_path = Path.join(backup_dir, backup_filename)
 

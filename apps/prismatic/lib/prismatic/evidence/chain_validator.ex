@@ -170,7 +170,7 @@ defmodule Prismatic.Evidence.ChainValidator do
           hash: entry.hash,
           chain_index: entry.chain_index,
           verification_status: :valid,
-          verification_timestamp: DateTime.utc_now(),
+          verification_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           merkle_path: merkle_path,
           details: %{
             data_hash: compute_data_hash(entry.data),

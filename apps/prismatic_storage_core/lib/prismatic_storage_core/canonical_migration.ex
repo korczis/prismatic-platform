@@ -344,7 +344,11 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     # Gracefully stop all workers
     Enum.each(state.worker_pids, &Process.exit(&1, :shutdown))
 
-    updated_config = %{state.config | status: :failed, completed_at: DateTime.utc_now()}
+    updated_config = %{
+      state.config
+      | status: :failed,
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     new_state = %{state | config: updated_config, worker_pids: []}
     {:reply, :ok, new_state}
@@ -417,7 +421,12 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     with {:ok, entity_count} <- count_entities(state.source_adapter, config),
          {:ok, updated_config} <- initialize_progress(config, entity_count),
          {:ok, final_config} <- perform_migration(updated_config, state) do
-      {:ok, %{final_config | status: :completed, completed_at: DateTime.utc_now()}}
+      {:ok,
+       %{
+         final_config
+         | status: :completed,
+           completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+       }}
     else
       {:error, reason} ->
         Logger.error("Migration failed: #{reason}")
@@ -441,7 +450,13 @@ defmodule PrismaticStorageCore.CanonicalMigration do
         estimated_completion: estimate_completion_time(entity_count, config.options)
     }
 
-    {:ok, %{config | status: :running, started_at: DateTime.utc_now(), progress: progress}}
+    {:ok,
+     %{
+       config
+       | status: :running,
+         started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+         progress: progress
+     }}
   end
 
   @spec perform_migration(migration_config(), map()) ::
@@ -457,7 +472,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   defp estimate_completion_time(entity_count, options) do
     # Estimate based on batch size and parallel workers
     estimated_seconds = div(entity_count, options.batch_size * options.parallel_workers) * 2
-    DateTime.add(DateTime.utc_now(), estimated_seconds, :second)
+    DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), estimated_seconds, :second)
   end
 
   # Validation functions

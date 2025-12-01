@@ -470,6 +470,7 @@ defmodule AIAD.Bridge.WriteBackEngine do
   defp create_backup(agent_path, content) do
     timestamp =
       DateTime.utc_now()
+      |> DateTime.truncate(:second)
       |> DateTime.to_iso8601()
       |> String.replace(":", "-")
 

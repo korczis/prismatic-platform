@@ -398,7 +398,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   end
 
   defp save_enhanced_investigation_report(target_email, depth, total_findings) do
-    timestamp = DateTime.to_unix(DateTime.utc_now())
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     filename = "osint_report_#{String.replace(target_email, "@", "_at_")}_#{timestamp}.txt"
     filepath = Path.join([System.user_home!(), "Desktop", filename])
 
@@ -408,7 +408,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
 
     Target: #{target_email}
     Investigation Depth: #{String.upcase(depth)}
-    Generated: #{DateTime.to_string(DateTime.utc_now())}
+    Generated: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
     Total Findings: #{total_findings} intelligence items
 
     📊 INVESTIGATION SUMMARY:

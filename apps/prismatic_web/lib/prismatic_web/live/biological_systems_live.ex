@@ -100,7 +100,7 @@ defmodule PrismaticWeb.BiologicalSystemsLive do
     |> load_energy_metrics()
     |> load_symbiosis_metrics()
     |> assign(:loading, false)
-    |> assign(:last_update, DateTime.utc_now())
+    |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp load_nutrient_flow_metrics(socket) do

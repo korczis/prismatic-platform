@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
       {:ok, subscription} ->
         Billing.update_subscription(subscription, %{
           status: "canceled",
-          canceled_at: DateTime.utc_now()
+          canceled_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
         Logger.info("Subscription #{subscription.id} marked as canceled")
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Billing.WebhookHandler do
             user_id: subscription.user_id,
             subscription_id: subscription.id,
             reason: "payment_failed",
-            revoked_at: DateTime.utc_now()
+            revoked_at: DateTime.truncate(DateTime.utc_now(), :second)
           })
 
           Logger.warning("Subscription #{subscription.id} marked as past_due and access revoked")

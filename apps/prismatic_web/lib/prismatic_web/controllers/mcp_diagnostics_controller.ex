@@ -179,7 +179,7 @@ defmodule PrismaticWeb.MCPDiagnosticsController do
         |> Enum.sort_by(& &1.path)
 
       snapshot = %{
-        generated_at: format_datetime(DateTime.utc_now()),
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime(),
         total_routes: length(routes),
         routes: routes
       }
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.MCPDiagnosticsController do
   def health(conn, _params) do
     json(conn, %{
       status: "healthy",
-      timestamp: format_datetime(DateTime.utc_now())
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
     })
   end
 
@@ -341,7 +341,7 @@ defmodule PrismaticWeb.MCPDiagnosticsController do
       coverage_percentage: percentage,
       routes: routes_with_coverage,
       missing_tests: missing_tests,
-      generated_at: format_datetime(DateTime.utc_now())
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
     }
   end
 end

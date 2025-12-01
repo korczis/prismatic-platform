@@ -321,7 +321,7 @@ defmodule Prismatic.Orchestrator.MetricsExporter do
         components: metrics.health.components,
         summary: metrics.health.summary
       },
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 

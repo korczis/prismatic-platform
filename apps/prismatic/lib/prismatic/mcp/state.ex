@@ -121,7 +121,7 @@ defmodule Prismatic.MCP.State do
     %{
       error: :invalid_scope,
       valid_scopes: [:all, :system, :blackboard, :agents, :storage, :llm],
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 

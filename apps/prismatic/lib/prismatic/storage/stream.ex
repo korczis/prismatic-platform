@@ -360,7 +360,8 @@ defmodule Prismatic.Storage.Stream do
       Map.merge(state.stats, %{
         queue_size: :queue.len(state.queue),
         pending_demand: state.demand,
-        uptime_seconds: DateTime.diff(DateTime.utc_now(), state.stats.started_at),
+        uptime_seconds:
+          DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.stats.started_at),
         throughput_per_second: calculate_throughput(state.stats)
       })
 
@@ -554,13 +555,13 @@ defmodule Prismatic.Storage.Stream do
 
   @spec ensure_timestamp(storage_operation()) :: storage_operation()
   defp ensure_timestamp(%{timestamp: nil} = operation) do
-    Map.put(operation, :timestamp, DateTime.utc_now())
+    Map.put(operation, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
   end
 
   defp ensure_timestamp(%{timestamp: _} = operation), do: operation
 
   defp ensure_timestamp(operation) when is_map(operation) do
-    Map.put(operation, :timestamp, DateTime.utc_now())
+    Map.put(operation, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
   end
 
   @spec generate_operation_id() :: String.t()
@@ -575,7 +576,7 @@ defmodule Prismatic.Storage.Stream do
 
   @spec calculate_throughput(stats()) :: float()
   defp calculate_throughput(stats) do
-    uptime = DateTime.diff(DateTime.utc_now(), stats.started_at)
+    uptime = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), stats.started_at)
 
     if uptime > 0 do
       Float.round(stats.operations_dispatched / uptime, 2)

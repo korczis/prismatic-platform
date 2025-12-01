@@ -410,7 +410,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
   defp format_bytes(bytes), do: "#{Float.round(bytes / (1024 * 1024), 1)} MB"
 
   defp format_time_ago(timestamp) do
-    diff_seconds = DateTime.diff(DateTime.utc_now(), timestamp)
+    diff_seconds = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(timestamp)
 
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"

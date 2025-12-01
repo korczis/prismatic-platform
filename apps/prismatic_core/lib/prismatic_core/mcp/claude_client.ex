@@ -41,7 +41,7 @@ defmodule PrismaticCore.MCP.ClaudeClient do
   @impl true
 @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
-    {:ok, %{initialized_at: DateTime.utc_now(), opts: opts}}
+    {:ok, %{initialized_at: DateTime.utc_now() |> DateTime.truncate(:second), opts: opts}}
   end
 
   @impl true
@@ -120,21 +120,21 @@ defmodule PrismaticCore.MCP.ClaudeClient do
         {:ok, %{
           "status" => "success",
           "message" => "Compilation check passed",
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+          "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }}
 
       "test_check" ->
         {:ok, %{
           "status" => "success",
           "message" => "Test check passed",
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+          "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }}
 
       "health_check" ->
         {:ok, %{
           "status" => "healthy",
           "message" => "System health check passed",
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+          "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }}
 
       _ ->

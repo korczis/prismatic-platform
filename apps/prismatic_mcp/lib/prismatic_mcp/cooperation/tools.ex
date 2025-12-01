@@ -114,7 +114,7 @@ defmodule PrismaticMcp.Cooperation.Tools do
     File.mkdir_p!(@dumps_dir)
 
     # Generate file path
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601(:basic)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(:basic)
     filename = "#{args.session_id}_#{args.dump_id}_#{timestamp}.dump"
     file_path = Path.join(@dumps_dir, filename)
 

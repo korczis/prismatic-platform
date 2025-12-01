@@ -68,7 +68,7 @@ defmodule PrismaticWeb.Billing.WebhookEvent do
   """
   @spec processing_changeset(term()) :: term()
   def processing_changeset(webhook_event) do
-    change(webhook_event, status: "processing", processed_at: DateTime.utc_now())
+    change(webhook_event, status: "processing", processed_at: DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   @doc """
@@ -76,7 +76,11 @@ defmodule PrismaticWeb.Billing.WebhookEvent do
   """
   @spec success_changeset(term(), term()) :: term()
   def success_changeset(webhook_event, duration_ms) do
-    change(webhook_event, status: "success", processing_duration_ms: duration_ms, processed_at: DateTime.utc_now())
+    change(webhook_event,
+      status: "success",
+      processing_duration_ms: duration_ms,
+      processed_at: DateTime.truncate(DateTime.utc_now(), :second)
+    )
   end
 
   @doc """
@@ -88,7 +92,7 @@ defmodule PrismaticWeb.Billing.WebhookEvent do
       status: "failed",
       error_message: error_message,
       processing_duration_ms: duration_ms,
-      processed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      processed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     )
   end
 end

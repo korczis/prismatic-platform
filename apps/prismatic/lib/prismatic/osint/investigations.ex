@@ -38,7 +38,7 @@ defmodule Prismatic.OSINT.Investigations do
       ...>   investigation_id: "inv-123",
       ...>   target_name: "ACME Corp",
       ...>   investigation_type: "czech_legal",
-      ...>   started_at: DateTime.utc_now()
+      ...>   started_at: DateTime.utc_now() |> DateTime.truncate(:second)
       ...> })
       {:ok, %Investigation{investigation_id: "inv-123"}}
 
@@ -76,14 +76,14 @@ defmodule Prismatic.OSINT.Investigations do
 
       iex> update_investigation(investigation, %{
       ...>   status: "completed",
-      ...>   completed_at: DateTime.utc_now()
+      ...>   completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       ...> })
       {:ok, %Investigation{status: "completed"}}
 
       iex> update_investigation(investigation, %{
       ...>   status: "failed",
       ...>   error_message: "Network timeout",
-      ...>   completed_at: DateTime.utc_now()
+      ...>   completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       ...> })
       {:ok, %Investigation{status: "failed"}}
 

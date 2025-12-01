@@ -97,7 +97,7 @@ defmodule AIAD.Bridge.Adapters.Generic do
     export_data = %{
       "aiad_version" => "1.0.0",
       "format_version" => format_version(),
-      "exported_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "exported_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     export_data =

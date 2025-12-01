@@ -269,7 +269,7 @@ defmodule PrismaticWeb.AnalyticsLive do
 
   defp update_historical_analytics(socket, current_data) do
     new_point = %{
-      timestamp: DateTime.to_unix(DateTime.utc_now()),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(),
       value: Map.get(current_data, :current_value)
     }
 

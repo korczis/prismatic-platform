@@ -354,7 +354,11 @@ defmodule Mix.Tasks.Aiad.Enhance do
           efficiency_gain: efficiency_gain
         })
 
-      timestamp = DateTime.utc_now() |> DateTime.to_string() |> String.replace(" ", "-")
+      timestamp =
+        DateTime.utc_now()
+        |> DateTime.truncate(:second)
+        |> DateTime.to_string()
+        |> String.replace(" ", "-")
 
       report_path =
         Path.join([

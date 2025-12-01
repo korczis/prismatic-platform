@@ -665,7 +665,10 @@ defmodule Prismatic.Societies do
             case SocietySupervisor.start_coordinator(child_spec) do
               {:ok, pid} ->
                 # Update society status
-                update_society(society, %{status: :active, last_active_at: DateTime.utc_now()})
+                update_society(society, %{
+                  status: :active,
+                  last_active_at: DateTime.utc_now() |> DateTime.truncate(:second)
+                })
 
                 # Emit telemetry
                 :telemetry.execute(

@@ -41,7 +41,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
     |> validate_required([:session_id, :execution_type, :input_data])
     |> validate_inclusion(:execution_type, @execution_types)
     |> validate_input_data()
-    |> put_change(:started_at, DateTime.utc_now())
+    |> put_change(:started_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   @doc """
@@ -59,7 +59,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   """
   @spec complete_changeset(term(), term(), term()) :: term()
   def complete_changeset(execution, output_data, execution_time_ms \\ nil) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     execution
     |> cast(%{output_data: output_data}, [:output_data])
@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   """
   @spec fail_changeset(term(), term(), term()) :: term()
   def fail_changeset(execution, error_message, execution_time_ms \\ nil) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     execution
     |> cast(%{error_message: error_message}, [:error_message])
@@ -89,7 +89,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   """
   @spec timeout_changeset(term()) :: term()
   def timeout_changeset(execution) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     execution
     |> put_change(:status, "timeout")
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   end
 
   defp maybe_put_completed_at(changeset, status) when status in ~w(completed failed timeout) do
-    put_change(changeset, :completed_at, DateTime.truncate(DateTime.utc_now(), :second))
+    put_change(changeset, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
   end
 
   defp maybe_put_completed_at(changeset, _status), do: changeset

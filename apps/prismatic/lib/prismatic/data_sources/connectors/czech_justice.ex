@@ -39,7 +39,7 @@ defmodule Prismatic.DataSources.Connectors.CzechJustice do
          source: "czech_justice",
          target: target,
          data: data,
-         fetched_at: DateTime.utc_now(),
+         fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
          raw_html: if(config["include_raw"], do: html, else: nil)
        }}
     end

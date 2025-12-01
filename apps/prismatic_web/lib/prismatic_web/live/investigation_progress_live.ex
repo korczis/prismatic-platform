@@ -682,7 +682,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
   defp add_activity_event(socket, message) do
     event = %{
       message: message,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     update(socket, :activity_feed, fn feed ->
@@ -851,7 +851,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
   end
 
   defp format_relative_time(datetime) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     diff_seconds = DateTime.diff(now, datetime, :second)
 
     cond do

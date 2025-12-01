@@ -168,6 +168,7 @@ defmodule PrismaticWeb.Plugs.LLMRateLimit do
         |> DateTime.to_unix()
       else
         DateTime.utc_now()
+        |> DateTime.truncate(:second)
         |> DateTime.add(60, :second)
         |> DateTime.to_unix()
       end
@@ -209,7 +210,11 @@ defmodule PrismaticWeb.Plugs.LLMRateLimit do
     |> put_resp_header("x-ratelimit-remaining", "0")
     |> put_resp_header(
       "x-ratelimit-reset",
-      DateTime.utc_now() |> DateTime.add(retry_after, :second) |> DateTime.to_unix() |> Integer.to_string()
+      DateTime.utc_now()
+      |> DateTime.truncate(:second)
+      |> DateTime.add(retry_after, :second)
+      |> DateTime.to_unix()
+      |> Integer.to_string()
     )
     |> put_resp_content_type("application/json")
     |> send_resp(429, Jason.encode!(error_response))

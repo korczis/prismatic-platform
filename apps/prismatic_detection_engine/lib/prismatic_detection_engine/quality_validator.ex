@@ -542,7 +542,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     freshness_requirements =
       Map.get(opts, :freshness_requirements) || default_freshness_requirements()
 
-    current_time = DateTime.truncate(DateTime.utc_now(), :second)
+    current_time = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     Logger.info("Checking data timeliness against freshness requirements")
 

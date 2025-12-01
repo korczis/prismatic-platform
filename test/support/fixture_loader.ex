@@ -421,7 +421,7 @@ defmodule PrismaticPlatform.FixtureLoader do
       analysis: result_data["analysis"],
       evidence: result_data["evidence"],
       confidence_score: result_data["confidence_score"],
-      timestamp: parse_datetime(result_data["timestamp"]) || DateTime.utc_now(),
+      timestamp: parse_datetime(result_data["timestamp"]) || DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: result_data["metadata"] || %{}
     }
 
@@ -454,7 +454,7 @@ defmodule PrismaticPlatform.FixtureLoader do
       evidence: report_data["evidence"] || [],
       recommendations: report_data["recommendations"] || [],
       confidence_score: report_data["confidence_score"],
-      generated_at: parse_datetime(report_data["generated_at"]) || DateTime.utc_now(),
+      generated_at: parse_datetime(report_data["generated_at"]) || DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: report_data["metadata"] || %{}
     }
 

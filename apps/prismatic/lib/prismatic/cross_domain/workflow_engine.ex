@@ -248,7 +248,11 @@ defmodule Prismatic.CrossDomain.WorkflowEngine do
 
     # Initialize state
     state = %{
-      workflow: %{workflow | status: :running, started_at: DateTime.utc_now()},
+      workflow: %{
+        workflow
+        | status: :running,
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      },
       completed_steps: MapSet.new(),
       running_steps: MapSet.new(),
       failed_steps: MapSet.new(),
@@ -373,7 +377,12 @@ defmodule Prismatic.CrossDomain.WorkflowEngine do
       running_steps: MapSet.to_list(state.running_steps),
       failed_steps: MapSet.to_list(state.failed_steps),
       progress_percentage: calculate_progress(state),
-      duration_ms: DateTime.diff(DateTime.utc_now(), state.started_at, :millisecond)
+      duration_ms:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :millisecond
+        )
     }
 
     {:reply, status, state}
@@ -385,7 +394,7 @@ defmodule Prismatic.CrossDomain.WorkflowEngine do
 
     # Broadcast cancellation
     WebBridge.broadcast_workflow_event(state.workflow.id, :workflow_cancelled, %{
-      cancelled_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      cancelled_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       completed_steps_count: MapSet.size(state.completed_steps),
       total_steps: length(state.workflow.steps)
     })
@@ -474,7 +483,7 @@ defmodule Prismatic.CrossDomain.WorkflowEngine do
   defp complete_workflow(state) do
     Logger.info("Workflow completed", workflow_id: state.workflow.id)
 
-    completed_at = DateTime.utc_now()
+    completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
     duration_ms = DateTime.diff(completed_at, state.started_at, :millisecond)
 
     final_result = %{
@@ -502,7 +511,7 @@ defmodule Prismatic.CrossDomain.WorkflowEngine do
   defp fail_workflow(state, reason) do
     Logger.error("Workflow failed", workflow_id: state.workflow.id, reason: reason)
 
-    failed_at = DateTime.utc_now()
+    failed_at = DateTime.utc_now() |> DateTime.truncate(:second)
     duration_ms = DateTime.diff(failed_at, state.started_at, :millisecond)
 
     error_info = %{

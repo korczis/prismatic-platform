@@ -188,7 +188,10 @@ defmodule Prismatic.Crawler.Worker do
     state = %{
       state
       | current_crawl: nil,
-        last_crawl: %{completed_at: DateTime.utc_now(), result: result},
+        last_crawl: %{
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          result: result
+        },
         stats: stats
     }
 
@@ -209,7 +212,10 @@ defmodule Prismatic.Crawler.Worker do
     state = %{
       state
       | current_crawl: nil,
-        last_crawl: %{completed_at: DateTime.utc_now(), result: {:error, reason}}
+        last_crawl: %{
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          result: {:error, reason}
+        }
     }
 
     {:noreply, state}
@@ -271,7 +277,7 @@ defmodule Prismatic.Crawler.Worker do
       end
     end)
 
-    %{state | current_crawl: %{started_at: DateTime.utc_now()}}
+    %{state | current_crawl: %{started_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   defp update_stats(stats, result) do

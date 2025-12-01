@@ -109,8 +109,8 @@ defmodule Test.Support.BlackboardGenerators do
         slots: slots,
         tags: tags,
         meta: %Meta{
-          created_at: DateTime.utc_now(),
-          updated_at: DateTime.utc_now(),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          updated_at: DateTime.utc_now() |> DateTime.truncate(:second),
           version: 1,
           source: "test_generator"
         },
@@ -202,9 +202,9 @@ defmodule Test.Support.BlackboardGenerators do
         frame_id: frame_id,
         salience: salience,
         status: status,
-        created_at: DateTime.utc_now(),
-        started_at: if(status != :pending, do: DateTime.utc_now()),
-        completed_at: if(status in [:completed, :failed, :timeout], do: DateTime.utc_now()),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        started_at: if(status != :pending, do: DateTime.utc_now() |> DateTime.truncate(:second)),
+        completed_at: if(status in [:completed, :failed, :timeout], do: DateTime.utc_now() |> DateTime.truncate(:second)),
         result: if(status == :completed, do: {:ok, %{output_frames: []}}, else: nil)
       })
     end)
@@ -240,9 +240,9 @@ defmodule Test.Support.BlackboardGenerators do
         id: id,
         session_id: session_id,
         activations: activations,
-        created_at: DateTime.utc_now(),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second),
         completed_at: if(Enum.all?(activations, &(&1.status in [:completed, :failed])),
-                        do: DateTime.utc_now()),
+                        do: DateTime.utc_now() |> DateTime.truncate(:second)),
         metadata: %{
           total_activations: length(activations),
           successful_activations: Enum.count(activations, &(&1.status == :completed)),
@@ -291,7 +291,7 @@ defmodule Test.Support.BlackboardGenerators do
       constant(%Event{
         type: type,
         data: data,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         source: "blackboard_system",
         correlation_id: "event-#{:rand.uniform(10000)}"
       })
@@ -436,7 +436,7 @@ defmodule Test.Support.BlackboardGenerators do
           frame_id: frame.id,
           salience: :rand.uniform(),
           status: Enum.random([:pending, :running, :completed, :failed]),
-          created_at: DateTime.utc_now()
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       end
 
@@ -444,7 +444,7 @@ defmodule Test.Support.BlackboardGenerators do
         id: "transcript-#{:rand.uniform(1000)}",
         session_id: session_id,
         activations: activations,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       constant(%{

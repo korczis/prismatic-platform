@@ -101,7 +101,7 @@ defmodule AIAD.Bridge.Sync do
               history_entry = if save_history and not dry_run do
                 {:ok, history_path} = save_sync_history(%{
                   sync_id: sync_id,
-                  timestamp: DateTime.utc_now(),
+                  timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
                   direction: "aiad_to_registry",
                   strategy: :aiad_wins,
                   validation: validation_report,
@@ -122,7 +122,7 @@ defmodule AIAD.Bridge.Sync do
               # Build result
               result = %{
                 sync_id: sync_id,
-                timestamp: DateTime.utc_now(),
+                timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
                 dry_run: dry_run,
                 changes: %{
                   added: length(changes.added),
@@ -289,7 +289,7 @@ defmodule AIAD.Bridge.Sync do
   # Private functions
 
   defp generate_sync_id do
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(":", "-")
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601() |> String.replace(":", "-")
     "sync-#{timestamp}"
   end
 

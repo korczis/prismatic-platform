@@ -238,7 +238,11 @@ defmodule Prismatic.Runtime.ReplayManager do
         {:reply, {:error, :not_found}, state}
 
       capture ->
-        updated_capture = %{capture | stopped_at: DateTime.utc_now(), status: :stopped}
+        updated_capture = %{
+          capture
+          | stopped_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            status: :stopped
+        }
 
         :ets.insert(@captures_table, {capture_id, updated_capture})
 
@@ -626,13 +630,14 @@ defmodule Prismatic.Runtime.ReplayManager do
 
   defp persist_events_to_blackboard(events) do
     # Archive to Blackboard for durability
-    key = "replay_archive:#{DateTime.utc_now() |> DateTime.to_unix()}"
+    key =
+      "replay_archive:#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
 
     frame_data = %{
       type: :replay_archive,
       events: events,
       count: length(events),
-      archived_at: DateTime.utc_now()
+      archived_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     case Prismatic.Blackboard.write_frame(key, frame_data) do

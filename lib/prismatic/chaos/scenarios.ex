@@ -310,7 +310,7 @@ defmodule Prismatic.Chaos.Scenarios do
     Logger.info("[Scenarios] Starting scenario: #{scenario.id} - #{scenario.description}")
 
     # Start scenario execution in background
-    updated_scenario = %{scenario | status: :running, started_at: DateTime.truncate(DateTime.utc_now(), :second)}
+    updated_scenario = %{scenario | status: :running, started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
 
     Task.start(fn ->
       execute_scenario_async(updated_scenario)
@@ -362,7 +362,7 @@ defmodule Prismatic.Chaos.Scenarios do
         completed_scenario = %{
           scenario
           | status: :completed,
-            completed_at: DateTime.truncate(DateTime.utc_now(), :second),
+            completed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
             metrics: result
         }
 
@@ -420,7 +420,7 @@ defmodule Prismatic.Chaos.Scenarios do
     Process.put(:mcp_chaos_latency_ms, latency_ms)
 
     # Also store in ETS for cross-process access
-    :ets.insert(:chaos_config, {:mcp_latency_ms, latency_ms, DateTime.truncate(DateTime.utc_now(), :second)})
+    :ets.insert(:chaos_config, {:mcp_latency_ms, latency_ms, DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)})
 
     Logger.info("[Scenarios] MCP latency injection active: #{latency_ms}ms")
     %{latency_injected: latency_ms, method: "process_dictionary_and_ets"}
@@ -443,13 +443,13 @@ defmodule Prismatic.Chaos.Scenarios do
     Logger.info("[Scenarios] Simulating Redis failures at #{failure_rate * 100}% rate")
 
     # Set failure rate in ETS for Redis wrapper to check
-    :ets.insert(:chaos_config, {:redis_failure_rate, failure_rate, DateTime.truncate(DateTime.utc_now(), :second)})
+    :ets.insert(:chaos_config, {:redis_failure_rate, failure_rate, DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)})
 
     # Emit telemetry event
     :telemetry.execute(
       [:prismatic, :chaos, :redis_failure, :injected],
       %{failure_rate: failure_rate},
-      %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+      %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
     )
 
     Logger.info("[Scenarios] Redis failure injection active: #{failure_rate * 100}% failure rate")
@@ -466,7 +466,7 @@ defmodule Prismatic.Chaos.Scenarios do
     :telemetry.execute(
       [:prismatic, :chaos, :redis_failure, :cleared],
       %{},
-      %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+      %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
     )
 
     Logger.info("[Scenarios] Redis connection restored")
@@ -479,13 +479,13 @@ defmodule Prismatic.Chaos.Scenarios do
     )
 
     # Set error rate in ETS for Stripe webhook controller to check
-    :ets.insert(:chaos_config, {:stripe_webhook_error_rate, error_rate, DateTime.truncate(DateTime.utc_now(), :second)})
+    :ets.insert(:chaos_config, {:stripe_webhook_error_rate, error_rate, DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)})
 
     # Emit telemetry event
     :telemetry.execute(
       [:prismatic, :chaos, :stripe_webhook, :injected],
       %{error_rate: error_rate},
-      %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+      %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
     )
 
     Logger.info(
@@ -505,7 +505,7 @@ defmodule Prismatic.Chaos.Scenarios do
     :telemetry.execute(
       [:prismatic, :chaos, :stripe_webhook, :cleared],
       %{},
-      %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+      %{timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
     )
 
     Logger.info("[Scenarios] Stripe webhook failures cleared")

@@ -96,7 +96,7 @@ defmodule HIR.Compiler do
         type_constraints: type_constraints,
         cost_estimate: cost_estimate,
         metadata: %{
-          compiled_at: DateTime.utc_now(),
+          compiled_at: DateTime.utc_now() |> DateTime.truncate(:second),
           compiler_version: "1.0.0",
           hir_goal: workflow.goal
         }

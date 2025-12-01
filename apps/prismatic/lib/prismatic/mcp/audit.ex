@@ -239,7 +239,7 @@ defmodule Prismatic.MCP.Audit do
     ensure_audit_ets()
 
     :ets.insert(:mcp_audit_log, {
-      {event_type, execution_id, DateTime.utc_now()},
+      {event_type, execution_id, DateTime.utc_now() |> DateTime.truncate(:second)},
       data
     })
 

@@ -174,7 +174,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
         new_circuit = %{
           state: :open,
           failure_count: new_failure_count,
-          last_failure: DateTime.utc_now(),
+          last_failure: DateTime.truncate(DateTime.utc_now(), :second),
           test_requests_remaining: 0
         }
 
@@ -182,7 +182,12 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
 
         {new_circuit, new_timers}
       else
-        new_circuit = %{circuit | failure_count: new_failure_count, last_failure: DateTime.utc_now()}
+        new_circuit = %{
+          circuit
+          | failure_count: new_failure_count,
+            last_failure: DateTime.truncate(DateTime.utc_now(), :second)
+        }
+
         {new_circuit, state.timers}
       end
 

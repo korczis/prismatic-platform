@@ -85,7 +85,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
       name: name,
       description: description,
       icon: nil,
-      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     key = {provider, :society, society.id}
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
       name: name,
       description: nil,
       unread_count: 0,
-      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     key = {provider, :channel, society_id, channel.id}
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
           name: name,
           description: desc,
           icon: nil,
-          created_at: DateTime.truncate(DateTime.utc_now(), :second)
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         key = {provider, :society, society.id}
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.LLM.SocietyDirectory.Stub do
             name: channel_name,
             description: nil,
             unread_count: Enum.random(0..5),
-            created_at: DateTime.truncate(DateTime.utc_now(), :second)
+            created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
 
           channel_key = {provider, :channel, society.id, channel.id}

@@ -384,7 +384,7 @@ defmodule Prismatic.Search.VectorAdapter do
     :telemetry.execute(
       [:prismatic, :search, :vector_adapter, event],
       measurements,
-      %{timestamp: DateTime.utc_now()}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 end

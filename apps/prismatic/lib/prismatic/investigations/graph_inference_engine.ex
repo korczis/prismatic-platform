@@ -329,7 +329,7 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
           type: rel.type,
           weight: rel.confidence || 0.5,
           confidence: rel.confidence || 0.5,
-          timestamp: rel.timestamp || DateTime.utc_now()
+          timestamp: rel.timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
         }
       end)
 
@@ -1006,7 +1006,12 @@ defmodule Prismatic.Investigations.GraphInferenceEngine do
     if Enum.empty?(relationships) do
       %{pattern: :no_data}
     else
-      timestamps = Enum.map(relationships, &(&1.timestamp || DateTime.utc_now()))
+      timestamps =
+        Enum.map(
+          relationships,
+          &(&1.timestamp || DateTime.utc_now() |> DateTime.truncate(:second))
+        )
+
       sorted_timestamps = Enum.sort(timestamps, DateTime)
 
       %{

@@ -219,7 +219,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
       theorem: theorem,
       proof: proof,
       result: result,
-      validated_at: DateTime.utc_now(),
+      validated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       confidence: Map.get(result, :confidence, 0.0),
       adapter_version: "1.0.0",
       theorem_hash: hash_theorem(theorem, proof)
@@ -309,7 +309,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
     health_record =
       Map.merge(health_status, %{
         service: @service_name,
-        reported_at: DateTime.utc_now(),
+        reported_at: DateTime.utc_now() |> DateTime.truncate(:second),
         adapter: :lean4
       })
 
@@ -350,7 +350,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
       validation_id: validation_id,
       adapter: :lean4,
       request_data: request_data,
-      requested_at: DateTime.utc_now(),
+      requested_at: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :pending
     }
 
@@ -476,8 +476,12 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter.MyceliumIntegration
   @spec result_valid?(validation_result()) :: boolean()
   defp result_valid?(result) do
     ttl = get_config_value(:cache_ttl, @default_cache_ttl)
-    validated_at = Map.get(result, :validated_at, DateTime.utc_now())
-    age_ms = DateTime.diff(DateTime.utc_now(), validated_at, :millisecond)
+
+    validated_at =
+      Map.get(result, :validated_at, DateTime.utc_now() |> DateTime.truncate(:second))
+
+    age_ms =
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), validated_at, :millisecond)
 
     age_ms < ttl
   end

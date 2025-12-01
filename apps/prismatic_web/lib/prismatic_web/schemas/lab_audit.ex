@@ -58,7 +58,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
     |> validate_inclusion(:classification_level, @classification_levels)
     |> validate_action()
     |> validate_metadata()
-    |> put_change(:inserted_at, DateTime.utc_now())
+    |> put_change(:inserted_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   @doc """

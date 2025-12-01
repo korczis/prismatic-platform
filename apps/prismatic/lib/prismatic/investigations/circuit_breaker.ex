@@ -293,7 +293,13 @@ defmodule Prismatic.Investigations.MCPClient.CircuitBreaker do
   @spec should_attempt_reset?(state()) :: boolean()
   defp should_attempt_reset?(state) do
     if state.last_failure do
-      elapsed_ms = DateTime.diff(DateTime.utc_now(), state.last_failure, :millisecond)
+      elapsed_ms =
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.last_failure,
+          :millisecond
+        )
+
       elapsed_ms >= state.reset_timeout
     else
       false

@@ -99,7 +99,7 @@ defmodule Mix.Tasks.Archer.Validate do
 
     # Generate report
     report = %{
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       status: overall_status,
       quick_mode: quick,
       gates: format_gate_results(results),

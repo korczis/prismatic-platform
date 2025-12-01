@@ -56,7 +56,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
 
     state = %{
       status: :healthy,
-      last_sync: DateTime.utc_now(),
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
       generated_count: 0,
       optimization_count: 0
     }
@@ -76,7 +76,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     Logger.debug("Syncing with Prompt IDE")
 
     # Simulate sync operation
-    new_state = %{state | last_sync: DateTime.utc_now()}
+    new_state = %{state | last_sync: DateTime.utc_now() |> DateTime.truncate(:second)}
 
     {:reply, :ok, new_state}
   end

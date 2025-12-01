@@ -262,7 +262,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
 
   @impl true
   def handle_call(:get_statistics, _from, state) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     yesterday = DateTime.add(now, -24 * 3600, :second)
 
     stats = %{
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   end
 
   defp schedule_follow_up_steps(prospect, sequence_type, steps) do
-    base_time = DateTime.utc_now()
+    base_time = DateTime.truncate(DateTime.utc_now(), :second)
 
     steps
     |> Enum.with_index(1)
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   end
 
   defp process_due_follow_ups(batch_size) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     due_follow_ups =
       Repo.all(

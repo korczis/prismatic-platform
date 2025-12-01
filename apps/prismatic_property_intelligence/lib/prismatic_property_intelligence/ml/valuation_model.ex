@@ -276,7 +276,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
 
   defp normalize_year(year) when is_number(year) do
     # Normalize building age
-    current_year = DateTime.utc_now().year
+    current_year = DateTime.utc_now() |> DateTime.truncate(:second) |> Map.get(:year)
     age = current_year - year
     max(0.0, 1.0 - age / 100.0)
   end

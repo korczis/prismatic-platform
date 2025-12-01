@@ -91,7 +91,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
   def handle_event("refresh", _params, socket) do
     socket =
       socket
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> load_initial_data()
 
     {:noreply, put_flash(socket, :info, "MCP dashboard refreshed successfully")}
@@ -802,7 +802,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
     new_event = %{
       event_type: event_type,
       data: event_data,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     recent_events = Enum.take([new_event | socket.assigns.recent_events], 50)
@@ -842,7 +842,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                status: :healthy,
                instances: 3,
                tools: 12,
-               last_updated: DateTime.utc_now()
+               last_updated: DateTime.truncate(DateTime.utc_now(), :second)
              }}
 
           "/api/mcp/tools" ->
@@ -901,7 +901,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
            status: "success",
            tool: tool_name,
            duration_ms: :rand.uniform(500) + 50,
-           executed_at: DateTime.truncate(DateTime.utc_now(), :second)
+           executed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
          }}
     end
   rescue
@@ -963,7 +963,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
 
   defp format_relative_time(datetime) do
     # Simple relative time formatting
-    diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
+    diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second)
 
     cond do
       diff < 60 -> "#{diff}s ago"

@@ -207,7 +207,7 @@ defmodule PVM.StateManager.Metrics do
 
   defp add_computed_metrics(metrics) do
     Map.merge(metrics, %{
-      uptime_ms: DateTime.diff(DateTime.utc_now(), metrics.started_at, :millisecond),
+      uptime_ms: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), metrics.started_at, :millisecond),
       total_operations: calculate_total_operations(metrics.operations),
       avg_latency_us: calculate_avg_latency(metrics.operations),
       operations_per_second: calculate_ops_per_second(metrics)
@@ -232,7 +232,7 @@ defmodule PVM.StateManager.Metrics do
   end
 
   defp calculate_ops_per_second(metrics) do
-    uptime_seconds = DateTime.diff(DateTime.utc_now(), metrics.started_at, :millisecond) / 1000.0
+    uptime_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), metrics.started_at, :millisecond) / 1000.0
     total_ops = calculate_total_operations(metrics.operations)
 
     if uptime_seconds > 0 do

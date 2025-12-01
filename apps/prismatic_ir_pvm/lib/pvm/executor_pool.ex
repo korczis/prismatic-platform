@@ -313,7 +313,7 @@ defmodule PVM.ExecutorPool.Worker do
     # For now, use standard implementation with optimizations
     data = %{
       source: instruction.args.source,
-      fetched_at: DateTime.utc_now(),
+      fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
       data: "optimized_data_#{instruction.id}",
       worker_optimized: true
     }
@@ -357,7 +357,7 @@ defmodule PVM.ExecutorPool.Worker do
       operation: instruction.args.operation,
       inputs: input_values,
       result: "worker_optimized_#{instruction.id}",
-      transformed_at: DateTime.utc_now(),
+      transformed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       worker_optimization: true
     }
 
@@ -380,7 +380,7 @@ defmodule PVM.ExecutorPool.Worker do
       operation: instruction.args.operation,
       inputs: input_values,
       count: length(input_values),
-      aggregated_at: DateTime.utc_now(),
+      aggregated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       streaming_optimized: true
     }
 
@@ -422,7 +422,7 @@ defmodule PVM.ExecutorPool.Worker do
       server: instruction.args.server,
       tool: instruction.args.tool,
       result: "worker_optimized_tool_#{instruction.id}",
-      called_at: DateTime.utc_now(),
+      called_at: DateTime.utc_now() |> DateTime.truncate(:second),
       worker_optimized: true
     }
 

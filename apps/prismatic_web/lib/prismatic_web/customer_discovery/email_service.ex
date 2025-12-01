@@ -291,7 +291,7 @@ defmodule PrismaticWeb.CustomerDiscovery.EmailService do
         delivery_info = %{
           message_id: message_id,
           delivery_status: :sent,
-          sent_at: DateTime.utc_now(),
+          sent_at: DateTime.truncate(DateTime.utc_now(), :second),
           recipient: prospect.email,
           template_id: template_id
         }

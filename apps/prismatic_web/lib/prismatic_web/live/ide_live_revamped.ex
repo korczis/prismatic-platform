@@ -273,7 +273,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     {:noreply,
      push_event(socket, "download_file", %{
        data: exported_data,
-       filename: "transcript_#{DateTime.to_unix(DateTime.utc_now())}.#{format}",
+       filename: "transcript_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.#{format}",
        mime_type: mime_type_for_format(format)
      })}
   end
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
 
     # Update performance data for charts
     perf_data = socket.assigns.performance_data
-    now = DateTime.to_unix(DateTime.utc_now())
+    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
 
     new_perf_data = %{
       operations: Enum.take([metrics.ops_per_second | perf_data.operations], 60),
@@ -322,7 +322,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     # Add event to transcript
     event = %{
       id: System.unique_integer([:positive]),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       topic: topic,
       type: Map.get(event_data, :type) || "info",
       message: Map.get(event_data, :message) || inspect(event_data),
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     # Handle LLM streaming chunks
     event = %{
       id: System.unique_integer([:positive]),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       topic: "llm:stream",
       type: "stream",
       message: chunk,
@@ -509,8 +509,8 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             name: "Entity #{entity_id} (Not Found)",
             type: "unknown",
             properties: %{
-              created_at: DateTime.truncate(DateTime.utc_now(), :second),
-              updated_at: DateTime.truncate(DateTime.utc_now(), :second),
+              created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+              updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
               author: "system",
               version: "1.0.0",
               source: :placeholder
@@ -536,8 +536,8 @@ defmodule PrismaticWeb.IdeLiveRevamped do
            properties: %{
              domain: agent.domain,
              authority: agent.authority,
-             created_at: agent.inserted_at || DateTime.utc_now(),
-             updated_at: agent.updated_at || DateTime.utc_now(),
+             created_at: agent.inserted_at || DateTime.truncate(DateTime.utc_now(), :second),
+             updated_at: agent.updated_at || DateTime.truncate(DateTime.utc_now(), :second),
              author: agent.author || "system",
              version: agent.version || "1.0.0",
              capabilities: agent.capabilities || [],

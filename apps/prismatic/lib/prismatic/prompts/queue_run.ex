@@ -46,7 +46,7 @@ defmodule Prismatic.Prompts.QueueRun do
       iex> attrs = %{
       ...>   queue_item_uuid: "550e8400-e29b-41d4-a716-446655440000",
       ...>   status: "running",
-      ...>   started_at: DateTime.utc_now()
+      ...>   started_at: DateTime.utc_now() |> DateTime.truncate(:second)
       ...> }
       iex> changeset = QueueRun.start_changeset(attrs)
       iex> changeset.valid?
@@ -117,7 +117,7 @@ defmodule Prismatic.Prompts.QueueRun do
       iex> attrs = %{
       ...>   queue_item_uuid: "550e8400-e29b-41d4-a716-446655440000",
       ...>   status: "running",
-      ...>   started_at: DateTime.utc_now(),
+      ...>   started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       ...>   metrics: %{worker_id: "executor-1"}
       ...> }
       iex> changeset = QueueRun.start_changeset(attrs)
@@ -166,10 +166,10 @@ defmodule Prismatic.Prompts.QueueRun do
 
   ## Examples
 
-      iex> run = %QueueRun{status: "running", started_at: DateTime.utc_now()}
+      iex> run = %QueueRun{status: "running", started_at: DateTime.utc_now() |> DateTime.truncate(:second)}
       iex> attrs = %{
       ...>   status: "succeeded",
-      ...>   finished_at: DateTime.utc_now(),
+      ...>   finished_at: DateTime.utc_now() |> DateTime.truncate(:second),
       ...>   metrics: %{elapsed_ms: 1250, score: 95.5}
       ...> }
       iex> changeset = QueueRun.finish_changeset(run, attrs)
@@ -213,7 +213,7 @@ defmodule Prismatic.Prompts.QueueRun do
       iex> QueueRun.duration_ms(run)
       1250
 
-      iex> run = %QueueRun{started_at: DateTime.utc_now(), finished_at: nil}
+      iex> run = %QueueRun{started_at: DateTime.utc_now() |> DateTime.truncate(:second), finished_at: nil}
       iex> QueueRun.duration_ms(run)
       nil
 

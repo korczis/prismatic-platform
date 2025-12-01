@@ -196,7 +196,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawlerV2 do
       session_id: state.session_id,
       status: state.status,
       started_at: state.started_at,
-      elapsed_seconds: DateTime.diff(DateTime.utc_now(), state.started_at),
+      elapsed_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
 
       # Producer metrics
       courts: %{
@@ -232,7 +232,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawlerV2 do
       },
 
       # Runtime statistics
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at),
+      uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
       memory_usage_mb: get_memory_usage(),
 
       # Storage statistics
@@ -248,7 +248,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawlerV2 do
   # Private Functions
 
   defp generate_session_id do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "infodeska_v2_#{timestamp}_#{random}"
   end

@@ -621,7 +621,10 @@ defmodule Mix.Tasks.Aiad.Import do
     output =
       result
       |> Map.put(:duration_ms, duration)
-      |> Map.put(:timestamp, DateTime.utc_now() |> DateTime.to_iso8601())
+      |> Map.put(
+        :timestamp,
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+      )
 
     IO.puts(Jason.encode!(output))
   end
@@ -669,6 +672,9 @@ defmodule Mix.Tasks.Aiad.Import do
 
   # Generate timestamp
   defp timestamp do
-    DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(":", "-")
+    DateTime.utc_now()
+    |> DateTime.truncate(:second)
+    |> DateTime.to_iso8601()
+    |> String.replace(":", "-")
   end
 end

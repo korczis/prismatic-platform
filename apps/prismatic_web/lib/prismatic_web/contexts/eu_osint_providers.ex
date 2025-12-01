@@ -490,7 +490,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
           success_rate: generate_success_rate(tier.id),
           uptime_percentage: generate_uptime(tier.id),
           created_at: generate_created_at(),
-          updated_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
           metadata: %{
             api_version: "v#{:rand.uniform(3)}",
             rate_limit: generate_rate_limit(tier.id),
@@ -588,7 +588,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
   defp generate_last_seen do
     # Last week
     hours_ago = :rand.uniform(168)
-    DateTime.add(DateTime.utc_now(), -hours_ago * 3600, :second)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-hours_ago * 3600, :second)
   end
 
   defp generate_response_time(tier) do
@@ -633,7 +633,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
   defp generate_created_at do
     # Last 3 years
     days_ago = :rand.uniform(365 * 3)
-    DateTime.add(DateTime.utc_now(), -days_ago * 24 * 3600, :second)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days_ago * 24 * 3600, :second)
   end
 
   defp generate_rate_limit(tier) do
@@ -751,13 +751,13 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
           status: :success,
           response_time: provider.response_time_ms,
           data_sample: generate_test_data_sample(provider),
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
       else
         %{
           status: :error,
           error: Enum.random(["timeout", "connection_failed", "authentication_error", "rate_limited"]),
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
       end
 
@@ -791,7 +791,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
       "legal_records" ->
         %{
-          case_number: "#{:rand.uniform(9999)}/#{DateTime.utc_now().year}",
+          case_number: "#{:rand.uniform(9999)}/#{DateTime.truncate(DateTime.utc_now(), :second).year}",
           case_type: "Civil",
           status: "Closed",
           judgment_date: "2023-05-10"
@@ -808,7 +808,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
         %{
           data_type: "sample_data",
           record_count: :rand.uniform(1000),
-          last_updated: DateTime.to_iso8601(DateTime.utc_now())
+          last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
   end
@@ -846,7 +846,8 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
       value = base_value * variation
 
       %{
-        timestamp: DateTime.utc_now() |> DateTime.add(-i * 3600, :second) |> DateTime.to_iso8601(),
+        timestamp:
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-i * 3600, :second) |> DateTime.to_iso8601(),
         value: Float.round(value, 2)
       }
     end)
@@ -1207,7 +1208,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     }
   end
 
-  defp unix_to_datetime(nil), do: DateTime.utc_now()
+  defp unix_to_datetime(nil), do: DateTime.truncate(DateTime.utc_now(), :second)
   defp unix_to_datetime(unix) when is_integer(unix), do: DateTime.from_unix!(unix)
-  defp unix_to_datetime(_), do: DateTime.utc_now()
+  defp unix_to_datetime(_), do: DateTime.truncate(DateTime.utc_now(), :second)
 end

@@ -181,7 +181,7 @@ defmodule PrismaticWeb.Schemas.PromptRun do
   """
   @spec start_changeset(t(), map()) :: Ecto.Changeset.t()
   def start_changeset(run, attrs \\ %{}) do
-    now = DateTime.truncate(DateTime.utc_now(), :microsecond)
+    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:microsecond)
 
     run
     |> cast(attrs, [:rendered_content, :metadata])
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Schemas.PromptRun do
   """
   @spec complete_changeset(t(), map()) :: Ecto.Changeset.t()
   def complete_changeset(run, attrs) do
-    now = DateTime.truncate(DateTime.utc_now(), :microsecond)
+    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:microsecond)
 
     run
     |> cast(attrs, [:output, :usage, :metadata])
@@ -214,7 +214,7 @@ defmodule PrismaticWeb.Schemas.PromptRun do
   """
   @spec fail_changeset(t(), String.t(), map()) :: Ecto.Changeset.t()
   def fail_changeset(run, error_message, attrs \\ %{}) do
-    now = DateTime.truncate(DateTime.utc_now(), :microsecond)
+    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:microsecond)
 
     run
     |> cast(attrs, [:usage, :metadata])
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.Schemas.PromptRun do
   """
   @spec cancel_changeset(t(), map()) :: Ecto.Changeset.t()
   def cancel_changeset(run, attrs \\ %{}) do
-    now = DateTime.truncate(DateTime.utc_now(), :microsecond)
+    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:microsecond)
 
     run
     |> cast(attrs, [:metadata])

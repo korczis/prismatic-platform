@@ -517,7 +517,7 @@ defmodule Prismatic.SessionContext do
       ...>   source: "haveibeenpwned",
       ...>   type: "breach",
       ...>   data: %{breaches: ["LinkedIn", "Adobe"]},
-      ...>   metadata: %{found_at: DateTime.utc_now()}
+      ...>   metadata: %{found_at: DateTime.utc_now() |> DateTime.truncate(:second)}
       ...> }
       iex> {:ok, ctx} = SessionContext.add_osint_result(ctx, result)
 
@@ -594,7 +594,7 @@ defmodule Prismatic.SessionContext do
 
     duration_ms =
       if ctx.started_at do
-        now = DateTime.utc_now()
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
         DateTime.diff(now, ctx.started_at, :millisecond)
       else
         0
@@ -607,6 +607,7 @@ defmodule Prismatic.SessionContext do
         remaining_ms = estimated_total_ms - duration_ms
 
         DateTime.utc_now()
+        |> DateTime.truncate(:second)
         |> DateTime.add(remaining_ms, :millisecond)
       else
         nil
@@ -1280,7 +1281,7 @@ defmodule Prismatic.SessionContext do
     duration_ms =
       if started_at_str do
         {:ok, started_at, 0} = DateTime.from_iso8601(started_at_str)
-        now = DateTime.utc_now()
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
         DateTime.diff(now, started_at, :millisecond)
       else
         0

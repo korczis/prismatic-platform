@@ -360,7 +360,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   Checks if tenant trial has expired.
   """
   def trial_expired?(%__MODULE__{lifecycle_state: :trial, trial_ends_at: ends_at}) do
-    DateTime.after?(DateTime.utc_now(), ends_at)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.after?(ends_at)
   end
 
   def trial_expired?(_tenant), do: false
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   end
 
   defp set_trial_period(changeset) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     # Configurable
     trial_duration_days = 14
 
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   end
 
   defp set_lifecycle_timestamp(changeset, state) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
 
     case state do
       :active -> put_change(changeset, :activated_at, now)

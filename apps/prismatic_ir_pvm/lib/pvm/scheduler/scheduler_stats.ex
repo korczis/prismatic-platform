@@ -139,7 +139,7 @@ defmodule PVM.Scheduler.SchedulerStats do
   """
   @spec get_current(t()) :: map()
   def get_current(stats) do
-    uptime_seconds = DateTime.diff(DateTime.utc_now(), stats.started_at)
+    uptime_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), stats.started_at)
 
     throughput = if uptime_seconds > 0 do
       stats.completion_count / uptime_seconds

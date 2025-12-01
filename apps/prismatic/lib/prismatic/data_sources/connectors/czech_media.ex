@@ -83,7 +83,7 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
        metrics: metrics,
        sources_searched: sources,
        total_mentions: length(results),
-       fetched_at: DateTime.utc_now()
+       fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
 
@@ -381,7 +381,9 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
     title = extract_title_from_result(element)
     url = extract_url_from_result(element, base_url)
     snippet = extract_snippet_from_result(element)
-    published_at = extract_date_from_result(element) || DateTime.utc_now()
+
+    published_at =
+      extract_date_from_result(element) || DateTime.utc_now() |> DateTime.truncate(:second)
 
     if title && url do
       %{
@@ -470,20 +472,20 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
     # Parse relative dates like "před 2 dny", "před hodinou"
     cond do
       String.contains?(text, "dnes") || String.contains?(text, "today") ->
-        DateTime.utc_now()
+        DateTime.utc_now() |> DateTime.truncate(:second)
 
       String.contains?(text, "včera") || String.contains?(text, "yesterday") ->
-        DateTime.utc_now() |> DateTime.add(-86400, :second)
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86400, :second)
 
       match = Regex.run(~r/před\s+(\d+)\s+(dn|den|dny|dní)/, text) ->
         [_, days_str, _] = match
         days = String.to_integer(days_str)
-        DateTime.utc_now() |> DateTime.add(-days * 86400, :second)
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days * 86400, :second)
 
       match = Regex.run(~r/před\s+(\d+)\s+(hodin|hodinou|hodinami)/, text) ->
         [_, hours_str, _] = match
         hours = String.to_integer(hours_str)
-        DateTime.utc_now() |> DateTime.add(-hours * 3600, :second)
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-hours * 3600, :second)
 
       true ->
         nil
@@ -581,7 +583,7 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
         source: source,
         title: title,
         url: url,
-        published_at: DateTime.utc_now(),
+        published_at: DateTime.utc_now() |> DateTime.truncate(:second),
         excerpt: "Extracted via regex fallback",
         relevance_score: calculate_relevance(title, "", search_terms)
       }

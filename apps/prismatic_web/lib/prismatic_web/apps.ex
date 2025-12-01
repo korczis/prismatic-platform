@@ -230,7 +230,7 @@ defmodule PrismaticWeb.Apps do
       app
       |> AppRegistry.health_changeset(%{
         health_status: health_status,
-        last_health_check_at: DateTime.utc_now()
+        last_health_check_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
       |> Repo.update()
       |> case do

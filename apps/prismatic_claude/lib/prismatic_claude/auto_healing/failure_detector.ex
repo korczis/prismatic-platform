@@ -417,7 +417,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
         {:ok, metrics} ->
           {:ok, Map.merge(metrics, %{
             component: component,
-            last_check: DateTime.truncate(DateTime.utc_now(), :second),
+            last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
             check_duration_ms: duration_ms
           })}
 
@@ -426,7 +426,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
             component: component,
             status: :unhealthy,
             reason: reason,
-            last_check: DateTime.truncate(DateTime.utc_now(), :second),
+            last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
             check_duration_ms: duration_ms
           }}
       end
@@ -436,7 +436,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
           component: component,
           status: :error,
           reason: inspect(error),
-          last_check: DateTime.truncate(DateTime.utc_now(), :second)
+          last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }}
     end
   end
@@ -670,7 +670,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
           expected: baseline_processes_mb,
           deviation: z_score |> Float.round(2),
           confidence: 0.90,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
           severity: if(z_score > z_threshold * 2, do: :critical, else: :high),
           message: "Memory usage anomaly detected (#{z_score}σ deviation)"
         }]
@@ -716,7 +716,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
           expected: baseline_cpu,
           deviation: z_score |> Float.round(2),
           confidence: 0.85,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
           severity: if(z_score > z_threshold * 2, do: :critical, else: :medium),
           message: "CPU utilization anomaly detected (#{z_score}σ deviation)"
         }]
@@ -748,7 +748,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
           expected: baseline_count,
           deviation: z_score |> Float.round(2),
           confidence: 0.90,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
           severity: if(z_score > z_threshold * 2, do: :critical, else: :high),
           message: "Process count anomaly detected (#{z_score}σ deviation)"
         }]
@@ -774,7 +774,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       else
         # Get time window for pattern analysis (default: 60 minutes)
         window_minutes = state.pattern_window || 60
-        window_start = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -window_minutes * 60, :second)
+        window_start = DateTime.add(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), -window_minutes * 60, :second)
 
         # Filter to recent failures only
         recent_failures = Enum.filter(state.failure_history, fn f ->
@@ -1191,7 +1191,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       severity: Keyword.get(opts, :severity, :medium),
       message: message,
       metadata: Keyword.get(opts, :metadata, %{}),
-      detected_at: DateTime.truncate(DateTime.utc_now(), :second),
+      detected_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       resolved_at: nil
     }
   end
@@ -1276,7 +1276,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
       # Phase 3: Cascade Detection (if enabled)
       cascade_detected = if state.enable_cascade_detection do
         # Check if multiple failures in short time window
-        window_start = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60, :second)
+        window_start = DateTime.add(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), -60, :second)
 
         recent_failures = Enum.filter(state.failure_history, fn f ->
           DateTime.compare(f.detected_at, window_start) == :gt
@@ -1416,7 +1416,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
         {:ok, metrics} ->
           {:ok, Map.merge(metrics, %{
             component: component,
-            computed_at: DateTime.truncate(DateTime.utc_now(), :second),
+            computed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
             baseline_type: :snapshot
           })}
 
@@ -1589,6 +1589,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   end
 
   defp generate_failure_id do
-    "fail_#{System.unique_integer([:positive])}_#{DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()}"
+    "fail_#{System.unique_integer([:positive])}_#{DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix()}"
   end
 end

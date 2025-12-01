@@ -506,7 +506,7 @@ defmodule Prismatic.Search.Service do
     :telemetry.execute(
       [:prismatic, :search, :service, event],
       measurements,
-      %{timestamp: DateTime.utc_now()}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 end

@@ -33,7 +33,7 @@ defmodule PrismaticWeb.QdpMonitoring.Calculator do
       todo_count: todo_data.count,
       credo: credo_data.qdp,
       credo_count: credo_data.count,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     Logger.info("📊 QDP Calculation Complete: #{total_qdp} total QDP")
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.QdpMonitoring.Calculator do
       process_sleep_change: current_qdp.process_sleep - previous_qdp.process_sleep,
       todo_change: current_qdp.todo - previous_qdp.todo,
       credo_change: current_qdp.credo - previous_qdp.credo,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 end

@@ -229,7 +229,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
           metadata: %{
             provider: Enum.random(["openai", "anthropic", "ollama"]),
             model: "demo-model",
-            created_at: DateTime.add(DateTime.utc_now(), -i * 3600, :second)
+            created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-i * 3600, :second)
           }
         }
       end)
@@ -249,12 +249,12 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
        llm_turns: %{
          document_count: Enum.random(100..1000),
          index_size: "#{Enum.random(1..10)}MB",
-         last_updated: DateTime.add(DateTime.utc_now(), -Enum.random(1..3600), :second)
+         last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-Enum.random(1..3600), :second)
        },
        llm_prompts: %{
          document_count: Enum.random(10..50),
          index_size: "#{Enum.random(1..5)}MB",
-         last_updated: DateTime.add(DateTime.utc_now(), -Enum.random(1..3600), :second)
+         last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-Enum.random(1..3600), :second)
        }
      }}
   end

@@ -562,7 +562,7 @@ defmodule PrismaticClaude.Mendel do
 
   defp collect_fitness_data do
     # Collect fitness data from Blackboard and recent activity
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     since = DateTime.add(now, -@cycle_interval_ms, :millisecond)
 
     # Get recent routing decisions and their outcomes
@@ -796,7 +796,7 @@ defmodule PrismaticClaude.Mendel do
       parent_ids: [gene.id],
       mutation_history: [%{
         mutator: function_name(mutator),
-        applied_at: DateTime.utc_now()
+        applied_at: DateTime.utc_now() |> DateTime.truncate(:second)
       } | gene.mutation_history]
     }
   end
@@ -1008,10 +1008,10 @@ defmodule PrismaticClaude.Mendel do
         fitness_score: gene.fitness_score,
         generation: gene.generation,
         data: gene.data,
-        archived_at: DateTime.utc_now()
+        archived_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
-      :ets.insert(@evolution_log, {DateTime.utc_now() |> DateTime.to_unix(), archive_entry})
+      :ets.insert(@evolution_log, {DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(), archive_entry})
     end)
 
     Logger.debug("Archived #{length(high_performers)} high-performing genes")
@@ -1035,7 +1035,7 @@ defmodule PrismaticClaude.Mendel do
       selections_count: length(results.selections_made),
       avg_fitness: calculate_average_fitness_from_scores(results.fitness_scores),
       genetic_diversity: calculate_genetic_diversity(),
-      logged_at: DateTime.utc_now()
+      logged_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     :ets.insert(@evolution_log, {generation, log_entry})
@@ -1048,13 +1048,13 @@ defmodule PrismaticClaude.Mendel do
   end
 
   defp record_gene_fitness(gene_id, fitness_score, metadata) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
 
     fitness_entry = %{
       gene_id: gene_id,
       fitness_score: fitness_score,
       metadata: metadata,
-      recorded_at: DateTime.utc_now()
+      recorded_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     :ets.insert(@fitness_history, {"#{gene_id}_#{timestamp}", fitness_entry})

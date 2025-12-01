@@ -201,8 +201,8 @@ defmodule PrismaticWeb.OpsDashboardLive do
       Map.update(
         socket.assigns.society_statuses,
         society_id,
-        %{last_activity: DateTime.utc_now()},
-        fn status -> Map.put(status, :last_activity, DateTime.utc_now()) end
+        %{last_activity: DateTime.truncate(DateTime.utc_now(), :second)},
+        fn status -> Map.put(status, :last_activity, DateTime.truncate(DateTime.utc_now(), :second)) end
       )
 
     {:noreply, assign(socket, :society_statuses, new_statuses)}
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   defp format_last_activity(nil), do: "Never"
 
   defp format_last_activity(datetime) do
-    diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
+    diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second)
 
     cond do
       diff < 60 -> "#{diff}s ago"

@@ -49,7 +49,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
       |> assign(:system_health, %{})
       |> assign(:blackboard_frame, "agents")
       |> assign(:frame_contents, [])
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:loading, true)
       |> fetch_mcp_state()
       |> assign(:loading, false)
@@ -83,7 +83,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
       socket
       |> add_agent(agent_data)
       |> add_event("Agent deployed: #{agent_data.agent_name}", :success)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -94,7 +94,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
       socket
       |> update_agent_status(completion_data)
       |> add_event("Agent completed: #{completion_data.agent_name} (#{completion_data.status})", :success)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -104,7 +104,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     socket =
       socket
       |> add_event("Coordination request: #{request_data.task}", :info)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     socket =
       socket
       |> add_event("Artifacts shared by #{artifact_data.agent} (#{length(artifact_data.artifacts)} files)", :info)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -988,7 +988,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
   # Helper Functions
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
@@ -997,7 +997,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
   end
 
   defp calculate_duration(start_time) do
-    diff = DateTime.diff(DateTime.utc_now(), start_time, :second)
+    diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(start_time, :second)
 
     cond do
       diff < 60 -> "#{diff}s"
@@ -1182,7 +1182,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     event = %{
       message: message,
       level: level,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Keep last 50 events

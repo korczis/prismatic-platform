@@ -434,7 +434,7 @@ defmodule PrismaticClaude.Symbiosis do
         updated_relationship = %{
           relationship
           | interaction_frequency: relationship.interaction_frequency + 1,
-            last_interaction: DateTime.utc_now()
+            last_interaction: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         # Record in history

@@ -210,7 +210,7 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
           url: "https://linkedin.com/in/#{extract_username(email)}",
           verified: false,
           confidence: 0.75,
-          last_activity: DateTime.add(DateTime.utc_now(), -30, :day)
+          last_activity: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -30, :day)
         },
         %{
           platform: "GitHub",

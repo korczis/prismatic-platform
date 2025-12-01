@@ -261,7 +261,7 @@ defmodule AIAD.Network.Router do
   @impl GenServer
   def handle_info(:process_retries, state) do
     # Process pending retries
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     retry_count = :ets.foldl(fn {_msg_id, record}, acc ->
       if record.status == :pending and record.next_retry != nil do
@@ -418,7 +418,7 @@ defmodule AIAD.Network.Router do
     case :ets.lookup(@circuit_breaker_table, agent_id) do
       [{^agent_id, breaker}] ->
         # Check if we should transition states
-        now = DateTime.utc_now()
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
 
         case breaker.state do
           :open ->
@@ -537,7 +537,7 @@ defmodule AIAD.Network.Router do
 
   defp queue_for_retry(message, agent_id, max_retries) do
     backoff_ms = Protocol.calculate_backoff(1)
-    next_retry = DateTime.add(DateTime.utc_now(), div(backoff_ms, 1000), :second)
+    next_retry = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), div(backoff_ms, 1000), :second)
 
     record = %{
       message_id: message.id,

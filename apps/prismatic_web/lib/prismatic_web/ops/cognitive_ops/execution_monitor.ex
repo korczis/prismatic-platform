@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
       executor_id: executor_id,
       parameters: parameters,
       status: :running,
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       completed_at: nil,
       stages: %{},
       current_stage: nil,
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
       execution_id: execution_id,
       operation_id: operation_id,
       executor_id: executor_id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     # Broadcast to PubSub
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
 
   @impl true
   def handle_cast({:record_training_metrics, execution_id, epoch, metrics}, state) do
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
 
     metric_entry = %{
       epoch: epoch,
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
 
   @impl true
   def handle_cast({:record_resource_utilization, execution_id, utilization_data}, state) do
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
 
     utilization_entry = %{
       timestamp: timestamp,
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
     checkpoint = %{
       checkpoint_id: generate_checkpoint_id(),
       execution_id: execution_id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       epoch: Map.get(checkpoint_data, :epoch),
       metrics: Map.get(checkpoint_data, :metrics),
       model_path: Map.get(checkpoint_data, :model_path)
@@ -315,7 +315,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
         stage_data =
           Map.merge(
             Map.get(execution.stages, stage_name, %{}),
-            %{status: :completed, results: results, completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
+            %{
+              status: :completed,
+              results: results,
+              completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+            }
           )
 
         updated_execution = put_in(execution.stages[stage_name], stage_data)
@@ -341,15 +345,19 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
         updated_execution =
           execution
           |> Map.put(:status, :completed)
-          |> Map.put(:completed_at, DateTime.truncate(DateTime.utc_now(), :second))
+          |> Map.put(:completed_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
           |> Map.put(:results, final_results)
           |> Map.put(:progress, 100)
 
         AuditStore.log_event("cognitive_ops.execution.completed", %{
           execution_id: execution_id,
           operation_id: execution.operation_id,
-          duration_seconds: DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), execution.started_at),
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          duration_seconds:
+            DateTime.utc_now()
+            |> DateTime.truncate(:second)
+            |> DateTime.truncate(:second)
+            |> DateTime.diff(execution.started_at),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
 
         broadcast_execution_event("execution:completed", updated_execution)
@@ -369,14 +377,14 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
         updated_execution =
           execution
           |> Map.put(:status, :failed)
-          |> Map.put(:completed_at, DateTime.truncate(DateTime.utc_now(), :second))
+          |> Map.put(:completed_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
           |> Map.put(:error, error_reason)
 
         AuditStore.log_event("cognitive_ops.execution.failed", %{
           execution_id: execution_id,
           operation_id: execution.operation_id,
           error: error_reason,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
 
         broadcast_execution_event("execution:failed", updated_execution)

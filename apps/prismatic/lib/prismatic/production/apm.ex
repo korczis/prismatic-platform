@@ -206,7 +206,7 @@ defmodule Prismatic.Production.APM do
 
   @impl GenServer
   def handle_cast({:record_metric, category, name, value, metadata}, %{enabled: true} = state) do
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
     key = {category, name}
 
     # Update metric in ETS
@@ -455,7 +455,7 @@ defmodule Prismatic.Production.APM do
   defp get_metric_value(_metrics, _key), do: nil
 
   defp record_alert(type, details, state) do
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     alert = %{
       type: type,

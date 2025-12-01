@@ -295,7 +295,7 @@ defmodule PrismaticWeb.Intelligence.CommandHandler do
       scope: parsed_args.scope,
       format: parsed_args.format,
       user: Map.get(context, :user),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     PubSub.broadcast(Prismatic.PubSub, "intelligence_export", {event_type, event_data})

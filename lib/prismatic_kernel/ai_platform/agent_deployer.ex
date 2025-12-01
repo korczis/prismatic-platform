@@ -156,7 +156,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
       new_state = %{state |
         deployed_agents: updated_deployed,
         performance_cache: Map.merge(state.performance_cache, performance_data),
-        last_sync: DateTime.utc_now()
+        last_sync: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       Logger.info("AgentDeployer: Sync completed successfully")
@@ -189,7 +189,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
             id: agent_id,
             type: agent_type,
             status: :running,
-            deployed_at: DateTime.utc_now(),
+            deployed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             config: deployment_config,
             performance: %{}
           })
@@ -477,7 +477,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
         deployed_agent ->
           updated_agent = %{deployed_agent |
             status: map_registry_status(registry_agent.status),
-            last_seen: DateTime.utc_now()
+            last_seen: DateTime.utc_now() |> DateTime.truncate(:second)
           }
           Map.put(acc, registry_agent.id, updated_agent)
       end
@@ -518,7 +518,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
       resource_requirements: template.resource_requirements,
       configuration: Map.merge(template.configuration, opts),
       deployment_strategy: template.deployment_strategy,
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -577,7 +577,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
         health_status = check_agent_health(agent_id)
         updated_agent = %{agent |
           health_status: health_status,
-          last_health_check: DateTime.utc_now()
+          last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
         }
         Map.put(acc, agent_id, updated_agent)
       end)
@@ -813,7 +813,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
     case Map.get(deployed_agents, agent_id) do
       nil -> deployed_agents
       agent ->
-        updated_agent = %{agent | status: status, last_updated: DateTime.utc_now()}
+        updated_agent = %{agent | status: status, last_updated: DateTime.utc_now() |> DateTime.truncate(:second)}
         Map.put(deployed_agents, agent_id, updated_agent)
     end
   end
@@ -821,7 +821,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   defp update_agent_performance(performance_cache, agent_id, performance_data) do
     Map.put(performance_cache, agent_id, %{
       data: performance_data,
-      updated_at: DateTime.utc_now()
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 

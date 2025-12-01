@@ -53,7 +53,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
     ensure_tables_exist()
 
     fact_id = generate_fact_id()
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
     enhanced_fact =
       fact
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
     result = %{
       thread_id: thread_id,
       summary: summary,
-      generated_at: DateTime.truncate(DateTime.utc_now(), :second),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       focus: focus,
       length: String.length(summary)
     }
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
       type: "summary",
       content: summary,
       focus: focus,
-      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     case put_fact(scope, summary_fact) do
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
      %{
        consolidated_count: Enum.random(10..100),
        memory_score: :rand.uniform(),
-       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
      }}
   end
 
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
           id: "mem-#{i}",
           type: Enum.random([:short_term, :long_term, :episodic]),
           content: "Memory entry #{i}",
-          timestamp: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-i * 3600, :second),
           score: :rand.uniform()
         }
       end)
@@ -322,19 +322,19 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
         type: :agent,
         id: "agent-default",
         fact_count: Enum.random(10..50),
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         type: :conversation,
         id: "conv-demo-001",
         fact_count: Enum.random(5..25),
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         type: :thread,
         id: "thread-main",
         fact_count: Enum.random(15..75),
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       }
     ]
 

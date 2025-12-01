@@ -389,7 +389,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
     execution
     |> changeset(%{
       status: "running",
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       progress_percentage: max(execution.progress_percentage, 1)
     })
     |> Repo.update()
@@ -420,7 +420,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   """
   @spec complete_execution(term(), term()) :: term()
   def complete_execution(%__MODULE__{} = execution, result \\ %{}) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     actual_duration =
       if execution.started_at do
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   """
   @spec fail_execution(term(), term()) :: term()
   def fail_execution(%__MODULE__{} = execution, error_details \\ %{}) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     actual_duration =
       if execution.started_at do
@@ -465,7 +465,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   """
   @spec cancel_execution(term()) :: term()
   def cancel_execution(%__MODULE__{} = execution) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     actual_duration =
       if execution.started_at do
@@ -593,7 +593,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
         DateTime.diff(execution.completed_at, execution.started_at, :millisecond)
 
       execution.started_at ->
-        DateTime.diff(DateTime.utc_now(), execution.started_at, :millisecond)
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(execution.started_at, :millisecond)
 
       true ->
         0

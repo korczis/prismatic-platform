@@ -327,7 +327,9 @@ defmodule Prismatic.SessionContext.Cache do
       when is_binary(session_id) and is_integer(hours) do
     case :ets.lookup(@table_name, session_id) do
       [{^session_id, {session_context, _old_ttl}}] ->
-        new_ttl = DateTime.add(DateTime.utc_now(), hours * 3600, :second)
+        new_ttl =
+          DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), hours * 3600, :second)
+
         :ets.insert(@table_name, {session_id, {session_context, new_ttl}})
         :ok
 
@@ -540,7 +542,11 @@ defmodule Prismatic.SessionContext.Cache do
   defp calculate_ttl(%SessionContext{status: status}) do
     if status in [:completed, :failed, :timeout] do
       # Completed investigations: 24 hour TTL
-      DateTime.add(DateTime.utc_now(), @default_ttl_hours * 3600, :second)
+      DateTime.add(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        @default_ttl_hours * 3600,
+        :second
+      )
     else
       # Active investigations: no TTL (nil = no expiration)
       nil
@@ -551,6 +557,6 @@ defmodule Prismatic.SessionContext.Cache do
   defp ttl_expired?(nil), do: false
 
   defp ttl_expired?(ttl) do
-    DateTime.compare(DateTime.utc_now(), ttl) == :gt
+    DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), ttl) == :gt
   end
 end

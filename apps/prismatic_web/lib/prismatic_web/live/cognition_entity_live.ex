@@ -688,7 +688,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
     socket
     |> assign(:current_modalities, current_modalities)
     |> assign(:active_modalities_count, map_size(current_modalities))
-    |> assign(:last_updated, DateTime.utc_now())
+    |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
     |> assign(:entity_status, :active)
   end
 
@@ -732,7 +732,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
   defp update_modality_values(socket), do: socket
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"

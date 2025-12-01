@@ -301,7 +301,7 @@ defmodule PrismaticMcp.Cooperation.Validator do
           :ok | {:error, :session_expired}
   @spec validate_session_timeout(term(), term()) :: :ok | {:error, term()}
   def validate_session_timeout(created_at, expires_at) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     if DateTime.compare(now, expires_at) == :lt do
       :ok

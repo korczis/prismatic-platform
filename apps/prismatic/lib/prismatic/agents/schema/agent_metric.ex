@@ -96,7 +96,7 @@ defmodule Prismatic.Agents.Schema.AgentMetric do
   def new_metric(agent_id, metric_type, value, opts \\ %{}) do
     attrs =
       opts
-      |> Map.put(:time, DateTime.utc_now())
+      |> Map.put(:time, DateTime.utc_now() |> DateTime.truncate(:second))
       |> Map.put(:agent_id, agent_id)
       |> Map.put(:metric_type, metric_type)
       |> Map.put(:value, value)
@@ -111,7 +111,7 @@ defmodule Prismatic.Agents.Schema.AgentMetric do
   @spec aggregated_metric(binary(), String.t(), map()) :: Ecto.Changeset.t()
   def aggregated_metric(agent_id, metric_type, stats) do
     attrs = %{
-      time: Map.get(stats, :time, DateTime.utc_now()),
+      time: Map.get(stats, :time, DateTime.utc_now() |> DateTime.truncate(:second)),
       agent_id: agent_id,
       metric_type: metric_type,
       value: Map.fetch!(stats, :avg),

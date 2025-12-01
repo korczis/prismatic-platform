@@ -357,7 +357,8 @@ defmodule PrismaticStorage.TelemetryCoordinator do
             avg_latency_ms: Map.get(performance_data, :avg_response_time, 0.0),
             error_rate_percent: Map.get(operation_data, :error_rate, 0.0),
             availability_percent: Map.get(performance_data, :availability_percent, 0.0),
-            last_check: Map.get(health_data, :timestamp) || DateTime.utc_now()
+            last_check:
+              Map.get(health_data, :timestamp) || DateTime.utc_now() |> DateTime.truncate(:second)
           }
         end)
 
@@ -452,7 +453,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           id: alert.id || generate_alert_id(),
           severity: alert.severity || :info,
           message: alert.message || "Unknown alert",
-          timestamp: alert.triggered_at || DateTime.utc_now(),
+          timestamp: alert.triggered_at || DateTime.utc_now() |> DateTime.truncate(:second),
           source: determine_alert_source(alert)
         }
       end)
@@ -1014,7 +1015,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   end
 
   defp generate_mock_trend_data do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     %{
       operations:

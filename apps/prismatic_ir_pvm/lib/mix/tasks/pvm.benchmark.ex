@@ -126,7 +126,7 @@ defmodule Mix.Tasks.Pvm.Benchmark do
     Mix.shell().info("Starting continuous benchmarks (interval: #{interval}s)")
 
     Stream.repeatedly(fn ->
-      timestamp = DateTime.utc_now()
+      timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
       results = run_single_benchmarks(suite, size, iterations, nil)
       {timestamp, results}
     end)

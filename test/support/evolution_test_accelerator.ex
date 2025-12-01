@@ -199,8 +199,8 @@ defmodule PrismaticPlatform.EvolutionTestAccelerator do
       id: System.unique_integer([:positive]),
       email: "user_#{System.unique_integer()}@test.com",
       name: "Test User",
-      inserted_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Map.merge(default_attrs, attrs)
@@ -212,8 +212,8 @@ defmodule PrismaticPlatform.EvolutionTestAccelerator do
       title: "Test Post #{System.unique_integer()}",
       content: "This is test content for the post.",
       published: false,
-      inserted_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Map.merge(default_attrs, attrs)
@@ -227,8 +227,8 @@ defmodule PrismaticPlatform.EvolutionTestAccelerator do
       status: :pending,
       priority: :normal,
       tags: ["test"],
-      inserted_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Map.merge(default_attrs, attrs)
@@ -239,7 +239,7 @@ defmodule PrismaticPlatform.EvolutionTestAccelerator do
     Map.merge(%{
       id: System.unique_integer([:positive]),
       type: type,
-      inserted_at: DateTime.utc_now()
+      inserted_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }, attrs)
   end
 

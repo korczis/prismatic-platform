@@ -375,7 +375,7 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
   # Private functions
 
   defp create_snapshot_struct(session_id, orchestrator_state, sequence) do
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     snapshot_data = %{
       session: Map.get(orchestrator_state, :session),

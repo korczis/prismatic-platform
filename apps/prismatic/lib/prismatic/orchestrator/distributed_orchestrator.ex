@@ -314,7 +314,7 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
               definition: job_definition,
               status: :assigned,
               assigned_node: selected_node,
-              submitted_at: DateTime.utc_now(),
+              submitted_at: DateTime.utc_now() |> DateTime.truncate(:second),
               started_at: nil,
               completed_at: nil,
               result: nil,
@@ -391,7 +391,12 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
           })
 
         # Update job status
-        updated_job = %{job_entry | status: :cancelled, completed_at: DateTime.utc_now()}
+        updated_job = %{
+          job_entry
+          | status: :cancelled,
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         updated_state = put_job(state, updated_job)
 
         # Update metrics
@@ -440,7 +445,12 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
         {:noreply, state}
 
       job_entry ->
-        updated_job = %{job_entry | status: :running, started_at: DateTime.utc_now()}
+        updated_job = %{
+          job_entry
+          | status: :running,
+            started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         updated_state = put_job(state, updated_job)
 
         emit_event(:job_started, %{job_id: job_id, node: node})
@@ -459,7 +469,7 @@ defmodule Prismatic.Orchestrator.DistributedOrchestrator do
         {:noreply, state}
 
       job_entry ->
-        completed_at = DateTime.utc_now()
+        completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
         execution_time_ms =
           if job_entry.started_at do

@@ -66,7 +66,7 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
     validate = Keyword.get(opts, :validate, true)
     dry_run = Keyword.get(opts, :dry_run, false)
 
-    start_time = DateTime.utc_now()
+    start_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
     Logger.info("Starting Google Dorks loading process", %{
       force_reload: force_reload,
@@ -90,7 +90,8 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
     with {:ok, result} <- maybe_clear_existing_dorks(result, force_reload, dry_run),
          {:ok, result} <-
            discover_and_process_files(result, categories, batch_size, validate, dry_run) do
-      duration = DateTime.diff(DateTime.utc_now(), start_time, :millisecond)
+      duration =
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), start_time, :millisecond)
 
       Logger.info("Google Dorks loading completed", %{
         total_files: result.total_files,
@@ -534,7 +535,7 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
         |> DateTime.from_naive!("Etc/UTC")
 
       {:error, _} ->
-        DateTime.utc_now()
+        DateTime.utc_now() |> DateTime.truncate(:second)
     end
   end
 end

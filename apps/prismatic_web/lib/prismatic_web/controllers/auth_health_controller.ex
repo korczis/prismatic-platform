@@ -60,7 +60,7 @@ defmodule PrismaticWeb.AuthHealthController do
       status: http_status,
       health: overall_status,
       details: health_data,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     conn
@@ -80,7 +80,7 @@ defmodule PrismaticWeb.AuthHealthController do
       status: http_status,
       health: health.status,
       metrics: health,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     conn
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.AuthHealthController do
       status: http_status,
       health: health.status,
       metrics: health,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     conn
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.AuthHealthController do
       status: http_status,
       health: health.status,
       metrics: health,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     conn
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.AuthHealthController do
       status: http_status,
       health: health.status,
       metrics: health,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     conn
@@ -190,7 +190,7 @@ defmodule PrismaticWeb.AuthHealthController do
     delay_hours =
       case cleanup.last_run_at do
         nil -> 0
-        datetime -> DateTime.diff(DateTime.utc_now(), datetime, :second) / 3600
+        datetime -> (DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second)) / 3600
       end
 
     status =

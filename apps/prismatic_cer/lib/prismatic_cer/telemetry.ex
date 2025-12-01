@@ -134,7 +134,7 @@ defmodule PrismaticCer.Telemetry do
       message: Map.get(metadata, :message, "New alert"),
       level: Map.get(metadata, :level, :medium),
       entity_id: Map.get(metadata, :entity_id),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Phoenix.PubSub.broadcast(@pubsub, "cer:alerts", {:cer_alert, alert})

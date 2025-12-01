@@ -186,7 +186,7 @@ defmodule Prismatic.Agents.Mendel do
         config_changes: 0,
         rollbacks_performed: 0,
         total_improvements: 0,
-        last_cycle_at: DateTime.utc_now()
+        last_cycle_at: DateTime.utc_now() |> DateTime.truncate(:second)
       },
 
       # Configuration
@@ -327,7 +327,7 @@ defmodule Prismatic.Agents.Mendel do
       | cycles_completed: state.stats.cycles_completed + 1,
         config_changes: state.stats.config_changes + ((config_changed && 1) || 0),
         rollbacks_performed: state.stats.rollbacks_performed + ((rollback_occurred && 1) || 0),
-        last_cycle_at: DateTime.utc_now()
+        last_cycle_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Reset cycle metrics
@@ -409,7 +409,7 @@ defmodule Prismatic.Agents.Mendel do
       count: new_count,
       total_reward: new_total,
       average_reward: new_average,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     %{bandit | arms: Map.put(bandit.arms, chosen_arm, updated_arm)}
@@ -581,7 +581,7 @@ defmodule Prismatic.Agents.Mendel do
             count: 1,
             total_reward: 0.5,
             average_reward: 0.5,
-            last_updated: DateTime.utc_now()
+            last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
           }
         }
       }

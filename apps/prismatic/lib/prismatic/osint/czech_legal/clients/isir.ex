@@ -305,7 +305,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
       unsecured_claims_amount: parse_isir_amount(unsecured_claims_text),
       creditor_claims: creditor_claims,
       documents: documents,
-      fetched_at: DateTime.utc_now(),
+      fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
       source_url: "#{@base_url}/isir/ueu/vysledek_lustrace.do?vec=#{URI.encode(case_number)}",
       raw_html: nil
     }

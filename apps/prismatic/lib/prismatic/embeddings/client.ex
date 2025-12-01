@@ -456,7 +456,7 @@ defmodule Prismatic.Embeddings.Client do
     :telemetry.execute(
       [:prismatic, :embeddings, event],
       measurements,
-      %{timestamp: DateTime.utc_now()}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 end

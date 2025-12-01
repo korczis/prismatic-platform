@@ -439,7 +439,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
       timeouts: 0,
       retries: 0,
       avg_execution_time_ms: 0.0,
-      uptime_start: DateTime.utc_now()
+      uptime_start: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -728,7 +728,11 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
             result: result,
             completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
             execution_time_ms:
-              DateTime.diff(DateTime.utc_now(), execution.started_at, :millisecond)
+              DateTime.diff(
+                DateTime.utc_now() |> DateTime.truncate(:second),
+                execution.started_at,
+                :millisecond
+              )
         }
 
         # Update state
@@ -769,7 +773,11 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
               error: error,
               completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
               execution_time_ms:
-                DateTime.diff(DateTime.utc_now(), execution.started_at, :millisecond)
+                DateTime.diff(
+                  DateTime.utc_now() |> DateTime.truncate(:second),
+                  execution.started_at,
+                  :millisecond
+                )
           }
 
           # Update state

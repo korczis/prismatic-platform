@@ -179,7 +179,7 @@ defmodule Prismatic.LLM.IR.V2 do
   """
   @spec new(map()) :: {:ok, t()} | {:error, term()}
   def new(attrs) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Merge provided policy with defaults
     default_pol = default_policy()
@@ -256,13 +256,17 @@ defmodule Prismatic.LLM.IR.V2 do
     progress =
       ir.progress
       |> Map.put(:status, status)
-      |> Map.put(:updated_at, DateTime.utc_now())
+      |> Map.put(:updated_at, DateTime.utc_now() |> DateTime.truncate(:second))
       |> maybe_update_current_step(current_step)
       |> maybe_add_completed_step(completed_step)
       |> maybe_add_failed_step(failed_step)
       |> calculate_completion_percentage(ir.steps)
 
-    updated_ir = %{ir | progress: progress, updated_at: DateTime.utc_now()}
+    updated_ir = %{
+      ir
+      | progress: progress,
+        updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     # Broadcast progress update to Society
     broadcast_progress_update(updated_ir)
@@ -290,14 +294,18 @@ defmodule Prismatic.LLM.IR.V2 do
   @spec assign_role(term(), term(), term(), term()) :: term()
   def assign_role(%__MODULE__{} = ir, :coordinator, agent_id, _opts) do
     updated_roles = Map.put(ir.roles, :coordinator, agent_id)
-    {:ok, %{ir | roles: updated_roles, updated_at: DateTime.utc_now()}}
+
+    {:ok,
+     %{ir | roles: updated_roles, updated_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @spec assign_role(term(), term(), term(), term()) :: term()
   def assign_role(ir, :analyst, agent_id, _opts) do
     updated_analysts = [agent_id | ir.roles.analysts] |> Enum.uniq()
     updated_roles = Map.put(ir.roles, :analysts, updated_analysts)
-    {:ok, %{ir | roles: updated_roles, updated_at: DateTime.utc_now()}}
+
+    {:ok,
+     %{ir | roles: updated_roles, updated_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   # Valid specialist domains - explicit whitelist for memory safety
@@ -334,7 +342,13 @@ defmodule Prismatic.LLM.IR.V2 do
       if domain_atom do
         updated_specialists = Map.put(ir.roles.specialists, domain_atom, agent_id)
         updated_roles = Map.put(ir.roles, :specialists, updated_specialists)
-        {:ok, %{ir | roles: updated_roles, updated_at: DateTime.utc_now()}}
+
+        {:ok,
+         %{
+           ir
+           | roles: updated_roles,
+             updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
       else
         {:error, {:invalid_domain, domain, allowed: @valid_domains}}
       end

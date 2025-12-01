@@ -81,7 +81,8 @@ defmodule Prismatic.Agents.Examples.EchoAgent do
   def health_check(state) do
     health = %{
       status: :healthy,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second),
+      uptime_seconds:
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at, :second),
       echo_count: state.custom_state.echo_count,
       last_echo_at: state.custom_state.last_echo && state.custom_state.last_echo.timestamp
     }

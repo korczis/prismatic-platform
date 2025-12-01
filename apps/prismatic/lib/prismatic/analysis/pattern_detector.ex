@@ -129,7 +129,7 @@ defmodule Prismatic.Analysis.PatternDetector do
         entity_id: entity_id,
         entity_type: entity.type,
         entity_name: Map.get(entity.properties, :name),
-        analyzed_at: DateTime.utc_now(),
+        analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         patterns: unwrap_pattern_results(patterns),
         risk_score: risk_score,
         risk_level: risk_level,
@@ -287,7 +287,7 @@ defmodule Prismatic.Analysis.PatternDetector do
       indicators: indicators,
       description: description,
       detection_method: "multi-indicator-analysis",
-      analyzed_at: DateTime.utc_now()
+      analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}
@@ -357,7 +357,7 @@ defmodule Prismatic.Analysis.PatternDetector do
           risk_level: velocity_data.risk_level,
           indicators: indicators,
           description: build_velocity_description(velocity_data),
-          analyzed_at: DateTime.utc_now()
+          analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, result}
@@ -503,7 +503,7 @@ defmodule Prismatic.Analysis.PatternDetector do
           risk_level: confidence_to_risk_level(confidence),
           indicators: indicators,
           description: build_jurisdiction_description(max_jurisdictions, avg_tax_havens),
-          analyzed_at: DateTime.utc_now()
+          analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, result}
@@ -516,7 +516,7 @@ defmodule Prismatic.Analysis.PatternDetector do
            risk_level: :low,
            indicators: [],
            description: "No significant jurisdiction hopping detected",
-           analyzed_at: DateTime.utc_now()
+           analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
     end
   end

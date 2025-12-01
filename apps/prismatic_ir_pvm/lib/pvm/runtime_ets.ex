@@ -468,7 +468,7 @@ defmodule PVM.RuntimeETS do
       end
 
       # Initialize metadata
-      now = DateTime.utc_now()
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
       Logger.debug("Inserting initial metadata")
       :ets.insert(metadata_table, [
         {:created_at, now},
@@ -579,8 +579,8 @@ defmodule PVM.RuntimeETS do
     # Restore metadata (update timestamps)
     if map_size(checkpoint_metadata) > 0 do
       updated_metadata = checkpoint_metadata
-        |> Map.put(:last_access, DateTime.utc_now())
-        |> Map.put(:restored_at, DateTime.utc_now())
+        |> Map.put(:last_access, DateTime.utc_now() |> DateTime.truncate(:second))
+        |> Map.put(:restored_at, DateTime.utc_now() |> DateTime.truncate(:second))
         |> Enum.to_list()
 
       :ets.insert(metadata_table, updated_metadata)
@@ -588,7 +588,7 @@ defmodule PVM.RuntimeETS do
 
     # Update state
     new_state = %{state |
-      last_access: DateTime.utc_now(),
+      last_access: DateTime.utc_now() |> DateTime.truncate(:second),
       register_count: map_size(checkpoint_registers),
       operation_count: Map.get(checkpoint_metadata, :operation_count, 0)
     }
@@ -606,7 +606,7 @@ defmodule PVM.RuntimeETS do
       operation_count: operation_count
     } = state
 
-    uptime_seconds = DateTime.diff(DateTime.utc_now(), created_at, :second)
+    uptime_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), created_at, :second)
 
     stats = %{
       execution_id: execution_id,
@@ -691,7 +691,7 @@ defmodule PVM.RuntimeETS do
     case get_runtime_tables(execution_id) do
       {:ok, {_registers_table, metadata_table}} ->
         :ets.update_counter(metadata_table, :operation_count, count, {:operation_count, 0})
-        :ets.insert(metadata_table, {:last_access, DateTime.utc_now()})
+        :ets.insert(metadata_table, {:last_access, DateTime.utc_now() |> DateTime.truncate(:second)})
 
       {:error, :not_found} ->
         :ok

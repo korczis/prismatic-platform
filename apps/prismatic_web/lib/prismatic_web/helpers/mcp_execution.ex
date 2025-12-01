@@ -294,7 +294,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       case_id: data["case_id"],
       room_url: data["room_url"],
       status: data["status"],
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       ui_message: "Society created successfully with ID: #{data["society_id"]}"
     }
   end
@@ -307,7 +307,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       agents: data["agents"] || [],
       metrics: data["metrics"] || %{},
       health: data["health"],
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -315,7 +315,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
     %{
       agents: data["agents"] || [],
       total_count: length(data["agents"] || []),
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       success: data["success"],
       agent_id: data["agent_id"],
       message: data["message"],
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
     %{
       success: data["success"],
       message: data["message"],
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       case_id: data["case_id"],
       society_id: data["society_id"],
       room_url: data["room_url"],
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       status: :active,
       ui_message: "Investigation created with case ID: #{data["case_id"]}"
     }
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       plan: data["plan"],
       steps: data["steps"] || [],
       validation: data["validation"] || %{},
-      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       result: data["result"] || %{},
       findings: data["findings"] || [],
       next_steps: data["next_steps"] || [],
-      executed_at: DateTime.utc_now()
+      executed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       status: data["status"],
       progress: data["progress"] || %{},
       estimated_completion: data["estimated_completion"],
-      started_at: DateTime.truncate(DateTime.utc_now(), :second)
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -387,7 +387,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       hash: data["hash"],
       timestamp: data["timestamp"],
       components: data["components"] || %{},
-      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 

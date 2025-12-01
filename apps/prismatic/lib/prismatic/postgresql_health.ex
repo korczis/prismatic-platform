@@ -135,7 +135,7 @@ defmodule Prismatic.PostgreSQLHealth do
       {:ok, metrics} ->
         # Cache the fresh metrics
         cache_metrics(repo, metrics)
-        {:ok, Map.put(metrics, :refreshed_at, DateTime.utc_now())}
+        {:ok, Map.put(metrics, :refreshed_at, DateTime.utc_now() |> DateTime.truncate(:second))}
 
       error ->
         error

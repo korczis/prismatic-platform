@@ -118,7 +118,7 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
       user_agent: get_user_agent(conn),
       request_id: get_request_id(conn),
       start_time: start_time,
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     ]
 
     metadata =
@@ -141,7 +141,7 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
       response_size: get_content_length(conn),
       remote_ip: get_client_ip(conn),
       request_id: get_request_id(conn),
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     ]
 
     metadata =

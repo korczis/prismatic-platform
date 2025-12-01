@@ -569,7 +569,7 @@ defmodule PrismaticClaude.SessionContext.Storage do
   end
 
   defp generate_ir_file_path(_ir_case) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     Path.join(@ir_dir, "ir-case-#{timestamp}.json")
   end
 end

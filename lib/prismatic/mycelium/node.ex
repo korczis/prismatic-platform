@@ -276,7 +276,7 @@ defmodule Prismatic.Mycelium.Node do
       nodes_table: nodes_table,
       metrics_table: metrics_table,
       evolution_cycle: 0,
-      last_evolution: DateTime.utc_now(),
+      last_evolution: DateTime.utc_now() |> DateTime.truncate(:second),
       network_metrics: initialize_metrics(),
       domains: Keyword.get(opts, :domains, [:osint, :nabla, :catch, :societies])
     }
@@ -313,7 +313,7 @@ defmodule Prismatic.Mycelium.Node do
             pattern = Map.merge(encoded_pattern, %{
               id: pattern_id,
               fitness_score: fitness_score,
-              created_at: DateTime.utc_now(),
+              created_at: DateTime.utc_now() |> DateTime.truncate(:second),
               propagated_at: nil,
               propagation_count: 0
             })
@@ -362,7 +362,7 @@ defmodule Prismatic.Mycelium.Node do
             :ok ->
               # Update pattern with propagation timestamp
               updated_pattern = %{pattern |
-                propagated_at: DateTime.utc_now(),
+                propagated_at: DateTime.utc_now() |> DateTime.truncate(:second),
                 propagation_count: pattern.propagation_count + 1
               }
 
@@ -398,7 +398,7 @@ defmodule Prismatic.Mycelium.Node do
     active_domains = state.domains
 
     # Calculate propagation rate (patterns propagated in last hour)
-    one_hour_ago = DateTime.add(DateTime.utc_now(), -3600, :second)
+    one_hour_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
 
     propagated_recently = :ets.foldl(fn {_id, pattern}, acc ->
       if pattern.propagated_at != nil and
@@ -510,7 +510,7 @@ defmodule Prismatic.Mycelium.Node do
     end
 
     # Check pattern freshness (patterns created in last hour)
-    one_hour_ago = DateTime.add(DateTime.utc_now(), -3600, :second)
+    one_hour_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
 
     recent_patterns = :ets.foldl(fn {_id, pattern}, acc ->
       if DateTime.compare(pattern.created_at, one_hour_ago) == :gt do
@@ -544,7 +544,7 @@ defmodule Prismatic.Mycelium.Node do
           :ok ->
             # Update propagation metrics
             updated_pattern = %{pattern |
-              propagated_at: DateTime.utc_now(),
+              propagated_at: DateTime.utc_now() |> DateTime.truncate(:second),
               propagation_count: pattern.propagation_count + 1
             }
 
@@ -620,7 +620,7 @@ defmodule Prismatic.Mycelium.Node do
       agent_id: pattern.agent_id,
       fitness_score: pattern.fitness_score,
       context: pattern.context,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Broadcast to all active domains
@@ -714,12 +714,12 @@ defmodule Prismatic.Mycelium.Node do
 
     %{state |
       evolution_cycle: state.evolution_cycle + 1,
-      last_evolution: DateTime.utc_now()
+      last_evolution: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
   defp cleanup_poor_patterns(state) do
-    one_hour_ago = DateTime.add(DateTime.utc_now(), -3600, :second)
+    one_hour_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
 
     poor_patterns = :ets.foldl(fn {id, pattern}, acc ->
       if pattern.fitness_score != nil and
@@ -762,7 +762,7 @@ defmodule Prismatic.Mycelium.Node do
       patterns_propagated: 0,
       patterns_evolved: 0,
       average_fitness: 0.0,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

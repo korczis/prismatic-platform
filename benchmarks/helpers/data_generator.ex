@@ -66,8 +66,8 @@ defmodule Benchmarks.Helpers.DataGenerator do
       email: generate_email(),
       status: Enum.random([:active, :pending, :completed, :archived]),
       priority: Enum.random([:low, :medium, :high, :critical]),
-      created_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     case size do
@@ -124,7 +124,7 @@ defmodule Benchmarks.Helpers.DataGenerator do
         connections: :rand.uniform(500),
         activity_score: :rand.uniform() * 100
       },
-      collected_at: DateTime.utc_now(),
+      collected_at: DateTime.utc_now() |> DateTime.truncate(:second),
       agent_id: "osint_agent_#{:rand.uniform(10)}"
     }
   end
@@ -144,8 +144,8 @@ defmodule Benchmarks.Helpers.DataGenerator do
         tags: ["benchmark", "test"],
         created_by: "benchmark_suite"
       },
-      inserted_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
+      inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

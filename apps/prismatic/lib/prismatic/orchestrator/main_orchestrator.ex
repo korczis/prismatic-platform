@@ -154,7 +154,7 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
     # Log orchestration start event
     EventLogger.log_event(session_id, :orchestration_started, "main_orchestrator", "dispatch", %{
       input: raw_input,
-      started_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     })
 
     # Execute orchestration pipeline with error handling
@@ -192,7 +192,7 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
           job_count: length(job_results),
           artifact_count: length(artifacts),
           quality_score: quality_score,
-          completed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
       )
 
@@ -217,7 +217,7 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
           "dispatch",
           %{
             error: reason,
-            failed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+            failed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
           }
         )
 
@@ -244,7 +244,7 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
         # Log session creation
         EventLogger.log_event(session_id, :session_started, "session_manager", "create", %{
           session_data: session_data,
-          created_at: DateTime.utc_now() |> DateTime.to_iso8601()
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         })
 
         {:ok, session}
@@ -271,7 +271,7 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
         EventLogger.log_event(session.id, :job_planned, "job_scheduler", "plan", %{
           job_count: length(job_plan),
           job_types: Enum.map(job_plan, & &1.type),
-          planned_at: DateTime.utc_now() |> DateTime.to_iso8601()
+          planned_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         })
 
         {:ok, job_plan}
@@ -306,7 +306,7 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
         EventLogger.log_event(session.id, :jobs_completed, "job_executor", "execute_all", %{
           job_count: length(job_results),
           success_count: length(job_results),
-          completed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         })
 
         {:ok, job_results}
@@ -368,7 +368,7 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
         EventLogger.log_event(session.id, :job_completed, "job_executor", job.id, %{
           job_type: job.type,
           duration_ms: job_duration,
-          completed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         })
 
         {:ok, enriched_result}
@@ -385,7 +385,7 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
           job_type: job.type,
           error: inspect(reason),
           duration_ms: job_duration,
-          failed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+          failed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         })
 
         {:error, reason}
@@ -432,7 +432,8 @@ defmodule Prismatic.Orchestrator.MainOrchestrator do
           %{
             artifact_count: length(artifacts),
             collection_id: Map.get(collection, :collection_id),
-            collected_at: DateTime.utc_now() |> DateTime.to_iso8601()
+            collected_at:
+              DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
           }
         )
 

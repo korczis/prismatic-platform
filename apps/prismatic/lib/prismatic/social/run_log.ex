@@ -135,7 +135,7 @@ defmodule Prismatic.Social.RunLog do
 
   ## Examples
 
-      iex> changeset(%RunLog{}, %{action: "post_published", timestamp: DateTime.utc_now()})
+      iex> changeset(%RunLog{}, %{action: "post_published", timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
       #Ecto.Changeset<valid>
 
       iex> changeset(%RunLog{}, %{action: ""})
@@ -165,7 +165,8 @@ defmodule Prismatic.Social.RunLog do
   """
   @spec create_changeset(map()) :: Ecto.Changeset.t()
   def create_changeset(attrs) do
-    attrs_with_timestamp = Map.put_new(attrs, :timestamp, DateTime.utc_now())
+    attrs_with_timestamp =
+      Map.put_new(attrs, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
 
     %__MODULE__{}
     |> changeset(attrs_with_timestamp)
@@ -189,7 +190,7 @@ defmodule Prismatic.Social.RunLog do
       persona_id: Keyword.get(opts, :persona_id),
       duration_ms: Keyword.get(opts, :duration_ms),
       metadata: Keyword.get(opts, :metadata, %{}),
-      timestamp: Keyword.get(opts, :timestamp, DateTime.utc_now())
+      timestamp: Keyword.get(opts, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
     }
 
     create_changeset(attrs)
@@ -214,7 +215,7 @@ defmodule Prismatic.Social.RunLog do
       persona_id: Keyword.get(opts, :persona_id),
       duration_ms: Keyword.get(opts, :duration_ms),
       metadata: Keyword.get(opts, :metadata, %{}),
-      timestamp: Keyword.get(opts, :timestamp, DateTime.utc_now())
+      timestamp: Keyword.get(opts, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
     }
 
     create_changeset(attrs)
@@ -239,7 +240,7 @@ defmodule Prismatic.Social.RunLog do
       persona_id: Keyword.get(opts, :persona_id),
       duration_ms: Keyword.get(opts, :duration_ms),
       metadata: Keyword.get(opts, :metadata, %{}),
-      timestamp: Keyword.get(opts, :timestamp, DateTime.utc_now())
+      timestamp: Keyword.get(opts, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
     }
 
     create_changeset(attrs)

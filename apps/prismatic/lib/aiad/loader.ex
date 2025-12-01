@@ -868,7 +868,7 @@ defmodule AIAD.Loader do
       base_path: base_path,
       autoload_enabled: get_in(manifest, ["autoload", "enabled"]) || false,
       adapters_enabled: get_in(manifest, ["adapters", "enabled"]) || [],
-      loaded_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      loaded_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 

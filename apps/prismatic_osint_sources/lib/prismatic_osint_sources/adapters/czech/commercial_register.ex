@@ -151,14 +151,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
       %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
         limit: status.max_tokens,
         remaining: trunc(status.current_tokens),
-        reset_at: DateTime.add(DateTime.utc_now(), 1, :second),
+        reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 1, :second),
         current_usage: (status.max_tokens - status.current_tokens) / status.max_tokens
       }
     else
       %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
         limit: 10,
         remaining: 10,
-        reset_at: DateTime.utc_now(),
+        reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
         current_usage: 0.0
       }
     end
@@ -311,7 +311,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
       metadata: %{
         source: "Commercial Register",
         data_type: "company_registration",
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
   end
@@ -416,7 +416,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
           statutory_body: extract_statutory_body(document),
           shareholders: extract_shareholders(document),
           status: extract_text(document, ".status, .company-status, td.status") || "active",
-          fetched_at: DateTime.utc_now(),
+          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
           source_url: "#{@base_url}/rejstrik-firma/#{company_id}"
         }
 

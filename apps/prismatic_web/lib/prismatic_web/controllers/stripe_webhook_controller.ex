@@ -177,7 +177,7 @@ defmodule PrismaticWeb.StripeWebhookController do
       {:ok, subscription} ->
         Billing.update_subscription(subscription, %{
           status: :canceled,
-          canceled_at: DateTime.utc_now()
+          canceled_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       {:error, :not_found} ->

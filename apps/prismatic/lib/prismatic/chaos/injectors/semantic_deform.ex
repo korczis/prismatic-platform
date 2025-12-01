@@ -324,7 +324,7 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeform do
         {:noreply, state}
 
       injection ->
-        detected_at = DateTime.utc_now()
+        detected_at = DateTime.utc_now() |> DateTime.truncate(:second)
         mttd_ms = DateTime.diff(detected_at, injection.injected_at, :millisecond)
 
         case Blackboard.get_frame(injection.target_frame_id) do
@@ -449,7 +449,7 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeform do
           chaos_perturbed: true,
           perturbation_strategy: strategy,
           perturbation_severity: severity,
-          perturbed_at: DateTime.utc_now()
+          perturbed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
     }
 
@@ -655,7 +655,7 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeform do
   @spec handle_perturbation_detected(injection_state(), DateTime.t(), integer(), atom(), map()) ::
           {:noreply, map()}
   defp handle_perturbation_detected(injection, detected_at, mttd_ms, detection_type, state) do
-    resolved_at = DateTime.utc_now()
+    resolved_at = DateTime.utc_now() |> DateTime.truncate(:second)
     mttr_ms = DateTime.diff(resolved_at, detected_at, :millisecond)
 
     # Calculate resilience score (semantic perturbations have localized impact = 0.9)

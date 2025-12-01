@@ -31,7 +31,7 @@ defmodule Prismatic.Rollback.DrillReporter do
   def generate_report(results, opts \\ []) do
     max_time = Keyword.get(opts, :max_time, 600_000)
     strict_mode = Keyword.get(opts, :strict, false)
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     """
     # Rollback Drill Report

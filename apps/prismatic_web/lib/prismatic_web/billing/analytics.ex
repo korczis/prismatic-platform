@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Billing.Analytics do
   """
   @spec calculate_churn_rate() :: term()
   def calculate_churn_rate do
-    thirty_days_ago = DateTime.add(DateTime.utc_now(), -30, :day)
+    thirty_days_ago = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-30, :day)
 
     total_query =
       from(s in Subscription,
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Billing.Analytics do
   """
   @spec subscription_growth(term()) :: term()
   def subscription_growth(days \\ 30) do
-    start_date = DateTime.add(DateTime.utc_now(), -days, :day)
+    start_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days, :day)
 
     query =
       from(s in Subscription,
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.Billing.Analytics do
         churn_rate: get_metric(:churn_rate),
         ltv: get_metric(:customer_ltv)
       },
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -230,7 +230,7 @@ defmodule PrismaticWeb.Billing.Analytics do
   @spec export_to_csv(term()) :: term()
   def export_to_csv(opts \\ []) do
     days = Keyword.get(opts, :days, 30)
-    start_date = DateTime.add(DateTime.utc_now(), -days, :day)
+    start_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days, :day)
 
     query =
       from(s in Subscription,
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.Billing.Analytics do
 
   defp calculate_previous_month_mrr do
     # Calculate MRR from 30 days ago by querying historical subscriptions
-    thirty_days_ago = DateTime.add(DateTime.utc_now(), -30, :day)
+    thirty_days_ago = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-30, :day)
 
     query =
       from(s in Subscription,

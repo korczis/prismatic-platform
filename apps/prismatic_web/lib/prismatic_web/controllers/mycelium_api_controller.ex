@@ -49,7 +49,7 @@ defmodule PrismaticWeb.MyceliumApiController do
       response = %{
         bridge: bridge_status,
         coordinator: coordinator_state,
-        timestamp: DateTime.to_iso8601(DateTime.utc_now())
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
 
       json(conn, response)
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.MyceliumApiController do
         json(conn, %{
           patterns: filtered_patterns,
           total: length(filtered_patterns),
-          timestamp: DateTime.to_iso8601(DateTime.utc_now())
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         })
 
       {:error, reason} ->
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.MyceliumApiController do
         json(conn, %{
           success: true,
           message: "Healing process initiated",
-          timestamp: DateTime.to_iso8601(DateTime.utc_now())
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         })
 
       {:error, reason} ->
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.MyceliumApiController do
         bridge: bridge_health,
         coordinator: coordinator_health,
         overall: determine_overall_health(bridge_health, coordinator_health),
-        timestamp: DateTime.to_iso8601(DateTime.utc_now())
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
 
       json(conn, response)
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.MyceliumApiController do
         json(conn, %{
           success: true,
           message: "Full synchronization triggered",
-          timestamp: DateTime.to_iso8601(DateTime.utc_now())
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         })
 
       {:error, reason} ->

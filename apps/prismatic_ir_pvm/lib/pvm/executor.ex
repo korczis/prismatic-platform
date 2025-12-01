@@ -195,7 +195,7 @@ defmodule PVM.Executor do
     # In real implementation, this would call MCP servers or external APIs
     data = %{
       source: instruction.args.source,
-      fetched_at: DateTime.utc_now(),
+      fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
       data: "simulated_data_#{instruction.id}"
     }
 
@@ -222,7 +222,7 @@ defmodule PVM.Executor do
       operation: instruction.args.operation,
       inputs: input_values,
       result: "transformed_#{instruction.id}",
-      transformed_at: DateTime.utc_now()
+      transformed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Store in output register
@@ -247,7 +247,7 @@ defmodule PVM.Executor do
       operation: instruction.args.operation,
       inputs: input_values,
       count: length(input_values),
-      aggregated_at: DateTime.utc_now()
+      aggregated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Store in output register
@@ -319,7 +319,7 @@ defmodule PVM.Executor do
         server: instruction.args.server,
         tool: instruction.args.tool,
         result: "tool_result_#{instruction.id}",
-        called_at: DateTime.utc_now()
+        called_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       output_register = hd(instruction.outputs)

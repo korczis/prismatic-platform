@@ -159,7 +159,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceNablaAdapter do
        }}
     rescue
       _ ->
-        {:ok, %{status: :unhealthy, last_check: DateTime.utc_now()}}
+        {:ok, %{status: :unhealthy, last_check: DateTime.utc_now() |> DateTime.truncate(:second)}}
     end
   end
 

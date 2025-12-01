@@ -227,7 +227,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
       squads: ["alpha", "bravo", "delta"],
       gates: @quality_gates,
       status: :active,
-      initialized_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      initialized_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     # Initialize master coordination namespace (stub always returns :ok)
@@ -256,7 +256,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
     progress_record =
       Map.merge(progress_data, %{
         squad: squad,
-        reported_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        reported_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         mission_day: Map.get(progress_data, :day) || calculate_mission_day(state)
       })
 
@@ -283,7 +283,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
     gate_record =
       Map.merge(gate_data, %{
         gate: gate_number,
-        updated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       })
 
     # Update gate status (stub always returns :ok)
@@ -312,7 +312,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
     dependency_record =
       Map.merge(dependency_data, %{
         id: dependency_id,
-        reported_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        reported_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         status: Map.get(dependency_data, :status, "pending")
       })
 
@@ -337,7 +337,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
       alpha: alpha_progress,
       bravo: bravo_progress,
       delta: delta_progress,
-      retrieved_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     {:reply, {:ok, all_progress}, state}
@@ -364,7 +364,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
       progress: all_progress,
       dependencies: dependencies,
       gates: get_all_gate_statuses(),
-      retrieved_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     {:reply, {:ok, coordination_state}, state}
@@ -453,7 +453,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
         end_date: Date.to_iso8601(Date.add(squad_start, duration)),
         status: :pending,
         progress: 0,
-        initialized_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        initialized_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
 
       Blackboard.put(namespace, "squad_config", squad_state)
@@ -471,7 +471,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
         scheduled_day: gate_config.day,
         status: :pending,
         criteria: [],
-        initialized_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        initialized_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
 
       Blackboard.put(@gates_namespace, "gate_#{gate_config.gate}", gate_state)

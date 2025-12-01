@@ -400,11 +400,14 @@ defmodule Prismatic.Logging do
     File.mkdir_p!("tmp/logs")
 
     # Generate timestamp-based log filename
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601(:basic)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(:basic)
     log_path = "tmp/logs/#{timestamp}.log"
 
     # Create initial log file
-    File.write!(log_path, "# Prismatic Platform Log - Started at #{DateTime.utc_now()}\n")
+    File.write!(
+      log_path,
+      "# Prismatic Platform Log - Started at #{DateTime.utc_now() |> DateTime.truncate(:second)}\n"
+    )
 
     # Store the current log path for reference
     Application.put_env(:prismatic, :current_log_path, log_path)
@@ -469,7 +472,9 @@ defmodule Prismatic.Logging do
     case Application.get_env(:prismatic, :current_log_path) do
       nil ->
         # If no path is stored, create a default one
-        timestamp = DateTime.utc_now() |> DateTime.to_iso8601(:basic)
+        timestamp =
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(:basic)
+
         "tmp/logs/#{timestamp}.log"
 
       path ->
@@ -783,7 +788,7 @@ defmodule Prismatic.Logging do
           file_count: stats.file_count,
           total_size_mb: stats.total_size_mb
         },
-        %{timestamp: DateTime.utc_now()}
+        %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
       )
 
   ## Performance

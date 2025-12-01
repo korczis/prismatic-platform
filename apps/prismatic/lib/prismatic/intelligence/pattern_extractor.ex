@@ -297,7 +297,7 @@ defmodule Prismatic.Intelligence.PatternExtractor do
         total_entities: map_size(entity_index),
         total_relationships: length(relationships),
         total_communities: length(communities),
-        built_at: DateTime.utc_now()
+        built_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 
@@ -614,7 +614,11 @@ defmodule Prismatic.Intelligence.PatternExtractor do
             relationship: :co_occurrence,
             confidence: 1.0,
             evidence: [investigation_id],
-            temporal: if(include_temporal, do: DateTime.utc_now(), else: nil)
+            temporal:
+              if(include_temporal,
+                do: DateTime.utc_now() |> DateTime.truncate(:second),
+                else: nil
+              )
           }
         end
       end)

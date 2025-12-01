@@ -775,7 +775,7 @@ defmodule Prismatic.OSINT.SourcesLoader do
           completeness: Map.get(metadata, "Completeness", ""),
           accuracy: Map.get(metadata, "Accuracy", ""),
           content: content,
-          indexed_at: DateTime.utc_now()
+          indexed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
       {:error, _reason} ->

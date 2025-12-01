@@ -479,7 +479,7 @@ defmodule Mix.Tasks.Context.Chatgpt do
 
     This comprehensive context provides ChatGPT with deep understanding of the Prismatic Platform's architecture, implementation, and capabilities for informed technical discussions and development guidance.
 
-    **Generated**: #{DateTime.utc_now() |> DateTime.to_string()}
+    **Generated**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
     """
 
     summary_path = Path.join(context_dir, "COMPREHENSIVE_SUMMARY.md")

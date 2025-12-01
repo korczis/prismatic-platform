@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Demo.DemoRun do
     demo_run
     |> update_changeset(attrs)
     |> put_change(:status, "completed")
-    |> put_change(:completed_at, DateTime.utc_now())
+    |> put_change(:completed_at, DateTime.truncate(DateTime.utc_now(), :second))
     |> calculate_aggregates()
   end
 

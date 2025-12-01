@@ -83,7 +83,7 @@ defmodule Prismatic.Storage.Telemetry.HeartbeatEmitter do
     state = %{
       interval: interval,
       heartbeat_count: 0,
-      start_time: DateTime.utc_now()
+      start_time: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, state}
@@ -116,7 +116,7 @@ defmodule Prismatic.Storage.Telemetry.HeartbeatEmitter do
 
   defp gather_system_metadata(state) do
     # Get current timestamp
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Get process count
     active_processes = :erlang.system_info(:process_count)

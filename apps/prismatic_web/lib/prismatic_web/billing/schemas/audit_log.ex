@@ -146,7 +146,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
     audit_log
     |> change()
     |> put_change(:status, :success)
-    |> put_change(:processed_at, DateTime.utc_now())
+    |> put_change(:processed_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
     |> change()
     |> put_change(:status, :failed)
     |> put_change(:error_message, error_message)
-    |> put_change(:processed_at, DateTime.utc_now())
+    |> put_change(:processed_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
       |> Map.put(:event_type, :customer_created)
       |> Map.put(:severity, :info)
       |> Map.put(:status, :pending)
-      |> Map.put_new(:event_timestamp, DateTime.utc_now())
+      |> Map.put_new(:event_timestamp, DateTime.truncate(DateTime.utc_now(), :second))
     )
   end
 
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
       attrs
       |> Map.put(:severity, severity)
       |> Map.put(:status, :pending)
-      |> Map.put_new(:event_timestamp, DateTime.utc_now())
+      |> Map.put_new(:event_timestamp, DateTime.truncate(DateTime.utc_now(), :second))
     )
   end
 
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
       |> Map.put(:event_type, :webhook_received)
       |> Map.put(:severity, :info)
       |> Map.put(:status, :processing)
-      |> Map.put_new(:event_timestamp, DateTime.utc_now())
+      |> Map.put_new(:event_timestamp, DateTime.truncate(DateTime.utc_now(), :second))
     )
   end
 
@@ -222,7 +222,7 @@ defmodule PrismaticWeb.Billing.Schemas.AuditLog do
       attrs
       |> Map.put(:severity, :critical)
       |> Map.put(:status, :pending)
-      |> Map.put_new(:event_timestamp, DateTime.utc_now())
+      |> Map.put_new(:event_timestamp, DateTime.truncate(DateTime.utc_now(), :second))
     )
   end
 end

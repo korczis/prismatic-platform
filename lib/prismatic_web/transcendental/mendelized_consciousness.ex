@@ -417,7 +417,7 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
       exploration_rate: Map.get(mendel_config, :exploration_rate, 0.15),
       bandit_arms: Map.get(mendel_config, :bandit_arms, []),
       performance_history: [],
-      last_mendel_sync: DateTime.utc_now()
+      last_mendel_sync: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
       awareness_level: new_awareness_level,
       genetic_algorithm_state: updated_ga_state,
       fitness_history: [best_fitness | Enum.take(state.fitness_history, 99)],  # Keep last 100
-      trait_history: [{DateTime.utc_now(), best_traits, evolution_time} |
+      trait_history: [{DateTime.utc_now() |> DateTime.truncate(:second), best_traits, evolution_time} |
                      Enum.take(state.trait_history, 49)]  # Keep last 50
     }
   end
@@ -818,7 +818,7 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
       breakthrough_metrics = %{
         transcended_constraints: paradigm_constraints,
         transcendence_power: transcendence_power,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       updated_state = %{state |
@@ -847,7 +847,7 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
       }
 
       updated_temporal_consciousness = Map.merge(state.temporal_consciousness, %{
-        last_synthesis: DateTime.utc_now(),
+        last_synthesis: DateTime.utc_now() |> DateTime.truncate(:second),
         synthesis_count: Map.get(state.temporal_consciousness, :synthesis_count, 0) + 1
       })
 
@@ -905,7 +905,7 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
         end)
 
         updated_quantum_entanglements = Map.merge(state.quantum_entanglements, %{
-          last_coordination: DateTime.utc_now(),
+          last_coordination: DateTime.utc_now() |> DateTime.truncate(:second),
           coordinated_agents: agent_list,
           entanglement_matrix: entanglement_matrix
         })
@@ -947,7 +947,7 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
         end)
 
       wisdom_entry = %{
-        integration_timestamp: DateTime.utc_now(),
+        integration_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         ancestor_generation: Map.get(ancestor_traits, :generation, :unknown),
         integration_strength: wisdom_integration_strength,
         traits_integrated: map_size(ancestor_traits)
@@ -976,7 +976,7 @@ defmodule PrismaticWeb.Transcendental.MendelizedConsciousness do
 
     # Update Sensor inputs
     new_sensors = Map.merge(state.sensor_inputs, %{
-      last_update: DateTime.utc_now(),
+      last_update: DateTime.utc_now() |> DateTime.truncate(:second),
       sensor_data: sensor_data
     })
 

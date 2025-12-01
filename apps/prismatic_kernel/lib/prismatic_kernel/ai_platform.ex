@@ -100,7 +100,7 @@ defmodule Prismatic.Kernel.AiPlatform do
       auto_mode: true,
       status: :healthy,
       workflows: [],
-      last_sync: DateTime.utc_now(),
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
       metrics: %{
         sync_count: 0,
         error_count: 0,
@@ -139,7 +139,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     Phoenix.PubSub.broadcast(
       Prismatic.Kernel.PubSub,
       "ai_platform:emergency",
-      {:emergency_stop_activated, DateTime.utc_now()}
+      {:emergency_stop_activated, DateTime.utc_now() |> DateTime.truncate(:second)}
     )
 
     {:reply, :ok, new_state}
@@ -172,7 +172,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     spawn(fn -> sync_all_systems() end)
 
     new_state = %{state |
-      last_sync: DateTime.utc_now(),
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
       metrics: %{state.metrics | sync_count: state.metrics.sync_count + 1}
     }
 

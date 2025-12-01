@@ -1128,7 +1128,7 @@ defmodule AIAD.TurboHealer do
   end
 
   defp create_backup(base_path) do
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(":", "-")
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601() |> String.replace(":", "-")
     backup_path = "#{base_path}.backup.#{timestamp}"
     File.cp_r!(base_path, backup_path)
     backup_path

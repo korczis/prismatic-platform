@@ -232,7 +232,7 @@ defmodule Prismatic.SessionContext.DetectionBridge do
 
       # Filter by time range
       recent = DetectionBridge.filter_signals(ctx, %{
-        created_after: DateTime.add(DateTime.utc_now(), -3600, :second)
+        created_after: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
       })
 
   """
@@ -342,7 +342,13 @@ defmodule Prismatic.SessionContext.DetectionBridge do
           {:ok, SessionContext.t()} | {:error, term()}
   def cleanup_old_signals(%SessionContext{} = ctx, opts \\ []) do
     max_age_hours = Keyword.get(opts, :max_age_hours, 24)
-    cutoff_time = DateTime.add(DateTime.utc_now(), -max_age_hours * 3600, :second)
+
+    cutoff_time =
+      DateTime.add(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        -max_age_hours * 3600,
+        :second
+      )
 
     signals = get_signals(ctx)
 

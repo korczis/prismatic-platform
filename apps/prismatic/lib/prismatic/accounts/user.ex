@@ -188,7 +188,7 @@ defmodule Prismatic.Accounts.User do
       when is_binary(token) and byte_size(token) > 0 do
     # Token is valid for 1 hour
     expires_at = DateTime.add(sent_at, 3600, :second)
-    DateTime.compare(DateTime.utc_now(), expires_at) == :lt
+    DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), expires_at) == :lt
   end
 
   def valid_reset_token?(_, _), do: false

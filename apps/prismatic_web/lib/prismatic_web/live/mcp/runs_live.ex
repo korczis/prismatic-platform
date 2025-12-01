@@ -219,21 +219,21 @@ defmodule PrismaticWeb.Mcp.RunsLive do
         id: "exec_abc123",
         tool: "blackboard.get",
         status: :success,
-        timestamp: DateTime.add(DateTime.utc_now(), -3600, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second),
         duration: 45
       },
       %{
         id: "exec_def456",
         tool: "blackboard.put",
         status: :success,
-        timestamp: DateTime.add(DateTime.utc_now(), -1800, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-1800, :second),
         duration: 32
       },
       %{
         id: "exec_ghi789",
         tool: "blackboard.query",
         status: :error,
-        timestamp: DateTime.add(DateTime.utc_now(), -900, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-900, :second),
         duration: 120
       }
     ]

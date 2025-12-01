@@ -208,7 +208,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
     socket =
       push_event(socket, "download_export", %{
         data: Jason.encode!(metrics_data),
-        filename: "llm-metrics-#{DateTime.to_unix(DateTime.utc_now())}.json"
+        filename: "llm-metrics-#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.json"
       })
 
     {:noreply, socket}
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
         health_info = %{
           provider: provider,
           status: format_health_status(status),
-          last_check: DateTime.truncate(DateTime.utc_now(), :second),
+          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
           configured: ProviderRegistry.is_provider_configured?(provider)
         }
 
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           duration_ms: duration,
           status: if(match?({:ok, _}, result), do: :success, else: :error),
           response_length: calculate_response_length(result),
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         {provider, metric}
@@ -489,7 +489,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
 
   defp prepare_export_data(assigns) do
     %{
-      exported_at: DateTime.utc_now(),
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second),
       provider_health: Map.get(assigns, :provider_health, %{}),
       orchestrator_status: Map.get(assigns, :orchestrator_status, %{}),
       cost_metrics: Map.get(assigns, :cost_metrics, %{}),

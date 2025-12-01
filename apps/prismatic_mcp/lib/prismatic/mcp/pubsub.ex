@@ -142,7 +142,7 @@ defmodule Prismatic.MCP.PubSub do
 
   defp ensure_event_structure(event) do
     event
-    |> Map.put_new(:timestamp, DateTime.utc_now())
+    |> Map.put_new(:timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
     |> Map.put_new(:source_instance, get_instance_id())
   end
 

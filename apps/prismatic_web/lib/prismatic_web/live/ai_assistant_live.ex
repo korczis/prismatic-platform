@@ -235,7 +235,7 @@ defmodule PrismaticWeb.AiAssistantLive do
     updated_messages =
       Enum.map(socket.assigns.messages, fn msg ->
         if msg.id == msg_id do
-          %{msg | content: final_content, timestamp: DateTime.utc_now()}
+          %{msg | content: final_content, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
         else
           msg
         end
@@ -689,7 +689,7 @@ defmodule PrismaticWeb.AiAssistantLive do
       id: System.unique_integer([:positive]),
       role: role,
       content: content,
-      timestamp: if(role == :user, do: DateTime.utc_now())
+      timestamp: if(role == :user, do: DateTime.truncate(DateTime.utc_now(), :second))
     }
   end
 

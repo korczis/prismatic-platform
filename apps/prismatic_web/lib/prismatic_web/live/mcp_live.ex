@@ -104,7 +104,7 @@ defmodule PrismaticWeb.McpLive do
       type: :blackboard,
       event_type: event_type,
       data: data,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     socket =
@@ -121,7 +121,7 @@ defmodule PrismaticWeb.McpLive do
       type: :pubsub,
       event_type: event_type,
       data: data,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     socket =
@@ -499,7 +499,7 @@ defmodule PrismaticWeb.McpLive do
   end
 
   defp format_time_ago(datetime) when is_struct(datetime, DateTime) do
-    seconds = DateTime.diff(DateTime.utc_now(), datetime)
+    seconds = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime)
 
     cond do
       seconds < 60 -> "#{seconds}s ago"
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.McpLive do
         status: Map.get(value, "status", "active"),
         progress: Map.get(value, "progress", 0),
         current_step: Map.get(value, "current_step", ""),
-        started_at: entry.timestamp || DateTime.utc_now()
+        started_at: entry.timestamp || DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   rescue
@@ -543,7 +543,7 @@ defmodule PrismaticWeb.McpLive do
         priority: entry.priority || :normal,
         status: Map.get(value, "status", "pending"),
         assigned_to: Map.get(value, "assigned_to"),
-        created_at: entry.timestamp || DateTime.utc_now()
+        created_at: entry.timestamp || DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   rescue
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.McpLive do
         type: Map.get(value, "artifact_type", "unknown"),
         path: Map.get(value, "path"),
         agent: Map.get(value, "agent"),
-        created_at: entry.timestamp || DateTime.utc_now(),
+        created_at: entry.timestamp || DateTime.truncate(DateTime.utc_now(), :second),
         size: Map.get(value, "size")
       }
     end)
@@ -572,7 +572,7 @@ defmodule PrismaticWeb.McpLive do
   end
 
   defp initialize_chart_data do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     %{
       timestamps: Enum.map(0..59, fn i -> DateTime.add(now, -60 + i, :second) end),
@@ -628,7 +628,7 @@ defmodule PrismaticWeb.McpLive do
 
     new_chart_data = %{
       chart_data
-      | timestamps: tl(chart_data.timestamps) ++ [DateTime.utc_now()],
+      | timestamps: tl(chart_data.timestamps) ++ [DateTime.truncate(DateTime.utc_now(), :second)],
         cpu: tl(chart_data.cpu) ++ [metrics.cpu],
         memory: tl(chart_data.memory) ++ [metrics.memory],
         agents: tl(chart_data.agents) ++ [length(socket.assigns.agent_activity)],
@@ -742,7 +742,7 @@ defmodule PrismaticWeb.McpLive do
                     </p>
                   <% end %>
                   <span class="text-xs text-gray-500 dark:text-gray-400">
-                    {format_time_ago(msg.timestamp || DateTime.utc_now())}
+                    {format_time_ago(msg.timestamp || DateTime.utc_now() |> DateTime.truncate(:second))}
                   </span>
                 </div>
                 <p class="text-sm text-gray-700 dark:text-gray-300">

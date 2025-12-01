@@ -245,7 +245,7 @@ defmodule PrismaticCore.Schema.LLM.Memory do
   @spec create_episodic(String.t(), String.t(), String.t(), keyword()) :: Ecto.Changeset.t()
   def create_episodic(agent_id, session_id, content, opts \\ []) do
     ttl_hours = Keyword.get(opts, :ttl_hours, 24)
-    expires_at = DateTime.utc_now() |> DateTime.add(ttl_hours, :hour)
+    expires_at = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(ttl_hours, :hour)
 
     attrs = %{
       agent_id: agent_id,
@@ -315,7 +315,7 @@ defmodule PrismaticCore.Schema.LLM.Memory do
   def expired?(%__MODULE__{expires_at: nil}), do: false
 
   def expired?(%__MODULE__{expires_at: expires_at}) do
-    DateTime.compare(DateTime.utc_now(), expires_at) == :gt
+    DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), expires_at) == :gt
   end
 
   @doc """
@@ -369,7 +369,7 @@ defmodule PrismaticCore.Schema.LLM.Memory do
     if is_nil(expires_at) and memory_type in [:short, :episodic] do
       ttl_hours = default_ttl(memory_type)
       if ttl_hours do
-        expiration = DateTime.utc_now() |> DateTime.add(ttl_hours, :hour)
+        expiration = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(ttl_hours, :hour)
         put_change(changeset, :expires_at, expiration)
       else
         changeset

@@ -103,7 +103,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
       status: status,
       name: name,
       duration_ms: duration,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     })
   end
 
@@ -362,7 +362,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
     report = %{
       quality_score: quality_score,
       total_time_ms: total_time,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       gates: results,
       summary: %{
         total_gates: map_size(results),
@@ -454,7 +454,7 @@ defmodule Mix.Tasks.Quality.GatesCi do
       failures: Enum.count(results, fn {_k, v} -> v.status == :fail end),
       skipped: Enum.count(results, fn {_k, v} -> v.status == :skipped or v.status == :warning end),
       time: total_time / 1000.0,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     ]
 
     xml_doc = {"testsuite", testsuite_attrs, test_cases}

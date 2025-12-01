@@ -200,7 +200,7 @@ defmodule PrismaticWeb.SingularityLive do
   defp generate_network_activity do
     Enum.map(1..10, fn i ->
       %{
-        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-i * 60, :second),
         throughput: :rand.uniform(100),
         latency: :rand.uniform(50)
       }

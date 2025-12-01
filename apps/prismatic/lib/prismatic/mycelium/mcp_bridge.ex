@@ -226,7 +226,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
         retries: 0
       },
       mcp_available: true,
-      last_mcp_check: DateTime.utc_now(),
+      last_mcp_check: DateTime.utc_now() |> DateTime.truncate(:second),
       dedup_cache: %{}
     }
 
@@ -305,7 +305,11 @@ defmodule Prismatic.Mycelium.MCPBridge do
     # check_mcp_availability always returns true (stub)
     mcp_available = check_mcp_availability()
 
-    new_state = %{state | mcp_available: mcp_available, last_mcp_check: DateTime.utc_now()}
+    new_state = %{
+      state
+      | mcp_available: mcp_available,
+        last_mcp_check: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     # Always flush buffer since MCP is always available (mcp_available always true)
     new_state =
@@ -442,7 +446,8 @@ defmodule Prismatic.Mycelium.MCPBridge do
           |> Map.update!(:signals_emitted, &(&1 + 1))
 
         # Add to dedup cache
-        new_dedup = Map.put(state.dedup_cache, message_id, DateTime.utc_now())
+        new_dedup =
+          Map.put(state.dedup_cache, message_id, DateTime.utc_now() |> DateTime.truncate(:second))
 
         # Clean old dedup entries (older than 5 minutes)
         cleaned_dedup = clean_dedup_cache(new_dedup)
@@ -486,7 +491,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
   end
 
   defp generate_message_id do
-    "msg_#{:rand.uniform(1_000_000_000)}_#{DateTime.utc_now() |> DateTime.to_unix(:millisecond)}"
+    "msg_#{:rand.uniform(1_000_000_000)}_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond)}"
   end
 
   defp extract_message_id(message) do
@@ -498,7 +503,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
   end
 
   defp clean_dedup_cache(dedup_cache) do
-    cutoff = DateTime.utc_now() |> DateTime.add(-300, :second)
+    cutoff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300, :second)
 
     dedup_cache
     |> Enum.filter(fn {_id, timestamp} ->

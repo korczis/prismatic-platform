@@ -359,7 +359,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
       pid: pid,
       type: config.type,
       provider: config.provider,
-      deployed_at: DateTime.utc_now(),
+      deployed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :active
     }
 
@@ -412,7 +412,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
       successful_routes: 0,
       failed_routes: 0,
       provider_usage: %{},
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

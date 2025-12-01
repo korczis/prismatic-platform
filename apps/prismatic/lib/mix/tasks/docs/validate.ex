@@ -311,7 +311,11 @@ defmodule Mix.Tasks.Docs.Validate do
     log_verbose(verbose, "  Checking documentation freshness...")
 
     stale_threshold_days = 90
-    cutoff_date = DateTime.utc_now() |> DateTime.add(-stale_threshold_days, :day)
+
+    cutoff_date =
+      DateTime.utc_now()
+      |> DateTime.truncate(:second)
+      |> DateTime.add(-stale_threshold_days, :day)
 
     markdown_files = find_all_markdown_files()
 
@@ -657,7 +661,7 @@ defmodule Mix.Tasks.Docs.Validate do
   defp get_file_age_days(file) do
     %{mtime: mtime} = File.stat!(file)
     file_time = DateTime.from_unix!(mtime)
-    DateTime.diff(DateTime.utc_now(), file_time, :day)
+    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), file_time, :day)
   end
 
   # Convert heading to anchor

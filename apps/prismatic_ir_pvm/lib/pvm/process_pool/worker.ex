@@ -139,7 +139,7 @@ defmodule PVM.ProcessPool.Worker do
 
     try do
       # Update last used timestamp
-      state = %{state | last_used: DateTime.utc_now()}
+      state = %{state | last_used: DateTime.utc_now() |> DateTime.truncate(:second)}
 
       # Execute the instruction
       result = case get_cached_result(state, runtime, instruction) do
@@ -328,7 +328,7 @@ defmodule PVM.ProcessPool.Worker do
         # Simulate reading from source
         data = %{
           source: source,
-          fetched_at: DateTime.utc_now(),
+          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
           data: "simulated_data_#{instruction.id}"
         }
 
@@ -511,7 +511,7 @@ defmodule PVM.ProcessPool.Worker do
 
   defp cleanup_old_cache_entries(state) do
     # Remove cache entries older than 5 minutes
-    _cutoff_time = DateTime.add(DateTime.utc_now(), -5, :minute)
+    _cutoff_time = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -5, :minute)
 
     cleaned_instruction_cache = state.instruction_cache
     # In real implementation, would track timestamps and clean based on age

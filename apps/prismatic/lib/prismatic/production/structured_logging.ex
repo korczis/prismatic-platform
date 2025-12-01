@@ -184,7 +184,10 @@ defmodule Prismatic.Production.StructuredLogging do
       context
       |> Map.put(:event_type, event_type)
       |> Map.put(:audit, true)
-      |> Map.put(:timestamp, DateTime.utc_now() |> DateTime.to_iso8601())
+      |> Map.put(
+        :timestamp,
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+      )
 
     log(:info, "[AUDIT] #{event_type}", audit_context)
 

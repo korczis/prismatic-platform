@@ -218,7 +218,7 @@ defmodule Prismatic.Crawler.IdnerClient do
       category: extract_category(doc),
       tags: extract_tags(doc),
       metadata: %{
-        crawled_at: DateTime.utc_now(),
+        crawled_at: DateTime.utc_now() |> DateTime.truncate(:second),
         source: "idner.cz"
       }
     }
@@ -238,7 +238,7 @@ defmodule Prismatic.Crawler.IdnerClient do
         source_url: "#{article_url}#place",
         metadata: %{
           extracted_from: article_url,
-          crawled_at: DateTime.utc_now()
+          crawled_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
     end)
@@ -284,7 +284,7 @@ defmodule Prismatic.Crawler.IdnerClient do
   defp extract_published_date(_doc) do
     # Placeholder - parse date from HTML
     # Would need to find the actual date element and parse it
-    DateTime.utc_now()
+    DateTime.utc_now() |> DateTime.truncate(:second)
   end
 
   defp extract_image_url(doc) do
@@ -385,7 +385,7 @@ defmodule Prismatic.Crawler.IdnerClient do
   ## Examples
 
       # Fetch articles from last 24 hours
-      since = DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+      since = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -24 * 3600, :second)
       {:ok, articles} = IdnerClient.fetch_articles_since(since)
 
       # Fetch articles from specific date

@@ -443,6 +443,6 @@ defmodule Prismatic.Rollback.StateSnapshot do
   defp count_items(_data), do: 1
 
   defp generate_snapshot_id do
-    "snapshot_#{System.unique_integer([:positive, :monotonic])}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "snapshot_#{System.unique_integer([:positive, :monotonic])}_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
   end
 end

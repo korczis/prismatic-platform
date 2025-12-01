@@ -90,7 +90,7 @@ defmodule Prismatic.MCP.Events do
           event: "connected",
           data: %{
             client_id: client_id,
-            timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
             heartbeat_interval_ms: @heartbeat_interval
           }
         })
@@ -231,7 +231,7 @@ defmodule Prismatic.MCP.Events do
       event: "heartbeat",
       data: %{
         client_id: client_id,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
     })
   end

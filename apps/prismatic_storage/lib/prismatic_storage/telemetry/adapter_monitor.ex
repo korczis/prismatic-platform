@@ -79,7 +79,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
         status: :unknown,
         error_rate: 0.0,
         response_time_ms: 0.0,
-        last_check: DateTime.truncate(DateTime.utc_now(), :second)
+        last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       })
 
     {:reply, health, state}
@@ -93,7 +93,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
         operations_per_second: 0.0,
         avg_response_time: 0.0,
         availability_percent: 100.0,
-        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
+        last_updated: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       })
 
     {:reply, performance, state}
@@ -153,7 +153,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
       avg_response_time_ms: calculate_avg_response_time(adapter_performance),
       alerts: alerts,
       alert_count: length(alerts),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     Process.send_after(self(), :check_adapters, state.interval)
@@ -198,7 +198,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
         status: :healthy,
         error_rate: 0.0,
         response_time_ms: :rand.uniform(10) + 5.0,
-        last_check: DateTime.truncate(DateTime.utc_now(), :second)
+        last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       _ ->
@@ -207,7 +207,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
           status: :unhealthy,
           error_rate: 100.0,
           response_time_ms: 0.0,
-          last_check: DateTime.truncate(DateTime.utc_now(), :second)
+          last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -221,7 +221,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
         operations_per_second: :rand.uniform(100) + 10.0,
         avg_response_time: :rand.uniform(20) + 10.0,
         availability_percent: 99.0 + :rand.uniform() * 1.0,
-        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
+        last_updated: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     rescue
       _ ->
@@ -229,7 +229,8 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
           operations_per_second: 0.0,
           avg_response_time: 0.0,
           availability_percent: 0.0,
-          last_updated: DateTime.truncate(DateTime.utc_now(), :second)
+          last_updated:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
     end
   end
@@ -245,7 +246,8 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
             adapter: adapter,
             severity: :critical,
             message: "Adapter #{adapter} is unhealthy",
-            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            timestamp:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
           | alerts
         ]
@@ -262,7 +264,8 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
             severity: :warning,
             message:
               "Adapter #{adapter} has high response time: #{performance.avg_response_time}ms",
-            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            timestamp:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
           | alerts
         ]
@@ -284,7 +287,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
       avg_response_time_ms: calculate_avg_response_time(state.adapter_performance),
       alerts: state.alert_history,
       alert_count: length(state.alert_history),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 

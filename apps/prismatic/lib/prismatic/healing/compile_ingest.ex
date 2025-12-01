@@ -353,8 +353,8 @@ defmodule Prismatic.Healing.CompileIngest do
       error_text: error_info.message,
       severity: severity,
       pattern: pattern,
-      first_seen: DateTime.utc_now(),
-      last_seen: DateTime.utc_now(),
+      first_seen: DateTime.utc_now() |> DateTime.truncate(:second),
+      last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
       occurrence_count: 1,
       fix_attempts: 0,
       successful_fixes: 0,
@@ -458,7 +458,7 @@ defmodule Prismatic.Healing.CompileIngest do
         acc_state
         | pattern_db: pattern_db,
           errors_seen: acc_state.errors_seen + 1,
-          last_compile_time: DateTime.utc_now()
+          last_compile_time: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end)
   end
@@ -609,7 +609,13 @@ defmodule Prismatic.Healing.CompileIngest do
     # This is where actual file modifications would happen
     # For now, just simulate the fix
     Logger.info("Simulating auto-fix", proposal: proposal)
-    {:ok, %{proposal: proposal, applied: true, timestamp: DateTime.utc_now()}}
+
+    {:ok,
+     %{
+       proposal: proposal,
+       applied: true,
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
   end
 
   defp count_new_patterns(analyzed_errors, existing_patterns) do

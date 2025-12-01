@@ -150,7 +150,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
             do: build_interpretability(propagated_nodes, reasoning_path, epistemic_score),
             else: nil
           ),
-        assessed_at: DateTime.utc_now()
+        assessed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       Logger.info(
@@ -725,7 +725,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
   end
 
   defp generate_assessment_id do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond)
     random = :rand.uniform(9999) |> Integer.to_string() |> String.pad_leading(4, "0")
     "EPA-#{timestamp}-#{random}"
   end

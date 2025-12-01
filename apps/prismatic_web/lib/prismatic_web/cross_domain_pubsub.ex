@@ -367,7 +367,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     subscription = %{
       domains: domains,
       opts: opts,
-      subscribed_at: DateTime.utc_now()
+      subscribed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     updated_subscribers = [{pid, subscription} | state.subscribers]
@@ -403,10 +403,10 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
   @impl true
   def handle_cast({:store_event_history, domain, event}, state) do
-    history_entry = {DateTime.utc_now(), domain, event}
+    history_entry = {DateTime.truncate(DateTime.utc_now(), :second), domain, event}
 
     # Keep only recent history (last 24 hours worth)
-    cutoff_time = DateTime.add(DateTime.utc_now(), -24 * 3600)
+    cutoff_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-24 * 3600)
 
     recent_history =
       [history_entry | state.event_history]
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
       |> Map.put(:domain, domain)
       |> Map.put(:correlation_id, correlation_id)
       |> Map.put(:priority, priority)
-      |> Map.put(:timestamp, DateTime.utc_now())
+      |> Map.put(:timestamp, DateTime.truncate(DateTime.utc_now(), :second))
       |> Map.put(:broadcast_id, generate_broadcast_id())
 
     # Add tracing information if enabled
@@ -568,7 +568,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
   defp priority_level(:normal), do: 1
 
   defp find_event_correlations(event, time_window, domains, state) do
-    cutoff_time = DateTime.add(DateTime.utc_now(), -time_window)
+    cutoff_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-time_window)
 
     state.event_history
     |> Enum.filter(fn {timestamp, domain, historical_event} ->
@@ -685,8 +685,8 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     time_diff =
       abs(
         DateTime.diff(
-          Map.get(event1, :timestamp) || DateTime.utc_now(),
-          Map.get(event2, :timestamp) || DateTime.utc_now()
+          Map.get(event1, :timestamp) || DateTime.truncate(DateTime.utc_now(), :second),
+          Map.get(event2, :timestamp) || DateTime.truncate(DateTime.utc_now(), :second)
         )
       )
 
@@ -736,14 +736,14 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     broadcast_event(:metrics, %{
       type: :pubsub_metrics,
       metrics: metrics,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       priority: :normal
     })
   end
 
   defp cleanup_correlation_cache(state) do
     # Remove cache entries older than 1 hour
-    cutoff_time = DateTime.add(DateTime.utc_now(), -3600)
+    cutoff_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600)
 
     updated_cache =
       state.correlation_cache

@@ -647,7 +647,7 @@ defmodule PrismaticClaude.SessionContext.CompressionPipeline do
     #   source: :compression_pipeline,
     #   event: compression_type,
     #   data: results,
-    #   timestamp: DateTime.utc_now()
+    #   timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     # }
     #
     # case Code.ensure_loaded?(Prismatic.Mycelium.DirectChannel) do

@@ -366,7 +366,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   """
   @spec create(map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def create(attrs \\ %{}) do
-    attrs = Map.put_new(attrs, :started_at, DateTime.truncate(DateTime.utc_now(), :second))
+    attrs = Map.put_new(attrs, :started_at, DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second))
 
     %__MODULE__{}
     |> changeset(attrs)
@@ -432,7 +432,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   """
   @spec add_edit(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def add_edit(%__MODULE__{} = collaboration, edit_event) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     edit_event =
       edit_event
@@ -456,7 +456,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   """
   @spec update_cursor(t(), String.t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def update_cursor(%__MODULE__{} = collaboration, user_id, cursor_data) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     cursor_data =
       cursor_data
@@ -482,7 +482,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   """
   @spec propose_decision(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def propose_decision(%__MODULE__{} = collaboration, decision_data) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     decision =
       decision_data
@@ -508,7 +508,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   @spec add_vote(t(), String.t(), String.t(), :approve | :reject | :abstain) ::
           {:ok, t()} | {:error, Ecto.Changeset.t()}
   def add_vote(%__MODULE__{} = collaboration, decision_id, user_id, vote) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     updated_decisions =
       Enum.map(collaboration.decisions, fn decision ->
@@ -533,7 +533,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   """
   @spec finalize_decision(t(), String.t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def finalize_decision(%__MODULE__{} = collaboration, decision_id) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     updated_decisions =
       Enum.map(collaboration.decisions, fn decision ->
@@ -568,7 +568,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   """
   @spec add_annotation(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def add_annotation(%__MODULE__{} = collaboration, annotation_data) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     annotation =
       annotation_data
@@ -593,7 +593,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   @spec lock_section(t(), String.t(), String.t(), integer()) ::
           {:ok, t()} | {:error, :already_locked | Ecto.Changeset.t()}
   def lock_section(%__MODULE__{} = collaboration, section, user_id, duration_seconds \\ 300) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     expires_at = DateTime.add(now, duration_seconds, :second)
 
     # Check if section is already locked
@@ -649,7 +649,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
     collaboration
     |> changeset(%{
       section_locks: updated_locks,
-      last_activity_at: DateTime.truncate(DateTime.utc_now(), :second)
+      last_activity_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     })
     |> Repo.update()
   end
@@ -659,7 +659,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   """
   @spec add_conflict(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def add_conflict(%__MODULE__{} = collaboration, conflict_data) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     conflict =
       conflict_data
@@ -684,7 +684,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   """
   @spec resolve_conflict(t(), String.t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def resolve_conflict(%__MODULE__{} = collaboration, conflict_id, resolution_data) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     updated_conflicts =
       Enum.map(collaboration.conflicts, fn conflict ->
@@ -722,7 +722,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
     |> changeset(%{
       merged_content: updated_content,
       sync_version: collaboration.sync_version + 1,
-      last_activity_at: DateTime.truncate(DateTime.utc_now(), :second)
+      last_activity_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     })
     |> Repo.update()
   end
@@ -735,7 +735,7 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
     collaboration
     |> changeset(%{
       status: final_status,
-      ended_at: DateTime.truncate(DateTime.utc_now(), :second)
+      ended_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     })
     |> Repo.update()
   end

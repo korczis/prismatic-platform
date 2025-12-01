@@ -933,7 +933,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
         level: :raw,
         slots: %{text: "What is the weather in Prague?", user_id: "alice"},
         tags: [:weather, :query],
-        meta: %{created_at: DateTime.utc_now(), version: 1}
+        meta: %{created_at: DateTime.truncate(DateTime.utc_now(), :second), version: 1}
       },
       %{
         id: "analysis-001",
@@ -941,7 +941,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
         level: :features,
         slots: %{intent: :weather_query, entities: ["Prague"], confidence: 0.95},
         tags: [:analysis, :nlp],
-        meta: %{created_at: DateTime.add(DateTime.utc_now(), -60), version: 1}
+        meta: %{created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-60), version: 1}
       }
     ]
   end
@@ -1041,14 +1041,14 @@ defmodule PrismaticWeb.BlackboardFramesLive do
       level: :raw,
       slots: slots,
       tags: [],
-      meta: %{created_at: DateTime.utc_now(), version: 1}
+      meta: %{created_at: DateTime.truncate(DateTime.utc_now(), :second), version: 1}
     }
 
     {:ok, frame}
   end
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"

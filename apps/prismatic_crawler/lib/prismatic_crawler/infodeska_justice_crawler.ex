@@ -211,7 +211,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawler do
       session_id: state.session_id,
       status: state.status,
       started_at: state.started_at,
-      elapsed_seconds: DateTime.diff(DateTime.utc_now(), state.started_at),
+      elapsed_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
       current_court: state.current_court,
       courts: %{
         total: state.total_courts,
@@ -240,7 +240,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawler do
   # Private Functions
 
   defp generate_session_id do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "infodeska_#{timestamp}_#{random}"
   end
@@ -383,7 +383,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeCrawler do
           agenda: extract_cell_text(cells, 3),
           pdf_url: extract_pdf_url(cells),
           file_size: extract_file_size(cells),
-          discovered_at: DateTime.utc_now()
+          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
       _ ->

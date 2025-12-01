@@ -129,7 +129,7 @@ defmodule PrismaticWeb.MCPBlackboardController do
           |> json(%{
             success: true,
             message: message,
-            timestamp: format_datetime(DateTime.utc_now())
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
           })
 
         {:error, reason} ->
@@ -365,7 +365,7 @@ defmodule PrismaticWeb.MCPBlackboardController do
           tables: tables_status,
           stats: stats,
           memory_kb: memory_kb,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         json(conn, response)
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.MCPBlackboardController do
           |> json(%{
             status: "unhealthy",
             error: "Health check failed",
-            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           })
       end
     end)

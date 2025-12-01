@@ -76,7 +76,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
         compilation_id: compilation_id,
         code: code,
         code_length: String.length(code),
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         user_session: Map.get(socket.assigns, :user_id, "anonymous")
       }
     })
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
               compilation_time_ms: result.compilation_time_ms,
               token_savings: result.token_savings,
               macro_count: length(result.macro_expansions),
-              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
             }
           })
 
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
             content: %{
               compilation_id: compilation_id,
               error: inspect(error),
-              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
             }
           })
 
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
 
     # Add log entry
     log_entry = %{
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       type: if(result.success, do: :success, else: :error),
       message: format_compilation_message(result),
       code_length: String.length(original_code)
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
       case format do
         "json" ->
           content = Jason.encode!(ir_json, pretty: true)
-          filename = "llm_pvm_output_#{DateTime.to_unix(DateTime.utc_now())}.json"
+          filename = "llm_pvm_output_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.json"
 
           socket
           |> push_event("download", %{content: content, filename: filename, type: "application/json"})
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
         "yaml" ->
           # Note: Would need YamlElixir dependency for full YAML support
           content = Jason.encode!(ir_json, pretty: true)
-          filename = "llm_pvm_output_#{DateTime.to_unix(DateTime.utc_now())}.yaml"
+          filename = "llm_pvm_output_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.yaml"
 
           socket
           |> push_event("download", %{content: content, filename: filename, type: "text/yaml"})
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
           %{name: "get_suggestions", description: "Get macro suggestions"}
         ],
         status: "ready",
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         session_id: socket.id
       }
     })

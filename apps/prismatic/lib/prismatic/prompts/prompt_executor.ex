@@ -266,7 +266,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
                     "resolved_prompt",
                     execution_data.resolved_prompt
                   ),
-                finished_at: DateTime.utc_now()
+                finished_at: DateTime.utc_now() |> DateTime.truncate(:second)
               })
 
             case Repo.update(changeset) do
@@ -320,7 +320,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
       prompt_run ->
         changeset =
           PromptRun.error_changeset(prompt_run, %{
-            finished_at: DateTime.utc_now()
+            finished_at: DateTime.utc_now() |> DateTime.truncate(:second)
           })
 
         Repo.update(changeset)
@@ -364,7 +364,7 @@ defmodule Prismatic.Prompts.PromptExecutor do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "prompt_run:#{run_id}",
-      {:chunk, %{content: chunk, timestamp: DateTime.utc_now()}}
+      {:chunk, %{content: chunk, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}}
     )
   end
 

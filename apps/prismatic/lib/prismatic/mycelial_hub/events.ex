@@ -222,7 +222,11 @@ defmodule Prismatic.MycelialHub.Events do
       |> Map.update!(:visited_nodes, &MapSet.put(&1, node))
       |> Map.update!(:current_hop, &(&1 + 1))
 
-    %{event | metadata: updated_metadata, propagated_at: DateTime.utc_now()}
+    %{
+      event
+      | metadata: updated_metadata,
+        propagated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   @doc """

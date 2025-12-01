@@ -424,7 +424,7 @@ defmodule Prismatic.MCP.Enforcement do
   def share_artifact(artifact_data) do
     event =
       Map.merge(artifact_data, %{
-        shared_at: DateTime.utc_now()
+        shared_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     Phoenix.PubSub.broadcast(

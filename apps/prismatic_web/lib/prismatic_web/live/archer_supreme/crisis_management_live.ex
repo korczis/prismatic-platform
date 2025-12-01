@@ -48,7 +48,7 @@ defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLive do
       %{
         type: :trait_compliance,
         severity: :critical,
-        detected_at: DateTime.add(DateTime.utc_now(), -120, :second),
+        detected_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-120, :second),
         description: "StorageTrait not implemented for 3 adapters",
         status: :resolving
       }

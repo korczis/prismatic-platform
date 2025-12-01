@@ -152,7 +152,8 @@ defmodule Prismatic.Quality.PerformanceTracker do
 
     case load_history() do
       {:ok, history} ->
-        cutoff = DateTime.utc_now() |> DateTime.add(-days * 86400, :second)
+        cutoff =
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days * 86400, :second)
 
         recent_entries =
           history
@@ -221,7 +222,7 @@ defmodule Prismatic.Quality.PerformanceTracker do
       end
 
     entry = %{
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       benchmarks: Map.get(result, "benchmarks", result)
     }
 

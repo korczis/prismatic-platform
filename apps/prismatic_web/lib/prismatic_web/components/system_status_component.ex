@@ -19,7 +19,7 @@ defmodule PrismaticWeb.Components.SystemStatusComponent do
 
   ## Examples
 
-      <.status_indicator status={:healthy} label="System Health" timestamp={DateTime.utc_now()} />
+      <.status_indicator status={:healthy} label="System Health" timestamp={DateTime.utc_now() |> DateTime.truncate(:second)} />
       <.status_indicator status={:degraded} label="Meilisearch" details="Circuit half-open" />
   """
   attr :status, :atom, required: true

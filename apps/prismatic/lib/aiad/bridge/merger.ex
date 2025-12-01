@@ -51,7 +51,8 @@ defmodule AIAD.Bridge.Merger do
 
       merged_metadata =
         Map.merge(metadata, %{
-          "merged_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+          "merged_at" =>
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           "merge_strategy" => to_string(strategy),
           "registry_agents_count" => length(registry_agents),
           "total_agents_count" => map_size(merged_agents)

@@ -531,7 +531,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
     # Simple time-ago formatting
     case DateTime.from_naive(timestamp, "Etc/UTC") do
       {:ok, dt} ->
-        diff = DateTime.diff(DateTime.utc_now(), dt, :second)
+        diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(dt, :second)
 
         cond do
           diff < 60 -> "just now"

@@ -146,7 +146,7 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
           voting_type: to_string(voting_type),
           quorum: quorum,
           timeout_seconds: timeout_seconds,
-          expires_at: DateTime.add(DateTime.utc_now(), timeout_seconds, :second)
+          expires_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), timeout_seconds, :second)
         }
 
         case SessionCollaboration.propose_decision(collaboration, decision_data) do
@@ -232,7 +232,7 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
               vote: vote,
               comment: comment,
               weight: weight,
-              voted_at: DateTime.utc_now()
+              voted_at: DateTime.utc_now() |> DateTime.truncate(:second)
             }
 
             case SessionCollaboration.add_vote(collaboration, decision_id, user_id, vote) do
@@ -364,7 +364,7 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
                   d
                   |> Map.put("status", "cancelled")
                   |> Map.put("cancelled_by", canceller_id)
-                  |> Map.put("cancelled_at", DateTime.utc_now())
+                  |> Map.put("cancelled_at", DateTime.utc_now() |> DateTime.truncate(:second))
                 else
                   d
                 end

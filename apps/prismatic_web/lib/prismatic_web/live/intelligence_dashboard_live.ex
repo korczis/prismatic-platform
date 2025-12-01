@@ -68,7 +68,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
        active_sessions: 0,
        coordination_status: "initializing"
      })
-     |> assign(:last_update, DateTime.utc_now())
+     |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
      |> assign(:recent_events, [])}
   end
 
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
     socket =
       socket
       |> assign(:system_health, data)
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> add_event("System Health", "Health check completed: #{data.health_percentage}%")
 
     {:noreply, socket}
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
     socket =
       socket
       |> assign(:application_registry, data)
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> add_event("Application Registry", "#{data.total_registered} applications registered")
 
     {:noreply, socket}
@@ -113,7 +113,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   def handle_info({:pubsub_event, "system.alert", alert}, socket) do
     socket =
       socket
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> add_event(
         "System Alert",
         "#{alert.application} changed from #{alert.old_status} to #{alert.new_status}",
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   def handle_info({:agent_progress, data}, socket) do
     socket =
       socket
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> add_event("Agent Progress", "#{data.agent_name}: #{data.current_step}")
 
     {:noreply, socket}
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
       |> update(:agent_coordination, fn coord ->
         Map.put(coord, :coordination_status, "operational")
       end)
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> add_event("Coordination", "#{message.from} → #{message.to}: #{message.message}")
 
     {:noreply, socket}
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
             frame_types: Map.update(activity.frame_types, frame.type, 1, &(&1 + 1))
         }
       end)
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> add_event("Blackboard", "New #{frame.type} frame created")
 
     {:noreply, socket}
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
       |> fetch_system_health()
       |> fetch_application_registry()
       |> fetch_blackboard_stats()
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> put_flash(:info, "Dashboard refreshed successfully")
 
     {:noreply, socket}
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
       category: category,
       message: message,
       severity: severity,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     recent_events = Enum.take([event | socket.assigns.recent_events], 20)

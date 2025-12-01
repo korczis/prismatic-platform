@@ -300,7 +300,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
       Enum.reduce(alert_definitions, %{}, fn {id, evaluator}, acc ->
         case evaluator.() do
           %Alert{} = alert ->
-            alert = %{alert | triggered_at: DateTime.utc_now()}
+            alert = %{alert | triggered_at: DateTime.truncate(DateTime.utc_now(), :second)}
             Map.put(acc, id, alert)
 
           nil ->
@@ -335,12 +335,12 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
     # Update history
     new_history_entries =
       Enum.map(new_alerts, fn {_id, alert} ->
-        {DateTime.utc_now(), :triggered, alert}
+        {DateTime.truncate(DateTime.utc_now(), :second), :triggered, alert}
       end)
 
     resolved_history_entries =
       Enum.map(resolved_alerts, fn {_id, alert} ->
-        {DateTime.utc_now(), :resolved, alert}
+        {DateTime.truncate(DateTime.utc_now(), :second), :resolved, alert}
       end)
 
     updated_history = Enum.take(new_history_entries ++ resolved_history_entries ++ state.history, 100)

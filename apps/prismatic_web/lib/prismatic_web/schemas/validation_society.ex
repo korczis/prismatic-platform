@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
   @spec update_activity_changeset(term()) :: {:ok, term()} | {:error, term()}
   def update_activity_changeset(society) do
     changeset(society, %{
-      last_activity: DateTime.truncate(DateTime.utc_now(), :second)
+      last_activity: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
   end
 
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
 
       changeset(society, %{
         agents: updated_agents,
-        last_activity: DateTime.truncate(DateTime.utc_now(), :second)
+        last_activity: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       })
     end
   end
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
 
     changeset(society, %{
       agents: updated_agents,
-      last_activity: DateTime.truncate(DateTime.utc_now(), :second)
+      last_activity: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
   end
 
@@ -125,7 +125,7 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
   def update_status_changeset(society, new_status) do
     changeset(society, %{
       status: new_status,
-      last_activity: DateTime.truncate(DateTime.utc_now(), :second)
+      last_activity: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
   end
 

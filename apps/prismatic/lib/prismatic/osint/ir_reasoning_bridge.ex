@@ -354,7 +354,7 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
           signal_history: [],
           graph_history: [],
           started_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          last_progress: DateTime.utc_now(),
+          last_progress: DateTime.utc_now() |> DateTime.truncate(:second),
           all_signals: [initial_signal]
         }
 
@@ -542,7 +542,7 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
       edges: edges,
       metadata: %{
         reasoning_type: :pattern_extraction,
-        execution_time: DateTime.utc_now()
+        execution_time: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 
@@ -615,7 +615,7 @@ defmodule Prismatic.OSINT.IRReasoningBridge do
         current_signals: unique_signals,
         signal_history: [unique_signals | state.signal_history],
         graph_history: [graph | state.graph_history],
-        last_progress: DateTime.utc_now(),
+        last_progress: DateTime.utc_now() |> DateTime.truncate(:second),
         all_signals: state.all_signals ++ unique_signals
     }
 

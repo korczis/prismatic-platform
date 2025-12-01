@@ -19,7 +19,12 @@ defmodule PrismaticWeb.AgentPerformanceLive do
     {:ok, performance} = PrismaticAgents.system_performance()
     {:ok, agents} = PrismaticAgents.list_agents()
     total_tasks = Enum.sum(Enum.map(agents, & &1.task_count))
-    assign(socket, performance: performance, total_tasks: total_tasks, last_updated: DateTime.utc_now())
+
+    assign(socket,
+      performance: performance,
+      total_tasks: total_tasks,
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
+    )
   end
 
   defp schedule_refresh, do: Process.send_after(self(), :refresh, 5000)

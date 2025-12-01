@@ -66,7 +66,7 @@ defmodule PrismaticCrawler.Pipeline.Fetch do
         content_type: extract_content_type(response.headers),
         status_code: response.status,
         headers: response.headers,
-        fetched_at: DateTime.utc_now()
+        fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       Logger.info(

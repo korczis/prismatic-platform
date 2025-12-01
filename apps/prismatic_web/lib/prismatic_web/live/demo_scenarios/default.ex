@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Live.DemoScenarios.Default do
   end
 
   defp build_timeline(uuids) do
-    base_time = DateTime.add(DateTime.utc_now(), -60, :second)
+    base_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-60, :second)
 
     uuids
     |> Enum.with_index()

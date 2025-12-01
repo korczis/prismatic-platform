@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Ops.Command do
   def new_command(attrs) do
     default_attrs = %{
       "id" => Ecto.UUID.generate(),
-      "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
+      "created_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       "dry_run" => true,
       "approval" => %{
         "required" => true,
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Ops.Command do
   """
   def expired?(%{inserted_at: inserted_at, audit_meta: %{"ttl_seconds" => ttl}}) do
     expiry_time = DateTime.add(inserted_at, ttl, :second)
-    DateTime.after?(DateTime.utc_now(), expiry_time)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.after?(expiry_time)
   end
 
   # Private functions

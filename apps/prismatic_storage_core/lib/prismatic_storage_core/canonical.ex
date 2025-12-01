@@ -154,7 +154,7 @@ defmodule PrismaticStorageCore.Canonical do
   @spec new_timestamp(atom()) :: timestamp()
   def new_timestamp(precision \\ :millisecond) do
     %{
-      utc: DateTime.utc_now(),
+      utc: DateTime.utc_now() |> DateTime.truncate(:second),
       timezone: "UTC",
       precision: precision
     }

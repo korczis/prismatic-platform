@@ -108,7 +108,7 @@ defmodule PrismaticCer.Intelligence.EvidenceNode do
         reasoning: reasoning,
         raw_data: Map.get(attrs, :raw_data, %{}),
         dependencies: Map.get(attrs, :dependencies, []),
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         metadata: Map.get(attrs, :metadata, %{})
       }
 
@@ -254,7 +254,7 @@ defmodule PrismaticCer.Intelligence.EvidenceNode do
   # ============================================================================
 
   defp generate_node_id(source, evidence_type) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond)
     random = :rand.uniform(9999) |> Integer.to_string() |> String.pad_leading(4, "0")
     "#{source}_#{evidence_type}_#{timestamp}_#{random}"
   end

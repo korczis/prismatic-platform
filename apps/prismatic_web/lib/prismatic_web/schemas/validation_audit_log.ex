@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Schemas.ValidationAuditLog do
       user_id: created_by,
       consciousness_level: request_data.consciousness_level,
       metadata: %{
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         source: "validation_orchestrator"
       }
     }
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Schemas.ValidationAuditLog do
       },
       agent_id: agent_id,
       metadata: %{
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         source: "validation_agent"
       }
     }
@@ -131,7 +131,7 @@ defmodule PrismaticWeb.Schemas.ValidationAuditLog do
       },
       agent_id: agent_id,
       metadata: %{
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         source: "validation_agent"
       }
     }
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Schemas.ValidationAuditLog do
       },
       agent_id: agent_id,
       metadata: %{
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         source: "validation_agent"
       }
     }

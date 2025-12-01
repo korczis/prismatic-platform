@@ -271,7 +271,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       metrics: init_metrics(),
       correlation_cache: %{},
       backend_health: %{},
-      started_at: DateTime.truncate(DateTime.utc_now(), :second)
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Schedule periodic health checks and metrics updates
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       type: :intelligence_gathered,
       canonical_id: canonical_id,
       data_type: Map.get(osint_data, :type),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:osint", event)
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       type: :enterprise_updated,
       canonical_id: canonical_id,
       metrics_type: Map.get(business_data, :type),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:enterprise", event)
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       canonical_id: canonical_id,
       case_type: Map.get(case_data, :type),
       intelligence_correlated: length(intelligence_correlation) > 0,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:legal", event)
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       canonical_id: canonical_id,
       agent_id: Map.get(agent_data, :agent_id),
       memory_type: Map.get(agent_data, :memory_type),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:ai", event)
@@ -764,7 +764,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       pid: subscriber_pid,
       domains: domains,
       event_types: event_types,
-      subscribed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      subscribed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     updated_subscribers =
@@ -806,7 +806,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp get_current_metrics(state) do
     Map.merge(state.metrics, %{
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at),
+      uptime_seconds: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(state.started_at),
       active_subscribers: map_size(state.subscribers),
       backend_health: state.backend_health
     })
@@ -824,7 +824,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
     updated_metrics =
       state.metrics
-      |> Map.put(:last_health_check, DateTime.utc_now())
+      |> Map.put(:last_health_check, DateTime.truncate(DateTime.utc_now(), :second))
       |> Map.update!(:backend_health_checks, &(&1 + 1))
 
     %{state | backend_health: backend_health, metrics: updated_metrics}
@@ -856,7 +856,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     event = %{
       type: :coordination_metrics,
       metrics: metrics,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:metrics", event)

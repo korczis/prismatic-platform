@@ -39,7 +39,7 @@ defmodule PrismaticWeb.CatchLive do
 
           Jak vám mohu pomoci?
           """,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
       ])
       |> assign(:chat_input, "")
@@ -65,14 +65,14 @@ defmodule PrismaticWeb.CatchLive do
     user_message = %{
       role: :user,
       content: message,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Track chat message event to Blackboard
     track_blackboard_event("chat_message_sent", %{
       message: message,
       message_length: byte_size(message),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     socket =
@@ -97,7 +97,7 @@ defmodule PrismaticWeb.CatchLive do
     # Track demo started event to Blackboard
     track_blackboard_event("demo_started", %{
       initial_trust_score: 100,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     socket =
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.CatchLive do
     assistant_message = %{
       role: :assistant,
       content: assistant_response,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     socket =
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.CatchLive do
     error_message = %{
       role: :assistant,
       content: "Omlouvám se, nastala chyba při zpracování vaší zprávy. Zkuste to prosím znovu.",
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     socket =
@@ -295,7 +295,7 @@ defmodule PrismaticWeb.CatchLive do
     error_message = %{
       role: :assistant,
       content: "Omlouvám se, nastala chyba při zpracování vaší zprávy. Zkuste to prosím znovu.",
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     socket =
@@ -315,7 +315,7 @@ defmodule PrismaticWeb.CatchLive do
     track_blackboard_event("llm_request_started", %{
       message_count: length(messages),
       prompt_length: String.length(prompt),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     case LLMClient.ask(prompt, temperature: 0.7, max_tokens: 500) do
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.CatchLive do
           response_length: String.length(response),
           elapsed_ms: elapsed_time,
           status: :success,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
 
         {:ok, response}
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.CatchLive do
 
         track_blackboard_event("llm_request_failed", %{
           reason: :connection_refused,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
 
         {:ok,
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.CatchLive do
 
         track_blackboard_event("llm_request_failed", %{
           reason: reason,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
 
         error
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.CatchLive do
 
       track_blackboard_event("llm_request_exception", %{
         error: inspect(error),
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       })
 
       {:error, :api_exception}
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.CatchLive do
       type: "event",
       event_type: event_type,
       metadata: metadata,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       source: "catch_live"
     }
 

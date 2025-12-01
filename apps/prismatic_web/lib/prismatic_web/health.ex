@@ -41,7 +41,7 @@ defmodule PrismaticWeb.Health do
       healthy_count: healthy_count,
       total_count: total_count,
       checks: checks,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -96,7 +96,7 @@ defmodule PrismaticWeb.Health do
     try do
       # Test ETS table access
       test_key = "health_check_#{System.unique_integer()}"
-      test_value = DateTime.utc_now()
+      test_value = DateTime.truncate(DateTime.utc_now(), :second)
 
       # Try to insert and retrieve from a test table
       if :ets.insert(:health_check_test, {test_key, test_value}) do

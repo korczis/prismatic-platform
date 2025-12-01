@@ -365,7 +365,7 @@ defmodule PVM.BlackboardTracer do
     trace_event = %{
       event_type: event_type,
       data: data,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       duration_ms: Map.get(data, :duration_ms)
     }
 

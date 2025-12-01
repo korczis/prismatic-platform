@@ -71,7 +71,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
   def handle_event("reset_metrics", _params, socket) do
     command_payload = %{
       "v" => 1,
-      "t" => DateTime.to_iso8601(DateTime.utc_now()),
+      "t" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       "data" => %{"target" => "coordinator", "command" => "reset_metrics"}
     }
 
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
     {:noreply,
      socket
      |> push_event("download", %{
-       filename: "mycelial_events_#{DateTime.to_unix(DateTime.utc_now())}.csv",
+       filename: "mycelial_events_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.csv",
        content: csv_content,
        mimetype: "text/csv"
      })
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
     {:noreply,
      socket
      |> push_event("download", %{
-       filename: "mycelial_events_#{DateTime.to_unix(DateTime.utc_now())}.json",
+       filename: "mycelial_events_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.json",
        content: json_content,
        mimetype: "application/json"
      })
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
     {:noreply,
      assign(socket,
        heartbeat: payload,
-       last_pulse: DateTime.utc_now(),
+       last_pulse: DateTime.truncate(DateTime.utc_now(), :second),
        pulse_indicator: !socket.assigns.pulse_indicator,
        metrics: metrics,
        performance: performance,

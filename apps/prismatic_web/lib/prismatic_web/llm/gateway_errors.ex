@@ -104,7 +104,7 @@ defmodule PrismaticWeb.LLM.Gateway.Errors do
     context_map =
       context
       |> Map.new()
-      |> Map.put_new(:timestamp, DateTime.utc_now())
+      |> Map.put_new(:timestamp, DateTime.truncate(DateTime.utc_now(), :second))
 
     %{
       type: type,

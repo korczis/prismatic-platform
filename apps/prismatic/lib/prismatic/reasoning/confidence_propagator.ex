@@ -157,7 +157,9 @@ defmodule Prismatic.Reasoning.ConfidencePropagator do
       base_confidence = sigmoid(net_influence, @sigmoid_steepness)
 
       # Apply temporal decay
-      time_delta = DateTime.diff(DateTime.utc_now(), node.timestamp, :second)
+      time_delta =
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), node.timestamp, :second)
+
       decayed_confidence = base_confidence * :math.exp(-decay_lambda * time_delta)
 
       # Clamp to [0.0, 1.0]

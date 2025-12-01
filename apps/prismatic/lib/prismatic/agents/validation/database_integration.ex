@@ -345,7 +345,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
         sessions: session_metrics,
         results: result_metrics,
         agents: agent_metrics,
-        calculated_at: DateTime.utc_now()
+        calculated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, metrics}
@@ -542,12 +542,12 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
 
   defp calculate_since_datetime(time_range) do
     case time_range do
-      "1h" -> DateTime.add(DateTime.utc_now(), -1, :hour)
-      "24h" -> DateTime.add(DateTime.utc_now(), -24, :hour)
-      "7d" -> DateTime.add(DateTime.utc_now(), -7, :day)
-      "30d" -> DateTime.add(DateTime.utc_now(), -30, :day)
+      "1h" -> DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -1, :hour)
+      "24h" -> DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -24, :hour)
+      "7d" -> DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -7, :day)
+      "30d" -> DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -30, :day)
       "all" -> ~U[2020-01-01 00:00:00Z]
-      _ -> DateTime.add(DateTime.utc_now(), -24, :hour)
+      _ -> DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -24, :hour)
     end
   end
 
@@ -593,7 +593,9 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   """
   @spec cleanup_old_data(integer(), keyword()) :: {:ok, map()} | {:error, term()}
   def cleanup_old_data(retention_days, opts \\ []) do
-    cutoff_date = DateTime.add(DateTime.utc_now(), -retention_days, :day)
+    cutoff_date =
+      DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -retention_days, :day)
+
     dry_run = Keyword.get(opts, :dry_run, false)
 
     try do

@@ -93,7 +93,7 @@ defmodule Prismatic.Investigations.DataSourceResult do
     |> changeset(%{
       status: "completed",
       processed_data: processed_data,
-      processing_completed_at: DateTime.utc_now()
+      processing_completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
     |> Repo.update()
   end

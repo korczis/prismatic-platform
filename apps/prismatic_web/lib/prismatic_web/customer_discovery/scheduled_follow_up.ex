@@ -127,7 +127,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ScheduledFollowUp do
     follow_up
     |> cast(%{}, [])
     |> put_change(:status, "executed")
-    |> put_change(:executed_at, DateTime.utc_now())
+    |> put_change(:executed_at, DateTime.truncate(DateTime.utc_now(), :second))
     |> put_change(:execution_result, execution_result)
     |> validate_status()
   end
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ScheduledFollowUp do
     |> cast(%{}, [])
     |> put_change(:status, "cancelled")
     |> put_change(:cancelled_reason, reason)
-    |> put_change(:cancelled_at, DateTime.utc_now())
+    |> put_change(:cancelled_at, DateTime.truncate(DateTime.utc_now(), :second))
     |> validate_status()
   end
 
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.CustomerDiscovery.ScheduledFollowUp do
         changeset
 
       scheduled_at ->
-        if DateTime.before?(scheduled_at, DateTime.utc_now()) do
+        if DateTime.before?(scheduled_at, DateTime.truncate(DateTime.utc_now(), :second)) do
           add_error(changeset, :scheduled_at, "cannot be in the past")
         else
           changeset

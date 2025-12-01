@@ -371,7 +371,7 @@ defmodule Prismatic.ADR.Propagation do
              domain: domain,
              adaptation: adaptation,
              status: :pending,
-             timestamp: DateTime.to_iso8601(DateTime.utc_now())
+             timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
            }) do
         {:ok, _} ->
           Logger.info("[Propagation] Published to MCP blackboard: #{key}")
@@ -391,7 +391,7 @@ defmodule Prismatic.ADR.Propagation do
            total_domains: map_size(adaptations),
            domains: Map.keys(adaptations),
            total_effort_hours: total_effort_hours,
-           timestamp: DateTime.to_iso8601(DateTime.utc_now())
+           timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
          }) do
       {:ok, _} ->
         Logger.info("[Propagation] Published propagation summary for ADR-#{adr.number}")
@@ -414,7 +414,7 @@ defmodule Prismatic.ADR.Propagation do
         {to_string(domain),
          %{
            "status" => "pending",
-           "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
+           "timestamp" => DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second)),
            "estimated_effort" => adaptation.estimated_effort
          }}
       end)

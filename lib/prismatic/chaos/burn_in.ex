@@ -156,10 +156,10 @@ defmodule Prismatic.Chaos.BurnIn do
     end
 
     state = %State{
-      start_time: DateTime.utc_now(),
+      start_time: DateTime.utc_now() |> DateTime.truncate(:second),
       environment: environment,
       current_phase: :infrastructure_validation,
-      phase_start_time: DateTime.utc_now()
+      phase_start_time: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Schedule first phase start
@@ -321,7 +321,7 @@ defmodule Prismatic.Chaos.BurnIn do
   @impl true
   def handle_info(:collect_metrics, state) do
     metrics = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       phase: state.current_phase,
       health: Safety.assess_health(),
       mcp_latency: get_mcp_p99_latency(),
@@ -360,7 +360,7 @@ defmodule Prismatic.Chaos.BurnIn do
     %{
       state
       | current_phase: next_phase,
-        phase_start_time: DateTime.utc_now()
+        phase_start_time: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -372,11 +372,11 @@ defmodule Prismatic.Chaos.BurnIn do
   end
 
   defp elapsed_hours(start_time) do
-    DateTime.diff(DateTime.utc_now(), start_time, :second) / 3600.0
+    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), start_time, :second) / 3600.0
   end
 
   defp phase_progress(state) do
-    elapsed = DateTime.diff(DateTime.utc_now(), state.phase_start_time, :second)
+    elapsed = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.phase_start_time, :second)
     total = @phase_duration_hours * 3600
     (elapsed / total * 100.0) |> min(100.0)
   end
@@ -388,7 +388,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "mcp_degradation",
       type: :infrastructure,
       description: "MCP server degradation and recovery",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -397,7 +397,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "redis_failure",
       type: :infrastructure,
       description: "Redis connection failures and cache invalidation",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -406,7 +406,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "stripe_webhook_timeout",
       type: :infrastructure,
       description: "Stripe webhook 5xx errors and timeouts",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -415,7 +415,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "db_pool_exhaustion",
       type: :infrastructure,
       description: "Database connection pool exhaustion",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -424,7 +424,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "router_oscillation",
       type: :load,
       description: "Router oscillation stress (1000+ req/sec)",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -433,7 +433,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "concurrent_agents",
       type: :load,
       description: "Concurrent agent coordination load",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -442,7 +442,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "memory_pressure",
       type: :load,
       description: "Memory pressure and GC testing",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -451,7 +451,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "cpu_saturation",
       type: :load,
       description: "CPU saturation testing",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -460,7 +460,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "process_crash",
       type: :chaos,
       description: "Process crash and supervision recovery",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -469,7 +469,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "network_partition",
       type: :chaos,
       description: "Network partition simulation",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -478,7 +478,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "data_corruption",
       type: :chaos,
       description: "Data corruption detection and recovery",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -487,7 +487,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "cache_invalidation",
       type: :chaos,
       description: "Cache invalidation cascade testing",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -496,7 +496,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "slo_validation",
       type: :validation,
       description: "SLO/SLI compliance verification",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -505,7 +505,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "recovery_measurement",
       type: :validation,
       description: "Recovery time measurement (MTTR)",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -514,7 +514,7 @@ defmodule Prismatic.Chaos.BurnIn do
       id: "performance_regression",
       type: :validation,
       description: "Performance regression detection",
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -528,7 +528,7 @@ defmodule Prismatic.Chaos.BurnIn do
     :telemetry.execute(
       [:prismatic, :chaos, :burn_in, :scenario_stopped],
       %{},
-      %{scenario_id: scenario.id, timestamp: DateTime.utc_now()}
+      %{scenario_id: scenario.id, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
 
     Logger.info("[BurnIn] Scenario stopped: #{scenario.id}")
@@ -607,7 +607,7 @@ defmodule Prismatic.Chaos.BurnIn do
   defp generate_final_report(state) do
     report = %{
       start_time: state.start_time,
-      end_time: DateTime.utc_now(),
+      end_time: DateTime.utc_now() |> DateTime.truncate(:second),
       total_duration_hours: elapsed_hours(state.start_time),
       phases_completed: map_size(state.phase_results),
       total_scenarios: Enum.reduce(state.phase_results, 0, fn {_k, v}, acc ->

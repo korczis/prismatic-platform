@@ -565,7 +565,7 @@ defmodule Prismatic.Mendel.Telemetry do
       table_ref: :ets.new(:mendel_metrics, [:set, :public, :named_table]),
       retention_policy: %{
         days: @metric_retention_days,
-        last_cleanup: DateTime.utc_now()
+        last_cleanup: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
   end
@@ -610,7 +610,7 @@ defmodule Prismatic.Mendel.Telemetry do
       events_stored: 0,
       metrics_created: 0,
       alerts_triggered: 0,
-      uptime_start: DateTime.utc_now()
+      uptime_start: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -724,7 +724,7 @@ defmodule Prismatic.Mendel.Telemetry do
         %{
           value: 0,
           count: 0,
-          last_updated: DateTime.utc_now(),
+          last_updated: DateTime.utc_now() |> DateTime.truncate(:second),
           metadata: metadata
         }
 
@@ -732,7 +732,7 @@ defmodule Prismatic.Mendel.Telemetry do
       current_counter
       | value: current_counter.value + value,
         count: current_counter.count + 1,
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     put_in(aggregators, [:counters, metric_name], updated_counter)
@@ -741,7 +741,7 @@ defmodule Prismatic.Mendel.Telemetry do
   defp update_gauge(aggregators, metric_name, value, metadata) do
     gauge = %{
       value: value,
-      last_updated: DateTime.utc_now(),
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: metadata
     }
 
@@ -757,7 +757,7 @@ defmodule Prismatic.Mendel.Telemetry do
           sum: 0,
           min: nil,
           max: nil,
-          last_updated: DateTime.utc_now(),
+          last_updated: DateTime.utc_now() |> DateTime.truncate(:second),
           metadata: metadata
         }
 
@@ -772,7 +772,7 @@ defmodule Prismatic.Mendel.Telemetry do
         sum: current_histogram.sum + value,
         min: if(current_histogram.min, do: min(current_histogram.min, value), else: value),
         max: if(current_histogram.max, do: max(current_histogram.max, value), else: value),
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     put_in(aggregators, [:histograms, metric_name], updated_histogram)
@@ -947,7 +947,7 @@ defmodule Prismatic.Mendel.Telemetry do
           threshold: rule.threshold,
           current_value: current_value,
           severity: rule.severity,
-          triggered_at: DateTime.utc_now(),
+          triggered_at: DateTime.utc_now() |> DateTime.truncate(:second),
           acknowledgments: []
         }
 
@@ -1191,7 +1191,11 @@ defmodule Prismatic.Mendel.Telemetry do
   end
 
   defp get_uptime_seconds(statistics) do
-    DateTime.diff(DateTime.utc_now(), statistics.uptime_start, :second)
+    DateTime.diff(
+      DateTime.utc_now() |> DateTime.truncate(:second),
+      statistics.uptime_start,
+      :second
+    )
   end
 
   defp schedule_metric_flush do

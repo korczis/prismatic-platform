@@ -101,7 +101,7 @@ defmodule Prismatic.Orchestration.Canonical.Artifact do
     case validate_attrs(attrs) do
       :ok ->
         artifact_id = "artifact-" <> Ecto.UUID.generate()
-        now = DateTime.utc_now()
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
 
         lineage = %{
           session: attrs.session_id,

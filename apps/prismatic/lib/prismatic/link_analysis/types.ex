@@ -117,7 +117,7 @@ defmodule Prismatic.LinkAnalysis.Types do
       id: id,
       type: type,
       attributes: attributes,
-      metadata: %{created_at: DateTime.utc_now()}
+      metadata: %{created_at: DateTime.utc_now() |> DateTime.truncate(:second)}
     }
   end
 

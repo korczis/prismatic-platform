@@ -784,7 +784,7 @@ defmodule Prismatic.MCP.Tools.Blackboard do
       "success" => true,
       "data" => data,
       "metadata" => %{
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         "operation" => Map.get(context, :operation),
         "frame" => Map.get(context, :frame),
         "key" => Map.get(context, :key)

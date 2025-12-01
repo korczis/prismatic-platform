@@ -89,7 +89,7 @@ defmodule Prismatic.Orchestration.Session do
   """
   @spec start(t()) :: {:ok, t()} | {:error, term()}
   def start(%__MODULE__{status: :new} = session) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     updated_session = %{session | status: :running, started_at: now}
 
@@ -170,7 +170,7 @@ defmodule Prismatic.Orchestration.Session do
   def complete(session, completion_metadata \\ %{})
 
   def complete(%__MODULE__{status: :running} = session, completion_metadata) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     updated_session = %{
       session
@@ -202,7 +202,7 @@ defmodule Prismatic.Orchestration.Session do
   @spec fail(t(), map()) :: {:ok, t()} | {:error, term()}
   def fail(%__MODULE__{status: status} = session, error_metadata)
       when status in [:new, :running] and is_map(error_metadata) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     updated_session = %{
       session
@@ -268,7 +268,9 @@ defmodule Prismatic.Orchestration.Session do
       id: session_context.id,
       status: String.to_existing_atom(orchestration_data["status"] || "new"),
       metadata: orchestration_data["metadata"] || %{},
-      started_at: parse_datetime(orchestration_data["started_at"]) || DateTime.utc_now(),
+      started_at:
+        parse_datetime(orchestration_data["started_at"]) ||
+          DateTime.utc_now() |> DateTime.truncate(:second),
       finished_at: parse_datetime(orchestration_data["finished_at"]),
       root_job_id: orchestration_data["root_job_id"]
     }

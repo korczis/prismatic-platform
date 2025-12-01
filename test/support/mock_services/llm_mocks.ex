@@ -212,7 +212,7 @@ defmodule PrismaticPlatform.MockServices.LLMMocks do
       if response_content do
         %{
           model: model,
-          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          created_at: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second)),
           message: %{
             role: "assistant",
             content: response_content

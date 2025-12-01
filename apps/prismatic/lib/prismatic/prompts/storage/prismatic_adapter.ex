@@ -202,7 +202,11 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
          version_data <- serialize_version(version_record),
          version_key <- build_version_key(id, version),
          :ok <- PrismaticStorage.put(storage_adapter(:database), version_key, version_data),
-         updated_prompt <- %{prompt | status: :published, updated_at: DateTime.utc_now()},
+         updated_prompt <- %{
+           prompt
+           | status: :published,
+             updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+         },
          {:ok, _} <- put(updated_prompt) do
       emit_telemetry(:publish, %{id: id, version: version})
       {:ok, version_record}
@@ -806,7 +810,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
       Map.merge(prompt.metadata, %{
         fragment_count: length(prompt.fragments),
         overlay_count: length(prompt.overlays),
-        last_accessed: DateTime.utc_now()
+        last_accessed: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     %{prompt | metadata: metadata}

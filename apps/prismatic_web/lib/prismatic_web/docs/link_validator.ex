@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Docs.LinkValidator do
       result = %{
         results: all_results,
         summary: summary,
-        validated_at: DateTime.utc_now()
+        validated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       Logger.info("Link validation completed: #{summary.total_links} links checked")
@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Docs.LinkValidator do
       link: link,
       type: determine_link_type(link),
       source_file: source_file,
-      checked_at: DateTime.truncate(DateTime.utc_now(), :second)
+      checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     case result.type do
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Docs.LinkValidator do
         error_reason: if(status == :broken, do: "File not found: #{target_path}"),
         source_file: link.source_file,
         line_number: link.line_number,
-        checked_at: DateTime.truncate(DateTime.utc_now(), :second)
+        checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     end)
   end
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Docs.LinkValidator do
             type: :external,
             source_file: link.source_file,
             line_number: link.line_number,
-            checked_at: DateTime.truncate(DateTime.utc_now(), :second)
+            checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
 
           validate_external_link(result, timeout)
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Docs.LinkValidator do
             type: :external,
             status: :timeout,
             error_reason: "Validation timeout",
-            checked_at: DateTime.truncate(DateTime.utc_now(), :second)
+            checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
       end)
     end)
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.Docs.LinkValidator do
         error_reason: if(status == :broken, do: "Anchor not found: #{anchor}"),
         source_file: link.source_file,
         line_number: link.line_number,
-        checked_at: DateTime.truncate(DateTime.utc_now(), :second)
+        checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     end)
   end
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Docs.LinkValidator do
           type: :image,
           source_file: doc.path,
           line_number: image.line,
-          checked_at: DateTime.truncate(DateTime.utc_now(), :second)
+          checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         validate_image_link(result)

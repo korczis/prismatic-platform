@@ -193,7 +193,7 @@ defmodule Mix.Tasks.Release.Deploy do
   defp create_remote_backup(host, path, port) do
     Mix.shell().info("==> Creating backup...")
 
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     backup_path = "#{path}.backup.#{timestamp}"
 
     case System.cmd("ssh", [

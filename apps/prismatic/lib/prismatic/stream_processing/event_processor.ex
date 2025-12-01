@@ -282,7 +282,9 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
     # Validate event structure and payload
     has_required_fields = event.id && event.type && event.payload
     # 5 minutes
-    has_valid_timestamp = DateTime.diff(DateTime.utc_now(), event.timestamp, :second) < 300
+    has_valid_timestamp =
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), event.timestamp, :second) <
+        300
 
     case has_required_fields && has_valid_timestamp do
       true ->

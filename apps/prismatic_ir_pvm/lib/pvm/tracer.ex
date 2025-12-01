@@ -297,7 +297,7 @@ defmodule PVM.Tracer do
     =======================
     Trace ID: #{trace.trace_id}
     Program: #{trace.program_id}
-    Duration: #{DateTime.diff(trace.completed_at || DateTime.utc_now(), trace.started_at, :millisecond)}ms
+    Duration: #{DateTime.diff(trace.completed_at || DateTime.utc_now() |> DateTime.truncate(:second), trace.started_at, :millisecond)}ms
 
     Execution Statistics:
     - Total Steps: #{stats.total_steps}

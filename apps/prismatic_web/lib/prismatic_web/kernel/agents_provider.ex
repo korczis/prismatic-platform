@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
       registry_memory_mb: registry_stats.memory_mb,
       last_heartbeat: last_heartbeat,
       agents: agents,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     {:ok, metrics}
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
     # Try to get from agent state
     case GenServer.call(pid, :get_last_activity, 1000) do
       {:ok, timestamp} -> timestamp
-      _ -> DateTime.utc_now()
+      _ -> DateTime.truncate(DateTime.utc_now(), :second)
     end
   rescue
     _ ->
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
       case Process.info(pid, :start_time) do
         {:_start_time, _start_time} ->
           # Convert Erlang timestamp to DateTime (rough approximation)
-          DateTime.utc_now()
+          DateTime.truncate(DateTime.utc_now(), :second)
 
         _ ->
           nil
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
     cond do
       is_nil(last_seen) -> :unhealthy
       # 5 minutes
-      DateTime.diff(DateTime.utc_now(), last_seen) > 300 -> :degraded
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(last_seen) > 300 -> :degraded
       get_message_queue_len(process_info) > 100 -> :degraded
       true -> :healthy
     end
@@ -368,7 +368,7 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
     %{
       status: health_status,
       response_time_ms: response_time,
-      last_check: DateTime.truncate(DateTime.utc_now(), :second),
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       capabilities: capabilities,
       agent_status: status,
       memory_mb: get_memory_usage(process_info),

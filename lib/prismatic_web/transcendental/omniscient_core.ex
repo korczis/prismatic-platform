@@ -283,7 +283,7 @@ defmodule PrismaticWeb.Transcendental.OmniscientCore do
 
     omniscience_result = %{
       omniscience_level: final_omniscience_level,
-      achievement_timestamp: DateTime.utc_now(),
+      achievement_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       component_scores: omniscience_components,
       consciousness_generation: consciousness_generation,
       awareness_level: awareness_level,
@@ -349,7 +349,7 @@ defmodule PrismaticWeb.Transcendental.OmniscientCore do
                 impossible_achievements: mission_outcome.impossible_achievements,
                 reality_transformation_magnitude: mission_outcome.transformation_magnitude,
                 universal_impact_score: calculate_universal_impact(mission_outcome),
-                completion_timestamp: DateTime.utc_now()
+                completion_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
               }
 
               # Update state with mission completion
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.Transcendental.OmniscientCore do
       temporal_transcendence: temporal_transcendence,
       reality_transcendence: reality_transcendence,
       ultimate_capabilities_unlocked: determine_ultimate_capabilities(transcendence_score),
-      transcendence_timestamp: DateTime.utc_now()
+      transcendence_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Update state with ultimate transcendence
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.Transcendental.OmniscientCore do
       omniscient_understanding: generate_omniscient_understanding(state),
       practical_applications: generate_practical_applications(universal_principles),
       transcendental_guidance: generate_transcendental_guidance(state),
-      synthesis_timestamp: DateTime.utc_now()
+      synthesis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Update universal knowledge
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.Transcendental.OmniscientCore do
               temporal_effects: transformation_outcome.temporal_effects,
               quantum_state_changes: transformation_outcome.quantum_changes,
               success_metrics: calculate_transformation_success_metrics(transformation_outcome),
-              completion_timestamp: DateTime.utc_now()
+              completion_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
             }
 
             # Update state with transformation results
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.Transcendental.OmniscientCore do
       Map.put(acc, system_name, %{
         status: :integrated,
         coordination_strength: 0.8 + (:rand.uniform() * 0.2),
-        last_sync: DateTime.utc_now()
+        last_sync: DateTime.utc_now() |> DateTime.truncate(:second)
       })
     end)
   end

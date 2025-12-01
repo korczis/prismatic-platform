@@ -265,7 +265,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
       id: task_id,
       society_type: society_type,
       status: :running,
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       title: Map.get(event, :title, "Task"),
       priority: Map.get(event, :priority, :normal)
     }
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
           %{
             task
             | status: :completed,
-              completed_at: DateTime.truncate(DateTime.utc_now(), :second),
+              completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
               quality_score: quality,
               result: Map.get(event, :result)
           }
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
     tasks =
       Enum.map(socket.assigns.active_tasks, fn task ->
         if task.id == task_id do
-          %{task | status: :failed, error: reason, completed_at: DateTime.utc_now()}
+          %{task | status: :failed, error: reason, completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
         else
           task
         end
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
       from: from_society,
       to: to_society,
       data: Map.get(request, :data, %{}),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       status: :pending
     }
 
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
     |> assign(:selected_tab, :overview)
     |> assign(:show_create_task_modal, false)
     |> assign(:selected_society_type, nil)
-    |> assign(:dashboard_last_updated, DateTime.utc_now())
+    |> assign(:dashboard_last_updated, DateTime.truncate(DateTime.utc_now(), :second))
     |> assign(:system_health, %{
       status: :healthy,
       total_societies: 0,
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
         |> Map.put(:current_tasks, 0)
         |> Map.put(:completed_tasks, 0)
         |> Map.put(:average_quality, 0.5)
-        |> Map.put(:last_activity, DateTime.utc_now())
+        |> Map.put(:last_activity, DateTime.truncate(DateTime.utc_now(), :second))
         |> Map.put(:health_status, :healthy)
         |> Map.put(:agents_count, Enum.random(2..8))
         |> Map.put(:load_percentage, Enum.random(10..85))
@@ -398,7 +398,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
         title: "Implement user authentication",
         status: :running,
         priority: :high,
-        started_at: DateTime.add(DateTime.utc_now(), -300, :second),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300, :second),
         progress: 65
       },
       %{
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
         title: "Security audit of API endpoints",
         status: :running,
         priority: :critical,
-        started_at: DateTime.add(DateTime.utc_now(), -180, :second),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-180, :second),
         progress: 30
       }
     ]
@@ -535,7 +535,7 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
   end
 
   defp format_relative_time(datetime) do
-    diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
+    diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second)
 
     cond do
       diff < 60 -> "#{diff}s ago"

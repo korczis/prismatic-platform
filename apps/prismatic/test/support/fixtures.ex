@@ -191,7 +191,7 @@ defmodule PrismaticTest.Fixtures do
           Enum.random(1..3)
         ),
       in_stock: Enum.random([true, false]),
-      created_at: DateTime.utc_now() |> DateTime.to_unix(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(),
       searchable_text: ""
     }
 
@@ -235,7 +235,10 @@ defmodule PrismaticTest.Fixtures do
       tags:
         Enum.take_random(["tutorial", "guide", "news", "review", "analysis"], Enum.random(1..4)),
       published_at:
-        DateTime.utc_now() |> DateTime.add(-Enum.random(1..365), :day) |> DateTime.to_unix(),
+        DateTime.utc_now()
+        |> DateTime.truncate(:second)
+        |> DateTime.add(-Enum.random(1..365), :day)
+        |> DateTime.to_unix(),
       view_count: Enum.random(0..10000),
       is_featured: Enum.random([true, false])
     }
@@ -387,7 +390,7 @@ defmodule PrismaticTest.Fixtures do
       label: Enum.random(["Person", "Company", "Product", "Location", "Event"]),
       properties: %{
         name: "Entity #{id}",
-        created_at: DateTime.utc_now() |> DateTime.to_unix()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
       }
     }
 
@@ -473,7 +476,7 @@ defmodule PrismaticTest.Fixtures do
         since: Enum.random(2015..2023),
         # 0.5 to 1.0
         strength: :rand.uniform() * 0.5 + 0.5,
-        created_at: DateTime.utc_now() |> DateTime.to_unix()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
       }
     }
 

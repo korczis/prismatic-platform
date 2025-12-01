@@ -126,7 +126,7 @@ defmodule PrismaticWeb.IntelExportController do
               scope: scope,
               format: format,
               status: "started",
-              created_at: DateTime.to_iso8601(DateTime.utc_now())
+              created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
             }
           })
 

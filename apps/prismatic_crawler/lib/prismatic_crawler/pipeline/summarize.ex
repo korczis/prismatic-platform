@@ -84,7 +84,7 @@ defmodule PrismaticCrawler.Pipeline.Summarize do
         end
 
       result = Map.merge(result, %{
-        summarized_at: DateTime.utc_now(),
+        summarized_at: DateTime.utc_now() |> DateTime.truncate(:second),
         method: method,
         original_data: parse_result
       })

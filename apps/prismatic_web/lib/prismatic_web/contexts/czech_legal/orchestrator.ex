@@ -330,7 +330,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
         failed_details: failed_map,
         data_completeness: completeness,
         verification_score: verification,
-        investigated_at: DateTime.utc_now()
+        investigated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     }
   end
@@ -441,7 +441,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   defp enrich_with_metadata(data, source_type) do
     Map.put(data, :_metadata, %{
       source: source_type,
-      retrieved_at: DateTime.utc_now()
+      retrieved_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 

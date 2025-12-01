@@ -570,7 +570,7 @@ defmodule Mix.Tasks.Knowledge.Import do
       domain: extract_header_value(content, ~r/\*\*Domain\*\*:\s*(.+)$/m),
       version: extract_header_value(content, ~r/\*\*Version\*\*:\s*(.+)$/m),
       content: content,
-      parsed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      parsed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 
@@ -588,7 +588,7 @@ defmodule Mix.Tasks.Knowledge.Import do
       priority: extract_yaml_value(lines, "priority"),
       classification: extract_yaml_value(lines, "classification"),
       model: extract_yaml_value(lines, "model"),
-      parsed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      parsed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     spec
@@ -805,7 +805,7 @@ defmodule Mix.Tasks.Knowledge.Import do
           model: extract_yaml_value(String.split(frontmatter, "\n"), "model"),
           argument_hint: extract_yaml_value(String.split(frontmatter, "\n"), "argument-hint"),
           content: content,
-          parsed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+          parsed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
 
       nil ->
@@ -814,7 +814,7 @@ defmodule Mix.Tasks.Knowledge.Import do
           format: "markdown",
           name: extract_header_value(content, ~r/^#\s+(.+)$/m),
           content: content,
-          parsed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+          parsed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
     end
   end
@@ -831,7 +831,7 @@ defmodule Mix.Tasks.Knowledge.Import do
       priority: extract_yaml_value(lines, "priority"),
       agent: extract_yaml_value(lines, "agent"),
       usage: extract_yaml_value(lines, "usage"),
-      parsed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      parsed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 

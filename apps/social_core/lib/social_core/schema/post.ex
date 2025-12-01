@@ -120,7 +120,7 @@ defmodule SocialCore.Schema.Post do
   """
   @spec mark_deleted(t()) :: Ecto.Changeset.t()
   def mark_deleted(post) do
-    change(post, %{deleted_at: DateTime.utc_now()})
+    change(post, %{deleted_at: DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   @doc """

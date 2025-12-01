@@ -307,7 +307,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   ## Examples
 
       sessions = RuntimeAdapter.list_sessions(limit: 10)
-      active_sessions = RuntimeAdapter.list_sessions(active_since: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600))
+      active_sessions = RuntimeAdapter.list_sessions(active_since: DateTime.add(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), -3600))
   """
   @spec list_sessions(keyword()) :: [map()]
   def list_sessions(opts \\ []) do
@@ -386,7 +386,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
         session_id: "session_456",
         provider: :ollama,
         content: "Hello, world!",
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
         duration_ms: 234
       }
 
@@ -417,7 +417,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
       RuntimeAdapter.broadcast_session_update("session_123", %{
         type: :status_update,
         content: "Processing your request...",
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       })
   """
   @spec broadcast_session_update(String.t(), map()) :: :ok
@@ -525,7 +525,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   @impl true
   def handle_call(:get_stats, _from, state) do
     sessions = :ets.tab2list(state.sessions_table)
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     active_sessions =
       Enum.count(sessions, fn {_id, session} ->
@@ -752,7 +752,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
           content: content,
           usage: usage,
           cost: cost,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
           duration_ms: duration
         }
 
@@ -850,7 +850,8 @@ defmodule Prismatic.LLM.RuntimeAdapter do
               session_id: session_id,
               provider: provider,
               content: chunk,
-              timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+              timestamp:
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
               type: :chunk
             }
 
@@ -882,7 +883,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   end
 
   defp upsert_session(sessions_table, session_id, provider) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     case :ets.lookup(sessions_table, session_id) do
       [{^session_id, existing_session}] ->
@@ -934,7 +935,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
         },
         source: "runtime_adapter",
         metadata: %{
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
           request_id: request_id
         }
       }
@@ -986,7 +987,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
         },
         source: "runtime_adapter",
         metadata: %{
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
           request_id: request_id,
           performance: %{
             duration_ms: duration_ms,
@@ -1084,7 +1085,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
         if circuit_breaker.last_failure do
           time_since_failure =
             DateTime.diff(
-              DateTime.truncate(DateTime.utc_now(), :second),
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
               circuit_breaker.last_failure,
               :millisecond
             )
@@ -1114,13 +1115,15 @@ defmodule Prismatic.LLM.RuntimeAdapter do
         circuit_breaker
         | status: :open,
           failure_count: new_failure_count,
-          last_failure: DateTime.truncate(DateTime.utc_now(), :second)
+          last_failure:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     else
       %{
         circuit_breaker
         | failure_count: new_failure_count,
-          last_failure: DateTime.truncate(DateTime.utc_now(), :second)
+          last_failure:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     end
   end
@@ -1135,7 +1138,11 @@ defmodule Prismatic.LLM.RuntimeAdapter do
 
   defp cleanup_inactive_sessions(sessions_table, timeout_ms) do
     cutoff_time =
-      DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -timeout_ms, :millisecond)
+      DateTime.add(
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        -timeout_ms,
+        :millisecond
+      )
 
     sessions_to_delete =
       :ets.foldl(

@@ -263,7 +263,7 @@ defmodule PrismaticWeb.Billing.EventIdempotence do
 
   defp load_recent_events_to_cache do
     # Load successful webhook events from the last 7 days to cache
-    recent_cutoff = DateTime.add(DateTime.utc_now(), -7, :day)
+    recent_cutoff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-7, :day)
 
     recent_events =
       Repo.all(
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.Billing.EventIdempotence do
           stripe_event_id: event_id,
           event_type: "idempotence_check",
           status: "success",
-          processed_at: DateTime.truncate(DateTime.utc_now(), :second)
+          processed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         case %WebhookEvent{} |> WebhookEvent.changeset(webhook_attrs) |> Repo.insert() do

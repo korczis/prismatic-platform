@@ -379,7 +379,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
       {:ok, stats} ->
         %{
           state
-          | loaded_at: DateTime.utc_now(),
+          | loaded_at: DateTime.utc_now() |> DateTime.truncate(:second),
             registry_hash: ModalitiesRegistry.registry_hash(),
             total_modalities: stats.inserted + stats.updated + stats.skipped,
             last_result: {:ok, stats}

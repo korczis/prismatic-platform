@@ -833,7 +833,7 @@ defmodule Prismatic.Investigations do
     |> Enum.flat_map(fn result ->
       data = result.data || %{}
       _metadata = result.metadata || %{}
-      timestamp = result.inserted_at || DateTime.utc_now()
+      timestamp = result.inserted_at || DateTime.utc_now() |> DateTime.truncate(:second)
 
       sources = []
 
@@ -1050,7 +1050,7 @@ defmodule Prismatic.Investigations do
       ...>   source: "ares",
       ...>   request_params: %{ico: "12345678"},
       ...>   raw_payload: %{...},
-      ...>   fetched_at: DateTime.utc_now()
+      ...>   fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
       ...> })
       {:ok, %OsintRawSource{}}
   """
@@ -1115,7 +1115,7 @@ defmodule Prismatic.Investigations do
         # Update investigation status to failed
         update_investigation(investigation, %{
           status: :failed,
-          failed_at: DateTime.utc_now()
+          failed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
     end
   end

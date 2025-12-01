@@ -402,8 +402,8 @@ defmodule Prismatic.Specialists.ElixirCoreSpecialist do
           |> Keyword.put(:type, type)
           |> Keyword.put(:content, content)
           |> Keyword.put_new(:id, Ecto.UUID.generate())
-          |> Keyword.put_new(:timestamp, DateTime.utc_now())
-          |> Keyword.put_new(:last_reinforced_at, DateTime.utc_now())
+          |> Keyword.put_new(:timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+          |> Keyword.put_new(:last_reinforced_at, DateTime.utc_now() |> DateTime.truncate(:second))
           |> set_default_half_life(type)
           |> Enum.into(%{})
 
@@ -421,7 +421,7 @@ defmodule Prismatic.Specialists.ElixirCoreSpecialist do
         new_confidence = min(1.0, node.confidence + confidence_boost)
 
         attrs = %{
-          last_reinforced_at: DateTime.utc_now(),
+          last_reinforced_at: DateTime.utc_now() |> DateTime.truncate(:second),
           confidence: new_confidence,
           revision: node.revision + 1
         }
@@ -530,11 +530,11 @@ defmodule Prismatic.Specialists.ElixirCoreSpecialist do
       end
 
       defp calculate_recency_factor(%__MODULE__{last_reinforced_at: nil, timestamp: ts}) do
-        hours_ago = DateTime.diff(DateTime.utc_now(), ts, :second) / 3600.0
+        hours_ago = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), ts, :second) / 3600.0
         1.0 / max(1.0, hours_ago)
       end
       defp calculate_recency_factor(%__MODULE__{last_reinforced_at: reinforced}) do
-        hours_ago = DateTime.diff(DateTime.utc_now(), reinforced, :second) / 3600.0
+        hours_ago = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), reinforced, :second) / 3600.0
         1.0 / max(1.0, hours_ago)
       end
 
@@ -550,7 +550,7 @@ defmodule Prismatic.Specialists.ElixirCoreSpecialist do
 
       defp calculate_aging_factor(%__MODULE__{timestamp: ts}, opts) do
         avg_cycle_s = Keyword.get(opts, :avg_cycle_seconds, 300)  # 5 min default
-        elapsed_s = DateTime.diff(DateTime.utc_now(), ts, :second)
+        elapsed_s = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), ts, :second)
         elapsed_s / avg_cycle_s
       end
     """
@@ -703,7 +703,7 @@ defmodule Prismatic.Specialists.ElixirCoreSpecialist do
             queue_entry = %{
               node: node,
               priority_score: priority,
-              queued_at: DateTime.utc_now(),
+              queued_at: DateTime.utc_now() |> DateTime.truncate(:second),
               tier: tier
             }
 

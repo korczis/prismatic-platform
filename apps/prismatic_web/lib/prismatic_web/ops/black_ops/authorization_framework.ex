@@ -59,7 +59,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
       required_approvers: get_required_approvers(level),
       approvals_received: [],
       status: :pending,
-      request_timestamp: DateTime.utc_now(),
+      request_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       expiration_timestamp: calculate_expiration(opts),
       biometric_required: requires_biometric?(level),
       biometric_verified: false,
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
       requested_by: user.id,
       authorization_level: level,
       purpose: purpose,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     {:ok, request}
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
           user_id: user_id,
           biometric_type: biometric_type,
           verified: verified,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
 
         {:ok, %{verified: verified, biometric_type: biometric_type}}
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
           user_id: user_id,
           biometric_type: biometric_type,
           reason: reason,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
 
         {:error, reason}
@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
         approver_role: approver_role,
         decision: decision,
         justification: justification,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
 
       updated_approvals = [approval | request.approvals_received]
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
         approver_role: approver_role,
         decision: decision,
         new_status: status,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       })
 
       {:ok, %{request | approvals_received: updated_approvals, status: status}}
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
           request_id: request_id,
           abort_authority: abort_authority,
           reason: reason,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
 
         # Immediately revoke authorization
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
 
   defp calculate_expiration(opts) do
     duration_minutes = Keyword.get(opts, :duration_minutes, 30)
-    DateTime.add(DateTime.utc_now(), duration_minutes * 60, :second)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(duration_minutes * 60, :second)
   end
 
   defp validate_biometric_data(biometric_type, biometric_data) do
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
   end
 
   defp check_request_not_expired(request) do
-    if DateTime.before?(DateTime.utc_now(), request.expiration_timestamp) do
+    if DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.before?(request.expiration_timestamp) do
       :ok
     else
       {:error, :authorization_expired}

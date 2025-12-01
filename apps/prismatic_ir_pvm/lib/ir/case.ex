@@ -165,7 +165,7 @@ defmodule IR.Case do
   """
   @spec new(keyword()) :: t()
   def new(attrs \\ []) do
-    struct!(__MODULE__, [created_at: DateTime.utc_now()] ++ attrs)
+    struct!(__MODULE__, [created_at: DateTime.utc_now() |> DateTime.truncate(:second)] ++ attrs)
   end
 
   @doc """

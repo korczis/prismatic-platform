@@ -666,15 +666,15 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
 
   @spec calculate_cutoff_time(atom()) :: DateTime.t()
   defp calculate_cutoff_time(:last_minute) do
-    DateTime.add(DateTime.utc_now(), -60, :second)
+    DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -60, :second)
   end
 
   defp calculate_cutoff_time(:last_hour) do
-    DateTime.add(DateTime.utc_now(), -3600, :second)
+    DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
   end
 
   defp calculate_cutoff_time(:last_day) do
-    DateTime.add(DateTime.utc_now(), -86400, :second)
+    DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -86400, :second)
   end
 
   @spec filter_events_by_time(:queue.queue(), DateTime.t()) :: [event()]

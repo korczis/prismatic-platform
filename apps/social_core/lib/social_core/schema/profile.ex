@@ -121,7 +121,7 @@ defmodule SocialCore.Schema.Profile do
   """
   @spec touch_last_seen(t()) :: Ecto.Changeset.t()
   def touch_last_seen(profile) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     profile
     |> change(%{last_seen_at: now})
@@ -142,7 +142,7 @@ defmodule SocialCore.Schema.Profile do
 
   # Timestamp setting function - reserved for future automatic timestamp management
   # defp set_timestamps(changeset) do
-  #   now = DateTime.utc_now()
+  #   now = DateTime.utc_now() |> DateTime.truncate(:second)
   #
   #   changeset
   #   |> put_change(:first_seen_at, get_field(changeset, :first_seen_at) || now)

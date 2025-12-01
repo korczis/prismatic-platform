@@ -97,7 +97,12 @@ defmodule Mix.Tasks.Quality.GatesCi do
     Mix.shell().info("📊 Report written to: #{output_file}")
 
     # Update baseline
-    baseline = %{score: score, timestamp: DateTime.utc_now(), results: results}
+    baseline = %{
+      score: score,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      results: results
+    }
+
     File.write!(baseline_file, Jason.encode!(baseline, pretty: true))
     Mix.shell().info("📈 Baseline updated: #{baseline_file}")
 

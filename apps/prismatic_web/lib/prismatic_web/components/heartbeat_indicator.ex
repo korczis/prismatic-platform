@@ -281,7 +281,7 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
   end
 
   defp format_relative_time(%DateTime{} = datetime) do
-    diff_seconds = DateTime.diff(DateTime.utc_now(), datetime)
+    diff_seconds = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime)
 
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"

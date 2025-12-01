@@ -238,7 +238,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
 
         new_state = %{state |
           connected: true,
-          last_ping: DateTime.utc_now()
+          last_ping: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         emit_telemetry(:connected, %{})

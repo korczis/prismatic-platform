@@ -925,7 +925,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
   @spec create_orchestrator_event(event_type(), String.t(), non_neg_integer(), event_data()) ::
           Event.t()
   defp create_orchestrator_event(event_type, session_id, seq, data) do
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
     # Convert to Erlang timestamp format for Event.new
     erl_timestamp = datetime_to_erl_timestamp(timestamp)
 

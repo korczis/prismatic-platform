@@ -630,7 +630,8 @@ defmodule Prismatic.Mycelium.StreamlinedFlow do
     )
   end
 
-  defp normalize_event_data(item), do: %{value: item, timestamp: DateTime.utc_now()}
+  defp normalize_event_data(item),
+    do: %{value: item, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
 
   @spec emit_flow_telemetry(atom(), non_neg_integer(), non_neg_integer()) :: :ok
   defp emit_flow_telemetry(operation, count, duration_ms) do

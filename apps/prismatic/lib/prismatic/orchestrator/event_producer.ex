@@ -222,7 +222,8 @@ defmodule Prismatic.Orchestrator.EventProducer do
       Map.merge(state.stats, %{
         queue_size: :queue.len(state.queue),
         pending_demand: state.demand,
-        uptime_seconds: DateTime.diff(DateTime.utc_now(), state.stats.started_at)
+        uptime_seconds:
+          DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.stats.started_at)
       })
 
     {:reply, stats_with_queue, [], state}
@@ -306,12 +307,12 @@ defmodule Prismatic.Orchestrator.EventProducer do
 
   @spec ensure_timestamp(event()) :: event()
   defp ensure_timestamp(%{timestamp: nil} = event) do
-    Map.put(event, :timestamp, DateTime.utc_now())
+    Map.put(event, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
   end
 
   defp ensure_timestamp(%{timestamp: _} = event), do: event
 
   defp ensure_timestamp(event) when is_map(event) do
-    Map.put(event, :timestamp, DateTime.utc_now())
+    Map.put(event, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
   end
 end

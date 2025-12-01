@@ -292,7 +292,7 @@ defmodule Prismatic.Blackboard.Frame do
       ...>   level: :raw,
       ...>   slots: %{},
       ...>   tags: [],
-      ...>   meta: %{created_at: DateTime.utc_now(), version: 1, source: "test", provenance: %{}}
+      ...>   meta: %{created_at: DateTime.utc_now() |> DateTime.truncate(:second), version: 1, source: "test", provenance: %{}}
       ...> }
       iex> Frame.valid?(invalid)
       false
@@ -489,7 +489,7 @@ defmodule Prismatic.Blackboard.Frame do
       ...>   slots: %{text: "test"},
       ...>   tags: [:test],
       ...>   meta: %{
-      ...>     created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      ...>     created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       ...>     version: 1,
       ...>     source: "api",
       ...>     provenance: %{}

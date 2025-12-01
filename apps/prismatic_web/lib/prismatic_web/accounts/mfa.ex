@@ -149,8 +149,8 @@ defmodule PrismaticWeb.Accounts.MFA do
         mfa_secret: secret,
         mfa_enabled: true,
         mfa_backup_codes: backup_codes,
-        mfa_backup_codes_generated_at: DateTime.utc_now(),
-        mfa_enabled_at: DateTime.utc_now()
+        mfa_backup_codes_generated_at: DateTime.truncate(DateTime.utc_now(), :second),
+        mfa_enabled_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
       |> Repo.update()
     else
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.Accounts.MFA do
     case user
          |> change(%{
            mfa_backup_codes: backup_codes,
-           mfa_backup_codes_generated_at: DateTime.utc_now()
+           mfa_backup_codes_generated_at: DateTime.truncate(DateTime.utc_now(), :second)
          })
          |> Repo.update() do
       {:ok, updated_user} ->
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.Accounts.MFA do
   def in_grace_period?(%User{} = user) do
     case get_grace_period_end(user) do
       nil -> false
-      grace_end -> DateTime.before?(DateTime.utc_now(), grace_end)
+      grace_end -> DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.before?(grace_end)
     end
   end
 

@@ -140,7 +140,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
           case_id: case_id,
           agent: agent,
           execution_id: execution_id,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
           retry_reason: "manual_retry_from_ui"
         }
 
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
               priority: :high,
               agent: agent,
               params: %{case_id: case_id, retry: true},
-              metadata: %{source: :ui_retry, timestamp: DateTime.utc_now()}
+              metadata: %{source: :ui_retry, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
             }
 
             # This will be picked up by the orchestrator

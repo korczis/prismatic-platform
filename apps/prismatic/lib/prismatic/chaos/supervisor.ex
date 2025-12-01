@@ -138,7 +138,7 @@ defmodule Prismatic.Chaos.Supervisor do
       "[Chaos Supervisor] EMERGENCY STOP ACTIVATED",
       chaos: true,
       event: :emergency_stop,
-      stopped_at: DateTime.utc_now()
+      stopped_at: DateTime.utc_now() |> DateTime.truncate(:second)
     )
 
     # 1. Activate safety flag (blocks all new operations)

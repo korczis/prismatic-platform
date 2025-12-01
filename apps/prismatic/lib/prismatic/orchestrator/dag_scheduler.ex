@@ -270,7 +270,11 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
     Logger.info("Executing job #{job.id} (#{job.type}) in parallel")
 
     # Mark job as running
-    started_job = %{job | status: :running, started_at: DateTime.utc_now()}
+    started_job = %{
+      job
+      | status: :running,
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     # Log job start
     EventStreamingAdapter.write_event(
@@ -333,7 +337,7 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
   defp execute_job_logic(%Job{type: :data_collection} = job, _state) do
     # Simulate data collection
     result = %{
-      collected_at: DateTime.utc_now(),
+      collected_at: DateTime.utc_now() |> DateTime.truncate(:second),
       data_points: 100
     }
 
@@ -393,7 +397,7 @@ defmodule Prismatic.Orchestrator.DAGScheduler do
     # Generic job execution
     result = %{
       job_type: job.type,
-      executed_at: DateTime.utc_now(),
+      executed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       payload_processed: true
     }
 

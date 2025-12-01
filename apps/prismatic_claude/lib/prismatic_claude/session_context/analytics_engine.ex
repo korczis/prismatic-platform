@@ -433,7 +433,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
     # Schedule next collection
     schedule_collection(state.collection_interval)
 
-    {:noreply, %{state | last_collection_at: DateTime.utc_now()}}
+    {:noreply, %{state | last_collection_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   ## Private Functions
@@ -496,7 +496,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
       credo_points: 74,
       trend: :decreasing,
       velocity: -5.2,
-      projected_zero_date: DateTime.add(DateTime.utc_now(), 20, :day),
+      projected_zero_date: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 20, :day),
       breakdown_by_category: %{
         "memory_safety" => 10,
         "timing_patterns" => 66,

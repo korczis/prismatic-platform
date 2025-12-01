@@ -214,7 +214,7 @@ defmodule PrismaticAgents.Health.Monitor do
 
   defp perform_health_check(state) do
     {:ok, all_agents} = Registry.list_all_agents()
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     unhealthy = MapSet.new()
     stale = MapSet.new()
 
@@ -331,7 +331,7 @@ defmodule PrismaticAgents.Health.Monitor do
   end
 
   defp check_agent_health(metadata) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     seconds_since_heartbeat = DateTime.diff(now, metadata.last_heartbeat)
 
     {status, error_details} =
@@ -430,7 +430,7 @@ defmodule PrismaticAgents.Health.Monitor do
       average_tasks_per_agent: stats.average_tasks_per_agent,
       agents_by_status: stats.by_status,
       agents_by_type: stats.by_type,
-      collected_at: DateTime.utc_now()
+      collected_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

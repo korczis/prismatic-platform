@@ -401,7 +401,7 @@ defmodule PrismaticWeb.CustomerDiscovery.LinkedInService do
           connection_id: "conn_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}",
           member_id: member_id,
           status: :pending,
-          sent_at: DateTime.utc_now(),
+          sent_at: DateTime.truncate(DateTime.utc_now(), :second),
           message: connection_message
         }
 
@@ -439,7 +439,7 @@ defmodule PrismaticWeb.CustomerDiscovery.LinkedInService do
           message_id: "msg_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}",
           member_id: member_id,
           status: :sent,
-          sent_at: DateTime.utc_now(),
+          sent_at: DateTime.truncate(DateTime.utc_now(), :second),
           message: message_text
         }
 

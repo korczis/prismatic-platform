@@ -491,7 +491,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       spore_index: %{},
       active_symbioses: %{},
       config: config,
-      last_health_propagation: DateTime.truncate(DateTime.utc_now(), :second),
+      last_health_propagation: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       network_health_score: 1.0
     }
 
@@ -628,7 +628,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
               knowledge: extract_knowledge(thread, pattern),
               quality_score: quality_score,
               germination_count: 0,
-              created_at: DateTime.truncate(DateTime.utc_now(), :second),
+              created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
               ttl: state.config.spores.ttl
             }
 
@@ -768,7 +768,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
          health: %{
            status: :healthy,
            vitality: 1.0,
-           last_heartbeat: DateTime.truncate(DateTime.utc_now(), :second),
+           last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
            recovery_rate: 0.2,
            stress_factors: []
          },
@@ -970,7 +970,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       spores: [],
       messages: [],
       growth_stage: :germination,
-      metadata: %{created_at: DateTime.truncate(DateTime.utc_now(), :second)}
+      metadata: %{created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)}
     }
 
     {:ok, thread_id}
@@ -1001,7 +1001,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       id: generate_message_id(),
       role: :user,
       content: user_message,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     assistant_msg = %{
@@ -1009,7 +1009,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       role: :assistant,
       content: Map.get(response, :content) || response["content"] || "",
       provider: provider,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     updated_thread =
@@ -1067,7 +1067,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       agent_id: thread_id,
       strength: 0.1,
       exchanges: 1,
-      formed_at: DateTime.truncate(DateTime.utc_now(), :second),
+      formed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       nutrients_shared: %{tokens_saved: 0, learnings: []}
     }
   end
@@ -1108,14 +1108,17 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
     state
     |> Map.put(:fungal_nodes, decayed_nodes)
     |> Map.put(:network_health_score, network_score)
-    |> Map.put(:last_health_propagation, DateTime.truncate(DateTime.utc_now(), :second))
+    |> Map.put(:last_health_propagation, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
   end
 
   defp apply_health_decay(nodes, decay_rate) do
     Map.new(nodes, fn {provider, node} ->
       # Decay vitality if no recent activity
       time_since_heartbeat =
-        DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), node.health.last_heartbeat, :second)
+        DateTime.utc_now()
+        |> DateTime.truncate(:second)
+        |> DateTime.truncate(:second)
+        |> DateTime.diff(node.health.last_heartbeat, :second)
 
       new_vitality =
         if time_since_heartbeat > 60 do
@@ -1160,7 +1163,13 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
     # (In full implementation, would parse payload for specific provider info)
     updated_nodes =
       Map.new(state.fungal_nodes, fn {provider, node} ->
-        updated_health = Map.put(node.health, :last_heartbeat, DateTime.truncate(DateTime.utc_now(), :second))
+        updated_health =
+          Map.put(
+            node.health,
+            :last_heartbeat,
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          )
+
         {provider, Map.put(node, :health, updated_health)}
       end)
 
@@ -1198,7 +1207,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       pattern: pattern,
       message_count: length(thread.messages),
       providers_used: thread.messages |> Enum.map(&Map.get(&1, :provider)) |> Enum.uniq(),
-      extracted_at: DateTime.truncate(DateTime.utc_now(), :second)
+      extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 

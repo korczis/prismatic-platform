@@ -148,7 +148,7 @@ defmodule Prismatic.Orchestration.Job do
   """
   @spec start(t()) :: {:ok, t()} | {:error, term()}
   def start(%__MODULE__{status: :queued} = job) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     updated_job = %{job | status: :running, started_at: now}
 
@@ -170,7 +170,7 @@ defmodule Prismatic.Orchestration.Job do
   def complete(job, completion_metadata \\ %{})
 
   def complete(%__MODULE__{status: :running} = job, completion_metadata) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     updated_job = %{
       job
@@ -196,7 +196,7 @@ defmodule Prismatic.Orchestration.Job do
   @spec fail(t(), map()) :: {:ok, t()} | {:error, term()}
   def fail(%__MODULE__{status: status} = job, error_details)
       when status in [:queued, :running] and is_map(error_details) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     updated_job = %{job | status: :failed, finished_at: now, error: error_details}
 
@@ -219,7 +219,7 @@ defmodule Prismatic.Orchestration.Job do
 
   def cancel(%__MODULE__{status: status} = job, cancellation_reason)
       when status in [:queued, :running] and is_map(cancellation_reason) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     updated_job = %{
       job

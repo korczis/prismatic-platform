@@ -257,7 +257,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   defp count_articles_today do
-    today = DateTime.to_date(DateTime.utc_now())
+    today = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_date()
     tomorrow = Date.add(today, 1)
 
     Repo.aggregate(from(a in Article, where: a.inserted_at >= ^today and a.inserted_at < ^tomorrow), :count, :id)

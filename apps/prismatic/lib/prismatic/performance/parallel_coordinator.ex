@@ -373,7 +373,7 @@ defmodule Prismatic.Performance.ParallelCoordinator do
           Enum.map(failed, fn {:error, name, reason} ->
             %{agent: name, reason: reason}
           end),
-        aggregated_at: DateTime.utc_now()
+        aggregated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, aggregated}

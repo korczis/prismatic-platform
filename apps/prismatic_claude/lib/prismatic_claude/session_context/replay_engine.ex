@@ -325,7 +325,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
   @impl true
   def handle_call(:pause, _from, %{status: :running} = state) do
     Logger.info("Pausing replay: #{state.replay_id}")
-    new_state = %{state | status: :paused, paused_at: DateTime.utc_now()}
+    new_state = %{state | status: :paused, paused_at: DateTime.utc_now() |> DateTime.truncate(:second)}
     {:reply, :ok, new_state}
   end
 
@@ -421,7 +421,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
     # Simulate instruction execution
     # In production, this would delegate to PVM.Runtime
     Logger.debug("Executing instruction: #{op} (#{instruction.id})")
-    {:ok, %{output: "simulated_result", timestamp: DateTime.utc_now()}}
+    {:ok, %{output: "simulated_result", timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   defp apply_timing(%{mode: :realtime} = state, instruction) do
@@ -527,17 +527,17 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
 
   defp pause_replay(state) do
     Logger.info("Replay paused at instruction #{state.instruction_pointer}")
-    {:ok, %{state | status: :paused, paused_at: DateTime.utc_now()}}
+    {:ok, %{state | status: :paused, paused_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   defp stop_replay(state) do
     Logger.info("Replay stopped at instruction #{state.instruction_pointer}")
-    {:ok, %{state | status: :stopped, completed_at: DateTime.utc_now()}}
+    {:ok, %{state | status: :stopped, completed_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   defp complete_replay(state) do
     Logger.info("Replay completed: #{state.replay_id} (#{state.step_count} steps)")
-    {:ok, %{state | status: :completed, completed_at: DateTime.utc_now()}}
+    {:ok, %{state | status: :completed, completed_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   defp load_program(session_id) do

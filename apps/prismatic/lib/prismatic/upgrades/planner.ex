@@ -128,7 +128,7 @@ defmodule Prismatic.Upgrades.Planner do
         estimated_downtime_ms: estimate_downtime([module]),
         metadata: %{
           compatibility: compatibility,
-          planned_at: DateTime.utc_now()
+          planned_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
 
@@ -161,7 +161,7 @@ defmodule Prismatic.Upgrades.Planner do
         metadata: %{
           module_count: length(module_specs),
           parallel_safe: Keyword.get(opts, :parallel, false),
-          planned_at: DateTime.utc_now()
+          planned_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
 

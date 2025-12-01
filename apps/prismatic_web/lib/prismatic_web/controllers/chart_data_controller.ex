@@ -27,7 +27,12 @@ defmodule PrismaticWeb.ChartDataController do
   @spec realtime(term(), term()) :: term()
   def realtime(conn, _params) do
     chart_data = PrismaticStorage.ChartData.get_realtime_data()
-    json(conn, %{data: chart_data, status: "ok", timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+
+    json(conn, %{
+      data: chart_data,
+      status: "ok",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    })
   rescue
     error ->
       Logger.error("Failed to get realtime chart data: #{inspect(error)}")
@@ -49,7 +54,12 @@ defmodule PrismaticWeb.ChartDataController do
 
     try do
       system_data = PrismaticStorage.ChartData.get_system_health_data(metric_type)
-      json(conn, %{data: system_data, status: "ok", timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+
+      json(conn, %{
+        data: system_data,
+        status: "ok",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      })
     rescue
       error ->
         Logger.error("Failed to get system health data: #{inspect(error)}")
@@ -76,7 +86,12 @@ defmodule PrismaticWeb.ChartDataController do
 
     try do
       performance_data = PrismaticStorage.ChartData.get_adapter_performance_data(adapter_name)
-      json(conn, %{data: performance_data, status: "ok", timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+
+      json(conn, %{
+        data: performance_data,
+        status: "ok",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      })
     rescue
       error ->
         Logger.error("Failed to get adapter performance data: #{inspect(error)}")
@@ -94,7 +109,12 @@ defmodule PrismaticWeb.ChartDataController do
   @spec operations_analytics(term(), term()) :: term()
   def operations_analytics(conn, _params) do
     operations_data = PrismaticStorage.ChartData.get_operations_analytics_data()
-    json(conn, %{data: operations_data, status: "ok", timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+
+    json(conn, %{
+      data: operations_data,
+      status: "ok",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    })
   rescue
     error ->
       Logger.error("Failed to get operations analytics data: #{inspect(error)}")
@@ -111,7 +131,12 @@ defmodule PrismaticWeb.ChartDataController do
   @spec latency_analytics(term(), term()) :: term()
   def latency_analytics(conn, _params) do
     latency_data = PrismaticStorage.ChartData.get_latency_analytics_data()
-    json(conn, %{data: latency_data, status: "ok", timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+
+    json(conn, %{
+      data: latency_data,
+      status: "ok",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    })
   rescue
     error ->
       Logger.error("Failed to get latency analytics data: #{inspect(error)}")
@@ -136,7 +161,12 @@ defmodule PrismaticWeb.ChartDataController do
 
     try do
       historical_data = PrismaticStorage.ChartData.get_historical_data(metric_name, time_range)
-      json(conn, %{data: historical_data, status: "ok", timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+
+      json(conn, %{
+        data: historical_data,
+        status: "ok",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      })
     rescue
       error ->
         Logger.error("Failed to get historical data: #{inspect(error)}")
@@ -154,7 +184,12 @@ defmodule PrismaticWeb.ChartDataController do
   @spec capacity_planning(term(), term()) :: term()
   def capacity_planning(conn, _params) do
     capacity_data = PrismaticStorage.ChartData.get_capacity_planning_data()
-    json(conn, %{data: capacity_data, status: "ok", timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+
+    json(conn, %{
+      data: capacity_data,
+      status: "ok",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    })
   rescue
     error ->
       Logger.error("Failed to get capacity planning data: #{inspect(error)}")
@@ -171,7 +206,12 @@ defmodule PrismaticWeb.ChartDataController do
   @spec migration_metrics(term(), term()) :: term()
   def migration_metrics(conn, _params) do
     migration_data = PrismaticStorage.ChartData.get_migration_chart_data()
-    json(conn, %{data: migration_data, status: "ok", timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+
+    json(conn, %{
+      data: migration_data,
+      status: "ok",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    })
   rescue
     error ->
       Logger.error("Failed to get migration metrics: #{inspect(error)}")
@@ -192,7 +232,12 @@ defmodule PrismaticWeb.ChartDataController do
 
     try do
       adapter_data = PrismaticStorage.ChartData.get_adapter_performance_data(adapter_atom)
-      json(conn, %{data: adapter_data, status: "ok", timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+
+      json(conn, %{
+        data: adapter_data,
+        status: "ok",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      })
     rescue
       error ->
         Logger.error("Failed to get adapter detail data: #{inspect(error)}")
@@ -224,7 +269,11 @@ defmodule PrismaticWeb.ChartDataController do
       uptime: chart_data.system_health.uptime
     }
 
-    json(conn, %{data: summary, status: "ok", timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+    json(conn, %{
+      data: summary,
+      status: "ok",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    })
   rescue
     error ->
       Logger.error("Failed to get health summary: #{inspect(error)}")
@@ -301,7 +350,7 @@ defmodule PrismaticWeb.ChartDataController do
     :telemetry.execute(
       [:prismatic_storage, :webhook, :metrics_received],
       %{count: length(metrics)},
-      %{source: "external", timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+      %{source: "external", timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)}
     )
   end
 end

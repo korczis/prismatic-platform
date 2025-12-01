@@ -308,7 +308,7 @@ defmodule Prismatic.Runtime.MetricsExporter do
 
   defp format_metrics_for_json(metrics_result) do
     %{
-      timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+      timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second)),
       metrics: %{
         inflight: metrics_result.metrics.inflight,
         ok: metrics_result.metrics.ok,

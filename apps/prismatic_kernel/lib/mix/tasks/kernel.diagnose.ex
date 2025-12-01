@@ -255,7 +255,7 @@ defmodule Mix.Tasks.Kernel.Diagnose do
       score: 0.0,
       details: %{error: message},
       recommendations: %{},
-      executed_at: DateTime.utc_now()
+      executed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 end

@@ -154,14 +154,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.Executors do
       %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
         limit: status.max_tokens,
         remaining: trunc(status.current_tokens),
-        reset_at: DateTime.add(DateTime.utc_now(), 1, :second),
+        reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 1, :second),
         current_usage: (status.max_tokens - status.current_tokens) / status.max_tokens
       }
     else
       %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
         limit: 120,
         remaining: 120,
-        reset_at: DateTime.utc_now(),
+        reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
         current_usage: 0.0
       }
     end
@@ -359,7 +359,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Executors do
       metadata: %{
         source: "Czech Executors",
         data_type: "enforcement_proceeding",
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
   end
@@ -494,7 +494,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Executors do
       end_date: parse_czech_date(end_date_text || ""),
       status: normalize_status(status || "unknown"),
       phase: normalize_phase(phase || "unknown"),
-      fetched_at: DateTime.utc_now(),
+      fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
       source_url: "#{@detail_endpoint}/#{case_number}",
       raw_data: nil
     }

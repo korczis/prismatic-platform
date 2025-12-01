@@ -248,7 +248,7 @@ defmodule IR.TypeGuards do
 
   ## Examples
 
-      iex> valid_case?(%IR.Case{case_id: "ir-case-2025-11-14-0001", version: "1.0.0", pilot_scenario: "test", nodes: [], edges: [], outputs: [], created_at: DateTime.utc_now()})
+      iex> valid_case?(%IR.Case{case_id: "ir-case-2025-11-14-0001", version: "1.0.0", pilot_scenario: "test", nodes: [], edges: [], outputs: [], created_at: DateTime.utc_now() |> DateTime.truncate(:second)})
       true
 
       iex> valid_case?(%{case_id: "test"})

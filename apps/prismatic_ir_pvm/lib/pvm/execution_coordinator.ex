@@ -301,7 +301,7 @@ defmodule PVM.ExecutionCoordinator do
       execution_id: execution_id,
       program: program,
       priority: priority,
-      submitted_at: DateTime.utc_now(),
+      submitted_at: DateTime.utc_now() |> DateTime.truncate(:second),
       options: opts
     }
 
@@ -595,7 +595,7 @@ defmodule PVM.ExecutionCoordinator do
         state
 
       execution ->
-        duration = DateTime.diff(DateTime.utc_now(), execution.started_at, :millisecond)
+        duration = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), execution.started_at, :millisecond)
 
         :telemetry.execute(@execution_completed_event, %{duration_milliseconds: duration}, %{
           execution_id: execution_id,
@@ -730,7 +730,7 @@ defmodule PVM.ExecutionCoordinator do
 
   defp cleanup_resources(state) do
     # Remove completed/failed executions older than 1 hour
-    cutoff = DateTime.add(DateTime.utc_now(), -3600, :second)
+    cutoff = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
 
     new_active = state.active_executions
     |> Enum.filter(fn {_id, execution} ->
@@ -747,7 +747,7 @@ defmodule PVM.ExecutionCoordinator do
     Enum.each(state.active_executions, fn {_id, execution} ->
       if execution.status == :running do
         # Could add timeout checking here
-        elapsed = DateTime.diff(DateTime.utc_now(), execution.started_at, :millisecond)
+        elapsed = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), execution.started_at, :millisecond)
         if elapsed > state.config.execution_timeout do
           send(self(), {:execution_failed, execution.execution_id, :timeout})
         end

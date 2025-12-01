@@ -122,7 +122,7 @@ defmodule Prismatic.Chaos.SLO do
       value: latency_ms,
       threshold: threshold,
       status: status,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}
@@ -159,7 +159,7 @@ defmodule Prismatic.Chaos.SLO do
       value: success_rate,
       threshold: threshold,
       status: status,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}
@@ -195,7 +195,7 @@ defmodule Prismatic.Chaos.SLO do
       value: hit_rate,
       threshold: threshold,
       status: status,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}
@@ -232,7 +232,7 @@ defmodule Prismatic.Chaos.SLO do
         value: idempotency_rate,
       threshold: threshold,
       status: status,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}
@@ -268,7 +268,7 @@ defmodule Prismatic.Chaos.SLO do
       value: availability,
       threshold: threshold,
       status: status,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}

@@ -38,8 +38,15 @@ defmodule PrismaticWeb.Schemas.LlmPromptVersions do
 
   defp put_timestamp(changeset) do
     case get_field(changeset, :created_at) do
-      nil -> put_change(changeset, :created_at, DateTime.truncate(DateTime.utc_now(), :second))
-      _ -> changeset
+      nil ->
+        put_change(
+          changeset,
+          :created_at,
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        )
+
+      _ ->
+        changeset
     end
   end
 end

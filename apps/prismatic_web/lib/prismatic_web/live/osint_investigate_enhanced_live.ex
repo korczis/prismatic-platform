@@ -216,7 +216,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
       |> assign(:progress, progress)
       |> update(:timeline_events, fn events ->
         event = %{
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
           type: :state_change,
           state: new_state,
           progress: progress
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
       |> assign(:progress, progress)
       |> update(:timeline_events, fn events ->
         event = %{
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
           type: :progress,
           progress: progress,
           metadata: metadata
@@ -250,7 +250,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         update(socket, :source_results, fn results ->
           Map.put(results, metadata.source, %{
             completed: true,
-            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           })
         end)
 
@@ -831,7 +831,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         type: "email",
         target: "test@example.com",
         status: "completed",
-        started_at: DateTime.add(DateTime.utc_now(), -3600, :second)
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second)
       }
     ]
 

@@ -32,7 +32,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       :telemetry.execute(
         [:prismatic_web, :quality_gates, :mount],
         %{count: 1, system_time: System.system_time()},
-        %{connected: true, timestamp: DateTime.utc_now()}
+        %{connected: true, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
       )
     end
 

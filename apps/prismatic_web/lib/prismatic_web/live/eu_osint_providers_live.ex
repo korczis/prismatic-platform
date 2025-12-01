@@ -557,7 +557,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
   @spec format_relative_time(term()) :: term()
   def format_relative_time(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"

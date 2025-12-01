@@ -246,7 +246,7 @@ defmodule Prismatic.Chaos.Safety do
   """
   @spec activate_emergency_stop() :: :ok
   def activate_emergency_stop do
-    stopped_at = DateTime.utc_now()
+    stopped_at = DateTime.utc_now() |> DateTime.truncate(:second)
     :persistent_term.put({:chaos, :emergency_stop}, stopped_at)
 
     Logger.warning(
@@ -286,7 +286,7 @@ defmodule Prismatic.Chaos.Safety do
       "[Chaos Safety] Emergency stop cleared",
       chaos: true,
       cleared_by: operator,
-      cleared_at: DateTime.utc_now(),
+      cleared_at: DateTime.utc_now() |> DateTime.truncate(:second),
       event: :emergency_stop_cleared
     )
 

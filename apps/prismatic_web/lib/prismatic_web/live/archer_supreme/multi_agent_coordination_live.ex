@@ -75,7 +75,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
     push_event(socket, "update_agent_network", %{
       nodes: agent_network.nodes,
       edges: agent_network.edges,
-      timestamp: DateTime.to_unix(DateTime.utc_now())
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     })
 
     {:noreply,
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
       total_phases: 3,
       agents_deployed: 12,
       overall_confidence: 0.88,
-      started_at: DateTime.add(DateTime.utc_now(), -180, :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-180, :second),
       status: :in_progress
     }
   end
@@ -190,8 +190,8 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
       total_phases: 3,
       agents_deployed: 15,
       overall_confidence: 0.92,
-      started_at: DateTime.add(DateTime.utc_now(), -900, :second),
-      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-900, :second),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       status: :completed
     }
   end
@@ -356,21 +356,21 @@ defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLive do
         from: "recon-001",
         to: "tactical-001",
         message_type: :intelligence_report,
-        timestamp: DateTime.add(DateTime.utc_now(), -5, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-5, :second),
         size_bytes: 2048
       },
       %{
         from: "tactical-001",
         to: "specialist-001",
         message_type: :task_assignment,
-        timestamp: DateTime.add(DateTime.utc_now(), -3, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3, :second),
         size_bytes: 512
       },
       %{
         from: "recon-002",
         to: "tactical-001",
         message_type: :intelligence_report,
-        timestamp: DateTime.add(DateTime.utc_now(), -2, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-2, :second),
         size_bytes: 1536
       }
     ]

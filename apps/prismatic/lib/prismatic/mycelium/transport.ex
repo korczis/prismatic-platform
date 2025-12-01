@@ -192,7 +192,7 @@ defmodule Prismatic.Mycelium.Transport do
         encoding: @encoding_json,
         compression: compression,
         checksum: checksum,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
 
       transport_data =

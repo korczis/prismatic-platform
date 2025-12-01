@@ -217,7 +217,7 @@ defmodule PrismaticKernel.Health.Monitor do
 
   defp perform_health_check(state) do
     start_time = System.monotonic_time(:millisecond)
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     Logger.info("Starting comprehensive health check")
 
@@ -354,7 +354,7 @@ defmodule PrismaticKernel.Health.Monitor do
       score: 0.0,
       details: %{error: message},
       recommendations: %{},
-      executed_at: DateTime.utc_now(),
+      executed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       duration_ms: duration_ms
     }
   end

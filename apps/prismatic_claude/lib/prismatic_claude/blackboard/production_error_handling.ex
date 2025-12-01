@@ -303,7 +303,7 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
     )
 
     # Store degradation state
-    :ets.insert(:blackboard_degradation, {subsystem, degradation_level, reason, DateTime.utc_now()})
+    :ets.insert(:blackboard_degradation, {subsystem, degradation_level, reason, DateTime.utc_now() |> DateTime.truncate(:second)})
     :ok
   end
 
@@ -397,7 +397,7 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
 
     new_state = %{state |
       failure_count: new_failure_count,
-      last_failure_time: DateTime.utc_now()
+      last_failure_time: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     record_circuit_failure(state.name, error)
@@ -423,12 +423,12 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
     health_status = check_subsystem_health(state.name)
 
     # Store health status
-    :ets.insert(:circuit_breaker_stats, {state.name, :health_status, health_status, DateTime.utc_now()})
+    :ets.insert(:circuit_breaker_stats, {state.name, :health_status, health_status, DateTime.utc_now() |> DateTime.truncate(:second)})
 
     # Schedule next health check
     Process.send_after(self(), :health_check, 30_000)
 
-    {:noreply, %{state | health_checks: Map.put(state.health_checks, DateTime.utc_now(), health_status)}}
+    {:noreply, %{state | health_checks: Map.put(state.health_checks, DateTime.utc_now() |> DateTime.truncate(:second), health_status)}}
   end
 
   # Private Implementation
@@ -523,7 +523,7 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
     case state.last_failure_time do
       nil -> true
       last_failure ->
-        time_since_failure = DateTime.diff(DateTime.utc_now(), last_failure, :millisecond)
+        time_since_failure = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), last_failure, :millisecond)
         time_since_failure >= state.config.recovery_time_ms
     end
   end
@@ -591,19 +591,19 @@ defmodule PrismaticClaude.Blackboard.ProductionErrorHandling do
 
   # Statistics and monitoring functions
   defp record_circuit_success(circuit_name) do
-    :ets.insert(:circuit_breaker_stats, {circuit_name, :success, 1, DateTime.utc_now()})
+    :ets.insert(:circuit_breaker_stats, {circuit_name, :success, 1, DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   defp record_circuit_failure(circuit_name, error) do
-    :ets.insert(:circuit_breaker_stats, {circuit_name, :failure, error, DateTime.utc_now()})
+    :ets.insert(:circuit_breaker_stats, {circuit_name, :failure, error, DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   defp record_execution_success(circuit_breaker, execution_time) do
-    :ets.insert(:circuit_breaker_stats, {circuit_breaker, :execution_time, execution_time, DateTime.utc_now()})
+    :ets.insert(:circuit_breaker_stats, {circuit_breaker, :execution_time, execution_time, DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   defp record_execution_failure(circuit_breaker, error, execution_time) do
-    :ets.insert(:circuit_breaker_stats, {circuit_breaker, :execution_failure, {error, execution_time}, DateTime.utc_now()})
+    :ets.insert(:circuit_breaker_stats, {circuit_breaker, :execution_failure, {error, execution_time}, DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   # Statistics calculation functions (placeholders)

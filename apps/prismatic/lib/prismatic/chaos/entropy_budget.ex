@@ -128,7 +128,7 @@ defmodule Prismatic.Chaos.EntropyBudget do
     state = %{
       total: total,
       remaining: total,
-      window_start: DateTime.utc_now(),
+      window_start: DateTime.utc_now() |> DateTime.truncate(:second),
       window_duration_ms: window_ms,
       intensity: intensity
     }
@@ -189,7 +189,7 @@ defmodule Prismatic.Chaos.EntropyBudget do
     new_state = %{
       state
       | remaining: state.total,
-        window_start: DateTime.utc_now()
+        window_start: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.warning(
@@ -211,7 +211,7 @@ defmodule Prismatic.Chaos.EntropyBudget do
       | intensity: intensity,
         total: total,
         remaining: total,
-        window_start: DateTime.utc_now()
+        window_start: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info(
@@ -247,7 +247,7 @@ defmodule Prismatic.Chaos.EntropyBudget do
 
   @spec maybe_refresh_window(map()) :: map()
   defp maybe_refresh_window(state) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     window_end = DateTime.add(state.window_start, state.window_duration_ms, :millisecond)
 
     if DateTime.compare(now, window_end) == :gt do
@@ -262,7 +262,7 @@ defmodule Prismatic.Chaos.EntropyBudget do
     %{
       state
       | remaining: state.total,
-        window_start: DateTime.utc_now()
+        window_start: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

@@ -35,7 +35,7 @@ defmodule PrismaticBrowser.Evidence do
   """
   @spec capture_screenshot(term(), term(), term()) :: term()
   def capture_screenshot(session, source, opts \\ []) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     prefix = Keyword.get(opts, :prefix, source)
     dir = Keyword.get(opts, :dir, @default_screenshot_dir)
     metadata = Keyword.get(opts, :metadata, %{})
@@ -56,7 +56,7 @@ defmodule PrismaticBrowser.Evidence do
 
     full_metadata = %{
       source: source,
-      captured_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      captured_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       session_id: session.id,
       screenshot_path: filepath,
       metadata: metadata
@@ -108,7 +108,7 @@ defmodule PrismaticBrowser.Evidence do
     readme_content = """
     # Investigation Case: #{case_id}
 
-    **Created**: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    **Created**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}
 
     ## Directory Structure
 
@@ -163,7 +163,7 @@ defmodule PrismaticBrowser.Evidence do
     report = """
     # Evidence Report - Case #{case_id}
 
-    **Generated**: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    **Generated**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}
     **Total Evidence Items**: #{length(metadata_files)}
 
     ## Evidence Summary
@@ -180,7 +180,7 @@ defmodule PrismaticBrowser.Evidence do
     See individual metadata files in `metadata/` directory for complete details.
     """
 
-    report_path = "#{base_dir}/reports/evidence_report_#{DateTime.utc_now() |> DateTime.to_unix()}.md"
+    report_path = "#{base_dir}/reports/evidence_report_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.md"
     File.write!(report_path, report)
 
     Logger.info("Generated evidence report: #{report_path}")

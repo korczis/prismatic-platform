@@ -95,7 +95,7 @@ defmodule PrismaticWeb.LLM.CircuitBreaker do
   def should_check?(%__MODULE__{state: :half_open}), do: true
 
   def should_check?(%__MODULE__{state: :open, next_attempt_time: next_time}) do
-    case DateTime.compare(DateTime.utc_now(), next_time) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.compare(next_time) do
       comp when comp in [:gt, :eq] -> true
       _ -> false
     end
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.LLM.CircuitBreaker do
   @spec record_failure(t()) :: t()
   def record_failure(%__MODULE__{failure_count: count} = cb) do
     new_count = count + 1
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     new_state =
       if new_count >= @failure_threshold do

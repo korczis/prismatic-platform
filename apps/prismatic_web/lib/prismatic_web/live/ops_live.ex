@@ -292,7 +292,7 @@ defmodule PrismaticWeb.OpsLive do
   defp format_time(iso_string) when is_binary(iso_string) do
     case DateTime.from_iso8601(iso_string) do
       {:ok, dt, _} ->
-        now = DateTime.utc_now()
+        now = DateTime.truncate(DateTime.utc_now(), :second)
         diff_seconds = DateTime.diff(now, dt)
 
         cond do

@@ -374,7 +374,7 @@ defmodule PrismaticWeb.Contexts.Prompts do
   @spec get_prompt_analytics(String.t(), map()) :: map()
   def get_prompt_analytics(prompt_id, opts \\ %{}) do
     days = Map.get(opts, :days, 30)
-    since = DateTime.add(DateTime.utc_now(), -days, :day)
+    since = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days, :day)
 
     # INTEGRATION_SEAM: This will be enhanced with proper analytics queries
     base_query = from(r in PromptRun, where: r.prompt_id == ^prompt_id and r.inserted_at >= ^since)

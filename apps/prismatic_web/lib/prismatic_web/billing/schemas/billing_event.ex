@@ -115,7 +115,7 @@ defmodule PrismaticWeb.Billing.Schemas.BillingEvent do
     event
     |> change()
     |> put_change(:processed, true)
-    |> put_change(:processed_at, DateTime.utc_now())
+    |> put_change(:processed_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   @doc """

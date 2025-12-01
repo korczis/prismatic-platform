@@ -216,7 +216,7 @@ defmodule PrismaticWeb.LLMTestHelpers do
       id: Keyword.get(opts, :id, generate_id()),
       role: Keyword.get(opts, :role, "user"),
       content: Keyword.get(opts, :content, "Test message"),
-      timestamp: Keyword.get(opts, :timestamp, DateTime.utc_now()),
+      timestamp: Keyword.get(opts, :timestamp, DateTime.truncate(DateTime.utc_now(), :second)),
       model: Keyword.get(opts, :model),
       tokens: Keyword.get(opts, :tokens)
     }
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.LLMTestHelpers do
     for i <- 1..count do
       opts
       |> Keyword.put(:content, "Message #{i}")
-      |> Keyword.put(:timestamp, DateTime.add(DateTime.utc_now(), i, :second))
+      |> Keyword.put(:timestamp, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(i, :second))
       |> test_message()
     end
   end

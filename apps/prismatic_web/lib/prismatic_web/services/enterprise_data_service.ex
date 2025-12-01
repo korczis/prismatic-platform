@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       net_income: "$420,000",
       ebitda: "$580,000",
       financial_health_score: 85,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

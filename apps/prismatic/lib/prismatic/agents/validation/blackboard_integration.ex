@@ -170,7 +170,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
       capabilities: capabilities,
       consciousness_level: consciousness_level,
       registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      last_seen: DateTime.utc_now()
+      last_seen: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     updated_agents = Map.put(state.registered_agents, agent_id, agent_info)
@@ -205,7 +205,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
       content:
         Map.merge(request_data, %{
           request_id: request_id,
-          posted_at: DateTime.utc_now(),
+          posted_at: DateTime.utc_now() |> DateTime.truncate(:second),
           status: :pending
         }),
       metadata: %{
@@ -253,7 +253,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
         agent_id: agent_id,
         result_id: result_id,
         result_data: result_data,
-        shared_at: DateTime.utc_now()
+        shared_at: DateTime.utc_now() |> DateTime.truncate(:second)
       },
       metadata: %{
         source: agent_id,
@@ -399,7 +399,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
       content: %{
         correlation_id: correlation_id,
         correlations: correlations,
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
       },
       metadata: %{
         source: "blackboard_integration",
@@ -497,14 +497,14 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
   ## ID Generators
 
   defp generate_request_id do
-    "req_#{System.unique_integer()}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "req_#{System.unique_integer()}_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
   end
 
   defp generate_result_id do
-    "res_#{System.unique_integer()}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "res_#{System.unique_integer()}_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
   end
 
   defp generate_correlation_id do
-    "corr_#{System.unique_integer()}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "corr_#{System.unique_integer()}_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
   end
 end

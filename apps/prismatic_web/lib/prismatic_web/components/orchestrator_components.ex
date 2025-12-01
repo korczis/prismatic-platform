@@ -455,7 +455,7 @@ defmodule PrismaticWeb.OrchestratorComponents do
   end
 
   defp format_relative_time(%DateTime{} = datetime) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     diff_seconds = DateTime.diff(now, datetime)
 
     cond do

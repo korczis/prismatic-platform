@@ -660,7 +660,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
   defp format_last_sync(nil), do: "Never"
 
   defp format_last_sync(%DateTime{} = dt) do
-    diff = DateTime.diff(DateTime.utc_now(), dt, :second)
+    diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(dt, :second)
 
     cond do
       diff < 60 -> "#{diff}s ago"

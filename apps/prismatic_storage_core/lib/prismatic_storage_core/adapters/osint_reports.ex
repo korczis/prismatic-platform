@@ -370,7 +370,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
       report_id,
       %{
         status: %{current_status: :archived},
-        archived_at: DateTime.utc_now(),
+        archived_at: DateTime.utc_now() |> DateTime.truncate(:second),
         archived_by: archived_by
       },
       archived_by
@@ -886,7 +886,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   @spec apply_updates(OsintReport.t(), map(), String.t()) ::
           {:ok, OsintReport.t()} | {:error, term()}
   defp apply_updates(report, updates, modified_by) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     updated_report = %{report | updated_at: now, last_modified_by: modified_by}
 

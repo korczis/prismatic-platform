@@ -175,7 +175,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
   """
   @spec seed_sample_messages(term(), term(), term(), term()) :: term()
   def seed_sample_messages(provider, society_id, channel_id, count \\ 20) do
-    base_time = DateTime.add(DateTime.utc_now(), -3600 * count, :second)
+    base_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600 * count, :second)
 
     messages =
       Enum.map(1..count, fn i ->

@@ -87,7 +87,7 @@ defmodule Prismatic.AIAD.MemoryBridge do
 
     state = %{
       memories: %{},
-      last_sync: DateTime.utc_now(),
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
       sync_conflicts: []
     }
 
@@ -97,7 +97,7 @@ defmodule Prismatic.AIAD.MemoryBridge do
 
   @impl true
   def handle_call({:store_memory, editor, session_id, memory_data}, _from, state) do
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     memory_record = %{
       session_id: session_id,
@@ -156,7 +156,7 @@ defmodule Prismatic.AIAD.MemoryBridge do
 
     updated_state = %{
       state
-      | last_sync: DateTime.utc_now(),
+      | last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
         sync_conflicts: conflicts
     }
 

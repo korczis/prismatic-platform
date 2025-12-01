@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
       operation_id: operation_id,
       user_id: user_id,
       status: :running,
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       completed_at: nil,
       progress: 0.0,
       resource_usage: %{memory: 0, cpu: 0}
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
           nil
 
         op ->
-          %{op | status: :completed, completed_at: DateTime.utc_now(), progress: 1.0}
+          %{op | status: :completed, completed_at: DateTime.truncate(DateTime.utc_now(), :second), progress: 1.0}
       end)
 
     Logger.info("[PSYOPS MONITOR] Operation completed: #{inspect(operation_ref)}")
@@ -156,7 +156,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
           nil
 
         op ->
-          %{op | status: :failed, completed_at: DateTime.utc_now()}
+          %{op | status: :failed, completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
       end)
 
     Logger.warning("[PSYOPS MONITOR] Operation failed: #{reason}")

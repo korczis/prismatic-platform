@@ -122,7 +122,8 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             risk_assessment: risk_assessment,
             domains_searched:
               Map.get(params, :domains) || [:czech_legal, :eu, :business, :social],
-            search_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            search_timestamp:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
 
           Logger.info(
@@ -203,7 +204,8 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             behavioral_assessment: behavioral,
             attack_patterns: patterns,
             recommendations: generate_threat_recommendations(threat_intel, behavioral),
-            analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            analysis_timestamp:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
 
           Logger.info(
@@ -284,7 +286,8 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             },
             inconsistencies: identify_inconsistencies(dataset),
             recommendations: generate_quality_recommendations(dataset),
-            validation_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            validation_timestamp:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
 
           Logger.info(
@@ -360,7 +363,8 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             network_analysis: network_analysis,
             statistical_summary: generate_statistical_summary(data),
             recommendations: generate_pattern_recommendations(patterns, anomalies),
-            analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            analysis_timestamp:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
 
           Logger.info(
@@ -437,7 +441,8 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             strategic_recommendations:
               generate_strategic_recommendations(market_data, competitor_analysis),
             swot_analysis: generate_swot_analysis(competitor_analysis),
-            analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            analysis_timestamp:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
 
           Logger.info(
@@ -554,7 +559,8 @@ defmodule PrismaticDetectionEngine.UniversalDetector do
             cross_vector_correlations: find_cross_vector_correlations(results),
             comprehensive_recommendations: generate_unified_recommendations(results),
             analysis_completeness: calculate_completeness(results, vectors),
-            execution_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            execution_timestamp:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           })
 
         Logger.info("Comprehensive detection complete, #{map_size(results)} vectors executed")

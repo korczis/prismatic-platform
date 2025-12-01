@@ -48,7 +48,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
 
     state = %{
       status: :healthy,
-      last_sync: DateTime.utc_now(),
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
       optimization_count: 0
     }
 
@@ -66,7 +66,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   def handle_call(:sync_providers, _from, state) do
     Logger.debug("Syncing LLM providers")
 
-    new_state = %{state | last_sync: DateTime.utc_now()}
+    new_state = %{state | last_sync: DateTime.utc_now() |> DateTime.truncate(:second)}
 
     {:reply, :ok, new_state}
   end

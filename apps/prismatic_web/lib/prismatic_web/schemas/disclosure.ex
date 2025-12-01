@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
   @spec advance_stage_changeset(term(), term(), term()) :: term()
   def advance_stage_changeset(disclosure, advanced_by, reason \\ nil) do
     next_stage = determine_next_stage(disclosure.stage, disclosure)
-    current_time = DateTime.utc_now()
+    current_time = DateTime.truncate(DateTime.utc_now(), :second)
 
     workflow_entry = %{
       from_stage: disclosure.stage,
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
       decision: to_string(decision),
       approver: approver,
       comment: comment,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     updated_approvals = [approval_entry | disclosure.approvals]
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
       reason: redaction_attrs["reason"],
       type: redaction_attrs["type"] || "sensitive_info",
       created_by: created_by,
-      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     updated_redactions = [redaction | disclosure.redactions]
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
   def publish_changeset(disclosure, channels, published_by) do
     publication_record = %{
       published_by: published_by,
-      published_at: DateTime.utc_now(),
+      published_at: DateTime.truncate(DateTime.utc_now(), :second),
       channels: channels,
       stakeholder_count: length(disclosure.stakeholders)
     }
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
 
     changeset(disclosure, %{
       stage: :published,
-      published_at: DateTime.utc_now(),
+      published_at: DateTime.truncate(DateTime.utc_now(), :second),
       publication_channels: channels,
       metadata: updated_metadata,
       modified_by: published_by,
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
       email: stakeholder_attrs["email"],
       organization: stakeholder_attrs["organization"],
       role: stakeholder_attrs["role"],
-      added_at: DateTime.utc_now(),
+      added_at: DateTime.truncate(DateTime.utc_now(), :second),
       added_by: added_by
     }
 
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
       stakeholder_id: stakeholder_id,
       channel: channel,
       status: status,
-      sent_at: DateTime.truncate(DateTime.utc_now(), :second)
+      sent_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     updated_notifications = [notification | disclosure.notifications]

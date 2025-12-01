@@ -216,7 +216,7 @@ defmodule Prismatic.Prompts.QueueItem do
     |> change(%{
       status: "running",
       locked_by: to_string(worker_id),
-      locked_at: DateTime.utc_now()
+      locked_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 

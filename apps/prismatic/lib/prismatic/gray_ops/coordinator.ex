@@ -164,7 +164,7 @@ defmodule Prismatic.GrayOps.Coordinator do
         enhanced_result =
           Map.merge(result, %{
             duration_ms: duration_ms,
-            executed_at: DateTime.utc_now()
+            executed_at: DateTime.utc_now() |> DateTime.truncate(:second)
           })
 
         # Emit telemetry

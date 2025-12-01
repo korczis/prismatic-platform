@@ -368,7 +368,7 @@ defmodule Prismatic.Investigations.ReplayManager do
   # Generate unique checkpoint ID
   @spec generate_checkpoint_id(run_id()) :: checkpoint_id()
   defp generate_checkpoint_id(run_id) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond)
     "chkpt-#{run_id}-#{timestamp}"
   end
 

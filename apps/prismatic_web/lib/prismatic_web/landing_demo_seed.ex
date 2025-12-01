@@ -65,5 +65,5 @@ defmodule PrismaticWeb.LandingDemoSeed do
     _ -> @demo_docs
   end
 
-  defp ago(n), do: DateTime.add(DateTime.utc_now(), -n * 60, :second)
+  defp ago(n), do: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-n * 60, :second)
 end

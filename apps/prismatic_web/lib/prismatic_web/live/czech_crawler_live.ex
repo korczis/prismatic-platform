@@ -273,12 +273,12 @@ defmodule PrismaticWeb.CzechCrawlerLive do
           rate_limiting: %{},
           recent_activities: [],
           summary: %{total_sources: 0, active_jobs: 0, errors: 1},
-          last_updated: DateTime.utc_now()
+          last_updated: DateTime.truncate(DateTime.utc_now(), :second)
         })
         |> assign(:chart_data, empty_chart_data())
         |> assign(:loading, false)
         |> assign(:error, error_message)
-        |> assign(:last_error_time, DateTime.utc_now())
+        |> assign(:last_error_time, DateTime.truncate(DateTime.utc_now(), :second))
         |> put_flash(:error, "Dashboard Error: #{error_message}")
     end
   end
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
 
   defp generate_timeline_data(socket, _dashboard_data) do
     # Query real data with filters applied
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     time_ago = calculate_time_range(socket.assigns.date_range, now)
 
     base_query =
@@ -485,7 +485,7 @@ defmodule PrismaticWeb.CzechCrawlerLive do
 
   defp generate_performance_data(_socket, _dashboard_data) do
     # Query average processing times by type from last 7 days
-    week_ago = DateTime.add(DateTime.utc_now(), -7 * 24 * 3600, :second)
+    week_ago = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-7 * 24 * 3600, :second)
 
     query =
       from(e in Evidence,

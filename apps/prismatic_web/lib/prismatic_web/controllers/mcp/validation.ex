@@ -379,7 +379,7 @@ defmodule PrismaticWeb.MCP.Validation do
        data: params["data"],
        correlation_id: params["correlation_id"],
        reply_to: params["reply_to"],
-       timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
        source: params["instance_id"] || "unknown"
      }}
   end

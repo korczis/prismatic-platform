@@ -118,7 +118,7 @@ defmodule Prismatic.MCP.Events.StreamWorker do
       event: "connected",
       data: %{
         client_id: client_id,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         heartbeat_interval_ms: @heartbeat_interval
       }
     })
@@ -168,9 +168,10 @@ defmodule Prismatic.MCP.Events.StreamWorker do
       event: "heartbeat",
       data: %{
         client_id: state.client_id,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         event_count: state.event_count,
-        uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at)
+        uptime_seconds:
+          DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
       }
     }
 
@@ -191,7 +192,8 @@ defmodule Prismatic.MCP.Events.StreamWorker do
     Logger.info("StreamWorker terminating for client #{state.client_id}",
       reason: inspect(reason),
       event_count: state.event_count,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at)
+      uptime_seconds:
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
     )
 
     cleanup_subscriptions()

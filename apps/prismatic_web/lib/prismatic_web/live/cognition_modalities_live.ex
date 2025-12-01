@@ -687,19 +687,19 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
         type: :agent,
         id: "osint-analyst-001",
         modalities: %{focus: 0.8, energy: 0.7, stress: 0.3, confidence: 0.9},
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         type: :society,
         id: "osint-team-alpha",
         modalities: %{coordination: 0.9, efficiency: 0.8, morale: 0.85, workload: 0.6},
-        last_updated: DateTime.add(DateTime.utc_now(), -300, :second)
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300, :second)
       },
       %{
         type: :agent,
         id: "validation-agent-001",
         modalities: %{accuracy: 0.95, speed: 0.7, thoroughness: 0.85},
-        last_updated: DateTime.add(DateTime.utc_now(), -120, :second)
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-120, :second)
       }
     ]
 
@@ -724,7 +724,7 @@ defmodule PrismaticWeb.CognitionModalitiesLive do
   defp update_entity_states(socket), do: socket
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"

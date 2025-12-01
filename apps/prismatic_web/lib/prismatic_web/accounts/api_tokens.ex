@@ -15,7 +15,7 @@ defmodule PrismaticWeb.Accounts.ApiTokens do
   def generate_token(user, name, type \\ :personal, scopes \\ [], expires_in_days \\ 365) do
     token = "prism_" <> Base.encode64(:crypto.strong_rand_bytes(32), padding: false)
     hashed = :sha256 |> :crypto.hash(token) |> Base.encode16(case: :lower)
-    expires_at = NaiveDateTime.add(NaiveDateTime.utc_now(), expires_in_days * 24 * 3600)
+    expires_at = NaiveDateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.add(expires_in_days * 24 * 3600)
 
     %ApiToken{}
     |> ApiToken.changeset(%{
@@ -41,7 +41,7 @@ defmodule PrismaticWeb.Accounts.ApiTokens do
     case String.split(token, "_", parts: 2) do
       ["prism", raw] ->
         hashed = :sha256 |> :crypto.hash("prism_" <> raw) |> Base.encode16(case: :lower)
-        now = NaiveDateTime.utc_now()
+        now = DateTime.truncate(NaiveDateTime.utc_now(), :second)
 
         Repo.one(
           from(t in ApiToken,

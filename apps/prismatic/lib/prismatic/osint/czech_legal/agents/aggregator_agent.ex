@@ -257,7 +257,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
     new_state = %{
       state
       | aggregations_processed: state.aggregations_processed + 1,
-        last_aggregation_at: DateTime.utc_now()
+        last_aggregation_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:reply, result, new_state}
@@ -303,7 +303,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
     new_state = %{
       state
       | aggregations_processed: state.aggregations_processed + 1,
-        last_aggregation_at: DateTime.utc_now()
+        last_aggregation_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:reply, result, new_state}
@@ -438,7 +438,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
        sources_checked: sources_checked,
        summary: summary,
        raw_data: normalized_data,
-       aggregated_at: DateTime.utc_now()
+       aggregated_at: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
 
@@ -450,7 +450,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
       name: extract_entity_name(data),
       ico: extract_ico(data),
       registration_info: commercial,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

@@ -151,7 +151,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
       %{
         payload: ir_payload,
         context: context,
-        started_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
     )
 
@@ -307,7 +307,8 @@ defmodule Prismatic.Orchestrator.IRExecutor do
               details: %{
                 target: Map.get(ir_payload, :target) || "unknown",
                 analysis_depth: Map.get(ir_payload, :analysis_depth, :standard),
-                timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+                timestamp:
+                  DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
               }
             }
           ]
@@ -354,7 +355,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
     Map.merge(serialized_result, %{
       execution_metadata: %{
         execution_time_ms: execution_time_ms,
-        executed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        executed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         processor: "IRExecutor",
         version: "1.0.0"
       }
@@ -370,7 +371,7 @@ defmodule Prismatic.Orchestrator.IRExecutor do
       raw_result: inspect(ir_result, limit: 500, pretty: true),
       execution_metadata: %{
         execution_time_ms: execution_time_ms,
-        executed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        executed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         processor: "IRExecutor",
         version: "1.0.0"
       }

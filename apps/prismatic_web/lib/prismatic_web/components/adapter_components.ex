@@ -426,7 +426,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   defp format_number(num), do: to_string(num)
 
   defp relative_time(datetime) when is_struct(datetime, DateTime) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     diff = DateTime.diff(now, datetime, :second)
 
     cond do
@@ -539,7 +539,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
     case :ets.lookup(table_name, user_id) do
       [{^user_id, permissions, expires_at}] ->
         # Check if permissions are still valid
-        if DateTime.after?(expires_at, DateTime.utc_now()) do
+        if DateTime.after?(expires_at, DateTime.truncate(DateTime.utc_now(), :second)) do
           permissions
         else
           # Permissions expired, fetch fresh
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
       end
 
     # Cache for 15 minutes
-    expires_at = DateTime.add(DateTime.utc_now(), 900, :second)
+    expires_at = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(900, :second)
     :ets.insert(:user_permissions_cache, {user_id, permissions, expires_at})
 
     permissions

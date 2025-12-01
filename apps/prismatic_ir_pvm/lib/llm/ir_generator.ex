@@ -267,7 +267,7 @@ defmodule LLM.IRGenerator do
   end
 
   defp finalize_metrics(metrics, success) do
-    completed_at = DateTime.utc_now()
+    completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
     duration_ms = DateTime.diff(completed_at, metrics.started_at, :millisecond)
 
     %{

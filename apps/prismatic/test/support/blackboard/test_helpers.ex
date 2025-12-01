@@ -33,7 +33,7 @@ defmodule Prismatic.Blackboard.Test.Helpers do
         assert_async_persistence_complete(result, timeout: 5000)
 
         # Verify frame persisted
-        assert_frame_persisted(adapters[:database], frame.id)
+        assert_frame_persisted(Map.get(adapters, :database), frame.id)
       end
   """
 

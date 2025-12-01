@@ -447,7 +447,7 @@ defmodule PVM.ProcessPool.ResourceManager do
       total_releases: state.stats.total_releases,
       avg_acquisition_times: calculate_avg_acquisition_times(state.stats.acquisition_times),
       error_rates: calculate_error_rates(state.stats),
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.stats.started_at)
+      uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.stats.started_at)
     }
   end
 

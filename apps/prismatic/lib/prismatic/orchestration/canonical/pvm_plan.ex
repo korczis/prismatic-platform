@@ -108,7 +108,7 @@ defmodule Prismatic.Orchestration.Canonical.PVMPlan do
       dependencies: dependencies,
       constraints: constraints,
       execution_strategy: execution_strategy,
-      compiled_at: DateTime.utc_now()
+      compiled_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, plan}

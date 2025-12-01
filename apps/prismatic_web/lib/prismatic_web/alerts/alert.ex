@@ -68,7 +68,7 @@ defmodule PrismaticWeb.Alerts.Alert do
       threshold: rule.threshold,
       actual_value: actual_value,
       status: :active,
-      triggered_at: DateTime.utc_now(),
+      triggered_at: DateTime.truncate(DateTime.utc_now(), :second),
       acknowledged_at: nil,
       acknowledged_by: nil,
       resolved_at: nil,
@@ -93,7 +93,7 @@ defmodule PrismaticWeb.Alerts.Alert do
       threshold: nil,
       actual_value: nil,
       status: :active,
-      triggered_at: DateTime.utc_now(),
+      triggered_at: DateTime.truncate(DateTime.utc_now(), :second),
       acknowledged_at: nil,
       acknowledged_by: nil,
       resolved_at: nil,
@@ -108,7 +108,12 @@ defmodule PrismaticWeb.Alerts.Alert do
   """
   @spec acknowledge(t(), String.t()) :: t()
   def acknowledge(alert, user_id) do
-    %{alert | status: :acknowledged, acknowledged_at: DateTime.utc_now(), acknowledged_by: user_id}
+    %{
+      alert
+      | status: :acknowledged,
+        acknowledged_at: DateTime.truncate(DateTime.utc_now(), :second),
+        acknowledged_by: user_id
+    }
   end
 
   @doc """
@@ -119,7 +124,7 @@ defmodule PrismaticWeb.Alerts.Alert do
     %{
       alert
       | status: :resolved,
-        resolved_at: DateTime.utc_now(),
+        resolved_at: DateTime.truncate(DateTime.utc_now(), :second),
         resolved_by: user_id,
         resolution_note: resolution_note
     }
@@ -151,7 +156,7 @@ defmodule PrismaticWeb.Alerts.Alert do
   """
   @spec age_seconds(t()) :: integer()
   def age_seconds(alert) do
-    DateTime.diff(DateTime.utc_now(), alert.triggered_at, :second)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(alert.triggered_at, :second)
   end
 
   @doc """

@@ -118,7 +118,7 @@ defmodule Mix.Tasks.Archer.Categorize do
 
     # Generate output
     output = %{
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       source_file: input_file,
       total_warnings: length(warnings),
       categories: %{

@@ -215,7 +215,7 @@ defmodule Prismatic.ADR.Orchestrator do
       finished_at: nil,
       params: plan.params,
       plan: plan,
-      logs: ["Execution started at #{DateTime.utc_now()}"],
+      logs: ["Execution started at #{DateTime.utc_now() |> DateTime.truncate(:second)}"],
       artifacts: %{},
       error: nil,
       executor: nil,
@@ -305,7 +305,7 @@ defmodule Prismatic.ADR.Orchestrator do
               %{
                 run
                 | status: :completed,
-                  finished_at: DateTime.utc_now(),
+                  finished_at: DateTime.utc_now() |> DateTime.truncate(:second),
                   artifacts: artifacts,
                   logs: run.logs ++ ["Execution completed successfully"]
               }
@@ -314,7 +314,7 @@ defmodule Prismatic.ADR.Orchestrator do
               %{
                 run
                 | status: :failed,
-                  finished_at: DateTime.utc_now(),
+                  finished_at: DateTime.utc_now() |> DateTime.truncate(:second),
                   error: inspect(error),
                   logs: run.logs ++ ["Execution failed: #{inspect(error)}"]
               }
@@ -518,7 +518,7 @@ defmodule Prismatic.ADR.Orchestrator do
   end
 
   defp update_run_logs(run, message) do
-    timestamp = Calendar.strftime(DateTime.utc_now(), "%H:%M:%S")
+    timestamp = Calendar.strftime(DateTime.utc_now() |> DateTime.truncate(:second), "%H:%M:%S")
     %{run | logs: run.logs ++ ["[#{timestamp}] #{message}"]}
   end
 

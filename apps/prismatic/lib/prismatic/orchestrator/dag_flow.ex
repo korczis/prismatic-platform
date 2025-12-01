@@ -337,7 +337,11 @@ defmodule Prismatic.Orchestrator.DAGFlow do
          job: job,
          # Root jobs ready immediately
          dependencies_met: length(job.dependencies) == 0,
-         ready_at: if(length(job.dependencies) == 0, do: DateTime.utc_now(), else: nil),
+         ready_at:
+           if(length(job.dependencies) == 0,
+             do: DateTime.utc_now() |> DateTime.truncate(:second),
+             else: nil
+           ),
          started_at: nil,
          completed_at: nil,
          artifacts: [],
@@ -383,7 +387,11 @@ defmodule Prismatic.Orchestrator.DAGFlow do
     )
 
     # Mark job as running
-    started_job = %{job | status: :running, started_at: DateTime.utc_now()}
+    started_job = %{
+      job
+      | status: :running,
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     # Log job start to EventStreamingAdapter
     EventStreamingAdapter.write_event(
@@ -467,7 +475,7 @@ defmodule Prismatic.Orchestrator.DAGFlow do
     case job.type do
       :data_collection ->
         result = %{
-          collected_at: DateTime.utc_now(),
+          collected_at: DateTime.utc_now() |> DateTime.truncate(:second),
           data_points: 100
         }
 
@@ -498,7 +506,7 @@ defmodule Prismatic.Orchestrator.DAGFlow do
         # Generic job execution
         result = %{
           job_type: job.type,
-          executed_at: DateTime.utc_now(),
+          executed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           payload_processed: true
         }
 

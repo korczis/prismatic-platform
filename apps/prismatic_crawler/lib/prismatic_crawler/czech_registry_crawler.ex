@@ -166,7 +166,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       registry_results: %{},
       correlation_data: %{},
       confidence_scores: %{},
-      started_at: DateTime.truncate(DateTime.utc_now(), :second)
+      started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     {:ok, state}
@@ -185,8 +185,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     new_state = %{state |
       target_name: target_name,
       investigation_id: investigation_id,
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
-      last_update: DateTime.truncate(DateTime.utc_now(), :second)
+      started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+      last_update: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     # Start asynchronous registry crawling
@@ -287,7 +287,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     StateManager.update_investigation_status(investigation_id, %{
       status: :completed,
       current_phase: :intelligence_report_ready,
-      completion_time: DateTime.truncate(DateTime.utc_now(), :second),
+      completion_time: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       total_records_found: count_total_records(all_results),
       correlation_strength: correlation_analysis.overall_confidence
     })
@@ -363,7 +363,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         registry: "ARES Business Registry",
         total_found: length(results),
         results: results,
-        crawled_at: DateTime.truncate(DateTime.utc_now(), :second)
+        crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     end)
   end
@@ -453,7 +453,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         registry: "Commercial Register",
         total_found: length(results),
         results: results,
-        crawled_at: DateTime.truncate(DateTime.utc_now(), :second)
+        crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     end)
   end
@@ -546,7 +546,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         registry: "Property Registry (ČÚZK)",
         total_found: length(results),
         results: results,
-        crawled_at: DateTime.truncate(DateTime.utc_now(), :second)
+        crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     end)
   end
@@ -635,7 +635,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         registry: "Insolvency Registry",
         total_found: length(results),
         results: results,
-        crawled_at: DateTime.truncate(DateTime.utc_now(), :second)
+        crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     end)
   end
@@ -700,7 +700,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       registry: "Court Registry System",
       total_found: length(all_results),
       results: all_results,
-      crawled_at: DateTime.truncate(DateTime.utc_now(), :second)
+      crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 
@@ -843,7 +843,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         registry: "Czech Statistical Office",
         total_found: length(results),
         results: results,
-        crawled_at: DateTime.truncate(DateTime.utc_now(), :second)
+        crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     end)
   end
@@ -905,7 +905,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       registry: "Professional Registries",
       total_found: length(all_results),
       results: all_results,
-      crawled_at: DateTime.truncate(DateTime.utc_now(), :second)
+      crawled_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 
@@ -1070,7 +1070,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       overall_confidence: overall_confidence,
       total_registries_searched: map_size(all_results),
       total_records_found: count_total_records(all_results),
-      analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      analysis_timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 
@@ -1277,7 +1277,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     %{
       investigation_metadata: %{
         target_name: target_name,
-        investigation_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        investigation_timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
         search_strategies_used: length(search_analysis.strategies),
         search_confidence: search_analysis.confidence_level,
         registries_searched: map_size(all_results),
@@ -2400,7 +2400,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   # Utility Functions
 
   defp generate_investigation_id(target_name) do
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()
+    timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix()
     name_hash = :crypto.hash(:md5, target_name) |> Base.encode16(case: :lower)
     "czech_registry_#{String.slice(name_hash, 0, 8)}_#{timestamp}"
   end

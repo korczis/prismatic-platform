@@ -793,7 +793,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
   defp format_number(num), do: to_string(num)
 
   defp relative_time(datetime) when is_struct(datetime, DateTime) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     diff = DateTime.diff(now, datetime, :second)
 
     cond do
@@ -1119,7 +1119,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
     case :ets.lookup(@cache_table_name, cache_key) do
       [{^cache_key, data, expires_at}] ->
-        if DateTime.before?(DateTime.utc_now(), expires_at) do
+        if DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.before?(expires_at) do
           {:ok, data}
         else
           # Expired, remove from cache
@@ -1134,7 +1134,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp put_in_cache(cache_key, data) do
     ensure_cache_table()
-    expires_at = DateTime.add(DateTime.utc_now(), @cache_ttl, :millisecond)
+    expires_at = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(@cache_ttl, :millisecond)
     :ets.insert(@cache_table_name, {cache_key, data, expires_at})
     Logger.debug("Cached adapter data with key: #{inspect(cache_key)}, expires at: #{expires_at}")
   end

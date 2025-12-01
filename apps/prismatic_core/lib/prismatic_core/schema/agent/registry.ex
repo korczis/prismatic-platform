@@ -138,7 +138,7 @@ defmodule PrismaticCore.Schema.Agent.Registry do
   """
   @spec status_changeset(t(), agent_status(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
   def status_changeset(agent, status, heartbeat \\ nil) do
-    heartbeat = heartbeat || DateTime.utc_now()
+    heartbeat = heartbeat || DateTime.utc_now() |> DateTime.truncate(:second)
 
     agent
     |> cast(%{status: status, last_heartbeat: heartbeat}, [:status, :last_heartbeat])
@@ -160,7 +160,7 @@ defmodule PrismaticCore.Schema.Agent.Registry do
   """
   @spec heartbeat_changeset(t(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
   def heartbeat_changeset(agent, timestamp \\ nil) do
-    timestamp = timestamp || DateTime.utc_now()
+    timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
 
     agent
     |> cast(%{last_heartbeat: timestamp}, [:last_heartbeat])
@@ -235,7 +235,7 @@ defmodule PrismaticCore.Schema.Agent.Registry do
   def alive?(%__MODULE__{last_heartbeat: nil}, _timeout), do: false
 
   def alive?(%__MODULE__{last_heartbeat: heartbeat}, timeout_seconds) do
-    cutoff = DateTime.utc_now() |> DateTime.add(-timeout_seconds, :second)
+    cutoff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-timeout_seconds, :second)
     DateTime.compare(heartbeat, cutoff) == :gt
   end
 

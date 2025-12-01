@@ -517,7 +517,7 @@ defmodule Prismatic.Prompts.PromptQueue do
           run
           |> QueueRun.finish_changeset(%{
             status: status,
-            finished_at: DateTime.utc_now(),
+            finished_at: DateTime.utc_now() |> DateTime.truncate(:second),
             metrics: merged_metrics,
             log: log
           })

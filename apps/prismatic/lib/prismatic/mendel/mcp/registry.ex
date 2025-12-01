@@ -379,7 +379,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
     stats = %{
       updated_state.statistics
       | discovery_count: updated_state.statistics.discovery_count + 1,
-        last_discovery: DateTime.utc_now()
+        last_discovery: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     %{updated_state | statistics: stats}
@@ -399,7 +399,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
           capabilities: infer_tool_capabilities(tool),
           category: tool.category || "mcp",
           health: :healthy,
-          last_seen: DateTime.utc_now(),
+          last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
           metadata: %{
             source: :mcp_tools,
             requires_auth: tool.requires_auth || false,
@@ -431,7 +431,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
             capabilities: ["generation", "inference", "analysis", "reasoning"],
             category: "llm",
             health: get_llm_health(runtime),
-            last_seen: DateTime.utc_now(),
+            last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
             metadata: %{
               source: :llm_gateway,
               runtime: runtime,
@@ -461,7 +461,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
         capabilities: ["planning", "strategy", "analysis", "orchestration"],
         category: "mendel",
         health: :healthy,
-        last_seen: DateTime.utc_now(),
+        last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
         metadata: %{
           source: :mendel_internal,
           module: Prismatic.Mendel.Planner
@@ -473,7 +473,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
         capabilities: ["routing", "assignment", "optimization", "coordination"],
         category: "mendel",
         health: :healthy,
-        last_seen: DateTime.utc_now(),
+        last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
         metadata: %{
           source: :mendel_internal,
           module: Prismatic.Mendel.Assignment
@@ -646,7 +646,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
       health: Map.get(tool_details, :health) || Map.get(tool_details, "health") || :unknown,
       last_seen:
         Map.get(tool_details, :last_seen) || Map.get(tool_details, "last_seen") ||
-          DateTime.utc_now(),
+          DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: Map.get(tool_details, :metadata) || Map.get(tool_details, "metadata") || %{}
     }
   end
@@ -707,7 +707,13 @@ defmodule Prismatic.Mendel.MCP.Registry do
     updated_tools =
       Enum.reduce(state.tools, %{}, fn {tool_name, tool}, acc ->
         updated_health = check_tool_health(tool)
-        updated_tool = %{tool | health: updated_health, last_seen: DateTime.utc_now()}
+
+        updated_tool = %{
+          tool
+          | health: updated_health,
+            last_seen: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         Map.put(acc, tool_name, updated_tool)
       end)
 
@@ -717,7 +723,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
     updated_stats = %{
       state.statistics
       | healthy_tools: healthy_count,
-        last_health_check: DateTime.utc_now()
+        last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     %{state | tools: updated_tools, statistics: updated_stats}

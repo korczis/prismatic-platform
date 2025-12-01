@@ -167,7 +167,7 @@ defmodule PrismaticClaude.Storage do
 
     enhanced_plan = Map.merge(plan_data, %{
       run_id: run_id,
-      stored_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      stored_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       storage_version: "1.0"
     })
 
@@ -221,7 +221,7 @@ defmodule PrismaticClaude.Storage do
 
     enhanced_eval = Map.merge(eval_data, %{
       run_id: run_id,
-      evaluated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      evaluated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       storage_version: "1.0"
     })
 
@@ -275,7 +275,7 @@ defmodule PrismaticClaude.Storage do
 
     enhanced_result = Map.merge(result_data, %{
       run_id: run_id,
-      completed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       storage_version: "1.0"
     })
 

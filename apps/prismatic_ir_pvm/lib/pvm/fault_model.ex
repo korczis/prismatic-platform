@@ -310,7 +310,7 @@ defmodule PVM.FaultModel do
       backoff_ms: Map.get(opts, :backoff_ms),
       recoverable?: category == :recoverable,
       metadata: %{
-        classified_at: DateTime.utc_now(),
+        classified_at: DateTime.utc_now() |> DateTime.truncate(:second),
         instruction_id: Map.get(context, :instruction_id)
       }
     }

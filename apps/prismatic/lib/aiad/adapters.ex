@@ -157,7 +157,7 @@ defmodule AIAD.Adapters.Claude do
       },
       "load_order" => load_order_json,
       "metadata" => context.metadata,
-      "generated_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "generated_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     export_path = Path.join(export_dir(), export_filename())
@@ -340,7 +340,7 @@ defmodule AIAD.Adapters.Zed do
 
   defp build_metadata(context) do
     %{
-      "exported_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "exported_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       "aiad_base_path" => Map.get(context.metadata, "base_path", ".aiad")
     }
   end
@@ -511,7 +511,7 @@ defmodule AIAD.Adapters.Aide do
 
   defp build_metadata(context) do
     %{
-      "exported_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "exported_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       "source" => Map.get(context.metadata, "base_path", ".aiad")
     }
   end
@@ -661,7 +661,7 @@ defmodule AIAD.Adapters.Generic do
 
   defp build_metadata(context) do
     Map.merge(context.metadata, %{
-      "exported_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "exported_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       "exporter_version" => format_version()
     })
   end

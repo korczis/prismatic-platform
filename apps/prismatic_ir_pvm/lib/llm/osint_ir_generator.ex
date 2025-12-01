@@ -378,7 +378,7 @@ defmodule LLM.OsintIRGenerator do
         optional_sources: Map.get(params, :optional_sources, []),
         enable_correlation: Map.get(params, :enable_correlation, false),
         generated_by: "OsintIRGenerator",
-        generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
     }
 

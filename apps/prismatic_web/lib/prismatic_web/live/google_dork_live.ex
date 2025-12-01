@@ -116,7 +116,7 @@ defmodule PrismaticWeb.GoogleDorkLive do
      socket
      |> assign(:executing, false)
      |> assign(:search_results, results)
-     |> assign(:last_execution_time, DateTime.utc_now())
+     |> assign(:last_execution_time, DateTime.truncate(DateTime.utc_now(), :second))
      |> put_flash(:info, "Search completed! Found #{length(results)} results.")}
   end
 

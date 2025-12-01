@@ -163,7 +163,7 @@ defmodule Prismatic.Mycelium.Coordinator do
 
       # Metrics and monitoring
       metrics: initialize_metrics(),
-      last_coordination_cycle: DateTime.utc_now(),
+      last_coordination_cycle: DateTime.utc_now() |> DateTime.truncate(:second),
       coordination_intervals: %{
         # 1 second
         signals: 1_000,
@@ -206,7 +206,7 @@ defmodule Prismatic.Mycelium.Coordinator do
         strength: @signal_strengths[strength],
         color: @signal_types[signal_type],
         metadata: metadata,
-        emitted_at: DateTime.utc_now(),
+        emitted_at: DateTime.utc_now() |> DateTime.truncate(:second),
         propagation_id: generate_signal_id(),
         source: state.mycelium_id
       }
@@ -262,7 +262,8 @@ defmodule Prismatic.Mycelium.Coordinator do
       resource_efficiency: calculate_resource_efficiency(state),
       emergent_pattern_count: length(state.emergent_patterns),
       network_health_score: calculate_health_score(state),
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second),
+      uptime_seconds:
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at, :second),
       last_coordination: state.last_coordination_cycle
     }
 
@@ -314,7 +315,9 @@ defmodule Prismatic.Mycelium.Coordinator do
       |> cleanup_expired_signals()
 
     schedule_coordination_cycle(:signals, state.coordination_intervals.signals)
-    {:noreply, %{new_state | last_coordination_cycle: DateTime.utc_now()}}
+
+    {:noreply,
+     %{new_state | last_coordination_cycle: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @impl true
@@ -549,7 +552,7 @@ defmodule Prismatic.Mycelium.Coordinator do
       new_growth_state = %{
         state.growth_state
         | current_phase: advance_growth_phase(state.growth_state.current_phase),
-          last_adaptation: DateTime.utc_now()
+          last_adaptation: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       # Update metrics

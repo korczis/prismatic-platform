@@ -93,7 +93,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
     auth_request = %{
       operation_id: operation_id,
       requested_by: user.id,
-      request_timestamp: DateTime.utc_now(),
+      request_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       approval_status: "pending",
       required_approvers: ["security_lead", "legal_counsel", "supreme_coordinator"]
     }
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
       event_type: "black_ops_authorization_requested",
       operation_id: operation_id,
       requested_by: user.id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     AuditStore.log_event("authorization.requested", audit_event)
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
           event_type: "black_ops_execution_started",
           operation_id: operation_id,
           executed_by: user.id,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         AuditStore.log_event("execution.black_ops_started", audit_event)
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
     audit_trail = [
       %{
         event_type: "operation_selected",
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         user_id: socket.assigns.current_user.id,
         operation_id: operation_id
       }
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
         duration_ms: 45_000,
         evidence_vault_id: "vault_#{System.unique_integer()}"
       },
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     {:ok, %{execution_result: result}}
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
         chain_of_custody_established: true,
         legal_notification_sent: true
       },
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     {:ok, %{execution_result: result}}

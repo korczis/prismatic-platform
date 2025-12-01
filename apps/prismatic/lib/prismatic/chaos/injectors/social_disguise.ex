@@ -350,7 +350,7 @@ defmodule Prismatic.Chaos.Injectors.SocialDisguise do
         {:noreply, state}
 
       injection ->
-        detected_at = DateTime.utc_now()
+        detected_at = DateTime.utc_now() |> DateTime.truncate(:second)
         mttd_ms = DateTime.diff(detected_at, injection.injected_at, :millisecond)
 
         case Blackboard.get_frame(injection.target_frame_id) do
@@ -475,7 +475,7 @@ defmodule Prismatic.Chaos.Injectors.SocialDisguise do
           chaos_disguised: true,
           disguise_strategy: strategy,
           disguise_severity: severity,
-          disguised_at: DateTime.utc_now(),
+          disguised_at: DateTime.utc_now() |> DateTime.truncate(:second),
           # Add social manipulation flags
           social_manipulation: disguised_metadata
         })
@@ -561,7 +561,7 @@ defmodule Prismatic.Chaos.Injectors.SocialDisguise do
 
     %{
       verification_badges: badges,
-      verification_timestamp: DateTime.utc_now(),
+      verification_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       verified_by: "Prismatic Chaos Platform (Testing)",
       verification_level: severity
     }
@@ -599,7 +599,7 @@ defmodule Prismatic.Chaos.Injectors.SocialDisguise do
         :social_manipulation
       ])
       |> Map.put(:chaos_restored, true)
-      |> Map.put(:restored_at, DateTime.utc_now())
+      |> Map.put(:restored_at, DateTime.utc_now() |> DateTime.truncate(:second))
 
     updates = %{
       metadata: cleaned_metadata
@@ -614,7 +614,7 @@ defmodule Prismatic.Chaos.Injectors.SocialDisguise do
   @spec handle_disguise_detected(injection_state(), DateTime.t(), integer(), atom(), map()) ::
           {:noreply, map()}
   defp handle_disguise_detected(injection, detected_at, mttd_ms, detection_type, state) do
-    resolved_at = DateTime.utc_now()
+    resolved_at = DateTime.utc_now() |> DateTime.truncate(:second)
     mttr_ms = DateTime.diff(resolved_at, detected_at, :millisecond)
 
     # Calculate resilience score (social disguises have localized impact = 0.9)

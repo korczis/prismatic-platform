@@ -186,7 +186,7 @@ defmodule PrismaticPlatform.MockServices.MCPMocks do
       id: 1,
       result: %{
         rows: [
-          %{id: 1, name: "Test Record", created_at: DateTime.to_iso8601(DateTime.utc_now())}
+          %{id: 1, name: "Test Record", created_at: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))}
         ],
         rowCount: 1,
         fields: [
@@ -243,7 +243,7 @@ defmodule PrismaticPlatform.MockServices.MCPMocks do
           content: content,
           metadata: metadata,
           embedding: List.duplicate(0.5, 1536),
-          created_at: DateTime.to_iso8601(DateTime.utc_now())
+          created_at: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
         }
       }
     }
@@ -268,7 +268,7 @@ defmodule PrismaticPlatform.MockServices.MCPMocks do
             content: "Mock memory matching: #{query}",
             similarity: 0.85,
             metadata: %{},
-            created_at: DateTime.to_iso8601(DateTime.utc_now())
+            created_at: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
           }
         ]
       }
@@ -324,10 +324,10 @@ defmodule PrismaticPlatform.MockServices.MCPMocks do
         key: key,
         value: %{
           mock: "data",
-          timestamp: DateTime.to_iso8601(DateTime.utc_now())
+          timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
         },
         metadata: %{
-          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          created_at: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second)),
           ttl: 3600
         }
       }
@@ -357,7 +357,7 @@ defmodule PrismaticPlatform.MockServices.MCPMocks do
           %{
             key: "#{frame}_key_1",
             value: %{data: "Mock entry 1"},
-            metadata: %{created_at: DateTime.to_iso8601(DateTime.utc_now())}
+            metadata: %{created_at: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))}
           }
         ],
         total: 1,

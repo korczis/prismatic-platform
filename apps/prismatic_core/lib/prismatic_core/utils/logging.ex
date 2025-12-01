@@ -18,7 +18,7 @@ defmodule PrismaticCore.Utils.Logging do
   def log(level, msg, meta \\ %{}) when is_atom(level) and is_binary(msg) do
     context = get_context()
     full_meta = Map.merge(context, meta)
-    full_meta = Map.put_new(full_meta, :timestamp, DateTime.utc_now())
+    full_meta = Map.put_new(full_meta, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
 
     do_log(level, msg, full_meta)
     :ok

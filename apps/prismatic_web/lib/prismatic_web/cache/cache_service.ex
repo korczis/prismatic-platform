@@ -615,7 +615,8 @@ defmodule PrismaticWeb.Cache.CacheService do
 
       session ->
         # Check if session is expired
-        if session.expires_at && NaiveDateTime.before?(session.expires_at, NaiveDateTime.utc_now()) do
+        if session.expires_at &&
+             NaiveDateTime.before?(session.expires_at, DateTime.truncate(NaiveDateTime.utc_now(), :second)) do
           Logger.debug("[CacheService] Session expired", session_id: session_id)
           {:error, :expired}
         else

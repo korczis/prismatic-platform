@@ -100,7 +100,7 @@ defmodule Prismatic.Modalities.AgentModality do
       layer: Keyword.get(opts, :layer, :cognitive),
       correlations: Keyword.get(opts, :correlations, []),
       allowed_values: Keyword.get(opts, :allowed_values),
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -110,7 +110,12 @@ defmodule Prismatic.Modalities.AgentModality do
   @spec update_value(t(), modality_value()) :: t()
   def update_value(%__MODULE__{} = modality, new_value) do
     validated_value = validate_value(modality, new_value)
-    %{modality | value: validated_value, last_updated: DateTime.utc_now()}
+
+    %{
+      modality
+      | value: validated_value,
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   @doc """
@@ -123,7 +128,12 @@ defmodule Prismatic.Modalities.AgentModality do
       when is_number(value) do
     new_value = value + decay_rate
     clamped_value = clamp(new_value, modality.min_value, modality.max_value)
-    %{modality | value: clamped_value, last_updated: DateTime.utc_now()}
+
+    %{
+      modality
+      | value: clamped_value,
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   def apply_decay(modality), do: modality
@@ -177,7 +187,8 @@ defmodule Prismatic.Modalities.AgentModality do
       correlations: Map.get(map, :correlations) || Map.get(map, "correlations") || [],
       allowed_values: Map.get(map, :allowed_values) || Map.get(map, "allowed_values"),
       last_updated:
-        Map.get(map, :last_updated) || Map.get(map, "last_updated") || DateTime.utc_now()
+        Map.get(map, :last_updated) || Map.get(map, "last_updated") ||
+          DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

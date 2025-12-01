@@ -80,7 +80,7 @@ defmodule Prismatic.System.SelfAwareness do
         SelfTest.run()
 
       %{timestamp: timestamp} ->
-        age_seconds = DateTime.diff(DateTime.utc_now(), timestamp)
+        age_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), timestamp)
 
         if age_seconds > max_age_seconds do
           SelfTest.run()

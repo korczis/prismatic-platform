@@ -111,7 +111,7 @@ defmodule PrismaticClaude.SessionContext.PVMCompiler do
       program = %Program{
         version: "1.0.0",
         source_ir_id: ir_case.case_id,
-        compiled_at: DateTime.utc_now(),
+        compiled_at: DateTime.utc_now() |> DateTime.truncate(:second),
         instructions: optimized,
         registers: registers,
         parallel_groups: parallel_groups,
@@ -511,7 +511,7 @@ defmodule PrismaticClaude.SessionContext.PVMCompiler do
   defp combine_log_instructions(chunk) do
     messages =
       chunk
-      |> Enum.map(& &1.args[:message])
+      |> Enum.map(& Map.get(&1.args, :message))
       |> Enum.join("\n")
 
     first = hd(chunk)

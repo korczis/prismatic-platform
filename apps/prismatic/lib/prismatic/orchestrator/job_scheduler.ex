@@ -416,7 +416,7 @@ defmodule Prismatic.Orchestrator.JobScheduler do
       identifier: Map.get(raw_input, :identifier),
       identifier_type: Map.get(raw_input, :identifier_type),
       context: Map.get(raw_input, :context, %{}),
-      created_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 end

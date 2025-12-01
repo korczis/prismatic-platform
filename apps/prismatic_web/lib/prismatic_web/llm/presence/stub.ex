@@ -65,7 +65,7 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
           id: user_id,
           name: fetch_user_name(user_id),
           status: Map.get(meta, :status, :online),
-          joined_at: Map.get(meta, :joined_at, DateTime.utc_now())
+          joined_at: Map.get(meta, :joined_at, DateTime.truncate(DateTime.utc_now(), :second))
         }
       end)
 

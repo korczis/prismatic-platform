@@ -61,7 +61,7 @@ defmodule Prismatic.ADR.MCPIntegration do
       propagations: get_propagations(adr),
       impacts: get_impacts(adr),
       metadata: %{
-        published_at: DateTime.utc_now(),
+        published_at: DateTime.utc_now() |> DateTime.truncate(:second),
         ttl_hours: @ttl_hours
       }
     }
@@ -88,7 +88,7 @@ defmodule Prismatic.ADR.MCPIntegration do
       examples: Map.get(pattern, :example_adrs, []),
       pitfalls: Map.get(pattern, :common_pitfalls, []),
       metadata: %{
-        published_at: DateTime.utc_now(),
+        published_at: DateTime.utc_now() |> DateTime.truncate(:second),
         ttl_hours: @ttl_hours
       }
     }
@@ -112,7 +112,7 @@ defmodule Prismatic.ADR.MCPIntegration do
       adaptation: adaptation,
       status: :pending,
       metadata: %{
-        published_at: DateTime.utc_now(),
+        published_at: DateTime.utc_now() |> DateTime.truncate(:second),
         ttl_hours: @ttl_hours
       }
     }
@@ -468,7 +468,9 @@ defmodule Prismatic.ADR.MCPIntegration do
     cached_at = Map.get(cached_data, :cached_at)
 
     if cached_at do
-      age_hours = DateTime.diff(DateTime.utc_now(), cached_at, :hour)
+      age_hours =
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), cached_at, :hour)
+
       age_hours < @ttl_hours
     else
       false

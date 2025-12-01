@@ -176,7 +176,7 @@ defmodule PrismaticKernel.Operations.Manager do
 
       operation ->
         # Update operation status to cancelled
-        updated_operation = %{operation | status: "cancelled", completed_at: DateTime.utc_now()}
+        updated_operation = %{operation | status: "cancelled", completed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
 
         # Remove from active operations and add to history
         new_active = Map.delete(state.active_operations, operation_id)
@@ -202,7 +202,7 @@ defmodule PrismaticKernel.Operations.Manager do
 
       operation ->
         # Update operation status to approved
-        updated_operation = %{operation | status: "approved", approved_by: approved_by, approved_at: DateTime.utc_now()}
+        updated_operation = %{operation | status: "approved", approved_by: approved_by, approved_at: DateTime.utc_now() |> DateTime.truncate(:second)}
 
         # Update active operations
         new_active = Map.put(state.active_operations, operation_id, updated_operation)
@@ -227,7 +227,7 @@ defmodule PrismaticKernel.Operations.Manager do
     operation_attrs =
       attrs
       |> Map.put(:operation_id, operation_id)
-      |> Map.put(:started_at, DateTime.utc_now())
+      |> Map.put(:started_at, DateTime.utc_now() |> DateTime.truncate(:second))
       |> Map.put_new(:status, "pending")
       |> Map.put_new(:mode, PrismaticKernel.mode())
 
@@ -241,7 +241,7 @@ defmodule PrismaticKernel.Operations.Manager do
 
   defp generate_operation_id do
     timestamp =
-      DateTime.utc_now()
+      DateTime.utc_now() |> DateTime.truncate(:second)
       |> DateTime.to_unix(:millisecond)
       |> to_string()
 

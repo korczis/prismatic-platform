@@ -194,7 +194,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
           version: "1.0.0",
           checksum: Types.Version.generate_checksum(prompt.content),
           content: prompt.content,
-          created_at: prompt.updated_at || DateTime.utc_now()
+          created_at: prompt.updated_at || DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, [version]}
@@ -229,7 +229,11 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
         }
 
         # Update prompt status to published
-        updated_prompt = %{prompt | status: :published, updated_at: DateTime.utc_now()}
+        updated_prompt = %{
+          prompt
+          | status: :published,
+            updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
 
         case put(updated_prompt) do
           {:ok, _} ->

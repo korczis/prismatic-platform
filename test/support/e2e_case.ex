@@ -523,7 +523,7 @@ defmodule PrismaticPlatform.E2ECase do
       |> take_screenshot("export-modal-open")
   """
   def take_screenshot(session, name) do
-    timestamp = DateTime.to_unix(DateTime.utc_now())
+    timestamp = DateTime.to_unix(DateTime.utc_now() |> DateTime.truncate(:second))
     filename = "#{name}_#{timestamp}.png"
     Wallaby.Browser.take_screenshot(session, name: filename)
     session
@@ -617,7 +617,7 @@ defmodule PrismaticPlatform.E2ECase do
 
       _failure ->
         sanitized_name = String.replace(test_name, ~r/[^a-zA-Z0-9_-]/, "_")
-        timestamp = DateTime.to_unix(DateTime.utc_now())
+        timestamp = DateTime.to_unix(DateTime.utc_now() |> DateTime.truncate(:second))
         filename = "FAILURE_#{sanitized_name}_#{timestamp}.png"
 
         try do

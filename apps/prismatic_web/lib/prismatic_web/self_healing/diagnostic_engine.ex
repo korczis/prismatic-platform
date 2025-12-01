@@ -32,8 +32,8 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
   def get_frequent_errors do
     # Mock implementation - replace with actual error tracking
     [
-      %{error: "Database connection timeout", count: 3, last_seen: DateTime.utc_now()},
-      %{error: "Memory usage high", count: 2, last_seen: DateTime.utc_now()}
+      %{error: "Database connection timeout", count: 3, last_seen: DateTime.truncate(DateTime.utc_now(), :second)},
+      %{error: "Memory usage high", count: 2, last_seen: DateTime.truncate(DateTime.utc_now(), :second)}
     ]
   end
 

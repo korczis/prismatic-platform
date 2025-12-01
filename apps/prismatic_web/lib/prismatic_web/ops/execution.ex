@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Ops.Execution do
   @spec log_changeset(t(), String.t()) :: Ecto.Changeset.t()
   def log_changeset(execution, new_log) do
     existing_logs = execution.logs || ""
-    timestamp = DateTime.to_iso8601(DateTime.utc_now())
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     updated_logs = "#{existing_logs}\n[#{timestamp}] #{new_log}"
 
     execution
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.Ops.Execution do
   def duration_ms(%__MODULE__{started_at: nil}), do: nil
 
   def duration_ms(%__MODULE__{started_at: started_at, completed_at: nil}) do
-    DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(started_at, :millisecond)
   end
 
   def duration_ms(%__MODULE__{started_at: started_at, completed_at: completed_at}) do
@@ -281,7 +281,11 @@ defmodule PrismaticWeb.Ops.Execution do
     case get_change(changeset, :status) do
       :running ->
         if is_nil(get_field(changeset, :started_at)) do
-          put_change(changeset, :started_at, DateTime.truncate(DateTime.utc_now(), :second))
+          put_change(
+            changeset,
+            :started_at,
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          )
         else
           changeset
         end
@@ -295,7 +299,11 @@ defmodule PrismaticWeb.Ops.Execution do
     case get_change(changeset, :status) do
       status when status in [:completed, :failed, :cancelled, :timeout] ->
         if is_nil(get_field(changeset, :completed_at)) do
-          put_change(changeset, :completed_at, DateTime.truncate(DateTime.utc_now(), :second))
+          put_change(
+            changeset,
+            :completed_at,
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          )
         else
           changeset
         end
@@ -320,7 +328,7 @@ defmodule PrismaticWeb.Ops.Execution do
   defp add_audit_event(changeset, event_type, metadata \\ %{}) do
     audit_event = %{
       event_type: event_type,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       metadata: metadata
     }
 

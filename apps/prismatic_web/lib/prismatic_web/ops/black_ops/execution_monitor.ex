@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
       executor_id: executor_id,
       parameters: parameters,
       status: :initializing,
-      start_time: DateTime.truncate(DateTime.utc_now(), :second),
+      start_time: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       end_time: nil,
       stages: [],
       current_stage: 0,
@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
       execution_id: execution_id,
       operation_id: operation_id,
       executor_id: executor_id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     {:ok, execution_id, pid}
@@ -176,7 +176,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
       execution_id: state.execution_id,
       stage_name: stage_name,
       result_data: result_data,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     {:reply, :ok, new_state}
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
       type: error_type,
       message: error_message,
       severity: severity,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     updated_errors = [error_entry | state.errors]
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
       error_type: error_type,
       error_message: error_message,
       severity: severity,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     {:reply, :ok, new_state}
@@ -226,7 +226,11 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
       current_stage: state.current_stage,
       total_stages: length(state.stages),
       start_time: state.start_time,
-      elapsed_seconds: DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), state.start_time),
+      elapsed_seconds:
+        DateTime.utc_now()
+        |> DateTime.truncate(:second)
+        |> DateTime.truncate(:second)
+        |> DateTime.diff(state.start_time),
       metrics: state.metrics,
       errors_count: length(state.errors),
       latest_errors: Enum.take(state.errors, 5)
@@ -239,14 +243,18 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   def handle_call({:emergency_abort, abort_reason, abort_authority}, _from, state) do
     Logger.warning("EMERGENCY ABORT: #{state.execution_id} - Reason: #{abort_reason}, Authority: #{abort_authority}")
 
-    aborted_state = %{state | status: :aborted, end_time: DateTime.truncate(DateTime.utc_now(), :second)}
+    aborted_state = %{
+      state
+      | status: :aborted,
+        end_time: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    }
 
     # Log emergency abort
     AuditStore.log_event("execution.emergency_abort", %{
       execution_id: state.execution_id,
       abort_reason: abort_reason,
       abort_authority: abort_authority,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     # Broadcast abort notification
@@ -264,7 +272,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
     completed_state = %{
       state
       | status: :completed,
-        end_time: DateTime.truncate(DateTime.utc_now(), :second),
+        end_time: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         final_result: final_result
     }
 
@@ -273,7 +281,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
       execution_id: state.execution_id,
       duration_seconds: DateTime.diff(completed_state.end_time, state.start_time),
       final_metrics: completed_state.metrics,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     # Broadcast completion
@@ -316,7 +324,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
         Map.merge(stage, %{
           progress: progress_data.progress || stage.progress,
           status: :running,
-          last_update: DateTime.truncate(DateTime.utc_now(), :second)
+          last_update: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
       else
         stage
@@ -331,7 +339,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
           status: :completed,
           progress: 100.0,
           result: result_data,
-          completed_at: DateTime.truncate(DateTime.utc_now(), :second)
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
       else
         stage
@@ -372,7 +380,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
     %{
       cpu_usage: get_cpu_usage(),
       memory_usage: get_memory_usage(),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -395,7 +403,11 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   defp trigger_automatic_abort(state, reason) do
     Logger.error("AUTOMATIC ABORT TRIGGERED: #{state.execution_id} - #{reason}")
 
-    %{state | status: :aborted, end_time: DateTime.truncate(DateTime.utc_now(), :second)}
+    %{
+      state
+      | status: :aborted,
+        end_time: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    }
   end
 
   defp broadcast_progress_update(execution_id, state) do

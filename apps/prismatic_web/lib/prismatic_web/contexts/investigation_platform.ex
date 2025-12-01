@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
           company_name: company_data.name,
           legal_form: company_data.legal_form
         },
-        created_at: DateTime.truncate(DateTime.utc_now(), :second),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         metadata: %{
           investigation_db_id: investigation.id,
           society_db_id: society.id
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
         company_data: company_data,
         created_via: "investigation_platform"
       },
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       created_by: "investigation_platform"
     }
 
@@ -500,7 +500,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
       |> put_in(["phases", to_string(phase)], %{
         status: to_string(status),
         task_id: task_id,
-        started_at: DateTime.to_iso8601(DateTime.utc_now())
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       })
 
     attrs = %{metadata: updated_metadata}
@@ -554,7 +554,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
     package = %{
       package_id: package_id,
       investigation_id: investigation.investigation_id,
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       format: :json,
       status: :ready,
       findings_count: length(findings),
@@ -578,7 +578,7 @@ defmodule PrismaticWeb.Contexts.InvestigationPlatform do
 
     # Update investigation with package reference
     updated_investigation_attrs = %{
-      report_generated_at: DateTime.utc_now(),
+      report_generated_at: DateTime.truncate(DateTime.utc_now(), :second),
       report_data: %{package_id: package_id}
     }
 

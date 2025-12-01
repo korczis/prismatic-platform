@@ -169,7 +169,7 @@ defmodule AIAD.Network.Protocol do
     def expired?(%__MODULE__{ttl: nil}), do: false
     def expired?(%__MODULE__{timestamp: timestamp, ttl: ttl}) do
       expiration_time = DateTime.add(timestamp, ttl, :second)
-      DateTime.compare(DateTime.utc_now(), expiration_time) == :gt
+      DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), expiration_time) == :gt
     end
 
     # Private helpers

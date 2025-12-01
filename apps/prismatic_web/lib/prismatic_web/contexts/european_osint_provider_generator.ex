@@ -756,7 +756,7 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
       accuracy_threshold: generate_accuracy_threshold(category_data.tier),
       response_time: generate_response_time(category_data.tier),
       creation_date: Date.to_iso8601(Date.utc_today()),
-      last_updated: DateTime.to_iso8601(DateTime.utc_now()),
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       provider_version: "1.0.0",
       operational_status: "ACTIVE"
     }
@@ -1192,7 +1192,7 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
       countries: @eu_countries |> Map.keys() |> length(),
       categories: @provider_categories |> Map.keys() |> length(),
       providers_per_country: 1000,
-      generation_date: DateTime.to_iso8601(DateTime.utc_now()),
+      generation_date: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       validation_status: "COMPLETE"
     }
   end

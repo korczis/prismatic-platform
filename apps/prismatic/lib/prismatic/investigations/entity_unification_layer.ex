@@ -390,7 +390,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
             source: entity.source || "unknown",
             original_id: entity.id,
             confidence: entity.confidence || 0.5,
-            merged_at: DateTime.utc_now()
+            merged_at: DateTime.utc_now() |> DateTime.truncate(:second)
           }
         end)
 
@@ -403,7 +403,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
         source_attributes: source_attributes,
         confidence_scores: confidence_scores,
         provenance: provenance,
-        unified_at: DateTime.utc_now(),
+        unified_at: DateTime.utc_now() |> DateTime.truncate(:second),
         conflict_flags: extract_conflict_flags(conflicts),
         similarity_scores: similarity_scores
       }
@@ -441,10 +441,10 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
           source: entity.source || "unknown",
           original_id: entity.id,
           confidence: entity.confidence || 0.5,
-          merged_at: DateTime.utc_now()
+          merged_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       ],
-      unified_at: DateTime.utc_now(),
+      unified_at: DateTime.utc_now() |> DateTime.truncate(:second),
       conflict_flags: [],
       similarity_scores: %{}
     }
@@ -486,7 +486,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
       source: new_source,
       original_id: new_entity.id,
       confidence: new_confidence,
-      merged_at: DateTime.utc_now()
+      merged_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     updated_provenance = unified_entity.provenance ++ [new_provenance_entry]
@@ -499,7 +499,7 @@ defmodule Prismatic.Investigations.EntityUnificationLayer do
         confidence_scores: updated_confidence_scores,
         provenance: updated_provenance,
         conflict_flags: conflict_flags,
-        unified_at: DateTime.utc_now()
+        unified_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   rescue
     e ->

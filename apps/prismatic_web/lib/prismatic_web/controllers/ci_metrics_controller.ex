@@ -269,7 +269,7 @@ defmodule PrismaticWeb.CIMetricsController do
       status: metrics.health_status,
       score: score,
       checks: checks,
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     # Set appropriate HTTP status based on health

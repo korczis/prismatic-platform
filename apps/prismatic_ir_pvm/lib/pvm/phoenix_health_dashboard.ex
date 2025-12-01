@@ -504,7 +504,7 @@ defmodule PVM.PhoenixHealthDashboard do
   end
 
   defp detect_alerts(state, health_status) do
-    current_time = DateTime.utc_now()
+    current_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
     new_alerts = Enum.flat_map(health_status, fn {component, health} ->
       case health.status do
@@ -539,7 +539,7 @@ defmodule PVM.PhoenixHealthDashboard do
 
   defp get_active_alerts(state) do
     # Return alerts from last 5 minutes
-    five_minutes_ago = DateTime.add(DateTime.utc_now(), -300, :second)
+    five_minutes_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -300, :second)
 
     Enum.filter(state.alert_history, fn alert ->
       DateTime.compare(alert.timestamp, five_minutes_ago) == :gt
@@ -547,7 +547,7 @@ defmodule PVM.PhoenixHealthDashboard do
   end
 
   defp calculate_system_status(state) do
-    uptime_seconds = DateTime.diff(DateTime.utc_now(), state.started_at)
+    uptime_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
 
     overall_status = determine_overall_status(state.health_status)
     active_alerts = get_active_alerts(state)
@@ -580,7 +580,7 @@ defmodule PVM.PhoenixHealthDashboard do
     # 3. System uptime > 60 seconds (warm-up period)
     # 4. Baseline established
 
-    uptime_seconds = DateTime.diff(DateTime.utc_now(), state.started_at)
+    uptime_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
 
     all_available = Enum.all?(state.health_status, fn {_component, health} ->
       health.status != :red
@@ -600,7 +600,7 @@ defmodule PVM.PhoenixHealthDashboard do
   end
 
   defp generate_comprehensive_report(state) do
-    uptime = DateTime.diff(DateTime.utc_now(), state.started_at)
+    uptime = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
     overall_status = determine_overall_status(state.health_status)
     active_alerts = get_active_alerts(state)
 
@@ -619,7 +619,7 @@ defmodule PVM.PhoenixHealthDashboard do
     Overall Status: #{status_symbol} #{String.upcase(to_string(overall_status))}
     Execution ID: #{state.execution_id}
     Uptime: #{format_uptime(uptime)}
-    Report Time: #{DateTime.utc_now()}
+    Report Time: #{DateTime.utc_now() |> DateTime.truncate(:second)}
 
     ┌──────────────────────────────────────────────────────────────────────────────┐
     │ COMPONENT HEALTH                                                             │
@@ -732,7 +732,7 @@ defmodule PVM.PhoenixHealthDashboard do
       ✅ Baseline metrics established
       """
     else
-      uptime = DateTime.diff(DateTime.utc_now(), state.started_at)
+      uptime = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
       baseline_ok = map_size(state.baseline_metrics) > 0
 
       """

@@ -813,7 +813,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
           %{
             type: :blackboard,
             action: "statistics_update",
-            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
             details: %{
               total_entries: stats.total_entries,
               total_frames: stats.total_frames
@@ -860,7 +860,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             severity: :warning,
             subsystem: "System",
             message: "CPU usage above 80%",
-            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
           | alerts
         ]
@@ -876,7 +876,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             severity: :warning,
             subsystem: "System",
             message: "Memory usage above 85%",
-            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
           | alerts
         ]
@@ -899,7 +899,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
             severity: :error,
             subsystem: "MCP",
             message: "MCP server '#{name}' is unhealthy",
-            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
         end)
 
@@ -922,7 +922,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
           severity: :warning,
           subsystem: "Blackboard",
           message: "Blackboard memory usage: #{memory_mb}MB",
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
       ]
     else

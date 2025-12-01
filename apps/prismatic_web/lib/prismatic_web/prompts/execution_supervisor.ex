@@ -253,7 +253,7 @@ defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
 
     # Publish cleanup event
     Executor.publish_event(run_id, :cleanup, %{
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       cleaned_resources: [:process_references, :timeout_timers]
     })
 
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
 
   defp get_last_cleanup_time do
     # This would be stored in ETS or similar in production
-    DateTime.utc_now()
+    DateTime.truncate(DateTime.utc_now(), :second)
   end
 
   # INTEGRATION_SEAM: External systems can extend this supervisor to support

@@ -56,7 +56,7 @@ defmodule PrismaticWeb.AgentRegistryController do
       },
       meta: %{
         endpoint: "/agents",
-        timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         version: "1.0"
       }
     })
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.AgentRegistryController do
           },
           meta: %{
             endpoint: "/agents/#{id}",
-            timestamp: DateTime.to_iso8601(DateTime.utc_now())
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
           }
         })
     end
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.AgentRegistryController do
       },
       meta: %{
         endpoint: "/agents/stats",
-        timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         total_agents: stats.total
       }
     })
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.AgentRegistryController do
         agents_total: length(agents),
         agents_active: active_agents,
         agents_inactive: length(agents) - active_agents,
-        last_check: DateTime.to_iso8601(DateTime.utc_now())
+        last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       },
       meta: %{
         endpoint: "/agents/health",

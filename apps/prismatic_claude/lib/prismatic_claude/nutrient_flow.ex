@@ -264,7 +264,7 @@ defmodule PrismaticClaude.NutrientFlow do
   @impl true
   def handle_call({:start_tracking, request_id, opts}, _from, state) do
     flow_id = generate_flow_id(request_id)
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     flow = %{
       flow_id: flow_id,
@@ -299,7 +299,7 @@ defmodule PrismaticClaude.NutrientFlow do
         {:reply, {:error, :flow_not_found}, state}
 
       flow ->
-        now = DateTime.utc_now()
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
         energy_cost = Keyword.get(opts, :energy_cost, 0.0)
 
         step = %{
@@ -337,7 +337,7 @@ defmodule PrismaticClaude.NutrientFlow do
         {:reply, {:error, :flow_not_found}, state}
 
       flow ->
-        now = DateTime.utc_now()
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
 
         completed_flow =
           flow
@@ -386,7 +386,7 @@ defmodule PrismaticClaude.NutrientFlow do
     # Analyze completed flows to identify patterns
     analysis = perform_pattern_analysis(state)
 
-    {:reply, analysis, %{state | last_analysis: DateTime.utc_now()}}
+    {:reply, analysis, %{state | last_analysis: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @impl true
@@ -461,7 +461,7 @@ defmodule PrismaticClaude.NutrientFlow do
         success_rate: efficiency_metrics.success_rate
       },
       recommendations: generate_optimization_recommendations(bottlenecks, common_pathways),
-      analysis_timestamp: DateTime.utc_now()
+      analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -507,7 +507,7 @@ defmodule PrismaticClaude.NutrientFlow do
   # Helper functions for pattern analysis (PLAT-2062)
   defp load_recent_nutrient_flows(state) do
     # Load flows from the last 24 hours for analysis
-    cutoff_time = DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+    cutoff_time = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -24 * 3600, :second)
 
     case Map.get(state, :completed_flows, []) do
       [] ->
@@ -517,7 +517,7 @@ defmodule PrismaticClaude.NutrientFlow do
       flows ->
         # Filter flows to recent ones only
         Enum.filter(flows, fn flow ->
-          flow_time = Map.get(flow, :completed_at, DateTime.utc_now())
+          flow_time = Map.get(flow, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
           DateTime.compare(flow_time, cutoff_time) == :gt
         end)
     end
@@ -672,7 +672,7 @@ defmodule PrismaticClaude.NutrientFlow do
             processing_time: time,
             threshold: threshold,
             delay: time - threshold,
-            timestamp: Map.get(flow, :completed_at, DateTime.utc_now())
+            timestamp: Map.get(flow, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
           }
         end)
     end

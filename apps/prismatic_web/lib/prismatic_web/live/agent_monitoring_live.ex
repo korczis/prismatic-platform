@@ -39,7 +39,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
       :telemetry.execute(
         [:prismatic_web, :agent_monitoring, :mount],
         %{count: 1, system_time: System.system_time()},
-        %{connected: true, timestamp: DateTime.utc_now()}
+        %{connected: true, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
       )
 
       # Schedule periodic refresh
@@ -190,7 +190,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
     |> assign(:performance, performance)
     |> assign(:stats, stats)
     |> assign(:metrics, metrics)
-    |> assign(:last_updated, DateTime.utc_now())
+    |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp maybe_load_agent_details(socket, nil), do: socket
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
       unhealthy_agents: unhealthy_agents,
       stale_agents: 0,
       overall_status: overall_status,
-      last_health_check: DateTime.utc_now(),
+      last_health_check: DateTime.truncate(DateTime.utc_now(), :second),
       stale_agent_ids: [],
       unhealthy_agent_ids: []
     }
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
       average_tasks_per_agent: average_tasks_per_agent,
       agents_by_status: agents_by_status,
       agents_by_type: agents_by_type,
-      collected_at: DateTime.truncate(DateTime.utc_now(), :second)
+      collected_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 

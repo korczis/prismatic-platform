@@ -14,7 +14,7 @@ defmodule PrismaticWeb.Telemetry.DocsHealth do
     :telemetry.execute(
       [:docs_health, :check, :started],
       %{count: 1},
-      %{check_id: check_id, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+      %{check_id: check_id, timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)}
     )
   end
 
@@ -28,7 +28,7 @@ defmodule PrismaticWeb.Telemetry.DocsHealth do
       %{duration: duration_ms, count: 1},
       Map.merge(results, %{
         check_id: check_id,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       })
     )
   end
@@ -47,7 +47,7 @@ defmodule PrismaticWeb.Telemetry.DocsHealth do
       %{
         link_type: link_type,
         status: status,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     )
   end
@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Telemetry.DocsHealth do
       %{
         file_path: file_path,
         file_type: file_type,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     )
   end
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Telemetry.DocsHealth do
         duration: scan_duration_ms,
         file_count: file_count
       },
-      %{timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)}
     )
   end
 
@@ -96,7 +96,7 @@ defmodule PrismaticWeb.Telemetry.DocsHealth do
       },
       %{
         format: format,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     )
   end

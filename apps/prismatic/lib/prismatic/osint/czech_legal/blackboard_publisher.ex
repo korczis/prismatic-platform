@@ -97,8 +97,8 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
       status: :in_progress,
       agents_pending: agents,
       agents_complete: [],
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
-      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+      updated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     case blackboard_put(frame, "metadata", metadata) do
@@ -158,7 +158,7 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
       result: result,
       confidence: Keyword.get(opts, :confidence, 1.0),
       metadata: Keyword.get(opts, :metadata, %{}),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     with {:ok, _} <- blackboard_put(frame, key, entry),
@@ -197,7 +197,8 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
              | agents_pending: updated_pending,
                agents_complete: updated_complete,
                status: new_status,
-               updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+               updated_at:
+                 DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
            }
          end) do
       {:ok, _} -> :ok
@@ -246,7 +247,7 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
       aggregated_result: aggregated_result,
       risk_score: Keyword.get(opts, :risk_score),
       summary: Keyword.get(opts, :summary),
-      completed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      completed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     with {:ok, _} <- blackboard_put(frame, "aggregated_result", report),
@@ -380,7 +381,11 @@ defmodule Prismatic.OSINT.CzechLegal.BlackboardPublisher do
     frame = investigation_frame(investigation_id)
 
     blackboard_update(frame, "metadata", fn meta ->
-      %{meta | status: new_status, updated_at: DateTime.truncate(DateTime.utc_now(), :second)}
+      %{
+        meta
+        | status: new_status,
+          updated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      }
     end)
   end
 

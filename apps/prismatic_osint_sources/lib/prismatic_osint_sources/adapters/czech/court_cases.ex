@@ -155,14 +155,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
       %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
         limit: status.max_tokens,
         remaining: trunc(status.current_tokens),
-        reset_at: DateTime.add(DateTime.utc_now(), 1, :second),
+        reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 1, :second),
         current_usage: (status.max_tokens - status.current_tokens) / status.max_tokens
       }
     else
       %PrismaticOsintCore.Behaviours.Source.RateLimitStatus{
         limit: 60,
         remaining: 60,
-        reset_at: DateTime.utc_now(),
+        reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
         current_usage: 0.0
       }
     end
@@ -333,7 +333,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
       metadata: %{
         source: "InfoSoud",
         data_type: "court_case",
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
   end
@@ -391,7 +391,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
           subject_matter:
             extract_text(document, ".subject-matter, .detail-subject, td.subject") ||
               "Not specified",
-          fetched_at: DateTime.utc_now(),
+          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
           source_url: "#{@detail_endpoint}?caseNumber=#{URI.encode_www_form(case_number)}"
         }
 

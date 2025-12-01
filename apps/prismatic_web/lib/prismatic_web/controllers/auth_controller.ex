@@ -179,7 +179,7 @@ defmodule PrismaticWeb.AuthController do
           avatar_url: avatar_url,
           oauth_provider: provider,
           oauth_uid: auth.uid,
-          confirmed_at: DateTime.utc_now()
+          confirmed_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       user ->

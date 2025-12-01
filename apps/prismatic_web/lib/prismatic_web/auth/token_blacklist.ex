@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Auth.TokenBlacklist do
 
   @impl true
   def handle_info(:cleanup_expired, state) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Find and delete expired tokens
     expired_count =

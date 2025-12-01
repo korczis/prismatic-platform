@@ -223,7 +223,8 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
               type: "rollback_event",
               rollback_reason: reason,
               rolled_back_to_sequence: snapshot.sequence,
-              rollback_timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+              rollback_timestamp:
+                DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
             }
           )
 
@@ -534,7 +535,13 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
         true
 
       last_failure ->
-        elapsed_ms = DateTime.diff(DateTime.utc_now(), last_failure, :millisecond)
+        elapsed_ms =
+          DateTime.diff(
+            DateTime.utc_now() |> DateTime.truncate(:second),
+            last_failure,
+            :millisecond
+          )
+
         elapsed_ms >= circuit_breaker.recovery_time_ms
     end
   end
@@ -572,7 +579,7 @@ defmodule Prismatic.Orchestrator.ErrorHandler do
   @spec handle_circuit_breaker_failure(String.t(), circuit_breaker(), term()) :: {:error, term()}
   defp handle_circuit_breaker_failure(circuit_name, circuit_breaker, error) do
     failures = circuit_breaker.failures + 1
-    last_failure = DateTime.utc_now()
+    last_failure = DateTime.utc_now() |> DateTime.truncate(:second)
 
     new_state =
       if failures >= circuit_breaker.failure_threshold do

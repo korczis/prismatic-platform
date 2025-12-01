@@ -70,7 +70,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
      |> assign(:performance_data, performance_data)
      |> assign(:health_data, health_data)
      |> assign(:performance_tab, "overview")
-     |> assign(:last_performance_update, DateTime.utc_now())
+     |> assign(:last_performance_update, DateTime.truncate(DateTime.utc_now(), :second))
      |> stream_configure(:agents_stream, dom_id: fn agent -> "agent-#{agent.id || "unknown"}" end)
      |> stream(:agents_stream, paginate_and_sort_agents(agents, 1, 20, nil, "asc"))}
   end
@@ -413,7 +413,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
      socket
      |> assign(:performance_data, performance_data)
      |> assign(:health_data, health_data)
-     |> assign(:last_performance_update, DateTime.utc_now())
+     |> assign(:last_performance_update, DateTime.truncate(DateTime.utc_now(), :second))
      |> put_toast(:success, "Performance data refreshed", duration: 2000)}
   end
 
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
      socket
      |> assign(:performance_data, performance_data)
      |> assign(:health_data, health_data)
-     |> assign(:last_performance_update, DateTime.utc_now())}
+     |> assign(:last_performance_update, DateTime.truncate(DateTime.utc_now(), :second))}
   end
 
   @impl true

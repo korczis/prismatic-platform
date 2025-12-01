@@ -484,7 +484,9 @@ defmodule Prismatic.Investigations.RunCoordinator do
   defp transition_to_phase(run_state, new_phase, state) do
     # Record phase duration
     phase_start = Map.get(run_state.phase_durations, run_state.phase, run_state.started_at)
-    phase_duration = DateTime.diff(DateTime.utc_now(), phase_start, :millisecond)
+
+    phase_duration =
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), phase_start, :millisecond)
 
     updated_durations =
       Map.put(

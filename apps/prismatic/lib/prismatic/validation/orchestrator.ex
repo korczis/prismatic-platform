@@ -215,7 +215,7 @@ defmodule Prismatic.Validation.Orchestrator do
       Policy.check_idempotence(
         request.investigation_id,
         request.validation_type,
-        DateTime.utc_now()
+        DateTime.utc_now() |> DateTime.truncate(:second)
       )
 
     # Execute validation

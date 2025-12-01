@@ -148,7 +148,11 @@ defmodule Mix.Tasks.Mcp.Vector.Vacuum do
 
     cutoff_date =
       if older_than_days do
-        DateTime.add(DateTime.utc_now(), -older_than_days * 86400, :second)
+        DateTime.add(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          -older_than_days * 86400,
+          :second
+        )
       else
         nil
       end

@@ -24,7 +24,7 @@ defmodule Prismatic.Investigations.OsintRawSource do
         source: "ares",
         request_params: %{ico: "12345678"},
         raw_payload: ares_response,
-        fetched_at: DateTime.utc_now()
+        fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
       |> Repo.insert()
   """

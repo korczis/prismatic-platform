@@ -22,7 +22,7 @@ defmodule PrismaticCrawler.CLI do
     IO.puts("\n🔍 PRISMATIC BUSINESS INTELLIGENCE CRAWLER")
     IO.puts("=" |> String.duplicate(50))
     IO.puts("Query: #{query_string}")
-    IO.puts("Started at: #{DateTime.utc_now() |> DateTime.to_string()}")
+    IO.puts("Started at: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}")
     IO.puts("")
 
     # Parse and enhance the search query
@@ -148,7 +148,7 @@ defmodule PrismaticCrawler.CLI do
     IO.puts("=" |> String.duplicate(50))
     IO.puts("Original query: #{original_query}")
     IO.puts("Total companies found: #{length(results)}")
-    IO.puts("Generated: #{DateTime.utc_now() |> DateTime.to_string()}")
+    IO.puts("Generated: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}")
     IO.puts("")
 
     if Enum.empty?(results) do
@@ -381,7 +381,7 @@ defmodule PrismaticCrawler.CLI do
       <div class="header">
         <h1>Business Intelligence Report</h1>
         <p><strong>Query:</strong> #{query}</p>
-        <p><strong>Generated:</strong> #{DateTime.utc_now()}</p>
+        <p><strong>Generated:</strong> #{DateTime.utc_now() |> DateTime.truncate(:second)}</p>
         <p><strong>Total Results:</strong> #{length(results)}</p>
       </div>
 
@@ -437,6 +437,6 @@ defmodule PrismaticCrawler.CLI do
   end
 
   defp timestamp do
-    DateTime.utc_now() |> DateTime.to_unix()
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
   end
 end

@@ -279,7 +279,7 @@ defmodule IRPipeline.Examples.MyceliumIntegrationExample do
         progress_percent: iteration * 10.0,
         instructions_completed: iteration,
         instructions_total: 10,
-        estimated_completion: DateTime.add(DateTime.utc_now(), (10 - iteration) * 1000, :millisecond)
+        estimated_completion: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), (10 - iteration) * 1000, :millisecond)
       }
 
       Logger.info("  Status: #{progress.status}")

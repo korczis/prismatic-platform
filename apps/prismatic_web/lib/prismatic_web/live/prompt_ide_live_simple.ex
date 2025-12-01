@@ -26,7 +26,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
     :telemetry.execute(
       [:prismatic_web, :prompt_ide, :mount],
       %{count: 1, system_time: System.system_time()},
-      %{user_id: user_id, session_id: session_id, timestamp: DateTime.utc_now()}
+      %{user_id: user_id, session_id: session_id, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
     )
 
     # Blackboard: Session tracking
@@ -36,8 +36,8 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
         type: :session_tracking,
         data: %{
           user_id: user_id,
-          mounted_at: DateTime.utc_now(),
-          last_activity: DateTime.truncate(DateTime.utc_now(), :second)
+          mounted_at: DateTime.truncate(DateTime.utc_now(), :second),
+          last_activity: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         },
         # 1 day in seconds
         metadata: %{ttl: 86_400}

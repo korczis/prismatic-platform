@@ -42,7 +42,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
     {:reply,
      %{
        download: %{
-         filename: "routes_snapshot_#{DateTime.to_unix(DateTime.utc_now())}.json",
+         filename: "routes_snapshot_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.json",
          content: snapshot_json,
          mime_type: "application/json"
        }
@@ -57,7 +57,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
     {:reply,
      %{
        download: %{
-         filename: "routes_coverage_#{DateTime.to_unix(DateTime.utc_now())}.json",
+         filename: "routes_coverage_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.json",
          content: coverage_json,
          mime_type: "application/json"
        }
@@ -87,7 +87,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
       |> Enum.sort_by(& &1.path)
 
     snapshot = %{
-      generated_at: DateTime.to_iso8601(DateTime.utc_now()),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       total_routes: length(routes),
       routes: routes
     }
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
       coverage_percentage: percentage,
       routes: routes_with_coverage,
       missing_tests: missing_tests,
-      generated_at: DateTime.to_iso8601(DateTime.utc_now())
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 

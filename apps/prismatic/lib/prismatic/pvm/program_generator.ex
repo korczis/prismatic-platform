@@ -185,7 +185,8 @@ defmodule Prismatic.PVM.ProgramGenerator do
           "instruction_count" => length(optimized_instructions),
           "register_count" => map_size(register_allocation),
           "optimization_level" => optimization_level,
-          "generated_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+          "generated_at" =>
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
       }
 

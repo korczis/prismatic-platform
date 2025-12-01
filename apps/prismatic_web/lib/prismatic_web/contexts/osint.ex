@@ -302,8 +302,8 @@ defmodule PrismaticWeb.Contexts.Osint do
       findings: [],
       sources: [],
       investigation_metadata: %{},
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
-      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     # Store in Prismatic Storage (with fallback for CLI mode)
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.Contexts.Osint do
     updated_report =
       report
       |> Map.merge(attrs)
-      |> Map.put(:updated_at, DateTime.utc_now())
+      |> Map.put(:updated_at, DateTime.truncate(DateTime.utc_now(), :second))
 
     case put_to_storage("osint_report:#{report.id}", updated_report) do
       :ok ->
@@ -377,13 +377,13 @@ defmodule PrismaticWeb.Contexts.Osint do
           if progress >= 100 do
             duration =
               if Map.get(report, :started_at) do
-                DateTime.diff(DateTime.utc_now(), report.started_at)
+                DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(report.started_at)
               else
                 0
               end
 
             Map.merge(update_attrs, %{
-              completed_at: DateTime.truncate(DateTime.utc_now(), :second),
+              completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
               duration_seconds: duration
             })
           else
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Contexts.Osint do
       report ->
         update_report(report, %{
           status: "running",
-          started_at: DateTime.truncate(DateTime.utc_now(), :second)
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
     end
   end
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.Contexts.Osint do
       report ->
         duration =
           if Map.get(report, :started_at) do
-            DateTime.diff(DateTime.utc_now(), report.started_at)
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(report.started_at)
           else
             0
           end
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Contexts.Osint do
           Map.merge(final_data, %{
             status: "completed",
             progress: 100,
-            completed_at: DateTime.truncate(DateTime.utc_now(), :second),
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
             duration_seconds: duration
           })
 

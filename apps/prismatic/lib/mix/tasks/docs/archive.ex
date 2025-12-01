@@ -132,7 +132,7 @@ defmodule Mix.Tasks.Docs.Archive do
     end
 
     # Calculate cutoff date
-    cutoff_date = DateTime.utc_now() |> DateTime.add(-days, :day)
+    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days, :day)
     log_verbose(verbose, "  Cutoff date: #{cutoff_date}")
 
     # Find old sessions
@@ -178,7 +178,7 @@ defmodule Mix.Tasks.Docs.Archive do
     end
 
     # Calculate cutoff date
-    cutoff_date = DateTime.utc_now() |> DateTime.add(-days, :day)
+    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days, :day)
 
     # Find old reports
     old_reports =
@@ -283,7 +283,8 @@ defmodule Mix.Tasks.Docs.Archive do
   rescue
     _ ->
       # Ultimate fallback
-      {DateTime.utc_now().year, DateTime.utc_now().month}
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      {now.year, now.month}
   end
 
   # Create archive index for searchability

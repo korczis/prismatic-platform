@@ -250,12 +250,12 @@ defmodule PrismaticWeb.BurnInDashboardLive do
   # Report Generation
 
   defp generate_report(burn_in_status, format) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     filename = "burn_in_report_#{timestamp}.#{format}"
     file_path = Path.join("tmp", filename)
 
     report_data = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       status: burn_in_status,
       format: format
     }

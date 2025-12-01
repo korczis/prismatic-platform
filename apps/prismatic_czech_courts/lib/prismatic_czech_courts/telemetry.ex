@@ -218,7 +218,7 @@ defmodule PrismaticCzechCourts.Telemetry do
         throttles_by_source: get_throttles_by_source()
       },
       clients: get_client_metrics(),
-      collected_at: DateTime.utc_now()
+      collected_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

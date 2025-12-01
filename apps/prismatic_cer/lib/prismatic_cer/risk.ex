@@ -142,7 +142,7 @@ defmodule PrismaticCer.Risk do
       },
       recent_alerts: [],
       upcoming_reviews: [],
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, metrics}
@@ -188,7 +188,7 @@ defmodule PrismaticCer.Risk do
       entity_id: entity_id,
       level: level,
       details: details,
-      triggered_at: DateTime.utc_now()
+      triggered_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Cache.put(:cer_cache, "alert:#{entity_id}:#{System.unique_integer()}", alert, ttl: 86_400)
@@ -220,7 +220,7 @@ defmodule PrismaticCer.Risk do
       compliant: result.compliant,
       factors: factors,
       recommendations: Calculator.generate_recommendations(result.risk_level, factors),
-      assessed_at: Map.get(result, :screened_at) || Map.get(result, :vetted_at) || DateTime.utc_now()
+      assessed_at: Map.get(result, :screened_at) || Map.get(result, :vetted_at) || DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -241,7 +241,7 @@ defmodule PrismaticCer.Risk do
       entity_id: entity_id,
       compliant: result.compliant,
       risk_level: result.risk_level,
-      last_check: Map.get(result, :screened_at) || Map.get(result, :vetted_at) || DateTime.utc_now(),
+      last_check: Map.get(result, :screened_at) || Map.get(result, :vetted_at) || DateTime.utc_now() |> DateTime.truncate(:second),
       issues: issues
     }
   end

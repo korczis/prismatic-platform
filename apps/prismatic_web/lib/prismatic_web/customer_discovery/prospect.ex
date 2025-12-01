@@ -168,7 +168,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Prospect do
   """
   @spec outreach_sent_changeset(term(), term()) :: term()
   def outreach_sent_changeset(prospect, template_id) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     prospect
     |> cast(%{}, [])
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Prospect do
     |> cast(%{}, [])
     |> put_change(:status, "responded")
     |> put_change(:response_type, response_type)
-    |> put_change(:response_received_at, DateTime.utc_now())
+    |> put_change(:response_received_at, DateTime.truncate(DateTime.utc_now(), :second))
     |> validate_response_type()
     |> validate_status()
   end
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.CustomerDiscovery.Prospect do
   def soft_delete_changeset(prospect) do
     prospect
     |> cast(%{}, [])
-    |> put_change(:deleted_at, DateTime.utc_now())
+    |> put_change(:deleted_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   # Private validation functions

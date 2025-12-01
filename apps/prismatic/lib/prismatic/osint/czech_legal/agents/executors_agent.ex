@@ -299,7 +299,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
            proceedings: proceedings,
            active_count: active_count,
            total_debt: total_debt,
-           retrieved_at: DateTime.utc_now()
+           retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
 
       {:error, reason} ->
@@ -324,7 +324,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
       total_amount: Map.get(proceeding_map, :amount_owed),
       status: Map.get(proceeding_map, :status, "unknown"),
       date_started: Map.get(proceeding_map, :start_date),
-      retrieved_at: DateTime.utc_now()
+      retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

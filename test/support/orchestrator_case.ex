@@ -323,7 +323,7 @@ defmodule Prismatic.Test.OrchestratorCase do
       test_id: test_id(),
       timeout: 30_000,
       priority: :normal,
-      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 

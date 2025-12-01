@@ -420,7 +420,7 @@ defmodule PVM.Profiler do
       active_process_monitors: map_size(state.process_monitors),
       active_ets_monitors: map_size(state.ets_monitors),
       telemetry_events_tracked: map_size(state.telemetry_events),
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at)
+      uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
     }
 
     {:reply, stats, state}

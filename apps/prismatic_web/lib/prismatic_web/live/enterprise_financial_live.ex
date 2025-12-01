@@ -48,7 +48,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       |> assign(:page_title, "Enterprise Financial Intelligence")
       |> assign(:entity_id, entity_id)
       |> assign(:loading, false)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:selected_tab, "overview")
       |> assign(:selected_timeframe, "monthly")
       |> load_financial_data(entity_id)
@@ -93,7 +93,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       |> assign(:loading, true)
       |> load_financial_data(entity_id)
       |> assign(:loading, false)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> put_flash(:info, "Financial data refreshed successfully")
 
     {:noreply, socket}
@@ -132,7 +132,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     socket =
       socket
       |> load_financial_data(entity_id)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -1464,7 +1464,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   defp push_chart_updates(socket) do
     push_event(socket, "update_financial_chart", %{
       chart_data: socket.assigns.chart_data,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
   end
 

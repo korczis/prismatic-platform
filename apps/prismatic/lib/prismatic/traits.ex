@@ -98,8 +98,8 @@ defmodule Prismatic.Traits do
         metadata: %{},
         version: "1.0",
         active: true,
-        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
-        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        inserted_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       %Trait{
         id: Ecto.UUID.generate(),
@@ -110,8 +110,8 @@ defmodule Prismatic.Traits do
         metadata: %{},
         version: "1.0",
         active: true,
-        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
-        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        inserted_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       %Trait{
         id: Ecto.UUID.generate(),
@@ -122,8 +122,8 @@ defmodule Prismatic.Traits do
         metadata: %{},
         version: "1.0",
         active: true,
-        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
-        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        inserted_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     ]
 
@@ -192,8 +192,8 @@ defmodule Prismatic.Traits do
         metadata: Map.get(attrs, :metadata) || attrs["metadata"] || %{},
         version: Map.get(attrs, :version) || attrs["version"] || "1.0",
         active: Map.get(attrs, :active, Map.get(attrs, "active", true)),
-        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
-        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        inserted_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       # Emit telemetry
@@ -263,7 +263,7 @@ defmodule Prismatic.Traits do
       | name: Map.get(attrs, :name) || trait.name,
         description: Map.get(attrs, :description) || trait.description,
         metadata: Map.merge(trait.metadata, Map.get(attrs, :metadata) || %{}),
-        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        updated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     # Emit telemetry
@@ -329,7 +329,8 @@ defmodule Prismatic.Traits do
           params: params,
           strength: Map.get(params, :strength, 1.0),
           confidence: Map.get(params, :confidence, 1.0),
-          inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
+          inserted_at:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
 
         # Emit telemetry
@@ -393,13 +394,13 @@ defmodule Prismatic.Traits do
         trait: get_trait_by_slug("analytical"),
         strength: 0.8,
         confidence: 0.9,
-        attached_at: DateTime.truncate(DateTime.utc_now(), :second)
+        attached_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       %{
         trait: get_trait_by_slug("persistent"),
         strength: 0.9,
         confidence: 0.8,
-        attached_at: DateTime.truncate(DateTime.utc_now(), :second)
+        attached_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     ]
 
@@ -465,7 +466,7 @@ defmodule Prismatic.Traits do
       params: %{},
       strength: 0.8,
       confidence: 0.9,
-      inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
+      inserted_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 

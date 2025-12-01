@@ -134,7 +134,7 @@ defmodule PrismaticWeb.BlackboardLive do
       action: "tab_switch",
       from_tab: socket.assigns.active_tab,
       to_tab: tab,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     # Navigate to the appropriate route based on the tab
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.BlackboardLive do
     expired_frames =
       Enum.filter(Blackboard.get_all_frames(), fn frame ->
         ttl = get_in(frame, [:metadata, :ttl])
-        ttl && DateTime.after?(DateTime.utc_now(), ttl)
+        ttl && DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.after?(ttl)
       end)
 
     # Emit telemetry for each expired frame
@@ -520,7 +520,7 @@ defmodule PrismaticWeb.BlackboardLive do
       socket
       |> assign(:cached_frame_count, length(Blackboard.get_all_frames()))
       |> assign(:cached_namespaces, extract_namespaces())
-      |> assign(:last_cache_refresh, DateTime.utc_now())
+      |> assign(:last_cache_refresh, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:noreply, socket}
   end
@@ -813,7 +813,7 @@ defmodule PrismaticWeb.BlackboardLive do
               <dd class="text-sm font-medium text-gray-900 dark:text-white">
                 {format_timestamp(
                   Map.get(@memory_status, :lifecycle, %{})
-                  |> Map.get(:last_cleanup, DateTime.utc_now())
+                  |> Map.get(:last_cleanup, DateTime.utc_now() |> DateTime.truncate(:second))
                 )}
               </dd>
             </div>
@@ -1247,7 +1247,7 @@ defmodule PrismaticWeb.BlackboardLive do
                     {activation.status |> to_string() |> String.upcase()}
                   </span>
                   <div class="text-sm text-gray-500 dark:text-gray-400">
-                    {format_timestamp(activation.timestamp || DateTime.utc_now())}
+                    {format_timestamp(activation.timestamp || DateTime.utc_now() |> DateTime.truncate(:second))}
                   </div>
                 </div>
               </div>
@@ -1707,7 +1707,9 @@ defmodule PrismaticWeb.BlackboardLive do
   defp create_test_frame(_params) do
     # Simulate frame creation - would call Blackboard.create_frame() in real implementation
     frame_id = "test-#{System.unique_integer([:positive])}"
-    {:ok, %{id: frame_id, type: :test, level: :raw, meta: %{created_at: DateTime.utc_now()}}}
+
+    {:ok,
+     %{id: frame_id, type: :test, level: :raw, meta: %{created_at: DateTime.truncate(DateTime.utc_now(), :second)}}}
   end
 
   defp update_system_metrics(socket) do
@@ -1721,7 +1723,7 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
@@ -1898,7 +1900,7 @@ defmodule PrismaticWeb.BlackboardLive do
       metadata: %{
         session_id: session_id,
         user_id: user_id,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     }
 
@@ -1994,7 +1996,7 @@ defmodule PrismaticWeb.BlackboardLive do
       lifecycle: %{
         total_entries_processed: 0,
         breathing_cycles_completed: 0,
-        last_cleanup: DateTime.utc_now(),
+        last_cleanup: DateTime.truncate(DateTime.utc_now(), :second),
         memory_health: 0.0
       },
       utilization: %{
@@ -2012,7 +2014,7 @@ defmodule PrismaticWeb.BlackboardLive do
       agents: %{total_agent_traces: 0, agent_efficiency: %{}, stage_performance: %{}},
       quality: %{total_responses: 0, agent_quality: %{}, quality_latency_correlation: 0.0},
       evolution: %{total_cycles: 0, fitness_trend: 0.0, diversity_trend: 0.0, evolution_health: 0.0},
-      analyzed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 

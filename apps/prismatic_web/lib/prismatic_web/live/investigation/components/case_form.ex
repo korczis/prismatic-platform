@@ -123,9 +123,9 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     placeholder="email@example.com, IČO, phone, URL..."
                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                   />
-                  <%= if @changeset.errors[:identifier] do %>
+                  <%= if Map.get(@changeset.errors, :identifier) do %>
                     <p class="mt-1 text-sm text-red-600 dark:text-red-400">
-                      {translate_error(@changeset.errors[:identifier])}
+                      {translate_error(Map.get(@changeset.errors, :identifier))}
                     </p>
                   <% end %>
                 </div>

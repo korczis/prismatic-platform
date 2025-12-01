@@ -113,7 +113,7 @@ defmodule PrismaticWeb.MCPAgentController do
           |> json(%{
             success: true,
             result: result,
-            timestamp: format_datetime(DateTime.utc_now())
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
           })
 
         {:error, :agent_not_found} ->
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.MCPAgentController do
         agents_available: length(agents),
         registry_status: "ok",
         uptime_seconds: :wall_clock |> :erlang.statistics() |> elem(0) |> div(1000),
-        timestamp: format_datetime(DateTime.utc_now())
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
       }
 
       conn

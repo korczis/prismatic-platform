@@ -227,7 +227,7 @@ defmodule PrismaticKernel.Core.DecisionEngine do
         :telemetry.execute(
           [:prismatic_kernel, :decision, :completed],
           %{
-            duration: DateTime.diff(DateTime.utc_now(), context.started_at, :millisecond),
+            duration: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), context.started_at, :millisecond),
             confidence: decision.confidence
           },
           %{

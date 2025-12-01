@@ -607,7 +607,12 @@ defmodule Prismatic.Performance.Config do
     :telemetry.execute(
       [:prismatic, :performance, :config, :update],
       %{count: 1},
-      %{key: key, old_value: old_value, new_value: new_value, timestamp: DateTime.utc_now()}
+      %{
+        key: key,
+        old_value: old_value,
+        new_value: new_value,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+      }
     )
   end
 
@@ -615,7 +620,7 @@ defmodule Prismatic.Performance.Config do
     :telemetry.execute(
       [:prismatic, :performance, :config, :reset],
       %{count: 1},
-      %{timestamp: DateTime.utc_now()}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 

@@ -667,7 +667,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraph do
         path: file.path,
         lines_added: Map.get(file, :lines_added, 0),
         lines_deleted: Map.get(file, :lines_deleted, 0),
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
 
       KuzuDBAdapter.query(adapter, %{cypher: rel_cypher}, params)
@@ -684,7 +684,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraph do
       params = %{
         session_id: session_id,
         decision_id: decision.decision_id,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
 
       KuzuDBAdapter.query(adapter, %{cypher: decision_cypher}, params)
@@ -701,7 +701,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraph do
       params = %{
         session_id: session_id,
         ticket_id: ticket.ticket_id,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
 
       KuzuDBAdapter.query(adapter, %{cypher: ticket_cypher}, params)
@@ -746,7 +746,7 @@ defmodule PrismaticClaude.SessionContext.KnowledgeGraph do
         decision_id: "decision-#{idx}",
         description: decision,
         rationale: "",
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
     end)
   end

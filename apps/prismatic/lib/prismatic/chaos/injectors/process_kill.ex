@@ -242,7 +242,7 @@ defmodule Prismatic.Chaos.Injectors.ProcessKill do
     # Find injection by monitor_ref
     case find_injection_by_monitor(state.active_injections, monitor_ref) do
       {:ok, event_id, injection} ->
-        detected_at = DateTime.utc_now()
+        detected_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
         # Calculate MTTD (detection latency)
         mttd_ms = DateTime.diff(detected_at, injection.injected_at, :millisecond)
@@ -293,7 +293,7 @@ defmodule Prismatic.Chaos.Injectors.ProcessKill do
 
           new_pid when is_pid(new_pid) ->
             # Process recovered!
-            resolved_at = DateTime.utc_now()
+            resolved_at = DateTime.utc_now() |> DateTime.truncate(:second)
             mttr_ms = DateTime.diff(resolved_at, detected_at, :millisecond)
             total_recovery_ms = DateTime.diff(resolved_at, injection.injected_at, :millisecond)
 

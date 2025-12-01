@@ -27,7 +27,7 @@ defmodule PrismaticWeb.Intelligence.IndexBuilder do
       categories_count: map_size(intelligence.categories),
       scan_timestamp: intelligence.scan_timestamp,
       platform_version: intelligence.platform_version,
-      index_created_at: DateTime.utc_now()
+      index_created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

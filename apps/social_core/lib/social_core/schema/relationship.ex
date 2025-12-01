@@ -96,7 +96,7 @@ defmodule SocialCore.Schema.Relationship do
   """
   @spec mark_ended(t()) :: Ecto.Changeset.t()
   def mark_ended(relationship) do
-    change(relationship, %{ended_at: DateTime.utc_now()})
+    change(relationship, %{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   @doc """
@@ -104,7 +104,7 @@ defmodule SocialCore.Schema.Relationship do
   """
   @spec touch_last_seen(t()) :: Ecto.Changeset.t()
   def touch_last_seen(relationship) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     relationship
     |> change(%{last_seen_at: now})

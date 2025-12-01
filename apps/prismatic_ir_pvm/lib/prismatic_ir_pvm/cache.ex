@@ -75,7 +75,7 @@ defmodule PrismaticIrPvm.Cache do
 
     case :ets.lookup(@table_name, cache_key) do
       [{^cache_key, value, expires_at}] ->
-        if DateTime.compare(DateTime.utc_now(), expires_at) == :lt do
+        if DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), expires_at) == :lt do
           {:ok, value}
         else
           delete(namespace, key)
@@ -101,7 +101,7 @@ defmodule PrismaticIrPvm.Cache do
   @spec put(atom(), term(), term(), non_neg_integer()) :: :ok
   def put(namespace, key, value, ttl \\ @default_ttl) do
     cache_key = make_cache_key(namespace, key)
-    expires_at = DateTime.utc_now() |> DateTime.add(ttl, :millisecond)
+    expires_at = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(ttl, :millisecond)
     :ets.insert(@table_name, {cache_key, value, expires_at})
     :ok
   end
@@ -199,7 +199,7 @@ defmodule PrismaticIrPvm.Cache do
   @spec stats() :: map()
   def stats do
     info = :ets.info(@table_name)
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     expired_count =
       :ets.select_count(@table_name, [
@@ -254,7 +254,7 @@ defmodule PrismaticIrPvm.Cache do
 
   @spec cleanup_expired() :: :ok
   defp cleanup_expired do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     deleted =
       :ets.select_delete(@table_name, [

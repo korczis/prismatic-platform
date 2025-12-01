@@ -533,7 +533,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         from: from,
         priority: priority,
         timeout: timeout,
-        queued_at: DateTime.utc_now()
+        queued_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       new_queue = enqueue_by_priority(state.request_queue, queued_request)
@@ -621,7 +621,8 @@ defmodule PrismaticWeb.LLM.Orchestrator do
 
       {request_info, new_active} ->
         # Update metrics
-        duration = DateTime.diff(DateTime.utc_now(), request_info.started_at, :millisecond)
+        duration =
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(request_info.started_at, :millisecond)
 
         new_metrics =
           update_request_metrics(state.metrics, request_info.provider, duration, result)
@@ -702,7 +703,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         |> Map.put_new(:timeout_ms, 30_000)
         |> Map.put_new(:retry_count, 0)
         |> Map.put_new(:metadata, %{})
-        |> Map.put_new(:enqueued_at, DateTime.utc_now())
+        |> Map.put_new(:enqueued_at, DateTime.truncate(DateTime.utc_now(), :second))
       end)
 
     new_queue = :queue.from_list(migrated_queue_items)
@@ -841,7 +842,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
       total_tokens: 0,
       total_cost: 0.0,
       provider_metrics: %{},
-      started_at: DateTime.truncate(DateTime.utc_now(), :second)
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -902,7 +903,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         request_info = %{
           id: request_id,
           provider: selected_provider,
-          started_at: DateTime.truncate(DateTime.utc_now(), :second),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
           # Since we're replying immediately
           from: nil
         }
@@ -1105,7 +1106,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     case :queue.out(state.request_queue) do
       {{:value, queued_request}, new_queue} ->
         # Check if request hasn't timed out
-        age = DateTime.diff(DateTime.utc_now(), queued_request.queued_at, :millisecond)
+        age = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(queued_request.queued_at, :millisecond)
 
         if age < queued_request.timeout do
           case process_request_immediately(queued_request.request, queued_request.id, state) do
@@ -1200,7 +1201,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         new_breaker = %{
           state: new_state,
           failures: new_failures,
-          last_failure: DateTime.utc_now()
+          last_failure: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         Map.put(breakers, provider, new_breaker)
@@ -1212,7 +1213,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
 
     # Clean up old completed requests
     # 5 minutes ago
-    cutoff = DateTime.add(DateTime.utc_now(), -300, :second)
+    cutoff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300, :second)
 
     cleaned_active =
       state.active_requests
@@ -1239,7 +1240,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     Map.new(breakers, fn {provider, breaker} ->
       case breaker do
         %{state: :open, last_failure: last_failure} when not is_nil(last_failure) ->
-          age = DateTime.diff(DateTime.utc_now(), last_failure, :millisecond)
+          age = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(last_failure, :millisecond)
 
           if age > timeout do
             {provider, %{breaker | state: :half_open}}
@@ -1261,7 +1262,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "llm_metrics", %{
       orchestrator_metrics: state.metrics,
       memory_usage: memory_usage,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     state

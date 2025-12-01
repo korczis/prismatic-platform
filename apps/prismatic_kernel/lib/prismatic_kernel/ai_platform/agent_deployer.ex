@@ -56,7 +56,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
 
     state = %{
       status: :healthy,
-      last_sync: DateTime.utc_now(),
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
       deployed_count: 0,
       optimization_count: 0
     }
@@ -75,7 +75,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   def handle_call(:sync_with_agent_registry, _from, state) do
     Logger.debug("Syncing with Agent Registry")
 
-    new_state = %{state | last_sync: DateTime.utc_now()}
+    new_state = %{state | last_sync: DateTime.utc_now() |> DateTime.truncate(:second)}
 
     {:reply, :ok, new_state}
   end

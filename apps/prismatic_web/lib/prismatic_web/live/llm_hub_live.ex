@@ -452,7 +452,9 @@ defmodule PrismaticWeb.LlmHubLive do
             end
 
           # Generate filename with timestamp
-          timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(~r/[:\-]/, "")
+          timestamp =
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601() |> String.replace(~r/[:\-]/, "")
+
           filename = "conversation-#{conversation.id}-#{timestamp}.#{extension}"
 
           # Trigger download via push_event
@@ -809,7 +811,7 @@ defmodule PrismaticWeb.LlmHubLive do
               id: entry.id || "mem-#{System.unique_integer([:positive])}",
               type: entry.type || "fact",
               content: entry.content || "",
-              timestamp: entry.inserted_at || DateTime.utc_now(),
+              timestamp: entry.inserted_at || DateTime.truncate(DateTime.utc_now(), :second),
               metadata: entry.metadata || %{}
             }
           end)
@@ -825,14 +827,14 @@ defmodule PrismaticWeb.LlmHubLive do
             id: "mem-1",
             type: "fact",
             content: "User prefers concise responses",
-            timestamp: DateTime.add(DateTime.utc_now(), -3600, :second),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second),
             metadata: %{source: "mock"}
           },
           %{
             id: "mem-2",
             type: "preference",
             content: "Technical discussion about Elixir",
-            timestamp: DateTime.add(DateTime.utc_now(), -1800, :second),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-1800, :second),
             metadata: %{source: "mock"}
           }
         ]
@@ -1024,7 +1026,7 @@ defmodule PrismaticWeb.LlmHubLive do
       content: "Recent conversation about: #{String.slice(turn.content, 0..100)}",
       conversation_id: conversation.id,
       turn_id: turn.id,
-      extracted_at: DateTime.truncate(DateTime.utc_now(), :second)
+      extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     BlackboardBridge.put_fact(scope, fact)
@@ -1041,7 +1043,7 @@ defmodule PrismaticWeb.LlmHubLive do
         order_by: [desc: t.inserted_at],
         limit: 1
       ),
-      set: [status: :cancelled, updated_at: DateTime.utc_now()]
+      set: [status: :cancelled, updated_at: DateTime.truncate(DateTime.utc_now(), :second)]
     )
 
     :ok

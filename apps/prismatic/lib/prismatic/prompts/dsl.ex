@@ -212,7 +212,7 @@ defmodule Prismatic.Prompts.DSL do
         :error -> raise ArgumentError, "Prompt definition must include :title option"
       end
 
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     params = parse_params(Keyword.get(opts, :params, []))
     fragments = Keyword.get(opts, :fragments, [])

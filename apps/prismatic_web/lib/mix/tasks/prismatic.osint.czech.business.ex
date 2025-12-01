@@ -241,8 +241,8 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
         confidence_threshold: Map.get(opts, :confidence_threshold, 0.7),
         mock_mode: true
       },
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
-      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -453,7 +453,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
       business_activity: determine_business_activity(business),
       vat_number: generate_vat_number(),
       status: "active",
-      registry_date: DateTime.utc_now(),
+      registry_date: DateTime.truncate(DateTime.utc_now(), :second),
       data_quality: "high",
       verification_status: "verified"
     }

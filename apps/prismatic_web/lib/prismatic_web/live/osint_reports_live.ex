@@ -137,7 +137,7 @@ defmodule PrismaticWeb.OsintReportsLive do
        report_id: id,
        format: format,
        size: byte_size(export_data),
-       timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
      })}
   end
 
@@ -681,7 +681,7 @@ defmodule PrismaticWeb.OsintReportsLive do
   end
 
   defp format_relative_time(datetime) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     diff_seconds = DateTime.diff(now, datetime)
 
     cond do

@@ -363,7 +363,7 @@ defmodule PrismaticPropertyIntelligence.CUZKClient do
       easements: extract_easements(html_body),
       restrictions: extract_restrictions(html_body),
       total_area_sqm: extract_total_area(html_body),
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, property}

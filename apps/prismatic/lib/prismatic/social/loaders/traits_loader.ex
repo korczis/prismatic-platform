@@ -386,7 +386,7 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
       {:ok, stats} ->
         %{
           state
-          | loaded_at: DateTime.utc_now(),
+          | loaded_at: DateTime.utc_now() |> DateTime.truncate(:second),
             registry_hash: TraitsRegistry.registry_hash(),
             total_traits: stats.inserted + stats.updated + stats.skipped,
             last_result: {:ok, stats}

@@ -428,7 +428,7 @@ defmodule PrismaticClaude.SessionContext.AIAnalyzer do
       estimated_complexity: analysis.complexity,
       risk_assessment: analysis.risk_assessment,
       metadata: %{
-        analyzed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
     }
 

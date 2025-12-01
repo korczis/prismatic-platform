@@ -62,7 +62,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
      assign(socket,
        test_running: true,
        loading: true,
-       last_test_run: DateTime.utc_now()
+       last_test_run: DateTime.truncate(DateTime.utc_now(), :second)
      )}
   end
 
@@ -1248,22 +1248,22 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       %{
         type: :test,
         message: "Test suite completed successfully",
-        timestamp: DateTime.add(DateTime.utc_now(), -300, :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300, :second)
       },
       %{
         type: :docs,
         message: "Documentation regenerated",
-        timestamp: DateTime.add(DateTime.utc_now(), -1200, :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-1200, :second)
       },
       %{
         type: :benchmark,
         message: "Performance benchmarks updated",
-        timestamp: DateTime.add(DateTime.utc_now(), -3600, :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second)
       },
       %{
         type: :coverage,
         message: "Coverage report generated",
-        timestamp: DateTime.add(DateTime.utc_now(), -7200, :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-7200, :second)
       }
     ]
   end

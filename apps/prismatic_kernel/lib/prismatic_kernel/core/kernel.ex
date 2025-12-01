@@ -624,7 +624,7 @@ defmodule PrismaticKernel.Core.Kernel do
     # Emit completion telemetry
     :telemetry.execute(
       [:prismatic_kernel, :operation, :stop],
-      %{duration: DateTime.diff(DateTime.utc_now(), context.started_at, :millisecond)},
+      %{duration: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), context.started_at, :millisecond)},
       %{operation_id: context.operation_id, success: result.success}
     )
 
@@ -855,7 +855,7 @@ defmodule PrismaticKernel.Core.Kernel do
   end
 
   defp generate_operation_id do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:millisecond) |> to_string()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond) |> to_string()
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "heal_" <> timestamp <> "_" <> random
   end

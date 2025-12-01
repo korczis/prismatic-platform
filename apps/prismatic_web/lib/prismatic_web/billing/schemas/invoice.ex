@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Billing.Schemas.Invoice do
   """
   @spec mark_paid(term(), term()) :: term()
   def mark_paid(invoice, paid_at \\ nil) do
-    now = paid_at || NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+    now = paid_at || NaiveDateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second)
 
     invoice
     |> change()
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.Billing.Schemas.Invoice do
   """
   @spec record_payment_failure(term()) :: term()
   def record_payment_failure(invoice) do
-    now = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+    now = NaiveDateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second)
 
     invoice
     |> change()
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Billing.Schemas.Invoice do
   Checks if invoice is overdue.
   """
   def overdue?(%__MODULE__{status: status, due_date: due_date}) when status == "open" and not is_nil(due_date) do
-    now = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+    now = NaiveDateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second)
     NaiveDateTime.after?(now, due_date)
   end
 
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Billing.Schemas.Invoice do
   @spec days_overdue(term()) :: term()
   def days_overdue(%__MODULE__{} = invoice) do
     if overdue?(invoice) do
-      now = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+      now = NaiveDateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second)
       NaiveDateTime.diff(now, invoice.due_date, :day)
     else
       0

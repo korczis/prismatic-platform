@@ -160,7 +160,7 @@ defmodule PrismaticWeb.Mock.RVEServer.ReportHandler do
       depth: depth,
       summary: summary,
       status: "completed",
-      generated_at: DateTime.to_iso8601(DateTime.utc_now()),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       hash: generate_content_hash(summary),
       metadata: %{
         replay_seed: replay_seed,
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.Mock.RVEServer.HealthHandler do
       status: "healthy",
       service: "mock-rve-server",
       version: "1.0.0",
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     req2 =

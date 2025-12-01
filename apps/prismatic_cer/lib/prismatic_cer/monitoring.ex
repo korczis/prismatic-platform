@@ -113,7 +113,7 @@ defmodule PrismaticCer.Monitoring do
       check_interval: Keyword.get(opts, :check_interval, 60),
       webhook_url: Keyword.get(opts, :webhook_url),
       sources: Keyword.get(opts, :sources, [:isir, :commercial_register, :court_cases, :executors]),
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Store config in cache
@@ -280,7 +280,7 @@ defmodule PrismaticCer.Monitoring do
   end
 
   defp calculate_next_check(nil, interval_minutes) do
-    DateTime.add(DateTime.utc_now(), interval_minutes * 60, :second)
+    DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), interval_minutes * 60, :second)
   end
 
   defp calculate_next_check(last_check, interval_minutes) do

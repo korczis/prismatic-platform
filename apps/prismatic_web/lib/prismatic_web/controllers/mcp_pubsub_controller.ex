@@ -200,7 +200,7 @@ defmodule PrismaticWeb.MCPPubSubController do
         |> json(%{
           success: true,
           topic: validated_topic,
-          timestamp: format_datetime(DateTime.utc_now())
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
         })
       else
         {:error, reason} ->
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.MCPPubSubController do
           success: true,
           topic: validated_topic,
           instance_id: validated_instance_id,
-          timestamp: format_datetime(DateTime.utc_now())
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
         })
       else
         {:error, reason} ->
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.MCPPubSubController do
           success: true,
           topic: validated_topic,
           instance_id: validated_instance_id,
-          timestamp: format_datetime(DateTime.utc_now())
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
         })
       else
         {:error, reason} ->
@@ -386,8 +386,8 @@ defmodule PrismaticWeb.MCPPubSubController do
         name: validated.name,
         host: validated.host,
         capabilities: validated.capabilities,
-        registered_at: DateTime.truncate(DateTime.utc_now(), :second),
-        last_heartbeat: DateTime.truncate(DateTime.utc_now(), :second)
+        registered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     })
 
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.MCPPubSubController do
     :ets.insert(:mcp_subscriptions, {
       {instance_id, topic},
       %{
-        subscribed_at: DateTime.utc_now()
+        subscribed_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     })
 

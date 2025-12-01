@@ -226,7 +226,10 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
     send(self(), :broadcast_heartbeat)
 
     # Emit startup event
-    emit_event(:monitor_started, %{node: node(), timestamp: DateTime.utc_now()})
+    emit_event(:monitor_started, %{
+      node: node(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    })
 
     Logger.info("NodeHealthMonitor started on node: #{node()}")
 
@@ -293,7 +296,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
         :node_heartbeat,
         state.node_name,
         capabilities,
-        DateTime.utc_now()
+        DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     # Update own node info in ETS
@@ -323,7 +326,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
 
   @impl true
   def handle_info(:cleanup_stale_nodes, state) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     threshold_time = DateTime.add(now, -div(@failure_threshold, 1000), :second)
 
     # Find stale nodes

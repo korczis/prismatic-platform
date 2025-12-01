@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
       error: "Rate limit exceeded",
       message: "Too many requests. Please slow down and try again later.",
       code: "RATE_LIMIT_EXCEEDED",
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
   end
 end

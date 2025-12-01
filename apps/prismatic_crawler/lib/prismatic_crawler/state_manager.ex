@@ -170,8 +170,8 @@ defmodule PrismaticCrawler.StateManager do
 
     session_state = %__MODULE__{
       session_id: session_id,
-      start_time: DateTime.utc_now(),
-      last_update: DateTime.utc_now(),
+      start_time: DateTime.utc_now() |> DateTime.truncate(:second),
+      last_update: DateTime.utc_now() |> DateTime.truncate(:second),
       total_urls_discovered: 0,
       total_urls_processed: 0,
       total_urls_failed: 0,
@@ -236,7 +236,7 @@ defmodule PrismaticCrawler.StateManager do
           status: session_state.status,
           start_time: session_state.start_time,
           progress: calculate_progress(session_state),
-          site: session_state.site_config[:site]
+          site: Map.get(session_state.site_config, :site)
         }
       end)
 
@@ -259,7 +259,7 @@ defmodule PrismaticCrawler.StateManager do
     report_data = %{
       investigation_id: investigation_id,
       report: report,
-      saved_at: DateTime.utc_now()
+      saved_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     :ets.insert(@table_name, {report_key, report_data})
@@ -287,7 +287,7 @@ defmodule PrismaticCrawler.StateManager do
         updated_state =
           session_state
           |> Map.merge(updates)
-          |> Map.put(:last_update, DateTime.utc_now())
+          |> Map.put(:last_update, DateTime.utc_now() |> DateTime.truncate(:second))
 
         :ets.insert(@table_name, {session_id, updated_state})
 
@@ -311,7 +311,7 @@ defmodule PrismaticCrawler.StateManager do
         updated_state =
           session_state
           |> Map.put(:visited_urls, updated_visited)
-          |> Map.put(:last_update, DateTime.utc_now())
+          |> Map.put(:last_update, DateTime.utc_now() |> DateTime.truncate(:second))
 
         :ets.insert(@table_name, {session_id, updated_state})
 
@@ -337,7 +337,7 @@ defmodule PrismaticCrawler.StateManager do
         updated_state =
           session_state
           |> Map.put(:retry_queue, updated_retry_queue)
-          |> Map.put(:last_update, DateTime.utc_now())
+          |> Map.put(:last_update, DateTime.utc_now() |> DateTime.truncate(:second))
 
         :ets.insert(@table_name, {session_id, updated_state})
 
@@ -358,7 +358,7 @@ defmodule PrismaticCrawler.StateManager do
     end
 
     updated_status = Map.merge(current_status, status_data)
-    |> Map.put(:last_update, DateTime.utc_now())
+    |> Map.put(:last_update, DateTime.utc_now() |> DateTime.truncate(:second))
 
     :ets.insert(@table_name, {status_key, updated_status})
     Logger.debug("Updated investigation status for #{investigation_id}")
@@ -369,7 +369,7 @@ defmodule PrismaticCrawler.StateManager do
   ## Private Functions
 
   defp generate_session_id(site) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     site_hash = :crypto.hash(:md5, site) |> Base.encode16(case: :lower) |> String.slice(0..7)
     "#{site_hash}_#{timestamp}"
   end

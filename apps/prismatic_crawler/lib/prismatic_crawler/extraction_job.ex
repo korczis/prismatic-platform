@@ -357,7 +357,7 @@ defmodule PrismaticCrawler.ExtractionJob do
       case PrismaticStorage.put(:database, storage_key, storage_data) do
         {:ok, _} ->
           duration = System.monotonic_time(:millisecond) - start_time
-          {:ok, duration, DateTime.utc_now()}
+          {:ok, duration, DateTime.utc_now() |> DateTime.truncate(:second)}
 
         {:error, reason} ->
           Logger.error("Failed to store extracted data: #{inspect(reason)}")

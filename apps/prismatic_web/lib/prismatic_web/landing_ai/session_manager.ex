@@ -160,8 +160,8 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
           features_discussed: [],
           message_count: 0,
           first_message_at: nil,
-          last_activity_at: DateTime.utc_now(),
-          created_at: DateTime.truncate(DateTime.utc_now(), :second),
+          last_activity_at: DateTime.truncate(DateTime.utc_now(), :second),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
           ttl_minutes: @session_ttl_minutes
         },
         context_attrs
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
       :ok = SessionManager.update_session_activity(session_id, %{
         message_count: 5,
         features_discussed: [:trust_analysis, :evidence_collection],
-        last_activity_at: DateTime.utc_now()
+        last_activity_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
   """
   @spec update_session_activity(session_id(), map()) :: :ok | {:error, term()}
@@ -250,7 +250,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
         updated_session =
           session_data
           |> Map.merge(updates)
-          |> Map.put(:last_activity_at, DateTime.utc_now())
+          |> Map.put(:last_activity_at, DateTime.truncate(DateTime.utc_now(), :second))
 
         # Store updated session back to Blackboard
         :ok = Blackboard.put(frame, key, updated_session)
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
         updates = %{
           message_count: updated_count,
           features_discussed: updated_features,
-          first_message_at: context.first_message_at || DateTime.utc_now()
+          first_message_at: context.first_message_at || DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         Telemetry.session_activity(session_id, %{
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
         create_session_context(session_id, %{
           message_count: 2,
           features_discussed: features_discussed,
-          first_message_at: DateTime.utc_now()
+          first_message_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
     end
   end
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.LandingAI.SessionManager do
   @spec cleanup_expired_sessions() :: non_neg_integer()
   def cleanup_expired_sessions do
     # PLAT-2025: ✅ IMPLEMENTED - Cleanup expired sessions using consistent storage
-    cutoff_time = DateTime.add(DateTime.utc_now(), -@session_ttl_minutes, :minute)
+    cutoff_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-@session_ttl_minutes, :minute)
     frame_name = "landing_ai_sessions"
     blackboard_table = :prismatic_kernel_blackboard
 

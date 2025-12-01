@@ -185,7 +185,7 @@ defmodule Prismatic.Graph.EntityGraph do
   @spec create_entity(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_entity(adapter, entity_type, properties, opts \\ []) do
     entity_id = Keyword.get(opts, :id, generate_entity_id(entity_type))
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     entity_properties =
       properties
@@ -272,7 +272,7 @@ defmodule Prismatic.Graph.EntityGraph do
     relationship_id =
       generate_relationship_id(from_entity, to_entity, relationship_type)
 
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     confidence_score = Keyword.get(opts, :confidence_score, 1.0)
     evidence_ids = Keyword.get(opts, :evidence_ids, [])
     valid_from = Keyword.get(opts, :valid_from)
@@ -563,7 +563,10 @@ defmodule Prismatic.Graph.EntityGraph do
       updated_properties =
         entity.properties
         |> Map.merge(updates)
-        |> Map.put(:updated_at, DateTime.to_iso8601(DateTime.utc_now()))
+        |> Map.put(
+          :updated_at,
+          DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
+        )
 
       entity_data = %{
         type: "node",
@@ -732,7 +735,7 @@ defmodule Prismatic.Graph.EntityGraph do
   defp parse_datetime(iso8601_string) do
     case DateTime.from_iso8601(iso8601_string) do
       {:ok, datetime, _offset} -> datetime
-      _ -> DateTime.utc_now()
+      _ -> DateTime.utc_now() |> DateTime.truncate(:second)
     end
   end
 

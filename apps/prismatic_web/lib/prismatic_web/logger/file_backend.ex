@@ -210,7 +210,7 @@ defmodule PrismaticWeb.Logger.FileBackend do
   defp write_structured_log(device, level, msg, metadata) do
     structured =
       Jason.encode!(%{
-        timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         level: level,
         message: IO.iodata_to_binary(msg),
         metadata: sanitize_metadata(metadata)

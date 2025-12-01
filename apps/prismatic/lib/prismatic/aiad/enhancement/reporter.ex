@@ -17,7 +17,7 @@ defmodule Prismatic.AIAD.Enhancement.Reporter do
     """
     # AIAD Wave 4 Enhancement Automation Report
 
-    **Date**: #{DateTime.utc_now() |> DateTime.to_string()}
+    **Date**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
     **Tool**: AIAD Wave 4 Enhancement Automation
     **Authority**: COSMIC CLEARANCE - Supreme Evolutionary Authority
     **Status**: #{if metrics.success_count == metrics.total_count, do: "SUCCESS", else: "PARTIAL SUCCESS"}
@@ -126,7 +126,7 @@ defmodule Prismatic.AIAD.Enhancement.Reporter do
 
     ---
 
-    **Report Generated**: #{DateTime.utc_now() |> DateTime.to_string()}
+    **Report Generated**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
     **Tool Version**: 1.0.0
     **Classification**: Enhancement Automation Report
     **Authority**: COSMIC CLEARANCE

@@ -220,7 +220,7 @@ defmodule Prismatic.Mycelium do
         task: "multi_domain_investigation",
         required_agents: ["osint_specialist", "graph_analyst", "report_writer"],
         priority: :high,
-        deadline: DateTime.add(DateTime.utc_now(), 300, :second)
+        deadline: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 300, :second)
       })
 
       # Signal resource abundance

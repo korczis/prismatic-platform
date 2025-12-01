@@ -192,7 +192,7 @@ defmodule PrismaticMcp.Cooperation.Envelope do
   """
   @spec mark_received(t()) :: t()
   def mark_received(envelope) do
-    %{envelope | status: :received, received_at: DateTime.utc_now()}
+    %{envelope | status: :received, received_at: DateTime.utc_now() |> DateTime.truncate(:second)}
   end
 
   @doc """
@@ -200,7 +200,11 @@ defmodule PrismaticMcp.Cooperation.Envelope do
   """
   @spec mark_processed(t()) :: t()
   def mark_processed(envelope) do
-    %{envelope | status: :processed, processed_at: DateTime.utc_now()}
+    %{
+      envelope
+      | status: :processed,
+        processed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   @doc """

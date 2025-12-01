@@ -488,14 +488,14 @@ defmodule PrismaticAgents.Registry do
                 response_time_ms = System.convert_time_unit(response_time, :native, :millisecond)
 
                 # Update last heartbeat
-                update_metadata(agent_id, %{last_heartbeat: DateTime.utc_now()})
+                update_metadata(agent_id, %{last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second)})
 
                 {:ok,
                  %{
                    agent_id: agent_id,
                    status: "online",
                    response_time_ms: response_time_ms / 1.0,
-                   timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+                   timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
                    details: %{
                      type: metadata.type,
                      capabilities: metadata.capabilities,
@@ -547,7 +547,7 @@ defmodule PrismaticAgents.Registry do
     case get_agent_metadata(agent_id) do
       {:ok, metadata} ->
         # Calculate uptime
-        now = DateTime.utc_now()
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
         uptime_seconds = DateTime.diff(now, metadata.registered_at, :second)
 
         status = %{

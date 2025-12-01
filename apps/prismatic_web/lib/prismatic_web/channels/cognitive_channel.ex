@@ -244,7 +244,7 @@ defmodule PrismaticWeb.CognitiveChannel do
       old_value: old_value,
       new_value: new_value,
       metadata: metadata,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     {:noreply, socket}
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.CognitiveChannel do
     # Handle generic events
     push(socket, "system_event", %{
       event: inspect(event),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     {:noreply, socket}
@@ -271,23 +271,30 @@ defmodule PrismaticWeb.CognitiveChannel do
         total: societies_stats.total_societies,
         active: societies_stats.active_societies
       },
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   rescue
     error ->
       Logger.warning("Failed to get system state: #{inspect(error)}")
-      %{error: "system_state_unavailable", timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+
+      %{
+        error: "system_state_unavailable",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      }
   end
 
   defp get_blackboard_state do
-    %{error: "blackboard_unavailable", timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
+    %{
+      error: "blackboard_unavailable",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    }
   end
 
   defp get_analytics_state do
     %{
       events_per_minute: 42,
       active_streams: 5,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 

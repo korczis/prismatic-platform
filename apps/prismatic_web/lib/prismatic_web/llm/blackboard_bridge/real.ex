@@ -49,7 +49,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
 
     enriched_fact =
       fact
-      |> Map.put(:stored_at, DateTime.utc_now())
+      |> Map.put(:stored_at, DateTime.truncate(DateTime.utc_now(), :second))
       |> Map.put(:scope_type, scope_type)
       |> Map.put(:scope_id, scope_id)
 
@@ -118,7 +118,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
       thread_id: thread_id,
       summary: summary_text,
       fact_count: length(facts),
-      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     summary =
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
       end
 
     # Store summary back in Blackboard
-    summary_key = "summary:#{thread_id}:#{DateTime.to_unix(DateTime.utc_now())}"
+    summary_key = "summary:#{thread_id}:#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
     Blackboard.put({:thread, thread_id, summary_key}, :summary, summary)
 
     {:ok, summary}
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Real do
     # Generate unique key for fact based on type and key field
     type = Map.get(fact, :type, "unknown")
     key = Map.get(fact, :key, "default")
-    timestamp = DateTime.to_unix(DateTime.utc_now(), :microsecond)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:microsecond)
 
     "#{type}:#{key}:#{timestamp}"
   end

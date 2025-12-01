@@ -327,7 +327,7 @@ defmodule IRPipeline.SessionContextAdapter do
       registers: %{"r1" => "sample_data", "r2" => %{key: "value"}},
       instruction_pointer: 5,
       audit_trail: [
-        %{instruction_id: "i1", timestamp: DateTime.utc_now(), status: :completed}
+        %{instruction_id: "i1", timestamp: DateTime.utc_now() |> DateTime.truncate(:second), status: :completed}
       ],
       errors: [],
       metadata: %{},

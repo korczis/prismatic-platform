@@ -81,7 +81,7 @@ defmodule Prismatic.Chaos.Ledger do
     event =
       Types.new_event(:system, "emergency_stop", %{
         action: :emergency_stop,
-        stopped_at: DateTime.utc_now()
+        stopped_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     log_event(event)
@@ -226,7 +226,7 @@ defmodule Prismatic.Chaos.Ledger do
         Map.update(acc, event.type, 1, &(&1 + 1))
       end)
 
-    one_hour_ago = DateTime.add(DateTime.utc_now(), -3600, :second)
+    one_hour_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
 
     events_last_hour =
       Enum.count(events, fn event ->

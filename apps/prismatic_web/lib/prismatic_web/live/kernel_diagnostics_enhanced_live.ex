@@ -162,7 +162,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
            id: operation_id,
            type: "ultimate_diagnostics",
            status: "running",
-           started_at: DateTime.truncate(DateTime.utc_now(), :second),
+           started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
            progress: 0,
            current_step: "Initializing"
          }
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   defp generate_enhanced_diagnostics do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     Enum.map(0..2, fn i ->
       timestamp = DateTime.add(now, -i * 1800, :second)
@@ -489,7 +489,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           id: "anomaly_001",
           type: "performance_degradation",
           severity: :medium,
-          detected_at: DateTime.add(DateTime.utc_now(), -300, :second),
+          detected_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300, :second),
           confidence: 0.87,
           description: "Response time increased by 25% in last 5 minutes",
           suggested_actions: ["Investigate database performance", "Check network connectivity"]
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           id: "anomaly_002",
           type: "memory_pattern_change",
           severity: :low,
-          detected_at: DateTime.add(DateTime.utc_now(), -600, :second),
+          detected_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-600, :second),
           confidence: 0.72,
           description: "Memory allocation pattern differs from baseline",
           suggested_actions: ["Monitor memory usage", "Review recent deployments"]
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       trend_data:
         Enum.map(0..23, fn i ->
           %{
-            timestamp: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-i * 3600, :second),
             score: :rand.uniform(20) + 75 + (:rand.uniform() - 0.5) * 10
           }
         end),
@@ -549,7 +549,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   end
 
   defp generate_diagnostic_history do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     Enum.map(0..9, fn i ->
       timestamp = DateTime.add(now, -i * 3600, :second)
@@ -599,7 +599,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         "Review and update monitoring thresholds"
       ],
       confidence: 0.91,
-      analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     send(parent_pid, {:predictive_analysis_complete, insights})
@@ -641,7 +641,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     end
 
     insights = %{
-      generated_at: DateTime.truncate(DateTime.utc_now(), :second),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       system_analysis: %{
         health_summary: "System operating at optimal levels with minor optimization opportunities",
         key_strengths: [
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
 
     report = %{
       id: report_id,
-      generated_at: DateTime.truncate(DateTime.utc_now(), :second),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       sections: [
         "Executive Summary",
         "System Health Overview",

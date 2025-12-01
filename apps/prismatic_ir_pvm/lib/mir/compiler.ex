@@ -91,7 +91,7 @@ defmodule MIR.Compiler do
         edges: edges,
         outputs: outputs,
         metadata: %{
-          compiled_at: DateTime.utc_now(),
+          compiled_at: DateTime.utc_now() |> DateTime.truncate(:second),
           compiler_version: "1.0.0",
           strategy: plan.strategy,
           phase_count: length(plan.phases)

@@ -170,7 +170,7 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
       recoverability: recoverability,
       original_error: error,
       context: context,
-      classified_at: DateTime.utc_now()
+      classified_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -511,7 +511,10 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
       true
     else
       last_error_time = List.first(recent_errors).timestamp
-      time_since_last_error = DateTime.diff(DateTime.utc_now(), last_error_time, :second)
+
+      time_since_last_error =
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), last_error_time, :second)
+
       time_since_last_error > 60
     end
   end
@@ -558,7 +561,7 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
       recovery_attempts: recovery_manager.current_retries,
       error_history: get_recent_errors(recovery_manager.error_history, 5),
       escalation_reason: determine_escalation_reason(recovery_manager, error_classification),
-      escalated_at: DateTime.utc_now(),
+      escalated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       suggested_actions: suggest_human_actions(error_classification, context)
     }
   end

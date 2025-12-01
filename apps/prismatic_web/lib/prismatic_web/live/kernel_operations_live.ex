@@ -213,7 +213,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   defp generate_mock_operations do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     [
       %{
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
         true -> "#{Float.round(diff / 60_000, 1)}m"
       end
     else
-      diff = DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
+      diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(started_at, :millisecond)
 
       cond do
         diff < 1000 -> "#{diff}ms"
@@ -491,7 +491,9 @@ defmodule PrismaticWeb.KernelOperationsLive do
                       [{format_timestamp(@selected_operation.completed_at || @selected_operation.started_at)}] Operation completed successfully
                     </div>
                   <% else %>
-                    <div>[{format_timestamp(DateTime.utc_now())}] Operation in progress...</div>
+                    <div>
+                      [{format_timestamp(DateTime.utc_now() |> DateTime.truncate(:second))}] Operation in progress...
+                    </div>
                   <% end %>
                 </div>
               </div>

@@ -1,10 +1,10 @@
 defmodule Credo.Check.Regression.DateTimeTruncateMissing do
   @moduledoc """
-  Detects DateTime.utc_now() without DateTime.truncate(:second) in Ecto changesets.
+  Detects DateTime.utc_now() |> DateTime.truncate(:second) without DateTime.truncate(:second) in Ecto changesets.
 
   ## Rationale
 
-  Ecto :utc_datetime fields require :second precision, but DateTime.utc_now()
+  Ecto :utc_datetime fields require :second precision, but DateTime.utc_now() |> DateTime.truncate(:second)
   returns :microsecond precision, causing database insertion failures.
 
   ## Historical Context
@@ -16,7 +16,7 @@ defmodule Credo.Check.Regression.DateTimeTruncateMissing do
 
       # Bad
       defp set_timestamps(changeset) do
-        now = DateTime.utc_now()  # ❌ Microsecond precision
+        now = DateTime.utc_now() |> DateTime.truncate(:second)  # ❌ Microsecond precision
         changeset
         |> put_change(:inserted_at, now)
       end
@@ -82,7 +82,7 @@ defmodule Credo.Check.Regression.DateTimeTruncateMissing do
     format_issue(
       issue_meta,
       message:
-        "DateTime.utc_now() in Ecto context needs |> DateTime.truncate(:second) for :utc_datetime fields",
+        "DateTime.utc_now() |> DateTime.truncate(:second) in Ecto context needs |> DateTime.truncate(:second) for :utc_datetime fields",
       trigger: "DateTime.utc_now",
       line_no: line_no
     )

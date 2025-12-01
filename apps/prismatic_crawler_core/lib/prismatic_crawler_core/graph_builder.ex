@@ -109,7 +109,7 @@ defmodule PrismaticCrawlerCore.GraphBuilder do
           entity_count: map_size(entities),
           relationship_count: length(relationships),
           confidence_threshold: confidence_threshold,
-          built_at: DateTime.utc_now()
+          built_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
 

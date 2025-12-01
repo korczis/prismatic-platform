@@ -79,7 +79,9 @@ defmodule PrismaticStorage.Metrics do
     # Combine all metrics
     all_metrics = Map.merge(operation_metrics, performance_metrics)
     all_metrics = Map.merge(all_metrics, adapter_specific_metrics)
-    all_metrics = Map.put(all_metrics, :last_updated, DateTime.utc_now())
+
+    all_metrics =
+      Map.put(all_metrics, :last_updated, DateTime.utc_now() |> DateTime.truncate(:second))
 
     {:ok, all_metrics}
   rescue
@@ -131,7 +133,7 @@ defmodule PrismaticStorage.Metrics do
       Map.merge(system_aggregates, %{
         adapter_count: map_size(adapter_metrics),
         adapter_metrics: adapter_metrics,
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     {:ok, system_metrics}

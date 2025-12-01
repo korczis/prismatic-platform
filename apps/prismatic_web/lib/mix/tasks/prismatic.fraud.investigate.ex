@@ -307,8 +307,8 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
       },
       status: :initiated,
       priority: :high,
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
-      updated_at: DateTime.truncate(DateTime.utc_now(), :second),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       evidence_chain: [],
       investigation_findings: %{},
       risk_assessment: %{}
@@ -575,14 +575,14 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
 
   defp update_case_with_results(fraud_case, _step_name, _result) do
     # In a real implementation, this would update the case with actual results
-    Map.put(fraud_case, :updated_at, DateTime.utc_now())
+    Map.put(fraud_case, :updated_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp create_investigation_template do
     %{
       "metadata" => %{
         "template_version" => "1.0",
-        "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
+        "created_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         "description" => "Fraud Investigation Authorization Template"
       },
       "authorization" => %{

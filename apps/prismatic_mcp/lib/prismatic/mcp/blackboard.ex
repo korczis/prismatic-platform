@@ -366,7 +366,7 @@ defmodule Prismatic.MCP.Blackboard do
   ## Examples
 
       {:ok, _} = Blackboard.update("tasks", "task-123", fn task ->
-        %{task | status: :completed, completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
+        %{task | status: :completed, completed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
       end)
   """
   @spec update(String.t(), String.t(), (term() -> term())) ::
@@ -536,7 +536,7 @@ defmodule Prismatic.MCP.Blackboard do
       main_table: main_table,
       frame_index: frame_index,
       stats_table: stats_table,
-      started_at: DateTime.truncate(DateTime.utc_now(), :second)
+      started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     Logger.info("[MCP.Blackboard] Started successfully",
@@ -670,7 +670,7 @@ defmodule Prismatic.MCP.Blackboard do
     # Check limits
     with :ok <- check_total_limit(state),
          :ok <- check_frame_limit(state, frame) do
-      now = DateTime.truncate(DateTime.utc_now(), :second)
+      now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       ttl = Keyword.get(opts, :ttl, state.config.default_ttl)
       custom_metadata = Keyword.get(opts, :metadata, %{})
 
@@ -707,7 +707,10 @@ defmodule Prismatic.MCP.Blackboard do
       [{{^frame, ^key}, entry}] ->
         # Check expiration
         if entry.expires_at &&
-             DateTime.compare(DateTime.truncate(DateTime.utc_now(), :second), entry.expires_at) ==
+             DateTime.compare(
+               DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+               entry.expires_at
+             ) ==
                :gt do
           # Expired - delete and return error
           :ets.delete(state.main_table, {frame, key})
@@ -731,7 +734,10 @@ defmodule Prismatic.MCP.Blackboard do
       |> Enum.reject(fn entry ->
         # Filter expired entries
         entry.expires_at &&
-          DateTime.compare(DateTime.truncate(DateTime.utc_now(), :second), entry.expires_at) ==
+          DateTime.compare(
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+            entry.expires_at
+          ) ==
             :gt
       end)
 
@@ -802,7 +808,7 @@ defmodule Prismatic.MCP.Blackboard do
         pattern = {{frame, :_}, :"$1"}
         entries = :ets.match(state.main_table, pattern) |> Enum.map(fn [e] -> e end)
 
-        now = DateTime.truncate(DateTime.utc_now(), :second)
+        now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
         stats = %{
           frame: frame,
@@ -834,7 +840,8 @@ defmodule Prismatic.MCP.Blackboard do
         updated_entry = %{
           entry
           | value: new_value,
-            updated_at: DateTime.truncate(DateTime.utc_now(), :second),
+            updated_at:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
             version: entry.version + 1
         }
 
@@ -872,7 +879,10 @@ defmodule Prismatic.MCP.Blackboard do
       memory_bytes: memory_bytes,
       started_at: state.started_at,
       uptime_seconds:
-        DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), state.started_at),
+        DateTime.diff(
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+          state.started_at
+        ),
       config: state.config
     }
   end
@@ -889,7 +899,8 @@ defmodule Prismatic.MCP.Blackboard do
           dependency_record = %{
             dependent: dependent_key,
             dependency: dependency_key,
-            created_at: DateTime.truncate(DateTime.utc_now(), :second)
+            created_at:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
 
           dependency_id = "#{dependent_key}_depends_on_#{dependency_key}"
@@ -921,7 +932,7 @@ defmodule Prismatic.MCP.Blackboard do
   end
 
   defp do_cleanup_expired(state) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     # Find expired entries
     pattern = {{:_, :_}, :"$1"}

@@ -241,7 +241,8 @@ defmodule Prismatic.Investigations.MCPContextManager do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "epistemic_run:#{run_id}",
-      {:context_cleanup, %{run_id: run_id, timestamp: DateTime.utc_now()}}
+      {:context_cleanup,
+       %{run_id: run_id, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}}
     )
 
     Logger.info("MCP context cleanup complete for run: #{run_id}")

@@ -52,7 +52,7 @@ defmodule AIAD.EnterpriseHealer do
       examples: ["osint", "development", "security", "general"]
     },
     "created" => %{
-      default: fn -> DateTime.utc_now() |> DateTime.to_iso8601() end,
+      default: fn -> DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601() end,
       validator: &valid_iso8601?/1,
       description: "Creation timestamp in ISO8601 format",
       examples: ["2025-11-23T17:30:00Z"]
@@ -113,7 +113,7 @@ defmodule AIAD.EnterpriseHealer do
     start_time = System.monotonic_time(:millisecond)
 
     diagnosis = %{
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       base_path: base_path,
       validation_issues: scan_validation_issues(base_path),
       missing_fields: scan_missing_fields(base_path),
@@ -243,7 +243,7 @@ defmodule AIAD.EnterpriseHealer do
         execution_log: execution_log ++ [
           %{
             action: :apply_auto_fixes,
-            timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
             duration_ms: total_time,
             fixed_count: length(fixed_issues),
             failed_count: length(failed_fixes),
@@ -1479,13 +1479,13 @@ defmodule AIAD.EnterpriseHealer do
     Enum.reduce(fixes, {[], [], []}, fn fix, {fixed, failed, log} ->
       log_entry = %{
         fix_id: generate_fix_id(fix),
-        start_time: DateTime.utc_now() |> DateTime.to_iso8601(),
+        start_time: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         type: fix.type
       }
 
       case apply_single_fix(fix, dry_run, force) do
         {:ok, result} ->
-          end_time = DateTime.utc_now() |> DateTime.to_iso8601()
+          end_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
           completed_log = Map.merge(log_entry, %{
             end_time: end_time,
             status: :success,
@@ -1496,7 +1496,7 @@ defmodule AIAD.EnterpriseHealer do
           {[result | fixed], failed, [completed_log | log]}
 
         {:error, reason} ->
-          end_time = DateTime.utc_now() |> DateTime.to_iso8601()
+          end_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
           failed_log = Map.merge(log_entry, %{
             end_time: end_time,
             status: :failed,
@@ -1527,7 +1527,7 @@ defmodule AIAD.EnterpriseHealer do
 
         log_entry = %{
           fix_id: generate_fix_id(fix),
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           status: :success,
           type: fix.type,
           result: result
@@ -1541,7 +1541,7 @@ defmodule AIAD.EnterpriseHealer do
         failed_fix = Map.put(fix, :failure_reason, reason)
         log_entry = %{
           fix_id: generate_fix_id(fix),
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           status: :failed,
           type: fix.type,
           reason: reason
@@ -1817,7 +1817,7 @@ defmodule AIAD.EnterpriseHealer do
   # ============================================================================
 
   defp create_comprehensive_backup(base_path) do
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
     |> DateTime.to_iso8601()
     |> String.replace(":", "-")
     |> String.replace(".", "-")

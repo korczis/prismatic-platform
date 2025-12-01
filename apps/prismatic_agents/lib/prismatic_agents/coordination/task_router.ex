@@ -204,7 +204,7 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
 
   @impl true
   def handle_call(:get_statistics, _from, state) do
-    uptime = DateTime.diff(DateTime.utc_now(), state.started_at)
+    uptime = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
 
     stats = %{
       total_routed: state.total_routed,

@@ -371,7 +371,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
       category: "White Ops",
       status: "success",
       duration: 2.3,
-      completed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -399,7 +399,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
   defp format_duration(_), do: "N/A"
 
   defp format_elapsed(started_at) do
-    diff = DateTime.diff(DateTime.utc_now(), started_at)
+    diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(started_at)
     format_duration(diff)
   end
 

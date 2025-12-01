@@ -943,6 +943,7 @@ defmodule Prismatic.WebCrawl.WebDocument do
   def cleanup_old_documents(max_age_days, min_quality_threshold \\ 0.0) do
     cutoff_date =
       DateTime.utc_now()
+      |> DateTime.truncate(:second)
       |> DateTime.add(-max_age_days, :day)
       |> DateTime.truncate(:second)
 

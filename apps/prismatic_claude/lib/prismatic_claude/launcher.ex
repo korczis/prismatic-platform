@@ -241,7 +241,7 @@ defmodule PrismaticClaude.Launcher do
             end
 
             # Update status
-            updated_metadata = %{metadata | status: :cancelled, completed_at: DateTime.utc_now()}
+            updated_metadata = %{metadata | status: :cancelled, completed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
             :ets.insert(@ets_table, {run_id, updated_metadata})
 
             # Emit telemetry
@@ -343,7 +343,7 @@ defmodule PrismaticClaude.Launcher do
     runs_by_agent =
       all_runs
       |> Enum.group_by(fn {_run_id, metadata} ->
-        metadata.config[:agent_id] || metadata.config["agent_id"]
+        Map.get(metadata.config, :agent_id) || metadata.config["agent_id"]
       end)
       |> Enum.map(fn {agent_id, runs} -> {agent_id, length(runs)} end)
       |> Enum.into(%{})
@@ -396,7 +396,7 @@ defmodule PrismaticClaude.Launcher do
     case find_run_by_ref(ref) do
       {:ok, run_id, metadata} ->
         duration_ms =
-          DateTime.diff(DateTime.utc_now(), metadata.started_at, :millisecond)
+          DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), metadata.started_at, :millisecond)
 
         updated_metadata = %{
           metadata

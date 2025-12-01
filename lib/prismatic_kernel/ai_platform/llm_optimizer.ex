@@ -158,7 +158,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
         provider_performance: updated_performance,
         load_balancer: updated_load_balancer,
         rate_limiters: updated_rate_limiters,
-        last_sync: DateTime.utc_now()
+        last_sync: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       Logger.info("LlmOptimizer: Provider sync completed successfully")
@@ -402,7 +402,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
       },
       current_index: 0,
       request_counts: %{},
-      last_rebalance: DateTime.utc_now()
+      last_rebalance: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -440,7 +440,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
         {:ok, status_data} ->
           %{config |
             status: :active,
-            last_checked: DateTime.utc_now(),
+            last_checked: DateTime.utc_now() |> DateTime.truncate(:second),
             availability: status_data.availability,
             current_load: status_data.load
           }
@@ -448,12 +448,12 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
         {:error, _reason} ->
           %{config |
             status: :unavailable,
-            last_checked: DateTime.utc_now()
+            last_checked: DateTime.utc_now() |> DateTime.truncate(:second)
           }
       end
     rescue
       _ ->
-        %{config | status: :unknown, last_checked: DateTime.utc_now()}
+        %{config | status: :unknown, last_checked: DateTime.utc_now() |> DateTime.truncate(:second)}
     end
   end
 
@@ -482,7 +482,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
 
     %{load_balancer |
       weights: new_weights,
-      last_rebalance: DateTime.utc_now()
+      last_rebalance: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -539,7 +539,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
       tokens_per_minute: 0,
       current_requests: 0,
       current_tokens: 0,
-      window_start: DateTime.utc_now(),
+      window_start: DateTime.utc_now() |> DateTime.truncate(:second),
       blocked_requests: 0
     }
   end
@@ -884,7 +884,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
       avg_quality: 0.8 + :rand.uniform() * 0.19,
       cost_efficiency: 0.7 + :rand.uniform() * 0.29,
       reliability_score: 0.85 + :rand.uniform() * 0.14,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -940,7 +940,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   defp update_cost_tracker(cost_tracker, cost_analysis) do
     # Update cost tracking data
     Map.merge(cost_tracker, %{
-      last_analysis: DateTime.utc_now(),
+      last_analysis: DateTime.utc_now() |> DateTime.truncate(:second),
       current_costs: cost_analysis,
       daily_spend: calculate_daily_spend(cost_analysis),
       monthly_projection: calculate_monthly_projection(cost_analysis)
@@ -967,7 +967,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
         health_status = check_single_provider_health(provider_id, config)
         updated_config = %{config |
           health_status: health_status,
-          last_health_check: DateTime.utc_now()
+          last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
         }
         Map.put(acc, provider_id, updated_config)
       end)
@@ -987,7 +987,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
     case Map.get(providers, provider_id) do
       nil -> providers
       config ->
-        updated_config = %{config | status: status, last_updated: DateTime.utc_now()}
+        updated_config = %{config | status: status, last_updated: DateTime.utc_now() |> DateTime.truncate(:second)}
         Map.put(providers, provider_id, updated_config)
     end
   end
@@ -1041,7 +1041,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   defp update_provider_performance(performance_data, provider, new_performance) do
     Map.put(performance_data, provider, %{
       data: new_performance,
-      updated_at: DateTime.utc_now()
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 
@@ -1389,7 +1389,8 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   # Helper functions
   defp identify_peak_hours do
     # Identify peak usage hours
-    current_hour = DateTime.utc_now().hour
+    current_time = DateTime.utc_now() |> DateTime.truncate(:second)
+    current_hour = current_time.hour
     # Simulate peak hours
     [9, 10, 11, 14, 15, 16]
   end

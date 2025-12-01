@@ -113,7 +113,7 @@ defmodule LIR.Case do
   """
   @spec new(keyword()) :: t()
   def new(attrs \\ []) do
-    struct!(__MODULE__, [created_at: DateTime.utc_now()] ++ attrs)
+    struct!(__MODULE__, [created_at: DateTime.utc_now() |> DateTime.truncate(:second)] ++ attrs)
   end
 
   @doc """
@@ -205,7 +205,7 @@ defmodule LIR.Case do
 
   defp convert_ir_metadata(metadata) do
     %{
-      compiled_at: DateTime.utc_now(),
+      compiled_at: DateTime.utc_now() |> DateTime.truncate(:second),
       compiler_version: "1.0.0",
       strategy: nil,
       phase_count: nil,

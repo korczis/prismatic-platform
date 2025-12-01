@@ -122,7 +122,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     claude_message = %{
       event: "agent_deployed",
       data: agent_data,
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
     }
 
     send_to_claude(claude_message, state)
@@ -134,7 +134,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     claude_message = %{
       event: "agent_completed",
       data: completion_data,
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
     }
 
     send_to_claude(claude_message, state)
@@ -146,7 +146,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     claude_message = %{
       event: "coordination_request",
       data: request_data,
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
     }
 
     send_to_claude(claude_message, state)
@@ -158,7 +158,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     claude_message = %{
       event: "artifacts_shared",
       data: artifact_data,
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
     }
 
     send_to_claude(claude_message, state)
@@ -394,7 +394,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     response = %{
       query_id: query_data["query_id"],
       result: result,
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
     }
 
     send_to_claude(response, state)
@@ -428,7 +428,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
       memory: :total |> :erlang.memory(),
       active_agents: Blackboard.query("agents") |> elem(1) |> length(),
       active_tasks: Blackboard.query("tasks") |> elem(1) |> length(),
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
     }}
   end
 
@@ -436,7 +436,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     # Handle coordination request from Claude
     request_data = Map.merge(args, %{
       source: "claude_code",
-      requested_at: DateTime.to_iso8601(DateTime.utc_now())
+      requested_at: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
     })
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "mcp:coordination",
@@ -481,7 +481,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
       uptime_seconds: :wall_clock |> :erlang.statistics() |> elem(0) |> div(1000),
       memory_total: :total |> :erlang.memory() |> div(1024 * 1024),
       process_count: :erlang.system_info(:process_count),
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
     }}
   end
 

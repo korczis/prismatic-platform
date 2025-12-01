@@ -99,7 +99,7 @@ defmodule Prismatic.Upgrades.Executor do
   """
   @spec execute(Planner.upgrade_plan(), keyword()) :: {:ok, execution_result()} | {:error, term()}
   def execute(plan, opts \\ []) do
-    start_time = DateTime.utc_now()
+    start_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
     Logger.info("Starting upgrade execution for #{length(plan.modules)} modules")
 
@@ -115,7 +115,7 @@ defmodule Prismatic.Upgrades.Executor do
          {:ok, _loaded} <- load_new_code(plan, opts),
          {:ok, upgraded} <- perform_upgrades(plan, opts),
          {:ok, :healthy} <- run_post_checks(plan, opts) do
-      end_time = DateTime.utc_now()
+      end_time = DateTime.utc_now() |> DateTime.truncate(:second)
       duration_ms = DateTime.diff(end_time, start_time, :millisecond)
 
       result = %{
@@ -150,7 +150,7 @@ defmodule Prismatic.Upgrades.Executor do
             {:error, :rollback_disabled}
           end
 
-        end_time = DateTime.utc_now()
+        end_time = DateTime.utc_now() |> DateTime.truncate(:second)
         duration_ms = DateTime.diff(end_time, start_time, :millisecond)
 
         _result = %{

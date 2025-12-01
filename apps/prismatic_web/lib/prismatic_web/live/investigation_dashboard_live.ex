@@ -130,7 +130,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
       {:noreply, socket}
     else
       # Add user message to conversation
-      user_message = %{role: :user, content: trimmed_message, timestamp: DateTime.utc_now()}
+      user_message = %{role: :user, content: trimmed_message, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
       updated_messages = socket.assigns.ai_messages ++ [user_message]
 
       # Set processing state
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
     ai_response = generate_fallback_response(user_message)
 
     # Add AI response to conversation
-    ai_message = %{role: :assistant, content: ai_response, timestamp: DateTime.utc_now()}
+    ai_message = %{role: :assistant, content: ai_response, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
     updated_messages = socket.assigns.ai_messages ++ [ai_message]
 
     # Clear processing state
@@ -169,7 +169,12 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
   @spec handle_info(term(), term()) :: term()
   def handle_info({:ai_response_success, response_content}, socket) do
     # Handle async AI response from tests or external tasks
-    ai_message = %{role: :assistant, content: response_content, timestamp: DateTime.utc_now()}
+    ai_message = %{
+      role: :assistant,
+      content: response_content,
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+    }
+
     updated_messages = socket.assigns.ai_messages ++ [ai_message]
 
     socket =

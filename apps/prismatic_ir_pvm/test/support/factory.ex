@@ -180,7 +180,7 @@ defmodule PrismaticIrPvm.Factory do
         %{"op" => "halt"}
       ],
       compiler_version: "1.0.0",
-      compiled_at: DateTime.utc_now(),
+      compiled_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         "compilation_time_ms" => 125,
         "optimization_level" => "O2",
@@ -201,7 +201,7 @@ defmodule PrismaticIrPvm.Factory do
     %Execution{
       execution_id: sequence(:execution_id, &"exec-#{&1}"),
       status: "pending",
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       runtime_state: %{
         "registers" => %{},
         "instruction_pointer" => 0,
@@ -213,7 +213,7 @@ defmodule PrismaticIrPvm.Factory do
       error: nil,
       audit_trail: [
         %{
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+          "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           "event" => "execution_created",
           "details" => %{"user_id" => user.id}
         }
@@ -246,7 +246,7 @@ defmodule PrismaticIrPvm.Factory do
   Factory for completed Execution.
   """
   def completed_execution_factory do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     started = DateTime.add(now, -3, :second)
 
     struct!(
@@ -287,7 +287,7 @@ defmodule PrismaticIrPvm.Factory do
   Factory for failed Execution.
   """
   def failed_execution_factory do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     started = DateTime.add(now, -5, :second)
 
     struct!(
@@ -333,7 +333,7 @@ defmodule PrismaticIrPvm.Factory do
         "outputs" => ir_case.outputs,
         "constraints" => ir_case.constraints
       },
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       ir_case: ir_case,
       created_by_user: user
     }

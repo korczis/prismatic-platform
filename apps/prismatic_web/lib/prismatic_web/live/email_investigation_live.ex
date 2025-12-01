@@ -109,7 +109,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
         # Mark investigation as stopped
         Osint.update_investigation_progress(analysis_id, socket.assigns.analysis_progress, %{
           status: "stopped",
-          stopped_at: DateTime.truncate(DateTime.utc_now(), :second)
+          stopped_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
 
         socket =
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
           |> assign(:report_id, report.id)
           |> assign(:operation_profile, operation_profile)
           |> assign(:selected_modules, modules)
-          |> assign(:investigation_start_time, DateTime.utc_now())
+          |> assign(:investigation_start_time, DateTime.truncate(DateTime.utc_now(), :second))
           |> assign(:error_message, nil)
           |> add_log_entry("Investigation started for #{target_email}")
           |> update_estimated_completion(0)
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
         "Verify professional network connections",
         "Monitor social media activity patterns"
       ],
-      investigation_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      investigation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -474,7 +474,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
   end
 
   defp add_log_entry(socket, message) do
-    timestamp = DateTime.utc_now() |> DateTime.to_time() |> Time.to_string()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_time() |> Time.to_string()
     log_entry = "[#{timestamp}] #{message}"
 
     current_log = socket.assigns.investigation_log
@@ -504,7 +504,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
 
       start_time ->
         if progress > 0 do
-          elapsed = DateTime.diff(DateTime.utc_now(), start_time)
+          elapsed = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(start_time)
           estimated_total = round(elapsed / progress * 100)
           estimated_completion = DateTime.add(start_time, estimated_total, :second)
 

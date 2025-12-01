@@ -279,7 +279,7 @@ defmodule PrismaticWeb.EliminatorLive do
 
   defp start_audit_execution(agent, params) do
     execution_id = Ecto.UUID.generate()
-    started_at = DateTime.utc_now()
+    started_at = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Build input from form parameters
     input = %{
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.EliminatorLive do
     case Eliminator.execute_audit(agent_pid, input) do
       {:ok, output} ->
         # Update execution as completed
-        completed_at = DateTime.utc_now()
+        completed_at = DateTime.truncate(DateTime.utc_now(), :second)
         duration_ms = DateTime.diff(completed_at, execution.started_at, :millisecond)
 
         execution
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.EliminatorLive do
   end
 
   defp update_execution_failed(execution, reason) do
-    completed_at = DateTime.utc_now()
+    completed_at = DateTime.truncate(DateTime.utc_now(), :second)
     duration_ms = DateTime.diff(completed_at, execution.started_at, :millisecond)
 
     execution

@@ -180,7 +180,7 @@ defmodule Prismatic.Agents.Eliminator do
   @impl GenServer
   def handle_call({:execute_audit, input}, _from, state) do
     run_id = UUID.from_string("eliminator_run_#{System.system_time()}")
-    started_at = DateTime.utc_now()
+    started_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
     state = %{state | status: :busy}
 
@@ -199,7 +199,7 @@ defmodule Prismatic.Agents.Eliminator do
         run_record = %{
           run_id: run_id,
           started_at: started_at,
-          finished_at: DateTime.utc_now(),
+          finished_at: DateTime.utc_now() |> DateTime.truncate(:second),
           duration_ms: duration_ms,
           status: :completed,
           claims: output["RUN_SUMMARY"]["totals"]["claims"],
@@ -222,7 +222,7 @@ defmodule Prismatic.Agents.Eliminator do
         run_record = %{
           run_id: run_id,
           started_at: started_at,
-          finished_at: DateTime.utc_now(),
+          finished_at: DateTime.utc_now() |> DateTime.truncate(:second),
           duration_ms: duration_ms,
           status: :failed,
           reason: reason
@@ -250,7 +250,8 @@ defmodule Prismatic.Agents.Eliminator do
     health = %{
       status: :healthy,
       agent_id: state.agent_id,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at),
+      uptime_seconds:
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
       total_runs: map_size(state.runs)
     }
 
@@ -340,7 +341,7 @@ defmodule Prismatic.Agents.Eliminator do
          {:ok, conflicts, logs} <- phase_detect(claims, input, run_id, logs),
          {:ok, decisions, logs} <- phase_clarify(conflicts, input, run_id, logs),
          {:ok, diffs, logs} <- phase_commit(decisions, input, run_id, logs) do
-      finished_at = DateTime.utc_now()
+      finished_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
       output =
         build_output(
@@ -357,7 +358,7 @@ defmodule Prismatic.Agents.Eliminator do
       {:ok, output}
     else
       {:error, reason, logs} ->
-        finished_at = DateTime.utc_now()
+        finished_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
         output =
           build_error_output(
@@ -518,7 +519,7 @@ defmodule Prismatic.Agents.Eliminator do
               "conflict_id" => conflict["id"],
               "decision" => "approved",
               "by" => "author",
-              "at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+              "at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
               "notes" => "Auto-approved for demo"
             }
           end)
@@ -532,7 +533,7 @@ defmodule Prismatic.Agents.Eliminator do
               "conflict_id" => conflict["id"],
               "decision" => "auto_applied",
               "by" => "agent",
-              "at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+              "at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
               "notes" => "Auto-applied per policy"
             }
           end)
@@ -696,7 +697,7 @@ defmodule Prismatic.Agents.Eliminator do
 
   defp log(event, level, message, data) do
     %{
-      "t" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "t" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       "lvl" => level,
       "ev" => event,
       "msg" => message,

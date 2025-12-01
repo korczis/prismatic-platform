@@ -432,7 +432,7 @@ defmodule PrismaticWeb.SocietiesApiController do
           society_id: id,
           status: :running,
           pid: inspect(pid),
-          started_at: DateTime.truncate(DateTime.utc_now(), :second)
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
 
       {:error, reason} ->
@@ -463,7 +463,7 @@ defmodule PrismaticWeb.SocietiesApiController do
     render(conn, :runtime, %{
       society_id: id,
       status: :stopped,
-      stopped_at: DateTime.utc_now()
+      stopped_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 

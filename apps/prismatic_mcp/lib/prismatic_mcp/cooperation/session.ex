@@ -76,7 +76,7 @@ defmodule PrismaticMcp.Cooperation.Session do
   @spec create(map()) :: {:ok, t()} | {:error, term()}
   def create(config) do
     with :ok <- validate_config(config) do
-      now = DateTime.utc_now()
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
       timeout = Map.get(config, :timeout, :timer.hours(1))
 
       session = %__MODULE__{
@@ -102,7 +102,8 @@ defmodule PrismaticMcp.Cooperation.Session do
   @spec active?(t()) :: boolean()
   def active?(session) do
     session.status == :active and
-      DateTime.compare(DateTime.utc_now(), session.expires_at) == :lt
+      DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), session.expires_at) ==
+        :lt
   end
 
   @doc """

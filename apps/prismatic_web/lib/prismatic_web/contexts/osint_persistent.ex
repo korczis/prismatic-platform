@@ -696,7 +696,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   end
 
   defp count_recent_activity(reports) do
-    yesterday = DateTime.add(DateTime.utc_now(), -24 * 60 * 60, :second)
+    yesterday = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-24 * 60 * 60, :second)
 
     Enum.count(reports, fn report ->
       DateTime.after?(report.status.last_activity, yesterday)

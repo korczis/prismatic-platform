@@ -493,7 +493,7 @@ defmodule AIAD.Bootstrap do
       },
       "load_order" => load_order_json,
       "metadata" => context.metadata,
-      "generated_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "generated_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     export_path = Path.join(export_dir, "aiad-index.json")

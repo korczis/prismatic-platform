@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
       name: experiment_params["name"],
       type: experiment_params["type"],
       status: :running,
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       progress: 0,
       estimated_duration: 3600
     }
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
       model_type: "transformer",
       priority: "high",
       status: :active,
-      created_at: DateTime.add(DateTime.utc_now(), -86_400 * 3, :second)
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86_400 * 3, :second)
     }
 
     assign(socket, :lab_data, lab_data)
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
         name: "OSINT Entity Recognition Training",
         type: "training",
         status: :running,
-        started_at: DateTime.add(DateTime.utc_now(), -3600, :second),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second),
         progress: 45,
         estimated_duration: 7200
       }

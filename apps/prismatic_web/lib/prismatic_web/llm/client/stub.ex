@@ -126,7 +126,7 @@ defmodule PrismaticWeb.LLM.Client.Stub do
       content: response_content,
       author: "AI Assistant",
       author_id: "ai_assistant",
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       provider: provider,
       society_id: society_id,
       channel_id: channel_id

@@ -184,7 +184,7 @@ defmodule PrismaticWeb.FlowDesignerLive do
       Map.put(socket.assigns.active_flows, session_id, %{
         session_id: session_id,
         provider: Map.get(data, :provider, :unknown),
-        start_time: DateTime.utc_now(),
+        start_time: DateTime.truncate(DateTime.utc_now(), :second),
         status: :active
       })
 
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.FlowDesignerLive do
       session_id: session_id,
       provider: Map.get(data, :provider),
       action: :start_flow,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
   end
 
@@ -211,7 +211,7 @@ defmodule PrismaticWeb.FlowDesignerLive do
         session_id: session_id,
         provider: Map.get(response_data, :provider),
         duration_ms: Map.get(response_data, :duration_ms, 0),
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       })
 
     assign(socket, :active_flows, active_flows)
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.FlowDesignerLive do
   defp add_to_flow_history(socket, session_id, data) do
     flow_event = %{
       session_id: session_id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       type: :activity,
       data: data
     }

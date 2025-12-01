@@ -435,7 +435,7 @@ defmodule Prismatic.Detection.Universal do
            metadata: %{
              source: "haveibeenpwned",
              api_version: "v3",
-             query_time: DateTime.utc_now()
+             query_time: DateTime.utc_now() |> DateTime.truncate(:second)
            }
          }}
 

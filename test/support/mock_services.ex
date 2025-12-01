@@ -239,7 +239,7 @@ defmodule PrismaticPlatform.MockServices do
 
     # Record request
     request_log = %{
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       service: service,
       path: path,
       params: params,
@@ -557,7 +557,7 @@ defmodule PrismaticPlatform.MockServices do
   defp ollama_mock_data(_path) do
     %{
       model: "llama3.2:latest",
-      created_at: DateTime.to_iso8601(DateTime.utc_now()),
+      created_at: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second)),
       message: %{
         role: "assistant",
         content: "This is a mock response from Ollama. The local model processed the request."

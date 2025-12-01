@@ -190,7 +190,7 @@ defmodule Prismatic.Investigations.EpistemicReport do
       iex> EpistemicReport.add_source(report, %{
       ...>   name: "HaveIBeenPwned",
       ...>   url: "https://haveibeenpwned.com",
-      ...>   accessed_at: DateTime.utc_now()
+      ...>   accessed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       ...> })
       %Ecto.Changeset{valid?: true}
   """

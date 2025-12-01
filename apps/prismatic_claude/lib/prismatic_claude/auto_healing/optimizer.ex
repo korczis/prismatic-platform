@@ -393,7 +393,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       # Schedule next optimization
       schedule_optimization(state.optimization_interval)
 
-      {:noreply, %{state | last_optimization_at: DateTime.utc_now()}}
+      {:noreply, %{state | last_optimization_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
     else
       {:noreply, state}
     end
@@ -410,7 +410,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
     # Production-ready optimization execution with telemetry and error handling
 
     started_at = System.monotonic_time(:millisecond)
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Emit telemetry start event
     :telemetry.execute(
@@ -1728,7 +1728,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
       query_metrics = collect_query_metrics()
 
       baseline = %{
-        computed_at: DateTime.utc_now(),
+        computed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         period_days: state.baseline_period,
         metrics: %{
           # Database metrics

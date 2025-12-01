@@ -39,7 +39,7 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
       |> assign(:detection_stats, load_detection_stats())
       |> assign(:coordination_stats, load_coordination_stats())
       |> assign(:recent_investigations, load_recent_investigations())
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:ok, socket}
   end
@@ -54,7 +54,7 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
       |> assign(:detection_stats, load_detection_stats())
       |> assign(:coordination_stats, load_coordination_stats())
       |> assign(:recent_investigations, load_recent_investigations())
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     # Schedule next refresh
     Process.send_after(self(), :refresh_metrics, @refresh_interval_ms)
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
   defp format_number(num), do: to_string(num)
 
   defp time_ago(datetime) do
-    diff_seconds = DateTime.diff(DateTime.utc_now(), datetime, :second)
+    diff_seconds = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second)
 
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"

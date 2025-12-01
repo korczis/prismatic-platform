@@ -268,7 +268,7 @@ defmodule Prismatic.PVM.Compiler do
         metadata: %{
           instruction_count: length(optimized_instructions),
           register_count: map_size(register_map),
-          compiled_at: DateTime.utc_now(),
+          compiled_at: DateTime.utc_now() |> DateTime.truncate(:second),
           compiler_version: @compiler_version
         }
       }

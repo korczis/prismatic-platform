@@ -209,12 +209,12 @@ defmodule PrismaticWeb.KernelDashboardLive do
       status: :healthy,
       score: 85.0,
       checks: [],
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
   defp generate_mock_operations do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     [
       %{
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
       level: level,
       title: title,
       message: message,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -588,7 +588,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
                             {String.capitalize(operation.operation_type || "unknown")}
                           </p>
                           <p class="text-xs text-gray-500">
-                            {format_timestamp(operation.started_at || DateTime.utc_now())}
+                            {format_timestamp(operation.started_at || DateTime.utc_now() |> DateTime.truncate(:second))}
                           </p>
                         </div>
                       </div>

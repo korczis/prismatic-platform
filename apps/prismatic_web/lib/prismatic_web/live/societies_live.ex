@@ -113,7 +113,7 @@ defmodule PrismaticWeb.SocietiesLive do
 
       # Create audit entry
       audit_entry = %{
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         action: "society.launch.started",
         user: "current_user",
         details: %{
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.SocietiesLive do
           |> assign(:audit_bundle, %{
             path: bundle_path,
             session_id: session_id,
-            generated_at: DateTime.truncate(DateTime.utc_now(), :second),
+            generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
             download_ready: true
           })
           |> put_flash(:success, "Audit bundle generated: #{Path.basename(bundle_path)}")
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.SocietiesLive do
 
     metadata = %{
       session_id: session_id,
-      generated_at: DateTime.to_iso8601(DateTime.utc_now()),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       bundle_type: "minimal",
       note: "Session audit data not yet available"
     }
@@ -649,7 +649,7 @@ defmodule PrismaticWeb.SocietiesLive do
   end
 
   defp relative_time(timestamp) do
-    diff = DateTime.diff(DateTime.utc_now(), timestamp, :second)
+    diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(timestamp, :second)
 
     cond do
       diff < 60 -> "#{diff}s ago"

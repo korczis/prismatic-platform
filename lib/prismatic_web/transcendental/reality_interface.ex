@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Transcendental.RealityInterface do
   @impl true
   def handle_call(:validate_reality_coherence, _from, state) do
     coherence_result = validate_current_reality_coherence(state)
-    updated_validator = Map.put(state.coherence_validator, :last_validation, DateTime.utc_now())
+    updated_validator = Map.put(state.coherence_validator, :last_validation, DateTime.utc_now() |> DateTime.truncate(:second))
     updated_state = %{state | coherence_validator: updated_validator}
 
     {:reply, {:ok, coherence_result}, updated_state}
@@ -147,7 +147,7 @@ defmodule PrismaticWeb.Transcendental.RealityInterface do
         target: modification_spec.target,
         power_used: required_power,
         success_probability: calculate_success_probability(state, modification_spec),
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         reality_layer_affected: determine_affected_reality_layer(modification_spec)
       }
 
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Transcendental.RealityInterface do
             transcendence_power_used: constraint.transcendence_difficulty,
             previous_status: constraint.status,
             new_status: :transcended,
-            transcendence_timestamp: DateTime.utc_now(),
+            transcendence_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
             paradigm_shift: determine_paradigm_shift(constraint_id)
           }
 
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.Transcendental.RealityInterface do
       constraint_coherence: Float.round(constraint_coherence, 3),
       paradigm_coherence: Float.round(paradigm_coherence, 3),
       coherence_issues: identify_coherence_issues(state),
-      validation_timestamp: DateTime.utc_now()
+      validation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.Transcendental.RealityInterface do
           revert_result = %{
             reverted_modification_id: modification_id,
             original_modification: modification,
-            revert_timestamp: DateTime.utc_now(),
+            revert_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
             reality_layer_restored: modification.reality_layer_affected
           }
 
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.Transcendental.RealityInterface do
           # Mark as reverted in history (don't remove, keep for auditing)
           updated_history = Enum.map(state.modification_history, fn mod ->
             if mod.id == modification_id do
-              Map.put(mod, :reverted_at, DateTime.utc_now())
+              Map.put(mod, :reverted_at, DateTime.utc_now() |> DateTime.truncate(:second))
             else
               mod
             end

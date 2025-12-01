@@ -157,7 +157,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
            id: operation_id,
            type: "ultimate_heal",
            status: "running",
-           started_at: DateTime.truncate(DateTime.utc_now(), :second),
+           started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
            progress: 0,
            current_step: "Initializing"
          }
@@ -236,7 +236,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         resource_utilization: 89.6
       },
       trend: :improving,
-      last_incident: DateTime.add(DateTime.utc_now(), -86_400 * 3, :second),
+      last_incident: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86_400 * 3, :second),
       healing_success_rate: 98.7,
       predictive_accuracy: 87.3
     }
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
   end
 
   defp generate_rollback_checkpoints do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     [
       %{id: "cp_001", name: "Pre-deployment stable", created_at: DateTime.add(now, -3600, :second), size: "2.3GB"},
@@ -363,7 +363,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
 
   defp update_predictive_insights(socket) do
     insights = %{
-      next_maintenance_window: DateTime.add(DateTime.utc_now(), 86_400 * 7, :second),
+      next_maintenance_window: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(86_400 * 7, :second),
       predicted_issues: [
         %{type: "memory_pressure", probability: 0.23, eta: "2 hours"},
         %{type: "disk_space", probability: 0.15, eta: "3 days"}
@@ -424,7 +424,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         "Schedule disk defragmentation for low-traffic period"
       ],
       confidence: 0.89,
-      analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     send(parent_pid, {:predictive_analysis_complete, insights})
@@ -463,7 +463,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     end
 
     documentation = %{
-      generated_at: DateTime.truncate(DateTime.utc_now(), :second),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       sections: [
         "System Architecture Overview",
         "Performance Optimization Guide",
@@ -506,7 +506,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       level: level,
       title: title,
       message: message,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       actions: generate_alert_actions(level)
     }
   end
@@ -1196,7 +1196,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
   defp format_trend(_), do: "➡️"
 
   defp format_timestamp(timestamp) do
-    case DateTime.diff(DateTime.utc_now(), timestamp, :second) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(timestamp, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"

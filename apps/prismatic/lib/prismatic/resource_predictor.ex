@@ -150,7 +150,7 @@ defmodule Prismatic.ResourcePredictor do
       model_ref: model_ref,
       telemetry_aggregator: telemetry_aggregator,
       prediction_cache: %{},
-      last_training: DateTime.utc_now(),
+      last_training: DateTime.utc_now() |> DateTime.truncate(:second),
       training_interval_hours: training_interval_hours
     }
 
@@ -263,7 +263,7 @@ defmodule Prismatic.ResourcePredictor do
     # Schedule next retraining
     schedule_retraining(state.training_interval_hours)
 
-    {:noreply, %{state | last_training: DateTime.utc_now()}}
+    {:noreply, %{state | last_training: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   ## LSTM Model Interface
@@ -375,7 +375,11 @@ defmodule Prismatic.ResourcePredictor do
   defp fetch_historical_data(metric, window_hours) do
     # Query PostgreSQL for historical metrics
     metric_str = Atom.to_string(metric)
-    cutoff = DateTime.utc_now() |> DateTime.add(-window_hours * 3600, :second)
+
+    cutoff =
+      DateTime.utc_now()
+      |> DateTime.truncate(:second)
+      |> DateTime.add(-window_hours * 3600, :second)
 
     query = """
     SELECT metric_value
@@ -411,7 +415,8 @@ defmodule Prismatic.ResourcePredictor do
     case Map.get(cache, key) do
       {prediction, timestamp} ->
         # Cache TTL: 1 minute
-        if DateTime.diff(DateTime.utc_now(), timestamp, :second) < @prediction_cache_ttl_seconds do
+        if DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), timestamp, :second) <
+             @prediction_cache_ttl_seconds do
           {:ok, prediction}
         else
           :miss
@@ -423,7 +428,7 @@ defmodule Prismatic.ResourcePredictor do
   end
 
   defp cache_prediction(cache, key, prediction) do
-    Map.put(cache, key, {prediction, DateTime.utc_now()})
+    Map.put(cache, key, {prediction, DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   defp schedule_retraining(hours) do

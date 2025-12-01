@@ -85,7 +85,7 @@ defmodule Prismatic.MCPTestHelpers do
           "tool" => tool,
           "status" => "success",
           "data" => response_data,
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+          "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }}}
     )
 
@@ -113,7 +113,7 @@ defmodule Prismatic.MCPTestHelpers do
           "tool" => tool,
           "status" => "error",
           "error" => error_reason,
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+          "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }}}
     )
 
@@ -371,7 +371,7 @@ defmodule Prismatic.MCPTestHelpers do
         %{
           "status" => to_string(status),
           "details" => details,
-          "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+          "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }}}
     )
 
@@ -405,7 +405,7 @@ defmodule Prismatic.MCPTestHelpers do
     %{
       key: key,
       initial_state: initial_state,
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -441,7 +441,7 @@ defmodule Prismatic.MCPTestHelpers do
       result_type: :osint_data,
       confidence_score: 0.85,
       data: %{
-        collected_at: DateTime.utc_now(),
+        collected_at: DateTime.utc_now() |> DateTime.truncate(:second),
         source: "test-source"
       }
     }

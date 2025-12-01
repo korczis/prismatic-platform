@@ -453,7 +453,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       ares_matches: ares_results,
       justice_matches: justice_results,
       consolidated_entities: merge_business_entities(ares_results, justice_results),
-      search_timestamp: DateTime.utc_now()
+      search_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -467,7 +467,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       insolvency_records: isir,
       property_ownership: cuzk,
       risk_indicators: assess_person_risks(results),
-      search_timestamp: DateTime.utc_now()
+      search_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -476,7 +476,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       address_search: by_address,
       owner_search: by_owner,
       consolidated_properties: merge_property_results(by_address, by_owner),
-      search_timestamp: DateTime.utc_now()
+      search_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -488,7 +488,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       risk_level: assess_overall_risk(results),
       key_findings: extract_key_findings(results),
       confidence_score: calculate_confidence_score(results),
-      search_timestamp: DateTime.utc_now()
+      search_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -504,7 +504,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
         ownership_structure: extract_ownership_structure(justice_data),
         business_activities: extract_business_activities(ares_data),
         compliance_status: assess_compliance_status(ares_data, justice_data),
-        report_timestamp: DateTime.utc_now()
+        report_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     else
       {:error, reason} -> {:error, reason}
@@ -523,7 +523,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
           financial_status: data.insolvency_records,
           property_portfolio: data.property_ownership,
           risk_assessment: data.risk_indicators,
-          report_timestamp: DateTime.utc_now()
+          report_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
       {:error, reason} ->
@@ -540,7 +540,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
           liens_and_encumbrances: get_liens_for_properties(property_data),
           valuation_info: get_valuation_for_properties(property_data),
           legal_restrictions: get_restrictions_for_properties(property_data),
-          report_timestamp: DateTime.utc_now()
+          report_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
       {:error, reason} ->
@@ -575,7 +575,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       overall_risk: calculate_overall_risk_level(active_risks),
       risk_factors: active_risks,
       risk_score: calculate_risk_score(active_risks),
-      assessment_date: DateTime.utc_now()
+      assessment_date: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -645,7 +645,10 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
   defp filter_recent_cases(results) do
     # Filter cases from last 5 years
-    cutoff_date = DateTime.utc_now() |> DateTime.add(-5 * 365 * 24 * 60 * 60, :second)
+    cutoff_date =
+      DateTime.utc_now()
+      |> DateTime.truncate(:second)
+      |> DateTime.add(-5 * 365 * 24 * 60 * 60, :second)
 
     Enum.filter(results, fn case_info ->
       case parse_date(case_info.date) do

@@ -895,7 +895,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
 
   defp add_log(socket, level, message) do
     log_entry = %{
-      timestamp: DateTime.to_string(DateTime.utc_now()),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string(),
       level: level,
       message: message
     }

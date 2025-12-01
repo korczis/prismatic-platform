@@ -108,7 +108,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Edge do
       |> Keyword.put(:from, from)
       |> Keyword.put(:to, to)
       |> Keyword.put(:relation, relation)
-      |> Keyword.put_new(:timestamp, DateTime.utc_now())
+      |> Keyword.put_new(:timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
       |> Enum.into(%{})
 
     %__MODULE__{}

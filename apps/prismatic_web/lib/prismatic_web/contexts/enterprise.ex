@@ -632,8 +632,10 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   """
   @spec get_market_trends(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_market_trends(entity_id, months_back \\ 12) do
-    start_date = DateTime.add(DateTime.utc_now(), -months_back * 30 * 24 * 60 * 60, :second)
-    end_date = DateTime.utc_now()
+    start_date =
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-months_back * 30 * 24 * 60 * 60, :second)
+
+    end_date = DateTime.truncate(DateTime.utc_now(), :second)
 
     entity_id
     |> EnterpriseMarket.market_trends_query(start_date, end_date)

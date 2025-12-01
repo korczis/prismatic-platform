@@ -36,7 +36,8 @@ defmodule Credo.Check.Regression.UnsafeMapAccess do
   end
 
   defp traverse({{:., meta, [Access, :get]}, _, [_map, _key]} = ast, issues, issue_meta) do
-    {ast, [issue_for(issue_meta, meta[:line]) | issues]}
+    line_no = Keyword.get(meta, :line)
+    {ast, [issue_for(issue_meta, line_no) | issues]}
   end
 
   defp traverse(ast, issues, _issue_meta) do

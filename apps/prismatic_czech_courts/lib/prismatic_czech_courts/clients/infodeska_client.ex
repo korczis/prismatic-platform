@@ -352,7 +352,7 @@ defmodule PrismaticCzechCourts.Clients.InfoDeskaClient do
   defp extract_metadata(document, subjkod) do
     %{
       subjkod: subjkod,
-      fetched_at: DateTime.utc_now(),
+      fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
       page_title: extract_page_title(document),
       court_name: extract_court_name(document)
     }

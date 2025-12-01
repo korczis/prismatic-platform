@@ -103,7 +103,7 @@ defmodule PrismaticWeb.ChaosDashboardLive do
               strategy: strategy_atom,
               initiated_by: "dashboard_manual"
             },
-            created_at: DateTime.truncate(DateTime.utc_now(), :second)
+            created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
 
           # Store in Blackboard
@@ -115,7 +115,7 @@ defmodule PrismaticWeb.ChaosDashboardLive do
                  layer: layer_atom,
                  severity: severity_atom,
                  strategy: strategy_atom,
-                 timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+                 timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
                  message: "Chaos injection initiated successfully"
                }}
 
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.ChaosDashboardLive do
     transformed = %{
       id: Map.get(injection_data, :id, "unknown"),
       data: Map.get(injection_data, :content, injection_data),
-      timestamp: Map.get(injection_data, :created_at, DateTime.utc_now())
+      timestamp: Map.get(injection_data, :created_at, DateTime.truncate(DateTime.utc_now(), :second))
     }
 
     {:noreply, update(socket, :active_injections, &[transformed | &1])}
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.ChaosDashboardLive do
             %{
               id: Map.get(frame, :id, "unknown"),
               data: Map.get(frame, :content, %{}),
-              timestamp: Map.get(frame, :created_at, DateTime.utc_now())
+              timestamp: Map.get(frame, :created_at, DateTime.truncate(DateTime.utc_now(), :second))
             }
           end)
         else

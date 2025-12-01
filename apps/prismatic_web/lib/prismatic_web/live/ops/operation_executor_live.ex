@@ -323,7 +323,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
     history_entry = %{
       operation: socket.assigns.selected_operation.name,
       mode: socket.assigns.execution_mode,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       duration_ms: metrics.duration_ms,
       success: match?({:ok, _}, result)
     }
@@ -550,7 +550,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
                       </h4>
 
                       <div class="flex items-center space-x-3">
-                        <%= if @performance_metrics[:duration_ms] do %>
+                        <%= if Map.get(@performance_metrics, :duration_ms) do %>
                           <span class="text-xs text-gray-500 dark:text-gray-400">
                             {format_duration(@performance_metrics.duration_ms)}
                           </span>
@@ -683,7 +683,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
         metrics = %{
           duration_ms: duration_ms,
           mode: mode,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         send(self, {:execution_complete, result, metrics})

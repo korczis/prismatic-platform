@@ -191,7 +191,7 @@ defmodule PrismaticCrawler.MeilisearchIndexJob do
 
       # Timestamps (as Unix timestamps for sorting)
       discovered_at: parse_datetime(document["discovered_at"]),
-      processed_at: DateTime.utc_now() |> DateTime.to_unix(),
+      processed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(),
 
       # Source metadata
       source: "infodeska.justice.cz",
@@ -272,11 +272,11 @@ defmodule PrismaticCrawler.MeilisearchIndexJob do
   defp parse_datetime(datetime_string) when is_binary(datetime_string) do
     case DateTime.from_iso8601(datetime_string) do
       {:ok, dt, _} -> DateTime.to_unix(dt)
-      _ -> DateTime.utc_now() |> DateTime.to_unix()
+      _ -> DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     end
   end
 
-  defp parse_datetime(_), do: DateTime.utc_now() |> DateTime.to_unix()
+  defp parse_datetime(_), do: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
 
   defp extract_file_size_kb(document) do
     # Parse file size from various formats

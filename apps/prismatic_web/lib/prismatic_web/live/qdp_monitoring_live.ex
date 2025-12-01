@@ -48,7 +48,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
       |> assign(:qdp_history, [])
       |> assign(:trend_forecast, nil)
       |> assign(:alerts, [])
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:campaign_status, determine_campaign_status(initial_qdp))
       |> assign(:phase, "Phase 1: Prevention Gates")
       |> assign(:loading, false)
@@ -69,7 +69,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
 
     # Update QDP history (keep last 100 points)
     new_history = [
-      %{timestamp: DateTime.utc_now(), qdp: current_qdp}
+      %{timestamp: DateTime.truncate(DateTime.utc_now(), :second), qdp: current_qdp}
       | Enum.take(socket.assigns.qdp_history, 99)
     ]
 
@@ -78,7 +78,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
       |> assign(:current_qdp, current_qdp)
       |> assign(:qdp_history, new_history)
       |> assign(:alerts, alerts)
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:campaign_status, determine_campaign_status(current_qdp))
       |> assign(:loading, false)
 

@@ -203,7 +203,7 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
       # Recent IR results
       {:ok, artifacts} = ArtifactStore.query(%{
         type: :ir_result,
-        created_after: DateTime.add(DateTime.utc_now(), -3600, :second)
+        created_after: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
       })
 
       # All artifacts for session in time range

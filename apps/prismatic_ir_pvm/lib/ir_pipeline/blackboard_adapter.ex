@@ -142,7 +142,7 @@ defmodule IRPipeline.BlackboardAdapter do
           |> Map.put(:complexity, complexity)
           |> Map.put(:node_count, length(ir_case.nodes))
           |> Map.put(:edge_count, length(ir_case.edges))
-          |> Map.put(:stored_at, DateTime.utc_now() |> DateTime.to_iso8601())
+          |> Map.put(:stored_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601())
 
         # Store primary graph data
         primary_key = "ir:graphs:id:#{graph_id}"
@@ -457,7 +457,7 @@ defmodule IRPipeline.BlackboardAdapter do
   @spec generate_graph_id(Case.t()) :: String.t()
   defp generate_graph_id(%Case{case_id: case_id}) do
     # Use case_id as base, add timestamp for uniqueness
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond)
     "graph-#{case_id}-#{timestamp}"
   end
 

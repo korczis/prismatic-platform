@@ -60,7 +60,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
     ╚══════════════════════════════════════════════════════════════╝
 
     Target: #{target_name}
-    Started: #{DateTime.utc_now() |> DateTime.to_string()}
+    Started: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
     """)
 
     case CzechRegistryCrawler.investigate(target_name, opts) do
@@ -195,7 +195,7 @@ defmodule PrismaticCrawler.CzechRegistryCli do
   end
 
   defp display_progress_screen(investigation_id, status, iteration) do
-    current_time = DateTime.utc_now() |> DateTime.to_string()
+    current_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()
 
     IO.puts("""
     ╔══════════════════════════════════════════════════════════════╗

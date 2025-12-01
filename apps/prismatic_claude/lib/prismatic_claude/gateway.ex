@@ -327,7 +327,7 @@ defmodule PrismaticClaude.Gateway do
     %{
       "id" => "chatcmpl-#{PrismaticClaude.UuidV4.uuid4()}",
       "object" => "chat.completion",
-      "created" => DateTime.to_unix(DateTime.utc_now()),
+      "created" => DateTime.to_unix(DateTime.utc_now() |> DateTime.truncate(:second)),
       "model" => extract_model_name(agent_response) || "prismatic-organism",
       "choices" => [
         %{
@@ -385,7 +385,7 @@ defmodule PrismaticClaude.Gateway do
 
     %{
       "model" => extract_model_name(agent_response) || "prismatic-organism",
-      "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
+      "created_at" => DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second)),
       "response" => content,
       "done" => true,
       "total_duration" => (Map.get(meta, :latency_ms, 100)) * 1_000_000,
@@ -405,7 +405,7 @@ defmodule PrismaticClaude.Gateway do
       %{
         "id" => agent.id,
         "object" => "model",
-        "created" => DateTime.to_unix(DateTime.utc_now()),
+        "created" => DateTime.to_unix(DateTime.utc_now() |> DateTime.truncate(:second)),
         "owned_by" => "prismatic-organism",
         "permission" => [],
         "root" => agent.id,
@@ -421,7 +421,7 @@ defmodule PrismaticClaude.Gateway do
     Enum.map(agent_models, fn agent ->
       %{
         "name" => agent.id,
-        "modified_at" => DateTime.to_iso8601(DateTime.utc_now()),
+        "modified_at" => DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second)),
         # Fake size - we're a living organism!
         "size" => 4_200_000_000,
         "digest" => "sha256:#{:sha256 |> :crypto.hash(agent.id) |> Base.encode16(case: :lower)}",
@@ -646,7 +646,7 @@ defmodule PrismaticClaude.Gateway do
         # Build streaming chunk in Ollama format
         chunk = %{
           "model" => model_name,
-          "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
+          "created_at" => DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second)),
           "response" => content,
           "done" => false
         }
@@ -663,7 +663,7 @@ defmodule PrismaticClaude.Gateway do
 
     final_chunk = %{
       "model" => model_name,
-      "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
+      "created_at" => DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second)),
       "response" => "",
       "done" => true,
       "total_duration" => (Map.get(meta, :latency_ms, 100)) * 1_000_000,

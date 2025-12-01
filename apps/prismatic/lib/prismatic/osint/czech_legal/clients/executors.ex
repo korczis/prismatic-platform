@@ -467,7 +467,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
       end_date: parse_czech_date(end_date_text || ""),
       status: normalize_status(status || "unknown"),
       phase: normalize_phase(phase || "unknown"),
-      fetched_at: DateTime.utc_now(),
+      fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
       source_url: "#{@detail_endpoint}/#{case_number}",
       raw_data: nil
     }
@@ -733,7 +733,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
       end_date: parse_date(Map.get(json, "endDate")),
       status: Map.get(json, "status"),
       phase: Map.get(json, "phase"),
-      fetched_at: DateTime.utc_now(),
+      fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
       source_url: "#{@detail_endpoint}/#{Map.get(json, "case_number")}"
     }
   end

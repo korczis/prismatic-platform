@@ -77,7 +77,7 @@ defmodule AIAD.Bridge.Validator do
 
       report = %{
         status: overall_status,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         checks: checks,
         summary: %{
           total_agents: length(aiad_agents),

@@ -48,7 +48,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
 
     state = %{
       status: :healthy,
-      last_sync: DateTime.utc_now(),
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
       coordination_count: 0,
       optimization_count: 0
     }
@@ -68,7 +68,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     Logger.debug("Syncing societies")
 
     new_state = %{state |
-      last_sync: DateTime.utc_now(),
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
       coordination_count: state.coordination_count + 1
     }
 

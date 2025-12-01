@@ -229,7 +229,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   defp generate_mock_adrs do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     [
       %{
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.KernelAdrLive do
         implementation_readiness: "High - decision is well-defined and actionable",
         risk_level: "Medium - manageable risks with proper controls",
         confidence: 0.87,
-        analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
 
       send(parent_pid, {:prompt_analysis_complete, adr_id, analysis_results})

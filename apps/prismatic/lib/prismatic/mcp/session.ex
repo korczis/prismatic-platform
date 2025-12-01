@@ -276,7 +276,12 @@ defmodule Prismatic.MCP.Session do
 
       session ->
         updated_context = Map.merge(session.context, context_updates)
-        updated_session = %{session | context: updated_context, last_activity: DateTime.utc_now()}
+
+        updated_session = %{
+          session
+          | context: updated_context,
+            last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
 
         new_sessions = Map.put(state.sessions, session_id, updated_session)
 
@@ -295,7 +300,7 @@ defmodule Prismatic.MCP.Session do
         terminated_session =
           session
           |> Map.put(:state, :terminated)
-          |> Map.put(:terminated_at, DateTime.utc_now())
+          |> Map.put(:terminated_at, DateTime.utc_now() |> DateTime.truncate(:second))
 
         new_sessions = Map.put(state.sessions, session_id, terminated_session)
 
@@ -368,7 +373,11 @@ defmodule Prismatic.MCP.Session do
         {:noreply, state}
 
       session ->
-        updated_session = %{session | last_activity: DateTime.utc_now()}
+        updated_session = %{
+          session
+          | last_activity: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         new_sessions = Map.put(state.sessions, session_id, updated_session)
 
         {:noreply, %{state | sessions: new_sessions}}
@@ -377,7 +386,7 @@ defmodule Prismatic.MCP.Session do
 
   @impl true
   def handle_info(:cleanup_expired_sessions, state) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     timeout_threshold = DateTime.add(now, -@session_timeout_ms, :millisecond)
 
     {expired_sessions, active_sessions} =

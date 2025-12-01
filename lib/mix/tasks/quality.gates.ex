@@ -959,7 +959,7 @@ defmodule Mix.Tasks.Quality.Gates do
   defp save_baseline(results, quality_score) do
     baseline = %{
       quality_score: quality_score,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       results:
         results
         |> Enum.map(fn {gate, result} ->
@@ -1017,7 +1017,7 @@ defmodule Mix.Tasks.Quality.Gates do
         passed_count: passed_count
       },
       %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         results: results
       }
     )

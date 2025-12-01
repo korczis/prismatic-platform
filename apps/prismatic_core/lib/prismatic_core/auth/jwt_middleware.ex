@@ -253,7 +253,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
     response = %{
       error: error_code,
       message: message,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     conn
@@ -375,7 +375,7 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
       response = %{
         error: "insufficient_permissions",
         message: "Required role: #{required_role}",
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
 
       conn

@@ -175,7 +175,7 @@ defmodule PrismaticPlatform.AgentTestHelpers do
       payload: payload,
       metadata: %{
         test: true,
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 
@@ -215,7 +215,7 @@ defmodule PrismaticPlatform.AgentTestHelpers do
     task = %{
       type: task_type,
       payload: payload,
-      metadata: %{test: true, queued_at: DateTime.utc_now()}
+      metadata: %{test: true, queued_at: DateTime.utc_now() |> DateTime.truncate(:second)}
     }
 
     agent_id = if is_map(agent), do: agent.id, else: agent

@@ -174,7 +174,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter do
        }}
     rescue
       _ ->
-        {:ok, %{status: :unhealthy, last_check: DateTime.utc_now()}}
+        {:ok, %{status: :unhealthy, last_check: DateTime.utc_now() |> DateTime.truncate(:second)}}
     end
   end
 

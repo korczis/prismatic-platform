@@ -26,7 +26,7 @@ defmodule PrismaticKernel.Health.Diagnostics do
   def check_build do
     Logger.debug("Running build diagnostic check")
 
-    start_time = DateTime.utc_now()
+    start_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
     try do
       # Run mix compile to check for compilation errors
@@ -68,7 +68,7 @@ defmodule PrismaticKernel.Health.Diagnostics do
   def check_tests do
     Logger.debug("Running test diagnostic check")
 
-    start_time = DateTime.utc_now()
+    start_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
     try do
       # Run mix test to check for test failures
@@ -118,7 +118,7 @@ defmodule PrismaticKernel.Health.Diagnostics do
   def check_dependencies do
     Logger.debug("Running dependency diagnostic check")
 
-    start_time = DateTime.utc_now()
+    start_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
     try do
       # Check for outdated dependencies
@@ -187,7 +187,7 @@ defmodule PrismaticKernel.Health.Diagnostics do
   def check_performance do
     Logger.debug("Running performance diagnostic check")
 
-    start_time = DateTime.utc_now()
+    start_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
     try do
       # Get system metrics
@@ -228,7 +228,7 @@ defmodule PrismaticKernel.Health.Diagnostics do
   def check_quality do
     Logger.debug("Running quality diagnostic check")
 
-    start_time = DateTime.utc_now()
+    start_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
     try do
       # Run Credo for code quality analysis
@@ -289,7 +289,7 @@ defmodule PrismaticKernel.Health.Diagnostics do
   def check_security do
     Logger.debug("Running security diagnostic check")
 
-    start_time = DateTime.utc_now()
+    start_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
     try do
       # Run Sobelow for security analysis

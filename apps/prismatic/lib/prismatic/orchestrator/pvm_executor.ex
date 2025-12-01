@@ -473,7 +473,7 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
       %{
         ir_result_summary: summarize_ir_result(ir_result),
         session_context: session_context,
-        started_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
     )
 
@@ -716,13 +716,13 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     base_steps = [
       %{
         step: "initialize",
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         status: :completed,
         duration_ms: Enum.random(10..50)
       },
       %{
         step: "process_ir_results",
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         status: :completed,
         duration_ms: Enum.random(100..500),
         processed_items: count_analysis_results(ir_result)
@@ -738,7 +738,7 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
         Enum.map(steps, fn step ->
           %{
             step: "execute_#{Map.get(step, :type, "unknown")}",
-            timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
             status: :completed,
             duration_ms: Enum.random(50..200),
             step_definition: step
@@ -752,7 +752,7 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     final_steps = [
       %{
         step: "finalize",
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         status: :completed,
         duration_ms: Enum.random(20..100)
       }
@@ -798,7 +798,7 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     # Add execution metadata to PVM result
     execution_metadata = %{
       execution_time_ms: execution_time_ms,
-      executed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      executed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       processor: "PVMExecutor",
       version: "1.0.0",
       session_id: Map.get(session_context, :session_id),
@@ -825,7 +825,7 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
       raw_result: pvm_result,
       execution_metadata: %{
         execution_time_ms: execution_time_ms,
-        executed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        executed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         processor: "PVMExecutor",
         version: "1.0.0",
         session_id: Map.get(session_context, :session_id)
@@ -902,7 +902,7 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
     %{
       "version" => "1.0.0",
       "metadata" => %{
-        "created_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "created_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         "session_id" => session_id,
         "source" => "orchestrator_pvm_executor"
       },
@@ -927,7 +927,9 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
       Enum.map(execution_log, fn log_entry ->
         %{
           step: Map.get(log_entry, :instruction, "unknown"),
-          timestamp: Map.get(log_entry, :timestamp, DateTime.utc_now()) |> DateTime.to_iso8601(),
+          timestamp:
+            Map.get(log_entry, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+            |> DateTime.to_iso8601(),
           status: :completed,
           duration_ms: Map.get(log_entry, :duration_ms, 0),
           details: Map.get(log_entry, :details, %{})

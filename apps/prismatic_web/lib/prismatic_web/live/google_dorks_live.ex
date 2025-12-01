@@ -124,7 +124,9 @@ defmodule PrismaticWeb.GoogleDorksLive do
           end
 
         # Generate filename with timestamp
-        timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(~r/[:\-]/, "")
+        timestamp =
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601() |> String.replace(~r/[:\-]/, "")
+
         filename = "google-dorks-export-#{timestamp}.#{extension}"
 
         # Trigger download via JavaScript push_event
@@ -168,7 +170,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
             escape_csv_field(result.title),
             escape_csv_field(result.url),
             escape_csv_field(result.description || ""),
-            DateTime.to_iso8601(DateTime.utc_now())
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
           ],
           ","
         )
@@ -181,7 +183,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
   defp generate_json_export(results, query) do
     export_data = %{
       query: query,
-      exported_at: DateTime.utc_now(),
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second),
       results_count: length(results),
       results: results
     }
@@ -195,7 +197,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
     # Google Dorks Search Results
 
     **Query:** `#{query}`
-    **Exported:** #{DateTime.to_iso8601(DateTime.utc_now())}
+    **Exported:** #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}
     **Results Count:** #{length(results)}
 
     ---

@@ -382,19 +382,19 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         system: "LLM Hub",
         type: "Provider Load Balancing",
         improvement: "+12% response time",
-        timestamp: DateTime.add(DateTime.utc_now(), -3600, :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second)
       },
       %{
         system: "Agent Registry",
         type: "Task Distribution",
         improvement: "+8% efficiency",
-        timestamp: DateTime.add(DateTime.utc_now(), -7200, :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-7200, :second)
       },
       %{
         system: "Blackboard",
         type: "Knowledge Indexing",
         improvement: "+15% query speed",
-        timestamp: DateTime.add(DateTime.utc_now(), -10_800, :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-10_800, :second)
       }
     ]
   end
@@ -1265,11 +1265,18 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   defp format_duration(_), do: "N/A"
 
   defp format_timestamp(timestamp) do
-    case DateTime.diff(DateTime.utc_now(), timestamp, :second) do
-      diff when diff < 60 -> "#{diff}s ago"
-      diff when diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
-      _ -> "#{div(DateTime.diff(DateTime.utc_now(), timestamp, :second), 86_400)}d ago"
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(timestamp, :second) do
+      diff when diff < 60 ->
+        "#{diff}s ago"
+
+      diff when diff < 3600 ->
+        "#{div(diff, 60)}m ago"
+
+      diff when diff < 86_400 ->
+        "#{div(diff, 3600)}h ago"
+
+      _ ->
+        "#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(timestamp, :second) |> div(86_400)}d ago"
     end
   end
 

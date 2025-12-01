@@ -382,7 +382,10 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     EventStreamingAdapter.write_event(
       :session_paused,
       state.session_id,
-      %{status: :paused, paused_at: DateTime.utc_now() |> DateTime.to_iso8601()}
+      %{
+        status: :paused,
+        paused_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+      }
     )
 
     broadcast_session_update(state, :session_paused)
@@ -404,7 +407,10 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     EventStreamingAdapter.write_event(
       :session_resumed,
       state.session_id,
-      %{status: :active, resumed_at: DateTime.utc_now() |> DateTime.to_iso8601()}
+      %{
+        status: :active,
+        resumed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+      }
     )
 
     broadcast_session_update(state, :session_resumed)
@@ -493,7 +499,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
           state.session_id,
           job_sequence,
           Map.get(job_spec, :payload, %{}),
-          DateTime.utc_now()
+          DateTime.utc_now() |> DateTime.truncate(:second)
         )
 
       now = DateTime.utc_now() |> DateTime.truncate(:second)
@@ -649,7 +655,8 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
       running_jobs: count_jobs_by_status(state.jobs, :running),
       completed_jobs: count_jobs_by_status(state.jobs, :completed),
       failed_jobs: count_jobs_by_status(state.jobs, :failed),
-      duration_ms: calculate_duration_ms(state.started_at, DateTime.utc_now()),
+      duration_ms:
+        calculate_duration_ms(state.started_at, DateTime.utc_now() |> DateTime.truncate(:second)),
       has_mcp_context: state.mcp_context != nil
     }
 
@@ -697,7 +704,10 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     EventStreamingAdapter.write_event(
       :session_terminated,
       state.session_id,
-      %{reason: inspect(reason), terminated_at: DateTime.utc_now() |> DateTime.to_iso8601()}
+      %{
+        reason: inspect(reason),
+        terminated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+      }
     )
 
     :ok
@@ -729,7 +739,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
       %{
         blackboard_key: blackboard_key,
         metadata: metadata,
-        initialized_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        initialized_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
     )
 
@@ -894,7 +904,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
       status: state.status,
       active_job: state.active_job_id,
       jobs_count: map_size(state.jobs),
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     Phoenix.PubSub.broadcast(

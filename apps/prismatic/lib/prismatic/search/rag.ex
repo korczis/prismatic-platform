@@ -368,9 +368,18 @@ defmodule Prismatic.Search.RAG do
   defp build_time_filter({unit, amount}) do
     cutoff =
       case unit do
-        :hours -> DateTime.add(DateTime.utc_now(), -amount * 3600, :second)
-        :days -> DateTime.add(DateTime.utc_now(), -amount * 86400, :second)
-        :months -> DateTime.add(DateTime.utc_now(), -amount * 2_592_000, :second)
+        :hours ->
+          DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -amount * 3600, :second)
+
+        :days ->
+          DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -amount * 86400, :second)
+
+        :months ->
+          DateTime.add(
+            DateTime.utc_now() |> DateTime.truncate(:second),
+            -amount * 2_592_000,
+            :second
+          )
       end
 
     cutoff_unix = DateTime.to_unix(cutoff)
@@ -457,7 +466,7 @@ defmodule Prismatic.Search.RAG do
 
   # Recency boosting: Prefer more recent content
   defp apply_recency_boosting(items) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     Enum.map(items, fn item ->
       recency_boost =
@@ -587,7 +596,7 @@ defmodule Prismatic.Search.RAG do
     :telemetry.execute(
       [:prismatic, :search, :rag, event],
       measurements,
-      %{timestamp: DateTime.utc_now()}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 end

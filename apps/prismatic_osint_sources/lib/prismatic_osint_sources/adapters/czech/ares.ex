@@ -134,7 +134,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       %Source.RateLimitStatus{
         limit: status.max_tokens,
         remaining: trunc(status.current_tokens),
-        reset_at: DateTime.add(DateTime.utc_now(), 60, :second),
+        reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 60, :second),
         current_usage: (status.max_tokens - status.current_tokens) / status.max_tokens
       }
     else
@@ -142,7 +142,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       %Source.RateLimitStatus{
         limit: 10,
         remaining: 10,
-        reset_at: DateTime.utc_now(),
+        reset_at: DateTime.utc_now() |> DateTime.truncate(:second),
         current_usage: 0.0
       }
     end
@@ -330,12 +330,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
 
   defp put_in_cache(ico, data) do
     ensure_cache_table()
-    :ets.insert(@cache_table, {ico, data, DateTime.utc_now()})
+    :ets.insert(@cache_table, {ico, data, DateTime.utc_now() |> DateTime.truncate(:second)})
     :ok
   end
 
   defp cache_valid?(cached_at) do
-    DateTime.diff(DateTime.utc_now(), cached_at) < @cache_ttl
+    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), cached_at) < @cache_ttl
   end
 
   defp fetch_and_cache_by_ico(ico) do

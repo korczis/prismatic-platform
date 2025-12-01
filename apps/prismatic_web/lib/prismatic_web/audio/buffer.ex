@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Audio.Buffer do
 
   @spec append(term(), term(), term()) :: term()
   def append(%__MODULE__{} = buffer, audio_data, _timestamp) when is_binary(audio_data) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     chunk_duration_ms = calculate_duration(audio_data, buffer.sample_rate)
 
     %{
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Audio.Buffer do
 
   def ready?(%__MODULE__{duration_ms: duration, last_chunk_at: last_chunk_at}) when duration >= @min_duration_ms do
     if last_chunk_at do
-      silence_ms = DateTime.diff(DateTime.utc_now(), last_chunk_at, :millisecond)
+      silence_ms = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(last_chunk_at, :millisecond)
       silence_ms >= @silence_threshold_ms
     else
       false

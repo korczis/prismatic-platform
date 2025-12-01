@@ -271,7 +271,8 @@ defmodule Prismatic.AIAD.MycelialBridge do
     health = %{
       overall: state.health.overall,
       last_check: state.health.last_check,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second),
+      uptime_seconds:
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at, :second),
       editors:
         Enum.map(state.editors, fn {editor, editor_state} ->
           {editor,
@@ -294,7 +295,8 @@ defmodule Prismatic.AIAD.MycelialBridge do
     status = %{
       bridge_id: state.bridge_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second),
+      uptime_seconds:
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at, :second),
       editors: format_editor_status(state.editors),
       pending_propagations: :queue.len(state.pending_propagations),
       active_propagations: map_size(state.active_propagations),
@@ -428,7 +430,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
             :ok ->
               %{
                 editor_state
-                | last_sync: DateTime.utc_now(),
+                | last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
                   patterns_synced: editor_state.patterns_synced + 1
               }
 
@@ -740,12 +742,15 @@ defmodule Prismatic.AIAD.MycelialBridge do
     # Update all editor sync timestamps
     new_editors =
       Enum.map(state.editors, fn {editor, editor_state} ->
-        {editor, %{editor_state | last_sync: DateTime.utc_now()}}
+        {editor, %{editor_state | last_sync: DateTime.utc_now() |> DateTime.truncate(:second)}}
       end)
       |> Map.new()
 
     emit_telemetry(:full_sync_completed, %{})
-    broadcast_event(:full_sync_completed, %{timestamp: DateTime.utc_now()})
+
+    broadcast_event(:full_sync_completed, %{
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    })
 
     %{state | editors: new_editors}
   end

@@ -207,7 +207,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
       new_state = %{state |
         societies: updated_societies,
         performance_cache: Map.merge(state.performance_cache, performance_data),
-        last_sync: DateTime.utc_now()
+        last_sync: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       # Check if optimization needed and trigger event
@@ -279,7 +279,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
             id: society_id,
             params: validated_params,
             status: :active,
-            created_at: DateTime.utc_now(),
+            created_at: DateTime.utc_now() |> DateTime.truncate(:second),
             members: [],
             performance: %{}
           })
@@ -714,14 +714,14 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   defp rebalance_society_tasks(society) do
     # Rebalance tasks when new member added
     Map.update(society, :performance, %{}, fn perf ->
-      Map.put(perf, :last_rebalance, DateTime.utc_now())
+      Map.put(perf, :last_rebalance, DateTime.utc_now() |> DateTime.truncate(:second))
     end)
   end
 
   defp redistribute_society_tasks(society) do
     # Redistribute tasks when member removed
     Map.update(society, :performance, %{}, fn perf ->
-      Map.put(perf, :last_redistribution, DateTime.utc_now())
+      Map.put(perf, :last_redistribution, DateTime.utc_now() |> DateTime.truncate(:second))
     end)
   end
 
@@ -736,7 +736,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     # Apply performance improvements to society
     Map.update(society, :performance, %{}, fn perf ->
       perf
-      |> Map.put(:last_optimization, DateTime.utc_now())
+      |> Map.put(:last_optimization, DateTime.utc_now() |> DateTime.truncate(:second))
       |> Map.update(:efficiency, 0.5, &(&1 * 1.1))
     end)
   end
@@ -745,7 +745,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     # Apply specific optimizations based on society state
     Map.update(society, :performance, %{}, fn perf ->
       perf
-      |> Map.put(:optimized_at, DateTime.utc_now())
+      |> Map.put(:optimized_at, DateTime.utc_now() |> DateTime.truncate(:second))
       |> Map.update(:efficiency, 0.5, &min(&1 * 1.15, 1.0))
     end)
   end
@@ -756,7 +756,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     # Implement resource-based optimization logic
     # For now, just update state to track the event
     updated_stats = Map.update(state.coordination_stats, :resource_alerts, [], fn alerts ->
-      [{resource_type, usage, DateTime.utc_now()} | alerts]
+      [{resource_type, usage, DateTime.utc_now() |> DateTime.truncate(:second)} | alerts]
       |> Enum.take(100)  # Keep last 100 alerts
     end)
 
@@ -853,7 +853,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
             status: :active,
             members: db_society.agents || [],
             performance: %{},
-            last_updated: DateTime.utc_now()
+            last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
           })
 
         tracked_society ->
@@ -861,7 +861,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
           updated_society = %{tracked_society |
             name: db_society.name,
             members: db_society.agents || [],
-            last_updated: DateTime.utc_now()
+            last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
           }
           Map.put(acc, db_society.id, updated_society)
       end
@@ -1258,7 +1258,7 @@ defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
     case Map.get(societies, society_id) do
       nil -> societies
       society ->
-        updated_society = %{society | status: status, last_updated: DateTime.utc_now()}
+        updated_society = %{society | status: status, last_updated: DateTime.utc_now() |> DateTime.truncate(:second)}
         Map.put(societies, society_id, updated_society)
     end
   end

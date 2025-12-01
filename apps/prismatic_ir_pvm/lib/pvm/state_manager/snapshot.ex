@@ -33,7 +33,7 @@ defmodule PVM.StateManager.Snapshot do
   """
   @spec create(map()) :: t()
   def create(%{execution_id: execution_id, registers: registers, metadata: metadata} = data) do
-    timestamp = Map.get(data, :timestamp, DateTime.utc_now())
+    timestamp = Map.get(data, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
     compressed = Map.get(data, :compressed, true)
 
     # Process registers for storage
@@ -198,7 +198,7 @@ defmodule PVM.StateManager.Snapshot do
   # Private Implementation
 
   defp generate_snapshot_id do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:microsecond)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:microsecond)
     random = :crypto.strong_rand_bytes(8) |> Base.encode64(padding: false)
 
     "snapshot_#{timestamp}_#{random}"
@@ -230,7 +230,7 @@ defmodule PVM.StateManager.Snapshot do
   end
 
   defp validate_timestamp(%__MODULE__{timestamp: timestamp}) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Snapshots should not be from the future (allowing 5 minute clock skew)
     future_threshold = DateTime.add(now, 5, :minute)

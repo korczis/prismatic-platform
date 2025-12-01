@@ -216,7 +216,7 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
   """
   @spec new(String.t(), String.t(), String.t(), keyword()) :: t()
   def new(title, analyst, investigation_type, opts \\ []) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     id = generate_report_id()
     report_number = generate_report_number(now)
     canonical_id = Canonical.generate_canonical_id(:osint_report, %{id: id})
@@ -298,7 +298,7 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
   """
   @spec add_finding(t(), String.t(), String.t(), String.t(), keyword()) :: t()
   def add_finding(report, category, title, description, opts \\ []) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     finding_id = "finding_#{:crypto.strong_rand_bytes(8) |> Base.url_encode64()}"
 
     finding = %{
@@ -346,7 +346,7 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
   """
   @spec update_status(t(), atom(), String.t()) :: t()
   def update_status(report, new_status, modified_by) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     %{
       report
@@ -361,7 +361,7 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
   """
   @spec create_version(t(), String.t(), String.t(), String.t()) :: t()
   def create_version(report, new_version, change_summary, changed_by) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     %{
       report

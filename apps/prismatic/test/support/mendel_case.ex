@@ -72,7 +72,7 @@ defmodule Prismatic.MendelCase do
     # Setup test context based on tags
     context = %{
       test_id: generate_test_id(),
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       tags: tags
     }
 
@@ -274,7 +274,7 @@ defmodule Prismatic.MendelCase do
           name: event_name,
           measurements: measurements,
           metadata: metadata,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
 
         collect_telemetry_events([event | events], timeout)
@@ -362,21 +362,26 @@ defmodule Prismatic.MendelCase do
         type: :mcp_tool,
         capabilities: [:data_analysis, :pattern_recognition],
         health: :healthy,
-        last_used: DateTime.truncate(DateTime.utc_now(), :second)
+        last_used: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       %{
         name: "llm_summarizer",
         type: :llm_adapter,
         capabilities: [:text_processing, :summarization],
         health: :healthy,
-        last_used: DateTime.truncate(DateTime.utc_now(), :second)
+        last_used: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       %{
         name: "report_generator",
         type: :custom_tool,
         capabilities: [:report_generation, :visualization],
         health: :degraded,
-        last_used: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600, :second)
+        last_used:
+          DateTime.add(
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+            -3600,
+            :second
+          )
       }
     ]
   end

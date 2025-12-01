@@ -161,7 +161,7 @@ defmodule Prismatic.CzechCrawler.Sources do
   """
   @spec get_sources_needing_update() :: {:ok, term()} | {:error, term()}
   def get_sources_needing_update do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     @sources
     |> Enum.filter(fn {name, config} ->

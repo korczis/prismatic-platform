@@ -20,7 +20,7 @@ defmodule PrismaticCrawlerCore do
         @impl true
         def crawl(target, opts) do
           # Implementation
-          {:ok, %{status: :ok, artifacts: [], metadata: %{}, duration_ms: 100, timestamp: DateTime.utc_now()}}
+          {:ok, %{status: :ok, artifacts: [], metadata: %{}, duration_ms: 100, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}}
         end
 
         @impl true
@@ -28,7 +28,7 @@ defmodule PrismaticCrawlerCore do
 
         @impl true
         def rate_limit_status do
-          %{limit: 100, remaining: 50, reset_at: DateTime.utc_now()}
+          %{limit: 100, remaining: 50, reset_at: DateTime.utc_now() |> DateTime.truncate(:second)}
         end
 
         @impl true

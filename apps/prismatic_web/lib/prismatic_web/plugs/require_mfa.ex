@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Plugs.RequireMfa do
     if MFA.in_grace_period?(user) do
       # Still in grace period - show warning but allow access
       grace_end = MFA.get_grace_period_end(user)
-      days_left = DateTime.diff(grace_end, DateTime.utc_now(), :day)
+      days_left = DateTime.diff(grace_end, DateTime.truncate(DateTime.utc_now(), :second), :day)
 
       put_flash(
         conn,
@@ -157,7 +157,7 @@ defmodule PrismaticWeb.Plugs.RequireMfa do
   end
 
   defp mfa_session_valid?(%DateTime{} = verified_at) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     timeout_seconds = @mfa_session_timeout_hours * 3600
 
     DateTime.diff(now, verified_at, :second) < timeout_seconds
@@ -180,7 +180,7 @@ defmodule PrismaticWeb.Plugs.RequireMfa do
   def mark_mfa_verified(conn) do
     conn
     |> put_session(:mfa_verified, true)
-    |> put_session(:mfa_verified_at, DateTime.to_iso8601(DateTime.utc_now()))
+    |> put_session(:mfa_verified_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601())
     |> delete_session(:mfa_pending_user_id)
   end
 

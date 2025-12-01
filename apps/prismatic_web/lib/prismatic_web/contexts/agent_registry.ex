@@ -1052,7 +1052,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
             priority: Map.get(params, :priority, :normal),
             timeout: Map.get(params, :timeout, 300_000),
             metadata: Map.get(params, :metadata, %{}),
-            deployed_at: DateTime.truncate(DateTime.utc_now(), :second)
+            deployed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
           }
 
           # Broadcast deployment event for coordination
@@ -1106,7 +1106,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     - **Operational Status**: #{Map.get(general_stats.by_status, "ACTIVE", 0)} active agents
     - **Command Structure**: Complete hierarchy established
 
-    Generated: #{DateTime.to_iso8601(DateTime.utc_now())}
+    Generated: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}
     """
   end
 

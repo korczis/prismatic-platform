@@ -28,7 +28,7 @@ defmodule PrismaticWeb.Conversation.Analyzer do
       topics: extract_topics(text),
       summary: generate_summary(text),
       conversation_id: conversation_id,
-      analyzed_at: DateTime.utc_now()
+      analyzed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

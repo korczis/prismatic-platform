@@ -297,7 +297,7 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
       price_change_yoy: 0.05,
       supply_demand_ratio: 0.8,
       average_days_on_market: 45,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, market_data}
@@ -364,7 +364,7 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
       },
       location_premium: Map.get(location_data, :premium_multiplier, 1.0),
       market_conditions: market_data.current_trend,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, valuation}
@@ -383,7 +383,8 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
     price_with_condition = price_with_location * condition_multiplier
 
     # Apply age depreciation
-    age = DateTime.utc_now().year - property_data.year_built
+    current_year = DateTime.utc_now() |> DateTime.truncate(:second) |> Map.get(:year)
+    age = current_year - property_data.year_built
     depreciation = 1.0 - min(age * @age_depreciation_rate, 0.40)
     # Max 40% depreciation
     final_price_per_sqm = price_with_condition * depreciation

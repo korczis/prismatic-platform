@@ -39,7 +39,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
       socket
       |> assign(:page_title, "System Telemetry Dashboard")
       |> assign(:current_page, :telemetry)
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign_system_health()
       |> assign_mcp_status()
       |> assign_storage_adapters()
@@ -62,7 +62,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
         timestamp: metadata.timestamp,
         node: metadata.node
       })
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> update_chart_data(:heartbeat, metadata)
 
     {:noreply, socket}
@@ -94,7 +94,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
     # Periodic refresh to update UI and push chart data
     socket =
       socket
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> push_chart_updates()
 
     {:noreply, socket}
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
       uptime_seconds: 0,
       active_processes: 0,
       memory_mb: 0.0,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       node: node()
     })
   end
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
     push_event(socket, "update_telemetry_charts", %{
       health_timeline: socket.assigns.chart_data.health_timeline,
       memory_usage: socket.assigns.chart_data.memory_usage,
-      timestamp: DateTime.to_unix(DateTime.utc_now(), :millisecond)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond)
     })
   end
 

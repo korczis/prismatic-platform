@@ -220,7 +220,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
   @impl true
   def handle_call({:create_session, request_data}, _from, state) do
     try do
-      timestamp = DateTime.utc_now()
+      timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
       session_id = DeterministicUUID.session_uuid(request_data, timestamp)
 
       session = %__MODULE__{
@@ -279,7 +279,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
         # Update completion time if status is final
         updated_session =
           if status in [:completed, :failed] and session.completed_at == nil do
-            %{updated_session | completed_at: DateTime.utc_now()}
+            %{updated_session | completed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
           else
             updated_session
           end
@@ -338,7 +338,11 @@ defmodule Prismatic.Orchestrator.SessionManager do
   def handle_call({:complete_session, session_id, result}, _from, state) do
     case RuntimeAdapter.ets_lookup(@ets_table, session_id) do
       [{^session_id, session}] ->
-        updated_session = %{session | status: :completed, completed_at: DateTime.utc_now()}
+        updated_session = %{
+          session
+          | status: :completed,
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
 
         RuntimeAdapter.ets_insert(@ets_table, {session_id, updated_session})
 
@@ -404,7 +408,8 @@ defmodule Prismatic.Orchestrator.SessionManager do
 
   @impl true
   def handle_call({:cleanup_old_sessions, max_age_ms}, _from, state) do
-    cutoff_time = DateTime.add(DateTime.utc_now(), -max_age_ms, :millisecond)
+    cutoff_time =
+      DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -max_age_ms, :millisecond)
 
     old_sessions =
       @ets_table

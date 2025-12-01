@@ -361,7 +361,12 @@ defmodule Prismatic.Performance.Patterns.CircuitBreaker do
     end
 
     new_failure_count = state.failure_count + 1
-    new_state = %{state | failure_count: new_failure_count, last_failure_time: DateTime.utc_now()}
+
+    new_state = %{
+      state
+      | failure_count: new_failure_count,
+        last_failure_time: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     case state.state do
       :half_open ->
@@ -381,7 +386,13 @@ defmodule Prismatic.Performance.Patterns.CircuitBreaker do
 
   defp should_attempt_reset?(state) do
     if state.last_failure_time do
-      elapsed_ms = DateTime.diff(DateTime.utc_now(), state.last_failure_time, :millisecond)
+      elapsed_ms =
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.last_failure_time,
+          :millisecond
+        )
+
       elapsed_ms >= state.timeout
     else
       false

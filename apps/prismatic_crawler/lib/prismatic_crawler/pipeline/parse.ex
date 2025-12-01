@@ -86,7 +86,7 @@ defmodule PrismaticCrawler.Pipeline.Parse do
         end
 
       result = Map.merge(result, %{
-        parsed_at: DateTime.utc_now(),
+        parsed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         original_url: url,
         content_type: content_type
       })

@@ -134,7 +134,7 @@ defmodule PrismaticCrawler.InfodeskaJusticePipeline do
           agenda: extract_cell_text(cells, 3),
           pdf_url: extract_pdf_url(cells),
           file_size: extract_file_size(cells),
-          discovered_at: DateTime.utc_now()
+          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
       _ ->

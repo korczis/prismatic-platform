@@ -33,7 +33,7 @@ defmodule Prismatic.Evidence.Vault do
         type: :document,
         content: document_data,
         source: "Czech Court Registry",
-        metadata: %{acquired_at: DateTime.utc_now()}
+        metadata: %{acquired_at: DateTime.utc_now() |> DateTime.truncate(:second)}
       })
 
       # Verify chain integrity
@@ -360,7 +360,11 @@ defmodule Prismatic.Evidence.Vault do
   def handle_call({:create_snapshot, opts}, _from, state) do
     case Snapshot.create(state.investigation_id, state.chain, opts) do
       {:ok, snapshot} ->
-        updated_state = %{state | last_snapshot_at: DateTime.utc_now()}
+        updated_state = %{
+          state
+          | last_snapshot_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         Logger.info("Snapshot created: #{snapshot.id}")
         {:reply, {:ok, snapshot}, updated_state}
 
@@ -414,7 +418,7 @@ defmodule Prismatic.Evidence.Vault do
           {:ok, chain_entry()} | {:error, term()}
   defp create_chain_entry(data, state, opts) do
     entry_id = generate_evidence_id()
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
     metadata = Keyword.get(opts, :metadata, %{})
 
     # Compute cryptographic hash
@@ -624,7 +628,7 @@ defmodule Prismatic.Evidence.Vault do
       case Snapshot.create(state.investigation_id, state.chain, []) do
         {:ok, snapshot} ->
           Logger.info("Automatic snapshot created: #{snapshot.id}")
-          %{state | last_snapshot_at: DateTime.utc_now()}
+          %{state | last_snapshot_at: DateTime.utc_now() |> DateTime.truncate(:second)}
 
         {:error, reason} ->
           Logger.error("Automatic snapshot failed: #{inspect(reason)}")

@@ -99,7 +99,8 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
            investigation_type: ctx.investigation_type,
            identifier: ctx.identifier,
            status: :started,
-           started_at: DateTime.truncate(DateTime.utc_now(), :second),
+           started_at:
+             DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
            agents: [],
            results: []
          }) do
@@ -150,7 +151,8 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
            status: :running,
            progress: percentage,
            current_phase: phase,
-           updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+           updated_at:
+             DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
          }) do
       {:ok, _} ->
         # Emit progress signal
@@ -193,7 +195,8 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
     # Update final status
     case MCPClient.patch(blackboard_key, %{
            status: :completed,
-           completed_at: DateTime.truncate(DateTime.utc_now(), :second),
+           completed_at:
+             DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
            duration_ms: ctx.duration_ms
          }) do
       {:ok, _} ->
@@ -244,7 +247,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
     case MCPClient.patch(blackboard_key, %{
            status: :failed,
            error_message: error_message,
-           failed_at: DateTime.truncate(DateTime.utc_now(), :second)
+           failed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
          }) do
       {:ok, _} ->
         # Emit failure signal
@@ -319,7 +322,8 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
 
       case MCPClient.patch(blackboard_key, %{
              agents: allocated_agents,
-             agent_allocation_at: DateTime.truncate(DateTime.utc_now(), :second)
+             agent_allocation_at:
+               DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
            }) do
         {:ok, _} ->
           # Emit allocation signal
@@ -366,7 +370,8 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
     case MCPClient.append(blackboard_key, "results", %{
            agent_id: agent_id,
            result: result,
-           completed_at: DateTime.truncate(DateTime.utc_now(), :second)
+           completed_at:
+             DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
          }) do
       {:ok, _} ->
         # Emit result ready signal
@@ -474,7 +479,8 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
 
     case MCPClient.patch(blackboard_key, %{
            signals_detected: length(signals),
-           latest_signal_at: DateTime.truncate(DateTime.utc_now(), :second)
+           latest_signal_at:
+             DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
          }) do
       {:ok, _} ->
         Logger.debug("Propagated #{length(signals)} signals to mycelial network",
@@ -901,7 +907,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
         complexity: :moderate,
         estimated_tokens: 1500,
         strategy: :cost_optimized,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       })
       # => :ok
   """
@@ -949,7 +955,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
         strategy: :cost_optimized,
         selection_reason: :handoff_executed,
         affinity_score: 0.85,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       })
       # => :ok
   """
@@ -1005,7 +1011,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
           tokens_output: 800,
           actual_cost: 0.023
         },
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       })
       # => :ok
   """
@@ -1064,7 +1070,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
           confidence: 0.92,
           sample_size: 150
         },
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       })
       # => :ok
   """
@@ -1113,7 +1119,7 @@ defmodule Prismatic.SessionContext.MycelialCoordinator do
         error_message: "Circuit breaker open after 5 consecutive failures",
         failure_count: 5,
         circuit_breaker_status: :open,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       })
       # => :ok
   """

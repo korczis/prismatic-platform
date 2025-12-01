@@ -241,7 +241,7 @@ defmodule Mix.Tasks.Hygiene.Scan do
 
   defp output_json(results) do
     json_data = %{
-      scan_timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      scan_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       total_files: length(collect_files()),
       violations: results,
       summary: %{
@@ -257,7 +257,7 @@ defmodule Mix.Tasks.Hygiene.Scan do
 
   defp generate_baseline(results) do
     baseline = %{
-      generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       total_files: length(collect_files()),
       violation_counts: %{
         decimal_guard: length(Map.get(results, :decimal_guard, [])),

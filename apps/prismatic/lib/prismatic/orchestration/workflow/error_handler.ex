@@ -200,7 +200,7 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
     new_circuit_state = %{
       circuit_state
       | failure_count: new_failure_count,
-        last_failure: DateTime.utc_now(),
+        last_failure: DateTime.utc_now() |> DateTime.truncate(:second),
         last_error: error,
         last_metadata: metadata
     }
@@ -215,7 +215,7 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
       _new_circuit_state = %{
         new_circuit_state
         | status: :open,
-          opened_at: DateTime.utc_now()
+          opened_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end
 
@@ -251,7 +251,7 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
         circuit_state
         | status: :closed,
           failure_count: 0,
-          last_success: DateTime.utc_now(),
+          last_success: DateTime.utc_now() |> DateTime.truncate(:second),
           last_success_metadata: metadata
       }
 
@@ -430,7 +430,7 @@ defmodule Prismatic.Orchestration.Workflow.ErrorHandler do
   end
 
   defp should_reset_circuit_breaker?(opened_at) do
-    DateTime.diff(DateTime.utc_now(), opened_at, :millisecond) >=
+    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), opened_at, :millisecond) >=
       @circuit_breaker_recovery_timeout
   end
 

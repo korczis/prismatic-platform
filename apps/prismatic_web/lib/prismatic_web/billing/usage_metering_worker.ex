@@ -65,7 +65,7 @@ defmodule PrismaticWeb.Billing.UsageMeteringWorker do
     # Schedule next metering
     Process.send_after(self(), :meter_usage, @metering_interval)
 
-    new_state = %{state | last_metering: DateTime.utc_now()}
+    new_state = %{state | last_metering: DateTime.truncate(DateTime.utc_now(), :second)}
 
     case metering_result do
       {:ok, stats} ->

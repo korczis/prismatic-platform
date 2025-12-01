@@ -130,7 +130,7 @@ defmodule PrismaticKernel.Schemas.KernelOperation do
   @spec approval_changeset(t(), String.t()) :: Ecto.Changeset.t()
   def approval_changeset(operation, approved_by) do
     operation
-    |> cast(%{approved_by: approved_by, approved_at: DateTime.utc_now()}, [
+    |> cast(%{approved_by: approved_by, approved_at: DateTime.utc_now() |> DateTime.truncate(:second)}, [
       :approved_by,
       :approved_at
     ])

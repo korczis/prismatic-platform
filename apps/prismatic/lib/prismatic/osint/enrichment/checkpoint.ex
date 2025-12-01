@@ -38,8 +38,8 @@ defmodule Prismatic.OSINT.Enrichment.Checkpoint do
     file_path = checkpoint_file || get_checkpoint_path()
 
     checkpoint_data = %{
-      started_at: state.started_at || DateTime.utc_now(),
-      last_update: DateTime.utc_now(),
+      started_at: state.started_at || DateTime.utc_now() |> DateTime.truncate(:second),
+      last_update: DateTime.utc_now() |> DateTime.truncate(:second),
       total_files: state.total_files || 0,
       processed: state.processed || 0,
       enriched: state.enriched || 0,
@@ -167,7 +167,7 @@ defmodule Prismatic.OSINT.Enrichment.Checkpoint do
     file_path = checkpoint_file || get_checkpoint_path()
 
     if File.exists?(file_path) do
-      timestamp = DateTime.utc_now() |> DateTime.to_unix()
+      timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
       backup_path = "#{file_path}.#{timestamp}.backup"
 
       case File.copy(file_path, backup_path) do
@@ -234,12 +234,12 @@ defmodule Prismatic.OSINT.Enrichment.Checkpoint do
     Application.get_env(:prismatic, :enrichment_checkpoint_file, @default_checkpoint_file)
   end
 
-  defp parse_datetime(nil), do: DateTime.utc_now()
+  defp parse_datetime(nil), do: DateTime.utc_now() |> DateTime.truncate(:second)
 
   defp parse_datetime(datetime) when is_binary(datetime) do
     case DateTime.from_iso8601(datetime) do
       {:ok, dt, _offset} -> dt
-      {:error, _} -> DateTime.utc_now()
+      {:error, _} -> DateTime.utc_now() |> DateTime.truncate(:second)
     end
   end
 

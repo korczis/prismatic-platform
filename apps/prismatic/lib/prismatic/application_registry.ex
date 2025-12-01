@@ -641,7 +641,7 @@ defmodule Prismatic.ApplicationRegistry do
             app_data
             |> Map.get(:health_status, %{})
             |> Map.put(:failure_count, new_count)
-            |> Map.put(:last_failure, DateTime.utc_now())
+            |> Map.put(:last_failure, DateTime.utc_now() |> DateTime.truncate(:second))
 
           updated_app_data = Map.put(app_data, :health_status, updated_health)
           :ets.insert(@ets_table, {key, updated_app_data})
@@ -664,7 +664,7 @@ defmodule Prismatic.ApplicationRegistry do
             app_data
             |> Map.get(:health_status, %{})
             |> Map.put(:failure_count, 0)
-            |> Map.put(:last_success, DateTime.utc_now())
+            |> Map.put(:last_success, DateTime.utc_now() |> DateTime.truncate(:second))
 
           updated_app_data = Map.put(app_data, :health_status, updated_health)
           :ets.insert(@ets_table, {key, updated_app_data})
@@ -687,7 +687,7 @@ defmodule Prismatic.ApplicationRegistry do
             app_data
             |> Map.get(:runtime_metadata, %{})
             |> Map.merge(metadata)
-            |> Map.put(:updated_at, DateTime.utc_now())
+            |> Map.put(:updated_at, DateTime.utc_now() |> DateTime.truncate(:second))
 
           updated_app_data = Map.put(app_data, :runtime_metadata, updated_metadata)
           :ets.insert(@ets_table, {key, updated_app_data})

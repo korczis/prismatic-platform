@@ -651,7 +651,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.ExecutionEngine do
   defp calculate_job_duration(%Job{started_at: nil}), do: 0
 
   defp calculate_job_duration(%Job{started_at: started_at, finished_at: nil}) do
-    DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
+    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), started_at, :millisecond)
   end
 
   defp calculate_job_duration(%Job{started_at: started_at, finished_at: finished_at}) do

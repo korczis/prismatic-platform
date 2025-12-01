@@ -585,7 +585,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
       load: 0.0,
       health: 1.0,
       registered_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      last_seen_at: DateTime.utc_now(),
+      last_seen_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: Map.get(opts, :metadata, %{})
     }
   end
@@ -770,7 +770,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
   end
 
   defp perform_health_check(state) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Check for stale agents (no activity in 5 minutes)
     updated_agents =

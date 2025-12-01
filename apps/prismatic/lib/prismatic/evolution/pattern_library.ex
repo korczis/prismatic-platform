@@ -77,7 +77,11 @@ defmodule Prismatic.Evolution.PatternLibrary do
   Records pattern usage statistics for analysis.
   """
   def record_usage(pattern_id, stats) do
-    :ets.insert(@usage_stats_table, {pattern_id, stats, DateTime.utc_now()})
+    :ets.insert(
+      @usage_stats_table,
+      {pattern_id, stats, DateTime.utc_now() |> DateTime.truncate(:second)}
+    )
+
     :ok
   end
 

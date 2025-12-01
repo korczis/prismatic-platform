@@ -234,7 +234,7 @@ defmodule PVM.ParallelExecutor do
 
     try do
       # Emit execution start telemetry
-      execution_start = DateTime.utc_now()
+      execution_start = DateTime.utc_now() |> DateTime.truncate(:second)
       :telemetry.execute(@execution_start_event, %{
         system_time: System.system_time(),
         instruction_count: length(program.instructions)
@@ -270,7 +270,7 @@ defmodule PVM.ParallelExecutor do
           result = build_execution_result(final_state)
 
           # Emit completion telemetry
-          duration_ms = DateTime.diff(DateTime.utc_now(), execution_start, :millisecond)
+          duration_ms = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), execution_start, :millisecond)
           :telemetry.execute(@execution_complete_event, %{
             duration_ms: duration_ms,
             completed_instructions: result.completed_instructions,
@@ -708,7 +708,7 @@ defmodule PVM.ParallelExecutor do
   @spec build_execution_result(execution_state()) :: execution_result()
   defp build_execution_result(state) do
     duration_ms = if state.execution_start do
-      DateTime.diff(DateTime.utc_now(), state.execution_start, :millisecond)
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.execution_start, :millisecond)
     else
       0
     end

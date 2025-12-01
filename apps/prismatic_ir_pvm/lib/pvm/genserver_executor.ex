@@ -304,7 +304,7 @@ defmodule PVM.GenServerExecutor do
 
     data = %{
       source: instruction.args.source,
-      fetched_at: DateTime.utc_now(),
+      fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
       data: "genserver_optimized_data_#{instruction.id}",
       executor_type: :genserver
     }
@@ -328,7 +328,7 @@ defmodule PVM.GenServerExecutor do
       operation: instruction.args.operation,
       inputs: input_values,
       result: "genserver_transformed_#{instruction.id}",
-      transformed_at: DateTime.utc_now(),
+      transformed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       executor_type: :genserver
     }
 
@@ -351,7 +351,7 @@ defmodule PVM.GenServerExecutor do
       operation: instruction.args.operation,
       inputs: input_values,
       count: length(input_values),
-      aggregated_at: DateTime.utc_now(),
+      aggregated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       executor_type: :genserver
     }
 
@@ -409,7 +409,7 @@ defmodule PVM.GenServerExecutor do
         server: instruction.args.server,
         tool: instruction.args.tool,
         result: "genserver_tool_result_#{instruction.id}",
-        called_at: DateTime.utc_now(),
+        called_at: DateTime.utc_now() |> DateTime.truncate(:second),
         executor_type: :genserver
       }
 
@@ -429,7 +429,7 @@ defmodule PVM.GenServerExecutor do
     result = %{
       instruction_id: instruction.id,
       result: "genserver_mcp_result_#{instruction.id}",
-      executed_at: DateTime.utc_now(),
+      executed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       executor_type: :genserver
     }
 

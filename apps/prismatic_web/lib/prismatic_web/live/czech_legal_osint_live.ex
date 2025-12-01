@@ -197,7 +197,10 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       "json" ->
         # Export as JSON - trigger download via JS hook
         json_content = Jason.encode!(result, pretty: true)
-        timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(~r/[:.]/, "-")
+
+        timestamp =
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601() |> String.replace(~r/[:.]/, "-")
+
         filename = "czech_legal_investigation_#{timestamp}.json"
 
         {:noreply,
@@ -210,7 +213,10 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       "csv" ->
         # Export as CSV
         csv_content = generate_csv(result)
-        timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(~r/[:.]/, "-")
+
+        timestamp =
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601() |> String.replace(~r/[:.]/, "-")
+
         filename = "czech_legal_investigation_#{timestamp}.csv"
 
         {:noreply,

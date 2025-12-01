@@ -81,7 +81,8 @@ defmodule PrismaticWeb.Auth.LoginLive do
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,
           @blackboard_topic,
-          {:user_logged_in, %{user_id: user.id, email: email, timestamp: DateTime.utc_now()}}
+          {:user_logged_in,
+           %{user_id: user.id, email: email, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}}
         )
 
         # Set credentials in socket and trigger form submission to controller
@@ -107,7 +108,8 @@ defmodule PrismaticWeb.Auth.LoginLive do
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,
           @blackboard_topic,
-          {:login_failed, %{email: email, timestamp: DateTime.utc_now(), reason: :invalid_credentials}}
+          {:login_failed,
+           %{email: email, timestamp: DateTime.truncate(DateTime.utc_now(), :second), reason: :invalid_credentials}}
         )
 
         {:noreply,

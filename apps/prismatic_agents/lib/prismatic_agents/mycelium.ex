@@ -201,7 +201,7 @@ defmodule PrismaticAgents.Mycelium do
     normalized_id = normalize_agent_id(agent_id)
 
     # Store agent in registry
-    :ets.insert(:mycelium_agents, {normalized_id, agent_state, DateTime.utc_now()})
+    :ets.insert(:mycelium_agents, {normalized_id, agent_state, DateTime.utc_now() |> DateTime.truncate(:second)})
 
     # Index capabilities
     capabilities = Map.get(agent_state, :capabilities, [])
@@ -270,8 +270,8 @@ defmodule PrismaticAgents.Mycelium do
       total_agents: total_agents,
       active_connections: map_size(state.connections),
       message_count: state.message_count,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at),
-      last_updated: DateTime.utc_now()
+      uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:reply, {:ok, stats}, state}

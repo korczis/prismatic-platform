@@ -131,7 +131,7 @@ defmodule PrismaticCore.Schema.Storage.Adapter do
   """
   @spec health_changeset(t(), health_status(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
   def health_changeset(adapter, status, timestamp \\ nil) do
-    timestamp = timestamp || DateTime.utc_now()
+    timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
 
     adapter
     |> cast(%{health_status: status, last_health_check: timestamp}, [:health_status, :last_health_check])

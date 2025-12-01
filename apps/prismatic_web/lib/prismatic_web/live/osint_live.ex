@@ -567,7 +567,7 @@ defmodule PrismaticWeb.OsintLive do
             target: report.target || "Unknown",
             type: report.report_type || "general",
             status: report.status || "pending",
-            created_at: format_relative_time(report.inserted_at || DateTime.utc_now())
+            created_at: format_relative_time(report.inserted_at || DateTime.truncate(DateTime.utc_now(), :second))
           }
         end)
 
@@ -622,7 +622,7 @@ defmodule PrismaticWeb.OsintLive do
   end
 
   defp format_relative_time(datetime) when is_struct(datetime, DateTime) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     diff_seconds = DateTime.diff(now, datetime)
 
     cond do

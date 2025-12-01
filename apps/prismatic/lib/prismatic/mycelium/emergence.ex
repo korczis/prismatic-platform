@@ -258,7 +258,7 @@ defmodule Prismatic.Mycelium.Emergence do
       signal_propagations: collect_signal_data(),
       resource_flows: collect_resource_data(),
       performance_metrics: collect_performance_data(),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     %{state | network_observations: observations}
@@ -352,7 +352,8 @@ defmodule Prismatic.Mycelium.Emergence do
          participants: extract_participants(agent_interactions),
          coordination_strength: coordination_signals,
          efficiency_rating: coordination_efficiency,
-         detected_at: DateTime.truncate(DateTime.utc_now(), :second),
+         detected_at:
+           DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
          confidence: calculate_confidence(overall_score, config.threshold)
        }}
     else
@@ -381,7 +382,8 @@ defmodule Prismatic.Mycelium.Emergence do
          consensus_strength: consensus_indicators,
          convergence_rate: decision_convergence,
          participants: extract_decision_makers(agent_interactions),
-         detected_at: DateTime.truncate(DateTime.utc_now(), :second),
+         detected_at:
+           DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
          confidence: calculate_confidence(overall_score, config.threshold)
        }}
     else
@@ -411,7 +413,8 @@ defmodule Prismatic.Mycelium.Emergence do
          collaboration_rating: collaboration_strength,
          integration_success: solution_integration,
          participants: extract_problem_solvers(agent_interactions),
-         detected_at: DateTime.truncate(DateTime.utc_now(), :second),
+         detected_at:
+           DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
          confidence: calculate_confidence(overall_score, config.threshold)
        }}
     else
@@ -441,7 +444,8 @@ defmodule Prismatic.Mycelium.Emergence do
          specialization_rating: specialization_level,
          stability_score: cluster_stability,
          clusters_formed: identify_clusters(agent_interactions),
-         detected_at: DateTime.truncate(DateTime.utc_now(), :second),
+         detected_at:
+           DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
          confidence: calculate_confidence(overall_score, config.threshold)
        }}
     else
@@ -755,7 +759,7 @@ defmodule Prismatic.Mycelium.Emergence do
 
         age =
           DateTime.diff(
-            DateTime.truncate(DateTime.utc_now(), :second),
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
             pattern.detected_at,
             :millisecond
           )
@@ -807,7 +811,7 @@ defmodule Prismatic.Mycelium.Emergence do
     current_patterns = Map.keys(state.active_patterns)
 
     history_entry = %{
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       active_patterns: current_patterns,
       pattern_count: length(current_patterns)
     }
@@ -838,7 +842,7 @@ defmodule Prismatic.Mycelium.Emergence do
         confidence: pattern.confidence,
         age_seconds:
           DateTime.diff(
-            DateTime.truncate(DateTime.utc_now(), :second),
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
             pattern.detected_at,
             :second
           ),
@@ -904,19 +908,23 @@ defmodule Prismatic.Mycelium.Emergence do
     %{
       swarm_coordination: %{
         initialized: true,
-        last_calibration: DateTime.truncate(DateTime.utc_now(), :second)
+        last_calibration:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       collective_decision: %{
         initialized: true,
-        last_calibration: DateTime.truncate(DateTime.utc_now(), :second)
+        last_calibration:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       distributed_problem_solving: %{
         initialized: true,
-        last_calibration: DateTime.truncate(DateTime.utc_now(), :second)
+        last_calibration:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       spontaneous_clustering: %{
         initialized: true,
-        last_calibration: DateTime.truncate(DateTime.utc_now(), :second)
+        last_calibration:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     }
   end

@@ -559,28 +559,28 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
       %{
         id: "prismatic-organism",
         object: "model",
-        created: DateTime.utc_now() |> DateTime.to_unix(),
+        created: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(),
         owned_by: "prismatic",
         description: "Prismatic Living Organism - Adaptive AI System"
       },
       %{
         id: "strategic-analyst",
         object: "model",
-        created: DateTime.utc_now() |> DateTime.to_unix(),
+        created: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(),
         owned_by: "prismatic",
         description: "Strategic Analysis Agent"
       },
       %{
         id: "creative-writer",
         object: "model",
-        created: DateTime.utc_now() |> DateTime.to_unix(),
+        created: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(),
         owned_by: "prismatic",
         description: "Creative Writing Agent"
       },
       %{
         id: "technical-expert",
         object: "model",
-        created: DateTime.utc_now() |> DateTime.to_unix(),
+        created: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(),
         owned_by: "prismatic",
         description: "Technical Expert Agent"
       }

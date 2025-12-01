@@ -407,7 +407,12 @@ defmodule Prismatic.Catch.Society.Instance do
         # Update database
         case update_society_ir(state.society_id, ir) do
           {:ok, _society} ->
-            new_state = %{state | ir: ir, updated_at: DateTime.utc_now()}
+            new_state = %{
+              state
+              | ir: ir,
+                updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
+
             broadcast(state.society_id, {:ir_loaded, state.society_id, ir})
             {:reply, :ok, new_state}
 
@@ -444,7 +449,12 @@ defmodule Prismatic.Catch.Society.Instance do
           }
 
           new_agents = Map.put(state.agents, agent_id, agent_state)
-          new_state = %{state | agents: new_agents, updated_at: DateTime.utc_now()}
+
+          new_state = %{
+            state
+            | agents: new_agents,
+              updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
 
           broadcast(state.society_id, {:agent_joined, state.society_id, agent_id, role})
 
@@ -464,7 +474,12 @@ defmodule Prismatic.Catch.Society.Instance do
       {:ok, message} ->
         # Add to chat buffer (keep last 100 messages)
         new_buffer = [message | state.chat_buffer] |> Enum.take(100)
-        new_state = %{state | chat_buffer: new_buffer, updated_at: DateTime.utc_now()}
+
+        new_state = %{
+          state
+          | chat_buffer: new_buffer,
+            updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
 
         broadcast(state.society_id, {:message_sent, state.society_id, message})
 
@@ -550,7 +565,12 @@ defmodule Prismatic.Catch.Society.Instance do
     else
       case update_society_status(state.society_id, :paused) do
         {:ok, _society} ->
-          new_state = %{state | status: :paused, updated_at: DateTime.utc_now()}
+          new_state = %{
+            state
+            | status: :paused,
+              updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+
           broadcast(state.society_id, {:society_paused, state.society_id, reason})
           {:reply, :ok, new_state}
 
@@ -567,7 +587,12 @@ defmodule Prismatic.Catch.Society.Instance do
     else
       case update_society_status(state.society_id, :active) do
         {:ok, _society} ->
-          new_state = %{state | status: :active, updated_at: DateTime.utc_now()}
+          new_state = %{
+            state
+            | status: :active,
+              updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+
           broadcast(state.society_id, {:society_resumed, state.society_id})
           {:reply, :ok, new_state}
 
@@ -581,7 +606,12 @@ defmodule Prismatic.Catch.Society.Instance do
   def handle_call({:complete, summary}, _from, state) do
     case update_society_status(state.society_id, :completed) do
       {:ok, _society} ->
-        new_state = %{state | status: :completed, updated_at: DateTime.utc_now()}
+        new_state = %{
+          state
+          | status: :completed,
+            updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         broadcast(state.society_id, {:society_completed, state.society_id, summary})
         {:reply, :ok, new_state}
 
@@ -594,7 +624,12 @@ defmodule Prismatic.Catch.Society.Instance do
   def handle_call({:cancel, reason}, _from, state) do
     case update_society_status(state.society_id, :cancelled) do
       {:ok, _society} ->
-        new_state = %{state | status: :cancelled, updated_at: DateTime.utc_now()}
+        new_state = %{
+          state
+          | status: :cancelled,
+            updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         broadcast(state.society_id, {:society_cancelled, state.society_id, reason})
         {:reply, :ok, new_state}
 
@@ -776,7 +811,7 @@ defmodule Prismatic.Catch.Society.Instance do
         "status" => to_string(state.status),
         "agent_count" => map_size(state.agents),
         "message_count" => length(state.chat_buffer),
-        "captured_at" => DateTime.to_iso8601(DateTime.utc_now())
+        "captured_at" => DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
       }
     }
   end

@@ -253,7 +253,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
         name: name,
         url: normalize_url(url),
         description: description,
-        found_at: DateTime.utc_now(),
+        found_at: DateTime.utc_now() |> DateTime.truncate(:second),
         preview_data: extract_preview_details(element)
       }
     end
@@ -482,7 +482,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
       tags: company.preview_data.tags || [],
       rating: company.preview_data.rating,
       search_query: search_query,
-      indexed_at: DateTime.utc_now(),
+      indexed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       source_url: company.url
     }
 

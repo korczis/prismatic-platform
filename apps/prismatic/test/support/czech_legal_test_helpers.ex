@@ -29,7 +29,13 @@ defmodule Prismatic.Test.CzechLegalTestHelpers do
     def put(frame, key, value) do
       Agent.update(__MODULE__, fn state ->
         frame_data = Map.get(state, frame, %{})
-        updated_frame = Map.put(frame_data, key, %{value: value, timestamp: DateTime.utc_now()})
+
+        updated_frame =
+          Map.put(frame_data, key, %{
+            value: value,
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          })
+
         Map.put(state, frame, updated_frame)
       end)
 
@@ -60,7 +66,11 @@ defmodule Prismatic.Test.CzechLegalTestHelpers do
 
             entry ->
               updated_value = update_fn.(entry.value)
-              Map.put(frame_data, key, %{value: updated_value, timestamp: DateTime.utc_now()})
+
+              Map.put(frame_data, key, %{
+                value: updated_value,
+                timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+              })
           end
 
         Map.put(state, frame, updated_frame)
@@ -135,7 +145,7 @@ defmodule Prismatic.Test.CzechLegalTestHelpers do
       proceedings: proceedings,
       active_count: if(active, do: count, else: 0),
       total_debt: total_debt,
-      retrieved_at: DateTime.utc_now()
+      retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -173,7 +183,7 @@ defmodule Prismatic.Test.CzechLegalTestHelpers do
       criminal: criminal_cases,
       administrative: admin_cases,
       total_cases: civil_count + criminal_count + admin_count,
-      retrieved_at: DateTime.utc_now()
+      retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -199,7 +209,7 @@ defmodule Prismatic.Test.CzechLegalTestHelpers do
           total_amount: div(total_debt, count),
           status: "active",
           date_started: Date.add(Date.utc_today(), -180),
-          retrieved_at: DateTime.utc_now()
+          retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       end)
 
@@ -207,7 +217,7 @@ defmodule Prismatic.Test.CzechLegalTestHelpers do
       proceedings: proceedings,
       active_count: count,
       total_debt: total_debt,
-      retrieved_at: DateTime.utc_now()
+      retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -237,7 +247,7 @@ defmodule Prismatic.Test.CzechLegalTestHelpers do
         name: "Test Entity s.r.o.",
         ico: "12345678",
         registration_info: %{},
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
       },
       risk_assessment: %{
         overall_score: risk_score_for_level(risk_level),
@@ -266,7 +276,7 @@ defmodule Prismatic.Test.CzechLegalTestHelpers do
         executors: executors_data,
         court_cases: court_cases_data
       },
-      aggregated_at: DateTime.utc_now()
+      aggregated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -463,7 +473,7 @@ defmodule Prismatic.Test.CzechLegalTestHelpers do
       subject: "Test case subject",
       judge: "JUDr. Test Judge",
       last_update: Date.utc_today(),
-      retrieved_at: DateTime.utc_now()
+      retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

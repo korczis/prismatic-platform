@@ -266,7 +266,8 @@ defmodule Prismatic.Orchestrator.ArtifactVersioning do
                     rollback: %{
                       from_version: artifact.version,
                       to_version: parent_artifact.version,
-                      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+                      timestamp:
+                        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
                     }
                   })
             }

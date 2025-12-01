@@ -208,7 +208,7 @@ defmodule PrismaticPropertyIntelligence.MarketData do
         expected_change: -0.01 + :rand.uniform() * 0.05,
         confidence: 0.65 + :rand.uniform() * 0.25
       },
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

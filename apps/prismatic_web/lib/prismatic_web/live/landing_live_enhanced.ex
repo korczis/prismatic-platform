@@ -65,7 +65,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
 
     # Phase 5: Write Mission Intelligence to Blackboard (Enhanced Component 3)
     write_mission_intelligence(session_id, authority, %{
-      mounted_at: DateTime.utc_now(),
+      mounted_at: DateTime.truncate(DateTime.utc_now(), :second),
       mission_type: :landing_page_showcase,
       clearance_level: authority,
       mission_id: mission_id,
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
 
       # Update Blackboard with engagement data
       update_mission_intelligence(socket, %{
-        last_cta_click: DateTime.utc_now(),
+        last_cta_click: DateTime.truncate(DateTime.utc_now(), :second),
         cta_action: action
       })
 
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
          event_type: event_type,
          mission_id: socket.assigns.mission_id,
          authority: socket.assigns.authority,
-         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
        })}
     )
   end
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
       metadata: %{
         session_id: session_id,
         authority: authority,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     }
 
@@ -391,7 +391,7 @@ defmodule PrismaticWeb.LandingLiveEnhanced do
       metadata: %{
         session_id: socket.assigns.session_id,
         authority: socket.assigns.authority,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     }
 

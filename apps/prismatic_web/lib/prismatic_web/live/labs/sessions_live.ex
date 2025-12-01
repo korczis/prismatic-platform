@@ -390,7 +390,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
         experiment_name: "OSINT Entity Recognition Training",
         experiment_type: "training",
         status: :running,
-        started_at: DateTime.add(DateTime.utc_now(), -3600, :second),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second),
         progress: 65,
         cpu_usage: 78,
         memory_usage: 45,
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
         experiment_name: "Model Evaluation Run",
         experiment_type: "evaluation",
         status: :running,
-        started_at: DateTime.add(DateTime.utc_now(), -1800, :second),
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-1800, :second),
         progress: 30,
         cpu_usage: 45,
         memory_usage: 32,
@@ -440,7 +440,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
   defp update_session_metrics(socket), do: socket
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"

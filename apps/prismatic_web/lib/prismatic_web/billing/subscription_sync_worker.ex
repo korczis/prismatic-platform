@@ -61,7 +61,7 @@ defmodule PrismaticWeb.Billing.SubscriptionSyncWorker do
 
     new_state = %{
       state
-      | last_sync: DateTime.utc_now(),
+      | last_sync: DateTime.truncate(DateTime.utc_now(), :second),
         sync_count: state.sync_count + 1
     }
 
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Billing.SubscriptionSyncWorker do
 
     new_state = %{
       state
-      | last_sync: DateTime.utc_now(),
+      | last_sync: DateTime.truncate(DateTime.utc_now(), :second),
         sync_count: state.sync_count + 1
     }
 

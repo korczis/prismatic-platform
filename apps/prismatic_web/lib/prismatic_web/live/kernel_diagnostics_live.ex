@@ -272,7 +272,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   end
 
   defp generate_mock_diagnostics do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     Enum.map(0..4, fn i ->
       timestamp = DateTime.add(now, -i * 3600, :second)
@@ -330,7 +330,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
       score: score,
       details: generate_mock_check_details(category, status),
       recommendations: generate_mock_check_recommendations(category, status),
-      executed_at: DateTime.utc_now(),
+      executed_at: DateTime.truncate(DateTime.utc_now(), :second),
       duration_ms: :rand.uniform(2000) + 500
     }
   end

@@ -51,7 +51,7 @@ defmodule PVM.Scheduler.FairScheduler do
     # Add to global queue for now
     # In real WFQ implementation, would calculate finish time
     queue = Map.get(fs.queues, :global, :queue.new())
-    updated_queue = :queue.in({instruction, weight, DateTime.utc_now()}, queue)
+    updated_queue = :queue.in({instruction, weight, DateTime.utc_now() |> DateTime.truncate(:second)}, queue)
 
     %{fs |
       queues: Map.put(fs.queues, :global, updated_queue),

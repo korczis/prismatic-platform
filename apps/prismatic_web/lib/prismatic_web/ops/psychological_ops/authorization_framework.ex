@@ -68,7 +68,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.AuthorizationFramework do
     Level: #{clearance.level}
     Operation: #{operation_id}
     Parameters: #{inspect(parameters, limit: 100)}
-    Timestamp: #{DateTime.utc_now()}
+    Timestamp: #{DateTime.truncate(DateTime.utc_now(), :second)}
     """)
 
     # In production, this would write to secure audit log
@@ -85,7 +85,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.AuthorizationFramework do
     User: #{clearance.user_id}
     Operation: #{operation_id}
     Result: #{inspect(result, limit: 200)}
-    Timestamp: #{DateTime.utc_now()}
+    Timestamp: #{DateTime.truncate(DateTime.utc_now(), :second)}
     """)
 
     :ok

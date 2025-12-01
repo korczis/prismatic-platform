@@ -153,7 +153,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       )
 
       # Cache result
-      cache_key = build_cache_key(normalized_name, params[:birth_date])
+      cache_key = build_cache_key(normalized_name, Map.get(params, :birth_date))
       Cache.put(:cer_supplier_risk, cache_key, profile, ttl: :timer.hours(4))
 
       duration = System.monotonic_time(:millisecond) - start_time
@@ -207,7 +207,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       Task.async(fn -> search_commercial_register(name, params) end)
     ]
 
-    timeout = params[:timeout] || 30_000
+    timeout = Map.get(params, :timeout) || 30_000
     results = Task.await_many(tasks, timeout)
 
     affiliations =
@@ -261,16 +261,16 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     data = result.data || %{}
 
     %{
-      company_name: data[:company_name] || data[:nazev] || "Unknown",
-      ico: data[:ico] || "",
-      role: data[:role] || data[:funkce] || "associated",
-      role_type: classify_role(data[:role] || data[:funkce]),
+      company_name: Map.get(data, :company_name) || Map.get(data, :nazev) || "Unknown",
+      ico: Map.get(data, :ico) || "",
+      role: Map.get(data, :role) || Map.get(data, :funkce) || "associated",
+      role_type: classify_role(Map.get(data, :role) || Map.get(data, :funkce)),
       company_status: :unknown,
       company_risk_level: :unknown,
       risk_factors: [],
       verification_status: :pending,
-      start_date: parse_date(data[:start_date] || data[:datum_od]),
-      end_date: parse_date(data[:end_date] || data[:datum_do]),
+      start_date: parse_date(Map.get(data, :start_date) || Map.get(data, :datum_od)),
+      end_date: parse_date(Map.get(data, :end_date) || Map.get(data, :datum_do)),
       source: :ares
     }
   rescue
@@ -281,16 +281,16 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     data = result.data || %{}
 
     %{
-      company_name: data[:company_name] || data[:obchodni_firma] || "Unknown",
-      ico: data[:ico] || "",
-      role: data[:role] || data[:funkce] || "associated",
-      role_type: classify_role(data[:role] || data[:funkce]),
-      company_status: parse_company_status(data[:status] || data[:stav]),
+      company_name: Map.get(data, :company_name) || Map.get(data, :obchodni_firma) || "Unknown",
+      ico: Map.get(data, :ico) || "",
+      role: Map.get(data, :role) || Map.get(data, :funkce) || "associated",
+      role_type: classify_role(Map.get(data, :role) || Map.get(data, :funkce)),
+      company_status: parse_company_status(Map.get(data, :status) || Map.get(data, :stav)),
       company_risk_level: :unknown,
       risk_factors: [],
       verification_status: :pending,
-      start_date: parse_date(data[:start_date] || data[:vznik_funkce]),
-      end_date: parse_date(data[:end_date] || data[:zanik_funkce]),
+      start_date: parse_date(Map.get(data, :start_date) || Map.get(data, :vznik_funkce)),
+      end_date: parse_date(Map.get(data, :end_date) || Map.get(data, :zanik_funkce)),
       source: :commercial_register
     }
   rescue
@@ -351,8 +351,8 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
   # ============================================================================
 
   defp verify_company_health(affiliations, params) do
-    include_deep = params[:include_deep_analysis] != false
-    timeout = params[:timeout] || 30_000
+    include_deep = Map.get(params, :include_deep_analysis) != false
+    timeout = Map.get(params, :timeout) || 30_000
 
     verified =
       affiliations
@@ -388,7 +388,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
           {risk_factors, company_risk_level}
 
         {:ok, proceedings} ->
-          active_count = Enum.count(proceedings, &(&1.data[:status] in ["active", "pending", "aktivní"]))
+          active_count = Enum.count(proceedings, &(Map.get(&1.data, :status) in ["active", "pending", "aktivní"]))
 
           new_factors =
             if active_count > 0 do
@@ -411,7 +411,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
           {risk_factors, company_risk_level}
 
         {:ok, cases} ->
-          active_count = Enum.count(cases, &(&1.data[:status] in ["active", "pending", "probíhá"]))
+          active_count = Enum.count(cases, &(Map.get(&1.data, :status) in ["active", "pending", "probíhá"]))
 
           new_factors =
             if length(cases) > 0 do
@@ -431,7 +431,7 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     {risk_factors, company_risk_level, company_status} =
       case details_result do
         {:ok, details} ->
-          status = details[:status] || affiliation.company_status
+          status = Map.get(details, :status) || affiliation.company_status
 
           {new_factors, new_level} =
             case status do
@@ -483,9 +483,9 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
     case Ares.get_by_ico(ico) do
       {:ok, company} ->
         {:ok, %{
-          status: parse_company_status(company.data[:status] || company.data[:stav]),
-          legal_form: company.data[:legal_form] || company.data[:pravni_forma],
-          capital: company.data[:capital] || company.data[:zakladni_kapital]
+          status: parse_company_status(Map.get(company.data, :status) || Map.get(company.data, :stav)),
+          legal_form: Map.get(company.data, :legal_form) || Map.get(company.data, :pravni_forma),
+          capital: Map.get(company.data, :capital) || Map.get(company.data, :zakladni_kapital)
         }}
 
       {:error, reason} ->
@@ -822,8 +822,8 @@ defmodule PrismaticCer.OSINT.SupplierRisk do
       confidence_level: risk_assessment.confidence_level,
       sources_checked: [:ares, :commercial_register, :isir, :court_cases],
       metadata: %{
-        employer_ico: params[:ico],
-        include_deep_analysis: params[:include_deep_analysis] != false,
+        employer_ico: Map.get(params, :ico),
+        include_deep_analysis: Map.get(params, :include_deep_analysis) != false,
         total_affiliations: length(affiliations),
         high_risk_affiliations: Enum.count(affiliations, &(&1.company_risk_level in [:high, :critical])),
         outsourcing_patterns_detected: length(outsourcing_risks)

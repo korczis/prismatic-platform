@@ -193,7 +193,7 @@ defmodule Prismatic.StreamProcessing.StreamEvent do
   @spec new(event_type(), String.t(), map(), keyword()) :: t()
   def new(type, source_topic, payload, opts \\ []) do
     id = Keyword.get(opts, :id, generate_id())
-    timestamp = Keyword.get(opts, :timestamp, DateTime.utc_now())
+    timestamp = Keyword.get(opts, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
     priority = Keyword.get(opts, :priority, :normal)
     metadata = Keyword.get(opts, :metadata, %{})
 
@@ -224,7 +224,7 @@ defmodule Prismatic.StreamProcessing.StreamEvent do
       iex> StreamEvent.valid?(event)
       true
 
-      iex> invalid_event = %StreamEvent{id: nil, type: :invalid, source_topic: "", payload: %{}, timestamp: DateTime.utc_now()}
+      iex> invalid_event = %StreamEvent{id: nil, type: :invalid, source_topic: "", payload: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
       iex> StreamEvent.valid?(invalid_event)
       false
 
@@ -328,7 +328,7 @@ defmodule Prismatic.StreamProcessing.StreamEvent do
   """
   @spec age_ms(t()) :: non_neg_integer()
   def age_ms(%__MODULE__{timestamp: timestamp}) do
-    DateTime.diff(DateTime.utc_now(), timestamp, :millisecond)
+    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), timestamp, :millisecond)
   end
 
   @doc """
@@ -367,7 +367,7 @@ defmodule Prismatic.StreamProcessing.StreamEvent do
       ...>   type: :society_coordination,
       ...>   source_topic: "test",
       ...>   payload: %{},
-      ...>   timestamp: DateTime.utc_now(),
+      ...>   timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       ...>   priority: :normal,
       ...>   metadata: %{}
       ...> }
@@ -407,7 +407,9 @@ defmodule Prismatic.StreamProcessing.StreamEvent do
   end
 
   defp recent_timestamp?(%DateTime{} = timestamp) do
-    age_seconds = DateTime.diff(DateTime.utc_now(), timestamp, :second)
+    age_seconds =
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), timestamp, :second)
+
     # Within last hour
     age_seconds >= 0 and age_seconds <= 3600
   end

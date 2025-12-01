@@ -134,7 +134,9 @@ defmodule IR.Engine do
         payload_type: Map.get(payload, :type),
         payload_summary: summarize_payload(payload),
         context: context,
-        started_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+        started_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          |> DateTime.to_iso8601()
       }
     )
 
@@ -208,7 +210,8 @@ defmodule IR.Engine do
     enriched =
       Map.merge(context, %{
         enrichment_timestamp:
-          DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          |> DateTime.to_iso8601(),
         payload_type: payload.type,
         processing_priority: Map.get(payload, :priority, :normal),
         correlation_id: Map.get(payload, :correlation_id),
@@ -382,7 +385,8 @@ defmodule IR.Engine do
       evidence_artifacts: extract_evidence_artifacts(reasoning_result),
       metadata_artifacts: %{
         generation_timestamp:
-          DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          |> DateTime.to_iso8601(),
         confidence_score: confidence_score,
         artifact_count: count_total_artifacts(reasoning_result),
         quality_score: assess_artifact_quality(reasoning_result)
@@ -417,7 +421,9 @@ defmodule IR.Engine do
     metadata =
       Map.merge(result.processing_metadata, %{
         execution_time_ms: execution_time_ms,
-        executed_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
+        executed_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          |> DateTime.to_iso8601(),
         processor: "IR.Engine",
         version: "1.0.0",
         memory_used_mb: estimate_memory_usage(result),
@@ -481,13 +487,15 @@ defmodule IR.Engine do
               source: "feed-1",
               indicators: 12,
               last_updated:
-                DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+                |> DateTime.to_iso8601()
             },
             %{
               source: "feed-2",
               indicators: 8,
               last_updated:
-                DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+                |> DateTime.to_iso8601()
             }
           ],
           threat_scores: %{
@@ -506,7 +514,7 @@ defmodule IR.Engine do
       historical_events: [
         %{
           timestamp:
-            DateTime.truncate(DateTime.utc_now(), :second)
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
             |> DateTime.add(-86400, :second)
             |> DateTime.to_iso8601(),
           event_type: :similar_pattern_detected,
@@ -546,10 +554,12 @@ defmodule IR.Engine do
         type: classify_ioc_type(indicator),
         confidence: 0.85,
         first_seen:
-          DateTime.truncate(DateTime.utc_now(), :second)
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           |> DateTime.add(-3600, :second)
           |> DateTime.to_iso8601(),
-        last_seen: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+        last_seen:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          |> DateTime.to_iso8601()
       }
     end)
   end
@@ -575,7 +585,7 @@ defmodule IR.Engine do
   defp extract_target_attributes(_target, _knowledge_base) do
     %{
       creation_date:
-        DateTime.truncate(DateTime.utc_now(), :second)
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         |> DateTime.add(-86400 * 30, :second)
         |> DateTime.to_iso8601(),
       geographic_location: "Czech Republic",
@@ -717,7 +727,9 @@ defmodule IR.Engine do
         type: key,
         data: Map.get(reasoning_result, key),
         importance: :primary,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+        timestamp:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          |> DateTime.to_iso8601()
       }
     end)
   end
@@ -729,7 +741,9 @@ defmodule IR.Engine do
         type: :processing_metadata,
         data: %{reasoning_steps: length(Map.keys(reasoning_result))},
         importance: :secondary,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+        timestamp:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          |> DateTime.to_iso8601()
       }
     ]
   end
@@ -741,7 +755,9 @@ defmodule IR.Engine do
         type: :evidence,
         data: %{confidence_factors: extract_confidence_factors(reasoning_result)},
         importance: :supporting,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+        timestamp:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          |> DateTime.to_iso8601()
       }
     ]
   end
@@ -893,20 +909,22 @@ defmodule IR.Engine do
     [
       %{
         timestamp:
-          DateTime.truncate(DateTime.utc_now(), :second)
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           |> DateTime.add(-3600, :second)
           |> DateTime.to_iso8601(),
         event: "Initial detection"
       },
       %{
         timestamp:
-          DateTime.truncate(DateTime.utc_now(), :second)
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           |> DateTime.add(-1800, :second)
           |> DateTime.to_iso8601(),
         event: "Analysis started"
       },
       %{
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
+        timestamp:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+          |> DateTime.to_iso8601(),
         event: "Analysis completed"
       }
     ]
@@ -915,7 +933,7 @@ defmodule IR.Engine do
   # Utility functions
 
   defp generate_ir_id(payload, context) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     DeterministicUUID.generate(
       "ir",

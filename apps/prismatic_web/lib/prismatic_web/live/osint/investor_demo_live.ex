@@ -219,12 +219,12 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
       verification_rate: Float.round(verified_contacts / total_contacts * 100, 1),
       avg_confidence: Float.round(avg_confidence * 100, 1),
       jurisdictions: ["CZ", "CH"],
-      last_update: DateTime.utc_now()
+      last_update: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
   defp generate_audit_trail do
-    timestamp = DateTime.to_iso8601(DateTime.utc_now())
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
 
     evidence_hash =
       :sha256
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
   end
 
   defp generate_audit_signature(evidence_hash, relationship_hash) do
-    combined = "#{evidence_hash}#{relationship_hash}#{DateTime.utc_now()}"
+    combined = "#{evidence_hash}#{relationship_hash}#{DateTime.truncate(DateTime.utc_now(), :second)}"
     :sha256 |> :crypto.hash(combined) |> Base.encode16()
   end
 
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
   defp generate_evidence_package(assigns) do
     %{
       metadata: %{
-        generated_at: DateTime.truncate(DateTime.utc_now(), :second),
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         target_entity: assigns.target_entity,
         platform: "Prismatic OSINT Platform",
         case_reference: "INVESTOR_DEMO_#{System.system_time(:second)}"
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.Osint.InvestorDemoLive do
               </span>
             </div>
             <div class="text-gray-500 dark:text-gray-400">
-              Last Updated: {Calendar.strftime(DateTime.utc_now(), "%Y-%m-%d %H:%M:%S UTC")}
+              Last Updated: {Calendar.strftime(DateTime.utc_now() |> DateTime.truncate(:second), "%Y-%m-%d %H:%M:%S UTC")}
             </div>
           </div>
         </div>

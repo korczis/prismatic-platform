@@ -136,7 +136,7 @@ defmodule Prismatic.Orchestrator.OrchestrationBridge do
       %{
         input: input,
         opts: Keyword.drop(opts, [:timeout]),
-        started_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
     )
 
@@ -227,7 +227,10 @@ defmodule Prismatic.Orchestrator.OrchestrationBridge do
     EventStreamingAdapter.write_event(
       :bridge_dispatch_started,
       session_id,
-      %{input: raw_input, started_at: DateTime.utc_now() |> DateTime.to_iso8601()}
+      %{
+        input: raw_input,
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+      }
     )
 
     case MainOrchestrator.dispatch(raw_input) do
@@ -237,7 +240,8 @@ defmodule Prismatic.Orchestrator.OrchestrationBridge do
           session_id,
           %{
             result_summary: summarize_result(result),
-            completed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+            completed_at:
+              DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
           }
         )
 
@@ -247,7 +251,10 @@ defmodule Prismatic.Orchestrator.OrchestrationBridge do
         EventStreamingAdapter.write_event(
           :bridge_dispatch_failed,
           session_id,
-          %{error: inspect(reason), failed_at: DateTime.utc_now() |> DateTime.to_iso8601()}
+          %{
+            error: inspect(reason),
+            failed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+          }
         )
 
         error

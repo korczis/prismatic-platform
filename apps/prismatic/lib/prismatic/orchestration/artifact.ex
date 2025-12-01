@@ -154,7 +154,7 @@ defmodule Prismatic.Orchestration.Artifact do
     end
 
     artifact_id = generate_artifact_id()
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     artifact = %__MODULE__{
       id: artifact_id,

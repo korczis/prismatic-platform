@@ -138,7 +138,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
       resonance_matrix: resonance_matrix,
       temporal_coherence: 0.0,
       emergence_index: 0.0,
-      last_update: DateTime.utc_now()
+      last_update: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Schedule periodic epistemic cycles
@@ -197,7 +197,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
         resonance_matrix: updated_resonance,
         temporal_coherence: temporal_coherence,
         emergence_index: emergence_index,
-        last_update: DateTime.utc_now()
+        last_update: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Emit telemetry
@@ -459,7 +459,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
         activation_levels: updated_activations,
         temporal_coherence: temporal_coherence,
         emergence_index: emergence_index,
-        last_update: DateTime.utc_now()
+        last_update: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -512,7 +512,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
       layer_state
       |> Map.put(:recent_patterns, memory_data.stored_patterns)
       |> Map.update(:long_term, %{}, fn lt ->
-        Map.merge(lt, %{DateTime.utc_now() => data})
+        Map.merge(lt, %{(DateTime.utc_now() |> DateTime.truncate(:second)) => data})
       end)
 
     {Map.merge(data, memory_data), new_state}

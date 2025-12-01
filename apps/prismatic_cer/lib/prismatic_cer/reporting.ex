@@ -91,7 +91,7 @@ defmodule PrismaticCer.Reporting do
         entity_id: entity_id,
         type: report_type,
         format: format,
-        generated_at: DateTime.utc_now(),
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
         period: period,
         content: if(format == :json, do: data, else: content),
         path: path,
@@ -161,7 +161,7 @@ defmodule PrismaticCer.Reporting do
         },
         vetting_results: vetting,
         period: period,
-        generated_at: DateTime.utc_now(),
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second),
         legal_basis: "Law 266/2025 Sb. section 22"
       }
 
@@ -177,7 +177,7 @@ defmodule PrismaticCer.Reporting do
         type: nil,
         severity: nil,
         detected_at: nil,
-        reported_at: DateTime.utc_now(),
+        reported_at: DateTime.utc_now() |> DateTime.truncate(:second),
         description: nil,
         impact: nil,
         remediation: nil
@@ -190,20 +190,20 @@ defmodule PrismaticCer.Reporting do
 
   defp gather_report_data(entity_id, :due_diligence, _period) do
     with {:ok, vetting} <- Vetting.vet_supplier(entity_id, depth: :comprehensive) do
-      {:ok, %{vetting: vetting, generated_at: DateTime.utc_now()}}
+      {:ok, %{vetting: vetting, generated_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
     end
   end
 
   defp gather_report_data(entity_id, :employee_screening, _period) do
     case Screening.screen_employee(%{name: entity_id}) do
-      {:ok, screening} -> {:ok, %{screening: screening, generated_at: DateTime.utc_now()}}
+      {:ok, screening} -> {:ok, %{screening: screening, generated_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
       {:error, reason} -> {:error, reason}
     end
   end
 
   defp gather_report_data(entity_id, :risk_assessment, _period) do
     with {:ok, assessment} <- Risk.assess(entity_id, :supplier) do
-      {:ok, %{assessment: assessment, generated_at: DateTime.utc_now()}}
+      {:ok, %{assessment: assessment, generated_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
     end
   end
 
@@ -214,7 +214,7 @@ defmodule PrismaticCer.Reporting do
       checks_performed: 0,
       alerts_triggered: 0,
       risk_trend: [],
-      generated_at: DateTime.utc_now()
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, data}

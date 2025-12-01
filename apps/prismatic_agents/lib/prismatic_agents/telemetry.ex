@@ -256,7 +256,7 @@ defmodule PrismaticAgents.Telemetry do
       total_tasks: 0,
       avg_task_duration: 0.0,
       success_rate: 1.0,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

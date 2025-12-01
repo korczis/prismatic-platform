@@ -196,7 +196,7 @@ defmodule Mix.Tasks.Infodeska.OcrReprocess do
       pdf_text_raw: text,
       char_count: String.length(text),
       word_count: count_words(text),
-      ocr_reprocessed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      ocr_reprocessed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     # Update metadata JSON file

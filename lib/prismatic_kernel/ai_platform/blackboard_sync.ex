@@ -166,7 +166,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
       new_state = %{state |
         knowledge_cache: updated_cache,
         frame_index: updated_index,
-        last_sync: DateTime.utc_now(),
+        last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
         sync_stats: new_stats
       }
 
@@ -433,7 +433,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     Enum.reduce(frames, cache, fn frame, acc ->
       Map.put(acc, frame.id, %{
         frame: frame,
-        cached_at: DateTime.utc_now(),
+        cached_at: DateTime.utc_now() |> DateTime.truncate(:second),
         access_count: Map.get(acc, frame.id, %{}) |> Map.get(:access_count, 0)
       })
     end)
@@ -516,7 +516,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
 
       # Index by creation time
       time_index = Map.get(acc, :by_time, %{})
-      time_bucket = get_time_bucket(frame.created_at || DateTime.utc_now())
+      time_bucket = get_time_bucket(frame.created_at || DateTime.utc_now() |> DateTime.truncate(:second))
       updated_time_index = Map.update(time_index, time_bucket, [frame.id], &[frame.id | &1])
 
       %{acc |
@@ -564,7 +564,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     Logger.debug("BlackboardSync: Performing knowledge cleanup")
 
     # Remove stale cache entries
-    cutoff_time = DateTime.add(DateTime.utc_now(), -3600, :second) # 1 hour ago
+    cutoff_time = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second) # 1 hour ago
 
     cleaned_cache =
       Enum.filter(state.knowledge_cache, fn {_id, cache_entry} ->
@@ -608,7 +608,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
           confidence: data.confidence || 0.8,
           relevance: data.relevance || 0.7
         },
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end)
   end
@@ -646,7 +646,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
 
     Map.put(cache, agent_cache_key, %{
       frames: frames,
-      updated_at: DateTime.utc_now(),
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       frame_count: length(frames)
     })
   end
@@ -786,7 +786,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   defp add_frame_to_cache(cache, frame_id, frame_data) do
     Map.put(cache, frame_id, %{
       frame: frame_data,
-      cached_at: DateTime.utc_now(),
+      cached_at: DateTime.utc_now() |> DateTime.truncate(:second),
       access_count: 0
     })
   end
@@ -797,7 +797,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
       existing ->
         updated = %{existing |
           frame: frame_data,
-          cached_at: DateTime.utc_now()
+          cached_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
         Map.put(cache, frame_id, updated)
     end
@@ -807,7 +807,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     # Add frame to various indices
     content_type = get_frame_content_type(frame_data)
     tags = get_frame_tags(frame_data)
-    time_bucket = get_time_bucket(frame_data.created_at || DateTime.utc_now())
+    time_bucket = get_time_bucket(frame_data.created_at || DateTime.utc_now() |> DateTime.truncate(:second))
 
     index
     |> update_content_type_index(content_type, frame_id)
@@ -1065,7 +1065,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     old_buckets =
       temporal_dist
       |> Enum.filter(fn {bucket, _count} ->
-        DateTime.diff(DateTime.utc_now(), bucket, :second) > 86400 * 7 # 1 week
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), bucket, :second) > 86400 * 7 # 1 week
       end)
 
     old_buckets != []

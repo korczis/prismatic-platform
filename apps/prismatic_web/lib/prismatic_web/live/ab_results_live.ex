@@ -37,7 +37,7 @@ defmodule PrismaticWeb.AbResultsLive do
     # Push download event to client
     {:noreply,
      push_event(socket, "download", %{
-       filename: "ab_results_#{DateTime.to_unix(DateTime.utc_now())}.json",
+       filename: "ab_results_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.json",
        content: json,
        mime_type: "application/json"
      })}
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.AbResultsLive do
         primary_metric: eval["primary_metric"] || 0.0,
         delta: eval["delta"],
         status: eval["status"] || "completed",
-        timestamp: eval["timestamp"] || DateTime.to_unix(DateTime.utc_now()),
+        timestamp: eval["timestamp"] || DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(),
         metrics_history: eval["metrics_history"] || []
       }
     else

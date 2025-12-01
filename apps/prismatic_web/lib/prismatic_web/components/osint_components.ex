@@ -205,15 +205,15 @@ defmodule PrismaticWeb.OSINTComponents do
 
   ## Examples
 
-      iex> relative_time(DateTime.add(DateTime.utc_now(), -300))
+      iex> relative_time(DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -300))
       "5 minutes ago"
 
-      iex> relative_time(DateTime.add(DateTime.utc_now(), -3600))
+      iex> relative_time(DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600))
       "1 hour ago"
   """
   @spec relative_time(term()) :: term()
   def relative_time(datetime) do
-    diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
+    diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second)
 
     cond do
       diff < 60 ->

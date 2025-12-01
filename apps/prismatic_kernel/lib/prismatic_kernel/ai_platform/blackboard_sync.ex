@@ -48,7 +48,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
 
     state = %{
       status: :healthy,
-      last_sync: DateTime.utc_now(),
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
       sync_count: 0,
       optimization_count: 0
     }
@@ -68,7 +68,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
     Logger.debug("Syncing knowledge base")
 
     new_state = %{state |
-      last_sync: DateTime.utc_now(),
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second),
       sync_count: state.sync_count + 1
     }
 

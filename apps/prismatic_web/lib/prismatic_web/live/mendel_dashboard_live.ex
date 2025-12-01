@@ -80,7 +80,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
       socket
       |> assign(:page_title, "🧬 Mendel Intelligence Dashboard")
       |> assign(:refresh_interval, @default_refresh_interval_ms)
-      |> assign(:last_update, DateTime.utc_now())
+      |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:auto_refresh, true)
       |> load_initial_data()
 
@@ -931,7 +931,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
     |> load_telemetry_data()
     |> load_mendel_data()
     |> load_network_data()
-    |> assign(:last_update, DateTime.utc_now())
+    |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp load_all_data(socket) do
@@ -940,7 +940,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
     |> load_telemetry_data()
     |> load_mendel_data()
     |> load_network_data()
-    |> assign(:last_update, DateTime.utc_now())
+    |> assign(:last_update, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp load_health_data(socket) do
@@ -957,7 +957,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
               cpu_usage_percent: 45.0,
               memory_usage_percent: 62.0,
               disk_usage_percent: 35.0,
-              last_check: DateTime.truncate(DateTime.utc_now(), :second),
+              last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
               status: :healthy
             },
             subsystem_health: %{
@@ -1194,7 +1194,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
   defp format_relative_time(datetime) when is_nil(datetime), do: "Never"
 
   defp format_relative_time(datetime) do
-    diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
+    diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second)
 
     cond do
       diff < 60 -> "#{diff}s ago"

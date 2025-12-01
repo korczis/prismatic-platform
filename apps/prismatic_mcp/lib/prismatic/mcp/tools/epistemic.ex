@@ -846,7 +846,11 @@ defmodule Prismatic.MCP.Tools.Epistemic do
         Blackboard.put(
           @frame_agent_beliefs,
           agent_id,
-          %{agent_id: agent_id, beliefs: beliefs, last_updated: DateTime.utc_now()},
+          %{
+            agent_id: agent_id,
+            beliefs: beliefs,
+            last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
+          },
           ttl: 1800
         )
         |> case do
@@ -858,7 +862,11 @@ defmodule Prismatic.MCP.Tools.Epistemic do
         Blackboard.put(
           @frame_agent_beliefs,
           agent_id,
-          %{agent_id: agent_id, beliefs: [node.id], last_updated: DateTime.utc_now()},
+          %{
+            agent_id: agent_id,
+            beliefs: [node.id],
+            last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
+          },
           ttl: 1800
         )
         |> case do
@@ -878,7 +886,7 @@ defmodule Prismatic.MCP.Tools.Epistemic do
         nodes: stats.node_count,
         edges: stats.edge_count,
         coherence: 0.95,
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
       },
       ttl: 3600
     )
@@ -945,7 +953,7 @@ defmodule Prismatic.MCP.Tools.Epistemic do
 
   defp add_execution_metadata(params, execution_time) do
     %{
-      "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       "execution_time_ms" => execution_time,
       "agent_id" => Map.get(params, "agent_id"),
       "operation" => "epistemic_tool"

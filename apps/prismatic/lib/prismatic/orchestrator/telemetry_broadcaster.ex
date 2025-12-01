@@ -47,7 +47,7 @@ defmodule Prismatic.Orchestrator.TelemetryBroadcaster do
 
     completion_data = %{
       session_id: session_id,
-      completed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       jobs_completed: length(jobs),
       artifacts_created: length(artifacts),
       execution_summary: %{
@@ -86,7 +86,7 @@ defmodule Prismatic.Orchestrator.TelemetryBroadcaster do
     progress_message = %{
       job_id: job_id,
       session_id: session_id,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       progress: progress_data
     }
 
@@ -114,7 +114,7 @@ defmodule Prismatic.Orchestrator.TelemetryBroadcaster do
 
     start_data = %{
       session_id: session_id,
-      started_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       session_data: session_data
     }
 
@@ -148,7 +148,7 @@ defmodule Prismatic.Orchestrator.TelemetryBroadcaster do
       job_id: job_id,
       session_id: session_id,
       event_type: event_type,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       job_data: job_data
     }
 
@@ -193,7 +193,7 @@ defmodule Prismatic.Orchestrator.TelemetryBroadcaster do
       artifact_id: artifact_id,
       job_id: job_id,
       session_id: session_id,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       artifact_data: artifact_data
     }
 
@@ -222,7 +222,7 @@ defmodule Prismatic.Orchestrator.TelemetryBroadcaster do
   def broadcast_ir_executed(session_id, ir_data) do
     event_data = %{
       session_id: session_id,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       ir_data: ir_data
     }
 
@@ -251,7 +251,7 @@ defmodule Prismatic.Orchestrator.TelemetryBroadcaster do
   def broadcast_pvm_executed(session_id, pvm_data) do
     event_data = %{
       session_id: session_id,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       pvm_data: pvm_data
     }
 
@@ -289,7 +289,7 @@ defmodule Prismatic.Orchestrator.TelemetryBroadcaster do
       entity_id: entity_id,
       entity_type: entity_type,
       session_id: session_id,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       error_data: error_data
     }
 
@@ -338,7 +338,7 @@ defmodule Prismatic.Orchestrator.TelemetryBroadcaster do
         _frame_data = %{
           frame_type: frame_type,
           entity_id: entity_id,
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           data: data
         }
 

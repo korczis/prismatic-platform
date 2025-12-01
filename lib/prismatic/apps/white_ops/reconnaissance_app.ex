@@ -186,7 +186,7 @@ defmodule Prismatic.Apps.WhiteOps.ReconnaissanceApp do
     # In a real implementation, this would call actual OSINT tools
     result = %{
       target: target,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       findings: generate_recon_findings(target, scope, depth),
       sources_checked: calculate_sources(scope, depth),
       compliance_status: :compliant,
@@ -202,7 +202,7 @@ defmodule Prismatic.Apps.WhiteOps.ReconnaissanceApp do
     # Simulated domain intelligence
     result = %{
       domain: domain,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       dns_records: generate_dns_records(domain),
       technologies: detect_technologies(domain),
       ssl_info: get_ssl_info(domain),
@@ -220,7 +220,7 @@ defmodule Prismatic.Apps.WhiteOps.ReconnaissanceApp do
     # Simulated social media analysis
     result = %{
       entity: entity,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       platforms_analyzed: platforms,
       profiles_found: generate_social_profiles(entity, platforms),
       total_followers: :rand.uniform(50000),

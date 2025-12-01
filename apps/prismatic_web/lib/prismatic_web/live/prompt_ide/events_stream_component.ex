@@ -80,7 +80,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
   def handle_event("export_events", %{"format" => format}, socket) do
     # Export events to file
     content = export_events(socket.assigns.events, format)
-    filename = "events_#{DateTime.to_unix(DateTime.utc_now())}.#{format}"
+    filename = "events_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.#{format}"
 
     {:noreply, push_event(socket, "download_file", %{content: content, filename: filename})}
   end

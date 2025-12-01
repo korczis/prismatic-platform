@@ -95,7 +95,7 @@ defmodule Mix.Tasks.Adr.Report do
     """
     # ADR Dashboard
 
-    **Generated**: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    **Generated**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}
 
     ## Overall Statistics
 

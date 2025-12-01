@@ -343,7 +343,7 @@ defmodule PrismaticWeb.PromptLibrary do
         author: attrs["author"] || Map.get(attrs, :author),
         message: attrs["message"] || Map.get(attrs, :message),
         content: prompt.content,
-        metadata: attrs["metadata"] || attrs[:metadata] || %{}
+        metadata: attrs["metadata"] || Map.get(attrs, :metadata) || %{}
       }
 
       %LlmPromptVersions{}
@@ -538,7 +538,7 @@ defmodule PrismaticWeb.PromptLibrary do
       slug: slug,
       version: Map.get(attrs, :version) || attrs["version"] || "1.0.0",
       content: Map.get(attrs, :content) || attrs["content"],
-      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     {:ok, version_record}

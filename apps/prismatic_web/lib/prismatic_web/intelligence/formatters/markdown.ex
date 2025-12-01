@@ -51,7 +51,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.Markdown do
     | **Total Size** | #{format_bytes(intelligence.total_size_bytes)} |
     | **Estimated Tokens** | #{format_number(intelligence.token_estimate)} |
     | **Categories** | #{map_size(intelligence.categories)} |
-    | **Scan Duration** | #{DateTime.diff(DateTime.utc_now(), intelligence.scan_timestamp)} seconds |
+    | **Scan Duration** | #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(intelligence.scan_timestamp)} seconds |
 
     ### Category Breakdown
 

@@ -410,7 +410,7 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
           local_content: new_content,
           remote_content: latest_edit["content"],
           ancestor_content: get_ancestor_content(collaboration, to_string(section)),
-          detected_at: DateTime.utc_now()
+          detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         [conflict | conflicts]
@@ -615,7 +615,7 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
         local_content: edit_1["content"],
         remote_content: edit_2["content"],
         ancestor_content: get_ancestor_content(collaboration, section),
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       case strategy do
@@ -759,7 +759,7 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
        session_id: session_id,
        section: section,
        user_id: user_id,
-       released_at: DateTime.utc_now()
+       released_at: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
 

@@ -66,7 +66,7 @@ defmodule PrismaticWeb.Schemas.LabSession do
     session
     |> cast(attrs, [:status, :state, :resource_usage, :last_activity_at])
     |> validate_inclusion(:status, @statuses)
-    |> put_change(:last_activity_at, DateTime.utc_now())
+    |> put_change(:last_activity_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   @doc """
@@ -76,7 +76,7 @@ defmodule PrismaticWeb.Schemas.LabSession do
   def terminate_changeset(session, reason \\ "user_terminated") do
     session
     |> change(status: "terminated")
-    |> put_change(:last_activity_at, DateTime.utc_now())
+    |> put_change(:last_activity_at, DateTime.truncate(DateTime.utc_now(), :second))
     |> put_change(:state, Map.put(session.state || %{}, "termination_reason", reason))
   end
 
@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Schemas.LabSession do
   end
 
   defp put_timestamps(changeset) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     changeset
     |> put_change(:started_at, now)

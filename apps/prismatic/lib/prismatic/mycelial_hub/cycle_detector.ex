@@ -307,7 +307,9 @@ defmodule Prismatic.MycelialHub.CycleDetector do
 
   defp event_expired?(%Events{} = event) do
     if event.created_at do
-      age_seconds = DateTime.diff(DateTime.utc_now(), event.created_at, :second)
+      age_seconds =
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), event.created_at, :second)
+
       age_seconds > @default_ttl_seconds
     else
       false
@@ -339,7 +341,13 @@ defmodule Prismatic.MycelialHub.CycleDetector do
 
   defp recent_propagation?(metadata) do
     if Map.get(metadata, :last_seen) do
-      age_seconds = DateTime.diff(DateTime.utc_now(), Map.get(metadata, :last_seen), :second)
+      age_seconds =
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          Map.get(metadata, :last_seen),
+          :second
+        )
+
       # Consider it a cycle if seen within last 60 seconds
       age_seconds < 60
     else
@@ -356,7 +364,7 @@ defmodule Prismatic.MycelialHub.CycleDetector do
       source: event.source,
       target: event.target,
       propagation_path: event.metadata.propagation_path,
-      last_seen: DateTime.utc_now(),
+      last_seen: DateTime.utc_now() |> DateTime.truncate(:second),
       created_at: event.created_at
     }
 
@@ -373,7 +381,7 @@ defmodule Prismatic.MycelialHub.CycleDetector do
   end
 
   defp cleanup_expired_events do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     expired =
       :ets.select(@ets_table, [
@@ -404,7 +412,8 @@ defmodule Prismatic.MycelialHub.CycleDetector do
       all_entries
       |> Enum.sort_by(fn {_hash, metadata} ->
         DateTime.to_unix(
-          Map.get(metadata, :last_seen) || Map.get(metadata, :created_at) || DateTime.utc_now()
+          Map.get(metadata, :last_seen) || Map.get(metadata, :created_at) ||
+            DateTime.utc_now() |> DateTime.truncate(:second)
         )
       end)
 

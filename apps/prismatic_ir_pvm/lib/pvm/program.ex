@@ -79,7 +79,7 @@ defmodule PVM.Program do
   def new(attrs) do
     defaults = [
       version: "1.0.0",
-      compiled_at: DateTime.utc_now(),
+      compiled_at: DateTime.utc_now() |> DateTime.truncate(:second),
       parallel_groups: [],
       resource_limits: %{},
       metadata: %{}

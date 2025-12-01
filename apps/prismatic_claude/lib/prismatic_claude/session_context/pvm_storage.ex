@@ -533,7 +533,7 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
 
   defp generate_pvm_path(%Program{source_ir_id: ir_id}) do
     # Generate path: .claude/session-context/pvm/YYYY/MM/DD/{ir_id}.pvm
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     date_path = "#{now.year}/#{pad(now.month)}/#{pad(now.day)}"
 
     base_dir = ".claude/session-context/pvm/#{date_path}"

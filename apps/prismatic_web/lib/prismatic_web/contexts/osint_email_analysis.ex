@@ -22,7 +22,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
       id: analysis_id,
       target_email: email,
       status: "running",
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       progress: 0,
       modules: Keyword.get(options, :modules, default_modules()),
       operation_profile: Keyword.get(options, :operation_profile, "comprehensive"),
@@ -59,7 +59,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
   def stop_analysis(analysis_id) do
     case get_analysis_state(analysis_id) do
       {:ok, analysis_data} ->
-        updated_data = %{analysis_data | status: "stopped", stopped_at: DateTime.utc_now()}
+        updated_data = %{analysis_data | status: "stopped", stopped_at: DateTime.truncate(DateTime.utc_now(), :second)}
         store_analysis_state(analysis_id, updated_data)
         {:ok, "Analysis stopped"}
 
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
         updated_data =
           analysis_data
           |> Map.put(:progress, progress)
-          |> Map.put(:updated_at, DateTime.utc_now())
+          |> Map.put(:updated_at, DateTime.truncate(DateTime.utc_now(), :second))
           |> Map.update(:results, new_results, &Map.merge(&1, new_results))
 
         store_analysis_state(analysis_id, updated_data)
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
           analysis_data
           |> Map.put(:status, "completed")
           |> Map.put(:progress, 100)
-          |> Map.put(:completed_at, DateTime.utc_now())
+          |> Map.put(:completed_at, DateTime.truncate(DateTime.utc_now(), :second))
           |> Map.put(:results, final_results)
 
         store_analysis_state(analysis_id, updated_data)
@@ -411,7 +411,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
           analysis_data
           |> Map.put(:status, "error")
           |> Map.put(:error, error_message)
-          |> Map.put(:updated_at, DateTime.utc_now())
+          |> Map.put(:updated_at, DateTime.truncate(DateTime.utc_now(), :second))
 
         store_analysis_state(analysis_id, updated_data)
 

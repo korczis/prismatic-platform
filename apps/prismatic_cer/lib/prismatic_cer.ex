@@ -465,7 +465,7 @@ defmodule PrismaticCer do
      %{
        status: if(all_healthy, do: :healthy, else: :degraded),
        services: services,
-       checked_at: DateTime.utc_now()
+       checked_at: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
 

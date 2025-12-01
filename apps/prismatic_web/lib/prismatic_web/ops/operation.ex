@@ -218,7 +218,7 @@ defmodule PrismaticWeb.Ops.Operation do
   def duration_minutes(%__MODULE__{started_at: nil}), do: nil
 
   def duration_minutes(%__MODULE__{started_at: started_at, completed_at: nil}) do
-    DateTime.utc_now() |> DateTime.diff(started_at, :second) |> div(60)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(started_at, :second) |> div(60)
   end
 
   def duration_minutes(%__MODULE__{started_at: started_at, completed_at: completed_at}) do
@@ -260,7 +260,11 @@ defmodule PrismaticWeb.Ops.Operation do
     case get_change(changeset, :status) do
       :in_progress ->
         if is_nil(get_field(changeset, :started_at)) do
-          put_change(changeset, :started_at, DateTime.truncate(DateTime.utc_now(), :second))
+          put_change(
+            changeset,
+            :started_at,
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          )
         else
           changeset
         end
@@ -274,7 +278,11 @@ defmodule PrismaticWeb.Ops.Operation do
     case get_change(changeset, :status) do
       status when status in [:completed, :failed, :cancelled] ->
         if is_nil(get_field(changeset, :completed_at)) do
-          put_change(changeset, :completed_at, DateTime.truncate(DateTime.utc_now(), :second))
+          put_change(
+            changeset,
+            :completed_at,
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          )
         else
           changeset
         end

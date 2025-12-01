@@ -305,7 +305,7 @@ defmodule PrismaticWeb.ChatLive do
       id: generate_message_id(),
       type: :user,
       content: content,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       session_id: session_id,
       metadata: %{
         word_count: content |> String.split() |> length(),
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.ChatLive do
       type: :assistant,
       content: content,
       provider: provider,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       session_id: session_id,
       metadata:
         Map.merge(

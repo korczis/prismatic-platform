@@ -143,7 +143,7 @@ defmodule Prismatic.Catch.Society.ChatMessage do
       put_change(
         changeset,
         :inserted_at,
-        NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+        NaiveDateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second)
       )
     else
       changeset

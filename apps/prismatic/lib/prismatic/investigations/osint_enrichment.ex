@@ -64,7 +64,7 @@ defmodule Prismatic.Investigations.OsintEnrichment do
          entity: entity,
          raw_source_id: raw_source.id,
          confidence: calculate_confidence(normalized),
-         fetched_at: DateTime.utc_now()
+         fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     end
   end

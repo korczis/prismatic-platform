@@ -348,7 +348,7 @@ defmodule PrismaticCer.OSINT.DigitalProfile do
 
     profile = %{
       email: email,
-      gathered_at: DateTime.utc_now(),
+      gathered_at: DateTime.utc_now() |> DateTime.truncate(:second),
       risk_score: 0.0,
       risk_level: :unknown,
       email_validation: email_validation,

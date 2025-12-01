@@ -52,7 +52,7 @@ defmodule PrismaticMcp.Cooperation.TurnManager do
       current_agent: initial_agent,
       started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       turn_count: 0,
-      last_pass_at: DateTime.utc_now()
+      last_pass_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     :ets.insert(@turn_state_table, {session_id, turn_state})
@@ -123,7 +123,7 @@ defmodule PrismaticMcp.Cooperation.TurnManager do
             turn_state
             | current_agent: next_agent,
               turn_count: turn_state.turn_count + 1,
-              last_pass_at: DateTime.utc_now()
+              last_pass_at: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           :ets.insert(@turn_state_table, {session_id, new_turn_state})
@@ -186,7 +186,12 @@ defmodule PrismaticMcp.Cooperation.TurnManager do
           turn_count: turn_state.turn_count,
           started_at: turn_state.started_at,
           last_pass_at: turn_state.last_pass_at,
-          duration: DateTime.diff(DateTime.utc_now(), turn_state.started_at, :second),
+          duration:
+            DateTime.diff(
+              DateTime.utc_now() |> DateTime.truncate(:second),
+              turn_state.started_at,
+              :second
+            ),
           history_length: length(history)
         }
 
@@ -242,7 +247,11 @@ defmodule PrismaticMcp.Cooperation.TurnManager do
     case :ets.lookup(@turn_state_table, session_id) do
       [{^session_id, turn_state}] ->
         seconds_since_last_pass =
-          DateTime.diff(DateTime.utc_now(), turn_state.last_pass_at, :second)
+          DateTime.diff(
+            DateTime.utc_now() |> DateTime.truncate(:second),
+            turn_state.last_pass_at,
+            :second
+          )
 
         if seconds_since_last_pass > timeout_seconds do
           Logger.warning(
@@ -286,7 +295,7 @@ defmodule PrismaticMcp.Cooperation.TurnManager do
           turn_state
           | current_agent: next_agent,
             turn_count: turn_state.turn_count + 1,
-            last_pass_at: DateTime.utc_now()
+            last_pass_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         :ets.insert(@turn_state_table, {session_id, new_turn_state})

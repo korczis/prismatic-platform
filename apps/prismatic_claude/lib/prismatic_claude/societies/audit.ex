@@ -211,7 +211,7 @@ defmodule PrismaticClaude.Societies.Audit do
         checksum: checksum,
         format: format,
         session_id: session_id,
-        exported_at: DateTime.utc_now()
+        exported_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       # Record export audit event
@@ -257,7 +257,7 @@ defmodule PrismaticClaude.Societies.Audit do
     dry_run = Keyword.get(opts, :dry_run, false)
     preserve_completed = Keyword.get(opts, :preserve_completed, true)
 
-    cutoff_date = DateTime.utc_now() |> DateTime.add(-older_than_days * 24 * 3600, :second)
+    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-older_than_days * 24 * 3600, :second)
 
     with {:ok, sessions} <- list_audit_sessions(),
          candidates <- filter_cleanup_candidates(sessions, cutoff_date, preserve_completed) do
@@ -494,7 +494,7 @@ defmodule PrismaticClaude.Societies.Audit do
 
   defp validate_timestamp_consistency(events) do
     # Validate timestamp consistency (no future timestamps, reasonable gaps)
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     violations = Enum.count(events, fn event ->
       case DateTime.from_iso8601(event["timestamp"]) do
@@ -714,7 +714,7 @@ defmodule PrismaticClaude.Societies.Audit do
     metadata = %{
       session_id: session_id,
       bundle_version: "1.0",
-      created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       files_count: length(bundle_data),
       creator: get_current_user(),
       checksum_algorithm: "sha256"

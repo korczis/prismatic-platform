@@ -50,7 +50,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     event = %{
       id: generate_event_id(),
       type: "stream_chunk",
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       stream_ref: stream_ref,
       content: chunk.content,
       metadata: %{
@@ -68,7 +68,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     event = %{
       id: generate_event_id(),
       type: "stream_done",
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       stream_ref: stream_ref,
       content: "Stream completed",
       metadata: %{
@@ -87,7 +87,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     event = %{
       id: generate_event_id(),
       type: "stream_started",
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       content: "Stream started",
       metadata: payload
     }
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
       Map.merge(
         %{
           id: generate_event_id(),
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         },
         event_data
       )
@@ -172,7 +172,9 @@ defmodule PrismaticWeb.IdeLive.Transcript do
           end
 
         # Generate filename with timestamp
-        timestamp = DateTime.utc_now() |> DateTime.to_iso8601(:basic) |> String.slice(0..14)
+        timestamp =
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(:basic) |> String.slice(0..14)
+
         filename = "transcript_#{timestamp}.#{extension}"
 
         # Trigger browser download via push_event
@@ -292,7 +294,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     header = """
     # Prismatic IDE Transcript Export
 
-    Generated at: #{DateTime.to_iso8601(DateTime.utc_now())}
+    Generated at: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}
     Total events: #{length(events)}
 
     ---

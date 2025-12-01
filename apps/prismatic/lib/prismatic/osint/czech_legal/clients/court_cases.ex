@@ -389,7 +389,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
           subject_matter:
             extract_text(document, ".subject-matter, .detail-subject, td.subject") ||
               "Not specified",
-          fetched_at: DateTime.utc_now(),
+          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
           source_url: "#{@detail_endpoint}?caseNumber=#{URI.encode_www_form(case_number)}"
         }
 

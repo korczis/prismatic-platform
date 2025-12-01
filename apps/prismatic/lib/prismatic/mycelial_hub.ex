@@ -394,7 +394,9 @@ defmodule Prismatic.MycelialHub do
     # Perform health check
     _health = compute_health_status(state)
 
-    new_stats = Map.put(state.stats, :last_health_check, DateTime.utc_now())
+    new_stats =
+      Map.put(state.stats, :last_health_check, DateTime.utc_now() |> DateTime.truncate(:second))
+
     {:noreply, %{state | stats: new_stats}}
   end
 
@@ -405,7 +407,7 @@ defmodule Prismatic.MycelialHub do
       sync_to_blackboard(state)
     end
 
-    new_stats = Map.put(state.stats, :last_sync, DateTime.utc_now())
+    new_stats = Map.put(state.stats, :last_sync, DateTime.utc_now() |> DateTime.truncate(:second))
     {:noreply, %{state | stats: new_stats}}
   end
 
@@ -471,7 +473,8 @@ defmodule Prismatic.MycelialHub do
         true -> :healthy
       end
 
-    uptime_seconds = DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+    uptime_seconds =
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at, :second)
 
     %{
       overall: overall,
@@ -505,7 +508,12 @@ defmodule Prismatic.MycelialHub do
     {:ok, propagation_stats} = Propagator.stats()
 
     # Calculate throughput
-    uptime_seconds = max(1, DateTime.diff(DateTime.utc_now(), state.started_at, :second))
+    uptime_seconds =
+      max(
+        1,
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at, :second)
+      )
+
     throughput = state.stats.events_processed / uptime_seconds
 
     %{
@@ -528,7 +536,7 @@ defmodule Prismatic.MycelialHub do
       version: @vsn,
       started_at: DateTime.to_iso8601(state.started_at),
       stats: state.stats,
-      last_updated: DateTime.utc_now() |> DateTime.to_iso8601()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     case MCPClient.store("mycelial_hub:state", hub_state) do

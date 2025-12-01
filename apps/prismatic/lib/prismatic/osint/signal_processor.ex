@@ -916,10 +916,18 @@ defmodule Prismatic.OSINT.SignalProcessor do
   defp calculate_temporal_proximity(metadata1, metadata2) do
     # Calculate time difference between signals (in hours)
     timestamp1 =
-      Map.get(metadata1, "timestamp", Map.get(metadata1, :timestamp, DateTime.utc_now()))
+      Map.get(
+        metadata1,
+        "timestamp",
+        Map.get(metadata1, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+      )
 
     timestamp2 =
-      Map.get(metadata2, "timestamp", Map.get(metadata2, :timestamp, DateTime.utc_now()))
+      Map.get(
+        metadata2,
+        "timestamp",
+        Map.get(metadata2, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+      )
 
     DateTime.diff(timestamp1, timestamp2, :hour) |> abs()
   end

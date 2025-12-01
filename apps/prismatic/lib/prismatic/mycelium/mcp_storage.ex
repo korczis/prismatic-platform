@@ -444,7 +444,7 @@ defmodule Prismatic.Mycelium.MCPStorage do
   """
   @spec cleanup_poor_patterns() :: {:ok, non_neg_integer()}
   def cleanup_poor_patterns do
-    one_hour_ago = DateTime.add(DateTime.utc_now(), -3600, :second)
+    one_hour_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -3600, :second)
     frames = [@frame_osint, @frame_nabla, @frame_catch, @frame_societies]
 
     deleted_count =

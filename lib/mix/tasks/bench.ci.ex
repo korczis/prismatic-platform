@@ -257,7 +257,7 @@ defmodule Mix.Tasks.Bench.Ci do
     # Generate report
     %{
       schema_version: "1.0",
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       status: if(failed, do: "failed", else: "passed"),
       results_directory: results_dir,
       baseline: if(baseline, do: baseline.timestamp, else: nil),

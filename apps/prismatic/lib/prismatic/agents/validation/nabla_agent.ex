@@ -259,7 +259,8 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
       updated_custom_state = %{
         custom_state
         | scoring_count: custom_state.scoring_count + 1,
-          last_scoring_at: DateTime.truncate(DateTime.utc_now(), :second),
+          last_scoring_at:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
           performance_metrics:
             update_performance_metrics(
               custom_state.performance_metrics,
@@ -277,7 +278,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         meta_confidence: Map.get(confidence_result, :meta_confidence),
         network_complexity: Map.get(confidence_result, :network_complexity),
         computation_time_ms: confidence_result.computation_time_ms,
-        scored_at: DateTime.truncate(DateTime.utc_now(), :second)
+        scored_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -321,7 +322,8 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         confidence_intervals: uncertainty_result.confidence_intervals,
         propagation_method: uncertainty_result.propagation_method,
         computation_time_ms: uncertainty_result.computation_time_ms,
-        quantified_at: DateTime.truncate(DateTime.utc_now(), :second)
+        quantified_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -511,7 +513,8 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         | scoring_count: custom_state.scoring_count + 1,
           uncertainty_count: custom_state.uncertainty_count + 1,
           meta_analysis_count: custom_state.meta_analysis_count + 1,
-          last_scoring_at: DateTime.truncate(DateTime.utc_now(), :second)
+          last_scoring_at:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       result = %{
@@ -529,7 +532,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
           measurement: uncertainty_result.measurement_uncertainty
         },
         confidence_intervals: uncertainty_result.confidence_intervals,
-        validated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -566,7 +569,8 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         brier_score: calibration_result.brier_score,
         overconfidence_bias: calibration_result.overconfidence_bias,
         underconfidence_bias: calibration_result.underconfidence_bias,
-        calibrated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        calibrated_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       {:ok, result, state}
@@ -944,7 +948,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
      %{
        domain: domain,
        model_type: model_type,
-       loaded_at: DateTime.truncate(DateTime.utc_now(), :second)
+       loaded_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
      }}
   end
 
@@ -960,7 +964,8 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
           agent_type: "nabla_confidence_scoring",
           capabilities: @agent_capabilities,
           consciousness_level: consciousness_level,
-          registered_at: DateTime.truncate(DateTime.utc_now(), :second)
+          registered_at:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         },
         metadata: %{agent_id: agent_id, consciousness_level: consciousness_level}
       }
@@ -981,7 +986,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         validation_type: "nabla_confidence_scoring",
         result: confidence_result,
         confidence: confidence_result.overall_confidence,
-        validated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       Logger.info("Stored Nabla confidence scoring result")
@@ -1000,7 +1005,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         validation_type: "nabla_uncertainty_quantification",
         result: uncertainty_result,
         total_uncertainty: uncertainty_result.total_uncertainty,
-        validated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       Logger.info("Stored Nabla uncertainty quantification result")
@@ -1085,7 +1090,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         overall_confidence: confidence_result.overall_confidence,
         total_uncertainty: uncertainty_result.total_uncertainty,
         meta_confidence: Map.get(meta_result, :reliability_index),
-        validated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       Logger.info("Stored investigation confidence validation for #{investigation_id}")
@@ -1104,7 +1109,8 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         validation_type: "nabla_confidence_calibration",
         result: calibration_result,
         calibration_score: calibration_result.calibration_score,
-        calibrated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        calibrated_at:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       Logger.info("Stored Nabla confidence calibration result")
@@ -1132,7 +1138,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         },
         metadata: %{
           agent_type: "nabla_confidence_scoring",
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
       }
 
@@ -1165,7 +1171,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         },
         metadata: %{
           agent_type: "nabla_uncertainty_quantification",
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
       }
 
@@ -1194,7 +1200,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         },
         metadata: %{
           agent_type: "nabla_bayesian_update",
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
       }
 
@@ -1224,7 +1230,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         },
         metadata: %{
           agent_type: "nabla_meta_epistemic_analysis",
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
       }
 
@@ -1253,7 +1259,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         },
         metadata: %{
           agent_type: "nabla_confidence_aggregation",
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
       }
 
@@ -1293,7 +1299,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         },
         metadata: %{
           agent_type: "nabla_investigation_confidence",
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
       }
 
@@ -1324,7 +1330,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         },
         metadata: %{
           agent_type: "nabla_confidence_calibration",
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
       }
 

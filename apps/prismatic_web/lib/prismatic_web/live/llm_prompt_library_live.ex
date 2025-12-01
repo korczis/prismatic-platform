@@ -152,7 +152,10 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
         |> assign(:streaming, true)
         |> assign(:response, "")
         |> assign(:show_response_panel, true)
-        |> assign(:execution_stats, %{socket.assigns.execution_stats | start_time: DateTime.utc_now()})
+        |> assign(:execution_stats, %{
+          socket.assigns.execution_stats
+          | start_time: DateTime.truncate(DateTime.utc_now(), :second)
+        })
 
       # Start async execution
       send(self(), :execute_prompt_async)
@@ -271,7 +274,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
 
   # Helper function to complete stream
   defp complete_stream(socket) do
-    end_time = DateTime.utc_now()
+    end_time = DateTime.truncate(DateTime.utc_now(), :second)
     start_time = socket.assigns.execution_stats.start_time
     duration_ms = if start_time, do: DateTime.diff(end_time, start_time, :millisecond), else: 0
 

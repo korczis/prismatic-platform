@@ -646,7 +646,7 @@ defmodule PrismaticCer.OSINT.TechnicalSecurity do
   defp build_profile(email, breaches, password_findings, account_findings, params) do
     profile = %{
       email: email,
-      analyzed_at: DateTime.utc_now(),
+      analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       risk_score: 0.0,
       risk_level: :unknown,
       password_findings: password_findings,

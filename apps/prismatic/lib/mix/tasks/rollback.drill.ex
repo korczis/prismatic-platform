@@ -161,7 +161,11 @@ defmodule Mix.Tasks.Rollback.Drill do
     Stream.interval(interval * 1000)
     |> Stream.each(fn _count ->
       Mix.shell().info("\n" <> String.duplicate("━", 80))
-      Mix.shell().info("🔄 Starting scheduled drill at #{DateTime.utc_now()}")
+
+      Mix.shell().info(
+        "🔄 Starting scheduled drill at #{DateTime.utc_now() |> DateTime.truncate(:second)}"
+      )
+
       Mix.shell().info(String.duplicate("━", 80))
 
       run_single_drill(Keyword.put(opts, :continuous, false))
@@ -365,7 +369,7 @@ defmodule Mix.Tasks.Rollback.Drill do
       Mix.shell().info("   Report: #{report_path}")
     end
 
-    Mix.shell().info("   Timestamp: #{DateTime.utc_now()}")
+    Mix.shell().info("   Timestamp: #{DateTime.utc_now() |> DateTime.truncate(:second)}")
   end
 
   defp display_scenario_results(

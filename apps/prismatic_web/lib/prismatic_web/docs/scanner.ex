@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Docs.Scanner do
           orphans: orphans,
           summary: summary,
           missing_files: missing_files,
-          scanned_at: DateTime.utc_now()
+          scanned_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         Logger.info("Documentation scan completed: #{summary.total_count} files analyzed")
@@ -129,9 +129,9 @@ defmodule PrismaticWeb.Docs.Scanner do
       {:error, {:file_scan_failed, error, file_path}}
   end
 
-  defp safe_from_unix(nil), do: DateTime.utc_now()
+  defp safe_from_unix(nil), do: DateTime.truncate(DateTime.utc_now(), :second)
   defp safe_from_unix(ts) when is_integer(ts) and ts > 0, do: DateTime.from_unix!(ts)
-  defp safe_from_unix(_), do: DateTime.utc_now()
+  defp safe_from_unix(_), do: DateTime.truncate(DateTime.utc_now(), :second)
 
   @doc """
   Discover all documentation files in the specified directory.

@@ -343,7 +343,7 @@ defmodule Prismatic.SignalBlackboard do
       "signal_count" => intelligence.total_signals,
       "threat_level" => intelligence.threat_level,
       "max_score" => intelligence.max_score,
-      "last_sync" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "last_sync" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     # Update SessionContext (this would normally go through SessionContext module)
@@ -431,7 +431,7 @@ defmodule Prismatic.SignalBlackboard do
            type: "signal_memory",
            signals: signals_data,
            count: length(signals),
-           timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+           timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
          }) do
       {:ok, _frame_id} -> :ok
       {:error, reason} -> {:error, reason}

@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
       {:ok, created_datetime, _} ->
         expiry_time = DateTime.add(created_datetime, ttl_seconds, :second)
 
-        if DateTime.before?(DateTime.utc_now(), expiry_time) do
+        if DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.before?(expiry_time) do
           {:ok, "TTL check passed"}
         else
           {:violation, "Command has expired (TTL: #{ttl_seconds}s)"}
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
     case :ets.lookup(table_name, user_id) do
       [{^user_id, clearance, expires_at}] ->
         # Check if clearance is still valid
-        if DateTime.after?(expires_at, DateTime.utc_now()) do
+        if DateTime.after?(expires_at, DateTime.truncate(DateTime.utc_now(), :second)) do
           clearance
         else
           # Clearance expired, fetch fresh
@@ -413,7 +413,7 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
       end
 
     # Cache for 1 hour
-    expires_at = DateTime.add(DateTime.utc_now(), 3600, :second)
+    expires_at = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(3600, :second)
     :ets.insert(:user_security_clearances, {user_id, clearance, expires_at})
 
     clearance

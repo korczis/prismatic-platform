@@ -226,7 +226,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         json_content = Jason.encode!(export_data, pretty: true)
 
         # Generate filename with timestamp
-        timestamp = DateTime.to_iso8601(DateTime.utc_now(), :basic)
+        timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(:basic)
         filename = "osint_analysis_#{socket.assigns.analysis_id}_#{timestamp}.json"
 
         # Trigger download via JavaScript event
@@ -2025,7 +2025,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     PrismaticStorageMeilisearch.put(adapter, "target", %{
       email: target_email,
       analysis_id: analysis_id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       type: "target_email"
     })
 
@@ -2199,7 +2199,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   defp finalize_analysis_results(socket) do
     results =
       socket.assigns.analysis_results
-      |> Map.put(:completed_at, DateTime.utc_now())
+      |> Map.put(:completed_at, DateTime.truncate(DateTime.utc_now(), :second))
       |> Map.put(:status, "completed")
       |> Map.put(:total_findings, calculate_total_findings(socket.assigns.analysis_results))
 
@@ -2241,7 +2241,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   defp prepare_export_data(results, analysis_id) do
     %{
       analysis_id: analysis_id,
-      exported_at: DateTime.utc_now(),
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second),
       data: results,
       format_version: "1.0"
     }
@@ -2440,7 +2440,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   defp finalize_domain_analysis_results(socket) do
     results =
       socket.assigns.analysis_results
-      |> Map.put(:completed_at, DateTime.utc_now())
+      |> Map.put(:completed_at, DateTime.truncate(DateTime.utc_now(), :second))
       |> Map.put(:status, "completed")
       |> Map.put(:total_findings, calculate_domain_findings(socket.assigns.analysis_results))
       |> Map.put(:security_score, calculate_security_score(socket.assigns.analysis_results))

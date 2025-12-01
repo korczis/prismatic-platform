@@ -174,7 +174,7 @@ defmodule HIR.Workflow do
   """
   @spec new(keyword()) :: t()
   def new(attrs \\ []) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     defaults = [
       constraints: %{},

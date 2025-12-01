@@ -241,7 +241,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
           Prismatic.PubSub,
           "mcp:system",
           {:pubsub_event, "system.health",
-           Map.put(health_summary, :timestamp, DateTime.utc_now())}
+           Map.put(health_summary, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))}
         )
 
       {:error, reason} ->
@@ -282,7 +282,8 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "mcp:system",
-      {:pubsub_event, "applications.status", Map.put(app_summary, :timestamp, DateTime.utc_now())}
+      {:pubsub_event, "applications.status",
+       Map.put(app_summary, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))}
     )
   end
 
@@ -345,7 +346,10 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
          type: "activity_summary",
          level: :abstract,
          data: blackboard_summary,
-         meta: %{created_at: DateTime.utc_now(), real_intelligence: true}
+         meta: %{
+           created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+           real_intelligence: true
+         }
        }}
     )
   end

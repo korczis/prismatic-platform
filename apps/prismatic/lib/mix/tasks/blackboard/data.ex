@@ -84,7 +84,7 @@ defmodule Mix.Tasks.Blackboard.Export do
   defp build_export_config(opts) do
     output_file =
       Map.get(opts, :output) ||
-        "blackboard_export_#{DateTime.to_unix(DateTime.truncate(DateTime.utc_now(), :second))}.json"
+        "blackboard_export_#{DateTime.to_unix(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second))}.json"
 
     format =
       case Map.get(opts, :format) || "json" do
@@ -177,7 +177,8 @@ defmodule Mix.Tasks.Blackboard.Export do
 
     export_data = %{
       metadata: %{
-        export_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        export_timestamp:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
         version: "1.0.0",
         system_info: get_system_info(),
         data_types: config.data_types,
@@ -235,7 +236,11 @@ defmodule Mix.Tasks.Blackboard.Export do
               content: Map.get(frame, :content),
               meta: %{
                 created_at:
-                  Map.get(frame, :created_at, DateTime.truncate(DateTime.utc_now(), :second)),
+                  Map.get(
+                    frame,
+                    :created_at,
+                    DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+                  ),
                 updated_at: Map.get(frame, :updated_at),
                 version: Map.get(frame, :version, 1),
                 source: Map.get(frame, :source, "blackboard")
@@ -257,10 +262,12 @@ defmodule Mix.Tasks.Blackboard.Export do
             tags: [:system, :fallback],
             content: %{
               status: "service_unavailable",
-              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+              timestamp:
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
             },
             meta: %{
-              created_at: DateTime.truncate(DateTime.utc_now(), :second),
+              created_at:
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
               version: 1,
               source: "fallback"
             }
@@ -317,7 +324,11 @@ defmodule Mix.Tasks.Blackboard.Export do
               session_id: Map.get(transcript, :session_id, "unknown"),
               activations: Map.get(transcript, :activations, []),
               created_at:
-                Map.get(transcript, :created_at, DateTime.truncate(DateTime.utc_now(), :second)),
+                Map.get(
+                  transcript,
+                  :created_at,
+                  DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+                ),
               updated_at: Map.get(transcript, :updated_at),
               status: Map.get(transcript, :status, :completed),
               metadata: Map.get(transcript, :metadata, %{})
@@ -334,7 +345,8 @@ defmodule Mix.Tasks.Blackboard.Export do
             id: "fallback-transcript-001",
             session_id: "fallback-session",
             activations: [],
-            created_at: DateTime.truncate(DateTime.utc_now(), :second),
+            created_at:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
             status: :fallback,
             metadata: %{reason: "blackboard_unavailable"}
           }
@@ -364,7 +376,7 @@ defmodule Mix.Tasks.Blackboard.Export do
           runtime: %{max_workers: 1, timeout_ms: 5_000},
           telemetry: %{enabled: false, metrics: []},
           status: :fallback,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
 
       {:error, reason} ->
@@ -433,7 +445,8 @@ defmodule Mix.Tasks.Blackboard.Export do
             metrics: [:executions, :duration, :errors, :memory]
           },
           export_metadata: %{
-            exported_at: DateTime.truncate(DateTime.utc_now(), :second),
+            exported_at:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
             exporter_version: "2.0.0",
             format_version: "1.0"
           }
@@ -574,7 +587,9 @@ defmodule Mix.Tasks.Blackboard.Export do
       iv: Base.encode64(iv),
       auth_tag: Base.encode64(auth_tag),
       ciphertext: Base.encode64(ciphertext),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+      timestamp:
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        |> DateTime.to_iso8601()
     }
 
     "ENCRYPTED_V1:#{Base.encode64(Jason.encode!(encrypted_data))}"
@@ -911,7 +926,8 @@ defmodule Mix.Tasks.Blackboard.Import do
     # Mock YAML decoding - in production would use proper YAML library
     %{
       metadata: %{
-        export_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        export_timestamp:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
         version: "1.0.0"
       },
       frames: [],
@@ -923,7 +939,8 @@ defmodule Mix.Tasks.Blackboard.Import do
     # Mock SQL parsing - in production would use proper SQL parser
     %{
       metadata: %{
-        export_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        export_timestamp:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
         version: "1.0.0"
       },
       frames: [],
@@ -1062,7 +1079,8 @@ defmodule Mix.Tasks.Blackboard.Import do
             |> Map.merge(%{
               original_content: Map.get(frame, :content),
               import_metadata: %{
-                imported_at: DateTime.truncate(DateTime.utc_now(), :second),
+                imported_at:
+                  DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
                 source: "blackboard_import",
                 original_id: Map.get(frame, :id)
               }
@@ -1117,7 +1135,8 @@ defmodule Mix.Tasks.Blackboard.Import do
           status: Map.get(ks, :status, :imported),
           stats: Map.get(ks, :stats, %{}),
           import_metadata: %{
-            imported_at: DateTime.truncate(DateTime.utc_now(), :second),
+            imported_at:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
             source: "blackboard_import"
           }
         }
@@ -1175,7 +1194,8 @@ defmodule Mix.Tasks.Blackboard.Import do
           metadata:
             Map.get(transcript, :metadata, %{})
             |> Map.merge(%{
-              imported_at: DateTime.truncate(DateTime.utc_now(), :second),
+              imported_at:
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
               source: "blackboard_import",
               original_created_at: Map.get(transcript, :created_at)
             })
@@ -1222,7 +1242,7 @@ defmodule Mix.Tasks.Blackboard.Import do
       type: :system_configuration,
       configuration: config,
       import_metadata: %{
-        imported_at: DateTime.truncate(DateTime.utc_now(), :second),
+        imported_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
         source: "blackboard_import",
         config_keys: Map.keys(config)
       }
@@ -1242,7 +1262,8 @@ defmodule Mix.Tasks.Blackboard.Import do
               section: section_key,
               value: section_value,
               parent_import: config_frame_id,
-              imported_at: DateTime.truncate(DateTime.utc_now(), :second)
+              imported_at:
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
             }
 
             Prismatic.Blackboard.write_frame(section_frame_id, section_frame)
@@ -1263,13 +1284,19 @@ defmodule Mix.Tasks.Blackboard.Import do
 
   # Helper functions for import ID generation
   defp generate_import_frame_id do
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(:microsecond)
+    timestamp =
+      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      |> DateTime.to_unix(:microsecond)
+
     random = :rand.uniform(999_999)
     "import:frame:#{timestamp}:#{random}"
   end
 
   defp generate_import_transcript_id do
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(:microsecond)
+    timestamp =
+      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      |> DateTime.to_unix(:microsecond)
+
     random = :rand.uniform(999_999)
     "import:transcript:#{timestamp}:#{random}"
   end
@@ -1357,7 +1384,10 @@ defmodule Mix.Tasks.Blackboard.Backup do
   end
 
   defp build_backup_config(opts) do
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()
+    timestamp =
+      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      |> DateTime.to_unix()
+
     backup_name = Map.get(opts, :name, "backup_#{timestamp}")
     backup_dir = Map.get(opts, :path) || "backups"
     backup_filename = "#{backup_name}.json"
@@ -1500,7 +1530,7 @@ defmodule Mix.Tasks.Blackboard.Backup do
   defp create_backup_metadata(config) do
     metadata = %{
       backup_name: config.backup_name,
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
+      created_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       backup_type: if(config.incremental, do: "incremental", else: "full"),
       backup_file: Path.basename(config.backup_path),
       data_types: config.include_types,

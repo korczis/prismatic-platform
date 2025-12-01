@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
       metrics: metrics_status(),
       alerts: alerts_status(),
       prometheus: prometheus_status(),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -124,7 +124,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
     # Perform setup on initialization
     setup()
 
-    {:ok, %{initialized_at: DateTime.utc_now()}}
+    {:ok, %{initialized_at: DateTime.truncate(DateTime.utc_now(), :second)}}
   end
 
   @impl true

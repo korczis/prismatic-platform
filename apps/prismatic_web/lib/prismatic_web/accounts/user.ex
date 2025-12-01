@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Accounts.User do
   """
   @spec confirm_changeset(term()) :: term()
   def confirm_changeset(user) do
-    now = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+    now = NaiveDateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second)
     change(user, confirmed_at: now)
   end
 

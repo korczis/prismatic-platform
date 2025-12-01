@@ -311,7 +311,7 @@ defmodule PVM.ExecutorEnhanced do
     # Simulate data fetch
     data = %{
       source: instruction.args.source,
-      fetched_at: DateTime.truncate(DateTime.utc_now(), :second),
+      fetched_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       data: "simulated_data_#{instruction.id}"
     }
 
@@ -334,7 +334,7 @@ defmodule PVM.ExecutorEnhanced do
       operation: instruction.args.operation,
       inputs: input_values,
       result: "transformed_#{instruction.id}",
-      transformed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      transformed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -356,7 +356,7 @@ defmodule PVM.ExecutorEnhanced do
       operation: Map.get(instruction.args, :operation, "merge"),
       inputs: input_values,
       count: length(input_values),
-      aggregated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      aggregated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -414,7 +414,7 @@ defmodule PVM.ExecutorEnhanced do
         server: instruction.args.server,
         tool: instruction.args.tool,
         result: "tool_result_#{instruction.id}",
-        called_at: DateTime.truncate(DateTime.utc_now(), :second)
+        called_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       output_register = hd(instruction.outputs)
@@ -462,7 +462,7 @@ defmodule PVM.ExecutorEnhanced do
       status: 200,
       body: "simulated_http_response",
       headers: %{},
-      fetched_at: DateTime.truncate(DateTime.utc_now(), :second)
+      fetched_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -477,7 +477,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       script: instruction.args.script,
       result: "script_execution_result",
-      executed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      executed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -532,7 +532,7 @@ defmodule PVM.ExecutorEnhanced do
       url: instruction.args.url,
       file_path: "/tmp/downloaded_file",
       size_bytes: 1024,
-      downloaded_at: DateTime.truncate(DateTime.utc_now(), :second)
+      downloaded_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -546,7 +546,7 @@ defmodule PVM.ExecutorEnhanced do
 
     result = %{
       url: instruction.args.url,
-      uploaded_at: DateTime.truncate(DateTime.utc_now(), :second),
+      uploaded_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       status: "success"
     }
 
@@ -562,7 +562,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       url: instruction.args.url,
       connected: true,
-      connected_at: DateTime.truncate(DateTime.utc_now(), :second)
+      connected_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -577,7 +577,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       auth_type: instruction.args.auth_type,
       token: "simulated_auth_token",
-      expires_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), 3600, :second)
+      expires_at: DateTime.add(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), 3600, :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -609,7 +609,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       selector: instruction.args.selector,
       elements: ["element1", "element2"],
-      parsed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      parsed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -624,7 +624,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       pattern: instruction.args.pattern,
       matches: ["match1", "match2"],
-      extracted_at: DateTime.truncate(DateTime.utc_now(), :second)
+      extracted_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -639,7 +639,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       entity_type: instruction.args.entity_type,
       normalized_value: "normalized_entity",
-      normalized_at: DateTime.truncate(DateTime.utc_now(), :second)
+      normalized_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -654,7 +654,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       transformation: instruction.args.transformation,
       result: %{transformed: true},
-      transformed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      transformed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -668,7 +668,7 @@ defmodule PVM.ExecutorEnhanced do
 
     result = %{
       rows: [[cell1: "value1"], [cell1: "value2"]],
-      parsed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      parsed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -683,7 +683,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       xpath: instruction.args.xpath,
       elements: ["elem1", "elem2"],
-      extracted_at: DateTime.truncate(DateTime.utc_now(), :second)
+      extracted_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -698,7 +698,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       text: "extracted PDF text",
       pages: 10,
-      extracted_at: DateTime.truncate(DateTime.utc_now(), :second)
+      extracted_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -713,7 +713,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       text: "extracted text from image",
       confidence: 0.95,
-      extracted_at: DateTime.truncate(DateTime.utc_now(), :second)
+      extracted_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -728,7 +728,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       format: instruction.args.format,
       valid: true,
-      validated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -744,7 +744,7 @@ defmodule PVM.ExecutorEnhanced do
       schema: instruction.args.schema,
       valid: true,
       errors: [],
-      validated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      validated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     output_register = hd(instruction.outputs)
@@ -772,7 +772,7 @@ defmodule PVM.ExecutorEnhanced do
 
     result = %{
       path: instruction.args.path,
-      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     runtime = if instruction.outputs != [] do
@@ -790,7 +790,7 @@ defmodule PVM.ExecutorEnhanced do
 
     result = %{
       path: instruction.args.path,
-      modified_at: DateTime.truncate(DateTime.utc_now(), :second)
+      modified_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     runtime = if instruction.outputs != [] do
@@ -808,7 +808,7 @@ defmodule PVM.ExecutorEnhanced do
 
     result = %{
       path: instruction.args.path,
-      deleted_at: DateTime.truncate(DateTime.utc_now(), :second)
+      deleted_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     runtime = if instruction.outputs != [] do
@@ -826,7 +826,7 @@ defmodule PVM.ExecutorEnhanced do
 
     result = %{
       ticket_id: instruction.args.ticket_id,
-      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     runtime = if instruction.outputs != [] do
@@ -855,7 +855,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       check_type: Map.get(instruction.args, :check_type, "all"),
       passed: true,
-      checked_at: DateTime.truncate(DateTime.utc_now(), :second)
+      checked_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     runtime = if instruction.outputs != [] do
@@ -875,7 +875,7 @@ defmodule PVM.ExecutorEnhanced do
       tests_run: 10,
       tests_passed: 10,
       tests_failed: 0,
-      run_at: DateTime.truncate(DateTime.utc_now(), :second)
+      run_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     runtime = if instruction.outputs != [] do
@@ -894,7 +894,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       benchmark_name: Map.get(instruction.args, :benchmark_name, "unknown"),
       duration_ms: 100,
-      run_at: DateTime.truncate(DateTime.utc_now(), :second)
+      run_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     runtime = if instruction.outputs != [] do
@@ -913,7 +913,7 @@ defmodule PVM.ExecutorEnhanced do
     result = %{
       message: Map.get(instruction.args, :message, "no message"),
       commit_hash: "abc123",
-      committed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      committed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     runtime = if instruction.outputs != [] do
@@ -931,7 +931,7 @@ defmodule PVM.ExecutorEnhanced do
 
     result = %{
       remote: Map.get(instruction.args, :remote, "origin"),
-      pushed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      pushed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     runtime = if instruction.outputs != [] do
@@ -954,7 +954,7 @@ defmodule PVM.ExecutorEnhanced do
 
     result = %{
       squad_id: Map.get(instruction.args, :squad_id, "unknown"),
-      deployed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      deployed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     runtime = if instruction.outputs != [] do
@@ -972,7 +972,7 @@ defmodule PVM.ExecutorEnhanced do
 
     result = %{
       squad_id: Map.get(instruction.args, :squad_id, "unknown"),
-      aggregated_at: DateTime.truncate(DateTime.utc_now(), :second),
+      aggregated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       results: []
     }
 

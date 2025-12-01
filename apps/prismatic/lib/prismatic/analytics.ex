@@ -82,7 +82,7 @@ defmodule Prismatic.Analytics do
     result = %{
       timeframe: timeframe,
       data: metrics,
-      calculated_at: DateTime.utc_now()
+      calculated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Emit telemetry
@@ -115,7 +115,7 @@ defmodule Prismatic.Analytics do
     result = %{
       timeframe: timeframe,
       data: metrics,
-      calculated_at: DateTime.utc_now()
+      calculated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}
@@ -145,7 +145,7 @@ defmodule Prismatic.Analytics do
     result = %{
       timeframe: timeframe,
       data: metrics,
-      calculated_at: DateTime.utc_now()
+      calculated_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}
@@ -348,7 +348,13 @@ defmodule Prismatic.Analytics do
         _ -> 3_600_000
       end
 
-    start_time = DateTime.add(DateTime.utc_now(), -div(duration_ms, 1000), :second)
+    start_time =
+      DateTime.add(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        -div(duration_ms, 1000),
+        :second
+      )
+
     {start_time, duration_ms}
   end
 
@@ -981,7 +987,8 @@ defmodule Prismatic.Analytics do
     # Calculate modality volatility across all entities
     try do
       # Query recent modality events to calculate volatility
-      cutoff_time = DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+      cutoff_time =
+        DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -24 * 3600, :second)
 
       modality_changes =
         from(me in Prismatic.Modalities.Schema.ModalityEvent,

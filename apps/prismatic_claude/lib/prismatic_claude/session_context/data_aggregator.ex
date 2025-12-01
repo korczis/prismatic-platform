@@ -453,27 +453,27 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   end
 
   defp time_range_to_datetime(:last_1h) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     {DateTime.add(now, -1, :hour), now}
   end
 
   defp time_range_to_datetime(:last_24h) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     {DateTime.add(now, -24, :hour), now}
   end
 
   defp time_range_to_datetime(:last_7d) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     {DateTime.add(now, -7, :day), now}
   end
 
   defp time_range_to_datetime(:last_30d) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     {DateTime.add(now, -30, :day), now}
   end
 
   defp time_range_to_datetime(:last_90d) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     {DateTime.add(now, -90, :day), now}
   end
 

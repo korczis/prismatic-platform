@@ -174,7 +174,7 @@ defmodule Prismatic.Modalities.Engine do
 
     Logger.info("Modalities.Engine started")
 
-    {:ok, %{agents: MapSet.new(), last_decay: DateTime.utc_now()}}
+    {:ok, %{agents: MapSet.new(), last_decay: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @impl GenServer
@@ -211,7 +211,7 @@ defmodule Prismatic.Modalities.Engine do
             updated_modality = %{
               old_modality
               | value: new_value,
-                last_updated: DateTime.utc_now()
+                last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
             }
 
             updated_modalities = List.replace_at(modalities, index, updated_modality)
@@ -245,7 +245,7 @@ defmodule Prismatic.Modalities.Engine do
     # Schedule next decay
     schedule_decay()
 
-    {:noreply, %{state | last_decay: DateTime.utc_now()}}
+    {:noreply, %{state | last_decay: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @impl GenServer
@@ -269,7 +269,7 @@ defmodule Prismatic.Modalities.Engine do
       layer: Map.get(modality, :layer) || modality["layer"] || :cognitive,
       correlations: Map.get(modality, :correlations) || modality["correlations"] || [],
       allowed_values: Map.get(modality, :allowed_values) || modality["allowed_values"] || nil,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -294,7 +294,11 @@ defmodule Prismatic.Modalities.Engine do
     new_value = modality.value + modality.decay_rate
     clamped_value = clamp(new_value, modality.min_value, modality.max_value)
 
-    %{modality | value: clamped_value, last_updated: DateTime.utc_now()}
+    %{
+      modality
+      | value: clamped_value,
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   defp clamp(value, min, max) do

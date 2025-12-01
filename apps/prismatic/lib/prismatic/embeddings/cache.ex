@@ -66,7 +66,7 @@ defmodule Prismatic.Embeddings.Cache do
 
     case :ets.lookup(@table_name, fingerprint) do
       [{^fingerprint, embedding, expires_at, _inserted_at}] ->
-        if DateTime.compare(DateTime.utc_now(), expires_at) == :lt do
+        if DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), expires_at) == :lt do
           increment_stat(:hits)
           update_access_time(fingerprint)
           {:ok, embedding}
@@ -93,8 +93,11 @@ defmodule Prismatic.Embeddings.Cache do
   def put(text, embedding, opts \\ []) when is_binary(text) and is_list(embedding) do
     fingerprint = content_fingerprint(text)
     ttl_hours = Keyword.get(opts, :ttl_hours, @default_ttl_hours)
-    expires_at = DateTime.add(DateTime.utc_now(), ttl_hours * 3600, :second)
-    inserted_at = DateTime.utc_now()
+
+    expires_at =
+      DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), ttl_hours * 3600, :second)
+
+    inserted_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Check cache size and evict if necessary
     maybe_evict_lru()
@@ -164,7 +167,7 @@ defmodule Prismatic.Embeddings.Cache do
 
     Logger.info("[Embeddings.Cache] Cache initialized")
 
-    {:ok, %{started_at: DateTime.utc_now()}}
+    {:ok, %{started_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @impl true
@@ -216,7 +219,8 @@ defmodule Prismatic.Embeddings.Cache do
       memory_mb: memory_mb,
       max_size: @max_cache_size,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at)
+      uptime_seconds:
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
     }
 
     {:reply, info, state}
@@ -244,7 +248,10 @@ defmodule Prismatic.Embeddings.Cache do
   defp update_access_time(fingerprint) do
     case :ets.lookup(@table_name, fingerprint) do
       [{^fingerprint, embedding, expires_at, _old_inserted_at}] ->
-        :ets.insert(@table_name, {fingerprint, embedding, expires_at, DateTime.utc_now()})
+        :ets.insert(
+          @table_name,
+          {fingerprint, embedding, expires_at, DateTime.utc_now() |> DateTime.truncate(:second)}
+        )
 
       [] ->
         :ok
@@ -282,7 +289,7 @@ defmodule Prismatic.Embeddings.Cache do
   end
 
   defp cleanup_expired do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     expired =
       :ets.foldl(
@@ -327,7 +334,7 @@ defmodule Prismatic.Embeddings.Cache do
     :telemetry.execute(
       [:prismatic, :embeddings, :cache, event],
       measurements,
-      %{timestamp: DateTime.utc_now()}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 end

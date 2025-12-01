@@ -394,7 +394,7 @@ defmodule Prismatic.Quality.CredoSafetyNetwork do
         enforcement_summary: report.enforcement_summary,
         should_pass: report.should_pass,
         categories: report.categories,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     )
 

@@ -303,7 +303,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
          criminal: parse_cases(criminal_cases, :criminal),
          administrative: parse_cases(admin_cases, :administrative),
          total_cases: total_cases,
-         retrieved_at: DateTime.utc_now()
+         retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     else
       {:error, reason} ->
@@ -331,7 +331,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
       subject: Map.get(case_map, :subject) || Map.get(case_map, :description),
       judge: Map.get(case_map, :judge),
       last_update: normalize_date(Map.get(case_map, :last_update)),
-      retrieved_at: DateTime.utc_now()
+      retrieved_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

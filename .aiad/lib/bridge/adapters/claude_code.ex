@@ -116,7 +116,7 @@ defmodule AIAD.Bridge.Adapters.ClaudeCode do
 
         case File.stat(session_path) do
           {:ok, stat} ->
-            age_seconds = DateTime.diff(DateTime.utc_now(), stat.mtime, :second)
+            age_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), stat.mtime, :second)
             # Consider active if modified within last 5 minutes
             {:active, age_seconds < 300}
 

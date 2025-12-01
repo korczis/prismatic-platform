@@ -333,7 +333,12 @@ defmodule AIAD.Bridge.Sync do
   # Private functions
 
   defp generate_sync_id do
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(":", "-")
+    timestamp =
+      DateTime.utc_now()
+      |> DateTime.truncate(:second)
+      |> DateTime.to_iso8601()
+      |> String.replace(":", "-")
+
     "sync-#{timestamp}"
   end
 

@@ -162,7 +162,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     new_state = %{state |
       status: overall_status,
       subsystems: new_subsystems,
-      last_sync: DateTime.utc_now()
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Broadcast initialization complete
@@ -280,7 +280,7 @@ defmodule Prismatic.Kernel.AiPlatform do
 
     new_state = %{state |
       workflows: new_workflows,
-      last_sync: DateTime.utc_now()
+      last_sync: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:noreply, new_state}
@@ -384,7 +384,7 @@ defmodule Prismatic.Kernel.AiPlatform do
         # Update workflow status
         updated_workflow = %{workflow |
           status: if(result == :ok, do: :completed, else: :failed),
-          completed_at: DateTime.utc_now(),
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           result: result
         }
 
@@ -479,7 +479,7 @@ defmodule Prismatic.Kernel.AiPlatform do
       auto_mode: state.auto_mode,
       emergency_stopped: state.emergency_stopped,
       subsystems: state.subsystems,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Phoenix.PubSub.broadcast(
@@ -572,7 +572,7 @@ defmodule Prismatic.Kernel.AiPlatform do
       name: "#{module} Sync",
       description: "Synchronizing #{module}",
       status: :running,
-      started_at: DateTime.utc_now(),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
       module: module,
       function: function,
       progress: 0
@@ -587,7 +587,7 @@ defmodule Prismatic.Kernel.AiPlatform do
       type: workflow_type,
       params: params,
       status: :pending,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       progress: 0
     }
   end
@@ -689,7 +689,7 @@ defmodule Prismatic.Kernel.AiPlatform do
     if workflow.completed_at do
       DateTime.diff(workflow.completed_at, workflow.started_at || workflow.created_at, :second)
     else
-      DateTime.diff(DateTime.utc_now(), workflow.started_at || workflow.created_at, :second)
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), workflow.started_at || workflow.created_at, :second)
     end
   end
 

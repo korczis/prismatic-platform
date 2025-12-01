@@ -134,8 +134,8 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   # Private functions
 
   defp calculate_performance_metrics(status) do
-    start_time = Map.get(status, :started_at) || DateTime.utc_now()
-    current_time = DateTime.utc_now()
+    start_time = Map.get(status, :started_at) || DateTime.truncate(DateTime.utc_now(), :second)
+    current_time = DateTime.truncate(DateTime.utc_now(), :second)
     elapsed_time = DateTime.diff(current_time, start_time)
 
     %{
@@ -156,7 +156,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   end
 
   defp store_performance_metrics(analysis_id, metrics) do
-    metrics_with_timestamp = Map.put(metrics, :timestamp, DateTime.utc_now())
+    metrics_with_timestamp = Map.put(metrics, :timestamp, DateTime.truncate(DateTime.utc_now(), :second))
     PrismaticStorage.put(:ets, "performance_metrics:#{analysis_id}", metrics_with_timestamp)
   end
 
@@ -317,8 +317,8 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   end
 
   defp cache_valid?(cached_data) do
-    expiry_time = Map.get(cached_data, :expires_at) || DateTime.utc_now()
-    DateTime.before?(DateTime.utc_now(), expiry_time)
+    expiry_time = Map.get(cached_data, :expires_at) || DateTime.truncate(DateTime.utc_now(), :second)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.before?(expiry_time)
   end
 
   defp get_service_health(_service_name) do

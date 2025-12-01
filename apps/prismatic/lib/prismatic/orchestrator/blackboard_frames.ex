@@ -78,12 +78,12 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
   ## Real-time Updates
 
       iex> # Put raw frame
-      iex> frame = %{frame_id: "test-frame", session_id: "session-raw", seq: 1, event_type: :session_started, timestamp: DateTime.utc_now(), data: %{}}
+      iex> frame = %{frame_id: "test-frame", session_id: "session-raw", seq: 1, event_type: :session_started, timestamp: DateTime.utc_now() |> DateTime.truncate(:second), data: %{}}
       iex> BlackboardFrames.put_frame(frame)
       :ok
 
       iex> # Broadcast update
-      iex> frame = %{frame_id: "test-broadcast", session_id: "session-broadcast", seq: 1, event_type: :session_started, timestamp: DateTime.utc_now(), data: %{}}
+      iex> frame = %{frame_id: "test-broadcast", session_id: "session-broadcast", seq: 1, event_type: :session_started, timestamp: DateTime.utc_now() |> DateTime.truncate(:second), data: %{}}
       iex> BlackboardFrames.broadcast_frame_update(frame)
       :ok
 
@@ -371,7 +371,7 @@ defmodule Prismatic.Orchestrator.BlackboardFrames do
       {:error, :not_found}
 
       iex> # After creating a frame, it becomes available
-      iex> frame = %{frame_id: "latest-test", session_id: "session-latest-456", seq: 1, event_type: :session_started, timestamp: DateTime.utc_now(), data: %{}}
+      iex> frame = %{frame_id: "latest-test", session_id: "session-latest-456", seq: 1, event_type: :session_started, timestamp: DateTime.utc_now() |> DateTime.truncate(:second), data: %{}}
       iex> BlackboardFrames.put_frame(frame)
       iex> {:ok, latest} = BlackboardFrames.get_latest_frame("session-latest-456")
       iex> latest.event_type

@@ -309,7 +309,7 @@ defmodule Mix.Tasks.Infodeska.Full do
   defp monitor_crawl(session_id, config) do
     IO.puts("\n📊 Monitoring crawl progress...")
 
-    start_time = DateTime.utc_now()
+    start_time = DateTime.utc_now() |> DateTime.truncate(:second)
     monitor_loop(session_id, config, start_time, 0)
   end
 
@@ -390,7 +390,7 @@ defmodule Mix.Tasks.Infodeska.Full do
   end
 
   defp print_live_progress(progress, iteration, start_time) do
-    elapsed = DateTime.diff(DateTime.utc_now(), start_time)
+    elapsed = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), start_time)
     courts = Map.get(progress, :courts, %{})
     docs = Map.get(progress, :documents, %{})
 
@@ -430,7 +430,7 @@ defmodule Mix.Tasks.Infodeska.Full do
   end
 
   defp print_completion_stats(session_id, config, start_time) do
-    total_time = DateTime.diff(DateTime.utc_now(), start_time)
+    total_time = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), start_time)
 
     IO.puts("\n🎉 Crawl Completion Statistics")
     IO.puts("   Total time: #{div(total_time, 60)}m #{rem(total_time, 60)}s")

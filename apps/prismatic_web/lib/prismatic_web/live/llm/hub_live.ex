@@ -444,7 +444,7 @@ defmodule PrismaticWeb.LLM.HubLive do
 
   defp format_timestamp(timestamp) do
     # Format timestamp as relative time
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     diff = DateTime.diff(now, timestamp, :second)
 
     cond do

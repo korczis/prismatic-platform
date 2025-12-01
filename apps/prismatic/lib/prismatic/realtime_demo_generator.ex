@@ -213,7 +213,7 @@ defmodule Prismatic.RealtimeDemoGenerator do
            confidence: :rand.uniform() |> Float.round(2),
            source: "Agent-#{:rand.uniform(10)}"
          },
-         meta: %{created_at: DateTime.utc_now()}
+         meta: %{created_at: DateTime.utc_now() |> DateTime.truncate(:second)}
        }}
     )
   end

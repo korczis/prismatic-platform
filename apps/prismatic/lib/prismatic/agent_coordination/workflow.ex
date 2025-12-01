@@ -139,7 +139,7 @@ defmodule Prismatic.AgentCoordination.Workflow do
           workflow
           | running_tasks: workflow.running_tasks ++ Enum.map(next_tasks, & &1.id),
             state: if(workflow.state == :pending, do: :running, else: workflow.state),
-            started_at: workflow.started_at || DateTime.utc_now()
+            started_at: workflow.started_at || DateTime.utc_now() |> DateTime.truncate(:second)
         }
       else
         workflow
@@ -205,7 +205,11 @@ defmodule Prismatic.AgentCoordination.Workflow do
   """
   @spec cancel(t()) :: t()
   def cancel(workflow) do
-    %{workflow | state: :cancelled, completed_at: DateTime.utc_now()}
+    %{
+      workflow
+      | state: :cancelled,
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   @doc """
@@ -232,7 +236,7 @@ defmodule Prismatic.AgentCoordination.Workflow do
     workflow
     |> fail_task(task_id, error)
     |> Map.put(:state, :failed)
-    |> Map.put(:completed_at, DateTime.utc_now())
+    |> Map.put(:completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
   end
 
   @doc """
@@ -331,10 +335,18 @@ defmodule Prismatic.AgentCoordination.Workflow do
 
     cond do
       completed == total_tasks ->
-        %{workflow | state: :completed, completed_at: DateTime.utc_now()}
+        %{
+          workflow
+          | state: :completed,
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
 
       failed > 0 and completed + failed == total_tasks ->
-        %{workflow | state: :failed, completed_at: DateTime.utc_now()}
+        %{
+          workflow
+          | state: :failed,
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
 
       true ->
         workflow
@@ -343,7 +355,7 @@ defmodule Prismatic.AgentCoordination.Workflow do
 
   defp calculate_duration(workflow) do
     if workflow.started_at do
-      end_time = workflow.completed_at || DateTime.utc_now()
+      end_time = workflow.completed_at || DateTime.utc_now() |> DateTime.truncate(:second)
       DateTime.diff(end_time, workflow.started_at, :millisecond)
     else
       0

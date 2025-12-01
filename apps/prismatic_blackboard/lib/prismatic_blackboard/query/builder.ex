@@ -575,7 +575,9 @@ defmodule PrismaticBlackboard.Query.Builder do
   """
   @spec within_hours(t(), non_neg_integer()) :: t()
   def within_hours(%Builder{} = builder, hours) when is_integer(hours) and hours > 0 do
-    cutoff = DateTime.utc_now() |> DateTime.add(-hours * 3600, :second)
+    cutoff =
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-hours * 3600, :second)
+
     %{builder | temporal_filters: Map.put(builder.temporal_filters, :since, cutoff)}
   end
 
@@ -588,7 +590,9 @@ defmodule PrismaticBlackboard.Query.Builder do
   """
   @spec within_days(t(), non_neg_integer()) :: t()
   def within_days(%Builder{} = builder, days) when is_integer(days) and days > 0 do
-    cutoff = DateTime.utc_now() |> DateTime.add(-days * 86400, :second)
+    cutoff =
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days * 86400, :second)
+
     %{builder | temporal_filters: Map.put(builder.temporal_filters, :since, cutoff)}
   end
 

@@ -130,7 +130,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   @impl true
   def handle_call(:check_all, _from, state) do
     available = check_providers()
-    new_state = %{state | providers: available, last_check: DateTime.utc_now()}
+    new_state = %{state | providers: available, last_check: DateTime.truncate(DateTime.utc_now(), :second)}
     {:reply, {:ok, available}, new_state}
   end
 
@@ -164,7 +164,13 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
     # Schedule next check
     Process.send_after(self(), :check_providers, @check_interval)
 
-    {:noreply, %{state | providers: available, last_check: DateTime.utc_now(), circuit_breakers: updated_breakers}}
+    {:noreply,
+     %{
+       state
+       | providers: available,
+         last_check: DateTime.truncate(DateTime.utc_now(), :second),
+         circuit_breakers: updated_breakers
+     }}
   end
 
   # ============================================================================
@@ -257,7 +263,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
         {:ok,
          Map.merge(config, %{
            status: :healthy,
-           checked_at: DateTime.truncate(DateTime.utc_now(), :second),
+           checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
            models: get_ollama_models()
          })}
 
@@ -275,7 +281,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
         {:ok,
          Map.merge(config, %{
            status: :healthy,
-           checked_at: DateTime.truncate(DateTime.utc_now(), :second),
+           checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
            models: get_lmstudio_models()
          })}
 
@@ -290,7 +296,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
       {:ok,
        Map.merge(config, %{
          status: :healthy,
-         checked_at: DateTime.truncate(DateTime.utc_now(), :second),
+         checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
          has_api_key: true
        })}
     else
@@ -304,7 +310,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
       {:ok,
        Map.merge(config, %{
          status: :healthy,
-         checked_at: DateTime.truncate(DateTime.utc_now(), :second),
+         checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
          has_api_key: true
        })}
     else

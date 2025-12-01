@@ -151,7 +151,7 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
       rate_limiters: init_rate_limiters(),
       health_status: :healthy,
       metrics_collector: init_metrics_collector(),
-      started_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Schedule periodic health checks
@@ -241,9 +241,9 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
 
   defp init_rate_limiters do
     %{
-      investigations: %{count: 0, window_start: DateTime.utc_now()},
-      crawls: %{count: 0, window_start: DateTime.utc_now()},
-      api_requests: %{count: 0, window_start: DateTime.utc_now()}
+      investigations: %{count: 0, window_start: DateTime.utc_now() |> DateTime.truncate(:second)},
+      crawls: %{count: 0, window_start: DateTime.utc_now() |> DateTime.truncate(:second)},
+      api_requests: %{count: 0, window_start: DateTime.utc_now() |> DateTime.truncate(:second)}
     }
   end
 
@@ -278,7 +278,7 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
       metrics: %{
         memory_mb: memory_usage,
         cpu_percent: cpu_usage,
-        uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at)
+        uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
       },
       degraded_mode: state.health_status == :degraded
     }
@@ -290,7 +290,7 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
 
     if rate_limiter.count >= limit do
       # Check if window has expired
-      window_age = DateTime.diff(DateTime.utc_now(), rate_limiter.window_start, :second)
+      window_age = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), rate_limiter.window_start, :second)
 
       if window_age >= 60 do
         # Reset window
@@ -322,9 +322,9 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
 
             new_breaker = if failures >= threshold do
               Logger.warning("Circuit breaker opened for service: #{service_name}")
-              %{circuit_breaker | state: :open, failures: failures, last_failure: DateTime.utc_now()}
+              %{circuit_breaker | state: :open, failures: failures, last_failure: DateTime.utc_now() |> DateTime.truncate(:second)}
             else
-              %{circuit_breaker | failures: failures, last_failure: DateTime.utc_now()}
+              %{circuit_breaker | failures: failures, last_failure: DateTime.utc_now() |> DateTime.truncate(:second)}
             end
 
             new_state = put_in(state.circuit_breakers[service_name], new_breaker)
@@ -334,7 +334,7 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
       :open ->
         # Check if recovery time has passed
         recovery_time = state.config.circuit_breaker.recovery_time_ms
-        time_since_failure = DateTime.diff(DateTime.utc_now(), circuit_breaker.last_failure, :millisecond)
+        time_since_failure = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), circuit_breaker.last_failure, :millisecond)
 
         if time_since_failure >= recovery_time do
           # Move to half-open state
@@ -356,7 +356,7 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
         rescue
           error ->
           # Move back to open state
-          new_breaker = %{circuit_breaker | state: :open, last_failure: DateTime.utc_now()}
+          new_breaker = %{circuit_breaker | state: :open, last_failure: DateTime.utc_now() |> DateTime.truncate(:second)}
           new_state = put_in(state.circuit_breakers[service_name], new_breaker)
           {{:error, {:circuit_breaker, error}}, new_state}
         end
@@ -532,7 +532,7 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
     # Emit telemetry events
     Telemetry.execute([:osint_mvp, :health], metrics, %{
       status: state.health_status,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at)
+      uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
     })
   end
 
@@ -577,7 +577,7 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
   end
 
   defp get_rate_limiter(operation_type, state) do
-    Map.get(state.rate_limiters, operation_type, %{count: 0, window_start: DateTime.utc_now()})
+    Map.get(state.rate_limiters, operation_type, %{count: 0, window_start: DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   defp get_rate_limit(operation_type, config) do
@@ -596,7 +596,7 @@ defmodule Prismatic.OsintMvp.ProductionHardening do
     |> Enum.map(fn {name, breaker} ->
       updated_breaker = case breaker.state do
         :open ->
-          time_since_failure = DateTime.diff(DateTime.utc_now(), breaker.last_failure, :millisecond)
+          time_since_failure = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), breaker.last_failure, :millisecond)
           if time_since_failure >= recovery_time do
             %{breaker | state: :half_open}
           else

@@ -316,10 +316,10 @@ defmodule PrismaticWeb.SettingsUsersLive do
       name: "Pending User",
       status: "invited",
       role: "viewer",
-      invited_at: DateTime.utc_now(),
+      invited_at: DateTime.truncate(DateTime.utc_now(), :second),
       invited_by: "current_admin",
       invitation_token: Base.encode64(:crypto.strong_rand_bytes(32)),
-      invitation_expires_at: DateTime.add(DateTime.utc_now(), 7, :day)
+      invitation_expires_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(7, :day)
     }
 
     updated_users = [new_user | socket.assigns.users]
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
         updated_user = %{
           user
           | name: "#{user.name} (Updated)",
-            updated_at: DateTime.truncate(DateTime.utc_now(), :second),
+            updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
             updated_by: "current_admin"
         }
 

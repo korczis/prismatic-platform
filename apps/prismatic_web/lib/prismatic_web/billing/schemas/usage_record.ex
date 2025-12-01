@@ -115,7 +115,7 @@ defmodule PrismaticWeb.Billing.Schemas.UsageRecord do
     record
     |> change()
     |> put_change(:reported_to_stripe, true)
-    |> put_change(:reported_at, DateTime.utc_now())
+    |> put_change(:reported_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   @doc """

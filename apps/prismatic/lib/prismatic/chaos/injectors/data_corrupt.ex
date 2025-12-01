@@ -315,7 +315,7 @@ defmodule Prismatic.Chaos.Injectors.DataCorrupt do
         {:noreply, state}
 
       injection ->
-        detected_at = DateTime.utc_now()
+        detected_at = DateTime.utc_now() |> DateTime.truncate(:second)
         mttd_ms = DateTime.diff(detected_at, injection.injected_at, :millisecond)
 
         # Check if corruption was detected (frame removed or fixed)
@@ -454,7 +454,7 @@ defmodule Prismatic.Chaos.Injectors.DataCorrupt do
           chaos_corrupted: true,
           corruption_strategy: strategy,
           corruption_severity: severity,
-          corrupted_at: DateTime.utc_now()
+          corrupted_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
     }
 
@@ -641,7 +641,7 @@ defmodule Prismatic.Chaos.Injectors.DataCorrupt do
     # Attempt recovery (rollback)
     case restore_from_snapshot(injection) do
       :ok ->
-        resolved_at = DateTime.utc_now()
+        resolved_at = DateTime.utc_now() |> DateTime.truncate(:second)
         mttr_ms = DateTime.diff(resolved_at, detected_at, :millisecond)
 
         # Calculate resilience score

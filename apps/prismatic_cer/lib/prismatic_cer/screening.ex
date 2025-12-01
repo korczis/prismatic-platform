@@ -150,7 +150,7 @@ defmodule PrismaticCer.Screening do
     start_time = System.monotonic_time(:millisecond)
     screening_id = generate_screening_id()
 
-    Telemetry.emit_screening_start(%{screening_id: screening_id, name: params[:name]})
+    Telemetry.emit_screening_start(%{screening_id: screening_id, name: Map.get(params, :name)})
 
     with {:ok, name} <- validate_name(params),
          {:ok, findings} <- gather_findings(name, params),
@@ -158,7 +158,7 @@ defmodule PrismaticCer.Screening do
       result = build_result(screening_id, name, findings, risk_assessment, params)
 
       # Cache result
-      cache_key = build_cache_key(name, params[:birth_date])
+      cache_key = build_cache_key(name, Map.get(params, :birth_date))
       Cache.put(:cer_screening, cache_key, result)
 
       duration = System.monotonic_time(:millisecond) - start_time
@@ -170,7 +170,7 @@ defmodule PrismaticCer.Screening do
     else
       {:error, reason} = error ->
         duration = System.monotonic_time(:millisecond) - start_time
-        Logger.error("Screening failed for #{params[:name]}: #{inspect(reason)}, duration=#{duration}ms")
+        Logger.error("Screening failed for #{Map.get(params, :name)}: #{inspect(reason)}, duration=#{duration}ms")
         error
     end
   end
@@ -195,7 +195,7 @@ defmodule PrismaticCer.Screening do
       |> Flow.map(fn params ->
         case screen_employee(params) do
           {:ok, result} -> {:ok, result}
-          {:error, reason} -> {:error, params[:name], reason}
+          {:error, reason} -> {:error, Map.get(params, :name), reason}
         end
       end)
       |> Enum.to_list()
@@ -269,17 +269,19 @@ defmodule PrismaticCer.Screening do
     ]
 
     # OSINT digital profile check (if email provided)
+    email = Map.get(params, :email)
+
     osint_task =
-      if params[:email] do
-        Task.async(fn -> check_digital_profile(params[:email], params) end)
+      if email do
+        Task.async(fn -> check_digital_profile(email, params) end)
       else
         nil
       end
 
     # OSINT technical security check (if email provided)
     technical_security_task =
-      if params[:email] do
-        Task.async(fn -> check_technical_security(params[:email], params) end)
+      if email do
+        Task.async(fn -> check_technical_security(email, params) end)
       else
         nil
       end
@@ -389,11 +391,11 @@ defmodule PrismaticCer.Screening do
         severity: determine_court_case_severity(case_type, case_record.data),
         description: build_court_case_description(case_type, case_record.data),
         data: %{
-          case_number: case_record.data[:case_number],
+          case_number: Map.get(case_record.data, :case_number),
           case_type: case_type,
-          court: case_record.data[:court],
-          status: case_record.data[:status],
-          filing_date: case_record.data[:filing_date]
+          court: Map.get(case_record.data, :court),
+          status: Map.get(case_record.data, :status),
+          filing_date: Map.get(case_record.data, :filing_date)
         }
       }
     end)
@@ -402,7 +404,7 @@ defmodule PrismaticCer.Screening do
   defp extract_court_findings({:error, _reason}, _case_type), do: []
 
   defp determine_court_case_severity(:criminal, data) do
-    case data[:status] do
+    case Map.get(data, :status) do
       status when status in ["active", "pending", "probíhá"] -> :critical
       status when status in ["concluded", "convicted", "ukončeno"] -> :warning
       _ -> :info
@@ -410,18 +412,18 @@ defmodule PrismaticCer.Screening do
   end
 
   defp determine_court_case_severity(:civil, data) do
-    case data[:status] do
+    case Map.get(data, :status) do
       status when status in ["active", "pending", "probíhá"] -> :warning
       _ -> :info
     end
   end
 
   defp build_court_case_description(:criminal, data) do
-    "Criminal case #{data[:case_number] || "unknown"} at #{data[:court] || "court"}"
+    "Criminal case #{Map.get(data, :case_number) || "unknown"} at #{Map.get(data, :court) || "court"}"
   end
 
   defp build_court_case_description(:civil, data) do
-    "Civil case #{data[:case_number] || "unknown"} at #{data[:court] || "court"}"
+    "Civil case #{Map.get(data, :case_number) || "unknown"} at #{Map.get(data, :court) || "court"}"
   end
 
   defp check_executors(name, _params) do
@@ -439,12 +441,12 @@ defmodule PrismaticCer.Screening do
               severity: determine_execution_severity(proc.data),
               description: build_execution_description(proc.data),
               data: %{
-                case_number: proc.data[:case_number],
-                executor_office: proc.data[:executor_office],
-                executor_name: proc.data[:executor_name],
-                amount_owed: format_amount(proc.data[:amount_owed]),
-                status: proc.data[:status],
-                start_date: proc.data[:start_date]
+                case_number: Map.get(proc.data, :case_number),
+                executor_office: Map.get(proc.data, :executor_office),
+                executor_name: Map.get(proc.data, :executor_name),
+                amount_owed: format_amount(Map.get(proc.data, :amount_owed)),
+                status: Map.get(proc.data, :status),
+                start_date: Map.get(proc.data, :start_date)
               }
             }
           end)
@@ -458,8 +460,8 @@ defmodule PrismaticCer.Screening do
   end
 
   defp determine_execution_severity(data) do
-    status = data[:status] || ""
-    amount = data[:amount_owed]
+    status = Map.get(data, :status) || ""
+    amount = Map.get(data, :amount_owed)
 
     cond do
       status in ["active", "aktivní", "probíhá"] && is_high_amount?(amount) ->
@@ -482,9 +484,9 @@ defmodule PrismaticCer.Screening do
   defp is_high_amount?(_), do: false
 
   defp build_execution_description(data) do
-    case_num = data[:case_number] || "unknown"
-    office = data[:executor_office] || "unknown office"
-    amount = format_amount(data[:amount_owed])
+    case_num = Map.get(data, :case_number) || "unknown"
+    office = Map.get(data, :executor_office) || "unknown office"
+    amount = format_amount(Map.get(data, :amount_owed))
 
     "Execution #{case_num} by #{office}#{if amount != "N/A", do: " (#{amount} CZK)", else: ""}"
   end
@@ -511,7 +513,7 @@ defmodule PrismaticCer.Screening do
   end
 
   defp check_ares_connections(_name, params) do
-    case params[:ico] do
+    case Map.get(params, :ico) do
       nil ->
         {:ok, []}
 
@@ -547,8 +549,8 @@ defmodule PrismaticCer.Screening do
   defp check_legal_economic_risk(name, params) do
     # Comprehensive legal/economic risk analysis from OSINT sources
     case LegalEconomicRisk.analyze(name, %{
-           birth_date: params[:birth_date],
-           ico: params[:ico],
+           birth_date: Map.get(params, :birth_date),
+           ico: Map.get(params, :ico),
            include_media: true,
            include_connections: true
          }) do
@@ -586,8 +588,8 @@ defmodule PrismaticCer.Screening do
   defp check_supplier_risk(name, params) do
     # Supplier risk analysis - company affiliations and outsourcing patterns [NEW v2.0]
     case SupplierRisk.analyze(name, %{
-           birth_date: params[:birth_date],
-           ico: params[:ico],
+           birth_date: Map.get(params, :birth_date),
+           ico: Map.get(params, :ico),
            include_deep_analysis: true
          }) do
       {:ok, supplier_profile} ->
@@ -619,7 +621,7 @@ defmodule PrismaticCer.Screening do
   # ============================================================================
 
   defp calculate_risk(findings, params) do
-    access_level = params[:access_level] || :basic
+    access_level = Map.get(params, :access_level) || :basic
 
     # v2.0: Use Epistemic Intelligence Engine for advanced risk assessment
     epistemic_result = calculate_epistemic_risk(findings, access_level)
@@ -757,8 +759,10 @@ defmodule PrismaticCer.Screening do
     legal_economic_sources = [:osint_legal, :osint_economic, :osint_connections, :osint_media]
 
     # OSINT digital profile sources (if email provided)
+    params_email = Map.get(params, :email)
+
     digital_profile_sources =
-      if params[:email] do
+      if params_email do
         [:osint_breach, :osint_dark_web, :osint_email, :osint_social]
       else
         []
@@ -766,7 +770,7 @@ defmodule PrismaticCer.Screening do
 
     # OSINT technical security sources (if email provided)
     technical_security_sources =
-      if params[:email] do
+      if params_email do
         [:osint_password, :osint_account_correlation]
       else
         []
@@ -781,7 +785,7 @@ defmodule PrismaticCer.Screening do
 
     # Extract epistemic data if available [NEW v2.0]
     {epistemic_score, confidence_level, epistemic_assessment} =
-      case risk_assessment[:epistemic] do
+      case Map.get(risk_assessment, :epistemic) do
         {:ok, epistemic} ->
           {epistemic.epistemic_score, epistemic.confidence_level, epistemic}
 
@@ -805,13 +809,13 @@ defmodule PrismaticCer.Screening do
       confidence_level: confidence_level,
       epistemic_assessment: epistemic_assessment,
       metadata: %{
-        position: params[:position],
-        access_level: params[:access_level],
-        birth_date: params[:birth_date],
-        employer_ico: params[:ico],
-        email_checked: not is_nil(params[:email]),
+        position: Map.get(params, :position),
+        access_level: Map.get(params, :access_level),
+        birth_date: Map.get(params, :birth_date),
+        employer_ico: Map.get(params, :ico),
+        email_checked: not is_nil(params_email),
         legal_economic_checked: true,
-        technical_security_checked: not is_nil(params[:email]),
+        technical_security_checked: not is_nil(params_email),
         supplier_risk_checked: true,
         epistemic_intelligence_enabled: not is_nil(epistemic_assessment),
         screening_version: "2.0.0"

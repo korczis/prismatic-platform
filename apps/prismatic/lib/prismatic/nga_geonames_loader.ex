@@ -603,7 +603,7 @@ defmodule Prismatic.NGAGeonamesLoader do
   defp create_import_batch(batch_id, source_file, total_records) do
     attrs = %{
       id: batch_id,
-      batch_name: "NGA GeoNames Import #{DateTime.utc_now()}",
+      batch_name: "NGA GeoNames Import #{DateTime.utc_now() |> DateTime.truncate(:second)}",
       source_file: source_file,
       total_records: total_records,
       status: "pending"

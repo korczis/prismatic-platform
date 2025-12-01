@@ -47,7 +47,7 @@ defmodule PrismaticWeb.Intelligence.Aggregator do
          {:ok, categorized} <- categorize_files(file_tree),
          {:ok, enriched} <- enrich_metadata(categorized, broadcast_progress) do
       intelligence = %{
-        scan_timestamp: DateTime.utc_now(),
+        scan_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         total_files: length(file_tree),
         total_size_bytes: calculate_total_size(file_tree),
         categories: categorized,

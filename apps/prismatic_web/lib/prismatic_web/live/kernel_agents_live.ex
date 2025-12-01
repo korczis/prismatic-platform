@@ -483,7 +483,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
   end
 
   defp format_time_ago(timestamp) do
-    diff_seconds = DateTime.diff(DateTime.utc_now(), timestamp)
+    diff_seconds = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(timestamp)
 
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"

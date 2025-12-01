@@ -49,7 +49,7 @@ defmodule PrismaticWeb.Alerts.Rule do
   """
   @spec new(map()) :: t()
   def new(params) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     %__MODULE__{
       id: Map.get(params, :id) || generate_id(),
@@ -93,7 +93,7 @@ defmodule PrismaticWeb.Alerts.Rule do
         operator: Map.get(params, :operator) || rule.operator,
         severity: Map.get(params, :severity) || rule.severity,
         enabled: Map.get(params, :enabled, rule.enabled),
-        updated_at: DateTime.truncate(DateTime.utc_now(), :second),
+        updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         metadata: Map.merge(rule.metadata, Map.get(params, :metadata, %{}))
     }
 

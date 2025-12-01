@@ -61,7 +61,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
       |> assign(:violation_summary, violation_summary)
       |> assign(:storage_performance, storage_performance)
       |> assign(:ab_statistics, ab_statistics)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:connected, connected?(socket))
       # Default: 10 seconds
       |> assign(:refresh_interval, 10_000)
@@ -87,7 +87,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     socket =
       socket
       |> assign(:violation_summary, violation_summary)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:connected, connected?(socket))
       |> push_event("update-violation-chart", %{data: format_violation_trend(violation_summary)})
 
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     socket =
       socket
       |> assign(:storage_performance, storage_performance)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:connected, connected?(socket))
 
     {:noreply, socket}
@@ -112,7 +112,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     socket =
       socket
       |> assign(:ab_statistics, ab_statistics)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:connected, connected?(socket))
 
     {:noreply, socket}
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
       |> assign(:violation_summary, violation_summary)
       |> assign(:storage_performance, storage_performance)
       |> assign(:ab_statistics, ab_statistics)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:connected, connected?(socket))
       |> push_event("update-violation-chart", %{data: format_violation_trend(violation_summary)})
       # Schedule next refresh
@@ -148,7 +148,8 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
       {:ok, json} ->
         socket =
           push_event(socket, "phx:download", %{
-            filename: "telemetry-metrics-#{DateTime.to_unix(DateTime.utc_now())}.json",
+            filename:
+              "telemetry-metrics-#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.json",
             content: json,
             mime_type: "application/json"
           })
@@ -166,7 +167,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
       {:ok, markdown} ->
         socket =
           push_event(socket, "phx:download", %{
-            filename: "telemetry-metrics-#{DateTime.to_unix(DateTime.utc_now())}.md",
+            filename: "telemetry-metrics-#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.md",
             content: markdown,
             mime_type: "text/markdown"
           })
@@ -191,7 +192,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
           |> assign(:violation_summary, violation_summary)
           |> assign(:storage_performance, storage_performance)
           |> assign(:ab_statistics, ab_statistics)
-          |> assign(:last_updated, DateTime.utc_now())
+          |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
           |> put_flash(:info, "Metrics reset successfully")
 
         {:noreply, socket}

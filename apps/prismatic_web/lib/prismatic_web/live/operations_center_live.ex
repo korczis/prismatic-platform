@@ -396,7 +396,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
       category: operation_def.category,
       status: "completed",
       duration_ms: duration,
-      timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       data: %{
         simulated: true,
         message: "Operation executed successfully"

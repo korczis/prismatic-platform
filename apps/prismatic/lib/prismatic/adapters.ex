@@ -319,7 +319,7 @@ defmodule Prismatic.Adapters do
 
       update_adapter_health(adapter, %{
         healthy: healthy,
-        last_health_check: DateTime.utc_now(),
+        last_health_check: DateTime.utc_now() |> DateTime.truncate(:second),
         operations_per_second: if(healthy, do: :rand.uniform(1000) + 100, else: 0),
         average_latency_ms: if(healthy, do: :rand.uniform(50) + 10, else: 0)
       })

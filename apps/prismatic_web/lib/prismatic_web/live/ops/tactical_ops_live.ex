@@ -368,7 +368,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
     history_entry = %{
       operation: socket.assigns.selected_operation.name,
       priority: socket.assigns.selected_operation.priority,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       duration_ms: metrics.duration_ms,
       success: match?({:ok, _}, result)
     }

@@ -310,7 +310,9 @@ defmodule Prismatic.Production.HealthChecks do
   @impl GenServer
   def handle_call(:health_check, _from, state) do
     result = perform_health_check()
-    {:reply, {:ok, result}, %{state | last_health_check: DateTime.utc_now()}}
+
+    {:reply, {:ok, result},
+     %{state | last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @impl true
@@ -376,7 +378,12 @@ defmodule Prismatic.Production.HealthChecks do
   @impl GenServer
   def handle_cast({:open_circuit, service_name}, state) do
     circuit = get_circuit_breaker(service_name, state)
-    updated_circuit = %{circuit | state: :open, opened_at: DateTime.utc_now()}
+
+    updated_circuit = %{
+      circuit
+      | state: :open,
+        opened_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     StructuredLogging.warning("Circuit breaker manually opened", %{service: service_name})
 
@@ -397,7 +404,7 @@ defmodule Prismatic.Production.HealthChecks do
   def handle_info(:periodic_health_check, state) do
     _result = perform_health_check()
     schedule_health_check()
-    {:noreply, %{state | last_health_check: DateTime.utc_now()}}
+    {:noreply, %{state | last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   ## Private Functions
@@ -470,7 +477,7 @@ defmodule Prismatic.Production.HealthChecks do
         updated_circuit = %{
           circuit
           | failure_count: failure_count,
-            last_failure: DateTime.utc_now()
+            last_failure: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         # Open circuit if threshold exceeded
@@ -481,7 +488,11 @@ defmodule Prismatic.Production.HealthChecks do
               threshold: @circuit_breaker_threshold
             })
 
-            %{updated_circuit | state: :open, opened_at: DateTime.utc_now()}
+            %{
+              updated_circuit
+              | state: :open,
+                opened_at: DateTime.utc_now() |> DateTime.truncate(:second)
+            }
           else
             updated_circuit
           end
@@ -496,7 +507,9 @@ defmodule Prismatic.Production.HealthChecks do
         false
 
       opened_at ->
-        elapsed_ms = DateTime.diff(DateTime.utc_now(), opened_at, :millisecond)
+        elapsed_ms =
+          DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), opened_at, :millisecond)
+
         elapsed_ms >= @circuit_breaker_timeout
     end
   end

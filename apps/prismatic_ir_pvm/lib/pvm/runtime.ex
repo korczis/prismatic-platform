@@ -91,7 +91,7 @@ defmodule PVM.Runtime do
   """
   @spec start(t()) :: t()
   def start(%__MODULE__{} = runtime) do
-    %{runtime | status: :running, started_at: DateTime.utc_now()}
+    %{runtime | status: :running, started_at: DateTime.utc_now() |> DateTime.truncate(:second)}
   end
 
   @doc """
@@ -99,7 +99,7 @@ defmodule PVM.Runtime do
   """
   @spec complete(t()) :: t()
   def complete(%__MODULE__{} = runtime) do
-    %{runtime | status: :completed, completed_at: DateTime.utc_now()}
+    %{runtime | status: :completed, completed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
   end
 
   @doc """

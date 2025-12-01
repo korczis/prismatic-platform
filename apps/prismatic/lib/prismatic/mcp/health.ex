@@ -351,7 +351,7 @@ defmodule Prismatic.MCP.Health do
     # Update last healthy timestamp
     new_last_healthy =
       if health_status == :healthy do
-        Map.put(state.last_healthy, server_name, DateTime.utc_now())
+        Map.put(state.last_healthy, server_name, DateTime.utc_now() |> DateTime.truncate(:second))
       else
         state.last_healthy
       end

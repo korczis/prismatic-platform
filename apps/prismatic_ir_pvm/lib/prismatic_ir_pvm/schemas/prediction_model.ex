@@ -167,7 +167,7 @@ defmodule PrismaticIrPvm.Schemas.PredictionModel do
   @spec deploy_changeset(t()) :: Ecto.Changeset.t()
   def deploy_changeset(model) do
     model
-    |> cast(%{status: "deployed", deployed_at: DateTime.utc_now()}, [
+    |> cast(%{status: "deployed", deployed_at: DateTime.utc_now() |> DateTime.truncate(:second)}, [
       :status,
       :deployed_at
     ])

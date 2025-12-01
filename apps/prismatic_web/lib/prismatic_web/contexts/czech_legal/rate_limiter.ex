@@ -116,7 +116,11 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
 
       config ->
         {capacity, _period} = parse_rate_limit(config.rate_limit)
-        :ets.insert(:rate_limiter_buckets, {source, capacity, capacity, 1, DateTime.utc_now()})
+
+        :ets.insert(
+          :rate_limiter_buckets,
+          {source, capacity, capacity, 1, DateTime.truncate(DateTime.utc_now(), :second)}
+        )
     end
 
     {:noreply, state}
@@ -125,7 +129,7 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
   @impl true
   def handle_info(:refill_tokens, state) do
     # Refill tokens for all buckets
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     :ets.foldl(
       fn {source, tokens, capacity, refill_rate, last_refill}, _acc ->
@@ -159,14 +163,18 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
         case SourceRegistry.get_config(source) do
           nil ->
             Logger.warning("Unknown source for rate limiter: #{source}")
-            {10, 10, 1, DateTime.utc_now()}
+            {10, 10, 1, DateTime.truncate(DateTime.utc_now(), :second)}
 
           config ->
             {capacity, period} = parse_rate_limit(config.rate_limit)
             refill_rate = calculate_refill_rate(capacity, period)
 
-            :ets.insert(:rate_limiter_buckets, {source, capacity, capacity, refill_rate, DateTime.utc_now()})
-            {capacity, capacity, refill_rate, DateTime.utc_now()}
+            :ets.insert(
+              :rate_limiter_buckets,
+              {source, capacity, capacity, refill_rate, DateTime.truncate(DateTime.utc_now(), :second)}
+            )
+
+            {capacity, capacity, refill_rate, DateTime.truncate(DateTime.utc_now(), :second)}
         end
     end
   end

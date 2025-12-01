@@ -317,7 +317,7 @@ defmodule Prismatic.Apps.WhiteOps.AnomalyScannerApp do
       risk_score: calculate_risk_score(threshold),
       recommendations: generate_recommendations(pattern_types),
       compliance_status: :compliant,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     {:ok, result}
@@ -336,7 +336,7 @@ defmodule Prismatic.Apps.WhiteOps.AnomalyScannerApp do
       statistical_summary: generate_statistical_summary(confidence),
       outliers_found: :rand.uniform(10),
       data_quality_score: 85 + :rand.uniform(15),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     {:ok, result}
@@ -356,7 +356,7 @@ defmodule Prismatic.Apps.WhiteOps.AnomalyScannerApp do
       suspicious_nodes: identify_suspicious_nodes(),
       community_changes: detect_community_changes(),
       visualization_data: generate_viz_data(),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     {:ok, result}
@@ -410,7 +410,7 @@ defmodule Prismatic.Apps.WhiteOps.AnomalyScannerApp do
         description: generate_anomaly_description(type),
         deviation: threshold + :rand.uniform(50),
         confidence: 0.7 + :rand.uniform() * 0.3,
-        timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -:rand.uniform(30), :day),
+        timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), -:rand.uniform(30), :day),
         severity: Enum.random([:low, :medium, :high])
       }
     end)
@@ -534,7 +534,7 @@ defmodule Prismatic.Apps.WhiteOps.AnomalyScannerApp do
   defp generate_data_point do
     %{
       value: :rand.uniform() * 1000,
-      timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -:rand.uniform(90), :day),
+      timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), -:rand.uniform(90), :day),
       dimensions: %{
         category: Enum.random(["A", "B", "C"]),
         region: Enum.random(["North", "South", "East", "West"])

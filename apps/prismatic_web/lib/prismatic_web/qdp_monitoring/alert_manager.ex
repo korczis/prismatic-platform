@@ -39,7 +39,7 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
         type: "qdp_increase",
         severity: determine_increase_severity(increase),
         message: "QDP increased by #{increase} points (#{previous_qdp.total} → #{current_qdp.total})",
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         data: %{
           previous_qdp: previous_qdp.total,
           current_qdp: current_qdp.total,
@@ -63,7 +63,7 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
         type: "baseline_breach",
         severity: "critical",
         message: "QDP exceeded campaign baseline (#{current_qdp.total} > #{baseline})",
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         data: %{
           current_qdp: current_qdp.total,
           baseline: baseline,
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
           type: "prevention_failure",
           severity: "high",
           message: "Prevention failure: #{new_process_sleep} new Process.sleep violations added",
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
           data: %{
             new_violations: new_process_sleep,
             category: "process_sleep"
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
         type: "prevention_failure",
         severity: "medium",
         message: "Prevention failure: #{new_todos} new TODO comments added",
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         data: %{
           new_violations: new_todos,
           category: "todo"
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
         type: "category_spike",
         severity: "high",
         message: "Process.sleep QDP spike: +#{increase} QDP",
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         data: %{
           category: "process_sleep",
           increase: increase,
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
         type: "category_spike",
         severity: "medium",
         message: "TODO QDP spike: +#{increase} QDP",
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         data: %{
           category: "todo",
           increase: increase,
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
         type: "category_spike",
         severity: "medium",
         message: "Credo QDP spike: +#{increase} QDP",
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         data: %{
           category: "credo",
           increase: increase,
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.QdpMonitoring.AlertManager do
       type: "campaign_milestone",
       severity: severity,
       message: message,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       data: data
     }
   end

@@ -431,7 +431,11 @@ defmodule Prismatic.Societies.Orchestrator do
         # Calculate duration
         duration_ms =
           if task.started_at do
-            DateTime.diff(DateTime.utc_now(), task.started_at, :millisecond)
+            DateTime.diff(
+              DateTime.utc_now() |> DateTime.truncate(:second),
+              task.started_at,
+              :millisecond
+            )
           else
             0
           end

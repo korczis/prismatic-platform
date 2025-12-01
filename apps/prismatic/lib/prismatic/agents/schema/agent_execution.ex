@@ -112,7 +112,7 @@ defmodule Prismatic.Agents.Schema.AgentExecution do
     ])
     |> validate_required([:agent_id, :task_type])
     |> put_change(:execution_id, Map.get(attrs, :execution_id) || Ecto.UUID.generate())
-    |> put_change(:started_at, DateTime.utc_now())
+    |> put_change(:started_at, DateTime.utc_now() |> DateTime.truncate(:second))
     |> put_change(:status, "running")
   end
 
@@ -124,7 +124,7 @@ defmodule Prismatic.Agents.Schema.AgentExecution do
     execution
     |> cast(attrs, [:output_result])
     |> put_change(:status, "completed")
-    |> put_change(:completed_at, DateTime.utc_now())
+    |> put_change(:completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
     |> calculate_duration()
   end
 

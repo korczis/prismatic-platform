@@ -27,7 +27,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
       })
       |> assign(:active_processes, 0)
       |> assign(:uptime, 0)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
     {:ok, socket}
   end
@@ -35,7 +35,7 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
   @impl true
   def handle_info(:refresh, socket) do
     schedule_refresh()
-    {:noreply, assign(socket, :last_updated, DateTime.utc_now())}
+    {:noreply, assign(socket, :last_updated, DateTime.truncate(DateTime.utc_now(), :second))}
   end
 
   @impl true

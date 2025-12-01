@@ -59,7 +59,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.StrategicPlanner do
       required_capabilities: analysis.required_capabilities,
       dependencies: analysis.dependencies,
       complexity: analysis.complexity_score,
-      gathered_at: DateTime.utc_now()
+      gathered_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

@@ -138,7 +138,7 @@ defmodule Prismatic.Crypto.Signer do
         algorithm: algorithm,
         signature: signature_binary,
         public_key: public_key,
-        signed_at: DateTime.utc_now(),
+        signed_at: DateTime.utc_now() |> DateTime.truncate(:second),
         version: "1.0.0"
       }
 
@@ -424,7 +424,7 @@ defmodule Prismatic.Crypto.Signer do
   defp generate_timestamp_token(_data) do
     # RFC 3161 timestamp token (simplified for MVP)
     # In production: integrate with timestamp authority (TSA)
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     :crypto.hash(:sha256, timestamp) |> Base.encode64()
   end
 end

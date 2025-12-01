@@ -440,7 +440,7 @@ defmodule Mix.Tasks.Quality.VerifyElimination do
 
   defp save_baseline(results) do
     baseline = %{
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       results:
         results
         |> Enum.map(fn {gate_id, result} ->

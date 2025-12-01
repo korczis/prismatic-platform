@@ -338,7 +338,7 @@ defmodule PrismaticClaude.SessionContext.IRGenerator do
   defp generate_case_id(sections) do
     date_str =
       case Map.get(sections, "date") do
-        nil -> DateTime.utc_now() |> DateTime.to_date() |> Date.to_string()
+        nil -> DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_date() |> Date.to_string()
         date -> date
       end
 

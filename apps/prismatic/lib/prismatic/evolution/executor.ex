@@ -174,6 +174,7 @@ defmodule Prismatic.Evolution.Executor do
 
     timestamp =
       DateTime.utc_now()
+      |> DateTime.truncate(:second)
       |> DateTime.to_iso8601()
       |> String.replace(":", "-")
       |> String.slice(0, 19)
@@ -244,7 +245,7 @@ defmodule Prismatic.Evolution.Executor do
     """
     # Evolution Report
 
-    **Generated**: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    **Generated**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}
     **Health Score**: #{health_pct}%
     **Analysis Duration**: #{analysis.duration_ms}ms
 

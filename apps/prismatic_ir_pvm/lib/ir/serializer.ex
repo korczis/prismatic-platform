@@ -557,15 +557,15 @@ defmodule IR.Serializer do
   end
 
   # Parse ISO 8601 datetime string
-  defp parse_datetime(nil), do: DateTime.utc_now()
+  defp parse_datetime(nil), do: DateTime.utc_now() |> DateTime.truncate(:second)
 
   defp parse_datetime(datetime_string) when is_binary(datetime_string) do
     case DateTime.from_iso8601(datetime_string) do
       {:ok, datetime, _offset} -> datetime
-      {:error, _} -> DateTime.utc_now()
+      {:error, _} -> DateTime.utc_now() |> DateTime.truncate(:second)
     end
   end
 
   defp parse_datetime(%DateTime{} = datetime), do: datetime
-  defp parse_datetime(_), do: DateTime.utc_now()
+  defp parse_datetime(_), do: DateTime.utc_now() |> DateTime.truncate(:second)
 end

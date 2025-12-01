@@ -309,7 +309,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     # Generate report data from investigation
     report_data = %{
       investigation_id: socket.assigns.investigation_id,
-      generated_at: DateTime.truncate(DateTime.utc_now(), :second),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       summary: Map.get(socket.assigns, :summary),
       findings: Map.get(socket.assigns, :findings, []),
       status: Map.get(socket.assigns, :status),
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
         "json" ->
           # Generate JSON report
           json_content = Jason.encode!(report_data, pretty: true)
-          timestamp = DateTime.to_iso8601(DateTime.utc_now(), :basic)
+          timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(:basic)
           filename = "due_diligence_report_#{socket.assigns.investigation_id}_#{timestamp}.json"
 
           socket
@@ -1203,9 +1203,10 @@ defmodule PrismaticWeb.DueDiligenceLive do
       "strategic_recommendation" => Map.get(results, :strategic_recommendation, %{}),
       "risk_assessment" => Map.get(results, :risk_assessment, %{}),
       "confidence_score" => Map.get(results, :confidence_score, 0.85),
-      "completed_at" => Map.get(results, :completed_at, DateTime.utc_now()),
+      "completed_at" => Map.get(results, :completed_at, DateTime.truncate(DateTime.utc_now(), :second)),
       "duration_seconds" => 300,
-      "started_at" => DateTime.add(Map.get(results, :completed_at, DateTime.utc_now()), -300, :second),
+      "started_at" =>
+        DateTime.add(Map.get(results, :completed_at, DateTime.truncate(DateTime.utc_now(), :second)), -300, :second),
       "created_by" => "due_diligence_live"
     }
 
@@ -1411,7 +1412,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
         risk_assessment: risk_assessment,
         strategic_recommendation: strategic_recommendation,
         investigation_type: "strategic_merger",
-        completed_at: DateTime.truncate(DateTime.utc_now(), :second),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         confidence_score: 0.87,
         recommendation: strategic_recommendation.overall_recommendation
       }
@@ -1627,8 +1628,8 @@ defmodule PrismaticWeb.DueDiligenceLive do
       "strategic_recommendation" => convert_strategic_recommendation_to_safe_map(results.strategic_recommendation),
       "risk_assessment" => results.risk_assessment,
       "confidence_score" => results.confidence_score,
-      "completed_at" => DateTime.truncate(DateTime.utc_now(), :second),
-      "started_at" => DateTime.add(DateTime.utc_now(), -300, :second),
+      "completed_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      "started_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300, :second),
       "duration_seconds" => 300,
       "created_by" => "due_diligence_society"
     }
@@ -1678,8 +1679,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
       findings_count: count_findings_from_results(results),
       critical_flags: extract_critical_flags(results),
       providers_used: ["company_intelligence", "financial_analysis", "market_research", "risk_assessment"],
-      started_at: DateTime.add(Map.get(results, :completed_at, DateTime.utc_now()), -300, :second),
-      completed_at: Map.get(results, :completed_at, DateTime.utc_now()),
+      started_at:
+        DateTime.add(Map.get(results, :completed_at, DateTime.truncate(DateTime.utc_now(), :second)), -300, :second),
+      completed_at: Map.get(results, :completed_at, DateTime.truncate(DateTime.utc_now(), :second)),
       duration_seconds: 300
     }
   end

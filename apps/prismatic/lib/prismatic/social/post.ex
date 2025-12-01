@@ -201,7 +201,7 @@ defmodule Prismatic.Social.Post do
   def publish_changeset(post, platform_post_id) do
     post
     |> change(status: :published)
-    |> change(published_at: DateTime.utc_now())
+    |> change(published_at: DateTime.utc_now() |> DateTime.truncate(:second))
     |> change(platform_post_id: platform_post_id)
   end
 
@@ -212,7 +212,7 @@ defmodule Prismatic.Social.Post do
   def fail_changeset(post, error_message) do
     post
     |> change(status: :failed)
-    |> change(failed_at: DateTime.utc_now())
+    |> change(failed_at: DateTime.utc_now() |> DateTime.truncate(:second))
     |> change(error_message: error_message)
     |> update_change(:retry_count, &(&1 + 1))
   end
@@ -266,7 +266,7 @@ defmodule Prismatic.Social.Post do
         changeset
 
       datetime ->
-        if DateTime.compare(datetime, DateTime.utc_now()) == :gt do
+        if DateTime.compare(datetime, DateTime.utc_now() |> DateTime.truncate(:second)) == :gt do
           changeset
         else
           add_error(changeset, field, "must be in the future")

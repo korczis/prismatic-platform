@@ -180,7 +180,7 @@ defmodule PrismaticStorageEcto do
     serialized_value = serialize_value(value, config.serializer)
 
     try do
-      now = DateTime.utc_now()
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
       table = storage_schema(config)
 
       # Use raw SQL INSERT with ON CONFLICT for upsert behavior
@@ -346,7 +346,7 @@ defmodule PrismaticStorageEcto do
     timeout = Keyword.get(opts, :timeout, config.timeout)
 
     try do
-      now = DateTime.utc_now()
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
 
       stream
       |> Stream.chunk_every(batch_size)

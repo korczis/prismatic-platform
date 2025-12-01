@@ -264,7 +264,7 @@ defmodule PrismaticPlatform.LLMAgentsTestHelpers do
       Task.async(fn ->
         PrismaticAgents.execute_task(agent_id, %{
           type: "test_task",
-          data: %{timestamp: DateTime.utc_now()}
+          data: %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
         })
       end)
     end

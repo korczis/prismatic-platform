@@ -133,7 +133,9 @@ defmodule Prismatic.Crawler.Workers.IdnerCzWorker do
           select: j.completed_at
       )
 
-    since = last_crawl || DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+    since =
+      last_crawl ||
+        DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -24 * 3600, :second)
 
     # Create CrawlJob record
     {:ok, crawl_job} =
@@ -384,12 +386,17 @@ defmodule Prismatic.Crawler.Workers.IdnerCzWorker do
 
         timestamp when is_binary(timestamp) ->
           case DateTime.from_iso8601(timestamp) do
-            {:ok, dt, _offset} -> dt
-            {:error, _} -> DateTime.utc_now() |> DateTime.add(-24 * 3600, :second)
+            {:ok, dt, _offset} ->
+              dt
+
+            {:error, _} ->
+              DateTime.utc_now()
+              |> DateTime.truncate(:second)
+              |> DateTime.add(-24 * 3600, :second)
           end
 
         _ ->
-          DateTime.utc_now() |> DateTime.add(-24 * 3600, :second)
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-24 * 3600, :second)
       end
 
     # Fetch articles published since timestamp using IdnerClient

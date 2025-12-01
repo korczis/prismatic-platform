@@ -388,7 +388,7 @@ defmodule PrismaticClaude.Diff.Strategies do
   # Private Implementation
 
   defp generate_batch_id(society_id) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "diff_batch_#{society_id}_#{timestamp}_#{random}"
   end
@@ -1038,7 +1038,7 @@ defmodule PrismaticClaude.Diff.Strategies do
           failed_count: length(failed),
           restored_files: restored,
           failed_files: failed,
-          rollback_completed_at: DateTime.utc_now()
+          rollback_completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         if length(failed) > 0 do
@@ -1056,7 +1056,7 @@ defmodule PrismaticClaude.Diff.Strategies do
           restored_count: 0,
           failed_count: 0,
           error: reason,
-          rollback_completed_at: DateTime.utc_now()
+          rollback_completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
     end
   end

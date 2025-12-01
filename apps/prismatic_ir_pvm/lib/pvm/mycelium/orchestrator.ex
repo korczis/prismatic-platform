@@ -141,21 +141,21 @@ defmodule PVM.Mycelium.Orchestrator do
   Pause execution (can be resumed later).
   """
   def pause_execution(exec_id) do
-    Blackboard.update_status(exec_id, :paused, %{paused_at: DateTime.utc_now()})
+    Blackboard.update_status(exec_id, :paused, %{paused_at: DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   @doc """
   Resume paused execution.
   """
   def resume_execution(exec_id) do
-    Blackboard.update_status(exec_id, :running, %{resumed_at: DateTime.utc_now()})
+    Blackboard.update_status(exec_id, :running, %{resumed_at: DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   @doc """
   Cancel execution (not resumable).
   """
   def cancel_execution(exec_id) do
-    with :ok <- Blackboard.update_status(exec_id, :cancelled, %{cancelled_at: DateTime.utc_now()}),
+    with :ok <- Blackboard.update_status(exec_id, :cancelled, %{cancelled_at: DateTime.utc_now() |> DateTime.truncate(:second)}),
          :ok <- Blackboard.propagate_signal(exec_id, :cancel, %{reason: :user_requested}) do
       cleanup_execution(exec_id, :cancelled)
     end

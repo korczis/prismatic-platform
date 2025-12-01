@@ -367,7 +367,7 @@ defmodule Prismatic.Mycelium.Commander do
            emergent_patterns: emergent_patterns,
            network_topology: topology,
            domains_analyzed: @domains,
-           analysis_timestamp: DateTime.utc_now()
+           analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
       rescue
         e ->
@@ -553,7 +553,12 @@ defmodule Prismatic.Mycelium.Commander do
            },
            recommendations: recommendations,
            metrics: state.metrics,
-           uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at, :second)
+           uptime_seconds:
+             DateTime.diff(
+               DateTime.utc_now() |> DateTime.truncate(:second),
+               state.started_at,
+               :second
+             )
          }}
       rescue
         e ->
@@ -738,7 +743,7 @@ defmodule Prismatic.Mycelium.Commander do
         type: :collective_decision_making,
         confidence: 0.85 + :rand.uniform() * 0.15,
         participants: 5 + :rand.uniform(15),
-        detected_at: DateTime.utc_now(),
+        detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
         stability: 0.8,
         impact_assessment: :positive
       },
@@ -746,7 +751,7 @@ defmodule Prismatic.Mycelium.Commander do
         type: :swarm_coordination,
         confidence: 0.8 + :rand.uniform() * 0.15,
         participants: 10 + :rand.uniform(20),
-        detected_at: DateTime.utc_now(),
+        detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
         stability: 0.75,
         impact_assessment: :positive
       },
@@ -754,7 +759,7 @@ defmodule Prismatic.Mycelium.Commander do
         type: :self_organization,
         confidence: 0.75 + :rand.uniform() * 0.2,
         participants: 8 + :rand.uniform(12),
-        detected_at: DateTime.utc_now(),
+        detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
         stability: 0.7,
         impact_assessment: :neutral
       }
@@ -779,13 +784,13 @@ defmodule Prismatic.Mycelium.Commander do
 
     connections =
       Enum.map(pairs, fn {from, to} ->
-        %{from: from, to: to, created_at: DateTime.utc_now()}
+        %{from: from, to: to, created_at: DateTime.utc_now() |> DateTime.truncate(:second)}
       end)
 
     if bidirectional do
       reverse_connections =
         Enum.map(pairs, fn {from, to} ->
-          %{from: to, to: from, created_at: DateTime.utc_now()}
+          %{from: to, to: from, created_at: DateTime.utc_now() |> DateTime.truncate(:second)}
         end)
 
       connections ++ reverse_connections

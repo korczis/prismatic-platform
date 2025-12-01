@@ -191,7 +191,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
       updated_custom_state = %{
         custom_state
         | validation_count: custom_state.validation_count + 1,
-          last_validation_at: DateTime.utc_now()
+          last_validation_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       result = %{
@@ -200,7 +200,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
         confidence: validation_result.confidence,
         contradictions: validation_result.contradictions,
         inference_chain: validation_result.inference_chain,
-        validated_at: DateTime.utc_now()
+        validated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, result, Map.put(state, :custom_state, updated_custom_state)}
@@ -600,7 +600,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
         validation_type: "prolog_logical_inference",
         result: validation_result,
         confidence: validation_result.confidence,
-        validated_at: DateTime.utc_now()
+        validated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       # This would integrate with the actual database schema

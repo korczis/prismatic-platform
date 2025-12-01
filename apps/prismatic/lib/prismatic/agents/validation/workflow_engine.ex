@@ -1366,7 +1366,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   end
 
   defp generate_workflow_id do
-    "workflow_#{System.unique_integer()}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "workflow_#{System.unique_integer()}_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
   end
 
   defp publish_workflow_event(workflow_id, event_type, data) do

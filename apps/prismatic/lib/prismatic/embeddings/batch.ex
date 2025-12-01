@@ -263,7 +263,7 @@ defmodule Prismatic.Embeddings.Batch do
     :telemetry.execute(
       [:prismatic, :embeddings, :batch, event],
       measurements,
-      %{timestamp: DateTime.utc_now()}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 end
@@ -367,7 +367,7 @@ defmodule Prismatic.Embeddings.Batch.Consumer do
     :telemetry.execute(
       [:prismatic, :embeddings, :batch, :consumer, event],
       measurements,
-      %{timestamp: DateTime.utc_now()}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 end

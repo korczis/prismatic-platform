@@ -346,7 +346,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
         tokens_used: Map.get(turn, :tokens_used),
         duration_ms: Map.get(turn, :duration_ms),
         metadata: Map.get(turn, :metadata),
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
 
       # Append to JSONL file (one JSON object per line)

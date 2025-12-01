@@ -101,7 +101,7 @@ defmodule Mix.Tasks.Ratchet.Check do
       "credo_issues" => credo_issues,
       "coverage" => coverage,
       "reality_coverage" => reality_coverage,
-      "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 

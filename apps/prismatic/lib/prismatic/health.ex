@@ -103,7 +103,7 @@ defmodule Prismatic.Health do
 
     %{
       status: to_string(overall_status),
-      checked_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       components: component_results
     }
   end

@@ -130,7 +130,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
     # Convert string keys to atoms for Ecto schema
     normalized_attrs =
       attrs
-      |> Map.put_new(:event_timestamp, Map.get(attrs, :timestamp) || DateTime.utc_now())
+      |> Map.put_new(:event_timestamp, Map.get(attrs, :timestamp) || DateTime.truncate(DateTime.utc_now(), :second))
       |> Map.put_new(:severity, :info)
       |> Map.put_new(:status, :pending)
       # Remove old key after normalizing
@@ -222,8 +222,8 @@ defmodule PrismaticWeb.Billing.AuditLog do
         # Normalize updates to match schema fields
         normalized_updates =
           updates
-          |> Map.put_new(:updated_at, DateTime.utc_now())
-          |> Map.put(:processed_at, DateTime.utc_now())
+          |> Map.put_new(:updated_at, DateTime.truncate(DateTime.utc_now(), :second))
+          |> Map.put(:processed_at, DateTime.truncate(DateTime.utc_now(), :second))
           |> normalize_update_keys()
 
         case audit_log |> AuditLogSchema.changeset(normalized_updates) |> Repo.update() do
@@ -405,8 +405,8 @@ defmodule PrismaticWeb.Billing.AuditLog do
 
   ## Examples
 
-      start_time = DateTime.utc_now() |> DateTime.add(-7, :day)
-      end_time = DateTime.utc_now()
+      start_time = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-7, :day)
+      end_time = DateTime.utc_now() |> DateTime.truncate(:second)
       {:ok, entries} = AuditLog.get_by_timerange(start_time, end_time)
   """
   @spec get_by_timerange(term(), term(), term()) :: {:ok, term()} | {:error, term()}
@@ -686,7 +686,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
   defp export_to_structured(audit_logs) do
     %{
       title: "Audit Log Report",
-      generated_at: DateTime.truncate(DateTime.utc_now(), :second),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       total_entries: length(audit_logs),
       entries:
         Enum.map(audit_logs, fn audit_log ->

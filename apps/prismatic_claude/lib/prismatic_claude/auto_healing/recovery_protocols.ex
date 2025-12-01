@@ -1023,7 +1023,7 @@ defmodule PrismaticClaude.AutoHealing.RecoveryProtocols do
   defp test_blackboard_operations do
     try do
       test_key = "recovery_test_#{:erlang.unique_integer()}"
-      test_value = %{timestamp: DateTime.utc_now(), test: true}
+      test_value = %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second), test: true}
 
       # Try to write to hot memory
       :ets.insert(:blackboard_hot_memory, {test_key, test_value})

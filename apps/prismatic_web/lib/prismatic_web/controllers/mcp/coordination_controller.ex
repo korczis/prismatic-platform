@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
   @spec state(term(), term()) :: term()
   def state(conn, _params) do
     state = %{
-      timestamp: DateTime.to_iso8601(DateTime.utc_now()),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       agents: get_active_agents(),
       tasks: get_active_tasks(),
       blackboard: get_blackboard_status(),
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
       coordinator: Map.get(args, "coordinator", "unknown"),
       estimated_duration: Map.get(args, "estimated_duration", "unknown"),
       status: "deploying",
-      started_at: DateTime.to_iso8601(DateTime.utc_now())
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     # Write to blackboard agents frame using put/4
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
       status: status,
       artifacts: Map.get(args, "artifacts", []),
       metrics: Map.get(args, "metrics", %{}),
-      completed_at: DateTime.to_iso8601(DateTime.utc_now())
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     # Broadcast completion event
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
       task: task,
       required_capabilities: Map.get(args, "required_capabilities", []),
       priority: Map.get(args, "priority", "medium"),
-      requested_at: DateTime.to_iso8601(DateTime.utc_now())
+      requested_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     # Broadcast coordination request
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
     artifact_data = %{
       agent: agent_name,
       artifacts: artifacts,
-      shared_at: DateTime.to_iso8601(DateTime.utc_now())
+      shared_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     Phoenix.PubSub.broadcast(

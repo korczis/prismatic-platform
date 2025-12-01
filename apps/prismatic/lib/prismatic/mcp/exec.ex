@@ -217,7 +217,9 @@ defmodule Prismatic.MCP.Exec do
            %{
              status: "healthy",
              mcp_available: true,
-             timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+             timestamp:
+               DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+               |> DateTime.to_iso8601()
            }}
 
         {:error, :mcp_unavailable} ->
@@ -225,7 +227,9 @@ defmodule Prismatic.MCP.Exec do
            %{
              status: "unhealthy",
              mcp_available: false,
-             timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+             timestamp:
+               DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+               |> DateTime.to_iso8601()
            }}
       end
     end
@@ -301,7 +305,9 @@ defmodule Prismatic.MCP.Exec do
          agent_id: agent_id,
          status: "online",
          response_time_ms: 5.2,
-         timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+         timestamp:
+           DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+           |> DateTime.to_iso8601()
        }}
     end
   end
@@ -352,7 +358,8 @@ defmodule Prismatic.MCP.Exec do
                 role: :worker,
                 status: :active,
                 capabilities: [],
-                joined_at: DateTime.truncate(DateTime.utc_now(), :second)
+                joined_at:
+                  DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
               }
 
               case Prismatic.Repo.insert(
@@ -537,7 +544,7 @@ defmodule Prismatic.MCP.Exec do
         role: role_atom,
         status: :active,
         capabilities: capabilities,
-        joined_at: DateTime.truncate(DateTime.utc_now(), :second)
+        joined_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       case Prismatic.Repo.insert(
@@ -599,7 +606,8 @@ defmodule Prismatic.MCP.Exec do
                  agent_name: agent_name,
                  status: "removed",
                  removed_at:
-                   DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+                   DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+                   |> DateTime.to_iso8601()
                }}
 
             {:error, changeset} ->
@@ -645,7 +653,9 @@ defmodule Prismatic.MCP.Exec do
              investigation_type: investigation_type,
              status: "created",
              providers: Prismatic.Agents.Societies.DueDiligenceSociety.providers(),
-             started_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
+             started_at:
+               DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+               |> DateTime.to_iso8601(),
              pubsub_topic: "investigation:#{investigation_id}"
            }}
 
@@ -723,7 +733,9 @@ defmodule Prismatic.MCP.Exec do
          plan: plan,
          steps_count: length(plan.steps),
          estimated_duration_ms: plan.estimated_total_duration_ms,
-         plan_created_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+         plan_created_at:
+           DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+           |> DateTime.to_iso8601()
        }}
     end
   rescue
@@ -761,9 +773,11 @@ defmodule Prismatic.MCP.Exec do
          provider: provider,
          status: "enqueued",
          parameters: parameters,
-         started_at: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
+         started_at:
+           DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+           |> DateTime.to_iso8601(),
          estimated_completion:
-           DateTime.truncate(DateTime.utc_now(), :second)
+           DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
            |> DateTime.add(5, :second)
            |> DateTime.to_iso8601()
        }}
@@ -806,7 +820,7 @@ defmodule Prismatic.MCP.Exec do
              status: "running",
              message: "Investigation is still in progress",
              estimated_completion:
-               DateTime.truncate(DateTime.utc_now(), :second)
+               DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
                |> DateTime.add(30, :second)
                |> DateTime.to_iso8601()
            }}
@@ -838,7 +852,7 @@ defmodule Prismatic.MCP.Exec do
 
       # Generate snapshot ID and hash
       snapshot_id = Ecto.UUID.generate()
-      timestamp = DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
       hash =
         :crypto.hash(:sha256, "#{society_id}#{DateTime.to_iso8601(timestamp)}") |> Base.encode16()

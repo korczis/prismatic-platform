@@ -131,7 +131,7 @@ defmodule Prismatic.MCP.Discovery do
   def handle_call({:register, instance}, _from, state) do
     instance_id = Map.get(instance, :id, generate_id())
 
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     entry = %{
       id: instance_id,
@@ -210,7 +210,7 @@ defmodule Prismatic.MCP.Discovery do
     # Update instance status to online and reset failure counter
     case :ets.lookup(@table_name, instance_id) do
       [{^instance_id, instance}] ->
-        now = DateTime.utc_now()
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
 
         updated = %{
           instance
@@ -244,7 +244,7 @@ defmodule Prismatic.MCP.Discovery do
     # Mark instance as offline and increment failure counter
     case :ets.lookup(@table_name, instance_id) do
       [{^instance_id, instance}] ->
-        now = DateTime.utc_now()
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
 
         updated = %{
           instance

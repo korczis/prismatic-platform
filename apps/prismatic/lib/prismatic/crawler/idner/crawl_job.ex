@@ -122,7 +122,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
     crawl_job
     |> cast(attrs, [:started_at])
     |> put_change(:status, "running")
-    |> put_change(:started_at, DateTime.utc_now())
+    |> put_change(:started_at, DateTime.utc_now() |> DateTime.truncate(:second))
     |> put_change(:progress_percent, 0)
   end
 
@@ -131,7 +131,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   """
   @spec complete_changeset(term(), term()) :: term()
   def complete_changeset(crawl_job, attrs \\ %{}) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     duration =
       if crawl_job.started_at do
@@ -153,7 +153,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   """
   @spec fail_changeset(term(), term()) :: term()
   def fail_changeset(crawl_job, error_message) when is_binary(error_message) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     duration =
       if crawl_job.started_at do
@@ -175,7 +175,7 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   """
   @spec cancel_changeset(term()) :: term()
   def cancel_changeset(crawl_job) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     duration =
       if crawl_job.started_at do
@@ -229,7 +229,8 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   """
   @spec completed_jobs(term()) :: term()
   def completed_jobs(since \\ nil) do
-    since = since || DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+    since =
+      since || DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -24 * 3600, :second)
 
     from(j in __MODULE__,
       where: j.status == "completed" and j.completed_at >= ^since,
@@ -247,7 +248,8 @@ defmodule Prismatic.Crawler.Idner.CrawlJob do
   """
   @spec failed_jobs(term()) :: term()
   def failed_jobs(since \\ nil) do
-    since = since || DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
+    since =
+      since || DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -24 * 3600, :second)
 
     from(j in __MODULE__,
       where: j.status == "failed" and j.completed_at >= ^since,

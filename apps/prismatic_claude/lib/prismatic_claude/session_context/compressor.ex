@@ -169,7 +169,7 @@ defmodule PrismaticClaude.SessionContext.Compressor do
       decisions_count: length(critical.decisions),
       files_count: length(critical.files),
       tickets_count: length(critical.tickets),
-      compressed_at: DateTime.utc_now(),
+      compressed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       latency_ms: Float.round(latency_ms, 2)
     }
   end

@@ -141,7 +141,7 @@ defmodule Prismatic.Modalities.StateEngine do
     %__MODULE__{
       activations: %{},
       decay_params: %{},
-      last_update: DateTime.utc_now(),
+      last_update: DateTime.utc_now() |> DateTime.truncate(:second),
       update_count: 0,
       history: []
     }
@@ -234,8 +234,15 @@ defmodule Prismatic.Modalities.StateEngine do
     # Calculate elapsed time
     elapsed_seconds =
       case Keyword.get(opts, :elapsed_seconds) do
-        nil -> DateTime.diff(DateTime.utc_now(), state.last_update, :second)
-        override -> override
+        nil ->
+          DateTime.diff(
+            DateTime.utc_now() |> DateTime.truncate(:second),
+            state.last_update,
+            :second
+          )
+
+        override ->
+          override
       end
 
     record_history = Keyword.get(opts, :record_history, false)
@@ -282,7 +289,7 @@ defmodule Prismatic.Modalities.StateEngine do
     updated_state = %{
       state
       | activations: clamped_activations,
-        last_update: DateTime.utc_now(),
+        last_update: DateTime.utc_now() |> DateTime.truncate(:second),
         update_count: state.update_count + 1
     }
 

@@ -95,7 +95,7 @@ defmodule Prismatic.Prompts.Core.Types.Prompt do
   """
   @spec new(String.t(), String.t(), String.t()) :: t()
   def new(id, title, content) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     %__MODULE__{
       id: id,

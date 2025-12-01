@@ -291,8 +291,8 @@ defmodule PrismaticBlackboard.Memory do
             frame
             |> Map.put(:tier, :hot)
             |> Map.put(:access_count, 0)
-            |> Map.put(:last_accessed, DateTime.utc_now())
-            |> Map.put_new(:created_at, DateTime.utc_now())
+            |> Map.put(:last_accessed, DateTime.utc_now() |> DateTime.truncate(:second))
+            |> Map.put_new(:created_at, DateTime.utc_now() |> DateTime.truncate(:second))
 
           :ets.insert(:blackboard_hot, {frame_with_metadata.id, frame_with_metadata})
           :ok
@@ -316,7 +316,7 @@ defmodule PrismaticBlackboard.Memory do
               updated_frame =
                 frame
                 |> Map.update(:access_count, 1, &(&1 + 1))
-                |> Map.put(:last_accessed, DateTime.utc_now())
+                |> Map.put(:last_accessed, DateTime.utc_now() |> DateTime.truncate(:second))
 
               # Write back to same tier
               table = tier_to_table(tier)
@@ -406,7 +406,7 @@ defmodule PrismaticBlackboard.Memory do
     new_state = %{
       state
       | breathing_cycles: state.breathing_cycles + 1,
-        last_breathing_cycle: DateTime.utc_now(),
+        last_breathing_cycle: DateTime.utc_now() |> DateTime.truncate(:second),
         breathing_timer: timer
     }
 
@@ -433,7 +433,7 @@ defmodule PrismaticBlackboard.Memory do
   defp tier_to_table(:stats), do: :blackboard_stats
 
   defp perform_breathing_cycle do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # 1. Move aged frames: hot → warm
     move_aged_frames(:hot, :warm, @hot_max_age, now)

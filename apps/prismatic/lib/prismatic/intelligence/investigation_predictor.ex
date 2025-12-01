@@ -140,7 +140,7 @@ defmodule Prismatic.Intelligence.InvestigationPredictor do
           investigation_type: investigation_type,
           identifier_type: investigation_type,
           pattern_sample_size: get_pattern_sample_size(patterns, investigation_type),
-          predicted_at: DateTime.utc_now()
+          predicted_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
 

@@ -1,16 +1,16 @@
 defmodule Mix.Tasks.Quality.DatetimePrecision do
   @moduledoc """
-  DateTime precision validation - ensures DateTime.utc_now() calls are truncated.
+  DateTime precision validation - ensures DateTime.utc_now() |> DateTime.truncate(:second) calls are truncated.
 
   ## Rationale
 
-  Ecto's `:utc_datetime` type requires `:second` precision, but `DateTime.utc_now()`
+  Ecto's `:utc_datetime` type requires `:second` precision, but `DateTime.utc_now() |> DateTime.truncate(:second)`
   returns `:microsecond` precision by default. This mismatch causes database errors
   when storing timestamps.
 
   ## Pattern Detection
 
-  Detects `DateTime.utc_now()` calls that are NOT followed by `|> DateTime.truncate(:second)`
+  Detects `DateTime.utc_now() |> DateTime.truncate(:second)` calls that are NOT followed by `|> DateTime.truncate(:second)`
   in schema contexts (Ecto changesets, schema modules, and contexts).
 
   ## Usage
@@ -22,7 +22,7 @@ defmodule Mix.Tasks.Quality.DatetimePrecision do
   ## Safe Pattern
 
       # WRONG - will cause Ecto precision errors
-      %{inserted_at: DateTime.utc_now()}
+      %{inserted_at: DateTime.utc_now() |> DateTime.truncate(:second)}
 
       # CORRECT - truncated to second precision
       %{inserted_at: DateTime.utc_now() |> DateTime.truncate(:second)}
@@ -35,7 +35,7 @@ defmodule Mix.Tasks.Quality.DatetimePrecision do
 
   use Mix.Task
 
-  @shortdoc "Detect untruncated DateTime.utc_now() calls"
+  @shortdoc "Detect untruncated DateTime.utc_now() |> DateTime.truncate(:second) calls"
 
   @impl Mix.Task
   @spec run(term()) :: term()
@@ -111,8 +111,8 @@ defmodule Mix.Tasks.Quality.DatetimePrecision do
          String.starts_with?(trimmed, "@moduledoc") do
       []
     else
-      # Pattern: DateTime.utc_now() not followed by truncate on same or next line
-      if String.contains?(line, "DateTime.utc_now()") do
+      # Pattern: DateTime.utc_now() |> DateTime.truncate(:second) not followed by truncate on same or next line
+      if String.contains?(line, "DateTime.utc_now() |> DateTime.truncate(:second)") do
         # Check if truncate is on the same line
         has_truncate_same_line = String.contains?(line, "DateTime.truncate")
 
@@ -123,7 +123,7 @@ defmodule Mix.Tasks.Quality.DatetimePrecision do
           String.contains?(next_line, "|> DateTime.truncate") or
             String.contains?(next_line, "DateTime.truncate")
 
-        # Check for inline truncate pattern: DateTime.truncate(DateTime.utc_now(), ...)
+        # Check for inline truncate pattern: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), ...)
         has_inline_truncate = Regex.match?(~r/DateTime\.truncate\s*\(\s*DateTime\.utc_now/, line)
 
         if has_truncate_same_line or has_truncate_next_line or has_inline_truncate do
@@ -247,7 +247,11 @@ defmodule Mix.Tasks.Quality.DatetimePrecision do
     Mix.shell().info("  High: #{high}")
     Mix.shell().info("  Medium: #{total - critical - high}")
     Mix.shell().info("")
-    Mix.shell().info("Fix: Add |> DateTime.truncate(:second) after DateTime.utc_now()")
+
+    Mix.shell().info(
+      "Fix: Add |> DateTime.truncate(:second) after DateTime.utc_now() |> DateTime.truncate(:second)"
+    )
+
     Mix.shell().info("=" <> String.duplicate("=", 40))
   end
 

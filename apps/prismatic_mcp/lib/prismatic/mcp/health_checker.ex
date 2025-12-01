@@ -179,7 +179,7 @@ defmodule Prismatic.MCP.HealthChecker do
     end)
 
     # Update state
-    %{state | last_check_at: DateTime.utc_now()}
+    %{state | last_check_at: DateTime.utc_now() |> DateTime.truncate(:second)}
   end
 
   defp check_instance_health(instance, timeout) do

@@ -893,7 +893,7 @@ defmodule AIAD.TurboInjector do
   end
 
   defp create_backup(target_path) do
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(":", "-")
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601() |> String.replace(":", "-")
     backup_path = "#{target_path}.aiad-backup.#{timestamp}"
 
     aiad_path = Path.join(target_path, ".aiad")

@@ -57,7 +57,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
         :telemetry.execute(
           [:prismatic_web, :landing_ai, :rate_limited],
           %{count: 1},
-          %{session_id: session_id, timestamp: DateTime.utc_now()}
+          %{session_id: session_id, timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
         )
 
         socket_with_flash =
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
      %{
        # Map of session_id => %{minute: [...timestamps], hour: [...timestamps]}
        buckets: %{},
-       started_at: DateTime.truncate(DateTime.utc_now(), :second)
+       started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
      }}
   end
 
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call({:check_limit, session_id}, _from, state) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     bucket = Map.get(state.buckets, session_id, %{minute: [], hour: []})
 
     # Filter timestamps within windows
@@ -143,7 +143,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
   @impl true
   def handle_call({:get_status, session_id}, _from, state) do
     bucket = Map.get(state.buckets, session_id, %{minute: [], hour: []})
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     status = %{
       session_id: session_id,
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
     # Schedule next cleanup
     Process.send_after(self(), :cleanup_expired, @cleanup_interval)
 
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Remove sessions with no recent activity (last hour)
     active_buckets =

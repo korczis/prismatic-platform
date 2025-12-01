@@ -611,7 +611,7 @@ defmodule Prismatic.Mycelium.PatternEncoder do
     adaptation_data = %{
       original_fingerprint: pattern.fingerprint,
       target_domain: target_domain,
-      adaptation_timestamp: DateTime.utc_now()
+      adaptation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     content_hash = adaptation_data

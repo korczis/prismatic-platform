@@ -447,7 +447,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
 
     # Simulate scheduling
     # 5 minutes
-    schedule_time = DateTime.add(DateTime.utc_now(), 300, :second)
+    schedule_time = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 300, :second)
 
     {:ok,
      %{

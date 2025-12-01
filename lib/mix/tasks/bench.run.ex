@@ -196,7 +196,7 @@ defmodule Mix.Tasks.Bench.Run do
     Mix.shell().info("")
 
     # Setup results directory
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601(:basic) |> String.slice(0..14)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(:basic) |> String.slice(0..14)
     results_dir = "apps/prismatic_detection_engine/benchmark/results/#{timestamp}"
     File.mkdir_p!(results_dir)
 
@@ -318,7 +318,7 @@ defmodule Mix.Tasks.Bench.Run do
       total_duration_ms: total_duration,
       results: results,
       results_dir: results_dir,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

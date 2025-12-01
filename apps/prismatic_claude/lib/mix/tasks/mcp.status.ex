@@ -85,7 +85,7 @@ defmodule Mix.Tasks.Mcp.Status do
       loaded_servers: loaded_servers,
       health_status: health_status,
       connector_status: connector_status,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 

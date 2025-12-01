@@ -552,7 +552,10 @@ defmodule Mix.Tasks.Aiad.Status do
     output =
       status_data
       |> Map.put(:duration_ms, duration)
-      |> Map.put(:timestamp, DateTime.utc_now() |> DateTime.to_iso8601())
+      |> Map.put(
+        :timestamp,
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+      )
 
     IO.puts(Jason.encode!(output))
   end

@@ -126,7 +126,7 @@ defmodule Prismatic.Deployment do
   end
 
   defp create_backup do
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()
+    timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix()
     backup_path = "backups/prismatic.backup.#{timestamp}"
 
     Logger.info("Creating backup at #{backup_path}")

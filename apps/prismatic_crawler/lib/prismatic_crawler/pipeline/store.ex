@@ -114,7 +114,7 @@ defmodule PrismaticCrawler.Pipeline.Store do
         stored_id: doc_id,
         storage_locations: Enum.reverse(storage_locations),
         indexed: index_for_search? and :meilisearch in storage_locations,
-        stored_at: DateTime.utc_now(),
+        stored_at: DateTime.utc_now() |> DateTime.truncate(:second),
         metadata: %{
           original_url: get_in(summarize_result, [:original_data, :url]),
           content_type: get_in(summarize_result, [:original_data, :content_type]),
@@ -166,7 +166,7 @@ defmodule PrismaticCrawler.Pipeline.Store do
       fetched_at: Map.get(original_data, :fetched_at),
       parsed_at: Map.get(original_data, :parsed_at),
       summarized_at: Map.get(summarize_result, :summarized_at),
-      stored_at: DateTime.utc_now()
+      stored_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

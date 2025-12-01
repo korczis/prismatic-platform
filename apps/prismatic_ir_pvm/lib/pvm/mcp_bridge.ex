@@ -241,7 +241,7 @@ defmodule PVM.MCPBridge do
        url: url,
        status: :connected,
        protocols: Keyword.get(opts, :protocols, []),
-       connected_at: DateTime.utc_now()
+       connected_at: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
 

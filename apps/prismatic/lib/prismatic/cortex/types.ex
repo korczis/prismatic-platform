@@ -105,7 +105,7 @@ defmodule Prismatic.Cortex.Types do
     @spec new(Keyword.t()) :: t()
     def new(opts) do
       id = generate_id()
-      timestamp = DateTime.utc_now()
+      timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
       struct!(
         __MODULE__,
@@ -170,7 +170,7 @@ defmodule Prismatic.Cortex.Types do
     """
     @spec new(Keyword.t()) :: t()
     def new(opts) do
-      timestamp = Keyword.get(opts, :timestamp, DateTime.utc_now())
+      timestamp = Keyword.get(opts, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
       health_status = determine_health_status(opts)
 
       struct!(
@@ -252,7 +252,8 @@ defmodule Prismatic.Cortex.Types do
     """
     @spec new(String.t(), Keyword.t()) :: t()
     def new(decision_id, opts \\ []) do
-      start_time = Keyword.get(opts, :start_time, DateTime.utc_now())
+      start_time =
+        Keyword.get(opts, :start_time, DateTime.utc_now() |> DateTime.truncate(:second))
 
       struct!(
         __MODULE__,
@@ -279,7 +280,7 @@ defmodule Prismatic.Cortex.Types do
     """
     @spec complete(t(), Keyword.t()) :: t()
     def complete(%__MODULE__{} = result, opts) do
-      end_time = Keyword.get(opts, :end_time, DateTime.utc_now())
+      end_time = Keyword.get(opts, :end_time, DateTime.utc_now() |> DateTime.truncate(:second))
       exit_code = Keyword.get(opts, :exit_code, 0)
       success = exit_code == 0
 

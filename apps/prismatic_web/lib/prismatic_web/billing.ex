@@ -154,8 +154,8 @@ defmodule PrismaticWeb.Billing do
   """
   @spec list_expiring_trials(term()) :: list()
   def list_expiring_trials(days \\ 3) do
-    cutoff_date = DateTime.add(DateTime.utc_now(), days * 24 * 3600, :second)
-    now = DateTime.utc_now()
+    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(days * 24 * 3600, :second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     Subscription
     |> where([s], s.status == "trialing")
@@ -368,7 +368,7 @@ defmodule PrismaticWeb.Billing do
            Stripe.Subscription.cancel(subscription.stripe_subscription_id) do
       update_subscription(subscription, %{
         status: :canceled,
-        canceled_at: DateTime.utc_now()
+        canceled_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
     end
   end
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.Billing do
        subscription_id: Map.get(attrs, :subscription_id),
        reason: Map.get(attrs, :reason),
        revoked_at: Map.get(attrs, :revoked_at),
-       created_at: DateTime.truncate(DateTime.utc_now(), :second)
+       created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
      }}
   end
 

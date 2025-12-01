@@ -325,7 +325,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
     ### Export Metadata
     - **Generator**: LLM-Optimized Intelligence Formatter v1.0
     - **Export ID**: #{generate_export_id()}
-    - **Processing Time**: #{DateTime.diff(DateTime.utc_now(), intelligence.scan_timestamp)} seconds
+    - **Processing Time**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(intelligence.scan_timestamp)} seconds
     - **Optimization Level**: Maximum LLM compatibility
 
     ---
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.Intelligence.Formatters.LLMOptimized do
       optimization_level: "maximum",
       context_preservation: "enabled",
       cross_references: "included",
-      export_timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      export_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 

@@ -148,7 +148,7 @@ defmodule Prismatic.Runtime.Coordinator do
       health_history: [],
 
       # System info
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       last_heartbeat: nil,
       heartbeat_count: 0,
 
@@ -297,7 +297,8 @@ defmodule Prismatic.Runtime.Coordinator do
         performance_window =
           add_to_performance_window(
             state.performance_window,
-            {:step_finished, latency_ms, DateTime.truncate(DateTime.utc_now(), :second)}
+            {:step_finished, latency_ms,
+             DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)}
           )
 
         # Update agent metrics if agent specified
@@ -435,7 +436,8 @@ defmodule Prismatic.Runtime.Coordinator do
 
     %{
       state
-      | last_heartbeat: DateTime.truncate(DateTime.utc_now(), :second),
+      | last_heartbeat:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
         heartbeat_count: state.heartbeat_count + 1,
         health: new_health,
         performance: performance
@@ -451,7 +453,8 @@ defmodule Prismatic.Runtime.Coordinator do
         inflight: 0,
         total_steps: 0,
         total_latency: 0,
-        last_activity: DateTime.truncate(DateTime.utc_now(), :second)
+        last_activity:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       })
 
     updated_agent =
@@ -460,14 +463,16 @@ defmodule Prismatic.Runtime.Coordinator do
           %{
             current_agent
             | status: :active,
-              last_activity: DateTime.truncate(DateTime.utc_now(), :second)
+              last_activity:
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
 
         :run_finished ->
           %{
             current_agent
             | status: :idle,
-              last_activity: DateTime.truncate(DateTime.utc_now(), :second)
+              last_activity:
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
 
         {:step_finished, latency_ms} ->
@@ -475,7 +480,8 @@ defmodule Prismatic.Runtime.Coordinator do
             current_agent
             | total_steps: current_agent.total_steps + 1,
               total_latency: current_agent.total_latency + latency_ms,
-              last_activity: DateTime.truncate(DateTime.utc_now(), :second)
+              last_activity:
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
 
         _ ->
@@ -507,7 +513,10 @@ defmodule Prismatic.Runtime.Coordinator do
 
   defp get_system_metrics(state) do
     uptime_seconds =
-      DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), state.started_at)
+      DateTime.diff(
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        state.started_at
+      )
 
     # Get memory and CPU info
     memory_info = :erlang.memory()
@@ -629,7 +638,8 @@ defmodule Prismatic.Runtime.Coordinator do
              :coordinator_snapshot,
              :current,
              %{
-               timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+               timestamp:
+                 DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
                metrics: state.metrics,
                agents: state.agents,
                heartbeat_data: heartbeat_data
@@ -672,7 +682,11 @@ defmodule Prismatic.Runtime.Coordinator do
 
   defp prune_performance_window(window) do
     cutoff =
-      DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -@perf_window_seconds, :second)
+      DateTime.add(
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        -@perf_window_seconds,
+        :second
+      )
 
     case :queue.out(window) do
       {{:value, {_event, _latency, timestamp}}, rest} ->
@@ -711,7 +725,10 @@ defmodule Prismatic.Runtime.Coordinator do
       if state.heartbeat_count > 0 do
         # Operations completed / uptime in seconds
         uptime_sec =
-          DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), state.started_at)
+          DateTime.diff(
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+            state.started_at
+          )
 
         if uptime_sec > 0 do
           Float.round(state.metrics.ok / uptime_sec, 2)

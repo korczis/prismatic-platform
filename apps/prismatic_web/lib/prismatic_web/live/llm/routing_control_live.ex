@@ -202,7 +202,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
     request = %{
       messages: [%{role: :user, content: prompt}],
       model: @default_model,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       context: %{session_id: "control-surface-test"}
     }
 
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
           complexity: complexity,
           estimated_cost: estimated_cost,
           reasoning: build_routing_reasoning(request, selected_provider, strategy),
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         socket =
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
     context = %{
       session_count: get_active_sessions_count(),
       cache_size: get_context_cache_size(),
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Load blackboard preview (if available)
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
           # Fallback cost handling
           estimated_cost: 0.0,
           reasoning: "Fallback routing succeeded with #{selected_provider}",
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         socket
@@ -397,7 +397,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
 
   defp add_decision_trace_entry(socket, message) do
     entry = %{
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       message: message
     }
 
@@ -424,7 +424,8 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
       %{
         active_agents: [:agent_1, :agent_2],
         tasks_queued: :rand.uniform(10),
-        last_coordination: DateTime.add(DateTime.utc_now(), -:rand.uniform(300), :second)
+        last_coordination:
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-:rand.uniform(300), :second)
       }
     else
       %{}

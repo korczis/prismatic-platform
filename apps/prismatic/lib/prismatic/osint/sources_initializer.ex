@@ -139,7 +139,11 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   def handle_info(:load_sources, state) do
     Logger.info("[OSINT Initializer] Starting OSINT sources initialization...")
 
-    new_state = %{state | state: :loading, started_at: DateTime.utc_now()}
+    new_state = %{
+      state
+      | state: :loading,
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     Task.start(fn ->
       result =
@@ -157,7 +161,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
 
   @impl true
   def handle_info({:load_complete, {:ok, load_result}}, state) do
-    completed_at = DateTime.utc_now()
+    completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
     Logger.info("""
     [OSINT Initializer] Successfully initialized OSINT sources
@@ -220,7 +224,8 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   end
 
   defp build_status(%{state: :loading, started_at: started_at}) do
-    elapsed = DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
+    elapsed =
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), started_at, :millisecond)
 
     %{
       state: :loading,

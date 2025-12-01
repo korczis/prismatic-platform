@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Billing.Notifier do
   end
 
   defp calculate_days_remaining(%Subscription{status: :trialing, trial_end: trial_end}) when not is_nil(trial_end) do
-    days = DateTime.diff(trial_end, DateTime.utc_now(), :day)
+    days = DateTime.diff(trial_end, DateTime.truncate(DateTime.utc_now(), :second), :day)
 
     if days >= 0 do
       {:ok, days}
@@ -534,12 +534,12 @@ defmodule PrismaticWeb.Billing.Notifier do
       stripe_event_type: "internal.#{event_type}",
       event_data: %{
         email_sent: true,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         metadata: metadata
       },
       stripe_api_version: "2024-10-01",
       processed: true,
-      processed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      processed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     case %BillingEvent{}

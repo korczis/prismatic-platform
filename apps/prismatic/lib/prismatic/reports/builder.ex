@@ -423,7 +423,7 @@ defmodule Prismatic.Reports.Builder do
 
   defp generate_filename(%Investigation{id: id, template: template}, format) do
     slug = template.slug
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     "#{slug}_#{String.slice(id, 0..7)}_#{timestamp}.#{format}"
   end
 

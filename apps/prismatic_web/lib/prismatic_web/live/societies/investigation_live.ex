@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
         type: "osint",
         priority: "high",
         status: :active,
-        created_at: DateTime.add(DateTime.utc_now(), -3600, :second),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second),
         assigned_agents: ["agent_001", "agent_002"],
         progress: 65
       },
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
         type: "financial",
         priority: "medium",
         status: :active,
-        created_at: DateTime.add(DateTime.utc_now(), -7200, :second),
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-7200, :second),
         assigned_agents: ["agent_003"],
         progress: 30
       }
@@ -474,7 +474,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
   defp update_society_metrics(socket), do: socket
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"

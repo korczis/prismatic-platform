@@ -239,7 +239,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
       decay_factor: Keyword.get(opts, :decay_factor, @default_decay_factor),
       patterns_tracked: 0,
       learning_cycles: 0,
-      last_update: DateTime.utc_now()
+      last_update: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info(
@@ -293,7 +293,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
       state
       | learning_cycles: state.learning_cycles + 1,
         exploration_rate: max(new_exploration_rate, 0.01),
-        last_update: DateTime.utc_now()
+        last_update: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info(
@@ -369,7 +369,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
       pattern_fingerprint: pattern_fingerprint,
       domain: outcome_record.domain,
       weight: clamped_weight,
-      last_updated: DateTime.utc_now(),
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second),
       outcome_count: get_pattern_outcome_count(pattern_fingerprint, outcome_record.domain) + 1
     }
 
@@ -536,7 +536,12 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
         adjustment_factor = (success_rate - 0.5) * 0.1
         new_weight = max(0.0, min(1.0, weight_record.weight + adjustment_factor))
 
-        updated_record = %{weight_record | weight: new_weight, last_updated: DateTime.utc_now()}
+        updated_record = %{
+          weight_record
+          | weight: new_weight,
+            last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         :ets.insert(@weight_table, {weight_key, updated_record})
 
       [] ->
@@ -545,7 +550,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
           pattern_fingerprint: pattern_fingerprint,
           domain: domain,
           weight: success_rate,
-          last_updated: DateTime.utc_now(),
+          last_updated: DateTime.utc_now() |> DateTime.truncate(:second),
           outcome_count: 1
         }
 

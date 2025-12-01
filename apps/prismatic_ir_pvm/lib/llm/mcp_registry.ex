@@ -187,7 +187,7 @@ defmodule LLM.MCPRegistry do
     state = %{
       servers: servers,
       config_path: config_path,
-      loaded_at: DateTime.utc_now()
+      loaded_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     Logger.info("MCP Registry initialized with #{map_size(servers)} servers")
@@ -261,7 +261,7 @@ defmodule LLM.MCPRegistry do
   def handle_call(:reload, _from, state) do
     servers = load_mcp_servers(state.config_path)
 
-    new_state = %{state | servers: servers, loaded_at: DateTime.utc_now()}
+    new_state = %{state | servers: servers, loaded_at: DateTime.utc_now() |> DateTime.truncate(:second)}
 
     Logger.info("MCP Registry reloaded with #{map_size(servers)} servers")
 

@@ -250,7 +250,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   defp get_l1(cache_key) do
     case :ets.lookup(@l1_table, cache_key) do
       [{^cache_key, data, expires_at}] ->
-        if DateTime.before?(DateTime.utc_now(), expires_at) do
+        if DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.before?(expires_at) do
           {:hit, :l1, data}
         else
           :ets.delete(@l1_table, cache_key)
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   end
 
   defp put_l1(cache_key, data) do
-    expires_at = DateTime.add(DateTime.utc_now(), @l1_ttl, :millisecond)
+    expires_at = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(@l1_ttl, :millisecond)
 
     # Enforce size limit
     if :ets.info(@l1_table, :size) >= @l1_max_size do
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   end
 
   defp cleanup_l1 do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     :ets.foldl(
       fn {key, _data, expires_at}, count ->
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
       data: data,
       priority: Atom.to_string(priority),
       access_count: 0,
-      last_accessed: DateTime.utc_now()
+      last_accessed: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     %CachedEntity{}
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   end
 
   defp cleanup_l3 do
-    cutoff = DateTime.add(DateTime.utc_now(), -@l3_retention_days, :day)
+    cutoff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-@l3_retention_days, :day)
 
     Repo.delete_all(from(c in CachedEntity, where: c.last_accessed < ^cutoff and c.priority == "cold"))
   end
@@ -482,7 +482,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   defp get_access_frequency(cache_key) do
     case Repo.get_by(CachedEntity, cache_key: cache_key) do
       %CachedEntity{access_count: count, inserted_at: inserted} ->
-        days = DateTime.diff(DateTime.utc_now(), inserted, :day) + 1
+        days = (DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(inserted, :day)) + 1
         # Normalize to 0-1
         min(count / days / 10, 1.0)
 
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
         0.0
 
       timestamp ->
-        days_old = DateTime.diff(DateTime.utc_now(), timestamp, :day)
+        days_old = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(timestamp, :day)
         # Decay over 30 days
         max(1.0 - days_old / 30, 0.0)
     end
@@ -567,7 +567,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     if tier == :l3 do
       Repo.update_all(from(c in CachedEntity, where: c.cache_key == ^cache_key),
         inc: [access_count: 1],
-        set: [last_accessed: DateTime.utc_now()]
+        set: [last_accessed: DateTime.truncate(DateTime.utc_now(), :second)]
       )
     end
   end
@@ -582,7 +582,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
         data: %{},
         priority: "cold",
         access_count: 1,
-        last_accessed: DateTime.utc_now()
+        last_accessed: DateTime.truncate(DateTime.utc_now(), :second)
       },
       on_conflict: :nothing
     )

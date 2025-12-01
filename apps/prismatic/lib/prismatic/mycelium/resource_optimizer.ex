@@ -229,7 +229,7 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
       allocations: %{},
       usage_history: [],
       optimization_cycles: 0,
-      last_optimization: DateTime.utc_now(),
+      last_optimization: DateTime.utc_now() |> DateTime.truncate(:second),
       metrics: %{
         allocations: 0,
         releases: 0,
@@ -398,9 +398,13 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
       allocated_agents: Map.get(spec, :required_agents, 1),
       priority: Map.get(spec, :priority, :normal),
       estimated_duration_seconds: Map.get(spec, :estimated_duration_seconds, 300),
-      allocated_at: DateTime.utc_now(),
+      allocated_at: DateTime.utc_now() |> DateTime.truncate(:second),
       estimated_completion:
-        DateTime.add(DateTime.utc_now(), Map.get(spec, :estimated_duration_seconds, 300), :second)
+        DateTime.add(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          Map.get(spec, :estimated_duration_seconds, 300),
+          :second
+        )
     }
   end
 
@@ -524,7 +528,7 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
     %{
       new_state
       | optimization_cycles: new_state.optimization_cycles + 1,
-        last_optimization: DateTime.utc_now(),
+        last_optimization: DateTime.utc_now() |> DateTime.truncate(:second),
         metrics: new_metrics
     }
   end

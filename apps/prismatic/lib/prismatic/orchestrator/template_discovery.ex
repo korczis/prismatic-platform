@@ -171,7 +171,7 @@ defmodule Prismatic.Orchestrator.TemplateDiscovery do
     result = %{
       templates: enhanced_templates,
       total_count: length(enhanced_templates),
-      indexed_at: DateTime.utc_now()
+      indexed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, result}

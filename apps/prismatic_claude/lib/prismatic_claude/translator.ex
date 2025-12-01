@@ -29,7 +29,7 @@ defmodule PrismaticClaude.Translator do
         uri: it.path,
         sha256: it.sha256,
         schema_version: "0.1",
-        imported_at: DateTime.utc_now()
+        imported_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       case it.kind do

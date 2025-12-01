@@ -63,7 +63,7 @@ defmodule PrismaticStorage.MetricsCollector do
       collection_interval: collection_interval,
       aggregation_window: aggregation_window,
       metrics_history: [],
-      start_time: DateTime.utc_now(),
+      start_time: DateTime.utc_now() |> DateTime.truncate(:second),
       collection_count: 0
     }
 
@@ -78,7 +78,8 @@ defmodule PrismaticStorage.MetricsCollector do
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   def handle_call(:get_stats, _from, state) do
-    uptime = DateTime.diff(DateTime.utc_now(), state.start_time, :second)
+    uptime =
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.start_time, :second)
 
     stats = %{
       uptime_seconds: uptime,

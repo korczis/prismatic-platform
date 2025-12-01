@@ -56,7 +56,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
       scope: scope,
       format: format,
       options: opts,
-      requested_at: DateTime.utc_now(),
+      requested_at: DateTime.truncate(DateTime.utc_now(), :second),
       status: :pending
     }
 
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
         Map.put(state.active_exports, export_request.export_id, %{
           request: export_request,
           pid: pid,
-          started_at: DateTime.truncate(DateTime.utc_now(), :second)
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         })
 
       # Broadcast MCP event
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
       content: formatted_content,
       index: index,
       metadata: build_export_metadata(export_request, filtered_intelligence),
-      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     case save_export(export_result) do
@@ -293,7 +293,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
         intelligence
 
       :recent ->
-        cutoff_date = DateTime.add(DateTime.utc_now(), -30, :day)
+        cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-30, :day)
         filter_by_date(intelligence, cutoff_date)
 
       :agents ->
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
       format: export_request.format,
       options: export_request.options,
       requested_at: export_request.requested_at,
-      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
+      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       intelligence_snapshot: %{
         total_files: intelligence.total_files,
         categories: map_size(intelligence.categories),
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   end
 
   defp generate_export_id do
-    timestamp = DateTime.to_unix(DateTime.utc_now())
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     random = 4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
     "#{timestamp}-#{random}"
   end
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   defp broadcast_mcp_event(event_type, data) do
     mcp_message = %{
       event: event_type,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       data: data,
       source: "intelligence_export_system"
     }
@@ -446,7 +446,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   end
 
   defp cleanup_old_exports do
-    _cutoff_date = DateTime.add(DateTime.utc_now(), -@default_retention_days, :day)
+    _cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-@default_retention_days, :day)
 
     # Implementation would scan export directory and remove old files
     Logger.info("Cleaning up exports older than #{@default_retention_days} days")

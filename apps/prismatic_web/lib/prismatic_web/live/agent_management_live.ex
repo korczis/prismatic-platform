@@ -196,7 +196,7 @@ defmodule PrismaticWeb.AgentManagementLive do
     socket
     |> assign(:agents, agents)
     |> assign(:stats, stats)
-    |> assign(:last_updated, DateTime.utc_now())
+    |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp maybe_load_agent_for_edit(socket, nil), do: socket
@@ -226,13 +226,13 @@ defmodule PrismaticWeb.AgentManagementLive do
           configuration: parse_configuration(params["configuration"]),
           metadata: %{
             created_via: "web_ui",
-            created_at: DateTime.truncate(DateTime.utc_now(), :second),
+            created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
             description: params["description"]
           },
           specialization_domain: params["specialization_domain"],
           hierarchy_level: String.to_integer(params["hierarchy_level"] || "0"),
           health_score: 1.0,
-          last_health_check_at: DateTime.truncate(DateTime.utc_now(), :second)
+          last_health_check_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         AgentManagement.create_agent(attrs)

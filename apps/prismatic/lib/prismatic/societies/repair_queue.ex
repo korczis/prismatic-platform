@@ -538,7 +538,10 @@ defmodule Prismatic.Societies.RepairQueue do
       end
 
     # Add age factor (older tickets get higher priority)
-    age_hours = DateTime.diff(DateTime.utc_now(), ticket.created_at, :second) / 3600.0
+    age_hours =
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), ticket.created_at, :second) /
+        3600.0
+
     base_score + age_hours
   end
 

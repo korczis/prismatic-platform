@@ -232,7 +232,7 @@ defmodule Mix.Tasks.Docs.Generate do
     end
 
     # Find sessions older than 7 days
-    cutoff_date = DateTime.utc_now() |> DateTime.add(-7, :day)
+    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-7, :day)
 
     old_sessions =
       Path.wildcard(Path.join(session_dir, "*.md"))
@@ -321,7 +321,7 @@ defmodule Mix.Tasks.Docs.Generate do
     end
 
     # Find reports older than 30 days
-    cutoff_date = DateTime.utc_now() |> DateTime.add(-30, :day)
+    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-30, :day)
 
     old_reports =
       Path.wildcard(Path.join(reports_dir, "*.md"))

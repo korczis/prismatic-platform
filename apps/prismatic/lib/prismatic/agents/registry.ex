@@ -182,7 +182,7 @@ defmodule Prismatic.Agents.Registry do
     state = %__MODULE__{
       ets_table: ets_table,
       agents: %{},
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Load persisted agents if available
@@ -221,7 +221,7 @@ defmodule Prismatic.Agents.Registry do
       metadata
       |> Map.put(:id, agent_id)
       |> Map.put_new(:status, :active)
-      |> Map.put_new(:registered_at, DateTime.utc_now())
+      |> Map.put_new(:registered_at, DateTime.utc_now() |> DateTime.truncate(:second))
 
     # Store in ETS for fast lookup
     :ets.insert(@registry_table, {agent_id, agent_data})

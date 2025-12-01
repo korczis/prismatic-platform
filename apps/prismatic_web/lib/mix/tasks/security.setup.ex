@@ -141,7 +141,7 @@ defmodule Mix.Tasks.Security.Setup do
     else
       content = """
       # Prismatic Platform - Security Configuration
-      # Generated: #{DateTime.to_string(DateTime.utc_now())}
+      # Generated: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
       # KEEP THIS FILE SECRET - DO NOT COMMIT TO VERSION CONTROL
 
       # ============================================================================

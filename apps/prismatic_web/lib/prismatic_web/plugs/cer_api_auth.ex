@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Plugs.CerApiAuth do
         {:error, :disabled}
 
       %{expires_at: expires_at} = client when not is_nil(expires_at) ->
-        if DateTime.after?(DateTime.utc_now(), expires_at) do
+        if DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.after?(expires_at) do
           {:error, :expired}
         else
           {:ok, client}

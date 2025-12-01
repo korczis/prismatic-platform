@@ -322,7 +322,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
     # Schedule next checkpoint
     Process.send_after(self(), :checkpoint, @checkpoint_interval)
 
-    {:noreply, %{state | last_checkpoint: DateTime.utc_now()}}
+    {:noreply, %{state | last_checkpoint: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   # Private functions

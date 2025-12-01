@@ -84,7 +84,7 @@ defmodule Prismatic.Benchmark.PerformanceMonitor do
           {:ok, analysis_result()} | {:error, term()}
   def analyze_results(current_results, baseline \\ nil) do
     analysis = %{
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       has_baseline: !is_nil(baseline),
       regressions: [],
       critical_regressions: [],
@@ -246,7 +246,7 @@ defmodule Prismatic.Benchmark.PerformanceMonitor do
   @spec save_baseline(list(benchmark_result()), String.t()) :: :ok | {:error, term()}
   def save_baseline(results, file_path) do
     baseline = %{
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601(),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_iso8601(),
       results: results,
       version: "1.0"
     }
@@ -360,7 +360,7 @@ defmodule Prismatic.Benchmark.PerformanceMonitor do
   defp emit_alert(severity, message, analysis) do
     :telemetry.execute(
       [:prismatic, :benchmark, :alert],
-      %{severity: severity, timestamp: DateTime.truncate(DateTime.utc_now(), :second)},
+      %{severity: severity, timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)},
       %{message: message, analysis: analysis}
     )
 

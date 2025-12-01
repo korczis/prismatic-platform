@@ -175,7 +175,7 @@ defmodule Mix.Tasks.Quality.Credo.Custom do
     baseline = %{
       violation_count: result.violation_count,
       qdp: result.qdp,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       status: result.status
     }
 
@@ -231,7 +231,7 @@ defmodule Mix.Tasks.Quality.Credo.Custom do
         status: result.status,
         category: result.category,
         priority: result.priority,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     )
   end

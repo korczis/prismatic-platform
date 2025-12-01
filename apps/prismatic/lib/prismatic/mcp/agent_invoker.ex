@@ -64,7 +64,7 @@ defmodule Prismatic.MCP.AgentInvoker do
         timeout: timeout,
         async: async,
         metadata: metadata,
-        requested_at: DateTime.utc_now(),
+        requested_at: DateTime.utc_now() |> DateTime.truncate(:second),
         invocation_id: generate_invocation_id()
       }
 

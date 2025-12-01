@@ -125,7 +125,7 @@ defmodule Prismatic.DataSources.Connectors.EmailValidator do
                calculate_risk_score(syntax_result, domain_result, metadata, breach_result),
              recommendations: generate_recommendations(is_valid, metadata, breach_result)
            },
-           fetched_at: DateTime.utc_now(),
+           fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
            confidence: if(is_valid, do: 0.95, else: 0.98)
          }}
       end

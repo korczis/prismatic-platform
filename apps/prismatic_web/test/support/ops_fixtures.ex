@@ -71,7 +71,7 @@ defmodule PrismaticWeb.OpsFixtures do
         operation_id: Map.get(attrs, :operation_id),
         metadata: %{},
         recorded_by: Map.get(attrs, :recorded_by, Ecto.UUID.generate()),
-        recorded_at: DateTime.truncate(DateTime.utc_now(), :second)
+        recorded_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       })
 
     attrs

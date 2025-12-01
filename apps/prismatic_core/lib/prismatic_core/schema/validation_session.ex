@@ -92,7 +92,7 @@ defmodule PrismaticCore.Schema.ValidationSession do
 
     attrs =
       if attrs.status == :completed do
-        Map.put(attrs, :completed_at, DateTime.utc_now())
+        Map.put(attrs, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
       else
         attrs
       end

@@ -239,7 +239,7 @@ defmodule AIAD.Bridge.RegistryParser do
           tools: tools,
           examples: examples,
           source: :registry,
-          parsed_at: DateTime.utc_now()
+          parsed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         })
 
       {:ok, agent}

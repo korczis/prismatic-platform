@@ -158,7 +158,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
     ==============================================================
 
     Account: #{email}
-    Generated: #{DateTime.to_string(DateTime.utc_now())}
+    Generated: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
 
     IMPORTANT: Store these backup codes in a secure location.
     Each code can only be used once.

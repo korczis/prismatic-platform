@@ -33,7 +33,8 @@ defmodule Prismatic.Intelligence.UsageExample do
       SessionContext.list(status: :completed)
       |> Enum.filter(fn ctx ->
         ctx.inserted_at &&
-          DateTime.diff(DateTime.utc_now(), ctx.inserted_at, :day) <= 30
+          DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), ctx.inserted_at, :day) <=
+            30
       end)
 
     IO.puts("Analyzing #{length(history)} historical investigations...")

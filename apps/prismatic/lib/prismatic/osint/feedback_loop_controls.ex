@@ -354,7 +354,7 @@ defmodule Prismatic.OSINT.FeedbackLoopControls do
       state
       | status: :open,
         failure_count: state.failure_count + 1,
-        last_failure_at: DateTime.utc_now()
+        last_failure_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     :ets.insert(:feedback_loop_circuits, {session_id, updated_state})
@@ -375,14 +375,21 @@ defmodule Prismatic.OSINT.FeedbackLoopControls do
   defp circuit_should_reset?(%{last_failure_at: nil}), do: false
 
   defp circuit_should_reset?(%{last_failure_at: last_failure_at}) do
-    elapsed_ms = DateTime.diff(DateTime.utc_now(), last_failure_at, :millisecond)
+    elapsed_ms =
+      DateTime.diff(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        last_failure_at,
+        :millisecond
+      )
+
     elapsed_ms >= @circuit_breaker_reset_timeout
   end
 
   @spec count_recent_signals(String.t(), non_neg_integer()) :: non_neg_integer()
   defp count_recent_signals(session_id, window_ms) do
     # Query signal count from ETS signal log
-    cutoff_time = DateTime.add(DateTime.utc_now(), -window_ms, :millisecond)
+    cutoff_time =
+      DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -window_ms, :millisecond)
 
     case :ets.lookup(:feedback_loop_signal_log, session_id) do
       [{^session_id, signal_timestamps}] ->
@@ -566,7 +573,10 @@ defmodule Prismatic.OSINT.FeedbackLoopControls do
   Called automatically by IRReasoningBridge after signal generation.
   """
   @spec log_signal_generation(String.t(), DateTime.t()) :: :ok
-  def log_signal_generation(session_id, timestamp \\ DateTime.utc_now())
+  def log_signal_generation(
+        session_id,
+        timestamp \\ DateTime.utc_now() |> DateTime.truncate(:second)
+      )
       when is_binary(session_id) do
     existing_timestamps =
       case :ets.lookup(:feedback_loop_signal_log, session_id) do
@@ -575,7 +585,12 @@ defmodule Prismatic.OSINT.FeedbackLoopControls do
       end
 
     # Keep only recent timestamps (within window)
-    cutoff_time = DateTime.add(DateTime.utc_now(), -@rate_limit_window_ms, :millisecond)
+    cutoff_time =
+      DateTime.add(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        -@rate_limit_window_ms,
+        :millisecond
+      )
 
     updated_timestamps =
       [timestamp | existing_timestamps]

@@ -526,7 +526,7 @@ defmodule PrismaticClaude.SessionContext.IntelligenceReports do
   defp calculate_zero_date(debt) do
     if debt.velocity_daily < 0 do
       days_remaining = ceil(debt.current_total / abs(debt.velocity_daily))
-      DateTime.add(DateTime.utc_now(), days_remaining, :day)
+      DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), days_remaining, :day)
     else
       nil
     end

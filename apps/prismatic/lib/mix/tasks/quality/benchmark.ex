@@ -601,7 +601,7 @@ defmodule Mix.Tasks.Quality.Benchmark do
       "def process(data), do: data[:key]",
       "socket.assigns[:current_user]",
       "String.to_atom(input)",
-      "DateTime.utc_now()",
+      "DateTime.utc_now() |> DateTime.truncate(:second)",
       "# TODO: Fix this later",
       "Process.sleep(100)",
       "Map.get(map, :key)",
@@ -659,7 +659,7 @@ defmodule Mix.Tasks.Quality.Benchmark do
           lines = String.split(content, "\n")
 
           Enum.count(lines, fn line ->
-            String.contains?(line, "DateTime.utc_now()") and
+            String.contains?(line, "DateTime.utc_now() |> DateTime.truncate(:second)") and
               not String.contains?(line, "DateTime.truncate")
           end)
 
@@ -1191,7 +1191,8 @@ defmodule Mix.Tasks.Quality.Benchmark do
 
   @spec default_report_path(String.t()) :: String.t()
   defp default_report_path(format) do
-    timestamp = DateTime.utc_now() |> DateTime.to_date() |> Date.to_iso8601()
+    timestamp =
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_date() |> Date.to_iso8601()
 
     ext =
       case format do

@@ -119,7 +119,7 @@ defmodule Mix.Tasks.Quality.Performance do
     warning_count=#{results.warnings.count}
     memory_mb=#{results.compilation.memory_mb}
     high_impact_warnings=#{results.warnings.high_impact_count}
-    updated_at=#{DateTime.utc_now() |> DateTime.to_iso8601()}
+    updated_at=#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}
     """
 
     File.write!(@baseline_file, content)

@@ -667,7 +667,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
     events = get_in(knowledge_graph, [:entities, entity_id, :events]) || []
 
     # Calculate event frequency over time windows
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     last_24h = DateTime.add(now, -24 * 3600, :second)
     last_7d = DateTime.add(now, -7 * 24 * 3600, :second)
 
@@ -709,7 +709,7 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
   defp detect_new_connections(entity_id, knowledge_graph) do
     # Detect new entity connections that may indicate emerging relationships
     connections = get_in(knowledge_graph, [:entities, entity_id, :connections]) || []
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     last_7d = DateTime.add(now, -7 * 24 * 3600, :second)
 
     # Find connections established in last 7 days
@@ -800,7 +800,11 @@ defmodule Prismatic.Intelligence.IntelligenceAdvisor do
   @spec calculate_current_duration(SessionContext.t()) :: non_neg_integer()
   defp calculate_current_duration(ctx) do
     if ctx.started_at do
-      DateTime.diff(DateTime.utc_now(), ctx.started_at, :millisecond)
+      DateTime.diff(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        ctx.started_at,
+        :millisecond
+      )
     else
       0
     end

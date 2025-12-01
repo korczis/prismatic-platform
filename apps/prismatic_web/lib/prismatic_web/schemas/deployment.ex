@@ -42,13 +42,13 @@ defmodule PrismaticWeb.Schemas.Deployment do
   def create_changeset(attrs) do
     %__MODULE__{}
     |> changeset(attrs)
-    |> put_change(:started_at, DateTime.utc_now())
+    |> put_change(:started_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   @spec complete_changeset(term(), term()) :: term()
   def complete_changeset(deployment, attrs) do
     deployment
     |> changeset(attrs)
-    |> put_change(:completed_at, DateTime.utc_now())
+    |> put_change(:completed_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 end

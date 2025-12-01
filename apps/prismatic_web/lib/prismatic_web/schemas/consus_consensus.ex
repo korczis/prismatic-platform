@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Schemas.ConsusConsensus do
       contradiction_count: 0,
       resolution_method: :dialectical_synthesis,
       consensus_metadata: %{
-        unification_timestamp: DateTime.utc_now(),
+        unification_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         unification_method: "consus_synthesis"
       }
     }

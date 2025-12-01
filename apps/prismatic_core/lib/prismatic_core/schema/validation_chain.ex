@@ -119,7 +119,7 @@ defmodule PrismaticCore.Schema.ValidationChain do
       if total_processed >= chain.total_steps do
         attrs
         |> Map.put(:final_result, completed_steps > failed_steps)
-        |> Map.put(:completed_at, DateTime.utc_now())
+        |> Map.put(:completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
       else
         attrs
       end

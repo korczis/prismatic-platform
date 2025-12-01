@@ -395,7 +395,7 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
     Resource: #{resource_type}
     Status: #{health_status}
     Degradation Ratio: #{Float.round(degradation_ratio * 100, 1)}%
-    Time: #{DateTime.utc_now()}
+    Time: #{DateTime.utc_now() |> DateTime.truncate(:second)}
     """
 
     Logger.error(alert_message)
@@ -408,7 +408,7 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
     alert_message = """
     POOL HEALTH ALERT: #{pool_name}
     Overall Health: #{Float.round(overall_health_ratio * 100, 1)}%
-    Time: #{DateTime.utc_now()}
+    Time: #{DateTime.utc_now() |> DateTime.truncate(:second)}
     """
 
     Logger.error(alert_message)

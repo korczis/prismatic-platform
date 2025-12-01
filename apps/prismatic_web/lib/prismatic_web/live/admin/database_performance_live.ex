@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
       |> assign(:page_title, "Database Performance")
       |> assign(:metrics, metrics)
       |> assign(:alerts, [])
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:connection_count, 0)
       |> assign(:chart_data, prepare_chart_data(metrics))
 
@@ -66,7 +66,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
       socket
       |> assign(:metrics, metrics)
       |> assign(:chart_data, chart_data)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> assign(:connection_count, socket.assigns.connection_count + 1)
 
     {:noreply, socket}
@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
       type: :warning,
       title: "Slow Query Detected",
       message: "Query took #{query_info.duration}ms (threshold: #{@slow_query_threshold}ms)",
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       details: query_info
     }
 
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
       type: :error,
       title: "Database Health Degraded",
       message: "Health status: #{health_info.status}",
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       details: health_info
     }
 
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
       type: :info,
       title: "Cache Eviction",
       message: "#{eviction_info.count} entries evicted (reason: #{eviction_info.reason})",
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       details: eviction_info
     }
 
@@ -144,7 +144,7 @@ defmodule PrismaticWeb.Admin.DatabasePerformanceLive do
       socket
       |> assign(:metrics, metrics)
       |> assign(:chart_data, chart_data)
-      |> assign(:last_updated, DateTime.utc_now())
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> put_flash(:info, "Metrics refreshed")
 
     {:noreply, socket}

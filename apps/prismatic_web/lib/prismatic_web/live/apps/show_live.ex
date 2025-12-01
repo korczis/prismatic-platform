@@ -215,7 +215,7 @@ defmodule PrismaticWeb.Apps.ShowLive do
       version: "v2.1.3",
       status: :running,
       instances: 3,
-      started_at: DateTime.add(DateTime.utc_now(), -86_400 * 7, :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86_400 * 7, :second),
       deployment_status: :deployed
     }
 

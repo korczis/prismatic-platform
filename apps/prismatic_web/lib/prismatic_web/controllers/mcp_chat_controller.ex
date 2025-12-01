@@ -106,7 +106,7 @@ defmodule PrismaticWeb.MCPChatController do
         priority: priority,
         instance_id: params["instance_id"],
         metadata: params["metadata"] || %{},
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         message_id: generate_message_id()
       }
 

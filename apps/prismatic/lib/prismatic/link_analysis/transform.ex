@@ -107,7 +107,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
           max_depth: max_depth,
           node_count: map_size(expanded_nodes),
           edge_count: map_size(expanded_edges),
-          expanded_at: DateTime.utc_now()
+          expanded_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
 
@@ -652,7 +652,7 @@ defmodule Prismatic.LinkAnalysis.Transform do
         edges: enriched_edges,
         metadata:
           Map.merge(graph.metadata, %{
-            enriched_at: DateTime.utc_now(),
+            enriched_at: DateTime.utc_now() |> DateTime.truncate(:second),
             enrichment_options: %{
               parallel: parallel,
               enrich_nodes: enrich_nodes,

@@ -114,7 +114,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
     case get_agent(agent_id) do
       {:ok, agent} ->
         agent
-        |> Ecto.Changeset.change(status: status, last_health_check_at: DateTime.utc_now())
+        |> Ecto.Changeset.change(status: status, last_health_check_at: DateTime.truncate(DateTime.utc_now(), :second))
         |> Repo.update()
         |> case do
           {:ok, updated_agent} ->
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
         agent
         |> Ecto.Changeset.change(
           health_score: health_score,
-          last_health_check_at: DateTime.truncate(DateTime.utc_now(), :second)
+          last_health_check_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         )
         |> Repo.update()
 
@@ -236,7 +236,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
 
     total_executions = Repo.aggregate(AgentExecution, :count, :id)
 
-    today_start = DateTime.utc_now() |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
+    today_start = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
 
     executions_today =
       Repo.aggregate(
@@ -280,7 +280,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
       executions_today: executions_today,
       average_tasks_per_agent: average_tasks_per_agent,
       avg_health_score: Float.round(avg_health_score, 2),
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
       success_rate = Enum.count(executions, &(&1.status == "completed")) / length(executions)
 
       # Factor in recency - more recent executions have higher weight
-      now = DateTime.utc_now()
+      now = DateTime.truncate(DateTime.utc_now(), :second)
 
       recency_score =
         executions
@@ -412,8 +412,8 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
       Repo.update_all(query,
         set: [
           status: status,
-          last_health_check_at: DateTime.utc_now(),
-          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+          last_health_check_at: DateTime.truncate(DateTime.utc_now(), :second),
+          updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         ]
       )
 
@@ -690,7 +690,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
       specialization_domain: specialization_domain,
       hierarchy_level: hierarchy_level,
       health_score: 1.0,
-      last_health_check_at: DateTime.truncate(DateTime.utc_now(), :second)
+      last_health_check_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     {:ok, attrs}

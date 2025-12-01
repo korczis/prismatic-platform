@@ -462,7 +462,12 @@ defmodule PrismaticMcp.Cooperation do
     case envelopes do
       [envelope | _] ->
         # Mark as received
-        updated_envelope = %{envelope | status: :received, received_at: DateTime.utc_now()}
+        updated_envelope = %{
+          envelope
+          | status: :received,
+            received_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         update_envelope(session_id, updated_envelope)
 
         new_state = %{

@@ -557,7 +557,7 @@ defmodule Prismatic.SessionContext.Store do
 
   @spec cleanup_expired() :: non_neg_integer()
   defp cleanup_expired do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     cutoff = DateTime.add(now, -@ttl_completed, :millisecond)
 
     expired =

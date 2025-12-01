@@ -95,7 +95,7 @@ defmodule PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent do
   # Helper Functions
 
   defp calculate_connection_status(assigns) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     seconds_since_heartbeat = DateTime.diff(now, assigns.last_heartbeat, :second)
 
     cond do

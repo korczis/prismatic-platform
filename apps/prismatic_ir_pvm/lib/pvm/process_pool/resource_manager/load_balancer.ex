@@ -111,7 +111,7 @@ defmodule PVM.ProcessPool.ResourceManager.LoadBalancer do
       resource_weights: state.resource_weights,
       connection_counts: state.connection_counts,
       avg_response_times: calculate_avg_response_times(state.response_times),
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.stats.started_at)
+      uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.stats.started_at)
     })
 
     {:reply, stats, state}

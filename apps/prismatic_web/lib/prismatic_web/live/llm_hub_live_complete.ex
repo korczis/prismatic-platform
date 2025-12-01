@@ -104,7 +104,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
         id: System.unique_integer([:positive]),
         content: message,
         role: "user",
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         streaming: false
       }
 
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
       content:
         "Thank you for your message! This is a simulated AI response with **markdown support** and `code highlighting`. The actual OpenAI integration would stream the response here.\n\n```elixir\n# Example code\ndefmodule Example do\n  def hello, do: \"World\"\nend\n```",
       role: "assistant",
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       streaming: false
     }
 
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
         id: "conv-1",
         title: "Flowbite UI Enhancement",
         preview: "Working on WOW-level UX polish...",
-        timestamp: DateTime.add(DateTime.utc_now(), -3600, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second),
         agent_id: "ui-flowbite-specialist",
         message_count: 12
       },
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
         id: "conv-2",
         title: "LiveView Optimization",
         preview: "Improving real-time performance...",
-        timestamp: DateTime.add(DateTime.utc_now(), -7200, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-7200, :second),
         agent_id: "phoenix-liveview-specialist",
         message_count: 8
       },
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
         id: "conv-3",
         title: "Elixir Pattern Matching",
         preview: "Advanced pattern matching techniques...",
-        timestamp: DateTime.add(DateTime.utc_now(), -86_400, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86_400, :second),
         agent_id: "elixir-core-specialist",
         message_count: 24
       }
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
             id: 1,
             content: "I need help creating a WOW-level UX for the LLM Hub using Flowbite components.",
             role: "user",
-            timestamp: DateTime.add(DateTime.utc_now(), -1800, :second),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-1800, :second),
             streaming: false
           },
           %{
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
             content:
               ~s{Excellent! I'll help you create an amazing UX with Flowbite mastery. Let's focus on:\n\n- **Three-panel layout** with proper spacing\n- **Modern chat bubbles** with smooth animations\n- **Responsive design** for all devices\n- **Accessibility** compliance (WCAG 2.1 AA)\n\nHere's a code example:\n\n```html\n<div class="bg-white shadow-lg rounded-lg border border-gray-200">\n  <div class="px-6 py-4 border-b border-gray-200">\n    <h3 class="text-lg font-semibold text-gray-900">Enhanced UI</h3>\n  </div>\n  <div class="p-6">Content with proper Flowbite styling</div>\n</div>\n```},
             role: "assistant",
-            timestamp: DateTime.add(DateTime.utc_now(), -1700, :second),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-1700, :second),
             streaming: false
           }
         ]
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
             id: 1,
             content: "How can I optimize LiveView performance for real-time updates?",
             role: "user",
-            timestamp: DateTime.add(DateTime.utc_now(), -3600, :second),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second),
             streaming: false
           },
           %{
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
             content:
               "Great question! Here are key LiveView optimization strategies:\n\n1. **Selective Updates** - Use `temporary_assigns`\n2. **Stream Processing** - Handle large datasets efficiently\n3. **PubSub Optimization** - Minimize broadcast frequency\n\n```elixir\ndefmodule MyLive do\n  use Phoenix.LiveView\n  \n  def mount(_params, _session, socket) do\n    socket = assign(socket, :items, [], temporary_assigns: [:items])\n    {:ok, socket}\n  end\nend\n```",
             role: "assistant",
-            timestamp: DateTime.add(DateTime.utc_now(), -3500, :second),
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3500, :second),
             streaming: false
           }
         ]

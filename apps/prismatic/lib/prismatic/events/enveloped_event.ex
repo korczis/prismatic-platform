@@ -152,7 +152,7 @@ defmodule Prismatic.Events.EnvelopedEvent do
       true
 
       iex> alias Prismatic.Events.EnvelopedEvent
-      iex> invalid = %EnvelopedEvent{event_type: nil, payload: %{}, timestamp: DateTime.utc_now(), correlation_id: "test"}
+      iex> invalid = %EnvelopedEvent{event_type: nil, payload: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second), correlation_id: "test"}
       iex> EnvelopedEvent.valid?(invalid)
       false
 
@@ -265,7 +265,7 @@ defmodule Prismatic.Events.EnvelopedEvent do
       ...>   event_type: :test_event,
       ...>   payload: %{data: "test"},
       ...>   metadata: %{user_id: "123"},
-      ...>   timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      ...>   timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       ...>   correlation_id: "corr-123",
       ...>   version: "1.0.0"
       ...> }

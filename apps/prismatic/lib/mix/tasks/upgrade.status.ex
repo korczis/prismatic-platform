@@ -60,7 +60,10 @@ defmodule Mix.Tasks.Upgrade.Status do
     Mix.shell().info("=" |> String.duplicate(60))
     Mix.shell().info("SYSTEM UPGRADE STATUS")
     Mix.shell().info("=" |> String.duplicate(60))
-    Mix.shell().info("Timestamp: #{DateTime.utc_now() |> DateTime.to_string()}")
+
+    Mix.shell().info(
+      "Timestamp: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}"
+    )
 
     # Get upgrade status
     status = Executor.status()

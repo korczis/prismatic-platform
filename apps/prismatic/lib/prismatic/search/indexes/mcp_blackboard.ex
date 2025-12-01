@@ -155,7 +155,7 @@ defmodule Prismatic.Search.Indexes.MCPBlackboard do
       society_id: get_in(message, [:metadata, :society_id]),
       org_id: get_in(message, [:metadata, :org_id]),
       created_by: get_in(message, [:metadata, :created_by]),
-      timestamp: message.timestamp || DateTime.utc_now(),
+      timestamp: message.timestamp || DateTime.utc_now() |> DateTime.truncate(:second),
       expires_at: message.expires_at,
       embedding: embedding,
       metadata: message.metadata
@@ -165,7 +165,7 @@ defmodule Prismatic.Search.Indexes.MCPBlackboard do
   # Private Functions
 
   defp generate_id(message) do
-    "#{message.frame}:#{message.key}:#{DateTime.to_unix(message.timestamp || DateTime.utc_now())}"
+    "#{message.frame}:#{message.key}:#{DateTime.to_unix(message.timestamp || DateTime.utc_now() |> DateTime.truncate(:second))}"
   end
 
   defp extract_content(message) do

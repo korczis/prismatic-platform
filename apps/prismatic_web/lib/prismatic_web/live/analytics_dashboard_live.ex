@@ -229,10 +229,10 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       sessions: assigns.sessions,
       agents: assigns.agents,
       quality_debt: assigns.quality_debt,
-      exported_at: DateTime.truncate(DateTime.utc_now(), :second)
+      exported_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
-    path = "/tmp/analytics_export_#{DateTime.to_unix(DateTime.utc_now())}.json"
+    path = "/tmp/analytics_export_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.json"
     File.write(path, Jason.encode!(data, pretty: true))
   end
 

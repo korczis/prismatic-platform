@@ -402,7 +402,9 @@ defmodule AIAD.Bridge.ToolDetector do
     if File.exists?(aiad_index) do
       # Check if index is recent (< 24 hours old)
       stat = File.stat!(aiad_index)
-      age_seconds = DateTime.diff(DateTime.utc_now(), stat.mtime, :second)
+
+      age_seconds =
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), stat.mtime, :second)
 
       if age_seconds < 86400 do
         :healthy

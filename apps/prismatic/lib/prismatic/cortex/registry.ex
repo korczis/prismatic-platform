@@ -103,7 +103,7 @@ defmodule Prismatic.Cortex.Registry do
 
   ## Examples
 
-      iex> Prismatic.Cortex.Registry.update_last_action(:quality_gate, DateTime.utc_now())
+      iex> Prismatic.Cortex.Registry.update_last_action(:quality_gate, DateTime.utc_now() |> DateTime.truncate(:second))
       :ok
   """
   @spec update_last_action(atom(), DateTime.t()) :: :ok | {:error, :not_found}
@@ -173,7 +173,7 @@ defmodule Prismatic.Cortex.Registry do
     Logger.info("Cortex Registry initialized with #{length(initial_agents)} agents")
 
     state = %{
-      start_time: DateTime.utc_now(),
+      start_time: DateTime.utc_now() |> DateTime.truncate(:second),
       table: @table_name
     }
 

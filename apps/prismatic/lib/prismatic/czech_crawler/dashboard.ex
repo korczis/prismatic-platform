@@ -31,7 +31,7 @@ defmodule Prismatic.CzechCrawler.Dashboard do
         rate_limiting: rate_limiter_status,
         recent_activities: recent_activities,
         summary: generate_summary(pipeline_stats, source_stats),
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, dashboard_data}

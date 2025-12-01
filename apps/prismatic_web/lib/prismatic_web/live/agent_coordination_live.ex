@@ -19,7 +19,7 @@ defmodule PrismaticWeb.AgentCoordinationLive do
 
   defp load_data(socket) do
     {:ok, stats} = TaskRouter.get_statistics()
-    assign(socket, stats: stats, last_updated: DateTime.utc_now())
+    assign(socket, stats: stats, last_updated: DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp schedule_refresh, do: Process.send_after(self(), :refresh, 5000)

@@ -120,7 +120,12 @@ defmodule AIAD.Bridge.Exporter do
       # Create backup if requested
       backup_path =
         if backup and File.exists?(path) do
-          timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(":", "-")
+          timestamp =
+            DateTime.utc_now()
+            |> DateTime.truncate(:second)
+            |> DateTime.to_iso8601()
+            |> String.replace(":", "-")
+
           backup_file = "registry-before-#{timestamp}.md"
           backup_path = Path.join(backup_dir, backup_file)
 
@@ -208,7 +213,7 @@ defmodule AIAD.Bridge.Exporter do
         [
           "# AGENT REGISTRY",
           "",
-          "**Generated**: #{DateTime.utc_now() |> DateTime.to_iso8601()}",
+          "**Generated**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}",
           "**Source**: AIAD (.aiad/agents/)",
           "**Total Agents**: #{length(agents)}",
           "",

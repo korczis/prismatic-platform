@@ -456,7 +456,7 @@ defmodule AIAD.Network.Manager do
     :ets.foldl(fn {agent_id, entry}, acc ->
       if entry.status == :online do
         # Simple health check: verify last_seen is recent
-        time_diff = DateTime.diff(DateTime.utc_now(), entry.last_seen, :second)
+        time_diff = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), entry.last_seen, :second)
 
         if time_diff > 300 do
           # Haven't seen agent in 5 minutes, mark as degraded

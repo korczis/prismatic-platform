@@ -258,7 +258,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
         # Update investigation
         updated_investigation =
           investigation
-          |> Map.put(:completed_at, DateTime.utc_now())
+          |> Map.put(:completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
           |> Map.put(:status, :completed)
           |> Map.put(:findings, all_findings)
 

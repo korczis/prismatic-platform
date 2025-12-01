@@ -155,7 +155,7 @@ defmodule PrismaticCzechCourts.Jobs.InfoDeskaCrawlerJob do
       text_length: result.text_length,
       entities: result.entities,
       metadata: result.metadata,
-      extracted_at: DateTime.utc_now()
+      extracted_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Index to Meilisearch if available

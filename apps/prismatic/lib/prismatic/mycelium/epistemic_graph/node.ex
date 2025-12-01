@@ -132,7 +132,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.Node do
       |> Keyword.put(:type, type)
       |> Keyword.put(:content, content)
       |> Keyword.put_new(:id, Ecto.UUID.generate())
-      |> Keyword.put_new(:timestamp, DateTime.utc_now())
+      |> Keyword.put_new(:timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
       |> Enum.into(%{})
 
     %__MODULE__{}

@@ -137,11 +137,11 @@ defmodule PrismaticTooling.Context do
 
   ## Examples
 
-      iex> context = %{updated_at: DateTime.utc_now()}
+      iex> context = %{updated_at: DateTime.utc_now() |> DateTime.truncate(:second)}
       iex> PrismaticTooling.Context.check_staleness(context)
       :fresh
 
-      iex> old_context = %{updated_at: DateTime.add(DateTime.utc_now(), -2, :hour)}
+      iex> old_context = %{updated_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -2, :hour)}
       iex> PrismaticTooling.Context.check_staleness(old_context)
       :stale
 
@@ -159,7 +159,7 @@ defmodule PrismaticTooling.Context do
         :corrupted
 
       timestamp ->
-        age_ms = DateTime.diff(DateTime.utc_now(), timestamp, :millisecond)
+        age_ms = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), timestamp, :millisecond)
 
         cond do
           age_ms < @fresh_threshold -> :fresh
@@ -583,6 +583,6 @@ defmodule PrismaticTooling.Context do
 
   defp get_last_cleanup_timestamp do
     # Simulate cleanup timestamp - in real implementation would track actual cleanup
-    DateTime.add(DateTime.utc_now(), -6, :hour)
+    DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -6, :hour)
   end
 end

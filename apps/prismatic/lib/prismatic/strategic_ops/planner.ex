@@ -397,7 +397,7 @@ defmodule Prismatic.StrategicOps.Planner do
       target_scope: Map.get(metadata, :target_scope, "single_entity"),
       resource_allocation: Map.get(metadata, :resource_allocation, "standard"),
       progress: Map.get(metadata, :progress, 0.0),
-      created_at: Map.get(agent, :inserted_at, DateTime.utc_now()),
+      created_at: Map.get(agent, :inserted_at, DateTime.utc_now() |> DateTime.truncate(:second)),
       started_at: Map.get(metadata, :started_at),
       completed_at: Map.get(metadata, :completed_at),
       metadata: metadata
@@ -475,7 +475,12 @@ defmodule Prismatic.StrategicOps.Planner do
 
   defp estimate_completion(campaign) do
     weeks = campaign.timeline_weeks
-    DateTime.add(DateTime.utc_now(), weeks * 7 * 24 * 60 * 60, :second)
+
+    DateTime.add(
+      DateTime.utc_now() |> DateTime.truncate(:second),
+      weeks * 7 * 24 * 60 * 60,
+      :second
+    )
   end
 
   defp priority_to_int(:critical), do: 4

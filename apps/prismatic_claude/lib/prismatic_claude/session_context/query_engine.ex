@@ -297,7 +297,7 @@ defmodule PrismaticClaude.SessionContext.QueryEngine do
   @spec find_quality_failures(query_options()) :: query_result()
   def find_quality_failures(opts \\ []) do
     days = Keyword.get(opts, :days, 30)
-    cutoff = DateTime.add(DateTime.utc_now(), -days * 24 * 3600, :second)
+    cutoff = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -days * 24 * 3600, :second)
 
     Metadata
     |> where([s], s.created_at >= ^cutoff)

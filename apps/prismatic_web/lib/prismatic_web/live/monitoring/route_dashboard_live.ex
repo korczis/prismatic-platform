@@ -21,7 +21,7 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
         active_connections: get_active_connections(),
         system_health: get_system_health(),
         cache_stats: get_cache_stats(),
-        last_updated: DateTime.utc_now(),
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second),
         page_title: "Route Performance Dashboard"
       )
 
@@ -39,7 +39,7 @@ defmodule PrismaticWeb.Monitoring.RouteDashboardLive do
         active_connections: get_active_connections(),
         system_health: get_system_health(),
         cache_stats: get_cache_stats(),
-        last_updated: DateTime.utc_now()
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       )
 
     {:noreply, socket}

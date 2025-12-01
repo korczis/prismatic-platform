@@ -52,13 +52,13 @@ defmodule PVM.Scheduler.PriorityQueue do
   @spec enqueue(t(), PVM.Instruction.t(), priority()) :: t()
   def enqueue(pq, instruction, priority) do
     queue = Map.get(pq.queues, priority, :queue.new())
-    updated_queue = :queue.in({instruction, DateTime.utc_now()}, queue)
+    updated_queue = :queue.in({instruction, DateTime.utc_now() |> DateTime.truncate(:second)}, queue)
     updated_queues = Map.put(pq.queues, priority, updated_queue)
 
     %{pq |
       queues: updated_queues,
       total_size: pq.total_size + 1,
-      waiting_times: Map.put(pq.waiting_times, instruction.id, DateTime.utc_now())
+      waiting_times: Map.put(pq.waiting_times, instruction.id, DateTime.utc_now() |> DateTime.truncate(:second))
     }
   end
 
@@ -117,7 +117,7 @@ defmodule PVM.Scheduler.PriorityQueue do
   """
   @spec boost_waiting_tasks(t()) :: t()
   def boost_waiting_tasks(pq) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     age_threshold = 5000  # 5 seconds
 
     # Find tasks that have been waiting too long

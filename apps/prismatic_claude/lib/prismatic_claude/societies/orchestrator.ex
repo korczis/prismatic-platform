@@ -134,7 +134,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
         end)
 
         # Update session status
-        updated_session = %{session | status: "cancelled", cancelled_at: DateTime.utc_now()}
+        updated_session = %{session | status: "cancelled", cancelled_at: DateTime.utc_now() |> DateTime.truncate(:second)}
         persist_session_status(session_id, updated_session)
 
         # Emit mycelial session_failed event (cancellation is a type of failure)
@@ -273,7 +273,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   end
 
   defp generate_session_id(society_id) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "#{society_id}_#{timestamp}_#{random}"
   end
@@ -413,7 +413,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
     Storage.put(@storage_base, "#{session.id}/eval_report.json", Jason.encode!(eval_report))
 
     # Calculate duration
-    duration_ms = DateTime.diff(DateTime.utc_now(), session.started_at, :millisecond)
+    duration_ms = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), session.started_at, :millisecond)
 
     # Emit mycelial session_completed event
     emit_session_completed(session.id, session, duration_ms)

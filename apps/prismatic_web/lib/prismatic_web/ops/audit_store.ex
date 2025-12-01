@@ -55,7 +55,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
   """
   @spec log_event(term()) :: term()
   def log_event(event) when is_map(event) do
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
     event_id = generate_event_id(timestamp)
 
     event_record = %{
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
         last_event: List.last(events),
         event_types: events |> Enum.map(&get_in(&1, [:event, :event_type])) |> Enum.uniq()
       },
-      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     log_event("audit.bundle_created", %{
@@ -280,19 +280,19 @@ defmodule PrismaticWeb.Ops.AuditStore do
   end
 
   defp calculate_cutoff_time(:last_hour) do
-    DateTime.add(DateTime.utc_now(), -3600, :second)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second)
   end
 
   defp calculate_cutoff_time(:last_24h) do
-    DateTime.add(DateTime.utc_now(), -86_400, :second)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86_400, :second)
   end
 
   defp calculate_cutoff_time(:last_week) do
-    DateTime.add(DateTime.utc_now(), -604_800, :second)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-604_800, :second)
   end
 
   defp calculate_cutoff_time(_) do
-    DateTime.add(DateTime.utc_now(), -86_400, :second)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86_400, :second)
   end
 
   defp aggregate_by_type(events) do
@@ -413,7 +413,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
   @doc false
   def handle_info(:cleanup_old_events, state) do
-    cutoff = DateTime.add(DateTime.utc_now(), -@retention_hours * 3600, :second)
+    cutoff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-@retention_hours * 3600, :second)
 
     try do
       @ets_table

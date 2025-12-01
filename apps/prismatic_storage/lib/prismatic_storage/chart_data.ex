@@ -27,7 +27,9 @@ defmodule PrismaticStorage.ChartData do
       capacity_planning: format_capacity_data(vm_stats, adapter_metrics),
       error_tracking: format_error_data(adapter_metrics),
       migration_metrics: format_migration_data(),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()
+      timestamp:
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        |> DateTime.to_unix()
     }
   rescue
     error ->
@@ -592,7 +594,9 @@ defmodule PrismaticStorage.ChartData do
         _ -> {60, 60}
       end
 
-    now = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()
+    now =
+      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      |> DateTime.to_unix()
 
     for i <- (data_points - 1)..0 do
       timestamp = now - i * interval
@@ -632,7 +636,8 @@ defmodule PrismaticStorage.ChartData do
     for i <- 19..0//-1 do
       %{
         timestamp:
-          (DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()) - i * 60,
+          (DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+           |> DateTime.to_unix()) - i * 60,
         value: :rand.uniform(40) + 20
       }
     end
@@ -642,7 +647,8 @@ defmodule PrismaticStorage.ChartData do
     for i <- 19..0//-1 do
       %{
         timestamp:
-          (DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()) - i * 60,
+          (DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+           |> DateTime.to_unix()) - i * 60,
         value: :rand.uniform(30) + 50
       }
     end
@@ -652,7 +658,8 @@ defmodule PrismaticStorage.ChartData do
     for i <- 19..0//-1 do
       %{
         timestamp:
-          (DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()) - i * 60,
+          (DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+           |> DateTime.to_unix()) - i * 60,
         value: :rand.uniform(20) + 30
       }
     end
@@ -947,7 +954,9 @@ defmodule PrismaticStorage.ChartData do
 
   defp generate_adapter_trends(adapter_name) do
     # Generate 30 data points for trends
-    now = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()
+    now =
+      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      |> DateTime.to_unix()
 
     %{
       response_time:
@@ -1024,7 +1033,7 @@ defmodule PrismaticStorage.ChartData do
         memory_usage: :rand.uniform(100) * 1024 * 1024,
         connection_pool_size: 10,
         active_connections: :rand.uniform(5) + 1,
-        last_check: DateTime.truncate(DateTime.utc_now(), :second)
+        last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       postgres_db: %{
         healthy: true,
@@ -1036,7 +1045,7 @@ defmodule PrismaticStorage.ChartData do
         memory_usage: :rand.uniform(200) * 1024 * 1024,
         connection_pool_size: 20,
         active_connections: :rand.uniform(10) + 2,
-        last_check: DateTime.truncate(DateTime.utc_now(), :second)
+        last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       meilisearch: %{
         healthy: true,
@@ -1048,7 +1057,7 @@ defmodule PrismaticStorage.ChartData do
         memory_usage: :rand.uniform(150) * 1024 * 1024,
         connection_pool_size: 5,
         active_connections: :rand.uniform(3) + 1,
-        last_check: DateTime.truncate(DateTime.utc_now(), :second)
+        last_check: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     }
 
@@ -1060,7 +1069,9 @@ defmodule PrismaticStorage.ChartData do
       capacity_planning: format_capacity_data(mock_vm_stats, mock_adapter_metrics),
       error_tracking: format_error_data(mock_adapter_metrics),
       migration_metrics: format_migration_data(),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(),
+      timestamp:
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+        |> DateTime.to_unix(),
       # Indicates this is mock data
       data_source: "mock"
     }

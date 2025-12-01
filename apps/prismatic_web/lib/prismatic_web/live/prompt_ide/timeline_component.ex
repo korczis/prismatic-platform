@@ -322,7 +322,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
   end
 
   defp format_relative_time(datetime) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     diff_seconds = DateTime.diff(now, datetime, :second)
 
     cond do

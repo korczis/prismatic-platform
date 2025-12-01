@@ -202,7 +202,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecay do
 
     state = %__MODULE__{
       decay_configs: @default_decay_configs,
-      last_decay_run: DateTime.utc_now(),
+      last_decay_run: DateTime.utc_now() |> DateTime.truncate(:second),
       decay_stats: %{
         total_nodes_processed: 0,
         total_nodes_decayed: 0,
@@ -243,7 +243,11 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecay do
         updated_stats =
           update_stats(state.decay_stats, processed_count, decayed_count, duration_ms)
 
-        new_state = %{state | decay_stats: updated_stats, last_decay_run: DateTime.utc_now()}
+        new_state = %{
+          state
+          | decay_stats: updated_stats,
+            last_decay_run: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
 
         {:reply, {:ok, processed_count}, new_state}
 
@@ -336,7 +340,12 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecay do
           updated_node = %{
             node
             | confidence: final_confidence,
-              metadata: Map.put(node.metadata || %{}, :last_decay_applied, DateTime.utc_now())
+              metadata:
+                Map.put(
+                  node.metadata || %{},
+                  :last_decay_applied,
+                  DateTime.utc_now() |> DateTime.truncate(:second)
+                )
           }
 
           # Persist the update
@@ -395,7 +404,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecay do
   end
 
   defp calculate_hours_elapsed(timestamp) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     DateTime.diff(now, timestamp, :millisecond) / 1000.0 / 3600.0
   end
 

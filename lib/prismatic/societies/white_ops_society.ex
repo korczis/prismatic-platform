@@ -31,7 +31,7 @@ defmodule Prismatic.Societies.WhiteOpsSociety do
       active_operations: %{},
       compliance_checks: %{},
       audit_trail: [],
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       config: Keyword.get(opts, :config, default_config())
     }
 
@@ -71,7 +71,7 @@ defmodule Prismatic.Societies.WhiteOpsSociety do
   def broadcast(state, message) do
     message_with_metadata = Map.merge(message, %{
       society: :white_ops,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       compliance_approved: true
     })
 
@@ -81,7 +81,7 @@ defmodule Prismatic.Societies.WhiteOpsSociety do
     new_audit_entry = %{
       action: :broadcast,
       message: message,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     {:ok, %{state | audit_trail: [new_audit_entry | state.audit_trail]}}
@@ -169,7 +169,7 @@ defmodule Prismatic.Societies.WhiteOpsSociety do
         traits: config.traits,
         state: %{
           status: :ready,
-          last_active: DateTime.truncate(DateTime.utc_now(), :second),
+          last_active: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
           tasks_completed: 0
         }
       }}
@@ -205,7 +205,7 @@ defmodule Prismatic.Societies.WhiteOpsSociety do
       id: operation_id,
       type: message.type,
       params: message.params,
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       status: :in_progress,
       assigned_agents: assign_agents_to_operation(message.type, state)
     }
@@ -298,7 +298,7 @@ defmodule Prismatic.Societies.WhiteOpsSociety do
   end
 
   defp generate_operation_id do
-    "white_ops_#{DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()}_#{:rand.uniform(1000)}"
+    "white_ops_#{DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix()}_#{:rand.uniform(1000)}"
   end
 
   defp assign_agents_to_operation(operation_type, state) do

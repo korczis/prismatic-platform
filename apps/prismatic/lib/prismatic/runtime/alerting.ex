@@ -358,7 +358,7 @@ defmodule Prismatic.Runtime.Alerting do
 
       suppressed_at ->
         # Check if suppression window has expired
-        now = DateTime.utc_now()
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
         diff = DateTime.diff(now, suppressed_at)
         diff > @suppression_window_seconds
     end

@@ -433,7 +433,7 @@ defmodule PVM.IntegratedExecutor do
   end
 
   defp calculate_current_stats(state) do
-    uptime_seconds = DateTime.diff(DateTime.utc_now(), state.started_at)
+    uptime_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
 
     %{
       execution_id: state.execution_id,

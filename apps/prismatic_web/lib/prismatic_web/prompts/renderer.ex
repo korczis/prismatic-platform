@@ -393,7 +393,7 @@ defmodule PrismaticWeb.Prompts.Renderer do
         Date.to_iso8601(Date.utc_today())
 
       "datetime" ->
-        DateTime.to_iso8601(DateTime.utc_now())
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
 
       "enum" ->
         case Map.get(spec, "enum_values", []) do

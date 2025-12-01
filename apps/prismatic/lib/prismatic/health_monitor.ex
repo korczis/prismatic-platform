@@ -390,7 +390,7 @@ defmodule Prismatic.HealthMonitor do
 
     %{
       state
-      | last_check: DateTime.utc_now(),
+      | last_check: DateTime.utc_now() |> DateTime.truncate(:second),
         check_count: state.check_count + 1
     }
   end

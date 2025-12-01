@@ -78,7 +78,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
 
   ## Examples
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> job1 = Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{})
       iex> job2 = Prismatic.Orchestrator.Job.new(session.id, 2, :ir_execution, %{}, dependencies: [job1.id])
       iex> {:ok, validation} = PlanValidator.validate_plan([job1, job2])
@@ -148,13 +148,13 @@ defmodule Prismatic.Orchestrator.PlanValidator do
 
   ## Examples
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> job1 = Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{})
       iex> job2 = Prismatic.Orchestrator.Job.new(session.id, 2, :ir_execution, %{}, dependencies: [job1.id])
       iex> PlanValidator.check_dependencies([job1, job2])
       {:ok, :valid}
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> job1 = Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{}, dependencies: ["nonexistent"])
       iex> {:error, reason} = PlanValidator.check_dependencies([job1])
       iex> reason
@@ -201,7 +201,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
 
   ## Examples
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> job1 = Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{})
       iex> job2 = Prismatic.Orchestrator.Job.new(session.id, 2, :ir_execution, %{}, dependencies: [job1.id])
       iex> estimate = PlanValidator.estimate_resources([job1, job2])
@@ -253,7 +253,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
 
   ## Examples
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> job1 = Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{})
       iex> PlanValidator.assess_feasibility([job1])
       {:ok, :feasible}
@@ -303,7 +303,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
 
   ## Examples
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> job1 = Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{})
       iex> report = PlanValidator.validation_report([job1])
       iex> String.contains?(report, "Validation Report")
@@ -621,7 +621,7 @@ defmodule Prismatic.Orchestrator.PlanValidator do
 
   ## Examples
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> jobs = [
       ...>   Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{}),
       ...>   Prismatic.Orchestrator.Job.new(session.id, 2, :ir_execution, %{}),

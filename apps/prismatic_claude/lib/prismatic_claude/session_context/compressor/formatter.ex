@@ -81,7 +81,7 @@ defmodule PrismaticClaude.SessionContext.Compressor.Formatter do
     # #{title}
 
     **Status**: Compressed Session Context
-    **Generated**: #{DateTime.utc_now() |> DateTime.to_string()}
+    **Generated**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
     """
 
     if include_metadata do

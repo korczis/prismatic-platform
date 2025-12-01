@@ -60,7 +60,7 @@ defmodule Prismatic.Orchestrator.DAGRenderer do
 
   ## Examples
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> job1 = Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{task: :recon})
       iex> job2 = Prismatic.Orchestrator.Job.new(session.id, 2, :ir_execution, %{task: :analysis}, dependencies: [job1.id])
       iex> ascii = DAGRenderer.render_ascii([job1, job2])
@@ -140,7 +140,7 @@ defmodule Prismatic.Orchestrator.DAGRenderer do
 
   ## Examples
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> job1 = Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{task: :recon})
       iex> job2 = Prismatic.Orchestrator.Job.new(session.id, 2, :ir_execution, %{task: :analysis}, dependencies: [job1.id])
       iex> mermaid = DAGRenderer.render_mermaid([job1, job2])
@@ -250,7 +250,7 @@ defmodule Prismatic.Orchestrator.DAGRenderer do
 
   ## Examples
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> job1 = Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{})
       iex> job2 = Prismatic.Orchestrator.Job.new(session.id, 2, :ir_execution, %{}, dependencies: [job1.id])
       iex> {:ok, chains} = DAGRenderer.analyze_dependency_chains([job1, job2])
@@ -299,7 +299,7 @@ defmodule Prismatic.Orchestrator.DAGRenderer do
 
   ## Examples
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> job1 = Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{})
       iex> job2 = Prismatic.Orchestrator.Job.new(session.id, 2, :ir_execution, %{}, dependencies: [job1.id])
       iex> job3 = Prismatic.Orchestrator.Job.new(session.id, 3, :ir_execution, %{}, dependencies: [job1.id])
@@ -340,7 +340,7 @@ defmodule Prismatic.Orchestrator.DAGRenderer do
 
   ## Examples
 
-      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now(), metadata: %{}, context: %{}}
+      iex> session = %Prismatic.Orchestrator.Session{id: "sess-1", created_at: DateTime.utc_now() |> DateTime.truncate(:second), metadata: %{}, context: %{}}
       iex> job1 = Prismatic.Orchestrator.Job.new(session.id, 1, :ir_execution, %{})
       iex> job2 = Prismatic.Orchestrator.Job.new(session.id, 2, :ir_execution, %{}, dependencies: [job1.id])
       iex> DAGRenderer.detect_cycles([job1, job2])

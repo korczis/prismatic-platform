@@ -212,7 +212,7 @@ defmodule Prismatic.Orchestrator.EventLogger do
     next_seq = current_seq + 1
 
     # Create deterministic event
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     event =
       create_event(session_id, event_type, entity_type, entity_id, data, next_seq, timestamp)

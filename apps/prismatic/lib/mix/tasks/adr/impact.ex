@@ -98,7 +98,7 @@ defmodule Mix.Tasks.Adr.Impact do
       git_branch: git_info.branch,
       quality_score_before: get_quality_score(),
       metadata: %{
-        analyzed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
     }
   end

@@ -60,7 +60,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
 
     state = %__MODULE__{
       temporal_state: %{
-        current_time: DateTime.utc_now(),
+        current_time: DateTime.utc_now() |> DateTime.truncate(:second),
         flow_direction: :forward,
         temporal_resolution: :high
       },
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
 
     # Update synthesis log
     synthesis_entry = %{
-      timestamp: DateTime.utc_now(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       context: time_context,
       result: synthesis_result,
       coherence_at_synthesis: state.temporal_coherence
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
   def handle_cast({:update_present_awareness, awareness_data}, state) do
     # Merge new awareness with existing
     updated_awareness = Map.merge(state.present_awareness, %{
-      last_update: DateTime.utc_now(),
+      last_update: DateTime.utc_now() |> DateTime.truncate(:second),
       data: awareness_data,
       awareness_quality: calculate_awareness_quality(awareness_data)
     })
@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
       synthesis_quality: synthesis_score,
       temporal_coherence: state.temporal_coherence,
       wisdom_confidence: min(1.0, synthesis_score * state.temporal_coherence),
-      synthesis_timestamp: DateTime.utc_now()
+      synthesis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
       projected_timeline: generate_timeline(scenario_params),
       confidence_level: state.temporal_coherence,
       influencing_factors: extract_influencing_factors(scenario_params, state),
-      created_at: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
       temporal_distance: calculate_temporal_distance(event_chain),
       causal_confidence: min(1.0, causality_strength * 1.1),
       related_chains: find_related_chains(event_chain, existing_chains),
-      analyzed_at: DateTime.utc_now()
+      analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -362,13 +362,13 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
       event_type: Map.get(event_data, :type, :unknown),
       wisdom_extracted: "Learned from event: #{inspect(event_data)}",
       applicability_score: :rand.uniform() * 0.8 + 0.2,
-      extraction_timestamp: DateTime.utc_now()
+      extraction_timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
   defp generate_event_key(event_data) do
     event_type = Map.get(event_data, :type, "unknown")
-    timestamp = Map.get(event_data, :timestamp, DateTime.utc_now())
+    timestamp = Map.get(event_data, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
 
     "#{event_type}_#{DateTime.to_unix(timestamp)}"
   end
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
     base_duration = Map.get(scenario_params, :expected_duration, 3600)  # 1 hour default
 
     %{
-      start_time: DateTime.utc_now(),
+      start_time: DateTime.utc_now() |> DateTime.truncate(:second),
       estimated_duration_seconds: base_duration,
       key_milestones: generate_milestones(base_duration),
       completion_probability: :rand.uniform() * 0.7 + 0.3
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
     Enum.map(1..milestone_count, fn i ->
       %{
         milestone_id: i,
-        estimated_time: DateTime.add(DateTime.utc_now(), div(duration * i, milestone_count)),
+        estimated_time: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), div(duration * i, milestone_count)),
         description: "Milestone #{i} in scenario progression"
       }
     end)
@@ -442,8 +442,8 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
     time_gaps = event_chain
                |> Enum.chunk_every(2, 1, :discard)
                |> Enum.map(fn [event1, event2] ->
-                 time1 = Map.get(event1, :timestamp, DateTime.utc_now())
-                 time2 = Map.get(event2, :timestamp, DateTime.utc_now())
+                 time1 = Map.get(event1, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+                 time2 = Map.get(event2, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
                  abs(DateTime.diff(time2, time1))
                end)
 
@@ -493,8 +493,8 @@ defmodule PrismaticWeb.Transcendental.TemporalSynthesis do
       first_event = List.first(event_chain)
       last_event = List.last(event_chain)
 
-      first_time = Map.get(first_event, :timestamp, DateTime.utc_now())
-      last_time = Map.get(last_event, :timestamp, DateTime.utc_now())
+      first_time = Map.get(first_event, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+      last_time = Map.get(last_event, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
 
       abs(DateTime.diff(last_time, first_time))
     end

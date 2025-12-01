@@ -450,7 +450,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   def handle_info({:execution_complete, result}, socket) do
     history_entry = %{
       operation: socket.assigns.selected_operation.name,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       success: match?({:ok, _}, result),
       duration: :rand.uniform(20) + 5
     }
@@ -796,9 +796,11 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
            threats_neutralized: :rand.uniform(5) + 1,
            systems_affected: :rand.uniform(3) + 1,
            timeline: %{
-             detected_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -300),
-             contained_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -60),
-             resolved_at: DateTime.truncate(DateTime.utc_now(), :second)
+             detected_at:
+               DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-300),
+             contained_at:
+               DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-60),
+             resolved_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
            },
            impact_assessment: %{
              data_compromised: false,
@@ -885,30 +887,37 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
            status: "contained",
            response_team: params["response_team"],
            timeline: %{
-             detected: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800),
-             response_initiated: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1500),
-             contained: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -300),
-             resolved: DateTime.truncate(DateTime.utc_now(), :second)
+             detected:
+               DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-1800),
+             response_initiated:
+               DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-1500),
+             contained:
+               DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-300),
+             resolved: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
            },
            actions_completed: [
              %{
                action: "Initial assessment",
-               timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1500),
+               timestamp:
+                 DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-1500),
                status: "completed"
              },
              %{
                action: "Containment measures",
-               timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1200),
+               timestamp:
+                 DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-1200),
                status: "completed"
              },
              %{
                action: "Evidence collection",
-               timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -900),
+               timestamp:
+                 DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-900),
                status: "completed"
              },
              %{
                action: "System recovery",
-               timestamp: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -300),
+               timestamp:
+                 DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-300),
                status: "completed"
              }
            ],

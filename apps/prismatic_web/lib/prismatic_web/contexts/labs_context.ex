@@ -88,7 +88,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
     session
     |> LabSession.update_changeset(%{
       state: Map.merge(session.state || %{}, state_updates),
-      last_activity_at: DateTime.truncate(DateTime.utc_now(), :second)
+      last_activity_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
     |> Repo.update()
   end
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
     if session.terminated_at do
       DateTime.diff(session.terminated_at, session.inserted_at, :second)
     else
-      DateTime.diff(DateTime.utc_now(), session.inserted_at, :second)
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(session.inserted_at, :second)
     end
   end
 
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   end
 
   defp get_timeframe_dates(timeframe) do
-    end_date = DateTime.utc_now()
+    end_date = DateTime.truncate(DateTime.utc_now(), :second)
 
     start_date =
       case timeframe do

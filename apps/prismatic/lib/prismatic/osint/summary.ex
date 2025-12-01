@@ -106,7 +106,9 @@ defmodule Prismatic.OSINT.Summary do
     findings = Keyword.get(opts, :findings, [])
     providers = Keyword.get(opts, :providers, [])
     started_at = Keyword.get(opts, :started_at)
-    completed_at = Keyword.get(opts, :completed_at, DateTime.utc_now())
+
+    completed_at =
+      Keyword.get(opts, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second))
 
     overall_risk = calculate_overall_risk(findings)
     avg_confidence = calculate_average_confidence(findings)

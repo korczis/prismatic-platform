@@ -238,7 +238,7 @@ defmodule Prismatic.MCP.Context do
     ttl = Keyword.get(opts, :ttl, Map.get(@default_ttls, namespace_atom))
     metadata = Keyword.get(opts, :metadata, %{})
 
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     expires_at = if ttl, do: DateTime.add(now, ttl, :second), else: nil
 
     entry = %{
@@ -305,7 +305,7 @@ defmodule Prismatic.MCP.Context do
     ttl = Keyword.get(opts, :ttl, Map.get(@default_ttls, namespace_atom))
     metadata = Keyword.get(opts, :metadata, %{})
 
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     expires_at = if ttl, do: DateTime.add(now, ttl, :second), else: nil
 
     entry = %{
@@ -454,7 +454,7 @@ defmodule Prismatic.MCP.Context do
   defp expired?(%{expires_at: nil}), do: false
 
   defp expired?(%{expires_at: expires_at}) do
-    DateTime.compare(DateTime.utc_now(), expires_at) == :gt
+    DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), expires_at) == :gt
   end
 
   defp schedule_cleanup do

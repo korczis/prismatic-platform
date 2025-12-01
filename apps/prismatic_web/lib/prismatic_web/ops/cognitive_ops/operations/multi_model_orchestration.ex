@@ -894,7 +894,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
     %{
       operation_id: operation.id,
       operation_name: operation.name,
-      execution_timestamp: DateTime.utc_now(),
+      execution_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       parameters_used: parameters,
       results: %{
         accuracy: 0.85 + :rand.uniform() * 0.1,

@@ -268,7 +268,8 @@ defmodule Prismatic.Storage.StreamProcessor do
   def handle_call(:stats, _from, state) do
     stats_with_computed =
       Map.merge(state.stats, %{
-        uptime_seconds: DateTime.diff(DateTime.utc_now(), state.stats.started_at),
+        uptime_seconds:
+          DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.stats.started_at),
         throughput_per_second: calculate_throughput(state.stats),
         success_rate: calculate_success_rate(state.stats)
       })
@@ -479,7 +480,7 @@ defmodule Prismatic.Storage.StreamProcessor do
 
   @spec calculate_throughput(stats()) :: float()
   defp calculate_throughput(stats) do
-    uptime = DateTime.diff(DateTime.utc_now(), stats.started_at)
+    uptime = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), stats.started_at)
 
     if uptime > 0 do
       Float.round(stats.operations_processed / uptime, 2)

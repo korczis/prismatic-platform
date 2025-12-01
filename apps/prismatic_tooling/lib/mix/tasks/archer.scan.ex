@@ -82,7 +82,7 @@ defmodule Mix.Tasks.Archer.Scan do
 
     # Generate JSON output
     output = %{
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       environment: env,
       total_warnings: length(structured_warnings),
       warnings: structured_warnings,

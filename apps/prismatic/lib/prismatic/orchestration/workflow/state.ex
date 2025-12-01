@@ -207,9 +207,15 @@ defmodule Prismatic.Orchestration.Workflow.State do
           job_state
           | status: new_status,
             started_at:
-              if(new_status == :running, do: DateTime.utc_now(), else: job_state.started_at),
+              if(new_status == :running,
+                do: DateTime.utc_now() |> DateTime.truncate(:second),
+                else: job_state.started_at
+              ),
             finished_at:
-              if(new_status in [:completed, :failed, :skipped], do: DateTime.utc_now(), else: nil)
+              if(new_status in [:completed, :failed, :skipped],
+                do: DateTime.utc_now() |> DateTime.truncate(:second),
+                else: nil
+              )
         }
 
         updated_job_states = Map.put(run.job_states, job_id, updated_job_state)
@@ -244,7 +250,7 @@ defmodule Prismatic.Orchestration.Workflow.State do
           job_state
           | status: :completed,
             output: output,
-            finished_at: DateTime.utc_now()
+            finished_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         updated_job_states = Map.put(run.job_states, job_id, updated_job_state)
@@ -278,7 +284,7 @@ defmodule Prismatic.Orchestration.Workflow.State do
           | status: :failed,
             error: error,
             retry_count: job_state.retry_count + 1,
-            finished_at: DateTime.utc_now()
+            finished_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         updated_job_states = Map.put(run.job_states, job_id, updated_job_state)
@@ -318,7 +324,12 @@ defmodule Prismatic.Orchestration.Workflow.State do
   """
   @spec complete_workflow(t()) :: t()
   def complete_workflow(%__MODULE__{status: :running} = run) do
-    %{run | status: :completed, finished_at: DateTime.utc_now(), current_phase: :complete}
+    %{
+      run
+      | status: :completed,
+        finished_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        current_phase: :complete
+    }
   end
 
   @doc """
@@ -335,7 +346,12 @@ defmodule Prismatic.Orchestration.Workflow.State do
   def fail_workflow(%__MODULE__{} = run, error) do
     Logger.error("Workflow #{run.id} failed: #{error}")
 
-    %{run | status: :failed, error: error, finished_at: DateTime.utc_now()}
+    %{
+      run
+      | status: :failed,
+        error: error,
+        finished_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   @doc """
@@ -352,7 +368,7 @@ defmodule Prismatic.Orchestration.Workflow.State do
   def cancel_workflow(%__MODULE__{} = run) do
     Logger.info("Workflow #{run.id} cancelled")
 
-    %{run | status: :cancelled, finished_at: DateTime.utc_now()}
+    %{run | status: :cancelled, finished_at: DateTime.utc_now() |> DateTime.truncate(:second)}
   end
 
   @doc """

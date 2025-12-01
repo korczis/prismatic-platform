@@ -526,7 +526,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
         :ok
 
       cooldown_time ->
-        if DateTime.compare(DateTime.utc_now(), cooldown_time) == :gt do
+        if DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), cooldown_time) == :gt do
           :ok
         else
           {:error, :cooldown}
@@ -571,13 +571,13 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
                    |> Keyword.get(:scaling_cooldown, :timer.minutes(5))
 
         new_scaling_state = state.scaling_state
-                            |> Map.put(:cooldown_until, DateTime.add(DateTime.utc_now(), cooldown, :millisecond))
+                            |> Map.put(:cooldown_until, DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), cooldown, :millisecond))
                             |> update_node_count(action, opts)
 
         new_state = %{
           state
           | scaling_state: new_scaling_state,
-            last_scaling_event: DateTime.utc_now()
+            last_scaling_event: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, new_state}

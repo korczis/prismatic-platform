@@ -125,7 +125,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
       {:ok, agents} ->
         state = %{
           agents: agents,
-          last_loaded: DateTime.utc_now(),
+          last_loaded: DateTime.utc_now() |> DateTime.truncate(:second),
           cache_hits: 0,
           cache_misses: 0
         }
@@ -213,7 +213,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
       {:ok, agents} ->
         updated_state = %{state |
           agents: agents,
-          last_loaded: DateTime.utc_now(),
+          last_loaded: DateTime.utc_now() |> DateTime.truncate(:second),
           cache_misses: state.cache_misses + 1
         }
 
@@ -230,7 +230,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
       {:ok, agents} ->
         updated_state = %{state |
           agents: agents,
-          last_loaded: DateTime.utc_now()
+          last_loaded: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         schedule_refresh()
@@ -251,7 +251,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
         {:ok, agents} ->
           {:ok, %{state |
             agents: agents,
-            last_loaded: DateTime.utc_now(),
+            last_loaded: DateTime.utc_now() |> DateTime.truncate(:second),
             cache_misses: state.cache_misses + 1
           }}
 
@@ -271,7 +271,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
         true
 
       last_loaded ->
-        age_ms = DateTime.diff(DateTime.utc_now(), last_loaded, :millisecond)
+        age_ms = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), last_loaded, :millisecond)
         age_ms > @cache_ttl
     end
   end

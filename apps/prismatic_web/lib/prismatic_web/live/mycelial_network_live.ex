@@ -169,7 +169,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
      socket
      |> assign(:events, events)
      |> assign(:network_health, network_health)
-     |> push_event("mycelial_pulse", %{type: event.type, timestamp: DateTime.utc_now()})}
+     |> push_event("mycelial_pulse", %{type: event.type, timestamp: DateTime.truncate(DateTime.utc_now(), :second)})}
   end
 
   @impl true
@@ -715,7 +715,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
   defp format_event_time(_), do: "unknown"
 
   defp format_time_ago(datetime) do
-    diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
+    diff = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second)
 
     cond do
       diff < 60 -> "#{diff}s ago"

@@ -354,7 +354,7 @@ defmodule PrismaticWeb.CustomerDiscovery.CalendarService do
       not is_struct(Map.get(params, :scheduled_at), DateTime) ->
         {:error, :invalid_scheduled_at}
 
-      DateTime.before?(Map.get(params, :scheduled_at), DateTime.utc_now()) ->
+      DateTime.before?(Map.get(params, :scheduled_at), DateTime.truncate(DateTime.utc_now(), :second)) ->
         {:error, :scheduled_at_in_past}
 
       true ->

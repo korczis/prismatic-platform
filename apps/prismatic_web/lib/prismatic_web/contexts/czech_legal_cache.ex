@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
     entity
     |> CachedEntity.access_changeset(%{
       access_count: (entity.access_count || 0) + 1,
-      last_accessed: DateTime.utc_now()
+      last_accessed: DateTime.truncate(DateTime.utc_now(), :second)
     })
     |> Repo.update()
   end
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   """
   @spec evict_expired() :: term()
   def evict_expired do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     Repo.delete_all(from(e in CachedEntity, where: not is_nil(e.expires_at) and e.expires_at < ^now))
   end
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
     priority = Keyword.get(opts, :priority, "cold")
     limit = Keyword.get(opts, :limit, 1000)
 
-    cutoff_date = DateTime.add(DateTime.utc_now(), -days * 24 * 60 * 60, :second)
+    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days * 24 * 60 * 60, :second)
 
     # First, select IDs to delete (with limit)
     ids_to_delete =

@@ -32,7 +32,7 @@ defmodule Mix.Tasks.Routes.Snapshot do
     routes = get_all_routes()
 
     snapshot = %{
-      generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       total_routes: length(routes),
       routes: routes
     }

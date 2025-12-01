@@ -553,12 +553,17 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   defp get_recent_operations(_user) do
     # Mock recent operations - in real implementation, load from database
     [
-      %{id: "exec_1", operation_id: "nav_001", status: :completed, inserted_at: DateTime.utc_now()},
+      %{
+        id: "exec_1",
+        operation_id: "nav_001",
+        status: :completed,
+        inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
+      },
       %{
         id: "exec_2",
         operation_id: "dash_001",
         status: :in_progress,
-        inserted_at: DateTime.add(DateTime.utc_now(), -300, :second)
+        inserted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300, :second)
       }
     ]
   end

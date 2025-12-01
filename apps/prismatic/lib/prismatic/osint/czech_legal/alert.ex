@@ -95,7 +95,7 @@ defmodule Prismatic.OSINT.CzechLegal.Alert do
 
       # Query active alerts
       from(a in Alert,
-        where: a.is_active == true and a.next_check_at <= ^DateTime.utc_now())
+        where: a.is_active == true and a.next_check_at <= ^DateTime.utc_now() |> DateTime.truncate(:second))
       |> Repo.all()
   """
 
@@ -295,7 +295,7 @@ defmodule Prismatic.OSINT.CzechLegal.Alert do
   def needs_checking do
     import Ecto.Query
 
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     from a in __MODULE__,
       where: a.is_active == true and (is_nil(a.next_check_at) or a.next_check_at <= ^now),

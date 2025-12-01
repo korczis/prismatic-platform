@@ -129,7 +129,7 @@ defmodule Prismatic.Investigations.Events.EventStore do
 
   ## Examples
 
-      iex> event = %{ts: DateTime.utc_now(), type: :case_created, agent: :case_supervisor, data: %{}}
+      iex> event = %{ts: DateTime.utc_now() |> DateTime.truncate(:second), type: :case_created, agent: :case_supervisor, data: %{}}
       iex> EventStore.append("case-123", event)
       {:ok, %{ts: ~U[...], type: :case_created, ...}}
 
@@ -311,7 +311,7 @@ defmodule Prismatic.Investigations.Events.EventStore do
   def replay(case_id, from_ts, opts \\ []) when is_binary(case_id) do
     Logger.debug("EventStore.replay/2 called for case_id: #{case_id}, from: #{from_ts}")
 
-    to_ts = Keyword.get(opts, :to_ts, DateTime.utc_now())
+    to_ts = Keyword.get(opts, :to_ts, DateTime.utc_now() |> DateTime.truncate(:second))
     filter = Keyword.get(opts, :filter, %{})
 
     query =

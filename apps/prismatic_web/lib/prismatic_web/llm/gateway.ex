@@ -356,7 +356,7 @@ defmodule PrismaticWeb.LLM.Gateway do
     %{
       status: overall_status,
       runtimes: all_health,
-      checked_at: DateTime.truncate(DateTime.utc_now(), :second)
+      checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.LLM.Gateway do
 
     # NANO-056, NANO-057, NANO-069: Load and validate configuration
     config = load_and_validate_config(opts)
-    startup_time = DateTime.utc_now()
+    startup_time = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Initialize all runtime adapters
     state = %{
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.LLM.Gateway do
     }
 
     # NANO-043: Emit initialization telemetry
-    init_duration = DateTime.diff(DateTime.utc_now(), startup_time, :millisecond)
+    init_duration = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(startup_time, :millisecond)
 
     :telemetry.execute(
       [:llm_gateway, :init, :complete],
@@ -636,7 +636,7 @@ defmodule PrismaticWeb.LLM.Gateway do
         )
 
         # Update cache and last health check timestamp
-        now = DateTime.utc_now()
+        now = DateTime.truncate(DateTime.utc_now(), :second)
         cache_ttl_ms = state.config.health_cache_ttl_ms
 
         updated_state =
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.LLM.Gateway do
                 [:active_streams, stream_ref],
                 %{
                   runtime: runtime,
-                  started_at: DateTime.truncate(DateTime.utc_now(), :second),
+                  started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
                   request: request
                 }
               )
@@ -737,7 +737,10 @@ defmodule PrismaticWeb.LLM.Gateway do
       {stream_info, remaining_streams} ->
         :telemetry.execute(
           [:llm_gateway, :stream, :stop],
-          %{duration: DateTime.diff(DateTime.utc_now(), stream_info.started_at, :millisecond)},
+          %{
+            duration:
+              DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(stream_info.started_at, :millisecond)
+          },
           %{runtime: stream_info.runtime}
         )
 
@@ -939,7 +942,7 @@ defmodule PrismaticWeb.LLM.Gateway do
         :cache_miss
 
       %{expires_at: expires_at, result: result} ->
-        now = DateTime.utc_now()
+        now = DateTime.truncate(DateTime.utc_now(), :second)
 
         if DateTime.before?(now, expires_at) do
           # Cache still valid

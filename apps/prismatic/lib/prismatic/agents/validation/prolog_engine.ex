@@ -332,7 +332,8 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
 
   @impl true
   def handle_call(:get_stats, _from, state) do
-    uptime_seconds = DateTime.diff(DateTime.utc_now(), state.started_at)
+    uptime_seconds =
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at)
 
     stats = %{
       fact_count: state.fact_count,

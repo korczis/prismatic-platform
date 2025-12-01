@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Prompts.Executor do
     event = %{
       type: event_type,
       run_id: run_id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       payload: payload
     }
 

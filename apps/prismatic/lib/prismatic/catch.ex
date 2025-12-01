@@ -207,7 +207,7 @@ defmodule Prismatic.Catch do
   def delete_evidence(%Evidence{} = evidence) do
     # Soft delete: Mark as deleted but preserve in database for audit trail
     update_evidence(evidence, %{
-      deleted_at: DateTime.utc_now(),
+      deleted_at: DateTime.utc_now() |> DateTime.truncate(:second),
       status: :deleted
     })
   end
@@ -352,7 +352,7 @@ defmodule Prismatic.Catch do
     %{
       case_id: case.id,
       case_title: case.title,
-      generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       evidence: Enum.map(evidence_list, &evidence_to_manifest_entry/1),
       metadata: %{
         total_evidence: length(evidence_list),

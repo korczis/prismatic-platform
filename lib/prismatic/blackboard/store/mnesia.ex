@@ -791,7 +791,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
       activation.frame_refs,
       activation.salience,
       activation.status,
-      DateTime.truncate(DateTime.utc_now(), :second),
+      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       %{
         budgets: activation.budgets,
         deadline: activation.deadline,

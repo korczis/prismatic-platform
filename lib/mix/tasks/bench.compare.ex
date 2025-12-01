@@ -337,7 +337,7 @@ defmodule Mix.Tasks.Bench.Compare do
       Mix.shell().info("⚠️  No JSON results found, using placeholder data")
 
       %{
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         benchmarks: %{
           "Entity Detection (Small)" => %{median_ms: 45.2, mean_ms: 46.1, p99_ms: 52.3},
           "Threat Detection (5 indicators)" => %{median_ms: 92.1, mean_ms: 93.5, p99_ms: 105.2}
@@ -352,7 +352,7 @@ defmodule Mix.Tasks.Bench.Compare do
 
   defp export_comparison(comparison, filename) do
     export_data = %{
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       baseline_timestamp: comparison.baseline_timestamp,
       current_timestamp: comparison.current_timestamp,
       summary: %{
@@ -384,7 +384,7 @@ defmodule Mix.Tasks.Bench.Compare do
         improvements_count: length(comparison.improvements)
       },
       %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         has_regressions: comparison.has_regressions
       }
     )

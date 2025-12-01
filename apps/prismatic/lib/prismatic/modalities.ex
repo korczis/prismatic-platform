@@ -202,8 +202,8 @@ defmodule Prismatic.Modalities do
         dtype: parse_dtype(Map.get(attrs, :dtype) || attrs["dtype"] || :scalar),
         domain_spec: Map.get(attrs, :domain_spec) || attrs["domain_spec"] || %{},
         metadata: Map.get(attrs, :metadata) || attrs["metadata"] || %{},
-        inserted_at: DateTime.truncate(DateTime.utc_now(), :second),
-        updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        inserted_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+        updated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
 
       # Emit telemetry
@@ -374,7 +374,8 @@ defmodule Prismatic.Modalities do
               modality_id: modality_def.id,
               value: value,
               metadata: meta,
-              updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+              updated_at:
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
             }
 
             # Create audit event
@@ -387,7 +388,8 @@ defmodule Prismatic.Modalities do
               new_value: value,
               cause: Map.get(meta, :reason) || "manual_update",
               actor: Map.get(meta, :actor) || "system",
-              inserted_at: DateTime.truncate(DateTime.utc_now(), :second)
+              inserted_at:
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
             }
 
             # Emit telemetry
@@ -500,7 +502,12 @@ defmodule Prismatic.Modalities do
         new_value: 0.7,
         cause: "task_assignment",
         actor: "system",
-        inserted_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -3600, :second)
+        inserted_at:
+          DateTime.add(
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+            -3600,
+            :second
+          )
       },
       %ModalityEvent{
         id: Ecto.UUID.generate(),
@@ -511,7 +518,12 @@ defmodule Prismatic.Modalities do
         new_value: 0.8,
         cause: "performance_boost",
         actor: "coordinator",
-        inserted_at: DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second)
+        inserted_at:
+          DateTime.add(
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+            -1800,
+            :second
+          )
       }
     ]
 
@@ -587,7 +599,7 @@ defmodule Prismatic.Modalities do
       bin_size: bin_size,
       time_bins: time_bins,
       heatmap_data: heatmap_data,
-      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      generated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 
@@ -710,7 +722,7 @@ defmodule Prismatic.Modalities do
     try do
       cutoff_time =
         DateTime.add(
-          DateTime.truncate(DateTime.utc_now(), :second),
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
           -duration_to_seconds(timeframe),
           :second
         )
@@ -776,7 +788,11 @@ defmodule Prismatic.Modalities do
         :undefined ->
           # Engine not started or ETS table doesn't exist
           # Return default (30 minutes ago)
-          DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second)
+          DateTime.add(
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+            -1800,
+            :second
+          )
 
         _table_ref ->
           # Lookup modalities for the entity
@@ -795,7 +811,11 @@ defmodule Prismatic.Modalities do
               case timestamps do
                 [] ->
                   # No timestamps found, return default
-                  DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second)
+                  DateTime.add(
+                    DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+                    -1800,
+                    :second
+                  )
 
                 timestamps ->
                   # Return the most recent timestamp
@@ -804,13 +824,21 @@ defmodule Prismatic.Modalities do
 
             [] ->
               # Entity not found in ETS, return default
-              DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second)
+              DateTime.add(
+                DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+                -1800,
+                :second
+              )
           end
       end
     rescue
       _error ->
         # Fallback on any error
-        DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -1800, :second)
+        DateTime.add(
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+          -1800,
+          :second
+        )
     end
   end
 
@@ -819,7 +847,7 @@ defmodule Prismatic.Modalities do
     try do
       cutoff_time =
         DateTime.add(
-          DateTime.truncate(DateTime.utc_now(), :second),
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
           -duration_to_seconds(timeframe),
           :second
         )
@@ -869,7 +897,7 @@ defmodule Prismatic.Modalities do
   end
 
   defp generate_time_bins(timeframe, bin_size) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     start_time = DateTime.add(now, -duration_to_seconds(timeframe), :second)
     bin_duration = duration_to_seconds(bin_size)
 
@@ -887,7 +915,7 @@ defmodule Prismatic.Modalities do
       else
         # Get time range
         start_time = List.first(time_bins)
-        end_time = DateTime.truncate(DateTime.utc_now(), :second)
+        end_time = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
         # Query all events in the time range for this entity and modality
         events =

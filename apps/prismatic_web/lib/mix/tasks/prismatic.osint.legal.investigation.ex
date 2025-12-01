@@ -180,7 +180,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   end
 
   defp initialize_evidence_package(case_id, subject1, subject2, opts) do
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
     evidence_id = generate_evidence_id()
 
     %{
@@ -679,7 +679,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
 
   # Save Evidence Package
   defp save_evidence_package(legal_report, evidence_package, case_id) do
-    timestamp = DateTime.to_unix(DateTime.utc_now())
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     filename = "legal_evidence_package_#{case_id}_#{timestamp}"
 
     evidence_dir = Path.join([System.user_home!(), "Desktop", "legal_evidence"])
@@ -819,11 +819,11 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   end
 
   defp generate_digital_signature(_evidence_package) do
-    "DIGITAL_SIGNATURE_#{DateTime.to_unix(DateTime.utc_now())}"
+    "DIGITAL_SIGNATURE_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
   end
 
   defp verify_timestamps(_evidence_package) do
-    "TIMESTAMP_VERIFIED_#{DateTime.to_iso8601(DateTime.utc_now())}"
+    "TIMESTAMP_VERIFIED_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}"
   end
 
   defp generate_executive_summary(_results), do: "Executive summary of investigation findings"
@@ -842,7 +842,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
 
     Case ID: #{evidence_package.case_id}
     Subjects: #{Enum.join(evidence_package.subjects, " vs ")}
-    Generated: #{DateTime.to_string(DateTime.utc_now())}
+    Generated: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
     Investigator: #{evidence_package.investigator}
     Jurisdiction: #{evidence_package.jurisdiction}
 
@@ -893,7 +893,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   end
 
   defp calculate_investigation_duration(evidence_package) do
-    duration = DateTime.diff(DateTime.utc_now(), evidence_package.investigation_started, :second)
+    duration =
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(evidence_package.investigation_started, :second)
+
     "#{duration} seconds"
   end
 

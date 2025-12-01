@@ -192,7 +192,7 @@ defmodule Prismatic.Validation.Adapters.ReferenceLeanAdapter do
       {:ok, health_status}
     rescue
       _ ->
-        {:ok, %{status: :unhealthy, last_check: DateTime.utc_now()}}
+        {:ok, %{status: :unhealthy, last_check: DateTime.utc_now() |> DateTime.truncate(:second)}}
     end
   end
 

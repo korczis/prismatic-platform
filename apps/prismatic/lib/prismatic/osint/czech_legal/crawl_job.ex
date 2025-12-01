@@ -85,13 +85,13 @@ defmodule Prismatic.OSINT.CzechLegal.CrawlJob do
           "date_from" => "2024-01-01",
           "court_code" => "KSOS"
         },
-        scheduled_at: DateTime.utc_now()
+        scheduled_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
       |> Repo.insert()
 
       # Query pending jobs
       from(j in CrawlJob,
-        where: j.status == :pending and j.scheduled_at <= ^DateTime.utc_now())
+        where: j.status == :pending and j.scheduled_at <= ^DateTime.utc_now() |> DateTime.truncate(:second))
       |> Repo.all()
 
       # Query failed jobs for retry
@@ -317,7 +317,7 @@ defmodule Prismatic.OSINT.CzechLegal.CrawlJob do
   """
   @spec complete_changeset(t(), map()) :: Ecto.Changeset.t()
   def complete_changeset(job, result_summary \\ %{}) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     duration =
       if job.started_at do
@@ -343,7 +343,7 @@ defmodule Prismatic.OSINT.CzechLegal.CrawlJob do
   """
   @spec fail_changeset(t(), String.t(), map()) :: Ecto.Changeset.t()
   def fail_changeset(job, error_message, error_details \\ %{}) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     duration =
       if job.started_at do
@@ -384,7 +384,7 @@ defmodule Prismatic.OSINT.CzechLegal.CrawlJob do
   def pending_jobs do
     import Ecto.Query
 
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     from j in __MODULE__,
       where: j.status == :pending and j.scheduled_at <= ^now,

@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
     history_entry = %{
       app: socket.assigns.selected_app.metadata.name,
       prompt: socket.assigns.selected_prompt.name,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       success: match?({:ok, _}, result)
     }
 

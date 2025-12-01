@@ -42,7 +42,7 @@ defmodule Mix.Tasks.Prismatic.Archive do
     Mix.shell().info("🧠 Prismatic Archive Orchestrator – Brutal Mode Activated")
     Mix.shell().info("🎯 ARCHER SUPREME: One-liner archive + Claude deployment")
 
-    timestamp = DateTime.utc_now() |> Calendar.strftime("%Y%m%dT%H%M%S")
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> Calendar.strftime("%Y%m%dT%H%M%S")
     project = Mix.Project.config()[:app] || "prismatic"
 
     archive_name = "#{project}-#{timestamp}.zip"
@@ -265,7 +265,7 @@ defmodule Mix.Tasks.Prismatic.Archive do
 
     ---
 
-    **Archive Generated**: #{DateTime.utc_now() |> to_string()}
+    **Archive Generated**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> to_string()}
     **Prismatic Platform**: Production-grade Elixir/Phoenix umbrella
     **Analysis Mode**: Archer Supreme - Unlimited Authority
     """

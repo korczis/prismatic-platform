@@ -339,7 +339,7 @@ defmodule PrismaticClaude.AutoHealing.Schema.HealingAttempt do
         normalized_actions =
           Enum.map(actions, fn
             action when is_binary(action) ->
-              %{action: action, result: "completed", timestamp: DateTime.utc_now()}
+              %{action: action, result: "completed", timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
 
             action when is_map(action) ->
               action

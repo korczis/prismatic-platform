@@ -329,7 +329,7 @@ defmodule Mix.Tasks.Systematic.Plan do
     **Strategy**: #{strategy}
     **Squads**: #{length(squads)}
     **Total Violations**: #{Enum.sum(Enum.map(squads, & &1.total_violations))}
-    **Generated**: #{DateTime.utc_now() |> DateTime.to_string()}
+    **Generated**: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()}
 
     ---
 

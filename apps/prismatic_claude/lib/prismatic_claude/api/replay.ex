@@ -68,7 +68,7 @@ defmodule PrismaticClaude.API.Replay do
   """
   @spec frame(String.t(), map()) :: :ok | :error
   def frame(request_id, frame_data) do
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     frame = %{
       frame_id: PrismaticClaude.UuidV4.uuid4(),
@@ -121,7 +121,7 @@ defmodule PrismaticClaude.API.Replay do
   """
   @spec finish(String.t(), map()) :: :ok | :error
   def finish(request_id, completion_metadata) do
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     case BB.get(:replay, request_id) do
       nil ->

@@ -68,7 +68,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           </div>
           <div>
             <h3 class="text-lg font-semibold">{format_status(@health.status)}</h3>
-            <p class="text-sm text-gray-600">Last updated: {DateTime.utc_now()}</p>
+            <p class="text-sm text-gray-600">Last updated: {DateTime.utc_now() |> DateTime.truncate(:second)}</p>
           </div>
         </div>
 
@@ -488,6 +488,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
 
   defp format_time(datetime) do
     DateTime.utc_now()
+    |> DateTime.truncate(:second)
     |> DateTime.diff(datetime, :second)
     |> format_duration()
     |> then(&"#{&1} ago")
@@ -502,6 +503,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
 
   defp cleanup_delay_hours(last_run) do
     DateTime.utc_now()
+    |> DateTime.truncate(:second)
     |> DateTime.diff(last_run, :second)
     |> div(3600)
   end

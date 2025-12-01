@@ -549,9 +549,11 @@ defmodule PrismaticWeb.Tenants do
   """
   @spec list_expired_trials() :: list()
   def list_expired_trials do
+    current_time = DateTime.truncate(DateTime.utc_now(), :second)
+
     Tenant
     |> where([t], t.lifecycle_state == :trial)
-    |> where([t], t.trial_ends_at < ^DateTime.utc_now())
+    |> where([t], t.trial_ends_at < ^current_time)
     |> order_by([t], asc: t.trial_ends_at)
     |> Repo.all()
   end
@@ -571,12 +573,12 @@ defmodule PrismaticWeb.Tenants do
   @spec list_expiring_trials(term()) :: list()
   def list_expiring_trials(opts \\ []) do
     days = Keyword.get(opts, :days, 7)
-    expiry_threshold = DateTime.add(DateTime.utc_now(), days, :day)
+    expiry_threshold = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(days, :day)
 
     Tenant
     |> where([t], t.lifecycle_state == :trial)
     |> where([t], t.trial_ends_at <= ^expiry_threshold)
-    |> where([t], t.trial_ends_at >= ^DateTime.utc_now())
+    |> where([t], t.trial_ends_at >= ^DateTime.truncate(DateTime.utc_now(), :second))
     |> order_by([t], asc: t.trial_ends_at)
     |> Repo.all()
   end

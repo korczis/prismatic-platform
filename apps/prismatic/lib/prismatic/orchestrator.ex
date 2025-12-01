@@ -167,7 +167,7 @@ defmodule Prismatic.Orchestrator do
 
   # Core orchestration pipeline - deterministic execution flow
   defp execute_orchestration_pipeline(request) do
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Step 1: Create deterministic session
     session = create_session(request, timestamp)
@@ -316,7 +316,11 @@ defmodule Prismatic.Orchestrator do
     Logger.info("Executing job #{job.id} (#{job.type})")
 
     # Start job execution
-    started_job = %{job | status: :running, started_at: DateTime.utc_now()}
+    started_job = %{
+      job
+      | status: :running,
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
 
     # Log job start with EventWriter
     EventStreamingAdapter.write_event(
@@ -412,7 +416,7 @@ defmodule Prismatic.Orchestrator do
     # Create basic artifact
     result = %{
       job_type: job.type,
-      executed_at: DateTime.utc_now(),
+      executed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       payload_processed: true
     }
 
@@ -528,10 +532,14 @@ defmodule Prismatic.Orchestrator do
   defp has_investigation_context?(_context), do: false
 
   defp complete_session(session) do
-    %{session | status: :completed, completed_at: DateTime.utc_now()}
+    %{
+      session
+      | status: :completed,
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   defp execution_time_ms(start_time) do
-    DateTime.diff(DateTime.utc_now(), start_time, :millisecond)
+    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), start_time, :millisecond)
   end
 end

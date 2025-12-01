@@ -164,7 +164,7 @@ defmodule Prismatic.Agents.Agent do
           active_tasks: %{},
           task_count: 0,
           error_count: 0,
-          last_health_check: DateTime.utc_now(),
+          last_health_check: DateTime.utc_now() |> DateTime.truncate(:second),
           health_status: :healthy,
           custom_state: %{}
         }
@@ -227,7 +227,7 @@ defmodule Prismatic.Agents.Agent do
 
         updated_state = %{
           state
-          | last_health_check: DateTime.utc_now(),
+          | last_health_check: DateTime.utc_now() |> DateTime.truncate(:second),
             health_status: extract_health_status(health_result)
         }
 
@@ -253,7 +253,7 @@ defmodule Prismatic.Agents.Agent do
 
         updated_state = %{
           state
-          | last_health_check: DateTime.utc_now(),
+          | last_health_check: DateTime.utc_now() |> DateTime.truncate(:second),
             health_status: extract_health_status(health_result)
         }
 
@@ -332,7 +332,8 @@ defmodule Prismatic.Agents.Agent do
           agent_id: state.agent_id,
           agent_type: state.agent_type,
           status: determine_status(state),
-          uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at),
+          uptime_seconds:
+            DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
           task_count: state.task_count,
           error_count: state.error_count,
           active_tasks: map_size(state.active_tasks),

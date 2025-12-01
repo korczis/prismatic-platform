@@ -580,7 +580,7 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
           - Monitor for suspicious activity
           - Regular security assessments
 
-          Generated: #{DateTime.utc_now()}
+          Generated: #{DateTime.utc_now() |> DateTime.truncate(:second)}
           """,
           summary: "Investigation completed with medium risk assessment",
           confidence_score: 0.82,
@@ -592,7 +592,7 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
         %{
           status: "completed",
           message: "Agent #{agent_id} executed successfully",
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           inputs_processed: Map.keys(inputs)
         }
     end
@@ -614,7 +614,10 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
       avg_duration_ms: :rand.uniform(10_000) + 5_000,
       success_rate: 0.95 + :rand.uniform() * 0.05,
       total_executions: :rand.uniform(1000),
-      last_execution: DateTime.utc_now() |> DateTime.add(-:rand.uniform(3600), :second)
+      last_execution:
+        DateTime.utc_now()
+        |> DateTime.truncate(:second)
+        |> DateTime.add(-:rand.uniform(3600), :second)
     }
   end
 
@@ -635,6 +638,6 @@ defmodule Prismatic.Orchestration.Workflow.AgentBridge do
 
   defp get_last_health_check(_agent_id) do
     # Mock health check timestamp
-    DateTime.utc_now() |> DateTime.add(-:rand.uniform(300), :second)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-:rand.uniform(300), :second)
   end
 end

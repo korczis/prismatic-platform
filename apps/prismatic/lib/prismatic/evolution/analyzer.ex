@@ -82,7 +82,7 @@ defmodule Prismatic.Evolution.Analyzer do
       |> Map.put(:six_sigma, six_sigma_metrics)
       |> Map.put(:recommendations, recommendations)
       |> Map.put(:duration_ms, duration_ms)
-      |> Map.put(:analyzed_at, DateTime.utc_now())
+      |> Map.put(:analyzed_at, DateTime.utc_now() |> DateTime.truncate(:second))
 
     grade = health_grade(overall_health)
 

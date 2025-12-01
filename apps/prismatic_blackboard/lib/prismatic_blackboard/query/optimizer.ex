@@ -278,7 +278,7 @@ defmodule PrismaticBlackboard.Query.Optimizer do
   defp add_optimization_metadata(query, opts) do
     metadata = %{
       optimization_level: determine_optimization_level(opts),
-      optimization_timestamp: DateTime.utc_now(),
+      optimization_timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       optimizer_version: "1.0.0"
     }
 
@@ -335,7 +335,8 @@ defmodule PrismaticBlackboard.Query.Optimizer do
   # Memory Tier Pruning
 
   defp prune_tiers_by_time(tiers, since_datetime) do
-    age_hours = DateTime.diff(DateTime.utc_now(), since_datetime, :hour)
+    age_hours =
+      DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), since_datetime, :hour)
 
     cond do
       # Last hour - hot tier only
@@ -353,7 +354,7 @@ defmodule PrismaticBlackboard.Query.Optimizer do
     # If temporal filter favors recent data, scan hot first
     case Map.get(query, :temporal_filters) do
       %{since: since} ->
-        age_hours = DateTime.diff(DateTime.utc_now(), since, :hour)
+        age_hours = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), since, :hour)
 
         if age_hours <= 24 do
           [:hot, :warm, :cold] |> Enum.filter(&(&1 in memory_tiers))

@@ -219,7 +219,7 @@ defmodule Prismatic.MCP.JsonRpcClient do
     artifact_data =
       Map.merge(artifact, %{
         id: artifact_id,
-        stored_at: DateTime.utc_now()
+        stored_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     case Prismatic.MCP.Blackboard.put("artifacts", artifact_id, artifact_data) do

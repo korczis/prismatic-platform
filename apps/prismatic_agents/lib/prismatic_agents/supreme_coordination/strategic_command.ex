@@ -383,7 +383,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
     dependency_factor = 1.0 + (dependency_count * 0.1)
 
     estimated_days = (base_days * agent_factor * dependency_factor) |> round()
-    DateTime.add(DateTime.utc_now(), estimated_days, :day)
+    DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), estimated_days, :day)
   end
 
   defp assess_risks(_params) do

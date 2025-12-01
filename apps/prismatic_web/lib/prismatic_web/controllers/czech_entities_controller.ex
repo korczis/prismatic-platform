@@ -28,7 +28,7 @@ defmodule PrismaticWeb.CzechEntitiesController do
 
     csv_content = generate_csv(entities)
 
-    timestamp = DateTime.to_iso8601(DateTime.utc_now(), :basic)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(:basic)
     filename = "czech_entities_#{type}_#{timestamp}.csv"
 
     conn
@@ -48,14 +48,14 @@ defmodule PrismaticWeb.CzechEntitiesController do
 
     entities = fetch_entities_for_export(query_string, type, limit)
 
-    timestamp = DateTime.to_iso8601(DateTime.utc_now(), :basic)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(:basic)
     filename = "czech_entities_#{type}_#{timestamp}.json"
 
     conn
     |> put_resp_content_type("application/json")
     |> put_resp_header("content-disposition", "attachment; filename=\"#{filename}\"")
     |> json(%{
-      exported_at: DateTime.utc_now(),
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second),
       total_count: length(entities),
       filters: %{query: query_string, type: type},
       entities: Enum.map(entities, &serialize_entity/1)

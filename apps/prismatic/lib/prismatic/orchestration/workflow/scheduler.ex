@@ -136,7 +136,11 @@ defmodule Prismatic.Orchestration.Workflow.Scheduler do
   def mark_job_running(%{} = plan, job_id) when is_binary(job_id) do
     updated_states = Map.put(plan.job_states, job_id, :running)
 
-    %{plan | job_states: updated_states, started_at: plan.started_at || DateTime.utc_now()}
+    %{
+      plan
+      | job_states: updated_states,
+        started_at: plan.started_at || DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   @doc """

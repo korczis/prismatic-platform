@@ -30,7 +30,7 @@ defmodule Prismatic.Coherence.RepairTicketGenerator do
       ...>   description: "Conflicting data",
       ...>   affected_frames: [frame1, frame2],
       ...>   metadata: %{},
-      ...>   detected_at: DateTime.utc_now()
+      ...>   detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
       ...> }
       iex> {:ok, ticket} = RepairTicketGenerator.generate(violation)
       iex> ticket.operation
@@ -352,7 +352,7 @@ defmodule Prismatic.Coherence.RepairTicketGenerator do
       retry_count: 0,
       violation_type: violation.type,
       severity: violation.severity,
-      created_at: DateTime.to_iso8601(DateTime.utc_now())
+      created_at: DateTime.to_iso8601(DateTime.utc_now() |> DateTime.truncate(:second))
     }
 
     {:ok, metadata}

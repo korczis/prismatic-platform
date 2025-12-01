@@ -961,7 +961,7 @@ defmodule PrismaticWeb.Ops do
       event_type: "black_ops_execution_started",
       operation_type: "authorized_red_team_campaign",
       execution_id: execution.id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     PrismaticWeb.Ops.AuditStore.log_event("execution.black_ops_started", audit_event)
@@ -1061,7 +1061,7 @@ defmodule PrismaticWeb.Ops do
         execution_id: execution.id,
         taxonomy: operation.taxonomy,
         classification_level: operation.classification_level,
-        recorded_at: DateTime.utc_now(),
+        recorded_at: DateTime.truncate(DateTime.utc_now(), :second),
         recorded_by: execution.executed_by
       }
 
@@ -1090,7 +1090,7 @@ defmodule PrismaticWeb.Ops do
   defp get_accessible_classification_levels(_), do: ["public", "internal"]
 
   defp get_time_range(:last_24h) do
-    end_time = DateTime.utc_now()
+    end_time = DateTime.truncate(DateTime.utc_now(), :second)
     start_time = DateTime.add(end_time, -24, :hour)
     {start_time, end_time}
   end

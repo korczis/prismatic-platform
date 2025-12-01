@@ -139,7 +139,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("export_results", _params, socket) do
     export_data = %{
-      exported_at: DateTime.utc_now(),
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second),
       prompt: socket.assigns.prompt,
       providers: socket.assigns.selected_providers,
       responses: socket.assigns.responses,
@@ -151,7 +151,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
       socket
       |> push_event("download_export", %{
         data: Jason.encode!(export_data, pretty: true),
-        filename: "llm-comparison-#{DateTime.to_unix(DateTime.utc_now())}.json",
+        filename: "llm-comparison-#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.json",
         mime_type: "application/json"
       })
       |> put_flash(:info, "Exporting comparison results...")
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
     %{
       circuit_breaker: circuit_state,
       health_check: health_check_result,
-      last_check: DateTime.truncate(DateTime.utc_now(), :second)
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
           duration_ms: duration,
           status: if(match?({:ok, _}, result), do: :success, else: :error),
           response_length: calculate_response_length(result),
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         {provider, metric}

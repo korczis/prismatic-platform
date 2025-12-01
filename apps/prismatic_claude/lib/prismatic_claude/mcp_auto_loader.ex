@@ -460,7 +460,7 @@ defmodule PrismaticClaude.McpAutoLoader do
           type: :http,
           base_url: base_url,
           status: :loaded,
-          loaded_at: DateTime.utc_now(),
+          loaded_at: DateTime.utc_now() |> DateTime.truncate(:second),
           capabilities: Map.get(server_config, "capabilities", [])
         }}
 
@@ -487,7 +487,7 @@ defmodule PrismaticClaude.McpAutoLoader do
           command: command,
           args: Map.get(server_config, "args", []),
           status: :loaded,
-          loaded_at: DateTime.utc_now(),
+          loaded_at: DateTime.utc_now() |> DateTime.truncate(:second),
           capabilities: Map.get(server_config, "capabilities", [])
         }}
     end

@@ -69,7 +69,7 @@ defmodule PrismaticWeb.LLM.Behaviours.Presence do
         :openai,
         "society_1",
         "general",
-        %{user_id: "user_123", joined_at: DateTime.utc_now()}
+        %{user_id: "user_123", joined_at: DateTime.utc_now() |> DateTime.truncate(:second)}
       )
   """
   @callback track(pid(), provider(), society_id(), channel_id(), presence_meta()) ::

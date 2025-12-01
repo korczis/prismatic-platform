@@ -642,7 +642,7 @@ defmodule Prismatic.MCP.ClaudeClient do
       "status" => "clean",
       "vulnerabilities" => [],
       "warnings" => [],
-      "last_scan" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "last_scan" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     {:ok, success_response(security_data, %{tool: "security_scan"})}
@@ -924,7 +924,7 @@ defmodule Prismatic.MCP.ClaudeClient do
       "success" => true,
       "data" => data,
       "metadata" => %{
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
         "tool" => Map.get(context, :tool),
         "environment" => Map.get(context, :environment),
         "operation" => Map.get(context, :operation)
@@ -939,7 +939,7 @@ defmodule Prismatic.MCP.ClaudeClient do
         "code" => code,
         "message" => message,
         "details" => details,
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601()
+        "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       }
     }
   end
@@ -982,7 +982,11 @@ defmodule Prismatic.MCP.ClaudeClient do
         end
       )
 
-    %{state | tool_execution_count: updated_count, last_health_check: DateTime.utc_now()}
+    %{
+      state
+      | tool_execution_count: updated_count,
+        last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   ## Parsing Helpers

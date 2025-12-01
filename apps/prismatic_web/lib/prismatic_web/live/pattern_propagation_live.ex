@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
       success_rates: %{},
       top_patterns: [],
       system_health: %{status: :unknown},
-      last_update: DateTime.utc_now(),
+      last_update: DateTime.truncate(DateTime.utc_now(), :second),
       filters: %{domain: :all, time_range: :last_hour},
       selected_domain: nil
     }
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
       type: :pattern_propagated,
       domain: Map.get(event_data, :domain),
       target_domains: Map.get(event_data, :target_domains),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       details: "Pattern #{String.slice(Map.get(event_data, :fingerprint, ""), 0, 8)}... propagated"
     }
 
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     new_event = %{
       type: :pattern_learned,
       domain: Map.get(learning_data, :domain),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       details: "Pattern weight updated: #{Map.get(learning_data, :old_weight)} → #{Map.get(learning_data, :new_weight)}"
     }
 
@@ -492,7 +492,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
         success_rates: get_success_rates(state.filters),
         top_patterns: get_top_patterns(state.filters),
         system_health: get_system_health(),
-        last_update: DateTime.utc_now()
+        last_update: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
         :last_week -> 7
       end
 
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     for i <- (points - 1)..0 do
       %{
@@ -549,10 +549,10 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     %{
       status: if(streaming_active, do: :healthy, else: :degraded),
       streaming_active: streaming_active,
-      last_check: DateTime.truncate(DateTime.utc_now(), :second)
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   rescue
-    _ -> %{status: :unknown, last_check: DateTime.utc_now()}
+    _ -> %{status: :unknown, last_check: DateTime.truncate(DateTime.utc_now(), :second)}
   end
 
   defp parse_domain_param(nil), do: nil
@@ -596,7 +596,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
   defp format_relative_time(nil), do: "Unknown"
 
   defp format_relative_time(datetime) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     diff_seconds = DateTime.diff(now, datetime, :second)
 
     cond do

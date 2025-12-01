@@ -165,7 +165,7 @@ defmodule PrismaticWeb.MCPProtocolController do
         |> json(%{
           ok: true,
           data: manifest,
-          generated_at: format_datetime(DateTime.utc_now())
+          generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
         })
       rescue
         error ->
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.MCPProtocolController do
             |> json(%{
               ok: true,
               data: state_data,
-              timestamp: format_datetime(DateTime.utc_now()),
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime(),
               scope: to_string(scope),
               detail: to_string(detail)
             })
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.MCPProtocolController do
             tools: tools_registry,
             count: length(tools_registry)
           },
-          generated_at: format_datetime(DateTime.utc_now())
+          generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> format_datetime()
         })
       rescue
         error ->
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.MCPProtocolController do
         args: args,
         dry_run: dry_run,
         caller: get_caller_info(conn),
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       })
 
       try do

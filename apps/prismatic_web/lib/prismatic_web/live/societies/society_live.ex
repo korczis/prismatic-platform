@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
       id: agent_id,
       role: role,
       status: :active,
-      joined_at: DateTime.truncate(DateTime.utc_now(), :second)
+      joined_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     socket =
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
       sender_type: :user,
       sender_id: "user-#{user_id}",
       content: content,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     case Registry.lookup(Prismatic.SocietyRegistry, society_id) do
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
       sender_id: "system",
       content: content,
       type: type,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     update(socket, :messages, fn messages ->
@@ -445,7 +445,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
            status: state.status,
            agents: map_size(state.agents),
            messages: length(state.chat_buffer),
-           uptime: DateTime.diff(DateTime.utc_now(), state.started_at)
+           uptime: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(state.started_at)
          }}
 
       error ->
@@ -792,7 +792,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   defp format_timestamp(nil), do: ""
 
   defp format_timestamp(timestamp) do
-    case DateTime.diff(DateTime.utc_now(), timestamp, :second) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(timestamp, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"

@@ -108,7 +108,7 @@ defmodule Mix.Tasks.Quality.Monitor do
     check_duration = System.monotonic_time(:millisecond) - check_start
 
     # Record in history
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     history_entry = %{
       timestamp: DateTime.to_iso8601(timestamp),
@@ -234,7 +234,7 @@ defmodule Mix.Tasks.Quality.Monitor do
   # ===========================================================================
 
   defp display_status(quality_score, results, check_duration, state) do
-    timestamp = DateTime.utc_now() |> DateTime.to_string()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()
 
     # Clear previous output (optional, comment out if causes issues)
     # IO.write("\e[H\e[2J")
@@ -361,7 +361,7 @@ defmodule Mix.Tasks.Quality.Monitor do
             }
           ],
           footer: "Prismatic Quality Monitor",
-          ts: DateTime.utc_now() |> DateTime.to_unix()
+          ts: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
         }
       ]
     }
@@ -423,7 +423,7 @@ defmodule Mix.Tasks.Quality.Monitor do
               quality_score: quality_score,
               results: results,
               history: Enum.take(history, 120),
-              timestamp: DateTime.utc_now()
+              timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
             }
           }
         )

@@ -199,7 +199,7 @@ defmodule Prismatic.LLM.SocietyBridge do
        query_analysis: query_analysis,
        recommendations: recommendations,
        total_societies: length(available_societies),
-       analyzed_at: DateTime.utc_now()
+       analyzed_at: DateTime.utc_now() |> DateTime.truncate(:second)
      }}
   end
 

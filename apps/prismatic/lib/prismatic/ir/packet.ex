@@ -220,7 +220,7 @@ defmodule Prismatic.IR.Packet do
       true
 
       iex> alias Prismatic.IR.Packet
-      iex> invalid = %Packet{id: "", source: nil, destination: nil, operation: nil, payload: %{}, timestamp: DateTime.utc_now()}
+      iex> invalid = %Packet{id: "", source: nil, destination: nil, operation: nil, payload: %{}, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
       iex> Packet.valid?(invalid)
       false
 
@@ -311,7 +311,7 @@ defmodule Prismatic.IR.Packet do
       false
 
       iex> alias Prismatic.IR.Packet
-      iex> old_timestamp = DateTime.add(DateTime.utc_now(), -10, :second)
+      iex> old_timestamp = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -10, :second)
       iex> packet = %Packet{
       ...>   id: Ecto.UUID.generate(),
       ...>   source: :source,
@@ -332,7 +332,13 @@ defmodule Prismatic.IR.Packet do
         false
 
       ttl_ms ->
-        age_ms = DateTime.diff(DateTime.utc_now(), packet.timestamp, :millisecond)
+        age_ms =
+          DateTime.diff(
+            DateTime.utc_now() |> DateTime.truncate(:second),
+            packet.timestamp,
+            :millisecond
+          )
+
         age_ms > ttl_ms
     end
   end
@@ -382,7 +388,7 @@ defmodule Prismatic.IR.Packet do
       ...>   operation: :execute,
       ...>   payload: %{data: "test"},
       ...>   metadata: %{priority: :high},
-      ...>   timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      ...>   timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       ...>   version: "1.0.0"
       ...> }
       iex> {:ok, packet} = Packet.from_map(map)

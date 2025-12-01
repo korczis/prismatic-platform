@@ -76,7 +76,11 @@ defmodule Prismatic.LLM.MemoryManager do
       memories =
         Memory
         |> where([m], m.agent_id == ^entity_id)
-        |> where([m], is_nil(m.expires_at) or m.expires_at > ^DateTime.utc_now())
+        |> where(
+          [m],
+          is_nil(m.expires_at) or
+            m.expires_at > ^(DateTime.utc_now() |> DateTime.truncate(:second))
+        )
         |> filter_by_mode(mode)
         |> order_by([m], desc: m.score, desc: m.updated_at)
         |> limit(@max_memories)

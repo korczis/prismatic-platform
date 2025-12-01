@@ -254,7 +254,7 @@ defmodule PrismaticCore.Schema.Investigation do
   def complete_investigation_changeset(investigation, final_data, completed_by \\ "system") do
     duration =
       if investigation.started_at do
-        DateTime.diff(DateTime.utc_now(), investigation.started_at)
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), investigation.started_at)
       else
         0
       end
@@ -299,7 +299,7 @@ defmodule PrismaticCore.Schema.Investigation do
   def archive_changeset(investigation, archived_by \\ "system") do
     changeset(investigation, %{
       status: "archived",
-      archived_at: DateTime.utc_now(),
+      archived_at: DateTime.utc_now() |> DateTime.truncate(:second),
       modified_by: archived_by
     })
   end
@@ -311,7 +311,7 @@ defmodule PrismaticCore.Schema.Investigation do
   def soft_delete_changeset(investigation, deleted_by \\ "system") do
     changeset(investigation, %{
       status: "deleted",
-      deleted_at: DateTime.utc_now(),
+      deleted_at: DateTime.utc_now() |> DateTime.truncate(:second),
       modified_by: deleted_by
     })
   end
@@ -328,7 +328,7 @@ defmodule PrismaticCore.Schema.Investigation do
 
     version_entry = %{
       version: investigation.version,
-      changed_at: DateTime.utc_now(),
+      changed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       changed_by: changed_by,
       summary: change_summary
     }
@@ -347,7 +347,7 @@ defmodule PrismaticCore.Schema.Investigation do
   # Private helper functions
 
   defp maybe_set_completion_time(attrs, progress) when progress >= 100 do
-    Map.put(attrs, "completed_at", DateTime.utc_now())
+    Map.put(attrs, "completed_at", DateTime.utc_now() |> DateTime.truncate(:second))
   end
 
   defp maybe_set_completion_time(attrs, _progress), do: attrs

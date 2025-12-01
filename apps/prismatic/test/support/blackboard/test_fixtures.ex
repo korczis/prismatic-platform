@@ -49,7 +49,7 @@ defmodule Prismatic.Blackboard.Test.Fixtures do
   """
   def frame_fixture(opts \\ []) do
     frame_id = Keyword.get(opts, :frame_id, "frame-#{:rand.uniform(100_000)}")
-    timestamp = Keyword.get(opts, :timestamp, DateTime.utc_now())
+    timestamp = Keyword.get(opts, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
 
     %{
       id: frame_id,
@@ -276,9 +276,9 @@ defmodule Prismatic.Blackboard.Test.Fixtures do
     default_adapters =
       if success do
         [
-          database: {:ok, %{persisted_at: DateTime.utc_now()}},
-          search: {:ok, %{indexed_at: DateTime.utc_now()}},
-          graph: {:ok, %{stored_at: DateTime.utc_now()}}
+          database: {:ok, %{persisted_at: DateTime.utc_now() |> DateTime.truncate(:second)}},
+          search: {:ok, %{indexed_at: DateTime.utc_now() |> DateTime.truncate(:second)}},
+          graph: {:ok, %{stored_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
         ]
       else
         [
@@ -293,7 +293,7 @@ defmodule Prismatic.Blackboard.Test.Fixtures do
       success: success,
       adapters: Keyword.get(opts, :adapters, default_adapters),
       duration_ms: Keyword.get(opts, :duration_ms, 100),
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 

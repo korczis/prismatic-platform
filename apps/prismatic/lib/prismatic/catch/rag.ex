@@ -218,7 +218,7 @@ defmodule Prismatic.Catch.RAG do
       extracted_text: text,
       source_url: evidence.source_url,
       meta: evidence.meta || %{},
-      indexed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      indexed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     url = "#{meilisearch_host()}/indexes/#{@meilisearch_index}/documents"

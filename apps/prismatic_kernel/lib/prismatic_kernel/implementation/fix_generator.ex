@@ -697,7 +697,7 @@ defmodule PrismaticKernel.Implementation.FixGenerator do
   end
 
   defp generate_fix_id do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:millisecond) |> to_string()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond) |> to_string()
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "fix_" <> timestamp <> "_" <> random
   end

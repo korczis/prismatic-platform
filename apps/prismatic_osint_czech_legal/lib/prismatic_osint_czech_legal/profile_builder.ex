@@ -35,7 +35,7 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilder do
       },
       risk_assessment: risk,
       timeline: build_timeline(data),
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, profile}

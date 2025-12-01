@@ -122,7 +122,7 @@ defmodule Mix.Tasks.Routes.Coverage do
       coverage_percentage: percentage,
       routes: routes_with_coverage,
       missing_tests: missing_tests,
-      generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 

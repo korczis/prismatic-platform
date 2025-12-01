@@ -137,7 +137,7 @@ defmodule Prismatic.ResourceAllocator do
       prediction_horizon_minutes: prediction_horizon,
       scaling_threshold_pct: scaling_threshold,
       scaling_interval_seconds: scaling_interval,
-      last_scaling: DateTime.utc_now(),
+      last_scaling: DateTime.utc_now() |> DateTime.truncate(:second),
       scaling_count: 0
     }
 
@@ -237,7 +237,7 @@ defmodule Prismatic.ResourceAllocator do
                 acc
                 | current_capacity: Map.put(acc.current_capacity, agent_type, bounded_target),
                   target_capacity: Map.put(acc.target_capacity, agent_type, bounded_target),
-                  last_scaling: DateTime.utc_now(),
+                  last_scaling: DateTime.utc_now() |> DateTime.truncate(:second),
                   scaling_count: acc.scaling_count + 1
               }
             else

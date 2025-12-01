@@ -155,7 +155,7 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
         temperature: 0.0,
         metadata: %{
           storage_type: :replay,
-          stored_at: DateTime.utc_now()
+          stored_at: DateTime.utc_now() |> DateTime.truncate(:second)
         },
         traces: [],
         created_at: DateTime.utc_now() |> DateTime.truncate(:second)
@@ -232,7 +232,7 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
       scope: scope,
       key: key,
       value: value,
-      stored_at: DateTime.utc_now(),
+      stored_at: DateTime.utc_now() |> DateTime.truncate(:second),
       storage_type: :disk_fallback
     }
 

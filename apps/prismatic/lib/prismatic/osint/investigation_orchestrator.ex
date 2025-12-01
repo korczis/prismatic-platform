@@ -629,7 +629,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   ## Private Functions
 
   defp generate_investigation_id(type) do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "inv_#{type}_#{timestamp}_#{random}"
   end

@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         top_performers: get_top_performing_agents(5),
         recent_executions: get_recent_executions(10),
         health_score: calculate_overall_health(),
-        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     end)
   end
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         revenue_streams: get_revenue_streams(revenue_agents),
         growth_trajectory: calculate_growth_trajectory(revenue_agents),
         forecasts: get_revenue_forecasts(),
-        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
+        last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     end)
   end
@@ -328,7 +328,8 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   defp format_last_sync(nil), do: "Never"
 
   defp format_last_sync(datetime) do
-    seconds_ago = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), datetime)
+    seconds_ago =
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.diff(datetime)
 
     cond do
       seconds_ago < 60 -> "#{seconds_ago} seconds ago"
@@ -696,7 +697,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   # Helper: Get count of successful executions for an agent in the last N days
   defp get_agent_success_count(agent_id, days) do
-    since = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -days, :day)
+    since = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-days, :day)
 
     query =
       from(e in AgentExecution,
@@ -723,7 +724,9 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   # Helper: Count executions in a time period
   defp count_executions_in_period(agent_ids, days_ago, duration \\ 30) do
-    period_start = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), -days_ago, :day)
+    period_start =
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-days_ago, :day)
+
     period_end = DateTime.add(period_start, duration, :day)
 
     query =
@@ -810,7 +813,10 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
     try do
       case :ets.lookup(:enterprise_agents_cache_table, cache_key) do
         [{^cache_key, value, expires_at}] ->
-          if DateTime.before?(DateTime.truncate(DateTime.utc_now(), :second), expires_at) do
+          if DateTime.utc_now()
+             |> DateTime.truncate(:second)
+             |> DateTime.truncate(:second)
+             |> DateTime.before?(expires_at) do
             value
           else
             refresh_cache(cache_key, fun)
@@ -829,7 +835,13 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   defp refresh_cache(cache_key, fun) do
     value = fun.()
-    expires_at = DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), @cache_ttl, :millisecond)
+
+    expires_at =
+      DateTime.utc_now()
+      |> DateTime.truncate(:second)
+      |> DateTime.truncate(:second)
+      |> DateTime.add(@cache_ttl, :millisecond)
+
     :ets.insert(:enterprise_agents_cache_table, {cache_key, value, expires_at})
     value
   end
@@ -875,7 +887,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
       compliance_status: get_compliance_status(),
       timeline_events: [],
       mitigation_strategies: ["Risk monitoring", "Compliance tracking", "Threat assessment"],
-      last_assessment: DateTime.truncate(DateTime.utc_now(), :second)
+      last_assessment: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -960,7 +972,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
       opportunities: identify_opportunities([]),
       threats: identify_market_threats([]),
       intelligence_sources: 0,
-      last_intel_update: DateTime.truncate(DateTime.utc_now(), :second)
+      last_intel_update: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 end

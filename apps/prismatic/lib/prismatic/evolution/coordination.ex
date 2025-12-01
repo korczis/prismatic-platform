@@ -159,7 +159,7 @@ defmodule Prismatic.Evolution.Coordination do
     subscription = %{
       agent_id: agent_id,
       topics: topics,
-      subscribed_at: DateTime.utc_now()
+      subscribed_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     updated_state = put_in(state.agent_subscriptions[agent_id], subscription)
@@ -278,7 +278,7 @@ defmodule Prismatic.Evolution.Coordination do
   defp get_session_id_from_result(_result) do
     # Extract session ID from evolution result
     # For now, generate one based on timestamp
-    "coord_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    "coord_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
   end
 
   # ===========================================================================

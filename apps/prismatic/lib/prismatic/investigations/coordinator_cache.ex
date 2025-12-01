@@ -114,7 +114,11 @@ defmodule Prismatic.Investigations.CoordinatorCache do
     ensure_table_exists()
 
     # Insert initialization marker
-    :ets.insert(@table_name, {{run_id, :initialized}, DateTime.utc_now()})
+    :ets.insert(
+      @table_name,
+      {{run_id, :initialized}, DateTime.utc_now() |> DateTime.truncate(:second)}
+    )
+
     :ets.insert(@table_name, {{run_id, :result_count}, 0})
 
     Logger.info("[CoordinatorCache] Cache initialized for run: #{run_id}")
@@ -284,7 +288,9 @@ defmodule Prismatic.Investigations.CoordinatorCache do
     :ets.match_delete(@table_name, {{run_id, :progress}, :_})
 
     # Insert new progress
-    progress_entry = Map.put(progress_data, :updated_at, DateTime.utc_now())
+    progress_entry =
+      Map.put(progress_data, :updated_at, DateTime.utc_now() |> DateTime.truncate(:second))
+
     :ets.insert(@table_name, {{run_id, :progress}, progress_entry})
 
     Logger.debug("[CoordinatorCache] Progress updated for run: #{run_id}")

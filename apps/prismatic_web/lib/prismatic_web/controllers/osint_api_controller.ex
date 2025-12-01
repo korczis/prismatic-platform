@@ -128,7 +128,7 @@ defmodule PrismaticWeb.OsintApiController do
           report
           |> Map.from_struct()
           |> Map.merge(update_params)
-          |> Map.put(:updated_at, DateTime.utc_now())
+          |> Map.put(:updated_at, DateTime.truncate(DateTime.utc_now(), :second))
 
         case OsintPersistent.update_report(report, updated_attrs) do
           {:ok, updated_report} ->
@@ -263,13 +263,14 @@ defmodule PrismaticWeb.OsintApiController do
 
   defp estimate_completion(status) do
     if status.progress >= 100 do
-      format_datetime(status.completed_at || DateTime.utc_now())
+      format_datetime(status.completed_at || DateTime.truncate(DateTime.utc_now(), :second))
     else
       # Estimate based on current progress
-      elapsed = DateTime.diff(DateTime.utc_now(), status.started_at, :second)
+      elapsed = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(status.started_at, :second)
       remaining = if status.progress > 0, do: trunc(elapsed / status.progress * (100 - status.progress)), else: 300
 
       DateTime.utc_now()
+      |> DateTime.truncate(:second)
       |> DateTime.add(remaining, :second)
       |> format_datetime()
     end
@@ -352,7 +353,7 @@ defmodule PrismaticWeb.OsintApiController do
         #{generate_sources_section(report)}
 
         <div class="footer">
-            <p>Generated on #{Calendar.strftime(DateTime.utc_now(), "%Y-%m-%d %H:%M:%S UTC")}</p>
+            <p>Generated on #{DateTime.utc_now() |> DateTime.truncate(:second) |> Calendar.strftime("%Y-%m-%d %H:%M:%S UTC")}</p>
             <p>Prismatic Platform - OSINT Intelligence System</p>
         </div>
     </body>
@@ -574,7 +575,7 @@ defmodule PrismaticWeb.OsintApiController do
             target_name: params.target,
             investigation_type: to_string(investigation_type),
             status: "running",
-            started_at: DateTime.truncate(DateTime.utc_now(), :second),
+            started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
             metadata: %{
               api_request: true,
               profile: profile_atom,
@@ -591,6 +592,7 @@ defmodule PrismaticWeb.OsintApiController do
           created_at: DateTime.to_iso8601(investigation.started_at),
           estimated_completion:
             DateTime.utc_now()
+            |> DateTime.truncate(:second)
             |> DateTime.add(estimate_completion_time(profile_atom), :second)
             |> DateTime.to_iso8601()
         }

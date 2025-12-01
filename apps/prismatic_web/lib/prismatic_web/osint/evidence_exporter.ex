@@ -44,7 +44,7 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
   @spec generate_package(term(), term()) :: term()
   def generate_package(intelligence_data, options \\ []) do
     format = Keyword.get(options, :format, :json)
-    timestamp = DateTime.utc_now()
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
     package =
       %{}
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
     json_data =
       package
       |> Map.put(:export_format, "JSON")
-      |> Map.put(:generated_at, DateTime.to_iso8601(DateTime.utc_now()))
+      |> Map.put(:generated_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601())
       |> Jason.encode!(pretty: true)
 
     {:ok, %{data: json_data, mime_type: "application/json", filename: generate_filename("json")}}
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.Osint.EvidenceExporter do
   end
 
   defp generate_filename(format) do
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.replace(":", "-")
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601() |> String.replace(":", "-")
     "archer_investor_evidence_#{timestamp}.#{format}"
   end
 end

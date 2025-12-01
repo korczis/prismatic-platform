@@ -177,14 +177,16 @@ defmodule Prismatic.PromptEngine.Registry do
     # Initial load
     {:ok, count} = load_prompts()
     Logger.info("Loaded #{count} prompts from #{@prompts_dir}")
-    {:ok, %{prompts_dir: @prompts_dir, loaded_at: DateTime.utc_now()}}
+
+    {:ok,
+     %{prompts_dir: @prompts_dir, loaded_at: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @impl true
   def handle_call(:reload, _from, state) do
     {:ok, count} = load_prompts()
     Logger.info("Reloaded #{count} prompts from #{@prompts_dir}")
-    new_state = %{state | loaded_at: DateTime.utc_now()}
+    new_state = %{state | loaded_at: DateTime.utc_now() |> DateTime.truncate(:second)}
     {:reply, :ok, new_state}
   end
 
@@ -251,7 +253,7 @@ defmodule Prismatic.PromptEngine.Registry do
            optional_params: frontmatter["optional_params"] || [],
            tags: frontmatter["tags"] || [],
            file_path: file_path,
-           loaded_at: DateTime.utc_now()
+           loaded_at: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
 
       {:error, _} ->
@@ -265,7 +267,7 @@ defmodule Prismatic.PromptEngine.Registry do
            optional_params: [],
            tags: [],
            file_path: file_path,
-           loaded_at: DateTime.utc_now()
+           loaded_at: DateTime.utc_now() |> DateTime.truncate(:second)
          }}
     end
   end

@@ -147,7 +147,10 @@ defmodule PrismaticCrawlerCore.RevolutionaryPatterns do
     # FUTURE: Integrate with Prismatic.HolographicRestore
     # For now, use ETS for in-memory checkpoints
 
-    :ets.insert(:crawler_checkpoints, {checkpoint_id, state, DateTime.utc_now()})
+    :ets.insert(
+      :crawler_checkpoints,
+      {checkpoint_id, state, DateTime.utc_now() |> DateTime.truncate(:second)}
+    )
 
     Logger.debug("Holographic checkpoint created: #{checkpoint_id}")
 

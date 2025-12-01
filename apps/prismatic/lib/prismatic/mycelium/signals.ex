@@ -33,7 +33,7 @@ defmodule Prismatic.Mycelium.Signals do
       Signals.emit(:assembly_call, :critical, %{
         task: "complex_osint_investigation",
         required_agents: ["osint_specialist", "graph_analyst"],
-        deadline: DateTime.add(DateTime.utc_now(), 300, :second)
+        deadline: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 300, :second)
       })
 
       # Check signal concentration at location
@@ -220,7 +220,7 @@ defmodule Prismatic.Mycelium.Signals do
       metadata: metadata,
       origin: determine_signal_origin(metadata),
       created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      last_propagation: DateTime.utc_now(),
+      last_propagation: DateTime.utc_now() |> DateTime.truncate(:second),
       propagation_count: 0,
       network_id: network_id,
       # Location -> concentration mapping
@@ -286,7 +286,11 @@ defmodule Prismatic.Mycelium.Signals do
 
   defp decay_signal(signal) do
     time_elapsed =
-      DateTime.diff(DateTime.utc_now(), signal.last_propagation, :millisecond) / 1000.0
+      DateTime.diff(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        signal.last_propagation,
+        :millisecond
+      ) / 1000.0
 
     decay_factor = :math.exp(-signal.decay_rate * time_elapsed)
     new_strength = signal.strength * decay_factor
@@ -325,7 +329,13 @@ defmodule Prismatic.Mycelium.Signals do
   end
 
   defp should_propagate?(signal) do
-    time_since_last = DateTime.diff(DateTime.utc_now(), signal.last_propagation, :millisecond)
+    time_since_last =
+      DateTime.diff(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        signal.last_propagation,
+        :millisecond
+      )
+
     # milliseconds
     propagation_interval = 1000 / signal.propagation_speed
 
@@ -344,7 +354,7 @@ defmodule Prismatic.Mycelium.Signals do
     %{
       signal
       | concentrations: new_concentrations,
-        last_propagation: DateTime.utc_now(),
+        last_propagation: DateTime.utc_now() |> DateTime.truncate(:second),
         propagation_count: signal.propagation_count + 1
     }
   end
@@ -405,7 +415,7 @@ defmodule Prismatic.Mycelium.Signals do
   end
 
   defp generate_signal_id do
-    "signal_#{:rand.uniform(1_000_000)}_#{DateTime.utc_now() |> DateTime.to_unix(:millisecond)}"
+    "signal_#{:rand.uniform(1_000_000)}_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond)}"
   end
 
   defp determine_signal_origin(metadata) do
@@ -472,7 +482,12 @@ defmodule Prismatic.Mycelium.Signals do
         color: signal.color,
         strength: signal.strength,
         initial_strength: signal.initial_strength,
-        age_seconds: DateTime.diff(DateTime.utc_now(), signal.created_at, :second),
+        age_seconds:
+          DateTime.diff(
+            DateTime.utc_now() |> DateTime.truncate(:second),
+            signal.created_at,
+            :second
+          ),
         propagation_count: signal.propagation_count,
         concentration_locations: Map.keys(signal.concentrations),
         metadata: signal.metadata
@@ -494,7 +509,11 @@ defmodule Prismatic.Mycelium.Signals do
       state.active_signals
       |> Enum.reduce({%{}, 0}, fn {signal_id, signal}, {acc_signals, removed} ->
         if signal.strength > 0.01 and
-             DateTime.diff(DateTime.utc_now(), signal.created_at, :second) < 300 do
+             DateTime.diff(
+               DateTime.utc_now() |> DateTime.truncate(:second),
+               signal.created_at,
+               :second
+             ) < 300 do
           {Map.put(acc_signals, signal_id, signal), removed}
         else
           {acc_signals, removed + 1}

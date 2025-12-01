@@ -208,7 +208,7 @@ defmodule Prismatic.OSINT.Enrichment.FileScanner do
       total_size_bytes: total_size,
       total_size_mb: Float.round(total_size / 1_024 / 1024, 2),
       scan_duration_ms: elapsed_time,
-      scanned_at: DateTime.utc_now()
+      scanned_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 end

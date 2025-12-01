@@ -107,7 +107,7 @@ defmodule PrismaticClaude.TaskContext do
   """
   @spec mark_processing(term()) :: term()
   def mark_processing(%__MODULE__{} = context) do
-    %{context | processed_at: DateTime.utc_now()}
+    %{context | processed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule PrismaticClaude.TaskContext do
   """
   @spec mark_completed(term()) :: term()
   def mark_completed(%__MODULE__{} = context) do
-    %{context | completed_at: DateTime.utc_now()}
+    %{context | completed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
   end
 
   @doc """
@@ -123,7 +123,7 @@ defmodule PrismaticClaude.TaskContext do
   """
   @spec processing_time(t()) :: integer()
   def processing_time(%__MODULE__{created_at: created, completed_at: nil}) do
-    DateTime.diff(DateTime.utc_now(), created, :millisecond)
+    DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), created, :millisecond)
   end
 
   def processing_time(%__MODULE__{created_at: created, completed_at: completed}) do

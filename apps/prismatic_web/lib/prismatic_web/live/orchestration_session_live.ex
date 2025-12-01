@@ -82,7 +82,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
           |> assign(:selected_job, nil)
           |> assign(:selected_artifact, nil)
           |> assign(:auto_refresh, true)
-          |> assign(:last_updated, DateTime.utc_now())
+          |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
         Logger.info("✅ Session monitor loaded successfully")
         Logger.debug("   Jobs: #{length(session_data.jobs)}")
@@ -832,7 +832,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
           |> assign(:session, session_data.session)
           |> assign(:jobs, session_data.jobs)
           |> assign(:artifacts, session_data.artifacts)
-          |> assign(:last_updated, DateTime.utc_now())
+          |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
           |> put_flash(:info, "Session data refreshed")
 
         {:noreply, socket}
@@ -880,7 +880,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             |> assign(:session, session_data.session)
             |> assign(:jobs, session_data.jobs)
             |> assign(:artifacts, session_data.artifacts)
-            |> assign(:last_updated, DateTime.utc_now())
+            |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
           {:noreply, socket}
 
@@ -902,7 +902,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
       socket =
         socket
         |> assign(:jobs, jobs)
-        |> assign(:last_updated, DateTime.utc_now())
+        |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
       {:noreply, socket}
     else
@@ -920,7 +920,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
       socket =
         socket
         |> assign(:artifacts, artifacts)
-        |> assign(:last_updated, DateTime.utc_now())
+        |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
       {:noreply, socket}
     else
@@ -941,7 +941,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             |> assign(:session, session_data.session)
             |> assign(:jobs, session_data.jobs)
             |> assign(:artifacts, session_data.artifacts)
-            |> assign(:last_updated, DateTime.utc_now())
+            |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
           {:noreply, socket}
 
@@ -1016,7 +1016,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
 
   defp calculate_session_duration(session) do
     if session.started_at do
-      end_time = session.finished_at || DateTime.utc_now()
+      end_time = session.finished_at || DateTime.truncate(DateTime.utc_now(), :second)
       diff_seconds = DateTime.diff(end_time, session.started_at, :second)
 
       cond do
@@ -1040,7 +1040,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
 
   defp calculate_job_duration(job) do
     if job.started_at do
-      end_time = job.finished_at || DateTime.utc_now()
+      end_time = job.finished_at || DateTime.truncate(DateTime.utc_now(), :second)
       diff_ms = DateTime.diff(end_time, job.started_at, :millisecond)
 
       cond do

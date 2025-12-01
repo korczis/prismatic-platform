@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
   @spec list_overdue_tasks(term()) :: list()
   def list_overdue_tasks(society_id) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     Repo.all(
       from(t in __MODULE__,
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
     task
     |> changeset(%{
       status: "in_progress",
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       progress_percentage: max(task.progress_percentage, 1)
     })
     |> Repo.update()
@@ -411,7 +411,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
   @spec complete_task(term(), term()) :: term()
   def complete_task(%__MODULE__{} = task, result \\ %{}) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     actual_duration =
       if task.started_at do
@@ -434,7 +434,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
   @spec fail_task(term(), term()) :: term()
   def fail_task(%__MODULE__{} = task, error_details \\ %{}) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     actual_duration =
       if task.started_at do
@@ -503,7 +503,8 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
         task.actual_duration_ms
       end
 
-    is_overdue = task.deadline_at && DateTime.after?(DateTime.utc_now(), task.deadline_at)
+    is_overdue =
+      task.deadline_at && DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.after?(task.deadline_at)
 
     %{
       status: task.status,

@@ -307,14 +307,14 @@ defmodule PrismaticClaude.Telemetry do
   """
   @spec record_metric(term(), term(), term()) :: term()
   def record_metric(name, value, metadata \\ %{}) do
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(:millisecond)
+    timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix(:millisecond)
 
     metric = %{
       name: name,
       value: value,
       metadata: metadata,
       timestamp: timestamp,
-      recorded_at: DateTime.truncate(DateTime.utc_now(), :second)
+      recorded_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     :ets.insert(@metrics_table, {timestamp, metric})
@@ -384,14 +384,14 @@ defmodule PrismaticClaude.Telemetry do
 
   defp handle_telemetry_event(event, measurements, metadata, _config) do
     # Process telemetry events and update organism metrics
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(:millisecond)
+    timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix(:millisecond)
 
     metric = %{
       event: event,
       measurements: measurements,
       metadata: metadata,
       timestamp: timestamp,
-      recorded_at: DateTime.truncate(DateTime.utc_now(), :second)
+      recorded_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     :ets.insert(@metrics_table, {timestamp, metric})
@@ -447,7 +447,7 @@ defmodule PrismaticClaude.Telemetry do
 
   defp measure_vital_signs do
     # Measure core biological parameters of the organism
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     # Heartbeat: API request rate per minute
     heartbeat_bpm = calculate_heartbeat()
@@ -619,7 +619,7 @@ defmodule PrismaticClaude.Telemetry do
   end
 
   defp calculate_time_cutoff(time_range) do
-    now = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(:millisecond)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix(:millisecond)
 
     case time_range do
       :last_minute -> now - 60_000
@@ -702,7 +702,7 @@ defmodule PrismaticClaude.Telemetry do
   defp determine_alert_severity(_), do: :info
 
   defp create_health_alert(alert_data) do
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix(:millisecond)
+    timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix(:millisecond)
 
     alert = %{
       id: "alert_#{timestamp}",
@@ -710,7 +710,7 @@ defmodule PrismaticClaude.Telemetry do
       severity: alert_data.severity,
       message: format_alert_message(alert_data),
       data: alert_data,
-      created_at: DateTime.truncate(DateTime.utc_now(), :second)
+      created_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     :ets.insert(@alerts_table, {timestamp, alert})
@@ -789,7 +789,7 @@ defmodule PrismaticClaude.Telemetry do
       recent_activity: get_recent_activity_summary(),
       health_trends: calculate_health_trends(),
       alerts: get_recent_alerts(5),
-      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+      updated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     # Cache for quick access
@@ -852,7 +852,7 @@ defmodule PrismaticClaude.Telemetry do
       metrics: metrics,
       issues: issues,
       alerts: if(length(issues) > 0, do: issues, else: nil),
-      checked_at: DateTime.truncate(DateTime.utc_now(), :second)
+      checked_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
   end
 

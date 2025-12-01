@@ -31,7 +31,7 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzer do
       seven_day_prediction: seven_day_prediction,
       target_eta: target_eta,
       confidence: calculate_confidence(sorted_history),
-      analysis_timestamp: DateTime.utc_now()
+      analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.QdpMonitoring.TrendAnalyzer do
       days_to_target = (current_qdp - target) / -rate
 
       if days_to_target > 0 and days_to_target < 365 do
-        target_date = DateTime.add(DateTime.utc_now(), round(days_to_target), :day)
+        target_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(round(days_to_target), :day)
         Calendar.strftime(target_date, "%Y-%m-%d")
       end
     end

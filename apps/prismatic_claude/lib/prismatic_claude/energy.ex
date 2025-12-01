@@ -281,7 +281,7 @@ defmodule PrismaticClaude.Energy do
       consumption_history: [],
       efficiency_score: 1.0,
       energy_saving_mode: false,
-      last_rebalance: DateTime.utc_now()
+      last_rebalance: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Schedule automatic energy production
@@ -493,7 +493,7 @@ defmodule PrismaticClaude.Energy do
       consumption_history: [],
       efficiency_score: 1.0,
       energy_saving_mode: false,
-      last_rebalance: DateTime.utc_now()
+      last_rebalance: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:reply, :ok, initial_state}
@@ -516,7 +516,7 @@ defmodule PrismaticClaude.Energy do
 
     schedule_rebalance()
 
-    {:noreply, %{new_state | last_rebalance: DateTime.utc_now()}}
+    {:noreply, %{new_state | last_rebalance: DateTime.utc_now() |> DateTime.truncate(:second)}}
   end
 
   @impl true
@@ -548,7 +548,7 @@ defmodule PrismaticClaude.Energy do
 
   defp calculate_consumption_rate(history) do
     # Calculate consumption rate over last 60 seconds
-    one_minute_ago = DateTime.add(DateTime.utc_now(), -60, :second)
+    one_minute_ago = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -60, :second)
 
     recent_consumption = Enum.filter(history, fn entry ->
       DateTime.compare(entry.timestamp, one_minute_ago) == :gt

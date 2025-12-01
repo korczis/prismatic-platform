@@ -317,7 +317,8 @@ defmodule PrismaticStorage.Telemetry do
         memory_usage: 45_000_000,
         connection_pool_size: 10,
         active_connections: 5,
-        last_health_check: DateTime.truncate(DateTime.utc_now(), :second)
+        last_health_check:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       postgres_db: %{
         healthy: true,
@@ -329,7 +330,8 @@ defmodule PrismaticStorage.Telemetry do
         memory_usage: 128_000_000,
         connection_pool_size: 20,
         active_connections: 12,
-        last_health_check: DateTime.truncate(DateTime.utc_now(), :second)
+        last_health_check:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       meilisearch: %{
         healthy: true,
@@ -341,7 +343,8 @@ defmodule PrismaticStorage.Telemetry do
         memory_usage: 67_000_000,
         connection_pool_size: 5,
         active_connections: 3,
-        last_health_check: DateTime.truncate(DateTime.utc_now(), :second)
+        last_health_check:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       },
       redis_cache: %{
         healthy: false,
@@ -353,7 +356,8 @@ defmodule PrismaticStorage.Telemetry do
         memory_usage: 0,
         connection_pool_size: 0,
         active_connections: 0,
-        last_health_check: DateTime.truncate(DateTime.utc_now(), :second)
+        last_health_check:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     }
   end
@@ -379,7 +383,7 @@ defmodule PrismaticStorage.Telemetry do
       },
       %{
         adapters: adapter_metrics,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     )
   end

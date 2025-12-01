@@ -72,7 +72,7 @@ defmodule PrismaticWeb.PromptQueueExportController do
          {:ok, items} <- fetch_export_data(options) do
       response = %{
         metadata: %{
-          exported_at: DateTime.utc_now(),
+          exported_at: DateTime.truncate(DateTime.utc_now(), :second),
           total_records: length(items),
           filters: Map.take(options, [:status, :limit, :offset])
         },
@@ -331,6 +331,6 @@ defmodule PrismaticWeb.PromptQueueExportController do
   defp csv_encode_field(value), do: to_string(value)
 
   defp timestamp do
-    Calendar.strftime(DateTime.utc_now(), "%Y%m%d_%H%M%S")
+    DateTime.utc_now() |> DateTime.truncate(:second) |> Calendar.strftime("%Y%m%d_%H%M%S")
   end
 end

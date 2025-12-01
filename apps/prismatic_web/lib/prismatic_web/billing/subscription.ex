@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Billing.Subscription do
   """
   @spec trial_days_remaining(t()) :: integer()
   def trial_days_remaining(%__MODULE__{status: "trialing", trial_end: trial_end}) when not is_nil(trial_end) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     case DateTime.compare(trial_end, now) do
       :gt ->

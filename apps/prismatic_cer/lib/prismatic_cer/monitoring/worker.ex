@@ -150,7 +150,7 @@ defmodule PrismaticCer.Monitoring.Worker do
 
         result = %{
           entity_id: entity_id,
-          checked_at: DateTime.utc_now(),
+          checked_at: DateTime.utc_now() |> DateTime.truncate(:second),
           changes_detected: length(changes),
           alerts_triggered: length(alerts),
           current_state: summarize_state(current_state)
@@ -173,7 +173,7 @@ defmodule PrismaticCer.Monitoring.Worker do
           risk_score: result.risk_score,
           legal_issues: result.legal_issues,
           compliant: result.compliant,
-          fetched_at: DateTime.utc_now()
+          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         {:ok, state}
@@ -268,7 +268,7 @@ defmodule PrismaticCer.Monitoring.Worker do
     # No changes - just update last state
     new_state = %{
       state
-      | last_check: DateTime.utc_now(),
+      | last_check: DateTime.utc_now() |> DateTime.truncate(:second),
         last_state: current_state
     }
 
@@ -294,7 +294,7 @@ defmodule PrismaticCer.Monitoring.Worker do
           type: change.type,
           severity: change.severity,
           details: change,
-          triggered_at: DateTime.utc_now()
+          triggered_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         # Emit alert telemetry
@@ -310,7 +310,7 @@ defmodule PrismaticCer.Monitoring.Worker do
 
     new_state = %{
       state
-      | last_check: DateTime.utc_now(),
+      | last_check: DateTime.utc_now() |> DateTime.truncate(:second),
         last_state: current_state,
         alerts: alerts ++ Enum.take(state.alerts, 100),
         alerts_count: state.alerts_count + length(alerts)
@@ -324,7 +324,7 @@ defmodule PrismaticCer.Monitoring.Worker do
       Jason.encode!(%{
         event: "cer_monitoring_alert",
         alerts: alerts,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     Task.start(fn ->

@@ -617,7 +617,7 @@ defmodule PrismaticWeb.ReplayTimelineLive do
 
       %{"started_at" => started} ->
         # Session might still be running or incomplete
-        now = DateTime.to_iso8601(DateTime.utc_now())
+        now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         format_duration(started, now)
 
       _ ->

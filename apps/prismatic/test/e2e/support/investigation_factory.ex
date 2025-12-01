@@ -290,7 +290,7 @@ defmodule Prismatic.E2ECase.InvestigationFactory do
       mock_data = MockAgentServer.osint_data(agent_type, scenario.identifier)
 
       # Apply overrides if present
-      mock_data = apply_overrides(mock_data, scenario[:mock_overrides])
+      mock_data = apply_overrides(mock_data, Map.get(scenario, :mock_overrides))
 
       %{
         run_id: run_id,

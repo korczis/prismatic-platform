@@ -98,7 +98,7 @@ defmodule PrismaticWeb.InvestigationExportController do
             duration_ms: run.duration_ms
           }
         end),
-      exported_at: DateTime.utc_now()
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     conn
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.InvestigationExportController do
 
     ---
 
-    *Exported: #{Calendar.strftime(DateTime.utc_now(), "%Y-%m-%d %H:%M:%S")} UTC*
+    *Exported: #{DateTime.utc_now() |> DateTime.truncate(:second) |> Calendar.strftime("%Y-%m-%d %H:%M:%S")} UTC*
     """
 
     conn
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.InvestigationExportController do
         confidence_score: report.confidence_score,
         generated_at: report.generated_at
       },
-      exported_at: DateTime.utc_now()
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     conn
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.InvestigationExportController do
 
     ---
 
-    *Exported: #{Calendar.strftime(DateTime.utc_now(), "%Y-%m-%d %H:%M:%S")} UTC*
+    *Exported: #{DateTime.utc_now() |> DateTime.truncate(:second) |> Calendar.strftime("%Y-%m-%d %H:%M:%S")} UTC*
     """
 
     conn

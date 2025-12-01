@@ -391,7 +391,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
         failed_sync = %{
           operation: operation,
           record: record,
-          failed_at: DateTime.utc_now(),
+          failed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           error: reason
         }
 
@@ -417,7 +417,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
         failed_sync = %{
           operation: "DELETE",
           record: %{"id" => id},
-          failed_at: DateTime.utc_now(),
+          failed_at: DateTime.utc_now() |> DateTime.truncate(:second),
           error: reason
         }
 

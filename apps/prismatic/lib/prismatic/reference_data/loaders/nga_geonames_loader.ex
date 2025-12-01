@@ -486,7 +486,7 @@ defmodule Prismatic.ReferenceData.Loaders.NgaGeonamesLoader do
   defp record_import_batch(stats, status, source_file) do
     import_record = %{
       id: stats.batch_id,
-      batch_name: "NGA GeoNames Import - #{DateTime.utc_now()}",
+      batch_name: "NGA GeoNames Import - #{DateTime.utc_now() |> DateTime.truncate(:second)}",
       source_file: source_file,
       total_records: stats.total_records,
       successful_records: stats.successful_records,
@@ -494,7 +494,7 @@ defmodule Prismatic.ReferenceData.Loaders.NgaGeonamesLoader do
       processing_time_ms: stats.processing_time_ms,
       status: status,
       metadata: %{
-        import_date: DateTime.utc_now(),
+        import_date: DateTime.utc_now() |> DateTime.truncate(:second),
         loader: "NgaGeonamesLoader"
       },
       inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),

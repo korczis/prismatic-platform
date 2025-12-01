@@ -387,7 +387,7 @@ defmodule PrismaticAgents.Runtime.Agent do
       status: status,
       agent_id: state.id,
       type: state.type,
-      uptime: DateTime.diff(DateTime.utc_now(), state.started_at),
+      uptime: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
       task_count: state.task_count,
       success_rate: calculate_success_rate(state),
       average_duration: calculate_average_duration(state),
@@ -410,7 +410,7 @@ defmodule PrismaticAgents.Runtime.Agent do
       success_rate: calculate_success_rate(state),
       average_duration: calculate_average_duration(state),
       total_duration: state.total_duration,
-      uptime: DateTime.diff(DateTime.utc_now(), state.started_at),
+      uptime: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
       status: state.status,
       last_task_at: state.last_task_at,
       capabilities: state.capabilities
@@ -422,7 +422,7 @@ defmodule PrismaticAgents.Runtime.Agent do
   @doc false
   def handle_info_impl(:heartbeat, state) do
     # Update last heartbeat in Registry
-    Registry.update_metadata(state.id, %{last_heartbeat: DateTime.utc_now()})
+    Registry.update_metadata(state.id, %{last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second)})
 
     # Emit heartbeat telemetry
     :telemetry.execute(

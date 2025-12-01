@@ -207,7 +207,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
         activities: parse_activities(json["cinnosti"]),
         statutory_body: parse_statutory_body(json["statutarniOrgan"]),
         source: "ares",
-        retrieved_at: DateTime.utc_now(),
+        retrieved_at: DateTime.truncate(DateTime.utc_now(), :second),
         raw_data: json
       }
     else
@@ -347,15 +347,15 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   end
 
   defp put_in_cache(ico, data) do
-    :ets.insert(:ares_cache, {ico, data, DateTime.utc_now()})
+    :ets.insert(:ares_cache, {ico, data, DateTime.truncate(DateTime.utc_now(), :second)})
   rescue
     ArgumentError ->
       :ets.new(:ares_cache, [:set, :public, :named_table])
-      :ets.insert(:ares_cache, {ico, data, DateTime.utc_now()})
+      :ets.insert(:ares_cache, {ico, data, DateTime.truncate(DateTime.utc_now(), :second)})
   end
 
   defp cache_valid?(cached_at) do
-    DateTime.diff(DateTime.utc_now(), cached_at) < @cache_ttl
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(cached_at) < @cache_ttl
   end
 
   ## GenServer for rate limiting (future enhancement)

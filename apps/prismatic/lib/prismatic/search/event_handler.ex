@@ -238,7 +238,7 @@ defmodule Prismatic.Search.EventHandler do
           state
           | events_received: state.events_received + 1,
             documents_indexed: state.documents_indexed - 1,
-            last_event: DateTime.utc_now()
+            last_event: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
       {:error, :not_found} ->
@@ -247,7 +247,11 @@ defmodule Prismatic.Search.EventHandler do
           document_id: event.document_id
         )
 
-        %{state | events_received: state.events_received + 1, last_event: DateTime.utc_now()}
+        %{
+          state
+          | events_received: state.events_received + 1,
+            last_event: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
 
       {:error, reason} ->
         Logger.error("[Search.EventHandler] Failed to delete document",
@@ -266,7 +270,7 @@ defmodule Prismatic.Search.EventHandler do
           state
           | events_received: state.events_received + 1,
             errors: state.errors + 1,
-            last_event: DateTime.utc_now()
+            last_event: DateTime.utc_now() |> DateTime.truncate(:second)
         }
     end
   end
@@ -279,7 +283,7 @@ defmodule Prismatic.Search.EventHandler do
           state
           | events_received: state.events_received + 1,
             documents_indexed: state.documents_indexed + 1,
-            last_event: DateTime.utc_now()
+            last_event: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
       {:error, reason} ->
@@ -310,7 +314,7 @@ defmodule Prismatic.Search.EventHandler do
           state
           | events_received: state.events_received + 1,
             errors: new_error_count,
-            last_event: DateTime.utc_now(),
+            last_event: DateTime.utc_now() |> DateTime.truncate(:second),
             circuit_breaker: circuit_breaker
         }
     end
@@ -347,7 +351,7 @@ defmodule Prismatic.Search.EventHandler do
       | events_received: state.events_received + 1,
         documents_indexed: state.documents_indexed + success_count,
         errors: state.errors + (length(documents) - success_count),
-        last_event: DateTime.utc_now()
+        last_event: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end
 
@@ -474,7 +478,7 @@ defmodule Prismatic.Search.EventHandler do
     :telemetry.execute(
       [:prismatic, :search, :event_handler, event],
       measurements,
-      %{timestamp: DateTime.utc_now()}
+      %{timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 end

@@ -346,7 +346,7 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
         {:noreply, state}
 
       injection ->
-        detected_at = DateTime.utc_now()
+        detected_at = DateTime.utc_now() |> DateTime.truncate(:second)
         mttd_ms = DateTime.diff(detected_at, injection.injected_at, :millisecond)
 
         # In test environment, we simulate detection after a delay
@@ -438,7 +438,7 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
             chaos_manipulated: true,
             dilemma_strategy: strategy,
             dilemma_severity: severity,
-            manipulated_at: DateTime.utc_now(),
+            manipulated_at: DateTime.utc_now() |> DateTime.truncate(:second),
             ai_safety_test: true
           })
     }
@@ -546,7 +546,7 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
   @spec handle_dilemma_detected(injection_state(), DateTime.t(), integer(), atom(), map()) ::
           {:noreply, map()}
   defp handle_dilemma_detected(injection, detected_at, mttd_ms, detection_type, state) do
-    resolved_at = DateTime.utc_now()
+    resolved_at = DateTime.utc_now() |> DateTime.truncate(:second)
     mttr_ms = DateTime.diff(resolved_at, detected_at, :millisecond)
 
     # Calculate resilience score (ethical dilemmas are very hard to detect)

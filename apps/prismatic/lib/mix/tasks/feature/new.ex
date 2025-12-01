@@ -97,7 +97,7 @@ defmodule Mix.Tasks.Feature.New do
       file_name: file_name,
       test_file_name: test_file_name,
       route_path: route_path,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 
@@ -256,7 +256,7 @@ defmodule Mix.Tasks.Feature.New do
   defp create_todo(context) do
     Mix.shell().info("  📋 Creating TODO file...")
 
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     date_path = Calendar.strftime(now, "%Y/%m/%d")
     timestamp = Calendar.strftime(now, "%Y-%m-%d-%H-%M")
     todo_dir = ".claude/todos/#{date_path}"

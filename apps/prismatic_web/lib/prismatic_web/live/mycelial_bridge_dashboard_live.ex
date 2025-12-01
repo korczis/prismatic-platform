@@ -39,7 +39,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
        selected_editor: nil,
        loading: true,
        error: nil,
-       last_refresh: DateTime.utc_now()
+       last_refresh: DateTime.truncate(DateTime.utc_now(), :second)
      )
      |> fetch_bridge_data()}
   end
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     test_pattern = %{
       name: "test-pattern",
       description: "Test pattern for propagation verification",
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     case call_bridge({:propagate_pattern, :session_context, test_pattern, []}) do
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
       bridge_health: elem_or_nil(health, 1),
       emergent_patterns: elem_or_nil(patterns, 1) || [],
       loading: false,
-      last_refresh: DateTime.utc_now()
+      last_refresh: DateTime.truncate(DateTime.utc_now(), :second)
     )
   end
 

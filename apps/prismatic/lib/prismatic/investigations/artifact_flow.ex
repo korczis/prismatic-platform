@@ -136,7 +136,7 @@ defmodule Prismatic.Investigations.ArtifactFlow do
       ir_result_id: ir_result.id,
       artifact_type: ir_result.artifact_type,
       confidence: ir_result.confidence,
-      timestamp: ir_result.timestamp || DateTime.utc_now()
+      timestamp: ir_result.timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Update flow state

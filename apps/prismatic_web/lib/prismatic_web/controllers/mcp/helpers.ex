@@ -386,7 +386,7 @@ defmodule PrismaticWeb.MCP.Helpers do
     %{
       success: true,
       data: data,
-      timestamp: DateTime.to_iso8601(DateTime.utc_now())
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 

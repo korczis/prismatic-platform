@@ -210,7 +210,7 @@ defmodule Prismatic.Coherence.Detector do
                 missing_ids: missing_ids,
                 required_by: frame.id
               },
-              detected_at: DateTime.utc_now()
+              detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
             }
           ]
         else
@@ -238,7 +238,7 @@ defmodule Prismatic.Coherence.Detector do
 
   ## Examples
 
-      iex> old_time = DateTime.add(DateTime.utc_now(), -7200, :second)
+      iex> old_time = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -7200, :second)
       iex> frames = [
       ...>   %Frame{Frame.new(:analysis, :raw, %{}) |
       ...>     meta: %{created_at: old_time, version: 1, source: "test", provenance: %{}}}
@@ -250,7 +250,7 @@ defmodule Prismatic.Coherence.Detector do
   @spec detect_temporal_inconsistencies([Frame.t()], pos_integer()) :: {:ok, [violation()]}
   def detect_temporal_inconsistencies(frames, threshold_seconds \\ 3600)
       when is_list(frames) and is_integer(threshold_seconds) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     violations =
       frames
@@ -273,7 +273,7 @@ defmodule Prismatic.Coherence.Detector do
             threshold_seconds: threshold_seconds,
             created_at: DateTime.to_iso8601(frame.meta.created_at)
           },
-          detected_at: DateTime.utc_now()
+          detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
       end)
 
@@ -452,7 +452,7 @@ defmodule Prismatic.Coherence.Detector do
           frame1_slots: Map.take(frame1.slots, contradictions),
           frame2_slots: Map.take(frame2.slots, contradictions)
         },
-        detected_at: DateTime.utc_now()
+        detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     else
       nil
@@ -500,7 +500,7 @@ defmodule Prismatic.Coherence.Detector do
                 value: conf,
                 valid_range: "0.0-1.0"
               },
-              detected_at: DateTime.utc_now()
+              detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
             }
             | violations
           ]
@@ -526,7 +526,7 @@ defmodule Prismatic.Coherence.Detector do
               frame_level: frame.level,
               missing_provenance: :analysis
             },
-            detected_at: DateTime.utc_now()
+            detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
           }
           | violations
         ]
@@ -561,7 +561,7 @@ defmodule Prismatic.Coherence.Detector do
             metadata: %{
               missing_field: :created_at
             },
-            detected_at: DateTime.utc_now()
+            detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
           }
           | violations
         ]
@@ -582,7 +582,7 @@ defmodule Prismatic.Coherence.Detector do
             metadata: %{
               slots_count: 0
             },
-            detected_at: DateTime.utc_now()
+            detected_at: DateTime.utc_now() |> DateTime.truncate(:second)
           }
           | violations
         ]

@@ -181,7 +181,7 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethod do
   """
   def card_expired?(%__MODULE__{type: "card", exp_month: month, exp_year: year})
       when not is_nil(month) and not is_nil(year) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     current_year = now.year
     current_month = now.month
 
@@ -230,7 +230,7 @@ defmodule PrismaticWeb.Billing.Schemas.PaymentMethod do
     if type == "card" do
       changeset
       |> validate_number(:exp_month, greater_than_or_equal_to: 1, less_than_or_equal_to: 12)
-      |> validate_number(:exp_year, greater_than_or_equal_to: DateTime.utc_now().year)
+      |> validate_number(:exp_year, greater_than_or_equal_to: DateTime.truncate(DateTime.utc_now(), :second).year)
     else
       changeset
     end

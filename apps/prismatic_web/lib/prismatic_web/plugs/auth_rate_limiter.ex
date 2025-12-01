@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
     ensure_table_exists()
     maybe_cleanup()
 
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Check both IP and email rate limits
     with :ok <- check_limit({:ip, ip}, now, ip_config()),
@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
   def record_failed_attempt(ip, email) when is_binary(ip) and is_binary(email) do
     ensure_table_exists()
 
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Record for both IP and email
     record_attempt({:ip, ip}, now, ip_config())
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
     case :ets.lookup(@table_name, @cleanup_key) do
       [{@cleanup_key, last_cleanup}] ->
         if now_seconds - last_cleanup >= @cleanup_interval_seconds do
-          spawn(fn -> cleanup_old_entries(DateTime.utc_now()) end)
+          spawn(fn -> DateTime.utc_now() |> DateTime.truncate(:second) |> cleanup_old_entries() end)
           :ets.insert(@table_name, {@cleanup_key, now_seconds})
         end
 

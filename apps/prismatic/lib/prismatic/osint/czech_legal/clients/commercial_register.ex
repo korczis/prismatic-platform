@@ -211,7 +211,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
           statutory_body: extract_statutory_body(document),
           shareholders: extract_shareholders(document),
           status: extract_text(document, ".status, .company-status, td.status") || "active",
-          fetched_at: DateTime.utc_now(),
+          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
           source_url: "#{@base_url}/rejstrik-firma/#{company_id}"
         }
 

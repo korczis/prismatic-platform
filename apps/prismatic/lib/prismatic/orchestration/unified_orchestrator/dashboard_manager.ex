@@ -170,7 +170,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator.DashboardManager do
       if completed_at do
         DateTime.diff(completed_at, started_at, :millisecond)
       else
-        DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), started_at, :millisecond)
       end
 
     %{

@@ -613,7 +613,7 @@ defmodule PrismaticWeb.Ops.Crypto do
 
     case :ets.lookup(table_name, key_path) do
       [{^key_path, secret, expires_at}] ->
-        if DateTime.after?(expires_at, DateTime.utc_now()) do
+        if DateTime.after?(expires_at, DateTime.truncate(DateTime.utc_now(), :second)) do
           {:ok, secret}
         else
           # Expired, remove from cache
@@ -634,7 +634,7 @@ defmodule PrismaticWeb.Ops.Crypto do
       :ets.new(table_name, [:named_table, :public, :set])
     end
 
-    expires_at = DateTime.add(DateTime.utc_now(), ttl_seconds, :second)
+    expires_at = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(ttl_seconds, :second)
     :ets.insert(table_name, {key_path, secret, expires_at})
     :ok
   end

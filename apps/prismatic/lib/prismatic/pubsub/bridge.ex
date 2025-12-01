@@ -216,7 +216,11 @@ defmodule Prismatic.PubSub.Bridge do
 
     publish_with_latency_tracking(@topics.heartbeat, event, state)
 
-    new_state = %{state | stats: %{state.stats | last_heartbeat: DateTime.utc_now()}}
+    new_state = %{
+      state
+      | stats: %{state.stats | last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second)}
+    }
+
     {:noreply, new_state}
   end
 
@@ -259,7 +263,12 @@ defmodule Prismatic.PubSub.Bridge do
   @impl true
   def handle_info(:heartbeat_backup, state) do
     # Backup heartbeat in case orchestrator doesn't send one
-    time_since_last = DateTime.diff(DateTime.utc_now(), state.stats.last_heartbeat, :millisecond)
+    time_since_last =
+      DateTime.diff(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        state.stats.last_heartbeat,
+        :millisecond
+      )
 
     if time_since_last > @target_latency_ms * 2 do
       # Send backup heartbeat
@@ -482,7 +491,8 @@ defmodule Prismatic.PubSub.Bridge do
          status: agent_data.state || :idle,
          inflight: count_inflight_tasks(agent_data),
          avg_latency_ms: calculate_avg_latency(agent_data),
-         last_activity: agent_data.last_activity || DateTime.utc_now()
+         last_activity:
+           agent_data.last_activity || DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     end)
     |> Map.new()

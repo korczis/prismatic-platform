@@ -121,14 +121,14 @@ defmodule Mix.Tasks.Cer.Report do
     end
 
     report_opts = [
-      format: String.to_atom(format),
+      format: String.to_existing_atom(format),
       period: period,
       verbose: Keyword.get(opts, :verbose, false)
     ]
 
     Mix.shell().info("Generating #{format_type(type)} Report...")
 
-    case generate_report(ico, String.to_atom(type), report_opts) do
+    case generate_report(ico, String.to_existing_atom(type), report_opts) do
       {:ok, report} ->
         output_dir = Keyword.get(opts, :output, "./priv/reports")
         save_report(report, output_dir, opts)

@@ -269,7 +269,7 @@ defmodule PrismaticCrawler.PdfDownloadJob do
 
       # Timestamps
       discovered_at: document["discovered_at"],
-      processed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      processed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
 
       # Source tracking
       source: "infodeska.justice.cz",
@@ -318,7 +318,7 @@ defmodule PrismaticCrawler.PdfDownloadJob do
       has_lists: detect_lists(text),
 
       # Extraction timestamp
-      extraction_timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      extraction_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 

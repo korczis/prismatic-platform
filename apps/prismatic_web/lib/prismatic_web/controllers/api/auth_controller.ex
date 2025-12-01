@@ -194,11 +194,11 @@ defmodule PrismaticWeb.API.AuthController do
 
       _ ->
         # Default to 1 hour from now if we can't extract expiration
-        DateTime.add(DateTime.utc_now(), 3600, :second)
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(3600, :second)
     end
   rescue
     _ ->
       # Fallback expiration
-      DateTime.add(DateTime.utc_now(), 3600, :second)
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(3600, :second)
   end
 end

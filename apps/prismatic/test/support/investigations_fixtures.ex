@@ -138,7 +138,9 @@ defmodule Prismatic.InvestigationsFixtures do
         %{
           type: "test_source",
           url: "https://example.com/test",
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_iso8601()
+          timestamp:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+            |> DateTime.to_iso8601()
         }
       ],
       risk_assessment: %{

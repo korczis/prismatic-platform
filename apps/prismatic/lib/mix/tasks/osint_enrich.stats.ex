@@ -103,7 +103,7 @@ defmodule Mix.Tasks.OsintEnrich.Stats do
     data = %{
       checkpoint: checkpoint,
       stats: stats,
-      exported_at: DateTime.utc_now()
+      exported_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     case Jason.encode(data, pretty: true) do

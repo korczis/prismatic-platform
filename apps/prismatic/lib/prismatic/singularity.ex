@@ -210,7 +210,11 @@ defmodule Prismatic.Singularity do
     # Update stability tracking
     new_state = update_stability_tracking(state, coherence_index)
 
-    %{new_state | coherence_index: coherence_index, last_check: DateTime.utc_now()}
+    %{
+      new_state
+      | coherence_index: coherence_index,
+        last_check: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
   end
 
   defp calculate_subsystem_connectivity do
@@ -334,7 +338,7 @@ defmodule Prismatic.Singularity do
       # If coherence is above threshold and we haven't started tracking
       coherence_index >= @coherence_threshold and is_nil(state.stability_start) ->
         Logger.info("Singularity: Coherence threshold reached, starting stability tracking")
-        %{state | stability_start: DateTime.utc_now()}
+        %{state | stability_start: DateTime.utc_now() |> DateTime.truncate(:second)}
 
       # If coherence drops below threshold, reset tracking
       coherence_index < @coherence_threshold and not is_nil(state.stability_start) ->
@@ -391,13 +395,17 @@ defmodule Prismatic.Singularity do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       "system:singularity",
-      {:singularity_activated, DateTime.utc_now()}
+      {:singularity_activated, DateTime.utc_now() |> DateTime.truncate(:second)}
     )
   end
 
   defp calculate_stability_duration(state) do
     if state.stability_start do
-      DateTime.diff(DateTime.utc_now(), state.stability_start, :second)
+      DateTime.diff(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        state.stability_start,
+        :second
+      )
     else
       0
     end
@@ -412,7 +420,7 @@ defmodule Prismatic.Singularity do
     # This is a simplified implementation
     Map.put(current_health, event.subsystem, %{
       status: event.status,
-      last_update: DateTime.utc_now(),
+      last_update: DateTime.utc_now() |> DateTime.truncate(:second),
       metrics: event.metrics || %{}
     })
   end

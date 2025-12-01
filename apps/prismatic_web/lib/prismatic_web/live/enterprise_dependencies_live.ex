@@ -130,7 +130,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   defp format_timestamp(nil), do: "Unknown"
 
   defp format_timestamp(%DateTime{} = dt) do
-    seconds_ago = DateTime.diff(DateTime.utc_now(), dt)
+    seconds_ago = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(dt)
 
     cond do
       seconds_ago < 3600 -> "#{div(seconds_ago, 60)} minutes ago"

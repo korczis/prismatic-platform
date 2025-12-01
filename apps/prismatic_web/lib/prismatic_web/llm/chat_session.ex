@@ -183,7 +183,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
       |> Repo.get!(state.assistant_turn_id)
       |> Ecto.Changeset.change(%{
         content: response,
-        finished_at: DateTime.utc_now()
+        finished_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
       |> Repo.update!()
     end
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
       |> Map.put_new(:message_count, 0)
       |> Map.put_new(:total_tokens_used, 0)
       |> Map.put_new(:session_metadata, %{
-        migrated_at: DateTime.utc_now(),
+        migrated_at: DateTime.truncate(DateTime.utc_now(), :second),
         migration_version: "1.1.0"
       })
 
@@ -683,7 +683,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   defp create_run(conversation_id) do
     attrs = %{
       conversation_id: conversation_id,
-      started_at: DateTime.truncate(DateTime.utc_now(), :second)
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     %LlmRuns{}
@@ -696,8 +696,8 @@ defmodule PrismaticWeb.LLM.ChatSession do
       thread_id: thread_id,
       role: "user",
       content: content,
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
-      finished_at: DateTime.utc_now()
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      finished_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     %LlmTurns{}
@@ -710,7 +710,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
       thread_id: thread_id,
       role: "assistant",
       content: "",
-      started_at: DateTime.truncate(DateTime.utc_now(), :second)
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     %LlmTurns{}
@@ -783,7 +783,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
     |> Repo.get!(state.assistant_turn_id)
     |> Ecto.Changeset.change(%{
       content: state.accumulated_content,
-      finished_at: DateTime.utc_now()
+      finished_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
     |> Repo.update!()
 
@@ -796,7 +796,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
     |> Repo.get!(turn_id)
     |> Ecto.Changeset.change(%{
       error_kind: "stream_error",
-      finished_at: DateTime.utc_now(),
+      finished_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: %{error: error_message}
     })
     |> Repo.update!()
@@ -805,7 +805,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   defp update_run_status(run_id, status, usage \\ nil, error_message \\ nil) do
     changes = %{
       status: status,
-      finished_at: DateTime.utc_now()
+      finished_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     changes =

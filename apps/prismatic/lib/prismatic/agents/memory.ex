@@ -312,7 +312,7 @@ defmodule Prismatic.Agents.Memory do
           {:reply, {:error, :expired}, state}
         else
           # Update access time
-          updated_entry = %{entry | accessed_at: DateTime.utc_now()}
+          updated_entry = %{entry | accessed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
           :ets.insert(@ets_table, {full_key, updated_entry})
 
           {:reply, {:ok, entry.value}, state}
@@ -348,7 +348,12 @@ defmodule Prismatic.Agents.Memory do
 
     case :ets.lookup(@ets_table, full_key) do
       [{^full_key, entry}] ->
-        updated_entry = %{entry | expires_at: expires_at, accessed_at: DateTime.utc_now()}
+        updated_entry = %{
+          entry
+          | expires_at: expires_at,
+            accessed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         :ets.insert(@ets_table, {full_key, updated_entry})
         {:reply, :ok, state}
 
@@ -408,7 +413,7 @@ defmodule Prismatic.Agents.Memory do
   @impl GenServer
   def handle_info(:cleanup, state) do
     # Remove expired entries
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     :ets.foldl(
       fn {key, entry}, acc ->
@@ -470,7 +475,11 @@ defmodule Prismatic.Agents.Memory do
           |> Map.put_new(:version, "1.1.0")
           |> Map.put_new(:tags, [])
           |> Map.update(:metadata, %{}, fn meta ->
-            Map.put_new(meta, :migration_timestamp, DateTime.utc_now())
+            Map.put_new(
+              meta,
+              :migration_timestamp,
+              DateTime.utc_now() |> DateTime.truncate(:second)
+            )
           end)
 
         # Update in-place
@@ -491,7 +500,10 @@ defmodule Prismatic.Agents.Memory do
       |> Map.put_new(:compression_enabled, false)
       |> Map.put_new(:max_memory_bytes, 1_073_741_824)
       |> Map.put_new(:eviction_strategy, :lru)
-      |> Map.put_new(:stats, %{migrations: 1, last_migration: DateTime.utc_now()})
+      |> Map.put_new(:stats, %{
+        migrations: 1,
+        last_migration: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
 
     Logger.info("Agents.Memory migration completed")
 
@@ -581,13 +593,13 @@ defmodule Prismatic.Agents.Memory do
   defp calculate_expiration(nil), do: nil
 
   defp calculate_expiration(ttl_ms) when is_integer(ttl_ms) do
-    DateTime.add(DateTime.utc_now(), ttl_ms, :millisecond)
+    DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), ttl_ms, :millisecond)
   end
 
   defp expired?(%{expires_at: nil}), do: false
 
   defp expired?(%{expires_at: expires_at}),
-    do: expired?(%{expires_at: expires_at}, DateTime.utc_now())
+    do: expired?(%{expires_at: expires_at}, DateTime.utc_now() |> DateTime.truncate(:second))
 
   defp expired?(%{expires_at: nil}, _now), do: false
 
@@ -653,7 +665,7 @@ defmodule Prismatic.Agents.Memory do
       expires_at: entry.expires_at,
       created_at: entry.created_at,
       namespace: entry.namespace,
-      persisted_at: DateTime.utc_now()
+      persisted_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Store in persistent table

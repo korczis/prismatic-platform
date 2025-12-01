@@ -34,7 +34,7 @@ defmodule PrismaticWeb.Demo do
   def create_demo_run(attrs) do
     attrs_with_defaults =
       attrs
-      |> Map.put_new(:started_at, DateTime.utc_now())
+      |> Map.put_new(:started_at, DateTime.truncate(DateTime.utc_now(), :second))
       |> Map.put_new(:status, "running")
 
     %DemoRun{}
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Demo do
   @spec get_scenario_trends(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_scenario_trends(scenario_key, opts \\ []) do
     days_back = Keyword.get(opts, :days, 30)
-    cutoff_date = DateTime.add(DateTime.utc_now(), -days_back * 24 * 60 * 60, :second)
+    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days_back * 24 * 60 * 60, :second)
 
     query =
       from(d in DemoRun,
@@ -245,7 +245,7 @@ defmodule PrismaticWeb.Demo do
   @spec get_daily_metrics(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_daily_metrics(scenario_key, opts \\ []) do
     days_back = Keyword.get(opts, :days, 7)
-    cutoff_date = DateTime.add(DateTime.utc_now(), -days_back * 24 * 60 * 60, :second)
+    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days_back * 24 * 60 * 60, :second)
 
     query =
       from(d in DemoRun,
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.Demo do
   @spec cleanup_old_runs(term()) :: term()
   def cleanup_old_runs(opts \\ []) do
     keep_days = Keyword.get(opts, :keep_days, 90)
-    cutoff_date = DateTime.add(DateTime.utc_now(), -keep_days * 24 * 60 * 60, :second)
+    cutoff_date = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-keep_days * 24 * 60 * 60, :second)
 
     query =
       from(d in DemoRun,
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Demo do
     # Split time period in half
     midpoint =
       cutoff_date
-      |> DateTime.diff(DateTime.utc_now(), :second)
+      |> DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), :second)
       |> div(2)
       |> then(&DateTime.add(cutoff_date, abs(&1), :second))
 

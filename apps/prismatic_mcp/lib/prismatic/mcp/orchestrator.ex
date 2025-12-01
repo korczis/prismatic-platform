@@ -266,7 +266,7 @@ defmodule Prismatic.MCP.Orchestrator do
       # Become leader
       Logger.info("Becoming leader (term #{term})")
 
-      elected_at = DateTime.utc_now()
+      elected_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
       Context.put(
         "orchestrator:leader",
@@ -316,7 +316,7 @@ defmodule Prismatic.MCP.Orchestrator do
       })
 
       # Check worker health
-      now = DateTime.utc_now()
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
 
       healthy_workers =
         Enum.filter(state.workers, fn {_id, info} ->
@@ -341,7 +341,7 @@ defmodule Prismatic.MCP.Orchestrator do
           trigger_election()
 
         last_seen ->
-          now = DateTime.utc_now()
+          now = DateTime.utc_now() |> DateTime.truncate(:second)
 
           if DateTime.diff(now, last_seen, :millisecond) > @leader_timeout do
             Logger.warning("Leader timeout, starting election")
@@ -406,7 +406,7 @@ defmodule Prismatic.MCP.Orchestrator do
          | role: :worker,
            leader_id: leader_id,
            election_term: term,
-           last_leader_seen: DateTime.utc_now()
+           last_leader_seen: DateTime.utc_now() |> DateTime.truncate(:second)
        }}
     else
       {:noreply, state}
@@ -415,7 +415,7 @@ defmodule Prismatic.MCP.Orchestrator do
 
   defp handle_leader_heartbeat(data, state) do
     if state.role == :worker and data.leader == state.leader_id do
-      {:noreply, %{state | last_leader_seen: DateTime.utc_now()}}
+      {:noreply, %{state | last_leader_seen: DateTime.utc_now() |> DateTime.truncate(:second)}}
     else
       {:noreply, state}
     end
@@ -490,7 +490,7 @@ defmodule Prismatic.MCP.Orchestrator do
   end
 
   defp worker_status(info) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     diff_ms = DateTime.diff(now, info.last_heartbeat, :millisecond)
 
     cond do

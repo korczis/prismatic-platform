@@ -256,7 +256,7 @@ defmodule PrismaticWeb.AgentCoordination do
           type: type,
           capabilities: capabilities,
           current_task: if(status == "active", do: "task_#{:rand.uniform(1000)}"),
-          started_at: DateTime.add(DateTime.utc_now(), -:rand.uniform(86_400), :second),
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-:rand.uniform(86_400), :second),
           performance_metrics: %{
             cpu_usage: :rand.uniform(100),
             memory_usage: :rand.uniform(100),
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.AgentCoordination do
           total_tasks_completed: :rand.uniform(500),
           success_rate: 85.0 + :rand.uniform() * 15.0
         },
-        updated_at: DateTime.add(DateTime.utc_now(), -:rand.uniform(300), :second)
+        updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-:rand.uniform(300), :second)
       }
 
       Map.put(acc, agent_id, state)
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.AgentCoordination do
         id: "event_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}",
         type: event_type,
         message: generate_event_message(event_type),
-        timestamp: DateTime.add(DateTime.utc_now(), -:rand.uniform(3600), :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-:rand.uniform(3600), :second),
         agent_id: "agent_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}",
         metadata: %{
           priority: Enum.random(["low", "medium", "high"]),
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.AgentCoordination do
           "priority" => Enum.random(["low", "medium", "high"]),
           "progress" => :rand.uniform(100)
         },
-        started_at: DateTime.add(DateTime.utc_now(), -:rand.uniform(7200), :second)
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-:rand.uniform(7200), :second)
       }
 
       Map.put(acc, task_id, task)
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.AgentCoordination do
       %{
         task_id: "task_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}",
         agent_id: "agent_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}",
-        completed_at: DateTime.add(DateTime.utc_now(), -:rand.uniform(1800), :second),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-:rand.uniform(1800), :second),
         duration_seconds: :rand.uniform(300) + 10,
         # Bias toward success
         status: Enum.random(["completed", "completed", "completed", "failed"])
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.AgentCoordination do
     if Enum.empty?(coordination_events) do
       0.0
     else
-      now = DateTime.utc_now()
+      now = DateTime.truncate(DateTime.utc_now(), :second)
       one_minute_ago = DateTime.add(now, -60, :second)
 
       recent_events =
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.AgentCoordination do
     if map_size(active_tasks) == 0 do
       0.0
     else
-      now = DateTime.utc_now()
+      now = DateTime.truncate(DateTime.utc_now(), :second)
 
       durations =
         Enum.map(active_tasks, fn {_id, task} ->
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.AgentCoordination do
 
   defp calculate_uptime(started_at) do
     if started_at do
-      DateTime.diff(DateTime.utc_now(), started_at, :second)
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(started_at, :second)
     else
       0
     end

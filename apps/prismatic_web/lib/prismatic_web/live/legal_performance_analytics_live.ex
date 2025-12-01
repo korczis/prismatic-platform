@@ -98,7 +98,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
         socket
         |> assign(:case_data, case_data)
         |> assign(:performance_metrics, performance_metrics)
-        |> assign(:last_refresh, DateTime.utc_now())
+        |> assign(:last_refresh, DateTime.truncate(DateTime.utc_now(), :second))
         |> put_flash(:info, "Performance analysis refreshed")
 
       {:noreply, socket}
@@ -293,7 +293,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
         true
 
       last_time ->
-        DateTime.diff(DateTime.utc_now(), last_time, :second) >= 5
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(last_time, :second) >= 5
     end
   end
 
@@ -315,7 +315,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     # Retain any extra metrics from the existing map
     current_metrics
     |> Map.merge(base_metrics)
-    |> Map.put(:last_updated, DateTime.utc_now())
+    |> Map.put(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp fluctuate_metric(current_value, max_change) do

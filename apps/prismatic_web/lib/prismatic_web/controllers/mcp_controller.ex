@@ -144,7 +144,8 @@ defmodule PrismaticWeb.McpController do
       |> json(%{
         ok: true,
         data: manifest,
-        generated_at: DateTime.to_iso8601(DateTime.truncate(DateTime.utc_now(), :second))
+        generated_at:
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       })
     rescue
       error ->
@@ -242,7 +243,8 @@ defmodule PrismaticWeb.McpController do
           |> json(%{
             ok: true,
             data: state_data,
-            timestamp: DateTime.to_iso8601(DateTime.truncate(DateTime.utc_now(), :second)),
+            timestamp:
+              DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
             scope: to_string(scope),
             detail: to_string(detail)
           })
@@ -332,7 +334,8 @@ defmodule PrismaticWeb.McpController do
           tools: tools_registry,
           count: length(tools_registry)
         },
-        generated_at: DateTime.to_iso8601(DateTime.truncate(DateTime.utc_now(), :second))
+        generated_at:
+          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       })
     rescue
       error ->
@@ -419,7 +422,7 @@ defmodule PrismaticWeb.McpController do
       args: args,
       dry_run: dry_run,
       caller: get_caller_info(conn),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     })
 
     try do
@@ -873,7 +876,11 @@ defmodule PrismaticWeb.McpController do
 
       conn
       |> put_status(:ok)
-      |> json(%{success: true, topic: topic, timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+      |> json(%{
+        success: true,
+        topic: topic,
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      })
     else
       {:error, reason} ->
         duration = System.monotonic_time() - start_time
@@ -931,7 +938,7 @@ defmodule PrismaticWeb.McpController do
         success: true,
         topic: topic,
         instance_id: instance_id,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       })
     else
       {:error, reason} ->
@@ -990,7 +997,7 @@ defmodule PrismaticWeb.McpController do
         success: true,
         topic: topic,
         instance_id: instance_id,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       })
     else
       {:error, reason} ->
@@ -1284,7 +1291,8 @@ defmodule PrismaticWeb.McpController do
       |> Enum.sort_by(& &1.path)
 
     snapshot = %{
-      generated_at: DateTime.to_iso8601(DateTime.truncate(DateTime.utc_now(), :second)),
+      generated_at:
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       total_routes: length(routes),
       routes: routes
     }
@@ -1386,13 +1394,17 @@ defmodule PrismaticWeb.McpController do
       coverage_percentage: percentage,
       routes: routes_with_coverage,
       missing_tests: missing_tests,
-      generated_at: DateTime.to_iso8601(DateTime.truncate(DateTime.utc_now(), :second))
+      generated_at:
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
   end
 
   @spec health(term(), term()) :: term()
   def health(conn, _params) do
-    json(conn, %{status: "healthy", timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+    json(conn, %{
+      status: "healthy",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    })
   end
 
   defp save_diag(kind, result) do
@@ -1432,8 +1444,8 @@ defmodule PrismaticWeb.McpController do
         name: validated.name,
         host: validated.host,
         capabilities: validated.capabilities,
-        registered_at: DateTime.truncate(DateTime.utc_now(), :second),
-        last_heartbeat: DateTime.truncate(DateTime.utc_now(), :second)
+        registered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     })
 
@@ -1493,7 +1505,7 @@ defmodule PrismaticWeb.McpController do
        data: params["data"],
        correlation_id: params["correlation_id"],
        reply_to: params["reply_to"],
-       timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
        source: params["instance_id"] || "unknown"
      }}
   end
@@ -1513,7 +1525,7 @@ defmodule PrismaticWeb.McpController do
     :ets.insert(:mcp_subscriptions, {
       {instance_id, topic},
       %{
-        subscribed_at: DateTime.truncate(DateTime.utc_now(), :second)
+        subscribed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
     })
 
@@ -1604,7 +1616,11 @@ defmodule PrismaticWeb.McpController do
 
         conn
         |> put_status(:ok)
-        |> json(%{success: true, message: message, timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+        |> json(%{
+          success: true,
+          message: message,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        })
 
       {:error, reason} ->
         duration = System.monotonic_time() - start_time
@@ -1823,7 +1839,11 @@ defmodule PrismaticWeb.McpController do
 
         conn
         |> put_status(:ok)
-        |> json(%{success: true, result: result, timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
+        |> json(%{
+          success: true,
+          result: result,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        })
 
       {:error, :agent_not_found} ->
         duration = System.monotonic_time() - start_time
@@ -1962,7 +1982,7 @@ defmodule PrismaticWeb.McpController do
       priority: safe_parse_priority(params["priority"] || "normal"),
       instance_id: params["instance_id"],
       metadata: params["metadata"] || %{},
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       message_id: generate_message_id()
     }
 

@@ -322,7 +322,7 @@ defmodule Mix.Tasks.Test.Coverage.Check do
     %{
       results: all_results,
       passed: all_passed,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       modules: if(verbose, do: data.modules, else: %{})
     }
   end

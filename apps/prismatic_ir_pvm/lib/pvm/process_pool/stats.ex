@@ -258,7 +258,7 @@ defmodule PVM.ProcessPool.Stats do
     uptime_ms = case Map.get(worker_stats, :started_at) do
       nil -> 0
       started_at ->
-        DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
+        DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), started_at, :millisecond)
     end
 
     aggregated

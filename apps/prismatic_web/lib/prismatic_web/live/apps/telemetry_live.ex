@@ -328,25 +328,25 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
       %{
         message: "High response time detected",
         metric: "response_time",
-        timestamp: DateTime.add(DateTime.utc_now(), -30, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-30, :second),
         level: :warning
       },
       %{
         message: "User authentication successful",
         metric: "auth",
-        timestamp: DateTime.add(DateTime.utc_now(), -60, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-60, :second),
         level: :info
       },
       %{
         message: "Database query optimized",
         metric: "database",
-        timestamp: DateTime.add(DateTime.utc_now(), -90, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-90, :second),
         level: :info
       },
       %{
         message: "Memory usage threshold exceeded",
         metric: "memory",
-        timestamp: DateTime.add(DateTime.utc_now(), -120, :second),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-120, :second),
         level: :warning
       }
     ]
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
   defp update_performance_data(socket), do: socket
 
   defp format_timestamp(datetime) do
-    case DateTime.diff(DateTime.utc_now(), datetime, :second) do
+    case DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"

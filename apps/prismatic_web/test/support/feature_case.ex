@@ -137,7 +137,7 @@ defmodule PrismaticWeb.FeatureCase do
   Takes a screenshot for debugging purposes.
   """
   def take_debug_screenshot(session, name) do
-    timestamp = DateTime.to_unix(DateTime.utc_now())
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     filename = "#{name}_#{timestamp}.png"
     Wallaby.Browser.take_screenshot(session, name: filename)
   end

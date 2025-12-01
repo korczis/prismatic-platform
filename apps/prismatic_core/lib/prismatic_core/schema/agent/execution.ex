@@ -147,7 +147,7 @@ defmodule PrismaticCore.Schema.Agent.Execution do
   """
   @spec start_changeset(t(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
   def start_changeset(execution, timestamp \\ nil) do
-    timestamp = timestamp || DateTime.utc_now()
+    timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
 
     execution
     |> cast(%{status: :running, started_at: timestamp}, [:status, :started_at])
@@ -172,7 +172,7 @@ defmodule PrismaticCore.Schema.Agent.Execution do
   """
   @spec complete_changeset(t(), map(), map(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
   def complete_changeset(execution, output_data, metrics \\ %{}, timestamp \\ nil) do
-    timestamp = timestamp || DateTime.utc_now()
+    timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
     updated_metrics = calculate_final_metrics(execution, metrics, timestamp)
 
     execution
@@ -202,7 +202,7 @@ defmodule PrismaticCore.Schema.Agent.Execution do
   """
   @spec fail_changeset(t(), map(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
   def fail_changeset(execution, error_info, timestamp \\ nil) do
-    timestamp = timestamp || DateTime.utc_now()
+    timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
     updated_metrics = calculate_final_metrics(execution, %{}, timestamp)
 
     execution
@@ -230,7 +230,7 @@ defmodule PrismaticCore.Schema.Agent.Execution do
   """
   @spec cancel_changeset(t(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
   def cancel_changeset(execution, timestamp \\ nil) do
-    timestamp = timestamp || DateTime.utc_now()
+    timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
     updated_metrics = calculate_final_metrics(execution, %{}, timestamp)
 
     execution

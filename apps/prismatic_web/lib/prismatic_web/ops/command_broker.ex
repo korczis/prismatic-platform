@@ -82,8 +82,8 @@ defmodule PrismaticWeb.Ops.CommandBroker do
        %{
          command: command,
          audit_events: audit_events,
-         created_at: Map.get(command, :created_at) || DateTime.utc_now(),
-         last_modified: Map.get(command, :last_modified) || DateTime.utc_now()
+         created_at: Map.get(command, :created_at) || DateTime.truncate(DateTime.utc_now(), :second),
+         last_modified: Map.get(command, :last_modified) || DateTime.truncate(DateTime.utc_now(), :second)
        }}
     end
   end
@@ -106,14 +106,14 @@ defmodule PrismaticWeb.Ops.CommandBroker do
           command
           |> Map.put(:status, "pending_approval")
           |> Map.put(:approval_id, approval_id)
-          |> Map.put(:approval_requested_at, DateTime.utc_now())
+          |> Map.put(:approval_requested_at, DateTime.truncate(DateTime.utc_now(), :second))
 
         :ets.insert(@ets_table, {command_id, updated_command})
 
         AuditStore.log_event("command.approval_requested", %{
           command_id: command_id,
           approval_id: approval_id,
-          requested_at: DateTime.utc_now()
+          requested_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
         {:ok,
@@ -121,7 +121,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
            status: "pending_approval",
            approval_id: approval_id,
            command_id: command_id,
-           requested_at: DateTime.utc_now()
+           requested_at: DateTime.truncate(DateTime.utc_now(), :second)
          }}
 
       {:error, reason} ->
@@ -218,8 +218,8 @@ defmodule PrismaticWeb.Ops.CommandBroker do
       name: Map.get(attrs, :name) || attrs["name"],
       params: Map.get(attrs, :params) || Map.get(attrs, "params") || %{},
       status: "pending",
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
-      last_modified: DateTime.utc_now()
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      last_modified: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     try do

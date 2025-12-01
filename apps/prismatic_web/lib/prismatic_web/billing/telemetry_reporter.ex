@@ -64,7 +64,7 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
     # Schedule next report
     Process.send_after(self(), :report_metrics, @report_interval)
 
-    {:noreply, %{state | last_report: DateTime.utc_now()}}
+    {:noreply, %{state | last_report: DateTime.truncate(DateTime.utc_now(), :second)}}
   end
 
   # Private Functions

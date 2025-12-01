@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Ops.Metric do
   """
   @spec age_seconds(t()) :: integer()
   def age_seconds(%__MODULE__{recorded_at: recorded_at}) do
-    DateTime.diff(DateTime.utc_now(), recorded_at, :second)
+    DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(recorded_at, :second)
   end
 
   @doc """
@@ -253,7 +253,7 @@ defmodule PrismaticWeb.Ops.Metric do
       execution_id: execution_id,
       taxonomy: Map.get(opts, :taxonomy, :tactical),
       classification_level: Map.get(opts, :classification_level, :internal),
-      recorded_at: DateTime.utc_now(),
+      recorded_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: Map.get(opts, :metadata, %{})
     }
   end
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.Ops.Metric do
       playbook_id: playbook_id,
       taxonomy: Map.get(opts, :taxonomy, :tactical),
       classification_level: Map.get(opts, :classification_level, :internal),
-      recorded_at: DateTime.utc_now(),
+      recorded_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: Map.get(opts, :metadata, %{})
     }
   end
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.Ops.Metric do
       operation_id: operation_id,
       taxonomy: Map.get(opts, :taxonomy, :tactical),
       classification_level: Map.get(opts, :classification_level, :internal),
-      recorded_at: DateTime.utc_now(),
+      recorded_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: Map.get(opts, :metadata, %{})
     }
   end

@@ -43,7 +43,7 @@ defmodule AIAD.Bridge.ChangeDetector do
         modified: modified,
         unchanged: count_unchanged(current_agents, previous_agents, modified),
         total_changes: length(added) + length(removed) + length(modified),
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, changes}
@@ -198,7 +198,7 @@ defmodule AIAD.Bridge.ChangeDetector do
       %{
         type: :added,
         agent_id: id,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         source: :aiad,
         details: %{
           version: version,
@@ -221,7 +221,7 @@ defmodule AIAD.Bridge.ChangeDetector do
       %{
         type: :removed,
         agent_id: id,
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         source: :aiad,
         last_known_version: version
       }
@@ -243,7 +243,7 @@ defmodule AIAD.Bridge.ChangeDetector do
         [%{
           type: :modified,
           agent_id: id,
-          timestamp: DateTime.utc_now(),
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
           source: :aiad,
           changes: changes
         }]

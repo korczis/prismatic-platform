@@ -162,7 +162,7 @@ defmodule PrismaticBrowser.BrowserPool do
         # Return session to pool
         updated_session = %{
           session
-          | last_used_at: DateTime.utc_now(),
+          | last_used_at: DateTime.utc_now() |> DateTime.truncate(:second),
             request_count: session.request_count + 1
         }
 
@@ -264,7 +264,7 @@ defmodule PrismaticBrowser.BrowserPool do
       page: nil,
       id: session_id,
       created_at: DateTime.utc_now() |> DateTime.truncate(:second),
-      last_used_at: DateTime.utc_now(),
+      last_used_at: DateTime.utc_now() |> DateTime.truncate(:second),
       request_count: 0,
       config: config
     }

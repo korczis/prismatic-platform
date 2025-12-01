@@ -259,7 +259,7 @@ defmodule Prismatic.CzechCrawler.ProcessingJob do
   # Enhance metadata with processing info
   defp enhance_metadata(%Evidence{meta: meta}) do
     Map.merge(meta, %{
-      "processed_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "processed_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       "processor_version" => "1.0.0",
       # Would be measured in real implementation
       "processing_duration_ms" => 0

@@ -74,7 +74,7 @@ defmodule PVM.Blackboard do
   """
   def init_execution(program, opts \\ []) do
     exec_id = generate_execution_id(program)
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
+    timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     execution_data = %{
       execution_id: exec_id,
@@ -126,7 +126,7 @@ defmodule PVM.Blackboard do
         updated_data =
           execution_data
           |> Map.put(:status, new_status)
-          |> Map.put(:updated_at, DateTime.truncate(DateTime.utc_now(), :second))
+          |> Map.put(:updated_at, DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second))
           |> Map.update(:metadata, metadata, &Map.merge(&1, metadata))
 
         case write_to_blackboard(key, updated_data) do
@@ -156,7 +156,7 @@ defmodule PVM.Blackboard do
       instruction_id: instruction_id,
       status: status,
       result: result,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       execution_id: exec_id
     }
 
@@ -204,7 +204,7 @@ defmodule PVM.Blackboard do
       value: value,
       execution_id: exec_id,
       scope: scope,
-      cached_at: DateTime.truncate(DateTime.utc_now(), :second),
+      cached_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       ttl: ttl
     }
 
@@ -300,7 +300,7 @@ defmodule PVM.Blackboard do
       execution_id: exec_id,
       signal_type: signal_type,
       payload: payload,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       propagated: false
     }
 
@@ -328,7 +328,7 @@ defmodule PVM.Blackboard do
         subscription = %{
           subscriber: subscriber_pid,
           signal_types: signal_types,
-          subscribed_at: DateTime.truncate(DateTime.utc_now(), :second)
+          subscribed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
 
         updated_data =
@@ -361,7 +361,7 @@ defmodule PVM.Blackboard do
       resource_type: resource_type,
       amount: amount,
       metadata: metadata,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     # Append to resource usage list
@@ -555,12 +555,12 @@ defmodule PVM.Blackboard do
     completed = execution_data.instructions_completed
 
     if completed > 0 do
-      elapsed_ms = DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), execution_data.started_at, :millisecond)
+      elapsed_ms = DateTime.diff(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), execution_data.started_at, :millisecond)
       avg_time_per_instruction = elapsed_ms / completed
       remaining = total - completed
       estimated_remaining_ms = round(remaining * avg_time_per_instruction)
 
-      DateTime.add(DateTime.truncate(DateTime.utc_now(), :second), estimated_remaining_ms, :millisecond)
+      DateTime.add(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), estimated_remaining_ms, :millisecond)
     else
       nil
     end
@@ -576,7 +576,7 @@ defmodule PVM.Blackboard do
         agent_id: "agent_#{i}_#{:rand.uniform(10000)}",
         capabilities: Map.get(request, :capabilities) || [],
         status: :allocated,
-        allocated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        allocated_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     end)
   end

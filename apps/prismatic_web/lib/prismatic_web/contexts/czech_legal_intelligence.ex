@@ -279,7 +279,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
         search_criteria: opts,
         properties: enriched_properties,
         total_count: length(enriched_properties),
-        investigated_at: DateTime.truncate(DateTime.utc_now(), :second)
+        investigated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
 
       Osint.complete_investigation(report.analysis_id, consolidated)
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
       properties: results_map |> Map.get(:cuzk, []) |> ensure_list(),
       legal_proceedings: results_map |> Map.get(:infosoud, []) |> ensure_list(),
       insolvency_status: results_map |> Map.get(:isir, %{}) |> ensure_map(),
-      consolidated_at: DateTime.utc_now(),
+      consolidated_at: DateTime.truncate(DateTime.utc_now(), :second),
       data_completeness: calculate_data_completeness(results_map)
     }
   end
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
       properties: Map.get(results_map, :cuzk, []),
       legal_proceedings: Map.get(results_map, :infosoud, []),
       insolvency_status: Map.get(results_map, :isir, %{}),
-      consolidated_at: DateTime.utc_now(),
+      consolidated_at: DateTime.truncate(DateTime.utc_now(), :second),
       data_completeness: calculate_data_completeness(results_map)
     }
   end
@@ -610,7 +610,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
       financial_risk: assess_financial_risk(data),
       # Will be calculated
       overall_score: 0.0,
-      assessed_at: DateTime.truncate(DateTime.utc_now(), :second)
+      assessed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 

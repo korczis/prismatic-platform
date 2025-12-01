@@ -149,7 +149,7 @@ defmodule Prismatic.Investigations.Events.CaseEvent do
       agent: to_string(event.agent),
       type: to_string(event.type),
       data: event.data || %{},
-      ts: event.ts || DateTime.utc_now(),
+      ts: event.ts || DateTime.utc_now() |> DateTime.truncate(:second),
       event_uid: generate_event_uid(case_id, event)
     }
   end
@@ -198,7 +198,9 @@ defmodule Prismatic.Investigations.Events.CaseEvent do
   defp generate_event_uid(case_id, event) do
     # Generate deterministic UID based on case_id, timestamp, type, and agent
     # This ensures idempotence - same event produces same UID
-    ts_unix = DateTime.to_unix(event.ts || DateTime.utc_now(), :microsecond)
+    ts_unix =
+      DateTime.to_unix(event.ts || DateTime.utc_now() |> DateTime.truncate(:second), :microsecond)
+
     content = "#{case_id}:#{ts_unix}:#{event.type}:#{event.agent}"
 
     :crypto.hash(:sha256, content)

@@ -157,7 +157,7 @@ defmodule Prismatic.Societies.Behaviour do
         %{
           status: :healthy,
           agents_online: length(list_agents(state)),
-          last_activity: DateTime.truncate(DateTime.utc_now(), :second),
+          last_activity: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
           metrics: %{}
         }
       end

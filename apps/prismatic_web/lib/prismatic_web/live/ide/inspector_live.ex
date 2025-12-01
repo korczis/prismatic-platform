@@ -321,7 +321,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           max_tokens: 4000,
           system_prompt_id: "prompt-investigation",
           active: true,
-          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           source: :mock
         }
     end
@@ -391,7 +391,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           agent_ref: "agent-1",
           thread_count: 2,
           turn_count: 8,
-          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           source: :mock
         }
     end
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           status: "active",
           conversation_id: "conversation-1",
           turn_count: 5,
-          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           source: :mock
         }
     end
@@ -534,7 +534,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           tokens_used: 1500,
           latency_ms: 1200,
           cost: 0.045,
-          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           source: :mock
         }
     end
@@ -602,7 +602,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           latest_version: "1.2.0",
           versions: ["1.2.0", "1.1.0", "1.0.0"],
           tags: ["investigation", "framework"],
-          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           source: :mock
         }
     end
@@ -671,7 +671,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           body:
             "You are an expert investigator. Follow this systematic approach:\n\n1. **Gather Information**\n   - What is the core question?\n   - What evidence is available?\n\n2. **Analyze Patterns**\n   - Look for connections\n   - Identify inconsistencies\n\n3. **Form Hypotheses**\n   - What are the most likely explanations?\n   - What can be tested?\n\n4. **Draw Conclusions**\n   - Summarize findings\n   - Note limitations",
           author: "admin",
-          created_at: DateTime.to_iso8601(DateTime.utc_now()),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           source: :mock
         }
     end
@@ -725,9 +725,9 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     end
   end
 
-  defp format_datetime(nil), do: DateTime.to_iso8601(DateTime.utc_now())
+  defp format_datetime(nil), do: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
   defp format_datetime(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
-  defp format_datetime(_), do: DateTime.to_iso8601(DateTime.utc_now())
+  defp format_datetime(_), do: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
 
   defp load_memory_data(socket) do
     case socket.assigns.selected_entity do
@@ -853,7 +853,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
           type: "part_of",
           from: "conversation-parent",
           label: "Part of conversation",
-          created_at: DateTime.truncate(DateTime.utc_now(), :second)
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
       ],
       outgoing: []
@@ -1114,7 +1114,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         changes = %{
           system_prompt: prompt_content,
           system_prompt_id: prompt_id,
-          updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+          updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         agent

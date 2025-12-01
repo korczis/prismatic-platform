@@ -703,7 +703,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
     # Session cleanup on timeout
     Logger.debug("[AIAssistant.AgentCoordinator] Idle timeout - cleaning up old sessions")
 
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     ttl = get_in(state.config, [:session, :context_ttl])
 
     # Remove expired sessions
@@ -841,8 +841,8 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
       provider: provider,
       messages: [],
       metadata: %{},
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
-      last_activity: DateTime.truncate(DateTime.utc_now(), :second),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      last_activity: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       token_usage: %{input: 0, output: 0}
     }
   end
@@ -864,7 +864,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
     %{
       session
       | messages: truncated_messages,
-        last_activity: DateTime.truncate(DateTime.utc_now(), :second),
+        last_activity: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         token_usage: %{
           input: session.token_usage.input + Map.get(usage, :input_tokens, 0),
           output: session.token_usage.output + Map.get(usage, :output_tokens, 0)
@@ -1105,7 +1105,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
     %{
       status: Map.get(health, :status, :unknown),
       latency_ms: Map.get(health, :latency_ms),
-      last_check: DateTime.truncate(DateTime.utc_now(), :second),
+      last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       error_rate: 0.0
     }
   end

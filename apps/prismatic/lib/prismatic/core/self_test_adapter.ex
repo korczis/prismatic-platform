@@ -496,12 +496,12 @@ defmodule Prismatic.Core.SelfTestAdapter do
 
   ## Examples
 
-      iex> result = %{verdict: :green, checks: [], timestamp: DateTime.utc_now()}
+      iex> result = %{verdict: :green, checks: [], timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
       iex> path = Prismatic.Core.SelfTestAdapter.write_evidence_artifact(result)
       iex> File.exists?(path)
       true
 
-      iex> result = %{verdict: :green, checks: [], timestamp: DateTime.utc_now()}
+      iex> result = %{verdict: :green, checks: [], timestamp: DateTime.utc_now() |> DateTime.truncate(:second)}
       iex> path = Prismatic.Core.SelfTestAdapter.write_evidence_artifact(result)
       iex> String.contains?(path, "Prismatic.System.SelfTest")
       true
@@ -518,7 +518,7 @@ defmodule Prismatic.Core.SelfTestAdapter do
   """
   @spec write_evidence_artifact(map()) :: String.t()
   def write_evidence_artifact(result) do
-    ts = DateTime.utc_now() |> DateTime.to_iso8601()
+    ts = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     dir = Path.join([:code.priv_dir(:prismatic), "artifacts", "Prismatic.System.SelfTest"])
     File.mkdir_p!(dir)
     file = Path.join(dir, "self_test_#{ts}.json")

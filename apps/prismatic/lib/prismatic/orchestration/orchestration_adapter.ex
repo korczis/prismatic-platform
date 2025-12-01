@@ -851,7 +851,8 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
         "edges" => [],
         "metadata" => %{
           "created_for_job" => job.id,
-          "created_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+          "created_at" =>
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         }
       },
       runtime: %{
@@ -943,7 +944,8 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
     updated_graph =
       Map.merge(graph, %{
         "execution_metadata" => %{
-          "last_execution" => DateTime.utc_now() |> DateTime.to_iso8601(),
+          "last_execution" =>
+            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
           "instruction_count" => length(instructions),
           "trace_count" => length(final_traces)
         }
@@ -998,7 +1000,7 @@ defmodule Prismatic.Orchestration.OrchestrationAdapter do
       result: %{
         instruction => "executed successfully"
       },
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     updated_runtime = Map.put(runtime, "last_instruction", instruction)

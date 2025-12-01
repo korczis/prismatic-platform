@@ -145,7 +145,7 @@ defmodule Prismatic.ADR.Triggers do
 
     %{
       state
-      | last_check: DateTime.utc_now(),
+      | last_check: DateTime.utc_now() |> DateTime.truncate(:second),
         stats: %{
           total_checks: state.stats.total_checks + 1,
           adrs_created: state.stats.adrs_created + Enum.sum(Map.values(created_count)),
@@ -744,7 +744,7 @@ defmodule Prismatic.ADR.Triggers do
         |> DateTime.from_unix!()
 
       _ ->
-        DateTime.utc_now()
+        DateTime.utc_now() |> DateTime.truncate(:second)
     end
   end
 

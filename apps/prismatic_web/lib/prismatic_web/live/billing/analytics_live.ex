@@ -96,7 +96,7 @@ defmodule PrismaticWeb.Billing.AnalyticsLive do
     socket
     |> assign(:loading, false)
     |> assign(:analytics, analytics)
-    |> assign(:last_updated, DateTime.utc_now())
+    |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp format_currency(cents) when is_integer(cents) do

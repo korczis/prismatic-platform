@@ -171,7 +171,7 @@ defmodule Prismatic.Contact do
   @spec add_inquiry_notes(Inquiry.t(), notes()) :: {:ok, Inquiry.t()} | {:error, changeset()}
   def add_inquiry_notes(%Inquiry{} = inquiry, notes) do
     existing_notes = inquiry.notes || ""
-    timestamp = DateTime.utc_now() |> DateTime.to_string()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_string()
     new_notes = "#{existing_notes}\n[#{timestamp}] #{notes}"
 
     update_inquiry(inquiry, %{notes: String.trim(new_notes)})

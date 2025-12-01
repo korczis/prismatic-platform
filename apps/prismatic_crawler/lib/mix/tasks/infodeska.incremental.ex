@@ -235,7 +235,7 @@ defmodule Mix.Tasks.Infodeska.Incremental do
       timestamp ->
         # Check if more than 1 hour ago
         case DateTime.from_iso8601(timestamp) do
-          {:ok, dt, _} -> DateTime.diff(DateTime.utc_now(), dt) > 3600
+          {:ok, dt, _} -> DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), dt) > 3600
           _ -> true
         end
     end
@@ -446,7 +446,7 @@ defmodule Mix.Tasks.Infodeska.Incremental do
   defp update_incremental_state(state, courts_checked) do
     new_state = %{
       state |
-      last_incremental: DateTime.utc_now() |> DateTime.to_iso8601(),
+      last_incremental: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       court_cursors: update_court_cursors(state.court_cursors, courts_checked)
     }
 
@@ -458,7 +458,7 @@ defmodule Mix.Tasks.Infodeska.Incremental do
   end
 
   defp update_court_cursors(existing_cursors, courts_checked) do
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601()
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
 
     new_cursors = courts_checked
     |> Enum.map(&{&1.subjkod, timestamp})

@@ -403,17 +403,17 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
             %{
               source: :executors,
               type: :execution,
-              status: classify_execution_status(data[:status]),
+              status: classify_execution_status(Map.get(data, :status)),
               severity: determine_execution_severity_detailed(data),
               description: build_execution_description_detailed(data),
               data: %{
-                case_number: data[:case_number],
-                executor_office: data[:executor_office],
-                executor_name: data[:executor_name],
-                amount_owed: data[:amount_owed],
-                status: data[:status],
-                start_date: data[:start_date],
-                creditor: data[:creditor]
+                case_number: Map.get(data, :case_number),
+                executor_office: Map.get(data, :executor_office),
+                executor_name: Map.get(data, :executor_name),
+                amount_owed: Map.get(data, :amount_owed),
+                status: Map.get(data, :status),
+                start_date: Map.get(data, :start_date),
+                creditor: Map.get(data, :creditor)
               }
             }
           end)
@@ -440,8 +440,8 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   end
 
   defp determine_execution_severity_detailed(data) do
-    status = data[:status] || ""
-    amount = data[:amount_owed]
+    status = Map.get(data, :status) || ""
+    amount = Map.get(data, :amount_owed)
 
     cond do
       status in ["active", "aktivní", "probíhá"] && is_high_amount?(amount) -> :critical
@@ -457,10 +457,10 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   defp is_high_amount?(_), do: false
 
   defp build_execution_description_detailed(data) do
-    case_num = data[:case_number] || "unknown"
-    office = data[:executor_office] || "unknown"
-    status = data[:status] || "unknown"
-    amount = format_amount(data[:amount_owed])
+    case_num = Map.get(data, :case_number) || "unknown"
+    office = Map.get(data, :executor_office) || "unknown"
+    status = Map.get(data, :status) || "unknown"
+    amount = format_amount(Map.get(data, :amount_owed))
 
     "Execution #{case_num} (#{status}) by #{office}#{if amount != "N/A", do: " - #{amount} CZK", else: ""}"
   end
@@ -500,16 +500,16 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
       %{
         source: :court_cases,
         type: case_type,
-        status: classify_court_status(data[:status]),
+        status: classify_court_status(Map.get(data, :status)),
         severity: determine_court_severity(case_type, data),
         description: build_court_description(case_type, data),
         data: %{
-          case_number: data[:case_number],
+          case_number: Map.get(data, :case_number),
           case_type: case_type,
-          court: data[:court],
-          status: data[:status],
-          filing_date: data[:filing_date],
-          role: data[:role] || "unknown"
+          court: Map.get(data, :court),
+          status: Map.get(data, :status),
+          filing_date: Map.get(data, :filing_date),
+          role: Map.get(data, :role) || "unknown"
         }
       }
     end)
@@ -527,7 +527,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   end
 
   defp determine_court_severity(:criminal, data) do
-    case data[:status] do
+    case Map.get(data, :status) do
       s when s in ["active", "pending", "probíhá"] -> :critical
       s when s in ["concluded", "convicted", "odsouzen"] -> :critical
       s when s in ["acquitted", "zproštěn"] -> :info
@@ -536,7 +536,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   end
 
   defp determine_court_severity(:civil, data) do
-    case data[:status] do
+    case Map.get(data, :status) do
       s when s in ["active", "pending", "probíhá"] -> :warning
       _ -> :info
     end
@@ -544,9 +544,9 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
 
   defp build_court_description(case_type, data) do
     type_label = if case_type == :criminal, do: "Criminal", else: "Civil"
-    case_num = data[:case_number] || "unknown"
-    court = data[:court] || "unknown court"
-    status = data[:status] || "unknown"
+    case_num = Map.get(data, :case_number) || "unknown"
+    court = Map.get(data, :court) || "unknown court"
+    status = Map.get(data, :status) || "unknown"
 
     "#{type_label} case #{case_num} at #{court} (#{status})"
   end
@@ -556,7 +556,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
   # ============================================================================
 
   defp analyze_entity_connections(name, params) do
-    ico = params[:ico]
+    ico = Map.get(params, :ico)
 
     connections = []
 
@@ -612,8 +612,8 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
         |> Enum.filter(&has_risk_indicators?/1)
         |> Enum.map(fn company ->
           %{
-            entity_name: company.data[:company_name] || company.name,
-            entity_ico: company.data[:ico] || company.id,
+            entity_name: Map.get(company.data, :company_name) || company.name,
+            entity_ico: Map.get(company.data, :ico) || company.id,
             connection_type: detect_connection_type(company),
             risk_reason: detect_risk_reason(company),
             risk_level: determine_company_risk_level(company)
@@ -631,7 +631,7 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
     risks = []
 
     # Check status
-    status = company_data[:status] || company_data[:legal_form_status] || ""
+    status = Map.get(company_data, :status) || Map.get(company_data, :legal_form_status) || ""
 
     risks =
       cond do
@@ -757,8 +757,8 @@ defmodule PrismaticCer.OSINT.LegalEconomicRisk do
       risky_connections: connections,
       sources_checked: determine_sources_checked(results),
       metadata: %{
-        birth_date: params[:birth_date],
-        ico: params[:ico],
+        birth_date: Map.get(params, :birth_date),
+        ico: Map.get(params, :ico),
         include_media: Map.get(params, :include_media, true),
         include_connections: Map.get(params, :include_connections, true)
       }

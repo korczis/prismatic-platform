@@ -144,7 +144,7 @@ defmodule PrismaticWeb.AiIntegrationTestHelpers do
       content: content,
       metadata: Map.merge(%{
         source: "integration_test",
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       }, metadata)
     }
   end

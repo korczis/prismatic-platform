@@ -67,7 +67,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
       iex> IRCBridge.process_inbound_command("!mendel status session_123", %{
       ...>   channel: "#ops",
       ...>   user: "admin",
-      ...>   timestamp: DateTime.utc_now()
+      ...>   timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
       ...> })
       {:ok, "Society session_123: Running (3/5 agents completed)"}
 
@@ -244,7 +244,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   @impl true
   def handle_call({:generate_token, session_id}, _from, state) do
     token = generate_token(session_id)
-    expires_at = DateTime.add(DateTime.utc_now(), @anti_loop_token_ttl, :millisecond)
+    expires_at = DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), @anti_loop_token_ttl, :millisecond)
 
     token_data = %{
       session_id: session_id,
@@ -270,7 +270,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
             token_data.session_id != session_id ->
               {:error, :session_mismatch}
 
-            DateTime.compare(DateTime.utc_now(), token_data.expires_at) == :gt ->
+            DateTime.compare(DateTime.utc_now() |> DateTime.truncate(:second), token_data.expires_at) == :gt ->
               {:error, :expired}
 
             true ->
@@ -341,7 +341,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   # Periodic cleanup of expired tokens
   @impl true
   def handle_info(:cleanup_tokens, state) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     cleaned_tokens = Enum.reject(state.anti_loop_tokens, fn {_token, data} ->
       DateTime.compare(now, data.expires_at) == :gt
@@ -502,7 +502,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
 
   defp check_rate_limit(context, state) do
     key = {context.user, context.channel}
-    now = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond)
     window = state.config.rate_limit.window
     limit = state.config.rate_limit.count
 
@@ -606,7 +606,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
 
   defp generate_token(session_id) do
     # Create deterministic but unpredictable token
-    hash_input = "#{session_id}#{DateTime.utc_now() |> DateTime.to_unix(:millisecond)}#{:crypto.strong_rand_bytes(4)}"
+    hash_input = "#{session_id}#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond)}#{:crypto.strong_rand_bytes(4)}"
     hash = :crypto.hash(:sha256, hash_input)
     token_suffix = hash |> binary_part(0, 4) |> Base.encode16()
     "ARCHER-#{token_suffix}"
@@ -614,7 +614,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
 
   defp update_rate_limiter(state, context) do
     key = {context.user, context.channel}
-    now = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:millisecond)
     window = state.config.rate_limit.window
 
     updated_limiter =
@@ -697,7 +697,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
       rate_limit: config.rate_limit,
       summary_template: config.summary_template,
       authorized_commands: config.authorized_commands,
-      updated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     case Jason.encode(config_data) do

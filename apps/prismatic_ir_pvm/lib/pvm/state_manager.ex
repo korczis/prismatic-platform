@@ -515,9 +515,9 @@ defmodule PVM.StateManager do
     table = :ets.new(table_name, table_opts)
 
     # Initialize metadata
-    :ets.insert(table, {:created_at, DateTime.utc_now()})
+    :ets.insert(table, {:created_at, DateTime.utc_now() |> DateTime.truncate(:second)})
     :ets.insert(table, {:operation_count, 0})
-    :ets.insert(table, {:last_access, DateTime.utc_now()})
+    :ets.insert(table, {:last_access, DateTime.utc_now() |> DateTime.truncate(:second)})
 
     table
   end
@@ -546,7 +546,7 @@ defmodule PVM.StateManager do
 
   defp update_metadata(state, operation, data) do
     :ets.update_counter(state.metadata_table, :operation_count, 1, {:operation_count, 0})
-    :ets.insert(state.metadata_table, {:last_access, DateTime.utc_now()})
+    :ets.insert(state.metadata_table, {:last_access, DateTime.utc_now() |> DateTime.truncate(:second)})
     :ets.insert(state.metadata_table, {:last_operation, {operation, data}})
   end
 

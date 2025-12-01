@@ -20,7 +20,7 @@ defmodule PrismaticStorage.Test.StorageFactory do
       key: "test_#{sequence("key", & &1)}",
       value: %{
         message: "Test value #{sequence("value", & &1)}",
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         metadata: %{source: "test", category: "basic"}
       }
     }
@@ -72,7 +72,7 @@ defmodule PrismaticStorage.Test.StorageFactory do
         },
         metadata: %{
           investigation_id: "inv_#{sequence("investigation", & &1)}",
-          created_at: DateTime.utc_now(),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second),
           created_by: "osint_agent_#{sequence("agent", & &1)}",
           version: "1.0"
         }
@@ -101,12 +101,12 @@ defmodule PrismaticStorage.Test.StorageFactory do
         },
         subscription: %{
           tier: Enum.random(["free", "pro", "enterprise"]),
-          expires_at: DateTime.add(DateTime.utc_now(), 365, :day),
+          expires_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 365, :day),
           features: ["basic_search", "advanced_analytics"]
         },
         metadata: %{
-          created_at: DateTime.utc_now(),
-          last_login: DateTime.add(DateTime.utc_now(), -Enum.random(1..30), :day),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          last_login: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -Enum.random(1..30), :day),
           login_count: Enum.random(1..500)
         }
       }
@@ -120,7 +120,7 @@ defmodule PrismaticStorage.Test.StorageFactory do
     %{
       key: "metrics_#{Date.utc_today()}_#{sequence("metrics", & &1)}",
       value: %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         metrics: %{
           active_users: Enum.random(100..5000),
           investigations_created: Enum.random(10..100),
@@ -175,7 +175,7 @@ defmodule PrismaticStorage.Test.StorageFactory do
         ],
         metadata: %{
           source: "ares",
-          last_updated: DateTime.utc_now(),
+          last_updated: DateTime.utc_now() |> DateTime.truncate(:second),
           confidence: 0.95,
           data_quality: "high"
         }
@@ -223,7 +223,7 @@ defmodule PrismaticStorage.Test.StorageFactory do
         tags: Enum.take_random(["legal", "financial", "investigation", "public", "sensitive", "archived"], Enum.random(1..4)),
         classification: Enum.random(["public", "internal", "confidential", "restricted"]),
         metadata: %{
-          created_at: DateTime.utc_now(),
+          created_at: DateTime.utc_now() |> DateTime.truncate(:second),
           created_by: Faker.Person.name(),
           version: "1.#{Enum.random(0..9)}",
           size_estimate: "large",
@@ -299,7 +299,7 @@ defmodule PrismaticStorage.Test.StorageFactory do
         artifacts_collected: Enum.random(0..20)
       },
       agents_used: ["email-intelligence-specialist", "osint-engines-specialist"],
-      started_at: DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second),
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-3600, :second) |> DateTime.truncate(:second),
       completed_at: nil,
       duration_ms: nil,
       mcp_context: %{
@@ -474,8 +474,8 @@ defmodule PrismaticStorage.Test.StorageFactory do
         :range_query ->
           %{
             field: "metadata.created_at",
-            from: DateTime.add(DateTime.utc_now(), -30, :day),
-            to: DateTime.utc_now()
+            from: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), -30, :day),
+            to: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
         :complex_filter ->

@@ -315,12 +315,14 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
       metadata: %{
         investigation_type: investigation_info.investigation_type,
         triggered_by: "due_diligence_integration",
-        triggered_at: DateTime.utc_now()
+        triggered_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 
     # For now, return a mock session ID - full integration would route to actual orchestrator
-    session_id = "session_#{System.unique_integer()}_#{DateTime.utc_now() |> DateTime.to_unix()}"
+    session_id =
+      "session_#{System.unique_integer()}_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}"
+
     Logger.info("Mock validation orchestration for investigation #{investigation_id}")
     {:ok, session_id}
   end

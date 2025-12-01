@@ -71,7 +71,7 @@ defmodule PrismaticWeb.Transcendental.QuantumCoordinator do
     entanglement_key = create_entanglement_key(agent1, agent2)
     updated_matrix = Map.put(state.entanglement_matrix, entanglement_key, %{
       strength: entanglement_strength,
-      created_at: DateTime.utc_now(),
+      created_at: DateTime.utc_now() |> DateTime.truncate(:second),
       coherence: state.coherence_level
     })
 
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Transcendental.QuantumCoordinator do
         agent_id: agent,
         channel_id: generate_channel_id(),
         quantum_frequency: :rand.uniform() * 1000 + 100,
-        established_at: DateTime.utc_now()
+        established_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end)
 

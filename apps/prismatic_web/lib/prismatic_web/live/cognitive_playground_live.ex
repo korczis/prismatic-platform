@@ -162,7 +162,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
     socket =
       socket
       |> assign(:replay_mode, new_replay_mode)
-      |> assign(:replay_timestamp, if(new_replay_mode, do: DateTime.utc_now()))
+      |> assign(:replay_timestamp, if(new_replay_mode, do: DateTime.truncate(DateTime.utc_now(), :second)))
 
     {:noreply, socket}
   end
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
           old_value: old_value,
           new_value: new_value,
           metadata: metadata,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         new_buffer = Enum.take([event | socket.assigns.event_buffer], 1000)
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
       generic_event = %{
         type: :system_event,
         event: event,
-        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
       }
 
       new_buffer = Enum.take([generic_event | socket.assigns.event_buffer], 1000)
@@ -962,7 +962,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   defp build_heatmap_data do
     # PLAT-1238: Build actual heatmap data from modality events in event buffer ✅
     # Aggregate modality events by minute for the last hour
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Define modality types we're tracking
     modalities = ["focus", "energy", "stress", "confidence", "creativity", "alertness"]
@@ -1056,7 +1056,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
     updated_nodes =
       Enum.map(Map.get(socket.assigns, :network_nodes, []), fn node ->
         if node.id == agent_id do
-          %{node | status: new_status, updated_at: DateTime.utc_now()}
+          %{node | status: new_status, updated_at: DateTime.truncate(DateTime.utc_now(), :second)}
         else
           node
         end
@@ -1067,7 +1067,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   # PLAT-1240: Calculate from actual event stream ✅
   defp calculate_events_per_minute(event_buffer) do
-    one_minute_ago = DateTime.add(DateTime.utc_now(), -60, :second)
+    one_minute_ago = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-60, :second)
 
     event_buffer
     |> Enum.filter(fn event ->

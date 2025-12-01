@@ -66,7 +66,7 @@ defmodule PrismaticWeb.VoiceTestLive do
       confidence: transcription["confidence"],
       provider: transcription["provider"],
       latency_ms: transcription["latency_ms"],
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
     transcriptions = [new_transcription | socket.assigns.transcriptions]

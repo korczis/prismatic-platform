@@ -362,7 +362,7 @@ defmodule Prismatic.Intelligence.CorrelationEngine do
         total_edges: length(edges),
         total_communities: length(communities),
         investigation_count: length(investigations),
-        built_at: DateTime.utc_now()
+        built_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
 
@@ -468,7 +468,8 @@ defmodule Prismatic.Intelligence.CorrelationEngine do
           correlation()
         ]
   defp discover_temporal_correlations(current_ctx, historical_contexts, temporal_window) do
-    current_timestamp = current_ctx.inserted_at || DateTime.utc_now()
+    current_timestamp =
+      current_ctx.inserted_at || DateTime.utc_now() |> DateTime.truncate(:second)
 
     historical_contexts
     |> Enum.map(fn hist_ctx ->

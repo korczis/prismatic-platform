@@ -226,20 +226,20 @@ defmodule PrismaticCzechCourts.Extraction.LLMEntityExtractor do
 
       extraction_method =
         cond do
-          config[:enable_llm] && config[:enable_local_ner] -> :hybrid_full
-          config[:enable_llm] -> :hybrid_llm
-          config[:enable_local_ner] -> :hybrid_ner
+          Map.get(config, :enable_llm) && Map.get(config, :enable_local_ner) -> :hybrid_full
+          Map.get(config, :enable_llm) -> :hybrid_llm
+          Map.get(config, :enable_local_ner) -> :hybrid_ner
           true -> :regex
         end
 
       {:ok,
        %{
-         document_id: document[:id] || document["id"],
+         document_id: Map.get(document, :id) || Map.get(document, "id"),
          text_length: String.length(text),
          entities: final_entities,
          extraction_method: extraction_method,
          extracted_at: DateTime.utc_now(),
-         metadata: document[:metadata] || %{}
+         metadata: Map.get(document, :metadata) || %{}
        }}
     end
   end
@@ -258,14 +258,17 @@ defmodule PrismaticCzechCourts.Extraction.LLMEntityExtractor do
   defp merge_all_sources(regex, local_ner, nil) do
     # Merge regex with local NER
     %{
-      names: (regex[:names] || []) ++ format_ner_persons(local_ner[:persons] || []),
-      companies: (regex[:companies] || []) ++ format_ner_orgs(local_ner[:organizations] || []),
-      icos: regex[:icos] || [],
-      addresses: regex[:addresses] || [],
-      case_numbers: regex[:case_numbers] || [],
-      locations: local_ner[:locations] || [],
-      government_entities: regex[:government_entities] || [],
-      dates: regex[:dates] || []
+      names:
+        (Map.get(regex, :names) || []) ++ format_ner_persons(Map.get(local_ner, :persons) || []),
+      companies:
+        (Map.get(regex, :companies) || []) ++
+          format_ner_orgs(Map.get(local_ner, :organizations) || []),
+      icos: Map.get(regex, :icos) || [],
+      addresses: Map.get(regex, :addresses) || [],
+      case_numbers: Map.get(regex, :case_numbers) || [],
+      locations: Map.get(local_ner, :locations) || [],
+      government_entities: Map.get(regex, :government_entities) || [],
+      dates: Map.get(regex, :dates) || []
     }
   end
 
@@ -275,30 +278,40 @@ defmodule PrismaticCzechCourts.Extraction.LLMEntityExtractor do
     # Add local NER entities where they add value
     Map.merge(base, %{
       names:
-        deduplicate_by_text((base[:names] || []) ++ format_ner_persons(local_ner[:persons] || [])),
+        deduplicate_by_text(
+          (Map.get(base, :names) || []) ++ format_ner_persons(Map.get(local_ner, :persons) || [])
+        ),
       companies:
         deduplicate_by_text(
-          (base[:companies] || []) ++ format_ner_orgs(local_ner[:organizations] || [])
+          (Map.get(base, :companies) || []) ++
+            format_ner_orgs(Map.get(local_ner, :organizations) || [])
         ),
-      locations: (base[:locations] || []) ++ (local_ner[:locations] || [])
+      locations: (Map.get(base, :locations) || []) ++ (Map.get(local_ner, :locations) || [])
     })
   end
 
   defp format_ner_persons(persons) do
     Enum.map(persons, fn p ->
-      %{name: p[:text], full_name: p[:text], confidence: p[:confidence], source: :local_ner}
+      %{
+        name: Map.get(p, :text),
+        full_name: Map.get(p, :text),
+        confidence: Map.get(p, :confidence),
+        source: :local_ner
+      }
     end)
   end
 
   defp format_ner_orgs(orgs) do
     Enum.map(orgs, fn o ->
-      %{name: o[:text], confidence: o[:confidence], source: :local_ner}
+      %{name: Map.get(o, :text), confidence: Map.get(o, :confidence), source: :local_ner}
     end)
   end
 
   defp deduplicate_by_text(entities) do
     entities
-    |> Enum.uniq_by(fn e -> normalize_name(e[:name] || e[:full_name] || e[:text]) end)
+    |> Enum.uniq_by(fn e ->
+      normalize_name(Map.get(e, :name) || Map.get(e, :full_name) || Map.get(e, :text))
+    end)
   end
 
   # ============================================================================
@@ -311,13 +324,13 @@ defmodule PrismaticCzechCourts.Extraction.LLMEntityExtractor do
         {:ok, Map.put(document, :extracted_text, text)}
 
       {:error, reason} ->
-        Logger.warning("Text extraction failed for #{document[:id]}: #{inspect(reason)}")
+        Logger.warning("Text extraction failed for #{Map.get(document, :id)}: #{inspect(reason)}")
         {:error, reason}
     end
   end
 
   defp regex_extract_stage(document, _config) do
-    text = document[:extracted_text]
+    text = Map.get(document, :extracted_text)
     {:ok, entities} = extract_with_regex(text)
 
     document
@@ -329,10 +342,10 @@ defmodule PrismaticCzechCourts.Extraction.LLMEntityExtractor do
     # Skip LLM, just pass through regex results
     Flow.map(flow, fn doc ->
       %{
-        document_id: doc[:id],
-        entities: doc[:regex_entities],
+        document_id: Map.get(doc, :id),
+        entities: Map.get(doc, :regex_entities),
         extraction_method: :regex,
-        text_length: doc[:text_length],
+        text_length: Map.get(doc, :text_length),
         extracted_at: DateTime.utc_now()
       }
     end)
@@ -374,7 +387,7 @@ defmodule PrismaticCzechCourts.Extraction.LLMEntityExtractor do
   end
 
   defp extract_text(%{"content" => content} = doc) do
-    extract_text(%{content: content, content_type: doc["content_type"]})
+    extract_text(%{content: content, content_type: Map.get(doc, "content_type")})
   end
 
   defp extract_text(text) when is_binary(text) do
@@ -414,22 +427,22 @@ defmodule PrismaticCzechCourts.Extraction.LLMEntityExtractor do
   defp batch_llm_enrich(documents, config) when is_list(documents) do
     # Process batch of documents with LLM
     Enum.map(documents, fn doc ->
-      text = doc[:extracted_text]
+      text = Map.get(doc, :extracted_text)
 
       enriched =
         case call_llm_for_extraction(text, config) do
           {:ok, llm_entities} ->
-            merge_entities(doc[:regex_entities], llm_entities)
+            merge_entities(Map.get(doc, :regex_entities), llm_entities)
 
           {:error, _} ->
-            doc[:regex_entities]
+            Map.get(doc, :regex_entities)
         end
 
       %{
-        document_id: doc[:id],
+        document_id: Map.get(doc, :id),
         entities: enriched,
         extraction_method: :hybrid,
-        text_length: doc[:text_length],
+        text_length: Map.get(doc, :text_length),
         extracted_at: DateTime.utc_now()
       }
     end)
@@ -559,20 +572,10 @@ defmodule PrismaticCzechCourts.Extraction.LLMEntityExtractor do
       end
 
     case Jason.decode(json_text) do
-      {:ok, data} -> {:ok, atomize_keys(data)}
+      {:ok, data} -> {:ok, data}
       {:error, reason} -> {:error, {:json_parse_error, reason}}
     end
   end
-
-  defp atomize_keys(map) when is_map(map) do
-    Map.new(map, fn
-      {k, v} when is_binary(k) -> {String.to_atom(k), atomize_keys(v)}
-      {k, v} -> {k, atomize_keys(v)}
-    end)
-  end
-
-  defp atomize_keys(list) when is_list(list), do: Enum.map(list, &atomize_keys/1)
-  defp atomize_keys(value), do: value
 
   # ============================================================================
   # Entity Merging
@@ -581,31 +584,39 @@ defmodule PrismaticCzechCourts.Extraction.LLMEntityExtractor do
   defp merge_entities(regex_entities, llm_entities) do
     %{
       # Merge persons - LLM usually has better role detection
-      names: merge_person_lists(regex_entities[:names] || [], llm_entities[:persons] || []),
+      names:
+        merge_person_lists(
+          Map.get(regex_entities, :names) || [],
+          Map.get(llm_entities, :persons) || []
+        ),
 
       # Merge companies
       companies:
-        merge_company_lists(regex_entities[:companies] || [], llm_entities[:companies] || []),
+        merge_company_lists(
+          Map.get(regex_entities, :companies) || [],
+          Map.get(llm_entities, :companies) || []
+        ),
 
       # Keep regex IČOs but add any from LLM
-      icos: Enum.uniq((regex_entities[:icos] || []) ++ extract_icos_from_llm(llm_entities)),
+      icos:
+        Enum.uniq((Map.get(regex_entities, :icos) || []) ++ extract_icos_from_llm(llm_entities)),
 
       # Merge addresses
-      addresses: regex_entities[:addresses] || [],
+      addresses: Map.get(regex_entities, :addresses) || [],
 
       # Use regex case numbers but prefer LLM case_info
-      case_numbers: regex_entities[:case_numbers] || [],
-      case_info: llm_entities[:case_info],
+      case_numbers: Map.get(regex_entities, :case_numbers) || [],
+      case_info: Map.get(llm_entities, :case_info),
 
       # LLM-only fields
-      key_facts: llm_entities[:key_facts] || [],
-      relationships: llm_entities[:relationships] || [],
+      key_facts: Map.get(llm_entities, :key_facts) || [],
+      relationships: Map.get(llm_entities, :relationships) || [],
 
       # Keep government entities from regex
-      government_entities: regex_entities[:government_entities] || [],
+      government_entities: Map.get(regex_entities, :government_entities) || [],
 
       # Dates from regex
-      dates: regex_entities[:dates] || []
+      dates: Map.get(regex_entities, :dates) || []
     }
   end
 
@@ -614,9 +625,9 @@ defmodule PrismaticCzechCourts.Extraction.LLMEntityExtractor do
     llm_persons
     |> Enum.map(fn person ->
       %{
-        name: person[:full_name] || person["full_name"],
-        role: person[:role] || person["role"],
-        organization: person[:organization] || person["organization"],
+        name: Map.get(person, :full_name) || Map.get(person, "full_name"),
+        role: Map.get(person, :role) || Map.get(person, "role"),
+        organization: Map.get(person, :organization) || Map.get(person, "organization"),
         source: :llm
       }
     end)
@@ -624,42 +635,42 @@ defmodule PrismaticCzechCourts.Extraction.LLMEntityExtractor do
       # Add regex names not in LLM list
       Enum.map(regex_names, fn name ->
         %{
-          name: name[:name] || name["name"],
-          full_name: name[:full_name] || name["full_name"],
-          title: name[:title],
-          role: name[:role],
+          name: Map.get(name, :name) || Map.get(name, "name"),
+          full_name: Map.get(name, :full_name) || Map.get(name, "full_name"),
+          title: Map.get(name, :title),
+          role: Map.get(name, :role),
           source: :regex
         }
       end)
     )
-    |> Enum.uniq_by(fn p -> normalize_name(p[:name] || p[:full_name]) end)
+    |> Enum.uniq_by(fn p -> normalize_name(Map.get(p, :name) || Map.get(p, :full_name)) end)
   end
 
   defp merge_company_lists(regex_companies, llm_companies) do
     llm_companies
     |> Enum.map(fn company ->
       %{
-        name: company[:name] || company["name"],
-        ico: company[:ico] || company["ico"],
-        role: company[:role] || company["role"],
+        name: Map.get(company, :name) || Map.get(company, "name"),
+        ico: Map.get(company, :ico) || Map.get(company, "ico"),
+        role: Map.get(company, :role) || Map.get(company, "role"),
         source: :llm
       }
     end)
     |> Kernel.++(
       Enum.map(regex_companies, fn company ->
         %{
-          name: company[:name] || company[:full_name],
-          type: company[:type],
+          name: Map.get(company, :name) || Map.get(company, :full_name),
+          type: Map.get(company, :type),
           source: :regex
         }
       end)
     )
-    |> Enum.uniq_by(fn c -> c[:ico] || normalize_name(c[:name]) end)
+    |> Enum.uniq_by(fn c -> Map.get(c, :ico) || normalize_name(Map.get(c, :name)) end)
   end
 
   defp extract_icos_from_llm(llm_entities) do
-    (llm_entities[:companies] || [])
-    |> Enum.map(fn c -> c[:ico] || c["ico"] end)
+    (Map.get(llm_entities, :companies) || [])
+    |> Enum.map(fn c -> Map.get(c, :ico) || Map.get(c, "ico") end)
     |> Enum.reject(&is_nil/1)
   end
 

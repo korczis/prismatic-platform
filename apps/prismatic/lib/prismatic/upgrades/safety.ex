@@ -295,7 +295,7 @@ defmodule Prismatic.Upgrades.Safety do
       breaker
       | success_count: breaker.success_count + 1,
         failure_count: 0,
-        last_success: DateTime.utc_now()
+        last_success: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Transition from half-open to closed after enough successes
@@ -319,7 +319,7 @@ defmodule Prismatic.Upgrades.Safety do
       breaker
       | failure_count: breaker.failure_count + 1,
         success_count: 0,
-        last_failure: DateTime.utc_now()
+        last_failure: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     # Open circuit if failure threshold exceeded
@@ -473,7 +473,13 @@ defmodule Prismatic.Upgrades.Safety do
         true
 
       last_failure ->
-        elapsed_ms = DateTime.diff(DateTime.utc_now(), last_failure, :millisecond)
+        elapsed_ms =
+          DateTime.diff(
+            DateTime.utc_now() |> DateTime.truncate(:second),
+            last_failure,
+            :millisecond
+          )
+
         elapsed_ms >= breaker.timeout_ms
     end
   end

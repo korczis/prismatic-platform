@@ -328,7 +328,7 @@ defmodule PrismaticCore.MCP.Tools.Blackboard do
             "frame" => params["frame"],
             "key" => params["key"],
             "stored" => true,
-            "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+            "timestamp" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
             "mode" => "fallback"
           }}
 

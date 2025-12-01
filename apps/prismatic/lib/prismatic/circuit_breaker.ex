@@ -344,7 +344,7 @@ defmodule Prismatic.CircuitBreaker do
             state
             | status: :open,
               failure_count: new_failure_count,
-              last_failure_time: DateTime.utc_now()
+              last_failure_time: DateTime.utc_now() |> DateTime.truncate(:second)
           }
 
           emit_state_change(state, new_state, :threshold_exceeded)
@@ -365,7 +365,7 @@ defmodule Prismatic.CircuitBreaker do
           | status: :open,
             failure_count: state.failure_count + 1,
             success_count: 0,
-            last_failure_time: DateTime.utc_now()
+            last_failure_time: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
         emit_state_change(state, new_state, :recovery_failed)
@@ -378,7 +378,7 @@ defmodule Prismatic.CircuitBreaker do
 
       :open ->
         # Update failure time
-        %{state | last_failure_time: DateTime.utc_now()}
+        %{state | last_failure_time: DateTime.utc_now() |> DateTime.truncate(:second)}
     end
   end
 
@@ -388,7 +388,13 @@ defmodule Prismatic.CircuitBreaker do
         false
 
       last_failure ->
-        elapsed = DateTime.diff(DateTime.utc_now(), last_failure, :millisecond)
+        elapsed =
+          DateTime.diff(
+            DateTime.utc_now() |> DateTime.truncate(:second),
+            last_failure,
+            :millisecond
+          )
+
         elapsed >= state.recovery_timeout
     end
   end

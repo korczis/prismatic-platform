@@ -165,7 +165,8 @@ defmodule Prismatic.Orchestrator.EventLoggerConsumer do
   def handle_call(:stats, _from, state) do
     stats_with_computed =
       Map.merge(state.stats, %{
-        uptime_seconds: DateTime.diff(DateTime.utc_now(), state.stats.started_at),
+        uptime_seconds:
+          DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.stats.started_at),
         events_per_second: calculate_throughput(state.stats)
       })
 
@@ -242,7 +243,9 @@ defmodule Prismatic.Orchestrator.EventLoggerConsumer do
   end
 
   @spec format_timestamp(DateTime.t() | nil) :: String.t()
-  defp format_timestamp(nil), do: DateTime.utc_now() |> DateTime.to_iso8601()
+  defp format_timestamp(nil),
+    do: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+
   defp format_timestamp(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
   defp format_timestamp(other), do: inspect(other)
 
@@ -269,7 +272,7 @@ defmodule Prismatic.Orchestrator.EventLoggerConsumer do
 
   @spec calculate_throughput(stats()) :: float()
   defp calculate_throughput(stats) do
-    uptime = DateTime.diff(DateTime.utc_now(), stats.started_at)
+    uptime = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), stats.started_at)
 
     if uptime > 0 do
       Float.round(stats.events_written / uptime, 2)

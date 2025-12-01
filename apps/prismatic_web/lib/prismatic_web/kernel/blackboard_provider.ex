@@ -71,7 +71,7 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
           recent_entries: recent,
           last_activity: get_last_activity(recent),
           stats: stats,
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
         }
 
         {:ok, metrics}
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
         table_type: :set,
         table_size: 0
       },
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
@@ -357,12 +357,12 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
       end
     end)
     |> case do
-      nil -> DateTime.utc_now()
+      nil -> DateTime.truncate(DateTime.utc_now(), :second)
       timestamp -> timestamp
     end
   end
 
-  defp extract_timestamp(_), do: DateTime.utc_now()
+  defp extract_timestamp(_), do: DateTime.truncate(DateTime.utc_now(), :second)
 
   defp get_last_activity([]), do: nil
   defp get_last_activity([latest | _]), do: latest.timestamp

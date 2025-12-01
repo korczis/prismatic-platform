@@ -339,7 +339,7 @@ defmodule Prismatic.Evidence.Snapshot do
     updated_metadata =
       Map.put(snapshot.metadata, :external_timestamp, %{
         response: timestamp_response,
-        attached_at: DateTime.utc_now()
+        attached_at: DateTime.utc_now() |> DateTime.truncate(:second)
       })
 
     {:ok, %{snapshot | metadata: updated_metadata}}

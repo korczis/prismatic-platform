@@ -148,7 +148,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
       new_state = %{state |
         templates: Map.merge(state.templates, templates),
         performance_cache: Map.merge(state.performance_cache, performance_data),
-        last_sync: DateTime.utc_now()
+        last_sync: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       Logger.info("PromptGenerator: Sync completed successfully")
@@ -405,7 +405,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
         text: prompt_text,
         variables: combination,
         pattern: pattern,
-        generated_at: DateTime.utc_now()
+        generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     end)
   end
@@ -454,8 +454,8 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
               variables: prompt.variables,
               generated_at: prompt.generated_at
             },
-            inserted_at: DateTime.utc_now(),
-            updated_at: DateTime.utc_now()
+            inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
           }
         end)
 
@@ -579,7 +579,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
     Map.put(cache, prompt_id, %{
       executions: updated_executions,
       avg_score: updated_avg_score,
-      last_updated: DateTime.utc_now()
+      last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     })
   end
 

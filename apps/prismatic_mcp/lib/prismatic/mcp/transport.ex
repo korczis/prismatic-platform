@@ -113,7 +113,7 @@ defmodule Prismatic.MCP.Transport do
   def handle_info({:websock, conn, {:text, message}}, %{conn: conn} = state) do
     Logger.debug("Received message: #{message}")
     # Forward message to the parent process or registered handler
-    if handler = state.opts[:message_handler] do
+    if handler = Map.get(state.opts, :message_handler) do
       send(handler, {:mcp_message, message})
     end
 

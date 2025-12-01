@@ -103,7 +103,8 @@ defmodule Prismatic.CzechCrawler.ExtractionJob do
     base_meta = %{
       "crawler_source" => source,
       "crawler_type" => to_string(type),
-      "extraction_date" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "extraction_date" =>
+        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       "language" => "cs",
       "jurisdiction" => "czech_republic",
       "data_classification" => classify_data(source, type)

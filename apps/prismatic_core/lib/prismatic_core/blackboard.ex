@@ -426,7 +426,7 @@ defmodule Prismatic.Blackboard do
       namespace: namespace,
       key: key,
       value: value,
-      stored_at: DateTime.utc_now()
+      stored_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
     case write_frame(frame_id, frame_data) do
       {:ok, result} -> {:ok, result}
@@ -524,7 +524,7 @@ defmodule Prismatic.Blackboard do
 
   # Generate a unique frame ID
   defp generate_frame_id do
-    timestamp = DateTime.utc_now() |> DateTime.to_unix(:microsecond)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix(:microsecond)
     random = :rand.uniform(999_999)
     "core:#{timestamp}:#{random}"
   end

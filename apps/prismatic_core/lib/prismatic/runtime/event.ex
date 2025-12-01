@@ -204,7 +204,7 @@ defmodule Prismatic.Runtime.Event do
   def build_payload(data) when is_map(data) do
     %{
       "v" => @version,
-      "t" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "t" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
       "data" => data
     }
   end

@@ -74,7 +74,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       hir_id: hir.id,
       goal: hir.goal,
       strategy: hir.strategy,
-      started_at: DateTime.truncate(DateTime.utc_now(), :second),
+      started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       status: :initializing
     }
 
@@ -87,7 +87,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       output_count: length(hir.outputs),
       constraints: hir.constraints,
       coordination_id: coordination_id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     # See module-level TODO(PLAT-22000) for Signals.emit implementation
@@ -189,8 +189,8 @@ defmodule IRPipeline.MyceliumCoordinator do
     _metadata = %{
       coordination_id: coordination_id,
       result_count: map_size(results),
-      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      completed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     # See module-level TODO(PLAT-22000) for Signals.emit implementation
@@ -258,7 +258,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       priority: Map.get(state, :priority, :normal),
       runtime_ms: calculate_runtime_ms(state),
       pool_health: check_resource_pool_health(),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     {:ok, resources}
@@ -273,7 +273,7 @@ defmodule IRPipeline.MyceliumCoordinator do
      %{
        claimed_agents: [],
        priority: :normal,
-       started_at: DateTime.truncate(DateTime.utc_now(), :second)
+       started_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
      }}
   end
 
@@ -307,8 +307,8 @@ defmodule IRPipeline.MyceliumCoordinator do
 
   # Calculate runtime in milliseconds
   defp calculate_runtime_ms(state) do
-    started_at = Map.get(state, :started_at, DateTime.truncate(DateTime.utc_now(), :second))
-    DateTime.diff(DateTime.truncate(DateTime.utc_now(), :second), started_at, :millisecond)
+    started_at = Map.get(state, :started_at, DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second))
+    DateTime.diff(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), started_at, :millisecond)
   end
 
   # Check resource pool health
@@ -323,7 +323,7 @@ defmodule IRPipeline.MyceliumCoordinator do
   # ============================================================================
 
   defp generate_coordination_id do
-    timestamp = DateTime.truncate(DateTime.utc_now(), :second) |> DateTime.to_unix()
+    timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix()
     random = :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
     "coord_#{timestamp}_#{random}"
   end
@@ -363,7 +363,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       required_capabilities: requirement.capabilities,
       estimated_duration_ms: requirement.estimated_duration_ms,
       coordination_id: coordination_id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     # See module-level TODO(PLAT-22000) for Signals.emit implementation
@@ -376,7 +376,7 @@ defmodule IRPipeline.MyceliumCoordinator do
       data_type: infer_data_type(data),
       data_size: estimate_data_size(data),
       coordination_id: coordination_id,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     # See module-level TODO(PLAT-22000) for Signals.emit implementation
@@ -387,7 +387,7 @@ defmodule IRPipeline.MyceliumCoordinator do
     _pattern_data = %{
       coordination_id: coordination_id,
       node_count: map_size(results),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     # Emergence.detect_patterns(:investigation_workflow, pattern_data)
@@ -397,7 +397,7 @@ defmodule IRPipeline.MyceliumCoordinator do
     _metrics = %{
       node_count: length(lir.nodes),
       completed_nodes: map_size(results),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     # ResourceOptimizer.update_investigation_metrics(coordination_id, metrics)
@@ -414,7 +414,7 @@ defmodule IRPipeline.MyceliumCoordinator do
     _message = %{
       coordination_id: coordination_id,
       result_count: map_size(results),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     # MCPBridge.publish(topic, message)

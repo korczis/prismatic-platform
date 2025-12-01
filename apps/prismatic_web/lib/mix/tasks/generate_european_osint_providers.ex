@@ -152,7 +152,7 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
       estimated_capabilities: 270_000,
       estimated_sources: 135_000,
       languages_supported: 27,
-      generation_date: DateTime.to_iso8601(DateTime.utc_now())
+      generation_date: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
 
     IO.puts("""

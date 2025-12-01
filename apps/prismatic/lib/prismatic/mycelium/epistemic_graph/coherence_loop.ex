@@ -202,7 +202,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
         {:noreply, state}
 
       {resolved_violation, remaining_violations} ->
-        resolved_at = DateTime.utc_now()
+        resolved_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
         resolution_time =
           DateTime.diff(resolved_at, resolved_violation.detected_at, :millisecond) / 3600.0
@@ -619,7 +619,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
       nodes_involved: nodes_involved,
       confidence_threshold: @high_confidence_threshold,
       description: description,
-      detected_at: DateTime.utc_now(),
+      detected_at: DateTime.utc_now() |> DateTime.truncate(:second),
       evidence: evidence,
       suggested_resolution: suggest_resolution(type, evidence)
     }

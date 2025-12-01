@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     try do
       {:ok, bundle} = AuditStore.create_audit_bundle(command_id)
       # Generate filename with timestamp
-      timestamp = DateTime.to_unix(DateTime.utc_now())
+      timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
       filename = "audit-bundle-#{command_id}-#{timestamp}.json"
 
       # Convert bundle to JSON
@@ -663,7 +663,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
       %{
         status: overall_status,
-        last_check: DateTime.truncate(DateTime.utc_now(), :second),
+        last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
         services: services,
         checks_passed: count_healthy_services(services),
         checks_total: map_size(services)
@@ -674,7 +674,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
         %{
           status: :degraded,
-          last_check: DateTime.truncate(DateTime.utc_now(), :second),
+          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
           services: %{},
           error: inspect(error)
         }
@@ -705,7 +705,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
         replay_success_rate: replay_success_rate,
         active_commands: active_commands,
         pending_approvals: pending_approvals,
-        collected_at: DateTime.utc_now()
+        collected_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     rescue
       error ->

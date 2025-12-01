@@ -87,7 +87,7 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
     %{
       overall_risk_score: Map.get(risk_assessment, :overall_risk_score, 0.0),
       risk_level: determine_risk_level(Map.get(risk_assessment, :overall_risk_score, 0.0)),
-      last_assessment: Map.get(risk_assessment, :last_updated, DateTime.utc_now()),
+      last_assessment: Map.get(risk_assessment, :last_updated, DateTime.truncate(DateTime.utc_now(), :second)),
       trend: Map.get(risk_assessment, :trend, "stable"),
       financial_risk: extract_category_risk(risk_assessment, "financial"),
       operational_risk: extract_category_risk(risk_assessment, "operational"),

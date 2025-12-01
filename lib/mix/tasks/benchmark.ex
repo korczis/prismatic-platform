@@ -106,7 +106,7 @@ defmodule Mix.Tasks.Benchmark do
     System.put_env("BENCHMARK_PROFILE", profile)
 
     # Create results directory with timestamp
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601() |> String.slice(0..9)
+    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601() |> String.slice(0..9)
     results_dir = Path.join(["benchmarks", "results", timestamp])
     File.mkdir_p!(results_dir)
 

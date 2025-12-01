@@ -220,7 +220,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
       content: %{
         agent_id: agent.id,
         config: socket.assigns.agent_config,
-        timestamp: DateTime.utc_now()
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     })
 
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
          template_id: template.id,
          config: config,
          status: :active,
-         deployed_at: DateTime.truncate(DateTime.utc_now(), :second)
+         deployed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
        }}
 
     agent

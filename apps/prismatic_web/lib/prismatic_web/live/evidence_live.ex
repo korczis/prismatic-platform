@@ -253,7 +253,7 @@ defmodule PrismaticWeb.EvidenceLive do
           content_type: entry.client_type,
           source: "user_upload",
           metadata: %{
-            uploaded_at: DateTime.utc_now(),
+            uploaded_at: DateTime.truncate(DateTime.utc_now(), :second),
             original_size: byte_size(content),
             uploader:
               case Map.get(socket.assigns, :current_user) do
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.EvidenceLive do
               {:ok, :valid} -> :verified
               {:error, _} -> :invalid
             end,
-          verified_at: DateTime.truncate(DateTime.utc_now(), :second),
+          verified_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
           chain_length: stats.chain_length,
           last_snapshot_at: stats.last_snapshot_at,
           entries_count: stats.entries_count,

@@ -126,7 +126,7 @@ defmodule SocialVault.Schema.Credential do
   """
   @spec touch_last_used(t()) :: Ecto.Changeset.t()
   def touch_last_used(credential) do
-    change(credential, %{last_used_at: DateTime.utc_now()})
+    change(credential, %{last_used_at: DateTime.utc_now() |> DateTime.truncate(:second)})
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule SocialVault.Schema.Credential do
     attrs = %{
       access_token: access_token,
       token_expires_at: expires_at,
-      last_refreshed_at: DateTime.utc_now(),
+      last_refreshed_at: DateTime.utc_now() |> DateTime.truncate(:second),
       status: "active"
     }
 
@@ -170,7 +170,8 @@ defmodule SocialVault.Schema.Credential do
   """
   @spec require_rotation(t(), DateTime.t()) :: Ecto.Changeset.t()
   def require_rotation(credential, rotation_required_at \\ nil) do
-    rotation_required_at = rotation_required_at || DateTime.utc_now()
+    rotation_required_at =
+      rotation_required_at || DateTime.utc_now() |> DateTime.truncate(:second)
 
     change(credential, %{
       status: "rotation_required",
@@ -188,7 +189,7 @@ defmodule SocialVault.Schema.Credential do
         false
 
       expires_at ->
-        now = DateTime.utc_now()
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
         buffer = DateTime.add(now, buffer_seconds, :second)
         DateTime.compare(expires_at, buffer) == :lt
     end

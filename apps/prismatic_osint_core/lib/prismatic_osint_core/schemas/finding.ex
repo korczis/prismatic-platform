@@ -126,7 +126,7 @@ defmodule PrismaticOsintCore.Schemas.Finding do
     attrs
     |> Enum.into(%{})
     |> Map.put_new(:id, Ecto.UUID.generate())
-    |> Map.put_new(:inserted_at, DateTime.utc_now())
+    |> Map.put_new(:inserted_at, DateTime.utc_now() |> DateTime.truncate(:second))
     |> then(&struct!(__MODULE__, &1))
   end
 

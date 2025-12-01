@@ -480,7 +480,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
         <div class="text-center py-8">
           <.health_badge health={@health} />
           <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-            Last checked: {format_datetime(DateTime.utc_now())}
+            Last checked: {format_datetime(DateTime.utc_now() |> DateTime.truncate(:second))}
           </p>
         </div>
       </div>
@@ -610,7 +610,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
                 enabled: get_in(server_config, ["enabled"]) || false,
                 priority: get_in(server_config, ["priority"]) || 999,
                 health: health,
-                loaded_at: DateTime.utc_now(),
+                loaded_at: DateTime.truncate(DateTime.utc_now(), :second),
                 config: server_config
               }
 

@@ -81,7 +81,7 @@ defmodule PVM.ProcessPool.Monitor do
   def handle_call(:get_status, _from, state) do
     status = %{
       pool_name: state.pool_name,
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at),
+      uptime_seconds: DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.started_at),
       status: :healthy
     }
 

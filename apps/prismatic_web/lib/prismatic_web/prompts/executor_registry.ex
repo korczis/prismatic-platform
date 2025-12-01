@@ -388,7 +388,12 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
         {executor, health}
       end)
 
-    %{state | executors: new_executors, health_status: new_health_status, last_health_check: DateTime.utc_now()}
+    %{
+      state
+      | executors: new_executors,
+        health_status: new_health_status,
+        last_health_check: DateTime.truncate(DateTime.utc_now(), :second)
+    }
   end
 
   # INTEGRATION_SEAM: External systems can register additional executors

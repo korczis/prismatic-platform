@@ -579,7 +579,8 @@ defmodule Prismatic.LLM.RouterV2 do
         best_fitness: 0.0,
         fitness_history: [],
         mutation_history: [],
-        last_evolution: DateTime.truncate(DateTime.utc_now(), :second)
+        last_evolution:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       }
     }
 
@@ -611,7 +612,7 @@ defmodule Prismatic.LLM.RouterV2 do
       estimated_tokens: estimate_token_count(request),
       strategy: Keyword.get(opts, :strategy, :cost_optimized),
       required_capabilities: extract_required_capabilities(request),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     })
 
     # Get current affinity (if exists)
@@ -645,7 +646,7 @@ defmodule Prismatic.LLM.RouterV2 do
       previous_provider: previous_provider,
       affinity_score: new_affinity.score,
       estimated_cost: estimate_request_cost(request, selected_provider),
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     })
 
     # Update state
@@ -764,7 +765,8 @@ defmodule Prismatic.LLM.RouterV2 do
           %{
             request_id: request_id,
             performance: performance_data,
-            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+            timestamp:
+              DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
           }
           | window
         ]
@@ -777,7 +779,7 @@ defmodule Prismatic.LLM.RouterV2 do
       provider: performance_data.provider,
       success: performance_data.success,
       performance: performance_data,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     })
 
     # Extract learning if pattern detected
@@ -837,7 +839,8 @@ defmodule Prismatic.LLM.RouterV2 do
           best_fitness: 0.0,
           fitness_history: [],
           mutation_history: [],
-          last_evolution: DateTime.truncate(DateTime.utc_now(), :second)
+          last_evolution:
+            DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         }
       })
 
@@ -887,7 +890,8 @@ defmodule Prismatic.LLM.RouterV2 do
         best_fitness: 0.0,
         fitness_history: [],
         mutation_history: [],
-        last_evolution: DateTime.truncate(DateTime.utc_now(), :second)
+        last_evolution:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       })
 
     Logger.info(
@@ -933,7 +937,8 @@ defmodule Prismatic.LLM.RouterV2 do
         best_fitness: 0.0,
         fitness_history: [],
         mutation_history: [],
-        last_evolution: DateTime.truncate(DateTime.utc_now(), :second)
+        last_evolution:
+          DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
       })
 
     Logger.info("[RouterV2] v2.2.0 upgrade complete: mycelial + genetic optimization added")
@@ -956,7 +961,7 @@ defmodule Prismatic.LLM.RouterV2 do
       current_provider: optimal_provider,
       score: optimal_score,
       lease_cycles_remaining: config.sticky_lease_cycles,
-      last_handoff: DateTime.truncate(DateTime.utc_now(), :second),
+      last_handoff: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       cooldown_until: nil,
       handoff_count: 0
     }
@@ -965,7 +970,7 @@ defmodule Prismatic.LLM.RouterV2 do
   end
 
   defp apply_hysteresis(_task_id, optimal_provider, optimal_score, affinity, config) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
     cond do
       # Rule 1: Sticky lease - provider holds task for minimum cycles
@@ -1078,7 +1083,7 @@ defmodule Prismatic.LLM.RouterV2 do
 
   defp maybe_record_handoff(state, :handoff_executed, task_id, old_affinity, new_affinity) do
     handoff_event = %{
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       task_id: task_id,
       from_provider: old_affinity && old_affinity.current_provider,
       to_provider: new_affinity.current_provider,
@@ -1137,7 +1142,7 @@ defmodule Prismatic.LLM.RouterV2 do
       task_id: task_id,
       provider: provider,
       strategy: strategy,
-      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+      timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
     update_in(state, [:mycelial_state, :request_history], fn history ->
@@ -1222,7 +1227,7 @@ defmodule Prismatic.LLM.RouterV2 do
             avg_cost: stats.avg_cost,
             success_rate: stats.success_rate
           },
-          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
+          timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
         })
 
         Logger.info(
@@ -1271,7 +1276,10 @@ defmodule Prismatic.LLM.RouterV2 do
       |> update_in([:fitness_history], fn history ->
         [new_fitness | history] |> Enum.take(100)
       end)
-      |> Map.put(:last_evolution, DateTime.truncate(DateTime.utc_now(), :second))
+      |> Map.put(
+        :last_evolution,
+        DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+      )
 
     new_state =
       state

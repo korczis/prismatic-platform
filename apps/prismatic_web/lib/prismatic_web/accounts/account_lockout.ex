@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   @spec record_failed_login(User.t()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def record_failed_login(%User{} = user) do
     start_time = System.monotonic_time()
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
 
     # Check if we should reset the counter (24 hour window expired)
     user =
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
           {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   @spec lock_account(term(), term(), term()) :: term()
   def lock_account(%User{} = user, duration_minutes, opts \\ []) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
+    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
 
     changeset =
       Ecto.Changeset.change(user, %{locked_at: now, locked_until: DateTime.add(now, duration_minutes * 60, :second)})
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   def account_locked?(%User{locked_at: nil}), do: false
 
   def account_locked?(%User{locked_until: locked_until} = user) when not is_nil(locked_until) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     if DateTime.before?(now, locked_until) do
       true
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
 
   @spec time_until_unlock(term()) :: term()
   def time_until_unlock(%User{locked_until: locked_until}) do
-    now = DateTime.utc_now()
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     if DateTime.before?(now, locked_until) do
       seconds = DateTime.diff(locked_until, now)
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
     if @exponential_backoff do
       # OPTIMIZATION: Use composite index (actor_id, action, inserted_at)
       # This query benefits from audit_events_actor_action_time_idx
-      thirty_days_ago = DateTime.add(DateTime.utc_now(), -30 * 24 * 3600, :second)
+      thirty_days_ago = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-30 * 24 * 3600, :second)
 
       lockout_count =
         AuditEvent
@@ -462,7 +462,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
       Logger.debug("Skipping batch audit log in test environment: #{inspect(event_types)}")
       :ok
     else
-      now = DateTime.truncate(DateTime.utc_now(), :second)
+      now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
 
       metadata = %{
         failed_attempts: user.failed_login_attempts,

@@ -517,7 +517,7 @@ defmodule PrismaticCer.Vetting do
       id: vetting_id,
       ico: ico,
       company_name: company_info.name || "Unknown Company",
-      vetted_at: DateTime.utc_now(),
+      vetted_at: DateTime.utc_now() |> DateTime.truncate(:second),
       depth: depth,
       risk_score: Float.round(risk_assessment.score / 1, 3),
       risk_level: risk_assessment.level,

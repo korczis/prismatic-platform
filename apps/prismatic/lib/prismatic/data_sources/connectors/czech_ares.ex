@@ -56,7 +56,7 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
          source: "czech_ares",
          target: target,
          data: parsed_data,
-         fetched_at: DateTime.utc_now(),
+         fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
          confidence: calculate_confidence(parsed_data)
        }}
     end

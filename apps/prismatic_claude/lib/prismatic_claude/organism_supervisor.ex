@@ -183,7 +183,7 @@ defmodule PrismaticClaude.OrganismSupervisor do
 
   defp get_supervisor_start_time do
     # This is approximate - would need to track actual start time
-    DateTime.utc_now()
+    DateTime.utc_now() |> DateTime.truncate(:second)
   end
 
   defp calculate_uptime do

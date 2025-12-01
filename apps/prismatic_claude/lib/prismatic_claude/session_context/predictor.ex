@@ -340,7 +340,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
       training_metrics: %{},
       hyperparameters: Map.get(opts, :hyperparameters, %{}),
       status: "trained",
-      trained_at: DateTime.utc_now()
+      trained_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     %PredictionModel{}
@@ -397,7 +397,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
       success_probability: success_probability,
       confidence: model.validation_accuracy || 0.85,
       key_factors: identify_key_factors(features),
-      predicted_at: DateTime.utc_now()
+      predicted_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:ok, prediction}
@@ -411,7 +411,7 @@ defmodule PrismaticClaude.SessionContext.Predictor do
       predicted_outcome: %{success_probability: prediction.success_probability},
       confidence_score: prediction.confidence,
       prediction_probabilities: %{},
-      predicted_at: DateTime.utc_now()
+      predicted_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     %PredictionResult{}

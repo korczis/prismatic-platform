@@ -381,7 +381,7 @@ defmodule PrismaticCompression.Engine do
       preserve_structure: Keyword.get(opts, :preserve_structure, true),
       self_referential: Keyword.get(opts, :self_referential, false),
       engine_version: "1.0.0",
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     }
     |> Map.merge(Keyword.get(opts, :metadata, %{}))
   end

@@ -312,7 +312,7 @@ defmodule Prismatic.Mycelium.AdaptivePatternWeighting do
 
   @spec cache_entry_valid?(DateTime.t()) :: boolean()
   defp cache_entry_valid?(cached_at) do
-    now = DateTime.utc_now()
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
     DateTime.diff(now, cached_at, :second) < @cache_ttl_seconds
   end
 
