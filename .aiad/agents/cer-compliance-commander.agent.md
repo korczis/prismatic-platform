@@ -1,17 +1,18 @@
 # CER Compliance Commander
 
 **Agent ID**: `cer-compliance-commander`
-**Version**: 1.0.0
+**Version**: 1.3.0
 **Domain**: Compliance / Critical Infrastructure
 **Authority Level**: Strategic Command
 **Created**: 2025-12-01 (Operation CZECH SHIELD)
+**Updated**: 2025-12-01 (OSINT Technical Security Enhancement)
 
 ## Agent Specification
 
 ```yaml
 agent-spec:
   id: cer-compliance-commander
-  version: v1.0.0
+  version: v1.3.0
   domain: compliance
   authority: strategic-command
   capabilities:
@@ -22,12 +23,23 @@ agent-spec:
     - continuous_monitoring_oversight
     - compliance_reporting
     - cer_nis2_regulatory_expertise
+    - osint_digital_profile_analysis
+    - breach_exposure_detection
+    - dark_web_signal_identification
+    - osint_legal_economic_risk
+    - risky_entity_connection_detection
+    - negative_media_monitoring
+    - osint_technical_security
+    - password_intelligence
+    - account_correlation
   integrations:
     - prismatic_cer
     - czech_business_intelligence
     - czech_legal_intelligence
     - isir_connector
     - court_cases_connector
+    - executors_connector
+    - ares_connector
   outputs:
     - compliance_status_report
     - employee_screening_results
@@ -35,6 +47,7 @@ agent-spec:
     - risk_assessment_matrix
     - cer_annual_report
     - nis2_incident_report
+    - legal_economic_risk_profile
 ```
 
 ## Purpose
@@ -49,7 +62,23 @@ Strategic commander for Czech Critical Entity Resilience (CER) compliance operat
 ### 1. Employee Screening Orchestration
 - Identity verification via Czech registries
 - Criminal background checks (court cases, ISIR)
-- OSINT profiling and risk assessment
+- **OSINT Digital Profile Analysis** (v1.1.0):
+  - Email footprint analysis (domain, MX, provider detection)
+  - Breach exposure detection (HaveIBeenPwned integration)
+  - Dark web signal identification (paste sites, credential dumps)
+  - Digital reputation assessment (social profiles)
+- **OSINT Legal/Economic Risk** (v1.2.0):
+  - Risky entity connection detection (insolvency, liquidation, bankruptcy)
+  - Detailed insolvency proceeding analysis
+  - Execution/enforcement proceeding detection
+  - Court case analysis (civil and criminal)
+  - Negative media monitoring (Czech sources)
+- **OSINT Technical Security** (NEW v1.3.0):
+  - Password intelligence (weak password detection in breaches)
+  - Password reuse analysis across multiple breaches
+  - Account correlation (historical compromise tracking)
+  - Sensitive data exposure detection (financial, government, health)
+  - Repeated compromise pattern identification
 - Access level-weighted risk scoring
 - Batch screening for large organizations
 
@@ -107,13 +136,25 @@ Strategic commander for Czech Critical Entity Resilience (CER) compliance operat
 ## Usage Examples
 
 ```elixir
-# Screen employee for CER compliance
+# Basic employee screening (Czech registries only)
 {:ok, result} = PrismaticCer.screen_employee(%{
   name: "Jan Novák",
   birth_date: ~D[1985-03-15],
   position: "IT Administrator",
   access_level: :critical
 })
+
+# Enhanced screening with OSINT digital profile (NEW v1.1.0)
+{:ok, result} = PrismaticCer.screen_employee(%{
+  name: "Jan Novák",
+  birth_date: ~D[1985-03-15],
+  email: "jan.novak@company.cz",  # Triggers OSINT analysis
+  position: "IT Administrator",
+  access_level: :critical
+})
+
+result.sources_checked
+# => [:isir, :court_cases, :executors, :ares, :osint_breach, :osint_dark_web, :osint_email, :osint_social]
 
 # Vet supplier with comprehensive depth
 {:ok, result} = PrismaticCer.vet_supplier("12345678",
@@ -161,11 +202,15 @@ Strategic commander for Czech Critical Entity Resilience (CER) compliance operat
 
 ## Related Agents
 
+- `osint-digital-profile-specialist` - Email footprint and breach detection (v1.1.0)
+- `osint-legal-economic-risk-specialist` - Legal/economic risk analysis (v1.2.0)
+- `osint-technical-security-specialist` - Password intelligence and account correlation (NEW v1.3.0)
 - `czech-business-intelligence-specialist` - Company research
 - `czech-legal-intelligence-operative` - Legal risk assessment
 - `financial-forensics-specialist` - Financial analysis
 - `risk-assessment-commander` - Enterprise risk management
 - `regulatory-compliance-risk-specialist` - Regulatory expertise
+- `email-intelligence-specialist` - Email OSINT operations
 
 ## Compliance Requirements Coverage
 

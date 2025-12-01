@@ -6,7 +6,9 @@ defmodule PrismaticCer.Screening do
   - Identity verification against official Czech registries
   - Criminal background check via public court records
   - Insolvency and execution check
-  - OSINT profile gathering
+  - **OSINT Digital Profile** (email footprint, breach exposure, dark web signals)
+  - **OSINT Legal/Economic Risk** (risky entity connections, detailed insolvency, executions, media)
+  - **OSINT Technical Security** (weak passwords, account correlation, historical compromise)
   - Risk assessment and scoring
 
   ## Screening Process
@@ -15,8 +17,37 @@ defmodule PrismaticCer.Screening do
   2. **Insolvency Check** - Search ISIR for bankruptcy/debt proceedings
   3. **Court Case Search** - Check public court records for criminal/civil cases
   4. **Execution Check** - Search for enforcement proceedings
-  5. **Risk Scoring** - Calculate composite risk score
-  6. **Report Generation** - Create audit trail
+  5. **OSINT Digital Profile** - Email footprint, breach exposure, digital reputation (if email provided)
+  6. **OSINT Technical Security** - Password intelligence and account correlation (if email provided)
+  7. **OSINT Legal/Economic Risk** - Comprehensive entity risk analysis (always run)
+  8. **Risk Scoring** - Calculate composite risk score from all sources
+  9. **Report Generation** - Create audit trail
+
+  ## OSINT Digital Profile
+
+  When an email address is provided, the screening includes:
+  - **Email Footprint** - Domain analysis, MX records, provider detection
+  - **Breach Exposure** - HaveIBeenPwned integration, known data breaches
+  - **Dark Web Signals** - Paste site exposure, credential dumps, compromises
+  - **Digital Reputation** - Social profile discovery, account history
+
+  ## OSINT Technical Security (NEW v1.3.0)
+
+  When an email address is provided, the screening includes:
+  - **Weak Password Detection** - Passwords in leaked databases (length, patterns, common passwords)
+  - **Password Reuse Analysis** - Same credentials found across multiple breaches
+  - **Account Correlation** - Historical compromise patterns across services
+  - **Sensitive Data Exposure** - Financial, health, government data in breaches
+  - **Repeated Compromise** - Same accounts breached multiple times
+
+  ## OSINT Legal/Economic Risk (v1.2.0)
+
+  Always included in comprehensive screening:
+  - **Risky Entity Connections** - Links to companies in insolvency, liquidation, bankruptcy
+  - **Detailed Insolvency** - Enhanced ISIR analysis with status classification
+  - **Execution Exposure** - Enforcement proceedings with amount-based severity
+  - **Court Case Analysis** - Civil and criminal cases with role identification
+  - **Negative Media Mentions** - Czech media monitoring for adverse publicity
 
   ## Risk Levels
 
@@ -28,9 +59,19 @@ defmodule PrismaticCer.Screening do
 
   ## Example
 
+      # Basic screening (includes legal/economic OSINT)
       {:ok, result} = Screening.screen_employee(%{
         name: "Jan Novak",
         birth_date: ~D[1985-03-15],
+        position: "IT Administrator",
+        access_level: :critical
+      })
+
+      # Enhanced screening with OSINT digital profile + legal/economic risk
+      {:ok, result} = Screening.screen_employee(%{
+        name: "Jan Novak",
+        birth_date: ~D[1985-03-15],
+        email: "jan.novak@company.cz",
         position: "IT Administrator",
         access_level: :critical
       })
@@ -40,22 +81,29 @@ defmodule PrismaticCer.Screening do
 
       result.compliant
       # => true
+
+      result.sources_checked
+      # => [:isir, :court_cases, :executors, :ares, :osint_legal, :osint_economic,
+      #     :osint_connections, :osint_media, :osint_breach, :osint_dark_web,
+      #     :osint_email, :osint_social, :osint_password, :osint_account_correlation]
   """
 
   require Logger
 
   alias PrismaticCer.{Cache, Telemetry}
   alias PrismaticCer.Risk.Calculator
+  alias PrismaticCer.OSINT.{DigitalProfile, LegalEconomicRisk, TechnicalSecurity}
 
   # Czech OSINT sources
-  alias PrismaticOsintSources.Adapters.Czech.{ISIR, CommercialRegister}
+  alias PrismaticOsintSources.Adapters.Czech.{ISIR, CommercialRegister, CourtCases, Executors}
 
   @type screening_params :: %{
           name: String.t(),
           birth_date: Date.t() | nil,
           ico: String.t() | nil,
           position: String.t() | nil,
-          access_level: atom() | nil
+          access_level: atom() | nil,
+          email: String.t() | nil
         }
 
   @type finding :: %{
@@ -200,17 +248,56 @@ defmodule PrismaticCer.Screening do
   # ============================================================================
 
   defp gather_findings(name, params) do
-    tasks = [
+    # Core Czech registry checks
+    registry_tasks = [
       Task.async(fn -> check_isir(name, params) end),
       Task.async(fn -> check_court_cases(name, params) end),
       Task.async(fn -> check_executors(name, params) end),
       Task.async(fn -> check_ares_connections(name, params) end)
     ]
 
-    results = Task.await_many(tasks, 30_000)
+    # OSINT digital profile check (if email provided)
+    osint_task =
+      if params[:email] do
+        Task.async(fn -> check_digital_profile(params[:email], params) end)
+      else
+        nil
+      end
+
+    # OSINT technical security check (if email provided)
+    technical_security_task =
+      if params[:email] do
+        Task.async(fn -> check_technical_security(params[:email], params) end)
+      else
+        nil
+      end
+
+    # OSINT legal/economic risk check (comprehensive entity analysis)
+    legal_economic_task = Task.async(fn -> check_legal_economic_risk(name, params) end)
+
+    registry_results = Task.await_many(registry_tasks, 30_000)
+
+    osint_results =
+      if osint_task do
+        [Task.await(osint_task, 35_000)]
+      else
+        []
+      end
+
+    technical_security_results =
+      if technical_security_task do
+        [Task.await(technical_security_task, 40_000)]
+      else
+        []
+      end
+
+    # Legal/economic risk analysis (longer timeout for comprehensive checks)
+    legal_economic_results = [Task.await(legal_economic_task, 50_000)]
+
+    all_results = registry_results ++ osint_results ++ technical_security_results ++ legal_economic_results
 
     findings =
-      results
+      all_results
       |> Enum.flat_map(fn
         {:ok, findings} -> findings
         {:error, source, reason} ->
@@ -254,16 +341,157 @@ defmodule PrismaticCer.Screening do
     end
   end
 
-  defp check_court_cases(_name, _params) do
-    # Court cases check via InfoSoud would go here
-    # For now, return empty findings
-    {:ok, []}
+  defp check_court_cases(name, _params) do
+    # Check civil and criminal court cases via InfoSoud
+    civil_task = Task.async(fn -> CourtCases.search_civil(name) end)
+    criminal_task = Task.async(fn -> CourtCases.search_criminal(name) end)
+
+    civil_result = Task.await(civil_task, 15_000)
+    criminal_result = Task.await(criminal_task, 15_000)
+
+    findings =
+      [
+        extract_court_findings(civil_result, :civil),
+        extract_court_findings(criminal_result, :criminal)
+      ]
+      |> List.flatten()
+
+    {:ok, findings}
+  rescue
+    e ->
+      Logger.warning("Court cases check failed: #{inspect(e)}")
+      {:error, :court_cases, e}
   end
 
-  defp check_executors(_name, _params) do
-    # Executor check would go here
-    # For now, return empty findings
-    {:ok, []}
+  defp extract_court_findings({:ok, []}, _case_type), do: []
+
+  defp extract_court_findings({:ok, cases}, case_type) when is_list(cases) do
+    Enum.map(cases, fn case_record ->
+      %{
+        source: :court_cases,
+        type: :court_case,
+        severity: determine_court_case_severity(case_type, case_record.data),
+        description: build_court_case_description(case_type, case_record.data),
+        data: %{
+          case_number: case_record.data[:case_number],
+          case_type: case_type,
+          court: case_record.data[:court],
+          status: case_record.data[:status],
+          filing_date: case_record.data[:filing_date]
+        }
+      }
+    end)
+  end
+
+  defp extract_court_findings({:error, _reason}, _case_type), do: []
+
+  defp determine_court_case_severity(:criminal, data) do
+    case data[:status] do
+      status when status in ["active", "pending", "probíhá"] -> :critical
+      status when status in ["concluded", "convicted", "ukončeno"] -> :warning
+      _ -> :info
+    end
+  end
+
+  defp determine_court_case_severity(:civil, data) do
+    case data[:status] do
+      status when status in ["active", "pending", "probíhá"] -> :warning
+      _ -> :info
+    end
+  end
+
+  defp build_court_case_description(:criminal, data) do
+    "Criminal case #{data[:case_number] || "unknown"} at #{data[:court] || "court"}"
+  end
+
+  defp build_court_case_description(:civil, data) do
+    "Civil case #{data[:case_number] || "unknown"} at #{data[:court] || "court"}"
+  end
+
+  defp check_executors(name, _params) do
+    # Check for enforcement proceedings (exekuce)
+    case Executors.search_debtor(name) do
+      {:ok, []} ->
+        {:ok, []}
+
+      {:ok, proceedings} ->
+        findings =
+          Enum.map(proceedings, fn proc ->
+            %{
+              source: :executors,
+              type: :execution,
+              severity: determine_execution_severity(proc.data),
+              description: build_execution_description(proc.data),
+              data: %{
+                case_number: proc.data[:case_number],
+                executor_office: proc.data[:executor_office],
+                executor_name: proc.data[:executor_name],
+                amount_owed: format_amount(proc.data[:amount_owed]),
+                status: proc.data[:status],
+                start_date: proc.data[:start_date]
+              }
+            }
+          end)
+
+        {:ok, findings}
+
+      {:error, reason} ->
+        Logger.warning("Executors check failed: #{inspect(reason)}")
+        {:error, :executors, reason}
+    end
+  end
+
+  defp determine_execution_severity(data) do
+    status = data[:status] || ""
+    amount = data[:amount_owed]
+
+    cond do
+      status in ["active", "aktivní", "probíhá"] && is_high_amount?(amount) ->
+        :critical
+
+      status in ["active", "aktivní", "probíhá"] ->
+        :warning
+
+      status in ["concluded", "ukončeno", "finished"] ->
+        :info
+
+      true ->
+        :warning
+    end
+  end
+
+  defp is_high_amount?(nil), do: false
+  defp is_high_amount?(%Decimal{} = amount), do: Decimal.gt?(amount, Decimal.new(100_000))
+  defp is_high_amount?(amount) when is_number(amount), do: amount > 100_000
+  defp is_high_amount?(_), do: false
+
+  defp build_execution_description(data) do
+    case_num = data[:case_number] || "unknown"
+    office = data[:executor_office] || "unknown office"
+    amount = format_amount(data[:amount_owed])
+
+    "Execution #{case_num} by #{office}#{if amount != "N/A", do: " (#{amount} CZK)", else: ""}"
+  end
+
+  defp format_amount(nil), do: "N/A"
+  defp format_amount(%Decimal{} = amount), do: Decimal.to_string(amount, :normal)
+  defp format_amount(amount) when is_number(amount), do: Integer.to_string(trunc(amount))
+  defp format_amount(_), do: "N/A"
+
+  defp check_digital_profile(email, _params) do
+    case DigitalProfile.gather(email, timeout: 30_000) do
+      {:ok, profile} ->
+        findings = DigitalProfile.to_findings(profile)
+        {:ok, findings}
+
+      {:error, reason} ->
+        Logger.warning("Digital profile check failed for email: #{inspect(reason)}")
+        {:error, :osint_digital, reason}
+    end
+  rescue
+    e ->
+      Logger.warning("Digital profile check exception: #{inspect(e)}")
+      {:error, :osint_digital, e}
   end
 
   defp check_ares_connections(_name, params) do
@@ -298,6 +526,45 @@ defmodule PrismaticCer.Screening do
             {:error, :ares, reason}
         end
     end
+  end
+
+  defp check_legal_economic_risk(name, params) do
+    # Comprehensive legal/economic risk analysis from OSINT sources
+    case LegalEconomicRisk.analyze(name, %{
+           birth_date: params[:birth_date],
+           ico: params[:ico],
+           include_media: true,
+           include_connections: true
+         }) do
+      {:ok, risk_profile} ->
+        findings = LegalEconomicRisk.to_findings(risk_profile)
+        {:ok, findings}
+
+      {:error, reason} ->
+        Logger.warning("Legal/economic risk check failed: #{inspect(reason)}")
+        {:error, :osint_legal_economic, reason}
+    end
+  rescue
+    e ->
+      Logger.warning("Legal/economic risk check exception: #{inspect(e)}")
+      {:error, :osint_legal_economic, e}
+  end
+
+  defp check_technical_security(email, _params) do
+    # Technical security analysis - password intelligence and account correlation
+    case TechnicalSecurity.analyze(email, %{timeout: 35_000}) do
+      {:ok, security_profile} ->
+        findings = TechnicalSecurity.to_findings(security_profile)
+        {:ok, findings}
+
+      {:error, reason} ->
+        Logger.warning("Technical security check failed for email: #{inspect(reason)}")
+        {:error, :osint_technical_security, reason}
+    end
+  rescue
+    e ->
+      Logger.warning("Technical security check exception: #{inspect(e)}")
+      {:error, :osint_technical_security, e}
   end
 
   defp determine_insolvency_severity(data) do
@@ -339,6 +606,7 @@ defmodule PrismaticCer.Screening do
     {:ok, %{score: risk_score, level: risk_level, compliant: compliant}}
   end
 
+  # Czech registry findings
   defp finding_risk_score(%{type: :insolvency, severity: :critical}), do: 0.4
   defp finding_risk_score(%{type: :insolvency, severity: :warning}), do: 0.2
   defp finding_risk_score(%{type: :insolvency, severity: :info}), do: 0.05
@@ -349,6 +617,56 @@ defmodule PrismaticCer.Screening do
   defp finding_risk_score(%{type: :execution, severity: :warning}), do: 0.15
   defp finding_risk_score(%{type: :execution, severity: :info}), do: 0.05
   defp finding_risk_score(%{type: :company_connection, severity: _}), do: 0.0
+
+  # OSINT digital profile findings
+  defp finding_risk_score(%{type: :breach_exposure, severity: :critical}), do: 0.25
+  defp finding_risk_score(%{type: :breach_exposure, severity: :warning}), do: 0.15
+  defp finding_risk_score(%{type: :breach_exposure, severity: :info}), do: 0.05
+  defp finding_risk_score(%{type: :dark_web_exposure, severity: :critical}), do: 0.3
+  defp finding_risk_score(%{type: :dark_web_exposure, severity: :warning}), do: 0.15
+  defp finding_risk_score(%{type: :dark_web_exposure, severity: :info}), do: 0.05
+  defp finding_risk_score(%{type: :email_risk, severity: :critical}), do: 0.2
+  defp finding_risk_score(%{type: :email_risk, severity: :warning}), do: 0.1
+  defp finding_risk_score(%{type: :email_risk, severity: :info}), do: 0.02
+  defp finding_risk_score(%{type: :social_profile, severity: _}), do: 0.0
+
+  # OSINT legal/economic risk findings (v1.2.0)
+  defp finding_risk_score(%{type: :insolvency_exposure, severity: :critical}), do: 0.40
+  defp finding_risk_score(%{type: :insolvency_exposure, severity: :warning}), do: 0.20
+  defp finding_risk_score(%{type: :insolvency_exposure, severity: :info}), do: 0.05
+  defp finding_risk_score(%{type: :court_case_exposure, severity: :critical}), do: 0.30
+  defp finding_risk_score(%{type: :court_case_exposure, severity: :warning}), do: 0.15
+  defp finding_risk_score(%{type: :court_case_exposure, severity: :info}), do: 0.05
+  defp finding_risk_score(%{type: :execution_exposure, severity: :critical}), do: 0.35
+  defp finding_risk_score(%{type: :execution_exposure, severity: :warning}), do: 0.18
+  defp finding_risk_score(%{type: :execution_exposure, severity: :info}), do: 0.05
+  defp finding_risk_score(%{type: :risky_entity_connection, severity: :critical}), do: 0.25
+  defp finding_risk_score(%{type: :risky_entity_connection, severity: :warning}), do: 0.12
+  defp finding_risk_score(%{type: :risky_entity_connection, severity: :info}), do: 0.03
+  defp finding_risk_score(%{type: :negative_media_exposure, severity: :critical}), do: 0.20
+  defp finding_risk_score(%{type: :negative_media_exposure, severity: :warning}), do: 0.10
+  defp finding_risk_score(%{type: :negative_media_exposure, severity: :info}), do: 0.02
+
+  # OSINT technical security findings (v1.3.0)
+  # Password intelligence - weak passwords and reuse indicate security risk
+  defp finding_risk_score(%{type: :weak_password_exposure, severity: :critical}), do: 0.35
+  defp finding_risk_score(%{type: :weak_password_exposure, severity: :warning}), do: 0.20
+  defp finding_risk_score(%{type: :weak_password_exposure, severity: :info}), do: 0.08
+  defp finding_risk_score(%{type: :password_reuse, severity: :critical}), do: 0.30
+  defp finding_risk_score(%{type: :password_reuse, severity: :warning}), do: 0.18
+  defp finding_risk_score(%{type: :password_reuse, severity: :info}), do: 0.06
+  # Account correlation - historical compromise patterns
+  defp finding_risk_score(%{type: :account_compromise, severity: :critical}), do: 0.25
+  defp finding_risk_score(%{type: :account_compromise, severity: :warning}), do: 0.15
+  defp finding_risk_score(%{type: :account_compromise, severity: :info}), do: 0.05
+  defp finding_risk_score(%{type: :repeated_compromise, severity: :critical}), do: 0.40
+  defp finding_risk_score(%{type: :repeated_compromise, severity: :warning}), do: 0.22
+  defp finding_risk_score(%{type: :repeated_compromise, severity: :info}), do: 0.08
+  # Sensitive data exposure (financial, health, government)
+  defp finding_risk_score(%{type: :sensitive_data_exposure, severity: :critical}), do: 0.45
+  defp finding_risk_score(%{type: :sensitive_data_exposure, severity: :warning}), do: 0.25
+  defp finding_risk_score(%{type: :sensitive_data_exposure, severity: :info}), do: 0.10
+
   defp finding_risk_score(_), do: 0.0
 
   # ============================================================================
@@ -356,6 +674,31 @@ defmodule PrismaticCer.Screening do
   # ============================================================================
 
   defp build_result(screening_id, name, findings, risk_assessment, params) do
+    # Determine which sources were checked based on params
+    base_sources = [:isir, :court_cases, :executors, :ares]
+
+    # OSINT legal/economic risk sources (always checked for comprehensive screening)
+    legal_economic_sources = [:osint_legal, :osint_economic, :osint_connections, :osint_media]
+
+    # OSINT digital profile sources (if email provided)
+    digital_profile_sources =
+      if params[:email] do
+        [:osint_breach, :osint_dark_web, :osint_email, :osint_social]
+      else
+        []
+      end
+
+    # OSINT technical security sources (if email provided)
+    technical_security_sources =
+      if params[:email] do
+        [:osint_password, :osint_account_correlation]
+      else
+        []
+      end
+
+    sources_checked =
+      base_sources ++ legal_economic_sources ++ digital_profile_sources ++ technical_security_sources
+
     %{
       id: screening_id,
       name: name,
@@ -364,12 +707,15 @@ defmodule PrismaticCer.Screening do
       risk_level: risk_assessment.level,
       compliant: risk_assessment.compliant,
       findings: findings,
-      sources_checked: [:isir, :court_cases, :executors, :ares],
+      sources_checked: sources_checked,
       metadata: %{
         position: params[:position],
         access_level: params[:access_level],
         birth_date: params[:birth_date],
-        employer_ico: params[:ico]
+        employer_ico: params[:ico],
+        email_checked: not is_nil(params[:email]),
+        legal_economic_checked: true,
+        technical_security_checked: not is_nil(params[:email])
       }
     }
   end

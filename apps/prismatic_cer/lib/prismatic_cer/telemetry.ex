@@ -42,6 +42,10 @@ defmodule PrismaticCer.Telemetry do
       [:prismatic_cer, :vetting, :start],
       [:prismatic_cer, :vetting, :stop],
       [:prismatic_cer, :vetting, :exception],
+      # OSINT events
+      [:prismatic_cer, :osint, :start],
+      [:prismatic_cer, :osint, :stop],
+      [:prismatic_cer, :osint, :exception],
       # Risk events
       [:prismatic_cer, :risk, :assessment],
       [:prismatic_cer, :risk, :alert],
@@ -165,6 +169,28 @@ defmodule PrismaticCer.Telemetry do
       [:prismatic_cer, :reporting, :generated],
       %{system_time: System.system_time()},
       %{entity_id: entity_id, report_type: report_type, format: format}
+    )
+  end
+
+  @doc """
+  Emits an OSINT digital profile start event.
+  """
+  def emit_osint_start(metadata) do
+    :telemetry.execute(
+      [:prismatic_cer, :osint, :start],
+      %{system_time: System.system_time()},
+      metadata
+    )
+  end
+
+  @doc """
+  Emits an OSINT digital profile completion event.
+  """
+  def emit_osint_stop(duration_ms, metadata) do
+    :telemetry.execute(
+      [:prismatic_cer, :osint, :stop],
+      %{duration: duration_ms},
+      metadata
     )
   end
 end
