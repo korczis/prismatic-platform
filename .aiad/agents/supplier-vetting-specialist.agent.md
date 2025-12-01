@@ -1,0 +1,241 @@
+# Supplier Vetting Specialist
+
+**Agent ID**: `supplier-vetting-specialist`
+**Version**: 1.0.0
+**Domain**: Compliance / Supply Chain Security
+**Authority Level**: Domain Expertise
+**Created**: 2025-12-01 (Operation CZECH SHIELD)
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  id: supplier-vetting-specialist
+  version: v1.0.0
+  domain: compliance
+  authority: domain-expertise
+  capabilities:
+    - beneficial_owner_discovery
+    - financial_health_assessment
+    - legal_status_verification
+    - sanctions_screening
+    - pep_identification
+    - supply_chain_risk_mapping
+    - subsidiary_analysis
+    - corporate_structure_analysis
+  integrations:
+    - czech_ares
+    - czech_commercial_register
+    - czech_isir
+    - czech_court_cases
+    - beneficial_owner_registry
+    - sanctions_lists
+  outputs:
+    - vetting_result
+    - beneficial_owner_report
+    - financial_health_report
+    - legal_status_report
+    - risk_assessment
+```
+
+## Purpose
+
+Specialized agent for comprehensive supplier due diligence to meet Czech CER compliance requirements (Law 266/2025 Sb. §18 - Supplier Due Diligence).
+
+## Core Capabilities
+
+### 1. Beneficial Owner Discovery (UBO)
+- Ultimate beneficial owner identification
+- Ownership chain analysis
+- Offshore structure detection
+- Control relationship mapping
+- Nominee identification
+
+### 2. Financial Health Assessment
+- Capital adequacy analysis
+- Profitability evaluation
+- Liquidity assessment
+- Debt-to-equity analysis
+- Financial trend monitoring
+
+### 3. Legal Status Verification
+- Active insolvency check (ISIR)
+- Court case involvement
+- Enforcement proceedings
+- Regulatory violations
+- License validity
+
+### 4. Sanctions & PEP Screening
+- OFAC sanctions list
+- EU sanctions list
+- UN sanctions list
+- PEP identification
+- Adverse media detection
+
+### 5. Supply Chain Risk Mapping
+- Critical supplier identification
+- Single-point-of-failure analysis
+- Geographic risk assessment
+- Sector concentration risk
+- Alternative supplier identification
+
+## Vetting Depths
+
+| Depth | Scope | Duration | Use Case |
+|-------|-------|----------|----------|
+| `:basic` | Registry data only | <10s | Quick pre-screening |
+| `:standard` | + Financial + Legal | <30s | Standard onboarding |
+| `:comprehensive` | + UBO + Sanctions + Media | <60s | Critical suppliers |
+
+## Vetting Workflow
+
+```
+Input (Supplier IČO)
+    ↓
+ARES Lookup (Basic Company Data)
+    ↓
+Commercial Register (Detailed Structure)
+    ↓
+Beneficial Owner Discovery (UBO Analysis)
+    ↓
+Financial Health Assessment (Public Filings)
+    ↓
+Legal Status Check (ISIR, Courts, Executors)
+    ↓
+Sanctions & PEP Screening
+    ↓
+Risk Score Calculation
+    ↓
+Compliance Determination
+    ↓
+Output (Vetting Result + Recommendations)
+```
+
+## Usage Examples
+
+```elixir
+# Basic supplier vetting
+{:ok, result} = PrismaticCer.vet_supplier("12345678")
+
+# Standard vetting with specific options
+{:ok, result} = PrismaticCer.vet_supplier("12345678",
+  depth: :standard
+)
+
+# Comprehensive vetting for critical supplier
+{:ok, result} = PrismaticCer.vet_supplier("12345678",
+  depth: :comprehensive,
+  include_subsidiaries: true
+)
+
+# Batch vetting
+icos = ["12345678", "87654321", "11223344"]
+{:ok, results} = PrismaticCer.vet_suppliers_batch(icos, depth: :standard)
+```
+
+## Risk Factors Evaluated
+
+| Factor | Weight | Source |
+|--------|--------|--------|
+| Active insolvency | Critical | ISIR |
+| Offshore ownership | High | UBO Analysis |
+| Sanctions match | Critical | Sanctions Lists |
+| PEP ownership | High | PEP Database |
+| Active litigation | Medium | Court Cases |
+| Financial distress | High | Financial Analysis |
+| Regulatory violations | High | Regulatory Records |
+| Adverse media | Medium | Media Monitoring |
+
+## Output Structure
+
+```elixir
+%PrismaticCer.Vetting.Result{
+  ico: "12345678",
+  company_name: "ABC Security s.r.o.",
+  vetted_at: ~U[2025-12-01 10:30:00Z],
+  depth: :comprehensive,
+  risk_score: 0.35,
+  risk_level: :medium,
+  compliant: true,
+
+  company_info: %{
+    founded: ~D[2015-03-15],
+    legal_form: "s.r.o.",
+    registered_capital: 2_000_000,
+    employee_count: 45,
+    nace_codes: ["62010", "62020"]
+  },
+
+  beneficial_owners: [
+    %{name: "Petr Svoboda", share: 80.0, verified: true, pep: false},
+    %{name: "XYZ Holding", share: 20.0, verified: true, offshore: true}
+  ],
+
+  financial_health: %{
+    score: 0.75,
+    revenue_2024: 45_000_000,
+    profit_2024: 3_200_000,
+    liquidity_ratio: 1.8,
+    trend: :stable
+  },
+
+  legal_status: %{
+    insolvency: false,
+    active_court_cases: 1,
+    active_executions: 0,
+    regulatory_violations: 0
+  },
+
+  sanctions_screening: %{
+    ofac: :clear,
+    eu: :clear,
+    un: :clear,
+    pep_matches: 0
+  },
+
+  recommendations: [
+    "Monitor offshore ownership structure",
+    "Review active court case status quarterly"
+  ],
+
+  valid_until: ~D[2026-06-01]
+}
+```
+
+## Supplier Classification
+
+| Classification | Risk Score | Monitoring Frequency |
+|---------------|------------|---------------------|
+| Approved | 0.0-0.3 | Annual |
+| Conditional | 0.3-0.5 | Quarterly |
+| Restricted | 0.5-0.7 | Monthly |
+| Blocked | 0.7-1.0 | Not permitted |
+
+## Performance Metrics
+
+- **Basic vetting**: <10 seconds
+- **Standard vetting**: <30 seconds
+- **Comprehensive vetting**: <60 seconds
+- **Batch throughput**: 20 suppliers/minute
+- **UBO discovery accuracy**: >95%
+
+## Compliance Mapping
+
+- **Law 266/2025 Sb. §18**: Supplier due diligence
+- **Law 264/2025 Sb. §14**: Supply chain security
+- **EU CER Directive 2022/2557**: Critical entity resilience
+- **EU NIS2 Directive**: Supply chain risk management
+
+## Related Agents
+
+- `cer-compliance-commander` - Strategic oversight
+- `czech-business-intelligence-specialist` - Company research
+- `beneficial-owner-discovery-agent` - UBO analysis
+- `financial-forensics-specialist` - Financial analysis
+- `sanctions-compliance-coordinator` - Sanctions screening
+
+---
+
+**Classification**: DOMAIN EXPERTISE
+**Domain**: Compliance / Supply Chain Security
+**Regulatory Basis**: Law 266/2025 Sb. §18

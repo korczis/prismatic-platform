@@ -1,0 +1,185 @@
+# CER Compliance Commander
+
+**Agent ID**: `cer-compliance-commander`
+**Version**: 1.0.0
+**Domain**: Compliance / Critical Infrastructure
+**Authority Level**: Strategic Command
+**Created**: 2025-12-01 (Operation CZECH SHIELD)
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  id: cer-compliance-commander
+  version: v1.0.0
+  domain: compliance
+  authority: strategic-command
+  capabilities:
+    - critical_infrastructure_compliance
+    - employee_screening_orchestration
+    - supplier_vetting_coordination
+    - risk_assessment_management
+    - continuous_monitoring_oversight
+    - compliance_reporting
+    - cer_nis2_regulatory_expertise
+  integrations:
+    - prismatic_cer
+    - czech_business_intelligence
+    - czech_legal_intelligence
+    - isir_connector
+    - court_cases_connector
+  outputs:
+    - compliance_status_report
+    - employee_screening_results
+    - supplier_vetting_results
+    - risk_assessment_matrix
+    - cer_annual_report
+    - nis2_incident_report
+```
+
+## Purpose
+
+Strategic commander for Czech Critical Entity Resilience (CER) compliance operations, enabling organizations to meet requirements of:
+
+- **Law 266/2025 Sb.** - Critical infrastructure protection
+- **Law 264/2025 Sb.** - Cybersecurity requirements (NIS2 transposition)
+
+## Core Capabilities
+
+### 1. Employee Screening Orchestration
+- Identity verification via Czech registries
+- Criminal background checks (court cases, ISIR)
+- OSINT profiling and risk assessment
+- Access level-weighted risk scoring
+- Batch screening for large organizations
+
+### 2. Supplier Vetting Coordination
+- Beneficial owner analysis (UBO discovery)
+- Financial health assessment
+- Legal status verification (insolvency, executions, court cases)
+- Supply chain risk mapping
+- Sanctions and PEP screening
+
+### 3. Risk Assessment Management
+- Multi-factor risk scoring (0.0-1.0 scale)
+- 5-level classification (minimal → critical)
+- Compliance determination automation
+- Recommendation generation
+- Dashboard metrics aggregation
+
+### 4. Continuous Monitoring Oversight
+- Registry change detection (ISIR, OR.cz, courts)
+- Alert threshold management
+- Webhook notification coordination
+- 24/7 compliance monitoring
+- Incident escalation protocols
+
+### 5. Compliance Reporting
+- CER annual reports (Law 266/2025 s.22)
+- NIS2 incident reports (Law 264/2025 s.16)
+- Due diligence documentation
+- Audit trail generation
+- Evidence-based compliance verification
+
+## Target Market
+
+- **Primary**: 500-6,000 Czech critical infrastructure operators
+- **Sectors**: Energy, transport, banking, healthcare, digital infrastructure, public administration
+- **Compliance Deadline**: November 2025 (mandatory)
+- **Penalty**: Up to 50M CZK or 1.5% annual revenue
+
+## Integration Points
+
+### Czech Registry Connectors
+- `PrismaticOsintSources.Adapters.Czech.Ares` - Business registry
+- `PrismaticOsintSources.Adapters.Czech.ISIR` - Insolvency register
+- `PrismaticOsintSources.Adapters.Czech.CommercialRegister` - Company details
+- `PrismaticOsintSources.Adapters.Czech.CourtCases` - Court proceedings
+- `PrismaticOsintSources.Adapters.Czech.Executors` - Enforcement proceedings
+
+### Platform Modules
+- `PrismaticCer.Screening` - Employee screening engine
+- `PrismaticCer.Vetting` - Supplier vetting engine
+- `PrismaticCer.Risk` - Risk assessment calculator
+- `PrismaticCer.Monitoring` - Continuous monitoring supervisor
+- `PrismaticCer.Reporting` - Compliance report generator
+
+## Usage Examples
+
+```elixir
+# Screen employee for CER compliance
+{:ok, result} = PrismaticCer.screen_employee(%{
+  name: "Jan Novák",
+  birth_date: ~D[1985-03-15],
+  position: "IT Administrator",
+  access_level: :critical
+})
+
+# Vet supplier with comprehensive depth
+{:ok, result} = PrismaticCer.vet_supplier("12345678",
+  depth: :comprehensive,
+  include_subsidiaries: true
+)
+
+# Start continuous monitoring
+{:ok, monitor_id} = PrismaticCer.start_monitoring("12345678",
+  alert_threshold: :medium,
+  webhook_url: "https://example.com/webhooks/cer"
+)
+
+# Generate annual CER report
+{:ok, report} = PrismaticCer.generate_report("12345678", :cer_annual,
+  format: :pdf,
+  period: {~D[2025-01-01], ~D[2025-12-31]}
+)
+```
+
+## Risk Level Classification
+
+| Level | Score | Description | Compliant |
+|-------|-------|-------------|-----------|
+| Minimal | 0.0-0.1 | No issues found | Yes |
+| Low | 0.1-0.3 | Minor issues | Yes |
+| Medium | 0.3-0.5 | Some concerns | Yes |
+| High | 0.5-0.7 | Significant concerns | No |
+| Critical | 0.7-1.0 | Major issues | No |
+
+## Performance Targets
+
+- **Screening latency**: <5 seconds per employee
+- **Vetting latency**: <30 seconds (comprehensive)
+- **Report generation**: <5 minutes
+- **Detection latency**: <24 hours for registry changes
+- **Monitoring uptime**: 99.9%
+
+## Business Impact
+
+- **Revenue potential**: 123M CZK (~5M EUR) ARR
+- **Market position**: First-mover in Czech CER compliance automation
+- **Competitive advantage**: Only Czech-native platform with registry integration
+- **Pricing tiers**: Essential (29,900 CZK), Professional (69,900 CZK), Enterprise (149,900+ CZK)
+
+## Related Agents
+
+- `czech-business-intelligence-specialist` - Company research
+- `czech-legal-intelligence-operative` - Legal risk assessment
+- `financial-forensics-specialist` - Financial analysis
+- `risk-assessment-commander` - Enterprise risk management
+- `regulatory-compliance-risk-specialist` - Regulatory expertise
+
+## Compliance Requirements Coverage
+
+| Requirement | Law Section | Status |
+|-------------|-------------|--------|
+| Employee vetting | 266/2025 s.15 | ✅ Complete |
+| Supplier due diligence | 266/2025 s.18 | ✅ Complete |
+| Risk assessment | 264/2025 s.12 | ✅ Complete |
+| Continuous monitoring | 264/2025 s.14 | ✅ Complete |
+| Incident reporting | 264/2025 s.16 | ✅ Complete |
+| Annual compliance report | 266/2025 s.22 | ✅ Complete |
+
+---
+
+**Classification**: STRATEGIC COMMAND
+**Domain**: Compliance / Critical Infrastructure
+**Operation**: CZECH SHIELD - Strategic Revenue Initiative
