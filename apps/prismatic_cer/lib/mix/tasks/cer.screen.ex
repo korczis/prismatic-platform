@@ -116,11 +116,11 @@ defmodule Mix.Tasks.Cer.Screen do
     {opts, args, _invalid} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 
     cond do
-      opts[:help] ->
+      Keyword.get(opts, :help) ->
         print_help()
 
-      opts[:file] ->
-        run_batch_screening(opts[:file], opts)
+      Keyword.get(opts, :file) ->
+        run_batch_screening(Keyword.get(opts, :file), opts)
 
       length(args) >= 1 ->
         name = Enum.join(args, " ")
@@ -194,46 +194,45 @@ defmodule Mix.Tasks.Cer.Screen do
     params = %{name: name}
 
     params =
-      if opts[:birth_date] do
-        case Date.from_iso8601(opts[:birth_date]) do
-          {:ok, date} ->
-            Map.put(params, :birth_date, date)
+      case Keyword.get(opts, :birth_date) do
+        nil ->
+          params
 
-          {:error, _} ->
-            Mix.shell().error("Invalid birth date format. Use YYYY-MM-DD")
-            exit({:shutdown, 2})
-        end
-      else
-        params
+        birth_date_str ->
+          case Date.from_iso8601(birth_date_str) do
+            {:ok, date} ->
+              Map.put(params, :birth_date, date)
+
+            {:error, _} ->
+              Mix.shell().error("Invalid birth date format. Use YYYY-MM-DD")
+              exit({:shutdown, 2})
+          end
       end
 
     params =
-      if opts[:position] do
-        Map.put(params, :position, opts[:position])
-      else
-        params
+      case Keyword.get(opts, :position) do
+        nil -> params
+        position -> Map.put(params, :position, position)
       end
 
     params =
-      if opts[:access_level] do
-        level = parse_access_level(opts[:access_level])
-        Map.put(params, :access_level, level)
-      else
-        params
+      case Keyword.get(opts, :access_level) do
+        nil -> params
+        access_level ->
+          level = parse_access_level(access_level)
+          Map.put(params, :access_level, level)
       end
 
     params =
-      if opts[:email] do
-        Map.put(params, :email, opts[:email])
-      else
-        params
+      case Keyword.get(opts, :email) do
+        nil -> params
+        email -> Map.put(params, :email, email)
       end
 
     params =
-      if opts[:ico] do
-        Map.put(params, :ico, opts[:ico])
-      else
-        params
+      case Keyword.get(opts, :ico) do
+        nil -> params
+        ico -> Map.put(params, :ico, ico)
       end
 
     params
@@ -302,7 +301,7 @@ defmodule Mix.Tasks.Cer.Screen do
   end
 
   defp output_result(result, opts) do
-    format = opts[:output] || "text"
+    format = Keyword.get(opts, :output, "text")
 
     case format do
       "json" -> output_json(result, opts)
@@ -312,7 +311,7 @@ defmodule Mix.Tasks.Cer.Screen do
   end
 
   defp output_batch_results(results, opts) do
-    format = opts[:output] || "text"
+    format = Keyword.get(opts, :output, "text")
 
     case format do
       "json" -> output_json(results, opts)
@@ -322,8 +321,8 @@ defmodule Mix.Tasks.Cer.Screen do
   end
 
   defp output_text(result, opts) do
-    quiet = opts[:quiet]
-    verbose = opts[:verbose]
+    quiet = Keyword.get(opts, :quiet)
+    verbose = Keyword.get(opts, :verbose)
 
     if quiet do
       risk_indicator = if result.compliant, do: "[OK]", else: "[!!]"
