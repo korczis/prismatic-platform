@@ -5,7 +5,8 @@ defmodule PrismaticBlackboardComprehensiveTest do
   Tests all public API functions, error handling, circuit breakers, and integration points.
   """
 
-  use ExUnit.Case, async: true
+  # async: false - Uses shared ETS tables through PrismaticBlackboard
+  use ExUnit.Case, async: false
 
   alias PrismaticBlackboard
   alias PrismaticBlackboard.Query.Builder

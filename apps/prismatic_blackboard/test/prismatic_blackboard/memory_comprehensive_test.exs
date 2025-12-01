@@ -5,7 +5,8 @@ defmodule PrismaticBlackboard.MemoryComprehensiveTest do
   Tests cover all public functions, edge cases, error conditions, and behavior verification.
   """
 
-  use ExUnit.Case, async: true
+  # async: false - Memory module uses shared ETS tables (:blackboard_hot, etc.)
+  use ExUnit.Case, async: false
 
   alias PrismaticBlackboard.Memory
 

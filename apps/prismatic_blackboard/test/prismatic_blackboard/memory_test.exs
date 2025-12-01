@@ -16,7 +16,8 @@ defmodule PrismaticBlackboard.MemoryTest do
   various load conditions and data patterns.
   """
 
-  use ExUnit.Case, async: true
+  # async: false - Uses shared ETS tables (:blackboard_hot, :blackboard_warm, etc.)
+  use ExUnit.Case, async: false
   doctest PrismaticBlackboard.Memory
 
   alias PrismaticBlackboard.Memory

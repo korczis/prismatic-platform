@@ -28,7 +28,7 @@ defmodule PrismaticBlackboard.TestHelpers do
       type: Keyword.get(opts, :type, "task"),
       content: Keyword.get(opts, :content, %{status: "active"}),
       metadata: Keyword.get(opts, :metadata, %{}),
-      created_at: Keyword.get(opts, :created_at, DateTime.utc_now())
+      created_at: Keyword.get(opts, :created_at, DateTime.utc_now() |> DateTime.truncate(:second))
     }
   end
 
@@ -176,7 +176,7 @@ defmodule PrismaticBlackboard.TestHelpers do
       },
       metadata: %{
         priority: Enum.random(["low", "medium", "high"]),
-        created_at: DateTime.utc_now()
+        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
     }
   end
@@ -194,7 +194,7 @@ defmodule PrismaticBlackboard.TestHelpers do
         unit: "count"
       },
       metadata: %{
-        timestamp: DateTime.utc_now(),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
         source: "automated"
       }
     }
