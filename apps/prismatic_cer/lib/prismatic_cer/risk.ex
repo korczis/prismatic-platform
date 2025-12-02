@@ -132,6 +132,10 @@ defmodule PrismaticCer.Risk do
       total_entities: total_entities,
       employees_monitored: screening_stats.size,
       suppliers_monitored: vetting_stats.size,
+      screenings_today: 0,
+      vettings_today: 0,
+      active_monitors: 0,
+      alerts_today: 0,
       compliance_rate: 0.94,
       risk_distribution: %{
         minimal: 0,
