@@ -398,7 +398,7 @@ defmodule PVM.Optimizer.EarlyTerminator do
       &check_confidence/2
     ]
 
-    Enum.reduce_while(checks, {:continue, context}, fn check, acc ->
+    Enum.reduce_while(checks, {:continue, context}, fn check, _acc ->
       case check.(context, state) do
         {:continue, _} = result -> {:cont, result}
         {:terminate, _, _} = result -> {:halt, handle_policy(result, state)}
@@ -431,17 +431,22 @@ defmodule PVM.Optimizer.EarlyTerminator do
       budget ->
         status = CostBudget.status(budget)
 
+        # Extract remaining percentages from nested status structure
+        remaining_financial = get_in(status, [:financial, :remaining_pct]) || 1.0
+        remaining_compute = get_in(status, [:compute, :remaining_pct]) || 1.0
+        remaining_time = get_in(status, [:time, :remaining_pct]) || 1.0
+
         cond do
-          status.remaining_financial <= state.config.thresholds.budget_margin and
-              status.remaining_financial != 1.0 ->
+          remaining_financial <= state.config.thresholds.budget_margin and
+              remaining_financial != 1.0 ->
             {:terminate, :budget_exhausted, maybe_checkpoint(context, state)}
 
-          status.remaining_compute <= state.config.thresholds.budget_margin and
-              status.remaining_compute != 1.0 ->
+          remaining_compute <= state.config.thresholds.budget_margin and
+              remaining_compute != 1.0 ->
             {:terminate, :budget_exhausted, maybe_checkpoint(context, state)}
 
-          status.remaining_time <= state.config.thresholds.budget_margin and
-              status.remaining_time != 1.0 ->
+          remaining_time <= state.config.thresholds.budget_margin and
+              remaining_time != 1.0 ->
             {:terminate, :budget_exhausted, maybe_checkpoint(context, state)}
 
           true ->

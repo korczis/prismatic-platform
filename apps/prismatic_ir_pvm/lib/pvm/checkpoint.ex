@@ -315,9 +315,10 @@ defmodule PVM.Checkpoint do
   end
 
   defp initialize_storage(%{storage_backend: :dets, dets_file: file}) when is_binary(file) do
-    table_name = String.to_atom("pvm_checkpoints_#{:erlang.phash2(file)}")
+    # Use binary table name - safer than converting to atom
+    table_ref = "pvm_checkpoints_#{:erlang.phash2(file)}"
 
-    case :dets.open_file(table_name, file: String.to_charlist(file), type: :set) do
+    case :dets.open_file(table_ref, file: String.to_charlist(file), type: :set) do
       {:ok, dets_table} ->
         ets_table = :ets.new(:pvm_checkpoints_cache, [:set, :protected])
         {ets_table, dets_table}

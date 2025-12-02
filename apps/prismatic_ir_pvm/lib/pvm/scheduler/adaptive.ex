@@ -233,9 +233,8 @@ defmodule PVM.Scheduler.Adaptive do
   def init(opts) do
     config = build_adaptation_config(opts)
 
-    # Start base scheduler for fallback with unique name
-    base_scheduler_name = String.to_atom("#{inspect(self())}_base_scheduler")
-    {:ok, base_scheduler} = Scheduler.start_link(strategy: :priority_fair, name: base_scheduler_name)
+    # Start base scheduler for fallback without name (safer)
+    {:ok, base_scheduler} = Scheduler.start_link(strategy: :priority_fair)
 
     # Schedule first adaptation
     adaptation_timer = schedule_adaptation(config.adaptation_interval)

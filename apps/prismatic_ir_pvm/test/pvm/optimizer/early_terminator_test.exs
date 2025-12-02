@@ -190,7 +190,7 @@ defmodule PVM.Optimizer.EarlyTerminatorTest do
       {:ok, budget} = CostBudget.new(%{compute_units: 100})
 
       # Spend almost all budget
-      spent_budget = CostBudget.record_cost(budget, %{compute_units: 96})
+      {:ok, spent_budget} = CostBudget.record_cost(budget, %{compute_units: 96})
 
       {:ok, pid} =
         EarlyTerminator.start_link(

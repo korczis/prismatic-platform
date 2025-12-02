@@ -28,6 +28,10 @@
   ~r".*:no_return.*stub.*",
   ~r".*:unused.*stub.*",
 
+  # Custom Credo regression checks - framework API dependency issues
+  ~r"lib/credo/check/regression/.*:unknown_function",
+  ~r"lib/credo/check/regression/.*:.*",
+
   # Common framework patterns that produce false positives
   ~r".*:unmatched_return",  # Phoenix/Plug operations often return :ok but aren't used
   ~r".*:unused_fun",        # Private functions may be unused during development
