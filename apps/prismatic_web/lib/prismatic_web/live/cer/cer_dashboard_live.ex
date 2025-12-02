@@ -77,7 +77,7 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    {:noreply, push_patch(socket, to: ~p"/cer/dashboard?tab=#{tab}")}
+    {:noreply, push_patch(socket, to: ~p"/cer?tab=#{tab}")}
   end
 
   @impl true

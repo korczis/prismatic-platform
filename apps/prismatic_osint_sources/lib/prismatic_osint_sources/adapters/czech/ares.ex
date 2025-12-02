@@ -168,13 +168,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
 
     limit = Keyword.get(opts, :limit, 100)
 
-    params = %{
-      "nazev" => name,
+    body = %{
+      "obchodniJmeno" => name,
       "start" => 0,
       "pocet" => limit
     }
 
-    case make_request("/ekonomicke-subjekty/vyhledat", params) do
+    case make_post_request("/ekonomicke-subjekty/vyhledat", body) do
       {:ok, %{"pocetCelkem" => 0}} ->
         {:ok, []}
 
@@ -222,13 +222,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
 
     limit = Keyword.get(opts, :limit, 50)
 
-    params = %{
+    body = %{
       "jmeno" => name,
       "start" => 0,
       "pocet" => limit
     }
 
-    case make_request("/ekonomicke-subjekty/vyhledat", params) do
+    case make_post_request("/ekonomicke-subjekty/vyhledat", body) do
       {:ok, %{"pocetCelkem" => 0}} ->
         {:ok, []}
 
@@ -302,6 +302,49 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
 
       {:error, %{reason: reason}} ->
         Logger.error("ARES request failed: #{inspect(reason)}")
+        {:error, {:request_failed, reason}}
+
+      {:error, reason} ->
+        Logger.error("ARES unexpected error: #{inspect(reason)}")
+        {:error, {:unexpected_error, reason}}
+    end
+  end
+
+  defp make_post_request(endpoint, body) do
+    url = @base_url <> endpoint
+
+    options = [
+      url: url,
+      json: body,
+      headers: [
+        {"Accept", "application/json"},
+        {"Content-Type", "application/json"},
+        {"User-Agent", "Prismatic OSINT Platform/1.0"}
+      ],
+      receive_timeout: 30_000,
+      retry: :transient,
+      max_retries: 3
+    ]
+
+    case Req.post(options) do
+      {:ok, %{status: 200, body: body}} when is_map(body) ->
+        {:ok, body}
+
+      {:ok, %{status: 200, body: body}} when is_binary(body) ->
+        case Jason.decode(body) do
+          {:ok, decoded} -> {:ok, decoded}
+          {:error, _} -> {:error, :invalid_json}
+        end
+
+      {:ok, %{status: 404}} ->
+        {:error, :not_found}
+
+      {:ok, %{status: status, body: body}} ->
+        Logger.error("ARES API error: status=#{status}, body=#{inspect(body)}")
+        {:error, {:api_error, status, inspect(body)}}
+
+      {:error, %{reason: reason}} ->
+        Logger.error("ARES POST request failed: #{inspect(reason)}")
         {:error, {:request_failed, reason}}
 
       {:error, reason} ->

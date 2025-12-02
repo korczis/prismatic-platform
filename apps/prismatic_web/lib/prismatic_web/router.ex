@@ -198,6 +198,14 @@ defmodule PrismaticWeb.Router do
       live "/app", InvestigationDashboardLive, :index
     end
 
+    # CER Employee Screening - Public Demo (no authentication required)
+    # Production deployment for Lovable frontend integration
+    live_session :cer_public,
+      root_layout: {PrismaticWeb.Layouts, :root},
+      layout: {PrismaticWeb.Layouts, :app} do
+      live "/cer", CerDashboardLive, :index
+    end
+
     # Not implemented placeholder for cleanup
     live "/_todo/not-implemented", NotImplementedLive, :index
   end
