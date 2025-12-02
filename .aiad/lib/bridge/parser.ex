@@ -82,7 +82,7 @@ defmodule AIAD.Bridge.Parser do
   @doc """
   Convert parsed agent to AIAD format.
   """
-  @spec to_aiad_format(map()) :: map()
+  @spec to_aiad_format(map()) :: %{String.t() => term()}
   def to_aiad_format(agent) do
     %{
       "id" => normalize_id(agent),

@@ -14,6 +14,7 @@ defmodule PrismaticIrPvm.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
+      elixirc_options: [debug_info: true],
       releases: releases()
     ]
   end
