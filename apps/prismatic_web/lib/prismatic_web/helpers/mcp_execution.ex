@@ -290,48 +290,48 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
   # Transform society tool results for UI consumption
   defp transform_society_result("society.create", data) do
     %{
-      society_id: data["society_id"],
-      case_id: data["case_id"],
-      room_url: data["room_url"],
-      status: data["status"],
+      society_id: Map.get(data, "society_id"),
+      case_id: Map.get(data, "case_id"),
+      room_url: Map.get(data, "room_url"),
+      status: Map.get(data, "status"),
       created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
-      ui_message: "Society created successfully with ID: #{data["society_id"]}"
+      ui_message: "Society created successfully with ID: #{Map.get(data, "society_id")}"
     }
   end
 
   defp transform_society_result("society.status", data) do
     %{
-      society_id: data["society_id"],
-      name: data["name"],
-      status: data["status"],
-      agents: data["agents"] || [],
-      metrics: data["metrics"] || %{},
-      health: data["health"],
+      society_id: Map.get(data, "society_id"),
+      name: Map.get(data, "name"),
+      status: Map.get(data, "status"),
+      agents: Map.get(data, "agents") || [],
+      metrics: Map.get(data, "metrics") || %{},
+      health: Map.get(data, "health"),
       last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
   defp transform_society_result("society.agents.list", data) do
     %{
-      agents: data["agents"] || [],
-      total_count: length(data["agents"] || []),
+      agents: Map.get(data, "agents") || [],
+      total_count: length(Map.get(data, "agents") || []),
       last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
   defp transform_society_result("society.agents.add", data) do
     %{
-      success: data["success"],
-      agent_id: data["agent_id"],
-      message: data["message"],
+      success: Map.get(data, "success"),
+      agent_id: Map.get(data, "agent_id"),
+      message: Map.get(data, "message"),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
   defp transform_society_result("society.agents.remove", data) do
     %{
-      success: data["success"],
-      message: data["message"],
+      success: Map.get(data, "success"),
+      message: Map.get(data, "message"),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
@@ -341,52 +341,52 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
   # Transform investigation tool results for UI consumption
   defp transform_investigation_result("investigation.create", data) do
     %{
-      case_id: data["case_id"],
-      society_id: data["society_id"],
-      room_url: data["room_url"],
+      case_id: Map.get(data, "case_id"),
+      society_id: Map.get(data, "society_id"),
+      room_url: Map.get(data, "room_url"),
       created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
       status: :active,
-      ui_message: "Investigation created with case ID: #{data["case_id"]}"
+      ui_message: "Investigation created with case ID: #{Map.get(data, "case_id")}"
     }
   end
 
   defp transform_investigation_result("investigation.plan", data) do
     %{
-      ir_version: data["ir_version"],
-      plan: data["plan"],
-      steps: data["steps"] || [],
-      validation: data["validation"] || %{},
+      ir_version: Map.get(data, "ir_version"),
+      plan: Map.get(data, "plan"),
+      steps: Map.get(data, "steps") || [],
+      validation: Map.get(data, "validation") || %{},
       generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
   defp transform_investigation_result("investigation.step", data) do
     %{
-      step_id: data["step_id"],
-      status: data["status"],
-      result: data["result"] || %{},
-      findings: data["findings"] || [],
-      next_steps: data["next_steps"] || [],
+      step_id: Map.get(data, "step_id"),
+      status: Map.get(data, "status"),
+      result: Map.get(data, "result") || %{},
+      findings: Map.get(data, "findings") || [],
+      next_steps: Map.get(data, "next_steps") || [],
       executed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
   defp transform_investigation_result("investigation.autorun", data) do
     %{
-      run_id: data["run_id"],
-      status: data["status"],
-      progress: data["progress"] || %{},
-      estimated_completion: data["estimated_completion"],
+      run_id: Map.get(data, "run_id"),
+      status: Map.get(data, "status"),
+      progress: Map.get(data, "progress") || %{},
+      estimated_completion: Map.get(data, "estimated_completion"),
       started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end
 
   defp transform_investigation_result("investigation.snapshot", data) do
     %{
-      snapshot_id: data["snapshot_id"],
-      hash: data["hash"],
-      timestamp: data["timestamp"],
-      components: data["components"] || %{},
+      snapshot_id: Map.get(data, "snapshot_id"),
+      hash: Map.get(data, "hash"),
+      timestamp: Map.get(data, "timestamp"),
+      components: Map.get(data, "components") || %{},
       created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
   end

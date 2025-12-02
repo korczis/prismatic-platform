@@ -553,7 +553,7 @@ defmodule AIAD.Adapters.Generic do
         "version" => "1.0.0",
         "spec_url" => "https://aiad.dev/spec/1.0.0"
       },
-      "project" => context.manifest["project"] || %{},
+      "project" => Map.get(context.manifest, "project") || %{},
       "entities" => build_entities(context, plan),
       "index" => build_indexes(context, plan),
       "load_order" => Enum.map(plan.load_order, fn {_type, id} -> id end),

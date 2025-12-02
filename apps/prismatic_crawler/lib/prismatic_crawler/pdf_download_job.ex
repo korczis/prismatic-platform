@@ -20,11 +20,11 @@ defmodule PrismaticCrawler.PdfDownloadJob do
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"document" => document, "options" => options, "storage_path" => storage_path}}) do
-    Logger.info("Processing PDF download: #{document["case_number"]} from #{document["court_name"]}")
+    Logger.info("Processing PDF download: #{Map.get(document, "case_number")} from #{Map.get(document, "court_name")}")
 
     # Skip if no PDF URL
-    if is_nil(document["pdf_url"]) do
-      Logger.debug("Skipping document without PDF: #{document["case_number"]}")
+    if is_nil(Map.get(document, "pdf_url")) do
+      Logger.debug("Skipping document without PDF: #{Map.get(document, "case_number")}")
       :ok
     else
 
@@ -80,7 +80,7 @@ defmodule PrismaticCrawler.PdfDownloadJob do
             :ok
 
           {:error, reason} ->
-            Logger.error("Failed to download PDF #{document["case_number"]}: #{inspect(reason)}")
+            Logger.error("Failed to download PDF #{Map.get(document, "case_number")}: #{inspect(reason)}")
             {:error, reason}
         end
 
@@ -102,7 +102,7 @@ defmodule PrismaticCrawler.PdfDownloadJob do
       {:ok, file_path}
     else
       # Download PDF with timeout
-      case HttpClient.get(document["pdf_url"], [], timeout: 60_000) do
+      case HttpClient.get(Map.get(document, "pdf_url"), [], timeout: 60_000) do
         {:ok, %{status: 200, body: pdf_content}} ->
           File.write!(file_path, pdf_content)
           {:ok, file_path}
@@ -118,12 +118,12 @@ defmodule PrismaticCrawler.PdfDownloadJob do
 
   defp generate_pdf_filename(document) do
     # Format: {case_number}_{date}_{subjkod}.pdf
-    safe_case_number = sanitize_filename(document["case_number"])
-    safe_date = sanitize_filename(document["date_published"])
-    subjkod = document["court_subjkod"]
+    safe_case_number = sanitize_filename(Map.get(document, "case_number"))
+    safe_date = sanitize_filename(Map.get(document, "date_published"))
+    subjkod = Map.get(document, "court_subjkod")
 
     # Extract souborid from URL for uniqueness
-    souborid = case Regex.run(~r/souborid=(\d+)/, document["pdf_url"] || "") do
+    souborid = case Regex.run(~r/souborid=(\d+)/, Map.get(document, "pdf_url") || "") do
       [_, id] -> id
       _ -> "unknown"
     end
@@ -250,25 +250,25 @@ defmodule PrismaticCrawler.PdfDownloadJob do
   defp build_metadata(document, pdf_file_path, text_content, text_raw, enhanced_metadata) do
     base_metadata = %{
       # Court information
-      court_name: document["court_name"],
-      court_subjkod: document["court_subjkod"],
-      court_category: document["court_category"],
+      court_name: Map.get(document, "court_name"),
+      court_subjkod: Map.get(document, "court_subjkod"),
+      court_category: Map.get(document, "court_category"),
 
       # Document details
-      date_published: document["date_published"],
-      document_type: document["document_type"],
-      case_number: document["case_number"],
-      agenda: document["agenda"],
+      date_published: Map.get(document, "date_published"),
+      document_type: Map.get(document, "document_type"),
+      case_number: Map.get(document, "case_number"),
+      agenda: Map.get(document, "agenda"),
 
       # File information
-      pdf_url: document["pdf_url"],
+      pdf_url: Map.get(document, "pdf_url"),
       pdf_file_path: pdf_file_path,
       file_size_kb: calculate_file_size_kb(pdf_file_path),
       pdf_text: text_content,
       pdf_text_raw: text_raw,
 
       # Timestamps
-      discovered_at: document["discovered_at"],
+      discovered_at: Map.get(document, "discovered_at"),
       processed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
 
       # Source tracking

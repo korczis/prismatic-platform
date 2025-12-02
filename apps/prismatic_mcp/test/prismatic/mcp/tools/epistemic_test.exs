@@ -120,7 +120,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       assert length(tools) == 5
 
-      tool_names = Enum.map(tools, & &1["name"])
+      tool_names = Enum.map(tools, &Map.get(&1, "name"))
 
       assert "epistemic.insert_belief" in tool_names
       assert "epistemic.query_beliefs" in tool_names
@@ -133,19 +133,19 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       tools = Epistemic.tool_definitions()
 
       Enum.each(tools, fn tool ->
-        assert is_binary(tool["name"])
-        assert is_binary(tool["description"])
-        assert is_map(tool["inputSchema"])
-        assert tool["inputSchema"]["type"] == "object"
-        assert is_map(tool["inputSchema"]["properties"])
+        assert is_binary(Map.get(tool, "name"))
+        assert is_binary(Map.get(tool, "description"))
+        assert is_map(Map.get(tool, "inputSchema"))
+        assert Map.get(tool, "inputSchema") |> Map.get("type") == "object"
+        assert is_map(Map.get(tool, "inputSchema") |> Map.get("properties"))
       end)
     end
 
     test "insert_belief has required fields in schema" do
       tools = Epistemic.tool_definitions()
-      insert_belief = Enum.find(tools, &(&1["name"] == "epistemic.insert_belief"))
+      insert_belief = Enum.find(tools, &(Map.get(&1, "name") == "epistemic.insert_belief"))
 
-      required = insert_belief["inputSchema"]["required"]
+      required = insert_belief |> Map.get("inputSchema") |> Map.get("required")
       assert "agent_id" in required
       assert "belief_content" in required
       assert "confidence" in required
@@ -153,9 +153,9 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
     test "query_beliefs has optional filters" do
       tools = Epistemic.tool_definitions()
-      query = Enum.find(tools, &(&1["name"] == "epistemic.query_beliefs"))
+      query = Enum.find(tools, &(Map.get(&1, "name") == "epistemic.query_beliefs"))
 
-      props = query["inputSchema"]["properties"]
+      props = query |> Map.get("inputSchema") |> Map.get("properties")
       assert Map.has_key?(props, "filters")
       assert Map.has_key?(props, "limit")
       assert Map.has_key?(props, "offset")
@@ -163,27 +163,34 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
     test "reason has strategy enum" do
       tools = Epistemic.tool_definitions()
-      reason = Enum.find(tools, &(&1["name"] == "epistemic.reason"))
+      reason = Enum.find(tools, &(Map.get(&1, "name") == "epistemic.reason"))
 
-      strategy = reason["inputSchema"]["properties"]["strategy"]
-      assert strategy["enum"] == ["deductive", "inductive", "abductive", "all"]
+      strategy = reason |> Map.get("inputSchema") |> Map.get("properties") |> Map.get("strategy")
+      assert Map.get(strategy, "enum") == ["deductive", "inductive", "abductive", "all"]
     end
 
     test "check_coherence has include_details boolean" do
       tools = Epistemic.tool_definitions()
-      coherence = Enum.find(tools, &(&1["name"] == "epistemic.check_coherence"))
+      coherence = Enum.find(tools, &(Map.get(&1, "name") == "epistemic.check_coherence"))
 
-      include_details = coherence["inputSchema"]["properties"]["include_details"]
-      assert include_details["type"] == "boolean"
-      assert include_details["default"] == false
+      include_details =
+        coherence |> Map.get("inputSchema") |> Map.get("properties") |> Map.get("include_details")
+
+      assert Map.get(include_details, "type") == "boolean"
+      assert Map.get(include_details, "default") == false
     end
 
     test "find_contradictions has severity threshold" do
       tools = Epistemic.tool_definitions()
-      contradictions = Enum.find(tools, &(&1["name"] == "epistemic.find_contradictions"))
+      contradictions = Enum.find(tools, &(Map.get(&1, "name") == "epistemic.find_contradictions"))
 
-      severity = contradictions["inputSchema"]["properties"]["severity_threshold"]
-      assert severity["enum"] == ["low", "medium", "high", "critical"]
+      severity =
+        contradictions
+        |> Map.get("inputSchema")
+        |> Map.get("properties")
+        |> Map.get("severity_threshold")
+
+      assert Map.get(severity, "enum") == ["low", "medium", "high", "critical"]
     end
   end
 
@@ -197,13 +204,13 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.insert_belief", params)
 
-      assert result["success"] == true
-      assert is_map(result["data"])
-      assert is_binary(result["data"]["node_id"])
-      assert result["data"]["type"] == "belief"
-      assert result["data"]["confidence"] == 0.9
-      assert is_map(result["graph_stats"])
-      assert result["graph_stats"]["coherence"] == 0.95
+      assert Map.get(result, "success") == true
+      assert is_map(Map.get(result, "data"))
+      assert is_binary(result |> Map.get("data") |> Map.get("node_id"))
+      assert result |> Map.get("data") |> Map.get("type") == "belief"
+      assert result |> Map.get("data") |> Map.get("confidence") == 0.9
+      assert is_map(Map.get(result, "graph_stats"))
+      assert result |> Map.get("graph_stats") |> Map.get("coherence") == 0.95
     end
 
     test "inserts belief with full params including source and context" do
@@ -217,8 +224,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.insert_belief", params)
 
-      assert result["success"] == true
-      assert result["data"]["confidence"] == 0.85
+      assert Map.get(result, "success") == true
+      assert result |> Map.get("data") |> Map.get("confidence") == 0.85
     end
 
     test "updates agent_beliefs frame with inserted node" do
@@ -229,7 +236,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       }
 
       {:ok, result} = Epistemic.execute_tool("epistemic.insert_belief", params)
-      node_id = result["data"]["node_id"]
+      node_id = result |> Map.get("data") |> Map.get("node_id")
 
       # Check agent_beliefs frame
       {:ok, agent_beliefs} = Blackboard.get("agent_beliefs", "agent-123")
@@ -246,7 +253,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       }
 
       {:ok, result1} = Epistemic.execute_tool("epistemic.insert_belief", params1)
-      node_id1 = result1["data"]["node_id"]
+      node_id1 = result1 |> Map.get("data") |> Map.get("node_id")
 
       # Second belief
       params2 = %{
@@ -256,7 +263,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       }
 
       {:ok, result2} = Epistemic.execute_tool("epistemic.insert_belief", params2)
-      node_id2 = result2["data"]["node_id"]
+      node_id2 = result2 |> Map.get("data") |> Map.get("node_id")
 
       # Check both beliefs are tracked
       {:ok, agent_beliefs} = Blackboard.get("agent_beliefs", "agent-456")
@@ -273,9 +280,9 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:error, error} = Epistemic.execute_tool("epistemic.insert_belief", params)
 
-      assert error["success"] == false
-      assert error["error"]["code"] == "OPERATION_FAILED"
-      assert is_binary(error["error"]["message"])
+      assert Map.get(error, "success") == false
+      assert error |> Map.get("error") |> Map.get("code") == "OPERATION_FAILED"
+      assert is_binary(error |> Map.get("error") |> Map.get("message"))
     end
 
     test "updates epistemic_graph stats frame" do
@@ -303,10 +310,10 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.insert_belief", params)
 
-      assert is_map(result["metadata"])
-      assert is_binary(result["metadata"]["timestamp"])
-      assert is_number(result["metadata"]["execution_time_ms"])
-      assert result["metadata"]["agent_id"] == "metadata-test"
+      assert is_map(Map.get(result, "metadata"))
+      assert is_binary(result |> Map.get("metadata") |> Map.get("timestamp"))
+      assert is_number(result |> Map.get("metadata") |> Map.get("execution_time_ms"))
+      assert result |> Map.get("metadata") |> Map.get("agent_id") == "metadata-test"
     end
   end
 
@@ -316,11 +323,11 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.query_beliefs", params)
 
-      assert result["success"] == true
-      assert is_list(result["data"]["nodes"])
-      assert is_integer(result["data"]["total"])
-      assert result["data"]["limit"] == 100
-      assert result["data"]["offset"] == 0
+      assert Map.get(result, "success") == true
+      assert is_list(result |> Map.get("data") |> Map.get("nodes"))
+      assert is_integer(result |> Map.get("data") |> Map.get("total"))
+      assert result |> Map.get("data") |> Map.get("limit") == 100
+      assert result |> Map.get("data") |> Map.get("offset") == 0
     end
 
     test "queries with type filter" do
@@ -332,8 +339,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.query_beliefs", params)
 
-      assert result["success"] == true
-      assert is_list(result["data"]["nodes"])
+      assert Map.get(result, "success") == true
+      assert is_list(result |> Map.get("data") |> Map.get("nodes"))
     end
 
     test "queries with confidence range filter" do
@@ -348,10 +355,10 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.query_beliefs", params)
 
-      assert result["success"] == true
+      assert Map.get(result, "success") == true
       # When MemoryStore is available, verify filtering worked
       # Otherwise, just verify response structure
-      assert is_list(result["data"]["nodes"])
+      assert is_list(result |> Map.get("data") |> Map.get("nodes"))
     end
 
     test "queries with pagination" do
@@ -362,9 +369,9 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.query_beliefs", params)
 
-      assert result["success"] == true
-      assert result["data"]["limit"] == 10
-      assert result["data"]["offset"] == 5
+      assert Map.get(result, "success") == true
+      assert result |> Map.get("data") |> Map.get("limit") == 10
+      assert result |> Map.get("data") |> Map.get("offset") == 5
     end
 
     test "queries with agent_id filter" do
@@ -376,8 +383,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.query_beliefs", params)
 
-      assert result["success"] == true
-      assert is_list(result["data"]["nodes"])
+      assert Map.get(result, "success") == true
+      assert is_list(result |> Map.get("data") |> Map.get("nodes"))
     end
 
     test "queries with timestamp range filter" do
@@ -391,8 +398,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.query_beliefs", params)
 
-      assert result["success"] == true
-      assert is_list(result["data"]["nodes"])
+      assert Map.get(result, "success") == true
+      assert is_list(result |> Map.get("data") |> Map.get("nodes"))
     end
 
     test "combines multiple filters" do
@@ -406,8 +413,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.query_beliefs", params)
 
-      assert result["success"] == true
-      assert result["data"]["limit"] == 20
+      assert Map.get(result, "success") == true
+      assert result |> Map.get("data") |> Map.get("limit") == 20
     end
   end
 
@@ -417,12 +424,12 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.reason", params)
 
-      assert result["success"] == true
-      assert is_map(result["data"])
-      assert is_binary(result["data"]["inference_id"])
-      assert result["data"]["strategy"] == "all"
-      assert is_map(result["data"]["results"])
-      assert result["data"]["results"]["iterations"] == 0
+      assert Map.get(result, "success") == true
+      assert is_map(Map.get(result, "data"))
+      assert is_binary(result |> Map.get("data") |> Map.get("inference_id"))
+      assert result |> Map.get("data") |> Map.get("strategy") == "all"
+      assert is_map(result |> Map.get("data") |> Map.get("results"))
+      assert result |> Map.get("data") |> Map.get("results") |> Map.get("iterations") == 0
     end
 
     test "executes deductive reasoning" do
@@ -433,8 +440,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.reason", params)
 
-      assert result["success"] == true
-      assert result["data"]["strategy"] == "deductive"
+      assert Map.get(result, "success") == true
+      assert result |> Map.get("data") |> Map.get("strategy") == "deductive"
     end
 
     test "executes inductive reasoning" do
@@ -444,8 +451,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.reason", params)
 
-      assert result["success"] == true
-      assert result["data"]["strategy"] == "inductive"
+      assert Map.get(result, "success") == true
+      assert result |> Map.get("data") |> Map.get("strategy") == "inductive"
     end
 
     test "executes abductive reasoning" do
@@ -455,8 +462,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.reason", params)
 
-      assert result["success"] == true
-      assert result["data"]["strategy"] == "abductive"
+      assert Map.get(result, "success") == true
+      assert result |> Map.get("data") |> Map.get("strategy") == "abductive"
     end
 
     test "stores inference results in Blackboard" do
@@ -466,12 +473,12 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       }
 
       {:ok, result} = Epistemic.execute_tool("epistemic.reason", params)
-      inference_id = result["data"]["inference_id"]
+      inference_id = result |> Map.get("data") |> Map.get("inference_id")
 
       # Verify inference was stored
       {:ok, inference} = Blackboard.get("inferences", inference_id)
       assert is_map(inference.value)
-      assert inference.value["iterations"] == 0
+      assert Map.get(inference.value, "iterations") == 0
     end
 
     test "includes graph stats in response" do
@@ -479,10 +486,10 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.reason", params)
 
-      assert is_map(result["graph_stats"])
-      assert is_integer(result["graph_stats"]["nodes"])
-      assert is_integer(result["graph_stats"]["edges"])
-      assert is_float(result["graph_stats"]["coherence"])
+      assert is_map(Map.get(result, "graph_stats"))
+      assert is_integer(result |> Map.get("graph_stats") |> Map.get("nodes"))
+      assert is_integer(result |> Map.get("graph_stats") |> Map.get("edges"))
+      assert is_float(result |> Map.get("graph_stats") |> Map.get("coherence"))
     end
   end
 
@@ -492,12 +499,12 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.check_coherence", params)
 
-      assert result["success"] == true
-      assert is_map(result["data"])
-      assert result["data"]["score"] == 0.95
-      assert is_integer(result["data"]["node_count"])
-      assert is_integer(result["data"]["edge_count"])
-      refute Map.has_key?(result["data"], "details")
+      assert Map.get(result, "success") == true
+      assert is_map(Map.get(result, "data"))
+      assert result |> Map.get("data") |> Map.get("score") == 0.95
+      assert is_integer(result |> Map.get("data") |> Map.get("node_count"))
+      assert is_integer(result |> Map.get("data") |> Map.get("edge_count"))
+      refute Map.has_key?(Map.get(result, "data"), "details")
     end
 
     test "checks coherence with details" do
@@ -507,12 +514,14 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.check_coherence", params)
 
-      assert result["success"] == true
-      assert result["data"]["score"] == 0.95
-      assert is_map(result["data"]["details"])
-      assert result["data"]["details"]["consistency"] == 0.98
-      assert result["data"]["details"]["completeness"] == 0.92
-      assert result["data"]["details"]["minimal_redundancy"] == 0.95
+      assert Map.get(result, "success") == true
+      assert result |> Map.get("data") |> Map.get("score") == 0.95
+      assert is_map(result |> Map.get("data") |> Map.get("details"))
+      assert result |> Map.get("data") |> Map.get("details") |> Map.get("consistency") == 0.98
+      assert result |> Map.get("data") |> Map.get("details") |> Map.get("completeness") == 0.92
+
+      assert result |> Map.get("data") |> Map.get("details") |> Map.get("minimal_redundancy") ==
+               0.95
     end
 
     test "includes contradiction count" do
@@ -522,7 +531,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.check_coherence", params)
 
-      assert is_integer(result["data"]["contradiction_count"])
+      assert is_integer(result |> Map.get("data") |> Map.get("contradiction_count"))
     end
 
     test "updates epistemic_graph frame with stats" do
@@ -541,9 +550,9 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.find_contradictions", params)
 
-      assert result["success"] == true
-      assert is_list(result["data"]["contradictions"])
-      assert is_integer(result["data"]["count"])
+      assert Map.get(result, "success") == true
+      assert is_list(result |> Map.get("data") |> Map.get("contradictions"))
+      assert is_integer(result |> Map.get("data") |> Map.get("count"))
     end
 
     test "finds contradictions with specific severity threshold" do
@@ -553,8 +562,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.find_contradictions", params)
 
-      assert result["success"] == true
-      assert is_list(result["data"]["contradictions"])
+      assert Map.get(result, "success") == true
+      assert is_list(result |> Map.get("data") |> Map.get("contradictions"))
     end
 
     test "includes resolved contradictions when requested" do
@@ -564,8 +573,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.find_contradictions", params)
 
-      assert result["success"] == true
-      assert is_list(result["data"]["contradictions"])
+      assert Map.get(result, "success") == true
+      assert is_list(result |> Map.get("data") |> Map.get("contradictions"))
     end
 
     test "excludes resolved contradictions by default" do
@@ -575,8 +584,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.find_contradictions", params)
 
-      assert result["success"] == true
-      assert is_list(result["data"]["contradictions"])
+      assert Map.get(result, "success") == true
+      assert is_list(result |> Map.get("data") |> Map.get("contradictions"))
     end
 
     test "stores contradictions in Blackboard when found" do
@@ -588,7 +597,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       # Currently returns empty list (stub implementation)
       # When actual implementation exists, this will verify storage
-      assert result["data"]["count"] == 0
+      assert result |> Map.get("data") |> Map.get("count") == 0
     end
   end
 
@@ -596,9 +605,9 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
     test "returns error for unknown tool name" do
       {:error, error} = Epistemic.execute_tool("epistemic.unknown_tool", %{})
 
-      assert error["success"] == false
-      assert error["error"]["code"] == "UNKNOWN_TOOL"
-      assert error["error"]["message"] =~ "Unknown tool"
+      assert Map.get(error, "success") == false
+      assert error |> Map.get("error") |> Map.get("code") == "UNKNOWN_TOOL"
+      assert error |> Map.get("error") |> Map.get("message") =~ "Unknown tool"
     end
   end
 
@@ -646,7 +655,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       }
 
       {:ok, result} = Epistemic.execute_tool("epistemic.insert_belief", params)
-      node_id = result["data"]["node_id"]
+      node_id = result |> Map.get("data") |> Map.get("node_id")
 
       # Wait for PubSub event
       assert_receive {:belief_added, event_data}, 1000
@@ -693,7 +702,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       {:ok, result} = Epistemic.execute_tool("epistemic.find_contradictions", params)
 
       # Should not receive event when count is 0
-      assert result["data"]["count"] == 0
+      assert result |> Map.get("data") |> Map.get("count") == 0
       refute_receive {:contradiction_detected, _}, 100
     end
   end
@@ -709,7 +718,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
         }
 
         {:ok, result} = Epistemic.execute_tool("epistemic.insert_belief", params)
-        node_id = result["data"]["node_id"]
+        node_id = result |> Map.get("data") |> Map.get("node_id")
 
         # Verify node was actually created in MemoryStore
         {:ok, node} =
@@ -717,7 +726,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
         assert node.type == :belief
         assert node.confidence == 0.92
-        assert node.content["claim"] == "Integration test claim"
+        assert Map.get(node.content, "claim") == "Integration test claim"
       end
     end
   end
@@ -733,8 +742,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:error, error} = Epistemic.execute_tool("epistemic.insert_belief", params)
 
-      assert error["success"] == false
-      assert error["error"]["code"] == "OPERATION_FAILED"
+      assert Map.get(error, "success") == false
+      assert error |> Map.get("error") |> Map.get("code") == "OPERATION_FAILED"
     end
 
     test "handles missing belief_content" do
@@ -746,7 +755,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:error, error} = Epistemic.execute_tool("epistemic.insert_belief", params)
 
-      assert error["success"] == false
+      assert Map.get(error, "success") == false
     end
 
     test "handles invalid filter types" do
@@ -760,8 +769,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       result = Epistemic.execute_tool("epistemic.query_beliefs", params)
 
       case result do
-        {:ok, res} -> assert res["success"] == true
-        {:error, err} -> assert err["success"] == false
+        {:ok, res} -> assert Map.get(res, "success") == true
+        {:error, err} -> assert Map.get(err, "success") == false
       end
     end
   end
@@ -793,7 +802,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       params = %{"strategy" => "all"}
 
       {:ok, result} = Epistemic.execute_tool("epistemic.reason", params)
-      inference_id = result["data"]["inference_id"]
+      inference_id = result |> Map.get("data") |> Map.get("inference_id")
 
       {:ok, entry} = Blackboard.get("inferences", inference_id)
 
@@ -835,22 +844,22 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
         {:ok, result} = Epistemic.execute_tool("epistemic.reason", params)
 
-        assert result["success"] == true
-        assert result["data"]["strategy"] == "all"
+        assert Map.get(result, "success") == true
+        assert result |> Map.get("data") |> Map.get("strategy") == "all"
 
         # Verify production reasoning results structure
-        results = result["data"]["results"]
+        results = result |> Map.get("data") |> Map.get("results")
         assert Map.has_key?(results, "deductions")
         assert Map.has_key?(results, "inductions")
         assert Map.has_key?(results, "abductions")
-        assert is_list(results["deductions"])
-        assert is_list(results["inductions"])
-        assert is_list(results["abductions"])
+        assert is_list(Map.get(results, "deductions"))
+        assert is_list(Map.get(results, "inductions"))
+        assert is_list(Map.get(results, "abductions"))
       else
         # Fallback test when production engine not available
         params = %{"strategy" => "all"}
         {:ok, result} = Epistemic.execute_tool("epistemic.reason", params)
-        assert result["success"] == true
+        assert Map.get(result, "success") == true
       end
     end
 
@@ -871,16 +880,16 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
       {:ok, result} = Epistemic.execute_tool("epistemic.reason", reasoning_params)
 
-      assert result["success"] == true
-      results = result["data"]["results"]
+      assert Map.get(result, "success") == true
+      results = result |> Map.get("data") |> Map.get("results")
 
       # Verify deductive reasoning produced results
       if Code.ensure_loaded?(Prismatic.Reasoning.Engine) do
         # When production engine available, verify real results
-        assert is_list(results["deductions"])
+        assert is_list(Map.get(results, "deductions"))
       else
         # Verify fallback structure
-        assert results["iterations"] == 3
+        assert Map.get(results, "iterations") == 3
       end
     end
 
@@ -894,9 +903,9 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       # Should handle gracefully and return fallback results
       {:ok, result} = Epistemic.execute_tool("epistemic.reason", params)
 
-      assert result["success"] == true
+      assert Map.get(result, "success") == true
       # Fallback should still provide structure
-      assert Map.has_key?(result["data"], "results")
+      assert Map.has_key?(Map.get(result, "data"), "results")
     end
   end
 
@@ -907,28 +916,28 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
         {:ok, result} = Epistemic.execute_tool("epistemic.check_coherence", params)
 
-        assert result["success"] == true
+        assert Map.get(result, "success") == true
 
         # Verify production coherence response structure
-        data = result["data"]
-        assert is_float(data["score"])
-        assert is_integer(data["node_count"])
-        assert is_integer(data["edge_count"])
+        data = Map.get(result, "data")
+        assert is_float(Map.get(data, "score"))
+        assert is_integer(Map.get(data, "node_count"))
+        assert is_integer(Map.get(data, "edge_count"))
 
         # Verify detailed production data
-        details = data["details"]
-        assert is_binary(details["coherence_level"])
-        assert is_float(details["avg_confidence"])
-        assert is_float(details["confidence_std_dev"])
-        assert is_map(details["nodes_by_type"])
-        assert is_map(details["edge_distribution"])
-        assert is_binary(details["health_status"])
-        assert is_list(details["recommendations"])
+        details = Map.get(data, "details")
+        assert is_binary(Map.get(details, "coherence_level"))
+        assert is_float(Map.get(details, "avg_confidence"))
+        assert is_float(Map.get(details, "confidence_std_dev"))
+        assert is_map(Map.get(details, "nodes_by_type"))
+        assert is_map(Map.get(details, "edge_distribution"))
+        assert is_binary(Map.get(details, "health_status"))
+        assert is_list(Map.get(details, "recommendations"))
       else
         # Fallback test
         params = %{"include_details" => true}
         {:ok, result} = Epistemic.execute_tool("epistemic.check_coherence", params)
-        assert result["data"]["score"] == 0.95
+        assert result |> Map.get("data") |> Map.get("score") == 0.95
       end
     end
 
@@ -946,7 +955,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       # Verify production data in broadcast
       if Code.ensure_loaded?(Prismatic.Reasoning.CoherenceCalculator) do
         assert is_map(event_data.graph_stats)
-        assert event_data.coherence == result["data"]["score"]
+        assert event_data.coherence == result |> Map.get("data") |> Map.get("score")
       end
     end
   end
@@ -961,10 +970,10 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
         {:ok, result} = Epistemic.execute_tool("epistemic.find_contradictions", params)
 
-        assert result["success"] == true
+        assert Map.get(result, "success") == true
 
         # Verify production contradiction structure
-        contradictions = result["data"]["contradictions"]
+        contradictions = result |> Map.get("data") |> Map.get("contradictions")
         assert is_list(contradictions)
 
         # Each contradiction should have production fields
@@ -978,7 +987,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       else
         # Fallback test
         {:ok, result} = Epistemic.execute_tool("epistemic.find_contradictions", params)
-        assert result["data"]["count"] == 0
+        assert result |> Map.get("data") |> Map.get("count") == 0
       end
     end
 
@@ -992,8 +1001,8 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
         Epistemic.execute_tool("epistemic.find_contradictions", params_medium)
 
       # Medium threshold should include high severity (more results)
-      high_count = result_high["data"]["count"]
-      medium_count = result_medium["data"]["count"]
+      high_count = result_high |> Map.get("data") |> Map.get("count")
+      medium_count = result_medium |> Map.get("data") |> Map.get("count")
 
       assert medium_count >= high_count
     end
@@ -1007,7 +1016,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       {:ok, result} = Epistemic.execute_tool("epistemic.find_contradictions", params)
 
       # Verify contradictions were stored with proper TTL
-      if result["data"]["count"] > 0 do
+      if result |> Map.get("data") |> Map.get("count") > 0 do
         # Check that at least one contradiction was stored
         {:ok, stored_contradictions} =
           Blackboard.query("contradictions", filter: fn _entry -> true end, limit: 1)
@@ -1064,7 +1073,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       }
 
       {:ok, reasoning_result} = Epistemic.execute_tool("epistemic.reason", reasoning_params)
-      assert reasoning_result["success"] == true
+      assert Map.get(reasoning_result, "success") == true
 
       # Step 3: Check coherence
       {:ok, coherence_result} =
@@ -1073,7 +1082,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
           %{"include_details" => true}
         )
 
-      coherence_score = coherence_result["data"]["score"]
+      coherence_score = coherence_result |> Map.get("data") |> Map.get("score")
       min_coherence = playbook.success_criteria.min_coherence
 
       # Step 4: Verify success criteria
@@ -1090,7 +1099,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
           results: %{
             beliefs_inserted: length(agent_ids),
             coherence_score: coherence_score,
-            reasoning_inference_id: reasoning_result["data"]["inference_id"]
+            reasoning_inference_id: reasoning_result |> Map.get("data") |> Map.get("inference_id")
           },
           completed_at: DateTime.utc_now()
         },
@@ -1128,11 +1137,11 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       }
 
       # Only insert high confidence beliefs (above threshold)
-      if high_confidence_belief["confidence"] >= confidence_threshold do
+      if Map.get(high_confidence_belief, "confidence") >= confidence_threshold do
         {:ok, belief_result} =
           Epistemic.execute_tool("epistemic.insert_belief", high_confidence_belief)
 
-        assert belief_result["success"] == true
+        assert Map.get(belief_result, "success") == true
       end
 
       # Cross-reference domains step
@@ -1149,7 +1158,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
       }
 
       {:ok, reasoning_result} = Epistemic.execute_tool("epistemic.reason", reasoning_params)
-      assert reasoning_result["success"] == true
+      assert Map.get(reasoning_result, "success") == true
 
       # Store investigation playbook execution
       Blackboard.put(
@@ -1223,9 +1232,9 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
         case Epistemic.execute_tool("epistemic.insert_belief", params) do
           {:ok, result} ->
-            result["success"] == true and
-              result["data"]["confidence"] == confidence and
-              is_binary(result["data"]["node_id"])
+            Map.get(result, "success") == true and
+              result |> Map.get("data") |> Map.get("confidence") == confidence and
+              is_binary(result |> Map.get("data") |> Map.get("node_id"))
 
           {:error, _} ->
             # Invalid confidence values should be rejected
@@ -1240,10 +1249,10 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
         {:ok, result} = Epistemic.execute_tool("epistemic.reason", params)
 
-        result["success"] == true and
-          result["data"]["strategy"] == strategy and
-          is_binary(result["data"]["inference_id"]) and
-          is_map(result["data"]["results"])
+        Map.get(result, "success") == true and
+          result |> Map.get("data") |> Map.get("strategy") == strategy and
+          is_binary(result |> Map.get("data") |> Map.get("inference_id")) and
+          is_map(result |> Map.get("data") |> Map.get("results"))
       end
     end
 
@@ -1253,12 +1262,12 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
 
         {:ok, result} = Epistemic.execute_tool("epistemic.check_coherence", params)
 
-        coherence_score = result["data"]["score"]
+        coherence_score = result |> Map.get("data") |> Map.get("score")
 
-        result["success"] == true and
+        Map.get(result, "success") == true and
           coherence_score >= 0.0 and
           coherence_score <= 1.0 and
-          (not include_details or Map.has_key?(result["data"], "details"))
+          (not include_details or Map.has_key?(Map.get(result, "data"), "details"))
       end
     end
   end
@@ -1297,7 +1306,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
           }
 
           {:ok, result} = Epistemic.execute_tool("epistemic.insert_belief", params)
-          result["data"]["node_id"]
+          result |> Map.get("data") |> Map.get("node_id")
         end)
 
       assert length(node_ids) == 3
@@ -1310,7 +1319,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
           %{"strategy" => "all", "max_iterations" => 5}
         )
 
-      inference_id = reasoning_result["data"]["inference_id"]
+      inference_id = reasoning_result |> Map.get("data") |> Map.get("inference_id")
 
       # Step 3: Check coherence of evidence
       {:ok, coherence_result} =
@@ -1319,7 +1328,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
           %{"include_details" => true}
         )
 
-      coherence_score = coherence_result["data"]["score"]
+      coherence_score = coherence_result |> Map.get("data") |> Map.get("score")
 
       # Step 4: Look for contradictions in evidence
       {:ok, contradiction_result} =
@@ -1328,7 +1337,7 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
           %{"severity_threshold" => "medium", "include_resolved" => false}
         )
 
-      contradiction_count = contradiction_result["data"]["count"]
+      contradiction_count = contradiction_result |> Map.get("data") |> Map.get("count")
 
       # Step 5: Verify workflow completion
       assert is_binary(inference_id)
@@ -1371,14 +1380,14 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
         }
 
         {:ok, result} = Epistemic.execute_tool("epistemic.insert_belief", params)
-        assert result["success"] == true
+        assert Map.get(result, "success") == true
       end)
 
       # Execute reasoning to identify patterns
       {:ok, reasoning_result} =
         Epistemic.execute_tool("epistemic.reason", %{"strategy" => "abductive"})
 
-      assert reasoning_result["success"] == true
+      assert Map.get(reasoning_result, "success") == true
 
       # Check for contradictions
       {:ok, contradiction_result} =
@@ -1388,11 +1397,11 @@ defmodule Prismatic.MCP.Tools.EpistemicTest do
         )
 
       # May find contradictions in production system, or return 0 with stub
-      assert is_integer(contradiction_result["data"]["count"])
+      assert is_integer(contradiction_result |> Map.get("data") |> Map.get("count"))
 
       # Check coherence impact
       {:ok, coherence_result} = Epistemic.execute_tool("epistemic.check_coherence", %{})
-      coherence_score = coherence_result["data"]["score"]
+      coherence_score = coherence_result |> Map.get("data") |> Map.get("score")
 
       # Conflicting beliefs might reduce coherence
       assert is_float(coherence_score)

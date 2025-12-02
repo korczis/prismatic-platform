@@ -58,14 +58,14 @@ defmodule PrismaticWeb.VoiceTestLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("transcription_received", transcription, socket) do
-    Logger.info("Transcription received: #{transcription["text"]}")
+    Logger.info("Transcription received: #{Map.get(transcription, "text")}")
 
     new_transcription = %{
       id: System.unique_integer([:positive]),
-      text: transcription["text"],
-      confidence: transcription["confidence"],
-      provider: transcription["provider"],
-      latency_ms: transcription["latency_ms"],
+      text: Map.get(transcription, "text"),
+      confidence: Map.get(transcription, "confidence"),
+      provider: Map.get(transcription, "provider"),
+      latency_ms: Map.get(transcription, "latency_ms"),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
@@ -207,19 +207,19 @@ defmodule PrismaticWeb.VoiceTestLive do
                   <div class="flex justify-between">
                     <span class="text-gray-600 dark:text-gray-400">Uptime:</span>
                     <span class="font-medium text-gray-900 dark:text-white">
-                      {format_duration(@session_stats["uptime_ms"])}
+                      {format_duration(Map.get(@session_stats, "uptime_ms"))}
                     </span>
                   </div>
                   <div class="flex justify-between">
                     <span class="text-gray-600 dark:text-gray-400">Chunks processed:</span>
                     <span class="font-medium text-gray-900 dark:text-white">
-                      {@session_stats["total_chunks"]}
+                      {Map.get(@session_stats, "total_chunks")}
                     </span>
                   </div>
                   <div class="flex justify-between">
                     <span class="text-gray-600 dark:text-gray-400">Buffer size:</span>
                     <span class="font-medium text-gray-900 dark:text-white">
-                      {format_bytes(@session_stats["buffer_size"])}
+                      {format_bytes(Map.get(@session_stats, "buffer_size"))}
                     </span>
                   </div>
                 </div>

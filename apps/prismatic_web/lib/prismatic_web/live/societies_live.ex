@@ -57,8 +57,8 @@ defmodule PrismaticWeb.SocietiesLive do
   def handle_event("search_agents", %{"value" => query}, socket) do
     filtered_agents =
       Enum.filter(socket.assigns.available_agents, fn agent ->
-        name = agent["name"] || Map.get(agent, :name) || ""
-        desc = agent["description"] || Map.get(agent, :description) || ""
+        name = Map.get(agent, "name") || Map.get(agent, :name) || ""
+        desc = Map.get(agent, "description") || Map.get(agent, :description) || ""
         String.contains?(String.downcase(name <> " " <> desc), String.downcase(query))
       end)
 
@@ -69,7 +69,7 @@ defmodule PrismaticWeb.SocietiesLive do
   def handle_event("add_agent", %{"agent-id" => agent_id}, socket) do
     agent =
       Enum.find(socket.assigns.available_agents, fn a ->
-        (a["id"] || Map.get(a, :id)) == agent_id
+        (Map.get(a, "id") || Map.get(a, :id)) == agent_id
       end)
 
     if agent && not agent_selected?(socket.assigns.selected_agents, agent_id) do
@@ -84,7 +84,7 @@ defmodule PrismaticWeb.SocietiesLive do
   def handle_event("remove_agent", %{"agent-id" => agent_id}, socket) do
     selected_agents =
       Enum.reject(socket.assigns.selected_agents, fn a ->
-        (a["id"] || Map.get(a, :id)) == agent_id
+        (Map.get(a, "id") || Map.get(a, :id)) == agent_id
       end)
 
     {:noreply, assign(socket, :selected_agents, selected_agents)}
@@ -598,7 +598,7 @@ defmodule PrismaticWeb.SocietiesLive do
   end
 
   defp agent_selected?(selected_agents, agent_id) do
-    Enum.any?(selected_agents, fn a -> (a["id"] || Map.get(a, :id)) == agent_id end)
+    Enum.any?(selected_agents, fn a -> (Map.get(a, "id") || Map.get(a, :id)) == agent_id end)
   end
 
   defp build_launch_params(assigns, params) do

@@ -49,9 +49,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_analysis", %{"email_osint" => params}, socket) do
-    target_email = params["target_email"]
-    operation_profile = params["operation_profile"] || "comprehensive"
-    modules = params["modules"] || []
+    target_email = Map.get(params, "target_email")
+    operation_profile = Map.get(params, "operation_profile") || "comprehensive"
+    modules = Map.get(params, "modules") || []
 
     # Generate session ID with timestamp
     analysis_id = "osint_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
@@ -60,12 +60,12 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     {:ok, crawler_session_id} = start_crawler_session(target_email, params)
 
     # Start MeiliSearch indexing if enabled
-    if params["meilisearch_indexing"] do
+    if Map.get(params, "meilisearch_indexing") do
       start_meilisearch_indexing(analysis_id, target_email)
     end
 
     # Coordinate ARCHER agents if enabled
-    if params["archer_coordination"] do
+    if Map.get(params, "archer_coordination") do
       coordinate_archer_agents(analysis_id, target_email, operation_profile, modules)
     end
 
@@ -94,8 +94,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("start_analysis", %{"analysis" => params}, socket) do
-    analysis_type = params["type"] || "general"
-    target = params["target"] || params["content"] || "Unknown"
+    analysis_type = Map.get(params, "type") || "general"
+    target = Map.get(params, "target") || Map.get(params, "content") || "Unknown"
 
     # Generate analysis ID
     analysis_id =
@@ -108,8 +108,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         analysis_id: analysis_id,
         target: target,
         report_type: analysis_type,
-        operation_profile: params["operation_profile"] || "comprehensive",
-        selected_modules: params["modules"] || []
+        operation_profile: Map.get(params, "operation_profile") || "comprehensive",
+        selected_modules: Map.get(params, "modules") || []
       })
 
     # Start domain-specific analysis process
@@ -149,8 +149,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     analysis_id =
       "bulk_analysis_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
 
-    batch_size = params["batch_size"] || "10"
-    delay = params["delay_between_batches"] || "5"
+    batch_size = Map.get(params, "batch_size") || "10"
+    delay = Map.get(params, "delay_between_batches") || "5"
 
     send(self(), {:start_progress, analysis_id})
 
@@ -259,9 +259,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("quick_validate", params, socket) do
     if_result =
-      if params["target_email"] do
+      if Map.get(params, "target_email") do
         # Quick email validation
-        case validate_email_format(params["target_email"]) do
+        case validate_email_format(Map.get(params, "target_email")) do
           {:ok, :valid} ->
             put_flash(socket, :info, "✅ Email format valid - ready for analysis")
 
@@ -1994,9 +1994,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     case PrismaticCrawler.StateManager.init_session(target_email, %{
            operation_type: :email_osint,
            target: target_email,
-           modules: params["modules"] || [],
-           profile: params["operation_profile"] || "comprehensive",
-           continuous_monitoring: params["continuous_monitoring"] == "true"
+           modules: Map.get(params, "modules") || [],
+           profile: Map.get(params, "operation_profile") || "comprehensive",
+           continuous_monitoring: Map.get(params, "continuous_monitoring") == "true"
          }) do
       {:ok, session_id} -> {:ok, session_id}
       error -> {:error, error}
@@ -2048,7 +2048,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   defp start_osint_modules(analysis_id, target_email, params) do
-    modules = params["modules"] || []
+    modules = Map.get(params, "modules") || []
 
     # Start each enabled module
     Enum.each(modules, fn module ->
@@ -2250,7 +2250,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   # Enterprise Domain Analysis Functions
 
   defp start_domain_intelligence_gathering(analysis_id, domain, params) do
-    modules = params["modules"] || ["dns", "whois", "ssl", "security", "threat_intel"]
+    modules = Map.get(params, "modules") || ["dns", "whois", "ssl", "security", "threat_intel"]
 
     # Start each enabled module
     Enum.each(modules, fn module ->

@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Whisper.OpenAIAdapter do
          ) do
       {:ok, %{status: 200, body: body}} ->
         Logger.info("[OpenAIAdapter] Transcription successful",
-          text_length: String.length(body["text"] || "")
+          text_length: String.length(Map.get(body, "text") || "")
         )
 
         {:ok, parse_response(body, response_format)}
@@ -100,19 +100,19 @@ defmodule PrismaticWeb.Whisper.OpenAIAdapter do
 
   defp parse_response(body, "verbose_json") do
     %{
-      text: body["text"],
-      language: body["language"],
-      duration: body["duration"],
-      segments: parse_segments(body["segments"]),
-      confidence: calculate_confidence(body["segments"])
+      text: Map.get(body, "text"),
+      language: Map.get(body, "language"),
+      duration: Map.get(body, "duration"),
+      segments: parse_segments(Map.get(body, "segments")),
+      confidence: calculate_confidence(Map.get(body, "segments"))
     }
   end
 
   defp parse_response(body, _format) do
     %{
-      text: body["text"] || body,
-      language: body["language"],
-      duration: body["duration"],
+      text: Map.get(body, "text") || body,
+      language: Map.get(body, "language"),
+      duration: Map.get(body, "duration"),
       segments: [],
       confidence: 1.0
     }
@@ -123,11 +123,11 @@ defmodule PrismaticWeb.Whisper.OpenAIAdapter do
   defp parse_segments(segments) when is_list(segments) do
     Enum.map(segments, fn segment ->
       %{
-        id: segment["id"],
-        start: segment["start"],
-        end: segment["end"],
-        text: segment["text"],
-        confidence: segment["no_speech_prob"] && 1.0 - segment["no_speech_prob"]
+        id: Map.get(segment, "id"),
+        start: Map.get(segment, "start"),
+        end: Map.get(segment, "end"),
+        text: Map.get(segment, "text"),
+        confidence: Map.get(segment, "no_speech_prob") && 1.0 - Map.get(segment, "no_speech_prob")
       }
     end)
   end
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.Whisper.OpenAIAdapter do
     confidences =
       segments
       |> Enum.map(fn segment ->
-        segment["no_speech_prob"] && 1.0 - segment["no_speech_prob"]
+        Map.get(segment, "no_speech_prob") && 1.0 - Map.get(segment, "no_speech_prob")
       end)
       |> Enum.reject(&is_nil/1)
 

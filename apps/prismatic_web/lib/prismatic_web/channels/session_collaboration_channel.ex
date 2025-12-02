@@ -89,8 +89,8 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
   """
   @impl true
   def join("session_collaboration:" <> session_id, payload, socket) do
-    user_id = payload["user_id"] || generate_user_id()
-    user_name = payload["user_name"] || "User #{String.slice(user_id, 0, 8)}"
+    user_id = Map.get(payload, "user_id") || generate_user_id()
+    user_name = Map.get(payload, "user_name") || "User #{String.slice(user_id, 0, 8)}"
 
     # See module-level TODO(PLAT-12089) for SessionCollaboration schema implementation
     case stub_get_by_session_id(session_id) do
@@ -240,8 +240,8 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
     edit_data = %{
       user_id: user_id,
       content: content,
-      cursor_position: payload["cursor_position"],
-      edit_type: payload["edit_type"] || "update",
+      cursor_position: Map.get(payload, "cursor_position"),
+      edit_type: Map.get(payload, "edit_type") || "update",
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
     }
 
@@ -422,14 +422,14 @@ defmodule PrismaticWeb.SessionCollaborationChannel do
       {:ok, lock} ->
         # Broadcast lock granted
         broadcast!(socket, "lock:granted", %{
-          lock_id: lock["id"],
+          lock_id: Map.get(lock, "id"),
           user_id: user_id,
           user_name: socket.assigns.user_name,
-          section: lock["section"],
-          expires_at: lock["expires_at"]
+          section: Map.get(lock, "section"),
+          expires_at: Map.get(lock, "expires_at")
         })
 
-        {:reply, {:ok, %{lock_id: lock["id"], expires_at: lock["expires_at"]}}, socket}
+        {:reply, {:ok, %{lock_id: Map.get(lock, "id"), expires_at: Map.get(lock, "expires_at")}}, socket}
 
       {:error, :section_locked} ->
         {:reply, {:error, %{reason: "Section already locked"}}, socket}

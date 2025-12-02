@@ -22,9 +22,9 @@ IO.puts("✅ Client configured")
 case Client.health_check() do
   {:ok, stats} ->
     IO.puts("✅ MCP Server healthy")
-    IO.puts("   - Total entries: #{stats["total_entries"]}")
-    IO.puts("   - Total frames: #{stats["total_frames"]}")
-    IO.puts("   - Memory: #{stats["memory_bytes"]} bytes")
+    IO.puts("   - Total entries: #{Map.get(stats, "total_entries")}")
+    IO.puts("   - Total frames: #{Map.get(stats, "total_frames")}")
+    IO.puts("   - Memory: #{Map.get(stats, "memory_bytes")} bytes")
 
   {:error, reason} ->
     IO.puts("❌ MCP Server unreachable: #{inspect(reason)}")
@@ -83,10 +83,10 @@ IO.puts("✅ Appended agent result: domain-intel")
 # 4. Retrieve final state
 {:ok, final_state} = Client.retrieve(investigation_key)
 IO.puts("✅ Retrieved final state:")
-IO.puts("   - Session ID: #{final_state["session_id"]}")
-IO.puts("   - Status: #{final_state["status"]}")
-IO.puts("   - Progress: #{final_state["progress"]}%")
-IO.puts("   - Results count: #{length(final_state["results"])}")
+IO.puts("   - Session ID: #{Map.get(final_state, "session_id")}")
+IO.puts("   - Status: #{Map.get(final_state, "status")}")
+IO.puts("   - Progress: #{Map.get(final_state, "progress")}%")
+IO.puts("   - Results count: #{length(Map.get(final_state, "results", []))}")
 
 # 5. Cleanup
 {:ok, _} = Client.delete(investigation_key)

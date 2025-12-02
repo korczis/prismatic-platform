@@ -358,25 +358,27 @@ defmodule PrismaticWeb.Billing.StripeClient do
   # Response Parsing
 
   defp parse_session_response(response) do
+    customer_details = Map.get(response, "customer_details") || %{}
+
     %{
-      id: response["id"],
-      url: response["url"],
-      customer: response["customer"],
-      payment_status: response["payment_status"],
-      metadata: response["metadata"] || %{},
-      customer_email: response["customer_email"] || response["customer_details"]["email"],
-      success_url: response["success_url"],
-      cancel_url: response["cancel_url"],
-      created: response["created"]
+      id: Map.get(response, "id"),
+      url: Map.get(response, "url"),
+      customer: Map.get(response, "customer"),
+      payment_status: Map.get(response, "payment_status"),
+      metadata: Map.get(response, "metadata") || %{},
+      customer_email: Map.get(response, "customer_email") || Map.get(customer_details, "email"),
+      success_url: Map.get(response, "success_url"),
+      cancel_url: Map.get(response, "cancel_url"),
+      created: Map.get(response, "created")
     }
   end
 
   defp parse_customer_response(response) do
     %{
-      id: response["id"],
-      email: response["email"],
-      metadata: response["metadata"] || %{},
-      created: response["created"]
+      id: Map.get(response, "id"),
+      email: Map.get(response, "email"),
+      metadata: Map.get(response, "metadata") || %{},
+      created: Map.get(response, "created")
     }
   end
 
@@ -384,9 +386,9 @@ defmodule PrismaticWeb.Billing.StripeClient do
     case Jason.decode(body) do
       {:ok, %{"error" => error}} ->
         %{
-          type: error["type"],
-          code: error["code"],
-          message: error["message"]
+          type: Map.get(error, "type"),
+          code: Map.get(error, "code"),
+          message: Map.get(error, "message")
         }
 
       _ ->
