@@ -310,11 +310,12 @@ defmodule PVM.Dashboard.CostProfilerTest do
     test "respects time window option" do
       {:ok, pid} = CostProfiler.start_link(name: unique_name())
 
-      # Add recent costs
-      recent_costs = create_batch_cost_data(3, base_time: DateTime.utc_now())
+      # Add recent costs (1 hour ago to ensure they're in window)
+      recent_time = DateTime.add(DateTime.utc_now(), -1, :hour)
+      recent_costs = create_batch_cost_data(3, base_time: recent_time, session_id: "recent_session")
       :ok = CostProfiler.record_costs(pid, recent_costs)
 
-      # Add old costs (outside window)
+      # Add old costs (outside 24-hour window)
       old_time = DateTime.add(DateTime.utc_now(), -48, :hour)
       old_costs = create_batch_cost_data(2, base_time: old_time, session_id: "old_session")
       :ok = CostProfiler.record_costs(pid, old_costs)
