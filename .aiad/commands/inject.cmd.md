@@ -28,8 +28,18 @@ parameters:
   - name: "components"
     type: "string"
     required: false
-    description: "Components to inject: agents, commands, workflows, protocols, all"
+    description: "Components to inject: agents, commands, workflows, protocols, dotfiles, shell, all"
     default: "all"
+  - name: "dotfiles"
+    type: "string"
+    required: false
+    description: "Dotfile injection mode: zshrc, gitconfig, vimrc, all"
+    default: null
+  - name: "adapt_paths"
+    type: "boolean"
+    required: false
+    description: "Automatically adapt user paths in dotfiles"
+    default: true
   - name: "language"
     type: "string"
     required: false
@@ -370,15 +380,63 @@ If injection fails:
 - Requires Git for rollback (optional but recommended)
 - Language detection may fail for mixed-language projects
 
+## Dotfile Injection (NEW - v1.1.0)
+
+### Purpose
+
+Inject and adapt dotfile configurations (.zshrc, .gitconfig, .vimrc) with intelligent path adaptation and dependency installation.
+
+### Dotfile Examples
+
+```bash
+# Inject shell configuration with automatic tool installation
+/inject ~ --dotfiles zshrc --source /path/to/.zshrc
+
+# Inject git configuration
+/inject ~ --dotfiles gitconfig --source /path/to/.gitconfig
+
+# Inject all dotfiles from a dotfiles repository
+/inject ~ --dotfiles all --source ~/dotfiles-repo
+```
+
+### Dotfile Features
+
+1. **Path Adaptation**: Automatically replaces source user paths with target user
+2. **Dependency Detection**: Identifies required tools from configuration
+3. **Tool Installation**: Installs missing dependencies via Homebrew/apt
+4. **Plugin Installation**: Installs Oh-My-Zsh plugins, vim plugins, etc.
+5. **Backup & Rollback**: Full backup before any changes
+6. **Non-Developer Mode**: Simplified flow for non-technical users
+
+### Supported Dotfiles
+
+| Dotfile | Description | Dependencies |
+|---------|-------------|--------------|
+| `.zshrc` | Zsh configuration | Oh-My-Zsh, plugins, CLI tools |
+| `.bashrc` | Bash configuration | Bash-it, completions |
+| `.gitconfig` | Git configuration | Git, GPG (optional) |
+| `.vimrc` | Vim configuration | Vim plugins, themes |
+| `.tmux.conf` | Tmux configuration | Tmux, plugins |
+
+### Non-Developer Support
+
+For users who are not developers, the dotfile injection provides:
+- Clear explanations in plain language
+- Automatic decision-making with safe defaults
+- Progress indicators and status updates
+- Simple rollback instructions
+
 ## Future Enhancements
 
 - Multi-project injection (inject to multiple targets)
 - Template marketplace (community templates)
 - Continuous sync (watch for Prismatic updates)
 - Bidirectional learning (learn from target improvements)
+- **Dotfile Templates**: Pre-built configurations for common use cases
+- **Cross-Platform Dotfiles**: Windows/Linux/macOS adaptation
 
 ---
 
-**Status**: Production Ready (Phase 1 - Foundation)
+**Status**: Production Ready (Phase 2 - Dotfile Support)
 **Agent**: aiad-injection-coordinator.v1
-**Last Updated**: 2025-11-19
+**Last Updated**: 2025-12-02
