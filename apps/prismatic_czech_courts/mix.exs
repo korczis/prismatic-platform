@@ -50,8 +50,9 @@ defmodule PrismaticCzechCourts.MixProject do
       # Bumblebee requires Axon ~> 0.7.0 but platform has 0.8.0 - use umbrella dep when resolved
       # {:bumblebee, "~> 0.6"},
       # For now, use prismatic_property_intelligence for Nx/EXLA access
-      # Note: optional flag not supported for umbrella deps - runtime availability via Code.ensure_loaded?/1
-      {:prismatic_property_intelligence, in_umbrella: true},
+      # Note: Commented out for production builds - prismatic_property_intelligence is removed
+      # from production Docker image due to ML dependencies. Use Code.ensure_loaded?/1 at runtime.
+      # {:prismatic_property_intelligence, in_umbrella: true},
 
       # Streaming
       {:flow, "~> 1.2"},
