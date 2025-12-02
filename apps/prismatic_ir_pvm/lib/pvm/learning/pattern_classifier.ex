@@ -247,10 +247,13 @@ defmodule PVM.Learning.PatternClassifier do
   end
 
   defp calculate_pattern_score(features, model) do
-    duration_score = normalize_duration(features.avg_duration) * (model.weights[:duration_trend] || 0.25)
-    resource_score = (features.avg_cpu + normalize_memory(features.avg_memory)) * 0.5 * (model.weights[:resource_usage_trend] || 0.25)
-    error_score = features.error_rate * (model.weights[:error_rate_trend] || 0.25)
-    throughput_score = normalize_throughput(features.execution_count) * (model.weights[:throughput_trend] || 0.25)
+    # Use Map.get for safe nested access (prevents B1 violations)
+    weights = model.weights || %{}
+
+    duration_score = normalize_duration(features.avg_duration) * Map.get(weights, :duration_trend, 0.25)
+    resource_score = (features.avg_cpu + normalize_memory(features.avg_memory)) * 0.5 * Map.get(weights, :resource_usage_trend, 0.25)
+    error_score = features.error_rate * Map.get(weights, :error_rate_trend, 0.25)
+    throughput_score = normalize_throughput(features.execution_count) * Map.get(weights, :throughput_trend, 0.25)
 
     (duration_score + resource_score + error_score + throughput_score) |> max(0.0) |> min(1.0)
   end
