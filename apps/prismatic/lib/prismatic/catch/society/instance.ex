@@ -158,7 +158,7 @@ defmodule Prismatic.Catch.Society.Instance do
   """
   @spec load_ir(pid() | society_id(), IR.t()) :: :ok | {:error, term()}
   def load_ir(society, %IR{} = ir) do
-    GenServer.call(society, {:load_ir, ir})
+    GenServer.call(society, {:load_ir, ir}, 15_000)
   end
 
   @doc """
@@ -184,7 +184,7 @@ defmodule Prismatic.Catch.Society.Instance do
           :ok | {:error, term()}
   @spec assign_agent(term(), term(), term(), term()) :: term()
   def assign_agent(society, agent_id, role, opts \\ []) do
-    GenServer.call(society, {:assign_agent, agent_id, role, opts})
+    GenServer.call(society, {:assign_agent, agent_id, role, opts}, 10_000)
   end
 
   @doc """
@@ -208,7 +208,7 @@ defmodule Prismatic.Catch.Society.Instance do
   """
   @spec send_message(pid() | society_id(), map()) :: {:ok, message_id()} | {:error, term()}
   def send_message(society, message_params) do
-    GenServer.call(society, {:send_message, message_params})
+    GenServer.call(society, {:send_message, message_params}, 10_000)
   end
 
   @doc """
@@ -240,7 +240,7 @@ defmodule Prismatic.Catch.Society.Instance do
           {:ok, term()} | {:error, term()}
   @spec execute_command(term(), term(), term()) :: term()
   def execute_command(society, command, args \\ %{}) do
-    GenServer.call(society, {:execute_command, command, args})
+    GenServer.call(society, {:execute_command, command, args}, 10_000)
   end
 
   @doc """
@@ -266,7 +266,7 @@ defmodule Prismatic.Catch.Society.Instance do
           {:ok, String.t()} | {:error, term()}
   @spec create_snapshot(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_snapshot(society, name, opts \\ []) do
-    GenServer.call(society, {:create_snapshot, name, opts})
+    GenServer.call(society, {:create_snapshot, name, opts}, 15_000)
   end
 
   @doc """
@@ -286,7 +286,7 @@ defmodule Prismatic.Catch.Society.Instance do
   """
   @spec restore_snapshot(pid() | society_id(), String.t()) :: :ok | {:error, term()}
   def restore_snapshot(society, snapshot_id) do
-    GenServer.call(society, {:restore_snapshot, snapshot_id})
+    GenServer.call(society, {:restore_snapshot, snapshot_id}, 15_000)
   end
 
   @doc """
@@ -300,7 +300,7 @@ defmodule Prismatic.Catch.Society.Instance do
   """
   @spec get_state(pid() | society_id()) :: {:ok, map()} | {:error, term()}
   def get_state(society) do
-    GenServer.call(society, :get_state)
+    GenServer.call(society, :get_state, 5_000)
   end
 
   @doc """
@@ -320,7 +320,7 @@ defmodule Prismatic.Catch.Society.Instance do
   """
   @spec pause(pid() | society_id(), String.t() | nil) :: :ok | {:error, term()}
   def pause(society, reason \\ nil) do
-    GenServer.call(society, {:pause, reason})
+    GenServer.call(society, {:pause, reason}, 5_000)
   end
 
   @doc """
@@ -335,7 +335,7 @@ defmodule Prismatic.Catch.Society.Instance do
   """
   @spec resume(pid() | society_id()) :: :ok | {:error, term()}
   def resume(society) do
-    GenServer.call(society, :resume)
+    GenServer.call(society, :resume, 5_000)
   end
 
   @doc """
@@ -354,7 +354,7 @@ defmodule Prismatic.Catch.Society.Instance do
   """
   @spec complete(pid() | society_id(), String.t()) :: :ok | {:error, term()}
   def complete(society, summary) do
-    GenServer.call(society, {:complete, summary})
+    GenServer.call(society, {:complete, summary}, 15_000)
   end
 
   @doc """
@@ -373,7 +373,7 @@ defmodule Prismatic.Catch.Society.Instance do
   """
   @spec cancel(pid() | society_id(), String.t()) :: :ok | {:error, term()}
   def cancel(society, reason) do
-    GenServer.call(society, {:cancel, reason})
+    GenServer.call(society, {:cancel, reason}, 15_000)
   end
 
   ## GenServer Callbacks
@@ -640,10 +640,13 @@ defmodule Prismatic.Catch.Society.Instance do
 
   ## Private Functions
 
+  @spec via_tuple(society_id()) :: {:via, Registry, {Prismatic.SocietyRegistry, society_id()}}
   defp via_tuple(society_id) do
     {:via, Registry, {Prismatic.SocietyRegistry, society_id}}
   end
 
+  @spec load_or_create_society(society_id(), keyword(), boolean()) ::
+          {:ok, map()} | {:error, term()}
   defp load_or_create_society(society_id, opts, true = _load_from_db) do
     case Repo.get(Society, society_id) do
       nil ->
@@ -658,6 +661,7 @@ defmodule Prismatic.Catch.Society.Instance do
     create_new_society(society_id, opts)
   end
 
+  @spec create_new_society(society_id(), keyword()) :: {:ok, map()} | {:error, term()}
   defp create_new_society(society_id, opts) do
     case_id = Keyword.fetch!(opts, :case_id)
     name = Keyword.fetch!(opts, :name)
@@ -693,6 +697,7 @@ defmodule Prismatic.Catch.Society.Instance do
     end
   end
 
+  @spec load_existing_society(Society.t()) :: {:ok, map()}
   defp load_existing_society(society) do
     # Load agents
     agents =
@@ -741,6 +746,8 @@ defmodule Prismatic.Catch.Society.Instance do
     {:ok, state}
   end
 
+  @spec update_society_ir(society_id(), IR.t()) ::
+          {:ok, Society.t()} | {:error, Ecto.Changeset.t()}
   defp update_society_ir(society_id, ir) do
     society = Repo.get!(Society, society_id)
     ir_json = IR.to_json(ir)
@@ -750,6 +757,8 @@ defmodule Prismatic.Catch.Society.Instance do
     |> Repo.update()
   end
 
+  @spec update_society_status(society_id(), atom()) ::
+          {:ok, Society.t()} | {:error, Ecto.Changeset.t()}
   defp update_society_status(society_id, status) do
     society = Repo.get!(Society, society_id)
 
@@ -758,24 +767,28 @@ defmodule Prismatic.Catch.Society.Instance do
     |> Repo.update()
   end
 
+  @spec create_agent(map()) :: {:ok, Agent.t()} | {:error, Ecto.Changeset.t()}
   defp create_agent(params) do
     %Agent{}
     |> Agent.changeset(params)
     |> Repo.insert()
   end
 
+  @spec create_chat_message(map()) :: {:ok, ChatMessage.t()} | {:error, Ecto.Changeset.t()}
   defp create_chat_message(params) do
     %ChatMessage{}
     |> ChatMessage.changeset(params)
     |> Repo.insert()
   end
 
+  @spec create_snapshot(map()) :: {:ok, Snapshot.t()} | {:error, Ecto.Changeset.t()}
   defp create_snapshot(params) do
     %Snapshot{}
     |> Snapshot.changeset(params)
     |> Repo.insert()
   end
 
+  @spec load_snapshot(String.t()) :: {:ok, Snapshot.t()} | {:error, :not_found}
   defp load_snapshot(snapshot_id) do
     case Repo.get(Snapshot, snapshot_id) do
       nil -> {:error, :not_found}
@@ -783,6 +796,7 @@ defmodule Prismatic.Catch.Society.Instance do
     end
   end
 
+  @spec capture_state(map()) :: map()
   defp capture_state(state) do
     %{
       "ir" => if(state.ir, do: IR.to_json(state.ir), else: nil),
@@ -816,6 +830,7 @@ defmodule Prismatic.Catch.Society.Instance do
     }
   end
 
+  @spec restore_state(map(), map()) :: {:ok, map()}
   defp restore_state(current_state, snapshot_state) do
     # Parse IR
     ir =
@@ -848,6 +863,8 @@ defmodule Prismatic.Catch.Society.Instance do
     {:ok, new_state}
   end
 
+  @spec execute_command_internal(String.t(), map(), map()) ::
+          {:ok, map(), map()} | {:error, term()}
   defp execute_command_internal("investigate", args, state) do
     # Placeholder: Start investigation workflow
     Logger.info("Executing /investigate command: #{inspect(args)}")
@@ -887,6 +904,7 @@ defmodule Prismatic.Catch.Society.Instance do
     {:error, {:unknown_command, command}}
   end
 
+  @spec broadcast(society_id(), term()) :: :ok | {:error, term()}
   defp broadcast(society_id, event) do
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "society:#{society_id}", event)
   end

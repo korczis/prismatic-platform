@@ -123,11 +123,11 @@ defmodule PVM.PhoenixHealthDashboard do
   """
   @spec get_system_status(pid() | String.t()) :: map()
   def get_system_status(dashboard) when is_pid(dashboard) do
-    GenServer.call(dashboard, :get_system_status)
+    GenServer.call(dashboard, :get_system_status, 5_000)
   end
 
   def get_system_status(execution_id) when is_binary(execution_id) do
-    GenServer.call(via_tuple(execution_id), :get_system_status)
+    GenServer.call(via_tuple(execution_id), :get_system_status, 5_000)
   end
 
   @doc """
@@ -135,11 +135,11 @@ defmodule PVM.PhoenixHealthDashboard do
   """
   @spec get_component_health(pid() | String.t(), component()) :: map()
   def get_component_health(dashboard, component) when is_pid(dashboard) do
-    GenServer.call(dashboard, {:get_component_health, component})
+    GenServer.call(dashboard, {:get_component_health, component}, 5_000)
   end
 
   def get_component_health(execution_id, component) when is_binary(execution_id) do
-    GenServer.call(via_tuple(execution_id), {:get_component_health, component})
+    GenServer.call(via_tuple(execution_id), {:get_component_health, component}, 5_000)
   end
 
   @doc """
@@ -147,11 +147,11 @@ defmodule PVM.PhoenixHealthDashboard do
   """
   @spec get_alerts(pid() | String.t()) :: list()
   def get_alerts(dashboard) when is_pid(dashboard) do
-    GenServer.call(dashboard, :get_alerts)
+    GenServer.call(dashboard, :get_alerts, 5_000)
   end
 
   def get_alerts(execution_id) when is_binary(execution_id) do
-    GenServer.call(via_tuple(execution_id), :get_alerts)
+    GenServer.call(via_tuple(execution_id), :get_alerts, 5_000)
   end
 
   @doc """
@@ -159,11 +159,11 @@ defmodule PVM.PhoenixHealthDashboard do
   """
   @spec get_metrics(pid() | String.t()) :: map()
   def get_metrics(dashboard) when is_pid(dashboard) do
-    GenServer.call(dashboard, :get_metrics)
+    GenServer.call(dashboard, :get_metrics, 5_000)
   end
 
   def get_metrics(execution_id) when is_binary(execution_id) do
-    GenServer.call(via_tuple(execution_id), :get_metrics)
+    GenServer.call(via_tuple(execution_id), :get_metrics, 5_000)
   end
 
   @doc """
@@ -171,11 +171,11 @@ defmodule PVM.PhoenixHealthDashboard do
   """
   @spec production_ready?(pid() | String.t()) :: boolean()
   def production_ready?(dashboard) when is_pid(dashboard) do
-    GenServer.call(dashboard, :production_ready?)
+    GenServer.call(dashboard, :production_ready?, 5_000)
   end
 
   def production_ready?(execution_id) when is_binary(execution_id) do
-    GenServer.call(via_tuple(execution_id), :production_ready?)
+    GenServer.call(via_tuple(execution_id), :production_ready?, 5_000)
   end
 
   @doc """
@@ -183,11 +183,11 @@ defmodule PVM.PhoenixHealthDashboard do
   """
   @spec establish_baseline(pid() | String.t()) :: :ok
   def establish_baseline(dashboard) when is_pid(dashboard) do
-    GenServer.call(dashboard, :establish_baseline)
+    GenServer.call(dashboard, :establish_baseline, 10_000)
   end
 
   def establish_baseline(execution_id) when is_binary(execution_id) do
-    GenServer.call(via_tuple(execution_id), :establish_baseline)
+    GenServer.call(via_tuple(execution_id), :establish_baseline, 10_000)
   end
 
   @doc """
@@ -195,11 +195,11 @@ defmodule PVM.PhoenixHealthDashboard do
   """
   @spec generate_health_report(pid() | String.t()) :: String.t()
   def generate_health_report(dashboard) when is_pid(dashboard) do
-    GenServer.call(dashboard, :generate_health_report)
+    GenServer.call(dashboard, :generate_health_report, 10_000)
   end
 
   def generate_health_report(execution_id) when is_binary(execution_id) do
-    GenServer.call(via_tuple(execution_id), :generate_health_report)
+    GenServer.call(via_tuple(execution_id), :generate_health_report, 10_000)
   end
 
   # GenServer Callbacks

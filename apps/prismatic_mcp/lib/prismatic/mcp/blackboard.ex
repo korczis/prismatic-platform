@@ -204,7 +204,7 @@ defmodule Prismatic.MCP.Blackboard do
           {:ok, map()} | {:error, term()}
   @spec put(term(), term(), term(), term()) :: term()
   def put(frame, key, value, opts \\ []) when is_binary(frame) and is_binary(key) do
-    GenServer.call(__MODULE__, {:put, frame, key, value, opts})
+    GenServer.call(__MODULE__, {:put, frame, key, value, opts}, 5_000)
   end
 
   @doc """
@@ -230,7 +230,7 @@ defmodule Prismatic.MCP.Blackboard do
   """
   @spec get(String.t(), String.t()) :: {:ok, map()} | {:error, :not_found | :expired}
   def get(frame, key) when is_binary(frame) and is_binary(key) do
-    GenServer.call(__MODULE__, {:get, frame, key})
+    GenServer.call(__MODULE__, {:get, frame, key}, 5_000)
   end
 
   @doc """
@@ -273,7 +273,7 @@ defmodule Prismatic.MCP.Blackboard do
   """
   @spec query(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def query(frame, opts \\ []) when is_binary(frame) do
-    GenServer.call(__MODULE__, {:query, frame, opts})
+    GenServer.call(__MODULE__, {:query, frame, opts}, 10_000)
   end
 
   @doc """
@@ -295,7 +295,7 @@ defmodule Prismatic.MCP.Blackboard do
   """
   @spec delete(String.t(), String.t()) :: :ok | {:error, term()}
   def delete(frame, key) when is_binary(frame) and is_binary(key) do
-    GenServer.call(__MODULE__, {:delete, frame, key})
+    GenServer.call(__MODULE__, {:delete, frame, key}, 5_000)
   end
 
   @doc """
@@ -311,7 +311,7 @@ defmodule Prismatic.MCP.Blackboard do
   """
   @spec list_frames() :: [String.t()]
   def list_frames do
-    GenServer.call(__MODULE__, :list_frames)
+    GenServer.call(__MODULE__, :list_frames, 5_000)
   end
 
   @doc """
@@ -345,7 +345,7 @@ defmodule Prismatic.MCP.Blackboard do
   """
   @spec frame_stats(String.t()) :: {:ok, map()} | {:error, :not_found}
   def frame_stats(frame) when is_binary(frame) do
-    GenServer.call(__MODULE__, {:frame_stats, frame})
+    GenServer.call(__MODULE__, {:frame_stats, frame}, 5_000)
   end
 
   @doc """
@@ -373,7 +373,7 @@ defmodule Prismatic.MCP.Blackboard do
           {:ok, map()} | {:error, term()}
   def update(frame, key, update_fn)
       when is_binary(frame) and is_binary(key) and is_function(update_fn, 1) do
-    GenServer.call(__MODULE__, {:update, frame, key, update_fn})
+    GenServer.call(__MODULE__, {:update, frame, key, update_fn}, 5_000)
   end
 
   @doc """
@@ -403,7 +403,7 @@ defmodule Prismatic.MCP.Blackboard do
           :ok | {:error, term()}
   def put_batch(frame, items, opts \\ [])
       when is_binary(frame) and is_list(items) do
-    GenServer.call(__MODULE__, {:put_batch, frame, items, opts})
+    GenServer.call(__MODULE__, {:put_batch, frame, items, opts}, 10_000)
   end
 
   @doc """
@@ -424,7 +424,7 @@ defmodule Prismatic.MCP.Blackboard do
   """
   @spec clear_frame(String.t()) :: {:ok, non_neg_integer()} | {:error, term()}
   def clear_frame(frame) when is_binary(frame) do
-    GenServer.call(__MODULE__, {:clear_frame, frame})
+    GenServer.call(__MODULE__, {:clear_frame, frame}, 10_000)
   end
 
   @doc """
@@ -442,7 +442,7 @@ defmodule Prismatic.MCP.Blackboard do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 5_000)
   end
 
   @doc """
@@ -459,7 +459,7 @@ defmodule Prismatic.MCP.Blackboard do
   """
   @spec ping() :: :pong
   def ping do
-    GenServer.call(__MODULE__, :ping)
+    GenServer.call(__MODULE__, :ping, 2_000)
   end
 
   @doc """
@@ -491,7 +491,7 @@ defmodule Prismatic.MCP.Blackboard do
   @spec add_dependency(String.t(), String.t()) :: :ok | {:error, term()}
   def add_dependency(dependent_key, dependency_key)
       when is_binary(dependent_key) and is_binary(dependency_key) do
-    GenServer.call(__MODULE__, {:add_dependency, dependent_key, dependency_key})
+    GenServer.call(__MODULE__, {:add_dependency, dependent_key, dependency_key}, 5_000)
   end
 
   ## GenServer Callbacks

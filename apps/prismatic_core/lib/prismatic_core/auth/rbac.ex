@@ -128,7 +128,7 @@ defmodule PrismaticCore.Auth.RBAC do
     unless FeatureFlags.enabled?(:mcp) do
       false
     else
-      GenServer.call(__MODULE__, {:authorized?, user_id, permission, context})
+      GenServer.call(__MODULE__, {:authorized?, user_id, permission, context}, 5_000)
     end
   end
 
@@ -145,7 +145,7 @@ defmodule PrismaticCore.Auth.RBAC do
   """
   @spec assign_role(user_id(), role()) :: :ok | {:error, atom()}
   def assign_role(user_id, role) when is_binary(user_id) and is_atom(role) do
-    GenServer.call(__MODULE__, {:assign_role, user_id, role})
+    GenServer.call(__MODULE__, {:assign_role, user_id, role}, 5_000)
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule PrismaticCore.Auth.RBAC do
   """
   @spec revoke_role(user_id(), role()) :: :ok
   def revoke_role(user_id, role) when is_binary(user_id) and is_atom(role) do
-    GenServer.call(__MODULE__, {:revoke_role, user_id, role})
+    GenServer.call(__MODULE__, {:revoke_role, user_id, role}, 5_000)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule PrismaticCore.Auth.RBAC do
   @spec grant_permission(user_id(), permission()) :: :ok
   def grant_permission(user_id, permission)
       when is_binary(user_id) and is_binary(permission) do
-    GenServer.call(__MODULE__, {:grant_permission, user_id, permission})
+    GenServer.call(__MODULE__, {:grant_permission, user_id, permission}, 5_000)
   end
 
   @doc """
@@ -186,7 +186,7 @@ defmodule PrismaticCore.Auth.RBAC do
   @spec revoke_permission(user_id(), permission()) :: :ok
   def revoke_permission(user_id, permission)
       when is_binary(user_id) and is_binary(permission) do
-    GenServer.call(__MODULE__, {:revoke_permission, user_id, permission})
+    GenServer.call(__MODULE__, {:revoke_permission, user_id, permission}, 5_000)
   end
 
   @doc """
@@ -199,7 +199,7 @@ defmodule PrismaticCore.Auth.RBAC do
   """
   @spec get_user_roles(user_id()) :: [role()]
   def get_user_roles(user_id) when is_binary(user_id) do
-    GenServer.call(__MODULE__, {:get_user_roles, user_id})
+    GenServer.call(__MODULE__, {:get_user_roles, user_id}, 5_000)
   end
 
   @doc """
@@ -212,7 +212,7 @@ defmodule PrismaticCore.Auth.RBAC do
   """
   @spec get_user_permissions(user_id()) :: [permission()]
   def get_user_permissions(user_id) when is_binary(user_id) do
-    GenServer.call(__MODULE__, {:get_user_permissions, user_id})
+    GenServer.call(__MODULE__, {:get_user_permissions, user_id}, 5_000)
   end
 
   @doc """
@@ -225,7 +225,7 @@ defmodule PrismaticCore.Auth.RBAC do
   """
   @spec get_role(role()) :: {:ok, role_config()} | {:error, :not_found}
   def get_role(role) when is_atom(role) do
-    GenServer.call(__MODULE__, {:get_role, role})
+    GenServer.call(__MODULE__, {:get_role, role}, 5_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule PrismaticCore.Auth.RBAC do
   """
   @spec list_roles() :: [role()]
   def list_roles do
-    GenServer.call(__MODULE__, :list_roles)
+    GenServer.call(__MODULE__, :list_roles, 5_000)
   end
 
   @doc """
@@ -257,7 +257,7 @@ defmodule PrismaticCore.Auth.RBAC do
   @spec create_role(role(), [permission()], role() | nil, String.t()) :: :ok | {:error, atom()}
   def create_role(role, permissions, parent_role, description)
       when is_atom(role) and is_list(permissions) and is_binary(description) do
-    GenServer.call(__MODULE__, {:create_role, role, permissions, parent_role, description})
+    GenServer.call(__MODULE__, {:create_role, role, permissions, parent_role, description}, 5_000)
   end
 
   @doc """
@@ -273,7 +273,7 @@ defmodule PrismaticCore.Auth.RBAC do
   """
   @spec delete_role(role()) :: :ok | {:error, atom()}
   def delete_role(role) when is_atom(role) do
-    GenServer.call(__MODULE__, {:delete_role, role})
+    GenServer.call(__MODULE__, {:delete_role, role}, 5_000)
   end
 
   @doc """
@@ -286,7 +286,7 @@ defmodule PrismaticCore.Auth.RBAC do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 5_000)
   end
 
   ## Server Callbacks

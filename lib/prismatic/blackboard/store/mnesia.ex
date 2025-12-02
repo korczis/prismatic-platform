@@ -128,37 +128,37 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
 
   @impl Prismatic.Blackboard.Store
   def put_frame(store, %Frame{} = frame) do
-    GenServer.call(store, {:put_frame, frame})
+    GenServer.call(store, {:put_frame, frame}, 5_000)
   end
 
   @impl Prismatic.Blackboard.Store
   def get_frame(store, frame_id) when is_binary(frame_id) do
-    GenServer.call(store, {:get_frame, frame_id})
+    GenServer.call(store, {:get_frame, frame_id}, 5_000)
   end
 
   @impl Prismatic.Blackboard.Store
   def delete_frame(store, frame_id) when is_binary(frame_id) do
-    GenServer.call(store, {:delete_frame, frame_id})
+    GenServer.call(store, {:delete_frame, frame_id}, 5_000)
   end
 
   @impl Prismatic.Blackboard.Store
   def list_frames(store, criteria \\ []) do
-    GenServer.call(store, {:list_frames, criteria})
+    GenServer.call(store, {:list_frames, criteria}, 10_000)
   end
 
   @impl Prismatic.Blackboard.Store
   def scan_frames(store, query) do
-    GenServer.call(store, {:scan_frames, query})
+    GenServer.call(store, {:scan_frames, query}, 15_000)
   end
 
   @impl Prismatic.Blackboard.Store
   def watch_frames(store, pattern) do
-    GenServer.call(store, {:watch_frames, pattern})
+    GenServer.call(store, {:watch_frames, pattern}, 5_000)
   end
 
   @impl Prismatic.Blackboard.Store
   def unwatch_frames(store, watch_ref) when is_reference(watch_ref) do
-    GenServer.call(store, {:unwatch_frames, watch_ref})
+    GenServer.call(store, {:unwatch_frames, watch_ref}, 5_000)
   end
 
   @impl Prismatic.Blackboard.Store
@@ -168,12 +168,12 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
 
   @impl Prismatic.Blackboard.Store
   def set_ttl(store, frame_id, ttl_seconds) do
-    GenServer.call(store, {:set_ttl, frame_id, ttl_seconds})
+    GenServer.call(store, {:set_ttl, frame_id, ttl_seconds}, 5_000)
   end
 
   @impl Prismatic.Blackboard.Store
   def get_stats(store) do
-    GenServer.call(store, :get_stats)
+    GenServer.call(store, :get_stats, 5_000)
   end
 
   # Activation operations
@@ -183,7 +183,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   """
   @spec put_activation(t(), Activation.t()) :: :ok | {:error, term()}
   def put_activation(store, %Activation{} = activation) do
-    GenServer.call(store, {:put_activation, activation})
+    GenServer.call(store, {:put_activation, activation}, 5_000)
   end
 
   @doc """
@@ -191,7 +191,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   """
   @spec get_activation(t(), String.t()) :: {:ok, Activation.t()} | {:error, :not_found}
   def get_activation(store, activation_id) do
-    GenServer.call(store, {:get_activation, activation_id})
+    GenServer.call(store, {:get_activation, activation_id}, 5_000)
   end
 
   @doc """
@@ -199,7 +199,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   """
   @spec list_activations(t(), keyword()) :: {:ok, [Activation.t()]}
   def list_activations(store, criteria \\ []) do
-    GenServer.call(store, {:list_activations, criteria})
+    GenServer.call(store, {:list_activations, criteria}, 10_000)
   end
 
   @doc """
@@ -207,7 +207,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   """
   @spec update_activation(t(), Activation.t()) :: :ok | {:error, term()}
   def update_activation(store, %Activation{} = activation) do
-    GenServer.call(store, {:update_activation, activation})
+    GenServer.call(store, {:update_activation, activation}, 5_000)
   end
 
   # Transcript operations
@@ -217,7 +217,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   """
   @spec put_transcript(t(), Transcript.t()) :: :ok | {:error, term()}
   def put_transcript(store, %Transcript{} = transcript) do
-    GenServer.call(store, {:put_transcript, transcript})
+    GenServer.call(store, {:put_transcript, transcript}, 5_000)
   end
 
   @doc """
@@ -225,7 +225,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   """
   @spec get_transcript(t(), String.t()) :: {:ok, Transcript.t()} | {:error, :not_found}
   def get_transcript(store, transcript_id) do
-    GenServer.call(store, {:get_transcript, transcript_id})
+    GenServer.call(store, {:get_transcript, transcript_id}, 5_000)
   end
 
   @doc """
@@ -233,7 +233,7 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
   """
   @spec list_transcripts(t(), keyword()) :: {:ok, [Transcript.t()]}
   def list_transcripts(store, criteria \\ []) do
-    GenServer.call(store, {:list_transcripts, criteria})
+    GenServer.call(store, {:list_transcripts, criteria}, 10_000)
   end
 
   # GenServer Callbacks

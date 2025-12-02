@@ -124,7 +124,7 @@ defmodule PVM.StateManager do
   end
 
   def get_register(manager_pid, register) when is_pid(manager_pid) do
-    GenServer.call(manager_pid, {:get_register, register})
+    GenServer.call(manager_pid, {:get_register, register}, 1_000)
   end
 
   @doc """
@@ -135,14 +135,14 @@ defmodule PVM.StateManager do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
     if manager_pid do
-      GenServer.call(manager_pid, {:put_register, register, value})
+      GenServer.call(manager_pid, {:put_register, register, value}, 5_000)
     else
       {:error, :manager_not_found}
     end
   end
 
   def put_register(manager_pid, register, value) when is_pid(manager_pid) do
-    GenServer.call(manager_pid, {:put_register, register, value})
+    GenServer.call(manager_pid, {:put_register, register, value}, 5_000)
   end
 
   @doc """
@@ -153,14 +153,14 @@ defmodule PVM.StateManager do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
     if manager_pid do
-      GenServer.call(manager_pid, {:batch_update, operations})
+      GenServer.call(manager_pid, {:batch_update, operations}, 5_000)
     else
       {:error, :manager_not_found}
     end
   end
 
   def batch_update(manager_pid, operations) when is_pid(manager_pid) do
-    GenServer.call(manager_pid, {:batch_update, operations})
+    GenServer.call(manager_pid, {:batch_update, operations}, 5_000)
   end
 
   @doc """
@@ -171,14 +171,14 @@ defmodule PVM.StateManager do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
     if manager_pid do
-      GenServer.call(manager_pid, :create_snapshot)
+      GenServer.call(manager_pid, :create_snapshot, 15_000)
     else
       {:error, :manager_not_found}
     end
   end
 
   def create_snapshot(manager_pid) when is_pid(manager_pid) do
-    GenServer.call(manager_pid, :create_snapshot)
+    GenServer.call(manager_pid, :create_snapshot, 15_000)
   end
 
   @doc """
@@ -189,14 +189,14 @@ defmodule PVM.StateManager do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
     if manager_pid do
-      GenServer.call(manager_pid, {:restore_snapshot, snapshot})
+      GenServer.call(manager_pid, {:restore_snapshot, snapshot}, 15_000)
     else
       {:error, :manager_not_found}
     end
   end
 
   def restore_snapshot(manager_pid, snapshot) when is_pid(manager_pid) do
-    GenServer.call(manager_pid, {:restore_snapshot, snapshot})
+    GenServer.call(manager_pid, {:restore_snapshot, snapshot}, 15_000)
   end
 
   @doc """
@@ -207,14 +207,14 @@ defmodule PVM.StateManager do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
     if manager_pid do
-      GenServer.call(manager_pid, :get_metrics)
+      GenServer.call(manager_pid, :get_metrics, 1_000)
     else
       %{error: :manager_not_found}
     end
   end
 
   def get_metrics(manager_pid) when is_pid(manager_pid) do
-    GenServer.call(manager_pid, :get_metrics)
+    GenServer.call(manager_pid, :get_metrics, 1_000)
   end
 
   @doc """

@@ -29,8 +29,7 @@ defmodule PVM.ProcessPool.Worker do
               execute_transform: 2,
               execute_write_data: 2,
               execute_compute: 2,
-              execute_control_flow: 2,
-              generate_runtime_key: 1
+              execute_control_flow: 2
             ]}
 
   use GenServer

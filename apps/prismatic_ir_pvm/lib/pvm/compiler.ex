@@ -65,7 +65,10 @@ defmodule PVM.Compiler do
         }
       }
 
-      {:ok, program}
+      # Attach cost estimate to program metadata (PVM 3.0)
+      program_with_cost = attach_cost_estimate(program)
+
+      {:ok, program_with_cost}
     else
       {:error, errors} when is_list(errors) ->
         {:error, "IR validation failed: #{Enum.join(errors, ", ")}"}
@@ -393,5 +396,75 @@ defmodule PVM.Compiler do
       max_execution_time_ms: max_timeout * length(nodes),
       max_retries: max_retries
     }
+  end
+
+  # === Cost Estimation (PVM 3.0) ===
+
+  # Attaches cost estimate to program metadata.
+  # This enables compile-time cost prediction for resource planning
+  # and budget validation before execution.
+  defp attach_cost_estimate(%Program{} = program) do
+    {:ok, estimate} = PVM.CostModel.estimate_program(program)
+
+    cost_metadata = %{
+      estimated_time_ms: estimate.time_ms,
+      estimated_cost_usd: estimate.financial_usd,
+      estimated_api_calls: estimate.api_calls,
+      estimated_llm_tokens: estimate.llm_tokens,
+      cost_confidence: estimate.confidence,
+      cost_breakdown: estimate.breakdown
+    }
+
+    updated_metadata = Map.merge(program.metadata, %{cost_estimate: cost_metadata})
+    %{program | metadata: updated_metadata}
+  end
+
+  @doc """
+  Compiles IR case and returns both program and cost estimate.
+
+  Convenience function for when cost estimate is needed separately.
+
+  ## Examples
+
+      {:ok, program, estimate} = PVM.Compiler.compile_with_estimate(ir_case)
+  """
+  @spec compile_with_estimate(Case.t()) ::
+          {:ok, Program.t(), PVM.CostModel.Estimate.t()} | {:error, String.t()}
+  def compile_with_estimate(%Case{} = ir_case) do
+    case compile(ir_case) do
+      {:ok, program} ->
+        {:ok, estimate} = PVM.CostModel.estimate_program(program)
+        {:ok, program, estimate}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Validates that program cost is within budget.
+
+  ## Examples
+
+      :ok = PVM.Compiler.validate_budget(program, max_cost_usd: 1.0, max_time_ms: 60_000)
+      {:error, :budget_exceeded} = PVM.Compiler.validate_budget(program, max_cost_usd: 0.001)
+  """
+  @spec validate_budget(Program.t(), keyword()) :: :ok | {:error, atom()}
+  def validate_budget(%Program{} = program, constraints) do
+    {:ok, estimate} = PVM.CostModel.estimate_program(program)
+
+    max_cost = Keyword.get(constraints, :max_cost_usd, :infinity)
+    max_time = Keyword.get(constraints, :max_time_ms, :infinity)
+
+    cond do
+      max_cost != :infinity and estimate.financial_usd > max_cost ->
+        {:error, :cost_budget_exceeded}
+
+      max_time != :infinity and estimate.time_ms > max_time ->
+        {:error, :time_budget_exceeded}
+
+      true ->
+        :ok
+    end
   end
 end

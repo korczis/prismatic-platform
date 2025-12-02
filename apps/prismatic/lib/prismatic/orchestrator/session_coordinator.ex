@@ -92,8 +92,10 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
 
   # Compile-time validation (usage ensures no warnings)
   @doc false
+  @spec valid_session_states() :: [session_state()]
   def valid_session_states, do: @session_states
   @doc false
+  @spec valid_job_states() :: [job_state()]
   def valid_job_states, do: @job_states
 
   # Timeouts
@@ -175,7 +177,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   """
   @spec start_session(GenServer.server()) :: :ok | {:error, term()}
   def start_session(server) do
-    GenServer.call(server, :start_session)
+    GenServer.call(server, :start_session, 10_000)
   end
 
   @doc """
@@ -183,7 +185,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   """
   @spec pause_session(GenServer.server()) :: :ok | {:error, term()}
   def pause_session(server) do
-    GenServer.call(server, :pause_session)
+    GenServer.call(server, :pause_session, 5_000)
   end
 
   @doc """
@@ -191,7 +193,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   """
   @spec resume_session(GenServer.server()) :: :ok | {:error, term()}
   def resume_session(server) do
-    GenServer.call(server, :resume_session)
+    GenServer.call(server, :resume_session, 5_000)
   end
 
   @doc """
@@ -199,7 +201,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   """
   @spec complete_session(GenServer.server()) :: :ok | {:error, term()}
   def complete_session(server) do
-    GenServer.call(server, :complete_session)
+    GenServer.call(server, :complete_session, 10_000)
   end
 
   @doc """
@@ -207,7 +209,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   """
   @spec fail_session(GenServer.server(), term()) :: :ok
   def fail_session(server, reason) do
-    GenServer.call(server, {:fail_session, reason})
+    GenServer.call(server, {:fail_session, reason}, 5_000)
   end
 
   @doc """
@@ -230,7 +232,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   """
   @spec create_job(GenServer.server(), map()) :: {:ok, String.t()} | {:error, term()}
   def create_job(server, job_spec) do
-    GenServer.call(server, {:create_job, job_spec})
+    GenServer.call(server, {:create_job, job_spec}, 5_000)
   end
 
   @doc """
@@ -246,7 +248,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   """
   @spec cancel_job(GenServer.server(), String.t()) :: :ok | {:error, term()}
   def cancel_job(server, job_id) do
-    GenServer.call(server, {:cancel_job, job_id})
+    GenServer.call(server, {:cancel_job, job_id}, 5_000)
   end
 
   @doc """
@@ -255,7 +257,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   @spec get_job_status(GenServer.server(), String.t()) ::
           {:ok, job_state()} | {:error, :not_found}
   def get_job_status(server, job_id) do
-    GenServer.call(server, {:get_job_status, job_id})
+    GenServer.call(server, {:get_job_status, job_id}, 5_000)
   end
 
   @doc """
@@ -263,7 +265,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   """
   @spec get_job(GenServer.server(), String.t()) :: {:ok, job()} | {:error, :not_found}
   def get_job(server, job_id) do
-    GenServer.call(server, {:get_job, job_id})
+    GenServer.call(server, {:get_job, job_id}, 5_000)
   end
 
   @doc """
@@ -271,7 +273,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   """
   @spec get_state(GenServer.server()) :: {:ok, state()}
   def get_state(server) do
-    GenServer.call(server, :get_state)
+    GenServer.call(server, :get_state, 5_000)
   end
 
   @doc """
@@ -279,7 +281,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   """
   @spec get_status(GenServer.server()) :: {:ok, session_state()}
   def get_status(server) do
-    GenServer.call(server, :get_status)
+    GenServer.call(server, :get_status, 5_000)
   end
 
   @doc """
@@ -295,7 +297,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   """
   @spec get_stats(GenServer.server()) :: {:ok, map()}
   def get_stats(server) do
-    GenServer.call(server, :get_stats)
+    GenServer.call(server, :get_stats, 5_000)
   end
 
   # ============================================================================
@@ -729,6 +731,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
   # Private Functions
   # ============================================================================
 
+  @spec create_mcp_context(String.t(), map()) :: map()
   defp create_mcp_context(session_id, metadata) do
     blackboard_key = "orchestrator:session:#{session_id}"
 
@@ -751,6 +754,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     }
   end
 
+  @spec cleanup_mcp_context(map() | nil) :: :ok
   defp cleanup_mcp_context(nil), do: :ok
 
   defp cleanup_mcp_context(%{blackboard_key: _key, session_id: session_id}) do
@@ -759,6 +763,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     :ok
   end
 
+  @spec execute_job_by_type(job(), state()) :: {:ok, map()} | {:error, term()}
   defp execute_job_by_type(%{type: :ir_execution, payload: payload}, state) do
     context = %{
       session_id: state.session_id,
@@ -826,6 +831,8 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     {:error, {:unsupported_job_type, job_type}}
   end
 
+  @spec finalize_job_execution(state(), String.t(), {:ok, map()} | {:error, term()}) ::
+          {state(), {:ok, map()} | {:error, term()}}
   defp finalize_job_execution(state, job_id, result) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     job = state.jobs[job_id]
@@ -897,6 +904,7 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
     end
   end
 
+  @spec broadcast_session_update(state(), atom()) :: :ok
   defp broadcast_session_update(state, event_type) do
     message = %{
       event: event_type,
@@ -918,12 +926,14 @@ defmodule Prismatic.Orchestrator.SessionCoordinator do
       Logger.debug("PubSub broadcast skipped for session #{state.session_id}")
   end
 
+  @spec count_jobs_by_status(%{String.t() => job()}, job_state()) :: non_neg_integer()
   defp count_jobs_by_status(jobs, status) do
     jobs
     |> Map.values()
     |> Enum.count(&(&1.status == status))
   end
 
+  @spec calculate_duration_ms(DateTime.t() | nil, DateTime.t()) :: non_neg_integer()
   defp calculate_duration_ms(nil, _end_time), do: 0
 
   defp calculate_duration_ms(start_time, end_time) do
