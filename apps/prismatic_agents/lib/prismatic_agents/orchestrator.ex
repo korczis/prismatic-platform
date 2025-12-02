@@ -117,7 +117,7 @@ defmodule PrismaticAgents.Orchestrator do
   """
   @spec execute_agent(term()) :: term()
   def execute_agent(opts) do
-    GenServer.call(__MODULE__, {:execute_agent, opts})
+    GenServer.call(__MODULE__, {:execute_agent, opts}, 5_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule PrismaticAgents.Orchestrator do
   """
   @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(task_id) do
-    GenServer.call(__MODULE__, {:get_status, task_id})
+    GenServer.call(__MODULE__, {:get_status, task_id}, 1_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule PrismaticAgents.Orchestrator do
   """
   @spec get_agents_state() :: {:ok, term()} | {:error, term()}
   def get_agents_state do
-    GenServer.call(__MODULE__, :get_agents_state)
+    GenServer.call(__MODULE__, :get_agents_state, 1_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule PrismaticAgents.Orchestrator do
   """
   @spec cancel_task(term()) :: term()
   def cancel_task(task_id) do
-    GenServer.call(__MODULE__, {:cancel_task, task_id})
+    GenServer.call(__MODULE__, {:cancel_task, task_id}, 5_000)
   end
 
   @doc """
@@ -149,7 +149,7 @@ defmodule PrismaticAgents.Orchestrator do
   """
   @spec get_health_metrics() :: {:ok, term()} | {:error, term()}
   def get_health_metrics do
-    GenServer.call(__MODULE__, :get_health_metrics)
+    GenServer.call(__MODULE__, :get_health_metrics, 1_000)
   end
 
   @doc """
@@ -180,7 +180,7 @@ defmodule PrismaticAgents.Orchestrator do
   """
   @spec start_run(term(), term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_run(title, society, dependencies \\ %{}) do
-    GenServer.call(__MODULE__, {:start_run, title, society, dependencies})
+    GenServer.call(__MODULE__, {:start_run, title, society, dependencies}, 10_000)
   end
 
   @doc """
@@ -210,7 +210,7 @@ defmodule PrismaticAgents.Orchestrator do
   """
   @spec enqueue_step(term(), term(), term(), term()) :: term()
   def enqueue_step(run_id, agent_spec, input, opts \\ []) do
-    GenServer.call(__MODULE__, {:enqueue_step, run_id, agent_spec, input, opts})
+    GenServer.call(__MODULE__, {:enqueue_step, run_id, agent_spec, input, opts}, 5_000)
   end
 
   @doc """
@@ -239,7 +239,7 @@ defmodule PrismaticAgents.Orchestrator do
   """
   @spec get_run_status(term()) :: {:ok, term()} | {:error, term()}
   def get_run_status(run_id) do
-    GenServer.call(__MODULE__, {:get_run_status, run_id})
+    GenServer.call(__MODULE__, {:get_run_status, run_id}, 1_000)
   end
 
   @doc """
@@ -266,7 +266,7 @@ defmodule PrismaticAgents.Orchestrator do
   """
   @spec list_runs(term()) :: list()
   def list_runs(filters \\ []) do
-    GenServer.call(__MODULE__, {:list_runs, filters})
+    GenServer.call(__MODULE__, {:list_runs, filters}, 10_000)
   end
 
   @doc """
@@ -287,7 +287,7 @@ defmodule PrismaticAgents.Orchestrator do
   """
   @spec cancel_run(term()) :: term()
   def cancel_run(run_id) do
-    GenServer.call(__MODULE__, {:cancel_run, run_id})
+    GenServer.call(__MODULE__, {:cancel_run, run_id}, 5_000)
   end
 
   ## Server Callbacks

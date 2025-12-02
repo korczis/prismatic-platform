@@ -76,7 +76,7 @@ defmodule Prismatic.SignalBlackboard do
   @spec ingest_signals(SessionContext.t(), memory_key() | nil) ::
           {:ok, map()} | {:error, term()}
   def ingest_signals(ctx, memory_key \\ nil) do
-    GenServer.call(__MODULE__, {:ingest_signals, ctx, memory_key})
+    GenServer.call(__MODULE__, {:ingest_signals, ctx, memory_key}, 5_000)
   end
 
   @doc """
@@ -84,7 +84,7 @@ defmodule Prismatic.SignalBlackboard do
   """
   @spec store_signals([Signal.t()], memory_key()) :: :ok | {:error, term()}
   def store_signals(signals, memory_key) do
-    GenServer.call(__MODULE__, {:store_signals, signals, memory_key})
+    GenServer.call(__MODULE__, {:store_signals, signals, memory_key}, 5_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule Prismatic.SignalBlackboard do
   """
   @spec query_signals(memory_key(), signal_query()) :: [Signal.t()]
   def query_signals(memory_key, query \\ %{}) do
-    GenServer.call(__MODULE__, {:query_signals, memory_key, query})
+    GenServer.call(__MODULE__, {:query_signals, memory_key, query}, 5_000)
   end
 
   @doc """
@@ -126,7 +126,7 @@ defmodule Prismatic.SignalBlackboard do
   @spec find_similar_signals(memory_key(), Signal.t(), map()) ::
           {:ok, [{Signal.t(), float()}]} | {:error, term()}
   def find_similar_signals(memory_key, signal, opts \\ %{}) do
-    GenServer.call(__MODULE__, {:find_similar_signals, memory_key, signal, opts})
+    GenServer.call(__MODULE__, {:find_similar_signals, memory_key, signal, opts}, 5_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule Prismatic.SignalBlackboard do
   @spec correlate_signals([memory_key()], map()) ::
           {:ok, [map()]} | {:error, term()}
   def correlate_signals(memory_keys, opts \\ %{}) do
-    GenServer.call(__MODULE__, {:correlate_signals, memory_keys, opts})
+    GenServer.call(__MODULE__, {:correlate_signals, memory_keys, opts}, 10_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule Prismatic.SignalBlackboard do
   @spec aggregate_intelligence([memory_key()], map()) ::
           {:ok, map()} | {:error, term()}
   def aggregate_intelligence(memory_keys, opts \\ %{}) do
-    GenServer.call(__MODULE__, {:aggregate_intelligence, memory_keys, opts})
+    GenServer.call(__MODULE__, {:aggregate_intelligence, memory_keys, opts}, 10_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule Prismatic.SignalBlackboard do
   @spec sync_to_session_context(memory_key(), SessionContext.t()) ::
           {:ok, SessionContext.t()} | {:error, term()}
   def sync_to_session_context(memory_key, ctx) do
-    GenServer.call(__MODULE__, {:sync_to_session_context, memory_key, ctx})
+    GenServer.call(__MODULE__, {:sync_to_session_context, memory_key, ctx}, 5_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule Prismatic.SignalBlackboard do
   """
   @spec get_memory_stats() :: map()
   def get_memory_stats do
-    GenServer.call(__MODULE__, :get_memory_stats)
+    GenServer.call(__MODULE__, :get_memory_stats, 1_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule Prismatic.SignalBlackboard do
   """
   @spec clear_memory(memory_key() | nil) :: :ok
   def clear_memory(memory_key \\ nil) do
-    GenServer.call(__MODULE__, {:clear_memory, memory_key})
+    GenServer.call(__MODULE__, {:clear_memory, memory_key}, 5_000)
   end
 
   @doc """
@@ -177,7 +177,7 @@ defmodule Prismatic.SignalBlackboard do
   """
   @spec cleanup_expired_signals() :: :ok
   def cleanup_expired_signals do
-    GenServer.call(__MODULE__, :cleanup_expired_signals)
+    GenServer.call(__MODULE__, :cleanup_expired_signals, 10_000)
   end
 
   # ============================================================================

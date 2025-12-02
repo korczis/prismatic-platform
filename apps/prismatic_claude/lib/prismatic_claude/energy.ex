@@ -122,7 +122,7 @@ defmodule PrismaticClaude.Energy do
   """
   @spec allocate(component(), energy_amount()) :: :ok | {:error, term()}
   def allocate(component, amount) do
-    GenServer.call(__MODULE__, {:allocate, component, amount})
+    GenServer.call(__MODULE__, {:allocate, component, amount}, 5_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule PrismaticClaude.Energy do
   """
   @spec consume(component(), energy_amount(), keyword()) :: :ok | {:error, term()}
   def consume(component, amount, opts \\ []) do
-    GenServer.call(__MODULE__, {:consume, component, amount, opts})
+    GenServer.call(__MODULE__, {:consume, component, amount, opts}, 5_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticClaude.Energy do
   """
   @spec produce(energy_amount(), keyword()) :: :ok
   def produce(amount, opts \\ []) do
-    GenServer.call(__MODULE__, {:produce, amount, opts})
+    GenServer.call(__MODULE__, {:produce, amount, opts}, 5_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule PrismaticClaude.Energy do
   """
   @spec available(component()) :: {:ok, energy_amount()} | {:error, :not_allocated}
   def available(component) do
-    GenServer.call(__MODULE__, {:available, component})
+    GenServer.call(__MODULE__, {:available, component}, 1_000)
   end
 
   @doc """
@@ -193,7 +193,7 @@ defmodule PrismaticClaude.Energy do
   """
   @spec measure_efficiency() :: map()
   def measure_efficiency do
-    GenServer.call(__MODULE__, :measure_efficiency)
+    GenServer.call(__MODULE__, :measure_efficiency, 5_000)
   end
 
   @doc """
@@ -208,7 +208,7 @@ defmodule PrismaticClaude.Energy do
   """
   @spec enter_energy_saving_mode() :: :ok
   def enter_energy_saving_mode do
-    GenServer.call(__MODULE__, :enter_energy_saving_mode)
+    GenServer.call(__MODULE__, :enter_energy_saving_mode, 10_000)
   end
 
   @doc """
@@ -216,7 +216,7 @@ defmodule PrismaticClaude.Energy do
   """
   @spec exit_energy_saving_mode() :: :ok
   def exit_energy_saving_mode do
-    GenServer.call(__MODULE__, :exit_energy_saving_mode)
+    GenServer.call(__MODULE__, :exit_energy_saving_mode, 10_000)
   end
 
   @doc """
@@ -239,7 +239,7 @@ defmodule PrismaticClaude.Energy do
   """
   @spec get_state() :: map()
   def get_state do
-    GenServer.call(__MODULE__, :get_state)
+    GenServer.call(__MODULE__, :get_state, 1_000)
   end
 
   @doc """
@@ -247,7 +247,7 @@ defmodule PrismaticClaude.Energy do
   """
   @spec get_component_budget(component()) :: {:ok, energy_budget()} | {:error, :not_allocated}
   def get_component_budget(component) do
-    GenServer.call(__MODULE__, {:get_component_budget, component})
+    GenServer.call(__MODULE__, {:get_component_budget, component}, 1_000)
   end
 
   @doc """
@@ -257,7 +257,7 @@ defmodule PrismaticClaude.Energy do
   """
   @spec reset_state() :: :ok
   def reset_state do
-    GenServer.call(__MODULE__, :reset_state)
+    GenServer.call(__MODULE__, :reset_state, 10_000)
   end
 
   # ===== GenServer Callbacks =====
