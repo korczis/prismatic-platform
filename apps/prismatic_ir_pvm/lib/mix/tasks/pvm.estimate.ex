@@ -85,7 +85,7 @@ defmodule Mix.Tasks.Pvm.Estimate do
   def run(args) do
     {opts, files, _} = OptionParser.parse(args, switches: @switches)
 
-    if opts[:help] || files == [] do
+    if Map.get(opts, :help) || files == [] do
       Mix.shell().info(@moduledoc)
       System.halt(0)
     end
@@ -93,8 +93,8 @@ defmodule Mix.Tasks.Pvm.Estimate do
     # Start required applications
     Mix.Task.run("app.start", [])
 
-    format = opts[:format] || "text"
-    quiet = opts[:quiet] || false
+    format = Map.get(opts, :format, "text")
+    quiet = Map.get(opts, :quiet, false)
 
     results =
       files
@@ -283,8 +283,8 @@ defmodule Mix.Tasks.Pvm.Estimate do
   end
 
   defp validate_budget(%Estimate{} = estimate, opts) do
-    max_cost = opts[:max_cost]
-    max_time = opts[:max_time]
+    max_cost = Map.get(opts, :max_cost)
+    max_time = Map.get(opts, :max_time)
 
     cond do
       max_cost && estimate.financial_usd > max_cost ->
@@ -302,7 +302,7 @@ defmodule Mix.Tasks.Pvm.Estimate do
   defp budget_status({:error, _, _, _}), do: :budget_exceeded
 
   defp output_text(results, opts) do
-    detailed = opts[:detailed] || false
+    detailed = Map.get(opts, :detailed, false)
 
     Enum.each(results, fn result ->
       Mix.shell().info("")
