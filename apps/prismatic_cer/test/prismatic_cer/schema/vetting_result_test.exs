@@ -290,6 +290,30 @@ defmodule PrismaticCer.Schema.VettingResultTest do
 
       assert result.sources_checked == [:ares, :isir, :or]
     end
+
+    test "safely converts non-existing atom strings" do
+      # This test ensures that sources_checked with new/unknown source names
+      # don't crash the system when converting from database
+      schema = %VettingResult{
+        id: "VET-sources-003",
+        ico: "12345678",
+        risk_score: 0.2,
+        risk_level: :low,
+        compliant: true,
+        sources_checked: ["ares", "new_source_that_doesnt_exist_as_atom", "isir"],
+        vetted_at: ~U[2025-12-01 12:00:00Z]
+      }
+
+      # This should not crash even if the atom doesn't exist
+      result = VettingResult.to_result(schema)
+
+      # Should successfully convert all sources
+      assert length(result.sources_checked) == 3
+      assert :ares in result.sources_checked
+      assert :isir in result.sources_checked
+      # The new source should be converted to an atom
+      assert :new_source_that_doesnt_exist_as_atom in result.sources_checked
+    end
   end
 
   describe "round-trip conversion" do

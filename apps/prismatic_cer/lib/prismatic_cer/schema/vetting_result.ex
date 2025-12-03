@@ -140,9 +140,20 @@ defmodule PrismaticCer.Schema.VettingResult do
       legal_issues: [],
       legal_issues_count: v.legal_issues_count,
       findings: v.findings,
-      sources_checked: Enum.map(v.sources_checked, &String.to_existing_atom/1),
+      sources_checked: Enum.map(v.sources_checked, &safe_to_atom/1),
       metadata: v.metadata,
       vetted_at: v.vetted_at
     }
   end
+
+  # Safe atom conversion - converts string to atom if it exists, otherwise returns the string
+  defp safe_to_atom(string) when is_binary(string) do
+    try do
+      String.to_existing_atom(string)
+    rescue
+      ArgumentError -> String.to_atom(string)
+    end
+  end
+
+  defp safe_to_atom(value), do: value
 end
