@@ -124,7 +124,7 @@ defmodule Prismatic.Orchestrator.ResourceManager do
           {:ok, resource_pool()} | {:error, :insufficient_resources | :already_allocated}
   def allocate(job_id, requirements, name \\ __MODULE__)
       when is_binary(job_id) and is_map(requirements) do
-    GenServer.call(name, {:allocate, job_id, requirements})
+    GenServer.call(name, {:allocate, job_id, requirements}, 30_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule Prismatic.Orchestrator.ResourceManager do
   """
   @spec deallocate(String.t(), atom() | pid()) :: :ok | {:error, :not_allocated}
   def deallocate(job_id, name \\ __MODULE__) when is_binary(job_id) do
-    GenServer.call(name, {:deallocate, job_id})
+    GenServer.call(name, {:deallocate, job_id}, 30_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule Prismatic.Orchestrator.ResourceManager do
   """
   @spec available(atom() | pid()) :: {:ok, resource_pool()}
   def available(name \\ __MODULE__) do
-    GenServer.call(name, :available)
+    GenServer.call(name, :available, 30_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule Prismatic.Orchestrator.ResourceManager do
   """
   @spec stats(atom() | pid()) :: {:ok, map()}
   def stats(name \\ __MODULE__) do
-    GenServer.call(name, :stats)
+    GenServer.call(name, :stats, 30_000)
   end
 
   @doc """
@@ -203,7 +203,7 @@ defmodule Prismatic.Orchestrator.ResourceManager do
   """
   @spec can_allocate?(resource_pool(), atom() | pid()) :: boolean()
   def can_allocate?(requirements, name \\ __MODULE__) when is_map(requirements) do
-    GenServer.call(name, {:can_allocate, requirements})
+    GenServer.call(name, {:can_allocate, requirements}, 30_000)
   end
 
   @doc """
@@ -221,7 +221,7 @@ defmodule Prismatic.Orchestrator.ResourceManager do
   """
   @spec waitlist(atom() | pid()) :: {:ok, [{String.t(), resource_pool()}]}
   def waitlist(name \\ __MODULE__) do
-    GenServer.call(name, :waitlist)
+    GenServer.call(name, :waitlist, 30_000)
   end
 
   # Server Callbacks

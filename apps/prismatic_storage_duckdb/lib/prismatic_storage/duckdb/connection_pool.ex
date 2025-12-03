@@ -51,7 +51,7 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   Get database statistics and emit telemetry.
   """
   def stats do
-    stats = GenServer.call(__MODULE__, :stats)
+    stats = GenServer.call(__MODULE__, :stats, 30_000)
     Telemetry.emit_pool_stats(stats)
     stats
   end
@@ -60,7 +60,7 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   Perform health check and emit telemetry.
   """
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 30_000)
   end
 
   ## Server Callbacks

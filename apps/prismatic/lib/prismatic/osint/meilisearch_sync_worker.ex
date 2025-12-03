@@ -100,7 +100,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   """
   @spec stats() :: term()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """
@@ -132,7 +132,7 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   Checks if the worker is connected to PostgreSQL notifications.
   """
   def connected? do
-    GenServer.call(__MODULE__, :connected?)
+    GenServer.call(__MODULE__, :connected?, 30_000)
   end
 
   ## Server Callbacks

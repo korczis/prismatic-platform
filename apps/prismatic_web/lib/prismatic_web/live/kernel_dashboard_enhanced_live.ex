@@ -157,7 +157,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
            id: operation_id,
            type: "ultimate_heal",
            status: "running",
-           started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+           started_at: DateTime.truncate(DateTime.utc_now(), :second),
            progress: 0,
            current_step: "Initializing"
          }
@@ -424,7 +424,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         "Schedule disk defragmentation for low-traffic period"
       ],
       confidence: 0.89,
-      analysis_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      analysis_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     send(parent_pid, {:predictive_analysis_complete, insights})
@@ -463,7 +463,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     end
 
     documentation = %{
-      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second),
       sections: [
         "System Architecture Overview",
         "Performance Optimization Guide",
@@ -506,7 +506,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       level: level,
       title: title,
       message: message,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       actions: generate_alert_actions(level)
     }
   end

@@ -218,7 +218,7 @@ defmodule Prismatic.Database.QueryCache do
   """
   @spec stats() :: cache_stats()
   def stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """

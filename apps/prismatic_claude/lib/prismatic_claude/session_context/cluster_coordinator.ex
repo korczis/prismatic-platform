@@ -180,7 +180,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   """
   @spec join_cluster(map()) :: :ok | {:error, term()}
   def join_cluster(node_config) do
-    GenServer.call(__MODULE__, {:join_cluster, node_config})
+    GenServer.call(__MODULE__, {:join_cluster, node_config}, 30_000)
   end
 
   @doc """
@@ -188,7 +188,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   """
   @spec get_topology() :: {:ok, topology()} | {:error, term()}
   def get_topology do
-    GenServer.call(__MODULE__, :get_topology)
+    GenServer.call(__MODULE__, :get_topology, 30_000)
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   """
   @spec get_leader() :: {:ok, node_id()} | {:error, :no_leader}
   def get_leader do
-    GenServer.call(__MODULE__, :get_leader)
+    GenServer.call(__MODULE__, :get_leader, 30_000)
   end
 
   @doc """
@@ -204,7 +204,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   """
   @spec transfer_leadership(node_id()) :: :ok | {:error, term()}
   def transfer_leadership(target_node_id) do
-    GenServer.call(__MODULE__, {:transfer_leadership, target_node_id})
+    GenServer.call(__MODULE__, {:transfer_leadership, target_node_id}, 30_000)
   end
 
   @doc """
@@ -228,7 +228,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   """
   @spec submit_work(work_item()) :: :ok | {:error, term()}
   def submit_work(work_item) do
-    GenServer.call(__MODULE__, {:submit_work, work_item})
+    GenServer.call(__MODULE__, {:submit_work, work_item}, 30_000)
   end
 
   @doc """
@@ -236,7 +236,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   """
   @spec get_cluster_health() :: {:ok, map()} | {:error, term()}
   def get_cluster_health do
-    GenServer.call(__MODULE__, :get_cluster_health)
+    GenServer.call(__MODULE__, :get_cluster_health, 30_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule PrismaticClaude.SessionContext.ClusterCoordinator do
   """
   @spec rebalance_work() :: :ok | {:error, term()}
   def rebalance_work do
-    GenServer.call(__MODULE__, :rebalance_work)
+    GenServer.call(__MODULE__, :rebalance_work, 30_000)
   end
 
   # Server Callbacks

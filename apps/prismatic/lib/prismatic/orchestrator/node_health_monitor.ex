@@ -134,7 +134,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
   """
   @spec list_healthy_nodes() :: {:ok, [node_info()]}
   def list_healthy_nodes do
-    GenServer.call(__MODULE__, :list_healthy_nodes)
+    GenServer.call(__MODULE__, :list_healthy_nodes, 30_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
   """
   @spec list_all_nodes() :: {:ok, [node_info()]}
   def list_all_nodes do
-    GenServer.call(__MODULE__, :list_all_nodes)
+    GenServer.call(__MODULE__, :list_all_nodes, 30_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
   """
   @spec get_node_info(node_name()) :: {:ok, node_info()} | {:error, :not_found}
   def get_node_info(node) when is_atom(node) do
-    GenServer.call(__MODULE__, {:get_node_info, node})
+    GenServer.call(__MODULE__, {:get_node_info, node}, 30_000)
   end
 
   @doc """
@@ -175,7 +175,7 @@ defmodule Prismatic.Orchestrator.NodeHealthMonitor do
   """
   @spec metrics() :: {:ok, map()}
   def metrics do
-    GenServer.call(__MODULE__, :metrics)
+    GenServer.call(__MODULE__, :metrics, 30_000)
   end
 
   # === GenServer Callbacks ===

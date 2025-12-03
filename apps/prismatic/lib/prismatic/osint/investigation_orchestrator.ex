@@ -136,7 +136,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   """
   @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(investigation_id) do
-    GenServer.call(__MODULE__, {:get_status, investigation_id})
+    GenServer.call(__MODULE__, {:get_status, investigation_id}, 30_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   """
   @spec get_results(term()) :: {:ok, term()} | {:error, term()}
   def get_results(investigation_id) do
-    GenServer.call(__MODULE__, {:get_results, investigation_id})
+    GenServer.call(__MODULE__, {:get_results, investigation_id}, 30_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   """
   @spec stop_investigation(term()) :: :ok
   def stop_investigation(investigation_id) do
-    GenServer.call(__MODULE__, {:stop_investigation, investigation_id})
+    GenServer.call(__MODULE__, {:stop_investigation, investigation_id}, 30_000)
   end
 
   @doc """
@@ -160,7 +160,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   """
   @spec list_active_investigations() :: list()
   def list_active_investigations do
-    GenServer.call(__MODULE__, :list_active)
+    GenServer.call(__MODULE__, :list_active, 30_000)
   end
 
   ## Server Callbacks

@@ -97,7 +97,7 @@ defmodule Prismatic.Mendel do
   """
   @spec plan(list()) :: {:ok, map()} | {:error, term()}
   def plan(backlog) when is_list(backlog) do
-    GenServer.call(__MODULE__, {:plan, backlog})
+    GenServer.call(__MODULE__, {:plan, backlog}, 30_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule Prismatic.Mendel do
   """
   @spec tick() :: :ok
   def tick do
-    GenServer.call(__MODULE__, :tick)
+    GenServer.call(__MODULE__, :tick, 30_000)
   end
 
   @doc """
@@ -123,7 +123,7 @@ defmodule Prismatic.Mendel do
   """
   @spec assign(map(), keyword()) :: {:ok, map()} | {:error, term()}
   def assign(task, options \\ []) do
-    GenServer.call(__MODULE__, {:assign, task, options})
+    GenServer.call(__MODULE__, {:assign, task, options}, 30_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule Prismatic.Mendel do
   """
   @spec observe(map()) :: :ok
   def observe(execution_result) do
-    GenServer.call(__MODULE__, {:observe, execution_result})
+    GenServer.call(__MODULE__, {:observe, execution_result}, 30_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule Prismatic.Mendel do
   """
   @spec report() :: map()
   def report do
-    GenServer.call(__MODULE__, :report)
+    GenServer.call(__MODULE__, :report, 30_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule Prismatic.Mendel do
   """
   @spec health() :: map()
   def health do
-    GenServer.call(__MODULE__, :health)
+    GenServer.call(__MODULE__, :health, 30_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule Prismatic.Mendel do
   """
   @spec evolve() :: :ok
   def evolve do
-    GenServer.call(__MODULE__, :evolve)
+    GenServer.call(__MODULE__, :evolve, 30_000)
   end
 
   # ===== GenServer Callbacks =====

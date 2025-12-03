@@ -65,12 +65,12 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
 
   @spec enable() :: term()
   def enable do
-    GenServer.call(__MODULE__, :enable)
+    GenServer.call(__MODULE__, :enable, 30_000)
   end
 
   @spec disable() :: term()
   def disable do
-    GenServer.call(__MODULE__, :disable)
+    GenServer.call(__MODULE__, :disable, 30_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   """
   @spec check_indexing(term(), term(), term()) :: term()
   def check_indexing(frame_id, update_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:check_indexing, frame_id, update_type, opts})
+    GenServer.call(__MODULE__, {:check_indexing, frame_id, update_type, opts}, 30_000)
   end
 
   @doc """
@@ -102,7 +102,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   """
   @spec monitor_cascades() :: term()
   def monitor_cascades do
-    GenServer.call(__MODULE__, :monitor_cascades)
+    GenServer.call(__MODULE__, :monitor_cascades, 30_000)
   end
 
   @doc """
@@ -110,7 +110,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   """
   @spec stats() :: term()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """
@@ -118,7 +118,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   """
   @spec flush_pending() :: term()
   def flush_pending do
-    GenServer.call(__MODULE__, :flush_pending)
+    GenServer.call(__MODULE__, :flush_pending, 30_000)
   end
 
   @doc """
@@ -126,7 +126,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   """
   @spec emergency_stop() :: term()
   def emergency_stop do
-    GenServer.call(__MODULE__, :emergency_stop)
+    GenServer.call(__MODULE__, :emergency_stop, 30_000)
   end
 
   ## Server Callbacks

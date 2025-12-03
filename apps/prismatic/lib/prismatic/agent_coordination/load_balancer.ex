@@ -89,7 +89,7 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
   """
   @spec select_agent_for_task(atom(), keyword()) :: {:ok, agent_id()} | {:error, term()}
   def select_agent_for_task(action, opts \\ []) do
-    GenServer.call(__MODULE__, {:select_agent, action, opts})
+    GenServer.call(__MODULE__, {:select_agent, action, opts}, 30_000)
   end
 
   @doc """
@@ -149,7 +149,7 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 30_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
   """
   @spec set_strategy(strategy()) :: :ok
   def set_strategy(strategy) do
-    GenServer.call(__MODULE__, {:set_strategy, strategy})
+    GenServer.call(__MODULE__, {:set_strategy, strategy}, 30_000)
   end
 
   # GenServer Callbacks

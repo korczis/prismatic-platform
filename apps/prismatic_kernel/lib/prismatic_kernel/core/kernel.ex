@@ -105,7 +105,7 @@ defmodule PrismaticKernel.Core.Kernel do
   """
   @spec get_state() :: {kernel_state(), operation_context() | nil}
   def get_state do
-    GenServer.call(__MODULE__, :get_state)
+    GenServer.call(__MODULE__, :get_state, 30_000)
   end
 
   @doc """
@@ -113,7 +113,7 @@ defmodule PrismaticKernel.Core.Kernel do
   """
   @spec list_active_operations() :: [operation_context()]
   def list_active_operations do
-    GenServer.call(__MODULE__, :list_active_operations)
+    GenServer.call(__MODULE__, :list_active_operations, 30_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule PrismaticKernel.Core.Kernel do
   """
   @spec approve_operation(String.t(), String.t()) :: :ok | {:error, term()}
   def approve_operation(operation_id, approved_by) do
-    GenServer.call(__MODULE__, {:approve_operation, operation_id, approved_by})
+    GenServer.call(__MODULE__, {:approve_operation, operation_id, approved_by}, 30_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule PrismaticKernel.Core.Kernel do
   """
   @spec reject_operation(String.t(), String.t()) :: :ok | {:error, term()}
   def reject_operation(operation_id, reason) do
-    GenServer.call(__MODULE__, {:reject_operation, operation_id, reason})
+    GenServer.call(__MODULE__, {:reject_operation, operation_id, reason}, 30_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule PrismaticKernel.Core.Kernel do
   """
   @spec provide_input(String.t(), map()) :: :ok | {:error, term()}
   def provide_input(operation_id, input) do
-    GenServer.call(__MODULE__, {:provide_input, operation_id, input})
+    GenServer.call(__MODULE__, {:provide_input, operation_id, input}, 30_000)
   end
 
   @doc """
@@ -145,7 +145,7 @@ defmodule PrismaticKernel.Core.Kernel do
   """
   @spec select_option(String.t(), non_neg_integer()) :: :ok | {:error, term()}
   def select_option(operation_id, option_index) do
-    GenServer.call(__MODULE__, {:select_option, operation_id, option_index})
+    GenServer.call(__MODULE__, {:select_option, operation_id, option_index}, 30_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticKernel.Core.Kernel do
   """
   @spec cancel_operation(String.t()) :: :ok | {:error, term()}
   def cancel_operation(operation_id) do
-    GenServer.call(__MODULE__, {:cancel_operation, operation_id})
+    GenServer.call(__MODULE__, {:cancel_operation, operation_id}, 30_000)
   end
 
   ## GenServer Callbacks

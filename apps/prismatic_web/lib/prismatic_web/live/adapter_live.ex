@@ -1110,11 +1110,9 @@ defmodule PrismaticWeb.AdapterLive do
       type: adapter_type,
       healthy: true,
       status: "running",
-      inserted_at:
-        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-86_400, :second),
-      updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
-      last_health_check:
-        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-300, :second)
+      inserted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-86_400, :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second),
+      last_health_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300, :second)
     }
 
     case adapter_type do
@@ -1389,8 +1387,7 @@ defmodule PrismaticWeb.AdapterLive do
     # Mock connection status
     base_status = %{
       connected: true,
-      last_ping:
-        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-30, :second),
+      last_ping: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-30, :second),
       ping_latency: "#{:rand.uniform(10) + 1}ms",
       connection_pool: %{
         active: :rand.uniform(8) + 2,
@@ -1786,7 +1783,7 @@ defmodule PrismaticWeb.AdapterLive do
   end
 
   defp calculate_uptime(inserted_at) when is_struct(inserted_at, DateTime) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     diff = DateTime.diff(now, inserted_at, :second)
 
     cond do

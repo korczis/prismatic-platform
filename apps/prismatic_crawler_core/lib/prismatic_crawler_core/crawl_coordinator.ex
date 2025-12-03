@@ -85,7 +85,7 @@ defmodule PrismaticCrawlerCore.CrawlCoordinator do
   """
   @spec crawl_async(module(), String.t(), map()) :: {:ok, reference()} | {:error, term()}
   def crawl_async(crawler_module, target, opts \\ %{}) do
-    GenServer.call(__MODULE__, {:crawl_async, crawler_module, target, opts})
+    GenServer.call(__MODULE__, {:crawl_async, crawler_module, target, opts}, 30_000)
   end
 
   @doc """
@@ -97,7 +97,7 @@ defmodule PrismaticCrawlerCore.CrawlCoordinator do
   """
   @spec get_workers() :: %{pid() => worker_state()}
   def get_workers do
-    GenServer.call(__MODULE__, :get_workers)
+    GenServer.call(__MODULE__, :get_workers, 30_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule PrismaticCrawlerCore.CrawlCoordinator do
   """
   @spec get_stats() :: stats()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """
@@ -126,7 +126,7 @@ defmodule PrismaticCrawlerCore.CrawlCoordinator do
   """
   @spec stop_worker(pid()) :: :ok | {:error, :not_found}
   def stop_worker(worker_pid) do
-    GenServer.call(__MODULE__, {:stop_worker, worker_pid})
+    GenServer.call(__MODULE__, {:stop_worker, worker_pid}, 30_000)
   end
 
   # Server Callbacks

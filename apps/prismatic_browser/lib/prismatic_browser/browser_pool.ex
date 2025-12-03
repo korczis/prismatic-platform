@@ -81,7 +81,7 @@ defmodule PrismaticBrowser.BrowserPool do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """

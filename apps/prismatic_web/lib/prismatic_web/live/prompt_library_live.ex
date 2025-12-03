@@ -551,7 +551,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
        title: "Test Prompt",
        content: "This is a test prompt",
        version: "1.0.0",
-       created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+       created_at: DateTime.truncate(DateTime.utc_now(), :second)
      }}
   end
 
@@ -573,7 +573,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
        title: Map.get(attrs, :title) || "Untitled Prompt",
        content: Map.get(attrs, :content) || "",
        version: "1.0.0",
-       created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+       created_at: DateTime.truncate(DateTime.utc_now(), :second)
      }}
   end
 end

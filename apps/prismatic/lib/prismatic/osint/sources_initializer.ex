@@ -88,7 +88,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 30_000)
   end
 
   @doc """

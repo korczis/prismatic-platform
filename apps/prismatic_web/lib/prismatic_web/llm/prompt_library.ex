@@ -538,7 +538,7 @@ defmodule PrismaticWeb.PromptLibrary do
       slug: slug,
       version: Map.get(attrs, :version) || attrs["version"] || "1.0.0",
       content: Map.get(attrs, :content) || attrs["content"],
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, version_record}

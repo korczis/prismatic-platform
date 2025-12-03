@@ -411,7 +411,7 @@ defmodule Prismatic.ApplicationRegistry do
   """
   @spec register(module()) :: :ok | {:error, term()}
   def register(application_module) when is_atom(application_module) do
-    GenServer.call(__MODULE__, {:register, application_module})
+    GenServer.call(__MODULE__, {:register, application_module}, 30_000)
   end
 
   @doc """
@@ -425,7 +425,7 @@ defmodule Prismatic.ApplicationRegistry do
   """
   @spec unregister(atom()) :: :ok | {:error, :not_found}
   def unregister(app_name) when is_atom(app_name) do
-    GenServer.call(__MODULE__, {:unregister, app_name})
+    GenServer.call(__MODULE__, {:unregister, app_name}, 30_000)
   end
 
   @doc """
@@ -503,7 +503,7 @@ defmodule Prismatic.ApplicationRegistry do
   @spec update_health(atom(), atom(), map()) :: :ok | {:error, :not_found}
   def update_health(app_name, status, metadata \\ %{})
       when is_atom(app_name) and is_atom(status) do
-    GenServer.call(__MODULE__, {:update_health, app_name, status, metadata})
+    GenServer.call(__MODULE__, {:update_health, app_name, status, metadata}, 30_000)
   end
 
   @doc """
@@ -519,7 +519,7 @@ defmodule Prismatic.ApplicationRegistry do
   """
   @spec increment_failure_count(atom()) :: {:ok, non_neg_integer()} | {:error, :not_found}
   def increment_failure_count(app_name) when is_atom(app_name) do
-    GenServer.call(__MODULE__, {:increment_failure_count, app_name})
+    GenServer.call(__MODULE__, {:increment_failure_count, app_name}, 30_000)
   end
 
   @doc """
@@ -533,7 +533,7 @@ defmodule Prismatic.ApplicationRegistry do
   """
   @spec reset_failure_count(atom()) :: :ok | {:error, :not_found}
   def reset_failure_count(app_name) when is_atom(app_name) do
-    GenServer.call(__MODULE__, {:reset_failure_count, app_name})
+    GenServer.call(__MODULE__, {:reset_failure_count, app_name}, 30_000)
   end
 
   @doc """
@@ -550,7 +550,7 @@ defmodule Prismatic.ApplicationRegistry do
   """
   @spec update_metadata(atom(), map()) :: :ok | {:error, :not_found}
   def update_metadata(app_name, metadata) when is_atom(app_name) and is_map(metadata) do
-    GenServer.call(__MODULE__, {:update_metadata, app_name, metadata})
+    GenServer.call(__MODULE__, {:update_metadata, app_name, metadata}, 30_000)
   end
 
   @doc """
@@ -565,7 +565,7 @@ defmodule Prismatic.ApplicationRegistry do
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 30_000)
   end
 
   # GenServer Callbacks

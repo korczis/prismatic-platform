@@ -83,7 +83,7 @@ defmodule PrismaticCrawler.Ingestion do
   """
   @spec start_ingestion(String.t(), keyword()) :: {:ok, job_id()} | {:error, term()}
   def start_ingestion(url, opts \\ []) do
-    GenServer.call(__MODULE__, {:start_ingestion, url, opts})
+    GenServer.call(__MODULE__, {:start_ingestion, url, opts}, 30_000)
   end
 
   @doc """
@@ -103,7 +103,7 @@ defmodule PrismaticCrawler.Ingestion do
   """
   @spec get_status(job_id()) :: {:ok, job()} | {:error, :not_found}
   def get_status(job_id) do
-    GenServer.call(__MODULE__, {:get_status, job_id})
+    GenServer.call(__MODULE__, {:get_status, job_id}, 30_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule PrismaticCrawler.Ingestion do
   """
   @spec list_pending() :: [job()]
   def list_pending do
-    GenServer.call(__MODULE__, :list_pending)
+    GenServer.call(__MODULE__, :list_pending, 30_000)
   end
 
   @doc """
@@ -134,7 +134,7 @@ defmodule PrismaticCrawler.Ingestion do
   """
   @spec list_by_status(job_status()) :: [job()]
   def list_by_status(status) do
-    GenServer.call(__MODULE__, {:list_by_status, status})
+    GenServer.call(__MODULE__, {:list_by_status, status}, 30_000)
   end
 
   @doc """
@@ -148,7 +148,7 @@ defmodule PrismaticCrawler.Ingestion do
   """
   @spec cancel_job(job_id()) :: :ok | {:error, term()}
   def cancel_job(job_id) do
-    GenServer.call(__MODULE__, {:cancel_job, job_id})
+    GenServer.call(__MODULE__, {:cancel_job, job_id}, 30_000)
   end
 
   # Server Callbacks

@@ -82,7 +82,7 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
   """
   @spec stats(term()) :: term()
   def stats(server \\ __MODULE__) do
-    GenServer.call(server, :stats)
+    GenServer.call(server, :stats, 30_000)
   end
 
   # Server Callbacks

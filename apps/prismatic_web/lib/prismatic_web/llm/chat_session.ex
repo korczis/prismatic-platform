@@ -683,7 +683,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
   defp create_run(conversation_id) do
     attrs = %{
       conversation_id: conversation_id,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     %LlmRuns{}
@@ -696,7 +696,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
       thread_id: thread_id,
       role: "user",
       content: content,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       finished_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
@@ -710,7 +710,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
       thread_id: thread_id,
       role: "assistant",
       content: "",
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     %LlmTurns{}

@@ -217,7 +217,7 @@ defmodule PVM.Profiler do
   """
   @spec attach_telemetry([list()]) :: :ok
   def attach_telemetry(events) when is_list(events) do
-    GenServer.call(__MODULE__, {:attach_telemetry, events})
+    GenServer.call(__MODULE__, {:attach_telemetry, events}, 30_000)
   end
 
   @doc """
@@ -225,7 +225,7 @@ defmodule PVM.Profiler do
   """
   @spec detach_telemetry() :: :ok
   def detach_telemetry do
-    GenServer.call(__MODULE__, :detach_telemetry)
+    GenServer.call(__MODULE__, :detach_telemetry, 30_000)
   end
 
   @doc """

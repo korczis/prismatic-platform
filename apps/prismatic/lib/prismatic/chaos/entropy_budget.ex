@@ -73,7 +73,7 @@ defmodule Prismatic.Chaos.EntropyBudget do
   """
   @spec check_budget() :: {:ok, Types.entropy_budget()}
   def check_budget do
-    GenServer.call(__MODULE__, :check_budget)
+    GenServer.call(__MODULE__, :check_budget, 30_000)
   end
 
   @doc """
@@ -90,7 +90,7 @@ defmodule Prismatic.Chaos.EntropyBudget do
   """
   @spec consume(pos_integer()) :: {:ok, Types.entropy_budget()} | {:error, :budget_exhausted}
   def consume(amount \\ 1) do
-    GenServer.call(__MODULE__, {:consume, amount})
+    GenServer.call(__MODULE__, {:consume, amount}, 30_000)
   end
 
   @doc """
@@ -101,7 +101,7 @@ defmodule Prismatic.Chaos.EntropyBudget do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 30_000)
   end
 
   @doc """
@@ -114,7 +114,7 @@ defmodule Prismatic.Chaos.EntropyBudget do
   """
   @spec set_intensity(Types.chaos_intensity(), non_neg_integer() | nil) :: :ok
   def set_intensity(intensity, custom_total \\ nil) do
-    GenServer.call(__MODULE__, {:set_intensity, intensity, custom_total})
+    GenServer.call(__MODULE__, {:set_intensity, intensity, custom_total}, 30_000)
   end
 
   # Server Callbacks

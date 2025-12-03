@@ -116,7 +116,7 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
   """
   @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """
@@ -124,7 +124,7 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
   """
   @spec get_processed_count() :: {:ok, term()} | {:error, term()}
   def get_processed_count do
-    GenServer.call(__MODULE__, :get_processed_count)
+    GenServer.call(__MODULE__, :get_processed_count, 30_000)
   end
 
   @doc """
@@ -132,7 +132,7 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
   """
   @spec trip_circuit_breaker() :: term()
   def trip_circuit_breaker do
-    GenServer.call(__MODULE__, :trip_circuit_breaker)
+    GenServer.call(__MODULE__, :trip_circuit_breaker, 30_000)
   end
 
   # GenStage Callbacks

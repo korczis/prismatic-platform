@@ -101,7 +101,7 @@ defmodule PrismaticKernel.Health.Monitor do
   """
   @spec get_status() :: {:ok, health_result()} | {:error, :no_recent_check}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule PrismaticKernel.Health.Monitor do
   """
   @spec get_history(pos_integer()) :: [health_result()]
   def get_history(limit \\ 10) do
-    GenServer.call(__MODULE__, {:get_history, limit})
+    GenServer.call(__MODULE__, {:get_history, limit}, 30_000)
   end
 
   @doc """

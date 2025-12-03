@@ -104,7 +104,7 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
   """
   @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   # GenStage Callbacks

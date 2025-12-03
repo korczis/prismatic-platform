@@ -125,7 +125,7 @@ defmodule Prismatic.Orchestrator.StepRunner do
   """
   @spec get_metrics() :: {:ok, map()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule Prismatic.Orchestrator.StepRunner do
   """
   @spec list_active_jobs() :: {:ok, [String.t()]}
   def list_active_jobs do
-    GenServer.call(__MODULE__, :list_active_jobs)
+    GenServer.call(__MODULE__, :list_active_jobs, 30_000)
   end
 
   @doc """
@@ -154,7 +154,7 @@ defmodule Prismatic.Orchestrator.StepRunner do
   """
   @spec cancel_job(String.t()) :: :ok | {:error, :not_found}
   def cancel_job(job_id) do
-    GenServer.call(__MODULE__, {:cancel_job, job_id})
+    GenServer.call(__MODULE__, {:cancel_job, job_id}, 30_000)
   end
 
   # Server Callbacks

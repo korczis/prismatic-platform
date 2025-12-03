@@ -80,19 +80,19 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
   end
 
   def start_monitoring(opts \\ []) do
-    GenServer.call(__MODULE__, {:start_monitoring, opts})
+    GenServer.call(__MODULE__, {:start_monitoring, opts}, 30_000)
   end
 
   def stop_monitoring do
-    GenServer.call(__MODULE__, :stop_monitoring)
+    GenServer.call(__MODULE__, :stop_monitoring, 30_000)
   end
 
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   def reset_metrics do
-    GenServer.call(__MODULE__, :reset_metrics)
+    GenServer.call(__MODULE__, :reset_metrics, 30_000)
   end
 
   ## GenServer Callbacks

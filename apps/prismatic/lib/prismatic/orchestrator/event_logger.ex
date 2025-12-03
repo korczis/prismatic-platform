@@ -136,7 +136,7 @@ defmodule Prismatic.Orchestrator.EventLogger do
   """
   @spec get_sequence(String.t()) :: non_neg_integer()
   def get_sequence(session_id) do
-    GenServer.call(__MODULE__, {:get_sequence, session_id})
+    GenServer.call(__MODULE__, {:get_sequence, session_id}, 30_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule Prismatic.Orchestrator.EventLogger do
   """
   @spec flush() :: :ok
   def flush do
-    GenServer.call(__MODULE__, :flush)
+    GenServer.call(__MODULE__, :flush, 30_000)
   end
 
   # GenServer callbacks

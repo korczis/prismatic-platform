@@ -81,7 +81,7 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreaker do
   """
   @spec check(backend) :: :ok | {:error, :circuit_open}
   def check(backend) do
-    GenServer.call(__MODULE__, {:check, backend})
+    GenServer.call(__MODULE__, {:check, backend}, 30_000)
   end
 
   @doc """
@@ -116,7 +116,7 @@ defmodule PrismaticWeb.LLM.Client.CircuitBreaker do
   """
   @spec get_state(backend) :: map()
   def get_state(backend) do
-    GenServer.call(__MODULE__, {:get_state, backend})
+    GenServer.call(__MODULE__, {:get_state, backend}, 30_000)
   end
 
   @doc """

@@ -76,7 +76,7 @@ defmodule Prismatic.ADR.Orchestrator do
   """
   @spec get_run(String.t()) :: {:ok, run()} | {:error, :not_found}
   def get_run(run_id) do
-    GenServer.call(__MODULE__, {:get_run, run_id})
+    GenServer.call(__MODULE__, {:get_run, run_id}, 30_000)
   end
 
   @doc """
@@ -84,7 +84,7 @@ defmodule Prismatic.ADR.Orchestrator do
   """
   @spec list_runs(limit :: non_neg_integer()) :: [run()]
   def list_runs(limit \\ 20) do
-    GenServer.call(__MODULE__, {:list_runs, limit})
+    GenServer.call(__MODULE__, {:list_runs, limit}, 30_000)
   end
 
   @doc """

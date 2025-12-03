@@ -204,7 +204,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   """
   @spec get_system_health() :: {:ok, system_health()} | {:error, term()}
   def get_system_health do
-    GenServer.call(__MODULE__, :get_system_health)
+    GenServer.call(__MODULE__, :get_system_health, 30_000)
   end
 
   @doc """
@@ -220,7 +220,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   """
   @spec get_healing_history(keyword()) :: {:ok, list(healing_attempt())} | {:error, term()}
   def get_healing_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_healing_history, opts})
+    GenServer.call(__MODULE__, {:get_healing_history, opts}, 30_000)
   end
 
   @doc """
@@ -228,7 +228,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   """
   @spec get_circuit_breakers() :: {:ok, map()} | {:error, term()}
   def get_circuit_breakers do
-    GenServer.call(__MODULE__, :get_circuit_breakers)
+    GenServer.call(__MODULE__, :get_circuit_breakers, 30_000)
   end
 
   @doc """
@@ -260,7 +260,7 @@ defmodule PrismaticClaude.AutoHealing.HealingEngine do
   """
   @spec service_available?(atom()) :: boolean()
   def service_available?(service) do
-    GenServer.call(__MODULE__, {:service_available?, service})
+    GenServer.call(__MODULE__, {:service_available?, service}, 30_000)
   end
 
   ## GenServer Callbacks

@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
         %{breakdown: breakdown} when is_list(breakdown) ->
           Enum.map(breakdown, fn {error_type, count} ->
             %{
-              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second),
               type: "error.#{error_type}",
               level: :error,
               message: "#{count} errors of type #{error_type}"
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
 
     throughput_events = [
       %{
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         type: "performance.throughput",
         level: :info,
         message: "Current throughput: #{all_metrics.throughput.current} req/s"

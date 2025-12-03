@@ -197,7 +197,7 @@ defmodule PrismaticWeb.MirrorLive do
       protocol: protocol,
       type: type,
       data: data,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.MirrorLive do
 
     body = %{
       test: "data",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       chaos_delay_ms: chaos_config.delay_ms,
       chaos_jitter_ms: chaos_config.jitter_ms,
       chaos_drop_rate: chaos_config.drop_rate

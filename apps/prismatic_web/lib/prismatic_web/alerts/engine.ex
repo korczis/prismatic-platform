@@ -46,7 +46,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   """
   @spec create_alert_rule(term()) :: {:ok, term()} | {:error, term()}
   def create_alert_rule(rule_params) do
-    GenServer.call(__MODULE__, {:create_alert_rule, rule_params})
+    GenServer.call(__MODULE__, {:create_alert_rule, rule_params}, 30_000)
   end
 
   @doc """
@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   """
   @spec update_alert_rule(term(), term()) :: {:ok, term()} | {:error, term()}
   def update_alert_rule(rule_id, rule_params) do
-    GenServer.call(__MODULE__, {:update_alert_rule, rule_id, rule_params})
+    GenServer.call(__MODULE__, {:update_alert_rule, rule_id, rule_params}, 30_000)
   end
 
   @doc """
@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   """
   @spec delete_alert_rule(term()) :: :ok | {:error, term()}
   def delete_alert_rule(rule_id) do
-    GenServer.call(__MODULE__, {:delete_alert_rule, rule_id})
+    GenServer.call(__MODULE__, {:delete_alert_rule, rule_id}, 30_000)
   end
 
   @doc """
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   """
   @spec list_alert_rules() :: list()
   def list_alert_rules do
-    GenServer.call(__MODULE__, :list_alert_rules)
+    GenServer.call(__MODULE__, :list_alert_rules, 30_000)
   end
 
   @doc """
@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   """
   @spec list_active_alerts() :: list()
   def list_active_alerts do
-    GenServer.call(__MODULE__, :list_active_alerts)
+    GenServer.call(__MODULE__, :list_active_alerts, 30_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   """
   @spec acknowledge_alert(term(), term()) :: term()
   def acknowledge_alert(alert_id, user_id) do
-    GenServer.call(__MODULE__, {:acknowledge_alert, alert_id, user_id})
+    GenServer.call(__MODULE__, {:acknowledge_alert, alert_id, user_id}, 30_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   """
   @spec resolve_alert(term(), term(), term()) :: term()
   def resolve_alert(alert_id, user_id, resolution_note \\ nil) do
-    GenServer.call(__MODULE__, {:resolve_alert, alert_id, user_id, resolution_note})
+    GenServer.call(__MODULE__, {:resolve_alert, alert_id, user_id, resolution_note}, 30_000)
   end
 
   @doc """

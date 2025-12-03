@@ -42,7 +42,7 @@ defmodule PrismaticCzechCourts.Telemetry do
   """
   @spec get_metrics() :: map()
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   @doc """
@@ -50,7 +50,7 @@ defmodule PrismaticCzechCourts.Telemetry do
   """
   @spec get_source_metrics(atom()) :: map()
   def get_source_metrics(source) do
-    GenServer.call(__MODULE__, {:get_source_metrics, source})
+    GenServer.call(__MODULE__, {:get_source_metrics, source}, 30_000)
   end
 
   @doc """

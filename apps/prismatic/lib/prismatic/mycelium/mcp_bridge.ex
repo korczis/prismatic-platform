@@ -132,7 +132,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
   """
   @spec subscribe_mcp_topic(String.t()) :: :ok | {:error, term()}
   def subscribe_mcp_topic(topic) when is_binary(topic) do
-    GenServer.call(__MODULE__, {:subscribe_topic, topic})
+    GenServer.call(__MODULE__, {:subscribe_topic, topic}, 30_000)
   end
 
   @doc """
@@ -145,7 +145,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
   """
   @spec unsubscribe_mcp_topic(String.t()) :: :ok | {:error, term()}
   def unsubscribe_mcp_topic(topic) when is_binary(topic) do
-    GenServer.call(__MODULE__, {:unsubscribe_topic, topic})
+    GenServer.call(__MODULE__, {:unsubscribe_topic, topic}, 30_000)
   end
 
   @doc """
@@ -204,7 +204,7 @@ defmodule Prismatic.Mycelium.MCPBridge do
   """
   @spec bridge_health() :: {:ok, map()}
   def bridge_health do
-    GenServer.call(__MODULE__, :bridge_health)
+    GenServer.call(__MODULE__, :bridge_health, 30_000)
   end
 
   ## GenServer Implementation

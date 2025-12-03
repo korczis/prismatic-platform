@@ -337,7 +337,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
   def handle_info({:execution_complete, result}, socket) do
     history_entry = %{
       operation: socket.assigns.selected_operation.name,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       ethics_score: socket.assigns.selected_operation.ethics_score,
       risk_level: socket.assigns.selected_operation.risk_level,
       success: match?({:ok, _}, result)
@@ -705,7 +705,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
 
   defp build_audit_entry(socket, result) do
     %{
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       operation: socket.assigns.selected_operation.name,
       parameters: socket.assigns.form_params,
       ethics_score: socket.assigns.selected_operation.ethics_score,

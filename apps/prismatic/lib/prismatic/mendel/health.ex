@@ -143,7 +143,7 @@ defmodule Prismatic.Mendel.Health do
   """
   @spec get_health_assessment() :: health_assessment()
   def get_health_assessment do
-    GenServer.call(__MODULE__, :get_health_assessment)
+    GenServer.call(__MODULE__, :get_health_assessment, 30_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule Prismatic.Mendel.Health do
   """
   @spec get_health_score() :: health_score()
   def get_health_score do
-    GenServer.call(__MODULE__, :get_health_score)
+    GenServer.call(__MODULE__, :get_health_score, 30_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule Prismatic.Mendel.Health do
   """
   @spec get_health_level() :: health_level()
   def get_health_level do
-    GenServer.call(__MODULE__, :get_health_level)
+    GenServer.call(__MODULE__, :get_health_level, 30_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule Prismatic.Mendel.Health do
   """
   @spec check_subsystem_health(atom()) :: {:ok, map()} | {:error, term()}
   def check_subsystem_health(subsystem) do
-    GenServer.call(__MODULE__, {:check_subsystem_health, subsystem})
+    GenServer.call(__MODULE__, {:check_subsystem_health, subsystem}, 30_000)
   end
 
   @doc """
@@ -175,7 +175,7 @@ defmodule Prismatic.Mendel.Health do
   """
   @spec get_circuit_breaker_status(String.t()) :: {:ok, map()} | {:error, term()}
   def get_circuit_breaker_status(component) do
-    GenServer.call(__MODULE__, {:get_circuit_breaker_status, component})
+    GenServer.call(__MODULE__, {:get_circuit_breaker_status, component}, 30_000)
   end
 
   @doc """

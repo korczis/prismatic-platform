@@ -92,7 +92,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
   """
   @spec post_validation_request(map()) :: :ok | {:error, term()}
   def post_validation_request(request_data) do
-    GenServer.call(__MODULE__, {:post_validation_request, request_data})
+    GenServer.call(__MODULE__, {:post_validation_request, request_data}, 30_000)
   end
 
   @doc """
@@ -100,7 +100,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
   """
   @spec share_validation_result(String.t(), map()) :: :ok | {:error, term()}
   def share_validation_result(agent_id, result_data) do
-    GenServer.call(__MODULE__, {:share_validation_result, agent_id, result_data})
+    GenServer.call(__MODULE__, {:share_validation_result, agent_id, result_data}, 30_000)
   end
 
   @doc """
@@ -108,7 +108,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
   """
   @spec post_validation_progress(String.t(), map()) :: :ok | {:error, term()}
   def post_validation_progress(session_id, progress_data) do
-    GenServer.call(__MODULE__, {:post_validation_progress, session_id, progress_data})
+    GenServer.call(__MODULE__, {:post_validation_progress, session_id, progress_data}, 30_000)
   end
 
   @doc """
@@ -116,7 +116,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
   """
   @spec post_validation_conflict(map()) :: :ok | {:error, term()}
   def post_validation_conflict(conflict_data) do
-    GenServer.call(__MODULE__, {:post_validation_conflict, conflict_data})
+    GenServer.call(__MODULE__, {:post_validation_conflict, conflict_data}, 30_000)
   end
 
   @doc """
@@ -124,7 +124,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
   """
   @spec subscribe_to_validation_events(list()) :: {:ok, reference()} | {:error, term()}
   def subscribe_to_validation_events(event_types \\ @validation_frame_types) do
-    GenServer.call(__MODULE__, {:subscribe_to_validation_events, event_types, self()})
+    GenServer.call(__MODULE__, {:subscribe_to_validation_events, event_types, self()}, 30_000)
   end
 
   @doc """
@@ -132,7 +132,7 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
   """
   @spec get_coordination_stats() :: {:ok, map()}
   def get_coordination_stats do
-    GenServer.call(__MODULE__, :get_coordination_stats)
+    GenServer.call(__MODULE__, :get_coordination_stats, 30_000)
   end
 
   ## GenServer Implementation

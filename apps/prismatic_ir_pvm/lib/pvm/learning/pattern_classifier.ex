@@ -56,7 +56,7 @@ defmodule PVM.Learning.PatternClassifier do
 
   @spec get_model_stats(GenServer.server()) :: {:ok, map()}
   def get_model_stats(server) do
-    GenServer.call(server, :get_model_stats)
+    GenServer.call(server, :get_model_stats, 30_000)
   end
 
   @spec adaptive_threshold_update(GenServer.server(), atom(), map()) :: :ok

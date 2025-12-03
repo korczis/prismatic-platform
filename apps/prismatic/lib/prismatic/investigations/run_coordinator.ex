@@ -141,7 +141,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   """
   @spec get_run_status(run_id()) :: {:ok, run_state()} | {:error, :not_found}
   def get_run_status(run_id) do
-    GenServer.call(__MODULE__, {:get_status, run_id})
+    GenServer.call(__MODULE__, {:get_status, run_id}, 30_000)
   end
 
   @doc """
@@ -149,7 +149,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   """
   @spec list_active_runs() :: [run_state()]
   def list_active_runs do
-    GenServer.call(__MODULE__, :list_active)
+    GenServer.call(__MODULE__, :list_active, 30_000)
   end
 
   @doc """
@@ -157,7 +157,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   """
   @spec stop_run(run_id(), String.t()) :: :ok | {:error, term()}
   def stop_run(run_id, reason \\ "manual_stop") do
-    GenServer.call(__MODULE__, {:stop_run, run_id, reason})
+    GenServer.call(__MODULE__, {:stop_run, run_id, reason}, 30_000)
   end
 
   @doc """
@@ -181,7 +181,7 @@ defmodule Prismatic.Investigations.RunCoordinator do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   # GenServer Callbacks

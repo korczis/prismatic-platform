@@ -263,7 +263,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
         {:ok,
          Map.merge(config, %{
            status: :healthy,
-           checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+           checked_at: DateTime.truncate(DateTime.utc_now(), :second),
            models: get_ollama_models()
          })}
 
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
         {:ok,
          Map.merge(config, %{
            status: :healthy,
-           checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+           checked_at: DateTime.truncate(DateTime.utc_now(), :second),
            models: get_lmstudio_models()
          })}
 
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
       {:ok,
        Map.merge(config, %{
          status: :healthy,
-         checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+         checked_at: DateTime.truncate(DateTime.utc_now(), :second),
          has_api_key: true
        })}
     else
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
       {:ok,
        Map.merge(config, %{
          status: :healthy,
-         checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+         checked_at: DateTime.truncate(DateTime.utc_now(), :second),
          has_api_key: true
        })}
     else

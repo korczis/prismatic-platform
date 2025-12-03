@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Accounts.TokenCleanup do
   """
   @spec get_config() :: map()
   def get_config do
-    GenServer.call(__MODULE__, :get_config)
+    GenServer.call(__MODULE__, :get_config, 30_000)
   end
 
   # ============================================================================

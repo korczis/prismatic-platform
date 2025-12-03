@@ -69,7 +69,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
   """
   @spec get_throughput(:minute | :hour | :day) :: {:ok, float()} | {:error, term()}
   def get_throughput(timeframe) do
-    GenServer.call(__MODULE__, {:get_throughput, timeframe})
+    GenServer.call(__MODULE__, {:get_throughput, timeframe}, 30_000)
   end
 
   @doc """
@@ -79,7 +79,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
   """
   @spec get_error_rate(:minute | :hour | :day) :: {:ok, float()} | {:error, term()}
   def get_error_rate(timeframe) do
-    GenServer.call(__MODULE__, {:get_error_rate, timeframe})
+    GenServer.call(__MODULE__, {:get_error_rate, timeframe}, 30_000)
   end
 
   @doc """
@@ -89,7 +89,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
   """
   @spec get_response_time(:minute | :hour | :day) :: {:ok, float()} | {:error, term()}
   def get_response_time(timeframe) do
-    GenServer.call(__MODULE__, {:get_response_time, timeframe})
+    GenServer.call(__MODULE__, {:get_response_time, timeframe}, 30_000)
   end
 
   @doc """
@@ -97,7 +97,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
   """
   @spec get_event_distribution(:minute | :hour | :day) :: {:ok, map()} | {:error, term()}
   def get_event_distribution(timeframe) do
-    GenServer.call(__MODULE__, {:get_event_distribution, timeframe})
+    GenServer.call(__MODULE__, {:get_event_distribution, timeframe}, 30_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
   """
   @spec get_performance_trends(:minute | :hour | :day) :: {:ok, map()} | {:error, term()}
   def get_performance_trends(timeframe) do
-    GenServer.call(__MODULE__, {:get_performance_trends, timeframe})
+    GenServer.call(__MODULE__, {:get_performance_trends, timeframe}, 30_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
   """
   @spec get_error_trends(:minute | :hour | :day) :: {:ok, map()} | {:error, term()}
   def get_error_trends(timeframe) do
-    GenServer.call(__MODULE__, {:get_error_trends, timeframe})
+    GenServer.call(__MODULE__, {:get_error_trends, timeframe}, 30_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
   """
   @spec get_throughput_trends(:minute | :hour | :day) :: {:ok, map()} | {:error, term()}
   def get_throughput_trends(timeframe) do
-    GenServer.call(__MODULE__, {:get_throughput_trends, timeframe})
+    GenServer.call(__MODULE__, {:get_throughput_trends, timeframe}, 30_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
   """
   @spec get_recent_events(pos_integer()) :: {:ok, [map()]} | {:error, term()}
   def get_recent_events(limit \\ 50) do
-    GenServer.call(__MODULE__, {:get_recent_events, limit})
+    GenServer.call(__MODULE__, {:get_recent_events, limit}, 30_000)
   end
 
   ## Server Callbacks

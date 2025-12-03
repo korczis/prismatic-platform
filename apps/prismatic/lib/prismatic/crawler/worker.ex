@@ -58,7 +58,7 @@ defmodule Prismatic.Crawler.Worker do
   """
   @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   @doc """
@@ -66,7 +66,7 @@ defmodule Prismatic.Crawler.Worker do
   """
   @spec set_enabled(term()) :: term()
   def set_enabled(enabled) when is_boolean(enabled) do
-    GenServer.call(__MODULE__, {:set_enabled, enabled})
+    GenServer.call(__MODULE__, {:set_enabled, enabled}, 30_000)
   end
 
   @doc """
@@ -74,7 +74,7 @@ defmodule Prismatic.Crawler.Worker do
   """
   @spec set_interval(term()) :: term()
   def set_interval(interval_ms) when is_integer(interval_ms) and interval_ms > 0 do
-    GenServer.call(__MODULE__, {:set_interval, interval_ms})
+    GenServer.call(__MODULE__, {:set_interval, interval_ms}, 30_000)
   end
 
   # Server Callbacks

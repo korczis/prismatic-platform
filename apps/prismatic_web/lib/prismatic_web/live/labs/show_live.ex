@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
       name: experiment_params["name"],
       type: experiment_params["type"],
       status: :running,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       progress: 0,
       estimated_duration: 3600
     }

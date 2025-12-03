@@ -22,7 +22,7 @@ defmodule Prismatic.LinkAnalysis.CaseStore.DevImpl do
   """
   @spec get_case(term()) :: {:ok, term()} | {:error, term()}
   def get_case(case_id) do
-    GenServer.call(__MODULE__, {:get_case, case_id})
+    GenServer.call(__MODULE__, {:get_case, case_id}, 30_000)
   end
 
   @doc """
@@ -30,7 +30,7 @@ defmodule Prismatic.LinkAnalysis.CaseStore.DevImpl do
   """
   @spec put_case(term(), term()) :: term()
   def put_case(case_id, case_data) do
-    GenServer.call(__MODULE__, {:put_case, case_id, case_data})
+    GenServer.call(__MODULE__, {:put_case, case_id, case_data}, 30_000)
   end
 
   @doc """
@@ -38,7 +38,7 @@ defmodule Prismatic.LinkAnalysis.CaseStore.DevImpl do
   """
   @spec list_cases() :: list()
   def list_cases do
-    GenServer.call(__MODULE__, :list_cases)
+    GenServer.call(__MODULE__, :list_cases, 30_000)
   end
 
   @doc """
@@ -46,7 +46,7 @@ defmodule Prismatic.LinkAnalysis.CaseStore.DevImpl do
   """
   @spec delete_case(term()) :: :ok | {:error, term()}
   def delete_case(case_id) do
-    GenServer.call(__MODULE__, {:delete_case, case_id})
+    GenServer.call(__MODULE__, {:delete_case, case_id}, 30_000)
   end
 
   # GenServer callbacks

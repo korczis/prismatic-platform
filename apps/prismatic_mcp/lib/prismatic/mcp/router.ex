@@ -66,7 +66,7 @@ defmodule Prismatic.MCP.Router do
   """
   @spec route_request(term()) :: term()
   def route_request(opts \\ []) do
-    GenServer.call(__MODULE__, {:route_request, opts})
+    GenServer.call(__MODULE__, {:route_request, opts}, 30_000)
   end
 
   @doc """
@@ -106,7 +106,7 @@ defmodule Prismatic.MCP.Router do
   """
   @spec get_metrics() :: {:ok, term()} | {:error, term()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule Prismatic.MCP.Router do
   """
   @spec set_instance_weight(term(), term()) :: term()
   def set_instance_weight(instance_id, weight) when is_integer(weight) and weight > 0 do
-    GenServer.call(__MODULE__, {:set_weight, instance_id, weight})
+    GenServer.call(__MODULE__, {:set_weight, instance_id, weight}, 30_000)
   end
 
   # Server Callbacks

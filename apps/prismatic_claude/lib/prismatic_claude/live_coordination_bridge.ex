@@ -216,7 +216,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   """
   @spec send_to_claude(term()) :: term()
   def send_to_claude(message) do
-    GenServer.call(__MODULE__, {:send_to_claude, message})
+    GenServer.call(__MODULE__, {:send_to_claude, message}, 30_000)
   end
 
   @doc """
@@ -224,7 +224,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   """
   @spec query_prismatic(term()) :: term()
   def query_prismatic(query) do
-    GenServer.call(__MODULE__, {:query_prismatic, query})
+    GenServer.call(__MODULE__, {:query_prismatic, query}, 30_000)
   end
 
   @doc """
@@ -232,7 +232,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   """
   @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   # Private functions

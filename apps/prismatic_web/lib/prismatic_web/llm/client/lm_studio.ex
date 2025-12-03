@@ -42,7 +42,7 @@ defmodule PrismaticWeb.LLM.Client.LMStudio do
     state = %{
       endpoint: endpoint,
       timeout: timeout,
-      initialized_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      initialized_at: DateTime.truncate(DateTime.utc_now(), :second),
       req_client: build_req_client(endpoint, timeout)
     }
 
@@ -141,7 +141,7 @@ defmodule PrismaticWeb.LLM.Client.LMStudio do
           status: :healthy,
           version: "lm-studio",
           latency_ms: latency,
-          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          last_check: DateTime.truncate(DateTime.utc_now(), :second),
           error: nil,
           endpoint: state.endpoint
         }
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.LLM.Client.LMStudio do
           status: :degraded,
           version: nil,
           latency_ms: latency,
-          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          last_check: DateTime.truncate(DateTime.utc_now(), :second),
           error: "HTTP #{status}",
           endpoint: state.endpoint
         }
@@ -163,7 +163,7 @@ defmodule PrismaticWeb.LLM.Client.LMStudio do
           status: :unhealthy,
           version: nil,
           latency_ms: nil,
-          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          last_check: DateTime.truncate(DateTime.utc_now(), :second),
           error: "Connection refused",
           endpoint: state.endpoint
         }
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.LLM.Client.LMStudio do
           status: :unhealthy,
           version: nil,
           latency_ms: latency,
-          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          last_check: DateTime.truncate(DateTime.utc_now(), :second),
           error: "Connection timeout",
           endpoint: state.endpoint
         }
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.LLM.Client.LMStudio do
           status: :unhealthy,
           version: nil,
           latency_ms: nil,
-          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          last_check: DateTime.truncate(DateTime.utc_now(), :second),
           error: inspect(reason),
           endpoint: state.endpoint
         }

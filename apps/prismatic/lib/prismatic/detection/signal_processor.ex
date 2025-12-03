@@ -439,9 +439,631 @@ defmodule Prismatic.Detection.SignalProcessor do
 
   @spec run_detection(map(), map()) :: {:ok, [detection_result()]} | {:error, term()}
   defp run_detection(input, opts) do
-    # Call Universal detector (stub for now - actual implementation would call Universal.run_detection)
-    # For now, return empty list to avoid dependency on full detection engine
+    start_time = System.monotonic_time(:millisecond)
     Logger.info("Running detection for input: #{inspect(input)} with opts: #{inspect(opts)}")
-    {:ok, []}
+
+    result =
+      case Code.ensure_loaded(Prismatic.Detection.Universal) do
+        {:module, _} ->
+          # Universal detector available - use production implementation
+          run_universal_detection(input, opts)
+
+        {:error, :nofile} ->
+          # Universal module not available, use fallback detection
+          Logger.warning("Universal detector not available, using fallback implementation")
+          run_fallback_detection(input, opts, start_time)
+      end
+
+    case result do
+      {:ok, signals} ->
+        processing_time = System.monotonic_time(:millisecond) - start_time
+
+        Logger.info(
+          "Detection completed in #{processing_time}ms, generated #{length(signals)} signals"
+        )
+
+        {:ok, convert_signals_to_detection_results(signals)}
+
+      {:error, reason} = error ->
+        Logger.error("Detection failed: #{inspect(reason)}")
+        error
+    end
+  end
+
+  @spec run_universal_detection(map(), map()) :: {:ok, [Signal.t()]} | {:error, term()}
+  defp run_universal_detection(input, opts) do
+    # Convert opts map to Universal detection options format
+    detection_opts =
+      opts
+      |> Map.take([:detectors, :timeout, :parallel, :cache_ttl])
+      |> Map.put_new(:timeout, 15_000)
+      |> Map.put_new(:parallel, true)
+
+    Prismatic.Detection.Universal.run_detection(input, detection_opts)
+  end
+
+  @spec run_fallback_detection(map(), map(), integer()) ::
+          {:ok, [Signal.t()]} | {:error, term()}
+  defp run_fallback_detection(input, _opts, start_time) do
+    # Validate input before processing
+    with :ok <- validate_fallback_input(input) do
+      signals = analyze_input_patterns(input, start_time)
+      {:ok, signals}
+    end
+  end
+
+  @spec validate_fallback_input(map()) :: :ok | {:error, term()}
+  defp validate_fallback_input(%{type: type, value: value})
+       when type in [:email, :domain, :ip, :phone, :url] and is_binary(value) and
+              byte_size(value) > 0 do
+    :ok
+  end
+
+  defp validate_fallback_input(%{type: type, value: value})
+       when is_binary(value) and byte_size(value) > 0 do
+    # Accept unknown types with a warning
+    Logger.warning("Unknown input type: #{inspect(type)}, proceeding with generic analysis")
+    :ok
+  end
+
+  defp validate_fallback_input(nil), do: {:error, :nil_input}
+  defp validate_fallback_input(%{value: nil}), do: {:error, :nil_value}
+  defp validate_fallback_input(%{value: ""}), do: {:error, :empty_value}
+  defp validate_fallback_input(_), do: {:error, :invalid_input_format}
+
+  @spec analyze_input_patterns(map(), integer()) :: [Signal.t()]
+  defp analyze_input_patterns(%{type: type, value: value} = input, start_time) do
+    indicators = detect_indicators(type, value)
+    processing_time = System.monotonic_time(:millisecond) - start_time
+
+    indicators
+    |> Enum.map(fn indicator ->
+      create_signal_from_indicator(indicator, input, processing_time)
+    end)
+    |> Enum.filter(fn
+      {:ok, _signal} -> true
+      {:error, _} -> false
+    end)
+    |> Enum.map(fn {:ok, signal} -> signal end)
+  end
+
+  defp analyze_input_patterns(input, start_time) when is_map(input) do
+    # Handle inputs without explicit type field
+    value = Map.get(input, :value) || Map.get(input, "value")
+    inferred_type = infer_input_type(value)
+    analyze_input_patterns(%{type: inferred_type, value: value}, start_time)
+  end
+
+  @spec detect_indicators(atom(), String.t()) :: [map()]
+  defp detect_indicators(:ip, value) do
+    indicators = []
+
+    # Check for malicious IP patterns
+    indicators =
+      if suspicious_ip?(value) do
+        [
+          %{
+            type: :ip,
+            value: value,
+            risk_score: 0.75,
+            classification: "suspicious_ip",
+            rule: "ip_reputation_check"
+          }
+          | indicators
+        ]
+      else
+        indicators
+      end
+
+    # Check for private/reserved IP ranges
+    indicators =
+      if private_ip?(value) do
+        [
+          %{
+            type: :ip,
+            value: value,
+            risk_score: 0.3,
+            classification: "private_ip",
+            rule: "private_range_detection"
+          }
+          | indicators
+        ]
+      else
+        indicators
+      end
+
+    # Return clean indicator if no issues found
+    if indicators == [] do
+      [
+        %{
+          type: :ip,
+          value: value,
+          risk_score: 0.1,
+          classification: "clean",
+          rule: "no_indicators_found"
+        }
+      ]
+    else
+      indicators
+    end
+  end
+
+  defp detect_indicators(:domain, value) do
+    indicators = []
+
+    # Check for DGA-like patterns (domain generation algorithm)
+    indicators =
+      if dga_pattern?(value) do
+        [
+          %{
+            type: :domain,
+            value: value,
+            risk_score: 0.85,
+            classification: "potential_dga",
+            rule: "dga_pattern_detection"
+          }
+          | indicators
+        ]
+      else
+        indicators
+      end
+
+    # Check for suspicious TLDs
+    indicators =
+      if suspicious_tld?(value) do
+        [
+          %{
+            type: :domain,
+            value: value,
+            risk_score: 0.6,
+            classification: "suspicious_tld",
+            rule: "tld_reputation_check"
+          }
+          | indicators
+        ]
+      else
+        indicators
+      end
+
+    # Check for phishing patterns
+    indicators =
+      if phishing_pattern?(value) do
+        [
+          %{
+            type: :domain,
+            value: value,
+            risk_score: 0.9,
+            classification: "potential_phishing",
+            rule: "phishing_pattern_detection"
+          }
+          | indicators
+        ]
+      else
+        indicators
+      end
+
+    if indicators == [] do
+      [
+        %{
+          type: :domain,
+          value: value,
+          risk_score: 0.1,
+          classification: "clean",
+          rule: "no_indicators_found"
+        }
+      ]
+    else
+      indicators
+    end
+  end
+
+  defp detect_indicators(:email, value) do
+    indicators = []
+
+    # Extract domain from email
+    domain =
+      case String.split(value, "@") do
+        [_local, domain_part] -> domain_part
+        _ -> nil
+      end
+
+    # Check for disposable email providers
+    indicators =
+      if disposable_email?(domain) do
+        [
+          %{
+            type: :email,
+            value: value,
+            risk_score: 0.65,
+            classification: "disposable_email",
+            rule: "disposable_provider_check"
+          }
+          | indicators
+        ]
+      else
+        indicators
+      end
+
+    # Check for suspicious email patterns
+    indicators =
+      if suspicious_email_pattern?(value) do
+        [
+          %{
+            type: :email,
+            value: value,
+            risk_score: 0.55,
+            classification: "suspicious_pattern",
+            rule: "email_pattern_analysis"
+          }
+          | indicators
+        ]
+      else
+        indicators
+      end
+
+    if indicators == [] do
+      [
+        %{
+          type: :email,
+          value: value,
+          risk_score: 0.1,
+          classification: "clean",
+          rule: "no_indicators_found"
+        }
+      ]
+    else
+      indicators
+    end
+  end
+
+  defp detect_indicators(:hash, value) do
+    hash_type = identify_hash_type(value)
+
+    [
+      %{
+        type: :hash,
+        value: value,
+        risk_score: 0.5,
+        classification: hash_type,
+        rule: "hash_identification"
+      }
+    ]
+  end
+
+  defp detect_indicators(:url, value) do
+    indicators = []
+
+    # Check for suspicious URL patterns
+    indicators =
+      if suspicious_url_pattern?(value) do
+        [
+          %{
+            type: :url,
+            value: value,
+            risk_score: 0.7,
+            classification: "suspicious_url",
+            rule: "url_pattern_analysis"
+          }
+          | indicators
+        ]
+      else
+        indicators
+      end
+
+    # Check for encoded payloads
+    indicators =
+      if encoded_payload?(value) do
+        [
+          %{
+            type: :url,
+            value: value,
+            risk_score: 0.8,
+            classification: "encoded_payload",
+            rule: "payload_detection"
+          }
+          | indicators
+        ]
+      else
+        indicators
+      end
+
+    if indicators == [] do
+      [
+        %{
+          type: :url,
+          value: value,
+          risk_score: 0.1,
+          classification: "clean",
+          rule: "no_indicators_found"
+        }
+      ]
+    else
+      indicators
+    end
+  end
+
+  defp detect_indicators(:phone, value) do
+    [
+      %{
+        type: :phone,
+        value: value,
+        risk_score: 0.2,
+        classification: "phone_number",
+        rule: "basic_validation"
+      }
+    ]
+  end
+
+  defp detect_indicators(_type, value) do
+    # Generic indicator for unknown types
+    [
+      %{
+        type: :unknown,
+        value: value,
+        risk_score: 0.3,
+        classification: "unknown_type",
+        rule: "generic_analysis"
+      }
+    ]
+  end
+
+  @spec create_signal_from_indicator(map(), map(), integer()) ::
+          {:ok, Signal.t()} | {:error, term()}
+  defp create_signal_from_indicator(indicator, input, processing_time) do
+    {verdict, severity} = classify_risk(indicator.risk_score)
+
+    Signal.new(
+      score: indicator.risk_score,
+      category: verdict_to_category(verdict),
+      severity: severity,
+      source: "fallback_detector",
+      labels: generate_indicator_labels(indicator, input),
+      evidence: [
+        %{
+          type: to_string(indicator.type),
+          value: indicator.value,
+          classification: indicator.classification,
+          rule_matched: indicator.rule
+        }
+      ],
+      metadata: %{
+        detection_engine: "fallback",
+        rules_matched: [indicator.rule],
+        processing_time_ms: processing_time,
+        input_type: input[:type] || :unknown,
+        risk_score: indicator.risk_score,
+        verdict: verdict
+      }
+    )
+  end
+
+  @spec classify_risk(float()) :: {:malicious | :suspicious | :clean, Signal.severity()}
+  defp classify_risk(risk_score) when risk_score >= 0.8, do: {:malicious, :critical}
+  defp classify_risk(risk_score) when risk_score >= 0.6, do: {:suspicious, :high}
+  defp classify_risk(risk_score) when risk_score >= 0.4, do: {:suspicious, :medium}
+  defp classify_risk(_risk_score), do: {:clean, :low}
+
+  @spec verdict_to_category(:malicious | :suspicious | :clean) :: Signal.category()
+  defp verdict_to_category(:malicious), do: :threat
+  defp verdict_to_category(:suspicious), do: :anomaly
+  defp verdict_to_category(:clean), do: :indicator
+
+  @spec generate_indicator_labels(map(), map()) :: [atom()]
+  defp generate_indicator_labels(indicator, input) do
+    base_labels = [
+      indicator.type,
+      String.to_atom(indicator.classification)
+    ]
+
+    type_label =
+      case input[:type] do
+        nil -> :unknown_input
+        type when is_atom(type) -> type
+        type when is_binary(type) -> String.to_atom(type)
+      end
+
+    ([type_label, :fallback_detection] ++ base_labels)
+    |> Enum.uniq()
+    |> Enum.filter(&is_atom/1)
+  end
+
+  @spec convert_signals_to_detection_results([Signal.t()]) :: [detection_result()]
+  defp convert_signals_to_detection_results(signals) do
+    Enum.map(signals, fn signal ->
+      %{
+        detector: extract_detector_name(signal.source),
+        confidence: signal.score,
+        category: signal.category,
+        severity: signal.severity,
+        evidence: signal.evidence,
+        metadata: signal.metadata
+      }
+    end)
+  end
+
+  @spec extract_detector_name(String.t()) :: atom()
+  defp extract_detector_name(source) do
+    case String.split(source, ":") do
+      [_prefix, detector_name] -> String.to_atom(detector_name)
+      _ -> :unknown
+    end
+  rescue
+    ArgumentError -> :unknown
+  end
+
+  @spec infer_input_type(String.t() | nil) :: atom()
+  defp infer_input_type(nil), do: :unknown
+  defp infer_input_type(""), do: :unknown
+
+  defp infer_input_type(value) when is_binary(value) do
+    cond do
+      String.contains?(value, "@") and String.contains?(value, ".") -> :email
+      String.match?(value, ~r/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/) -> :ip
+      String.match?(value, ~r/^[a-fA-F0-9]{32,64}$/) -> :hash
+      String.starts_with?(value, "http://") or String.starts_with?(value, "https://") -> :url
+      String.match?(value, ~r/^[\+]?[\d\s\-\(\)]+$/) and String.length(value) >= 7 -> :phone
+      String.contains?(value, ".") -> :domain
+      true -> :unknown
+    end
+  end
+
+  # Pattern detection helper functions
+
+  @spec suspicious_ip?(String.t()) :: boolean()
+  defp suspicious_ip?(ip) do
+    # Check against known suspicious patterns
+    # In production, this would integrate with threat intelligence feeds
+    suspicious_prefixes = ["185.220.", "45.33.", "91.121.", "198.51.100."]
+    Enum.any?(suspicious_prefixes, &String.starts_with?(ip, &1))
+  end
+
+  @spec private_ip?(String.t()) :: boolean()
+  defp private_ip?(ip) do
+    cond do
+      String.starts_with?(ip, "10.") -> true
+      String.starts_with?(ip, "192.168.") -> true
+      String.starts_with?(ip, "172.16.") -> true
+      String.starts_with?(ip, "172.17.") -> true
+      String.starts_with?(ip, "172.18.") -> true
+      String.starts_with?(ip, "172.19.") -> true
+      String.starts_with?(ip, "172.2") -> true
+      String.starts_with?(ip, "172.30.") -> true
+      String.starts_with?(ip, "172.31.") -> true
+      String.starts_with?(ip, "127.") -> true
+      true -> false
+    end
+  end
+
+  @spec dga_pattern?(String.t()) :: boolean()
+  defp dga_pattern?(domain) do
+    # Check for DGA-like characteristics
+    # High consonant ratio, excessive length, random-looking patterns
+    domain_without_tld =
+      domain
+      |> String.downcase()
+      |> String.split(".")
+      |> List.first() || ""
+
+    consonants = String.replace(domain_without_tld, ~r/[aeiou0-9\-]/, "")
+    vowels = String.replace(domain_without_tld, ~r/[^aeiou]/, "")
+
+    consonant_ratio =
+      if String.length(domain_without_tld) > 0 do
+        String.length(consonants) / String.length(domain_without_tld)
+      else
+        0.0
+      end
+
+    # DGA domains often have high consonant ratios and few vowels
+    String.length(domain_without_tld) > 12 and consonant_ratio > 0.7 and
+      String.length(vowels) < 3
+  end
+
+  @spec suspicious_tld?(String.t()) :: boolean()
+  defp suspicious_tld?(domain) do
+    suspicious_tlds = [".tk", ".ml", ".ga", ".cf", ".gq", ".xyz", ".top", ".work", ".click"]
+    domain_lower = String.downcase(domain)
+    Enum.any?(suspicious_tlds, &String.ends_with?(domain_lower, &1))
+  end
+
+  @spec phishing_pattern?(String.t()) :: boolean()
+  defp phishing_pattern?(domain) do
+    # Check for brand impersonation patterns
+    phishing_keywords = [
+      "login",
+      "signin",
+      "secure",
+      "account",
+      "verify",
+      "update",
+      "confirm",
+      "banking",
+      "paypal",
+      "microsoft",
+      "apple",
+      "google"
+    ]
+
+    domain_lower = String.downcase(domain)
+
+    # Check for multiple hyphens or suspicious keyword combinations
+    has_keyword = Enum.any?(phishing_keywords, &String.contains?(domain_lower, &1))
+    has_many_hyphens = String.split(domain, "-") |> length() > 3
+    has_suspicious_numbers = String.match?(domain_lower, ~r/[a-z]+\d{2,}[a-z]+/)
+
+    (has_keyword and has_many_hyphens) or has_suspicious_numbers
+  end
+
+  @spec disposable_email?(String.t() | nil) :: boolean()
+  defp disposable_email?(nil), do: false
+
+  defp disposable_email?(domain) do
+    disposable_domains = [
+      "tempmail.com",
+      "guerrillamail.com",
+      "10minutemail.com",
+      "throwaway.email",
+      "mailinator.com",
+      "temp-mail.org",
+      "fakeinbox.com",
+      "yopmail.com",
+      "trashmail.com",
+      "sharklasers.com"
+    ]
+
+    domain_lower = String.downcase(domain)
+    Enum.member?(disposable_domains, domain_lower)
+  end
+
+  @spec suspicious_email_pattern?(String.t()) :: boolean()
+  defp suspicious_email_pattern?(email) do
+    email_lower = String.downcase(email)
+
+    # Check for suspicious patterns
+    has_many_numbers = String.match?(email_lower, ~r/\d{5,}/)
+    has_random_chars = String.match?(email_lower, ~r/[a-z]{2}\d{2}[a-z]{2}\d{2}/)
+    too_long_local_part = String.split(email, "@") |> List.first() |> String.length() > 64
+
+    has_many_numbers or has_random_chars or too_long_local_part
+  end
+
+  @spec identify_hash_type(String.t()) :: String.t()
+  defp identify_hash_type(hash) do
+    case String.length(hash) do
+      32 -> "md5"
+      40 -> "sha1"
+      64 -> "sha256"
+      128 -> "sha512"
+      _ -> "unknown_hash"
+    end
+  end
+
+  @spec suspicious_url_pattern?(String.t()) :: boolean()
+  defp suspicious_url_pattern?(url) do
+    url_lower = String.downcase(url)
+
+    # Check for suspicious URL patterns
+    has_ip_address = String.match?(url_lower, ~r/https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/)
+    has_suspicious_port = String.match?(url_lower, ~r/:\d{4,5}\//)
+    has_encoded_chars = String.contains?(url_lower, "%3c") or String.contains?(url_lower, "%3e")
+    has_double_extension = String.match?(url_lower, ~r/\.(php|asp|jsp)\.[a-z]{2,4}$/)
+
+    has_ip_address or has_suspicious_port or has_encoded_chars or has_double_extension
+  end
+
+  @spec encoded_payload?(String.t()) :: boolean()
+  defp encoded_payload?(url) do
+    # Check for potential encoded payloads in URL
+    has_base64 = String.match?(url, ~r/[A-Za-z0-9+\/]{20,}={0,2}/)
+
+    has_script_tag =
+      String.contains?(String.downcase(url), "script") or
+        String.contains?(url, "%3Cscript")
+
+    has_sql_injection =
+      String.contains?(String.downcase(url), "union") and
+        String.contains?(String.downcase(url), "select")
+
+    has_base64 or has_script_tag or has_sql_injection
   end
 end

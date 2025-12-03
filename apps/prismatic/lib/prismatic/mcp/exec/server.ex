@@ -85,7 +85,7 @@ defmodule Prismatic.MCP.Exec.Server do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """
@@ -93,7 +93,7 @@ defmodule Prismatic.MCP.Exec.Server do
   """
   @spec cancel(String.t()) :: :ok | {:error, :not_found}
   def cancel(execution_id) do
-    GenServer.call(__MODULE__, {:cancel, execution_id})
+    GenServer.call(__MODULE__, {:cancel, execution_id}, 30_000)
   end
 
   ## GenServer Callbacks

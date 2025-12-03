@@ -91,7 +91,7 @@ defmodule Prismatic.Societies.Orchestrator do
   """
   @spec submit_task(society_type(), map()) :: {:ok, task_id()} | {:error, term()}
   def submit_task(society_type, task_params) do
-    GenServer.call(__MODULE__, {:submit_task, society_type, task_params})
+    GenServer.call(__MODULE__, {:submit_task, society_type, task_params}, 30_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule Prismatic.Societies.Orchestrator do
   """
   @spec task_status(task_id()) :: {:ok, map()} | {:error, term()}
   def task_status(task_id) do
-    GenServer.call(__MODULE__, {:task_status, task_id})
+    GenServer.call(__MODULE__, {:task_status, task_id}, 30_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule Prismatic.Societies.Orchestrator do
   """
   @spec task_result(task_id()) :: {:ok, map()} | {:error, term()}
   def task_result(task_id) do
-    GenServer.call(__MODULE__, {:task_result, task_id})
+    GenServer.call(__MODULE__, {:task_result, task_id}, 30_000)
   end
 
   @doc """
@@ -157,7 +157,7 @@ defmodule Prismatic.Societies.Orchestrator do
   """
   @spec list_tasks(society_type(), keyword()) :: [map()]
   def list_tasks(society_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:list_tasks, society_type, opts})
+    GenServer.call(__MODULE__, {:list_tasks, society_type, opts}, 30_000)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule Prismatic.Societies.Orchestrator do
   """
   @spec cancel_task(task_id()) :: :ok | {:error, term()}
   def cancel_task(task_id) do
-    GenServer.call(__MODULE__, {:cancel_task, task_id})
+    GenServer.call(__MODULE__, {:cancel_task, task_id}, 30_000)
   end
 
   @doc """
@@ -191,7 +191,7 @@ defmodule Prismatic.Societies.Orchestrator do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   ## GenServer Callbacks

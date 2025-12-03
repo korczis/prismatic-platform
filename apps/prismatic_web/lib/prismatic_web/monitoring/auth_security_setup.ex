@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
       metrics: metrics_status(),
       alerts: alerts_status(),
       prometheus: prometheus_status(),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

@@ -555,7 +555,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   """
   @spec get_coordination_status(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_coordination_status(coordination_id) do
-    GenServer.call(__MODULE__, {:get_status, coordination_id})
+    GenServer.call(__MODULE__, {:get_status, coordination_id}, 30_000)
   end
 
   # GenServer Callbacks

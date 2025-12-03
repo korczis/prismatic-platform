@@ -160,7 +160,7 @@ defmodule PrismaticWeb.Apps.Registry do
   """
   @spec clear_cache() :: :ok
   def clear_cache do
-    GenServer.call(__MODULE__, :clear_cache)
+    GenServer.call(__MODULE__, :clear_cache, 30_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Apps.Registry do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """

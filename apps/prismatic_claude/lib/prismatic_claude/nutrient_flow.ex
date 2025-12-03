@@ -133,7 +133,7 @@ defmodule PrismaticClaude.NutrientFlow do
   """
   @spec start_tracking(String.t(), keyword()) :: {:ok, flow_id()} | {:error, term()}
   def start_tracking(request_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:start_tracking, request_id, opts})
+    GenServer.call(__MODULE__, {:start_tracking, request_id, opts}, 30_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticClaude.NutrientFlow do
   """
   @spec record_step(flow_id(), component(), keyword()) :: :ok | {:error, term()}
   def record_step(flow_id, component, opts \\ []) do
-    GenServer.call(__MODULE__, {:record_step, flow_id, component, opts})
+    GenServer.call(__MODULE__, {:record_step, flow_id, component, opts}, 30_000)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule PrismaticClaude.NutrientFlow do
   """
   @spec complete(flow_id(), keyword()) :: :ok | {:error, term()}
   def complete(flow_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:complete, flow_id, opts})
+    GenServer.call(__MODULE__, {:complete, flow_id, opts}, 30_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule PrismaticClaude.NutrientFlow do
   """
   @spec get_flow(flow_id()) :: {:ok, nutrient_flow()} | {:error, :not_found}
   def get_flow(flow_id) do
-    GenServer.call(__MODULE__, {:get_flow, flow_id})
+    GenServer.call(__MODULE__, {:get_flow, flow_id}, 30_000)
   end
 
   @doc """
@@ -210,7 +210,7 @@ defmodule PrismaticClaude.NutrientFlow do
   """
   @spec analyze_patterns() :: map()
   def analyze_patterns do
-    GenServer.call(__MODULE__, :analyze_patterns)
+    GenServer.call(__MODULE__, :analyze_patterns, 30_000)
   end
 
   @doc """
@@ -220,7 +220,7 @@ defmodule PrismaticClaude.NutrientFlow do
   """
   @spec detect_blockages() :: [map()]
   def detect_blockages do
-    GenServer.call(__MODULE__, :detect_blockages)
+    GenServer.call(__MODULE__, :detect_blockages, 30_000)
   end
 
   @doc """
@@ -228,7 +228,7 @@ defmodule PrismaticClaude.NutrientFlow do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule PrismaticClaude.NutrientFlow do
   """
   @spec reset_state() :: :ok
   def reset_state do
-    GenServer.call(__MODULE__, :reset_state)
+    GenServer.call(__MODULE__, :reset_state, 30_000)
   end
 
   # ===== GenServer Callbacks =====

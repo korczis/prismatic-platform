@@ -56,7 +56,7 @@ defmodule Prismatic.MCP.Capability do
   """
   @spec register(term(), term()) :: term()
   def register(instance_id, capability) do
-    GenServer.call(__MODULE__, {:register, instance_id, capability})
+    GenServer.call(__MODULE__, {:register, instance_id, capability}, 30_000)
   end
 
   @doc """
@@ -122,7 +122,7 @@ defmodule Prismatic.MCP.Capability do
   """
   @spec check_compatibility(term(), term()) :: term()
   def check_compatibility(instance_id1, instance_id2) do
-    GenServer.call(__MODULE__, {:check_compatibility, instance_id1, instance_id2})
+    GenServer.call(__MODULE__, {:check_compatibility, instance_id1, instance_id2}, 30_000)
   end
 
   @doc """
@@ -147,7 +147,7 @@ defmodule Prismatic.MCP.Capability do
   """
   @spec unregister(term()) :: term()
   def unregister(instance_id) do
-    GenServer.call(__MODULE__, {:unregister, instance_id})
+    GenServer.call(__MODULE__, {:unregister, instance_id}, 30_000)
   end
 
   # Server Callbacks

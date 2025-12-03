@@ -59,7 +59,7 @@ defmodule PrismaticWeb.Auth.TokenBlacklist do
   """
   @spec revoke_token(String.t(), DateTime.t()) :: :ok
   def revoke_token(token, expires_at) when is_binary(token) do
-    GenServer.call(__MODULE__, {:revoke, token, expires_at})
+    GenServer.call(__MODULE__, {:revoke, token, expires_at}, 30_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule PrismaticWeb.Auth.TokenBlacklist do
   """
   @spec clear_all() :: :ok
   def clear_all do
-    GenServer.call(__MODULE__, :clear_all)
+    GenServer.call(__MODULE__, :clear_all, 30_000)
   end
 
   ## Server Callbacks

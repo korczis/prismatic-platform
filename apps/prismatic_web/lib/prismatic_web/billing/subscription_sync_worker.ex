@@ -33,7 +33,7 @@ defmodule PrismaticWeb.Billing.SubscriptionSyncWorker do
   """
   @spec sync_now() :: term()
   def sync_now do
-    GenServer.call(__MODULE__, :sync_now)
+    GenServer.call(__MODULE__, :sync_now, 30_000)
   end
 
   # Server Callbacks

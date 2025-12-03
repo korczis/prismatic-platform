@@ -119,7 +119,7 @@ defmodule Prismatic.Embeddings.Cache do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 30_000)
   end
 
   @doc """
@@ -135,7 +135,7 @@ defmodule Prismatic.Embeddings.Cache do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """
@@ -143,7 +143,7 @@ defmodule Prismatic.Embeddings.Cache do
   """
   @spec info() :: map()
   def info do
-    GenServer.call(__MODULE__, :info)
+    GenServer.call(__MODULE__, :info, 30_000)
   end
 
   # Server Callbacks

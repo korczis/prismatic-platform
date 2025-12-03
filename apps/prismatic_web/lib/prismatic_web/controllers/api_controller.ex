@@ -65,7 +65,7 @@ defmodule PrismaticWeb.ApiController do
     # Mock system health check
     health_status = %{
       status: "healthy",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       adapters: [
         %{name: "ets_cache", status: "healthy", response_time: "0.2ms"},
         %{name: "postgres_db", status: "healthy", response_time: "15ms"},
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.ApiController do
           adapter_id: adapter_id,
           status: "healthy",
           response_time: 0.2,
-          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          last_check: DateTime.truncate(DateTime.utc_now(), :second),
           metrics: %{
             operations_count: 150_000,
             hit_rate: 0.87,
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.ApiController do
           adapter_id: adapter_id,
           status: "healthy",
           response_time: 15.3,
-          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          last_check: DateTime.truncate(DateTime.utc_now(), :second),
           metrics: %{
             operations_count: 89_000,
             connection_pool_size: 10,
@@ -242,7 +242,7 @@ defmodule PrismaticWeb.ApiController do
           adapter_id: adapter_id,
           status: "healthy",
           response_time: 45.1,
-          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          last_check: DateTime.truncate(DateTime.utc_now(), :second),
           metrics: %{
             operations_count: 23_400,
             indexed_documents: 45_678,
@@ -258,7 +258,7 @@ defmodule PrismaticWeb.ApiController do
           adapter_id: adapter_id,
           status: "error",
           response_time: nil,
-          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          last_check: DateTime.truncate(DateTime.utc_now(), :second),
           error: "Connection timeout",
           metrics: nil
         }
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.ApiController do
   def metrics(conn, _params) do
     # Mock system metrics
     metrics = %{
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       system: %{
         total_operations: 1_234_567,
         operations_per_second: 2374,

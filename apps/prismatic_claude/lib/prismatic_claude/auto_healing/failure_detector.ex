@@ -193,7 +193,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   """
   @spec check_component(component()) :: {:ok, map()} | {:error, term()}
   def check_component(component) do
-    GenServer.call(__MODULE__, {:check_component, component})
+    GenServer.call(__MODULE__, {:check_component, component}, 30_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   """
   @spec get_failure_history(keyword()) :: {:ok, list(failure())} | {:error, term()}
   def get_failure_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_failure_history, opts})
+    GenServer.call(__MODULE__, {:get_failure_history, opts}, 30_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   """
   @spec detect_anomalies() :: {:ok, list(anomaly())} | {:error, term()}
   def detect_anomalies do
-    GenServer.call(__MODULE__, :detect_anomalies)
+    GenServer.call(__MODULE__, :detect_anomalies, 30_000)
   end
 
   @doc """
@@ -225,7 +225,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   """
   @spec get_failure_patterns() :: {:ok, list(failure_pattern())} | {:error, term()}
   def get_failure_patterns do
-    GenServer.call(__MODULE__, :get_failure_patterns)
+    GenServer.call(__MODULE__, :get_failure_patterns, 30_000)
   end
 
   @doc """
@@ -233,7 +233,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   """
   @spec is_cascading_failure?(String.t()) :: {:ok, boolean()} | {:error, term()}
   def is_cascading_failure?(failure_id) do
-    GenServer.call(__MODULE__, {:is_cascading_failure?, failure_id})
+    GenServer.call(__MODULE__, {:is_cascading_failure?, failure_id}, 30_000)
   end
 
   @doc """
@@ -241,7 +241,7 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   """
   @spec get_component_baseline(component()) :: {:ok, map()} | {:error, term()}
   def get_component_baseline(component) do
-    GenServer.call(__MODULE__, {:get_component_baseline, component})
+    GenServer.call(__MODULE__, {:get_component_baseline, component}, 30_000)
   end
 
   ## GenServer Callbacks

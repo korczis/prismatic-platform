@@ -1182,7 +1182,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
     event = %{
       message: message,
       level: level,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Keep last 50 events

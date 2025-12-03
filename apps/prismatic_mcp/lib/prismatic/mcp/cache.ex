@@ -131,7 +131,7 @@ defmodule Prismatic.MCP.Cache do
   """
   @spec clear_all() :: term()
   def clear_all do
-    GenServer.call(__MODULE__, :clear_all)
+    GenServer.call(__MODULE__, :clear_all, 30_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule Prismatic.MCP.Cache do
   """
   @spec stats() :: term()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   # Server Callbacks

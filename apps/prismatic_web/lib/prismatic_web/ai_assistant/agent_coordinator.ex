@@ -432,7 +432,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
   """
   @spec get_session(session_id()) :: {:ok, session_state()} | {:error, :not_found}
   def get_session(session_id) do
-    GenServer.call(__MODULE__, {:get_session, session_id})
+    GenServer.call(__MODULE__, {:get_session, session_id}, 30_000)
   end
 
   @doc """
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
   """
   @spec clear_session(session_id()) :: :ok
   def clear_session(session_id) do
-    GenServer.call(__MODULE__, {:clear_session, session_id})
+    GenServer.call(__MODULE__, {:clear_session, session_id}, 30_000)
   end
 
   @doc """
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
   """
   @spec get_provider_health() :: %{provider() => health_status()}
   def get_provider_health do
-    GenServer.call(__MODULE__, :get_provider_health)
+    GenServer.call(__MODULE__, :get_provider_health, 30_000)
   end
 
   @doc """
@@ -841,8 +841,8 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
       provider: provider,
       messages: [],
       metadata: %{},
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
-      last_activity: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
+      last_activity: DateTime.truncate(DateTime.utc_now(), :second),
       token_usage: %{input: 0, output: 0}
     }
   end
@@ -864,7 +864,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
     %{
       session
       | messages: truncated_messages,
-        last_activity: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        last_activity: DateTime.truncate(DateTime.utc_now(), :second),
         token_usage: %{
           input: session.token_usage.input + Map.get(usage, :input_tokens, 0),
           output: session.token_usage.output + Map.get(usage, :output_tokens, 0)
@@ -1105,7 +1105,7 @@ defmodule PrismaticWeb.AIAssistant.AgentCoordinator do
     %{
       status: Map.get(health, :status, :unknown),
       latency_ms: Map.get(health, :latency_ms),
-      last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      last_check: DateTime.truncate(DateTime.utc_now(), :second),
       error_rate: 0.0
     }
   end

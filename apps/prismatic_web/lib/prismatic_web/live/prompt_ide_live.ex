@@ -346,7 +346,7 @@ defmodule PrismaticWeb.PromptIdeLive do
         id: nil,
         content: get_default_prompt_template(),
         name: "Welcome to Prompt IDE",
-        created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       execution: nil,
       execution_plan: nil,
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.PromptIdeLive do
           prompt_id: prompt.id,
           status: :running,
           progress: 0,
-          started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          started_at: DateTime.truncate(DateTime.utc_now(), :second),
           response: response
         }
 

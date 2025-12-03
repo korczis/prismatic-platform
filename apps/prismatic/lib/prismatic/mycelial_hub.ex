@@ -175,7 +175,7 @@ defmodule Prismatic.MycelialHub do
   """
   @spec propagate(Events.t()) :: {:ok, map()} | {:error, term()}
   def propagate(%Events{} = event) do
-    GenServer.call(__MODULE__, {:propagate, event})
+    GenServer.call(__MODULE__, {:propagate, event}, 30_000)
   end
 
   @doc """
@@ -253,7 +253,7 @@ defmodule Prismatic.MycelialHub do
   """
   @spec health() :: {:ok, map()} | {:error, term()}
   def health do
-    GenServer.call(__MODULE__, :health)
+    GenServer.call(__MODULE__, :health, 30_000)
   end
 
   @doc """
@@ -280,7 +280,7 @@ defmodule Prismatic.MycelialHub do
   """
   @spec stats() :: {:ok, map()}
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """

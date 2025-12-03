@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         top_performers: get_top_performing_agents(5),
         recent_executions: get_recent_executions(10),
         health_score: calculate_overall_health(),
-        last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   end
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         revenue_streams: get_revenue_streams(revenue_agents),
         growth_trajectory: calculate_growth_trajectory(revenue_agents),
         forecasts: get_revenue_forecasts(),
-        last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       }
     end)
   end
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   defp format_last_sync(datetime) do
     seconds_ago =
-      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.diff(datetime)
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.diff(datetime)
 
     cond do
       seconds_ago < 60 -> "#{seconds_ago} seconds ago"
@@ -697,7 +697,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   # Helper: Get count of successful executions for an agent in the last N days
   defp get_agent_success_count(agent_id, days) do
-    since = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-days, :day)
+    since = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days, :day)
 
     query =
       from(e in AgentExecution,
@@ -725,7 +725,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   # Helper: Count executions in a time period
   defp count_executions_in_period(agent_ids, days_ago, duration \\ 30) do
     period_start =
-      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-days_ago, :day)
+      DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-days_ago, :day)
 
     period_end = DateTime.add(period_start, duration, :day)
 
@@ -887,7 +887,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
       compliance_status: get_compliance_status(),
       timeline_events: [],
       mitigation_strategies: ["Risk monitoring", "Compliance tracking", "Threat assessment"],
-      last_assessment: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      last_assessment: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -972,7 +972,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
       opportunities: identify_opportunities([]),
       threats: identify_market_threats([]),
       intelligence_sources: 0,
-      last_intel_update: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      last_intel_update: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 end

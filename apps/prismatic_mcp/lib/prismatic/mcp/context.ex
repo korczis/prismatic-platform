@@ -76,7 +76,7 @@ defmodule Prismatic.MCP.Context do
   """
   @spec put(term(), term(), term()) :: term()
   def put(key, value, opts \\ []) do
-    GenServer.call(__MODULE__, {:put, key, value, opts})
+    GenServer.call(__MODULE__, {:put, key, value, opts}, 30_000)
   end
 
   @doc """
@@ -122,7 +122,7 @@ defmodule Prismatic.MCP.Context do
   """
   @spec delete(term(), term()) :: term()
   def delete(key, opts \\ []) do
-    GenServer.call(__MODULE__, {:delete, key, opts})
+    GenServer.call(__MODULE__, {:delete, key, opts}, 30_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule Prismatic.MCP.Context do
   """
   @spec update(term(), term(), term()) :: term()
   def update(key, update_fn, opts \\ []) do
-    GenServer.call(__MODULE__, {:update, key, update_fn, opts})
+    GenServer.call(__MODULE__, {:update, key, update_fn, opts}, 30_000)
   end
 
   @doc """
@@ -179,7 +179,7 @@ defmodule Prismatic.MCP.Context do
   """
   @spec stats() :: term()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """
@@ -195,7 +195,7 @@ defmodule Prismatic.MCP.Context do
   """
   @spec clear(term()) :: term()
   def clear(opts \\ []) do
-    GenServer.call(__MODULE__, {:clear, opts})
+    GenServer.call(__MODULE__, {:clear, opts}, 30_000)
   end
 
   # Private Helpers

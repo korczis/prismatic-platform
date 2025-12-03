@@ -361,7 +361,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
       "metadata" => metadata,
       "status" => "completed",
       "progress" => 100,
-      "completed_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      "completed_at" => DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     case create_investigation(investigation_attrs) do

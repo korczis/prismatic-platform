@@ -81,7 +81,7 @@ defmodule Prismatic.Modalities.Engine do
   """
   @spec register_agent(String.t(), [AgentModality.t()]) :: :ok
   def register_agent(agent_id, modalities) when is_binary(agent_id) and is_list(modalities) do
-    GenServer.call(__MODULE__, {:register_agent, agent_id, modalities})
+    GenServer.call(__MODULE__, {:register_agent, agent_id, modalities}, 30_000)
   end
 
   @doc """
@@ -89,7 +89,11 @@ defmodule Prismatic.Modalities.Engine do
   """
   @spec update_modality(String.t(), atom(), number() | any(), map()) :: :ok | {:error, term()}
   def update_modality(agent_id, modality_id, new_value, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:update_modality, agent_id, modality_id, new_value, metadata})
+    GenServer.call(
+      __MODULE__,
+      {:update_modality, agent_id, modality_id, new_value, metadata},
+      30_000
+    )
   end
 
   @doc """

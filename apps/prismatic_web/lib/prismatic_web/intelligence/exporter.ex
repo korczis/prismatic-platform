@@ -71,7 +71,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   """
   @spec get_export_status(term()) :: {:ok, term()} | {:error, term()}
   def get_export_status(export_id) do
-    GenServer.call(__MODULE__, {:get_status, export_id})
+    GenServer.call(__MODULE__, {:get_status, export_id}, 30_000)
   end
 
   @doc """
@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
     limit = Keyword.get(opts, :limit, 50)
     offset = Keyword.get(opts, :offset, 0)
 
-    GenServer.call(__MODULE__, {:list_exports, limit, offset})
+    GenServer.call(__MODULE__, {:list_exports, limit, offset}, 30_000)
   end
 
   @doc """
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   """
   @spec get_export_content(term()) :: {:ok, term()} | {:error, term()}
   def get_export_content(export_id) do
-    GenServer.call(__MODULE__, {:get_content, export_id})
+    GenServer.call(__MODULE__, {:get_content, export_id}, 30_000)
   end
 
   @doc """
@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   """
   @spec delete_export(term()) :: :ok | {:error, term()}
   def delete_export(export_id) do
-    GenServer.call(__MODULE__, {:delete_export, export_id})
+    GenServer.call(__MODULE__, {:delete_export, export_id}, 30_000)
   end
 
   # GenServer Implementation
@@ -137,7 +137,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
         Map.put(state.active_exports, export_request.export_id, %{
           request: export_request,
           pid: pid,
-          started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          started_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
       # Broadcast MCP event
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
       content: formatted_content,
       index: index,
       metadata: build_export_metadata(export_request, filtered_intelligence),
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     case save_export(export_result) do
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
       format: export_request.format,
       options: export_request.options,
       requested_at: export_request.requested_at,
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
       intelligence_snapshot: %{
         total_files: intelligence.total_files,
         categories: map_size(intelligence.categories),
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   defp broadcast_mcp_event(event_type, data) do
     mcp_message = %{
       event: event_type,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       data: data,
       source: "intelligence_export_system"
     }

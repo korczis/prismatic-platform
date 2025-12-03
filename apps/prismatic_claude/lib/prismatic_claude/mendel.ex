@@ -219,7 +219,7 @@ defmodule PrismaticClaude.Mendel do
   """
   @spec get_genetic_status() :: {:ok, term()} | {:error, term()}
   def get_genetic_status do
-    GenServer.call(__MODULE__, {:get_genetic_status})
+    GenServer.call(__MODULE__, {:get_genetic_status}, 30_000)
   end
 
   @doc """
@@ -227,7 +227,7 @@ defmodule PrismaticClaude.Mendel do
   """
   @spec get_fitness_data(term()) :: {:ok, term()} | {:error, term()}
   def get_fitness_data(gene_id) do
-    GenServer.call(__MODULE__, {:get_fitness_data, gene_id})
+    GenServer.call(__MODULE__, {:get_fitness_data, gene_id}, 30_000)
   end
 
   @doc """
@@ -243,7 +243,7 @@ defmodule PrismaticClaude.Mendel do
   """
   @spec force_evolution_cycle() :: term()
   def force_evolution_cycle do
-    GenServer.call(__MODULE__, {:force_evolution_cycle})
+    GenServer.call(__MODULE__, {:force_evolution_cycle}, 30_000)
   end
 
   @doc """

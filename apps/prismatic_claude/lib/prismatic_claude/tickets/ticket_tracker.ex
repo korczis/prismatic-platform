@@ -58,7 +58,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   @spec update_from_commit(commit_message :: String.t()) ::
           {:ok, map()} | {:error, term()}
   def update_from_commit(commit_message) do
-    GenServer.call(__MODULE__, {:update_from_commit, commit_message})
+    GenServer.call(__MODULE__, {:update_from_commit, commit_message}, 30_000)
   end
 
   @doc """
@@ -76,7 +76,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   @spec update_progress(ticket_id :: String.t(), metrics :: keyword()) ::
           {:ok, map()} | {:error, term()}
   def update_progress(ticket_id, metrics) do
-    GenServer.call(__MODULE__, {:update_progress, ticket_id, metrics})
+    GenServer.call(__MODULE__, {:update_progress, ticket_id, metrics}, 30_000)
   end
 
   @doc """
@@ -93,7 +93,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   @spec complete(ticket_id :: String.t(), opts :: keyword()) ::
           {:ok, map()} | {:error, term()}
   def complete(ticket_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:complete, ticket_id, opts})
+    GenServer.call(__MODULE__, {:complete, ticket_id, opts}, 30_000)
   end
 
   @doc """
@@ -101,7 +101,7 @@ defmodule PrismaticClaude.Tickets.TicketTracker do
   """
   @spec get_status(ticket_id :: String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_status(ticket_id) do
-    GenServer.call(__MODULE__, {:get_status, ticket_id})
+    GenServer.call(__MODULE__, {:get_status, ticket_id}, 30_000)
   end
 
   @doc """

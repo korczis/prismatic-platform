@@ -216,7 +216,7 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   """
   @spec get_sync_status(String.t()) :: {:ok, sync_status()} | {:error, term()}
   def get_sync_status(session_id) do
-    GenServer.call(__MODULE__, {:get_sync_status, session_id})
+    GenServer.call(__MODULE__, {:get_sync_status, session_id}, 30_000)
   end
 
   @doc """
@@ -224,7 +224,7 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   """
   @spec force_sync() :: :ok | {:error, term()}
   def force_sync do
-    GenServer.call(__MODULE__, :force_sync)
+    GenServer.call(__MODULE__, :force_sync, 30_000)
   end
 
   @doc """
@@ -232,7 +232,7 @@ defmodule PrismaticClaude.SessionContext.EdgeProcessor do
   """
   @spec get_latency_stats() :: {:ok, map()} | {:error, term()}
   def get_latency_stats do
-    GenServer.call(__MODULE__, :get_latency_stats)
+    GenServer.call(__MODULE__, :get_latency_stats, 30_000)
   end
 
   # Server Callbacks

@@ -112,13 +112,13 @@ defmodule Prismatic.Mycelium.Coordinator do
   @doc "Get current network state and health"
   @spec get_network_state() :: {:ok, map()} | {:error, term()}
   def get_network_state do
-    GenServer.call(__MODULE__, :get_network_state)
+    GenServer.call(__MODULE__, :get_network_state, 30_000)
   end
 
   @doc "Get detected emergent behavior patterns"
   @spec get_emergent_patterns() :: {:ok, [map()]} | {:error, term()}
   def get_emergent_patterns do
-    GenServer.call(__MODULE__, :get_emergent_patterns)
+    GenServer.call(__MODULE__, :get_emergent_patterns, 30_000)
   end
 
   @doc "Trigger growth evaluation and adaptation"
@@ -130,7 +130,7 @@ defmodule Prismatic.Mycelium.Coordinator do
   @doc "Get comprehensive network health assessment"
   @spec get_network_health() :: {:ok, map()} | {:error, term()}
   def get_network_health do
-    GenServer.call(__MODULE__, :get_network_health)
+    GenServer.call(__MODULE__, :get_network_health, 30_000)
   end
 
   @doc "Force resource flow optimization"

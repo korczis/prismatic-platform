@@ -93,7 +93,7 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
   """
   @spec find_best_agent(map()) :: {:ok, String.t()} | {:error, term()}
   def find_best_agent(task) do
-    GenServer.call(__MODULE__, {:find_best_agent, task})
+    GenServer.call(__MODULE__, {:find_best_agent, task}, 30_000)
   end
 
   @doc """
@@ -107,7 +107,7 @@ defmodule PrismaticAgents.Coordination.TaskRouter do
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 30_000)
   end
 
   ## Server Callbacks

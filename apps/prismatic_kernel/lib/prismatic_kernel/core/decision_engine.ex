@@ -101,7 +101,7 @@ defmodule PrismaticKernel.Core.DecisionEngine do
   """
   @spec get_analysis_status(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_analysis_status(operation_id) do
-    GenServer.call(__MODULE__, {:get_analysis_status, operation_id})
+    GenServer.call(__MODULE__, {:get_analysis_status, operation_id}, 30_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule PrismaticKernel.Core.DecisionEngine do
   """
   @spec get_decision_history(keyword()) :: [decision()]
   def get_decision_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_decision_history, opts})
+    GenServer.call(__MODULE__, {:get_decision_history, opts}, 30_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule PrismaticKernel.Core.DecisionEngine do
   """
   @spec get_success_rates() :: map()
   def get_success_rates do
-    GenServer.call(__MODULE__, :get_success_rates)
+    GenServer.call(__MODULE__, :get_success_rates, 30_000)
   end
 
   @doc """

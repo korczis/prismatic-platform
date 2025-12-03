@@ -307,8 +307,8 @@ defmodule Mix.Tasks.Prismatic.Fraud.Investigate do
       },
       status: :initiated,
       priority: :high,
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
-      updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
+      updated_at: DateTime.truncate(DateTime.utc_now(), :second),
       evidence_chain: [],
       investigation_findings: %{},
       risk_assessment: %{}

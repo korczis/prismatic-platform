@@ -32,7 +32,7 @@ defmodule PrismaticKernel.Core.SafetyController do
   Checks if an operation is safe to execute.
   """
   def safe_to_execute?(operation_type) do
-    GenServer.call(__MODULE__, {:check_safety, operation_type})
+    GenServer.call(__MODULE__, {:check_safety, operation_type}, 30_000)
   end
 
   @doc """
@@ -40,7 +40,7 @@ defmodule PrismaticKernel.Core.SafetyController do
   """
   @spec list_rollback_points() :: [map()]
   def list_rollback_points do
-    GenServer.call(__MODULE__, :list_rollback_points)
+    GenServer.call(__MODULE__, :list_rollback_points, 30_000)
   end
 
   @doc """
@@ -48,7 +48,7 @@ defmodule PrismaticKernel.Core.SafetyController do
   """
   @spec create_rollback_point(pid(), String.t()) :: {:ok, String.t()} | {:error, term()}
   def create_rollback_point(pid, operation_id) do
-    GenServer.call(pid, {:create_rollback_point, operation_id})
+    GenServer.call(pid, {:create_rollback_point, operation_id}, 30_000)
   end
 
   @doc """
@@ -56,7 +56,7 @@ defmodule PrismaticKernel.Core.SafetyController do
   """
   @spec initiate_rollback(pid(), String.t(), String.t()) :: :ok | {:error, term()}
   def initiate_rollback(pid, operation_id, rollback_point_id) do
-    GenServer.call(pid, {:initiate_rollback, operation_id, rollback_point_id})
+    GenServer.call(pid, {:initiate_rollback, operation_id, rollback_point_id}, 30_000)
   end
 
   ## GenServer Callbacks

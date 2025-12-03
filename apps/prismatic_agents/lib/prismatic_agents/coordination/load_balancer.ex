@@ -83,7 +83,7 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
   @spec select_agent(term(), term()) :: term()
   def select_agent(agents, opts) do
     strategy = Map.get(opts, :strategy, :least_loaded)
-    GenServer.call(__MODULE__, {:select_agent, agents, strategy})
+    GenServer.call(__MODULE__, {:select_agent, agents, strategy}, 30_000)
   end
 
   @doc """
@@ -99,7 +99,7 @@ defmodule PrismaticAgents.Coordination.LoadBalancer do
   """
   @spec get_load_stats() :: {:ok, [agent_stats()]}
   def get_load_stats do
-    GenServer.call(__MODULE__, :get_load_stats)
+    GenServer.call(__MODULE__, :get_load_stats, 30_000)
   end
 
   @doc """

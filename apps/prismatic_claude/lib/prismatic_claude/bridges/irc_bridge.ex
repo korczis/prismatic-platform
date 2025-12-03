@@ -79,7 +79,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   """
   @spec process_inbound_command(String.t(), map()) :: {:ok, String.t()} | {:error, term()}
   def process_inbound_command(command, context) do
-    GenServer.call(__MODULE__, {:process_command, command, context})
+    GenServer.call(__MODULE__, {:process_command, command, context}, 30_000)
   end
 
   @doc """
@@ -95,7 +95,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   """
   @spec generate_anti_loop_token(String.t()) :: String.t()
   def generate_anti_loop_token(session_id) do
-    GenServer.call(__MODULE__, {:generate_token, session_id})
+    GenServer.call(__MODULE__, {:generate_token, session_id}, 30_000)
   end
 
   @doc """
@@ -111,7 +111,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   """
   @spec verify_anti_loop_token(String.t(), String.t()) :: {:ok, :valid} | {:error, term()}
   def verify_anti_loop_token(token, session_id) do
-    GenServer.call(__MODULE__, {:verify_token, token, session_id})
+    GenServer.call(__MODULE__, {:verify_token, token, session_id}, 30_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule PrismaticClaude.Bridges.IRCBridge do
   """
   @spec update_config(map()) :: :ok | {:error, term()}
   def update_config(config) do
-    GenServer.call(__MODULE__, {:update_config, config})
+    GenServer.call(__MODULE__, {:update_config, config}, 30_000)
   end
 
   # GenServer Implementation

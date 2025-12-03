@@ -75,7 +75,7 @@ defmodule Prismatic.MCP.Orchestrator do
   """
   @spec get_role() :: {:ok, term()} | {:error, term()}
   def get_role do
-    GenServer.call(__MODULE__, :get_role)
+    GenServer.call(__MODULE__, :get_role, 30_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule Prismatic.MCP.Orchestrator do
   """
   @spec assign_task(term()) :: term()
   def assign_task(task) do
-    GenServer.call(__MODULE__, {:assign_task, task})
+    GenServer.call(__MODULE__, {:assign_task, task}, 30_000)
   end
 
   @doc """
@@ -111,7 +111,7 @@ defmodule Prismatic.MCP.Orchestrator do
   """
   @spec list_workers() :: list()
   def list_workers do
-    GenServer.call(__MODULE__, :list_workers)
+    GenServer.call(__MODULE__, :list_workers, 30_000)
   end
 
   @doc """

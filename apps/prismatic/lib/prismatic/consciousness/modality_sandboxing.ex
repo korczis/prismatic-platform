@@ -70,12 +70,12 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
 
   @spec enable() :: term()
   def enable do
-    GenServer.call(__MODULE__, :enable)
+    GenServer.call(__MODULE__, :enable, 30_000)
   end
 
   @spec disable() :: term()
   def disable do
-    GenServer.call(__MODULE__, :disable)
+    GenServer.call(__MODULE__, :disable, 30_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   """
   @spec monitor_contamination() :: term()
   def monitor_contamination do
-    GenServer.call(__MODULE__, :monitor_contamination)
+    GenServer.call(__MODULE__, :monitor_contamination, 30_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   """
   @spec stats() :: term()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule Prismatic.Consciousness.ModalitySandboxing do
   """
   @spec emergency_isolate() :: term()
   def emergency_isolate do
-    GenServer.call(__MODULE__, :emergency_isolate)
+    GenServer.call(__MODULE__, :emergency_isolate, 30_000)
   end
 
   ## Server Callbacks

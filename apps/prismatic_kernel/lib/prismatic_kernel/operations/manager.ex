@@ -54,7 +54,7 @@ defmodule PrismaticKernel.Operations.Manager do
   """
   @spec start_operation(map()) :: {:ok, String.t()} | {:error, term()}
   def start_operation(attrs) do
-    GenServer.call(__MODULE__, {:start_operation, attrs})
+    GenServer.call(__MODULE__, {:start_operation, attrs}, 30_000)
   end
 
   @doc """
@@ -62,7 +62,7 @@ defmodule PrismaticKernel.Operations.Manager do
   """
   @spec get_operation_status(String.t()) :: {:ok, KernelOperation.t()} | {:error, :not_found}
   def get_operation_status(operation_id) do
-    GenServer.call(__MODULE__, {:get_operation_status, operation_id})
+    GenServer.call(__MODULE__, {:get_operation_status, operation_id}, 30_000)
   end
 
   @doc """
@@ -70,7 +70,7 @@ defmodule PrismaticKernel.Operations.Manager do
   """
   @spec list_active_operations() :: [KernelOperation.t()]
   def list_active_operations do
-    GenServer.call(__MODULE__, :list_active_operations)
+    GenServer.call(__MODULE__, :list_active_operations, 30_000)
   end
 
   @doc """
@@ -78,7 +78,7 @@ defmodule PrismaticKernel.Operations.Manager do
   """
   @spec list_operation_history(pos_integer()) :: [KernelOperation.t()]
   def list_operation_history(limit \\ 20) do
-    GenServer.call(__MODULE__, {:list_operation_history, limit})
+    GenServer.call(__MODULE__, {:list_operation_history, limit}, 30_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule PrismaticKernel.Operations.Manager do
   """
   @spec cancel_operation(String.t()) :: :ok | {:error, term()}
   def cancel_operation(operation_id) do
-    GenServer.call(__MODULE__, {:cancel_operation, operation_id})
+    GenServer.call(__MODULE__, {:cancel_operation, operation_id}, 30_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule PrismaticKernel.Operations.Manager do
   """
   @spec approve_operation(String.t(), String.t()) :: :ok | {:error, term()}
   def approve_operation(operation_id, approved_by) do
-    GenServer.call(__MODULE__, {:approve_operation, operation_id, approved_by})
+    GenServer.call(__MODULE__, {:approve_operation, operation_id, approved_by}, 30_000)
   end
 
   ## GenServer Callbacks

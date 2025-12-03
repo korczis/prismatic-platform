@@ -20,7 +20,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   """
   @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   @doc """
@@ -28,7 +28,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   """
   @spec sync_with_prompt_ide() :: term()
   def sync_with_prompt_ide do
-    GenServer.call(__MODULE__, :sync_with_prompt_ide)
+    GenServer.call(__MODULE__, :sync_with_prompt_ide, 30_000)
   end
 
   @doc """
@@ -36,7 +36,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   """
   @spec generate_category_prompts(term()) :: term()
   def generate_category_prompts(category) do
-    GenServer.call(__MODULE__, {:generate_category_prompts, category})
+    GenServer.call(__MODULE__, {:generate_category_prompts, category}, 30_000)
   end
 
   @doc """
@@ -44,7 +44,7 @@ defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   """
   @spec optimize_prompt_library() :: term()
   def optimize_prompt_library do
-    GenServer.call(__MODULE__, :optimize_prompt_library)
+    GenServer.call(__MODULE__, :optimize_prompt_library, 30_000)
   end
 
   # GenServer Callbacks

@@ -119,7 +119,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
       {:error, :circuit_open}
   """
   def can_accept_load? do
-    GenServer.call(__MODULE__, :can_accept_load)
+    GenServer.call(__MODULE__, :can_accept_load, 30_000)
   end
 
   @doc """
@@ -145,7 +145,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
   """
   @spec get_event_count() :: {:ok, term()} | {:error, term()}
   def get_event_count do
-    GenServer.call(__MODULE__, :get_event_count)
+    GenServer.call(__MODULE__, :get_event_count, 30_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
   """
   @spec get_circuit_state() :: {:ok, term()} | {:error, term()}
   def get_circuit_state do
-    GenServer.call(__MODULE__, :get_circuit_state)
+    GenServer.call(__MODULE__, :get_circuit_state, 30_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
   """
   @spec set_circuit_state(term()) :: term()
   def set_circuit_state(state) when state in [:open, :closed, :half_open] do
-    GenServer.call(__MODULE__, {:set_circuit_state, state})
+    GenServer.call(__MODULE__, {:set_circuit_state, state}, 30_000)
   end
 
   @doc """
@@ -181,7 +181,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
   """
   @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   # GenServer Callbacks

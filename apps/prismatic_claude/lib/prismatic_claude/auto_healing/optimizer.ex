@@ -228,7 +228,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   """
   @spec get_recommendations() :: {:ok, list(recommendation())} | {:error, term()}
   def get_recommendations do
-    GenServer.call(__MODULE__, :get_recommendations)
+    GenServer.call(__MODULE__, :get_recommendations, 30_000)
   end
 
   @doc """
@@ -236,7 +236,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   """
   @spec get_optimization_history(keyword()) :: {:ok, list(optimization_result())} | {:error, term()}
   def get_optimization_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_optimization_history, opts})
+    GenServer.call(__MODULE__, {:get_optimization_history, opts}, 30_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   """
   @spec get_performance_baseline() :: {:ok, performance_baseline()} | {:error, term()}
   def get_performance_baseline do
-    GenServer.call(__MODULE__, :get_performance_baseline)
+    GenServer.call(__MODULE__, :get_performance_baseline, 30_000)
   end
 
   @doc """

@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   end
 
   defp maybe_put_completed_at(changeset, status) when status in ~w(completed failed timeout) do
-    put_change(changeset, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
+    put_change(changeset, :completed_at, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp maybe_put_completed_at(changeset, _status), do: changeset

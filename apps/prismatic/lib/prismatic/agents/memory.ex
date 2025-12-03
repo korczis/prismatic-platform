@@ -113,7 +113,7 @@ defmodule Prismatic.Agents.Memory do
   """
   @spec put(agent_id(), key(), value(), keyword()) :: :ok | {:error, term()}
   def put(agent_id, key, value, opts \\ []) do
-    GenServer.call(__MODULE__, {:put, agent_id, key, value, opts})
+    GenServer.call(__MODULE__, {:put, agent_id, key, value, opts}, 30_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule Prismatic.Agents.Memory do
   """
   @spec get(agent_id(), key(), keyword()) :: {:ok, value()} | {:error, term()}
   def get(agent_id, key, opts \\ []) do
-    GenServer.call(__MODULE__, {:get, agent_id, key, opts})
+    GenServer.call(__MODULE__, {:get, agent_id, key, opts}, 30_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule Prismatic.Agents.Memory do
   """
   @spec delete(agent_id(), key(), keyword()) :: :ok | {:error, term()}
   def delete(agent_id, key, opts \\ []) do
-    GenServer.call(__MODULE__, {:delete, agent_id, key, opts})
+    GenServer.call(__MODULE__, {:delete, agent_id, key, opts}, 30_000)
   end
 
   @doc """
@@ -187,7 +187,7 @@ defmodule Prismatic.Agents.Memory do
   """
   @spec touch(agent_id(), key(), ttl()) :: :ok | {:error, term()}
   def touch(agent_id, key, ttl) do
-    GenServer.call(__MODULE__, {:touch, agent_id, key, ttl})
+    GenServer.call(__MODULE__, {:touch, agent_id, key, ttl}, 30_000)
   end
 
   @doc """
@@ -207,7 +207,7 @@ defmodule Prismatic.Agents.Memory do
   """
   @spec keys(agent_id(), keyword()) :: {:ok, [key()]} | {:error, term()}
   def keys(agent_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:keys, agent_id, opts})
+    GenServer.call(__MODULE__, {:keys, agent_id, opts}, 30_000)
   end
 
   @doc """
@@ -224,7 +224,7 @@ defmodule Prismatic.Agents.Memory do
   """
   @spec clear(agent_id()) :: :ok
   def clear(agent_id) do
-    GenServer.call(__MODULE__, {:clear, agent_id})
+    GenServer.call(__MODULE__, {:clear, agent_id}, 30_000)
   end
 
   @doc """
@@ -246,7 +246,7 @@ defmodule Prismatic.Agents.Memory do
   """
   @spec stats(agent_id()) :: map()
   def stats(agent_id) do
-    GenServer.call(__MODULE__, {:stats, agent_id})
+    GenServer.call(__MODULE__, {:stats, agent_id}, 30_000)
   end
 
   ## GenServer Callbacks

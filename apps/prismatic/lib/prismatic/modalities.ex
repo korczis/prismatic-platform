@@ -1,10 +1,14 @@
 defmodule Prismatic.Modalities do
   @moduledoc """
-  The Modalities context for managing dynamic state variables.
+  The Modalities context for managing dynamic state variables and entity modality detection.
 
   Modalities represent dynamic state variables that change over time and
   affect entity behavior. Unlike traits, modalities are fluid and represent
   current cognitive, emotional, or operational states.
+
+  This module also provides intelligent detection of entity modalities (data patterns)
+  based on entity attributes and structure, enabling automatic determination of how
+  entities should be processed and what capabilities apply to them.
 
   ## Modality Types
 
@@ -29,6 +33,59 @@ defmodule Prismatic.Modalities do
   - **morale** (scalar 0.0-1.0) - Collective morale
   - **workload** (scalar 0.0-1.0) - Current workload level
 
+  ## Entity Modality Detection
+
+  The entity modality detection system automatically identifies entity types based
+  on their attributes, enabling intelligent processing and capability mapping.
+
+  ### Supported Entity Modalities
+
+  #### Legal Entities
+  - `:legal_entity` - Companies with legal registration (ICO, legal form)
+  - `:financial_entity` - Banks, financial institutions
+  - `:government_entity` - Government agencies, ministries
+  - `:non_profit` - NGOs, foundations, associations
+
+  #### Persons
+  - `:natural_person` - Individual persons with personal identifiers
+  - `:public_figure` - Politicians, executives, public persons
+  - `:beneficial_owner` - Ultimate beneficial owners (UBO)
+  - `:authorized_person` - Company representatives
+
+  #### Locations
+  - `:registered_address` - Official company addresses
+  - `:operational_address` - Business operation locations
+  - `:residential_address` - Personal addresses
+
+  #### Financial
+  - `:bank_account` - Account information
+  - `:transaction` - Financial transactions
+  - `:asset` - Properties, investments
+
+  ### Entity Detection Examples
+
+      # Detect legal entity modality
+      entity = %{ico: "12345678", legal_form: "s.r.o.", name: "Example Company"}
+      Modalities.detect_entity_modality(entity)
+      # => %{
+      #   type: :legal_entity,
+      #   name: "Legal Entity",
+      #   confidence: 0.92,
+      #   capabilities: [:company_data, :financial_reports, :court_records],
+      #   evidence: %{ico: "12345678", legal_form: "s.r.o."}
+      # }
+
+      # Detect natural person modality
+      person = %{birth_number: "9001011234", name: "Jan Novak"}
+      Modalities.detect_entity_modality(person)
+      # => %{
+      #   type: :natural_person,
+      #   name: "Natural Person",
+      #   confidence: 0.95,
+      #   capabilities: [:personal_data, :address_history, :associations],
+      #   evidence: %{birth_number: "9001011234"}
+      # }
+
   ## Usage Examples
 
       # Read modality state
@@ -49,10 +106,19 @@ defmodule Prismatic.Modalities do
 
   alias Prismatic.Repo
 
+  require Logger
+
   # Modality schema (will be created)
   # INTEGRATION_SEAM: Create actual Ecto schema
   defmodule Modality do
-    @moduledoc "Modality definition schema placeholder"
+    @moduledoc """
+    Modality definition schema for agent/society state variables.
+
+    Defines the structure and constraints for modalities including:
+    - Data type (scalar, vector, enum, boolean)
+    - Domain specification (ranges, values, defaults)
+    - Metadata for categorization and display
+    """
     defstruct [:id, :slug, :name, :dtype, :domain_spec, :metadata, :inserted_at, :updated_at]
   end
 
@@ -82,6 +148,81 @@ defmodule Prismatic.Modalities do
   @type entity_type :: :agent | :society
   @type entity_id :: binary() | String.t()
   @type modality_value :: number() | [number()] | String.t() | boolean()
+
+  # Entity modality detection types
+  @type detected_modality_type ::
+          :legal_entity
+          | :financial_entity
+          | :government_entity
+          | :non_profit
+          | :natural_person
+          | :public_figure
+          | :beneficial_owner
+          | :authorized_person
+          | :registered_address
+          | :operational_address
+          | :residential_address
+          | :bank_account
+          | :transaction
+          | :asset
+
+  @type entity_attributes :: %{
+          optional(:ico) => String.t() | nil,
+          optional(:dic) => String.t() | nil,
+          optional(:legal_form) => String.t() | map() | nil,
+          optional(:birth_number) => String.t() | nil,
+          optional(:name) => String.t() | nil,
+          optional(:first_name) => String.t() | nil,
+          optional(:last_name) => String.t() | nil,
+          optional(:address) => map() | nil,
+          optional(:street) => String.t() | nil,
+          optional(:city) => String.t() | nil,
+          optional(:postal_code) => String.t() | nil,
+          optional(:country) => String.t() | nil,
+          optional(:account_number) => String.t() | nil,
+          optional(:bank_code) => String.t() | nil,
+          optional(:iban) => String.t() | nil,
+          optional(:transaction_id) => String.t() | nil,
+          optional(:amount) => number() | nil,
+          optional(:entity_type) => atom() | nil,
+          optional(atom()) => term()
+        }
+
+  @type modality_match :: %{
+          modality: detected_modality_type(),
+          confidence: float(),
+          evidence: map(),
+          capabilities: [atom()]
+        }
+
+  @type detected_modality :: %{
+          type: detected_modality_type(),
+          name: String.t(),
+          description: String.t(),
+          confidence: float(),
+          evidence: map(),
+          capabilities: [atom()],
+          data_sources: [atom()]
+        }
+
+  # Czech legal form codes and patterns
+  @czech_legal_forms %{
+    "112" => "s.r.o.",
+    "121" => "a.s.",
+    "117" => "v.o.s.",
+    "118" => "k.s.",
+    "141" => "druzstvo",
+    "161" => "statni podnik",
+    "205" => "obec",
+    "231" => "zapsany spolek",
+    "701" => "fond",
+    "721" => "obecne prospesna spolecnost",
+    "736" => "ustav"
+  }
+
+  @financial_legal_form_codes ~w(451 452 453)
+  @government_legal_form_codes ~w(161 205 325 331 341 501 601 661 701 801)
+  @nonprofit_legal_form_codes ~w(231 233 236 301 302 312 313 314 331 341 601 661 701 711 721 731 736 741 745 751 761 771 781 791)
 
   ## Modality Management
 
@@ -603,6 +744,312 @@ defmodule Prismatic.Modalities do
     }
   end
 
+  ## Entity Modality Detection
+
+  @doc """
+  Detects the modality (type/classification) of an entity based on its attributes.
+
+  This function analyzes entity attributes to determine what kind of entity it is
+  (legal entity, person, address, financial, etc.) and returns detection results
+  with confidence scores and applicable capabilities.
+
+  ## Parameters
+
+  - `entity` - A map containing entity attributes (ico, birth_number, legal_form, etc.)
+
+  ## Returns
+
+  - `detected_modality()` - Detection result with type, confidence, evidence, and capabilities
+  - `nil` - If no modality could be detected
+
+  ## Examples
+
+      iex> Modalities.detect_entity_modality(%{ico: "12345678", legal_form: "s.r.o."})
+      %{
+        type: :legal_entity,
+        name: "Legal Entity",
+        description: "Czech company with legal registration",
+        confidence: 0.92,
+        evidence: %{ico: "12345678", legal_form: "s.r.o."},
+        capabilities: [:company_data, :financial_reports, :court_records],
+        data_sources: [:ares, :justice, :or]
+      }
+
+      iex> Modalities.detect_entity_modality(%{birth_number: "9001011234"})
+      %{
+        type: :natural_person,
+        name: "Natural Person",
+        description: "Individual with Czech birth number",
+        confidence: 0.95,
+        evidence: %{birth_number: "9001011234"},
+        capabilities: [:personal_data, :address_history, :associations],
+        data_sources: [:rob, :isir, :cuzk]
+      }
+
+      iex> Modalities.detect_entity_modality(%{unknown: "value"})
+      nil
+
+  """
+  @spec detect_entity_modality(map()) :: detected_modality() | nil
+  def detect_entity_modality(entity) when is_map(entity) do
+    entity
+    |> extract_entity_attributes()
+    |> match_modality_patterns()
+    |> select_best_modality()
+  end
+
+  def detect_entity_modality(_), do: nil
+
+  @doc """
+  Detects all possible modalities for an entity with confidence scores.
+
+  Unlike `detect_entity_modality/1` which returns only the best match,
+  this function returns all matching modalities sorted by confidence.
+
+  ## Parameters
+
+  - `entity` - A map containing entity attributes
+
+  ## Returns
+
+  - List of `modality_match()` sorted by confidence (highest first)
+  - Empty list if no modalities detected
+
+  ## Examples
+
+      iex> Modalities.detect_all_entity_modalities(%{
+      ...>   ico: "12345678",
+      ...>   legal_form: "s.r.o.",
+      ...>   address: %{city: "Prague"}
+      ...> })
+      [
+        %{modality: :legal_entity, confidence: 0.92, ...},
+        %{modality: :registered_address, confidence: 0.75, ...}
+      ]
+
+  """
+  @spec detect_all_entity_modalities(map()) :: [modality_match()]
+  def detect_all_entity_modalities(entity) when is_map(entity) do
+    entity
+    |> extract_entity_attributes()
+    |> match_modality_patterns()
+  end
+
+  def detect_all_entity_modalities(_), do: []
+
+  @doc """
+  Validates a Czech ICO (company identification number).
+
+  Czech ICO must be exactly 8 digits and pass the checksum validation.
+
+  ## Parameters
+
+  - `ico` - String representing the ICO
+
+  ## Returns
+
+  - `{:ok, ico}` - If valid
+  - `{:error, reason}` - If invalid
+
+  ## Examples
+
+      iex> Modalities.validate_ico("12345678")
+      {:ok, "12345678"}
+
+      iex> Modalities.validate_ico("1234")
+      {:error, :invalid_length}
+
+      iex> Modalities.validate_ico("abc12345")
+      {:error, :invalid_format}
+
+  """
+  @spec validate_ico(String.t()) :: {:ok, String.t()} | {:error, atom()}
+  def validate_ico(ico) when is_binary(ico) do
+    cleaned = String.trim(ico)
+
+    cond do
+      not Regex.match?(~r/^\d{8}$/, cleaned) ->
+        if String.length(cleaned) != 8 do
+          {:error, :invalid_length}
+        else
+          {:error, :invalid_format}
+        end
+
+      not valid_ico_checksum?(cleaned) ->
+        {:error, :invalid_checksum}
+
+      true ->
+        {:ok, cleaned}
+    end
+  end
+
+  def validate_ico(_), do: {:error, :invalid_type}
+
+  @doc """
+  Validates a Czech birth number (rodne cislo).
+
+  Czech birth numbers have format YYMMDD/XXXX with checksum validation.
+
+  ## Parameters
+
+  - `birth_number` - String representing the birth number (with or without slash)
+
+  ## Returns
+
+  - `{:ok, normalized}` - If valid, returns normalized format without slash
+  - `{:error, reason}` - If invalid
+
+  ## Examples
+
+      iex> Modalities.validate_birth_number("900101/1234")
+      {:ok, "9001011234"}
+
+      iex> Modalities.validate_birth_number("9001011234")
+      {:ok, "9001011234"}
+
+  """
+  @spec validate_birth_number(String.t()) :: {:ok, String.t()} | {:error, atom()}
+  def validate_birth_number(birth_number) when is_binary(birth_number) do
+    cleaned = birth_number |> String.replace("/", "") |> String.trim()
+
+    cond do
+      not Regex.match?(~r/^\d{9,10}$/, cleaned) ->
+        {:error, :invalid_format}
+
+      not valid_birth_number_date?(cleaned) ->
+        {:error, :invalid_date}
+
+      String.length(cleaned) == 10 and not valid_birth_number_checksum?(cleaned) ->
+        {:error, :invalid_checksum}
+
+      true ->
+        {:ok, cleaned}
+    end
+  end
+
+  def validate_birth_number(_), do: {:error, :invalid_type}
+
+  @doc """
+  Gets the modality definitions for a specific entity type.
+
+  Returns a map of modality definitions applicable to the given modality type.
+
+  ## Parameters
+
+  - `modality_type` - The detected modality type atom
+
+  ## Returns
+
+  - Map with modality definition including name, description, capabilities, data_sources
+
+  ## Examples
+
+      iex> Modalities.get_modality_definition(:legal_entity)
+      %{
+        name: "Legal Entity",
+        description: "Company or organization with legal registration",
+        capabilities: [:company_data, :financial_reports, :court_records, :ownership],
+        data_sources: [:ares, :justice, :or, :isir]
+      }
+
+  """
+  @spec get_modality_definition(detected_modality_type()) :: map()
+  def get_modality_definition(modality_type) do
+    definitions = %{
+      legal_entity: %{
+        name: "Legal Entity",
+        description: "Company or organization with legal registration",
+        capabilities: [:company_data, :financial_reports, :court_records, :ownership],
+        data_sources: [:ares, :justice, :or, :isir]
+      },
+      financial_entity: %{
+        name: "Financial Entity",
+        description: "Bank, financial institution, or regulated financial service provider",
+        capabilities: [:company_data, :financial_reports, :regulatory_data, :cnb_registry],
+        data_sources: [:ares, :cnb, :justice, :or]
+      },
+      government_entity: %{
+        name: "Government Entity",
+        description: "Government agency, ministry, or public institution",
+        capabilities: [:public_records, :budget_data, :organizational_structure],
+        data_sources: [:ares, :rpp, :isvs]
+      },
+      non_profit: %{
+        name: "Non-Profit Organization",
+        description: "NGO, foundation, association, or charitable organization",
+        capabilities: [:organization_data, :financial_reports, :registry_data],
+        data_sources: [:ares, :justice, :spolky]
+      },
+      natural_person: %{
+        name: "Natural Person",
+        description: "Individual person with personal identifiers",
+        capabilities: [:personal_data, :address_history, :associations, :property],
+        data_sources: [:rob, :isir, :cuzk, :exekuce]
+      },
+      public_figure: %{
+        name: "Public Figure",
+        description: "Politician, executive, or person of public interest",
+        capabilities: [:personal_data, :political_roles, :business_associations, :media],
+        data_sources: [:rob, :psp, :ares, :media]
+      },
+      beneficial_owner: %{
+        name: "Beneficial Owner",
+        description: "Ultimate beneficial owner (UBO) of a company",
+        capabilities: [:ownership_structure, :control_chain, :compliance],
+        data_sources: [:esm, :justice, :ares]
+      },
+      authorized_person: %{
+        name: "Authorized Person",
+        description: "Company representative, statutory body member, or signatory",
+        capabilities: [:representation_rights, :signing_authority, :roles],
+        data_sources: [:justice, :or, :ares]
+      },
+      registered_address: %{
+        name: "Registered Address",
+        description: "Official registration address of a company or person",
+        capabilities: [:location_data, :building_info, :ownership],
+        data_sources: [:ruian, :cuzk, :ares]
+      },
+      operational_address: %{
+        name: "Operational Address",
+        description: "Business operation or branch location",
+        capabilities: [:location_data, :branch_info],
+        data_sources: [:ares, :rzp]
+      },
+      residential_address: %{
+        name: "Residential Address",
+        description: "Personal residence address",
+        capabilities: [:location_data, :residence_history],
+        data_sources: [:rob, :cuzk, :ruian]
+      },
+      bank_account: %{
+        name: "Bank Account",
+        description: "Bank account information",
+        capabilities: [:account_verification, :bank_identification],
+        data_sources: [:cnb, :bank_registry]
+      },
+      transaction: %{
+        name: "Financial Transaction",
+        description: "Financial transaction record",
+        capabilities: [:transaction_data, :flow_analysis],
+        data_sources: [:internal, :banking]
+      },
+      asset: %{
+        name: "Asset",
+        description: "Property, investment, or other asset",
+        capabilities: [:ownership, :valuation, :encumbrances],
+        data_sources: [:cuzk, :kn, :drz]
+      }
+    }
+
+    Map.get(definitions, modality_type, %{
+      name: "Unknown",
+      description: "Unrecognized entity modality",
+      capabilities: [],
+      data_sources: []
+    })
+  end
+
   ## Private Helpers
 
   defp find_entity_modality(_entity_type, _entity_id, _modality_slug) do
@@ -1013,4 +1460,587 @@ defmodule Prismatic.Modalities do
   defp duration_to_seconds(:day), do: 86400
   defp duration_to_seconds(:week), do: 604_800
   defp duration_to_seconds(seconds) when is_integer(seconds), do: seconds
+
+  ## Entity Modality Detection Private Helpers
+
+  @spec extract_entity_attributes(map()) :: entity_attributes()
+  defp extract_entity_attributes(entity) when is_map(entity) do
+    entity
+    |> normalize_keys()
+    |> Map.take([
+      :ico,
+      :dic,
+      :legal_form,
+      :birth_number,
+      :rodne_cislo,
+      :name,
+      :first_name,
+      :last_name,
+      :address,
+      :street,
+      :city,
+      :postal_code,
+      :zip_code,
+      :country,
+      :account_number,
+      :bank_code,
+      :iban,
+      :bic,
+      :transaction_id,
+      :amount,
+      :currency,
+      :entity_type,
+      :type,
+      :role,
+      :ownership_percentage,
+      :is_ubo,
+      :is_statutory,
+      :political_exposure,
+      :pep,
+      :cadastral_number,
+      :parcel_number,
+      :property_type
+    ])
+  end
+
+  @spec normalize_keys(map()) :: map()
+  defp normalize_keys(map) when is_map(map) do
+    map
+    |> Enum.map(fn
+      {key, value} when is_binary(key) ->
+        atom_key = safe_to_atom(key)
+        {atom_key, value}
+
+      {key, value} when is_atom(key) ->
+        {key, value}
+
+      pair ->
+        pair
+    end)
+    |> Enum.into(%{})
+  end
+
+  defp safe_to_atom(string) when is_binary(string) do
+    String.to_existing_atom(string)
+  rescue
+    ArgumentError ->
+      snake_key =
+        string
+        |> String.replace(~r/([A-Z])/, "_\\1")
+        |> String.downcase()
+        |> String.trim_leading("_")
+
+      try do
+        String.to_existing_atom(snake_key)
+      rescue
+        ArgumentError -> String.to_atom(snake_key)
+      end
+  end
+
+  @spec match_modality_patterns(entity_attributes()) :: [modality_match()]
+  defp match_modality_patterns(attributes) do
+    [
+      match_legal_entity_pattern(attributes),
+      match_financial_entity_pattern(attributes),
+      match_government_entity_pattern(attributes),
+      match_nonprofit_pattern(attributes),
+      match_natural_person_pattern(attributes),
+      match_public_figure_pattern(attributes),
+      match_beneficial_owner_pattern(attributes),
+      match_authorized_person_pattern(attributes),
+      match_address_patterns(attributes),
+      match_bank_account_pattern(attributes),
+      match_transaction_pattern(attributes),
+      match_asset_pattern(attributes)
+    ]
+    |> List.flatten()
+    |> Enum.filter(& &1)
+    |> Enum.sort_by(& &1.confidence, :desc)
+  end
+
+  @spec select_best_modality([modality_match()]) :: detected_modality() | nil
+  defp select_best_modality([]), do: nil
+
+  defp select_best_modality([best | _]) do
+    definition = get_modality_definition(best.modality)
+
+    %{
+      type: best.modality,
+      name: definition.name,
+      description: definition.description,
+      confidence: best.confidence,
+      evidence: best.evidence,
+      capabilities: best.capabilities,
+      data_sources: definition.data_sources
+    }
+  end
+
+  # Legal Entity Pattern Matching
+  defp match_legal_entity_pattern(attrs) do
+    ico = get_attr(attrs, [:ico])
+    legal_form = get_attr(attrs, [:legal_form])
+    legal_form_code = extract_legal_form_code(legal_form)
+
+    cond do
+      ico && valid_ico_format?(ico) ->
+        confidence = calculate_legal_entity_confidence(ico, legal_form_code)
+
+        if is_special_legal_form?(legal_form_code) do
+          nil
+        else
+          %{
+            modality: :legal_entity,
+            confidence: confidence,
+            evidence: %{ico: ico, legal_form: legal_form},
+            capabilities: [:company_data, :financial_reports, :court_records, :ownership]
+          }
+        end
+
+      legal_form != nil and
+          not is_special_legal_form?(legal_form_code) ->
+        %{
+          modality: :legal_entity,
+          confidence: 0.6,
+          evidence: %{legal_form: legal_form},
+          capabilities: [:company_data, :financial_reports]
+        }
+
+      true ->
+        nil
+    end
+  end
+
+  defp is_special_legal_form?(nil), do: false
+
+  defp is_special_legal_form?(code) do
+    code in @financial_legal_form_codes or
+      code in @government_legal_form_codes or
+      code in @nonprofit_legal_form_codes
+  end
+
+  defp match_financial_entity_pattern(attrs) do
+    ico = get_attr(attrs, [:ico])
+    legal_form = get_attr(attrs, [:legal_form])
+    legal_form_code = extract_legal_form_code(legal_form)
+    entity_type = get_attr(attrs, [:entity_type, :type])
+
+    is_financial =
+      legal_form_code in @financial_legal_form_codes or
+        entity_type in [:bank, :financial_institution, "bank", "financial_institution"] or
+        (is_binary(legal_form) and
+           String.contains?(String.downcase(legal_form || ""), [
+             "banka",
+             "spořitelna",
+             "pojišťovna"
+           ]))
+
+    if is_financial and ico do
+      %{
+        modality: :financial_entity,
+        confidence: 0.9,
+        evidence: %{ico: ico, legal_form: legal_form, entity_type: entity_type},
+        capabilities: [:company_data, :financial_reports, :regulatory_data, :cnb_registry]
+      }
+    else
+      nil
+    end
+  end
+
+  defp match_government_entity_pattern(attrs) do
+    ico = get_attr(attrs, [:ico])
+    legal_form = get_attr(attrs, [:legal_form])
+    legal_form_code = extract_legal_form_code(legal_form)
+    entity_type = get_attr(attrs, [:entity_type, :type])
+
+    is_government =
+      legal_form_code in @government_legal_form_codes or
+        entity_type in [:government, :ministry, :agency, "government", "ministry", "agency"] or
+        (is_binary(legal_form) and
+           String.contains?(String.downcase(legal_form || ""), [
+             "ministerstvo",
+             "úřad",
+             "kraj",
+             "obec",
+             "město"
+           ]))
+
+    if is_government and ico do
+      %{
+        modality: :government_entity,
+        confidence: 0.88,
+        evidence: %{ico: ico, legal_form: legal_form, entity_type: entity_type},
+        capabilities: [:public_records, :budget_data, :organizational_structure]
+      }
+    else
+      nil
+    end
+  end
+
+  defp match_nonprofit_pattern(attrs) do
+    ico = get_attr(attrs, [:ico])
+    legal_form = get_attr(attrs, [:legal_form])
+    legal_form_code = extract_legal_form_code(legal_form)
+    entity_type = get_attr(attrs, [:entity_type, :type])
+
+    is_nonprofit =
+      legal_form_code in @nonprofit_legal_form_codes or
+        entity_type in [:nonprofit, :ngo, :foundation, "nonprofit", "ngo", "foundation"] or
+        (is_binary(legal_form) and
+           String.contains?(String.downcase(legal_form || ""), [
+             "spolek",
+             "nadace",
+             "ústav",
+             "o.p.s.",
+             "o.s."
+           ]))
+
+    if is_nonprofit and ico do
+      %{
+        modality: :non_profit,
+        confidence: 0.85,
+        evidence: %{ico: ico, legal_form: legal_form, entity_type: entity_type},
+        capabilities: [:organization_data, :financial_reports, :registry_data]
+      }
+    else
+      nil
+    end
+  end
+
+  defp match_natural_person_pattern(attrs) do
+    birth_number = get_attr(attrs, [:birth_number, :rodne_cislo])
+    first_name = get_attr(attrs, [:first_name])
+    last_name = get_attr(attrs, [:last_name])
+    name = get_attr(attrs, [:name])
+
+    cond do
+      birth_number && valid_birth_number_format?(birth_number) ->
+        %{
+          modality: :natural_person,
+          confidence: 0.95,
+          evidence: %{birth_number: birth_number, name: name || "#{first_name} #{last_name}"},
+          capabilities: [:personal_data, :address_history, :associations, :property]
+        }
+
+      first_name && last_name && not get_attr(attrs, [:ico]) ->
+        %{
+          modality: :natural_person,
+          confidence: 0.65,
+          evidence: %{first_name: first_name, last_name: last_name},
+          capabilities: [:personal_data, :associations]
+        }
+
+      true ->
+        nil
+    end
+  end
+
+  defp match_public_figure_pattern(attrs) do
+    political_exposure = get_attr(attrs, [:political_exposure, :pep])
+    role = get_attr(attrs, [:role])
+    birth_number = get_attr(attrs, [:birth_number, :rodne_cislo])
+
+    is_public_figure =
+      political_exposure == true or
+        role in [
+          :politician,
+          :executive,
+          :public_figure,
+          "politician",
+          "executive",
+          "public_figure"
+        ]
+
+    if is_public_figure do
+      evidence =
+        %{political_exposure: political_exposure, role: role}
+        |> maybe_add_evidence(:birth_number, birth_number)
+
+      %{
+        modality: :public_figure,
+        confidence: 0.85,
+        evidence: evidence,
+        capabilities: [:personal_data, :political_roles, :business_associations, :media]
+      }
+    else
+      nil
+    end
+  end
+
+  defp match_beneficial_owner_pattern(attrs) do
+    is_ubo = get_attr(attrs, [:is_ubo])
+    ownership_percentage = get_attr(attrs, [:ownership_percentage])
+    role = get_attr(attrs, [:role])
+
+    is_beneficial_owner =
+      is_ubo == true or
+        (is_number(ownership_percentage) and ownership_percentage >= 25) or
+        role in [:beneficial_owner, :ubo, "beneficial_owner", "ubo"]
+
+    if is_beneficial_owner do
+      %{
+        modality: :beneficial_owner,
+        confidence: 0.88,
+        evidence: %{is_ubo: is_ubo, ownership_percentage: ownership_percentage, role: role},
+        capabilities: [:ownership_structure, :control_chain, :compliance]
+      }
+    else
+      nil
+    end
+  end
+
+  defp match_authorized_person_pattern(attrs) do
+    is_statutory = get_attr(attrs, [:is_statutory])
+    role = get_attr(attrs, [:role])
+
+    is_authorized =
+      is_statutory == true or
+        role in [
+          :statutory_body,
+          :director,
+          :executive,
+          :signatory,
+          "statutory_body",
+          "director",
+          "executive",
+          "signatory"
+        ]
+
+    if is_authorized do
+      %{
+        modality: :authorized_person,
+        confidence: 0.82,
+        evidence: %{is_statutory: is_statutory, role: role},
+        capabilities: [:representation_rights, :signing_authority, :roles]
+      }
+    else
+      nil
+    end
+  end
+
+  defp match_address_patterns(attrs) do
+    street = get_attr(attrs, [:street])
+    city = get_attr(attrs, [:city])
+    postal_code = get_attr(attrs, [:postal_code, :zip_code])
+    address = get_attr(attrs, [:address])
+    entity_type = get_attr(attrs, [:entity_type, :type])
+
+    has_address = street || city || postal_code || (is_map(address) and map_size(address) > 0)
+
+    if has_address do
+      evidence = %{
+        street: street,
+        city: city,
+        postal_code: postal_code,
+        address: address
+      }
+
+      modality_type =
+        case entity_type do
+          type when type in [:registered, :sidlo, "registered", "sidlo"] ->
+            :registered_address
+
+          type when type in [:operational, :provozovna, "operational", "provozovna"] ->
+            :operational_address
+
+          type when type in [:residential, :bydliste, "residential", "bydliste"] ->
+            :residential_address
+
+          _ ->
+            :registered_address
+        end
+
+      confidence = if street && city, do: 0.8, else: 0.6
+
+      [
+        %{
+          modality: modality_type,
+          confidence: confidence,
+          evidence: evidence,
+          capabilities: [:location_data, :building_info]
+        }
+      ]
+    else
+      nil
+    end
+  end
+
+  defp match_bank_account_pattern(attrs) do
+    account_number = get_attr(attrs, [:account_number])
+    bank_code = get_attr(attrs, [:bank_code])
+    iban = get_attr(attrs, [:iban])
+    bic = get_attr(attrs, [:bic])
+
+    cond do
+      iban && valid_iban_format?(iban) ->
+        %{
+          modality: :bank_account,
+          confidence: 0.95,
+          evidence: %{iban: iban, bic: bic},
+          capabilities: [:account_verification, :bank_identification]
+        }
+
+      account_number && bank_code ->
+        %{
+          modality: :bank_account,
+          confidence: 0.85,
+          evidence: %{account_number: account_number, bank_code: bank_code},
+          capabilities: [:account_verification, :bank_identification]
+        }
+
+      true ->
+        nil
+    end
+  end
+
+  defp match_transaction_pattern(attrs) do
+    transaction_id = get_attr(attrs, [:transaction_id])
+    amount = get_attr(attrs, [:amount])
+    currency = get_attr(attrs, [:currency])
+
+    if transaction_id || (amount && currency) do
+      %{
+        modality: :transaction,
+        confidence: 0.9,
+        evidence: %{transaction_id: transaction_id, amount: amount, currency: currency},
+        capabilities: [:transaction_data, :flow_analysis]
+      }
+    else
+      nil
+    end
+  end
+
+  defp match_asset_pattern(attrs) do
+    cadastral_number = get_attr(attrs, [:cadastral_number])
+    parcel_number = get_attr(attrs, [:parcel_number])
+    property_type = get_attr(attrs, [:property_type])
+    entity_type = get_attr(attrs, [:entity_type, :type])
+
+    is_asset =
+      cadastral_number || parcel_number ||
+        entity_type in [:property, :asset, :real_estate, "property", "asset", "real_estate"]
+
+    if is_asset do
+      %{
+        modality: :asset,
+        confidence: 0.85,
+        evidence: %{
+          cadastral_number: cadastral_number,
+          parcel_number: parcel_number,
+          property_type: property_type
+        },
+        capabilities: [:ownership, :valuation, :encumbrances]
+      }
+    else
+      nil
+    end
+  end
+
+  # Helper functions for attribute extraction and validation
+
+  defp get_attr(attrs, keys) when is_list(keys) do
+    Enum.find_value(keys, fn key ->
+      value = Map.get(attrs, key) || Map.get(attrs, to_string(key))
+      if value not in [nil, "", []], do: value
+    end)
+  end
+
+  defp maybe_add_evidence(evidence, key, value) when not is_nil(value) do
+    Map.put(evidence, key, value)
+  end
+
+  defp maybe_add_evidence(evidence, _key, _value), do: evidence
+
+  defp extract_legal_form_code(legal_form) when is_map(legal_form) do
+    Map.get(legal_form, :code) || Map.get(legal_form, "code")
+  end
+
+  defp extract_legal_form_code(legal_form) when is_binary(legal_form) do
+    case Regex.run(~r/^(\d{3})/, legal_form) do
+      [_, code] -> code
+      _ -> nil
+    end
+  end
+
+  defp extract_legal_form_code(_), do: nil
+
+  defp valid_ico_format?(ico) when is_binary(ico) do
+    Regex.match?(~r/^\d{8}$/, String.trim(ico))
+  end
+
+  defp valid_ico_format?(_), do: false
+
+  defp valid_ico_checksum?(ico) when is_binary(ico) do
+    digits =
+      ico
+      |> String.graphemes()
+      |> Enum.map(&String.to_integer/1)
+
+    if length(digits) == 8 do
+      weights = [8, 7, 6, 5, 4, 3, 2]
+
+      weighted_sum =
+        Enum.zip(Enum.take(digits, 7), weights)
+        |> Enum.map(fn {d, w} -> d * w end)
+        |> Enum.sum()
+
+      checksum = rem(11 - rem(weighted_sum, 11), 10)
+      expected_checksum = if checksum == 10, do: 0, else: checksum
+
+      List.last(digits) == expected_checksum
+    else
+      false
+    end
+  end
+
+  defp valid_birth_number_format?(birth_number) when is_binary(birth_number) do
+    cleaned = String.replace(birth_number, "/", "")
+    Regex.match?(~r/^\d{9,10}$/, cleaned)
+  end
+
+  defp valid_birth_number_format?(_), do: false
+
+  defp valid_birth_number_date?(birth_number) do
+    mm = String.slice(birth_number, 2, 2) |> String.to_integer()
+    dd = String.slice(birth_number, 4, 2) |> String.to_integer()
+
+    actual_month =
+      cond do
+        mm > 70 -> mm - 70
+        mm > 50 -> mm - 50
+        mm > 20 -> mm - 20
+        true -> mm
+      end
+
+    actual_month >= 1 and actual_month <= 12 and dd >= 1 and dd <= 31
+  end
+
+  defp valid_birth_number_checksum?(birth_number) when byte_size(birth_number) == 10 do
+    case Integer.parse(birth_number) do
+      {number, ""} -> rem(number, 11) == 0
+      _ -> false
+    end
+  end
+
+  defp valid_birth_number_checksum?(_), do: true
+
+  defp valid_iban_format?(iban) when is_binary(iban) do
+    cleaned = iban |> String.replace(" ", "") |> String.upcase()
+    Regex.match?(~r/^[A-Z]{2}\d{2}[A-Z0-9]{1,30}$/, cleaned)
+  end
+
+  defp valid_iban_format?(_), do: false
+
+  defp calculate_legal_entity_confidence(ico, legal_form_code) do
+    base_confidence = 0.8
+    ico_bonus = if valid_ico_checksum?(ico), do: 0.1, else: 0.0
+
+    legal_form_bonus =
+      if legal_form_code && Map.has_key?(@czech_legal_forms, legal_form_code) do
+        0.05
+      else
+        0.0
+      end
+
+    min(base_confidence + ico_bonus + legal_form_bonus, 0.98)
+  end
 end

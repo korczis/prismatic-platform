@@ -215,7 +215,7 @@ defmodule Prismatic.CrossDomain.WorkflowEngine do
   @spec cancel_workflow(String.t()) :: :ok | {:error, term()}
   def cancel_workflow(workflow_id) do
     case lookup_workflow(workflow_id) do
-      {:ok, pid} -> GenServer.call(pid, :cancel)
+      {:ok, pid} -> GenServer.call(pid, :cancel, 30_000)
       error -> error
     end
   end

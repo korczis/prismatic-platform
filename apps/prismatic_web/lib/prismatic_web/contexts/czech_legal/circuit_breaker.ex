@@ -41,7 +41,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
   Returns `false` if the circuit is open.
   """
   def allow?(source) do
-    GenServer.call(__MODULE__, {:allow?, source})
+    GenServer.call(__MODULE__, {:allow?, source}, 30_000)
   end
 
   @doc """
@@ -69,7 +69,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
   """
   @spec get_state(term()) :: {:ok, term()} | {:error, term()}
   def get_state(source \\ :all) do
-    GenServer.call(__MODULE__, {:get_state, source})
+    GenServer.call(__MODULE__, {:get_state, source}, 30_000)
   end
 
   @doc """

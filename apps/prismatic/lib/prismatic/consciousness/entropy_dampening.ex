@@ -64,7 +64,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   """
   @spec enable() :: term()
   def enable do
-    GenServer.call(__MODULE__, :enable)
+    GenServer.call(__MODULE__, :enable, 30_000)
   end
 
   @doc """
@@ -72,7 +72,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   """
   @spec disable() :: term()
   def disable do
-    GenServer.call(__MODULE__, :disable)
+    GenServer.call(__MODULE__, :disable, 30_000)
   end
 
   @doc """
@@ -81,7 +81,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   """
   @spec check_frame_post(term(), term()) :: term()
   def check_frame_post(source, frame_type) do
-    GenServer.call(__MODULE__, {:check_frame_post, source, frame_type})
+    GenServer.call(__MODULE__, {:check_frame_post, source, frame_type}, 30_000)
   end
 
   @doc """
@@ -89,7 +89,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   """
   @spec monitor_entropy() :: term()
   def monitor_entropy do
-    GenServer.call(__MODULE__, :monitor_entropy)
+    GenServer.call(__MODULE__, :monitor_entropy, 30_000)
   end
 
   @doc """
@@ -97,7 +97,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   """
   @spec emergency_dampen(term()) :: term()
   def emergency_dampen(opts \\ []) do
-    GenServer.call(__MODULE__, {:emergency_dampen, opts})
+    GenServer.call(__MODULE__, {:emergency_dampen, opts}, 30_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   """
   @spec stats() :: term()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   ## Server Callbacks

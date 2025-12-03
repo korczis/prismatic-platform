@@ -174,7 +174,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
   """
   @spec get_pattern_weights(atom()) :: map()
   def get_pattern_weights(domain) do
-    GenServer.call(__MODULE__, {:get_weights, domain})
+    GenServer.call(__MODULE__, {:get_weights, domain}, 30_000)
   end
 
   @doc """
@@ -194,7 +194,7 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
   """
   @spec get_learning_stats() :: map()
   def get_learning_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """

@@ -174,7 +174,7 @@ defmodule PrismaticAgents.Runtime.Agent do
   def health_check(agent_id) do
     case Registry.lookup_agent(agent_id) do
       {:ok, pid} ->
-        GenServer.call(pid, :health_check)
+        GenServer.call(pid, :health_check, 30_000)
 
       {:error, :not_found} ->
         {:error, :agent_not_found}
@@ -194,7 +194,7 @@ defmodule PrismaticAgents.Runtime.Agent do
   def get_metrics(agent_id) do
     case Registry.lookup_agent(agent_id) do
       {:ok, pid} ->
-        GenServer.call(pid, :get_metrics)
+        GenServer.call(pid, :get_metrics, 30_000)
 
       {:error, :not_found} ->
         {:error, :agent_not_found}

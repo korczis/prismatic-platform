@@ -209,7 +209,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
       status: :healthy,
       score: 85.0,
       checks: [],
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
       level: level,
       title: title,
       message: message,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

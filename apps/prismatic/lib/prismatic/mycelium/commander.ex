@@ -230,7 +230,7 @@ defmodule Prismatic.Mycelium.Commander do
   """
   @spec get_network_health() :: {:ok, map()} | {:error, term()}
   def get_network_health do
-    GenServer.call(__MODULE__, :get_network_health)
+    GenServer.call(__MODULE__, :get_network_health, 30_000)
   end
 
   @doc """

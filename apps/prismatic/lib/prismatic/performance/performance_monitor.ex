@@ -84,7 +84,7 @@ defmodule Prismatic.Performance.PerformanceMonitor do
   """
   @spec get_metrics() :: {:ok, map()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   @doc """
@@ -92,7 +92,7 @@ defmodule Prismatic.Performance.PerformanceMonitor do
   """
   @spec get_prometheus_metrics() :: {:ok, String.t()}
   def get_prometheus_metrics do
-    GenServer.call(__MODULE__, :get_prometheus_metrics)
+    GenServer.call(__MODULE__, :get_prometheus_metrics, 30_000)
   end
 
   @doc """
@@ -100,7 +100,7 @@ defmodule Prismatic.Performance.PerformanceMonitor do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 30_000)
   end
 
   ## GenServer Callbacks

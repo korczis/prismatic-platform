@@ -186,7 +186,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
   """
   @spec get_mission_status(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_mission_status(mission_id) do
-    GenServer.call(__MODULE__, {:get_mission_status, mission_id})
+    GenServer.call(__MODULE__, {:get_mission_status, mission_id}, 30_000)
   end
 
   @doc """
@@ -198,7 +198,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
   """
   @spec get_dashboard(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_dashboard(mission_id) do
-    GenServer.call(__MODULE__, {:get_dashboard, mission_id})
+    GenServer.call(__MODULE__, {:get_dashboard, mission_id}, 30_000)
   end
 
   @doc """
@@ -206,7 +206,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
   """
   @spec list_missions(keyword()) :: {:ok, [map()]}
   def list_missions(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_missions, opts})
+    GenServer.call(__MODULE__, {:list_missions, opts}, 30_000)
   end
 
   @doc """
@@ -214,7 +214,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
   """
   @spec cancel_mission(String.t()) :: :ok | {:error, term()}
   def cancel_mission(mission_id) do
-    GenServer.call(__MODULE__, {:cancel_mission, mission_id})
+    GenServer.call(__MODULE__, {:cancel_mission, mission_id}, 30_000)
   end
 
   @doc """
@@ -222,7 +222,7 @@ defmodule Prismatic.Orchestration.UnifiedOrchestrator do
   """
   @spec get_deliverables(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_deliverables(mission_id) do
-    GenServer.call(__MODULE__, {:get_deliverables, mission_id})
+    GenServer.call(__MODULE__, {:get_deliverables, mission_id}, 30_000)
   end
 
   ## GenServer Callbacks

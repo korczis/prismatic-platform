@@ -66,7 +66,7 @@ defmodule Prismatic.Performance.ResultCache do
   """
   @spec get(cache_key()) :: {:ok, cache_value()} | :miss
   def get(key) when is_binary(key) do
-    GenServer.call(__MODULE__, {:get, key})
+    GenServer.call(__MODULE__, {:get, key}, 30_000)
   end
 
   @doc """
@@ -95,7 +95,7 @@ defmodule Prismatic.Performance.ResultCache do
   """
   @spec clear_all() :: :ok
   def clear_all do
-    GenServer.call(__MODULE__, :clear_all)
+    GenServer.call(__MODULE__, :clear_all, 30_000)
   end
 
   @doc """
@@ -112,7 +112,7 @@ defmodule Prismatic.Performance.ResultCache do
   """
   @spec stats() :: {:ok, map()}
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """

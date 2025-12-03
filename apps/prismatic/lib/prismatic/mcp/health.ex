@@ -110,7 +110,7 @@ defmodule Prismatic.MCP.Health do
   """
   @spec get_status(String.t()) :: {:ok, map()} | {:error, :not_registered}
   def get_status(server_name) do
-    GenServer.call(__MODULE__, {:get_status, server_name})
+    GenServer.call(__MODULE__, {:get_status, server_name}, 30_000)
   end
 
   @doc """
@@ -129,7 +129,7 @@ defmodule Prismatic.MCP.Health do
   """
   @spec get_all_statuses() :: map()
   def get_all_statuses do
-    GenServer.call(__MODULE__, :get_all_statuses)
+    GenServer.call(__MODULE__, :get_all_statuses, 30_000)
   end
 
   @doc """
@@ -149,7 +149,7 @@ defmodule Prismatic.MCP.Health do
   """
   @spec get_metrics() :: map()
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   @doc """

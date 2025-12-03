@@ -449,7 +449,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   @doc """
@@ -842,7 +842,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
       total_tokens: 0,
       total_cost: 0.0,
       provider_metrics: %{},
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -903,7 +903,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         request_info = %{
           id: request_id,
           provider: selected_provider,
-          started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          started_at: DateTime.truncate(DateTime.utc_now(), :second),
           # Since we're replying immediately
           from: nil
         }
@@ -1262,7 +1262,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "llm_metrics", %{
       orchestrator_metrics: state.metrics,
       memory_usage: memory_usage,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
 
     state

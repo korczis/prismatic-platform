@@ -264,7 +264,7 @@ defmodule PVM.Dashboard.CostProfiler do
   """
   @spec get_stats(GenServer.server()) :: {:ok, map()}
   def get_stats(server) do
-    GenServer.call(server, :get_stats)
+    GenServer.call(server, :get_stats, 30_000)
   end
 
   @doc """
@@ -272,7 +272,7 @@ defmodule PVM.Dashboard.CostProfiler do
   """
   @spec clear_data(GenServer.server()) :: :ok
   def clear_data(server) do
-    GenServer.call(server, :clear_data)
+    GenServer.call(server, :clear_data, 30_000)
   end
 
   @doc """
@@ -288,7 +288,7 @@ defmodule PVM.Dashboard.CostProfiler do
   """
   @spec get_realtime_metrics(GenServer.server()) :: {:ok, map()}
   def get_realtime_metrics(server) do
-    GenServer.call(server, :get_realtime_metrics)
+    GenServer.call(server, :get_realtime_metrics, 30_000)
   end
 
   @doc """

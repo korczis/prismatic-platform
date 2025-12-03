@@ -183,7 +183,7 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
   """
   @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
   """
   @spec cache_hit_rate() :: term()
   def cache_hit_rate do
-    GenServer.call(__MODULE__, :cache_hit_rate)
+    GenServer.call(__MODULE__, :cache_hit_rate, 30_000)
   end
 
   @doc """
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
   """
   @spec health_status() :: term()
   def health_status do
-    GenServer.call(__MODULE__, :health_status)
+    GenServer.call(__MODULE__, :health_status, 30_000)
   end
 
   ## Server Callbacks
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
       token_cleanup: get_cleanup_stats(),
       rate_limiting: get_rate_limit_stats(),
       account_security: get_account_stats(),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:reply, stats, state}

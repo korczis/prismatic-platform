@@ -49,7 +49,7 @@ defmodule LLM.RateLimiter do
   """
   @spec check_rate(atom()) :: :ok | {:error, :rate_limited}
   def check_rate(client_type) do
-    GenServer.call(__MODULE__, {:check_rate, client_type})
+    GenServer.call(__MODULE__, {:check_rate, client_type}, 30_000)
   end
 
   @doc """
@@ -69,7 +69,7 @@ defmodule LLM.RateLimiter do
   """
   @spec stats(atom()) :: map()
   def stats(client_type) do
-    GenServer.call(__MODULE__, {:stats, client_type})
+    GenServer.call(__MODULE__, {:stats, client_type}, 30_000)
   end
 
   @doc """
@@ -77,7 +77,7 @@ defmodule LLM.RateLimiter do
   """
   @spec reset(atom()) :: :ok
   def reset(client_type) do
-    GenServer.call(__MODULE__, {:reset, client_type})
+    GenServer.call(__MODULE__, {:reset, client_type}, 30_000)
   end
 
   # GenServer Implementation

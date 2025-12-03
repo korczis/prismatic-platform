@@ -108,7 +108,7 @@ defmodule PrismaticCore.FeatureFlags do
   """
   @spec enabled?(feature(), user_id()) :: boolean()
   def enabled?(feature, user_id \\ nil) when is_atom(feature) do
-    GenServer.call(__MODULE__, {:enabled?, feature, user_id})
+    GenServer.call(__MODULE__, {:enabled?, feature, user_id}, 30_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule PrismaticCore.FeatureFlags do
   """
   @spec enable(feature()) :: :ok
   def enable(feature) when is_atom(feature) do
-    GenServer.call(__MODULE__, {:enable, feature})
+    GenServer.call(__MODULE__, {:enable, feature}, 30_000)
   end
 
   @doc """
@@ -134,7 +134,7 @@ defmodule PrismaticCore.FeatureFlags do
   """
   @spec disable(feature()) :: :ok
   def disable(feature) when is_atom(feature) do
-    GenServer.call(__MODULE__, {:disable, feature})
+    GenServer.call(__MODULE__, {:disable, feature}, 30_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule PrismaticCore.FeatureFlags do
   @spec set_rollout(feature(), percentage()) :: :ok | {:error, :invalid_percentage}
   def set_rollout(feature, percentage)
       when is_atom(feature) and is_integer(percentage) and percentage >= 0 and percentage <= 100 do
-    GenServer.call(__MODULE__, {:set_rollout, feature, percentage})
+    GenServer.call(__MODULE__, {:set_rollout, feature, percentage}, 30_000)
   end
 
   def set_rollout(_feature, _percentage), do: {:error, :invalid_percentage}
@@ -167,7 +167,7 @@ defmodule PrismaticCore.FeatureFlags do
   @spec set_user_override(feature(), user_id(), boolean()) :: :ok
   def set_user_override(feature, user_id, enabled)
       when is_atom(feature) and is_binary(user_id) and is_boolean(enabled) do
-    GenServer.call(__MODULE__, {:set_user_override, feature, user_id, enabled})
+    GenServer.call(__MODULE__, {:set_user_override, feature, user_id, enabled}, 30_000)
   end
 
   @doc """
@@ -180,7 +180,7 @@ defmodule PrismaticCore.FeatureFlags do
   """
   @spec get_config(feature()) :: {:ok, feature_config()} | {:error, :not_found}
   def get_config(feature) when is_atom(feature) do
-    GenServer.call(__MODULE__, {:get_config, feature})
+    GenServer.call(__MODULE__, {:get_config, feature}, 30_000)
   end
 
   @doc """
@@ -193,7 +193,7 @@ defmodule PrismaticCore.FeatureFlags do
   """
   @spec list_features() :: [feature()]
   def list_features do
-    GenServer.call(__MODULE__, :list_features)
+    GenServer.call(__MODULE__, :list_features, 30_000)
   end
 
   @doc """
@@ -206,7 +206,7 @@ defmodule PrismaticCore.FeatureFlags do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 30_000)
   end
 
   ## Server Callbacks

@@ -100,7 +100,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
         id: generate_id(),
         role: :user,
         content: trimmed,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         avatar_url: nil
       }
 
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
       id: generate_id(),
       role: :assistant,
       content: generate_response(user_content),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       avatar_url: nil
     }
 
@@ -334,31 +334,31 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
         id: "ch-1",
         name: "elixir",
         unread_count: 3,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         id: "ch-2",
         name: "phoenix",
         unread_count: 0,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         id: "ch-3",
         name: "liveview",
         unread_count: 7,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         id: "ch-4",
         name: "architecture",
         unread_count: 0,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         id: "ch-5",
         name: "database",
         unread_count: 1,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     ]
   end
@@ -369,19 +369,19 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
         id: "ch-6",
         name: "machine-learning",
         unread_count: 2,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         id: "ch-7",
         name: "nlp",
         unread_count: 0,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         id: "ch-8",
         name: "data-viz",
         unread_count: 0,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     ]
   end
@@ -392,25 +392,25 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
         id: "ch-9",
         name: "roadmap",
         unread_count: 5,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         id: "ch-10",
         name: "user-research",
         unread_count: 0,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         id: "ch-11",
         name: "metrics",
         unread_count: 2,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         id: "ch-12",
         name: "feedback",
         unread_count: 0,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     ]
   end
@@ -421,13 +421,13 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
         id: "ch-13",
         name: "vulnerabilities",
         unread_count: 1,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       },
       %{
         id: "ch-14",
         name: "compliance",
         unread_count: 0,
-        last_message_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_message_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     ]
   end

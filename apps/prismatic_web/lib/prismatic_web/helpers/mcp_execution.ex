@@ -294,7 +294,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       case_id: Map.get(data, "case_id"),
       room_url: Map.get(data, "room_url"),
       status: Map.get(data, "status"),
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
       ui_message: "Society created successfully with ID: #{Map.get(data, "society_id")}"
     }
   end
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       success: Map.get(data, "success"),
       agent_id: Map.get(data, "agent_id"),
       message: Map.get(data, "message"),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
     %{
       success: Map.get(data, "success"),
       message: Map.get(data, "message"),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       case_id: Map.get(data, "case_id"),
       society_id: Map.get(data, "society_id"),
       room_url: Map.get(data, "room_url"),
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
       status: :active,
       ui_message: "Investigation created with case ID: #{Map.get(data, "case_id")}"
     }
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       plan: Map.get(data, "plan"),
       steps: Map.get(data, "steps") || [],
       validation: Map.get(data, "validation") || %{},
-      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       status: Map.get(data, "status"),
       progress: Map.get(data, "progress") || %{},
       estimated_completion: Map.get(data, "estimated_completion"),
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -387,7 +387,7 @@ defmodule PrismaticWeb.Helpers.MCPExecution do
       hash: Map.get(data, "hash"),
       timestamp: Map.get(data, "timestamp"),
       components: Map.get(data, "components") || %{},
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

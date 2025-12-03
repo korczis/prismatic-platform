@@ -96,13 +96,13 @@ defmodule Prismatic.Runtime.Alerting do
   @spec get_recent_alerts(term()) :: {:ok, term()} | {:error, term()}
   def get_recent_alerts(opts \\ []) do
     limit = Keyword.get(opts, :limit, 20)
-    GenServer.call(__MODULE__, {:get_recent_alerts, limit})
+    GenServer.call(__MODULE__, {:get_recent_alerts, limit}, 30_000)
   end
 
   @doc "Get alert statistics"
   @spec get_alert_stats() :: {:ok, term()} | {:error, term()}
   def get_alert_stats do
-    GenServer.call(__MODULE__, :get_alert_stats)
+    GenServer.call(__MODULE__, :get_alert_stats, 30_000)
   end
 
   @doc "Acknowledge alert (stops suppression)"

@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
       registry_memory_mb: registry_stats.memory_mb,
       last_heartbeat: last_heartbeat,
       agents: agents,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:ok, metrics}
@@ -368,7 +368,7 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
     %{
       status: health_status,
       response_time_ms: response_time,
-      last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      last_check: DateTime.truncate(DateTime.utc_now(), :second),
       capabilities: capabilities,
       agent_status: status,
       memory_mb: get_memory_usage(process_info),

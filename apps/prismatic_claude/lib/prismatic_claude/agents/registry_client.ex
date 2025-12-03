@@ -50,7 +50,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
   """
   @spec list_agents() :: {:ok, [map()]} | {:error, term()}
   def list_agents do
-    GenServer.call(__MODULE__, :list_agents)
+    GenServer.call(__MODULE__, :list_agents, 30_000)
   end
 
   @doc """
@@ -66,7 +66,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
   """
   @spec find_by_slug(String.t()) :: {:ok, map()} | {:error, :not_found}
   def find_by_slug(slug) do
-    GenServer.call(__MODULE__, {:find_by_slug, slug})
+    GenServer.call(__MODULE__, {:find_by_slug, slug}, 30_000)
   end
 
   @doc """
@@ -79,7 +79,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
   """
   @spec find_by_capability(String.t()) :: {:ok, [map()]}
   def find_by_capability(capability) do
-    GenServer.call(__MODULE__, {:find_by_capability, capability})
+    GenServer.call(__MODULE__, {:find_by_capability, capability}, 30_000)
   end
 
   @doc """
@@ -92,7 +92,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
   """
   @spec find_by_hierarchy(String.t()) :: {:ok, [map()]}
   def find_by_hierarchy(level) do
-    GenServer.call(__MODULE__, {:find_by_hierarchy, level})
+    GenServer.call(__MODULE__, {:find_by_hierarchy, level}, 30_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
   """
   @spec find_by_domain(String.t()) :: {:ok, [map()]}
   def find_by_domain(domain) do
-    GenServer.call(__MODULE__, {:find_by_domain, domain})
+    GenServer.call(__MODULE__, {:find_by_domain, domain}, 30_000)
   end
 
   @doc """
@@ -113,7 +113,7 @@ defmodule PrismaticClaude.Agents.RegistryClient do
   """
   @spec reload() :: :ok | {:error, term()}
   def reload do
-    GenServer.call(__MODULE__, :reload)
+    GenServer.call(__MODULE__, :reload, 30_000)
   end
 
   # GenServer Implementation

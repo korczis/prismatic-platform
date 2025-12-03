@@ -24,7 +24,7 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
 
   @spec get_health(GenServer.server()) :: map()
   def get_health(server \\ __MODULE__) do
-    GenServer.call(server, :get_health)
+    GenServer.call(server, :get_health, 30_000)
   end
 
   @doc """
@@ -34,7 +34,7 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
   """
   @spec get_active_alerts(GenServer.server()) :: [map()]
   def get_active_alerts(server \\ __MODULE__) do
-    GenServer.call(server, :get_active_alerts)
+    GenServer.call(server, :get_active_alerts, 30_000)
   end
 
   @impl true

@@ -251,7 +251,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
       average_tasks_per_agent: average_tasks_per_agent,
       agents_by_status: agents_by_status,
       agents_by_type: agents_by_type,
-      collected_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      collected_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

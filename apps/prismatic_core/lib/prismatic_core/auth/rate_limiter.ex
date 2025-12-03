@@ -160,7 +160,7 @@ defmodule PrismaticCore.Auth.RateLimiter do
     unless FeatureFlags.enabled?(:rate_limiting) do
       {:error, :disabled}
     else
-      GenServer.call(__MODULE__, {:check_rate_limit, identifier, category, opts})
+      GenServer.call(__MODULE__, {:check_rate_limit, identifier, category, opts}, 30_000)
     end
   end
 
@@ -191,7 +191,7 @@ defmodule PrismaticCore.Auth.RateLimiter do
     unless FeatureFlags.enabled?(:rate_limiting) do
       {:error, :disabled}
     else
-      GenServer.call(__MODULE__, {:get_status, identifier, category, opts})
+      GenServer.call(__MODULE__, {:get_status, identifier, category, opts}, 30_000)
     end
   end
 
@@ -217,7 +217,7 @@ defmodule PrismaticCore.Auth.RateLimiter do
   """
   @spec clear_rate_limit(String.t(), String.t() | nil) :: :ok
   def clear_rate_limit(identifier, category \\ nil) do
-    GenServer.call(__MODULE__, {:clear_rate_limit, identifier, category})
+    GenServer.call(__MODULE__, {:clear_rate_limit, identifier, category}, 30_000)
   end
 
   @doc """
@@ -234,7 +234,7 @@ defmodule PrismaticCore.Auth.RateLimiter do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """
@@ -249,7 +249,7 @@ defmodule PrismaticCore.Auth.RateLimiter do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 30_000)
   end
 
   ## GenServer Callbacks

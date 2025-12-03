@@ -225,7 +225,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
   """
   @spec write_event(event_type(), String.t(), event_data()) :: :ok | {:error, term()}
   def write_event(event_type, session_id, data) when event_type in @event_types do
-    GenServer.call(__MODULE__, {:write_event, event_type, session_id, data})
+    GenServer.call(__MODULE__, {:write_event, event_type, session_id, data}, 30_000)
   end
 
   @doc """
@@ -269,7 +269,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
           {:ok, non_neg_integer()} | {:error, term()}
   def write_event_batch(session_id, events)
       when is_binary(session_id) and is_list(events) do
-    GenServer.call(__MODULE__, {:write_event_batch, session_id, events})
+    GenServer.call(__MODULE__, {:write_event_batch, session_id, events}, 30_000)
   end
 
   @doc """
@@ -311,7 +311,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
   """
   @spec validate_event_log(String.t()) :: {:ok, map()} | {:error, term()}
   def validate_event_log(session_id) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:validate_event_log, session_id})
+    GenServer.call(__MODULE__, {:validate_event_log, session_id}, 30_000)
   end
 
   @doc """
@@ -354,7 +354,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
   """
   @spec compact_event_log(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def compact_event_log(session_id, opts \\ []) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:compact_event_log, session_id, opts})
+    GenServer.call(__MODULE__, {:compact_event_log, session_id, opts}, 30_000)
   end
 
   @doc """
@@ -411,7 +411,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
   """
   @spec get_events(String.t()) :: {:ok, [Event.t()]} | {:error, term()}
   def get_events(session_id) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:get_events, session_id})
+    GenServer.call(__MODULE__, {:get_events, session_id}, 30_000)
   end
 
   @doc """
@@ -458,7 +458,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
   """
   @spec get_event_count(String.t()) :: non_neg_integer()
   def get_event_count(session_id) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:get_event_count, session_id})
+    GenServer.call(__MODULE__, {:get_event_count, session_id}, 30_000)
   end
 
   @doc """
@@ -474,7 +474,7 @@ defmodule Prismatic.Orchestrator.EventWriter do
   """
   @spec flush() :: :ok
   def flush do
-    GenServer.call(__MODULE__, :flush)
+    GenServer.call(__MODULE__, :flush, 30_000)
   end
 
   # === GenServer Callbacks ===

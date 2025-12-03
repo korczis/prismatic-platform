@@ -112,7 +112,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
   """
   @spec get_health_metrics() :: {:ok, coherence_metrics()} | {:error, term()}
   def get_health_metrics do
-    GenServer.call(__MODULE__, :get_health_metrics)
+    GenServer.call(__MODULE__, :get_health_metrics, 30_000)
   end
 
   @doc """
@@ -120,7 +120,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
   """
   @spec get_active_violations() :: {:ok, [coherence_violation()]} | {:error, term()}
   def get_active_violations do
-    GenServer.call(__MODULE__, :get_active_violations)
+    GenServer.call(__MODULE__, :get_active_violations, 30_000)
   end
 
   @doc """
@@ -136,7 +136,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.CoherenceLoop do
   """
   @spec calculate_local_coherence(binary()) :: {:ok, coherence_score()} | {:error, term()}
   def calculate_local_coherence(node_id) do
-    GenServer.call(__MODULE__, {:calculate_local_coherence, node_id})
+    GenServer.call(__MODULE__, {:calculate_local_coherence, node_id}, 30_000)
   end
 
   ## GenServer Implementation

@@ -260,7 +260,7 @@ defmodule Prismatic.Production.HealthChecks do
   """
   @spec get_circuit_state(atom()) :: {:ok, circuit_state()} | {:error, :not_found}
   def get_circuit_state(service_name) do
-    GenServer.call(__MODULE__, {:get_circuit_state, service_name})
+    GenServer.call(__MODULE__, {:get_circuit_state, service_name}, 30_000)
   end
 
   @doc """

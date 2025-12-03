@@ -45,7 +45,7 @@ defmodule Prismatic.MCP.Transport do
   """
   @spec status(GenServer.server()) :: :connecting | :connected | :disconnected
   def status(server \\ __MODULE__) do
-    GenServer.call(server, :status)
+    GenServer.call(server, :status, 30_000)
   end
 
   @doc """

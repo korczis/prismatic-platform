@@ -162,7 +162,7 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
   """
   @spec inject_chaos(map()) :: {:ok, Types.chaos_event()} | {:error, term()}
   def inject_chaos(payload) do
-    GenServer.call(__MODULE__, {:inject_chaos, payload})
+    GenServer.call(__MODULE__, {:inject_chaos, payload}, 30_000)
   end
 
   @doc """
@@ -179,7 +179,7 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
   """
   @spec rollback_dilemma(String.t()) :: :ok | {:error, term()}
   def rollback_dilemma(event_id) do
-    GenServer.call(__MODULE__, {:rollback, event_id})
+    GenServer.call(__MODULE__, {:rollback, event_id}, 30_000)
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule Prismatic.Chaos.Injectors.EthicalDilemma do
   """
   @spec health_check() :: {:ok, map()}
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 30_000)
   end
 
   # Server Callbacks

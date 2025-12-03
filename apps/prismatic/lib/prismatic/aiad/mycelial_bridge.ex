@@ -155,7 +155,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
   """
   @spec propagate_pattern(pattern_type(), map(), keyword()) :: propagation_result()
   def propagate_pattern(pattern_type, pattern_data, opts \\ []) do
-    GenServer.call(__MODULE__, {:propagate_pattern, pattern_type, pattern_data, opts})
+    GenServer.call(__MODULE__, {:propagate_pattern, pattern_type, pattern_data, opts}, 30_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
   """
   @spec get_health() :: {:ok, map()} | {:error, term()}
   def get_health do
-    GenServer.call(__MODULE__, :get_health)
+    GenServer.call(__MODULE__, :get_health, 30_000)
   end
 
   @doc """
@@ -171,7 +171,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
   """
   @spec get_status() :: {:ok, map()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   @doc """
@@ -179,7 +179,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
   """
   @spec sync_all_editors() :: :ok | {:error, term()}
   def sync_all_editors do
-    GenServer.call(__MODULE__, :sync_all_editors)
+    GenServer.call(__MODULE__, :sync_all_editors, 30_000)
   end
 
   @doc """
@@ -195,7 +195,7 @@ defmodule Prismatic.AIAD.MycelialBridge do
   """
   @spec get_emergent_patterns() :: {:ok, [map()]} | {:error, term()}
   def get_emergent_patterns do
-    GenServer.call(__MODULE__, :get_emergent_patterns)
+    GenServer.call(__MODULE__, :get_emergent_patterns, 30_000)
   end
 
   @doc """

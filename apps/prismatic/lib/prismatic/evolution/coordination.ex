@@ -31,7 +31,7 @@ defmodule Prismatic.Evolution.Coordination do
   """
   @spec start_session(keyword()) :: {:ok, session_id()} | {:error, term()}
   def start_session(opts \\ []) do
-    GenServer.call(__MODULE__, {:start_session, opts})
+    GenServer.call(__MODULE__, {:start_session, opts}, 30_000)
   end
 
   @doc """
@@ -39,7 +39,7 @@ defmodule Prismatic.Evolution.Coordination do
   """
   @spec trigger_from_agent(String.t(), keyword()) :: {:ok, session_id()} | {:error, term()}
   def trigger_from_agent(agent_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:trigger_from_agent, agent_id, opts})
+    GenServer.call(__MODULE__, {:trigger_from_agent, agent_id, opts}, 30_000)
   end
 
   @doc """
@@ -47,7 +47,7 @@ defmodule Prismatic.Evolution.Coordination do
   """
   @spec subscribe_agent(String.t(), [String.t()]) :: :ok
   def subscribe_agent(agent_id, topics \\ ["all"]) do
-    GenServer.call(__MODULE__, {:subscribe_agent, agent_id, topics})
+    GenServer.call(__MODULE__, {:subscribe_agent, agent_id, topics}, 30_000)
   end
 
   @doc """
@@ -55,7 +55,7 @@ defmodule Prismatic.Evolution.Coordination do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 30_000)
   end
 
   # ===========================================================================
@@ -368,7 +368,7 @@ defmodule Prismatic.Evolution.Coordination do
   end
 
   defp telemetry_enabled? do
-    GenServer.call(__MODULE__, :telemetry_enabled?)
+    GenServer.call(__MODULE__, :telemetry_enabled?, 30_000)
   rescue
     _ -> false
   end

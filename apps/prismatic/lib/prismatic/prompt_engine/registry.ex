@@ -159,7 +159,7 @@ defmodule Prismatic.PromptEngine.Registry do
   """
   @spec reload() :: :ok
   def reload do
-    GenServer.call(__MODULE__, :reload)
+    GenServer.call(__MODULE__, :reload, 30_000)
   end
 
   # Server Callbacks

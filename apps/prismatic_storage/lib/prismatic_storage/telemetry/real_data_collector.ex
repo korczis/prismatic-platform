@@ -23,7 +23,7 @@ defmodule PrismaticStorage.Telemetry.RealDataCollector do
 
   @spec get_snapshot(GenServer.server()) :: map()
   def get_snapshot(server \\ __MODULE__) do
-    GenServer.call(server, :get_snapshot)
+    GenServer.call(server, :get_snapshot, 30_000)
   end
 
   @impl true

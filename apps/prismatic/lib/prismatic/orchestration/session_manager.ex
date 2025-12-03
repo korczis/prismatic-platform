@@ -275,7 +275,7 @@ defmodule Prismatic.Orchestration.SessionManager do
         :ok
 
       pid ->
-        GenServer.call(pid, {:fail, "Cancelled by API"})
+        GenServer.call(pid, {:fail, "Cancelled by API"}, 30_000)
     end
   rescue
     _ -> :ok

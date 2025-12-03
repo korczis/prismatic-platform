@@ -172,7 +172,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   """
   @spec join_cluster(node_config()) :: :ok | {:error, term()}
   def join_cluster(node_config) do
-    GenServer.call(__MODULE__, {:join_cluster, node_config})
+    GenServer.call(__MODULE__, {:join_cluster, node_config}, 30_000)
   end
 
   @doc """
@@ -192,7 +192,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   """
   @spec migrate_session(session_id(), node_id()) :: :ok | {:error, term()}
   def migrate_session(session_id, target_node) do
-    GenServer.call(__MODULE__, {:migrate_session, session_id, target_node})
+    GenServer.call(__MODULE__, {:migrate_session, session_id, target_node}, 30_000)
   end
 
   @doc """
@@ -200,7 +200,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   """
   @spec cluster_status() :: {:ok, cluster_status()} | {:error, term()}
   def cluster_status do
-    GenServer.call(__MODULE__, :cluster_status)
+    GenServer.call(__MODULE__, :cluster_status, 30_000)
   end
 
   @doc """
@@ -208,7 +208,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   """
   @spec list_local_sessions() :: {:ok, [session_id()]} | {:error, term()}
   def list_local_sessions do
-    GenServer.call(__MODULE__, :list_local_sessions)
+    GenServer.call(__MODULE__, :list_local_sessions, 30_000)
   end
 
   @doc """
@@ -216,7 +216,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   """
   @spec get_node_load(node_id()) :: {:ok, current_load()} | {:error, term()}
   def get_node_load(node_id) do
-    GenServer.call(__MODULE__, {:get_node_load, node_id})
+    GenServer.call(__MODULE__, {:get_node_load, node_id}, 30_000)
   end
 
   @doc """
@@ -224,7 +224,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   """
   @spec rebalance_cluster() :: :ok | {:error, term()}
   def rebalance_cluster do
-    GenServer.call(__MODULE__, :rebalance_cluster)
+    GenServer.call(__MODULE__, :rebalance_cluster, 30_000)
   end
 
   @doc """
@@ -232,7 +232,7 @@ defmodule PrismaticClaude.SessionContext.DistributedProcessor do
   """
   @spec leave_cluster() :: :ok | {:error, term()}
   def leave_cluster do
-    GenServer.call(__MODULE__, :leave_cluster)
+    GenServer.call(__MODULE__, :leave_cluster, 30_000)
   end
 
   # Server Callbacks

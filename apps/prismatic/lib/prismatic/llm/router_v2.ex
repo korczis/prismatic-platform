@@ -472,7 +472,7 @@ defmodule Prismatic.LLM.RouterV2 do
     enable_hysteresis = Keyword.get(opts, :enable_hysteresis, task_id != nil)
 
     if enable_hysteresis and task_id do
-      GenServer.call(__MODULE__, {:route_with_hysteresis, request, task_id, opts})
+      GenServer.call(__MODULE__, {:route_with_hysteresis, request, task_id, opts}, 30_000)
     else
       # Stateless routing (no hysteresis)
       route_stateless(request, opts)
@@ -484,7 +484,7 @@ defmodule Prismatic.LLM.RouterV2 do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """
@@ -494,7 +494,7 @@ defmodule Prismatic.LLM.RouterV2 do
   """
   @spec get_mycelial_stats() :: {:ok, map()}
   def get_mycelial_stats do
-    GenServer.call(__MODULE__, :get_mycelial_stats)
+    GenServer.call(__MODULE__, :get_mycelial_stats, 30_000)
   end
 
   @doc """
@@ -504,7 +504,7 @@ defmodule Prismatic.LLM.RouterV2 do
   """
   @spec evolve_configuration() :: {:ok, map()} | {:error, term()}
   def evolve_configuration do
-    GenServer.call(__MODULE__, :evolve_configuration)
+    GenServer.call(__MODULE__, :evolve_configuration, 30_000)
   end
 
   @doc """

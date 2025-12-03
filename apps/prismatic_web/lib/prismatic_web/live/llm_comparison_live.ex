@@ -261,7 +261,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
     %{
       circuit_breaker: circuit_state,
       health_check: health_check_result,
-      last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      last_check: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
           duration_ms: duration,
           status: if(match?({:ok, _}, result), do: :success, else: :error),
           response_length: calculate_response_length(result),
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         {provider, metric}

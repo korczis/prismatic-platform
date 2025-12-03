@@ -148,7 +148,7 @@ defmodule Prismatic.Investigations.AgentTaskQueue do
 
     case Registry.lookup(Prismatic.Investigations.QueueRegistry, agent_type) do
       [{pid, _}] ->
-        GenServer.call(pid, {:enqueue, task, task_id, priority})
+        GenServer.call(pid, {:enqueue, task, task_id, priority}, 30_000)
 
       [] ->
         {:error, :queue_not_found}
@@ -182,7 +182,7 @@ defmodule Prismatic.Investigations.AgentTaskQueue do
   def dequeue(agent_type) do
     case Registry.lookup(Prismatic.Investigations.QueueRegistry, agent_type) do
       [{pid, _}] ->
-        GenServer.call(pid, :dequeue)
+        GenServer.call(pid, :dequeue, 30_000)
 
       [] ->
         {:error, :queue_not_found}
@@ -250,7 +250,7 @@ defmodule Prismatic.Investigations.AgentTaskQueue do
   def get_status(agent_type) do
     case Registry.lookup(Prismatic.Investigations.QueueRegistry, agent_type) do
       [{pid, _}] ->
-        GenServer.call(pid, :get_status)
+        GenServer.call(pid, :get_status, 30_000)
 
       [] ->
         {:error, :queue_not_found}
@@ -269,7 +269,7 @@ defmodule Prismatic.Investigations.AgentTaskQueue do
       when is_integer(max_concurrent) and max_concurrent > 0 do
     case Registry.lookup(Prismatic.Investigations.QueueRegistry, agent_type) do
       [{pid, _}] ->
-        GenServer.call(pid, {:set_max_concurrent, max_concurrent})
+        GenServer.call(pid, {:set_max_concurrent, max_concurrent}, 30_000)
 
       [] ->
         {:error, :queue_not_found}

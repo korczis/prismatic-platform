@@ -461,7 +461,7 @@ defmodule Prismatic.WebFetch.RequestCache do
   """
   @spec get(pid(), cache_key()) :: cache_result()
   def get(pid, key) do
-    GenServer.call(pid, {:get, key})
+    GenServer.call(pid, {:get, key}, 30_000)
   end
 
   @doc """
@@ -483,7 +483,7 @@ defmodule Prismatic.WebFetch.RequestCache do
   """
   @spec put(pid(), cache_key(), cache_value()) :: :ok | {:error, term()}
   def put(pid, key, value) do
-    GenServer.call(pid, {:put, key, value})
+    GenServer.call(pid, {:put, key, value}, 30_000)
   end
 
   @doc """
@@ -498,7 +498,7 @@ defmodule Prismatic.WebFetch.RequestCache do
   """
   @spec delete(pid(), cache_key()) :: :ok
   def delete(pid, key) do
-    GenServer.call(pid, {:delete, key})
+    GenServer.call(pid, {:delete, key}, 30_000)
   end
 
   @doc """
@@ -512,7 +512,7 @@ defmodule Prismatic.WebFetch.RequestCache do
   """
   @spec clear(pid()) :: :ok
   def clear(pid) do
-    GenServer.call(pid, :clear)
+    GenServer.call(pid, :clear, 30_000)
   end
 
   @doc """
@@ -526,7 +526,7 @@ defmodule Prismatic.WebFetch.RequestCache do
   """
   @spec get_stats(pid()) :: map()
   def get_stats(pid) do
-    GenServer.call(pid, :get_stats)
+    GenServer.call(pid, :get_stats, 30_000)
   end
 
   @doc """
@@ -534,7 +534,7 @@ defmodule Prismatic.WebFetch.RequestCache do
   """
   @spec reset_stats(pid()) :: :ok
   def reset_stats(pid) do
-    GenServer.call(pid, :reset_stats)
+    GenServer.call(pid, :reset_stats, 30_000)
   end
 
   @doc """
@@ -548,7 +548,7 @@ defmodule Prismatic.WebFetch.RequestCache do
   """
   @spec health_check(pid()) :: :ok | {:error, list(atom())}
   def health_check(pid) do
-    GenServer.call(pid, :health_check)
+    GenServer.call(pid, :health_check, 30_000)
   end
 
   @doc """
@@ -562,7 +562,7 @@ defmodule Prismatic.WebFetch.RequestCache do
   """
   @spec cleanup_expired(pid()) :: {:ok, integer()}
   def cleanup_expired(pid) do
-    GenServer.call(pid, :cleanup_expired)
+    GenServer.call(pid, :cleanup_expired, 30_000)
   end
 
   ## GenServer Implementation

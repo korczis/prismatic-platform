@@ -1120,7 +1120,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
       operation: "#{direction} sync",
       status: :success,
       details: "Synchronized 2 agents",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Save to history
@@ -1142,7 +1142,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
       agents_validated: 2,
       warnings: [],
       errors: [],
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -1158,7 +1158,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
       format: format,
       file_path: "/tmp/aiad_export.#{format}",
       status: :success,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -1173,7 +1173,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
     %{
       sync_id: sync_id,
       status: :success,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -1189,7 +1189,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
       capabilities: params |> Map.get("capabilities", "") |> String.split(",") |> Enum.map(&String.trim/1),
       description: Map.get(params, "description"),
       status: :active,
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Save agent (in production, this would save to AIAD)

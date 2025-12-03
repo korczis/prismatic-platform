@@ -117,7 +117,7 @@ defmodule Prismatic.Mycelium.EventRouter do
   """
   @spec route(map(), routing_options()) :: :ok | {:error, term()}
   def route(event, opts \\ []) do
-    GenServer.call(__MODULE__, {:route, event, opts})
+    GenServer.call(__MODULE__, {:route, event, opts}, 30_000)
   end
 
   @doc """
@@ -145,7 +145,7 @@ defmodule Prismatic.Mycelium.EventRouter do
   @spec subscribe_filtered(atom(), function()) :: :ok
   def subscribe_filtered(event_type, filter)
       when is_atom(event_type) and is_function(filter, 1) do
-    GenServer.call(__MODULE__, {:subscribe_filtered, event_type, filter, self()})
+    GenServer.call(__MODULE__, {:subscribe_filtered, event_type, filter, self()}, 30_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule Prismatic.Mycelium.EventRouter do
   """
   @spec balance_load([module() | pid()], map()) :: module() | pid()
   def balance_load(handlers, event) do
-    GenServer.call(__MODULE__, {:balance_load, handlers, event})
+    GenServer.call(__MODULE__, {:balance_load, handlers, event}, 30_000)
   end
 
   @doc """
@@ -206,7 +206,7 @@ defmodule Prismatic.Mycelium.EventRouter do
   """
   @spec get_load_stats() :: {:ok, map()}
   def get_load_stats do
-    GenServer.call(__MODULE__, :get_load_stats)
+    GenServer.call(__MODULE__, :get_load_stats, 30_000)
   end
 
   ## ============================================================================

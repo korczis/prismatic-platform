@@ -80,7 +80,7 @@ defmodule PrismaticAgents.Health.Monitor do
   """
   @spec system_health() :: {:ok, map()}
   def system_health do
-    GenServer.call(__MODULE__, :system_health)
+    GenServer.call(__MODULE__, :system_health, 30_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule PrismaticAgents.Health.Monitor do
   """
   @spec system_performance() :: {:ok, map()}
   def system_performance do
-    GenServer.call(__MODULE__, :system_performance)
+    GenServer.call(__MODULE__, :system_performance, 30_000)
   end
 
   @doc """
@@ -108,7 +108,7 @@ defmodule PrismaticAgents.Health.Monitor do
   """
   @spec check_agent(String.t()) :: {:ok, map()} | {:error, term()}
   def check_agent(agent_id) do
-    GenServer.call(__MODULE__, {:check_agent, agent_id})
+    GenServer.call(__MODULE__, {:check_agent, agent_id}, 30_000)
   end
 
   ## Server Callbacks

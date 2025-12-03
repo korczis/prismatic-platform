@@ -121,7 +121,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
           Map.put(socket.assigns.active_exports, export_id, %{
             scope: scope,
             format: format,
-            started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+            started_at: DateTime.truncate(DateTime.utc_now(), :second),
             progress: 0,
             stage: :initializing
           })

@@ -63,7 +63,7 @@ defmodule Prismatic.ResourceAllocator do
   """
   @spec scale(agent_type(), keyword()) :: :ok | {:error, term()}
   def scale(agent_type, opts) do
-    GenServer.call(__MODULE__, {:scale, agent_type, opts})
+    GenServer.call(__MODULE__, {:scale, agent_type, opts}, 30_000)
   end
 
   @doc """
@@ -71,7 +71,7 @@ defmodule Prismatic.ResourceAllocator do
   """
   @spec get_capacity(agent_type()) :: {:ok, integer()} | {:error, :not_found}
   def get_capacity(agent_type) do
-    GenServer.call(__MODULE__, {:get_capacity, agent_type})
+    GenServer.call(__MODULE__, {:get_capacity, agent_type}, 30_000)
   end
 
   @doc """
@@ -79,7 +79,7 @@ defmodule Prismatic.ResourceAllocator do
   """
   @spec get_status() :: {:ok, map()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   ## GenServer Callbacks

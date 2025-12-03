@@ -81,7 +81,7 @@ defmodule Prismatic.PromptEngine.ResultStore do
   """
   @spec put(String.t(), map(), map()) :: :ok
   def put(prompt_name, params, result) do
-    GenServer.call(__MODULE__, {:put, prompt_name, params, result})
+    GenServer.call(__MODULE__, {:put, prompt_name, params, result}, 30_000)
   end
 
   @doc """
@@ -98,7 +98,7 @@ defmodule Prismatic.PromptEngine.ResultStore do
   """
   @spec get(String.t(), map()) :: {:ok, map()} | {:error, :not_found}
   def get(prompt_name, params) do
-    GenServer.call(__MODULE__, {:get, prompt_name, params})
+    GenServer.call(__MODULE__, {:get, prompt_name, params}, 30_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule Prismatic.PromptEngine.ResultStore do
   """
   @spec get_history(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def get_history(prompt_name, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_history, prompt_name, opts})
+    GenServer.call(__MODULE__, {:get_history, prompt_name, opts}, 30_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule Prismatic.PromptEngine.ResultStore do
   """
   @spec clear(:all | String.t()) :: :ok
   def clear(target) do
-    GenServer.call(__MODULE__, {:clear, target})
+    GenServer.call(__MODULE__, {:clear, target}, 30_000)
   end
 
   @doc """
@@ -157,7 +157,7 @@ defmodule Prismatic.PromptEngine.ResultStore do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   # Server Callbacks

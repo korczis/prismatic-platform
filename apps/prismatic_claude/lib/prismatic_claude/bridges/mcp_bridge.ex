@@ -87,7 +87,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   """
   @spec get_evidence_status(String.t()) :: {:ok, map()} | {:error, term()}
   def get_evidence_status(session_id) do
-    GenServer.call(__MODULE__, {:get_evidence_status, session_id})
+    GenServer.call(__MODULE__, {:get_evidence_status, session_id}, 30_000)
   end
 
   @doc """
@@ -111,7 +111,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   """
   @spec verify_evidence_provenance(String.t()) :: {:ok, map()} | {:error, term()}
   def verify_evidence_provenance(evidence_id) do
-    GenServer.call(__MODULE__, {:verify_provenance, evidence_id})
+    GenServer.call(__MODULE__, {:verify_provenance, evidence_id}, 30_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   """
   @spec update_config(map()) :: :ok | {:error, term()}
   def update_config(config) do
-    GenServer.call(__MODULE__, {:update_config, config})
+    GenServer.call(__MODULE__, {:update_config, config}, 30_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule PrismaticClaude.Bridges.MCPBridge do
   """
   @spec list_available_tools() :: {:ok, [map()]} | {:error, term()}
   def list_available_tools do
-    GenServer.call(__MODULE__, :list_available_tools)
+    GenServer.call(__MODULE__, :list_available_tools, 30_000)
   end
 
   # GenServer Implementation

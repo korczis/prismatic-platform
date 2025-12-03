@@ -310,7 +310,7 @@ defmodule PrismaticWeb.Billing.EventIdempotence do
           stripe_event_id: event_id,
           event_type: "idempotence_check",
           status: "success",
-          processed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          processed_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         case %WebhookEvent{} |> WebhookEvent.changeset(webhook_attrs) |> Repo.insert() do

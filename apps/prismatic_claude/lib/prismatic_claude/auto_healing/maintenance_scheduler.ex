@@ -190,7 +190,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   """
   @spec schedule_task(task_type(), keyword()) :: :ok | {:error, term()}
   def schedule_task(type, opts \\ []) do
-    GenServer.call(__MODULE__, {:schedule_task, type, opts})
+    GenServer.call(__MODULE__, {:schedule_task, type, opts}, 30_000)
   end
 
   @doc """
@@ -206,7 +206,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   """
   @spec list_scheduled_tasks() :: {:ok, list(maintenance_task())} | {:error, term()}
   def list_scheduled_tasks do
-    GenServer.call(__MODULE__, :list_scheduled_tasks)
+    GenServer.call(__MODULE__, :list_scheduled_tasks, 30_000)
   end
 
   @doc """
@@ -214,7 +214,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   """
   @spec get_task_history(keyword()) :: {:ok, list(maintenance_task())} | {:error, term()}
   def get_task_history(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_task_history, opts})
+    GenServer.call(__MODULE__, {:get_task_history, opts}, 30_000)
   end
 
   @doc """
@@ -222,7 +222,7 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   """
   @spec cancel_task(String.t()) :: :ok | {:error, term()}
   def cancel_task(task_id) do
-    GenServer.call(__MODULE__, {:cancel_task, task_id})
+    GenServer.call(__MODULE__, {:cancel_task, task_id}, 30_000)
   end
 
   ## GenServer Callbacks

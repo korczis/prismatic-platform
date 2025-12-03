@@ -73,7 +73,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   """
   @spec get_layer_states() :: {:ok, term()} | {:error, term()}
   def get_layer_states do
-    GenServer.call(__MODULE__, :get_layer_states)
+    GenServer.call(__MODULE__, :get_layer_states, 30_000)
   end
 
   @doc """
@@ -81,7 +81,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   """
   @spec get_layer_activation(term()) :: {:ok, term()} | {:error, term()}
   def get_layer_activation(layer) when layer in @layer_names do
-    GenServer.call(__MODULE__, {:get_layer_activation, layer})
+    GenServer.call(__MODULE__, {:get_layer_activation, layer}, 30_000)
   end
 
   @doc """
@@ -97,7 +97,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   """
   @spec get_resonance_matrix() :: {:ok, term()} | {:error, term()}
   def get_resonance_matrix do
-    GenServer.call(__MODULE__, :get_resonance_matrix)
+    GenServer.call(__MODULE__, :get_resonance_matrix, 30_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   """
   @spec get_emergence_index() :: {:ok, term()} | {:error, term()}
   def get_emergence_index do
-    GenServer.call(__MODULE__, :get_emergence_index)
+    GenServer.call(__MODULE__, :get_emergence_index, 30_000)
   end
 
   @doc """

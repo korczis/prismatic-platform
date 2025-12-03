@@ -123,7 +123,7 @@ defmodule PrismaticAgents.Mycelium do
   """
   @spec find_agents(capabilities()) :: {:ok, [agent_id()]} | {:error, term()}
   def find_agents(capabilities) do
-    GenServer.call(__MODULE__, {:find_agents, capabilities})
+    GenServer.call(__MODULE__, {:find_agents, capabilities}, 30_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule PrismaticAgents.Mycelium do
   """
   @spec network_stats() :: {:ok, network_stats()}
   def network_stats do
-    GenServer.call(__MODULE__, :network_stats)
+    GenServer.call(__MODULE__, :network_stats, 30_000)
   end
 
   @doc """

@@ -109,7 +109,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
         # Mark investigation as stopped
         Osint.update_investigation_progress(analysis_id, socket.assigns.analysis_progress, %{
           status: "stopped",
-          stopped_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          stopped_at: DateTime.truncate(DateTime.utc_now(), :second)
         })
 
         socket =
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
         "Verify professional network connections",
         "Monitor social media activity patterns"
       ],
-      investigation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      investigation_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

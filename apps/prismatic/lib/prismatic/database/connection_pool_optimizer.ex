@@ -232,7 +232,7 @@ defmodule Prismatic.Database.ConnectionPoolOptimizer do
   """
   @spec pool_metrics() :: pool_metrics()
   def pool_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   @doc """
@@ -249,7 +249,7 @@ defmodule Prismatic.Database.ConnectionPoolOptimizer do
   """
   @spec adjust_pool_size(pos_integer()) :: :ok | {:error, term()}
   def adjust_pool_size(new_size) when new_size > 0 do
-    GenServer.call(__MODULE__, {:adjust_pool_size, new_size})
+    GenServer.call(__MODULE__, {:adjust_pool_size, new_size}, 30_000)
   end
 
   @doc """
@@ -269,7 +269,7 @@ defmodule Prismatic.Database.ConnectionPoolOptimizer do
   """
   @spec health_status() :: :healthy | :degraded | :critical | :unknown
   def health_status do
-    GenServer.call(__MODULE__, :health_status)
+    GenServer.call(__MODULE__, :health_status, 30_000)
   end
 
   # ============================================================================

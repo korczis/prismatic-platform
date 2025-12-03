@@ -87,7 +87,7 @@ defmodule LLM.MCPRegistry do
   """
   @spec lookup(String.t()) :: {:ok, map()} | :error
   def lookup(server_name) do
-    GenServer.call(__MODULE__, {:lookup, server_name})
+    GenServer.call(__MODULE__, {:lookup, server_name}, 30_000)
   end
 
   @doc """
@@ -103,7 +103,7 @@ defmodule LLM.MCPRegistry do
   """
   @spec list_servers() :: [String.t()]
   def list_servers do
-    GenServer.call(__MODULE__, :list_servers)
+    GenServer.call(__MODULE__, :list_servers, 30_000)
   end
 
   @doc """
@@ -118,7 +118,7 @@ defmodule LLM.MCPRegistry do
   """
   @spec list_enabled_servers() :: [String.t()]
   def list_enabled_servers do
-    GenServer.call(__MODULE__, :list_enabled_servers)
+    GenServer.call(__MODULE__, :list_enabled_servers, 30_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule LLM.MCPRegistry do
   """
   @spec list_by_priority() :: [{String.t(), map()}]
   def list_by_priority do
-    GenServer.call(__MODULE__, :list_by_priority)
+    GenServer.call(__MODULE__, :list_by_priority, 30_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule LLM.MCPRegistry do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule LLM.MCPRegistry do
   """
   @spec reload() :: :ok
   def reload do
-    GenServer.call(__MODULE__, :reload)
+    GenServer.call(__MODULE__, :reload, 30_000)
   end
 
   # Server Callbacks

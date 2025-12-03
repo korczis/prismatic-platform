@@ -44,43 +44,43 @@ defmodule PrismaticStorage.Analytics do
   @doc "Get current real-time metrics"
   @spec get_current_metrics() :: {:ok, term()} | {:error, term()}
   def get_current_metrics do
-    GenServer.call(__MODULE__, :get_current_metrics)
+    GenServer.call(__MODULE__, :get_current_metrics, 30_000)
   end
 
   @doc "Get historical timeseries data"
   @spec get_timeseries(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_timeseries(metric_name, time_range \\ :last_hour) do
-    GenServer.call(__MODULE__, {:get_timeseries, metric_name, time_range})
+    GenServer.call(__MODULE__, {:get_timeseries, metric_name, time_range}, 30_000)
   end
 
   @doc "Get performance aggregates for a time period"
   @spec get_aggregates(term()) :: {:ok, term()} | {:error, term()}
   def get_aggregates(time_period \\ :last_hour) do
-    GenServer.call(__MODULE__, {:get_aggregates, time_period})
+    GenServer.call(__MODULE__, {:get_aggregates, time_period}, 30_000)
   end
 
   @doc "Get latency distribution histogram"
   @spec get_latency_histogram(term()) :: {:ok, term()} | {:error, term()}
   def get_latency_histogram(adapter \\ :all, time_range \\ :last_hour) do
-    GenServer.call(__MODULE__, {:get_latency_histogram, adapter, time_range})
+    GenServer.call(__MODULE__, {:get_latency_histogram, adapter, time_range}, 30_000)
   end
 
   @doc "Get operations per second data"
   @spec get_operations_data(term()) :: {:ok, term()} | {:error, term()}
   def get_operations_data(time_range \\ :last_hour) do
-    GenServer.call(__MODULE__, {:get_operations_data, time_range})
+    GenServer.call(__MODULE__, {:get_operations_data, time_range}, 30_000)
   end
 
   @doc "Get error rate analytics"
   @spec get_error_analytics(term()) :: {:ok, term()} | {:error, term()}
   def get_error_analytics(time_range \\ :last_hour) do
-    GenServer.call(__MODULE__, {:get_error_analytics, time_range})
+    GenServer.call(__MODULE__, {:get_error_analytics, time_range}, 30_000)
   end
 
   @doc "Get resource utilization metrics"
   @spec get_resource_metrics() :: {:ok, term()} | {:error, term()}
   def get_resource_metrics do
-    GenServer.call(__MODULE__, :get_resource_metrics)
+    GenServer.call(__MODULE__, :get_resource_metrics, 30_000)
   end
 
   @doc "Record a storage operation for analytics"

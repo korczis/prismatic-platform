@@ -67,7 +67,7 @@ defmodule Prismatic.Upgrades.TestModule do
   """
   @spec increment() :: term()
   def increment do
-    GenServer.call(__MODULE__, :increment)
+    GenServer.call(__MODULE__, :increment, 30_000)
   end
 
   @doc """
@@ -75,7 +75,7 @@ defmodule Prismatic.Upgrades.TestModule do
   """
   @spec decrement() :: term()
   def decrement do
-    GenServer.call(__MODULE__, :decrement)
+    GenServer.call(__MODULE__, :decrement, 30_000)
   end
 
   @doc """
@@ -83,7 +83,7 @@ defmodule Prismatic.Upgrades.TestModule do
   """
   @spec reset() :: term()
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 30_000)
   end
 
   @doc """
@@ -91,7 +91,7 @@ defmodule Prismatic.Upgrades.TestModule do
   """
   @spec get_state() :: {:ok, term()} | {:error, term()}
   def get_state do
-    GenServer.call(__MODULE__, :get_state)
+    GenServer.call(__MODULE__, :get_state, 30_000)
   end
 
   @doc """

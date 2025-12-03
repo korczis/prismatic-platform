@@ -153,7 +153,7 @@ defmodule PVM.Optimizer.EarlyTerminator do
   """
   @spec check_continuation(GenServer.server(), execution_context()) :: termination_result()
   def check_continuation(server, context) do
-    GenServer.call(server, {:check_continuation, context})
+    GenServer.call(server, {:check_continuation, context}, 30_000)
   end
 
   @doc """
@@ -177,7 +177,7 @@ defmodule PVM.Optimizer.EarlyTerminator do
   """
   @spec cancel_termination(GenServer.server(), String.t()) :: :ok | {:error, :not_found}
   def cancel_termination(server, session_id) do
-    GenServer.call(server, {:cancel_termination, session_id})
+    GenServer.call(server, {:cancel_termination, session_id}, 30_000)
   end
 
   @doc """
@@ -185,7 +185,7 @@ defmodule PVM.Optimizer.EarlyTerminator do
   """
   @spec get_stats(GenServer.server()) :: map()
   def get_stats(server) do
-    GenServer.call(server, :get_stats)
+    GenServer.call(server, :get_stats, 30_000)
   end
 
   @doc """
@@ -193,7 +193,7 @@ defmodule PVM.Optimizer.EarlyTerminator do
   """
   @spec update_thresholds(GenServer.server(), map()) :: :ok
   def update_thresholds(server, thresholds) do
-    GenServer.call(server, {:update_thresholds, thresholds})
+    GenServer.call(server, {:update_thresholds, thresholds}, 30_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule PVM.Optimizer.EarlyTerminator do
   """
   @spec get_thresholds(GenServer.server()) :: threshold_config()
   def get_thresholds(server) do
-    GenServer.call(server, :get_thresholds)
+    GenServer.call(server, :get_thresholds, 30_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule PVM.Optimizer.EarlyTerminator do
   """
   @spec reset(GenServer.server()) :: :ok
   def reset(server) do
-    GenServer.call(server, :reset)
+    GenServer.call(server, :reset, 30_000)
   end
 
   # ============================================================================

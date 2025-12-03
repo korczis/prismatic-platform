@@ -76,7 +76,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
         compilation_id: compilation_id,
         code: code,
         code_length: String.length(code),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         user_session: Map.get(socket.assigns, :user_id, "anonymous")
       }
     })
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
               compilation_time_ms: result.compilation_time_ms,
               token_savings: result.token_savings,
               macro_count: length(result.macro_expansions),
-              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }
           })
 
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
             content: %{
               compilation_id: compilation_id,
               error: inspect(error),
-              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second)
             }
           })
 
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
 
     # Add log entry
     log_entry = %{
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       type: if(result.success, do: :success, else: :error),
       message: format_compilation_message(result),
       code_length: String.length(original_code)
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.Admin.LlmPvmReplLive do
           %{name: "get_suggestions", description: "Get macro suggestions"}
         ],
         status: "ready",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         session_id: socket.id
       }
     })

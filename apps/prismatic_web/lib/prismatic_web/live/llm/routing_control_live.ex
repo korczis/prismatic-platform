@@ -202,7 +202,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
     request = %{
       messages: [%{role: :user, content: prompt}],
       model: @default_model,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       context: %{session_id: "control-surface-test"}
     }
 
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
           complexity: complexity,
           estimated_cost: estimated_cost,
           reasoning: build_routing_reasoning(request, selected_provider, strategy),
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         socket =
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
           # Fallback cost handling
           estimated_cost: 0.0,
           reasoning: "Fallback routing succeeded with #{selected_provider}",
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         socket
@@ -397,7 +397,7 @@ defmodule PrismaticWeb.LLM.RoutingControlLive do
 
   defp add_decision_trace_entry(socket, message) do
     entry = %{
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       message: message
     }
 

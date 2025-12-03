@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
   """
   @spec update_ops(non_neg_integer()) :: {:ok, map()}
   def update_ops(current_ops) when is_integer(current_ops) and current_ops >= 0 do
-    GenServer.call(__MODULE__, {:update_ops, current_ops})
+    GenServer.call(__MODULE__, {:update_ops, current_ops}, 30_000)
   end
 
   @doc """
@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
   """
   @spec update_latency(non_neg_integer()) :: {:ok, map()}
   def update_latency(current_latency) when is_integer(current_latency) and current_latency >= 0 do
-    GenServer.call(__MODULE__, {:update_latency, current_latency})
+    GenServer.call(__MODULE__, {:update_latency, current_latency}, 30_000)
   end
 
   @doc """
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
   """
   @spec get_metrics() :: map()
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
           peak_ops_today: 0,
           best_latency_today: 999_999,
           latency_samples: [],
-          last_reset: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          last_reset: DateTime.truncate(DateTime.utc_now(), :second),
           current_date: today
         }
 
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
             peak_ops_today: 0,
             best_latency_today: 999_999,
             latency_samples: [],
-            last_reset: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+            last_reset: DateTime.truncate(DateTime.utc_now(), :second),
             current_date: today
           }
       end
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
       %{current_ops: current_ops, peak_ops_today: new_peak},
       %{
         updated_peak: updated,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -179,7 +179,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
         {:peak_ops_updated,
          %{
            peak_ops_today: new_peak,
-           timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+           timestamp: DateTime.truncate(DateTime.utc_now(), :second)
          }}
       )
 
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
       %{
         updated_best: updated,
         trend: trend,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
          %{
            best_latency_today: new_best,
            trend: trend,
-           timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+           timestamp: DateTime.truncate(DateTime.utc_now(), :second)
          }}
       )
 
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
       {:daily_metrics_reset,
        %{
          date: new_state.current_date,
-         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     )
 
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
       peak_ops_today: 0,
       best_latency_today: 999_999,
       latency_samples: [],
-      last_reset: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      last_reset: DateTime.truncate(DateTime.utc_now(), :second),
       current_date: Date.utc_today()
     }
   end
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
   @spec schedule_midnight_reset() :: reference()
   defp schedule_midnight_reset do
     # Calculate milliseconds until next midnight UTC
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     tomorrow = Date.add(Date.utc_today(), 1)
     midnight = DateTime.new!(tomorrow, ~T[00:00:00], "Etc/UTC")
 
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.Telemetry.DashboardMetrics do
         latency_samples: state.latency_samples,
         last_reset: state.last_reset,
         date: state.current_date,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     })
   rescue

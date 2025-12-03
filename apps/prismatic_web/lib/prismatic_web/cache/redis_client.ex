@@ -317,7 +317,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
   """
   @spec circuit_status() :: term()
   def circuit_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   ## GenServer Callbacks
@@ -452,7 +452,7 @@ defmodule PrismaticWeb.Cache.RedisClient do
   ## Private Functions
 
   defp check_circuit_breaker do
-    GenServer.call(__MODULE__, {:check_circuit, :allow})
+    GenServer.call(__MODULE__, {:check_circuit, :allow}, 30_000)
   end
 
   defp record_success do

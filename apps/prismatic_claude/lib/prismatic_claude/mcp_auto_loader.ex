@@ -74,7 +74,7 @@ defmodule PrismaticClaude.McpAutoLoader do
   """
   @spec load_server(term()) :: term()
   def load_server(server_name) do
-    GenServer.call(__MODULE__, {:load_server, server_name})
+    GenServer.call(__MODULE__, {:load_server, server_name}, 30_000)
   end
 
   @doc """
@@ -97,7 +97,7 @@ defmodule PrismaticClaude.McpAutoLoader do
   """
   @spec health_status() :: term()
   def health_status do
-    GenServer.call(__MODULE__, :health_status)
+    GenServer.call(__MODULE__, :health_status, 30_000)
   end
 
   @doc """
@@ -113,19 +113,19 @@ defmodule PrismaticClaude.McpAutoLoader do
   """
   @spec toggle_server(term(), term()) :: term()
   def toggle_server(server_name, enabled) do
-    GenServer.call(__MODULE__, {:toggle_server, server_name, enabled})
+    GenServer.call(__MODULE__, {:toggle_server, server_name, enabled}, 30_000)
   end
 
   @doc "Reload configuration from .claude/mcp-servers.json"
   @spec reload_config() :: term()
   def reload_config do
-    GenServer.call(__MODULE__, :reload_config)
+    GenServer.call(__MODULE__, :reload_config, 30_000)
   end
 
   @doc "Get current configuration"
   @spec get_config() :: {:ok, term()} | {:error, term()}
   def get_config do
-    GenServer.call(__MODULE__, :get_config)
+    GenServer.call(__MODULE__, :get_config, 30_000)
   end
 
   ## Server Callbacks

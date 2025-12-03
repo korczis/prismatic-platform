@@ -172,7 +172,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
   """
   @spec emit_event(atom(), map()) :: :ok | {:error, term()}
   def emit_event(event_type, data) when is_atom(event_type) and is_map(data) do
-    GenServer.call(__MODULE__, {:emit_event, event_type, data})
+    GenServer.call(__MODULE__, {:emit_event, event_type, data}, 30_000)
   end
 
   @doc """
@@ -198,7 +198,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
   end
 
   def subscribe(event_types) when is_list(event_types) do
-    GenServer.call(__MODULE__, {:subscribe, event_types, self()})
+    GenServer.call(__MODULE__, {:subscribe, event_types, self()}, 30_000)
   end
 
   @doc """
@@ -210,7 +210,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
   """
   @spec unsubscribe(atom() | [atom()] | :all) :: :ok
   def unsubscribe(event_types \\ :all) do
-    GenServer.call(__MODULE__, {:unsubscribe, event_types, self()})
+    GenServer.call(__MODULE__, {:unsubscribe, event_types, self()}, 30_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
   """
   @spec route_event(event()) :: {:ok, [routing_decision()]} | {:error, term()}
   def route_event(event) when is_map(event) do
-    GenServer.call(__MODULE__, {:route_event, event})
+    GenServer.call(__MODULE__, {:route_event, event}, 30_000)
   end
 
   @doc """
@@ -291,7 +291,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
   @spec detect_emergent_intelligence(atom()) :: {:ok, [map()]} | {:error, term()}
   def detect_emergent_intelligence(time_window \\ :last_hour)
       when time_window in [:last_minute, :last_hour, :last_day] do
-    GenServer.call(__MODULE__, {:detect_emergent_intelligence, time_window})
+    GenServer.call(__MODULE__, {:detect_emergent_intelligence, time_window}, 30_000)
   end
 
   @doc """
@@ -328,7 +328,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
   """
   @spec check_optimization_opportunities() :: {:ok, [map()]} | {:error, term()}
   def check_optimization_opportunities do
-    GenServer.call(__MODULE__, :check_optimization_opportunities)
+    GenServer.call(__MODULE__, :check_optimization_opportunities, 30_000)
   end
 
   @doc """
@@ -338,7 +338,7 @@ defmodule Prismatic.Mycelium.IntelligenceSubstrate do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   ## ============================================================================

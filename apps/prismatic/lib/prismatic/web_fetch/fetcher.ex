@@ -584,7 +584,7 @@ defmodule Prismatic.WebFetch.Fetcher do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """
@@ -592,7 +592,7 @@ defmodule Prismatic.WebFetch.Fetcher do
   """
   @spec reset_stats() :: :ok
   def reset_stats do
-    GenServer.call(__MODULE__, :reset_stats)
+    GenServer.call(__MODULE__, :reset_stats, 30_000)
   end
 
   @doc """
@@ -606,7 +606,7 @@ defmodule Prismatic.WebFetch.Fetcher do
   """
   @spec health_check() :: :ok | {:error, list(atom())}
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 30_000)
   end
 
   ## GenServer Implementation

@@ -22,7 +22,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysis do
       id: analysis_id,
       target_email: email,
       status: "running",
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       progress: 0,
       modules: Keyword.get(options, :modules, default_modules()),
       operation_profile: Keyword.get(options, :operation_profile, "comprehensive"),

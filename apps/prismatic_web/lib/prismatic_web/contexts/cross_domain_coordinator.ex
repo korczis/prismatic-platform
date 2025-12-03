@@ -87,7 +87,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
           | {:error, term()}
   @spec coordinate_intelligence_storage(term(), term()) :: term()
   def coordinate_intelligence_storage(osint_data, opts \\ []) do
-    GenServer.call(__MODULE__, {:coordinate_intelligence, osint_data, opts})
+    GenServer.call(__MODULE__, {:coordinate_intelligence, osint_data, opts}, 30_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
           | {:error, term()}
   @spec coordinate_enterprise_analytics(term(), term()) :: term()
   def coordinate_enterprise_analytics(business_data, opts \\ []) do
-    GenServer.call(__MODULE__, {:coordinate_enterprise, business_data, opts})
+    GenServer.call(__MODULE__, {:coordinate_enterprise, business_data, opts}, 30_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
           | {:error, term()}
   @spec coordinate_legal_intelligence(term(), term()) :: term()
   def coordinate_legal_intelligence(case_data, opts \\ []) do
-    GenServer.call(__MODULE__, {:coordinate_legal, case_data, opts})
+    GenServer.call(__MODULE__, {:coordinate_legal, case_data, opts}, 30_000)
   end
 
   @doc """
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
           | {:error, term()}
   @spec coordinate_ai_memory(term(), term()) :: term()
   def coordinate_ai_memory(agent_data, opts \\ []) do
-    GenServer.call(__MODULE__, {:coordinate_ai_memory, agent_data, opts})
+    GenServer.call(__MODULE__, {:coordinate_ai_memory, agent_data, opts}, 30_000)
   end
 
   @doc """
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
   """
   @spec subscribe_cross_domain(pid(), [atom()], [atom()] | nil) :: :ok | {:error, term()}
   def subscribe_cross_domain(subscriber_pid, domains, event_types \\ nil) do
-    GenServer.call(__MODULE__, {:subscribe_cross_domain, subscriber_pid, domains, event_types})
+    GenServer.call(__MODULE__, {:subscribe_cross_domain, subscriber_pid, domains, event_types}, 30_000)
   end
 
   @doc """
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
   """
   @spec get_coordination_metrics() :: {:ok, map()} | {:error, term()}
   def get_coordination_metrics do
-    GenServer.call(__MODULE__, :get_coordination_metrics)
+    GenServer.call(__MODULE__, :get_coordination_metrics, 30_000)
   end
 
   # GenServer Callbacks
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       metrics: init_metrics(),
       correlation_cache: %{},
       backend_health: %{},
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Schedule periodic health checks and metrics updates
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       type: :intelligence_gathered,
       canonical_id: canonical_id,
       data_type: Map.get(osint_data, :type),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:osint", event)
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       type: :enterprise_updated,
       canonical_id: canonical_id,
       metrics_type: Map.get(business_data, :type),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:enterprise", event)
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       canonical_id: canonical_id,
       case_type: Map.get(case_data, :type),
       intelligence_correlated: length(intelligence_correlation) > 0,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:legal", event)
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       canonical_id: canonical_id,
       agent_id: Map.get(agent_data, :agent_id),
       memory_type: Map.get(agent_data, :memory_type),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:ai", event)
@@ -764,7 +764,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       pid: subscriber_pid,
       domains: domains,
       event_types: event_types,
-      subscribed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      subscribed_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     updated_subscribers =
@@ -856,7 +856,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     event = %{
       type: :coordination_metrics,
       metrics: metrics,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     Phoenix.PubSub.broadcast(Prismatic.PubSub, "cross_domain:metrics", event)

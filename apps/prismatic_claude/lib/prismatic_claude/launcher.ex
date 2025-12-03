@@ -64,7 +64,7 @@ defmodule PrismaticClaude.Launcher do
   """
   @spec start_run(run_config()) :: {:ok, run_id()} | {:error, term()}
   def start_run(config) do
-    GenServer.call(__MODULE__, {:start_run, config})
+    GenServer.call(__MODULE__, {:start_run, config}, 30_000)
   end
 
   @doc """
@@ -80,7 +80,7 @@ defmodule PrismaticClaude.Launcher do
   """
   @spec cancel_run(run_id()) :: :ok | {:error, :run_not_found | :already_completed}
   def cancel_run(run_id) do
-    GenServer.call(__MODULE__, {:cancel_run, run_id})
+    GenServer.call(__MODULE__, {:cancel_run, run_id}, 30_000)
   end
 
   @doc """
@@ -102,7 +102,7 @@ defmodule PrismaticClaude.Launcher do
   """
   @spec get_run_status(run_id()) :: {:ok, map()} | {:error, :run_not_found}
   def get_run_status(run_id) do
-    GenServer.call(__MODULE__, {:get_run_status, run_id})
+    GenServer.call(__MODULE__, {:get_run_status, run_id}, 30_000)
   end
 
   @doc """
@@ -113,7 +113,7 @@ defmodule PrismaticClaude.Launcher do
   """
   @spec list_active_runs() :: [map()]
   def list_active_runs do
-    GenServer.call(__MODULE__, :list_active_runs)
+    GenServer.call(__MODULE__, :list_active_runs, 30_000)
   end
 
   @doc """
@@ -124,7 +124,7 @@ defmodule PrismaticClaude.Launcher do
   """
   @spec list_all_runs() :: [map()]
   def list_all_runs do
-    GenServer.call(__MODULE__, :list_all_runs)
+    GenServer.call(__MODULE__, :list_all_runs, 30_000)
   end
 
   @doc """
@@ -138,7 +138,7 @@ defmodule PrismaticClaude.Launcher do
   """
   @spec list_runs_by_status(run_status()) :: [map()]
   def list_runs_by_status(status) do
-    GenServer.call(__MODULE__, {:list_runs_by_status, status})
+    GenServer.call(__MODULE__, {:list_runs_by_status, status}, 30_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule PrismaticClaude.Launcher do
   """
   @spec list_runs_by_agent(String.t()) :: [map()]
   def list_runs_by_agent(agent_id) do
-    GenServer.call(__MODULE__, {:list_runs_by_agent, agent_id})
+    GenServer.call(__MODULE__, {:list_runs_by_agent, agent_id}, 30_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule PrismaticClaude.Launcher do
   """
   @spec get_run_statistics() :: map()
   def get_run_statistics do
-    GenServer.call(__MODULE__, :get_run_statistics)
+    GenServer.call(__MODULE__, :get_run_statistics, 30_000)
   end
 
   # Server Callbacks

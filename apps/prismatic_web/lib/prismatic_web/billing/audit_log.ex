@@ -686,7 +686,7 @@ defmodule PrismaticWeb.Billing.AuditLog do
   defp export_to_structured(audit_logs) do
     %{
       title: "Audit Log Report",
-      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second),
       total_entries: length(audit_logs),
       entries:
         Enum.map(audit_logs, fn audit_log ->

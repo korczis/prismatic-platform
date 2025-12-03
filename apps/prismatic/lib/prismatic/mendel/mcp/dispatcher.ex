@@ -153,7 +153,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
           {:ok, term()} | {:ok, String.t()} | {:error, term()}
   @spec execute_tool(term(), term()) :: term()
   def execute_tool(tool_name, arguments \\ %{}, options \\ []) do
-    GenServer.call(__MODULE__, {:execute_tool, tool_name, arguments, options})
+    GenServer.call(__MODULE__, {:execute_tool, tool_name, arguments, options}, 30_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
   """
   @spec get_execution_result(String.t()) :: {:ok, execution_result()} | {:error, term()}
   def get_execution_result(execution_id) do
-    GenServer.call(__MODULE__, {:get_execution_result, execution_id})
+    GenServer.call(__MODULE__, {:get_execution_result, execution_id}, 30_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 30_000)
   end
 
   @doc """
@@ -177,7 +177,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
   """
   @spec health() :: health_status()
   def health do
-    GenServer.call(__MODULE__, :health)
+    GenServer.call(__MODULE__, :health, 30_000)
   end
 
   @doc """
@@ -185,7 +185,7 @@ defmodule Prismatic.Mendel.MCP.Dispatcher do
   """
   @spec cancel_execution(String.t()) :: :ok | {:error, term()}
   def cancel_execution(execution_id) do
-    GenServer.call(__MODULE__, {:cancel_execution, execution_id})
+    GenServer.call(__MODULE__, {:cancel_execution, execution_id}, 30_000)
   end
 
   # ===== GenServer Callbacks =====

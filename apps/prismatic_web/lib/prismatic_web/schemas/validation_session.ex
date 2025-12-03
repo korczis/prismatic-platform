@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
 
     attrs =
       if attrs.status == :completed do
-        Map.put(attrs, :completed_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
+        Map.put(attrs, :completed_at, DateTime.truncate(DateTime.utc_now(), :second))
       else
         attrs
       end
@@ -107,7 +107,7 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
   def start_session_changeset(session) do
     changeset(session, %{
       status: :running,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
 
     changeset(session, %{
       status: :completed,
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
       session_metadata: updated_metadata
     })
   end
@@ -134,7 +134,7 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
 
     changeset(session, %{
       status: :failed,
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
       session_metadata: metadata
     })
   end

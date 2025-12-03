@@ -31,13 +31,13 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
   @doc "Check if request is allowed under rate limit"
   @spec allow?(source_id()) :: boolean()
   def allow?(source) do
-    GenServer.call(__MODULE__, {:allow?, source})
+    GenServer.call(__MODULE__, {:allow?, source}, 30_000)
   end
 
   @doc "Get remaining tokens for source"
   @spec get_tokens(source_id()) :: non_neg_integer()
   def get_tokens(source) do
-    GenServer.call(__MODULE__, {:get_tokens, source})
+    GenServer.call(__MODULE__, {:get_tokens, source}, 30_000)
   end
 
   @doc "Reset rate limiter for source"
@@ -49,7 +49,7 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
   @doc "Get rate limiter statistics"
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   ## Server Callbacks

@@ -551,7 +551,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
 
   defp call_job(job_id, message) do
     case Registry.lookup(CrawlerRegistry, job_id) do
-      [{pid, _}] -> GenServer.call(pid, message)
+      [{pid, _}] -> GenServer.call(pid, message, 30_000)
       [] -> {:error, :not_found}
     end
   end

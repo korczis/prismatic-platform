@@ -218,7 +218,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
       name: Map.get(attrs, :name) || attrs["name"],
       params: Map.get(attrs, :params) || Map.get(attrs, "params") || %{},
       status: "pending",
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
       last_modified: DateTime.truncate(DateTime.utc_now(), :second)
     }
 

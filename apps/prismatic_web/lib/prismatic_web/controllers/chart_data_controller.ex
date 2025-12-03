@@ -31,7 +31,7 @@ defmodule PrismaticWeb.ChartDataController do
     json(conn, %{
       data: chart_data,
       status: "ok",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
   rescue
     error ->
@@ -58,7 +58,7 @@ defmodule PrismaticWeb.ChartDataController do
       json(conn, %{
         data: system_data,
         status: "ok",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
     rescue
       error ->
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.ChartDataController do
       json(conn, %{
         data: performance_data,
         status: "ok",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
     rescue
       error ->
@@ -113,7 +113,7 @@ defmodule PrismaticWeb.ChartDataController do
     json(conn, %{
       data: operations_data,
       status: "ok",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
   rescue
     error ->
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.ChartDataController do
     json(conn, %{
       data: latency_data,
       status: "ok",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
   rescue
     error ->
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.ChartDataController do
       json(conn, %{
         data: historical_data,
         status: "ok",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
     rescue
       error ->
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.ChartDataController do
     json(conn, %{
       data: capacity_data,
       status: "ok",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
   rescue
     error ->
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.ChartDataController do
     json(conn, %{
       data: migration_data,
       status: "ok",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
   rescue
     error ->
@@ -236,7 +236,7 @@ defmodule PrismaticWeb.ChartDataController do
       json(conn, %{
         data: adapter_data,
         status: "ok",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
     rescue
       error ->
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.ChartDataController do
     json(conn, %{
       data: summary,
       status: "ok",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     })
   rescue
     error ->
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.ChartDataController do
     :telemetry.execute(
       [:prismatic_storage, :webhook, :metrics_received],
       %{count: length(metrics)},
-      %{source: "external", timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)}
+      %{source: "external", timestamp: DateTime.truncate(DateTime.utc_now(), :second)}
     )
   end
 end

@@ -52,7 +52,7 @@ defmodule PrismaticAudio.STT.Router do
   """
   @spec health_status() :: term()
   def health_status do
-    GenServer.call(__MODULE__, :health_status)
+    GenServer.call(__MODULE__, :health_status, 30_000)
   end
 
   @doc """
@@ -60,7 +60,7 @@ defmodule PrismaticAudio.STT.Router do
   """
   @spec set_policy(term()) :: term()
   def set_policy(policy) when policy in [:latency, :cost, :privacy, :accuracy] do
-    GenServer.call(__MODULE__, {:set_policy, policy})
+    GenServer.call(__MODULE__, {:set_policy, policy}, 30_000)
   end
 
   # Server Callbacks

@@ -114,7 +114,7 @@ defmodule PVM.CostModel.History do
   """
   @spec get_average_cost(atom()) :: map() | nil
   def get_average_cost(instruction_op) do
-    GenServer.call(__MODULE__, {:get_average, instruction_op})
+    GenServer.call(__MODULE__, {:get_average, instruction_op}, 30_000)
   end
 
   @doc """
@@ -131,7 +131,7 @@ defmodule PVM.CostModel.History do
   """
   @spec get_calibration_factor(atom()) :: float()
   def get_calibration_factor(instruction_op) do
-    GenServer.call(__MODULE__, {:get_calibration_factor, instruction_op})
+    GenServer.call(__MODULE__, {:get_calibration_factor, instruction_op}, 30_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule PVM.CostModel.History do
   """
   @spec get_all_calibration_factors() :: %{atom() => float()}
   def get_all_calibration_factors do
-    GenServer.call(__MODULE__, :get_all_calibration_factors)
+    GenServer.call(__MODULE__, :get_all_calibration_factors, 30_000)
   end
 
   @doc """
@@ -156,7 +156,7 @@ defmodule PVM.CostModel.History do
   """
   @spec get_accuracy_stats() :: map()
   def get_accuracy_stats do
-    GenServer.call(__MODULE__, :get_accuracy_stats)
+    GenServer.call(__MODULE__, :get_accuracy_stats, 30_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule PVM.CostModel.History do
   """
   @spec get_history(atom(), keyword()) :: [execution_record()]
   def get_history(instruction_op, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_history, instruction_op, opts})
+    GenServer.call(__MODULE__, {:get_history, instruction_op, opts}, 30_000)
   end
 
   @doc """
@@ -185,7 +185,7 @@ defmodule PVM.CostModel.History do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 30_000)
   end
 
   @doc """
@@ -193,7 +193,7 @@ defmodule PVM.CostModel.History do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   # ============================================================================

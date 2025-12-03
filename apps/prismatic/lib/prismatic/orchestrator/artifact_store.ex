@@ -96,7 +96,7 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
   """
   @spec store(Artifact.t()) :: {:ok, Artifact.t()} | {:error, term()}
   def store(artifact) do
-    GenServer.call(__MODULE__, {:store, artifact})
+    GenServer.call(__MODULE__, {:store, artifact}, 30_000)
   end
 
   @doc """
@@ -119,7 +119,7 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
   """
   @spec get(String.t()) :: {:ok, Artifact.t()} | {:error, :not_found}
   def get(artifact_id) do
-    GenServer.call(__MODULE__, {:get, artifact_id})
+    GenServer.call(__MODULE__, {:get, artifact_id}, 30_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
   """
   @spec list_by_job(String.t(), keyword()) :: {:ok, [Artifact.t()]}
   def list_by_job(job_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:list_by_job, job_id, opts})
+    GenServer.call(__MODULE__, {:list_by_job, job_id, opts}, 30_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
   """
   @spec list_by_session(String.t(), keyword()) :: {:ok, [Artifact.t()]}
   def list_by_session(session_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:list_by_session, session_id, opts})
+    GenServer.call(__MODULE__, {:list_by_session, session_id, opts}, 30_000)
   end
 
   @doc """
@@ -215,7 +215,7 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
   """
   @spec query(map()) :: {:ok, [Artifact.t()]}
   def query(query_map) do
-    GenServer.call(__MODULE__, {:query, query_map})
+    GenServer.call(__MODULE__, {:query, query_map}, 30_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
   """
   @spec delete(String.t()) :: :ok | {:error, :not_found}
   def delete(artifact_id) do
-    GenServer.call(__MODULE__, {:delete, artifact_id})
+    GenServer.call(__MODULE__, {:delete, artifact_id}, 30_000)
   end
 
   @doc """
@@ -256,7 +256,7 @@ defmodule Prismatic.Orchestrator.ArtifactStore do
   """
   @spec get_metrics() :: {:ok, map()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   # Server Callbacks

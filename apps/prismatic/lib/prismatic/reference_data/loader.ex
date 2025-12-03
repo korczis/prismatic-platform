@@ -63,7 +63,7 @@ defmodule Prismatic.ReferenceData.Loader do
   """
   @spec loaded?(atom()) :: boolean()
   def loaded?(dataset_name) do
-    GenServer.call(__MODULE__, {:loaded?, dataset_name})
+    GenServer.call(__MODULE__, {:loaded?, dataset_name}, 30_000)
   end
 
   @doc """
@@ -90,7 +90,7 @@ defmodule Prismatic.ReferenceData.Loader do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   # Server Callbacks

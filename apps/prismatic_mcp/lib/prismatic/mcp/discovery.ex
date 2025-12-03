@@ -59,7 +59,7 @@ defmodule Prismatic.MCP.Discovery do
   """
   @spec register_instance(term()) :: term()
   def register_instance(instance) do
-    GenServer.call(__MODULE__, {:register, instance})
+    GenServer.call(__MODULE__, {:register, instance}, 30_000)
   end
 
   @doc """
@@ -72,7 +72,7 @@ defmodule Prismatic.MCP.Discovery do
   """
   @spec list_instances() :: list()
   def list_instances do
-    GenServer.call(__MODULE__, :list_instances)
+    GenServer.call(__MODULE__, :list_instances, 30_000)
   end
 
   @doc """
@@ -91,7 +91,7 @@ defmodule Prismatic.MCP.Discovery do
   """
   @spec next_instance() :: term()
   def next_instance do
-    GenServer.call(__MODULE__, :next_instance)
+    GenServer.call(__MODULE__, :next_instance, 30_000)
   end
 
   # Server Callbacks

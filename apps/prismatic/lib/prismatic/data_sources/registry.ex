@@ -62,7 +62,7 @@ defmodule Prismatic.DataSources.Registry do
   @spec register(term(), term()) :: term()
   def register(name, module) when is_binary(name) and is_atom(module) do
     if Code.ensure_loaded?(module) && function_exported?(module, :fetch, 2) do
-      GenServer.call(__MODULE__, {:register, name, module})
+      GenServer.call(__MODULE__, {:register, name, module}, 30_000)
     else
       {:error, :invalid_connector}
     end
@@ -73,7 +73,7 @@ defmodule Prismatic.DataSources.Registry do
   """
   @spec unregister(term()) :: term()
   def unregister(name) when is_binary(name) do
-    GenServer.call(__MODULE__, {:unregister, name})
+    GenServer.call(__MODULE__, {:unregister, name}, 30_000)
   end
 
   @doc """
@@ -89,7 +89,7 @@ defmodule Prismatic.DataSources.Registry do
   """
   @spec get(term()) :: term()
   def get(name) when is_binary(name) do
-    GenServer.call(__MODULE__, {:get, name})
+    GenServer.call(__MODULE__, {:get, name}, 30_000)
   end
 
   @doc """
@@ -102,7 +102,7 @@ defmodule Prismatic.DataSources.Registry do
   """
   @spec list() :: term()
   def list do
-    GenServer.call(__MODULE__, :list)
+    GenServer.call(__MODULE__, :list, 30_000)
   end
 
   @doc """
@@ -118,7 +118,7 @@ defmodule Prismatic.DataSources.Registry do
   """
   @spec list_with_metadata() :: list()
   def list_with_metadata do
-    GenServer.call(__MODULE__, :list_with_metadata)
+    GenServer.call(__MODULE__, :list_with_metadata, 30_000)
   end
 
   @doc """

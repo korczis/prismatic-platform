@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
   """
   @spec active_alerts() :: term()
   def active_alerts do
-    GenServer.call(__MODULE__, :active_alerts)
+    GenServer.call(__MODULE__, :active_alerts, 30_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
   """
   @spec alert_history(term()) :: term()
   def alert_history(limit \\ 100) do
-    GenServer.call(__MODULE__, {:alert_history, limit})
+    GenServer.call(__MODULE__, {:alert_history, limit}, 30_000)
   end
 
   @doc """

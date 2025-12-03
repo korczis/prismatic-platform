@@ -25,7 +25,7 @@ defmodule PrismaticWeb.Mock.RVEServer do
 
   @spec get_port() :: {:ok, term()} | {:error, term()}
   def get_port do
-    GenServer.call(__MODULE__, :get_port)
+    GenServer.call(__MODULE__, :get_port, 30_000)
   end
 
   # GenServer callbacks

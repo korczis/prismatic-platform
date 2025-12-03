@@ -201,7 +201,7 @@ defmodule Prismatic.HealthMonitor do
   """
   @spec get_health_status() :: {:ok, map()} | {:error, term()}
   def get_health_status do
-    GenServer.call(__MODULE__, :get_health_status)
+    GenServer.call(__MODULE__, :get_health_status, 30_000)
   end
 
   @doc """
@@ -211,7 +211,7 @@ defmodule Prismatic.HealthMonitor do
   """
   @spec get_health_status(atom()) :: {:ok, map()} | {:error, term()}
   def get_health_status(app_name) when is_atom(app_name) do
-    GenServer.call(__MODULE__, {:get_health_status, app_name})
+    GenServer.call(__MODULE__, {:get_health_status, app_name}, 30_000)
   end
 
   @doc """
@@ -251,7 +251,7 @@ defmodule Prismatic.HealthMonitor do
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 30_000)
   end
 
   # GenServer Callbacks

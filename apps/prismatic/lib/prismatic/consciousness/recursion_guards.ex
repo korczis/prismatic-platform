@@ -61,12 +61,12 @@ defmodule Prismatic.Consciousness.RecursionGuards do
 
   @spec enable() :: term()
   def enable do
-    GenServer.call(__MODULE__, :enable)
+    GenServer.call(__MODULE__, :enable, 30_000)
   end
 
   @spec disable() :: term()
   def disable do
-    GenServer.call(__MODULE__, :disable)
+    GenServer.call(__MODULE__, :disable, 30_000)
   end
 
   @doc """
@@ -81,7 +81,11 @@ defmodule Prismatic.Consciousness.RecursionGuards do
   """
   @spec check_validation_chain(term(), term(), term()) :: term()
   def check_validation_chain(request_id, parent_request_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:check_validation_chain, request_id, parent_request_id, opts})
+    GenServer.call(
+      __MODULE__,
+      {:check_validation_chain, request_id, parent_request_id, opts},
+      30_000
+    )
   end
 
   @doc """
@@ -108,7 +112,7 @@ defmodule Prismatic.Consciousness.RecursionGuards do
   """
   @spec get_cached_result(term()) :: {:ok, term()} | {:error, term()}
   def get_cached_result(request_id) do
-    GenServer.call(__MODULE__, {:get_cached_result, request_id})
+    GenServer.call(__MODULE__, {:get_cached_result, request_id}, 30_000)
   end
 
   @doc """
@@ -116,7 +120,7 @@ defmodule Prismatic.Consciousness.RecursionGuards do
   """
   @spec monitor_validation_chains() :: term()
   def monitor_validation_chains do
-    GenServer.call(__MODULE__, :monitor_validation_chains)
+    GenServer.call(__MODULE__, :monitor_validation_chains, 30_000)
   end
 
   @doc """
@@ -124,7 +128,7 @@ defmodule Prismatic.Consciousness.RecursionGuards do
   """
   @spec stats() :: term()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """
@@ -140,7 +144,7 @@ defmodule Prismatic.Consciousness.RecursionGuards do
   """
   @spec emergency_break_all() :: term()
   def emergency_break_all do
-    GenServer.call(__MODULE__, :emergency_break_all)
+    GenServer.call(__MODULE__, :emergency_break_all, 30_000)
   end
 
   ## Server Callbacks

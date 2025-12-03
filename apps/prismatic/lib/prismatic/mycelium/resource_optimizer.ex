@@ -124,7 +124,7 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
   """
   @spec resource_status() :: {:ok, map()}
   def resource_status do
-    GenServer.call(__MODULE__, :resource_status)
+    GenServer.call(__MODULE__, :resource_status, 30_000)
   end
 
   @doc """
@@ -148,7 +148,7 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
   """
   @spec allocate_for_investigation(map()) :: {:ok, map()} | {:error, term()}
   def allocate_for_investigation(spec) when is_map(spec) do
-    GenServer.call(__MODULE__, {:allocate_investigation, spec})
+    GenServer.call(__MODULE__, {:allocate_investigation, spec}, 30_000)
   end
 
   @doc """
@@ -194,7 +194,7 @@ defmodule Prismatic.Mycelium.ResourceOptimizer do
   """
   @spec get_recommendations() :: {:ok, [map()]}
   def get_recommendations do
-    GenServer.call(__MODULE__, :get_recommendations)
+    GenServer.call(__MODULE__, :get_recommendations, 30_000)
   end
 
   @doc """

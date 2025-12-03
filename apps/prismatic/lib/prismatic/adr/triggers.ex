@@ -57,7 +57,7 @@ defmodule Prismatic.ADR.Triggers do
   """
   @spec check_now() :: term()
   def check_now do
-    GenServer.call(__MODULE__, :check_now)
+    GenServer.call(__MODULE__, :check_now, 30_000)
   end
 
   @doc """
@@ -65,7 +65,7 @@ defmodule Prismatic.ADR.Triggers do
   """
   @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   ## Server Callbacks

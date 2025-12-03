@@ -94,7 +94,7 @@ defmodule PrismaticWeb.ObservabilityLive do
         content: %{
           user_id: user_id,
           session_id: session_id,
-          mounted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          mounted_at: DateTime.truncate(DateTime.utc_now(), :second),
           time_range: "1h",
           active_filters: [],
           page_title: "Observability Dashboard"
@@ -147,7 +147,7 @@ defmodule PrismaticWeb.ObservabilityLive do
        %{
          session_id: session_id,
          metrics: metrics,
-         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     )
 
@@ -157,7 +157,7 @@ defmodule PrismaticWeb.ObservabilityLive do
       type: :data,
       content: %{
         session_id: session_id,
-        last_metrics_update: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        last_metrics_update: DateTime.truncate(DateTime.utc_now(), :second),
         metrics_snapshot: %{
           latency_avg: metrics.latency.avg,
           throughput_current: metrics.throughput.current,
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.ObservabilityLive do
         alert_id: alert.id,
         alert_type: alert.title,
         severity: alert.severity,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.ObservabilityLive do
         alert_id: alert.id,
         title: alert.title,
         severity: alert.severity,
-        triggered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        triggered_at: DateTime.truncate(DateTime.utc_now(), :second),
         session_id: session_id,
         user_id: user_id,
         status: :active
@@ -247,7 +247,7 @@ defmodule PrismaticWeb.ObservabilityLive do
        %{
          alert: alert,
          session_id: session_id,
-         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     )
 
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.ObservabilityLive do
       content: %{
         alert_id: alert.id,
         status: :acknowledged,
-        acknowledged_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        acknowledged_at: DateTime.truncate(DateTime.utc_now(), :second),
         acknowledged_by: user_id
       },
       source: "observability_live"
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.ObservabilityLive do
       content: %{
         alert_id: alert.id,
         status: :resolved,
-        resolved_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        resolved_at: DateTime.truncate(DateTime.utc_now(), :second),
         resolved_by: user_id
       },
       source: "observability_live"
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.ObservabilityLive do
          alert: alert,
          session_id: session_id,
          resolved_by: user_id,
-         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     )
 
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.ObservabilityLive do
        %{
          session_id: session_id,
          user_id: user_id,
-         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     )
 
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.ObservabilityLive do
       type: :event,
       content: %{
         session_id: session_id,
-        last_manual_refresh: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        last_manual_refresh: DateTime.truncate(DateTime.utc_now(), :second),
         refresh_count: Map.get(socket.assigns, :refresh_count, 0) + 1
       },
       source: "observability_live"
@@ -415,7 +415,7 @@ defmodule PrismaticWeb.ObservabilityLive do
           content: %{
             alert_id: alert_id,
             status: :acknowledged,
-            acknowledged_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+            acknowledged_at: DateTime.truncate(DateTime.utc_now(), :second),
             acknowledged_by: user_id
           },
           source: "observability_live"
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.ObservabilityLive do
              alert_id: alert_id,
              user_id: user_id,
              session_id: session_id,
-             timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+             timestamp: DateTime.truncate(DateTime.utc_now(), :second)
            }}
         )
 
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.ObservabilityLive do
           content: %{
             alert_id: alert_id,
             status: :resolved,
-            resolved_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+            resolved_at: DateTime.truncate(DateTime.utc_now(), :second),
             resolved_by: user_id,
             resolution_note: resolution_note
           },
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.ObservabilityLive do
              user_id: user_id,
              session_id: session_id,
              resolution_note: resolution_note,
-             timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+             timestamp: DateTime.truncate(DateTime.utc_now(), :second)
            }}
         )
 
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.ObservabilityLive do
       content: %{
         user_id: user_id,
         time_range: range,
-        updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second),
         session_id: session_id
       },
       source: "observability_live"
@@ -605,7 +605,7 @@ defmodule PrismaticWeb.ObservabilityLive do
          session_id: session_id,
          user_id: user_id,
          range: range,
-         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     )
 
@@ -638,7 +638,7 @@ defmodule PrismaticWeb.ObservabilityLive do
          session_id: session_id,
          user_id: user_id,
          metric_type: metric_type,
-         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     )
 
@@ -675,7 +675,7 @@ defmodule PrismaticWeb.ObservabilityLive do
         session_id: session_id,
         user_id: user_id,
         format: format,
-        exported_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        exported_at: DateTime.truncate(DateTime.utc_now(), :second),
         time_range: socket.assigns.time_range,
         metrics_count: count_metrics(socket.assigns.metrics)
       },
@@ -691,7 +691,7 @@ defmodule PrismaticWeb.ObservabilityLive do
          session_id: session_id,
          user_id: user_id,
          format: format,
-         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     )
 
@@ -723,7 +723,7 @@ defmodule PrismaticWeb.ObservabilityLive do
       content: %{
         user_id: user_id,
         dashboard_layout: layout_config,
-        updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        updated_at: DateTime.truncate(DateTime.utc_now(), :second),
         session_id: session_id
       },
       source: "observability_live"

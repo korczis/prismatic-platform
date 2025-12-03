@@ -86,7 +86,7 @@ defmodule Prismatic.Healing.CompileIngest do
   """
   @spec ingest_compile_output(String.t()) :: {:ok, map()} | {:error, term()}
   def ingest_compile_output(compile_output) do
-    GenServer.call(__MODULE__, {:ingest, compile_output})
+    GenServer.call(__MODULE__, {:ingest, compile_output}, 30_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule Prismatic.Healing.CompileIngest do
   """
   @spec get_healing_state() :: map()
   def get_healing_state do
-    GenServer.call(__MODULE__, :get_state)
+    GenServer.call(__MODULE__, :get_state, 30_000)
   end
 
   @doc """
@@ -110,7 +110,7 @@ defmodule Prismatic.Healing.CompileIngest do
   """
   @spec get_errors_by_category() :: map()
   def get_errors_by_category do
-    GenServer.call(__MODULE__, :get_errors_by_category)
+    GenServer.call(__MODULE__, :get_errors_by_category, 30_000)
   end
 
   @doc """
@@ -118,7 +118,7 @@ defmodule Prismatic.Healing.CompileIngest do
   """
   @spec get_fix_proposals(String.t()) :: [map()]
   def get_fix_proposals(error_pattern) do
-    GenServer.call(__MODULE__, {:get_fix_proposals, error_pattern})
+    GenServer.call(__MODULE__, {:get_fix_proposals, error_pattern}, 30_000)
   end
 
   @doc """

@@ -202,7 +202,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
       decision: to_string(decision),
       approver: approver,
       comment: comment,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     updated_approvals = [approval_entry | disclosure.approvals]
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
       reason: redaction_attrs["reason"],
       type: redaction_attrs["type"] || "sensitive_info",
       created_by: created_by,
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     updated_redactions = [redaction | disclosure.redactions]
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.Schemas.Disclosure do
       stakeholder_id: stakeholder_id,
       channel: channel,
       status: status,
-      sent_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      sent_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     updated_notifications = [notification | disclosure.notifications]

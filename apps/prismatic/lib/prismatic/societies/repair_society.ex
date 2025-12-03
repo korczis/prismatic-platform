@@ -67,12 +67,12 @@ defmodule Prismatic.Societies.RepairSociety do
 
   @spec metadata() :: term()
   def metadata do
-    GenServer.call(__MODULE__, :metadata)
+    GenServer.call(__MODULE__, :metadata, 30_000)
   end
 
   @spec health_check() :: term()
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 30_000)
   end
 
   ## GenServer Implementation

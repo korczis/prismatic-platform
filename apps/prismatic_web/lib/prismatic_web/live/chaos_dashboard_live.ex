@@ -103,7 +103,7 @@ defmodule PrismaticWeb.ChaosDashboardLive do
               strategy: strategy_atom,
               initiated_by: "dashboard_manual"
             },
-            created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+            created_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
 
           # Store in Blackboard
@@ -115,7 +115,7 @@ defmodule PrismaticWeb.ChaosDashboardLive do
                  layer: layer_atom,
                  severity: severity_atom,
                  strategy: strategy_atom,
-                 timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+                 timestamp: DateTime.truncate(DateTime.utc_now(), :second),
                  message: "Chaos injection initiated successfully"
                }}
 

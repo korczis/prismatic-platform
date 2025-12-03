@@ -39,7 +39,7 @@ defmodule PrismaticWeb.Billing.UsageMeteringWorker do
   """
   @spec get_usage(term()) :: {:ok, term()} | {:error, term()}
   def get_usage(tenant_id) do
-    GenServer.call(__MODULE__, {:get_usage, tenant_id})
+    GenServer.call(__MODULE__, {:get_usage, tenant_id}, 30_000)
   end
 
   # Server Callbacks

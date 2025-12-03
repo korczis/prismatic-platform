@@ -374,7 +374,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
          template_id: template.id,
          config: config,
          status: :active,
-         deployed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         deployed_at: DateTime.truncate(DateTime.utc_now(), :second)
        }}
 
     agent

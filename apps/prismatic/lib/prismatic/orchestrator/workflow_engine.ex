@@ -147,7 +147,7 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
   """
   @spec get_workflow(String.t()) :: {:ok, Workflow.t()} | {:error, :not_found}
   def get_workflow(workflow_id) when is_binary(workflow_id) do
-    GenServer.call(__MODULE__, {:get_workflow, workflow_id})
+    GenServer.call(__MODULE__, {:get_workflow, workflow_id}, 30_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
   """
   @spec list_workflows(keyword()) :: {:ok, [Workflow.t()]}
   def list_workflows(filters \\ []) do
-    GenServer.call(__MODULE__, {:list_workflows, filters})
+    GenServer.call(__MODULE__, {:list_workflows, filters}, 30_000)
   end
 
   @doc """
@@ -184,7 +184,7 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
   """
   @spec cancel_workflow(String.t()) :: :ok | {:error, term()}
   def cancel_workflow(workflow_id) when is_binary(workflow_id) do
-    GenServer.call(__MODULE__, {:cancel_workflow, workflow_id})
+    GenServer.call(__MODULE__, {:cancel_workflow, workflow_id}, 30_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule Prismatic.Orchestrator.WorkflowEngine do
   """
   @spec get_metrics() :: {:ok, map()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   # === Server Callbacks ===

@@ -219,15 +219,15 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
 
     try do
       result = Task.await(task, timeout)
-      GenServer.call(pid, {:record_success})
+      GenServer.call(pid, {:record_success}, 30_000)
       {:ok, result}
     catch
       :exit, {:timeout, _} ->
-        GenServer.call(pid, {:record_failure})
+        GenServer.call(pid, {:record_failure}, 30_000)
         {:error, :timeout}
 
       kind, reason ->
-        GenServer.call(pid, {:record_failure})
+        GenServer.call(pid, {:record_failure}, 30_000)
         {:error, {kind, reason}}
     end
   end

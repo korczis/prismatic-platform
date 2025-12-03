@@ -62,7 +62,7 @@ defmodule PVM.ProcessPool.Monitor do
   def get_health(pool_name) do
     case Process.whereis(:"#{pool_name}.Monitor") do
       nil -> {:error, :not_found}
-      pid -> GenServer.call(pid, :get_status)
+      pid -> GenServer.call(pid, :get_status, 30_000)
     end
   end
 
@@ -73,7 +73,7 @@ defmodule PVM.ProcessPool.Monitor do
   def adjust_pool_size(pool_name, new_size) when is_atom(pool_name) and is_integer(new_size) and new_size > 0 do
     case Process.whereis(:"#{pool_name}.Monitor") do
       nil -> {:error, :not_found}
-      pid -> GenServer.call(pid, {:adjust_pool_size, new_size})
+      pid -> GenServer.call(pid, {:adjust_pool_size, new_size}, 30_000)
     end
   end
 

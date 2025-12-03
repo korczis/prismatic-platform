@@ -252,7 +252,7 @@ defmodule Prismatic.PropertyIntelligence.Supervisor do
               crawler_statuses =
                 Enum.map(crawlers, fn {job_id, pid, _metadata} ->
                   try do
-                    GenServer.call(pid, :get_status)
+                    GenServer.call(pid, :get_status, 30_000)
                   rescue
                     _ -> %{job_id: job_id, status: :error, message: "Failed to get status"}
                   end

@@ -362,7 +362,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
       uptime_seconds: 0,
       active_processes: 0,
       memory_mb: 0.0,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       node: node()
     })
   end

@@ -123,7 +123,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   """
   @spec store_memory(String.t(), memory_type(), term(), keyword()) :: :ok | {:error, term()}
   def store_memory(agent_id, memory_type, content, opts \\ []) do
-    GenServer.call(__MODULE__, {:store_memory, agent_id, memory_type, content, opts})
+    GenServer.call(__MODULE__, {:store_memory, agent_id, memory_type, content, opts}, 30_000)
   end
 
   @doc """
@@ -142,7 +142,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
           {:ok, [memory_item()]} | {:error, term()}
   @spec get_memories(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def get_memories(agent_id, memory_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:get_memories, agent_id, memory_type, opts})
+    GenServer.call(__MODULE__, {:get_memories, agent_id, memory_type, opts}, 30_000)
   end
 
   @doc """
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
           {:ok, [memory_item()]} | {:error, term()}
   @spec search_memories(term(), term(), term()) :: term()
   def search_memories(agent_id, query, opts \\ []) do
-    GenServer.call(__MODULE__, {:search_memories, agent_id, query, opts})
+    GenServer.call(__MODULE__, {:search_memories, agent_id, query, opts}, 30_000)
   end
 
   @doc """
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   """
   @spec clear_memories(String.t(), memory_type(), keyword()) :: :ok | {:error, term()}
   def clear_memories(agent_id, memory_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:clear_memories, agent_id, memory_type, opts})
+    GenServer.call(__MODULE__, {:clear_memories, agent_id, memory_type, opts}, 30_000)
   end
 
   @doc """
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   """
   @spec get_memory_stats(String.t() | nil) :: {:ok, map()} | {:error, term()}
   def get_memory_stats(agent_id \\ nil) do
-    GenServer.call(__MODULE__, {:get_memory_stats, agent_id})
+    GenServer.call(__MODULE__, {:get_memory_stats, agent_id}, 30_000)
   end
 
   @doc """
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
               |> Map.put_new(:access_count, 0)
               |> Map.put_new(
                 :last_accessed,
-                DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+                DateTime.truncate(DateTime.utc_now(), :second)
               )
               |> Map.put_new(:tags, [])
               |> Map.update(:metadata, %{}, fn meta ->
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       type: memory_type,
       content: content,
       importance: importance,
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      created_at: DateTime.truncate(DateTime.utc_now(), :second),
       expires_at: expires_at,
       metadata: metadata
     }
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
           content: content,
           importance: importance,
           metadata: metadata,
-          stored_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          stored_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         case BlackboardBridge.put_fact(scope, fact) do
@@ -605,7 +605,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
           content: content,
           importance: importance,
           metadata: Map.put(metadata, :embedding_required, true),
-          stored_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          stored_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         case BlackboardBridge.put_fact(scope, fact) do
@@ -623,10 +623,10 @@ defmodule PrismaticWeb.LLM.MemoryManager do
           importance: importance,
           metadata:
             Map.merge(metadata, %{
-              temporal_context: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+              temporal_context: DateTime.truncate(DateTime.utc_now(), :second),
               episode_type: "conversation_interaction"
             }),
-          stored_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          stored_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         case BlackboardBridge.put_fact(scope, fact) do
@@ -751,7 +751,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
         conversation_id: conversation_id,
         user_input: last_user_message.content,
         agent_response: response.content,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       store_memory_impl(agent_id, :short_term, interaction_memory, [importance: 0.6], state)
@@ -777,7 +777,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
             conversation_id: conversation_id,
             interaction: interaction_memory,
             importance: interaction_importance,
-            queued_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+            queued_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
 
           :queue.in(consolidation_item, state.consolidation_queue)
@@ -847,7 +847,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       memories_retrieved: 0,
       consolidations_performed: 0,
       cleanup_cycles: 0,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -1033,7 +1033,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       type: convert_fact_type_to_memory_type(fact.type),
       content: fact.content,
       importance: fact.importance || 0.5,
-      created_at: fact.stored_at || DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      created_at: fact.stored_at || DateTime.truncate(DateTime.utc_now(), :second),
       expires_at: nil,
       metadata: fact.metadata || %{}
     }
@@ -1164,7 +1164,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     Logger.debug("Starting memory cleanup cycle")
 
     # Clean up expired short-term memories
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     all_memories = :ets.tab2list(state.short_term_memories)
 
     expired_keys =

@@ -158,7 +158,7 @@ defmodule PrismaticWeb.LLM.Gateway do
   """
   @spec get_available_runtimes() :: [runtime()]
   def get_available_runtimes do
-    GenServer.call(__MODULE__, :get_runtimes)
+    GenServer.call(__MODULE__, :get_runtimes, 30_000)
   end
 
   @doc """
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.LLM.Gateway do
   """
   @spec stop_stream(stream_ref()) :: :ok | {:error, :not_found}
   def stop_stream(stream_ref) when is_reference(stream_ref) do
-    GenServer.call(__MODULE__, {:stop_stream, stream_ref})
+    GenServer.call(__MODULE__, {:stop_stream, stream_ref}, 30_000)
   end
 
   @doc """
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.LLM.Gateway do
     %{
       status: overall_status,
       runtimes: all_health,
-      checked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      checked_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.LLM.Gateway do
                 [:active_streams, stream_ref],
                 %{
                   runtime: runtime,
-                  started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+                  started_at: DateTime.truncate(DateTime.utc_now(), :second),
                   request: request
                 }
               )

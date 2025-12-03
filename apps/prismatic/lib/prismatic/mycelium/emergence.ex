@@ -141,7 +141,7 @@ defmodule Prismatic.Mycelium.Emergence do
   @doc "Get currently active emergent patterns"
   @spec get_active_patterns() :: {:ok, [map()]} | {:error, term()}
   def get_active_patterns do
-    GenServer.call(__MODULE__, :get_active_patterns)
+    GenServer.call(__MODULE__, :get_active_patterns, 30_000)
   end
 
   @doc "Force immediate pattern analysis"
@@ -159,7 +159,7 @@ defmodule Prismatic.Mycelium.Emergence do
   @doc "Get detailed pattern analysis for specific type"
   @spec get_pattern_analysis(atom()) :: {:ok, map()} | {:error, term()}
   def get_pattern_analysis(pattern_type) do
-    GenServer.call(__MODULE__, {:get_pattern_analysis, pattern_type})
+    GenServer.call(__MODULE__, {:get_pattern_analysis, pattern_type}, 30_000)
   end
 
   @doc "Trigger specific response strategy"

@@ -209,7 +209,7 @@ defmodule Prismatic.MycelialHub.Propagator do
   """
   @spec stats() :: {:ok, map()}
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   ## GenServer Implementation

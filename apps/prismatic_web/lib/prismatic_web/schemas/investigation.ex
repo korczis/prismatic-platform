@@ -295,7 +295,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   def start_investigation_changeset(investigation, started_by \\ "system") do
     changeset(investigation, %{
       status: "running",
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       modified_by: started_by
     })
   end
@@ -322,7 +322,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
       Map.merge(string_final_data, %{
         "status" => "completed",
         "progress" => 100,
-        "completed_at" => DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        "completed_at" => DateTime.truncate(DateTime.utc_now(), :second),
         "duration_seconds" => duration,
         "modified_by" => completed_by
       })

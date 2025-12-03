@@ -20,7 +20,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   """
   @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   @doc """
@@ -28,7 +28,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   """
   @spec sync_providers() :: term()
   def sync_providers do
-    GenServer.call(__MODULE__, :sync_providers)
+    GenServer.call(__MODULE__, :sync_providers, 30_000)
   end
 
   @doc """
@@ -36,7 +36,7 @@ defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   """
   @spec optimize_provider_allocation() :: term()
   def optimize_provider_allocation do
-    GenServer.call(__MODULE__, :optimize_provider_allocation)
+    GenServer.call(__MODULE__, :optimize_provider_allocation, 30_000)
   end
 
   # GenServer Callbacks

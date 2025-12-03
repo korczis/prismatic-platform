@@ -32,7 +32,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
   """
   @spec start_operation(atom(), String.t(), map()) :: {:ok, reference()}
   def start_operation(operation_id, user_id, parameters) do
-    GenServer.call(__MODULE__, {:start_operation, operation_id, user_id, parameters})
+    GenServer.call(__MODULE__, {:start_operation, operation_id, user_id, parameters}, 30_000)
   end
 
   @doc """
@@ -64,7 +64,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
   """
   @spec get_operation_state(reference()) :: {:ok, operation_state()} | {:error, :not_found}
   def get_operation_state(operation_ref) do
-    GenServer.call(__MODULE__, {:get_state, operation_ref})
+    GenServer.call(__MODULE__, {:get_state, operation_ref}, 30_000)
   end
 
   @doc """
@@ -72,7 +72,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
   """
   @spec list_active_operations() :: [operation_state()]
   def list_active_operations do
-    GenServer.call(__MODULE__, :list_active)
+    GenServer.call(__MODULE__, :list_active, 30_000)
   end
 
   # Server Callbacks
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
       operation_id: operation_id,
       user_id: user_id,
       status: :running,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       completed_at: nil,
       progress: 0.0,
       resource_usage: %{memory: 0, cpu: 0}

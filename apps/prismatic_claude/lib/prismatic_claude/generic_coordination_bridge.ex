@@ -152,7 +152,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   """
   @spec coordinate_task(term()) :: term()
   def coordinate_task(task_spec) do
-    GenServer.call(__MODULE__, {:coordinate_task, task_spec})
+    GenServer.call(__MODULE__, {:coordinate_task, task_spec}, 30_000)
   end
 
   @doc """
@@ -160,7 +160,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   """
   @spec get_coordination_state() :: {:ok, term()} | {:error, term()}
   def get_coordination_state do
-    GenServer.call(__MODULE__, {:query_coordination_state})
+    GenServer.call(__MODULE__, {:query_coordination_state}, 30_000)
   end
 
   @doc """

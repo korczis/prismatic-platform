@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Schemas.ValidationChain do
   @spec start_chain_changeset(term()) :: {:ok, pid()} | {:error, term()}
   def start_chain_changeset(chain) do
     changeset(chain, %{
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 
@@ -119,7 +119,7 @@ defmodule PrismaticWeb.Schemas.ValidationChain do
       if total_processed >= chain.total_steps do
         attrs
         |> Map.put(:final_result, completed_steps > failed_steps)
-        |> Map.put(:completed_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
+        |> Map.put(:completed_at, DateTime.truncate(DateTime.utc_now(), :second))
       else
         attrs
       end
@@ -136,7 +136,7 @@ defmodule PrismaticWeb.Schemas.ValidationChain do
       final_result: final_result,
       confidence_aggregate: confidence_aggregate,
       weakest_link_confidence: weakest_link_confidence,
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 

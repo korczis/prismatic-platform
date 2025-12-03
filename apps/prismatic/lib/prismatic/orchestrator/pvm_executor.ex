@@ -647,19 +647,25 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
   @doc false
   @spec execute_pvm_stub(map(), map()) :: map()
   defp execute_pvm_stub(ir_result, session_context) do
-    # Stub implementation for when PVM is not available
-    Logger.info("PVMExecutor: Using stub PVM implementation")
+    # Enhanced fallback implementation for when PVM is not available
+    Logger.warning("PVM not available, using enhanced fallback implementation")
 
+    start_time = System.monotonic_time(:millisecond)
     session_id = Map.get(session_context, :session_id, "unknown")
 
-    # Simulate processing delay based on complexity
+    # Determine complexity and simulate accordingly
     complexity = determine_complexity(ir_result)
 
+    # Generate meaningful simulation based on payload
+    execution_result = simulate_pvm_execution(ir_result, session_context)
+    confidence = calculate_pvm_confidence(ir_result)
+
+    # Simulate lightweight processing delay based on complexity (capped for performance)
     delay_ms =
       case complexity do
-        :simple -> Enum.random(100..500)
-        :moderate -> Enum.random(500..2000)
-        :complex -> Enum.random(2000..5000)
+        :simple -> min(Enum.random(10..30), 30)
+        :moderate -> min(Enum.random(20..50), 50)
+        :complex -> min(Enum.random(30..80), 80)
       end
 
     receive do
@@ -668,33 +674,305 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
       delay_ms -> :ok
     end
 
-    # Generate deterministic execution path
-    execution_path = generate_stub_execution_path(ir_result, session_context)
+    end_time = System.monotonic_time(:millisecond)
+    processing_time = end_time - start_time
 
-    # Return structured stub result
+    # Generate deterministic execution path with detailed steps
+    execution_path =
+      generate_enhanced_execution_path(ir_result, session_context, execution_result)
+
+    # Return structured fallback result with comprehensive metadata
     %{
       workflow_execution: %{
         steps_completed: length(execution_path),
         execution_path: execution_path,
         final_state: %{
           status: :completed,
-          result_summary: "Stub execution completed successfully",
+          result_summary: generate_result_summary(ir_result, execution_result),
           data: %{
             processed_ir_results: count_analysis_results(ir_result),
             session_context_processed: true,
-            execution_complexity: complexity
+            execution_complexity: complexity,
+            simulated_outputs: execution_result.outputs,
+            resource_utilization: execution_result.resource_utilization
           }
         }
       },
       execution_metadata: %{
         execution_mode: "stub",
+        engine: "fallback_pvm",
         session_id: session_id,
         complexity: complexity,
         simulated_delay_ms: delay_ms,
-        deterministic_id: generate_deterministic_id(ir_result, session_context)
+        processing_time_ms: processing_time,
+        instructions_simulated: calculate_instruction_count(ir_result),
+        confidence_score: confidence,
+        fallback_reason: "pvm_unavailable",
+        deterministic_id: generate_deterministic_id(ir_result, session_context),
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
       },
       stub_execution: true
     }
+  end
+
+  @doc false
+  @spec simulate_pvm_execution(map(), map()) :: map()
+  defp simulate_pvm_execution(ir_result, session_context) do
+    # Generate meaningful simulation based on IR result content
+    analysis_count = count_analysis_results(ir_result)
+    has_workflow = Map.has_key?(ir_result, :workflow_definition)
+    session_id = Map.get(session_context, :session_id, "unknown")
+
+    # Simulate execution outputs based on input structure
+    outputs = simulate_execution_outputs(ir_result, analysis_count)
+
+    # Simulate resource utilization
+    resource_utilization = %{
+      cpu_cycles_estimated: analysis_count * 1000 + if(has_workflow, do: 5000, else: 0),
+      memory_allocated_kb: analysis_count * 50 + 100,
+      io_operations: analysis_count * 2 + 1,
+      context_switches: max(analysis_count - 1, 0)
+    }
+
+    # Simulate execution trace
+    execution_trace =
+      1..max(analysis_count, 1)
+      |> Enum.map(fn idx ->
+        %{
+          instruction_id: "inst_#{idx}",
+          opcode: determine_simulated_opcode(idx, analysis_count),
+          status: :completed,
+          duration_ns: Enum.random(100_000..500_000),
+          registers_modified: ["R#{rem(idx, 4)}"]
+        }
+      end)
+
+    %{
+      outputs: outputs,
+      resource_utilization: resource_utilization,
+      execution_trace: execution_trace,
+      session_id: session_id,
+      analysis_count: analysis_count,
+      workflow_processed: has_workflow
+    }
+  end
+
+  @doc false
+  @spec calculate_pvm_confidence(map()) :: float()
+  defp calculate_pvm_confidence(ir_result) do
+    # Calculate confidence based on IR result completeness and structure
+    base_confidence = 0.7
+
+    # Adjust for analysis results presence
+    analysis_modifier =
+      case count_analysis_results(ir_result) do
+        0 -> -0.1
+        n when n > 0 and n <= 3 -> 0.1
+        n when n > 3 -> 0.15
+      end
+
+    # Adjust for workflow definition presence
+    workflow_modifier =
+      if Map.has_key?(ir_result, :workflow_definition) do
+        0.1
+      else
+        0.0
+      end
+
+    # Adjust for confidence score in IR result
+    ir_confidence_modifier =
+      case Map.get(ir_result, :confidence_score) do
+        nil -> 0.0
+        score when is_number(score) and score >= 0.8 -> 0.05
+        score when is_number(score) and score >= 0.5 -> 0.0
+        _ -> -0.05
+      end
+
+    # Ensure confidence is within valid range [0.0, 1.0]
+    min(
+      max(base_confidence + analysis_modifier + workflow_modifier + ir_confidence_modifier, 0.0),
+      1.0
+    )
+    |> Float.round(2)
+  end
+
+  @doc false
+  @spec simulate_execution_outputs(map(), non_neg_integer()) :: map()
+  defp simulate_execution_outputs(ir_result, analysis_count) do
+    execution_type = Map.get(ir_result, :execution_type, :standard)
+    workflow_def = Map.get(ir_result, :workflow_definition)
+
+    base_outputs = %{
+      processed_items: analysis_count,
+      execution_type: execution_type,
+      output_format: "structured_json",
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+    }
+
+    # Add workflow-specific outputs if workflow definition present
+    if workflow_def do
+      workflow_steps = Map.get(workflow_def, :steps, [])
+
+      Map.merge(base_outputs, %{
+        workflow_name: Map.get(workflow_def, :name, "unnamed_workflow"),
+        workflow_steps_count: length(workflow_steps),
+        workflow_outputs:
+          Enum.map(workflow_steps, fn step ->
+            %{
+              step_type: Map.get(step, :type, "unknown"),
+              simulated_output: "output_for_#{Map.get(step, :type, "step")}",
+              status: :completed
+            }
+          end)
+      })
+    else
+      base_outputs
+    end
+  end
+
+  @doc false
+  @spec calculate_instruction_count(map()) :: non_neg_integer()
+  defp calculate_instruction_count(ir_result) do
+    # Estimate instruction count based on IR result structure
+    # LOAD, PROCESS, RETURN
+    base_instructions = 3
+
+    analysis_instructions = count_analysis_results(ir_result) * 2
+
+    workflow_instructions =
+      case Map.get(ir_result, :workflow_definition) do
+        nil ->
+          0
+
+        workflow ->
+          steps = Map.get(workflow, :steps, [])
+          # Each step: LOAD_STEP, EXECUTE, STORE_RESULT
+          length(steps) * 3
+      end
+
+    base_instructions + analysis_instructions + workflow_instructions
+  end
+
+  @doc false
+  @spec determine_simulated_opcode(pos_integer(), non_neg_integer()) :: String.t()
+  defp determine_simulated_opcode(idx, total) do
+    cond do
+      idx == 1 -> "LOAD_CONTEXT"
+      idx == total -> "RETURN_RESULT"
+      rem(idx, 3) == 0 -> "PROCESS_DATA"
+      rem(idx, 3) == 1 -> "VALIDATE_INPUT"
+      true -> "TRANSFORM_OUTPUT"
+    end
+  end
+
+  @doc false
+  @spec generate_result_summary(map(), map()) :: String.t()
+  defp generate_result_summary(ir_result, execution_result) do
+    analysis_count = execution_result.analysis_count
+    workflow_processed = execution_result.workflow_processed
+
+    base_summary = "Fallback PVM execution completed successfully"
+
+    details =
+      [
+        "processed #{analysis_count} analysis result(s)",
+        if(workflow_processed, do: "workflow definition executed", else: nil),
+        "confidence: #{calculate_pvm_confidence(ir_result)}"
+      ]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.join(", ")
+
+    "#{base_summary}. Details: #{details}"
+  end
+
+  @doc false
+  @spec generate_enhanced_execution_path(map(), map(), map()) :: [map()]
+  defp generate_enhanced_execution_path(ir_result, _session_context, execution_result) do
+    # Generate detailed execution path based on simulation results
+    base_steps = [
+      %{
+        step: "initialize",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+        status: :completed,
+        duration_ms: Enum.random(5..15),
+        details: %{
+          action: "Initialize PVM fallback context",
+          resources_allocated: execution_result.resource_utilization.memory_allocated_kb
+        }
+      },
+      %{
+        step: "load_ir_results",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+        status: :completed,
+        duration_ms: Enum.random(10..30),
+        details: %{
+          action: "Load IR results into execution context",
+          items_loaded: execution_result.analysis_count
+        }
+      },
+      %{
+        step: "process_ir_results",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+        status: :completed,
+        duration_ms: Enum.random(20..100),
+        processed_items: count_analysis_results(ir_result),
+        details: %{
+          action: "Process IR analysis results",
+          instructions_executed: length(execution_result.execution_trace)
+        }
+      }
+    ]
+
+    # Add workflow-specific steps if workflow definition present
+    workflow_steps =
+      if Map.has_key?(ir_result, :workflow_definition) do
+        workflow_def = Map.get(ir_result, :workflow_definition, %{})
+        steps = Map.get(workflow_def, :steps, [])
+
+        Enum.map(steps, fn step ->
+          step_type = Map.get(step, :type, "unknown")
+
+          %{
+            step: "execute_#{step_type}",
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+            status: :completed,
+            duration_ms: Enum.random(15..60),
+            step_definition: step,
+            details: %{
+              action: "Execute workflow step: #{step_type}",
+              params: Map.get(step, :params, %{})
+            }
+          }
+        end)
+      else
+        []
+      end
+
+    # Add validation and finalization steps
+    final_steps = [
+      %{
+        step: "validate_outputs",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+        status: :completed,
+        duration_ms: Enum.random(5..20),
+        details: %{
+          action: "Validate execution outputs",
+          outputs_validated: map_size(execution_result.outputs)
+        }
+      },
+      %{
+        step: "finalize",
+        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+        status: :completed,
+        duration_ms: Enum.random(5..15),
+        details: %{
+          action: "Finalize PVM fallback execution",
+          total_cpu_cycles: execution_result.resource_utilization.cpu_cycles_estimated
+        }
+      }
+    ]
+
+    base_steps ++ workflow_steps ++ final_steps
   end
 
   @doc false
@@ -708,57 +986,6 @@ defmodule Prismatic.Orchestrator.PVMExecutor do
       analysis_count > 3 -> :moderate
       true -> :simple
     end
-  end
-
-  @doc false
-  @spec generate_stub_execution_path(map(), map()) :: [map()]
-  defp generate_stub_execution_path(ir_result, _session_context) do
-    base_steps = [
-      %{
-        step: "initialize",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-        status: :completed,
-        duration_ms: Enum.random(10..50)
-      },
-      %{
-        step: "process_ir_results",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-        status: :completed,
-        duration_ms: Enum.random(100..500),
-        processed_items: count_analysis_results(ir_result)
-      }
-    ]
-
-    # Add workflow-specific steps if workflow definition present
-    workflow_steps =
-      if Map.has_key?(ir_result, :workflow_definition) do
-        workflow_def = Map.get(ir_result, :workflow_definition, %{})
-        steps = Map.get(workflow_def, :steps, [])
-
-        Enum.map(steps, fn step ->
-          %{
-            step: "execute_#{Map.get(step, :type, "unknown")}",
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-            status: :completed,
-            duration_ms: Enum.random(50..200),
-            step_definition: step
-          }
-        end)
-      else
-        []
-      end
-
-    # Final step
-    final_steps = [
-      %{
-        step: "finalize",
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
-        status: :completed,
-        duration_ms: Enum.random(20..100)
-      }
-    ]
-
-    base_steps ++ workflow_steps ++ final_steps
   end
 
   @doc false

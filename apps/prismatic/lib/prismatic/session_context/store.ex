@@ -123,7 +123,7 @@ defmodule Prismatic.SessionContext.Store do
   """
   @spec load_session(binary()) :: {:ok, SessionContext.t()} | {:error, :not_found}
   def load_session(session_id) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:load, session_id})
+    GenServer.call(__MODULE__, {:load, session_id}, 30_000)
   end
 
   @doc """
@@ -156,11 +156,11 @@ defmodule Prismatic.SessionContext.Store do
   @spec save_session(SessionContext.t() | map()) ::
           {:ok, SessionContext.t()} | {:error, Ecto.Changeset.t()}
   def save_session(%SessionContext{id: nil} = session_context) do
-    GenServer.call(__MODULE__, {:create, session_context})
+    GenServer.call(__MODULE__, {:create, session_context}, 30_000)
   end
 
   def save_session(%SessionContext{} = session_context) do
-    GenServer.call(__MODULE__, {:update, session_context})
+    GenServer.call(__MODULE__, {:update, session_context}, 30_000)
   end
 
   def save_session(attrs) when is_map(attrs) do
@@ -203,7 +203,7 @@ defmodule Prismatic.SessionContext.Store do
   @spec patch_session(binary(), map()) ::
           {:ok, SessionContext.t()} | {:error, :not_found | Ecto.Changeset.t()}
   def patch_session(session_id, updates) when is_binary(session_id) and is_map(updates) do
-    GenServer.call(__MODULE__, {:patch, session_id, updates})
+    GenServer.call(__MODULE__, {:patch, session_id, updates}, 30_000)
   end
 
   @doc """
@@ -242,7 +242,7 @@ defmodule Prismatic.SessionContext.Store do
   """
   @spec list_sessions(keyword()) :: [SessionContext.t()]
   def list_sessions(filters \\ []) do
-    GenServer.call(__MODULE__, {:list, filters})
+    GenServer.call(__MODULE__, {:list, filters}, 30_000)
   end
 
   @doc """
@@ -257,7 +257,7 @@ defmodule Prismatic.SessionContext.Store do
   """
   @spec invalidate(binary()) :: :ok
   def invalidate(session_id) when is_binary(session_id) do
-    GenServer.call(__MODULE__, {:invalidate, session_id})
+    GenServer.call(__MODULE__, {:invalidate, session_id}, 30_000)
   end
 
   @doc """
@@ -272,7 +272,7 @@ defmodule Prismatic.SessionContext.Store do
   """
   @spec clear_cache() :: :ok
   def clear_cache do
-    GenServer.call(__MODULE__, :clear_cache)
+    GenServer.call(__MODULE__, :clear_cache, 30_000)
   end
 
   @doc """
@@ -295,7 +295,7 @@ defmodule Prismatic.SessionContext.Store do
   """
   @spec get_stats() :: {:ok, map()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   # Server Callbacks

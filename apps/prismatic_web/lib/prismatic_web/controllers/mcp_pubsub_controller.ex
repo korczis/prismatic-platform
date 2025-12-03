@@ -386,8 +386,8 @@ defmodule PrismaticWeb.MCPPubSubController do
         name: validated.name,
         host: validated.host,
         capabilities: validated.capabilities,
-        registered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
-        last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        registered_at: DateTime.truncate(DateTime.utc_now(), :second),
+        last_heartbeat: DateTime.truncate(DateTime.utc_now(), :second)
       }
     })
 

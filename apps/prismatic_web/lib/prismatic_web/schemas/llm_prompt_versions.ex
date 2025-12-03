@@ -42,7 +42,7 @@ defmodule PrismaticWeb.Schemas.LlmPromptVersions do
         put_change(
           changeset,
           :created_at,
-          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          DateTime.truncate(DateTime.utc_now(), :second)
         )
 
       _ ->

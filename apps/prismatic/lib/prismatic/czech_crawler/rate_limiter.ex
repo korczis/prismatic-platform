@@ -48,7 +48,7 @@ defmodule Prismatic.CzechCrawler.RateLimiter do
   """
   @spec request_permission(term(), term()) :: term()
   def request_permission(source, url) do
-    GenServer.call(__MODULE__, {:request, source, url})
+    GenServer.call(__MODULE__, {:request, source, url}, 30_000)
   end
 
   @doc """
@@ -72,7 +72,7 @@ defmodule Prismatic.CzechCrawler.RateLimiter do
   """
   @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   ## Server Implementation

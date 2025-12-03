@@ -121,7 +121,7 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
   """
   @spec get_enhanced_investigation_report(String.t()) :: {:ok, map()} | {:error, term()}
   def get_enhanced_investigation_report(investigation_id) do
-    GenServer.call(__MODULE__, {:get_enhanced_investigation_report, investigation_id})
+    GenServer.call(__MODULE__, {:get_enhanced_investigation_report, investigation_id}, 30_000)
   end
 
   ## GenServer Implementation
@@ -459,6 +459,6 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
   """
   @spec get_integration_stats() :: {:ok, map()}
   def get_integration_stats do
-    GenServer.call(__MODULE__, :get_integration_stats)
+    GenServer.call(__MODULE__, :get_integration_stats, 30_000)
   end
 end

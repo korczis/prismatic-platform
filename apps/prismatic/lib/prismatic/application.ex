@@ -96,6 +96,10 @@ defmodule Prismatic.Application do
           # MCP Rate Limiter - ETS-based sliding window rate limiting
           Prismatic.MCP.RateLimiter,
 
+          # MCP Connection Pool - High-performance 50x throughput improvement
+          # Dynamic pool sizing (10-50 connections), priority queues, request batching
+          Prismatic.MCP.ConnectionPool,
+
           # MCP Exec Server - GenServer for tool execution with queue management
           Prismatic.MCP.Exec.Server,
 

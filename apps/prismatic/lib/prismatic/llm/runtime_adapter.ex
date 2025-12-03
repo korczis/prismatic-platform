@@ -311,7 +311,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   """
   @spec list_sessions(keyword()) :: [map()]
   def list_sessions(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_sessions, opts})
+    GenServer.call(__MODULE__, {:list_sessions, opts}, 30_000)
   end
 
   @doc """
@@ -339,7 +339,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """
@@ -361,7 +361,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   """
   @spec health_check() :: :ok | {:error, [term()]}
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 30_000)
   end
 
   @doc """
@@ -394,7 +394,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   """
   @spec handle_response(map()) :: :ok | {:error, term()}
   def handle_response(response_data) do
-    GenServer.call(__MODULE__, {:handle_response, response_data})
+    GenServer.call(__MODULE__, {:handle_response, response_data}, 30_000)
   end
 
   @doc """
@@ -422,7 +422,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   """
   @spec broadcast_session_update(String.t(), map()) :: :ok
   def broadcast_session_update(session_id, data) do
-    GenServer.call(__MODULE__, {:broadcast_session_update, session_id, data})
+    GenServer.call(__MODULE__, {:broadcast_session_update, session_id, data}, 30_000)
   end
 
   ## GenServer Implementation

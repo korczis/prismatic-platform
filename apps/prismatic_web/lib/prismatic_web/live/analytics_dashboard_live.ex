@@ -229,7 +229,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       sessions: assigns.sessions,
       agents: assigns.agents,
       quality_debt: assigns.quality_debt,
-      exported_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      exported_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     path = "/tmp/analytics_export_#{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()}.json"

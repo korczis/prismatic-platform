@@ -122,7 +122,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
   """
   @spec get_violation_summary() :: map()
   def get_violation_summary do
-    GenServer.call(__MODULE__, :get_violation_summary)
+    GenServer.call(__MODULE__, :get_violation_summary, 30_000)
   end
 
   @doc """
@@ -138,7 +138,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
   """
   @spec get_storage_performance() :: map()
   def get_storage_performance do
-    GenServer.call(__MODULE__, :get_storage_performance)
+    GenServer.call(__MODULE__, :get_storage_performance, 30_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
   """
   @spec get_ab_statistics() :: map()
   def get_ab_statistics do
-    GenServer.call(__MODULE__, :get_ab_statistics)
+    GenServer.call(__MODULE__, :get_ab_statistics, 30_000)
   end
 
   @doc """
@@ -160,7 +160,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
   """
   @spec export_json() :: {:ok, String.t()} | {:error, term()}
   def export_json do
-    GenServer.call(__MODULE__, :export_json)
+    GenServer.call(__MODULE__, :export_json, 30_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
   """
   @spec export_markdown() :: {:ok, String.t()}
   def export_markdown do
-    GenServer.call(__MODULE__, :export_markdown)
+    GenServer.call(__MODULE__, :export_markdown, 30_000)
   end
 
   @doc """
@@ -176,7 +176,7 @@ defmodule PrismaticClaude.Telemetry.Metrics do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 30_000)
   end
 
   # GenServer Implementation

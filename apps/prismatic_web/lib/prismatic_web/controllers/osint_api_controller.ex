@@ -575,7 +575,7 @@ defmodule PrismaticWeb.OsintApiController do
             target_name: params.target,
             investigation_type: to_string(investigation_type),
             status: "running",
-            started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+            started_at: DateTime.truncate(DateTime.utc_now(), :second),
             metadata: %{
               api_request: true,
               profile: profile_atom,

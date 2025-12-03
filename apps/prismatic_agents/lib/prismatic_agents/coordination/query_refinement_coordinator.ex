@@ -164,7 +164,7 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinator do
   """
   @spec select_agents(map()) :: {:ok, list(agent_score())} | {:error, term()}
   def select_agents(query) do
-    GenServer.call(__MODULE__, {:select_agents, query})
+    GenServer.call(__MODULE__, {:select_agents, query}, 30_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinator do
   """
   @spec determine_strategy(map()) :: {:ok, coordination_mode()} | {:error, term()}
   def determine_strategy(query) do
-    GenServer.call(__MODULE__, {:determine_strategy, query})
+    GenServer.call(__MODULE__, {:determine_strategy, query}, 30_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule PrismaticAgents.Coordination.QueryRefinementCoordinator do
   """
   @spec get_statistics() :: {:ok, map()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 30_000)
   end
 
   ## Server Callbacks

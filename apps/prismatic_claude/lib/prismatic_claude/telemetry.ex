@@ -245,7 +245,7 @@ defmodule PrismaticClaude.Telemetry do
   """
   @spec get_current_vitals() :: {:ok, term()} | {:error, term()}
   def get_current_vitals do
-    GenServer.call(__MODULE__, {:get_current_vitals})
+    GenServer.call(__MODULE__, {:get_current_vitals}, 30_000)
   end
 
   @doc """
@@ -253,7 +253,7 @@ defmodule PrismaticClaude.Telemetry do
   """
   @spec get_metrics_summary() :: {:ok, term()} | {:error, term()}
   def get_metrics_summary do
-    GenServer.call(__MODULE__, {:get_metrics_summary})
+    GenServer.call(__MODULE__, {:get_metrics_summary}, 30_000)
   end
 
   @doc """
@@ -261,7 +261,7 @@ defmodule PrismaticClaude.Telemetry do
   """
   @spec get_health_report() :: {:ok, term()} | {:error, term()}
   def get_health_report do
-    GenServer.call(__MODULE__, {:get_health_report})
+    GenServer.call(__MODULE__, {:get_health_report}, 30_000)
   end
 
   @doc """

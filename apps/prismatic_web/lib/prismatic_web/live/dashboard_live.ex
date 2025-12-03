@@ -59,7 +59,7 @@ defmodule PrismaticWeb.DashboardLive do
           connected: true,
           user_id: user_id,
           session_id: session_id,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       )
 
@@ -70,9 +70,9 @@ defmodule PrismaticWeb.DashboardLive do
         source: "dashboard_live",
         content: %{
           user_id: user_id,
-          mounted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          mounted_at: DateTime.truncate(DateTime.utc_now(), :second),
           view_count: 1,
-          last_activity: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          last_activity: DateTime.truncate(DateTime.utc_now(), :second)
         }
       })
     end
@@ -114,7 +114,7 @@ defmodule PrismaticWeb.DashboardLive do
       %{operations: current_ops, latency: current_latency},
       %{
         user_id: get_user_id(socket),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.DashboardLive do
       content: %{
         operations_per_sec: current_ops,
         avg_latency: current_latency,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     })
 
@@ -256,14 +256,14 @@ defmodule PrismaticWeb.DashboardLive do
       %{count: 1},
       %{
         user_id: get_user_id(socket),
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
     # Refresh all dashboard data
     socket =
       socket
-      |> assign(:last_updated, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
+      |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
       |> load_initial_data()
 
     {:noreply, put_flash(socket, :info, "Dashboard refreshed successfully")}
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.DashboardLive do
             user_id: get_user_id(socket),
             adapter_name: name,
             adapter_type: type,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         )
 
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.DashboardLive do
             adapter_id: Map.get(adapter, :id) || name,
             adapter_type: type,
             created_by: get_user_id(socket),
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         })
 
@@ -352,7 +352,7 @@ defmodule PrismaticWeb.DashboardLive do
           %{
             user_id: get_user_id(socket),
             reason: reason,
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second)
           }
         )
 
@@ -391,7 +391,7 @@ defmodule PrismaticWeb.DashboardLive do
       %{
         user_id: get_user_id(socket),
         adapter_id: adapter_id,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -419,7 +419,7 @@ defmodule PrismaticWeb.DashboardLive do
         session_id: session_id,
         widget_id: widget_id,
         action: action,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.DashboardLive do
          user_id: user_id,
          widget_id: widget_id,
          action: action,
-         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     )
 
@@ -451,7 +451,7 @@ defmodule PrismaticWeb.DashboardLive do
         widget_id: widget_id,
         action: action,
         state: updated_states[widget_id],
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     })
 
@@ -474,7 +474,7 @@ defmodule PrismaticWeb.DashboardLive do
         session_id: session_id,
         filter_type: filter_type,
         filter_value: value,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.DashboardLive do
          user_id: user_id,
          filter_type: filter_type,
          value: value,
-         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     )
 
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.DashboardLive do
       source: "dashboard_live",
       content: %{
         filters: updated_filters,
-        last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second)
       }
     })
 
@@ -532,7 +532,7 @@ defmodule PrismaticWeb.DashboardLive do
         chart_id: chart_id,
         interaction_type: interaction_type,
         data_point: data_point,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.DashboardLive do
         session_id: session_id,
         adapter_id: adapter_id,
         action: action,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -571,7 +571,7 @@ defmodule PrismaticWeb.DashboardLive do
          user_id: user_id,
          adapter_id: adapter_id,
          action: action,
-         timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second)
        }}
     )
 
@@ -600,7 +600,7 @@ defmodule PrismaticWeb.DashboardLive do
         session_id: session_id,
         export_format: format,
         export_scope: scope,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     )
 
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.DashboardLive do
         export_format: format,
         export_scope: scope,
         requested_by: user_id,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     })
 
@@ -2032,7 +2032,7 @@ defmodule PrismaticWeb.DashboardLive do
       average_latency_ms: 0,
       total_operations: 0,
       error_count: 0,
-      last_health_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      last_health_check: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     case Adapters.create_adapter(attrs) do
@@ -2131,7 +2131,7 @@ defmodule PrismaticWeb.DashboardLive do
           user_id: user_id,
           session_id: session_id,
           operation: operation,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         },
         Map.merge(error_details, context)
       )

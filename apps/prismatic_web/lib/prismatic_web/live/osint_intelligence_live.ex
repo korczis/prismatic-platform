@@ -117,7 +117,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
     socket
     |> assign(:page_title, "OSINT Intelligence Center")
     |> assign(:auto_refresh_enabled, true)
-    |> assign(:last_updated, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
+    |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
     |> assign(:loading, true)
     |> assign(:active_investigations, 0)
     |> assign(:entities_discovered_today, 0)
@@ -147,7 +147,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
         |> assign(:sources_performance_data, metrics.performance_data)
         |> assign(:entity_distribution_data, metrics.distribution_data)
         |> assign(:system_health, metrics.system_health)
-        |> assign(:last_updated, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
+        |> assign(:last_updated, DateTime.truncate(DateTime.utc_now(), :second))
 
       {:error, reason} ->
         Logger.error("Failed to load OSINT metrics: #{inspect(reason)}")
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
     )
     |> update(:investigation_activity_data, fn activity_data ->
       new_point = %{
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         investigations: Map.get(data, :active_investigations, 0),
         discoveries: Map.get(data, :entities_discovered, 0)
       }
@@ -568,7 +568,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
       Map.get(
         investigation,
         :created_at,
-        DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        DateTime.truncate(DateTime.utc_now(), :second)
       )
 
     verification_status = Map.get(investigation, :verification_status, :unverified)
@@ -618,7 +618,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
           findings = Map.get(report, :findings, [])
 
           created_at =
-            Map.get(report, :created_at, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
+            Map.get(report, :created_at, DateTime.truncate(DateTime.utc_now(), :second))
 
           Enum.flat_map(findings, fn finding ->
             related_entities = Map.get(finding, :related_entities, [])
@@ -701,35 +701,31 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
         %{
           type: "company",
           name: "ABC Corp s.r.o.",
-          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          discovered_at: DateTime.truncate(DateTime.utc_now(), :second),
           verified: true
         },
         %{
           type: "person",
           name: "Jan Novák",
-          discovered_at:
-            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-300),
+          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-300),
           verified: true
         },
         %{
           type: "email",
           name: "contact@example.cz",
-          discovered_at:
-            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-600),
+          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-600),
           verified: false
         },
         %{
           type: "phone",
           name: "+420 123 456 789",
-          discovered_at:
-            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-900),
+          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-900),
           verified: true
         },
         %{
           type: "company",
           name: "XYZ Limited",
-          discovered_at:
-            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.add(-1200),
+          discovered_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-1200),
           verified: true
         }
       ],
@@ -739,7 +735,7 @@ defmodule PrismaticWeb.OSINTIntelligenceLive do
 
   defp generate_activity_chart_data do
     # Generate sample time series data
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     0..19
     |> Enum.map(fn i ->

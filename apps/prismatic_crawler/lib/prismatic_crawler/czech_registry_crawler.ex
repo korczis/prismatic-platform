@@ -144,7 +144,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   """
   @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(investigation_id) do
-    GenServer.call(__MODULE__, {:get_status, investigation_id})
+    GenServer.call(__MODULE__, {:get_status, investigation_id}, 30_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   """
   @spec get_report(term()) :: {:ok, term()} | {:error, term()}
   def get_report(investigation_id) do
-    GenServer.call(__MODULE__, {:get_report, investigation_id})
+    GenServer.call(__MODULE__, {:get_report, investigation_id}, 30_000)
   end
 
   # GenServer Implementation

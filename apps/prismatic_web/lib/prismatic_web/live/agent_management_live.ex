@@ -226,13 +226,13 @@ defmodule PrismaticWeb.AgentManagementLive do
           configuration: parse_configuration(params["configuration"]),
           metadata: %{
             created_via: "web_ui",
-            created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+            created_at: DateTime.truncate(DateTime.utc_now(), :second),
             description: params["description"]
           },
           specialization_domain: params["specialization_domain"],
           hierarchy_level: String.to_integer(params["hierarchy_level"] || "0"),
           health_score: 1.0,
-          last_health_check_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          last_health_check_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         AgentManagement.create_agent(attrs)

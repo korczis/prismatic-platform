@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   @spec record_failed_login(User.t()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def record_failed_login(%User{} = user) do
     start_time = System.monotonic_time()
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Check if we should reset the counter (24 hour window expired)
     user =
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
           {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   @spec lock_account(term(), term(), term()) :: term()
   def lock_account(%User{} = user, duration_minutes, opts \\ []) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     changeset =
       Ecto.Changeset.change(user, %{locked_at: now, locked_until: DateTime.add(now, duration_minutes * 60, :second)})
@@ -462,7 +462,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
       Logger.debug("Skipping batch audit log in test environment: #{inspect(event_types)}")
       :ok
     else
-      now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      now = DateTime.truncate(DateTime.utc_now(), :second)
 
       metadata = %{
         failed_attempts: user.failed_login_attempts,

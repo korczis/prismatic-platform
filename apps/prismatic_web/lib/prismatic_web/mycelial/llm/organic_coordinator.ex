@@ -373,7 +373,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
   """
   @spec branch_thread(String.t(), String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
   def branch_thread(parent_thread, divergence_point, opts \\ []) do
-    GenServer.call(__MODULE__, {:branch_thread, parent_thread, divergence_point, opts})
+    GenServer.call(__MODULE__, {:branch_thread, parent_thread, divergence_point, opts}, 30_000)
   end
 
   @doc """
@@ -407,7 +407,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
           {:ok, String.t()} | {:error, term()}
   @spec create_spore(term(), term(), term()) :: {:ok, term()} | {:error, term()}
   def create_spore(thread_id, pattern, opts \\ []) do
-    GenServer.call(__MODULE__, {:create_spore, thread_id, pattern, opts})
+    GenServer.call(__MODULE__, {:create_spore, thread_id, pattern, opts}, 30_000)
   end
 
   @doc """
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
   """
   @spec network_health() :: {:ok, map()}
   def network_health do
-    GenServer.call(__MODULE__, :network_health)
+    GenServer.call(__MODULE__, :network_health, 30_000)
   end
 
   @doc """
@@ -445,7 +445,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
   """
   @spec get_fungal_node(provider()) :: {:ok, fungal_node()} | {:error, :not_found}
   def get_fungal_node(provider) do
-    GenServer.call(__MODULE__, {:get_fungal_node, provider})
+    GenServer.call(__MODULE__, {:get_fungal_node, provider}, 30_000)
   end
 
   @doc """
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
   """
   @spec list_spores(spore_pattern() | :all) :: {:ok, [context_spore()]}
   def list_spores(pattern \\ :all) do
-    GenServer.call(__MODULE__, {:list_spores, pattern})
+    GenServer.call(__MODULE__, {:list_spores, pattern}, 30_000)
   end
 
   # ----------------------------------------------------------------------------
@@ -491,7 +491,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       spore_index: %{},
       active_symbioses: %{},
       config: config,
-      last_health_propagation: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      last_health_propagation: DateTime.truncate(DateTime.utc_now(), :second),
       network_health_score: 1.0
     }
 
@@ -628,7 +628,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
               knowledge: extract_knowledge(thread, pattern),
               quality_score: quality_score,
               germination_count: 0,
-              created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+              created_at: DateTime.truncate(DateTime.utc_now(), :second),
               ttl: state.config.spores.ttl
             }
 
@@ -768,7 +768,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
          health: %{
            status: :healthy,
            vitality: 1.0,
-           last_heartbeat: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+           last_heartbeat: DateTime.truncate(DateTime.utc_now(), :second),
            recovery_rate: 0.2,
            stress_factors: []
          },
@@ -970,7 +970,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       spores: [],
       messages: [],
       growth_stage: :germination,
-      metadata: %{created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)}
+      metadata: %{created_at: DateTime.truncate(DateTime.utc_now(), :second)}
     }
 
     {:ok, thread_id}
@@ -1001,7 +1001,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       id: generate_message_id(),
       role: :user,
       content: user_message,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     assistant_msg = %{
@@ -1009,7 +1009,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       role: :assistant,
       content: Map.get(response, :content) || response["content"] || "",
       provider: provider,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     updated_thread =
@@ -1067,7 +1067,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       agent_id: thread_id,
       strength: 0.1,
       exchanges: 1,
-      formed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      formed_at: DateTime.truncate(DateTime.utc_now(), :second),
       nutrients_shared: %{tokens_saved: 0, learnings: []}
     }
   end
@@ -1108,7 +1108,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
     state
     |> Map.put(:fungal_nodes, decayed_nodes)
     |> Map.put(:network_health_score, network_score)
-    |> Map.put(:last_health_propagation, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second))
+    |> Map.put(:last_health_propagation, DateTime.truncate(DateTime.utc_now(), :second))
   end
 
   defp apply_health_decay(nodes, decay_rate) do
@@ -1167,7 +1167,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
           Map.put(
             node.health,
             :last_heartbeat,
-            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+            DateTime.truncate(DateTime.utc_now(), :second)
           )
 
         {provider, Map.put(node, :health, updated_health)}
@@ -1207,7 +1207,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
       pattern: pattern,
       message_count: length(thread.messages),
       providers_used: thread.messages |> Enum.map(&Map.get(&1, :provider)) |> Enum.uniq(),
-      extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      extracted_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

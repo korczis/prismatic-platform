@@ -87,7 +87,7 @@ defmodule Prismatic.Societies.Runtime.Router do
   """
   @spec route_event(map()) :: :ok | {:error, term()}
   def route_event(event) do
-    GenServer.call(__MODULE__, {:route_event, event})
+    GenServer.call(__MODULE__, {:route_event, event}, 30_000)
   end
 
   @doc """
@@ -109,7 +109,7 @@ defmodule Prismatic.Societies.Runtime.Router do
   """
   @spec add_rule(routing_rule()) :: :ok
   def add_rule(rule) do
-    GenServer.call(__MODULE__, {:add_rule, rule})
+    GenServer.call(__MODULE__, {:add_rule, rule}, 30_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule Prismatic.Societies.Runtime.Router do
   """
   @spec remove_rule(map()) :: :ok
   def remove_rule(pattern) do
-    GenServer.call(__MODULE__, {:remove_rule, pattern})
+    GenServer.call(__MODULE__, {:remove_rule, pattern}, 30_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule Prismatic.Societies.Runtime.Router do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   ## GenServer Implementation

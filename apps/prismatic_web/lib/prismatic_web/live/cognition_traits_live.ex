@@ -699,7 +699,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
         entity_id: "osint-analyst-001",
         strength: 0.8,
         active: true,
-        assigned_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        assigned_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
     ]
 

@@ -203,7 +203,7 @@ defmodule Prismatic.Mendel.Telemetry do
   """
   @spec get_metric_stats() :: map()
   def get_metric_stats do
-    GenServer.call(__MODULE__, :get_metric_stats)
+    GenServer.call(__MODULE__, :get_metric_stats, 30_000)
   end
 
   @doc """
@@ -211,7 +211,7 @@ defmodule Prismatic.Mendel.Telemetry do
   """
   @spec query_metrics(String.t(), DateTime.t(), DateTime.t()) :: {:ok, [map()]} | {:error, term()}
   def query_metrics(metric_name, start_time, end_time) do
-    GenServer.call(__MODULE__, {:query_metrics, metric_name, start_time, end_time})
+    GenServer.call(__MODULE__, {:query_metrics, metric_name, start_time, end_time}, 30_000)
   end
 
   @doc """
@@ -219,7 +219,7 @@ defmodule Prismatic.Mendel.Telemetry do
   """
   @spec get_sampling_rate([atom()]) :: float()
   def get_sampling_rate(event_name) do
-    GenServer.call(__MODULE__, {:get_sampling_rate, event_name})
+    GenServer.call(__MODULE__, {:get_sampling_rate, event_name}, 30_000)
   end
 
   @doc """
@@ -251,7 +251,7 @@ defmodule Prismatic.Mendel.Telemetry do
   """
   @spec get_active_alerts() :: [map()]
   def get_active_alerts do
-    GenServer.call(__MODULE__, :get_active_alerts)
+    GenServer.call(__MODULE__, :get_active_alerts, 30_000)
   end
 
   @doc """
@@ -267,7 +267,7 @@ defmodule Prismatic.Mendel.Telemetry do
   """
   @spec get_dashboard_data(String.t()) :: {:ok, map()} | {:error, term()}
   def get_dashboard_data(dashboard_name) do
-    GenServer.call(__MODULE__, {:get_dashboard_data, dashboard_name})
+    GenServer.call(__MODULE__, {:get_dashboard_data, dashboard_name}, 30_000)
   end
 
   @doc """
@@ -275,7 +275,7 @@ defmodule Prismatic.Mendel.Telemetry do
   """
   @spec status() :: map()
   def status do
-    GenServer.call(__MODULE__, :status)
+    GenServer.call(__MODULE__, :status, 30_000)
   end
 
   # ===== GenServer Callbacks =====

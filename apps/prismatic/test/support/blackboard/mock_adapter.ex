@@ -104,7 +104,7 @@ defmodule Prismatic.Blackboard.Test.MockAdapter do
       MockAdapter.set_mode(:test_adapter, :success)
   """
   def set_mode(adapter, mode) when mode in [:success, :failure, :timeout, :intermittent] do
-    GenServer.call(adapter, {:set_mode, mode})
+    GenServer.call(adapter, {:set_mode, mode}, 30_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule Prismatic.Blackboard.Test.MockAdapter do
       MockAdapter.set_latency(:test_adapter, 100)
   """
   def set_latency(adapter, latency_ms) when is_integer(latency_ms) and latency_ms >= 0 do
-    GenServer.call(adapter, {:set_latency, latency_ms})
+    GenServer.call(adapter, {:set_latency, latency_ms}, 30_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule Prismatic.Blackboard.Test.MockAdapter do
       assert {:put, "frame-123", %{}, []} in operations
   """
   def get_operations(adapter) do
-    GenServer.call(adapter, :get_operations)
+    GenServer.call(adapter, :get_operations, 30_000)
   end
 
   @doc """
@@ -138,7 +138,7 @@ defmodule Prismatic.Blackboard.Test.MockAdapter do
       :ok = MockAdapter.clear(:test_adapter)
   """
   def clear(adapter) do
-    GenServer.call(adapter, :clear)
+    GenServer.call(adapter, :clear, 30_000)
   end
 
   @doc """
@@ -149,7 +149,7 @@ defmodule Prismatic.Blackboard.Test.MockAdapter do
       count = MockAdapter.get_call_count(:test_adapter)
   """
   def get_call_count(adapter) do
-    GenServer.call(adapter, :get_call_count)
+    GenServer.call(adapter, :get_call_count, 30_000)
   end
 
   ## PrismaticStorageCore.Traits.Storable Callbacks

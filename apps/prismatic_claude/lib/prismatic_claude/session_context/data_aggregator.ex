@@ -158,7 +158,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   """
   @spec aggregate_sessions(keyword()) :: {:ok, map()} | {:error, term()}
   def aggregate_sessions(opts \\ []) do
-    GenServer.call(__MODULE__, {:aggregate_sessions, opts})
+    GenServer.call(__MODULE__, {:aggregate_sessions, opts}, 30_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   """
   @spec aggregate_agents(keyword()) :: {:ok, list(map())} | {:error, term()}
   def aggregate_agents(opts \\ []) do
-    GenServer.call(__MODULE__, {:aggregate_agents, opts})
+    GenServer.call(__MODULE__, {:aggregate_agents, opts}, 30_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   """
   @spec aggregate_quality_debt(keyword()) :: {:ok, map()} | {:error, term()}
   def aggregate_quality_debt(opts \\ []) do
-    GenServer.call(__MODULE__, {:aggregate_quality_debt, opts})
+    GenServer.call(__MODULE__, {:aggregate_quality_debt, opts}, 30_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   """
   @spec get_time_series(keyword()) :: {:ok, list(time_series_point())} | {:error, term()}
   def get_time_series(opts) do
-    GenServer.call(__MODULE__, {:get_time_series, opts})
+    GenServer.call(__MODULE__, {:get_time_series, opts}, 30_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule PrismaticClaude.SessionContext.DataAggregator do
   """
   @spec aggregate_custom(keyword()) :: {:ok, aggregation_result()} | {:error, term()}
   def aggregate_custom(opts) do
-    GenServer.call(__MODULE__, {:aggregate_custom, opts})
+    GenServer.call(__MODULE__, {:aggregate_custom, opts}, 30_000)
   end
 
   @doc """

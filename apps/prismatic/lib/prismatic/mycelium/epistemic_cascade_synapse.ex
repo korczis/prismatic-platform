@@ -227,7 +227,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapse do
   """
   @spec get_cascade_stats() :: {:ok, map()}
   def get_cascade_stats do
-    GenServer.call(__MODULE__, :get_cascade_stats)
+    GenServer.call(__MODULE__, :get_cascade_stats, 30_000)
   end
 
   @doc """
@@ -245,7 +245,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapse do
   """
   @spec detect_resonances() :: {:ok, [map()]}
   def detect_resonances do
-    GenServer.call(__MODULE__, :detect_resonances)
+    GenServer.call(__MODULE__, :detect_resonances, 30_000)
   end
 
   @doc """
@@ -279,7 +279,7 @@ defmodule Prismatic.Mycelium.EpistemicCascadeSynapse do
   """
   @spec get_retention_score(String.t()) :: {:ok, float()} | {:error, term()}
   def get_retention_score(insight_id) do
-    GenServer.call(__MODULE__, {:get_retention_score, insight_id})
+    GenServer.call(__MODULE__, {:get_retention_score, insight_id}, 30_000)
   end
 
   ## GenServer Implementation

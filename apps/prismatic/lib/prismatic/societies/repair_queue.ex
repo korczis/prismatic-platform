@@ -120,7 +120,7 @@ defmodule Prismatic.Societies.RepairQueue do
   """
   @spec submit_repair_ticket(map()) :: {:ok, ticket_id()} | {:error, term()}
   def submit_repair_ticket(ticket_data) do
-    GenServer.call(__MODULE__, {:submit_ticket, ticket_data})
+    GenServer.call(__MODULE__, {:submit_ticket, ticket_data}, 30_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule Prismatic.Societies.RepairQueue do
   """
   @spec get_repair_status(ticket_id()) :: {:ok, repair_ticket()} | {:error, :not_found}
   def get_repair_status(ticket_id) do
-    GenServer.call(__MODULE__, {:get_status, ticket_id})
+    GenServer.call(__MODULE__, {:get_status, ticket_id}, 30_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule Prismatic.Societies.RepairQueue do
   """
   @spec get_queue_stats() :: {:ok, queue_stats()}
   def get_queue_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """
@@ -193,7 +193,7 @@ defmodule Prismatic.Societies.RepairQueue do
   """
   @spec list_tickets(keyword()) :: {:ok, [repair_ticket()]}
   def list_tickets(filter \\ []) do
-    GenServer.call(__MODULE__, {:list_tickets, filter})
+    GenServer.call(__MODULE__, {:list_tickets, filter}, 30_000)
   end
 
   ## GenServer Implementation

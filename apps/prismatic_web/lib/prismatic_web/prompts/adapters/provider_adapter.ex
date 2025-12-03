@@ -357,7 +357,7 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
 
   defp get_health_status do
     %{
-      last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      last_check: DateTime.truncate(DateTime.utc_now(), :second),
       response_time_ms: 150,
       error_rate: 0.02
     }

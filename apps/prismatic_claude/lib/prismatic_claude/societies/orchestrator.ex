@@ -90,7 +90,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   """
   @spec cancel_session(String.t()) :: :ok | {:error, term()}
   def cancel_session(session_id) do
-    GenServer.call(__MODULE__, {:cancel_session, session_id})
+    GenServer.call(__MODULE__, {:cancel_session, session_id}, 30_000)
   end
 
   @doc """
@@ -98,7 +98,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   """
   @spec list_active_sessions() :: [map()]
   def list_active_sessions do
-    GenServer.call(__MODULE__, :list_active_sessions)
+    GenServer.call(__MODULE__, :list_active_sessions, 30_000)
   end
 
   # GenServer Implementation
@@ -269,7 +269,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   end
 
   defp start_orchestration_session(plan) do
-    GenServer.call(__MODULE__, {:start_session, plan})
+    GenServer.call(__MODULE__, {:start_session, plan}, 30_000)
   end
 
   defp generate_session_id(society_id) do

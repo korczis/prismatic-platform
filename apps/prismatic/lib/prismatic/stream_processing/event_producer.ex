@@ -119,7 +119,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
   """
   @spec get_stats() :: {:ok, term()} | {:error, term()}
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   @doc """
@@ -132,7 +132,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
   """
   @spec flush_queue() :: term()
   def flush_queue do
-    GenServer.call(__MODULE__, :flush_queue)
+    GenServer.call(__MODULE__, :flush_queue, 30_000)
   end
 
   # GenStage Callbacks

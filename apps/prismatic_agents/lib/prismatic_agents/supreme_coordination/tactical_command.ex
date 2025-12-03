@@ -131,7 +131,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
   """
   @spec get_operation_status(operation_id()) :: {:ok, tactical_operation()} | {:error, :not_found}
   def get_operation_status(operation_id) do
-    GenServer.call(__MODULE__, {:get_operation_status, operation_id})
+    GenServer.call(__MODULE__, {:get_operation_status, operation_id}, 30_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
   """
   @spec deploy_agents([atom()], map()) :: {:ok, [String.t()]} | {:error, term()}
   def deploy_agents(agent_types, deployment_params) do
-    GenServer.call(__MODULE__, {:deploy_agents, agent_types, deployment_params})
+    GenServer.call(__MODULE__, {:deploy_agents, agent_types, deployment_params}, 30_000)
   end
 
   @doc """
@@ -147,7 +147,7 @@ defmodule PrismaticAgents.SupremeCoordination.TacticalCommand do
   """
   @spec adjust_operation(operation_id(), map()) :: :ok | {:error, term()}
   def adjust_operation(operation_id, adjustments) do
-    GenServer.call(__MODULE__, {:adjust_operation, operation_id, adjustments})
+    GenServer.call(__MODULE__, {:adjust_operation, operation_id, adjustments}, 30_000)
   end
 
   # AgentBehaviour Callbacks

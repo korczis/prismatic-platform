@@ -182,7 +182,7 @@ defmodule PrismaticBlackboard.Memory do
   """
   @spec put(GenServer.server(), memory_frame()) :: :ok | {:error, term()}
   def put(server, frame) do
-    GenServer.call(server, {:put, frame})
+    GenServer.call(server, {:put, frame}, 30_000)
   end
 
   @doc """
@@ -198,7 +198,7 @@ defmodule PrismaticBlackboard.Memory do
   """
   @spec get(GenServer.server(), String.t()) :: {:ok, memory_frame()} | {:error, :not_found}
   def get(server, id) do
-    GenServer.call(server, {:get, id})
+    GenServer.call(server, {:get, id}, 30_000)
   end
 
   @doc """
@@ -210,7 +210,7 @@ defmodule PrismaticBlackboard.Memory do
   """
   @spec delete(GenServer.server(), String.t()) :: :ok
   def delete(server, id) do
-    GenServer.call(server, {:delete, id})
+    GenServer.call(server, {:delete, id}, 30_000)
   end
 
   @doc """
@@ -238,7 +238,7 @@ defmodule PrismaticBlackboard.Memory do
   """
   @spec get_statistics(GenServer.server()) :: memory_statistics()
   def get_statistics(server) do
-    GenServer.call(server, :get_statistics)
+    GenServer.call(server, :get_statistics, 30_000)
   end
 
   @doc """
@@ -250,7 +250,7 @@ defmodule PrismaticBlackboard.Memory do
   """
   @spec clear_all(GenServer.server()) :: :ok
   def clear_all(server) do
-    GenServer.call(server, :clear_all)
+    GenServer.call(server, :clear_all, 30_000)
   end
 
   # Server Callbacks

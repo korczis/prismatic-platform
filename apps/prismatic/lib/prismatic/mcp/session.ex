@@ -91,7 +91,7 @@ defmodule Prismatic.MCP.Session do
   """
   @spec create(String.t(), map()) :: {:ok, String.t()} | {:error, term()}
   def create(client_name, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:create_session, client_name, metadata})
+    GenServer.call(__MODULE__, {:create_session, client_name, metadata}, 30_000)
   end
 
   @doc """
@@ -112,7 +112,7 @@ defmodule Prismatic.MCP.Session do
   """
   @spec get(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get(session_id) do
-    GenServer.call(__MODULE__, {:get_session, session_id})
+    GenServer.call(__MODULE__, {:get_session, session_id}, 30_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule Prismatic.MCP.Session do
   """
   @spec list_active() :: [map()]
   def list_active do
-    GenServer.call(__MODULE__, :list_active_sessions)
+    GenServer.call(__MODULE__, :list_active_sessions, 30_000)
   end
 
   @doc """
@@ -140,7 +140,7 @@ defmodule Prismatic.MCP.Session do
   """
   @spec update_context(String.t(), map()) :: :ok | {:error, :not_found}
   def update_context(session_id, context_updates) do
-    GenServer.call(__MODULE__, {:update_context, session_id, context_updates})
+    GenServer.call(__MODULE__, {:update_context, session_id, context_updates}, 30_000)
   end
 
   @doc """
@@ -183,7 +183,7 @@ defmodule Prismatic.MCP.Session do
   """
   @spec terminate(String.t()) :: :ok
   def terminate(session_id) do
-    GenServer.call(__MODULE__, {:terminate_session, session_id})
+    GenServer.call(__MODULE__, {:terminate_session, session_id}, 30_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule Prismatic.MCP.Session do
   """
   @spec get_stats() :: map()
   def get_stats do
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
   end
 
   ## Server Callbacks

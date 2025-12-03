@@ -279,13 +279,16 @@ defmodule Prismatic.LLM.Supervisor do
       # 1. RouterV2 - Hysteresis-based routing with anti-oscillation (NEW)
       {Prismatic.LLM.RouterV2, []},
 
-      # 2. Orchestrator - Request coordination and load balancing
+      # 2. SemanticCache - L2 semantic caching with embedding similarity (NEW)
+      {Prismatic.LLM.SemanticCache, []},
+
+      # 3. Orchestrator - Request coordination and load balancing
       {PrismaticWeb.LLM.Orchestrator, []},
 
-      # 3. MemoryManager - Multi-tier memory management
+      # 4. MemoryManager - Multi-tier memory management
       {PrismaticWeb.LLM.MemoryManager, []},
 
-      # 4. ChatSessionSupervisor - Dynamic supervisor for chat sessions
+      # 5. ChatSessionSupervisor - Dynamic supervisor for chat sessions
       {Prismatic.LLM.ChatSessionSupervisor, []}
     ]
 

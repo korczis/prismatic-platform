@@ -86,19 +86,19 @@ defmodule Prismatic.Mycelium.Signals do
   @doc "Get signal concentration at a specific location"
   @spec get_concentration(atom(), String.t()) :: {:ok, float()} | {:error, term()}
   def get_concentration(signal_type, location) do
-    GenServer.call(__MODULE__, {:get_concentration, signal_type, location})
+    GenServer.call(__MODULE__, {:get_concentration, signal_type, location}, 30_000)
   end
 
   @doc "Get signal gradients for routing decisions"
   @spec get_gradients(atom(), String.t()) :: {:ok, map()} | {:error, term()}
   def get_gradients(signal_type, location) do
-    GenServer.call(__MODULE__, {:get_gradients, signal_type, location})
+    GenServer.call(__MODULE__, {:get_gradients, signal_type, location}, 30_000)
   end
 
   @doc "Get all active signals in the network"
   @spec get_active_signals() :: {:ok, [map()]} | {:error, term()}
   def get_active_signals do
-    GenServer.call(__MODULE__, :get_active_signals)
+    GenServer.call(__MODULE__, :get_active_signals, 30_000)
   end
 
   @doc "Clear expired or weak signals"

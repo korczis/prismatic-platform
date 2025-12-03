@@ -677,7 +677,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
 
   # Calculate subscription periods from Stripe session
   defp calculate_subscription_periods(session_data) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Trial end - use session expiry or default to 14 days
     trial_end =
@@ -704,9 +704,9 @@ defmodule PrismaticWeb.Webhooks.StripeController do
 
   # Helper to calculate days remaining in trial
   defp calculate_trial_days_remaining(trial_end) do
-    case DateTime.compare(trial_end, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)) do
+    case DateTime.compare(trial_end, DateTime.truncate(DateTime.utc_now(), :second)) do
       :gt ->
-        DateTime.diff(trial_end, DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second), :day)
+        DateTime.diff(trial_end, DateTime.truncate(DateTime.utc_now(), :second), :day)
 
       _ ->
         0
@@ -996,11 +996,11 @@ defmodule PrismaticWeb.Webhooks.StripeController do
     payment_event_attrs = %{
       stripe_payment_intent_id: payment_intent_id,
       status: Atom.to_string(status),
-      event_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
-      processed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      event_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+      processed_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: %{
         source: "stripe_webhook",
-        webhook_processing_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        webhook_processing_timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
     }
 
@@ -1185,7 +1185,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
         schedule_access_review(
           subscription.id,
           :payment_canceled,
-          DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          DateTime.truncate(DateTime.utc_now(), :second)
         )
 
         :ok
@@ -1228,7 +1228,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
       reason: reason,
       scheduled_at: review_at,
       status: :pending,
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     :ets.insert(:subscription_access_reviews, {review_id, review_task})
@@ -1424,7 +1424,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
       payload = %{
         event: event_type,
         payment_intent: payment_intent,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Production HTTP client with webhook signature authentication
@@ -1499,7 +1499,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
       event_type: event_type,
       data: data,
       error: inspect(error),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       retries: 0,
       status: :pending
     }
@@ -1565,7 +1565,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
        %{
          user_id: user.id,
          subscription_id: subscription.id,
-         revocation_timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+         revocation_timestamp: DateTime.truncate(DateTime.utc_now(), :second),
          actions_taken: [
            :user_access_revoked,
            :sessions_invalidated,
@@ -1634,7 +1634,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
       user_id: user.id,
       subscription_id: subscription.id,
       reason: Atom.to_string(reason),
-      revoked_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      revoked_at: DateTime.truncate(DateTime.utc_now(), :second),
       revoked_by: "system_stripe_webhook",
       access_levels_revoked: [
         "platform_access",
@@ -1661,7 +1661,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
     # Suspend user account with comprehensive status tracking
     suspension_attrs = %{
       account_status: "suspended",
-      suspended_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      suspended_at: DateTime.truncate(DateTime.utc_now(), :second),
       suspension_reason: Atom.to_string(reason),
       suspended_by: "system_stripe_webhook"
     }
@@ -1745,7 +1745,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
       type: "session_invalidated",
       user_id: user_id,
       reason: "subscription_canceled",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       action: "force_logout"
     }
 
@@ -1769,7 +1769,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
       type: "user_suspended",
       user_id: user_id,
       reason: "subscription_canceled",
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       sessions_invalidated: true
     }
 
@@ -1980,7 +1980,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
 
     ---
     🆔 Reference ID: #{subscription.id}
-    🕒 Suspension Timestamp: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second) |> DateTime.to_iso8601()}
+    🕒 Suspension Timestamp: #{DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()}
     """
   end
 
@@ -1990,7 +1990,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
       event_type: :access_revocation,
       subscription_id: subscription_id,
       status: status,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: %{
         reason: reason && inspect(reason),
         source: "stripe_webhook"

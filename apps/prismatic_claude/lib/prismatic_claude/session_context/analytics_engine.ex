@@ -235,7 +235,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   """
   @spec get_platform_health() :: {:ok, platform_health()} | {:error, term()}
   def get_platform_health do
-    GenServer.call(__MODULE__, :get_platform_health)
+    GenServer.call(__MODULE__, :get_platform_health, 30_000)
   end
 
   @doc """
@@ -243,7 +243,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   """
   @spec analyze_quality_debt() :: {:ok, quality_debt_analysis()} | {:error, term()}
   def analyze_quality_debt do
-    GenServer.call(__MODULE__, :analyze_quality_debt)
+    GenServer.call(__MODULE__, :analyze_quality_debt, 30_000)
   end
 
   @doc """
@@ -251,7 +251,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   """
   @spec analyze_sessions(keyword()) :: {:ok, session_analytics()} | {:error, term()}
   def analyze_sessions(opts \\ []) do
-    GenServer.call(__MODULE__, {:analyze_sessions, opts})
+    GenServer.call(__MODULE__, {:analyze_sessions, opts}, 30_000)
   end
 
   @doc """
@@ -259,7 +259,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   """
   @spec analyze_agent_performance() :: {:ok, list(agent_performance())} | {:error, term()}
   def analyze_agent_performance do
-    GenServer.call(__MODULE__, :analyze_agent_performance)
+    GenServer.call(__MODULE__, :analyze_agent_performance, 30_000)
   end
 
   @doc """
@@ -267,7 +267,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   """
   @spec forecast_metrics(keyword()) :: {:ok, map()} | {:error, term()}
   def forecast_metrics(opts \\ []) do
-    GenServer.call(__MODULE__, {:forecast_metrics, opts})
+    GenServer.call(__MODULE__, {:forecast_metrics, opts}, 30_000)
   end
 
   @doc """
@@ -275,7 +275,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   """
   @spec detect_anomalies(keyword()) :: {:ok, list(anomaly())} | {:error, term()}
   def detect_anomalies(opts \\ []) do
-    GenServer.call(__MODULE__, {:detect_anomalies, opts})
+    GenServer.call(__MODULE__, {:detect_anomalies, opts}, 30_000)
   end
 
   @doc """
@@ -291,7 +291,7 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   """
   @spec get_cached_analytics(atom()) :: {:ok, term()} | {:error, :not_found}
   def get_cached_analytics(key) do
-    GenServer.call(__MODULE__, {:get_cached, key})
+    GenServer.call(__MODULE__, {:get_cached, key}, 30_000)
   end
 
   @doc """

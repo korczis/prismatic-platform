@@ -87,7 +87,7 @@ defmodule PrismaticWeb.SessionCollaborationLive do
       stub_add_participant(collaboration, %{
         user_id: user_id,
         name: "User #{String.slice(user_id, 0, 8)}",
-        joined_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        joined_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
     socket =

@@ -94,7 +94,7 @@ defmodule Prismatic.MycelialHub.CycleDetector do
   @spec check_event(Events.t()) ::
           {:ok, :safe} | {:error, :cycle_detected | :max_hops_exceeded | :stale_event}
   def check_event(%Events{} = event) do
-    GenServer.call(__MODULE__, {:check_event, event})
+    GenServer.call(__MODULE__, {:check_event, event}, 30_000)
   end
 
   @doc """
@@ -150,7 +150,7 @@ defmodule Prismatic.MycelialHub.CycleDetector do
   """
   @spec stats() :: {:ok, map()}
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """

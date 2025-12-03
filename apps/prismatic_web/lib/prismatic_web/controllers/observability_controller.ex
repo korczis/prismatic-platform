@@ -355,7 +355,7 @@ defmodule PrismaticWeb.ObservabilityController do
       throughput: Collector.get_throughput_metrics(),
       errors: Collector.get_error_metrics(),
       time_range: time_range,
-      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     json(conn, performance_metrics)
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.ObservabilityController do
     %{
       status: overall_status,
       components: components,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 

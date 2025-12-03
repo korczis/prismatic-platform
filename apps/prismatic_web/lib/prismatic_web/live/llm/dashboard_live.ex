@@ -312,7 +312,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
         health_info = %{
           provider: provider,
           status: format_health_status(status),
-          last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          last_check: DateTime.truncate(DateTime.utc_now(), :second),
           configured: ProviderRegistry.is_provider_configured?(provider)
         }
 
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           duration_ms: duration,
           status: if(match?({:ok, _}, result), do: :success, else: :error),
           response_length: calculate_response_length(result),
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         {provider, metric}

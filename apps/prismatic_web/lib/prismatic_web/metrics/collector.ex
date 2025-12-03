@@ -55,7 +55,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   """
   @spec get_latency_metrics() :: {:ok, term()} | {:error, term()}
   def get_latency_metrics do
-    GenServer.call(__MODULE__, :get_latency_metrics)
+    GenServer.call(__MODULE__, :get_latency_metrics, 30_000)
   end
 
   @doc """
@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   """
   @spec get_throughput_metrics() :: {:ok, term()} | {:error, term()}
   def get_throughput_metrics do
-    GenServer.call(__MODULE__, :get_throughput_metrics)
+    GenServer.call(__MODULE__, :get_throughput_metrics, 30_000)
   end
 
   @doc """
@@ -71,7 +71,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   """
   @spec get_error_metrics() :: {:ok, term()} | {:error, term()}
   def get_error_metrics do
-    GenServer.call(__MODULE__, :get_error_metrics)
+    GenServer.call(__MODULE__, :get_error_metrics, 30_000)
   end
 
   @doc """
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   """
   @spec get_circuit_breaker_status() :: {:ok, term()} | {:error, term()}
   def get_circuit_breaker_status do
-    GenServer.call(__MODULE__, :get_circuit_breaker_status)
+    GenServer.call(__MODULE__, :get_circuit_breaker_status, 30_000)
   end
 
   @doc """
@@ -87,7 +87,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   """
   @spec get_all_metrics() :: {:ok, term()} | {:error, term()}
   def get_all_metrics do
-    GenServer.call(__MODULE__, :get_all_metrics)
+    GenServer.call(__MODULE__, :get_all_metrics, 30_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule PrismaticWeb.Metrics.Collector do
       circuit_breaker_status: %{},
       alert_rules: load_alert_rules(),
       metric_history: %{},
-      last_alert_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      last_alert_check: DateTime.truncate(DateTime.utc_now(), :second),
       throughput_violation_count: 0,
       throughput_history: [],
       throughput_consecutive_required: throughput_consecutive_required,
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Metrics.Collector do
       throughput: calculate_throughput_summary(state.throughput_metrics),
       errors: calculate_error_summary(state.error_metrics),
       circuit_breakers: calculate_circuit_breaker_summary(state.circuit_breaker_status),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     {:reply, metrics, state}
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:record_latency, operation, duration_ms, metadata}, state) do
-    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
     updated_metrics =
       Map.update(state.latency_metrics, operation, [], fn measurements ->
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   @impl true
   def handle_cast({:record_throughput, operation, count, metadata}, state) do
-    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
     updated_metrics =
       Map.update(state.throughput_metrics, operation, [], fn measurements ->
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   @impl true
   def handle_cast({:record_error, operation, error_type, metadata}, state) do
-    timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
     updated_metrics =
       Map.update(state.error_metrics, operation, [], fn measurements ->
@@ -266,7 +266,7 @@ defmodule PrismaticWeb.Metrics.Collector do
     updated_status =
       Map.put(state.circuit_breaker_status, name, %{
         state: new_state,
-        last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        last_updated: DateTime.truncate(DateTime.utc_now(), :second),
         metadata: metadata
       })
 
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.Metrics.Collector do
       throughput: calculate_throughput_summary(state.throughput_metrics),
       errors: calculate_error_summary(state.error_metrics),
       circuit_breakers: calculate_circuit_breaker_summary(state.circuit_breaker_status),
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     # Safely broadcast - handle case where PubSub is shutting down
@@ -303,8 +303,7 @@ defmodule PrismaticWeb.Metrics.Collector do
     # Check alert thresholds and trigger alerts if needed
     {state, _alerts} = check_alert_thresholds(state)
 
-    {:noreply,
-     %{state | last_alert_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)}}
+    {:noreply, %{state | last_alert_check: DateTime.truncate(DateTime.utc_now(), :second)}}
   end
 
   @impl true
@@ -373,7 +372,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   end
 
   defp calculate_latency_summary(latency_metrics) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     # Last minute
     recent_cutoff = DateTime.add(now, -60, :second)
 
@@ -409,7 +408,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   end
 
   defp calculate_throughput_summary(throughput_metrics) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     # Last minute
     recent_cutoff = DateTime.add(now, -60, :second)
 
@@ -429,7 +428,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   end
 
   defp calculate_error_summary(error_metrics) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     # Last minute
     recent_cutoff = DateTime.add(now, -60, :second)
 

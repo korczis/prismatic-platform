@@ -20,7 +20,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   """
   @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   @doc """
@@ -28,7 +28,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   """
   @spec sync_knowledge_base() :: term()
   def sync_knowledge_base do
-    GenServer.call(__MODULE__, :sync_knowledge_base)
+    GenServer.call(__MODULE__, :sync_knowledge_base, 30_000)
   end
 
   @doc """
@@ -36,7 +36,7 @@ defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   """
   @spec optimize_knowledge_structure() :: term()
   def optimize_knowledge_structure do
-    GenServer.call(__MODULE__, :optimize_knowledge_structure)
+    GenServer.call(__MODULE__, :optimize_knowledge_structure, 30_000)
   end
 
   # GenServer Callbacks

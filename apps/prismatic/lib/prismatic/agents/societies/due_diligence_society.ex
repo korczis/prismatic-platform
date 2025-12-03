@@ -94,7 +94,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
   """
   @spec start(subject()) :: {:ok, investigation_id()} | {:error, term()}
   def start(subject) do
-    GenServer.call(__MODULE__, {:start_investigation, subject})
+    GenServer.call(__MODULE__, {:start_investigation, subject}, 30_000)
   end
 
   @doc """
@@ -107,7 +107,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
   """
   @spec providers() :: [atom()]
   def providers do
-    GenServer.call(__MODULE__, :get_providers)
+    GenServer.call(__MODULE__, :get_providers, 30_000)
   end
 
   @doc """
@@ -126,7 +126,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
   """
   @spec get_status(investigation_id()) :: {:ok, Summary.t()} | {:error, term()}
   def get_status(investigation_id) do
-    GenServer.call(__MODULE__, {:get_status, investigation_id})
+    GenServer.call(__MODULE__, {:get_status, investigation_id}, 30_000)
   end
 
   ## Server Callbacks

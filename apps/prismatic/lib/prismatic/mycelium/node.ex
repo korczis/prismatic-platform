@@ -167,7 +167,7 @@ defmodule Prismatic.Mycelium.Node do
   """
   @spec pattern_discovered(map()) :: :ok | {:error, term()}
   def pattern_discovered(pattern) do
-    GenServer.call(__MODULE__, {:pattern_discovered, pattern})
+    GenServer.call(__MODULE__, {:pattern_discovered, pattern}, 30_000)
   end
 
   @doc """
@@ -185,7 +185,7 @@ defmodule Prismatic.Mycelium.Node do
   """
   @spec propagate_pattern(pattern_id()) :: :ok | {:error, term()}
   def propagate_pattern(pattern_id) do
-    GenServer.call(__MODULE__, {:propagate_pattern, pattern_id})
+    GenServer.call(__MODULE__, {:propagate_pattern, pattern_id}, 30_000)
   end
 
   @doc """
@@ -202,7 +202,7 @@ defmodule Prismatic.Mycelium.Node do
   """
   @spec get_network_state() :: network_state()
   def get_network_state do
-    GenServer.call(__MODULE__, :get_network_state)
+    GenServer.call(__MODULE__, :get_network_state, 30_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule Prismatic.Mycelium.Node do
   """
   @spec list_patterns(keyword()) :: [pattern()]
   def list_patterns(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_patterns, opts})
+    GenServer.call(__MODULE__, {:list_patterns, opts}, 30_000)
   end
 
   @doc """
@@ -225,7 +225,7 @@ defmodule Prismatic.Mycelium.Node do
   """
   @spec get_pattern(pattern_id()) :: {:ok, pattern()} | {:error, :not_found}
   def get_pattern(pattern_id) do
-    GenServer.call(__MODULE__, {:get_pattern, pattern_id})
+    GenServer.call(__MODULE__, {:get_pattern, pattern_id}, 30_000)
   end
 
   @doc """
@@ -241,7 +241,7 @@ defmodule Prismatic.Mycelium.Node do
   """
   @spec health_check() :: :healthy | {:degraded, [atom()]} | {:critical, term()}
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 30_000)
   end
 
   ## GenServer Implementation

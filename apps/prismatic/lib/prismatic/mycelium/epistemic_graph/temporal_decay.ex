@@ -135,7 +135,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecay do
   """
   @spec apply_decay(Node.t()) :: {:ok, Node.t()} | {:error, term()}
   def apply_decay(%Node{} = node) do
-    GenServer.call(__MODULE__, {:apply_decay, node})
+    GenServer.call(__MODULE__, {:apply_decay, node}, 30_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecay do
   """
   @spec get_decay_config(atom()) :: decay_config() | nil
   def get_decay_config(node_type) do
-    GenServer.call(__MODULE__, {:get_decay_config, node_type})
+    GenServer.call(__MODULE__, {:get_decay_config, node_type}, 30_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule Prismatic.Mycelium.EpistemicGraph.TemporalDecay do
   """
   @spec get_decay_stats() :: map()
   def get_decay_stats do
-    GenServer.call(__MODULE__, :get_decay_stats)
+    GenServer.call(__MODULE__, :get_decay_stats, 30_000)
   end
 
   @doc """

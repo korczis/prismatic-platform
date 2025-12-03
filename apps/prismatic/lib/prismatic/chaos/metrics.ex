@@ -87,7 +87,7 @@ defmodule Prismatic.Chaos.Metrics do
   """
   @spec get_metrics() :: {:ok, map()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   @doc """
@@ -103,7 +103,7 @@ defmodule Prismatic.Chaos.Metrics do
   """
   @spec get_window_metrics(pos_integer()) :: {:ok, map()}
   def get_window_metrics(duration_seconds \\ 3600) do
-    GenServer.call(__MODULE__, {:get_window_metrics, duration_seconds})
+    GenServer.call(__MODULE__, {:get_window_metrics, duration_seconds}, 30_000)
   end
 
   @doc """
@@ -111,7 +111,7 @@ defmodule Prismatic.Chaos.Metrics do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 30_000)
   end
 
   # Server Callbacks

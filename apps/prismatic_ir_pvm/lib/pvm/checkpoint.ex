@@ -132,7 +132,7 @@ defmodule PVM.Checkpoint do
   @spec create(GenServer.server(), execution_state(), keyword()) ::
           {:ok, String.t()} | {:error, term()}
   def create(server, execution_state, opts \\ []) do
-    GenServer.call(server, {:create_checkpoint, execution_state, opts})
+    GenServer.call(server, {:create_checkpoint, execution_state, opts}, 30_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule PVM.Checkpoint do
   @spec restore(GenServer.server(), String.t()) ::
           {:ok, execution_state()} | {:error, :not_found}
   def restore(server, checkpoint_id) do
-    GenServer.call(server, {:restore_checkpoint, checkpoint_id})
+    GenServer.call(server, {:restore_checkpoint, checkpoint_id}, 30_000)
   end
 
   @doc """
@@ -149,7 +149,7 @@ defmodule PVM.Checkpoint do
   """
   @spec list_checkpoints(GenServer.server(), String.t()) :: [checkpoint_metadata()]
   def list_checkpoints(server, session_id) do
-    GenServer.call(server, {:list_checkpoints, session_id})
+    GenServer.call(server, {:list_checkpoints, session_id}, 30_000)
   end
 
   @doc """
@@ -158,7 +158,7 @@ defmodule PVM.Checkpoint do
   @spec get_metadata(GenServer.server(), String.t()) ::
           {:ok, checkpoint_metadata()} | {:error, :not_found}
   def get_metadata(server, checkpoint_id) do
-    GenServer.call(server, {:get_metadata, checkpoint_id})
+    GenServer.call(server, {:get_metadata, checkpoint_id}, 30_000)
   end
 
   @doc """
@@ -166,7 +166,7 @@ defmodule PVM.Checkpoint do
   """
   @spec delete(GenServer.server(), String.t()) :: :ok | {:error, :not_found}
   def delete(server, checkpoint_id) do
-    GenServer.call(server, {:delete_checkpoint, checkpoint_id})
+    GenServer.call(server, {:delete_checkpoint, checkpoint_id}, 30_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule PVM.Checkpoint do
   """
   @spec delete_session_checkpoints(GenServer.server(), String.t()) :: :ok
   def delete_session_checkpoints(server, session_id) do
-    GenServer.call(server, {:delete_session_checkpoints, session_id})
+    GenServer.call(server, {:delete_session_checkpoints, session_id}, 30_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule PVM.Checkpoint do
   """
   @spec prune(GenServer.server(), String.t(), non_neg_integer()) :: :ok
   def prune(server, session_id, keep_count) do
-    GenServer.call(server, {:prune_checkpoints, session_id, keep_count})
+    GenServer.call(server, {:prune_checkpoints, session_id, keep_count}, 30_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule PVM.Checkpoint do
   """
   @spec get_stats(GenServer.server()) :: map()
   def get_stats(server) do
-    GenServer.call(server, :get_stats)
+    GenServer.call(server, :get_stats, 30_000)
   end
 
   # ============================================================================

@@ -49,7 +49,7 @@ defmodule Prismatic.Cortex.Registry do
   """
   @spec all() :: list(AgentMeta.t())
   def all do
-    GenServer.call(__MODULE__, :all)
+    GenServer.call(__MODULE__, :all, 30_000)
   end
 
   @doc """
@@ -65,7 +65,7 @@ defmodule Prismatic.Cortex.Registry do
   """
   @spec get(atom()) :: {:ok, AgentMeta.t()} | {:error, :not_found}
   def get(agent_id) do
-    GenServer.call(__MODULE__, {:get, agent_id})
+    GenServer.call(__MODULE__, {:get, agent_id}, 30_000)
   end
 
   @doc """
@@ -79,7 +79,7 @@ defmodule Prismatic.Cortex.Registry do
   """
   @spec register(atom(), AgentMeta.t()) :: :ok | {:error, term()}
   def register(agent_id, %AgentMeta{} = agent_meta) do
-    GenServer.call(__MODULE__, {:register, agent_id, agent_meta})
+    GenServer.call(__MODULE__, {:register, agent_id, agent_meta}, 30_000)
   end
 
   @doc """
@@ -95,7 +95,7 @@ defmodule Prismatic.Cortex.Registry do
   """
   @spec update_status(atom(), AgentMeta.status()) :: :ok | {:error, :not_found}
   def update_status(agent_id, status) when status in [:running, :idle, :failed] do
-    GenServer.call(__MODULE__, {:update_status, agent_id, status})
+    GenServer.call(__MODULE__, {:update_status, agent_id, status}, 30_000)
   end
 
   @doc """
@@ -108,7 +108,7 @@ defmodule Prismatic.Cortex.Registry do
   """
   @spec update_last_action(atom(), DateTime.t()) :: :ok | {:error, :not_found}
   def update_last_action(agent_id, timestamp) do
-    GenServer.call(__MODULE__, {:update_last_action, agent_id, timestamp})
+    GenServer.call(__MODULE__, {:update_last_action, agent_id, timestamp}, 30_000)
   end
 
   @doc """
@@ -121,7 +121,7 @@ defmodule Prismatic.Cortex.Registry do
   """
   @spec unregister(atom()) :: :ok
   def unregister(agent_id) do
-    GenServer.call(__MODULE__, {:unregister, agent_id})
+    GenServer.call(__MODULE__, {:unregister, agent_id}, 30_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule Prismatic.Cortex.Registry do
   """
   @spec stats() :: map()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   # Server Callbacks

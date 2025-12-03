@@ -109,7 +109,7 @@ defmodule Prismatic.Orchestrator.MycelialOrchestrator do
   """
   @spec get_pattern_stats() :: map()
   def get_pattern_stats do
-    GenServer.call(__MODULE__, :get_pattern_stats)
+    GenServer.call(__MODULE__, :get_pattern_stats, 30_000)
   end
 
   @doc """

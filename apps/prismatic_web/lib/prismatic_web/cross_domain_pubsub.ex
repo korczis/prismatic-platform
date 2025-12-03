@@ -145,7 +145,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
   """
   @spec subscribe_domains(term(), term()) :: term()
   def subscribe_domains(domains, opts \\ []) do
-    GenServer.call(__MODULE__, {:subscribe_domains, self(), domains, opts})
+    GenServer.call(__MODULE__, {:subscribe_domains, self(), domains, opts}, 30_000)
   end
 
   @doc """
@@ -309,7 +309,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
           {:ok, list()} | {:error, term()}
   @spec analyze_correlations(term(), term(), term()) :: term()
   def analyze_correlations(domains, time_window_seconds, opts \\ []) do
-    GenServer.call(__MODULE__, {:analyze_correlations, domains, time_window_seconds, opts})
+    GenServer.call(__MODULE__, {:analyze_correlations, domains, time_window_seconds, opts}, 30_000)
   end
 
   @doc """
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
   """
   @spec get_metrics() :: {:ok, map()} | {:error, term()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   ## GenServer Implementation
@@ -736,7 +736,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     broadcast_event(:metrics, %{
       type: :pubsub_metrics,
       metrics: metrics,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       priority: :normal
     })
   end

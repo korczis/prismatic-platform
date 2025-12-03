@@ -70,7 +70,7 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
   """
   @spec start_agent(map()) :: {:ok, pid()} | {:error, term()}
   def start_agent(agent_config) do
-    GenServer.call(__MODULE__, {:start_agent, agent_config})
+    GenServer.call(__MODULE__, {:start_agent, agent_config}, 30_000)
   end
 
   @doc """
@@ -78,7 +78,7 @@ defmodule Prismatic.Agents.Runtime.AgentCoordinator do
   """
   @spec stop_agent(String.t()) :: :ok | {:error, term()}
   def stop_agent(agent_id) do
-    GenServer.call(__MODULE__, {:stop_agent, agent_id})
+    GenServer.call(__MODULE__, {:stop_agent, agent_id}, 30_000)
   end
 
   @doc """

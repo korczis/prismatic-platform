@@ -34,7 +34,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
   """
   @spec get_latest_report() :: {:ok, term()} | {:error, term()}
   def get_latest_report do
-    GenServer.call(__MODULE__, :get_latest_report)
+    GenServer.call(__MODULE__, :get_latest_report, 30_000)
   end
 
   @doc """
@@ -42,7 +42,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
   """
   @spec run_health_check_async(term()) :: term()
   def run_health_check_async(opts \\ []) do
-    GenServer.call(__MODULE__, {:run_health_check_async, opts})
+    GenServer.call(__MODULE__, {:run_health_check_async, opts}, 30_000)
   end
 
   @doc """
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
       cross_references: scan_result.cross_references,
       validation_summary: validation_result.summary,
       summary: summary,
-      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second),
       # Actual timing data tracked for performance monitoring (PLAT-329)
       scan_duration: scan_duration,
       validation_duration: validation_duration

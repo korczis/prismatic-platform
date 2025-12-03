@@ -41,10 +41,10 @@ defmodule Prismatic.Agents.Agent do
       {:ok, pid} = MyApp.Agents.Analyst.start_link(agent_id: "analyst-001")
 
       # Send a task
-      GenServer.call(pid, {:execute_task, task})
+      GenServer.call(pid, {:execute_task, task}, 30_000)
 
       # Check health
-      GenServer.call(pid, :health_check)
+      GenServer.call(pid, :health_check, 30_000)
 
   ## Agent State Structure
 

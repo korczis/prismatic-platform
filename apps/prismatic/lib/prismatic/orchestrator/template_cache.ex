@@ -239,7 +239,7 @@ defmodule Prismatic.Orchestrator.TemplateCache do
     entry_count = :ets.info(@table_name, :size)
 
     # Get hit/miss counts from process state
-    GenServer.call(__MODULE__, :get_stats)
+    GenServer.call(__MODULE__, :get_stats, 30_000)
     |> Map.put(:entry_count, entry_count)
     |> Map.put(:memory_bytes, :ets.info(@table_name, :memory) * :erlang.system_info(:wordsize))
   end
@@ -351,17 +351,17 @@ defmodule Prismatic.Orchestrator.TemplateCache do
 
   @spec record_hit() :: :ok
   defp record_hit do
-    GenServer.call(__MODULE__, :record_hit)
+    GenServer.call(__MODULE__, :record_hit, 30_000)
   end
 
   @spec record_miss() :: :ok
   defp record_miss do
-    GenServer.call(__MODULE__, :record_miss)
+    GenServer.call(__MODULE__, :record_miss, 30_000)
   end
 
   @spec reset_stats() :: :ok
   defp reset_stats do
-    GenServer.call(__MODULE__, :reset_stats)
+    GenServer.call(__MODULE__, :reset_stats, 30_000)
   end
 
   @spec schedule_cleanup() :: reference()

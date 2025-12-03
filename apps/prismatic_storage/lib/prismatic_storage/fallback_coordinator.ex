@@ -96,7 +96,7 @@ defmodule PrismaticStorage.FallbackCoordinator do
   """
   @spec adapter_available?(adapter()) :: boolean()
   def adapter_available?(adapter) do
-    GenServer.call(__MODULE__, {:adapter_available?, adapter})
+    GenServer.call(__MODULE__, {:adapter_available?, adapter}, 30_000)
   end
 
   @doc """
@@ -136,7 +136,7 @@ defmodule PrismaticStorage.FallbackCoordinator do
           {:ok, adapter()} | {:fallback, adapter(), fallback_reason()} | {:error, term()}
   @spec route_operation(term(), term()) :: term()
   def route_operation(operation, adapter) do
-    GenServer.call(__MODULE__, {:route_operation, operation, adapter})
+    GenServer.call(__MODULE__, {:route_operation, operation, adapter}, 30_000)
   end
 
   @doc """
@@ -176,7 +176,7 @@ defmodule PrismaticStorage.FallbackCoordinator do
   """
   @spec get_health_status() :: %{adapter() => adapter_status()}
   def get_health_status do
-    GenServer.call(__MODULE__, :get_health_status)
+    GenServer.call(__MODULE__, :get_health_status, 30_000)
   end
 
   # Server Callbacks

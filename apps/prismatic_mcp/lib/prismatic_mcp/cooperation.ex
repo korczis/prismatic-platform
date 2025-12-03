@@ -187,7 +187,7 @@ defmodule PrismaticMcp.Cooperation do
   """
   @spec init_session(map()) :: {:ok, Session.t()} | {:error, term()}
   def init_session(config) do
-    GenServer.call(__MODULE__, {:init_session, config})
+    GenServer.call(__MODULE__, {:init_session, config}, 30_000)
   end
 
   @doc """
@@ -218,7 +218,7 @@ defmodule PrismaticMcp.Cooperation do
           {:ok, String.t()} | {:error, term()}
   @spec send_envelope(term(), term(), term()) :: term()
   def send_envelope(session_id, type, envelope_data) do
-    GenServer.call(__MODULE__, {:send_envelope, session_id, type, envelope_data})
+    GenServer.call(__MODULE__, {:send_envelope, session_id, type, envelope_data}, 30_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule PrismaticMcp.Cooperation do
           {:ok, Envelope.t()} | {:error, term()}
   @spec receive_envelope(term(), term(), term()) :: term()
   def receive_envelope(session_id, agent_id, envelope_type \\ nil) do
-    GenServer.call(__MODULE__, {:receive_envelope, session_id, agent_id, envelope_type})
+    GenServer.call(__MODULE__, {:receive_envelope, session_id, agent_id, envelope_type}, 30_000)
   end
 
   @doc """
@@ -261,7 +261,7 @@ defmodule PrismaticMcp.Cooperation do
   """
   @spec get_session(session_id()) :: {:ok, Session.t()} | {:error, :not_found}
   def get_session(session_id) do
-    GenServer.call(__MODULE__, {:get_session, session_id})
+    GenServer.call(__MODULE__, {:get_session, session_id}, 30_000)
   end
 
   @doc """
@@ -278,7 +278,7 @@ defmodule PrismaticMcp.Cooperation do
   """
   @spec whose_turn(session_id()) :: {:ok, agent_id()} | {:error, :not_found}
   def whose_turn(session_id) do
-    GenServer.call(__MODULE__, {:whose_turn, session_id})
+    GenServer.call(__MODULE__, {:whose_turn, session_id}, 30_000)
   end
 
   @doc """
@@ -298,7 +298,7 @@ defmodule PrismaticMcp.Cooperation do
   """
   @spec pass_turn(session_id(), agent_id(), agent_id()) :: :ok | {:error, term()}
   def pass_turn(session_id, current_agent, next_agent) do
-    GenServer.call(__MODULE__, {:pass_turn, session_id, current_agent, next_agent})
+    GenServer.call(__MODULE__, {:pass_turn, session_id, current_agent, next_agent}, 30_000)
   end
 
   @doc """
@@ -316,7 +316,7 @@ defmodule PrismaticMcp.Cooperation do
   """
   @spec complete_session(session_id(), map()) :: :ok | {:error, term()}
   def complete_session(session_id, result) do
-    GenServer.call(__MODULE__, {:complete_session, session_id, result})
+    GenServer.call(__MODULE__, {:complete_session, session_id, result}, 30_000)
   end
 
   @doc """
@@ -328,7 +328,7 @@ defmodule PrismaticMcp.Cooperation do
   """
   @spec list_sessions() :: [Session.t()]
   def list_sessions do
-    GenServer.call(__MODULE__, :list_sessions)
+    GenServer.call(__MODULE__, :list_sessions, 30_000)
   end
 
   @doc """

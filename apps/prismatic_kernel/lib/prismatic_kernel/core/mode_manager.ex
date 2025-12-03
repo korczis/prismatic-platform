@@ -99,7 +99,7 @@ defmodule PrismaticKernel.Core.ModeManager do
   """
   @spec get_current_mode() :: mode()
   def get_current_mode do
-    GenServer.call(__MODULE__, :get_current_mode)
+    GenServer.call(__MODULE__, :get_current_mode, 30_000)
   end
 
   @doc """
@@ -107,7 +107,7 @@ defmodule PrismaticKernel.Core.ModeManager do
   """
   @spec get_current_mode(pid()) :: mode()
   def get_current_mode(pid) do
-    GenServer.call(pid, :get_current_mode)
+    GenServer.call(pid, :get_current_mode, 30_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule PrismaticKernel.Core.ModeManager do
   """
   @spec set_mode(mode(), keyword()) :: :ok | {:error, term()}
   def set_mode(new_mode, opts \\ []) do
-    GenServer.call(__MODULE__, {:set_mode, new_mode, opts})
+    GenServer.call(__MODULE__, {:set_mode, new_mode, opts}, 30_000)
   end
 
   @doc """
@@ -123,7 +123,7 @@ defmodule PrismaticKernel.Core.ModeManager do
   """
   @spec get_mode_config(mode()) :: {:ok, mode_config()} | {:error, :invalid_mode}
   def get_mode_config(mode) do
-    GenServer.call(__MODULE__, {:get_mode_config, mode})
+    GenServer.call(__MODULE__, {:get_mode_config, mode}, 30_000)
   end
 
   @doc """
@@ -131,7 +131,7 @@ defmodule PrismaticKernel.Core.ModeManager do
   """
   @spec get_mode_history(pos_integer()) :: [mode_transition()]
   def get_mode_history(limit \\ 20) do
-    GenServer.call(__MODULE__, {:get_mode_history, limit})
+    GenServer.call(__MODULE__, {:get_mode_history, limit}, 30_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule PrismaticKernel.Core.ModeManager do
   """
   @spec validate_transition(mode(), mode()) :: :ok | {:error, term()}
   def validate_transition(from_mode, to_mode) do
-    GenServer.call(__MODULE__, {:validate_transition, from_mode, to_mode})
+    GenServer.call(__MODULE__, {:validate_transition, from_mode, to_mode}, 30_000)
   end
 
   @doc """
@@ -153,7 +153,7 @@ defmodule PrismaticKernel.Core.ModeManager do
   """
   @spec allows_automatic_operations?() :: boolean()
   def allows_automatic_operations? do
-    GenServer.call(__MODULE__, :allows_automatic_operations)
+    GenServer.call(__MODULE__, :allows_automatic_operations, 30_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule PrismaticKernel.Core.ModeManager do
   """
   @spec requires_approval?() :: boolean()
   def requires_approval? do
-    GenServer.call(__MODULE__, :requires_approval)
+    GenServer.call(__MODULE__, :requires_approval, 30_000)
   end
 
   ## GenServer Callbacks

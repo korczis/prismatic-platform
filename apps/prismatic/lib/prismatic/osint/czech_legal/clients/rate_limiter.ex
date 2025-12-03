@@ -190,7 +190,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   """
   @spec configure(module(), keyword()) :: :ok
   def configure(client_module, opts) do
-    GenServer.call(__MODULE__, {:configure, client_module, opts})
+    GenServer.call(__MODULE__, {:configure, client_module, opts}, 30_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   """
   @spec reset(module()) :: :ok
   def reset(client_module) do
-    GenServer.call(__MODULE__, {:reset, client_module})
+    GenServer.call(__MODULE__, {:reset, client_module}, 30_000)
   end
 
   # Server Callbacks

@@ -957,7 +957,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
               cpu_usage_percent: 45.0,
               memory_usage_percent: 62.0,
               disk_usage_percent: 35.0,
-              last_check: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+              last_check: DateTime.truncate(DateTime.utc_now(), :second),
               status: :healthy
             },
             subsystem_health: %{

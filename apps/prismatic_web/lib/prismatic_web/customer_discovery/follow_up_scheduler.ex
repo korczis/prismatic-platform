@@ -86,7 +86,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   """
   @spec schedule_sequence(term(), term()) :: term()
   def schedule_sequence(%Prospect{} = prospect, sequence_type) when is_atom(sequence_type) do
-    GenServer.call(__MODULE__, {:schedule_sequence, prospect, sequence_type})
+    GenServer.call(__MODULE__, {:schedule_sequence, prospect, sequence_type}, 30_000)
   end
 
   @doc """
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   """
   @spec cancel_sequence(term(), term(), term()) :: term()
   def cancel_sequence(prospect_id, sequence_type, reason \\ "manual_cancellation") do
-    GenServer.call(__MODULE__, {:cancel_sequence, prospect_id, to_string(sequence_type), reason})
+    GenServer.call(__MODULE__, {:cancel_sequence, prospect_id, to_string(sequence_type), reason}, 30_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   """
   @spec cancel_all_follow_ups(term(), term()) :: term()
   def cancel_all_follow_ups(prospect_id, reason \\ "manual_cancellation") do
-    GenServer.call(__MODULE__, {:cancel_all_follow_ups, prospect_id, reason})
+    GenServer.call(__MODULE__, {:cancel_all_follow_ups, prospect_id, reason}, 30_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   """
   @spec get_pending_count() :: {:ok, term()} | {:error, term()}
   def get_pending_count do
-    GenServer.call(__MODULE__, :get_pending_count)
+    GenServer.call(__MODULE__, :get_pending_count, 30_000)
   end
 
   @doc """
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.CustomerDiscovery.FollowUpScheduler do
   """
   @spec get_statistics() :: {:ok, term()} | {:error, term()}
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 30_000)
   end
 
   @doc """

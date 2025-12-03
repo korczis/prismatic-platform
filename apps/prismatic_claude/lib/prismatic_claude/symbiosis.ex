@@ -190,7 +190,7 @@ defmodule PrismaticClaude.Symbiosis do
   """
   @spec detect_parasitism() :: {:ok, list()}
   def detect_parasitism do
-    GenServer.call(__MODULE__, :detect_parasitism)
+    GenServer.call(__MODULE__, :detect_parasitism, 30_000)
   end
 
   @doc """
@@ -223,7 +223,7 @@ defmodule PrismaticClaude.Symbiosis do
   """
   @spec ecosystem_health() :: {:ok, ecosystem_health()}
   def ecosystem_health do
-    GenServer.call(__MODULE__, :ecosystem_health)
+    GenServer.call(__MODULE__, :ecosystem_health, 30_000)
   end
 
   @doc """
@@ -231,7 +231,7 @@ defmodule PrismaticClaude.Symbiosis do
   """
   @spec list_relationships() :: {:ok, map()}
   def list_relationships do
-    GenServer.call(__MODULE__, :list_relationships)
+    GenServer.call(__MODULE__, :list_relationships, 30_000)
   end
 
   @doc """
@@ -239,7 +239,7 @@ defmodule PrismaticClaude.Symbiosis do
   """
   @spec get_state() :: map()
   def get_state do
-    GenServer.call(__MODULE__, :get_state)
+    GenServer.call(__MODULE__, :get_state, 30_000)
   end
 
   @doc """
@@ -249,7 +249,7 @@ defmodule PrismaticClaude.Symbiosis do
   """
   @spec reset_state() :: :ok
   def reset_state do
-    GenServer.call(__MODULE__, :reset_state)
+    GenServer.call(__MODULE__, :reset_state, 30_000)
   end
 
   # ===== GenServer Callbacks =====

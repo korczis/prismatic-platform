@@ -146,7 +146,7 @@ defmodule Prismatic.Embeddings.Client do
   """
   @spec circuit_breaker_state() :: term()
   def circuit_breaker_state do
-    GenServer.call(__MODULE__, :get_circuit_state)
+    GenServer.call(__MODULE__, :get_circuit_state, 30_000)
   end
 
   @doc """
@@ -154,7 +154,7 @@ defmodule Prismatic.Embeddings.Client do
   """
   @spec reset_circuit_breaker() :: term()
   def reset_circuit_breaker do
-    GenServer.call(__MODULE__, :reset_circuit)
+    GenServer.call(__MODULE__, :reset_circuit, 30_000)
   end
 
   # Server Callbacks

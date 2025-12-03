@@ -354,7 +354,7 @@ defmodule Prismatic.WebFetch.RateLimiter do
   """
   @spec acquire_token(pid(), priority()) :: token_result()
   def acquire_token(pid, priority \\ :normal) do
-    GenServer.call(pid, {:acquire_token, priority})
+    GenServer.call(pid, {:acquire_token, priority}, 30_000)
   end
 
   @doc """
@@ -368,7 +368,7 @@ defmodule Prismatic.WebFetch.RateLimiter do
   """
   @spec get_stats(pid()) :: map()
   def get_stats(pid) do
-    GenServer.call(pid, :get_stats)
+    GenServer.call(pid, :get_stats, 30_000)
   end
 
   @doc """
@@ -376,7 +376,7 @@ defmodule Prismatic.WebFetch.RateLimiter do
   """
   @spec reset_stats(pid()) :: :ok
   def reset_stats(pid) do
-    GenServer.call(pid, :reset_stats)
+    GenServer.call(pid, :reset_stats, 30_000)
   end
 
   @doc """
@@ -390,7 +390,7 @@ defmodule Prismatic.WebFetch.RateLimiter do
   """
   @spec health_check(pid()) :: :ok | {:error, term()}
   def health_check(pid) do
-    GenServer.call(pid, :health_check)
+    GenServer.call(pid, :health_check, 30_000)
   end
 
   @doc """
@@ -413,7 +413,7 @@ defmodule Prismatic.WebFetch.RateLimiter do
   """
   @spec update_config(pid(), keyword()) :: :ok
   def update_config(pid, opts) do
-    GenServer.call(pid, {:update_config, opts})
+    GenServer.call(pid, {:update_config, opts}, 30_000)
   end
 
   ## GenServer Implementation

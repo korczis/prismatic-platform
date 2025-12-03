@@ -65,7 +65,7 @@ defmodule Prismatic.Singularity do
   """
   @spec get_coherence_index() :: coherence_index()
   def get_coherence_index do
-    GenServer.call(__MODULE__, :get_coherence_index)
+    GenServer.call(__MODULE__, :get_coherence_index, 30_000)
   end
 
   @doc """
@@ -73,7 +73,7 @@ defmodule Prismatic.Singularity do
   """
   @spec get_status() :: status()
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   @doc """
@@ -89,7 +89,7 @@ defmodule Prismatic.Singularity do
   """
   @spec introspect() :: introspection_data()
   def introspect do
-    GenServer.call(__MODULE__, :introspect)
+    GenServer.call(__MODULE__, :introspect, 30_000)
   end
 
   ## GenServer Implementation

@@ -212,7 +212,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
             id: "cpu_high_#{System.system_time()}",
             severity: :warning,
             message: "High CPU usage detected: #{Float.round(cpu_usage, 1)}%",
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             threshold: 80,
             current_value: cpu_usage
           }
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
             id: "memory_high_#{System.system_time()}",
             severity: :critical,
             message: "Critical memory usage: #{memory_usage}%",
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             threshold: 85,
             current_value: memory_usage
           }
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
             id: "process_limit_#{System.system_time()}",
             severity: :warning,
             message: "High process count: #{process_count}/#{process_limit} (#{Float.round(process_usage, 1)}%)",
-            timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+            timestamp: DateTime.truncate(DateTime.utc_now(), :second),
             threshold: 80,
             current_value: process_usage
           }
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
               id: "database_unhealthy_#{System.system_time()}",
               severity: :critical,
               message: "Database connection failed - system degraded",
-              timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+              timestamp: DateTime.truncate(DateTime.utc_now(), :second),
               threshold: nil,
               current_value: nil
             }

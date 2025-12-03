@@ -83,7 +83,7 @@ defmodule PrismaticWeb.MirrorChannel do
     session_info = %{
       id: session_id,
       protocol: "websocket",
-      joined_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      joined_at: DateTime.truncate(DateTime.utc_now(), :second),
       chaos_config: chaos_config
     }
 
@@ -93,7 +93,7 @@ defmodule PrismaticWeb.MirrorChannel do
     {:ok,
      %{
        session_id: session_id,
-       joined_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+       joined_at: DateTime.truncate(DateTime.utc_now(), :second),
        chaos_config: chaos_config,
        heartbeat_interval_ms: @heartbeat_interval
      }, socket}
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.MirrorChannel do
       push(socket, "dropped", %{
         reason: "chaos_drop",
         drop_rate: socket.assigns.chaos_config.drop_rate,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second)
       })
 
       {:noreply, socket}
@@ -143,7 +143,7 @@ defmodule PrismaticWeb.MirrorChannel do
         # Metadata
         session_id: socket.assigns.session_id,
         message_number: socket.assigns.message_count,
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+        timestamp: DateTime.truncate(DateTime.utc_now(), :second),
         processing_time_ms: processing_time_ms,
         uptime_ms: end_time - socket.assigns.joined_at,
         # Chaos engineering
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.MirrorChannel do
     current_time = System.monotonic_time(:millisecond)
 
     heartbeat_data = %{
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       uptime_ms: current_time - socket.assigns.joined_at,
       message_count: socket.assigns.message_count,
       session_id: socket.assigns.session_id
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.MirrorChannel do
       protocol: protocol,
       type: type,
       data: data,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     PubSub.broadcast(Prismatic.PubSub, "mirror:events", {:mirror_event, event})

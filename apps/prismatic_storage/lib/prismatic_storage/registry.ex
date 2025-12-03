@@ -67,7 +67,7 @@ defmodule PrismaticStorage.Registry do
   """
   @spec register(adapter_name(), adapter()) :: :ok
   def register(name, adapter) do
-    GenServer.call(__MODULE__, {:register, name, adapter})
+    GenServer.call(__MODULE__, {:register, name, adapter}, 30_000)
   end
 
   @doc """
@@ -87,7 +87,7 @@ defmodule PrismaticStorage.Registry do
   """
   @spec get_adapter(adapter_name()) :: {:ok, adapter()} | {:error, :adapter_not_found}
   def get_adapter(name) do
-    GenServer.call(__MODULE__, {:get_adapter, name})
+    GenServer.call(__MODULE__, {:get_adapter, name}, 30_000)
   end
 
   @doc """
@@ -105,7 +105,7 @@ defmodule PrismaticStorage.Registry do
   """
   @spec unregister(adapter_name()) :: :ok
   def unregister(name) do
-    GenServer.call(__MODULE__, {:unregister, name})
+    GenServer.call(__MODULE__, {:unregister, name}, 30_000)
   end
 
   @doc """
@@ -124,7 +124,7 @@ defmodule PrismaticStorage.Registry do
   """
   @spec list_adapters() :: [adapter_name()]
   def list_adapters do
-    GenServer.call(__MODULE__, :list_adapters)
+    GenServer.call(__MODULE__, :list_adapters, 30_000)
   end
 
   @doc """
@@ -140,7 +140,7 @@ defmodule PrismaticStorage.Registry do
   """
   @spec adapter_count() :: non_neg_integer()
   def adapter_count do
-    GenServer.call(__MODULE__, :adapter_count)
+    GenServer.call(__MODULE__, :adapter_count, 30_000)
   end
 
   # GenServer callbacks

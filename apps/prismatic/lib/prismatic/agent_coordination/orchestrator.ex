@@ -129,7 +129,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   """
   @spec submit_workflow(map(), keyword()) :: {:ok, workflow_id()} | {:error, term()}
   def submit_workflow(workflow_def, opts \\ []) do
-    GenServer.call(__MODULE__, {:submit_workflow, workflow_def, opts})
+    GenServer.call(__MODULE__, {:submit_workflow, workflow_def, opts}, 30_000)
   end
 
   @doc """
@@ -152,7 +152,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   """
   @spec get_workflow_status(workflow_id()) :: {:ok, map()} | {:error, :not_found}
   def get_workflow_status(workflow_id) do
-    GenServer.call(__MODULE__, {:get_workflow_status, workflow_id})
+    GenServer.call(__MODULE__, {:get_workflow_status, workflow_id}, 30_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   """
   @spec cancel_workflow(workflow_id()) :: :ok | {:error, term()}
   def cancel_workflow(workflow_id) do
-    GenServer.call(__MODULE__, {:cancel_workflow, workflow_id})
+    GenServer.call(__MODULE__, {:cancel_workflow, workflow_id}, 30_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   """
   @spec pause_workflow(workflow_id()) :: :ok | {:error, term()}
   def pause_workflow(workflow_id) do
-    GenServer.call(__MODULE__, {:pause_workflow, workflow_id})
+    GenServer.call(__MODULE__, {:pause_workflow, workflow_id}, 30_000)
   end
 
   @doc """
@@ -190,7 +190,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   """
   @spec resume_workflow(workflow_id()) :: :ok | {:error, term()}
   def resume_workflow(workflow_id) do
-    GenServer.call(__MODULE__, {:resume_workflow, workflow_id})
+    GenServer.call(__MODULE__, {:resume_workflow, workflow_id}, 30_000)
   end
 
   @doc """

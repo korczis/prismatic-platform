@@ -32,7 +32,7 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
 
   @spec get_metrics(GenServer.server()) :: map()
   def get_metrics(server \\ __MODULE__) do
-    GenServer.call(server, :get_metrics)
+    GenServer.call(server, :get_metrics, 30_000)
   end
 
   @doc """
@@ -51,7 +51,7 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
   """
   @spec get_metrics_by_adapter(atom(), GenServer.server()) :: map()
   def get_metrics_by_adapter(adapter, server \\ __MODULE__) do
-    GenServer.call(server, {:get_metrics_by_adapter, adapter})
+    GenServer.call(server, {:get_metrics_by_adapter, adapter}, 30_000)
   end
 
   @impl true

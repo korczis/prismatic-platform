@@ -124,7 +124,7 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   @spec get_performance_summary(GenServer.server()) :: {:ok, map()}
   def get_performance_summary(server) do
-    GenServer.call(server, :get_performance_summary)
+    GenServer.call(server, :get_performance_summary, 30_000)
   end
 
   @spec export_timeline(GenServer.server(), :json | :csv | :svg) :: {:ok, binary()} | {:error, term()}

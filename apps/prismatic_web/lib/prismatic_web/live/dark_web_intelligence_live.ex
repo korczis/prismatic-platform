@@ -239,7 +239,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       resolved_threats: generate_threat_count(:resolved),
       threat_trend: generate_threat_trend(),
       threat_distribution: generate_threat_distribution(),
-      last_updated: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      last_updated: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     assign(socket, :threat_overview, overview)

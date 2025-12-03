@@ -421,6 +421,8 @@ defmodule PrismaticStorage do
         with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
              :ok <- validate_key(adapter, key) do
           adapter.__struct__.put(adapter, key, value, opts)
+        else
+          {:error, reason} -> {:error, reason}
         end
 
       {result, %{result: result, value_size: byte_size(inspect(value))}}
@@ -446,6 +448,8 @@ defmodule PrismaticStorage do
         with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
              :ok <- validate_key(adapter, key) do
           adapter.__struct__.get(adapter, key, opts)
+        else
+          {:error, reason} -> {:error, reason}
         end
 
       {result, %{result: result}}
@@ -468,6 +472,8 @@ defmodule PrismaticStorage do
         with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
              :ok <- validate_key(adapter, key) do
           adapter.__struct__.delete(adapter, key, opts)
+        else
+          {:error, reason} -> {:error, reason}
         end
 
       {result, %{result: result}}

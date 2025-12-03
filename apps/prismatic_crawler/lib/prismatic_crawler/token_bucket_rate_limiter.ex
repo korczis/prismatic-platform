@@ -121,7 +121,7 @@ defmodule PrismaticCrawler.TokenBucketRateLimiter do
   def get_status(registry) do
     case GenServer.whereis(via_tuple(registry)) do
       nil -> %{error: :limiter_not_found}
-      pid -> GenServer.call(pid, :get_status)
+      pid -> GenServer.call(pid, :get_status, 30_000)
     end
   end
 

@@ -90,7 +90,7 @@ defmodule PrismaticKernel.ADR.Manager do
   """
   @spec get_adr(String.t()) :: {:ok, adr_record()} | {:error, :not_found}
   def get_adr(adr_id) do
-    GenServer.call(__MODULE__, {:get_adr, adr_id})
+    GenServer.call(__MODULE__, {:get_adr, adr_id}, 30_000)
   end
 
   @doc """
@@ -98,7 +98,7 @@ defmodule PrismaticKernel.ADR.Manager do
   """
   @spec list_adrs(keyword()) :: [adr_record()]
   def list_adrs(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_adrs, opts})
+    GenServer.call(__MODULE__, {:list_adrs, opts}, 30_000)
   end
 
   @doc """
@@ -106,7 +106,7 @@ defmodule PrismaticKernel.ADR.Manager do
   """
   @spec update_adr_status(String.t(), adr_status()) :: :ok | {:error, term()}
   def update_adr_status(adr_id, new_status) do
-    GenServer.call(__MODULE__, {:update_adr_status, adr_id, new_status})
+    GenServer.call(__MODULE__, {:update_adr_status, adr_id, new_status}, 30_000)
   end
 
   ## GenServer Callbacks

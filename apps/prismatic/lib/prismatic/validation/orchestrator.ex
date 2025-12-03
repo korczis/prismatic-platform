@@ -131,7 +131,7 @@ defmodule Prismatic.Validation.Orchestrator do
   """
   @spec get_result(session_id()) :: {:ok, validation_result()} | {:error, :not_found}
   def get_result(session_id) do
-    GenServer.call(__MODULE__, {:get_result, session_id})
+    GenServer.call(__MODULE__, {:get_result, session_id}, 30_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule Prismatic.Validation.Orchestrator do
   """
   @spec list_sessions() :: {:ok, [session_id()]}
   def list_sessions do
-    GenServer.call(__MODULE__, :list_sessions)
+    GenServer.call(__MODULE__, :list_sessions, 30_000)
   end
 
   @doc """
@@ -147,7 +147,7 @@ defmodule Prismatic.Validation.Orchestrator do
   """
   @spec health() :: {:ok, map()}
   def health do
-    GenServer.call(__MODULE__, :health)
+    GenServer.call(__MODULE__, :health, 30_000)
   end
 
   ## Server Callbacks

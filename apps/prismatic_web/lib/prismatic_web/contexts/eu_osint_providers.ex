@@ -490,7 +490,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
           success_rate: generate_success_rate(tier.id),
           uptime_percentage: generate_uptime(tier.id),
           created_at: generate_created_at(),
-          updated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+          updated_at: DateTime.truncate(DateTime.utc_now(), :second),
           metadata: %{
             api_version: "v#{:rand.uniform(3)}",
             rate_limit: generate_rate_limit(tier.id),
@@ -751,13 +751,13 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
           status: :success,
           response_time: provider.response_time_ms,
           data_sample: generate_test_data_sample(provider),
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       else
         %{
           status: :error,
           error: Enum.random(["timeout", "connection_failed", "authentication_error", "rate_limited"]),
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+          timestamp: DateTime.truncate(DateTime.utc_now(), :second)
         }
       end
 

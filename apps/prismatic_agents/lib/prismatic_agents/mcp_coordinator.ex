@@ -73,13 +73,13 @@ defmodule PrismaticAgents.McpCoordinator do
   @doc "Register an agent in the MCP ecosystem"
   @spec register_agent(String.t(), [String.t()], map()) :: :ok | {:error, term()}
   def register_agent(agent_id, capabilities, metadata \\ %{}) do
-    GenServer.call(__MODULE__, {:register_agent, agent_id, capabilities, metadata})
+    GenServer.call(__MODULE__, {:register_agent, agent_id, capabilities, metadata}, 30_000)
   end
 
   @doc "Unregister an agent from the MCP ecosystem"
   @spec unregister_agent(String.t()) :: :ok | {:error, term()}
   def unregister_agent(agent_id) do
-    GenServer.call(__MODULE__, {:unregister_agent, agent_id})
+    GenServer.call(__MODULE__, {:unregister_agent, agent_id}, 30_000)
   end
 
   @doc "Coordinate a task with MCP tracking and integration"
@@ -91,19 +91,19 @@ defmodule PrismaticAgents.McpCoordinator do
   @doc "Get agent status from MCP Blackboard"
   @spec get_agent_status(String.t()) :: {:ok, map()} | {:error, term()}
   def get_agent_status(agent_id) do
-    GenServer.call(__MODULE__, {:get_agent_status, agent_id})
+    GenServer.call(__MODULE__, {:get_agent_status, agent_id}, 30_000)
   end
 
   @doc "Get all registered agents from MCP"
   @spec list_mcp_agents() :: {:ok, [map()]} | {:error, term()}
   def list_mcp_agents do
-    GenServer.call(__MODULE__, :list_mcp_agents)
+    GenServer.call(__MODULE__, :list_mcp_agents, 30_000)
   end
 
   @doc "Sync workflow state to MCP Blackboard"
   @spec sync_workflow_state(String.t(), map()) :: :ok | {:error, term()}
   def sync_workflow_state(workflow_id, state) do
-    GenServer.call(__MODULE__, {:sync_workflow_state, workflow_id, state})
+    GenServer.call(__MODULE__, {:sync_workflow_state, workflow_id, state}, 30_000)
   end
 
   @doc "Update agent metrics in MCP"
@@ -115,7 +115,7 @@ defmodule PrismaticAgents.McpCoordinator do
   @doc "Get comprehensive MCP ecosystem status"
   @spec get_ecosystem_status() :: {:ok, map()} | {:error, term()}
   def get_ecosystem_status do
-    GenServer.call(__MODULE__, :get_ecosystem_status)
+    GenServer.call(__MODULE__, :get_ecosystem_status, 30_000)
   end
 
   # GenServer Implementation

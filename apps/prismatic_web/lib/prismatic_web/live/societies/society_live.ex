@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
       id: agent_id,
       role: role,
       status: :active,
-      joined_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      joined_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     socket =
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
       sender_type: :user,
       sender_id: "user-#{user_id}",
       content: content,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     case Registry.lookup(Prismatic.SocietyRegistry, society_id) do
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
       sender_id: "system",
       content: content,
       type: type,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     update(socket, :messages, fn messages ->

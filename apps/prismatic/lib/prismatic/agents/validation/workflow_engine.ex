@@ -154,7 +154,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   """
   @spec load_workflow(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def load_workflow(workflow_name, opts \\ []) do
-    GenServer.call(__MODULE__, {:load_workflow, workflow_name, opts})
+    GenServer.call(__MODULE__, {:load_workflow, workflow_name, opts}, 30_000)
   end
 
   @doc """
@@ -206,7 +206,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   """
   @spec get_workflow_status(String.t()) :: {:ok, map()} | {:error, term()}
   def get_workflow_status(workflow_id) do
-    GenServer.call(__MODULE__, {:get_workflow_status, workflow_id})
+    GenServer.call(__MODULE__, {:get_workflow_status, workflow_id}, 30_000)
   end
 
   @doc """
@@ -228,7 +228,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   """
   @spec cancel_workflow(String.t(), String.t()) :: :ok | {:error, term()}
   def cancel_workflow(workflow_id, reason \\ "user_requested") do
-    GenServer.call(__MODULE__, {:cancel_workflow, workflow_id, reason})
+    GenServer.call(__MODULE__, {:cancel_workflow, workflow_id, reason}, 30_000)
   end
 
   @doc """
@@ -244,7 +244,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   """
   @spec list_active_workflows() :: {:ok, list()}
   def list_active_workflows do
-    GenServer.call(__MODULE__, :list_active_workflows)
+    GenServer.call(__MODULE__, :list_active_workflows, 30_000)
   end
 
   @doc """
@@ -265,7 +265,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   """
   @spec validate_workflow_definition(map()) :: :ok | {:error, list()}
   def validate_workflow_definition(workflow_definition) do
-    GenServer.call(__MODULE__, {:validate_workflow_definition, workflow_definition})
+    GenServer.call(__MODULE__, {:validate_workflow_definition, workflow_definition}, 30_000)
   end
 
   ## GenServer Implementation
@@ -1444,7 +1444,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   """
   @spec register_workflow(String.t(), map()) :: :ok | {:error, term()}
   def register_workflow(workflow_name, workflow_definition) do
-    GenServer.call(__MODULE__, {:register_workflow, workflow_name, workflow_definition})
+    GenServer.call(__MODULE__, {:register_workflow, workflow_name, workflow_definition}, 30_000)
   end
 
   @doc """
@@ -1465,7 +1465,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   """
   @spec unregister_workflow(String.t()) :: :ok | {:error, term()}
   def unregister_workflow(workflow_name) do
-    GenServer.call(__MODULE__, {:unregister_workflow, workflow_name})
+    GenServer.call(__MODULE__, {:unregister_workflow, workflow_name}, 30_000)
   end
 
   @doc """
@@ -1481,6 +1481,6 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   """
   @spec list_workflows() :: {:ok, list()}
   def list_workflows do
-    GenServer.call(__MODULE__, :list_workflows)
+    GenServer.call(__MODULE__, :list_workflows, 30_000)
   end
 end

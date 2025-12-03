@@ -162,7 +162,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   """
   @spec get_metrics() :: {:ok, metrics()} | {:error, term()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   @doc """
@@ -174,7 +174,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   """
   @spec scale_cluster(scaling_action(), keyword()) :: :ok | {:error, term()}
   def scale_cluster(action, opts \\ []) do
-    GenServer.call(__MODULE__, {:scale_cluster, action, opts})
+    GenServer.call(__MODULE__, {:scale_cluster, action, opts}, 30_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   """
   @spec get_recommendations() :: {:ok, [scaling_recommendation()]} | {:error, term()}
   def get_recommendations do
-    GenServer.call(__MODULE__, :get_recommendations)
+    GenServer.call(__MODULE__, :get_recommendations, 30_000)
   end
 
   @doc """
@@ -198,7 +198,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   """
   @spec get_historical_metrics(DateTime.t(), DateTime.t()) :: {:ok, [map()]} | {:error, term()}
   def get_historical_metrics(start_time, end_time) do
-    GenServer.call(__MODULE__, {:get_historical_metrics, start_time, end_time})
+    GenServer.call(__MODULE__, {:get_historical_metrics, start_time, end_time}, 30_000)
   end
 
   @doc """
@@ -206,7 +206,7 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   """
   @spec get_cost_analysis() :: {:ok, map()} | {:error, term()}
   def get_cost_analysis do
-    GenServer.call(__MODULE__, :get_cost_analysis)
+    GenServer.call(__MODULE__, :get_cost_analysis, 30_000)
   end
 
   # Server Callbacks

@@ -202,7 +202,7 @@ defmodule Prismatic.Performance.Config do
   """
   @spec get(config_key()) :: term() | nil
   def get(key) do
-    GenServer.call(__MODULE__, {:get, key})
+    GenServer.call(__MODULE__, {:get, key}, 30_000)
   end
 
   @doc """
@@ -235,7 +235,7 @@ defmodule Prismatic.Performance.Config do
   """
   @spec all() :: map()
   def all do
-    GenServer.call(__MODULE__, :all)
+    GenServer.call(__MODULE__, :all, 30_000)
   end
 
   @doc """
@@ -259,7 +259,7 @@ defmodule Prismatic.Performance.Config do
   """
   @spec domain(config_domain()) :: map()
   def domain(domain) do
-    GenServer.call(__MODULE__, {:domain, domain})
+    GenServer.call(__MODULE__, {:domain, domain}, 30_000)
   end
 
   @doc """
@@ -274,7 +274,7 @@ defmodule Prismatic.Performance.Config do
   """
   @spec update(config_key(), term()) :: :ok | {:error, :invalid_key}
   def update(key, value) do
-    GenServer.call(__MODULE__, {:update, key, value})
+    GenServer.call(__MODULE__, {:update, key, value}, 30_000)
   end
 
   @doc """
@@ -290,7 +290,7 @@ defmodule Prismatic.Performance.Config do
   """
   @spec update_many(map()) :: :ok
   def update_many(updates) when is_map(updates) do
-    GenServer.call(__MODULE__, {:update_many, updates})
+    GenServer.call(__MODULE__, {:update_many, updates}, 30_000)
   end
 
   @doc """
@@ -305,7 +305,7 @@ defmodule Prismatic.Performance.Config do
   """
   @spec reset() :: :ok
   def reset do
-    GenServer.call(__MODULE__, :reset)
+    GenServer.call(__MODULE__, :reset, 30_000)
   end
 
   @doc """
@@ -355,7 +355,7 @@ defmodule Prismatic.Performance.Config do
   """
   @spec apply_env_overrides() :: :ok
   def apply_env_overrides do
-    GenServer.call(__MODULE__, :apply_env_overrides)
+    GenServer.call(__MODULE__, :apply_env_overrides, 30_000)
   end
 
   @doc """
@@ -371,7 +371,7 @@ defmodule Prismatic.Performance.Config do
   """
   @spec recommendations() :: [String.t()]
   def recommendations do
-    GenServer.call(__MODULE__, :recommendations)
+    GenServer.call(__MODULE__, :recommendations, 30_000)
   end
 
   # ============================================================================

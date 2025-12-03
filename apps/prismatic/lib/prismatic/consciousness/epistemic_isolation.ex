@@ -58,12 +58,12 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
 
   @spec enable() :: term()
   def enable do
-    GenServer.call(__MODULE__, :enable)
+    GenServer.call(__MODULE__, :enable, 30_000)
   end
 
   @spec disable() :: term()
   def disable do
-    GenServer.call(__MODULE__, :disable)
+    GenServer.call(__MODULE__, :disable, 30_000)
   end
 
   @doc """
@@ -77,7 +77,7 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   """
   @spec check_validation(term(), term(), term()) :: term()
   def check_validation(agent_id, target_id, opts \\ []) do
-    GenServer.call(__MODULE__, {:check_validation, agent_id, target_id, opts})
+    GenServer.call(__MODULE__, {:check_validation, agent_id, target_id, opts}, 30_000)
   end
 
   @doc """
@@ -93,7 +93,7 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   """
   @spec monitor_reflection_depth() :: term()
   def monitor_reflection_depth do
-    GenServer.call(__MODULE__, :monitor_reflection_depth)
+    GenServer.call(__MODULE__, :monitor_reflection_depth, 30_000)
   end
 
   @doc """
@@ -101,7 +101,7 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   """
   @spec stats() :: term()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """

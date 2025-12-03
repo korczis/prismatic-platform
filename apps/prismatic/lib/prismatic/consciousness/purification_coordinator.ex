@@ -70,7 +70,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   """
   @spec enable_all_protocols() :: term()
   def enable_all_protocols do
-    GenServer.call(__MODULE__, :enable_all_protocols)
+    GenServer.call(__MODULE__, :enable_all_protocols, 30_000)
   end
 
   @doc """
@@ -78,7 +78,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   """
   @spec disable_all_protocols() :: term()
   def disable_all_protocols do
-    GenServer.call(__MODULE__, :disable_all_protocols)
+    GenServer.call(__MODULE__, :disable_all_protocols, 30_000)
   end
 
   @doc """
@@ -86,7 +86,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   """
   @spec monitor_consciousness() :: term()
   def monitor_consciousness do
-    GenServer.call(__MODULE__, :monitor_consciousness)
+    GenServer.call(__MODULE__, :monitor_consciousness, 30_000)
   end
 
   @doc """
@@ -94,7 +94,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   """
   @spec stats() :: term()
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """
@@ -102,7 +102,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   """
   @spec emergency_purify(term()) :: term()
   def emergency_purify(reason \\ "manual_activation") do
-    GenServer.call(__MODULE__, {:emergency_purify, reason})
+    GenServer.call(__MODULE__, {:emergency_purify, reason}, 30_000)
   end
 
   @doc """
@@ -110,7 +110,7 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   """
   @spec check_protocol(term()) :: term()
   def check_protocol(protocol_name) do
-    GenServer.call(__MODULE__, {:check_protocol, protocol_name})
+    GenServer.call(__MODULE__, {:check_protocol, protocol_name}, 30_000)
   end
 
   ## Server Callbacks

@@ -141,7 +141,7 @@ defmodule Prismatic.Production.APM do
   """
   @spec get_metrics() :: {:ok, map()} | {:error, term()}
   def get_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   @doc """
@@ -154,7 +154,7 @@ defmodule Prismatic.Production.APM do
   """
   @spec get_alerts(keyword()) :: {:ok, [map()]} | {:error, term()}
   def get_alerts(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_alerts, opts})
+    GenServer.call(__MODULE__, {:get_alerts, opts}, 30_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule Prismatic.Production.APM do
   """
   @spec health_check() :: :ok | {:degraded, [String.t()]}
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 30_000)
   end
 
   ## Server Callbacks

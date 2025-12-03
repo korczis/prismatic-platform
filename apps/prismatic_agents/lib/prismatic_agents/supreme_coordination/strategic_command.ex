@@ -125,7 +125,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   """
   @spec plan_mission(map()) :: {:ok, strategic_plan()} | {:error, term()}
   def plan_mission(mission_params) do
-    GenServer.call(__MODULE__, {:plan_mission, mission_params})
+    GenServer.call(__MODULE__, {:plan_mission, mission_params}, 30_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   """
   @spec get_mission_status(mission_id()) :: {:ok, map()} | {:error, :not_found}
   def get_mission_status(mission_id) do
-    GenServer.call(__MODULE__, {:get_mission_status, mission_id})
+    GenServer.call(__MODULE__, {:get_mission_status, mission_id}, 30_000)
   end
 
   @doc """
@@ -149,7 +149,7 @@ defmodule PrismaticAgents.SupremeCoordination.StrategicCommand do
   """
   @spec coordinate_agents([atom()], map()) :: {:ok, map()} | {:error, term()}
   def coordinate_agents(agent_types, coordination_params) do
-    GenServer.call(__MODULE__, {:coordinate_agents, agent_types, coordination_params})
+    GenServer.call(__MODULE__, {:coordinate_agents, agent_types, coordination_params}, 30_000)
   end
 
   # AgentBehaviour Callbacks

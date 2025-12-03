@@ -132,7 +132,7 @@ defmodule Prismatic.Database.PerformanceMonitor do
   """
   @spec current_metrics() :: query_metrics()
   def current_metrics do
-    GenServer.call(__MODULE__, :get_metrics)
+    GenServer.call(__MODULE__, :get_metrics, 30_000)
   end
 
   @doc """
@@ -157,7 +157,7 @@ defmodule Prismatic.Database.PerformanceMonitor do
   @spec slow_queries(Keyword.t()) :: [slow_query()]
   def slow_queries(opts \\ []) do
     limit = Keyword.get(opts, :limit, 10)
-    GenServer.call(__MODULE__, {:get_slow_queries, limit})
+    GenServer.call(__MODULE__, {:get_slow_queries, limit}, 30_000)
   end
 
   @doc """
@@ -223,7 +223,7 @@ defmodule Prismatic.Database.PerformanceMonitor do
   """
   @spec health_status() :: :healthy | :degraded | :critical | :unknown
   def health_status do
-    GenServer.call(__MODULE__, :health_status)
+    GenServer.call(__MODULE__, :health_status, 30_000)
   end
 
   # ============================================================================

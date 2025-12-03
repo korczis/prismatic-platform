@@ -97,7 +97,7 @@ defmodule Prismatic.Chaos.Ledger do
   """
   @spec get_event(String.t()) :: {:ok, Types.chaos_event()} | {:error, :not_found}
   def get_event(event_id) do
-    GenServer.call(__MODULE__, {:get_event, event_id})
+    GenServer.call(__MODULE__, {:get_event, event_id}, 30_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule Prismatic.Chaos.Ledger do
   """
   @spec get_events(keyword()) :: {:ok, [Types.chaos_event()]}
   def get_events(opts \\ []) do
-    GenServer.call(__MODULE__, {:get_events, opts})
+    GenServer.call(__MODULE__, {:get_events, opts}, 30_000)
   end
 
   @doc """
@@ -132,7 +132,7 @@ defmodule Prismatic.Chaos.Ledger do
   """
   @spec stats() :: {:ok, map()}
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   # Server Callbacks

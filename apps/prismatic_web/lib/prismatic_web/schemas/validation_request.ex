@@ -97,7 +97,7 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
   def start_request_changeset(request) do
     changeset(request, %{
       status: :running,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      started_at: DateTime.truncate(DateTime.utc_now(), :second)
     })
   end
 
@@ -110,7 +110,7 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
 
     changeset(request, %{
       status: :completed,
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: updated_metadata
     })
   end
@@ -122,7 +122,7 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
   def fail_request_changeset(request, error_reason) do
     changeset(request, %{
       status: :failed,
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
       error_message: error_reason
     })
   end
@@ -141,7 +141,7 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
 
     changeset(request, %{
       status: :cancelled,
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+      completed_at: DateTime.truncate(DateTime.utc_now(), :second),
       metadata: metadata
     })
   end

@@ -142,7 +142,7 @@ defmodule PVM.Optimizer.BranchPredictor do
   @spec predict(GenServer.server(), Instruction.t(), map()) ::
           {:ok, prediction()} | {:error, term()}
   def predict(server, instruction, context \\ %{}) do
-    GenServer.call(server, {:predict, instruction, context})
+    GenServer.call(server, {:predict, instruction, context}, 30_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule PVM.Optimizer.BranchPredictor do
   @spec get_branch_stats(GenServer.server(), String.t()) ::
           {:ok, branch_stats()} | {:error, :not_found}
   def get_branch_stats(server, branch_id) do
-    GenServer.call(server, {:get_branch_stats, branch_id})
+    GenServer.call(server, {:get_branch_stats, branch_id}, 30_000)
   end
 
   @doc """
@@ -169,7 +169,7 @@ defmodule PVM.Optimizer.BranchPredictor do
   """
   @spec get_stats(GenServer.server()) :: map()
   def get_stats(server) do
-    GenServer.call(server, :get_stats)
+    GenServer.call(server, :get_stats, 30_000)
   end
 
   @doc """
@@ -177,7 +177,7 @@ defmodule PVM.Optimizer.BranchPredictor do
   """
   @spec reset(GenServer.server()) :: :ok
   def reset(server) do
-    GenServer.call(server, :reset)
+    GenServer.call(server, :reset, 30_000)
   end
 
   @doc """
@@ -188,7 +188,7 @@ defmodule PVM.Optimizer.BranchPredictor do
   @spec validate_prediction(GenServer.server(), String.t(), outcome()) ::
           {:ok, :correct | :misprediction}
   def validate_prediction(server, branch_id, actual_outcome) do
-    GenServer.call(server, {:validate_prediction, branch_id, actual_outcome})
+    GenServer.call(server, {:validate_prediction, branch_id, actual_outcome}, 30_000)
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule PVM.Optimizer.BranchPredictor do
   """
   @spec accuracy(GenServer.server()) :: float()
   def accuracy(server) do
-    GenServer.call(server, :accuracy)
+    GenServer.call(server, :accuracy, 30_000)
   end
 
   @doc """
@@ -204,7 +204,7 @@ defmodule PVM.Optimizer.BranchPredictor do
   """
   @spec export_state(GenServer.server()) :: {:ok, map()}
   def export_state(server) do
-    GenServer.call(server, :export_state)
+    GenServer.call(server, :export_state, 30_000)
   end
 
   @doc """
@@ -212,7 +212,7 @@ defmodule PVM.Optimizer.BranchPredictor do
   """
   @spec import_state(GenServer.server(), map()) :: :ok | {:error, term()}
   def import_state(server, state_data) do
-    GenServer.call(server, {:import_state, state_data})
+    GenServer.call(server, {:import_state, state_data}, 30_000)
   end
 
   # ============================================================================

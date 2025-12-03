@@ -84,7 +84,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
   """
   @spec get_limit_status(String.t()) :: map()
   def get_limit_status(session_id) do
-    GenServer.call(__MODULE__, {:get_status, session_id})
+    GenServer.call(__MODULE__, {:get_status, session_id}, 30_000)
   end
 
   # ============================================================================
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.LandingAI.RateLimiter do
      %{
        # Map of session_id => %{minute: [...timestamps], hour: [...timestamps]}
        buckets: %{},
-       started_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+       started_at: DateTime.truncate(DateTime.utc_now(), :second)
      }}
   end
 

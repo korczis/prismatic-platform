@@ -106,7 +106,7 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
   @spec create_snapshot(String.t(), map(), non_neg_integer()) ::
           {:ok, String.t()} | {:error, term()}
   def create_snapshot(session_id, state, sequence) do
-    GenServer.call(__MODULE__, {:create_snapshot, session_id, state, sequence})
+    GenServer.call(__MODULE__, {:create_snapshot, session_id, state, sequence}, 30_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
   """
   @spec load_latest_snapshot(String.t()) :: {:ok, t()} | {:error, term()}
   def load_latest_snapshot(session_id) do
-    GenServer.call(__MODULE__, {:load_latest_snapshot, session_id})
+    GenServer.call(__MODULE__, {:load_latest_snapshot, session_id}, 30_000)
   end
 
   @doc """
@@ -157,7 +157,7 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
   """
   @spec load_snapshot(String.t(), non_neg_integer()) :: {:ok, t()} | {:error, term()}
   def load_snapshot(session_id, sequence) do
-    GenServer.call(__MODULE__, {:load_snapshot, session_id, sequence})
+    GenServer.call(__MODULE__, {:load_snapshot, session_id, sequence}, 30_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule Prismatic.Orchestrator.SnapshotManager do
   """
   @spec list_snapshots(String.t()) :: {:ok, [map()]} | {:error, term()}
   def list_snapshots(session_id) do
-    GenServer.call(__MODULE__, {:list_snapshots, session_id})
+    GenServer.call(__MODULE__, {:list_snapshots, session_id}, 30_000)
   end
 
   @doc """

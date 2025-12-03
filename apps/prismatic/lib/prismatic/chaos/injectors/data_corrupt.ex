@@ -133,7 +133,7 @@ defmodule Prismatic.Chaos.Injectors.DataCorrupt do
   """
   @spec rollback_corruption(String.t()) :: :ok | {:error, term()}
   def rollback_corruption(event_id) do
-    GenServer.call(__MODULE__, {:rollback, event_id})
+    GenServer.call(__MODULE__, {:rollback, event_id}, 30_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule Prismatic.Chaos.Injectors.DataCorrupt do
   """
   @spec health_check() :: {:ok, map()}
   def health_check do
-    GenServer.call(__MODULE__, :health_check)
+    GenServer.call(__MODULE__, :health_check, 30_000)
   end
 
   # Server Callbacks

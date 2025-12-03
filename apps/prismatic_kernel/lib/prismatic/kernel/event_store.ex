@@ -128,7 +128,7 @@ defmodule Prismatic.Kernel.EventStore do
   """
   @spec append(event_type(), map(), map()) :: {:ok, event_id()} | {:error, term()}
   def append(event_type, data, metadata \\ %{}) when is_atom(event_type) and is_map(data) do
-    GenServer.call(__MODULE__, {:append, event_type, data, metadata})
+    GenServer.call(__MODULE__, {:append, event_type, data, metadata}, 30_000)
   end
 
   @doc """
@@ -147,7 +147,7 @@ defmodule Prismatic.Kernel.EventStore do
   """
   @spec get_event(event_id()) :: {:ok, event()} | {:error, :not_found}
   def get_event(event_id) when is_binary(event_id) do
-    GenServer.call(__MODULE__, {:get_event, event_id})
+    GenServer.call(__MODULE__, {:get_event, event_id}, 30_000)
   end
 
   @doc """
@@ -179,7 +179,7 @@ defmodule Prismatic.Kernel.EventStore do
   """
   @spec get_events(term()) :: {:ok, [event()]}
   def get_events(filter \\ :all) do
-    GenServer.call(__MODULE__, {:get_events, filter})
+    GenServer.call(__MODULE__, {:get_events, filter}, 30_000)
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule Prismatic.Kernel.EventStore do
   """
   @spec count_events(term()) :: {:ok, non_neg_integer()}
   def count_events(filter \\ :all) do
-    GenServer.call(__MODULE__, {:count_events, filter})
+    GenServer.call(__MODULE__, {:count_events, filter}, 30_000)
   end
 
   @doc """
@@ -215,7 +215,7 @@ defmodule Prismatic.Kernel.EventStore do
   """
   @spec stream_events(term()) :: Enumerable.t()
   def stream_events(filter \\ :all) do
-    GenServer.call(__MODULE__, {:stream_events, filter})
+    GenServer.call(__MODULE__, {:stream_events, filter}, 30_000)
   end
 
   @doc """
@@ -229,7 +229,7 @@ defmodule Prismatic.Kernel.EventStore do
   """
   @spec clear() :: :ok
   def clear do
-    GenServer.call(__MODULE__, :clear)
+    GenServer.call(__MODULE__, :clear, 30_000)
   end
 
   # Server Callbacks

@@ -191,7 +191,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
         last_event: List.last(events),
         event_types: events |> Enum.map(&get_in(&1, [:event, :event_type])) |> Enum.uniq()
       },
-      created_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+      created_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
 
     log_event("audit.bundle_created", %{

@@ -263,7 +263,7 @@ defmodule PrismaticWeb.Ops.Operation do
           put_change(
             changeset,
             :started_at,
-            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+            DateTime.truncate(DateTime.utc_now(), :second)
           )
         else
           changeset
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.Ops.Operation do
           put_change(
             changeset,
             :completed_at,
-            DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+            DateTime.truncate(DateTime.utc_now(), :second)
           )
         else
           changeset

@@ -201,7 +201,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   def monitor_progress(migration_id) do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
-        GenServer.call(pid, :get_progress)
+        GenServer.call(pid, :get_progress, 30_000)
 
       [] ->
         {:error, "Migration not found"}
@@ -215,7 +215,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   def pause(migration_id) do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
-        GenServer.call(pid, :pause)
+        GenServer.call(pid, :pause, 30_000)
 
       [] ->
         {:error, "Migration not found"}
@@ -229,7 +229,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   def resume(migration_id) do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
-        GenServer.call(pid, :resume)
+        GenServer.call(pid, :resume, 30_000)
 
       [] ->
         {:error, "Migration not found"}
@@ -243,7 +243,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   def cancel(migration_id) do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
-        GenServer.call(pid, :cancel)
+        GenServer.call(pid, :cancel, 30_000)
 
       [] ->
         {:error, "Migration not found"}

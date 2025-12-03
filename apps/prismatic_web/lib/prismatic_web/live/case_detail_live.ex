@@ -184,7 +184,7 @@ defmodule PrismaticWeb.CaseDetailLive do
       run ->
         if run.status in [:pending, :initializing, :osint_collection, :ir_analysis] do
           case Investigations.update_run_progress(run, :cancelled, 100, %{
-                 cancelled_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second),
+                 cancelled_at: DateTime.truncate(DateTime.utc_now(), :second),
                  cancelled_by: "user_request"
                }) do
             {:ok, updated_run} ->
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.CaseDetailLive do
           %{
             run
             | status: :completed,
-              completed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+              completed_at: DateTime.truncate(DateTime.utc_now(), :second)
           }
         else
           run

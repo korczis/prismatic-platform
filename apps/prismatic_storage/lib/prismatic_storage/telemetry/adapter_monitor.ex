@@ -28,25 +28,25 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
 
   @spec get_alerts(GenServer.server()) :: list()
   def get_alerts(server \\ __MODULE__) do
-    GenServer.call(server, :get_alerts)
+    GenServer.call(server, :get_alerts, 30_000)
   end
 
   # PLAT-346: Get adapter health for specific adapter
   @spec get_adapter_health(atom(), GenServer.server()) :: map()
   def get_adapter_health(adapter, server \\ __MODULE__) do
-    GenServer.call(server, {:get_adapter_health, adapter})
+    GenServer.call(server, {:get_adapter_health, adapter}, 30_000)
   end
 
   # PLAT-347: Get adapter performance for specific adapter
   @spec get_adapter_performance(atom(), GenServer.server()) :: map()
   def get_adapter_performance(adapter, server \\ __MODULE__) do
-    GenServer.call(server, {:get_adapter_performance, adapter})
+    GenServer.call(server, {:get_adapter_performance, adapter}, 30_000)
   end
 
   # PLAT-350: Get performance summary for all adapters
   @spec get_performance_summary(GenServer.server()) :: map()
   def get_performance_summary(server \\ __MODULE__) do
-    GenServer.call(server, :get_performance_summary)
+    GenServer.call(server, :get_performance_summary, 30_000)
   end
 
   @impl true

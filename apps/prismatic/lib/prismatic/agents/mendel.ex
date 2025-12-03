@@ -108,7 +108,7 @@ defmodule Prismatic.Agents.Mendel do
   """
   @spec get_state() :: state()
   def get_state do
-    GenServer.call(__MODULE__, :get_state)
+    GenServer.call(__MODULE__, :get_state, 30_000)
   end
 
   @doc """
@@ -116,7 +116,7 @@ defmodule Prismatic.Agents.Mendel do
   """
   @spec get_current_config() :: config()
   def get_current_config do
-    GenServer.call(__MODULE__, :get_current_config)
+    GenServer.call(__MODULE__, :get_current_config, 30_000)
   end
 
   @doc """
@@ -125,7 +125,7 @@ defmodule Prismatic.Agents.Mendel do
   """
   @spec override_config(param(), param_value()) :: :ok | {:error, :invalid_parameter}
   def override_config(param, value) do
-    GenServer.call(__MODULE__, {:override_config, param, value})
+    GenServer.call(__MODULE__, {:override_config, param, value}, 30_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule Prismatic.Agents.Mendel do
   """
   @spec reset_overrides() :: :ok
   def reset_overrides do
-    GenServer.call(__MODULE__, :reset_overrides)
+    GenServer.call(__MODULE__, :reset_overrides, 30_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule Prismatic.Agents.Mendel do
   """
   @spec force_cycle() :: :ok
   def force_cycle do
-    GenServer.call(__MODULE__, :force_cycle)
+    GenServer.call(__MODULE__, :force_cycle, 30_000)
   end
 
   ## Server Callbacks

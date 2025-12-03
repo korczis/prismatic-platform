@@ -75,7 +75,7 @@ defmodule Prismatic.Performance.QueryOptimizer do
   """
   @spec stats() :: {:ok, map()}
   def stats do
-    GenServer.call(__MODULE__, :stats)
+    GenServer.call(__MODULE__, :stats, 30_000)
   end
 
   @doc """
@@ -83,7 +83,7 @@ defmodule Prismatic.Performance.QueryOptimizer do
   """
   @spec analyze_query(String.t()) :: {:ok, map()}
   def analyze_query(query) do
-    GenServer.call(__MODULE__, {:analyze, query})
+    GenServer.call(__MODULE__, {:analyze, query}, 30_000)
   end
 
   ## GenServer Callbacks

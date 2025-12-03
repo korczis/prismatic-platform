@@ -55,7 +55,7 @@ defmodule PrismaticWeb.SyncManager do
   """
   @spec start_sync(term(), term()) :: {:ok, pid()} | {:error, term()}
   def start_sync(sync_type, caller_pid) when is_atom(sync_type) do
-    GenServer.call(__MODULE__, {:start_sync, sync_type, caller_pid})
+    GenServer.call(__MODULE__, {:start_sync, sync_type, caller_pid}, 30_000)
   end
 
   @doc """
@@ -79,7 +79,7 @@ defmodule PrismaticWeb.SyncManager do
   """
   @spec get_status(term()) :: {:ok, term()} | {:error, term()}
   def get_status(sync_id) do
-    GenServer.call(__MODULE__, {:get_status, sync_id})
+    GenServer.call(__MODULE__, {:get_status, sync_id}, 30_000)
   end
 
   @doc """

@@ -20,7 +20,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   """
   @spec get_status() :: {:ok, term()} | {:error, term()}
   def get_status do
-    GenServer.call(__MODULE__, :get_status)
+    GenServer.call(__MODULE__, :get_status, 30_000)
   end
 
   @doc """
@@ -28,7 +28,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   """
   @spec sync_with_agent_registry() :: term()
   def sync_with_agent_registry do
-    GenServer.call(__MODULE__, :sync_with_agent_registry)
+    GenServer.call(__MODULE__, :sync_with_agent_registry, 30_000)
   end
 
   @doc """
@@ -36,7 +36,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   """
   @spec deploy_agent(term()) :: term()
   def deploy_agent(agent_type) do
-    GenServer.call(__MODULE__, {:deploy_agent, agent_type})
+    GenServer.call(__MODULE__, {:deploy_agent, agent_type}, 30_000)
   end
 
   @doc """
@@ -44,7 +44,7 @@ defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   """
   @spec optimize_agent_deployment() :: term()
   def optimize_agent_deployment do
-    GenServer.call(__MODULE__, :optimize_agent_deployment)
+    GenServer.call(__MODULE__, :optimize_agent_deployment, 30_000)
   end
 
   # GenServer Callbacks

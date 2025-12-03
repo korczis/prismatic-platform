@@ -392,7 +392,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   end
 
   defp set_trial_period(changeset) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
     # Configurable
     trial_duration_days = 14
 
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   end
 
   defp set_lifecycle_timestamp(changeset, state) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     case state do
       :active -> put_change(changeset, :activated_at, now)

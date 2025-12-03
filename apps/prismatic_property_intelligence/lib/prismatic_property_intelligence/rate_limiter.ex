@@ -57,7 +57,7 @@ defmodule PrismaticPropertyIntelligence.RateLimiter do
   """
   @spec check_rate_limit(atom()) :: :ok | {:error, :rate_limit_exceeded}
   def check_rate_limit(service) do
-    GenServer.call(__MODULE__, {:check, service})
+    GenServer.call(__MODULE__, {:check, service}, 30_000)
   end
 
   @doc """
@@ -70,7 +70,7 @@ defmodule PrismaticPropertyIntelligence.RateLimiter do
   """
   @spec get_status(atom()) :: {:ok, map()}
   def get_status(service) do
-    GenServer.call(__MODULE__, {:status, service})
+    GenServer.call(__MODULE__, {:status, service}, 30_000)
   end
 
   # Server callbacks

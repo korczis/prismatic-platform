@@ -44,7 +44,7 @@ defmodule SocialFb.RateLimiter do
   """
   @spec check_rate_limit() :: :ok | {:error, :rate_limit_exceeded}
   def check_rate_limit do
-    GenServer.call(__MODULE__, :check_rate_limit)
+    GenServer.call(__MODULE__, :check_rate_limit, 30_000)
   end
 
   @doc """
@@ -60,7 +60,7 @@ defmodule SocialFb.RateLimiter do
   """
   @spec get_state() :: map()
   def get_state do
-    GenServer.call(__MODULE__, :get_state)
+    GenServer.call(__MODULE__, :get_state, 30_000)
   end
 
   # Server callbacks

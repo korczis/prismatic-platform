@@ -420,7 +420,7 @@ defmodule PrismaticClaude.Blackboard do
   """
   @spec get_memory_status() :: {:ok, term()} | {:error, term()}
   def get_memory_status do
-    GenServer.call(__MODULE__, {:get_memory_status})
+    GenServer.call(__MODULE__, {:get_memory_status}, 30_000)
   end
 
   @doc """
@@ -448,7 +448,7 @@ defmodule PrismaticClaude.Blackboard do
   """
   @spec get_pattern_analysis() :: {:ok, term()} | {:error, term()}
   def get_pattern_analysis do
-    GenServer.call(__MODULE__, {:get_pattern_analysis})
+    GenServer.call(__MODULE__, {:get_pattern_analysis}, 30_000)
   end
 
   @doc """

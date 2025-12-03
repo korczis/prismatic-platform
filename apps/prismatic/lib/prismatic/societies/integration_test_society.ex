@@ -70,7 +70,7 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
   """
   @spec get_society() :: {:ok, term()} | {:error, term()}
   def get_society do
-    GenServer.call(__MODULE__, :get_society)
+    GenServer.call(__MODULE__, :get_society, 30_000)
   end
 
   @doc """
@@ -78,7 +78,7 @@ defmodule Prismatic.Societies.IntegrationTestSociety do
   """
   @spec get_agents() :: {:ok, term()} | {:error, term()}
   def get_agents do
-    GenServer.call(__MODULE__, :get_agents)
+    GenServer.call(__MODULE__, :get_agents, 30_000)
   end
 
   ## GenServer Callbacks
