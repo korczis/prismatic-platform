@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
     <div class="flex h-screen bg-gray-50 dark:bg-gray-900">
       <!-- Left Sidebar - Controls -->
       <.render_control_sidebar {assigns} />
-
+      
     <!-- Main Chat Area -->
       <.render_chat_area {assigns} />
     </div>

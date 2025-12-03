@@ -39,9 +39,10 @@ defmodule PrismaticWeb.Dev.ConsoleLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dev/console")
 
       # Change provider via element event
-      html = view
-             |> element("select[name='provider']")
-             |> render_change(%{provider: "ollama"})
+      html =
+        view
+        |> element("select[name='provider']")
+        |> render_change(%{provider: "ollama"})
 
       # Header should update to show new provider
       assert html =~ "Ollama"
@@ -53,9 +54,10 @@ defmodule PrismaticWeb.Dev.ConsoleLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dev/console")
 
       # Update model input
-      html = view
-             |> element("input[name='model']")
-             |> render_change(%{model: "gpt-3.5-turbo"})
+      html =
+        view
+        |> element("input[name='model']")
+        |> render_change(%{model: "gpt-3.5-turbo"})
 
       # Header should show new model
       assert html =~ "gpt-3.5-turbo"
@@ -65,9 +67,10 @@ defmodule PrismaticWeb.Dev.ConsoleLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dev/console")
 
       # Update temperature
-      html = view
-             |> element("input[name='temperature']")
-             |> render_change(%{temperature: "1.5"})
+      html =
+        view
+        |> element("input[name='temperature']")
+        |> render_change(%{temperature: "1.5"})
 
       # Header should show new temperature
       assert html =~ "Temperature: 1.5"
@@ -77,9 +80,10 @@ defmodule PrismaticWeb.Dev.ConsoleLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dev/console")
 
       # Try to set temperature > 2.0
-      html = view
-             |> element("input[name='temperature']")
-             |> render_change(%{temperature: "3.0"})
+      html =
+        view
+        |> element("input[name='temperature']")
+        |> render_change(%{temperature: "3.0"})
 
       # Should still show original temperature
       assert html =~ "Temperature: 0.7"
@@ -89,9 +93,10 @@ defmodule PrismaticWeb.Dev.ConsoleLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dev/console")
 
       # Update max tokens
-      html = view
-             |> element("input[name='max_tokens']")
-             |> render_change(%{max_tokens: "4000"})
+      html =
+        view
+        |> element("input[name='max_tokens']")
+        |> render_change(%{max_tokens: "4000"})
 
       # Header should show new max tokens
       assert html =~ "Max tokens: 4000"
@@ -101,9 +106,10 @@ defmodule PrismaticWeb.Dev.ConsoleLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dev/console")
 
       # Try negative value
-      html = view
-             |> element("input[name='max_tokens']")
-             |> render_change(%{max_tokens: "-100"})
+      html =
+        view
+        |> element("input[name='max_tokens']")
+        |> render_change(%{max_tokens: "-100"})
 
       # Should still show original value
       assert html =~ "Max tokens: 2000"
@@ -116,9 +122,10 @@ defmodule PrismaticWeb.Dev.ConsoleLiveTest do
       assert has_element?(view, "textarea[name='system_prompt']")
 
       # Can change it (doesn't show in header, just state)
-      _html = view
-              |> element("textarea[name='system_prompt']")
-              |> render_change(%{system_prompt: "You are a helpful assistant."})
+      _html =
+        view
+        |> element("textarea[name='system_prompt']")
+        |> render_change(%{system_prompt: "You are a helpful assistant."})
 
       # Just verify no error occurred
       assert render(view) =~ "Code Console"
@@ -131,9 +138,10 @@ defmodule PrismaticWeb.Dev.ConsoleLiveTest do
       assert has_element?(view, "textarea[name='file_context']")
 
       # Can change it
-      _html = view
-              |> element("textarea[name='file_context']")
-              |> render_change(%{file_context: "def hello(): pass"})
+      _html =
+        view
+        |> element("textarea[name='file_context']")
+        |> render_change(%{file_context: "def hello(): pass"})
 
       # Just verify no error occurred
       assert render(view) =~ "Code Console"
@@ -152,9 +160,10 @@ defmodule PrismaticWeb.Dev.ConsoleLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dev/console")
 
       # Submit empty form - should not show streaming indicator
-      html = view
-             |> element("form")
-             |> render_submit(%{})
+      html =
+        view
+        |> element("form")
+        |> render_submit(%{})
 
       refute html =~ "Streaming..."
     end
@@ -169,9 +178,10 @@ defmodule PrismaticWeb.Dev.ConsoleLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dev/console")
 
       # Click clear chat
-      html = view
-             |> element("button", "Clear Chat")
-             |> render_click()
+      html =
+        view
+        |> element("button", "Clear Chat")
+        |> render_click()
 
       # Should still render properly
       assert html =~ "Code Console"
@@ -197,7 +207,8 @@ defmodule PrismaticWeb.Dev.ConsoleLiveTest do
 
       # The response should appear (if streaming started)
       # Note: This depends on the chat actually starting streaming
-      assert html =~ "Code Console"  # Basic sanity check
+      # Basic sanity check
+      assert html =~ "Code Console"
     end
 
     test "handles streaming complete messages", %{conn: conn} do
