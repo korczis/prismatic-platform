@@ -35,6 +35,8 @@ defmodule PrismaticIrPvm.MixProject do
       {:prismatic_mcp, in_umbrella: true},
       # Core shared modules including SessionContext.IRBridge
       {:prismatic_core, in_umbrella: true},
+      # Storage layer for reasoning state and snapshots
+      {:prismatic_storage, in_umbrella: true},
       {:jason, "~> 1.4"},
       {:req, "~> 0.5"},
       {:ecto_sql, "~> 3.12"},

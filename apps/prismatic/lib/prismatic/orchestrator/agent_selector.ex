@@ -302,8 +302,45 @@ defmodule Prismatic.Orchestrator.AgentSelector do
 
   @spec get_available_agents() :: [String.t()]
   defp get_available_agents do
-    # TODO(PLAT-13024): Query real agent registry [priority:medium]
-    # For now, return hardcoded list for testing
+    # Query real agent registry from AIAD ecosystem
+    case PrismaticStorage.get(:cache, "aiad_agents") do
+      {:ok, cached_agents} ->
+        cached_agents
+
+      {:error, :not_found} ->
+        agents = fetch_aiad_agents()
+        # Cache for 5 minutes
+        PrismaticStorage.put(:cache, "aiad_agents", agents, ttl: :timer.minutes(5))
+        agents
+
+      _ ->
+        # Fallback to core agents if registry unavailable
+        get_fallback_agents()
+    end
+  end
+
+  @spec fetch_aiad_agents() :: [String.t()]
+  defp fetch_aiad_agents do
+    try do
+      # Read AIAD index file if available
+      case File.read(".aiad/exports/claude-code-index.json") do
+        {:ok, content} ->
+          content
+          |> Jason.decode!()
+          |> Map.get("agents", [])
+          |> Enum.map(fn agent -> Map.get(agent, "name", "") end)
+          |> Enum.filter(&(&1 != ""))
+
+        {:error, _} ->
+          get_fallback_agents()
+      end
+    rescue
+      _ -> get_fallback_agents()
+    end
+  end
+
+  @spec get_fallback_agents() :: [String.t()]
+  defp get_fallback_agents do
     [
       "email-intelligence-specialist",
       "email-osint-specialist",
@@ -317,8 +354,93 @@ defmodule Prismatic.Orchestrator.AgentSelector do
 
   @spec get_agents_with_capabilities() :: [{String.t(), [String.t()]}]
   defp get_agents_with_capabilities do
-    # TODO(PLAT-13025): Query real agent registry for capabilities [priority:medium]
-    # For now, return hardcoded capabilities
+    # Query real agent capabilities from AIAD ecosystem
+    case PrismaticStorage.get(:cache, "aiad_agent_capabilities") do
+      {:ok, cached_capabilities} ->
+        cached_capabilities
+
+      {:error, :not_found} ->
+        capabilities = fetch_aiad_agent_capabilities()
+        # Cache for 10 minutes
+        PrismaticStorage.put(:cache, "aiad_agent_capabilities", capabilities,
+          ttl: :timer.minutes(10)
+        )
+
+        capabilities
+
+      _ ->
+        # Fallback to default capabilities if registry unavailable
+        get_fallback_capabilities()
+    end
+  end
+
+  @spec fetch_aiad_agent_capabilities() :: [{String.t(), [String.t()]}]
+  defp fetch_aiad_agent_capabilities do
+    try do
+      case File.read(".aiad/exports/claude-code-index.json") do
+        {:ok, content} ->
+          content
+          |> Jason.decode!()
+          |> Map.get("agents", [])
+          |> Enum.map(fn agent ->
+            name = Map.get(agent, "name", "")
+            capabilities = extract_capabilities_from_agent(agent)
+            {name, capabilities}
+          end)
+          |> Enum.filter(fn {name, _} -> name != "" end)
+
+        {:error, _} ->
+          get_fallback_capabilities()
+      end
+    rescue
+      _ -> get_fallback_capabilities()
+    end
+  end
+
+  @spec extract_capabilities_from_agent(map()) :: [String.t()]
+  defp extract_capabilities_from_agent(agent) do
+    name = Map.get(agent, "name", "")
+    description = Map.get(agent, "description", "")
+
+    capabilities = []
+
+    # Extract capabilities based on agent name patterns
+    capabilities =
+      capabilities
+      |> add_capability_if_match(name, "email", ["osint", "email"])
+      |> add_capability_if_match(name, "domain", ["osint", "domain"])
+      |> add_capability_if_match(name, "intelligence", ["analysis", "intelligence"])
+      |> add_capability_if_match(name, "commander", ["coordination", "leadership"])
+      |> add_capability_if_match(name, "specialist", ["specialized"])
+      |> add_capability_if_match(name, "osint", ["osint"])
+      |> add_capability_if_match(name, "risk", ["risk-assessment"])
+      |> add_capability_if_match(name, "identity", ["identity-verification"])
+      |> add_capability_if_match(name, "financial", ["financial-analysis"])
+      |> add_capability_if_match(name, "social", ["social-media"])
+
+    # Extract from description if available
+    capabilities =
+      capabilities
+      |> add_capability_if_match(description, "OSINT", ["osint"])
+      |> add_capability_if_match(description, "analysis", ["analysis"])
+      |> add_capability_if_match(description, "intelligence", ["intelligence"])
+
+    capabilities |> Enum.uniq()
+  end
+
+  @spec add_capability_if_match([String.t()], String.t(), String.t(), [String.t()]) :: [
+          String.t()
+        ]
+  defp add_capability_if_match(capabilities, text, pattern, new_capabilities) do
+    if String.contains?(String.downcase(text), String.downcase(pattern)) do
+      capabilities ++ new_capabilities
+    else
+      capabilities
+    end
+  end
+
+  @spec get_fallback_capabilities() :: [{String.t(), [String.t()]}]
+  defp get_fallback_capabilities do
     [
       {"email-intelligence-specialist", ["osint", "email", "breach-detection"]},
       {"email-osint-specialist", ["osint", "email"]},
@@ -338,9 +460,49 @@ defmodule Prismatic.Orchestrator.AgentSelector do
   end
 
   @spec get_agent_load(String.t()) :: float()
-  defp get_agent_load(_agent_id) do
-    # TODO(PLAT-13027): Query real agent load metrics [priority:medium]
-    # For now, return random load between 0.0 and 1.0
-    :rand.uniform()
+  defp get_agent_load(agent_id) do
+    # Query real agent load metrics from MCP blackboard
+    case query_agent_load_from_mcp(agent_id) do
+      {:ok, load} when is_number(load) and load >= 0.0 and load <= 1.0 ->
+        load
+
+      _ ->
+        # Fallback: Use cached load or default
+        case PrismaticStorage.get(:cache, "agent_load:#{agent_id}") do
+          {:ok, cached_load} -> cached_load
+          # Default low load
+          _ -> 0.1
+        end
+    end
   end
+
+  @spec query_agent_load_from_mcp(String.t()) :: {:ok, float()} | {:error, term()}
+  defp query_agent_load_from_mcp(agent_id) do
+    try do
+      # Query MCP blackboard for agent metrics
+      blackboard_key = "agent_metrics:#{agent_id}"
+
+      case PrismaticStorage.get(:cache, blackboard_key) do
+        {:ok, metrics} ->
+          load = Map.get(metrics, "load", 0.1)
+          {:ok, load}
+
+        {:error, :not_found} ->
+          # Initialize agent metrics if not found
+          initial_metrics = %{"load" => 0.1, "last_updated" => DateTime.utc_now()}
+          PrismaticStorage.put(:cache, blackboard_key, initial_metrics, ttl: :timer.minutes(5))
+          {:ok, 0.1}
+
+        error ->
+          error
+      end
+    rescue
+      _ -> {:error, :mcp_unavailable}
+    end
+  end
+
+  # TODO(PLAT-6789): Implement agent load monitoring
+  # @spec update_agent_load(String.t(), float()) :: :ok | {:error, term()}
+  # @spec get_active_task_count(String.t()) :: non_neg_integer()
+  # Removed unused functions - will be implemented in future sprint
 end

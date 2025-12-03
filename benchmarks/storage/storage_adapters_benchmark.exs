@@ -17,7 +17,7 @@ Code.require_file("../helpers/data_generator.ex", __DIR__)
 alias Benchmarks.Helpers.DataGenerator
 
 # Benchmark configuration
-config = %{
+config = [
   time: 10,
   memory_time: 2,
   warmup: 2,
@@ -25,12 +25,12 @@ config = %{
     {Benchee.Formatters.Console, extended_statistics: true},
     {Benchee.Formatters.HTML, file: "benchmarks/results/storage_adapters.html"}
   ],
-  print: %{
+  print: [
     benchmarking: true,
     configuration: true,
     fast_warning: false
-  }
-}
+  ]
+]
 
 IO.puts("""
 ╔════════════════════════════════════════════════════════════════════════════╗
