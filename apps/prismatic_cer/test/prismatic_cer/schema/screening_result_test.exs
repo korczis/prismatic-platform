@@ -133,16 +133,6 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
       end
     end
 
-    test "validates access_level enum values" do
-      valid_levels = [:standard, :elevated, :critical]
-
-      for level <- valid_levels do
-        attrs = Map.put(@valid_attrs, :access_level, level)
-        changeset = ScreeningResult.changeset(%ScreeningResult{}, attrs)
-        assert changeset.valid?, "Expected access_level #{level} to be valid"
-      end
-    end
-
     test "defaults are applied correctly" do
       minimal_attrs = %{
         id: "SCR-defaults-001",
@@ -157,7 +147,6 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
 
       assert changeset.valid?
       result = Ecto.Changeset.apply_changes(changeset)
-      assert result.access_level == :standard
       assert result.findings_count == 0
       assert result.findings == []
       assert result.sources_checked == []
@@ -180,7 +169,6 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
         metadata: %{
           birth_date: ~D[1990-05-20],
           position: "Manager",
-          access_level: :elevated,
           employer_ico: "87654321"
         },
         screened_at: ~U[2025-12-01 12:00:00Z]
@@ -192,7 +180,6 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
       assert attrs.name == "Test Person"
       assert attrs.birth_date == ~D[1990-05-20]
       assert attrs.position == "Manager"
-      assert attrs.access_level == :elevated
       assert attrs.risk_score == 0.35
       assert attrs.risk_level == :medium
       assert attrs.compliant == true
@@ -219,7 +206,6 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
       assert attrs.id == "SCR-minimal-002"
       assert attrs.birth_date == nil
       assert attrs.position == nil
-      assert attrs.access_level == :standard
       assert attrs.findings_count == 0
       assert attrs.findings == []
       assert attrs.sources_checked == []
@@ -244,7 +230,7 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
       assert attrs.sources_checked == ["ares", "isir", "court_cases", "osint_breach"]
     end
 
-    test "extracts position and access_level from metadata" do
+    test "extracts position from metadata" do
       result = %{
         id: "SCR-meta-001",
         name: "Metadata Test",
@@ -253,7 +239,7 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
         compliant: true,
         metadata: %{
           position: "Senior Developer",
-                birth_date: ~D[1988-07-12]
+          birth_date: ~D[1988-07-12]
         },
         screened_at: ~U[2025-12-01 12:00:00Z]
       }
@@ -261,7 +247,6 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
       attrs = ScreeningResult.from_result(result)
 
       assert attrs.position == "Senior Developer"
-      assert attrs.access_level == :critical
       assert attrs.birth_date == ~D[1988-07-12]
     end
   end
@@ -273,7 +258,6 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
         name: "Test Person",
         birth_date: ~D[1985-03-15],
         position: "IT Admin",
-        access_level: :elevated,
         risk_score: 0.35,
         risk_level: :medium,
         compliant: true,
@@ -300,9 +284,8 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
       assert result.confidence_level == 0.88
       assert result.screened_at == ~U[2025-12-01 12:00:00Z]
 
-      # Check metadata includes position, access_level, and birth_date
+      # Check metadata includes position and birth_date
       assert result.metadata.position == "IT Admin"
-      assert result.metadata.access_level == :elevated
       assert result.metadata.birth_date == ~D[1985-03-15]
       assert result.metadata["employer_ico"] == "12345678"
     end
@@ -339,8 +322,6 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
       # position and birth_date should be nil when not set
       assert result.metadata.position == nil
       assert result.metadata.birth_date == nil
-      # access_level has a schema default of :standard, so it won't be nil
-      assert result.metadata.access_level == :standard
     end
   end
 
@@ -358,7 +339,6 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
         confidence_level: 0.82,
         metadata: %{
           position: "Developer",
-          access_level: :elevated,
           birth_date: ~D[1990-01-15],
           employer_ico: "12345678"
         },
@@ -390,7 +370,6 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
 
       # Metadata should be preserved
       assert result.metadata.position == original.metadata.position
-      assert result.metadata.access_level == original.metadata.access_level
       assert result.metadata.birth_date == original.metadata.birth_date
     end
   end
