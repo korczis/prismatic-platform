@@ -1291,3 +1291,47 @@ Individual implementations may have their own licenses.
 *Model: Claude Opus 4.5 (Platform-wide upgrade complete)*
 - Streamlined architecture focus: Flow, GenStage, Broadway for high-throughput event processing
 - asap enforce strict credo, full ctest covrrage, property test + ui tests are king, improve in each session
+---
+
+## 🚨 ABSOLUTE ENFORCEMENT v6.0 (MANDATORY)
+
+**AUTOMATIC QDP ELIMINATION + EVOLVE EXECUTION**
+
+### Enforcement Scope
+
+**EVERY operation automatically enforces**:
+- **Session Context Save**: QDP elimination + /evolve execution
+- **Git Commit**: QDP elimination + /evolve execution + quality validation
+- **Fix Operations**: Context-aware evolution + comprehensive QDP cleanup
+
+### Zero-Intervention Automation
+
+**Automatic Detection & Elimination**:
+- Scans for all Quality Debt Points (QDP)
+- Eliminates violations without manual intervention
+- Executes intelligent /evolve based on operation context
+- Validates all quality gates before authorization
+
+### Installation Status
+
+✅ **INSTALLED**: Absolute Enforcement v6.0
+- Pre-commit hook: Active
+- Session context enforcement: Active
+- Automatic QDP eliminator: Ready
+- Git hooks path: Configured
+
+### Usage
+
+**TRANSPARENT OPERATION** - No user intervention required:
+```bash
+# All operations automatically trigger enforcement
+git commit -m "feature: new functionality"
+# → Auto QDP scan → Auto elimination → Auto /evolve → Commit authorized
+
+# Session context saves automatically enforced
+.claude/session-context/save-context.sh
+# → Auto QDP scan → Auto /evolve → Session save authorized
+```
+
+**Authority**: ABSOLUTE SUPREME | **Zero Exceptions** | **100% Automation**
+

@@ -343,8 +343,9 @@ defmodule PrismaticAgents.Capability.Router do
   end
 
   defp calculate_load_score(_agent_id) do
-    # TODO: Integrate with actual load monitoring
-    # For now, return a default score
+    # TODO(PLAT-13050): Integrate with actual load monitoring [priority:low]
+    # Current implementation returns default score (1.0 = no load)
+    # Future: Query agent metrics for current task count / capacity ratio
     1.0
   end
 

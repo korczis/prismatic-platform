@@ -6,7 +6,38 @@ name = "Prismatic Platform"
 description = "Unified, trait-based storage abstraction with AI-assisted development orchestration"
 repository = "https://github.com/prismatic/prismatic-platform"
 
-version = "1.0.0"
+version = "2.0.0"
+
+# Meta-Evolution Configuration (v2.0.0 - Living Intelligence Standard)
+[meta_evolution]
+version = "2.0.0"
+evolution_capability = true
+intelligence_level = 3
+recursive_depth = 5
+session_learning = true
+self_optimization = true
+
+# Meta-Evolution Agents
+agents = [
+  "meta-evolution-orchestrator.agent.md",
+  "session-pattern-analyzer.agent.md",
+  "recursive-optimizer.agent.md",
+  "capability-emergence-detector.agent.md"
+]
+
+# Self-Evolution Commands
+commands = [
+  "evolve.cmd.md"  # v3.0.0 with meta-evolution
+]
+
+# Living Intelligence Capabilities
+capabilities = [
+  "self_evolution_coordination",
+  "recursive_improvement_orchestration",
+  "session_pattern_learning",
+  "intelligence_amplification",
+  "capability_emergence_detection"
+]
 
 [kernel.min_requirements]
 llm = "claude-opus-4.5"
