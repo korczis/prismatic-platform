@@ -375,10 +375,29 @@ defmodule PrismaticAgents.Health.Monitor do
       {:error, %{type: :timeout, reason: inspect(reason)}}
   end
 
-  defp calculate_success_rate(_metadata) do
-    # This would need to be tracked in metadata
-    # For now, return 100% as placeholder
-    100.0
+  defp calculate_success_rate(metadata) do
+    # Calculate success rate from metadata if available
+    task_count = Map.get(metadata, :task_count, 0)
+    success_count = Map.get(metadata, :success_count, task_count)
+    error_count = Map.get(metadata, :error_count, 0)
+
+    cond do
+      task_count == 0 ->
+        # No tasks executed yet, assume healthy
+        100.0
+
+      success_count > 0 ->
+        # Calculate from success count
+        (success_count / task_count * 100) |> Float.round(2)
+
+      error_count > 0 ->
+        # Calculate from error count (inverse)
+        ((task_count - error_count) / task_count * 100) |> Float.round(2)
+
+      true ->
+        # Fallback: assume all successful if no error tracking
+        100.0
+    end
   end
 
   defp collect_system_health(state) do

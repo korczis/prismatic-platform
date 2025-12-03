@@ -215,19 +215,68 @@ defmodule PrismaticAgents.Telemetry do
   """
   @spec get_agent_metrics(agent_id()) :: map()
   def get_agent_metrics(agent_id) do
-    # TODO(PLAT-12083): Implement metrics storage and retrieval [priority:low]
-    # For now, return stub data
-    %{
-      agent_id: normalize_agent_id(agent_id),
-      task_count: 0,
-      total_duration: 0,
-      avg_duration: 0.0,
-      success_rate: 1.0,
-      error_count: 0,
-      last_task_at: nil,
-      status: :active,
-      uptime: 0
-    }
+    normalized_id = normalize_agent_id(agent_id)
+
+    # Try to get real metrics from agent registry
+    case PrismaticAgents.Registry.get_agent_metadata(normalized_id) do
+      {:ok, metadata} ->
+        # Calculate real metrics from agent metadata
+        task_count = Map.get(metadata, :task_count, 0)
+        total_duration = Map.get(metadata, :total_duration, 0)
+        success_count = Map.get(metadata, :success_count, task_count)
+        error_count = Map.get(metadata, :error_count, 0)
+        started_at = Map.get(metadata, :started_at)
+        last_task_at = Map.get(metadata, :last_task_at)
+
+        avg_duration =
+          if task_count > 0 do
+            Float.round(total_duration / task_count, 2)
+          else
+            0.0
+          end
+
+        success_rate =
+          if task_count > 0 do
+            Float.round(success_count / task_count, 3)
+          else
+            1.0
+          end
+
+        uptime =
+          if started_at do
+            DateTime.diff(DateTime.utc_now(), started_at, :second)
+          else
+            0
+          end
+
+        %{
+          agent_id: normalized_id,
+          task_count: task_count,
+          total_duration: total_duration,
+          avg_duration: avg_duration,
+          success_rate: success_rate,
+          success_count: success_count,
+          error_count: error_count,
+          last_task_at: last_task_at,
+          status: Map.get(metadata, :status, :unknown),
+          uptime: uptime
+        }
+
+      {:error, :not_found} ->
+        # Agent not found, return empty metrics
+        %{
+          agent_id: normalized_id,
+          task_count: 0,
+          total_duration: 0,
+          avg_duration: 0.0,
+          success_rate: 1.0,
+          success_count: 0,
+          error_count: 0,
+          last_task_at: nil,
+          status: :not_found,
+          uptime: 0
+        }
+    end
   end
 
   @doc """
@@ -247,15 +296,56 @@ defmodule PrismaticAgents.Telemetry do
   """
   @spec get_system_metrics() :: map()
   def get_system_metrics do
-    # TODO(PLAT-12084): Implement system-wide metrics aggregation [priority:low]
+    # Get real system-wide metrics from agent registry
+    {:ok, agents} = PrismaticAgents.Registry.list_all_agents()
+
+    # Aggregate metrics across all agents
+    {total_tasks, total_duration, total_success, total_errors, status_counts} =
+      Enum.reduce(agents, {0, 0, 0, 0, %{idle: 0, busy: 0, error: 0, stopped: 0}}, fn agent,
+                                                                                       {tasks,
+                                                                                        duration,
+                                                                                        success,
+                                                                                        errors,
+                                                                                        statuses} ->
+        agent_tasks = Map.get(agent, :task_count, 0)
+        agent_duration = Map.get(agent, :total_duration, 0)
+        agent_success = Map.get(agent, :success_count, agent_tasks)
+        agent_errors = Map.get(agent, :error_count, 0)
+        agent_status = Map.get(agent, :status, :idle)
+
+        new_statuses = Map.update(statuses, agent_status, 1, &(&1 + 1))
+
+        {tasks + agent_tasks, duration + agent_duration, success + agent_success,
+         errors + agent_errors, new_statuses}
+      end)
+
+    avg_task_duration =
+      if total_tasks > 0 do
+        Float.round(total_duration / total_tasks, 2)
+      else
+        0.0
+      end
+
+    success_rate =
+      if total_tasks > 0 do
+        Float.round(total_success / total_tasks, 3)
+      else
+        1.0
+      end
+
     %{
-      total_agents: 0,
-      active_agents: 0,
-      idle_agents: 0,
-      busy_agents: 0,
-      total_tasks: 0,
-      avg_task_duration: 0.0,
-      success_rate: 1.0,
+      total_agents: length(agents),
+      active_agents: length(agents) - Map.get(status_counts, :stopped, 0),
+      idle_agents: Map.get(status_counts, :idle, 0),
+      busy_agents: Map.get(status_counts, :busy, 0),
+      error_agents: Map.get(status_counts, :error, 0),
+      stopped_agents: Map.get(status_counts, :stopped, 0),
+      total_tasks: total_tasks,
+      total_duration: total_duration,
+      avg_task_duration: avg_task_duration,
+      success_rate: success_rate,
+      total_success: total_success,
+      total_errors: total_errors,
       last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
     }
   end

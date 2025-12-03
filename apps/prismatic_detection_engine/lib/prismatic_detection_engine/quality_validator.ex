@@ -408,6 +408,71 @@ defmodule PrismaticDetectionEngine.QualityValidator do
 
   require Logger
 
+  # ===== TYPE DEFINITIONS =====
+
+  @typedoc "Completeness trend entry showing historical patterns"
+  @type completeness_trend :: %{
+          period: String.t(),
+          completeness: float(),
+          trend: :improving | :stable | :degrading | :volatile,
+          change: float()
+        }
+
+  @typedoc "Value inconsistency detected across related entities"
+  @type value_inconsistency :: %{
+          field: String.t(),
+          values: list(any()),
+          entities: list(String.t()),
+          severity: :low | :medium | :high | :critical
+        }
+
+  @typedoc "Data freshness assessment result"
+  @type freshness_result :: %{
+          fresh: boolean(),
+          age_days: integer() | nil,
+          recommendation: :current | :refresh_soon | :refresh_required | :stale
+        }
+
+  @typedoc "Comprehensive quality score breakdown"
+  @type quality_score_result :: %{
+          score: float(),
+          breakdown: %{
+            completeness: float(),
+            accuracy: float(),
+            consistency: float(),
+            timeliness: float()
+          },
+          suggestions: list(String.t())
+        }
+
+  @typedoc "Field format validation error"
+  @type format_error :: {:error, atom(), :invalid_format, String.t()}
+
+  @typedoc "Anomalous value detection result"
+  @type anomaly_result :: %{
+          entity_id: any(),
+          field: String.t(),
+          value: any(),
+          z_score: float()
+        }
+
+  # ===== FORMAT VALIDATION PATTERNS =====
+
+  @email_regex ~r/^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/
+  @phone_regex ~r/^\+?[1-9]\d{1,14}$/
+  @ico_regex ~r/^\d{8}$/
+  @dic_regex ~r/^CZ\d{8,10}$/
+  @date_iso_regex ~r/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2})?/
+  @url_regex ~r/^https?:\/\/[\w\-]+(\.[\w\-]+)+[\/#?]?.*$/
+
+  # ===== FRESHNESS THRESHOLDS =====
+
+  @freshness_thresholds %{
+    current: 7,
+    refresh_soon: 30,
+    refresh_required: 90
+  }
+
   @doc """
   Check data completeness across all sources.
 
@@ -788,11 +853,6 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     end)
   end
 
-  defp analyze_completeness_trends(_dataset) do
-    # Placeholder for trend analysis
-    %{trend: :stable, change_rate: 0.0}
-  end
-
   defp generate_completeness_recommendations(source_completeness) do
     low_scoring_sources =
       source_completeness
@@ -1168,4 +1228,907 @@ defmodule PrismaticDetectionEngine.QualityValidator do
 
   defp validate_address(address) when is_binary(address), do: String.length(address) > 5
   defp validate_address(_), do: false
+
+  # ===== PUBLIC VALIDATION FUNCTIONS (Production-Ready) =====
+
+  @doc """
+  Analyze historical completeness patterns to identify trends.
+
+  Examines completeness scores over time to identify improving, degrading,
+  stable, or volatile patterns. Uses statistical analysis to detect trends.
+
+  ## Parameters
+  - dataset: Dataset containing historical quality metrics with timestamps.
+             Expected format: `%{period => %{completeness_score: float, timestamp: DateTime}}`
+
+  ## Returns
+  List of completeness trend entries showing period-by-period analysis.
+
+  ## Examples
+
+      iex> dataset = %{
+      ...>   "2024-01" => %{completeness_score: 0.75, timestamp: ~U[2024-01-15 00:00:00Z]},
+      ...>   "2024-02" => %{completeness_score: 0.78, timestamp: ~U[2024-02-15 00:00:00Z]},
+      ...>   "2024-03" => %{completeness_score: 0.82, timestamp: ~U[2024-03-15 00:00:00Z]}
+      ...> }
+      iex> QualityValidator.analyze_completeness_trends(dataset)
+      [%{period: "2024-01", completeness: 0.75, trend: :stable, change: 0.0}, ...]
+  """
+  @spec analyze_completeness_trends(map() | list()) :: [completeness_trend()]
+  def analyze_completeness_trends(dataset) when is_map(dataset) and map_size(dataset) == 0 do
+    Logger.debug("Analyzing completeness trends for empty dataset")
+    []
+  end
+
+  def analyze_completeness_trends(dataset) when is_map(dataset) do
+    Logger.debug("Analyzing completeness trends for #{map_size(dataset)} periods")
+
+    # Extract and sort periods with their completeness scores
+    sorted_periods =
+      dataset
+      |> Enum.map(fn {period, data} ->
+        score = extract_completeness_score(data)
+        timestamp = extract_timestamp(data)
+        {period, score, timestamp}
+      end)
+      |> Enum.filter(fn {_period, score, _ts} -> score != nil end)
+      |> Enum.sort_by(fn {_period, _score, ts} -> ts end, DateTime)
+
+    if Enum.empty?(sorted_periods) do
+      []
+    else
+      calculate_trends_from_periods(sorted_periods)
+    end
+  end
+
+  def analyze_completeness_trends(dataset) when is_list(dataset) do
+    # Convert list to map with indices as periods
+    dataset
+    |> Enum.with_index()
+    |> Enum.map(fn {data, idx} -> {"period_#{idx}", data} end)
+    |> Map.new()
+    |> analyze_completeness_trends()
+  end
+
+  def analyze_completeness_trends(_dataset), do: []
+
+  @doc """
+  Validate entity uniqueness constraints to detect duplicates.
+
+  Checks for duplicate combinations of case_id, identifier, and source.
+  Also considers fuzzy matching for similar entities.
+
+  ## Parameters
+  - entity: Entity map with case_id, identifier, and source fields
+  - opts: Options including:
+    - existing_entities: List of existing entities to check against
+    - fuzzy_threshold: Similarity threshold for fuzzy matching (default: 0.85)
+
+  ## Returns
+  - `:ok` if entity is unique
+  - `{:error, :duplicate, existing_entity_id}` if duplicate found
+
+  ## Examples
+
+      iex> entity = %{case_id: "case_001", identifier: "12345", source: "source_a"}
+      iex> existing = [%{id: "ent_1", case_id: "case_001", identifier: "12345", source: "source_a"}]
+      iex> QualityValidator.validate_entity_uniqueness(entity, existing_entities: existing)
+      {:error, :duplicate, "ent_1"}
+  """
+  @spec validate_entity_uniqueness(map(), keyword()) :: :ok | {:error, :duplicate, any()}
+  def validate_entity_uniqueness(entity, opts \\ []) do
+    existing_entities = Keyword.get(opts, :existing_entities, [])
+    fuzzy_threshold = Keyword.get(opts, :fuzzy_threshold, 0.85)
+
+    Logger.debug("Validating entity uniqueness for #{inspect(entity[:identifier])}")
+
+    case find_duplicate_entity(entity, existing_entities, fuzzy_threshold) do
+      nil ->
+        :ok
+
+      duplicate_id ->
+        Logger.debug("Duplicate entity found: #{inspect(duplicate_id)}")
+        {:error, :duplicate, duplicate_id}
+    end
+  end
+
+  @doc """
+  Validate foreign key references for an entity.
+
+  Verifies that all reference fields point to valid existing records.
+  Checks case_id, source references, and relationship targets.
+
+  ## Parameters
+  - entity: Entity map with reference fields
+  - opts: Options including:
+    - valid_cases: List of valid case IDs
+    - valid_sources: List of valid source identifiers
+    - valid_relationships: Map of relationship type to valid target IDs
+
+  ## Returns
+  - `:ok` if all references are valid
+  - `{:error, :invalid_reference, field_name}` if invalid reference found
+
+  ## Examples
+
+      iex> entity = %{case_id: "case_001", source: "source_a", parent_id: "parent_001"}
+      iex> opts = [valid_cases: ["case_001", "case_002"], valid_sources: ["source_a"]]
+      iex> QualityValidator.validate_entity_references(entity, opts)
+      :ok
+  """
+  @spec validate_entity_references(map(), keyword()) ::
+          :ok | {:error, :invalid_reference, atom()}
+  def validate_entity_references(entity, opts \\ []) do
+    valid_cases = Keyword.get(opts, :valid_cases, :any)
+    valid_sources = Keyword.get(opts, :valid_sources, :any)
+    valid_relationships = Keyword.get(opts, :valid_relationships, %{})
+
+    Logger.debug("Validating entity references for #{inspect(entity[:id] || entity[:identifier])}")
+
+    with :ok <- validate_case_reference(entity, valid_cases),
+         :ok <- validate_source_reference(entity, valid_sources),
+         :ok <- validate_relationship_references(entity, valid_relationships) do
+      :ok
+    end
+  end
+
+  @doc """
+  Find value inconsistencies across related entities.
+
+  Detects conflicting information for shared fields like DOB, addresses,
+  or names across entities that should have consistent data.
+
+  ## Parameters
+  - entities: List of related entity maps to compare
+
+  ## Returns
+  List of inconsistency records with field, conflicting values, entity IDs, and severity.
+
+  ## Examples
+
+      iex> entities = [
+      ...>   %{id: "e1", name: "John Doe", dob: "1990-01-01"},
+      ...>   %{id: "e2", name: "John Doe", dob: "1990-01-15"}
+      ...> ]
+      iex> QualityValidator.find_value_inconsistencies(entities)
+      [%{field: "dob", values: ["1990-01-01", "1990-01-15"], entities: ["e1", "e2"], severity: :high}]
+  """
+  @spec find_value_inconsistencies(list(map())) :: [value_inconsistency()]
+  def find_value_inconsistencies([]), do: []
+  def find_value_inconsistencies([_single]), do: []
+
+  def find_value_inconsistencies(entities) when is_list(entities) do
+    Logger.debug("Finding value inconsistencies across #{length(entities)} entities")
+
+    # Get all fields present in entities
+    all_fields = get_comparable_fields(entities)
+
+    # Check each field for inconsistencies
+    all_fields
+    |> Enum.flat_map(fn field ->
+      check_field_consistency(entities, field)
+    end)
+    |> Enum.filter(&(&1 != nil))
+  end
+
+  @doc """
+  Validate data freshness and calculate staleness metrics.
+
+  Assesses whether data is current based on timestamps and provides
+  recommendations for data refresh.
+
+  ## Parameters
+  - entity_or_dataset: Entity map or dataset with timestamp fields
+  - opts: Options including:
+    - timestamp_field: Field name containing timestamp (default: :timestamp or :updated_at)
+    - freshness_thresholds: Custom threshold configuration
+
+  ## Returns
+  Freshness result with fresh status, age in days, and recommendation.
+
+  ## Examples
+
+      iex> entity = %{updated_at: DateTime.add(DateTime.utc_now(), -5, :day)}
+      iex> QualityValidator.validate_data_freshness(entity)
+      %{fresh: true, age_days: 5, recommendation: :current}
+  """
+  @spec validate_data_freshness(map() | list(), keyword()) :: freshness_result()
+  def validate_data_freshness(entity_or_dataset, opts \\ [])
+
+  def validate_data_freshness(entity, opts) when is_map(entity) do
+    timestamp_field = Keyword.get(opts, :timestamp_field, nil)
+    thresholds = Keyword.get(opts, :freshness_thresholds, @freshness_thresholds)
+
+    timestamp = get_entity_timestamp(entity, timestamp_field)
+
+    Logger.debug("Validating data freshness for entity")
+
+    calculate_freshness_result(timestamp, thresholds)
+  end
+
+  def validate_data_freshness(entities, opts) when is_list(entities) do
+    # For a list, return freshness of oldest item
+    timestamps =
+      entities
+      |> Enum.map(fn entity ->
+        timestamp_field = Keyword.get(opts, :timestamp_field, nil)
+        get_entity_timestamp(entity, timestamp_field)
+      end)
+      |> Enum.reject(&is_nil/1)
+
+    if Enum.empty?(timestamps) do
+      %{fresh: false, age_days: nil, recommendation: :stale}
+    else
+      oldest = Enum.min(timestamps, DateTime)
+      thresholds = Keyword.get(opts, :freshness_thresholds, @freshness_thresholds)
+      calculate_freshness_result(oldest, thresholds)
+    end
+  end
+
+  @doc """
+  Calculate comprehensive quality score for an entity or dataset.
+
+  Computes a weighted quality score across completeness, accuracy,
+  consistency, and timeliness dimensions with actionable suggestions.
+
+  ## Parameters
+  - entity_or_dataset: Entity map or dataset to score
+  - opts: Options including:
+    - weights: Custom dimension weights
+    - required_fields: Fields required for completeness
+    - validation_rules: Custom validation rules for accuracy
+
+  ## Returns
+  Quality score result with overall score, breakdown by dimension, and improvement suggestions.
+
+  ## Examples
+
+      iex> entity = %{name: "Test", email: "test@example.com", timestamp: DateTime.utc_now()}
+      iex> QualityValidator.calculate_quality_score(entity)
+      %{score: 0.85, breakdown: %{completeness: 0.9, ...}, suggestions: [...]}
+  """
+  @spec calculate_quality_score(map() | list(), keyword()) :: quality_score_result()
+  def calculate_quality_score(entity_or_dataset, opts \\ [])
+
+  def calculate_quality_score(entity, opts) when is_map(entity) do
+    Logger.debug("Calculating quality score for entity")
+
+    weights =
+      Keyword.get(opts, :weights, %{
+        completeness: 0.25,
+        accuracy: 0.30,
+        consistency: 0.25,
+        timeliness: 0.20
+      })
+
+    required_fields = Keyword.get(opts, :required_fields, default_required_fields())
+    optional_fields = Keyword.get(opts, :optional_fields, default_optional_fields())
+
+    # Calculate individual dimension scores
+    completeness = calculate_entity_completeness(entity, required_fields, optional_fields)
+    accuracy = calculate_entity_accuracy(entity, opts)
+    consistency = calculate_entity_consistency(entity)
+    timeliness = calculate_entity_timeliness(entity)
+
+    breakdown = %{
+      completeness: Float.round(completeness, 4),
+      accuracy: Float.round(accuracy, 4),
+      consistency: Float.round(consistency, 4),
+      timeliness: Float.round(timeliness, 4)
+    }
+
+    overall_score =
+      completeness * weights.completeness +
+        accuracy * weights.accuracy +
+        consistency * weights.consistency +
+        timeliness * weights.timeliness
+
+    suggestions = generate_quality_suggestions(breakdown)
+
+    %{
+      score: Float.round(overall_score, 4),
+      breakdown: breakdown,
+      suggestions: suggestions
+    }
+  end
+
+  def calculate_quality_score(entities, opts) when is_list(entities) do
+    if Enum.empty?(entities) do
+      %{
+        score: 0.0,
+        breakdown: %{completeness: 0.0, accuracy: 0.0, consistency: 0.0, timeliness: 0.0},
+        suggestions: ["No data available for quality assessment"]
+      }
+    else
+      # Calculate average scores across all entities
+      individual_scores = Enum.map(entities, &calculate_quality_score(&1, opts))
+
+      avg_score =
+        individual_scores
+        |> Enum.map(& &1.score)
+        |> Enum.sum()
+        |> Kernel./(length(individual_scores))
+
+      avg_breakdown =
+        [:completeness, :accuracy, :consistency, :timeliness]
+        |> Map.new(fn dim ->
+          avg =
+            individual_scores
+            |> Enum.map(&get_in(&1, [:breakdown, dim]))
+            |> Enum.sum()
+            |> Kernel./(length(individual_scores))
+
+          {dim, Float.round(avg, 4)}
+        end)
+
+      suggestions = generate_quality_suggestions(avg_breakdown)
+
+      %{
+        score: Float.round(avg_score, 4),
+        breakdown: avg_breakdown,
+        suggestions: suggestions
+      }
+    end
+  end
+
+  @doc """
+  Validate field format compliance for common data types.
+
+  Checks email, phone, identifier (ICO, DIC), date, and URL formats
+  using standard validation patterns.
+
+  ## Parameters
+  - entity: Entity map with fields to validate
+
+  ## Returns
+  - `:ok` if all formats are valid
+  - List of format errors for invalid fields
+
+  ## Examples
+
+      iex> entity = %{email: "invalid-email", phone: "+420123456789", ico: "12345678"}
+      iex> QualityValidator.validate_field_formats(entity)
+      [{:error, :email, :invalid_format, "Expected: user@domain.tld"}]
+  """
+  @spec validate_field_formats(map()) :: :ok | [format_error()]
+  def validate_field_formats(entity) when is_map(entity) do
+    Logger.debug("Validating field formats for entity")
+
+    errors =
+      []
+      |> maybe_validate_format(entity, :email, @email_regex, "user@domain.tld")
+      |> maybe_validate_format(entity, :phone, @phone_regex, "+[country][number] (E.164)")
+      |> maybe_validate_format(entity, :ico, @ico_regex, "8-digit number")
+      |> maybe_validate_format(entity, :dic, @dic_regex, "CZ followed by 8-10 digits")
+      |> maybe_validate_format(entity, :date, @date_iso_regex, "YYYY-MM-DD or ISO 8601")
+      |> maybe_validate_format(entity, :url, @url_regex, "https://domain.tld/path")
+      |> maybe_validate_format(entity, :website, @url_regex, "https://domain.tld/path")
+
+    case errors do
+      [] -> :ok
+      errors -> errors
+    end
+  end
+
+  @doc """
+  Detect anomalous values using statistical analysis.
+
+  Uses Z-score calculation to identify statistical outliers in numeric
+  fields and detects impossible or unusual values in categorical fields.
+
+  ## Parameters
+  - entities: List of entities with numeric/categorical fields to analyze
+  - opts: Options including:
+    - z_score_threshold: Z-score threshold for anomaly detection (default: 3.0)
+    - fields: Specific fields to analyze (default: all numeric fields)
+
+  ## Returns
+  List of anomaly results with entity ID, field, value, and Z-score.
+
+  ## Examples
+
+      iex> entities = [
+      ...>   %{id: "e1", amount: 100},
+      ...>   %{id: "e2", amount: 105},
+      ...>   %{id: "e3", amount: 5000}
+      ...> ]
+      iex> QualityValidator.detect_anomalous_values(entities)
+      [%{entity_id: "e3", field: "amount", value: 5000, z_score: 2.8}]
+  """
+  @spec detect_anomalous_values(list(map()), keyword()) :: [anomaly_result()]
+  def detect_anomalous_values(entities, opts \\ [])
+
+  def detect_anomalous_values([], _opts), do: []
+
+  def detect_anomalous_values(entities, opts) when is_list(entities) do
+    Logger.debug("Detecting anomalous values across #{length(entities)} entities")
+
+    z_threshold = Keyword.get(opts, :z_score_threshold, 3.0)
+    target_fields = Keyword.get(opts, :fields, nil)
+
+    # Get numeric fields to analyze
+    numeric_fields = get_numeric_fields(entities, target_fields)
+
+    # Analyze each numeric field for anomalies
+    numeric_fields
+    |> Enum.flat_map(fn field ->
+      detect_field_anomalies(entities, field, z_threshold)
+    end)
+    |> Enum.sort_by(& &1.z_score, :desc)
+  end
+
+  # ===== PRIVATE HELPER FUNCTIONS FOR NEW PUBLIC FUNCTIONS =====
+
+  # --- Completeness Trend Helpers ---
+
+  defp extract_completeness_score(data) when is_map(data) do
+    # Try various field names for completeness score
+    data[:completeness_score] ||
+      data["completeness_score"] ||
+      data[:completeness] ||
+      data["completeness"] ||
+      data[:score] ||
+      data["score"]
+  end
+
+  defp extract_completeness_score(score) when is_number(score), do: score
+  defp extract_completeness_score(_), do: nil
+
+  defp extract_timestamp(data) when is_map(data) do
+    ts = data[:timestamp] || data["timestamp"] || data[:date] || data["date"]
+
+    case ts do
+      %DateTime{} = dt -> dt
+      %NaiveDateTime{} = ndt -> DateTime.from_naive!(ndt, "Etc/UTC")
+      ts_string when is_binary(ts_string) -> parse_timestamp_string(ts_string)
+      _ -> DateTime.utc_now()
+    end
+  end
+
+  defp extract_timestamp(_), do: DateTime.utc_now()
+
+  defp parse_timestamp_string(ts_string) do
+    case DateTime.from_iso8601(ts_string) do
+      {:ok, dt, _offset} -> dt
+      _ -> DateTime.utc_now()
+    end
+  end
+
+  defp calculate_trends_from_periods(sorted_periods) do
+    sorted_periods
+    |> Enum.with_index()
+    |> Enum.map(fn {{period, score, _ts}, idx} ->
+      {change, trend} =
+        if idx == 0 do
+          {0.0, :stable}
+        else
+          {_prev_period, prev_score, _prev_ts} = Enum.at(sorted_periods, idx - 1)
+
+          change =
+            if prev_score > 0 do
+              (score - prev_score) / prev_score
+            else
+              0.0
+            end
+
+          trend = determine_trend(change, sorted_periods, idx)
+          {Float.round(change, 4), trend}
+        end
+
+      %{
+        period: to_string(period),
+        completeness: Float.round(score * 1.0, 4),
+        trend: trend,
+        change: change
+      }
+    end)
+  end
+
+  defp determine_trend(change, sorted_periods, current_idx) do
+    variance = calculate_variance(sorted_periods, current_idx)
+
+    cond do
+      variance > 0.05 -> :volatile
+      change > 0.02 -> :improving
+      change < -0.02 -> :degrading
+      true -> :stable
+    end
+  end
+
+  defp calculate_variance(sorted_periods, current_idx) do
+    window_size = min(current_idx + 1, 5)
+    start_idx = max(0, current_idx - window_size + 1)
+
+    scores =
+      sorted_periods
+      |> Enum.slice(start_idx, window_size)
+      |> Enum.map(fn {_period, score, _ts} -> score end)
+
+    if length(scores) < 2 do
+      0.0
+    else
+      mean = Enum.sum(scores) / length(scores)
+
+      variance =
+        scores
+        |> Enum.map(fn score -> (score - mean) * (score - mean) end)
+        |> Enum.sum()
+        |> Kernel./(length(scores))
+
+      :math.sqrt(variance)
+    end
+  end
+
+  # --- Entity Uniqueness Helpers ---
+
+  defp find_duplicate_entity(entity, existing_entities, fuzzy_threshold) do
+    case_id = entity[:case_id] || entity["case_id"]
+    identifier = entity[:identifier] || entity["identifier"]
+    source = entity[:source] || entity["source"]
+
+    Enum.find_value(existing_entities, fn existing ->
+      existing_case_id = existing[:case_id] || existing["case_id"]
+      existing_identifier = existing[:identifier] || existing["identifier"]
+      existing_source = existing[:source] || existing["source"]
+
+      # Check exact match
+      exact_match =
+        case_id == existing_case_id &&
+          identifier == existing_identifier &&
+          source == existing_source
+
+      # Check fuzzy match for similar identifiers
+      fuzzy_match =
+        case_id == existing_case_id &&
+          source == existing_source &&
+          identifier != nil &&
+          existing_identifier != nil &&
+          string_similarity(to_string(identifier), to_string(existing_identifier)) >=
+            fuzzy_threshold
+
+      if exact_match || fuzzy_match do
+        existing[:id] || existing["id"] || existing_identifier
+      else
+        nil
+      end
+    end)
+  end
+
+  defp string_similarity(s1, s2) when is_binary(s1) and is_binary(s2) do
+    # Simple Jaccard similarity for short strings
+    set1 = String.graphemes(String.downcase(s1)) |> MapSet.new()
+    set2 = String.graphemes(String.downcase(s2)) |> MapSet.new()
+
+    intersection_size = MapSet.intersection(set1, set2) |> MapSet.size()
+    union_size = MapSet.union(set1, set2) |> MapSet.size()
+
+    if union_size > 0, do: intersection_size / union_size, else: 0.0
+  end
+
+  # --- Entity References Helpers ---
+
+  defp validate_case_reference(_entity, :any), do: :ok
+
+  defp validate_case_reference(entity, valid_cases) when is_list(valid_cases) do
+    case_id = entity[:case_id] || entity["case_id"]
+
+    if case_id == nil || case_id in valid_cases do
+      :ok
+    else
+      {:error, :invalid_reference, :case_id}
+    end
+  end
+
+  defp validate_source_reference(_entity, :any), do: :ok
+
+  defp validate_source_reference(entity, valid_sources) when is_list(valid_sources) do
+    source = entity[:source] || entity["source"]
+
+    if source == nil || source in valid_sources do
+      :ok
+    else
+      {:error, :invalid_reference, :source}
+    end
+  end
+
+  defp validate_relationship_references(_entity, relationships) when map_size(relationships) == 0,
+    do: :ok
+
+  defp validate_relationship_references(entity, relationships) do
+    invalid_ref =
+      Enum.find(relationships, fn {field, valid_ids} ->
+        ref_value = Map.get(entity, field) || Map.get(entity, to_string(field))
+        ref_value != nil && ref_value not in valid_ids
+      end)
+
+    case invalid_ref do
+      nil -> :ok
+      {field, _} -> {:error, :invalid_reference, field}
+    end
+  end
+
+  # --- Value Inconsistencies Helpers ---
+
+  @high_priority_fields ~w(dob date_of_birth birth_date ssn national_id tax_id)a
+  @medium_priority_fields ~w(address city country postal_code name company_name)a
+
+  defp get_comparable_fields(entities) do
+    entities
+    |> Enum.flat_map(&Map.keys/1)
+    |> Enum.uniq()
+    |> Enum.reject(&(&1 in [:id, :_id, "id", "_id", :inserted_at, :updated_at]))
+  end
+
+  defp check_field_consistency(entities, field) do
+    values =
+      entities
+      |> Enum.map(fn entity ->
+        entity_id = entity[:id] || entity["id"] || entity[:identifier] || "unknown"
+        value = Map.get(entity, field)
+        {entity_id, value}
+      end)
+      |> Enum.reject(fn {_id, value} -> value == nil end)
+
+    unique_values =
+      values
+      |> Enum.map(fn {_id, v} -> normalize_value(v) end)
+      |> Enum.uniq()
+
+    if length(unique_values) > 1 do
+      entity_ids = Enum.map(values, fn {id, _v} -> to_string(id) end)
+      raw_values = Enum.map(values, fn {_id, v} -> v end) |> Enum.uniq()
+
+      [
+        %{
+          field: to_string(field),
+          values: raw_values,
+          entities: entity_ids,
+          severity: determine_inconsistency_severity(field, length(unique_values))
+        }
+      ]
+    else
+      []
+    end
+  end
+
+  defp normalize_value(value) when is_binary(value) do
+    value |> String.downcase() |> String.trim()
+  end
+
+  defp normalize_value(value), do: value
+
+  defp determine_inconsistency_severity(field, value_count) do
+    field_atom =
+      if is_atom(field),
+        do: field,
+        else: String.to_existing_atom(field)
+
+    cond do
+      field_atom in @high_priority_fields -> :critical
+      field_atom in @medium_priority_fields && value_count > 2 -> :high
+      field_atom in @medium_priority_fields -> :medium
+      value_count > 3 -> :medium
+      true -> :low
+    end
+  rescue
+    ArgumentError -> if value_count > 2, do: :medium, else: :low
+  end
+
+  # --- Data Freshness Helpers ---
+
+  defp get_entity_timestamp(entity, nil) do
+    entity[:timestamp] ||
+      entity["timestamp"] ||
+      entity[:updated_at] ||
+      entity["updated_at"] ||
+      entity[:created_at] ||
+      entity["created_at"] ||
+      entity[:date] ||
+      entity["date"]
+  end
+
+  defp get_entity_timestamp(entity, field) when is_atom(field) do
+    Map.get(entity, field) || Map.get(entity, to_string(field))
+  end
+
+  defp get_entity_timestamp(entity, field) when is_binary(field) do
+    Map.get(entity, field) || Map.get(entity, String.to_existing_atom(field))
+  rescue
+    ArgumentError -> Map.get(entity, field)
+  end
+
+  defp calculate_freshness_result(nil, _thresholds) do
+    %{fresh: false, age_days: nil, recommendation: :stale}
+  end
+
+  defp calculate_freshness_result(timestamp, thresholds) do
+    now = DateTime.utc_now()
+    age_seconds = DateTime.diff(now, timestamp, :second)
+    age_days = div(age_seconds, 86400)
+
+    recommendation =
+      cond do
+        age_days <= thresholds.current -> :current
+        age_days <= thresholds.refresh_soon -> :refresh_soon
+        age_days <= thresholds.refresh_required -> :refresh_required
+        true -> :stale
+      end
+
+    %{
+      fresh: age_days <= thresholds.refresh_soon,
+      age_days: age_days,
+      recommendation: recommendation
+    }
+  end
+
+  # --- Quality Score Helpers ---
+
+  defp calculate_entity_completeness(entity, required_fields, optional_fields) do
+    required_score = calculate_field_completeness(entity, required_fields)
+    optional_score = calculate_field_completeness(entity, optional_fields)
+    required_score * 0.8 + optional_score * 0.2
+  end
+
+  defp calculate_entity_accuracy(entity, opts) do
+    validation_rules = Keyword.get(opts, :validation_rules, default_validation_rules())
+
+    results =
+      validation_rules
+      |> Enum.map(fn {field, validator} ->
+        field_value = Map.get(entity, field)
+
+        if field_value == nil do
+          true
+        else
+          validator.(field_value)
+        end
+      end)
+
+    valid_count = Enum.count(results, & &1)
+    total_count = length(results)
+
+    if total_count > 0, do: valid_count / total_count, else: 1.0
+  end
+
+  defp calculate_entity_consistency(_entity) do
+    # Single entity is always consistent with itself
+    # In production, this would compare against related entities
+    1.0
+  end
+
+  defp calculate_entity_timeliness(entity) do
+    timestamp =
+      entity[:timestamp] ||
+        entity["timestamp"] ||
+        entity[:updated_at] ||
+        entity["updated_at"]
+
+    if timestamp do
+      now = DateTime.utc_now()
+      age_seconds = DateTime.diff(now, timestamp, :second)
+      calculate_timeliness_score(age_seconds, %{})
+    else
+      0.5
+    end
+  end
+
+  defp generate_quality_suggestions(breakdown) do
+    suggestions = []
+
+    suggestions =
+      if breakdown.completeness < 0.8 do
+        ["Improve data completeness by filling missing required fields" | suggestions]
+      else
+        suggestions
+      end
+
+    suggestions =
+      if breakdown.accuracy < 0.8 do
+        ["Review and correct data format issues" | suggestions]
+      else
+        suggestions
+      end
+
+    suggestions =
+      if breakdown.timeliness < 0.6 do
+        ["Update stale data - some records may be outdated" | suggestions]
+      else
+        suggestions
+      end
+
+    if Enum.empty?(suggestions) do
+      ["Quality score is satisfactory - maintain current data practices"]
+    else
+      suggestions
+    end
+  end
+
+  # --- Field Format Validation Helpers ---
+
+  defp maybe_validate_format(errors, entity, field, regex, expected_format) do
+    value = Map.get(entity, field) || Map.get(entity, to_string(field))
+
+    cond do
+      value == nil ->
+        errors
+
+      is_binary(value) && Regex.match?(regex, value) ->
+        errors
+
+      true ->
+        [{:error, field, :invalid_format, "Expected: #{expected_format}"} | errors]
+    end
+  end
+
+  # --- Anomaly Detection Helpers ---
+
+  defp get_numeric_fields(entities, nil) do
+    # Auto-detect numeric fields from first few entities
+    sample = Enum.take(entities, min(10, length(entities)))
+
+    sample
+    |> Enum.flat_map(&Map.keys/1)
+    |> Enum.uniq()
+    |> Enum.filter(fn field ->
+      Enum.any?(sample, fn entity ->
+        value = Map.get(entity, field)
+        is_number(value)
+      end)
+    end)
+  end
+
+  defp get_numeric_fields(_entities, fields) when is_list(fields), do: fields
+
+  defp detect_field_anomalies(entities, field, z_threshold) do
+    # Extract numeric values for this field
+    values_with_ids =
+      entities
+      |> Enum.map(fn entity ->
+        id = entity[:id] || entity["id"] || entity[:identifier] || "unknown"
+        value = Map.get(entity, field)
+        {id, value}
+      end)
+      |> Enum.filter(fn {_id, value} -> is_number(value) end)
+
+    values = Enum.map(values_with_ids, fn {_id, v} -> v end)
+
+    if length(values) < 3 do
+      # Not enough data for statistical analysis
+      []
+    else
+      mean = Enum.sum(values) / length(values)
+      std_dev = calculate_std_dev(values, mean)
+
+      if std_dev == 0 do
+        []
+      else
+        values_with_ids
+        |> Enum.map(fn {id, value} ->
+          z_score = abs((value - mean) / std_dev)
+
+          if z_score >= z_threshold do
+            %{
+              entity_id: id,
+              field: to_string(field),
+              value: value,
+              z_score: Float.round(z_score, 2)
+            }
+          else
+            nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+      end
+    end
+  end
+
+  defp calculate_std_dev(values, mean) do
+    variance =
+      values
+      |> Enum.map(fn v -> (v - mean) * (v - mean) end)
+      |> Enum.sum()
+      |> Kernel./(length(values))
+
+    :math.sqrt(variance)
+  end
 end

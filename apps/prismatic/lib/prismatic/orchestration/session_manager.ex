@@ -158,12 +158,37 @@ defmodule Prismatic.Orchestration.SessionManager do
 
   @doc """
   Get specific artifact.
+
+  Retrieves an IR result artifact by its ID. Since IRResult doesn't have a direct
+  get_by_id function, we query through Ecto directly.
   """
   @spec get_artifact(term()) :: {:ok, term()} | {:error, term()}
+  def get_artifact(artifact_id) when is_binary(artifact_id) do
+    import Ecto.Query
+
+    query =
+      from r in Prismatic.Investigations.IRResult,
+        where: r.id == ^artifact_id,
+        preload: [:run]
+
+    case Prismatic.Repo.one(query) do
+      nil ->
+        {:error, :not_found}
+
+      ir_result ->
+        {:ok, APIAdapter.ir_result_to_artifact(ir_result)}
+    end
+  rescue
+    Ecto.Query.CastError ->
+      {:error, :invalid_artifact_id}
+  end
+
+  def get_artifact(artifact_id) when is_atom(artifact_id) do
+    get_artifact(Atom.to_string(artifact_id))
+  end
+
   def get_artifact(_artifact_id) do
-    # IRResult doesn't have get_by_id, so we need to fetch run first
-    # This is a limitation of current API - could be improved
-    {:error, :not_implemented}
+    {:error, :invalid_artifact_id}
   end
 
   ## Report Management

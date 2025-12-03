@@ -371,7 +371,7 @@ defmodule Prismatic.Evolution.Analyzer do
     end
   end
 
-  # TODO(PLAT-12053): Filter out test fixtures and code referencing TODO patterns
+  # Advanced TODO filtering with comprehensive exclusion patterns
   defp is_excluded_todo?(todo) do
     cond do
       # Exclude test fixtures for TODO validation

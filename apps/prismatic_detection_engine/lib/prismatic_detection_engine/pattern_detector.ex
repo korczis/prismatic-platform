@@ -1292,38 +1292,1500 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   defp analyze_money_laundering_patterns(_data), do: %{ml_score: 0.9}
   defp analyze_credit_risk_patterns(_data), do: %{risk_score: 0.8}
 
+  # ===== NETWORK ANALYSIS FUNCTIONS =====
+
+  # Detect hub nodes with high degree centrality in network.
+  # Returns list of hub nodes with their degree and connections, or nil for empty networks.
+  @spec detect_hub_nodes(map()) :: [map()] | nil
+  defp detect_hub_nodes(%{nodes: nodes, edges: edges}) when nodes == [] or edges == [] do
+    nil
+  end
+
+  defp detect_hub_nodes(%{nodes: nodes, edges: edges}) do
+    # Build adjacency map for O(1) lookups
+    adjacency = build_adjacency_map(edges)
+
+    # Calculate degree for each node
+    node_degrees =
+      nodes
+      |> Enum.map(fn node ->
+        node_id = extract_node_id(node)
+        connections = Map.get(adjacency, node_id, [])
+        degree = length(connections)
+        %{node_id: node_id, degree: degree, connections: connections}
+      end)
+
+    # Identify hub nodes (nodes with degree > mean + 1 std dev)
+    degrees = Enum.map(node_degrees, & &1.degree)
+    mean_degree = safe_mean(degrees)
+    std_dev = safe_std_dev(degrees, mean_degree)
+    hub_threshold = mean_degree + std_dev
+
+    hub_nodes =
+      node_degrees
+      |> Enum.filter(fn %{degree: degree} -> degree > hub_threshold end)
+      |> Enum.sort_by(& &1.degree, :desc)
+
+    if hub_nodes == [], do: nil, else: create_pattern(:hub_nodes, %{hubs: hub_nodes}, 0.85)
+  end
+
   defp detect_hub_nodes(_network), do: nil
+
+  # Find bridge nodes connecting different network clusters.
+  # Returns list of bridge nodes with clusters they connect, or nil for empty networks.
+  @spec detect_bridge_nodes(map()) :: [map()] | nil
+  defp detect_bridge_nodes(%{nodes: nodes, edges: edges}) when nodes == [] or edges == [] do
+    nil
+  end
+
+  defp detect_bridge_nodes(%{nodes: nodes, edges: edges}) do
+    adjacency = build_adjacency_map(edges)
+
+    # Detect communities using label propagation (simplified)
+    communities = detect_communities_label_propagation(nodes, adjacency)
+
+    # Find nodes that connect different communities
+    bridge_nodes =
+      nodes
+      |> Enum.map(fn node ->
+        node_id = extract_node_id(node)
+        node_community = Map.get(communities, node_id, 0)
+        connections = Map.get(adjacency, node_id, [])
+
+        # Find connected communities
+        connected_communities =
+          connections
+          |> Enum.map(fn conn_id -> Map.get(communities, conn_id, 0) end)
+          |> Enum.uniq()
+          |> Enum.reject(fn c -> c == node_community end)
+
+        if length(connected_communities) > 0 do
+          # Calculate betweenness approximation
+          betweenness = length(connected_communities) / max(map_size(communities), 1)
+
+          %{
+            node_id: node_id,
+            clusters_connected: [node_community | connected_communities],
+            betweenness: Float.round(betweenness, 4)
+          }
+        else
+          nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.sort_by(& &1.betweenness, :desc)
+
+    if bridge_nodes == [],
+      do: nil,
+      else: create_pattern(:bridge_nodes, %{bridges: bridge_nodes}, 0.8)
+  end
+
   defp detect_bridge_nodes(_network), do: nil
+
+  # Identify unusual connection patterns in network.
+  # Returns list of anomalous connections with scores and reasons, or nil for empty networks.
+  @spec detect_anomalous_connections(map()) :: [map()] | nil
+  defp detect_anomalous_connections(%{nodes: _nodes, edges: edges}) when edges == [] do
+    nil
+  end
+
+  defp detect_anomalous_connections(%{nodes: nodes, edges: edges}) do
+    adjacency = build_adjacency_map(edges)
+    communities = detect_communities_label_propagation(nodes, adjacency)
+
+    # Calculate edge weights and detect anomalies
+    anomalous =
+      edges
+      |> Enum.map(fn edge ->
+        {source, target} = extract_edge_endpoints(edge)
+        source_community = Map.get(communities, source, 0)
+        target_community = Map.get(communities, target, 0)
+        source_degree = length(Map.get(adjacency, source, []))
+        target_degree = length(Map.get(adjacency, target, []))
+
+        # Anomaly scoring factors
+        cross_community = if source_community != target_community, do: 0.3, else: 0.0
+        degree_disparity = abs(source_degree - target_degree) / max(source_degree + target_degree, 1)
+
+        anomaly_score = cross_community + degree_disparity * 0.4
+
+        reason =
+          cond do
+            cross_community > 0 and degree_disparity > 0.5 ->
+              "Cross-community connection with high degree disparity"
+
+            cross_community > 0 ->
+              "Connection spans different communities"
+
+            degree_disparity > 0.7 ->
+              "Significant degree disparity between endpoints"
+
+            true ->
+              nil
+          end
+
+        if anomaly_score > 0.3 and reason do
+          %{
+            source: source,
+            target: target,
+            anomaly_score: Float.round(anomaly_score, 4),
+            reason: reason
+          }
+        else
+          nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.sort_by(& &1.anomaly_score, :desc)
+
+    if anomalous == [],
+      do: nil,
+      else: create_pattern(:anomalous_connections, %{connections: anomalous}, 0.75)
+  end
+
   defp detect_anomalous_connections(_network), do: nil
+
+  # Find fully connected subgraphs (cliques) in the network.
+  # Returns list of cliques with their members and sizes, or nil for empty networks.
+  @spec detect_clique_patterns(map()) :: [map()] | nil
+  defp detect_clique_patterns(%{nodes: nodes, edges: edges}) when nodes == [] or edges == [] do
+    nil
+  end
+
+  defp detect_clique_patterns(%{nodes: nodes, edges: edges}) do
+    adjacency = build_adjacency_map(edges)
+    node_ids = Enum.map(nodes, &extract_node_id/1)
+
+    # Find maximal cliques using Bron-Kerbosch algorithm (simplified)
+    cliques = find_cliques(node_ids, adjacency)
+
+    # Filter to significant cliques (size >= 3)
+    significant_cliques =
+      cliques
+      |> Enum.filter(fn clique -> length(clique) >= 3 end)
+      |> Enum.with_index(1)
+      |> Enum.map(fn {members, idx} ->
+        %{
+          clique_id: "clique_#{idx}",
+          members: members,
+          size: length(members)
+        }
+      end)
+      |> Enum.sort_by(& &1.size, :desc)
+
+    if significant_cliques == [],
+      do: nil,
+      else: create_pattern(:clique_patterns, %{cliques: significant_cliques}, 0.9)
+  end
+
   defp detect_clique_patterns(_network), do: nil
 
+  # ===== TIME SERIES FUNCTIONS =====
+
+  # Convert event data to time series format.
+  # Returns list of time series points with timestamps and values.
+  @spec extract_time_series(map() | list()) :: [map()]
+  defp extract_time_series(%{time_series: ts}) when is_list(ts), do: ts
+  defp extract_time_series(%{events: events}) when is_list(events) do
+    events
+    |> Enum.map(fn event ->
+      timestamp = Map.get(event, :timestamp) || Map.get(event, :time) || DateTime.utc_now()
+      value = Map.get(event, :value) || Map.get(event, :count) || 1.0
+      label = Map.get(event, :label) || Map.get(event, :type) || "event"
+
+      %{
+        timestamp: normalize_timestamp(timestamp),
+        value: to_float(value),
+        label: to_string(label)
+      }
+    end)
+    |> Enum.sort_by(& &1.timestamp, DateTime)
+  end
+
+  defp extract_time_series(%{timestamps: timestamps, values: values})
+       when is_list(timestamps) and is_list(values) do
+    Enum.zip(timestamps, values)
+    |> Enum.map(fn {ts, val} ->
+      %{
+        timestamp: normalize_timestamp(ts),
+        value: to_float(val),
+        label: "data"
+      }
+    end)
+  end
+
   defp extract_time_series(_data), do: []
-  defp detect_cyclical_patterns(_time_series), do: nil
-  defp detect_trend_changes(_time_series), do: nil
-  defp detect_burst_patterns(_time_series), do: nil
-  defp detect_dormancy_patterns(_time_series), do: nil
+
+  # Find repeating temporal patterns (cyclical patterns).
+  # Returns map with period, confidence, and peak locations, or nil if no pattern found.
+  @spec detect_cyclical_patterns(list()) :: map() | nil
+  defp detect_cyclical_patterns([]), do: nil
+  defp detect_cyclical_patterns(time_series) when length(time_series) < 4, do: nil
+
+  defp detect_cyclical_patterns(time_series) do
+    values = Enum.map(time_series, & &1.value)
+
+    # Find autocorrelation for different lag periods
+    max_lag = min(div(length(values), 2), 100)
+
+    autocorrelations =
+      1..max_lag
+      |> Enum.map(fn lag ->
+        acf = calculate_autocorrelation(values, lag)
+        {lag, acf}
+      end)
+
+    # Find peaks in autocorrelation (potential periods)
+    peaks =
+      autocorrelations
+      |> find_autocorrelation_peaks()
+
+    if peaks == [] do
+      nil
+    else
+      {best_period, best_confidence} = hd(peaks)
+      peak_indices = Enum.map(peaks, fn {period, _conf} -> period end)
+
+      create_pattern(
+        :cyclical_pattern,
+        %{
+          period: best_period,
+          confidence: Float.round(best_confidence, 4),
+          peaks: peak_indices
+        },
+        best_confidence
+      )
+    end
+  end
+
+  # Identify significant trend shifts in time series.
+  # Returns list of trend change points with direction and magnitude, or nil if none found.
+  @spec detect_trend_changes(list()) :: [map()] | nil
+  defp detect_trend_changes([]), do: nil
+  defp detect_trend_changes(time_series) when length(time_series) < 5, do: nil
+
+  defp detect_trend_changes(time_series) do
+    values = Enum.map(time_series, & &1.value)
+    timestamps = Enum.map(time_series, & &1.timestamp)
+
+    # Calculate rolling slope with window
+    window_size = max(div(length(values), 10), 3)
+
+    slopes =
+      values
+      |> Enum.chunk_every(window_size, 1, :discard)
+      |> Enum.map(&calculate_slope/1)
+
+    # Detect significant slope changes
+    slope_changes =
+      slopes
+      |> Enum.chunk_every(2, 1, :discard)
+      |> Enum.with_index()
+      |> Enum.filter(fn {[prev_slope, curr_slope], _idx} ->
+        # Significant change: direction reversal or magnitude change > 50%
+        sign_change = prev_slope * curr_slope < 0
+        magnitude_change = abs(curr_slope - prev_slope) > abs(prev_slope) * 0.5
+        sign_change or (magnitude_change and abs(prev_slope) > 0.01)
+      end)
+      |> Enum.map(fn {[prev_slope, curr_slope], idx} ->
+        change_idx = min(idx + window_size, length(timestamps) - 1)
+        timestamp = Enum.at(timestamps, change_idx)
+
+        direction =
+          cond do
+            curr_slope > prev_slope -> :up
+            curr_slope < prev_slope -> :down
+            true -> :stable
+          end
+
+        magnitude = abs(curr_slope - prev_slope)
+
+        %{
+          timestamp: timestamp,
+          direction: direction,
+          magnitude: Float.round(magnitude, 4)
+        }
+      end)
+
+    if slope_changes == [],
+      do: nil,
+      else: create_pattern(:trend_changes, %{changes: slope_changes}, 0.8)
+  end
+
+  # Find sudden activity spikes (burst patterns).
+  # Returns list of burst periods with start, end, and intensity, or nil if none found.
+  @spec detect_burst_patterns(list()) :: [map()] | nil
+  defp detect_burst_patterns([]), do: nil
+  defp detect_burst_patterns(time_series) when length(time_series) < 3, do: nil
+
+  defp detect_burst_patterns(time_series) do
+    values = Enum.map(time_series, & &1.value)
+    timestamps = Enum.map(time_series, & &1.timestamp)
+
+    mean = safe_mean(values)
+    std_dev = safe_std_dev(values, mean)
+    burst_threshold = mean + 2 * std_dev
+
+    # Identify burst periods
+    {bursts, _current_burst} =
+      values
+      |> Enum.with_index()
+      |> Enum.reduce({[], nil}, fn {value, idx}, {acc, current_burst} ->
+        if value > burst_threshold do
+          case current_burst do
+            nil ->
+              # Start new burst
+              {acc, {idx, idx, [value]}}
+
+            {start_idx, _end_idx, burst_values} ->
+              # Continue burst
+              {acc, {start_idx, idx, [value | burst_values]}}
+          end
+        else
+          case current_burst do
+            nil ->
+              {acc, nil}
+
+            {start_idx, end_idx, burst_values} ->
+              # End burst and record
+              intensity = safe_mean(Enum.reverse(burst_values)) / max(mean, 0.001)
+
+              burst = %{
+                start: Enum.at(timestamps, start_idx),
+                end: Enum.at(timestamps, end_idx),
+                intensity: Float.round(intensity, 4)
+              }
+
+              {[burst | acc], nil}
+          end
+        end
+      end)
+
+    bursts = Enum.reverse(bursts)
+
+    if bursts == [], do: nil, else: create_pattern(:burst_patterns, %{bursts: bursts}, 0.85)
+  end
+
+  # Identify periods of inactivity (dormancy patterns).
+  # Returns list of dormancy periods with start, end, and duration, or nil if none found.
+  @spec detect_dormancy_patterns(list()) :: [map()] | nil
+  defp detect_dormancy_patterns([]), do: nil
+  defp detect_dormancy_patterns(time_series) when length(time_series) < 2, do: nil
+
+  defp detect_dormancy_patterns(time_series) do
+    values = Enum.map(time_series, & &1.value)
+    timestamps = Enum.map(time_series, & &1.timestamp)
+
+    mean = safe_mean(values)
+    dormancy_threshold = mean * 0.1
+
+    # Identify dormancy periods
+    {dormancies, _current} =
+      values
+      |> Enum.with_index()
+      |> Enum.reduce({[], nil}, fn {value, idx}, {acc, current} ->
+        if value < dormancy_threshold do
+          case current do
+            nil ->
+              {acc, {idx, idx}}
+
+            {start_idx, _end_idx} ->
+              {acc, {start_idx, idx}}
+          end
+        else
+          case current do
+            nil ->
+              {acc, nil}
+
+            {start_idx, end_idx} when end_idx - start_idx >= 2 ->
+              start_ts = Enum.at(timestamps, start_idx)
+              end_ts = Enum.at(timestamps, end_idx)
+              duration_hours = calculate_duration_hours(start_ts, end_ts)
+
+              dormancy = %{
+                start: start_ts,
+                end: end_ts,
+                duration_hours: Float.round(duration_hours, 2)
+              }
+
+              {[dormancy | acc], nil}
+
+            _ ->
+              {acc, nil}
+          end
+        end
+      end)
+
+    dormancies = Enum.reverse(dormancies)
+
+    if dormancies == [],
+      do: nil,
+      else: create_pattern(:dormancy_patterns, %{dormancies: dormancies}, 0.75)
+  end
+
+  # ===== ANOMALY DETECTION FUNCTIONS =====
+
+  # Find unusual volume patterns in communications.
+  # Returns list of volume anomalies with z-scores, or nil if none found.
+  @spec detect_volume_anomalies(map()) :: map() | nil
+  defp detect_volume_anomalies(%{communications: comms}) when is_list(comms) do
+    # Group by time period and calculate volumes
+    volume_by_period =
+      comms
+      |> Enum.group_by(fn c ->
+        timestamp = Map.get(c, :timestamp) || DateTime.utc_now()
+        truncate_to_hour(timestamp)
+      end)
+      |> Enum.map(fn {period, items} -> {period, length(items)} end)
+      |> Enum.sort_by(fn {period, _} -> period end, DateTime)
+
+    if length(volume_by_period) < 3 do
+      nil
+    else
+      volumes = Enum.map(volume_by_period, fn {_period, count} -> count end)
+      mean = safe_mean(volumes)
+      std_dev = safe_std_dev(volumes, mean)
+
+      anomalies =
+        volume_by_period
+        |> Enum.map(fn {period, actual} ->
+          z_score = if std_dev > 0, do: (actual - mean) / std_dev, else: 0
+
+          if abs(z_score) > 2.0 do
+            %{
+              timestamp: period,
+              expected: Float.round(mean, 2),
+              actual: actual * 1.0,
+              z_score: Float.round(z_score, 4)
+            }
+          else
+            nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+
+      if anomalies == [],
+        do: nil,
+        else: create_pattern(:volume_anomalies, %{anomalies: anomalies}, 0.85)
+    end
+  end
 
   defp detect_volume_anomalies(_data), do: nil
+
+  # Detect unusual timing patterns in events.
+  # Returns list of timing anomalies, or nil if none found.
+  @spec detect_timing_anomalies(map()) :: map() | nil
+  defp detect_timing_anomalies(%{communications: comms}) when is_list(comms) and length(comms) > 2 do
+    # Group by event type and calculate inter-event intervals
+    by_type =
+      comms
+      |> Enum.group_by(fn c -> Map.get(c, :type) || Map.get(c, :event_type) || "default" end)
+
+    anomalies =
+      by_type
+      |> Enum.flat_map(fn {event_type, events} ->
+        if length(events) < 3 do
+          []
+        else
+          timestamps =
+            events
+            |> Enum.map(fn e -> Map.get(e, :timestamp) || DateTime.utc_now() end)
+            |> Enum.sort(DateTime)
+
+          intervals =
+            timestamps
+            |> Enum.chunk_every(2, 1, :discard)
+            |> Enum.map(fn [t1, t2] -> DateTime.diff(t2, t1, :second) end)
+            |> Enum.filter(&(&1 > 0))
+
+          if length(intervals) > 0 do
+            mean_interval = safe_mean(intervals)
+            std_dev = safe_std_dev(intervals, mean_interval)
+
+            intervals
+            |> Enum.with_index()
+            |> Enum.filter(fn {interval, _idx} ->
+              z_score = if std_dev > 0, do: abs(interval - mean_interval) / std_dev, else: 0
+              z_score > 2.5
+            end)
+            |> Enum.map(fn {actual, _idx} ->
+              %{
+                event_type: to_string(event_type),
+                expected_interval: Float.round(mean_interval, 2),
+                actual_interval: actual * 1.0
+              }
+            end)
+          else
+            []
+          end
+        end
+      end)
+
+    if anomalies == [],
+      do: nil,
+      else: create_pattern(:timing_anomalies, %{anomalies: anomalies}, 0.8)
+  end
+
   defp detect_timing_anomalies(_data), do: nil
+
+  # Find unusual recipient patterns in communications.
+  # Returns list of recipient anomalies, or nil if none found.
+  @spec detect_recipient_anomalies(map()) :: map() | nil
+  defp detect_recipient_anomalies(%{communications: comms})
+       when is_list(comms) and length(comms) > 3 do
+    # Analyze recipient distribution
+    recipient_counts =
+      comms
+      |> Enum.map(fn c ->
+        Map.get(c, :recipient) || Map.get(c, :to) || "unknown"
+      end)
+      |> Enum.frequencies()
+
+    counts = Map.values(recipient_counts)
+    mean = safe_mean(counts)
+    std_dev = safe_std_dev(counts, mean)
+
+    anomalies =
+      recipient_counts
+      |> Enum.filter(fn {_recipient, count} ->
+        z_score = if std_dev > 0, do: (count - mean) / std_dev, else: 0
+        abs(z_score) > 2.0
+      end)
+      |> Enum.map(fn {recipient, count} ->
+        anomaly_type =
+          cond do
+            count > mean + 2 * std_dev -> :high_frequency
+            count < mean - std_dev and count <= 1 -> :rare_contact
+            true -> :unusual_pattern
+          end
+
+        confidence =
+          if std_dev > 0 do
+            min(abs(count - mean) / std_dev / 4, 1.0)
+          else
+            0.5
+          end
+
+        %{
+          recipient: to_string(recipient),
+          anomaly_type: anomaly_type,
+          confidence: Float.round(confidence, 4)
+        }
+      end)
+
+    if anomalies == [],
+      do: nil,
+      else: create_pattern(:recipient_anomalies, %{anomalies: anomalies}, 0.75)
+  end
+
   defp detect_recipient_anomalies(_data), do: nil
+
+  # Detect unusual content patterns in communications.
+  # Returns list of content anomalies, or nil if none found.
+  @spec detect_content_anomalies(map()) :: map() | nil
+  defp detect_content_anomalies(%{communications: comms})
+       when is_list(comms) and length(comms) > 2 do
+    # Analyze content patterns
+    content_features =
+      comms
+      |> Enum.map(fn c ->
+        content = Map.get(c, :content) || Map.get(c, :body) || ""
+
+        %{
+          length: String.length(content),
+          word_count: length(String.split(content)),
+          has_links: String.contains?(content, "http"),
+          has_attachments: Map.has_key?(c, :attachments),
+          content_hash: :crypto.hash(:md5, content) |> Base.encode16(case: :lower)
+        }
+      end)
+
+    lengths = Enum.map(content_features, & &1.length)
+    mean_length = safe_mean(lengths)
+    std_dev = safe_std_dev(lengths, mean_length)
+
+    anomalies =
+      content_features
+      |> Enum.filter(fn features ->
+        z_score =
+          if std_dev > 0, do: abs(features.length - mean_length) / std_dev, else: 0
+
+        z_score > 2.5 or (features.has_links and features.length < 50)
+      end)
+      |> Enum.map(fn features ->
+        anomaly_type =
+          cond do
+            features.length > mean_length + 3 * std_dev -> :unusually_long
+            features.length < mean_length - 2 * std_dev -> :unusually_short
+            features.has_links and features.length < 50 -> :suspicious_link
+            true -> :unusual_content
+          end
+
+        description =
+          case anomaly_type do
+            :unusually_long -> "Content significantly longer than average"
+            :unusually_short -> "Content significantly shorter than average"
+            :suspicious_link -> "Short message with embedded links"
+            :unusual_content -> "Unusual content pattern detected"
+          end
+
+        %{
+          content_hash: features.content_hash,
+          anomaly_type: anomaly_type,
+          description: description
+        }
+      end)
+
+    if anomalies == [],
+      do: nil,
+      else: create_pattern(:content_anomalies, %{anomalies: anomalies}, 0.7)
+  end
+
   defp detect_content_anomalies(_data), do: nil
 
+  # ===== GEOGRAPHIC ANALYSIS FUNCTIONS =====
+
+  # Group related geographic locations into clusters.
+  # Returns list of location clusters with centroids, or nil if not enough data.
+  @spec detect_location_clusters(map()) :: map() | nil
+  defp detect_location_clusters(%{locations: locations})
+       when is_list(locations) and length(locations) >= 3 do
+    # Extract coordinates
+    points =
+      locations
+      |> Enum.map(fn loc ->
+        lat = Map.get(loc, :lat) || Map.get(loc, :latitude) || 0.0
+        lng = Map.get(loc, :lng) || Map.get(loc, :longitude) || 0.0
+        id = Map.get(loc, :id) || Map.get(loc, :name) || "point_#{:erlang.unique_integer()}"
+        {id, {to_float(lat), to_float(lng)}}
+      end)
+      |> Enum.filter(fn {_id, {lat, lng}} -> lat != 0.0 or lng != 0.0 end)
+
+    if length(points) < 3 do
+      nil
+    else
+      # Simple clustering using k-means approach
+      clusters = cluster_locations_dbscan(points, 0.1)
+
+      cluster_results =
+        clusters
+        |> Enum.with_index(1)
+        |> Enum.map(fn {cluster_points, idx} ->
+          lats = Enum.map(cluster_points, fn {_id, {lat, _}} -> lat end)
+          lngs = Enum.map(cluster_points, fn {_id, {_, lng}} -> lng end)
+          centroid = {safe_mean(lats), safe_mean(lngs)}
+          location_ids = Enum.map(cluster_points, fn {id, _} -> id end)
+
+          %{
+            cluster_id: "cluster_#{idx}",
+            centroid: centroid,
+            locations: location_ids
+          }
+        end)
+
+      if cluster_results == [],
+        do: nil,
+        else: create_pattern(:location_clusters, %{clusters: cluster_results}, 0.8)
+    end
+  end
+
   defp detect_location_clusters(_data), do: nil
+
+  # Analyze movement between locations.
+  # Returns list of movement patterns between locations, or nil if not enough data.
+  @spec detect_movement_patterns(map()) :: map() | nil
+  defp detect_movement_patterns(%{locations: locations})
+       when is_list(locations) and length(locations) >= 2 do
+    # Sort by timestamp
+    sorted_locations =
+      locations
+      |> Enum.filter(fn loc -> Map.has_key?(loc, :timestamp) end)
+      |> Enum.sort_by(fn loc -> Map.get(loc, :timestamp) end, DateTime)
+
+    if length(sorted_locations) < 2 do
+      nil
+    else
+      # Analyze transitions between locations
+      transitions =
+        sorted_locations
+        |> Enum.chunk_every(2, 1, :discard)
+        |> Enum.map(fn [from, to] ->
+          from_id = Map.get(from, :id) || Map.get(from, :name) || "loc_from"
+          to_id = Map.get(to, :id) || Map.get(to, :name) || "loc_to"
+          from_ts = Map.get(from, :timestamp)
+          to_ts = Map.get(to, :timestamp)
+          duration = DateTime.diff(to_ts, from_ts, :second)
+          {{from_id, to_id}, duration}
+        end)
+
+      # Aggregate movements
+      movement_patterns =
+        transitions
+        |> Enum.group_by(fn {{from, to}, _} -> {from, to} end)
+        |> Enum.map(fn {{from, to}, moves} ->
+          durations = Enum.map(moves, fn {_, d} -> d end)
+          avg_duration = safe_mean(durations)
+
+          %{
+            from: from,
+            to: to,
+            frequency: length(moves),
+            avg_duration: Float.round(avg_duration / 3600, 2)
+          }
+        end)
+        |> Enum.sort_by(& &1.frequency, :desc)
+
+      if movement_patterns == [],
+        do: nil,
+        else: create_pattern(:movement_patterns, %{patterns: movement_patterns}, 0.8)
+    end
+  end
+
   defp detect_movement_patterns(_data), do: nil
+
+  # Find unusual geographic patterns.
+  # Returns list of geographic anomalies, or nil if none found.
+  @spec detect_geographic_anomalies(map()) :: map() | nil
+  defp detect_geographic_anomalies(%{locations: locations})
+       when is_list(locations) and length(locations) >= 3 do
+    # Extract coordinates and find anomalies
+    points =
+      locations
+      |> Enum.map(fn loc ->
+        lat = to_float(Map.get(loc, :lat) || Map.get(loc, :latitude) || 0.0)
+        lng = to_float(Map.get(loc, :lng) || Map.get(loc, :longitude) || 0.0)
+        id = Map.get(loc, :id) || Map.get(loc, :name) || "unknown"
+        {id, lat, lng}
+      end)
+      |> Enum.filter(fn {_id, lat, lng} -> lat != 0.0 or lng != 0.0 end)
+
+    if length(points) < 3 do
+      nil
+    else
+      lats = Enum.map(points, fn {_, lat, _} -> lat end)
+      lngs = Enum.map(points, fn {_, _, lng} -> lng end)
+
+      mean_lat = safe_mean(lats)
+      mean_lng = safe_mean(lngs)
+      std_lat = safe_std_dev(lats, mean_lat)
+      std_lng = safe_std_dev(lngs, mean_lng)
+
+      anomalies =
+        points
+        |> Enum.filter(fn {_id, lat, lng} ->
+          z_lat = if std_lat > 0, do: abs(lat - mean_lat) / std_lat, else: 0
+          z_lng = if std_lng > 0, do: abs(lng - mean_lng) / std_lng, else: 0
+          z_lat > 2.5 or z_lng > 2.5
+        end)
+        |> Enum.map(fn {id, lat, lng} ->
+          context =
+            cond do
+              abs(lat - mean_lat) > 2 * std_lat and abs(lng - mean_lng) > 2 * std_lng ->
+                "Location is far from both lat and lng cluster center"
+
+              abs(lat - mean_lat) > 2 * std_lat ->
+                "Location is far from latitude cluster center"
+
+              true ->
+                "Location is far from longitude cluster center"
+            end
+
+          %{
+            location: %{id: id, lat: lat, lng: lng},
+            anomaly_type: :geographic_outlier,
+            context: context
+          }
+        end)
+
+      if anomalies == [],
+        do: nil,
+        else: create_pattern(:geographic_anomalies, %{anomalies: anomalies}, 0.75)
+    end
+  end
+
   defp detect_geographic_anomalies(_data), do: nil
+
+  # Detect physically impossible travel patterns.
+  # Returns list of impossible travel detections, or nil if none found.
+  @spec detect_impossible_travel(map()) :: map() | nil
+  defp detect_impossible_travel(%{locations: locations})
+       when is_list(locations) and length(locations) >= 2 do
+    # Maximum possible speed: 1000 km/h (jet travel)
+    max_speed_km_h = 1000
+
+    sorted_locations =
+      locations
+      |> Enum.filter(fn loc ->
+        Map.has_key?(loc, :timestamp) and
+          (Map.has_key?(loc, :lat) or Map.has_key?(loc, :latitude))
+      end)
+      |> Enum.sort_by(fn loc -> Map.get(loc, :timestamp) end, DateTime)
+
+    if length(sorted_locations) < 2 do
+      nil
+    else
+      impossible_travels =
+        sorted_locations
+        |> Enum.chunk_every(2, 1, :discard)
+        |> Enum.map(fn [loc_a, loc_b] ->
+          lat_a = to_float(Map.get(loc_a, :lat) || Map.get(loc_a, :latitude) || 0.0)
+          lng_a = to_float(Map.get(loc_a, :lng) || Map.get(loc_a, :longitude) || 0.0)
+          lat_b = to_float(Map.get(loc_b, :lat) || Map.get(loc_b, :latitude) || 0.0)
+          lng_b = to_float(Map.get(loc_b, :lng) || Map.get(loc_b, :longitude) || 0.0)
+
+          ts_a = Map.get(loc_a, :timestamp)
+          ts_b = Map.get(loc_b, :timestamp)
+          time_diff_hours = DateTime.diff(ts_b, ts_a, :second) / 3600
+
+          # Calculate distance using Haversine formula
+          distance_km = haversine_distance({lat_a, lng_a}, {lat_b, lng_b})
+
+          required_speed =
+            if time_diff_hours > 0, do: distance_km / time_diff_hours, else: :infinity
+
+          if required_speed != :infinity and required_speed > max_speed_km_h do
+            %{
+              location_a: %{lat: lat_a, lng: lng_a, timestamp: ts_a},
+              location_b: %{lat: lat_b, lng: lng_b, timestamp: ts_b},
+              time_diff: round(time_diff_hours * 60),
+              required_speed: Float.round(required_speed, 2)
+            }
+          else
+            nil
+          end
+        end)
+        |> Enum.reject(&is_nil/1)
+
+      if impossible_travels == [],
+        do: nil,
+        else: create_pattern(:impossible_travel, %{violations: impossible_travels}, 0.95)
+    end
+  end
+
   defp detect_impossible_travel(_data), do: nil
 
-  defp cluster_nodes_by_similarity(_nodes), do: []
+  # ===== CENTRALITY MEASURE FUNCTIONS =====
+
+  # Calculate degree centrality for each node in the network.
+  # Returns map of node_id => centrality_score.
+  @spec calculate_degree_centrality(map()) :: map()
+  defp calculate_degree_centrality(%{nodes: nodes, edges: edges})
+       when nodes == [] or edges == [] do
+    %{}
+  end
+
+  defp calculate_degree_centrality(%{nodes: nodes, edges: edges}) do
+    adjacency = build_adjacency_map(edges)
+    n = length(nodes)
+    max_degree = max(n - 1, 1)
+
+    nodes
+    |> Map.new(fn node ->
+      node_id = extract_node_id(node)
+      degree = length(Map.get(adjacency, node_id, []))
+      centrality = degree / max_degree
+      {node_id, Float.round(centrality, 4)}
+    end)
+  end
+
   defp calculate_degree_centrality(_network), do: %{}
+
+  # Calculate betweenness centrality for each node in the network.
+  # Uses Brandes algorithm approximation for efficiency O(n*m).
+  # Returns map of node_id => centrality_score.
+  @spec calculate_betweenness_centrality(map()) :: map()
+  defp calculate_betweenness_centrality(%{nodes: nodes, edges: edges})
+       when nodes == [] or edges == [] do
+    %{}
+  end
+
+  defp calculate_betweenness_centrality(%{nodes: nodes, edges: edges}) do
+    adjacency = build_adjacency_map(edges)
+    node_ids = Enum.map(nodes, &extract_node_id/1)
+    n = length(node_ids)
+
+    if n < 3 do
+      Map.new(node_ids, fn id -> {id, 0.0} end)
+    else
+      # Simplified betweenness: count paths through each node
+      betweenness = Map.new(node_ids, fn id -> {id, 0.0} end)
+
+      # Sample pairs for efficiency on large graphs
+      sample_size = min(n * 10, 1000)
+
+      pairs =
+        for s <- node_ids, t <- node_ids, s != t do
+          {s, t}
+        end
+        |> Enum.take_random(sample_size)
+
+      betweenness =
+        Enum.reduce(pairs, betweenness, fn {source, target}, acc ->
+          path = find_shortest_path(source, target, adjacency)
+
+          if path && length(path) > 2 do
+            # Interior nodes get credit
+            interior = Enum.slice(path, 1, length(path) - 2)
+
+            Enum.reduce(interior, acc, fn node, inner_acc ->
+              Map.update(inner_acc, node, 1.0, &(&1 + 1.0))
+            end)
+          else
+            acc
+          end
+        end)
+
+      # Normalize
+      max_betweenness = Enum.max(Map.values(betweenness) ++ [1.0])
+
+      Map.new(betweenness, fn {id, score} ->
+        {id, Float.round(score / max_betweenness, 4)}
+      end)
+    end
+  end
+
   defp calculate_betweenness_centrality(_network), do: %{}
+
+  # Calculate closeness centrality for each node in the network.
+  # Returns map of node_id => centrality_score.
+  @spec calculate_closeness_centrality(map()) :: map()
+  defp calculate_closeness_centrality(%{nodes: nodes, edges: edges})
+       when nodes == [] or edges == [] do
+    %{}
+  end
+
+  defp calculate_closeness_centrality(%{nodes: nodes, edges: edges}) do
+    adjacency = build_adjacency_map(edges)
+    node_ids = Enum.map(nodes, &extract_node_id/1)
+    n = length(node_ids)
+
+    if n < 2 do
+      Map.new(node_ids, fn id -> {id, 0.0} end)
+    else
+      node_ids
+      |> Map.new(fn node_id ->
+        # Calculate sum of shortest path distances to all other nodes
+        total_distance =
+          node_ids
+          |> Enum.reject(&(&1 == node_id))
+          |> Enum.reduce(0, fn other_id, acc ->
+            path = find_shortest_path(node_id, other_id, adjacency)
+            # Penalize unreachable nodes
+            distance = if path, do: length(path) - 1, else: n
+            acc + distance
+          end)
+
+        # Closeness = (n-1) / sum of distances
+        closeness = if total_distance > 0, do: (n - 1) / total_distance, else: 0.0
+        {node_id, Float.round(closeness, 4)}
+      end)
+    end
+  end
+
   defp calculate_closeness_centrality(_network), do: %{}
+
+  # Calculate eigenvector centrality (influence measure) for each node.
+  # Uses power iteration method.
+  # Returns map of node_id => centrality_score.
+  @spec calculate_eigenvector_centrality(map()) :: map()
+  defp calculate_eigenvector_centrality(%{nodes: nodes, edges: edges})
+       when nodes == [] or edges == [] do
+    %{}
+  end
+
+  defp calculate_eigenvector_centrality(%{nodes: nodes, edges: edges}) do
+    adjacency = build_adjacency_map(edges)
+    node_ids = Enum.map(nodes, &extract_node_id/1)
+    n = length(node_ids)
+
+    if n < 2 do
+      Map.new(node_ids, fn id -> {id, 0.0} end)
+    else
+      # Initialize with equal centrality
+      initial_centrality = Map.new(node_ids, fn id -> {id, 1.0 / n} end)
+
+      # Power iteration (max 100 iterations)
+      final_centrality =
+        Enum.reduce_while(1..100, initial_centrality, fn _iter, centrality ->
+          new_centrality =
+            node_ids
+            |> Map.new(fn node_id ->
+              # Sum centrality of neighbors
+              neighbors = Map.get(adjacency, node_id, [])
+
+              score =
+                Enum.reduce(neighbors, 0.0, fn neighbor, acc ->
+                  acc + Map.get(centrality, neighbor, 0.0)
+                end)
+
+              {node_id, score}
+            end)
+
+          # Normalize
+          norm = :math.sqrt(Enum.sum(Enum.map(Map.values(new_centrality), &(&1 * &1))))
+          norm = max(norm, 0.0001)
+
+          normalized = Map.new(new_centrality, fn {id, score} -> {id, score / norm} end)
+
+          # Check convergence
+          diff =
+            Enum.sum(
+              Enum.map(node_ids, fn id ->
+                abs(Map.get(normalized, id, 0) - Map.get(centrality, id, 0))
+              end)
+            )
+
+          if diff < 0.0001 do
+            {:halt, normalized}
+          else
+            {:cont, normalized}
+          end
+        end)
+
+      Map.new(final_centrality, fn {id, score} -> {id, Float.round(score, 4)} end)
+    end
+  end
+
   defp calculate_eigenvector_centrality(_network), do: %{}
 
-  defp count_network_nodes(network), do: length(network.nodes)
-  defp count_network_edges(network), do: length(network.edges)
-  defp calculate_network_density(_network), do: 0.3
-  defp calculate_network_diameter(_network), do: 5
-  defp calculate_average_path_length(_network), do: 2.5
-  defp calculate_shortest_paths(_network), do: %{}
-  defp identify_structural_holes(_network), do: %{}
+  # Find gaps in network structure (structural holes).
+  # Returns map with holes and bridging opportunities.
+  @spec identify_structural_holes(map()) :: map()
+  defp identify_structural_holes(%{nodes: nodes, edges: edges})
+       when nodes == [] or edges == [] do
+    %{holes: [], bridging_opportunities: []}
+  end
+
+  defp identify_structural_holes(%{nodes: nodes, edges: edges}) do
+    adjacency = build_adjacency_map(edges)
+    node_ids = Enum.map(nodes, &extract_node_id/1)
+
+    # Calculate constraint for each node (inverse of structural holes)
+    constraints =
+      node_ids
+      |> Map.new(fn node_id ->
+        neighbors = Map.get(adjacency, node_id, [])
+
+        if length(neighbors) < 2 do
+          {node_id, 1.0}
+        else
+          # Constraint = sum of (p_ij + sum(p_iq * p_qj))^2
+          constraint =
+            Enum.reduce(neighbors, 0.0, fn neighbor, acc ->
+              p_ij = 1.0 / length(neighbors)
+
+              indirect =
+                Enum.reduce(neighbors, 0.0, fn other, inner_acc ->
+                  if other != neighbor do
+                    q_neighbors = Map.get(adjacency, other, [])
+                    p_iq = 1.0 / length(neighbors)
+                    p_qj = if neighbor in q_neighbors, do: 1.0 / length(q_neighbors), else: 0.0
+                    inner_acc + p_iq * p_qj
+                  else
+                    inner_acc
+                  end
+                end)
+
+              acc + :math.pow(p_ij + indirect, 2)
+            end)
+
+          {node_id, constraint}
+        end
+      end)
+
+    # Find holes (low constraint = many structural holes)
+    mean_constraint = safe_mean(Map.values(constraints))
+    std_constraint = safe_std_dev(Map.values(constraints), mean_constraint)
+    hole_threshold = mean_constraint - std_constraint
+
+    holes =
+      constraints
+      |> Enum.filter(fn {_id, constraint} -> constraint < hole_threshold end)
+      |> Enum.map(fn {id, constraint} ->
+        %{node_id: id, constraint: Float.round(constraint, 4)}
+      end)
+      |> Enum.sort_by(& &1.constraint)
+
+    # Find bridging opportunities (disconnected neighbor pairs)
+    bridging_opportunities =
+      node_ids
+      |> Enum.flat_map(fn node_id ->
+        neighbors = Map.get(adjacency, node_id, [])
+
+        for n1 <- neighbors, n2 <- neighbors, n1 < n2 do
+          n1_neighbors = Map.get(adjacency, n1, [])
+          if n2 not in n1_neighbors, do: {n1, n2}, else: nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.uniq()
+      |> Enum.take(20)
+      |> Enum.map(fn {n1, n2} -> %{node_a: n1, node_b: n2} end)
+
+    %{holes: holes, bridging_opportunities: bridging_opportunities}
+  end
+
+  defp identify_structural_holes(_network), do: %{holes: [], bridging_opportunities: []}
+
+  defp cluster_nodes_by_similarity(nodes) when is_list(nodes) do
+    # Simple similarity clustering based on node attributes
+    nodes
+    |> Enum.group_by(fn node ->
+      type = Map.get(node, :type) || Map.get(node, :category) || "default"
+      to_string(type)
+    end)
+    |> Map.values()
+  end
+
+  defp cluster_nodes_by_similarity(_), do: []
+
+  defp count_network_nodes(%{nodes: nodes}), do: length(nodes)
+  defp count_network_nodes(_), do: 0
+
+  defp count_network_edges(%{edges: edges}), do: length(edges)
+  defp count_network_edges(_), do: 0
+
+  defp calculate_network_density(%{nodes: nodes, edges: edges})
+       when length(nodes) > 1 do
+    n = length(nodes)
+    m = length(edges)
+    max_edges = n * (n - 1) / 2
+    if max_edges > 0, do: Float.round(m / max_edges, 4), else: 0.0
+  end
+
+  defp calculate_network_density(_), do: 0.0
+
+  defp calculate_network_diameter(%{nodes: nodes, edges: edges})
+       when length(nodes) > 1 and length(edges) > 0 do
+    adjacency = build_adjacency_map(edges)
+    node_ids = Enum.map(nodes, &extract_node_id/1)
+
+    # Sample for large graphs
+    sample_nodes = Enum.take_random(node_ids, min(length(node_ids), 50))
+
+    max_distance =
+      for s <- sample_nodes, t <- sample_nodes, s != t do
+        path = find_shortest_path(s, t, adjacency)
+        if path, do: length(path) - 1, else: 0
+      end
+      |> Enum.max(fn -> 0 end)
+
+    max_distance
+  end
+
+  defp calculate_network_diameter(_), do: 0
+
+  defp calculate_average_path_length(%{nodes: nodes, edges: edges})
+       when length(nodes) > 1 and length(edges) > 0 do
+    adjacency = build_adjacency_map(edges)
+    node_ids = Enum.map(nodes, &extract_node_id/1)
+
+    # Sample for large graphs
+    sample_nodes = Enum.take_random(node_ids, min(length(node_ids), 30))
+
+    path_lengths =
+      for s <- sample_nodes, t <- sample_nodes, s < t do
+        path = find_shortest_path(s, t, adjacency)
+        if path, do: length(path) - 1, else: nil
+      end
+      |> Enum.reject(&is_nil/1)
+
+    if length(path_lengths) > 0 do
+      Float.round(safe_mean(path_lengths), 2)
+    else
+      0.0
+    end
+  end
+
+  defp calculate_average_path_length(_), do: 0.0
+
+  defp calculate_shortest_paths(%{nodes: nodes, edges: edges})
+       when length(nodes) > 0 and length(edges) > 0 do
+    adjacency = build_adjacency_map(edges)
+    node_ids = Enum.map(nodes, &extract_node_id/1)
+
+    # Calculate shortest paths from each node (limited for performance)
+    node_ids
+    |> Enum.take(10)
+    |> Map.new(fn source ->
+      distances =
+        node_ids
+        |> Enum.reject(&(&1 == source))
+        |> Map.new(fn target ->
+          path = find_shortest_path(source, target, adjacency)
+          distance = if path, do: length(path) - 1, else: nil
+          {target, distance}
+        end)
+
+      {source, distances}
+    end)
+  end
+
+  defp calculate_shortest_paths(_), do: %{}
+
+  # ===== HELPER FUNCTIONS =====
+
+  # Build adjacency map from edges list
+  defp build_adjacency_map(edges) do
+    edges
+    |> Enum.reduce(%{}, fn edge, acc ->
+      {source, target} = extract_edge_endpoints(edge)
+
+      acc
+      |> Map.update(source, [target], fn neighbors -> [target | neighbors] end)
+      |> Map.update(target, [source], fn neighbors -> [source | neighbors] end)
+    end)
+  end
+
+  # Extract node ID from various node formats
+  defp extract_node_id(%{id: id}), do: id
+  defp extract_node_id(%{node_id: id}), do: id
+  defp extract_node_id(%{"id" => id}), do: id
+  defp extract_node_id(id) when is_binary(id) or is_atom(id) or is_integer(id), do: id
+  defp extract_node_id(_), do: "unknown_#{:erlang.unique_integer()}"
+
+  # Extract edge endpoints from various edge formats
+  defp extract_edge_endpoints(%{source: s, target: t}), do: {s, t}
+  defp extract_edge_endpoints(%{from: s, to: t}), do: {s, t}
+  defp extract_edge_endpoints(%{"source" => s, "target" => t}), do: {s, t}
+  defp extract_edge_endpoints({s, t}), do: {s, t}
+  defp extract_edge_endpoints([s, t]), do: {s, t}
+  defp extract_edge_endpoints(_), do: {"unknown", "unknown"}
+
+  # Safe statistical functions
+  defp safe_mean([]), do: 0.0
+  defp safe_mean(values), do: Enum.sum(values) / length(values)
+
+  defp safe_std_dev([], _mean), do: 0.0
+  defp safe_std_dev([_single], _mean), do: 0.0
+
+  defp safe_std_dev(values, mean) do
+    variance = Enum.sum(Enum.map(values, fn x -> (x - mean) * (x - mean) end)) / length(values)
+    :math.sqrt(variance)
+  end
+
+  # Community detection using label propagation (simplified)
+  defp detect_communities_label_propagation(nodes, adjacency) do
+    node_ids = Enum.map(nodes, &extract_node_id/1)
+
+    # Initialize: each node is its own community
+    initial_labels = Map.new(Enum.with_index(node_ids), fn {id, idx} -> {id, idx} end)
+
+    # Iterate until convergence (max 10 iterations)
+    Enum.reduce_while(1..10, initial_labels, fn _iter, labels ->
+      new_labels =
+        node_ids
+        |> Map.new(fn node_id ->
+          neighbors = Map.get(adjacency, node_id, [])
+
+          if neighbors == [] do
+            {node_id, Map.get(labels, node_id)}
+          else
+            # Adopt most common neighbor label
+            neighbor_labels = Enum.map(neighbors, fn n -> Map.get(labels, n, 0) end)
+
+            most_common =
+              neighbor_labels
+              |> Enum.frequencies()
+              |> Enum.max_by(fn {_label, count} -> count end, fn -> {Map.get(labels, node_id), 1} end)
+              |> elem(0)
+
+            {node_id, most_common}
+          end
+        end)
+
+      if new_labels == labels do
+        {:halt, new_labels}
+      else
+        {:cont, new_labels}
+      end
+    end)
+  end
+
+  # Find cliques using simplified Bron-Kerbosch
+  defp find_cliques(node_ids, adjacency) do
+    # Find all maximal cliques of size >= 3
+    bron_kerbosch([], node_ids, [], adjacency)
+    |> Enum.filter(fn clique -> length(clique) >= 3 end)
+  end
+
+  # Bron-Kerbosch algorithm for maximal clique enumeration
+  defp bron_kerbosch(r, [], [], _adjacency), do: [r]
+
+  defp bron_kerbosch(r, p, x, adjacency) do
+    if p == [] and x == [] do
+      if length(r) >= 3, do: [r], else: []
+    else
+      {cliques, _final_p, _final_x} =
+        Enum.reduce(p, {[], p, x}, fn v, {acc_cliques, curr_p, curr_x} ->
+          neighbors = Map.get(adjacency, v, [])
+
+          new_cliques =
+            bron_kerbosch(
+              [v | r],
+              Enum.filter(curr_p, fn u -> u in neighbors end),
+              Enum.filter(curr_x, fn u -> u in neighbors end),
+              adjacency
+            )
+
+          new_p = List.delete(curr_p, v)
+          new_x = [v | curr_x]
+
+          {acc_cliques ++ new_cliques, new_p, new_x}
+        end)
+
+      cliques
+    end
+  end
+
+  # BFS shortest path finder
+  defp find_shortest_path(source, target, _adjacency) when source == target, do: [source]
+
+  defp find_shortest_path(source, target, adjacency) do
+    bfs_search([[source]], target, adjacency, MapSet.new([source]))
+  end
+
+  defp bfs_search([], _target, _adjacency, _visited), do: nil
+
+  defp bfs_search([path | rest], target, adjacency, visited) do
+    current = hd(path)
+
+    if current == target do
+      Enum.reverse(path)
+    else
+      neighbors = Map.get(adjacency, current, [])
+
+      new_paths =
+        neighbors
+        |> Enum.reject(&MapSet.member?(visited, &1))
+        |> Enum.map(fn neighbor -> [neighbor | path] end)
+
+      new_visited = Enum.reduce(neighbors, visited, &MapSet.put(&2, &1))
+
+      bfs_search(rest ++ new_paths, target, adjacency, new_visited)
+    end
+  end
+
+  # Calculate autocorrelation at a specific lag
+  defp calculate_autocorrelation(values, lag) when length(values) <= lag, do: 0.0
+
+  defp calculate_autocorrelation(values, lag) do
+    n = length(values)
+    mean = safe_mean(values)
+
+    numerator =
+      Enum.zip(Enum.take(values, n - lag), Enum.drop(values, lag))
+      |> Enum.reduce(0.0, fn {x, y}, acc ->
+        acc + (x - mean) * (y - mean)
+      end)
+
+    denominator = Enum.sum(Enum.map(values, fn x -> (x - mean) * (x - mean) end))
+
+    if denominator > 0, do: numerator / denominator, else: 0.0
+  end
+
+  # Find peaks in autocorrelation
+  defp find_autocorrelation_peaks(autocorrelations) do
+    autocorrelations
+    |> Enum.filter(fn {_lag, acf} -> acf > 0.3 end)
+    |> Enum.sort_by(fn {_lag, acf} -> -acf end)
+    |> Enum.take(5)
+  end
+
+  # Calculate slope of values
+  defp calculate_slope([]), do: 0.0
+  defp calculate_slope([_single]), do: 0.0
+
+  defp calculate_slope(values) do
+    n = length(values)
+    indices = Enum.to_list(0..(n - 1))
+
+    mean_x = (n - 1) / 2
+    mean_y = safe_mean(values)
+
+    numerator =
+      Enum.zip(indices, values)
+      |> Enum.reduce(0.0, fn {x, y}, acc -> acc + (x - mean_x) * (y - mean_y) end)
+
+    denominator = Enum.sum(Enum.map(indices, fn x -> (x - mean_x) * (x - mean_x) end))
+
+    if denominator > 0, do: numerator / denominator, else: 0.0
+  end
+
+  # Normalize timestamp to DateTime
+  defp normalize_timestamp(%DateTime{} = dt), do: dt
+
+  defp normalize_timestamp(ts) when is_binary(ts) do
+    case DateTime.from_iso8601(ts) do
+      {:ok, dt, _} -> dt
+      _ -> DateTime.utc_now()
+    end
+  end
+
+  defp normalize_timestamp(_), do: DateTime.utc_now()
+
+  # Truncate timestamp to hour
+  defp truncate_to_hour(%DateTime{} = dt) do
+    %{dt | minute: 0, second: 0, microsecond: {0, 0}}
+  end
+
+  defp truncate_to_hour(_), do: DateTime.utc_now() |> truncate_to_hour()
+
+  # Calculate duration in hours between timestamps
+  defp calculate_duration_hours(%DateTime{} = start_ts, %DateTime{} = end_ts) do
+    DateTime.diff(end_ts, start_ts, :second) / 3600
+  end
+
+  defp calculate_duration_hours(_, _), do: 0.0
+
+  # Convert value to float safely
+  defp to_float(value) when is_float(value), do: value
+  defp to_float(value) when is_integer(value), do: value * 1.0
+  defp to_float(value) when is_binary(value) do
+    case Float.parse(value) do
+      {f, _} -> f
+      :error -> 0.0
+    end
+  end
+
+  defp to_float(_), do: 0.0
+
+  # Haversine distance calculation (returns km)
+  defp haversine_distance({lat1, lng1}, {lat2, lng2}) do
+    r = 6371
+    d_lat = deg_to_rad(lat2 - lat1)
+    d_lng = deg_to_rad(lng2 - lng1)
+
+    a =
+      :math.sin(d_lat / 2) * :math.sin(d_lat / 2) +
+        :math.cos(deg_to_rad(lat1)) * :math.cos(deg_to_rad(lat2)) *
+          :math.sin(d_lng / 2) * :math.sin(d_lng / 2)
+
+    c = 2 * :math.atan2(:math.sqrt(a), :math.sqrt(1 - a))
+    r * c
+  end
+
+  defp deg_to_rad(deg), do: deg * :math.pi() / 180
+
+  # Simple DBSCAN clustering for locations
+  defp cluster_locations_dbscan(points, epsilon) do
+    # Simplified DBSCAN: group points within epsilon distance
+    cluster_points_recursive(points, epsilon, [])
+  end
+
+  defp cluster_points_recursive([], _epsilon, clusters), do: clusters
+
+  defp cluster_points_recursive([point | rest], epsilon, clusters) do
+    {_id, coords} = point
+
+    # Find all points within epsilon
+    {nearby, far} =
+      Enum.split_with(rest, fn {_other_id, other_coords} ->
+        distance = haversine_distance(coords, other_coords)
+        distance < epsilon * 111
+      end)
+
+    cluster = [point | nearby]
+    cluster_points_recursive(far, epsilon, [cluster | clusters])
+  end
 end

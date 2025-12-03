@@ -196,11 +196,36 @@ defmodule PrismaticAgents.Prolog.ReasoningAgent do
 
   ## Private Functions
 
-  # EMERGENCY FIX (2025-11-24): Stub implementation to unblock tests
-  # PrismaticLogicProlog module appears to be incomplete
+  @doc false
+  @spec create_kb() :: pid() | map()
   defp create_kb do
-    # Return empty map as placeholder knowledge base
-    %{facts: [], rules: [], id: :erlang.unique_integer([:positive])}
+    # Use the real PrismaticLogicProlog knowledge base if available
+    case safe_start_kb() do
+      {:ok, kb} ->
+        kb
+
+      {:error, reason} ->
+        # Fallback to stub for graceful degradation when module not available
+        Logger.warning("PrismaticLogicProlog.start_link failed: #{inspect(reason)}, using stub KB")
+        %{facts: [], rules: [], id: :erlang.unique_integer([:positive]), stub: true}
+    end
+  end
+
+  @spec safe_start_kb() :: {:ok, pid()} | {:error, term()}
+  defp safe_start_kb do
+    try do
+      case Code.ensure_loaded(PrismaticLogicProlog) do
+        {:module, PrismaticLogicProlog} ->
+          PrismaticLogicProlog.start_link()
+
+        _ ->
+          {:error, :module_not_loaded}
+      end
+    rescue
+      error -> {:error, {:start_failed, error}}
+    catch
+      :exit, reason -> {:error, {:exit, reason}}
+    end
   end
 
   # Memory Safety: Maximum atom length for Prolog terms to prevent unbounded atom creation

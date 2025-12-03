@@ -345,18 +345,41 @@ defmodule Prismatic.Embeddings.Client do
     end
   end
 
-  # Anthropic Provider (placeholder - implement when available)
+  # Anthropic Provider
+  # Note: As of 2025-12, Anthropic doesn't have a public embeddings API
+  # This implementation provides graceful degradation with informative errors
 
   defp generate_anthropic_embedding(_text, _timeout) do
-    Logger.warning(
-      "[Embeddings.Client] Anthropic embeddings not yet implemented, falling back to OpenAI"
-    )
+    config = get_provider_config(:anthropic)
+    api_key = Map.get(config, :api_key) || System.get_env("ANTHROPIC_API_KEY")
 
-    {:error, :not_implemented}
+    if is_nil(api_key) do
+      Logger.warning(
+        "[Embeddings.Client] Anthropic API key not configured. " <>
+          "Set ANTHROPIC_API_KEY environment variable or configure in application config."
+      )
+
+      {:error, :missing_api_key}
+    else
+      Logger.info(
+        "[Embeddings.Client] Anthropic embeddings API not yet available. " <>
+          "Anthropic currently doesn't provide a public embeddings endpoint. " <>
+          "Consider using OpenAI or Ollama providers for embeddings."
+      )
+
+      {:error, :provider_not_available}
+    end
   end
 
   defp generate_anthropic_batch(_texts, _timeout) do
-    {:error, :not_implemented}
+    config = get_provider_config(:anthropic)
+    api_key = Map.get(config, :api_key) || System.get_env("ANTHROPIC_API_KEY")
+
+    if is_nil(api_key) do
+      {:error, :missing_api_key}
+    else
+      {:error, :provider_not_available}
+    end
   end
 
   # REST Embedder Provider

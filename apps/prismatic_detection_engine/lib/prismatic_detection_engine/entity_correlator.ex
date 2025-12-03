@@ -597,7 +597,10 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
   defp group_potential_matches(entities) do
     # Group entities that might be the same
     # Start with exact identifier matches, then fuzzy name matches
-    exact_groups = find_exact_matches(entities)
+    exact_match_results = find_exact_matches(entities)
+
+    # Extract just the entity lists from exact match results
+    exact_groups = Enum.map(exact_match_results, fn result -> result.matches end)
     fuzzy_groups = find_fuzzy_groups(entities)
 
     (exact_groups ++ fuzzy_groups)
@@ -620,8 +623,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
         nil ->
           [group | acc]
 
-        {index, existing_group} ->
-          merged = Enum.uniq(group ++ existing_group)
+        {existing_group, index} ->
+          # Merge both groups and remove duplicates
+          merged = (group ++ existing_group) |> Enum.uniq()
           List.replace_at(acc, index, merged)
       end
     end)
@@ -640,13 +644,22 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
     primary_entity = select_primary_entity(entity_group)
     confidence = calculate_correlation_confidence(entity_group)
 
+    # Extract domains, handling missing source_domain gracefully
+    domains =
+      entity_group
+      |> Enum.map(fn entity ->
+        Map.get(entity, :source_domain) || Map.get(entity, "source_domain")
+      end)
+      |> Enum.filter(& &1)
+      |> Enum.uniq()
+
     %{
       primary_entity: primary_entity,
       related_entities: Enum.reject(entity_group, &(&1 == primary_entity)),
       confidence: confidence,
       correlation_factors: analyze_correlation_factors(entity_group),
       entity_count: length(entity_group),
-      domains_involved: Enum.map(entity_group, & &1.source_domain) |> Enum.uniq(),
+      domains_involved: domains,
       correlation_timestamp:
         DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
@@ -660,8 +673,10 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
 
   defp entity_authority_score(entity) do
     # Score entities by authority (official sources rank higher)
+    source_domain = Map.get(entity, :source_domain) || Map.get(entity, "source_domain")
+
     base_score =
-      case entity.source_domain do
+      case source_domain do
         # Official Czech sources
         :czech_legal -> 1.0
         # Official EU sources
@@ -670,6 +685,8 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
         :business_financial -> 0.8
         # User-generated content
         :social_media -> 0.4
+        # Unknown or missing domain
+        nil -> 0.5
         _ -> 0.5
       end
 
@@ -776,10 +793,905 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
     }
   end
 
-  defp count_identifier_matches(_entities), do: 0
-  defp calculate_name_similarities(_entities), do: []
-  defp count_address_matches(_entities), do: 0
-  defp find_date_correlations(_entities), do: []
+  # ===== IDENTIFIER MATCHING =====
+
+  @identifier_weights %{
+    ico: 10,
+    lei: 10,
+    vat_number: 9,
+    duns: 9,
+    company_number: 8,
+    birth_number: 8,
+    tax_id: 7,
+    dic: 7,
+    email: 5,
+    phone: 4,
+    website: 3,
+    social_security: 8,
+    passport: 7
+  }
+
+  # Counts matching identifiers across entity pairs with weighted scoring.
+  #
+  # Weights are applied based on identifier reliability:
+  # - IČO, LEI: 10 points (unique, verified identifiers)
+  # - VAT, DUNS: 9 points (regulated identifiers)
+  # - Company number, birth number: 8 points (official identifiers)
+  # - Tax ID, DIČ: 7 points (fiscal identifiers)
+  # - Email: 5 points (semi-unique)
+  # - Phone: 4 points (can be shared)
+  # - Website: 3 points (company-level)
+  #
+  # Returns the total weighted match count across all entity pairs.
+  @spec count_identifier_matches(list(map())) :: non_neg_integer()
+  defp count_identifier_matches([]), do: 0
+  defp count_identifier_matches([_single]), do: 0
+
+  defp count_identifier_matches(entities) when is_list(entities) do
+    entity_pairs = generate_entity_pairs(entities)
+
+    Enum.reduce(entity_pairs, 0, fn {entity_a, entity_b}, total_score ->
+      pair_score = calculate_identifier_pair_score(entity_a, entity_b)
+      total_score + pair_score
+    end)
+  end
+
+  defp calculate_identifier_pair_score(entity_a, entity_b) do
+    identifier_fields = Map.keys(@identifier_weights)
+
+    Enum.reduce(identifier_fields, 0, fn field, score ->
+      value_a = get_identifier_value(entity_a, field)
+      value_b = get_identifier_value(entity_b, field)
+
+      case match_identifiers(value_a, value_b, field) do
+        :exact_match -> score + @identifier_weights[field]
+        :fuzzy_match -> score + div(@identifier_weights[field], 2)
+        :no_match -> score
+      end
+    end)
+  end
+
+  defp get_identifier_value(entity, field) do
+    # Try both atom and string keys
+    Map.get(entity, field) || Map.get(entity, Atom.to_string(field))
+  end
+
+  defp match_identifiers(nil, _, _), do: :no_match
+  defp match_identifiers(_, nil, _), do: :no_match
+  defp match_identifiers("", _, _), do: :no_match
+  defp match_identifiers(_, "", _), do: :no_match
+
+  defp match_identifiers(value_a, value_b, field) when field in [:phone] do
+    # Normalize phone numbers for comparison (remove formatting)
+    normalized_a = normalize_phone(value_a)
+    normalized_b = normalize_phone(value_b)
+
+    cond do
+      normalized_a == normalized_b -> :exact_match
+      phone_fuzzy_match?(normalized_a, normalized_b) -> :fuzzy_match
+      true -> :no_match
+    end
+  end
+
+  defp match_identifiers(value_a, value_b, field) when field in [:email] do
+    # Case-insensitive email comparison
+    normalized_a = String.downcase(to_string(value_a))
+    normalized_b = String.downcase(to_string(value_b))
+
+    if normalized_a == normalized_b, do: :exact_match, else: :no_match
+  end
+
+  defp match_identifiers(value_a, value_b, field) when field in [:ico, :dic, :vat_number] do
+    # Normalize Czech/EU identifiers (remove prefixes, spaces, dashes)
+    normalized_a = normalize_czech_identifier(value_a)
+    normalized_b = normalize_czech_identifier(value_b)
+
+    if normalized_a == normalized_b and normalized_a != "", do: :exact_match, else: :no_match
+  end
+
+  defp match_identifiers(value_a, value_b, _field) do
+    # Generic identifier comparison (case-insensitive, trimmed)
+    normalized_a = to_string(value_a) |> String.trim() |> String.downcase()
+    normalized_b = to_string(value_b) |> String.trim() |> String.downcase()
+
+    if normalized_a == normalized_b and normalized_a != "", do: :exact_match, else: :no_match
+  end
+
+  defp normalize_phone(phone) do
+    phone
+    |> to_string()
+    |> String.replace(~r/[\s\-\.\(\)\+]/, "")
+    |> String.replace(~r/^00/, "")
+    |> String.replace(~r/^420/, "")
+  end
+
+  defp phone_fuzzy_match?(phone_a, phone_b) do
+    # Check if last 9 digits match (handles country code variations)
+    suffix_a = String.slice(phone_a, -9, 9)
+    suffix_b = String.slice(phone_b, -9, 9)
+
+    String.length(suffix_a) >= 9 and suffix_a == suffix_b
+  end
+
+  defp normalize_czech_identifier(identifier) do
+    identifier
+    |> to_string()
+    |> String.upcase()
+    |> String.replace(~r/[^A-Z0-9]/, "")
+    |> String.replace(~r/^CZ/, "")
+  end
+
+  # ===== NAME SIMILARITY =====
+
+  @entity_type_suffixes %{
+    "s.r.o." => ["s.r.o", "sro", "spol. s r.o.", "spol s r o", "spol.sro", "spolecnost s rucenim omezenym"],
+    "a.s." => ["a.s", "as", "akciová společnost", "akciova spolecnost", "akc. spol."],
+    "v.o.s." => ["vos", "v.o.s", "veřejná obchodní společnost", "verejna obchodni spolecnost"],
+    "k.s." => ["ks", "k.s", "komanditní společnost", "komanditni spolecnost"],
+    "ltd" => ["ltd.", "limited", "ltd"],
+    "gmbh" => ["gmbh", "gesellschaft mit beschränkter haftung"],
+    "inc" => ["inc.", "incorporated", "inc"],
+    "corp" => ["corp.", "corporation", "corp"],
+    "llc" => ["l.l.c.", "l.l.c", "limited liability company"],
+    "plc" => ["p.l.c.", "public limited company"],
+    "ag" => ["aktiengesellschaft"]
+  }
+
+  # Calculates name similarity scores between all entity pairs.
+  #
+  # Uses multiple algorithms:
+  # - Jaro-Winkler distance (built-in String.jaro_distance/2)
+  # - Normalized name comparison (handles entity type suffixes)
+  # - Token-based comparison for multi-word names
+  #
+  # Returns a list of similarity results for pairs exceeding threshold (0.6).
+  @spec calculate_name_similarities(list(map())) :: list(map())
+  defp calculate_name_similarities([]), do: []
+  defp calculate_name_similarities([_single]), do: []
+
+  defp calculate_name_similarities(entities) when is_list(entities) do
+    entity_pairs = generate_entity_pairs(entities)
+    min_similarity_threshold = 0.6
+
+    entity_pairs
+    |> Enum.map(fn {entity_a, entity_b} ->
+      calculate_name_pair_similarity(entity_a, entity_b)
+    end)
+    |> Enum.filter(fn result -> result.similarity >= min_similarity_threshold end)
+    |> Enum.sort_by(& &1.similarity, :desc)
+  end
+
+  defp calculate_name_pair_similarity(entity_a, entity_b) do
+    name_a = get_entity_name(entity_a)
+    name_b = get_entity_name(entity_b)
+
+    # Calculate multiple similarity methods
+    jaro_similarity = calculate_jaro_similarity(name_a, name_b)
+    normalized_similarity = calculate_normalized_name_similarity(name_a, name_b)
+    token_similarity = calculate_token_similarity(name_a, name_b)
+
+    # Take the best matching method
+    {best_similarity, method} =
+      [
+        {jaro_similarity, :jaro_winkler},
+        {normalized_similarity, :normalized},
+        {token_similarity, :token_based}
+      ]
+      |> Enum.max_by(fn {score, _method} -> score end)
+
+    %{
+      entity_a: get_entity_id(entity_a),
+      entity_b: get_entity_id(entity_b),
+      name_a: name_a,
+      name_b: name_b,
+      similarity: Float.round(best_similarity, 4),
+      method: method,
+      all_scores: %{
+        jaro_winkler: Float.round(jaro_similarity, 4),
+        normalized: Float.round(normalized_similarity, 4),
+        token_based: Float.round(token_similarity, 4)
+      }
+    }
+  end
+
+  defp get_entity_name(entity) do
+    (Map.get(entity, :name) || Map.get(entity, "name") || "")
+    |> to_string()
+  end
+
+  defp get_entity_id(entity) do
+    Map.get(entity, :id) || Map.get(entity, "id") || :erlang.phash2(entity)
+  end
+
+  defp calculate_jaro_similarity("", _), do: 0.0
+  defp calculate_jaro_similarity(_, ""), do: 0.0
+
+  defp calculate_jaro_similarity(name_a, name_b) do
+    # Use built-in Jaro distance
+    String.jaro_distance(
+      String.downcase(name_a),
+      String.downcase(name_b)
+    )
+  end
+
+  defp calculate_normalized_name_similarity(name_a, name_b) do
+    normalized_a = normalize_company_name(name_a)
+    normalized_b = normalize_company_name(name_b)
+
+    if normalized_a == "" or normalized_b == "" do
+      0.0
+    else
+      String.jaro_distance(normalized_a, normalized_b)
+    end
+  end
+
+  defp normalize_company_name(name) do
+    name
+    |> String.downcase()
+    |> remove_diacritics()
+    |> remove_entity_type_suffixes()
+    |> String.replace(~r/[^\w\s]/, " ")
+    |> String.replace(~r/\s+/, " ")
+    |> String.trim()
+  end
+
+  defp remove_diacritics(string) do
+    # Common Czech diacritics to ASCII
+    string
+    |> String.replace(~r/[áàâä]/, "a")
+    |> String.replace(~r/[čć]/, "c")
+    |> String.replace(~r/[ďđ]/, "d")
+    |> String.replace(~r/[éèêë]/, "e")
+    |> String.replace(~r/[ě]/, "e")
+    |> String.replace(~r/[íìîï]/, "i")
+    |> String.replace(~r/[ňñ]/, "n")
+    |> String.replace(~r/[óòôö]/, "o")
+    |> String.replace(~r/[řŕ]/, "r")
+    |> String.replace(~r/[šś]/, "s")
+    |> String.replace(~r/[ťț]/, "t")
+    |> String.replace(~r/[úùûü]/, "u")
+    |> String.replace(~r/[ů]/, "u")
+    |> String.replace(~r/[ýÿ]/, "y")
+    |> String.replace(~r/[žź]/, "z")
+  end
+
+  defp remove_entity_type_suffixes(name) do
+    all_suffixes =
+      @entity_type_suffixes
+      |> Enum.flat_map(fn {canonical, variants} -> [canonical | variants] end)
+      |> Enum.sort_by(&String.length/1, :desc)
+
+    Enum.reduce(all_suffixes, name, fn suffix, acc ->
+      pattern = ~r/\b#{Regex.escape(suffix)}\b\.?$/i
+      String.replace(acc, pattern, "")
+    end)
+  end
+
+  defp calculate_token_similarity(name_a, name_b) do
+    tokens_a = tokenize_name(name_a)
+    tokens_b = tokenize_name(name_b)
+
+    if Enum.empty?(tokens_a) or Enum.empty?(tokens_b) do
+      0.0
+    else
+      # Jaccard similarity of tokens
+      set_a = MapSet.new(tokens_a)
+      set_b = MapSet.new(tokens_b)
+
+      intersection_size = MapSet.intersection(set_a, set_b) |> MapSet.size()
+      union_size = MapSet.union(set_a, set_b) |> MapSet.size()
+
+      if union_size > 0, do: intersection_size / union_size, else: 0.0
+    end
+  end
+
+  defp tokenize_name(name) do
+    name
+    |> normalize_company_name()
+    |> String.split(~r/\s+/)
+    |> Enum.filter(&(String.length(&1) > 1))
+  end
+
+  # ===== ADDRESS MATCHING =====
+
+  @address_weights %{
+    exact: 10,
+    same_building: 8,
+    same_street: 5,
+    same_postal_code: 4,
+    same_city: 3,
+    same_country: 1
+  }
+
+  @street_abbreviations %{
+    "ul." => "ulice",
+    "ul" => "ulice",
+    "nám." => "náměstí",
+    "nam." => "namesti",
+    "tř." => "třída",
+    "tr." => "trida",
+    "č.p." => "",
+    "č.ev." => "",
+    "č.o." => "",
+    "st." => "street",
+    "st" => "street",
+    "ave." => "avenue",
+    "ave" => "avenue",
+    "blvd." => "boulevard",
+    "blvd" => "boulevard",
+    "dr." => "drive",
+    "rd." => "road",
+    "rd" => "road",
+    "ln." => "lane",
+    "ln" => "lane"
+  }
+
+  # Counts address matches between entities with weighted scoring.
+  #
+  # Weights based on address component match level:
+  # - Exact match: 10 points
+  # - Same building: 8 points
+  # - Same street: 5 points
+  # - Same postal code: 4 points
+  # - Same city: 3 points
+  # - Same country: 1 point
+  #
+  # Returns the total weighted address match count.
+  @spec count_address_matches(list(map())) :: non_neg_integer()
+  defp count_address_matches([]), do: 0
+  defp count_address_matches([_single]), do: 0
+
+  defp count_address_matches(entities) when is_list(entities) do
+    entity_pairs = generate_entity_pairs(entities)
+
+    Enum.reduce(entity_pairs, 0, fn {entity_a, entity_b}, total_score ->
+      pair_score = calculate_address_pair_score(entity_a, entity_b)
+      total_score + pair_score
+    end)
+  end
+
+  defp calculate_address_pair_score(entity_a, entity_b) do
+    address_a = extract_address_components(entity_a)
+    address_b = extract_address_components(entity_b)
+
+    cond do
+      # Exact match (all components equal)
+      addresses_exact_match?(address_a, address_b) ->
+        @address_weights.exact
+
+      # Same building (street + number match)
+      same_building?(address_a, address_b) ->
+        @address_weights.same_building
+
+      # Same street (street name matches)
+      same_street?(address_a, address_b) ->
+        @address_weights.same_street
+
+      # Same postal code
+      same_postal_code?(address_a, address_b) ->
+        @address_weights.same_postal_code
+
+      # Same city
+      same_city?(address_a, address_b) ->
+        @address_weights.same_city
+
+      # Same country
+      same_country?(address_a, address_b) ->
+        @address_weights.same_country
+
+      true ->
+        0
+    end
+  end
+
+  defp extract_address_components(entity) do
+    # Try to get structured address or parse from string
+    address = get_address_field(entity)
+
+    case address do
+      %{} = structured ->
+        normalize_address_components(structured)
+
+      address_string when is_binary(address_string) ->
+        parse_address_string(address_string)
+
+      _ ->
+        empty_address_components()
+    end
+  end
+
+  defp get_address_field(entity) do
+    Map.get(entity, :address) ||
+      Map.get(entity, "address") ||
+      Map.get(entity, :registered_address) ||
+      Map.get(entity, "registered_address")
+  end
+
+  defp empty_address_components do
+    %{
+      street: nil,
+      number: nil,
+      city: nil,
+      postal_code: nil,
+      country: nil,
+      raw: nil
+    }
+  end
+
+  defp normalize_address_components(address) when is_map(address) do
+    %{
+      street: normalize_street(Map.get(address, :street) || Map.get(address, "street")),
+      number: normalize_number(Map.get(address, :number) || Map.get(address, "number")),
+      city: normalize_city(Map.get(address, :city) || Map.get(address, "city")),
+      postal_code:
+        normalize_postal_code(Map.get(address, :postal_code) || Map.get(address, "postal_code")),
+      country: normalize_country(Map.get(address, :country) || Map.get(address, "country")),
+      raw: nil
+    }
+  end
+
+  defp parse_address_string(address_string) do
+    normalized = normalize_address_string(address_string)
+
+    # Extract postal code (Czech format: XXX XX or XXXXX)
+    postal_code =
+      case Regex.run(~r/\b(\d{3}\s?\d{2})\b/, normalized) do
+        [_, code] -> String.replace(code, " ", "")
+        _ -> nil
+      end
+
+    # Extract street number
+    number =
+      case Regex.run(~r/\b(\d+[a-zA-Z]?(?:\/\d+)?)\b/, normalized) do
+        [_, num] -> num
+        _ -> nil
+      end
+
+    %{
+      street: nil,
+      number: number,
+      city: nil,
+      postal_code: postal_code,
+      country: nil,
+      raw: normalized
+    }
+  end
+
+  defp normalize_address_string(address) do
+    address
+    |> to_string()
+    |> String.downcase()
+    |> remove_diacritics()
+    |> expand_street_abbreviations()
+    |> String.replace(~r/[,;]/, " ")
+    |> String.replace(~r/\s+/, " ")
+    |> String.trim()
+  end
+
+  defp expand_street_abbreviations(string) do
+    Enum.reduce(@street_abbreviations, string, fn {abbrev, full}, acc ->
+      String.replace(acc, ~r/\b#{Regex.escape(abbrev)}\b/i, full)
+    end)
+  end
+
+  defp normalize_street(nil), do: nil
+
+  defp normalize_street(street) do
+    street
+    |> to_string()
+    |> String.downcase()
+    |> remove_diacritics()
+    |> expand_street_abbreviations()
+    |> String.replace(~r/[^\w\s]/, "")
+    |> String.trim()
+  end
+
+  defp normalize_number(nil), do: nil
+
+  defp normalize_number(number) do
+    number
+    |> to_string()
+    |> String.replace(~r/\s/, "")
+    |> String.downcase()
+  end
+
+  defp normalize_city(nil), do: nil
+
+  defp normalize_city(city) do
+    city
+    |> to_string()
+    |> String.downcase()
+    |> remove_diacritics()
+    |> String.replace(~r/[^\w\s]/, "")
+    |> String.trim()
+  end
+
+  defp normalize_postal_code(nil), do: nil
+
+  defp normalize_postal_code(postal_code) do
+    postal_code
+    |> to_string()
+    |> String.replace(~r/[^\d]/, "")
+  end
+
+  defp normalize_country(nil), do: nil
+
+  defp normalize_country(country) do
+    country
+    |> to_string()
+    |> String.downcase()
+    |> String.trim()
+    |> map_country_code()
+  end
+
+  defp map_country_code("cz"), do: "czechia"
+  defp map_country_code("czech republic"), do: "czechia"
+  defp map_country_code("ceska republika"), do: "czechia"
+  defp map_country_code("de"), do: "germany"
+  defp map_country_code("deutschland"), do: "germany"
+  defp map_country_code("at"), do: "austria"
+  defp map_country_code("osterreich"), do: "austria"
+  defp map_country_code("sk"), do: "slovakia"
+  defp map_country_code("pl"), do: "poland"
+  defp map_country_code("gb"), do: "united kingdom"
+  defp map_country_code("uk"), do: "united kingdom"
+  defp map_country_code("us"), do: "united states"
+  defp map_country_code("usa"), do: "united states"
+  defp map_country_code(country), do: country
+
+  defp addresses_exact_match?(addr_a, addr_b) do
+    has_values?(addr_a) and has_values?(addr_b) and
+      addr_a.street == addr_b.street and
+      addr_a.number == addr_b.number and
+      addr_a.city == addr_b.city and
+      addr_a.postal_code == addr_b.postal_code
+  end
+
+  defp same_building?(addr_a, addr_b) do
+    non_empty?(addr_a.street) and non_empty?(addr_b.street) and
+      non_empty?(addr_a.number) and non_empty?(addr_b.number) and
+      addr_a.street == addr_b.street and
+      addr_a.number == addr_b.number
+  end
+
+  defp same_street?(addr_a, addr_b) do
+    non_empty?(addr_a.street) and non_empty?(addr_b.street) and
+      addr_a.street == addr_b.street
+  end
+
+  defp same_postal_code?(addr_a, addr_b) do
+    non_empty?(addr_a.postal_code) and non_empty?(addr_b.postal_code) and
+      addr_a.postal_code == addr_b.postal_code
+  end
+
+  defp same_city?(addr_a, addr_b) do
+    non_empty?(addr_a.city) and non_empty?(addr_b.city) and
+      addr_a.city == addr_b.city
+  end
+
+  defp same_country?(addr_a, addr_b) do
+    non_empty?(addr_a.country) and non_empty?(addr_b.country) and
+      addr_a.country == addr_b.country
+  end
+
+  defp has_values?(addr) do
+    non_empty?(addr.street) or non_empty?(addr.city) or non_empty?(addr.postal_code)
+  end
+
+  defp non_empty?(nil), do: false
+  defp non_empty?(""), do: false
+  defp non_empty?(_), do: true
+
+  # ===== DATE CORRELATIONS =====
+
+  @date_patterns %{
+    same_day: %{window_days: 0, confidence: 1.0, description: "Created on same day"},
+    same_week: %{window_days: 7, confidence: 0.85, description: "Created within same week"},
+    same_month: %{window_days: 30, confidence: 0.7, description: "Created within same month"},
+    sequential: %{window_days: 7, confidence: 0.8, description: "Sequential creation pattern"},
+    clustering: %{window_days: 30, confidence: 0.75, description: "Suspicious date clustering"}
+  }
+
+  # Finds temporal correlations between entity events.
+  #
+  # Detects patterns:
+  # - Same day creation: Entities created on the same day
+  # - Same week creation: Entities created within 7 days
+  # - Sequential patterns: A created, then B, then C in sequence
+  # - Clustering: Multiple entities created in suspicious time windows
+  #
+  # Returns a list of correlation patterns with confidence scores.
+  @spec find_date_correlations(list(map())) :: list(map())
+  defp find_date_correlations([]), do: []
+  defp find_date_correlations([_single]), do: []
+
+  defp find_date_correlations(entities) when is_list(entities) do
+    # Extract entities with valid dates
+    entities_with_dates =
+      entities
+      |> Enum.map(fn entity ->
+        dates = extract_entity_dates(entity)
+        {entity, dates}
+      end)
+      |> Enum.filter(fn {_entity, dates} -> not Enum.empty?(dates) end)
+
+    if length(entities_with_dates) < 2 do
+      []
+    else
+      correlations = []
+
+      # Find same-day correlations
+      correlations = correlations ++ find_same_day_correlations(entities_with_dates)
+
+      # Find same-week correlations
+      correlations = correlations ++ find_window_correlations(entities_with_dates, 7, :same_week)
+
+      # Find sequential patterns
+      correlations = correlations ++ find_sequential_patterns(entities_with_dates)
+
+      # Find suspicious clustering
+      correlations = correlations ++ find_date_clustering(entities_with_dates)
+
+      correlations
+      |> Enum.uniq_by(fn c -> {MapSet.new(c.entities), c.pattern} end)
+      |> Enum.sort_by(& &1.confidence, :desc)
+    end
+  end
+
+  defp extract_entity_dates(entity) do
+    date_fields = [
+      :founded_date,
+      :founded,
+      :registration_date,
+      :registered,
+      :incorporation_date,
+      :created_at,
+      :created_date,
+      :modified_at,
+      :updated_at,
+      :birth_date
+    ]
+
+    date_fields
+    |> Enum.flat_map(fn field ->
+      value = Map.get(entity, field) || Map.get(entity, Atom.to_string(field))
+      parse_date_value(value, field)
+    end)
+    |> Enum.filter(&(&1 != nil))
+  end
+
+  defp parse_date_value(nil, _field), do: []
+  defp parse_date_value("", _field), do: []
+
+  defp parse_date_value(%Date{} = date, field) do
+    [{field, date}]
+  end
+
+  defp parse_date_value(%DateTime{} = datetime, field) do
+    [{field, DateTime.to_date(datetime)}]
+  end
+
+  defp parse_date_value(%NaiveDateTime{} = naive, field) do
+    [{field, NaiveDateTime.to_date(naive)}]
+  end
+
+  defp parse_date_value(value, field) when is_binary(value) do
+    # Try common date formats using built-in parsing
+    parsed =
+      try_parse_iso_date(value) ||
+        try_parse_date_format(value, :european) ||
+        try_parse_date_format(value, :us)
+
+    if parsed, do: [{field, parsed}], else: []
+  end
+
+  defp parse_date_value(_, _field), do: []
+
+  defp try_parse_iso_date(string) do
+    # ISO 8601 format: YYYY-MM-DD
+    case Date.from_iso8601(String.trim(string)) do
+      {:ok, date} -> date
+      _ -> nil
+    end
+  end
+
+  defp try_parse_date_format(string, format) do
+    trimmed = String.trim(string)
+
+    pattern =
+      case format do
+        # European: DD.MM.YYYY or DD/MM/YYYY
+        :european -> ~r/^(\d{1,2})[\.\/](\d{1,2})[\.\/](\d{4})$/
+        # US: MM/DD/YYYY
+        :us -> ~r/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
+      end
+
+    case Regex.run(pattern, trimmed) do
+      [_, part1, part2, year_str] ->
+        {day, month} =
+          case format do
+            :european -> {part1, part2}
+            :us -> {part2, part1}
+          end
+
+        with {year, ""} <- Integer.parse(year_str),
+             {month_int, ""} <- Integer.parse(month),
+             {day_int, ""} <- Integer.parse(day),
+             {:ok, date} <- Date.new(year, month_int, day_int) do
+          date
+        else
+          _ -> nil
+        end
+
+      _ ->
+        nil
+    end
+  rescue
+    _ -> nil
+  end
+
+  defp find_same_day_correlations(entities_with_dates) do
+    # Group entities by their dates
+    date_groups =
+      entities_with_dates
+      |> Enum.flat_map(fn {entity, dates} ->
+        Enum.map(dates, fn {field, date} -> {date, entity, field} end)
+      end)
+      |> Enum.group_by(fn {date, _entity, _field} -> date end)
+
+    date_groups
+    |> Enum.filter(fn {_date, group} -> length(group) >= 2 end)
+    |> Enum.map(fn {date, group} ->
+      entity_ids = Enum.map(group, fn {_date, entity, _field} -> get_entity_id(entity) end)
+
+      %{
+        entities: Enum.uniq(entity_ids),
+        pattern: :same_day,
+        date: date,
+        time_window: 0,
+        confidence: @date_patterns.same_day.confidence,
+        description: "#{length(entity_ids)} entities created on #{date}"
+      }
+    end)
+  end
+
+  defp find_window_correlations(entities_with_dates, window_days, pattern_type) do
+    # Get all dates with their entities
+    all_dated_entities =
+      entities_with_dates
+      |> Enum.flat_map(fn {entity, dates} ->
+        Enum.map(dates, fn {_field, date} -> {date, entity} end)
+      end)
+      |> Enum.sort_by(fn {date, _entity} -> date end)
+
+    # Find clusters within window
+    find_date_clusters(all_dated_entities, window_days, pattern_type)
+  end
+
+  defp find_date_clusters([], _window_days, _pattern_type), do: []
+
+  defp find_date_clusters(dated_entities, window_days, pattern_type) do
+    dated_entities
+    |> Enum.chunk_every(2, 1, :discard)
+    |> Enum.filter(fn [{date_a, _}, {date_b, _}] ->
+      Date.diff(date_b, date_a) <= window_days and Date.diff(date_b, date_a) > 0
+    end)
+    |> Enum.map(fn [{date_a, entity_a}, {date_b, entity_b}] ->
+      %{
+        entities: [get_entity_id(entity_a), get_entity_id(entity_b)],
+        pattern: pattern_type,
+        date_range: {date_a, date_b},
+        time_window: Date.diff(date_b, date_a),
+        confidence: @date_patterns[pattern_type].confidence,
+        description: "Entities created within #{window_days} days"
+      }
+    end)
+  end
+
+  defp find_sequential_patterns(entities_with_dates) do
+    # Sort entities by their earliest date
+    sorted_entities =
+      entities_with_dates
+      |> Enum.map(fn {entity, dates} ->
+        earliest_date = dates |> Enum.map(fn {_field, date} -> date end) |> Enum.min()
+        {entity, earliest_date}
+      end)
+      |> Enum.sort_by(fn {_entity, date} -> date end)
+
+    if length(sorted_entities) < 3 do
+      []
+    else
+      # Find sequences of 3+ entities created in order within short windows
+      sorted_entities
+      |> Enum.chunk_every(3, 1, :discard)
+      |> Enum.filter(fn sequence ->
+        [{_, d1}, {_, d2}, {_, d3}] = sequence
+        diff1 = Date.diff(d2, d1)
+        diff2 = Date.diff(d3, d2)
+
+        # Sequential pattern: each step is 1-14 days
+        diff1 >= 1 and diff1 <= 14 and diff2 >= 1 and diff2 <= 14
+      end)
+      |> Enum.map(fn sequence ->
+        entity_ids = Enum.map(sequence, fn {entity, _date} -> get_entity_id(entity) end)
+        dates = Enum.map(sequence, fn {_entity, date} -> date end)
+        total_window = Date.diff(List.last(dates), List.first(dates))
+
+        %{
+          entities: entity_ids,
+          pattern: :sequential,
+          date_range: {List.first(dates), List.last(dates)},
+          time_window: total_window,
+          confidence: @date_patterns.sequential.confidence,
+          description: "Sequential creation pattern over #{total_window} days"
+        }
+      end)
+    end
+  end
+
+  defp find_date_clustering(entities_with_dates) do
+    # Detect suspicious clustering (many entities in short time)
+    all_dates =
+      entities_with_dates
+      |> Enum.flat_map(fn {entity, dates} ->
+        Enum.map(dates, fn {_field, date} -> {date, entity} end)
+      end)
+
+    if length(all_dates) < 4 do
+      []
+    else
+      # Group by 30-day windows
+      grouped =
+        all_dates
+        |> Enum.group_by(fn {date, _entity} ->
+          # Group by year-month
+          {date.year, date.month}
+        end)
+
+      grouped
+      |> Enum.filter(fn {_period, group} -> length(group) >= 4 end)
+      |> Enum.map(fn {{year, month}, group} ->
+        entity_ids = Enum.map(group, fn {_date, entity} -> get_entity_id(entity) end) |> Enum.uniq()
+        dates = Enum.map(group, fn {date, _entity} -> date end)
+
+        %{
+          entities: entity_ids,
+          pattern: :clustering,
+          date_range: {Enum.min(dates), Enum.max(dates)},
+          time_window: 30,
+          confidence:
+            calculate_clustering_confidence(length(entity_ids), Date.diff(Enum.max(dates), Enum.min(dates))),
+          description: "#{length(entity_ids)} entities created in #{year}-#{String.pad_leading("#{month}", 2, "0")}"
+        }
+      end)
+    end
+  end
+
+  defp calculate_clustering_confidence(entity_count, day_span) do
+    # Higher confidence for more entities in shorter time
+    base_confidence = @date_patterns.clustering.confidence
+
+    density_factor =
+      if day_span > 0 do
+        min(entity_count / (day_span / 7), 2.0) / 2.0
+      else
+        1.0
+      end
+
+    Float.round(min(base_confidence + density_factor * 0.2, 1.0), 2)
+  end
+
+  # ===== UTILITY FUNCTIONS =====
+
+  defp generate_entity_pairs(entities) do
+    entity_list = Enum.to_list(entities)
+    length = length(entity_list)
+
+    for i <- 0..(length - 2),
+        j <- (i + 1)..(length - 1) do
+      {Enum.at(entity_list, i), Enum.at(entity_list, j)}
+    end
+  end
 
   defp calculate_data_completeness(entity) do
     # Calculate how complete the entity data is
