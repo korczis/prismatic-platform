@@ -298,16 +298,16 @@ defmodule PrismaticWeb.CerDashboardLive do
   ## Private Functions
 
   defp load_dashboard_data(socket) do
+    # Get current tab to load tab-specific data
+    active_tab = socket.assigns[:active_tab] || "overview"
+
     case PrismaticCer.get_dashboard_metrics() do
       {:ok, metrics} ->
         socket
         |> assign(:metrics, metrics)
-        |> assign(:alerts, [])
-        |> assign(:screenings, [])
-        |> assign(:vettings, [])
-        |> assign(:monitors, [])
         |> assign(:loading, false)
         |> assign(:error, nil)
+        |> load_tab_data(active_tab)
 
       {:error, reason} ->
         Logger.error("[CerDashboard] Failed to load metrics: #{inspect(reason)}")
