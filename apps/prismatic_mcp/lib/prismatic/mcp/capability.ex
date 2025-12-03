@@ -155,6 +155,7 @@ defmodule Prismatic.MCP.Capability do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     table = :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
 
@@ -170,6 +171,7 @@ defmodule Prismatic.MCP.Capability do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:register, instance_id, capability}, _from, state) do
     # Validate capability structure
     case validate_capability(capability) do

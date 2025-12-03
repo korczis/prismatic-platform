@@ -165,6 +165,7 @@ defmodule Prismatic.Societies.RepairSociety do
 
   @impl true
   @spec terminate(term(), term()) :: term()
+  @impl true
   def terminate(_reason, state) do
     Logger.info("[RepairSociety] Shutting down repair society")
 

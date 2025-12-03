@@ -275,6 +275,7 @@ defmodule Prismatic.Investigations.MCPClient.CircuitBreaker do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change("1.0.0", state, _extra) do
     # No changes needed for version 1.0.0
     {:ok, state}
@@ -282,6 +283,7 @@ defmodule Prismatic.Investigations.MCPClient.CircuitBreaker do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change(_old_vsn, state, _extra) do
     # Default migration for unknown versions
     Logger.info("Circuit breaker code_change from unknown version")

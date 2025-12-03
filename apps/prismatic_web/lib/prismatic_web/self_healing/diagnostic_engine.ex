@@ -16,6 +16,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(init_arg) do
     {:ok, init_arg}
   end

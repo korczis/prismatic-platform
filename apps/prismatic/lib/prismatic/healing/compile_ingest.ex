@@ -253,6 +253,7 @@ defmodule Prismatic.Healing.CompileIngest do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change("1.0.0", old_state, _extra) do
     # Initial version - no migration needed
     {:ok, old_state}

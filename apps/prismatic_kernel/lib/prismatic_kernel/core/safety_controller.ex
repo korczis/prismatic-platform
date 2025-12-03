@@ -63,6 +63,7 @@ defmodule PrismaticKernel.Core.SafetyController do
 
   @impl true
 @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     Logger.info("Safety Controller started with safety thresholds enabled")
 
@@ -84,6 +85,7 @@ defmodule PrismaticKernel.Core.SafetyController do
   @impl true
 @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:check_safety, operation_type}, _from, state) do
     # Check circuit breaker status first
     state = check_circuit_breaker(state)
@@ -149,6 +151,7 @@ defmodule PrismaticKernel.Core.SafetyController do
 
   @impl true
 @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(msg, state) do
     Logger.warning("Unexpected message: #{inspect(msg)}")
     {:noreply, state}

@@ -12,6 +12,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           {:ok, %{}}
         end
@@ -30,8 +31,10 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_), do: {:ok, %{}}
 
+        @impl true
         def handle_call(:get, _from, state) do
           {:reply, state, state}
         end
@@ -48,8 +51,10 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_), do: {:ok, %{}}
 
+        @impl true
         def handle_cast({:set, value}, _state) do
           {:noreply, value}
         end
@@ -66,8 +71,10 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_), do: {:ok, %{}}
 
+        @impl true
         def handle_info(:timeout, state) do
           {:noreply, state}
         end
@@ -84,8 +91,10 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_), do: {:ok, %{}}
 
+        @impl true
         def terminate(reason, _state) do
           IO.puts("Terminating: \#{inspect(reason)}")
         end
@@ -102,8 +111,10 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_), do: {:ok, %{}}
 
+        @impl true
         def code_change(_old_vsn, state, _extra) do
           {:ok, state}
         end
@@ -120,8 +131,10 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_), do: {:ok, %{}}
 
+        @impl true
         def format_status(:normal, [_pdict, state]) do
           state
         end
@@ -138,30 +151,37 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule FullServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           {:ok, %{}}
         end
 
+        @impl true
         def handle_call(:get, _from, state) do
           {:reply, state, state}
         end
 
+        @impl true
         def handle_cast({:set, value}, _state) do
           {:noreply, value}
         end
 
+        @impl true
         def handle_info(:timeout, state) do
           {:noreply, state}
         end
 
+        @impl true
         def terminate(_reason, _state) do
           :ok
         end
 
+        @impl true
         def code_change(_old_vsn, state, _extra) do
           {:ok, state}
         end
 
+        @impl true
         def format_status(:normal, [_pdict, state]) do
           state
         end
@@ -179,16 +199,20 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_), do: {:ok, %{}}
 
+        @impl true
         def handle_call(:get, _from, state) do
           {:reply, :ok, state}
         end
 
+        @impl true
         def handle_call(:set, _from, state) do
           {:reply, :error, state}
         end
 
+        @impl true
         def handle_call(_msg, _from, state) do
           {:reply, :unknown, state}
         end
@@ -289,10 +313,12 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
     test "ignores regular modules without use GenServer" do
       code = """
       defmodule MyModule do
+        @impl true
         def init(opts) do
           {:ok, opts}
         end
 
+        @impl true
         def handle_call(request, from, state) do
           # Regular function, not a GenServer callback
           do_something(request, from, state)
@@ -331,6 +357,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MySupervisor do
         use Supervisor
 
+        @impl true
         def init(opts) do
           Supervisor.init([], strategy: :one_for_one)
         end
@@ -380,14 +407,17 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
         end
 
         # GenServer callbacks - should be detected
+        @impl true
         def init(_opts) do
           {:ok, %{}}
         end
 
+        @impl true
         def handle_call(:get, _from, state) do
           {:reply, state, state}
         end
 
+        @impl true
         def handle_cast({:set, value}, _state) do
           {:noreply, value}
         end
@@ -438,8 +468,11 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(opts), do: {:ok, opts}
+        @impl true
         def handle_call(:get, _from, state), do: {:reply, state, state}
+        @impl true
         def handle_cast(:reset, _state), do: {:noreply, %{}}
       end
       """
@@ -454,18 +487,22 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(%{mode: :simple} = opts) do
           {:ok, opts}
         end
 
+        @impl true
         def init(%{mode: :complex} = opts) do
           {:ok, Map.put(opts, :initialized, true)}
         end
 
+        @impl true
         def handle_call({:get, key}, _from, state) do
           {:reply, Map.get(state, key), state}
         end
 
+        @impl true
         def handle_call({:set, key, value}, _from, state) do
           {:reply, :ok, Map.put(state, key, value)}
         end
@@ -483,18 +520,22 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(opts) when is_list(opts) do
           {:ok, Enum.into(opts, %{})}
         end
 
+        @impl true
         def init(opts) when is_map(opts) do
           {:ok, opts}
         end
 
+        @impl true
         def handle_call(:get, _from, state) when map_size(state) > 0 do
           {:reply, state, state}
         end
 
+        @impl true
         def handle_call(:get, _from, state) do
           {:reply, :empty, state}
         end
@@ -512,8 +553,10 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
         defmodule Child do
           use GenServer
 
+          @impl true
           def init(_), do: {:ok, %{}}
 
+          @impl true
           def handle_call(:get, _from, state) do
             {:reply, state, state}
           end
@@ -568,6 +611,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_), do: {:ok, %{}}
 
         # These look like callbacks but aren't exactly named
@@ -597,12 +641,19 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
         use GenServer
 
         # Standard callbacks
+        @impl true
         def init(_), do: {:ok, %{}}
+        @impl true
         def handle_call(_req, _from, state), do: {:reply, :ok, state}
+        @impl true
         def handle_cast(_msg, state), do: {:noreply, state}
+        @impl true
         def handle_info(_msg, state), do: {:noreply, state}
+        @impl true
         def terminate(_reason, _state), do: :ok
+        @impl true
         def code_change(_old, state, _extra), do: {:ok, state}
+        @impl true
         def format_status(_opt, [_pdict, state]), do: state
       end
       """
@@ -620,6 +671,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           {:ok, %{}}
         end
@@ -642,12 +694,15 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_), do: {:ok, %{}}
 
+        @impl true
         def handle_call(:get, _from, state) do
           {:reply, state, state}
         end
 
+        @impl true
         def handle_cast(:reset, _state) do
           {:noreply, %{}}
         end
@@ -668,9 +723,13 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_), do: {:ok, %{}}
+        @impl true
         def handle_call(:get, _from, state), do: {:reply, state, state}
+        @impl true
         def handle_cast(:reset, _state), do: {:noreply, %{}}
+        @impl true
         def handle_info(:timeout, state), do: {:noreply, state}
       end
       """
@@ -708,10 +767,12 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
           {:ok, initial_value}
         end
 
+        @impl true
         def handle_call(:increment, _from, state) do
           {:reply, state + 1, state + 1}
         end
 
+        @impl true
         def handle_call(:get, _from, state) do
           {:reply, state, state}
         end
@@ -729,22 +790,27 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule StateMachine do
         use GenServer
 
+        @impl true
         def init(_) do
           {:ok, :initial}
         end
 
+        @impl true
         def handle_call(:next, _from, :initial) do
           {:reply, :ok, :processing}
         end
 
+        @impl true
         def handle_call(:next, _from, :processing) do
           {:reply, :ok, :complete}
         end
 
+        @impl true
         def handle_call(:next, _from, :complete) do
           {:reply, :done, :complete}
         end
 
+        @impl true
         def handle_cast(:reset, _state) do
           {:noreply, :initial}
         end
@@ -762,27 +828,33 @@ defmodule Credo.Check.Regression.GenServerWithoutImplTest do
       defmodule Cache do
         use GenServer
 
+        @impl true
         def init(_) do
           {:ok, %{}}
         end
 
+        @impl true
         def handle_call({:get, key}, _from, state) do
           {:reply, Map.get(state, key), state}
         end
 
+        @impl true
         def handle_cast({:put, key, value}, state) do
           {:noreply, Map.put(state, key, value)}
         end
 
+        @impl true
         def handle_cast({:delete, key}, state) do
           {:noreply, Map.delete(state, key)}
         end
 
+        @impl true
         def handle_info(:cleanup, state) do
           # Periodic cleanup
           {:noreply, %{}}
         end
 
+        @impl true
         def terminate(_reason, _state) do
           # Cleanup resources
           :ok

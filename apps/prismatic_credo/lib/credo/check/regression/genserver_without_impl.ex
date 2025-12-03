@@ -13,6 +13,7 @@ defmodule Credo.Check.Regression.GenServerWithoutImpl do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_), do: {:ok, %{}}  # ❌ Missing @impl
 
         @impl true

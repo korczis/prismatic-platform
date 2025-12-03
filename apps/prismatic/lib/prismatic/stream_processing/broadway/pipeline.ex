@@ -694,6 +694,7 @@ defmodule Prismatic.StreamProcessing.Broadway.Producer do
 
   @impl true
   @spec handle_demand(term(), term()) :: term()
+  @impl true
   def handle_demand(demand, state) when demand > 0 do
     # Forward demand to the upstream GenStage producer
     Logger.debug("[Broadway.Producer] Handling demand: #{demand}")
@@ -726,6 +727,7 @@ defmodule Prismatic.StreamProcessing.Broadway.Producer do
 
   @impl true
   @spec handle_events(term(), term(), term()) :: term()
+  @impl true
   def handle_events(events, _from, state) do
     Logger.debug("[Broadway.Producer] Received #{length(events)} events from GenStage")
 

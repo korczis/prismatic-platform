@@ -173,6 +173,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(opts) do
     config = Keyword.merge(@default_config, opts)
 
@@ -196,6 +197,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:load_sources, state) do
     Logger.info("[OSINT Initializer] Starting OSINT sources initialization with deduplication...")
 
@@ -273,6 +275,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:status, _from, state) do
     status = build_status(state)
     {:reply, status, state}
@@ -285,6 +288,7 @@ defmodule Prismatic.OSINT.SourcesInitializer do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast(:reload, state) do
     Logger.info("[OSINT Initializer] Manual reload requested")
     send(self(), :load_sources)

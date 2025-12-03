@@ -12,11 +12,13 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           supervisor = SomeSupervisor
           {:ok, %{supervisor: supervisor}}
         end
 
+        @impl true
         def handle_call(:get, _from, state) do
           {:reply, state.supervisor, state}
         end
@@ -35,6 +37,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           supervisor = MySupervisor
           worker = MyWorker
@@ -53,6 +56,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           state = %{
             services: %{
@@ -77,11 +81,13 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           supervisor = SomeSupervisor
           {:ok, %{supervisor: supervisor}}
         end
 
+        @impl true
         def code_change(_old_vsn, state, _extra) do
           supervisor = Process.whereis(SomeSupervisor) || start_supervisor()
           {:ok, %{state | supervisor: supervisor}}
@@ -104,11 +110,13 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           supervisor = find_supervisor()
           {:ok, %{supervisor: supervisor}}
         end
 
+        @impl true
         def code_change(_old_vsn, state, _extra) do
           # Re-lookup all PIDs after hot swap
           new_state = %{
@@ -134,11 +142,13 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           supervisor = lookup_via_registry()
           {:ok, %{supervisor: supervisor}}
         end
 
+        @impl true
         def code_change(_old_vsn, state, _extra) do
           supervisor = lookup_via_registry()
           {:ok, %{state | supervisor: supervisor}}
@@ -178,10 +188,12 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           {:ok, %{data: []}}
         end
 
+        @impl true
         def handle_call(:get, _from, state) do
           {:reply, state.data, state}
         end
@@ -198,6 +210,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MySupervisor do
         use Supervisor
 
+        @impl true
         def init(_opts) do
           children = [
             {MyWorker, []}
@@ -219,11 +232,13 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(opts) do
           supervisor = Keyword.get(opts, :supervisor)
           {:ok, %{supervisor: supervisor}}
         end
 
+        @impl true
         def code_change(_old_vsn, state, _extra) do
           {:ok, state}
         end
@@ -241,16 +256,19 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           supervisor = SomeSupervisor
           {:ok, %{supervisor: supervisor}}
         end
 
+        @impl true
         def handle_call(:update, _from, state) do
           new_supervisor = AnotherSupervisor
           {:reply, :ok, %{state | supervisor: new_supervisor}}
         end
 
+        @impl true
         def code_change(_old_vsn, state, _extra) do
           supervisor = Process.whereis(SomeSupervisor)
           {:ok, %{state | supervisor: supervisor}}
@@ -268,10 +286,12 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(initial_value) do
           {:ok, initial_value}
         end
 
+        @impl true
         def handle_call({:put, value}, _from, _state) do
           {:reply, :ok, value}
         end
@@ -295,6 +315,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
           GenServer.start_link(__MODULE__, opts, name: __MODULE__)
         end
 
+        @impl true
         def init(_opts) do
           supervisor = Process.whereis(MySupervisor)
           {:ok, %{supervisor: supervisor}}
@@ -313,6 +334,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           state = %{
             supervisor: lookup_supervisor(),
@@ -321,6 +343,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
           {:ok, state}
         end
 
+        @impl true
         def code_change(_old_vsn, _state, _extra) do
           # Rebuild entire state after hot swap
           new_state = %{
@@ -347,6 +370,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           state = %{
             level1: %{
@@ -373,6 +397,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           workers = [Worker1, Worker2, Worker3]
           {:ok, %{workers: workers}}
@@ -390,6 +415,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           {:ok, %{
             supervisor: SomeSupervisor,
@@ -399,6 +425,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
           }}
         end
 
+        @impl true
         def code_change(_old_vsn, state, _extra) do
           # Only re-lookup PID fields
           {:ok, %{state | supervisor: Process.whereis(SomeSupervisor)}}
@@ -418,6 +445,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule BadServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           # Storing multiple PIDs without any code_change
           {:ok, %{
@@ -443,6 +471,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           supervisor = SomeSupervisor
           {:ok, %{supervisor: supervisor}}
@@ -455,11 +484,13 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           supervisor = SomeSupervisor
           {:ok, %{supervisor: supervisor}}
         end
 
+        @impl true
         def code_change(_old_vsn, state, _extra) do
           supervisor = Process.whereis(SomeSupervisor)
           {:ok, %{state | supervisor: supervisor}}
@@ -484,6 +515,7 @@ defmodule Credo.Check.Regression.PidInGenServerStateTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(_opts) do
           supervisor = SomeSupervisor
           {:ok, %{supervisor: supervisor}}

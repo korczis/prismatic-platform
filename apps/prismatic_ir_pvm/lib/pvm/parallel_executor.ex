@@ -175,6 +175,7 @@ defmodule PVM.ParallelExecutor do
   Stops the parallel executor and cleans up resources.
   """
   @spec stop(GenServer.server()) :: :ok
+  @impl true
   def stop(executor) do
     GenServer.stop(executor)
   end

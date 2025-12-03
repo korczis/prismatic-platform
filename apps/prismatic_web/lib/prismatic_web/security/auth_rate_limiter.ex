@@ -145,6 +145,7 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     # Create ETS table
     :ets.new(@table_name, [:named_table, :public, :set, read_concurrency: true])
@@ -158,6 +159,7 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:cleanup, state) do
     cleanup_expired_entries()
     schedule_cleanup()

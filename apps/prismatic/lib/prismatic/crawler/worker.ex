@@ -82,6 +82,7 @@ defmodule Prismatic.Crawler.Worker do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(opts) do
     interval = Keyword.get(opts, :crawl_interval, @crawl_interval)
     enabled = Keyword.get(opts, :enabled, true)
@@ -105,6 +106,7 @@ defmodule Prismatic.Crawler.Worker do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:trigger_crawl, _from, state) do
     Logger.info("[Crawler.Worker] Manual crawl triggered")
 
@@ -162,6 +164,7 @@ defmodule Prismatic.Crawler.Worker do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:perform_crawl, state) do
     Logger.info("[Crawler.Worker] Automatic crawl started")
 

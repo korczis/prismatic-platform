@@ -77,6 +77,7 @@ defmodule Prismatic.MCP.Transport do
 
   @impl true
   @spec handle_continue(term(), term()) :: term()
+  @impl true
   def handle_continue(:connect, state) do
     {:noreply, connect(state)}
   end
@@ -120,21 +121,25 @@ defmodule Prismatic.MCP.Transport do
     {:noreply, state}
   end
 
+  @impl true
   def handle_info({:websock, conn, {:close, code, reason}}, %{conn: conn} = state) do
     Logger.info("WebSocket closed: #{code} - #{reason}")
     {:noreply, handle_disconnect(state)}
   end
 
+  @impl true
   def handle_info({:websock, conn, {:error, reason}}, %{conn: conn} = state) do
     Logger.error("WebSocket error: #{inspect(reason)}")
     {:noreply, handle_disconnect(state)}
   end
 
+  @impl true
   def handle_info(:reconnect, state) do
     Logger.info("Attempting to reconnect...")
     {:noreply, connect(%{state | reconnect_timer: nil})}
   end
 
+  @impl true
   def handle_info(:ping, %{status: :connected, conn: conn} = state) do
     case http_ping_request(conn) do
       {:ok, _} ->
@@ -146,11 +151,13 @@ defmodule Prismatic.MCP.Transport do
     end
   end
 
+  @impl true
   def handle_info(:ping, state) do
     # Not connected, skip ping
     {:noreply, state}
   end
 
+  @impl true
   def handle_info(msg, state) do
     Logger.warning("Unhandled message: #{inspect(msg)}")
     {:noreply, state}

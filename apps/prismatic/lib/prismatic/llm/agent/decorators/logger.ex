@@ -123,6 +123,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Logger do
 
   @impl true
   @spec terminate(term(), term()) :: term()
+  @impl true
   def terminate(reason, decorator_state) do
     Logger.info(
       "[AgentLogger] Terminating - Processed #{decorator_state.turn_count} turns - Reason: #{inspect(reason)}"

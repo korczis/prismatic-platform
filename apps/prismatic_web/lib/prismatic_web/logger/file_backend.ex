@@ -43,6 +43,7 @@ defmodule PrismaticWeb.Logger.FileBackend do
     init({__MODULE__, config})
   end
 
+  @impl true
   def init({__MODULE__, config}) when is_list(config) do
     path = Keyword.get(config, :path, "logs")
     level = Keyword.get(config, :level, :warning)
@@ -101,12 +102,14 @@ defmodule PrismaticWeb.Logger.FileBackend do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change(_old_vsn, state, _extra) do
     {:ok, state}
   end
 
   @impl true
   @spec terminate(term(), term()) :: term()
+  @impl true
   def terminate(_reason, state) do
     close_files(state)
     :ok

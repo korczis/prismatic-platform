@@ -242,6 +242,7 @@ defmodule PVM.ExecutionCoordinator do
       :ok = ExecutionCoordinator.stop(coordinator)
   """
   @spec stop(GenServer.server()) :: :ok
+  @impl true
   def stop(coordinator) do
     GenServer.stop(coordinator, :normal, 5000)
   end

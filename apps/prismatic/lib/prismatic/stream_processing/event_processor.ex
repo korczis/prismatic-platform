@@ -173,6 +173,7 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
 
   @impl true
   @spec handle_events(term(), term(), term()) :: term()
+  @impl true
   def handle_events(events, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -215,10 +216,12 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
     {:reply, current_stats, [], state}
   end
 
+  @impl true
   def handle_call(:get_processed_count, _from, state) do
     {:reply, state.stats.events_processed, [], state}
   end
 
+  @impl true
   def handle_call(:trip_circuit_breaker, _from, state) do
     updated_circuit_breaker = %{state.circuit_breaker | state: :open}
     updated_state = %{state | circuit_breaker: updated_circuit_breaker}

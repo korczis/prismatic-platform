@@ -210,6 +210,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
 
   @impl true
   @spec handle_events(term(), term(), term()) :: term()
+  @impl true
   def handle_events(events, _from, state) do
     # Process events in batches for efficiency
     new_state =
@@ -250,6 +251,7 @@ defmodule PrismaticStorage.Telemetry.StreamAggregator do
 
   @impl true
   @spec terminate(term(), term()) :: term()
+  @impl true
   def terminate(_reason, state) do
     if state.broadcast_timer_ref, do: Process.cancel_timer(state.broadcast_timer_ref)
     detach_telemetry_handlers()

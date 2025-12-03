@@ -120,6 +120,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     # Perform setup on initialization
     setup()
@@ -130,6 +131,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:status, _from, state) do
     {:reply, status(), state}
   end

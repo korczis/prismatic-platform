@@ -10,6 +10,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
     test "detects :ets.new/2 without :named_table" do
       code = """
       defmodule MyModule do
+        @impl true
         def init(_) do
           table = :ets.new(:my_table, [:set, :protected])
           {:ok, %{table: table}}
@@ -48,6 +49,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
     test "detects :ets.new/2 with empty options list" do
       code = """
       defmodule MyModule do
+        @impl true
         def init(_) do
           :ets.new(:simple_table, [])
         end
@@ -113,6 +115,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
     test "ignores :ets.new/2 with :named_table" do
       code = """
       defmodule MyModule do
+        @impl true
         def init(_) do
           :ets.new(:my_table, [:set, :protected, :named_table])
           {:ok, %{}}
@@ -430,11 +433,13 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
       defmodule MyGenServer do
         use GenServer
 
+        @impl true
         def init(_) do
           state_table = :ets.new(__MODULE__, [:set, :protected])
           {:ok, %{table: state_table}}
         end
 
+        @impl true
         def handle_call(:get_table, _from, state) do
           {:reply, state.table, state}
         end
@@ -488,6 +493,7 @@ defmodule Credo.Check.Regression.EtsWithoutNamedTableTest do
     test "ignores proper hot-swap compatible implementation" do
       code = """
       defmodule HotSwapCache do
+        @impl true
         def init(_) do
           :ets.new(__MODULE__, [:set, :protected, :named_table])
           :ets.new(:cache_index, [:ordered_set, :public, :named_table])

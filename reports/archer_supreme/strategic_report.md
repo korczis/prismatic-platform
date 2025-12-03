@@ -1,10 +1,10 @@
 # Strategic Report
 
-## Mission Alpha
+## CLI Strategic
 
-**Summary:** Success
+**Summary:** CLI Summary
 
 ## Actions
 
-- Recon
-- Extract
+- Action1
+- Action2

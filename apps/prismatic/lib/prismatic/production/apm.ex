@@ -323,6 +323,7 @@ defmodule Prismatic.Production.APM do
     {:noreply, state}
   end
 
+  @impl true
   def handle_info(_msg, state), do: {:noreply, state}
 
   ## Private Functions

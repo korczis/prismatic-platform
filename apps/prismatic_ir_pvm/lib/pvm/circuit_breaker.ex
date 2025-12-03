@@ -218,6 +218,7 @@ defmodule PVM.CircuitBreaker do
       :ok = CircuitBreaker.stop(breaker)
   """
   @spec stop(GenServer.server()) :: :ok
+  @impl true
   def stop(breaker) do
     GenServer.stop(breaker, :normal, 5000)
   end
@@ -357,6 +358,7 @@ defmodule PVM.CircuitBreaker do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_info({:timeout, _timer_ref, :recovery_attempt}, state) do
     new_state = transition_to_half_open(state)
     {:noreply, new_state}

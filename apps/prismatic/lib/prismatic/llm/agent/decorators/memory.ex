@@ -144,6 +144,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
 
   @impl true
   @spec terminate(term(), term()) :: term()
+  @impl true
   def terminate(_reason, _decorator_state) do
     Logger.debug("[Memory] Decorator terminating")
     :ok

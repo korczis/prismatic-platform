@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Plugs.RawBodyParser do
 
   @behaviour Plug
 
+  @impl true
   def init(opts), do: opts
 
   @spec call(term(), term()) :: term()

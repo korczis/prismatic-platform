@@ -205,12 +205,14 @@ defmodule PVM.ProcessPool.Worker do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_info(:cleanup_caches, state) do
     new_state = cleanup_old_cache_entries(state)
     schedule_cache_cleanup()
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_info(message, state) do
     Logger.debug("Worker #{state.worker_id} received unexpected message: #{inspect(message)}")
     {:noreply, state}

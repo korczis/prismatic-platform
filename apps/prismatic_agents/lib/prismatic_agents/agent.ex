@@ -14,6 +14,7 @@ defmodule PrismaticAgents.Agent do
       defmodule MyAgent do
         use PrismaticAgents.Agent
 
+        @impl true
         def init(opts) do
           state = %{
             agent_id: Map.get(opts, :agent_id),
@@ -186,6 +187,7 @@ defmodule PrismaticAgents.Agent do
 
       @impl GenServer
       @spec terminate(term(), term()) :: term()
+      @impl true
       def terminate(reason, state) do
         agent_id = state._agent_id
 

@@ -185,6 +185,7 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_info({:recovery_timeout, resource_type}, state) do
     Logger.warning("Recovery timeout for #{resource_type} in pool #{state.pool_name}")
 
@@ -195,6 +196,7 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_info(message, state) do
     Logger.debug("HealthMonitor received unexpected message: #{inspect(message)}")
     {:noreply, state}

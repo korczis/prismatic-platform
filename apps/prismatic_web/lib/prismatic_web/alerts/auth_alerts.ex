@@ -109,6 +109,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     # Schedule periodic alert evaluation
     schedule_evaluation()
@@ -126,6 +127,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:active_alerts, _from, state) do
     alerts = Map.values(state.active)
     {:reply, alerts, state}
@@ -139,6 +141,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast(:evaluate, state) do
     new_state = evaluate_all_alerts(state)
     {:noreply, new_state}
@@ -146,6 +149,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:evaluate_alerts, state) do
     new_state = evaluate_all_alerts(state)
     schedule_evaluation()

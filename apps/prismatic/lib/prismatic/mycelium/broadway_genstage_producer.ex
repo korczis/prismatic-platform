@@ -51,6 +51,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
 
   @impl true
   @spec init(map()) :: {:producer, map()}
+  @impl true
   def init(opts) do
     pipeline_name = Map.get(opts, :pipeline, :unknown)
     event_producer = Map.get(opts, :event_producer, Prismatic.Orchestrator.EventProducer)
@@ -76,6 +77,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
 
   @impl true
   @spec handle_demand(non_neg_integer(), map()) :: {:noreply, [Message.t()], map()}
+  @impl true
   def handle_demand(demand, state) when demand > 0 do
     Logger.debug("[BroadwayGenStageProducer] Handling demand: #{demand}")
 
@@ -90,6 +92,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
   @impl true
   @spec handle_events([StreamEvent.t()], {pid(), term()}, map()) ::
           {:noreply, [Message.t()], map()}
+  @impl true
   def handle_events(events, _from, state) do
     total_received = length(events)
 
@@ -120,6 +123,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
 
   @impl true
   @spec handle_info(term(), map()) :: {:noreply, [], map()}
+  @impl true
   def handle_info({:DOWN, ref, :process, _pid, reason}, %{subscription_ref: ref} = state) do
     Logger.warning("[BroadwayGenStageProducer] EventProducer connection lost: #{inspect(reason)}")
 
@@ -252,6 +256,7 @@ defmodule Prismatic.Mycelium.BroadwayGenStageProducer do
 
   @impl true
   @spec handle_call(:get_stats, {pid(), term()}, map()) :: {:reply, {:ok, map()}, [], map()}
+  @impl true
   def handle_call(:get_stats, _from, state) do
     filter_rate =
       if state.total_events_received > 0 do

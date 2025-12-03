@@ -280,6 +280,7 @@ defmodule PVM.PhoenixHealthDashboard do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_info(message, state) do
     Logger.debug("PhoenixHealthDashboard received unexpected message: #{inspect(message)}")
     {:noreply, state}

@@ -66,6 +66,7 @@ defmodule PrismaticCzechCourts.Telemetry do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     # Create ETS table for metrics
     :ets.new(@ets_table, [:set, :named_table, :public, read_concurrency: true])
@@ -84,6 +85,7 @@ defmodule PrismaticCzechCourts.Telemetry do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:get_metrics, _from, state) do
     metrics = compile_metrics()
     {:reply, metrics, state}
@@ -97,6 +99,7 @@ defmodule PrismaticCzechCourts.Telemetry do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast({:telemetry_event, [:finch, :request, :stop], measurements, metadata}, state) do
     # HTTP request completed
     increment_counter(:http_requests_total)
@@ -164,6 +167,7 @@ defmodule PrismaticCzechCourts.Telemetry do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:cleanup, state) do
     # Cleanup old metric data
     cleanup_old_metrics()

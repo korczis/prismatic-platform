@@ -102,6 +102,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     Logger.info("Starting LLM Provider Detector with Circuit Breaker protection")
 
@@ -123,6 +124,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:get_available, _from, state) do
     {:reply, state.providers, state}
   end
@@ -150,6 +152,7 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:check_providers, state) do
     {available, updated_breakers} = check_providers_with_circuit_breakers(state.circuit_breakers)
 

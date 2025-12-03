@@ -189,6 +189,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(opts) do
     pubsub = Keyword.get(opts, :pubsub, Prismatic.PubSub)
     config_overrides = Keyword.get(opts, :config, %{})
@@ -223,6 +224,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:can_accept_load, _from, state) do
     response = determine_load_acceptance(state)
     {:reply, response, state}
@@ -256,6 +258,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast(:report_success, state) do
     updated_circuit = update_circuit_on_success(state.circuit_breaker)
     updated_stats = increment_stat(state.stats, :successful_operations)
@@ -289,12 +292,14 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:check_load, state) do
     updated_state = perform_load_check(state)
     schedule_load_check(state.config.load_check_interval)
     {:noreply, updated_state}
   end
 
+  @impl true
   def handle_info({:circuit_breaker_timeout}, state) do
     case state.circuit_breaker.state do
       :open ->
@@ -314,6 +319,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
     end
   end
 
+  @impl true
   def handle_info({:stream_processing_event, event_data}, state) do
     # Monitor stream processing events for load analysis
     updated_load_monitor = update_load_metrics(state.load_monitor, event_data, state.config)
@@ -321,6 +327,7 @@ defmodule Prismatic.StreamProcessing.BackpressureManager do
     {:noreply, updated_state}
   end
 
+  @impl true
   def handle_info(unknown_message, state) do
     Logger.debug("[BackpressureManager] Received unknown message: #{inspect(unknown_message)}")
     {:noreply, state}

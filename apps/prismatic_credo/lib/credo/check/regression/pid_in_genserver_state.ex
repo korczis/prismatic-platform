@@ -15,12 +15,14 @@ defmodule Credo.Check.Regression.PidInGenServerState do
   ## Example
 
       # Bad (without code_change/3)
+      @impl true
       def init(opts) do
         supervisor = SomeSupervisor  # ❌ PID stored without re-lookup
         {:ok, %{supervisor: supervisor}}
       end
 
       # Good (with code_change/3)
+      @impl true
       def init(opts) do
         supervisor = SomeSupervisor
         {:ok, %{supervisor: supervisor}}

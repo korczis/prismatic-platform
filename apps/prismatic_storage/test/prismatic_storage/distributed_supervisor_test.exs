@@ -11,6 +11,7 @@ defmodule PrismaticStorage.DistributedSupervisorTest do
       GenServer.start_link(__MODULE__, opts, name: Keyword.get(opts, :name, nil))
     end
 
+    @impl true
     def init(_opts), do: {:ok, %{}}
   end
 

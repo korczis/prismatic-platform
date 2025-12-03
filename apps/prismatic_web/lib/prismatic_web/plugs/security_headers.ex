@@ -31,6 +31,7 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
 
   import Plug.Conn
 
+  @impl true
   def init(opts), do: opts
 
   @spec call(term(), term()) :: term()

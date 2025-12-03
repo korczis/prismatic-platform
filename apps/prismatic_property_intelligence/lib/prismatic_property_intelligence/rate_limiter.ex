@@ -77,6 +77,7 @@ defmodule PrismaticPropertyIntelligence.RateLimiter do
 
   @impl true
 @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     # Initialize buckets for all services
     buckets =
@@ -100,6 +101,7 @@ defmodule PrismaticPropertyIntelligence.RateLimiter do
   @impl true
 @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:check, service}, _from, state) do
     case Map.get(state.buckets, service) do
       nil ->
@@ -140,6 +142,7 @@ defmodule PrismaticPropertyIntelligence.RateLimiter do
 
   @impl true
 @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:refill, state) do
     now = System.monotonic_time(:millisecond)
 

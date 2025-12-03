@@ -733,6 +733,7 @@ defmodule Prismatic.ApplicationRegistry do
 
   @impl true
   @spec terminate(term(), term()) :: term()
+  @impl true
   def terminate(reason, _state) do
     Logger.info("[ApplicationRegistry] Terminating: #{inspect(reason)}")
     :ok

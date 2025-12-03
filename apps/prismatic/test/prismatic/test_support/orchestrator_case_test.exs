@@ -16,12 +16,14 @@ defmodule Prismatic.Test.OrchestratorCaseTest do
       GenServer.start_link(__MODULE__, initial_state)
     end
 
+    @impl true
     def init(state), do: {:ok, %{status: state, counter: 0}}
 
     def update_status(pid, new_status) do
       GenServer.cast(pid, {:update_status, new_status})
     end
 
+    @impl true
     def handle_cast({:update_status, new_status}, state) do
       {:noreply, %{state | status: new_status}}
     end

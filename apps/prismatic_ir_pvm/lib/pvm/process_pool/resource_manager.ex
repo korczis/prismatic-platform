@@ -318,6 +318,7 @@ defmodule PVM.ProcessPool.ResourceManager do
     end
   end
 
+  @impl true
   def handle_info(:collect_stats, state) do
     # Collect and update statistics
     new_stats = collect_pool_stats(state)
@@ -329,6 +330,7 @@ defmodule PVM.ProcessPool.ResourceManager do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_info(message, state) do
     Logger.debug("ResourceManager received unexpected message: #{inspect(message)}")
     {:noreply, state}

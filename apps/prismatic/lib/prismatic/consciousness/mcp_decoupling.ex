@@ -134,6 +134,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     Logger.info("[MCPDecoupling] Initializing search indexing cascade prevention")
 
@@ -154,6 +155,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:enable, _from, state) do
     Logger.info("[MCPDecoupling] Protection ENABLED")
     {:reply, :ok, %{state | enabled: true}}
@@ -308,6 +310,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast({:track_indexing, frame_id, update_type}, state) do
     now = System.monotonic_time(:millisecond)
 
@@ -338,6 +341,7 @@ defmodule Prismatic.Consciousness.MCPDecoupling do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info({:debounce_flush, frame_id}, state) do
     # Flush pending updates for this frame
     case Map.get(state.pending_updates, frame_id) do

@@ -310,6 +310,7 @@ defmodule Prismatic.Core.SelfTestAdapter do
   """
   @impl true
   @spec init(keyword()) :: {:ok, map()}
+  @impl true
   def init(opts) do
     state = %{
       last_result: nil,

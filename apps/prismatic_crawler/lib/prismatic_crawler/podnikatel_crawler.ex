@@ -82,6 +82,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
 
   @impl true
 @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(config) do
     # Initialize session
     {:ok, session_id} = StateManager.init_session("podnikatel.cz", config)
@@ -104,6 +105,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
 
   @impl true
 @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:start_crawling, state) do
     Logger.info("Starting comprehensive search for: #{state.search_query}")
 
@@ -158,6 +160,7 @@ defmodule PrismaticCrawler.PodnikatelCrawler do
   @impl true
 @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:get_progress, _from, state) do
     progress = %{
       search_query: state.search_query,

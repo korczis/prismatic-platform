@@ -208,6 +208,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
       :ok = LSPClient.stop(client)
   """
   @spec stop(GenServer.server()) :: :ok
+  @impl true
   def stop(client) do
     GenServer.stop(client)
   end
@@ -333,6 +334,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
 
   @impl true
   @spec terminate(term(), term()) :: term()
+  @impl true
   def terminate(reason, state) do
     Logger.info("LSP client terminating: #{inspect(reason)}")
 

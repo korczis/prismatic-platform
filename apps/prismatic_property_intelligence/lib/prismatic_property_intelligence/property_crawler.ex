@@ -158,6 +158,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
   Stops and removes a crawl job.
   """
   @spec stop(String.t()) :: :ok | {:error, term()}
+  @impl true
   def stop(job_id) do
     case Registry.lookup(CrawlerRegistry, job_id) do
       [{pid, _}] ->

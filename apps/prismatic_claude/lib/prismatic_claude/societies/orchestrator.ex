@@ -207,6 +207,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
     end
   end
 
+  @impl true
   def handle_info({:launcher_progress, run_id, progress}, state) do
     # Find which session this run belongs to and update progress
     updated_sessions =
@@ -227,6 +228,7 @@ defmodule PrismaticClaude.Societies.Orchestrator do
     {:noreply, %{state | active_sessions: updated_sessions}}
   end
 
+  @impl true
   def handle_info({:launcher_completed, run_id, results}, state) do
     # Handle completed run
     updated_sessions =

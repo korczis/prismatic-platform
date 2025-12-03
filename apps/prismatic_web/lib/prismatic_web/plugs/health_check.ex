@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
 
   @health_check_paths ["/health", "/health/ready", "/health/live", "/health/deep"]
 
+  @impl true
   def init(opts), do: opts
 
   @spec call(term(), term()) :: term()

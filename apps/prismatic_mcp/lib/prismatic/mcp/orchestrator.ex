@@ -129,6 +129,7 @@ defmodule Prismatic.MCP.Orchestrator do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(opts) do
     instance_id = Keyword.fetch!(opts, :instance_id)
 
@@ -157,6 +158,7 @@ defmodule Prismatic.MCP.Orchestrator do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:get_role, _from, state) do
     {:reply, state.role, state}
   end
@@ -229,6 +231,7 @@ defmodule Prismatic.MCP.Orchestrator do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast(:trigger_election, state) do
     Logger.info("Starting leader election (term #{state.election_term + 1})")
 
@@ -261,6 +264,7 @@ defmodule Prismatic.MCP.Orchestrator do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info({:election_timeout, term}, state) do
     if state.election_term == term and state.role == :candidate do
       # Become leader

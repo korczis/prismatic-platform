@@ -39,6 +39,7 @@ defmodule PrismaticWeb.Plugs.InputValidator do
   @valid_health_statuses ["healthy", "degraded", "unhealthy", "unknown", "all"]
   @valid_featured_values ["true", "false"]
 
+  @impl true
   def init(opts), do: opts
 
   @spec call(term(), term()) :: term()

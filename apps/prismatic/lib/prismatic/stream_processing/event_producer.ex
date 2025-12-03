@@ -172,6 +172,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
 
   @impl true
   @spec handle_demand(term(), term()) :: term()
+  @impl true
   def handle_demand(incoming_demand, state) do
     Logger.debug("[EventProducer] Received demand: #{incoming_demand}, current: #{state.demand}")
 
@@ -207,6 +208,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
     handle_new_event(event, state)
   end
 
+  @impl true
   def handle_info({:member_added, society_id, member_data}, state) do
     event =
       create_stream_event(
@@ -223,6 +225,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
     handle_new_event(event, state)
   end
 
+  @impl true
   def handle_info({:member_removed, society_id, member_id}, state) do
     event =
       create_stream_event(
@@ -239,6 +242,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
     handle_new_event(event, state)
   end
 
+  @impl true
   def handle_info({:task_failed, task_info}, state) do
     event =
       create_stream_event(
@@ -255,6 +259,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
     handle_new_event(event, state)
   end
 
+  @impl true
   def handle_info({:efficiency_low, metrics}, state) do
     event =
       create_stream_event(
@@ -271,6 +276,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
     handle_new_event(event, state)
   end
 
+  @impl true
   def handle_info({:performance_degraded, agent_metrics}, state) do
     event =
       create_stream_event(
@@ -287,6 +293,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
     handle_new_event(event, state)
   end
 
+  @impl true
   def handle_info({:resource_threshold, threshold_data}, state) do
     event =
       create_stream_event(
@@ -303,6 +310,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
     handle_new_event(event, state)
   end
 
+  @impl true
   def handle_info({:optimization_trigger, trigger_reason}, state) do
     event =
       create_stream_event(
@@ -319,6 +327,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
     handle_new_event(event, state)
   end
 
+  @impl true
   def handle_info({:structure_suboptimal, analysis}, state) do
     event =
       create_stream_event(
@@ -335,6 +344,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
     handle_new_event(event, state)
   end
 
+  @impl true
   def handle_info(unknown_message, state) do
     Logger.warning("[EventProducer] Received unknown PubSub message: #{inspect(unknown_message)}")
     {:noreply, [], state}
@@ -353,6 +363,7 @@ defmodule Prismatic.StreamProcessing.EventProducer do
     {:reply, current_stats, [], state}
   end
 
+  @impl true
   def handle_call(:flush_queue, _from, state) do
     {events, empty_queue} = take_all_events(state.queue)
     updated_stats = update_stats(state.stats, :queue_flushed, length(events))

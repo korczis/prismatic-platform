@@ -85,6 +85,7 @@ defmodule PVM.StateManager.Cache do
   Stops the cache.
   """
   @spec stop(pid()) :: :ok
+  @impl true
   def stop(cache) do
     GenServer.stop(cache)
   end

@@ -65,6 +65,7 @@ defmodule PrismaticAgents.Runtime.Agent do
       require Logger
 
       @doc false
+      @impl true
       def init(agent_spec) do
         PrismaticAgents.Runtime.Agent.init_impl(agent_spec, __MODULE__)
       end

@@ -186,6 +186,7 @@ defmodule Prismatic.Embeddings.Batch do
 
   @impl true
   @spec handle_demand(term(), term()) :: term()
+  @impl true
   def handle_demand(incoming_demand, state) do
     # Update demand and dispatch events
     new_demand = state.demand + incoming_demand
@@ -297,6 +298,7 @@ defmodule Prismatic.Embeddings.Batch.Consumer do
 
   @impl true
   @spec handle_events(term(), term(), term()) :: term()
+  @impl true
   def handle_events(documents, _from, state) do
     batch_id = generate_batch_id()
 

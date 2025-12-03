@@ -93,6 +93,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
       {:ok, "550e8400-..."}
   """
   @spec start(subject()) :: {:ok, investigation_id()} | {:error, term()}
+  @impl true
   def start(subject) do
     GenServer.call(__MODULE__, {:start_investigation, subject}, 30_000)
   end
@@ -134,6 +135,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     state = %{
       investigations: %{},
@@ -153,6 +155,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:start_investigation, subject}, _from, state) do
     investigation_id = Ecto.UUID.generate()
 
@@ -217,6 +220,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast({:finding, investigation_id, finding}, state) do
     case Map.get(state.investigations, investigation_id) do
       nil ->

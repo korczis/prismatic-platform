@@ -794,6 +794,7 @@ defmodule Prismatic.LLM.RouterV2 do
 
   @impl GenServer
   @spec code_change(term(), term(), term()) :: {:ok, term()}
+  @impl true
   def code_change("1.0.0", old_state, _extra) do
     # Upgrade from v1 to v2.2 - add hysteresis + mycelial state
     Logger.info("[RouterV2] Upgrading from v1.0.0 to v#{@vsn}")

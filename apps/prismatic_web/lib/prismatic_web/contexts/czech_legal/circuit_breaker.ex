@@ -84,6 +84,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     state = %{
       circuits: %{},
@@ -96,6 +97,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:allow?, source}, _from, state) do
     circuit = get_circuit(state, source)
 
@@ -122,6 +124,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast({:record_success, source}, state) do
     circuit = get_circuit(state, source)
 
@@ -225,6 +228,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info({:reset_to_half_open, source}, state) do
     Logger.info("Circuit breaker for #{source} moving to half-open (testing recovery)")
 

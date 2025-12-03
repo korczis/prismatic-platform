@@ -64,6 +64,7 @@ defmodule Prismatic.Logging do
   `Prismatic.Application.start/2`:
 
       @spec start(term(), term()) :: term()
+      @impl true
       def start(_type, _args) do
         # Initialize logging first
         Prismatic.Logging.setup_file_logging()
@@ -642,6 +643,7 @@ defmodule Prismatic.Logging do
       defmodule LogCleanupServer do
         use GenServer
 
+        @impl true
         def init(_) do
           schedule_cleanup()
           {:ok, %{}}
@@ -651,6 +653,7 @@ defmodule Prismatic.Logging do
           Process.send_after(self(), :cleanup, :timer.hours(24))
         end
 
+        @impl true
         def handle_info(:cleanup, state) do
           Prismatic.Logging.cleanup_old_logs(30)
           schedule_cleanup()

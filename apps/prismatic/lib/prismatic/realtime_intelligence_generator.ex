@@ -84,6 +84,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     Logger.info(
       "[RealtimeIntelligenceGenerator] Started - Broadcasting real intelligence every #{@interval}ms"
@@ -107,6 +108,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast(:generate_intelligence, state) do
     broadcast_all_intelligence(state)
     {:noreply, %{state | event_count: state.event_count + 1}}
@@ -114,6 +116,7 @@ defmodule Prismatic.RealtimeIntelligenceGenerator do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:generate_intelligence, state) do
     broadcast_all_intelligence(state)
     schedule_next_generation()

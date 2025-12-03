@@ -426,14 +426,17 @@ defmodule Credo.Check.Regression.MissingSpecTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(opts) do
           {:ok, opts}
         end
 
+        @impl true
         def handle_call(msg, _from, state) do
           {:reply, :ok, state}
         end
 
+        @impl true
         def handle_cast(msg, state) do
           {:noreply, state}
         end
@@ -451,6 +454,7 @@ defmodule Credo.Check.Regression.MissingSpecTest do
       defmodule MySupervisor do
         use Supervisor
 
+        @impl true
         def init(opts) do
           Supervisor.init([], strategy: :one_for_one)
         end

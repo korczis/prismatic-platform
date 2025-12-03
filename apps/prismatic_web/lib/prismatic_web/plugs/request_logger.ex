@@ -34,6 +34,7 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
     "/metrics"
   ]
 
+  @impl true
   def init(opts) do
     %{
       log_level: Keyword.get(opts, :log_level, :info),

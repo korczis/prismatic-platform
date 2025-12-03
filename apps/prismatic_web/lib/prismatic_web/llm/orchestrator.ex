@@ -601,18 +601,21 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_info(:maintenance, state) do
     new_state = perform_maintenance(state)
     schedule_maintenance()
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_info(:collect_metrics, state) do
     new_state = collect_metrics(state)
     schedule_metrics_collection()
     {:noreply, new_state}
   end
 
+  @impl true
   def handle_info({:request_completed, request_id, result}, state) do
     case Map.pop(state.active_requests, request_id) do
       {nil, _} ->
@@ -681,6 +684,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change("1.0.0", state, _extra) do
     # Migration from version 1.0.0 (no changes needed for initial version)
     {:ok, state}

@@ -59,15 +59,16 @@ defmodule Prismatic.LLM.RuntimeAdapter do
   ### Real-time UI Integration
 
       # In LiveView component
-      @spec mount(term(), term(), term()) :: term()
-      def mount(_params, _session, socket) do
-        RuntimeAdapter.subscribe_session("session_123")
-        {:ok, socket}
-      end
-
-      def handle_info({:runtime_response, session_id, response}, socket) do
-        {:noreply, update_chat_messages(socket, response)}
-      end
+      # @spec mount(term(), term(), term()) :: term()
+      # def mount(_params, _session, socket) do
+      #   RuntimeAdapter.subscribe_session("session_123")
+      #   {:ok, socket}
+      # end
+      #
+      # @impl true
+      # def handle_info({:runtime_response, session_id, response}, socket) do
+      #   {:noreply, update_chat_messages(socket, response)}
+      # end
 
   ## Configuration
 
@@ -248,6 +249,7 @@ defmodule Prismatic.LLM.RuntimeAdapter do
       RuntimeAdapter.subscribe_session("session_123")
 
       # In GenServer or LiveView
+      @impl true
       def handle_info({:runtime_response, session_id, response}, state) do
         # Handle response update
         {:noreply, state}

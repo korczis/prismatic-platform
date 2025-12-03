@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitor do
 
   require Logger
 
+  @impl true
   def init(opts), do: opts
 
   @spec call(term(), term()) :: term()

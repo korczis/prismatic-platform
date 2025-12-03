@@ -80,6 +80,7 @@ defmodule Prismatic.MCP.Exec.ExecutorWorker do
     {:noreply, state}
   end
 
+  @impl true
   def handle_info(:poll, %{running: false} = state) do
     # Zkus dequeue položku (vrací transaction result)
     case PromptQueue.dequeue(state.worker_id) do

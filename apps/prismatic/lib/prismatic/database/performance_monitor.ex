@@ -58,19 +58,20 @@ defmodule Prismatic.Database.PerformanceMonitor do
   ## Dashboard Integration
 
       # In LiveView
-      @spec mount(term(), term(), term()) :: term()
-      def mount(_params, _session, socket) do
-        if connected?(socket) do
-          PerformanceMonitor.subscribe_alerts()
-        end
-
-        metrics = PerformanceMonitor.current_metrics()
-        {:ok, assign(socket, metrics: metrics)}
-      end
-
-      def handle_info({:slow_query_alert, query_info}, socket) do
-        {:noreply, put_flash(socket, :warning, "Slow query detected: \#{query_info.duration}ms")}
-      end
+      # @spec mount(term(), term(), term()) :: term()
+      # def mount(_params, _session, socket) do
+      #   if connected?(socket) do
+      #     PerformanceMonitor.subscribe_alerts()
+      #   end
+      #
+      #   metrics = PerformanceMonitor.current_metrics()
+      #   {:ok, assign(socket, metrics: metrics)}
+      # end
+      #
+      # @impl true
+      # def handle_info({:slow_query_alert, query_info}, socket) do
+      #   {:noreply, put_flash(socket, :warning, "Slow query detected: \#{query_info.duration}ms")}
+      # end
   """
 
   use GenServer
@@ -174,6 +175,7 @@ defmodule Prismatic.Database.PerformanceMonitor do
       PerformanceMonitor.subscribe_alerts()
 
       # In LiveView handle_info
+      @impl true
       def handle_info({:slow_query_alert, query_info}, socket) do
         # Handle alert
         {:noreply, socket}

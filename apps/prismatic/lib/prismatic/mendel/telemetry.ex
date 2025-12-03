@@ -519,6 +519,7 @@ defmodule Prismatic.Mendel.Telemetry do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change("1.0.0", state, _extra) do
     {:ok, state}
   end

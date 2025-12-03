@@ -188,6 +188,7 @@ defmodule Prismatic.MCP.ClaudeClient do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(opts) do
     state = %{
       initialized_at: DateTime.utc_now() |> DateTime.truncate(:second),
@@ -208,6 +209,7 @@ defmodule Prismatic.MCP.ClaudeClient do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:execute_tool, tool_name, params}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -256,12 +258,14 @@ defmodule Prismatic.MCP.ClaudeClient do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast(_request, state) do
     {:noreply, state}
   end
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(_info, state) do
     {:noreply, state}
   end

@@ -562,6 +562,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
   @impl true
 @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(opts) do
     orchestrator_id = Keyword.get(opts, :orchestrator_id, "orchestrator-#{:rand.uniform(1000)}")
 
@@ -588,6 +589,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
 
   @impl true
 @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:register_in_blackboard, state) do
     # Register orchestrator in MCP Blackboard after init completes
     register_in_mcp_blackboard(state.orchestrator_id)
@@ -670,6 +672,7 @@ defmodule PrismaticAgents.Coordination.Orchestrator do
   @impl true
 @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:coordinate, agent_types, params}, _from, state) do
     Logger.info("Coordinating agents: #{inspect(agent_types)} - #{Map.get(params, :task)}")
 

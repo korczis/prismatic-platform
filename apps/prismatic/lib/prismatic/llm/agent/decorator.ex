@@ -63,6 +63,7 @@ defmodule Prismatic.LLM.Agent.Decorator do
 
     @impl true
     @spec terminate(term(), term()) :: term()
+    @impl true
     def terminate(reason, decorator_state) do
       # Cleanup, flush buffers, etc.
       Logger.info("Shutting down: \#{inspect(reason)}")
@@ -155,6 +156,7 @@ defmodule Prismatic.LLM.Agent.Decorator do
 
   ## Examples
 
+      @impl true
       def init(opts) do
         level = Keyword.get(opts, :level, :info)
         {:ok, %{level: level, message_count: 0}}
@@ -282,6 +284,7 @@ defmodule Prismatic.LLM.Agent.Decorator do
   ## Examples
 
       @spec terminate(term(), term()) :: term()
+      @impl true
       def terminate(reason, decorator_state) do
         Logger.info("Decorator terminating: \#{inspect(reason)}")
         flush_buffers(decorator_state)

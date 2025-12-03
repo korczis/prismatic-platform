@@ -99,6 +99,7 @@ defmodule Prismatic.MCP.Discovery do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     # Check if table already exists (from previous run) and reuse it, or create new
     table =
@@ -128,6 +129,7 @@ defmodule Prismatic.MCP.Discovery do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:register, instance}, _from, state) do
     instance_id = Map.get(instance, :id, generate_id())
 
@@ -190,6 +192,7 @@ defmodule Prismatic.MCP.Discovery do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:health_check, state) do
     # Perform health checks on all registered instances
     instances = :ets.tab2list(@table_name)

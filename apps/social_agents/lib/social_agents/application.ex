@@ -99,6 +99,7 @@ defmodule SocialAgents.Application do
           {:ok, pid()}
           | {:ok, pid(), Application.state()}
           | {:error, term()}
+  @impl true
   def start(_type, _args) do
     children = [
       # Starts a worker by calling: SocialAgents.Worker.start_link(arg)

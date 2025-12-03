@@ -35,6 +35,7 @@ defmodule PrismaticWeb.LLM.Client.LMStudio do
 
   @impl true
   @spec init(keyword()) :: {:ok, map()} | {:error, term()}
+  @impl true
   def init(opts) do
     endpoint = Keyword.get(opts, :endpoint, "http://localhost:1234")
     timeout = Keyword.get(opts, :timeout, @receive_timeout)

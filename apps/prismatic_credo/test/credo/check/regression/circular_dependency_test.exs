@@ -459,6 +459,7 @@ defmodule Credo.Check.Regression.CircularDependencyTest do
         use GenServer
         alias MyApp.TaskRunner
 
+        @impl true
         def init(_) do
           {:ok, %{runner: TaskRunner}}
         end

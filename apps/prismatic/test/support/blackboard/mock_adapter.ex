@@ -141,6 +141,11 @@ defmodule Prismatic.Blackboard.Test.MockAdapter do
     GenServer.call(adapter, :clear, 30_000)
   end
 
+  @impl true
+  def clear(adapter, opts) do
+    GenServer.call(get_pid(adapter), {:clear_storage, opts})
+  end
+
   @doc """
   Gets the current call count for the adapter.
 
@@ -197,11 +202,6 @@ defmodule Prismatic.Blackboard.Test.MockAdapter do
   @impl true
   def list_keys(adapter, opts \\ []) do
     GenServer.call(get_pid(adapter), {:list_keys, opts})
-  end
-
-  @impl true
-  def clear(adapter, opts) do
-    GenServer.call(get_pid(adapter), {:clear_storage, opts})
   end
 
   ## GenServer Callbacks

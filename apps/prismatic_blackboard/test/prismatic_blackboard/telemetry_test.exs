@@ -40,18 +40,22 @@ defmodule PrismaticBlackboard.TelemetryTest do
       GenServer.call(__MODULE__, :clear_events)
     end
 
+    @impl true
     def init(_opts) do
       {:ok, %{events: []}}
     end
 
+    @impl true
     def handle_call(:get_events, _from, state) do
       {:reply, state.events, state}
     end
 
+    @impl true
     def handle_call(:clear_events, _from, _state) do
       {:reply, :ok, %{events: []}}
     end
 
+    @impl true
     def handle_call({:record_event, event, measurements, metadata}, _from, state) do
       new_event = %{
         event: event,

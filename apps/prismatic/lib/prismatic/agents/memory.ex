@@ -449,6 +449,7 @@ defmodule Prismatic.Agents.Memory do
 
   @impl GenServer
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change("1.0.0", state, _extra) do
     # Migration from version 1.0.0 (no changes needed for initial version)
     # ETS table @ets_table persists across hot-swaps automatically

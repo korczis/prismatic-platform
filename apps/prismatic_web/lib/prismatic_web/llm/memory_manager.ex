@@ -343,6 +343,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change("1.0.0", state, _extra) do
     # Migration from version 1.0.0 (no changes needed for initial version)
     # ETS table short_term_memories persists across hot-swaps automatically

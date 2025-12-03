@@ -326,6 +326,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def init(opts), do: {:ok, opts}
       end
       """
@@ -341,6 +342,7 @@ defmodule Credo.Check.Regression.MissingModuledocTest do
       defmodule MySupervisor do
         use Supervisor
 
+        @impl true
         def init(_opts) do
           Supervisor.init([], strategy: :one_for_one)
         end

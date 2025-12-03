@@ -260,6 +260,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
       :ok = Lean4Engine.stop(engine)
   """
   @spec stop(GenServer.server()) :: :ok
+  @impl true
   def stop(engine) do
     GenServer.stop(engine)
   end
@@ -447,6 +448,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
 
   @impl true
   @spec terminate(term(), term()) :: term()
+  @impl true
   def terminate(reason, state) do
     Logger.info("Lean 4 engine terminating: #{inspect(reason)}")
 

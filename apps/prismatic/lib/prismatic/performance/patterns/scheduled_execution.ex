@@ -30,6 +30,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
     Process.send_after(self(), :check_ready, 1000)
   end
 
+  @impl true
   def handle_info(:check_ready, state) do
     if ready?() do
       {:noreply, state}
@@ -123,6 +124,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
           {:noreply, state}
         end
 
+        @impl true
         def handle_info({:execute_with_backoff, operation, attempt}, state) do
           case operation.() do
             {:ok, result} ->
@@ -215,6 +217,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
           {:noreply, %{state | periodic_timer: nil}}
         end
 
+        @impl true
         def handle_info(:periodic_work, state) do
           # Do work
           perform_periodic_task()
@@ -353,6 +356,7 @@ defmodule Prismatic.Performance.Patterns.ScheduledExecution do
       {:ok, %{timer: timer_ref}}
 
       # In handle_info
+      @impl true
       def handle_info(:tick, state) do
         do_work()
         # Reschedule next tick

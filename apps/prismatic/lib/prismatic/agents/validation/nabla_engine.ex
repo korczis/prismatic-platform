@@ -294,6 +294,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
       :ok = NablaEngine.stop(engine)
   """
   @spec stop(GenServer.server()) :: :ok
+  @impl true
   def stop(engine) do
     GenServer.stop(engine)
   end
@@ -476,6 +477,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
 
   @impl true
   @spec terminate(term(), term()) :: term()
+  @impl true
   def terminate(reason, _state) do
     Logger.info("Nabla engine terminating: #{inspect(reason)}")
     :ok

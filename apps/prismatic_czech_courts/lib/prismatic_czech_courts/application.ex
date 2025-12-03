@@ -7,6 +7,7 @@ defmodule PrismaticCzechCourts.Application do
 
   @impl true
   @spec start(term(), term()) :: term()
+  @impl true
   def start(_type, _args) do
     # Initialize rate limiter ETS table
     PrismaticCzechCourts.Clients.ReqClient.init_rate_limiter()

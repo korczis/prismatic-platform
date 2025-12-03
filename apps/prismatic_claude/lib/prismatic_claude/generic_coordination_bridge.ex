@@ -49,6 +49,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
 
   @impl true
 @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(opts) do
     # Subscribe to generic coordination topics
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
@@ -78,6 +79,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
 
   @impl true
 @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:health_check, state) do
     # Check health of all LLM providers
     provider_health = check_all_provider_health()
@@ -127,6 +129,7 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
   @impl true
 @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:coordinate_task, task_spec}, _from, state) do
     # Generic task coordination across providers
     result = coordinate_generic_task(task_spec, state)

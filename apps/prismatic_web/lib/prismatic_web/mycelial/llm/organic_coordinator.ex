@@ -730,6 +730,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change("1.0.0", state, _extra) do
     # Future version migration will go here
     {:ok, state}
@@ -737,6 +738,7 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
+  @impl true
   def code_change(_old_vsn, state, _extra) do
     {:ok, state}
   end

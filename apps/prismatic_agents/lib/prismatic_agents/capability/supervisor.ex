@@ -1,16 +1,13 @@
 defmodule PrismaticAgents.Capability.Supervisor do
   @moduledoc """
-  Supervisor for the Capability Discovery & Routing system.
+  Supervisor for the capability discovery and routing system.
 
-  This supervisor manages the Agent Marketplace infrastructure, enabling:
-  - Dynamic agent registration and discovery
-  - Capability-based routing for task assignment
-  - <1 hour setup time for new agent types
+  Supervises:
+  - Capability.Registry - ETS-backed agent capability storage
+  - Capability.Router - Intelligent task routing
 
-  ## Child Processes
-
-  - `Capability.Registry` - Stores agent capabilities and metadata
-  - `Capability.Router` - Routes tasks to capable agents
+  Uses `:rest_for_one` strategy so that if the Registry crashes,
+  the Router is also restarted (since it depends on Registry data).
   """
 
   use Supervisor
@@ -18,26 +15,37 @@ defmodule PrismaticAgents.Capability.Supervisor do
   require Logger
 
   @doc """
-  Starts the Capability Supervisor.
+  Starts the capability system supervisor.
   """
-  @spec start_link(term()) :: Supervisor.on_start()
-  def start_link(init_arg) do
-    Supervisor.start_link(__MODULE__, init_arg, name: __MODULE__)
+  @impl true
+  def start_link(opts \\ []) do
+    Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
-  def init(_init_arg) do
-    Logger.info("Starting Capability Discovery & Routing system...")
-
+  def init(_opts) do
     children = [
-      # Capability Registry - ETS-backed agent capability storage
-      PrismaticAgents.Capability.Registry,
-      # Capability Router - Routes tasks to capable agents
-      PrismaticAgents.Capability.Router
+      # Registry must start first
+      {PrismaticAgents.Capability.Registry, []},
+      # Router depends on Registry
+      {PrismaticAgents.Capability.Router, []}
     ]
 
-    opts = [strategy: :one_for_one, name: __MODULE__]
+    Logger.info("[CapabilitySupervisor] Starting capability system")
 
-    Supervisor.init(children, opts)
+    Supervisor.init(children, strategy: :rest_for_one)
+  end
+
+  @doc """
+  Returns the supervisor's child specifications.
+  """
+  def child_spec(opts) do
+    %{
+      id: __MODULE__,
+      start: {__MODULE__, :start_link, [opts]},
+      type: :supervisor,
+      restart: :permanent,
+      shutdown: 5000
+    }
   end
 end

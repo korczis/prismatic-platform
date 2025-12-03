@@ -203,6 +203,7 @@ defmodule Prismatic.Search.EventHandler do
     end
   end
 
+  @impl true
   def handle_info(:flush, state) do
     # Periodic flush
     flush_batch()
@@ -214,6 +215,7 @@ defmodule Prismatic.Search.EventHandler do
     {:noreply, %{state | timer_ref: timer_ref}}
   end
 
+  @impl true
   def handle_info(msg, state) do
     Logger.warning("[Search.EventHandler] Unexpected message: #{inspect(msg)}")
     {:noreply, state}

@@ -55,6 +55,7 @@ defmodule PrismaticStorage.MetricsCollector do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(opts) do
     collection_interval = Keyword.get(opts, :collection_interval, @default_collection_interval)
     aggregation_window = Keyword.get(opts, :aggregation_window, @default_aggregation_window)
@@ -77,6 +78,7 @@ defmodule PrismaticStorage.MetricsCollector do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:get_stats, _from, state) do
     uptime =
       DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), state.start_time, :second)
@@ -95,6 +97,7 @@ defmodule PrismaticStorage.MetricsCollector do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast(:collect_now, state) do
     new_state = collect_metrics(state)
     {:noreply, new_state}
@@ -110,6 +113,7 @@ defmodule PrismaticStorage.MetricsCollector do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:collect_metrics, state) do
     new_state = collect_metrics(state)
     schedule_collection(state.collection_interval)

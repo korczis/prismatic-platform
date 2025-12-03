@@ -36,6 +36,7 @@ defmodule PrismaticKernel.Application do
 
   @impl true
   @spec start(term(), term()) :: term()
+  @impl true
   def start(_type, _args) do
     Logger.info("Starting PrismaticKernel Application")
 
@@ -100,6 +101,7 @@ defmodule PrismaticKernel.Application do
 
   @impl true
   @spec stop(term()) :: term()
+  @impl true
   def stop(_state) do
     Logger.info("Stopping PrismaticKernel Application")
     :ok

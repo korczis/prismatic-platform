@@ -421,6 +421,7 @@ defmodule Credo.Check.Regression.LargeFunctionTest do
       defmodule MyServer do
         use GenServer
 
+        @impl true
         def handle_call(:complex, _from, state) do
       #{Enum.join(lines, "\n")}
           {:reply, :ok, state}

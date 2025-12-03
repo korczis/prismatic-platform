@@ -11,6 +11,7 @@ defmodule PrismaticCrawler.Application do
 
   @impl true
   @spec start(term(), term()) :: term()
+  @impl true
   def start(_type, _args) do
     Logger.info("Starting PrismaticCrawler Application")
 

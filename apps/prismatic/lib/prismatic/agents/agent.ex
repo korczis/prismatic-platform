@@ -192,6 +192,7 @@ defmodule Prismatic.Agents.Agent do
       """
       @impl true
       @spec terminate(term(), term()) :: term()
+      @impl true
       def terminate(reason, state) do
         Logger.info("Agent #{state.agent_id} terminating: #{inspect(reason)}")
 

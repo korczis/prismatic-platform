@@ -40,6 +40,7 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(opts) do
     interval = Keyword.get(opts, :interval, 10_000)
     Logger.info("Starting HealthCollector (interval: #{interval}ms)")
@@ -52,6 +53,7 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call(:get_health, _from, state) do
     {:reply, state.adapter_health, state}
   end
@@ -64,6 +66,7 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:check_health, %{paused: true} = state) do
     Process.send_after(self(), :check_health, state.interval)
     {:noreply, state}

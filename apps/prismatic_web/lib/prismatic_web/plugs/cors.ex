@@ -35,6 +35,7 @@ defmodule PrismaticWeb.Plugs.CORS do
     "cache-control"
   ]
 
+  @impl true
   def init(opts) do
     %{
       origins: get_allowed_origins(opts),

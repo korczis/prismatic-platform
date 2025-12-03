@@ -128,6 +128,7 @@ defmodule Prismatic.ErrorLedger.LoggerBackend do
     {:ok, :ok, new_state}
   end
 
+  @impl true
   def handle_call(:state, state) do
     {:ok, state, state}
   end

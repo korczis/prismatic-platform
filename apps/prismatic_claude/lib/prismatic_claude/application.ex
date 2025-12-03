@@ -34,6 +34,7 @@ defmodule PrismaticClaude.Application do
 
   @impl true
   @spec start(term(), term()) :: term()
+  @impl true
   def start(_type, _args) do
     children = [
       {Task.Supervisor, name: PrismaticClaude.TaskSup},

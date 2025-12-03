@@ -33,6 +33,7 @@ defmodule PrismaticWeb.LLM.Client.LlamaCPP do
 
   @impl true
   @spec init(keyword()) :: {:ok, map()} | {:error, term()}
+  @impl true
   def init(opts) do
     endpoint = Keyword.get(opts, :endpoint, "http://localhost:8080")
     timeout = Keyword.get(opts, :timeout, @receive_timeout)

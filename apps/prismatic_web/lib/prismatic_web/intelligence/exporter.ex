@@ -110,6 +110,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(opts) do
     ensure_export_directory()
     schedule_cleanup()
@@ -126,6 +127,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:start_export, export_request}, _from, state) do
     if map_size(state.active_exports) >= state.max_concurrent do
       {:reply, {:error, :max_concurrent_exports_reached}, state}
@@ -193,6 +195,7 @@ defmodule PrismaticWeb.Intelligence.Exporter do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info({:export_completed, export_id, result}, state) do
     case Map.pop(state.active_exports, export_id) do
       {nil, _active_exports} ->

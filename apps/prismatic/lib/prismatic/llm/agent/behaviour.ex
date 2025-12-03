@@ -650,6 +650,7 @@ defmodule Prismatic.LLM.Agent.Behaviour do
   ## Examples
 
       @spec terminate(term(), term()) :: term()
+      @impl true
       def terminate(_reason, state) do
         Logger.info("Agent terminating")
         Archive.flush(state)

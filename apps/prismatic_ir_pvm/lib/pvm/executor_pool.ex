@@ -50,6 +50,7 @@ defmodule PVM.ExecutorPool do
   Stops the executor pool.
   """
   @spec stop(pid()) :: :ok
+  @impl true
   def stop(pool) do
     Supervisor.stop(pool)
   end
@@ -165,6 +166,7 @@ defmodule PVM.ExecutorPool.Monitor do
     {:noreply, state}
   end
 
+  @impl true
   def handle_info(:collect_stats, %State{} = state) do
     # Collect performance statistics
     stats = collect_pool_stats()

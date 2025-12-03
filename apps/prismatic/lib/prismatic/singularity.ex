@@ -166,6 +166,7 @@ defmodule Prismatic.Singularity do
   end
 
   # Handle system events for coherence calculation
+  @impl true
   def handle_info({:system_event, event}, state) do
     # Update subsystem health based on events
     updated_health = update_subsystem_health(state.subsystem_health, event)
@@ -174,6 +175,7 @@ defmodule Prismatic.Singularity do
     {:noreply, state}
   end
 
+  @impl true
   def handle_info(_msg, state) do
     {:noreply, state}
   end

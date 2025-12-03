@@ -19,6 +19,7 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
   # additional requests for burst traffic
   @burst_allowance 100
 
+  @impl true
   def init(opts) do
     %{
       rate_limit: Keyword.get(opts, :rate_limit, @default_rate_limit),

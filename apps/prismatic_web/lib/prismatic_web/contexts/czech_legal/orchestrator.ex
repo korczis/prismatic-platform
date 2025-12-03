@@ -151,6 +151,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     Logger.info("CzechLegal.Orchestrator started")
     {:ok, %{}}

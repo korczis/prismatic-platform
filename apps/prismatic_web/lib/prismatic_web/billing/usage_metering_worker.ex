@@ -46,6 +46,7 @@ defmodule PrismaticWeb.Billing.UsageMeteringWorker do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(_opts) do
     Logger.info("Starting UsageMeteringWorker")
 
@@ -57,6 +58,7 @@ defmodule PrismaticWeb.Billing.UsageMeteringWorker do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:meter_usage, state) do
     Logger.debug("Running usage metering")
 
@@ -83,6 +85,7 @@ defmodule PrismaticWeb.Billing.UsageMeteringWorker do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_cast({:record_usage, tenant_id, usage_type, quantity}, state) do
     # Update in-memory cache
     current_usage = Map.get(state.usage_cache, tenant_id, %{})
@@ -99,6 +102,7 @@ defmodule PrismaticWeb.Billing.UsageMeteringWorker do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:get_usage, tenant_id}, _from, state) do
     usage = Map.get(state.usage_cache, tenant_id, %{})
     {:reply, usage, state}

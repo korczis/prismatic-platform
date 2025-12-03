@@ -68,6 +68,7 @@ defmodule PrismaticAudio.STT.Router do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl true
   def init(opts) do
     providers = Keyword.get(opts, :providers, [])
     policy = Keyword.get(opts, :policy, :latency)
@@ -88,6 +89,7 @@ defmodule PrismaticAudio.STT.Router do
 
   @impl true
   @spec handle_continue(term(), term()) :: term()
+  @impl true
   def handle_continue(:initial_health_check, state) do
     new_state = perform_health_checks(state)
     {:noreply, new_state}
@@ -96,6 +98,7 @@ defmodule PrismaticAudio.STT.Router do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
+  @impl true
   def handle_call({:transcribe, audio_data, config, opts}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -124,6 +127,7 @@ defmodule PrismaticAudio.STT.Router do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl true
   def handle_info(:health_check, state) do
     new_state = perform_health_checks(state)
     Process.send_after(self(), :health_check, @health_check_interval)
