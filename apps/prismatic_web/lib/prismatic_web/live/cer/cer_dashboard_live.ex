@@ -56,6 +56,10 @@ defmodule PrismaticWeb.CerDashboardLive do
       |> assign(:monitors, [])
       |> assign(:last_vetting, nil)
       |> assign(:last_screening, nil)
+      |> assign(:show_screening_modal, false)
+      |> assign(:show_vetting_modal, false)
+      |> assign(:selected_screening, nil)
+      |> assign(:selected_vetting, nil)
 
     if connected?(socket) do
       # Subscribe to CER real-time updates
@@ -127,6 +131,52 @@ defmodule PrismaticWeb.CerDashboardLive do
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "Screening failed: #{inspect(reason)}")}
     end
+  end
+
+  @impl true
+  def handle_event("show_screening_detail", %{"screening_id" => screening_id}, socket) do
+    # Load detailed screening from cache
+    case PrismaticCer.Screening.get_screening_by_id(screening_id) do
+      {:ok, screening_detail} ->
+        socket =
+          socket
+          |> assign(:selected_screening, screening_detail)
+          |> assign(:show_screening_modal, true)
+
+        {:noreply, socket}
+
+      {:error, _reason} ->
+        {:noreply, put_flash(socket, :error, "Screening detail not found")}
+    end
+  end
+
+  @impl true
+  def handle_event("show_vetting_detail", %{"vetting_id" => vetting_id}, socket) do
+    # Load detailed vetting from cache
+    case PrismaticCer.Vetting.get_vetting_by_id(vetting_id) do
+      {:ok, vetting_detail} ->
+        socket =
+          socket
+          |> assign(:selected_vetting, vetting_detail)
+          |> assign(:show_vetting_modal, true)
+
+        {:noreply, socket}
+
+      {:error, _reason} ->
+        {:noreply, put_flash(socket, :error, "Vetting detail not found")}
+    end
+  end
+
+  @impl true
+  def handle_event("close_modal", _params, socket) do
+    socket =
+      socket
+      |> assign(:show_screening_modal, false)
+      |> assign(:show_vetting_modal, false)
+      |> assign(:selected_screening, nil)
+      |> assign(:selected_vetting, nil)
+
+    {:noreply, socket}
   end
 
   @impl true
@@ -414,6 +464,15 @@ defmodule PrismaticWeb.CerDashboardLive do
         <% end %>
       </div>
     </div>
+
+    <!-- Revolutionary Detail Modals -->
+    <%= if @show_screening_modal and @selected_screening do %>
+      <.screening_detail_modal screening={@selected_screening} locale={@locale} />
+    <% end %>
+
+    <%= if @show_vetting_modal and @selected_vetting do %>
+      <.vetting_detail_modal vetting={@selected_vetting} locale={@locale} />
+    <% end %>
     """
   end
 
@@ -708,7 +767,11 @@ defmodule PrismaticWeb.CerDashboardLive do
               </thead>
               <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                 <%= for screening <- @screenings do %>
-                  <tr>
+                  <tr
+                    phx-click="show_screening_detail"
+                    phx-value-screening_id={screening.id}
+                    class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                  >
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{screening.name}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                       {screening.metadata[:position] || "-"}
@@ -838,7 +901,11 @@ defmodule PrismaticWeb.CerDashboardLive do
               </thead>
               <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                 <%= for vetting <- @vettings do %>
-                  <tr>
+                  <tr
+                    phx-click="show_vetting_detail"
+                    phx-value-vetting_id={vetting.id}
+                    class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                  >
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900 dark:text-white">
                       {vetting.ico}
                     </td>
@@ -1504,6 +1571,531 @@ defmodule PrismaticWeb.CerDashboardLive do
       <p class="text-sm text-gray-500 dark:text-gray-400">{@description}</p>
     </div>
     """
+  end
+
+  # ============================================================================
+  # Modal Components
+  # ============================================================================
+
+  @doc """
+  Screening detail modal component showing comprehensive verification information.
+
+  Displays:
+  - Epistemic score and confidence level
+  - All sources checked
+  - Findings with severity levels
+  - Risk assessment breakdown
+  - Reasoning path (v2.0 feature)
+  """
+  attr :screening, :map, required: true
+  attr :locale, :atom, required: true
+
+  def screening_detail_modal(assigns) do
+    ~H"""
+    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
+         phx-click="close_modal">
+      <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white dark:bg-gray-800"
+           phx-click-away="close_modal">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200 dark:border-gray-600">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <%= if @locale == "cs" do %>
+              Detail prověření osoby
+            <% else %>
+              Employee Screening Detail
+            <% end %>
+          </h3>
+          <button
+            type="button"
+            phx-click="close_modal"
+            class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="space-y-6 max-h-96 overflow-y-auto">
+          <!-- Basic Information -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+              <h4 class="font-medium text-gray-900 dark:text-white mb-2">
+                <%= if @locale == "cs", do: "Základní informace", else: "Basic Information" %>
+              </h4>
+              <dl class="space-y-1">
+                <div class="flex justify-between">
+                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Jméno:", else: "Name:" %></dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= @screening.name %></dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "ID:", else: "ID:" %></dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= @screening.id %></dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Datum:", else: "Date:" %></dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white">
+                    <%= Calendar.strftime(@screening.screened_at, "%d.%m.%Y %H:%M") %>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- v2.0 Epistemic Intelligence -->
+            <%= if @screening.epistemic_score do %>
+              <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+                <h4 class="font-medium text-gray-900 dark:text-white mb-2">
+                  <%= if @locale == "cs", do: "Epistemické hodnocení (v2.0)", else: "Epistemic Assessment (v2.0)" %>
+                </h4>
+                <dl class="space-y-1">
+                  <div class="flex justify-between">
+                    <dt class="text-sm text-gray-600 dark:text-gray-300">
+                      <%= if @locale == "cs", do: "Epistemické skóre:", else: "Epistemic Score:" %>
+                    </dt>
+                    <dd class="text-sm font-bold text-blue-600 dark:text-blue-400">
+                      <%= @screening.epistemic_score %>/100
+                    </dd>
+                  </div>
+                  <%= if @screening.confidence_level do %>
+                    <div class="flex justify-between">
+                      <dt class="text-sm text-gray-600 dark:text-gray-300">
+                        <%= if @locale == "cs", do: "Úroveň důvěry:", else: "Confidence Level:" %>
+                      </dt>
+                      <dd class="text-sm font-medium text-gray-900 dark:text-white">
+                        <%= Float.round(@screening.confidence_level * 100, 1) %>%
+                      </dd>
+                    </div>
+                  <% end %>
+                </dl>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Risk Assessment -->
+          <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+            <h4 class="font-medium text-gray-900 dark:text-white mb-3">
+              <%= if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment" %>
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="text-center">
+                <div class={"text-2xl font-bold mb-1 #{risk_level_color(@screening.risk_level)}"}>
+                  <%= risk_level_label(@screening.risk_level, @locale) %>
+                </div>
+                <div class="text-sm text-gray-600 dark:text-gray-300">
+                  <%= if @locale == "cs", do: "Úroveň rizika", else: "Risk Level" %>
+                </div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+                  <%= Float.round(@screening.risk_score, 3) %>
+                </div>
+                <div class="text-sm text-gray-600 dark:text-gray-300">
+                  <%= if @locale == "cs", do: "Skóre rizika", else: "Risk Score" %>
+                </div>
+              </div>
+              <div class="text-center">
+                <div class={"text-2xl font-bold mb-1 #{if @screening.compliant, do: "text-green-600", else: "text-red-600"}"}>
+                  <%= if @screening.compliant do %>
+                    <%= if @locale == "cs", do: "✓ Vyhovuje", else: "✓ Compliant" %>
+                  <% else %>
+                    <%= if @locale == "cs", do: "✗ Nevyhovuje", else: "✗ Non-Compliant" %>
+                  <% end %>
+                </div>
+                <div class="text-sm text-gray-600 dark:text-gray-300">
+                  <%= if @locale == "cs", do: "Shoda s požadavky", else: "Compliance Status" %>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sources Checked -->
+          <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+            <h4 class="font-medium text-gray-900 dark:text-white mb-3">
+              <%= if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked" %>
+            </h4>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+              <%= for source <- @screening.sources_checked do %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100">
+                  ✓ <%= source_label(source, @locale) %>
+                </span>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- Findings -->
+          <%= if length(@screening.findings) > 0 do %>
+            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+              <h4 class="font-medium text-gray-900 dark:text-white mb-3">
+                <%= if @locale == "cs", do: "Nálezy", else: "Findings" %>
+                <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                  (<%= length(@screening.findings) %>)
+                </span>
+              </h4>
+              <div class="space-y-2 max-h-40 overflow-y-auto">
+                <%= for finding <- @screening.findings do %>
+                  <div class={"flex items-start space-x-3 p-2 bg-white dark:bg-gray-800 rounded border-l-4 #{finding_severity_color(finding.severity)}"}>
+                    <div class="flex-shrink-0">
+                      <%= finding_severity_icon(finding.severity) %>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                        <%= finding.description %>
+                      </div>
+                      <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">
+                        <%= if @locale == "cs", do: "Zdroj:", else: "Source:" %> <%= source_label(finding.source, @locale) %>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% else %>
+            <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                  </svg>
+                </div>
+                <div class="ml-3">
+                  <h3 class="text-sm font-medium text-green-800 dark:text-green-200">
+                    <%= if @locale == "cs", do: "Žádné nálezy", else: "No Findings" %>
+                  </h3>
+                  <div class="text-sm text-green-700 dark:text-green-300 mt-1">
+                    <%= if @locale == "cs", do: "Nebyly nalezeny žádné rizikové faktory.", else: "No risk factors were identified." %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <!-- v2.0 Reasoning Path -->
+          <%= if @screening.epistemic_assessment && @screening.epistemic_assessment.reasoning_path do %>
+            <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+              <h4 class="font-medium text-gray-900 dark:text-white mb-3">
+                <%= if @locale == "cs", do: "Jak Prismatic přemýšlel", else: "How Prismatic Thinks" %>
+                <span class="ml-2 text-xs text-blue-600 dark:text-blue-400">(v2.0)</span>
+              </h4>
+              <div class="space-y-2 max-h-32 overflow-y-auto text-sm text-gray-700 dark:text-gray-300">
+                <%= for step <- @screening.epistemic_assessment.reasoning_path do %>
+                  <div class="flex items-start space-x-2">
+                    <span class="flex-shrink-0 w-2 h-2 bg-blue-500 rounded-full mt-2"></span>
+                    <span><%= step %></span>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="flex justify-end pt-4 mt-4 border-t border-gray-200 dark:border-gray-600">
+          <button
+            type="button"
+            phx-click="close_modal"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+            <%= if @locale == "cs", do: "Zavřít", else: "Close" %>
+          </button>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  @doc """
+  Vetting detail modal component showing comprehensive supplier information.
+  """
+  attr :vetting, :map, required: true
+  attr :locale, :atom, required: true
+
+  def vetting_detail_modal(assigns) do
+    ~H"""
+    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
+         phx-click="close_modal">
+      <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white dark:bg-gray-800"
+           phx-click-away="close_modal">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200 dark:border-gray-600">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <%= if @locale == "cs" do %>
+              Detail prověření dodavatele
+            <% else %>
+              Supplier Vetting Detail
+            <% end %>
+          </h3>
+          <button
+            type="button"
+            phx-click="close_modal"
+            class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="space-y-6 max-h-96 overflow-y-auto">
+          <!-- Company Information -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+              <h4 class="font-medium text-gray-900 dark:text-white mb-2">
+                <%= if @locale == "cs", do: "Informace o společnosti", else: "Company Information" %>
+              </h4>
+              <dl class="space-y-1">
+                <div class="flex justify-between">
+                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Název:", else: "Name:" %></dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= @vetting.company_name %></dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-sm text-gray-600 dark:text-gray-300">IČO:</dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= @vetting.ico %></dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Datum:", else: "Date:" %></dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white">
+                    <%= Calendar.strftime(@vetting.vetted_at, "%d.%m.%Y %H:%M") %>
+                  </dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Hloubka:", else: "Depth:" %></dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white">
+                    <%= if @vetting.depth == :comprehensive, do: (if @locale == "cs", do: "Komplexní", else: "Comprehensive"), else: "Standard" %>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Risk Assessment -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+              <h4 class="font-medium text-gray-900 dark:text-white mb-2">
+                <%= if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment" %>
+              </h4>
+              <dl class="space-y-1">
+                <div class="flex justify-between">
+                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Úroveň:", else: "Level:" %></dt>
+                  <dd class={"text-sm font-medium #{risk_level_color(@vetting.risk_level)}"}>
+                    <%= risk_level_label(@vetting.risk_level, @locale) %>
+                  </dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Skóre:", else: "Score:" %></dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= Float.round(@vetting.risk_score, 3) %></dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Shoda:", else: "Compliant:" %></dt>
+                  <dd class={"text-sm font-medium #{if @vetting.compliant, do: "text-green-600", else: "text-red-600"}"}>
+                    <%= if @vetting.compliant do %>
+                      <%= if @locale == "cs", do: "✓ Vyhovuje", else: "✓ Yes" %>
+                    <% else %>
+                      <%= if @locale == "cs", do: "✗ Nevyhovuje", else: "✗ No" %>
+                    <% end %>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- Sources Checked -->
+          <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+            <h4 class="font-medium text-gray-900 dark:text-white mb-3">
+              <%= if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked" %>
+            </h4>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+              <%= for source <- @vetting.sources_checked do %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100">
+                  ✓ <%= source_label(source, @locale) %>
+                </span>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- Legal Issues -->
+          <%= if length(@vetting.legal_issues) > 0 do %>
+            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+              <h4 class="font-medium text-gray-900 dark:text-white mb-3">
+                <%= if @locale == "cs", do: "Právní problémy", else: "Legal Issues" %>
+                <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                  (<%= length(@vetting.legal_issues) %>)
+                </span>
+              </h4>
+              <div class="space-y-2 max-h-40 overflow-y-auto">
+                <%= for issue <- @vetting.legal_issues do %>
+                  <div class="p-2 bg-white dark:bg-gray-800 rounded border-l-4 border-red-400">
+                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <%= issue.description %>
+                    </div>
+                    <%= if issue.case_number do %>
+                      <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">
+                        <%= if @locale == "cs", do: "Číslo:", else: "Case:" %> <%= issue.case_number %>
+                      </div>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% else %>
+            <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                  </svg>
+                </div>
+                <div class="ml-3">
+                  <h3 class="text-sm font-medium text-green-800 dark:text-green-200">
+                    <%= if @locale == "cs", do: "Žádné právní problémy", else: "No Legal Issues" %>
+                  </h3>
+                  <div class="text-sm text-green-700 dark:text-green-300 mt-1">
+                    <%= if @locale == "cs", do: "Nebyly nalezeny žádné právní problémy.", else: "No legal issues were identified." %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <!-- Beneficial Owners -->
+          <%= if length(@vetting.beneficial_owners) > 0 do %>
+            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+              <h4 class="font-medium text-gray-900 dark:text-white mb-3">
+                <%= if @locale == "cs", do: "Skuteční vlastníci", else: "Beneficial Owners" %>
+                <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                  (<%= length(@vetting.beneficial_owners) %>)
+                </span>
+              </h4>
+              <div class="space-y-2 max-h-32 overflow-y-auto">
+                <%= for owner <- @vetting.beneficial_owners do %>
+                  <div class="p-2 bg-white dark:bg-gray-800 rounded">
+                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <%= owner.name %>
+                    </div>
+                    <%= if owner.share do %>
+                      <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">
+                        <%= if @locale == "cs", do: "Podíl:", else: "Share:" %> <%= Float.round(owner.share, 1) %>%
+                      </div>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="flex justify-end pt-4 mt-4 border-t border-gray-200 dark:border-gray-600">
+          <button
+            type="button"
+            phx-click="close_modal"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+            <%= if @locale == "cs", do: "Zavřít", else: "Close" %>
+          </button>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  # ============================================================================
+  # Helper Functions for Modals
+  # ============================================================================
+
+  defp risk_level_color(:minimal), do: "text-green-600 dark:text-green-400"
+  defp risk_level_color(:low), do: "text-blue-600 dark:text-blue-400"
+  defp risk_level_color(:medium), do: "text-yellow-600 dark:text-yellow-400"
+  defp risk_level_color(:high), do: "text-orange-600 dark:text-orange-400"
+  defp risk_level_color(:critical), do: "text-red-600 dark:text-red-400"
+  defp risk_level_color(_), do: "text-gray-600 dark:text-gray-400"
+
+  defp risk_level_label(:minimal, "cs"), do: "Minimální"
+  defp risk_level_label(:minimal, _), do: "Minimal"
+  defp risk_level_label(:low, "cs"), do: "Nízké"
+  defp risk_level_label(:low, _), do: "Low"
+  defp risk_level_label(:medium, "cs"), do: "Střední"
+  defp risk_level_label(:medium, _), do: "Medium"
+  defp risk_level_label(:high, "cs"), do: "Vysoké"
+  defp risk_level_label(:high, _), do: "High"
+  defp risk_level_label(:critical, "cs"), do: "Kritické"
+  defp risk_level_label(:critical, _), do: "Critical"
+  defp risk_level_label(level, _), do: to_string(level)
+
+  defp source_label(:isir, "cs"), do: "ISIR"
+  defp source_label(:court_cases, "cs"), do: "Soudy"
+  defp source_label(:executors, "cs"), do: "Exekuce"
+  defp source_label(:ares, "cs"), do: "ARES"
+  defp source_label(:osint_legal, "cs"), do: "OSINT právní"
+  defp source_label(:osint_economic, "cs"), do: "OSINT ekonomické"
+  defp source_label(:osint_connections, "cs"), do: "OSINT propojení"
+  defp source_label(:osint_media, "cs"), do: "OSINT média"
+  defp source_label(:osint_breach, "cs"), do: "OSINT úniky"
+  defp source_label(:osint_dark_web, "cs"), do: "OSINT dark web"
+  defp source_label(:osint_email, "cs"), do: "OSINT email"
+  defp source_label(:osint_social, "cs"), do: "OSINT sociální sítě"
+  defp source_label(:osint_password, "cs"), do: "OSINT hesla"
+  defp source_label(:osint_account_correlation, "cs"), do: "OSINT účty"
+  defp source_label(:osint_supplier_risk, "cs"), do: "OSINT dodavatelé"
+  defp source_label(:osint_company_affiliation, "cs"), do: "OSINT vazby firem"
+  defp source_label(:osint_outsourcing_risk, "cs"), do: "OSINT outsourcing"
+  defp source_label(:commercial_register, "cs"), do: "Obchodní rejstřík"
+  defp source_label(:financial_statements, "cs"), do: "Účetní výkazy"
+  defp source_label(:subsidiaries, "cs"), do: "Dceřiné společnosti"
+  defp source_label(source, "cs"), do: to_string(source)
+
+  defp source_label(:isir, _), do: "ISIR"
+  defp source_label(:court_cases, _), do: "Court Cases"
+  defp source_label(:executors, _), do: "Executions"
+  defp source_label(:ares, _), do: "ARES"
+  defp source_label(:osint_legal, _), do: "OSINT Legal"
+  defp source_label(:osint_economic, _), do: "OSINT Economic"
+  defp source_label(:osint_connections, _), do: "OSINT Connections"
+  defp source_label(:osint_media, _), do: "OSINT Media"
+  defp source_label(:osint_breach, _), do: "OSINT Breach"
+  defp source_label(:osint_dark_web, _), do: "OSINT Dark Web"
+  defp source_label(:osint_email, _), do: "OSINT Email"
+  defp source_label(:osint_social, _), do: "OSINT Social"
+  defp source_label(:osint_password, _), do: "OSINT Password"
+  defp source_label(:osint_account_correlation, _), do: "OSINT Accounts"
+  defp source_label(:osint_supplier_risk, _), do: "OSINT Suppliers"
+  defp source_label(:osint_company_affiliation, _), do: "OSINT Company Links"
+  defp source_label(:osint_outsourcing_risk, _), do: "OSINT Outsourcing"
+  defp source_label(:commercial_register, _), do: "Commercial Register"
+  defp source_label(:financial_statements, _), do: "Financial Statements"
+  defp source_label(:subsidiaries, _), do: "Subsidiaries"
+  defp source_label(source, _), do: to_string(source)
+
+  defp finding_severity_color(:info), do: "border-blue-400"
+  defp finding_severity_color(:warning), do: "border-yellow-400"
+  defp finding_severity_color(:critical), do: "border-red-400"
+  defp finding_severity_color(_), do: "border-gray-400"
+
+  defp finding_severity_icon(:info) do
+    Phoenix.HTML.raw("""
+    <svg class="h-4 w-4 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+    </svg>
+    """)
+  end
+
+  defp finding_severity_icon(:warning) do
+    Phoenix.HTML.raw("""
+    <svg class="h-4 w-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+      <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+    </svg>
+    """)
+  end
+
+  defp finding_severity_icon(:critical) do
+    Phoenix.HTML.raw("""
+    <svg class="h-4 w-4 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+    </svg>
+    """)
+  end
+
+  defp finding_severity_icon(_) do
+    Phoenix.HTML.raw("""
+    <svg class="h-4 w-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+    </svg>
+    """)
   end
 
   # ============================================================================

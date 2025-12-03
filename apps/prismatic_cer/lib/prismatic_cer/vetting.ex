@@ -123,8 +123,9 @@ defmodule PrismaticCer.Vetting do
          {:ok, risk_assessment} <- calculate_risk(vetting_data, depth) do
       result = build_result(vetting_id, sanitized_ico, company_info, vetting_data, risk_assessment, depth)
 
-      # Cache result
+      # Cache result by ICO/depth and by ID for retrieval
       Cache.put(:cer_vetting, "vetting:#{ico}:#{depth}", result)
+      Cache.put(:cer_vetting, "id:#{result.id}", result)
 
       # Save to PostgreSQL for persistence
       save_to_database(result)
@@ -186,6 +187,20 @@ defmodule PrismaticCer.Vetting do
   @spec get_cached_result(String.t(), vetting_depth()) :: {:ok, result()} | :miss
   def get_cached_result(ico, depth \\ :standard) do
     Cache.get(:cer_vetting, "vetting:#{ico}:#{depth}")
+  end
+
+  @doc """
+  Gets a vetting result by ID.
+
+  Returns `{:ok, result}` if found, `{:error, :not_found}` otherwise.
+  """
+  @spec get_vetting_by_id(String.t()) :: {:ok, result()} | {:error, :not_found}
+  def get_vetting_by_id(id) when is_binary(id) do
+    # Search for result by ID in cache
+    case Cache.get(:cer_vetting, "id:#{id}") do
+      {:ok, result} -> {:ok, result}
+      :miss -> {:error, :not_found}
+    end
   end
 
   @doc """

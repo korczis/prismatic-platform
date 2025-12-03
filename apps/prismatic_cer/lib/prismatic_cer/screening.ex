@@ -155,9 +155,10 @@ defmodule PrismaticCer.Screening do
          {:ok, risk_assessment} <- calculate_risk(findings, params) do
       result = build_result(screening_id, name, findings, risk_assessment, params)
 
-      # Cache result
+      # Cache result by name and by ID for retrieval
       cache_key = build_cache_key(name, Map.get(params, :birth_date))
       Cache.put(:cer_screening, cache_key, result)
+      Cache.put(:cer_screening, "id:#{result.id}", result)
 
       # Save to PostgreSQL for persistence
       save_to_database(result)
@@ -233,6 +234,14 @@ defmodule PrismaticCer.Screening do
       :miss -> {:error, :not_found}
     end
   end
+
+  @doc """
+  Gets a screening result by ID (alias for get_result/1).
+
+  This function provides the expected interface for the LiveView detail modal.
+  """
+  @spec get_screening_by_id(String.t()) :: {:ok, result()} | {:error, :not_found}
+  def get_screening_by_id(id), do: get_result(id)
 
   @doc """
   Lists recent screening results from the database.
