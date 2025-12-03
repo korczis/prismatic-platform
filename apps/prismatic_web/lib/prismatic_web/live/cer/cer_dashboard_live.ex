@@ -320,6 +320,14 @@ defmodule PrismaticWeb.CerDashboardLive do
   defp parse_access_level(""), do: :standard
   defp parse_access_level(level), do: String.to_existing_atom(level)
 
+  defp format_datetime(nil), do: "-"
+
+  defp format_datetime(%DateTime{} = dt) do
+    Calendar.strftime(dt, "%d.%m.%Y %H:%M")
+  end
+
+  defp format_datetime(other), do: to_string(other)
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -717,14 +725,14 @@ defmodule PrismaticWeb.CerDashboardLive do
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{screening.name}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {screening.position}
+                      {screening.metadata[:position] || "-"}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap"><.risk_badge level={screening.risk_level} /></td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <.compliance_badge compliant={screening.compliant} locale={@locale} />
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {screening.screened_at}
+                      {format_datetime(screening.screened_at)}
                     </td>
                   </tr>
                 <% end %>
