@@ -162,7 +162,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   """
   @spec create_partition(partition_key(), keyword()) :: {:ok, partition_config()} | {:error, term()}
   def create_partition(partition_key, opts \\ []) do
-    GenServer.call(__MODULE__, {:create_partition, partition_key, opts})
+    GenServer.call(__MODULE__, {:create_partition, partition_key, opts}, 10_000)
   end
 
   @doc """
@@ -170,7 +170,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   """
   @spec put(partition_key(), String.t(), term(), keyword()) :: :ok | {:error, term()}
   def put(partition_key, key, value, opts \\ []) do
-    GenServer.call(__MODULE__, {:put, partition_key, key, value, opts})
+    GenServer.call(__MODULE__, {:put, partition_key, key, value, opts}, 5_000)
   end
 
   @doc """
@@ -178,7 +178,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   """
   @spec get(partition_key(), String.t(), keyword()) :: {:ok, term()} | {:error, term()}
   def get(partition_key, key, opts \\ []) do
-    GenServer.call(__MODULE__, {:get, partition_key, key, opts})
+    GenServer.call(__MODULE__, {:get, partition_key, key, opts}, 1_000)
   end
 
   @doc """
@@ -186,7 +186,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   """
   @spec delete(partition_key(), String.t()) :: :ok | {:error, term()}
   def delete(partition_key, key) do
-    GenServer.call(__MODULE__, {:delete, partition_key, key})
+    GenServer.call(__MODULE__, {:delete, partition_key, key}, 5_000)
   end
 
   @doc """
@@ -194,7 +194,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   """
   @spec replicate_to_region(partition_key(), String.t()) :: :ok | {:error, term()}
   def replicate_to_region(partition_key, region) do
-    GenServer.call(__MODULE__, {:replicate_to_region, partition_key, region})
+    GenServer.call(__MODULE__, {:replicate_to_region, partition_key, region}, 10_000)
   end
 
   @doc """
@@ -202,7 +202,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   """
   @spec sync_partitions(partition_key(), partition_key()) :: :ok | {:error, term()}
   def sync_partitions(source_partition, target_partition) do
-    GenServer.call(__MODULE__, {:sync_partitions, source_partition, target_partition})
+    GenServer.call(__MODULE__, {:sync_partitions, source_partition, target_partition}, 10_000)
   end
 
   @doc """
@@ -210,7 +210,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   """
   @spec get_sync_status(partition_key()) :: {:ok, sync_status()} | {:error, term()}
   def get_sync_status(partition_key) do
-    GenServer.call(__MODULE__, {:get_sync_status, partition_key})
+    GenServer.call(__MODULE__, {:get_sync_status, partition_key}, 1_000)
   end
 
   @doc """
@@ -218,7 +218,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   """
   @spec resolve_conflicts(partition_key()) :: :ok | {:error, term()}
   def resolve_conflicts(partition_key) do
-    GenServer.call(__MODULE__, {:resolve_conflicts, partition_key})
+    GenServer.call(__MODULE__, {:resolve_conflicts, partition_key}, 10_000)
   end
 
   @doc """
@@ -226,7 +226,7 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   """
   @spec get_partition_stats(partition_key()) :: {:ok, map()} | {:error, term()}
   def get_partition_stats(partition_key) do
-    GenServer.call(__MODULE__, {:get_partition_stats, partition_key})
+    GenServer.call(__MODULE__, {:get_partition_stats, partition_key}, 1_000)
   end
 
   # Server Callbacks

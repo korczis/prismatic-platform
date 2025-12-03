@@ -193,7 +193,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   @spec analyze_performance(GenServer.server(), String.t() | :all, keyword()) ::
           {:ok, performance_metrics()} | {:error, term()}
   def analyze_performance(server, session_or_scope, opts \\ []) do
-    GenServer.call(server, {:analyze_performance, session_or_scope, opts})
+    GenServer.call(server, {:analyze_performance, session_or_scope, opts}, 10_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   """
   @spec detect_patterns(GenServer.server(), keyword()) :: {:ok, [pattern()]}
   def detect_patterns(server, opts \\ []) do
-    GenServer.call(server, {:detect_patterns, opts})
+    GenServer.call(server, {:detect_patterns, opts}, 10_000)
   end
 
   @doc """
@@ -209,7 +209,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   """
   @spec get_recommendations(GenServer.server(), keyword()) :: {:ok, [recommendation()]}
   def get_recommendations(server, opts \\ []) do
-    GenServer.call(server, {:get_recommendations, opts})
+    GenServer.call(server, {:get_recommendations, opts}, 5_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   """
   @spec get_analysis_report(GenServer.server(), keyword()) :: {:ok, map()}
   def get_analysis_report(server, opts \\ []) do
-    GenServer.call(server, {:get_analysis_report, opts})
+    GenServer.call(server, {:get_analysis_report, opts}, 10_000)
   end
 
   @doc """
@@ -225,7 +225,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   """
   @spec get_stats(GenServer.server()) :: map()
   def get_stats(server) do
-    GenServer.call(server, :get_stats)
+    GenServer.call(server, :get_stats, 1_000)
   end
 
   @doc """
@@ -233,7 +233,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   """
   @spec clear_data(GenServer.server()) :: :ok
   def clear_data(server) do
-    GenServer.call(server, :clear_data)
+    GenServer.call(server, :clear_data, 5_000)
   end
 
   @doc """
@@ -241,7 +241,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   """
   @spec export_data(GenServer.server()) :: {:ok, map()}
   def export_data(server) do
-    GenServer.call(server, :export_data)
+    GenServer.call(server, :export_data, 5_000)
   end
 
   @doc """
@@ -249,7 +249,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   """
   @spec import_data(GenServer.server(), map()) :: :ok | {:error, term()}
   def import_data(server, data) do
-    GenServer.call(server, {:import_data, data})
+    GenServer.call(server, {:import_data, data}, 5_000)
   end
 
   @doc """
@@ -257,7 +257,7 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   """
   @spec run_pattern_analysis(GenServer.server()) :: {:ok, [pattern()]}
   def run_pattern_analysis(server) do
-    GenServer.call(server, :run_pattern_analysis)
+    GenServer.call(server, :run_pattern_analysis, 10_000)
   end
 
   # ============================================================================

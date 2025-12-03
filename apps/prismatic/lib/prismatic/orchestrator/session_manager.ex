@@ -87,7 +87,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
   """
   @spec create_session(map()) :: {:ok, t()} | {:error, term()}
   def create_session(request_data) do
-    GenServer.call(__MODULE__, {:create_session, request_data})
+    GenServer.call(__MODULE__, {:create_session, request_data}, 10_000)
   end
 
   @doc """
@@ -102,7 +102,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
   """
   @spec get_session(String.t()) :: {:ok, t()} | {:error, :not_found}
   def get_session(session_id) do
-    GenServer.call(__MODULE__, {:get_session, session_id})
+    GenServer.call(__MODULE__, {:get_session, session_id}, 1_000)
   end
 
   @doc """
@@ -115,7 +115,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
   """
   @spec update_session_status(String.t(), atom()) :: :ok | {:error, term()}
   def update_session_status(session_id, status) do
-    GenServer.call(__MODULE__, {:update_session_status, session_id, status})
+    GenServer.call(__MODULE__, {:update_session_status, session_id, status}, 5_000)
   end
 
   @doc """
@@ -128,7 +128,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
   """
   @spec add_job(String.t(), String.t()) :: :ok | {:error, term()}
   def add_job(session_id, job_id) do
-    GenServer.call(__MODULE__, {:add_job, session_id, job_id})
+    GenServer.call(__MODULE__, {:add_job, session_id, job_id}, 5_000)
   end
 
   @doc """
@@ -141,7 +141,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
   """
   @spec add_artifact(String.t(), String.t()) :: :ok | {:error, term()}
   def add_artifact(session_id, artifact_id) do
-    GenServer.call(__MODULE__, {:add_artifact, session_id, artifact_id})
+    GenServer.call(__MODULE__, {:add_artifact, session_id, artifact_id}, 5_000)
   end
 
   @doc """
@@ -154,7 +154,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
   """
   @spec complete_session(String.t(), map() | nil) :: :ok | {:error, term()}
   def complete_session(session_id, result \\ nil) do
-    GenServer.call(__MODULE__, {:complete_session, session_id, result})
+    GenServer.call(__MODULE__, {:complete_session, session_id, result}, 10_000)
   end
 
   @doc """
@@ -167,7 +167,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
   """
   @spec fail_session(String.t(), term()) :: :ok | {:error, term()}
   def fail_session(session_id, error) do
-    GenServer.call(__MODULE__, {:fail_session, session_id, error})
+    GenServer.call(__MODULE__, {:fail_session, session_id, error}, 5_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
   """
   @spec list_active_sessions() :: [t()]
   def list_active_sessions do
-    GenServer.call(__MODULE__, :list_active_sessions)
+    GenServer.call(__MODULE__, :list_active_sessions, 1_000)
   end
 
   @doc """
@@ -198,7 +198,7 @@ defmodule Prismatic.Orchestrator.SessionManager do
   """
   @spec cleanup_old_sessions(non_neg_integer()) :: non_neg_integer()
   def cleanup_old_sessions(max_age_ms) do
-    GenServer.call(__MODULE__, {:cleanup_old_sessions, max_age_ms})
+    GenServer.call(__MODULE__, {:cleanup_old_sessions, max_age_ms}, 10_000)
   end
 
   # GenServer callbacks

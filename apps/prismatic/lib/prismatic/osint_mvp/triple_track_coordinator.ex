@@ -112,7 +112,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   """
   @spec initialize_mission(Date.t()) :: :ok | {:error, term()}
   def initialize_mission(start_date \\ Date.utc_today()) do
-    GenServer.call(__MODULE__, {:initialize_mission, start_date})
+    GenServer.call(__MODULE__, {:initialize_mission, start_date}, 10_000)
   end
 
   @doc """
@@ -132,7 +132,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   """
   @spec report_progress(String.t(), map()) :: :ok | {:error, term()}
   def report_progress(squad, progress_data) do
-    GenServer.call(__MODULE__, {:report_progress, squad, progress_data})
+    GenServer.call(__MODULE__, {:report_progress, squad, progress_data}, 5_000)
   end
 
   @doc """
@@ -140,7 +140,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   """
   @spec update_gate_status(integer(), map()) :: :ok | {:error, term()}
   def update_gate_status(gate_number, gate_data) do
-    GenServer.call(__MODULE__, {:update_gate_status, gate_number, gate_data})
+    GenServer.call(__MODULE__, {:update_gate_status, gate_number, gate_data}, 5_000)
   end
 
   @doc """
@@ -148,7 +148,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   """
   @spec check_gate_status(integer()) :: {:ok, map()} | {:error, term()}
   def check_gate_status(gate_number) do
-    GenServer.call(__MODULE__, {:check_gate_status, gate_number})
+    GenServer.call(__MODULE__, {:check_gate_status, gate_number}, 1_000)
   end
 
   @doc """
@@ -156,7 +156,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   """
   @spec report_dependency(map()) :: :ok | {:error, term()}
   def report_dependency(dependency_data) do
-    GenServer.call(__MODULE__, {:report_dependency, dependency_data})
+    GenServer.call(__MODULE__, {:report_dependency, dependency_data}, 5_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   """
   @spec get_all_progress() :: {:ok, map()} | {:error, term()}
   def get_all_progress do
-    GenServer.call(__MODULE__, :get_all_progress)
+    GenServer.call(__MODULE__, :get_all_progress, 1_000)
   end
 
   @doc """
@@ -172,7 +172,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   """
   @spec get_coordination_state() :: {:ok, map()} | {:error, term()}
   def get_coordination_state do
-    GenServer.call(__MODULE__, :get_coordination_state)
+    GenServer.call(__MODULE__, :get_coordination_state, 1_000)
   end
 
   @doc """
@@ -180,7 +180,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   """
   @spec get_squad_progress(String.t()) :: {:ok, map()} | {:error, term()}
   def get_squad_progress(squad) do
-    GenServer.call(__MODULE__, {:get_squad_progress, squad})
+    GenServer.call(__MODULE__, {:get_squad_progress, squad}, 1_000)
   end
 
   @doc """
@@ -188,7 +188,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   """
   @spec list_dependencies() :: {:ok, [map()]} | {:error, term()}
   def list_dependencies do
-    GenServer.call(__MODULE__, :list_dependencies)
+    GenServer.call(__MODULE__, :list_dependencies, 1_000)
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule Prismatic.OsintMvp.TripleTrackCoordinator do
   """
   @spec get_mission_timeline() :: {:ok, map()} | {:error, term()}
   def get_mission_timeline do
-    GenServer.call(__MODULE__, :get_mission_timeline)
+    GenServer.call(__MODULE__, :get_mission_timeline, 1_000)
   end
 
   ## GenServer Callbacks
