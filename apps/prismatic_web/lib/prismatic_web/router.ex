@@ -335,6 +335,7 @@ defmodule PrismaticWeb.Router do
     # LLM - Comprehensive LLM management and chat interface
     live "/llm", LlmPromptLibraryLive, :index
     live "/llm/dashboard", LLM.DashboardLive, :index
+    live "/llm/models", LLM.ModelSelectorLive, :index
     live "/llm/control", LLM.RoutingControlLive, :index
     live "/llm/prompts", LlmPromptLibraryLive, :prompts
     live "/llm/manager", PromptManagerLive, :index

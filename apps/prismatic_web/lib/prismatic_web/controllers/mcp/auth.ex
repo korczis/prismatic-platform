@@ -49,9 +49,9 @@ defmodule PrismaticWeb.MCP.Auth do
   """
   @spec ensure_mcp_enabled(term(), term()) :: term()
   def ensure_mcp_enabled(conn, _opts) do
-    mcp_config = Application.get_env(:prismatic, :mcp)
+    mcp_config = Application.get_env(:prismatic, :mcp, [])
 
-    if Map.get(mcp_config || %{}, :enabled) do
+    if get_config_value(mcp_config, :enabled) do
       conn
     else
       conn
@@ -82,9 +82,9 @@ defmodule PrismaticWeb.MCP.Auth do
     # Bypass rate limiting in test environment when configured
     env = System.get_env("MIX_ENV") || "dev"
 
-    mcp_config = Application.get_env(:prismatic, :mcp)
+    mcp_config = Application.get_env(:prismatic, :mcp, [])
 
-    if env == "test" and Map.get(mcp_config || %{}, :require_auth) == false do
+    if env == "test" and get_config_value(mcp_config, :require_auth) == false do
       conn
     else
       apply_mcp_rate_limiting(conn)
@@ -98,8 +98,8 @@ defmodule PrismaticWeb.MCP.Auth do
     strategies = if Map.get(conn.assigns, :mcp_user), do: [:user, :ip], else: [:ip]
 
     # MCP endpoints get 120 requests per minute (configurable)
-    mcp_rate_config = Application.get_env(:prismatic, :mcp)
-    max_requests = Map.get(mcp_rate_config || %{}, :rate_limit_max_requests, 120)
+    mcp_rate_config = Application.get_env(:prismatic, :mcp, [])
+    max_requests = get_config_value(mcp_rate_config, :rate_limit_max_requests, 120)
 
     case RateLimiterHelpers.rate_limit_request(conn, "mcp:api",
            strategies: strategies,
@@ -161,8 +161,8 @@ defmodule PrismaticWeb.MCP.Auth do
   """
   @spec authenticate_mcp(term(), term()) :: term()
   def authenticate_mcp(conn, _opts) do
-    mcp_auth_config = Application.get_env(:prismatic, :mcp)
-    require_auth = Map.get(mcp_auth_config || %{}, :require_auth)
+    mcp_auth_config = Application.get_env(:prismatic, :mcp, [])
+    require_auth = get_config_value(mcp_auth_config, :require_auth)
 
     if require_auth do
       case AuthService.authenticate(conn) do
@@ -197,8 +197,8 @@ defmodule PrismaticWeb.MCP.Auth do
   """
   @spec authorize_mcp_exec(term(), term()) :: term()
   def authorize_mcp_exec(conn, _opts) do
-    mcp_exec_config = Application.get_env(:prismatic, :mcp)
-    require_auth = Map.get(mcp_exec_config || %{}, :require_auth)
+    mcp_exec_config = Application.get_env(:prismatic, :mcp, [])
+    require_auth = get_config_value(mcp_exec_config, :require_auth)
 
     if require_auth do
       case AuthService.authorize_exec(Map.get(conn.assigns, :mcp_user)) do
@@ -242,4 +242,18 @@ defmodule PrismaticWeb.MCP.Auth do
       user: Map.get(conn.assigns, :mcp_user)
     }
   end
+
+  # Helper to get config values from either keyword list or map
+  # MCP config can be keyword list (from config files) or map (from runtime)
+  defp get_config_value(config, key, default \\ nil)
+
+  defp get_config_value(config, key, default) when is_list(config) do
+    Keyword.get(config, key, default)
+  end
+
+  defp get_config_value(config, key, default) when is_map(config) do
+    Map.get(config, key, default)
+  end
+
+  defp get_config_value(nil, _key, default), do: default
 end

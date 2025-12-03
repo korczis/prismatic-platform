@@ -128,7 +128,7 @@ defmodule PrismaticWeb.MCPPubSubController do
           instance_id: instance_id,
           capabilities: get_system_capabilities(),
           pubsub_topics: get_available_topics(mcp_config),
-          heartbeat_interval_ms: Map.get(mcp_config, :heartbeat_interval_ms) || 10_000
+          heartbeat_interval_ms: get_mcp_config_value(mcp_config, :heartbeat_interval_ms, 10_000)
         }
 
         Logger.info("MCP handshake: #{validated.name} (#{instance_id})")

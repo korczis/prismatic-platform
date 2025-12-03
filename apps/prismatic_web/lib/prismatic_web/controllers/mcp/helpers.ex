@@ -286,8 +286,8 @@ defmodule PrismaticWeb.MCP.Helpers do
   """
   @spec get_available_topics(term()) :: {:ok, term()} | {:error, term()}
   def get_available_topics(mcp_config) do
-    default_society = Map.get(mcp_config, :default_society) || "osint"
-    default_room = Map.get(mcp_config, :default_room) || "agents"
+    default_society = get_mcp_config_value(mcp_config, :default_society, "osint")
+    default_room = get_mcp_config_value(mcp_config, :default_room, "agents")
 
     [
       "mcp:broadcast",
@@ -448,4 +448,31 @@ defmodule PrismaticWeb.MCP.Helpers do
       _ -> {:error, :invalid_body}
     end
   end
+
+  @doc """
+  Get configuration value from MCP config (handles both keyword list and map).
+
+  MCP config can be a keyword list (from config files) or a map (from runtime).
+  This helper provides consistent access regardless of the config format.
+
+  ## Examples
+
+      iex> get_mcp_config_value([enabled: true], :enabled, false)
+      true
+
+      iex> get_mcp_config_value(%{enabled: true}, :enabled, false)
+      true
+  """
+  @spec get_mcp_config_value(keyword() | map() | nil, atom(), term()) :: term()
+  def get_mcp_config_value(config, key, default \\ nil)
+
+  def get_mcp_config_value(config, key, default) when is_list(config) do
+    Keyword.get(config, key, default)
+  end
+
+  def get_mcp_config_value(config, key, default) when is_map(config) do
+    Map.get(config, key, default)
+  end
+
+  def get_mcp_config_value(nil, _key, default), do: default
 end

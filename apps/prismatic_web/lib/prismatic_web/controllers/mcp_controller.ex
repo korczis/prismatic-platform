@@ -808,7 +808,7 @@ defmodule PrismaticWeb.McpController do
         instance_id: instance_id,
         capabilities: get_system_capabilities(),
         pubsub_topics: get_available_topics(mcp_config),
-        heartbeat_interval_ms: Map.get(mcp_config, :heartbeat_interval_ms, 10_000)
+        heartbeat_interval_ms: get_mcp_config_value(mcp_config, :heartbeat_interval_ms, 10_000)
       }
 
       conn
@@ -1471,8 +1471,8 @@ defmodule PrismaticWeb.McpController do
   end
 
   defp get_available_topics(mcp_config) do
-    default_society = Map.get(mcp_config, :default_society, "osint")
-    default_room = Map.get(mcp_config, :default_room, "agents")
+    default_society = get_mcp_config_value(mcp_config, :default_society, "osint")
+    default_room = get_mcp_config_value(mcp_config, :default_room, "agents")
 
     [
       "mcp:broadcast",
@@ -2033,4 +2033,18 @@ defmodule PrismaticWeb.McpController do
   defp generate_message_id do
     "msg_" <> Base.encode16(:crypto.strong_rand_bytes(12), case: :lower)
   end
+
+  # Helper to get config values from either keyword list or map
+  # MCP config can be keyword list (from config files) or map (from runtime)
+  defp get_mcp_config_value(config, key, default)
+
+  defp get_mcp_config_value(config, key, default) when is_list(config) do
+    Keyword.get(config, key, default)
+  end
+
+  defp get_mcp_config_value(config, key, default) when is_map(config) do
+    Map.get(config, key, default)
+  end
+
+  defp get_mcp_config_value(nil, _key, default), do: default
 end
