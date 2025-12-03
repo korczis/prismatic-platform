@@ -368,7 +368,9 @@ defmodule Prismatic.OSINT.SourcesInitializer do
 
     start_time = System.monotonic_time()
 
-    Logger.info("[OSINT Initializer] Loading sources with deduplication enabled: #{enable_deduplication}")
+    Logger.info(
+      "[OSINT Initializer] Loading sources with deduplication enabled: #{enable_deduplication}"
+    )
 
     # Step 1: Load raw sources using existing loader
     case SourcesLoader.load_all_sources(
@@ -379,7 +381,12 @@ defmodule Prismatic.OSINT.SourcesInitializer do
       {:ok, load_result} ->
         if enable_deduplication do
           # Step 2: Apply deduplication pipeline
-          deduplicate_and_register(load_result, similarity_threshold, min_quality_score, start_time)
+          deduplicate_and_register(
+            load_result,
+            similarity_threshold,
+            min_quality_score,
+            start_time
+          )
         else
           # Skip deduplication, just register sources
           register_sources_without_dedup(load_result, start_time)
@@ -410,7 +417,8 @@ defmodule Prismatic.OSINT.SourcesInitializer do
           original_count: load_result.total_sources,
           deduplicated_count: load_result.indexed,
           duplicates_removed: load_result.failed,
-          reduction_percentage: calculate_reduction(load_result.total_sources, load_result.indexed),
+          reduction_percentage:
+            calculate_reduction(load_result.total_sources, load_result.indexed),
           top_duplicates: [],
           generated_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
@@ -421,11 +429,12 @@ defmodule Prismatic.OSINT.SourcesInitializer do
         duration =
           System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
-        result = Map.merge(load_result, %{
-          deduplication_report: dedup_report,
-          duration_ms: duration,
-          sources_per_second: Float.round(load_result.indexed / max(duration / 1000, 0.001), 2)
-        })
+        result =
+          Map.merge(load_result, %{
+            deduplication_report: dedup_report,
+            duration_ms: duration,
+            sources_per_second: Float.round(load_result.indexed / max(duration / 1000, 0.001), 2)
+          })
 
         {:ok, result}
 

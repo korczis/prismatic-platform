@@ -23,7 +23,9 @@ defmodule Prismatic.OSINT.SourceNormalizerTest do
 
     test "removes trailing slashes" do
       assert SourceNormalizer.normalize_url("https://example.com/") == "https://example.com"
-      assert SourceNormalizer.normalize_url("https://example.com/path/") == "https://example.com/path"
+
+      assert SourceNormalizer.normalize_url("https://example.com/path/") ==
+               "https://example.com/path"
     end
 
     test "sorts query parameters alphabetically" do
@@ -32,7 +34,11 @@ defmodule Prismatic.OSINT.SourceNormalizerTest do
     end
 
     test "removes tracking parameters" do
-      result = SourceNormalizer.normalize_url("https://example.com?page=1&utm_source=email&utm_medium=social")
+      result =
+        SourceNormalizer.normalize_url(
+          "https://example.com?page=1&utm_source=email&utm_medium=social"
+        )
+
       assert result == "https://example.com?page=1"
     end
 
@@ -57,7 +63,8 @@ defmodule Prismatic.OSINT.SourceNormalizerTest do
     end
 
     test "removes fragments" do
-      assert SourceNormalizer.normalize_url("https://example.com#section") == "https://example.com"
+      assert SourceNormalizer.normalize_url("https://example.com#section") ==
+               "https://example.com"
     end
   end
 
@@ -88,8 +95,11 @@ defmodule Prismatic.OSINT.SourceNormalizerTest do
     end
 
     test "returns 1.0 for www variants" do
-      assert SourceNormalizer.calculate_domain_similarity("linkedin.com", "www.linkedin.com") == 1.0
-      assert SourceNormalizer.calculate_domain_similarity("www.facebook.com", "facebook.com") == 1.0
+      assert SourceNormalizer.calculate_domain_similarity("linkedin.com", "www.linkedin.com") ==
+               1.0
+
+      assert SourceNormalizer.calculate_domain_similarity("www.facebook.com", "facebook.com") ==
+               1.0
     end
 
     test "returns high similarity for minor typos" do
@@ -113,7 +123,9 @@ defmodule Prismatic.OSINT.SourceNormalizerTest do
     end
 
     test "applies variant bonus for mobile/api variants" do
-      similarity1 = SourceNormalizer.calculate_domain_similarity("mobile.example.com", "m.example.com")
+      similarity1 =
+        SourceNormalizer.calculate_domain_similarity("mobile.example.com", "m.example.com")
+
       similarity2 = SourceNormalizer.calculate_domain_similarity("random1.com", "random2.com")
       assert similarity1 >= similarity2
     end

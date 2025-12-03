@@ -1145,7 +1145,8 @@ defmodule Prismatic.Investigations do
         artifact_type: :osint_data
       )
   """
-  @spec list_ir_results_paginated(binary(), keyword()) :: {:ok, pagination_result()} | {:error, term()}
+  @spec list_ir_results_paginated(binary(), keyword()) ::
+          {:ok, pagination_result()} | {:error, term()}
   def list_ir_results_paginated(run_id, opts \\ []) do
     query = from(r in IRResult, where: r.run_id == ^run_id)
 

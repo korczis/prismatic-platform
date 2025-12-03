@@ -368,7 +368,15 @@ defmodule Prismatic.OSINT.SourceRegistry do
     normalized_domain = SourceNormalizer.extract_domain(domain)
     category_key = normalize_category(category)
 
-    result = find_best_source(normalized_domain, category_key, min_quality, exclude_rate_limited, exclude_ids)
+    result =
+      find_best_source(
+        normalized_domain,
+        category_key,
+        min_quality,
+        exclude_rate_limited,
+        exclude_ids
+      )
+
     {:reply, result, state}
   end
 
@@ -430,10 +438,11 @@ defmodule Prismatic.OSINT.SourceRegistry do
   def handle_call({:bulk_register, sources}, _from, state) do
     stats = do_bulk_register(sources)
 
-    new_state = %{state |
-      source_count: :ets.info(@registry_table, :size),
-      domain_count: :ets.info(@domains_table, :size),
-      last_refresh: DateTime.utc_now() |> DateTime.truncate(:second)
+    new_state = %{
+      state
+      | source_count: :ets.info(@registry_table, :size),
+        domain_count: :ets.info(@domains_table, :size),
+        last_refresh: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
     {:reply, stats, new_state}
@@ -486,10 +495,12 @@ defmodule Prismatic.OSINT.SourceRegistry do
   def handle_cast({:mark_rate_limited, source_id, reset_at}, state) do
     case :ets.lookup(@registry_table, source_id) do
       [{^source_id, source, quality, metrics, _status}] ->
-        updated_source = Map.merge(source, %{
-          rate_limited?: true,
-          rate_limit_reset: reset_at || calculate_default_reset()
-        })
+        updated_source =
+          Map.merge(source, %{
+            rate_limited?: true,
+            rate_limit_reset: reset_at || calculate_default_reset()
+          })
+
         :ets.insert(@registry_table, {source_id, updated_source, quality, metrics, :rate_limited})
         Logger.warning("[SourceRegistry] Source #{source_id} marked as rate-limited")
 
@@ -504,10 +515,12 @@ defmodule Prismatic.OSINT.SourceRegistry do
   def handle_cast({:clear_rate_limit, source_id}, state) do
     case :ets.lookup(@registry_table, source_id) do
       [{^source_id, source, quality, metrics, _status}] ->
-        updated_source = Map.merge(source, %{
-          rate_limited?: false,
-          rate_limit_reset: nil
-        })
+        updated_source =
+          Map.merge(source, %{
+            rate_limited?: false,
+            rate_limit_reset: nil
+          })
+
         :ets.insert(@registry_table, {source_id, updated_source, quality, metrics, :active})
         Logger.info("[SourceRegistry] Rate limit cleared for source #{source_id}")
 
@@ -586,7 +599,9 @@ defmodule Prismatic.OSINT.SourceRegistry do
           else
             [source]
           end
-        _ -> []
+
+        _ ->
+          []
       end)
       |> Enum.sort_by(&Map.get(&1, :quality_score, 0), :desc)
 
@@ -644,7 +659,10 @@ defmodule Prismatic.OSINT.SourceRegistry do
       source_with_quality = Map.put(source, :quality_score, quality_score)
 
       # Insert into main registry
-      :ets.insert(@registry_table, {source_id, source_with_quality, quality_score, initial_metrics, :active})
+      :ets.insert(
+        @registry_table,
+        {source_id, source_with_quality, quality_score, initial_metrics, :active}
+      )
 
       # Insert into metrics table
       :ets.insert(@metrics_table, {source_id, initial_metrics})
@@ -712,28 +730,29 @@ defmodule Prismatic.OSINT.SourceRegistry do
       [{^source_id, metrics}] ->
         new_metrics =
           if success do
-            %{metrics |
-              success_count: metrics.success_count + 1,
-              total_latency_ms: metrics.total_latency_ms + latency_ms,
-              last_used: now,
-              last_success: now
+            %{
+              metrics
+              | success_count: metrics.success_count + 1,
+                total_latency_ms: metrics.total_latency_ms + latency_ms,
+                last_used: now,
+                last_success: now
             }
           else
-            %{metrics |
-              fail_count: metrics.fail_count + 1,
-              last_used: now,
-              last_failure: now
-            }
+            %{metrics | fail_count: metrics.fail_count + 1, last_used: now, last_failure: now}
           end
 
         # Recalculate derived metrics
         total_calls = new_metrics.success_count + new_metrics.fail_count
-        new_metrics = %{new_metrics |
-          success_rate: if(total_calls > 0, do: new_metrics.success_count / total_calls, else: 1.0),
-          avg_latency_ms: if(new_metrics.success_count > 0,
-            do: new_metrics.total_latency_ms / new_metrics.success_count,
-            else: 0.0
-          )
+
+        new_metrics = %{
+          new_metrics
+          | success_rate:
+              if(total_calls > 0, do: new_metrics.success_count / total_calls, else: 1.0),
+            avg_latency_ms:
+              if(new_metrics.success_count > 0,
+                do: new_metrics.total_latency_ms / new_metrics.success_count,
+                else: 0.0
+              )
         }
 
         :ets.insert(@metrics_table, {source_id, new_metrics})
@@ -755,6 +774,7 @@ defmodule Prismatic.OSINT.SourceRegistry do
           last_success: if(success, do: now, else: nil),
           last_failure: if(success, do: nil, else: now)
         }
+
         :ets.insert(@metrics_table, {source_id, initial_metrics})
     end
   end
@@ -773,6 +793,7 @@ defmodule Prismatic.OSINT.SourceRegistry do
 
   defp maybe_filter_category(sources, category) do
     normalized = normalize_category(category)
+
     Enum.filter(sources, fn source ->
       source_category = Map.get(source, :category_id) || Map.get(source, :category)
       normalize_category(source_category) == normalized
@@ -783,6 +804,7 @@ defmodule Prismatic.OSINT.SourceRegistry do
 
   defp maybe_filter_country(sources, country) do
     country_upper = String.upcase(country)
+
     Enum.filter(sources, fn source ->
       Map.get(source, :country_code, "") == country_upper
     end)
@@ -814,15 +836,18 @@ defmodule Prismatic.OSINT.SourceRegistry do
         %DateTime{} = last_used ->
           if DateTime.compare(last_used, cutoff) == :lt do
             # Reset metrics for inactive sources
-            reset_metrics = %{metrics |
-              success_count: 0,
-              fail_count: 0,
-              total_latency_ms: 0,
-              avg_latency_ms: 0.0,
-              success_rate: 1.0
+            reset_metrics = %{
+              metrics
+              | success_count: 0,
+                fail_count: 0,
+                total_latency_ms: 0,
+                avg_latency_ms: 0.0,
+                success_rate: 1.0
             }
+
             :ets.insert(@metrics_table, {source_id, reset_metrics})
           end
+
         nil ->
           :ok
       end
@@ -839,13 +864,16 @@ defmodule Prismatic.OSINT.SourceRegistry do
           %DateTime{} = reset_at ->
             if DateTime.compare(now, reset_at) == :gt do
               # Rate limit expired, clear it
-              updated_source = Map.merge(source, %{
-                rate_limited?: false,
-                rate_limit_reset: nil
-              })
+              updated_source =
+                Map.merge(source, %{
+                  rate_limited?: false,
+                  rate_limit_reset: nil
+                })
+
               :ets.insert(@registry_table, {source_id, updated_source, quality, metrics, :active})
               Logger.info("[SourceRegistry] Rate limit expired for source #{source_id}")
             end
+
           nil ->
             :ok
         end
