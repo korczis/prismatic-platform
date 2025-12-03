@@ -192,14 +192,33 @@ defmodule PrismaticCer.Vetting do
   @doc """
   Gets a vetting result by ID.
 
+  First checks ETS cache, then falls back to PostgreSQL if not found.
+  This ensures historical vettings remain accessible even if cache expires.
+
   Returns `{:ok, result}` if found, `{:error, :not_found}` otherwise.
   """
   @spec get_vetting_by_id(String.t()) :: {:ok, result()} | {:error, :not_found}
   def get_vetting_by_id(id) when is_binary(id) do
-    # Search for result by ID in cache
+    # First check cache for fast access
     case Cache.get(:cer_vetting, "id:#{id}") do
-      {:ok, result} -> {:ok, result}
-      :miss -> {:error, :not_found}
+      {:ok, result} ->
+        {:ok, result}
+
+      :miss ->
+        # Fallback to PostgreSQL for historical data
+        case VettingResult.get(id) do
+          nil ->
+            {:error, :not_found}
+
+          record ->
+            # Convert to result format
+            result = VettingResult.to_result(record)
+
+            # Optionally re-cache for future lookups (6 hour TTL)
+            Cache.put(:cer_vetting, "id:#{id}", result, ttl: :timer.hours(6))
+
+            {:ok, result}
+        end
     end
   end
 
