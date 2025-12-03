@@ -131,7 +131,12 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   end
 
   defp get_config do
-    config = Application.get_env(:prismatic_web, __MODULE__, [])
+    # Convert keyword list to map for consistent access (Elixir 1.19+ compatibility)
+    config =
+      :prismatic_web
+      |> Application.get_env(__MODULE__, [])
+      |> normalize_config()
+
     api_key = Map.get(config, :api_key) || System.get_env("ANTHROPIC_API_KEY")
 
     case api_key do
@@ -155,6 +160,11 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
         Behaviour.error_response(:configuration_error, "Invalid Anthropic API key format")
     end
   end
+
+  # Convert keyword list to map for consistent access
+  defp normalize_config(config) when is_list(config), do: Map.new(config)
+  defp normalize_config(config) when is_map(config), do: config
+  defp normalize_config(_), do: %{}
 
   defp complete_chat(messages, opts, config) do
     payload = build_payload(messages, opts, false)

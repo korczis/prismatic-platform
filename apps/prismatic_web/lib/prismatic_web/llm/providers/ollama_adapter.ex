@@ -235,9 +235,19 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
 
   defp get_config do
     # Read from application config first, then fall back to env vars
-    config = Application.get_env(:prismatic_web, __MODULE__, [])
-    llm_config = Application.get_env(:prismatic_web, :llm, [])
+    # Convert keyword lists to maps for consistent access (Elixir 1.19+ compatibility)
+    config =
+      :prismatic_web
+      |> Application.get_env(__MODULE__, [])
+      |> normalize_config()
+
+    llm_config =
+      :prismatic_web
+      |> Application.get_env(:llm, [])
+      |> normalize_config()
+
     ollama_config = get_in(llm_config, [:providers, "ollama"]) || %{}
+    ollama_config = normalize_config(ollama_config)
 
     base_url =
       Map.get(config, :base_url) ||
@@ -262,6 +272,11 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
        max_retries: max_retries
      }}
   end
+
+  # Convert keyword list to map for consistent access
+  defp normalize_config(config) when is_list(config), do: Map.new(config)
+  defp normalize_config(config) when is_map(config), do: config
+  defp normalize_config(_), do: %{}
 
   defp parse_timeout_env(env_var, default) do
     case System.get_env(env_var) do
