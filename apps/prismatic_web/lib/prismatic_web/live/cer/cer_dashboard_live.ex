@@ -602,13 +602,13 @@ defmodule PrismaticWeb.CerDashboardLive do
       <!-- Screening Form -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Employee Screening
+          {t(@locale, :employee_screening_title)}
         </h3>
         <form phx-submit="screen_employee" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Full Name *
+                {t(@locale, :full_name)} *
               </label>
               <input
                 type="text"
@@ -620,7 +620,7 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Date of Birth
+                {t(@locale, :birth_date)}
               </label>
               <input
                 type="date"
@@ -630,26 +630,26 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Position
+                {t(@locale, :position)}
               </label>
               <input
                 type="text"
                 name="position"
                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                placeholder="IT Administrator"
+                placeholder={t(@locale, :position_placeholder)}
               />
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Access Level
+                {t(@locale, :access_level)}
               </label>
               <select
                 name="access_level"
                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
               >
-                <option value="standard">Standard</option>
-                <option value="elevated">Elevated</option>
-                <option value="critical">Critical</option>
+                <option value="standard">{t(@locale, :standard)}</option>
+                <option value="elevated">{t(@locale, :elevated)}</option>
+                <option value="critical">{t(@locale, :critical)}</option>
               </select>
             </div>
           </div>
@@ -666,7 +666,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                 />
               </svg>
-              Screen Employee
+              {t(@locale, :start_screening)}
             </button>
           </div>
         </form>
@@ -674,28 +674,38 @@ defmodule PrismaticWeb.CerDashboardLive do
       
     <!-- Last Screening Result -->
       <%= if @last_screening do %>
-        <.screening_result result={@last_screening} />
+        <.screening_result result={@last_screening} locale={@locale} />
       <% end %>
       
     <!-- Recent Screenings -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Recent Screenings
+          {t(@locale, :recent_screenings)}
         </h3>
         <%= if @screenings == [] do %>
           <p class="text-gray-500 dark:text-gray-400 text-center py-4">
-            No recent screenings
+            {t(@locale, :no_screenings)}
           </p>
         <% else %>
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
               <thead>
                 <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Risk</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :name)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :position)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :risk_level)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :status)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :date)}
+                  </th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -706,7 +716,9 @@ defmodule PrismaticWeb.CerDashboardLive do
                       {screening.position}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap"><.risk_badge level={screening.risk_level} /></td>
-                    <td class="px-6 py-4 whitespace-nowrap"><.compliance_badge compliant={screening.compliant} /></td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <.compliance_badge compliant={screening.compliant} locale={@locale} />
+                    </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                       {screening.screened_at}
                     </td>
@@ -728,13 +740,13 @@ defmodule PrismaticWeb.CerDashboardLive do
       <!-- Vetting Form -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Supplier Vetting
+          {t(@locale, :supplier_vetting_title)}
         </h3>
         <form phx-submit="vet_supplier" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Company ICO *
+                {t(@locale, :company_ico)} *
               </label>
               <input
                 type="text"
@@ -747,15 +759,15 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Vetting Depth
+                {t(@locale, :vetting_depth)}
               </label>
               <select
                 name="depth"
                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
               >
-                <option value="basic">Basic</option>
-                <option value="standard" selected>Standard</option>
-                <option value="comprehensive">Comprehensive</option>
+                <option value="basic">{t(@locale, :basic)}</option>
+                <option value="standard" selected>{t(@locale, :standard)}</option>
+                <option value="comprehensive">{t(@locale, :comprehensive)}</option>
               </select>
             </div>
             <div class="flex items-end">
@@ -767,7 +779,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                 />
                 <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                  Include Subsidiaries
+                  {t(@locale, :include_subsidiaries)}
                 </span>
               </label>
             </div>
@@ -785,7 +797,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              Vet Supplier
+              {t(@locale, :start_vetting)}
             </button>
           </div>
         </form>
@@ -793,28 +805,38 @@ defmodule PrismaticWeb.CerDashboardLive do
       
     <!-- Last Vetting Result -->
       <%= if @last_vetting do %>
-        <.vetting_result result={@last_vetting} />
+        <.vetting_result result={@last_vetting} locale={@locale} />
       <% end %>
       
     <!-- Recent Vettings -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Recent Vettings
+          {t(@locale, :recent_vettings)}
         </h3>
         <%= if @vettings == [] do %>
           <p class="text-gray-500 dark:text-gray-400 text-center py-4">
-            No recent vettings
+            {t(@locale, :no_vettings)}
           </p>
         <% else %>
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
               <thead>
                 <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ICO</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Risk</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :ico)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :company)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :risk_level)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :status)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :date)}
+                  </th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -827,7 +849,9 @@ defmodule PrismaticWeb.CerDashboardLive do
                       {vetting.company_name}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap"><.risk_badge level={vetting.risk_level} /></td>
-                    <td class="px-6 py-4 whitespace-nowrap"><.compliance_badge compliant={vetting.compliant} /></td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <.compliance_badge compliant={vetting.compliant} locale={@locale} />
+                    </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                       {vetting.vetted_at}
                     </td>
@@ -849,31 +873,36 @@ defmodule PrismaticWeb.CerDashboardLive do
       <!-- Risk Overview -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Risk Assessment Overview
+          {t(@locale, :risk_overview)}
         </h3>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Risk Levels Explanation -->
           <div>
             <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-              Risk Level Definitions
+              {t(@locale, :risk_level_definitions)}
             </h4>
             <div class="space-y-3">
-              <.risk_level_item level="minimal" score="0.0-0.1" description="No issues found" compliant={true} />
-              <.risk_level_item level="low" score="0.1-0.3" description="Minor issues" compliant={true} />
-              <.risk_level_item level="medium" score="0.3-0.5" description="Some concerns" compliant={true} />
-              <.risk_level_item level="high" score="0.5-0.7" description="Significant concerns" compliant={false} />
-              <.risk_level_item level="critical" score="0.7-1.0" description="Major issues" compliant={false} />
+              <.risk_level_item level="minimal" score="0.0-0.1" description={t(@locale, :no_issues_found)} compliant={true} />
+              <.risk_level_item level="low" score="0.1-0.3" description={t(@locale, :minor_issues)} compliant={true} />
+              <.risk_level_item level="medium" score="0.3-0.5" description={t(@locale, :some_concerns)} compliant={true} />
+              <.risk_level_item
+                level="high"
+                score="0.5-0.7"
+                description={t(@locale, :significant_concerns)}
+                compliant={false}
+              />
+              <.risk_level_item level="critical" score="0.7-1.0" description={t(@locale, :major_issues)} compliant={false} />
             </div>
           </div>
           
     <!-- Compliance Threshold -->
           <div>
             <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-              Compliance Thresholds
+              {t(@locale, :compliance_thresholds)}
             </h4>
             <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Compliant</span>
+                <span class="text-sm text-gray-600 dark:text-gray-400">{t(@locale, :compliant)}</span>
                 <span class="text-sm font-medium text-green-600 dark:text-green-400">≤ 0.5</span>
               </div>
               <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2.5">
@@ -885,13 +914,12 @@ defmodule PrismaticWeb.CerDashboardLive do
               </div>
               <div class="flex justify-between mt-1 text-xs text-gray-500">
                 <span>0.0</span>
-                <span class="text-yellow-600 font-medium">0.5 (threshold)</span>
+                <span class="text-yellow-600 font-medium">0.5 ({t(@locale, :threshold)})</span>
                 <span>1.0</span>
               </div>
             </div>
             <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">
-              Entities with risk score above 0.5 are marked as non-compliant
-              and require remediation per CER Law 266/2025 Sb.
+              {t(@locale, :compliance_explanation)}
             </p>
           </div>
         </div>
@@ -900,7 +928,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Risk Distribution Chart Placeholder -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Risk Distribution Analysis
+          {t(@locale, :risk_distribution_analysis)}
         </h3>
         <div class="h-64 flex items-center justify-center bg-gray-50 dark:bg-gray-700 rounded-lg">
           <div class="text-center">
@@ -913,7 +941,7 @@ defmodule PrismaticWeb.CerDashboardLive do
               />
             </svg>
             <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-              Chart visualization coming in Phase 3B
+              {t(@locale, :chart_coming_soon)}
             </p>
           </div>
         </div>
@@ -922,30 +950,30 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Epistemic Decision Factors -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Epistemic Risk Factors
+          {t(@locale, :epistemic_factors)}
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <.risk_factor_card
-            name="Legal"
-            description="Insolvency, court cases, executions"
+            name={t(@locale, :legal)}
+            description={t(@locale, :legal_desc)}
             weight="30%"
             icon="scale"
           />
           <.risk_factor_card
-            name="Financial"
-            description="Capital adequacy, profitability"
+            name={t(@locale, :financial)}
+            description={t(@locale, :financial_desc)}
             weight="25%"
             icon="currency"
           />
           <.risk_factor_card
-            name="Operational"
-            description="Business continuity indicators"
+            name={t(@locale, :operational)}
+            description={t(@locale, :operational_desc)}
             weight="25%"
             icon="cog"
           />
           <.risk_factor_card
-            name="Compliance"
-            description="Regulatory violations"
+            name={t(@locale, :compliance)}
+            description={t(@locale, :compliance_desc)}
             weight="20%"
             icon="clipboard"
           />
@@ -962,13 +990,13 @@ defmodule PrismaticWeb.CerDashboardLive do
       <!-- Start Monitoring Form -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Start Continuous Monitoring
+          {t(@locale, :continuous_monitoring_title)}
         </h3>
         <form phx-submit="start_monitoring" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Entity ID (ICO) *
+                {t(@locale, :entity_id_ico)} *
               </label>
               <input
                 type="text"
@@ -980,20 +1008,20 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Alert Threshold
+                {t(@locale, :alert_threshold)}
               </label>
               <select
                 name="threshold"
                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
               >
-                <option value="low">Low</option>
-                <option value="medium" selected>Medium</option>
-                <option value="high">High</option>
+                <option value="low">{t(@locale, :low)}</option>
+                <option value="medium" selected>{t(@locale, :medium)}</option>
+                <option value="high">{t(@locale, :high)}</option>
               </select>
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Check Interval (min)
+                {t(@locale, :check_interval_min)}
               </label>
               <input
                 type="number"
@@ -1030,7 +1058,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                 />
               </svg>
-              Start Monitoring
+              {t(@locale, :start_monitoring)}
             </button>
           </div>
         </form>
@@ -1039,22 +1067,32 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Active Monitors -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Active Monitors
+          {t(@locale, :active_monitors_title)}
         </h3>
         <%= if @monitors == [] do %>
           <p class="text-gray-500 dark:text-gray-400 text-center py-4">
-            No active monitors
+            {t(@locale, :no_monitors)}
           </p>
         <% else %>
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
               <thead>
                 <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Entity</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Threshold</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Interval</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Check</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :entity)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :threshold)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :interval)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :last_check)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :actions)}
+                  </th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -1076,7 +1114,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                         phx-value-monitor_id={monitor.id}
                         class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
                       >
-                        Stop
+                        {t(@locale, :stop)}
                       </button>
                     </td>
                   </tr>
@@ -1090,15 +1128,15 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Monitoring Sources -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          Monitored Sources
+          {t(@locale, :monitored_sources)}
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <.source_card name="ISIR" description="Insolvenční rejstřík" status="active" />
-          <.source_card name="OR" description="Obchodní rejstřík" status="active" />
-          <.source_card name="InfoSoud" description="Court case filings" status="active" />
-          <.source_card name="Exekuce" description="Execution proceedings" status="active" />
-          <.source_card name="ARES" description="Administrativní registr" status="active" />
-          <.source_card name="Media" description="News monitoring" status="planned" />
+          <.source_card name="ISIR" description={t(@locale, :isir_desc)} status="active" locale={@locale} />
+          <.source_card name="OR" description={t(@locale, :or_desc)} status="active" locale={@locale} />
+          <.source_card name="InfoSoud" description={t(@locale, :infosoud_desc)} status="active" locale={@locale} />
+          <.source_card name="Exekuce" description={t(@locale, :exekuce_desc)} status="active" locale={@locale} />
+          <.source_card name="ARES" description={t(@locale, :ares_desc)} status="active" locale={@locale} />
+          <.source_card name="Media" description={t(@locale, :media_desc)} status="planned" locale={@locale} />
         </div>
       </div>
     </div>
@@ -1260,11 +1298,14 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp compliance_badge(assigns) do
+    # Handle locale (default to "cs" if not provided)
+    locale = assigns[:locale] || "cs"
+
     {bg_class, text_class, label} =
       if assigns.compliant do
-        {"bg-green-100 dark:bg-green-900", "text-green-800 dark:text-green-200", "Compliant"}
+        {"bg-green-100 dark:bg-green-900", "text-green-800 dark:text-green-200", t(locale, :compliant)}
       else
-        {"bg-red-100 dark:bg-red-900", "text-red-800 dark:text-red-200", "Non-Compliant"}
+        {"bg-red-100 dark:bg-red-900", "text-red-800 dark:text-red-200", t(locale, :non_compliant)}
       end
 
     assigns = assign(assigns, :bg_class, bg_class)
@@ -1282,23 +1323,23 @@ defmodule PrismaticWeb.CerDashboardLive do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
       <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-        Screening Result
+        {t(@locale, :screening_result)}
       </h3>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div>
-          <p class="text-sm text-gray-500 dark:text-gray-400">Name</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">{t(@locale, :name)}</p>
           <p class="font-medium text-gray-900 dark:text-white">{@result.name}</p>
         </div>
         <div>
-          <p class="text-sm text-gray-500 dark:text-gray-400">Risk Level</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">{t(@locale, :risk_level)}</p>
           <.risk_badge level={@result.risk_level} />
         </div>
         <div>
-          <p class="text-sm text-gray-500 dark:text-gray-400">Compliance</p>
-          <.compliance_badge compliant={@result.compliant} />
+          <p class="text-sm text-gray-500 dark:text-gray-400">{t(@locale, :compliance)}</p>
+          <.compliance_badge compliant={@result.compliant} locale={@locale} />
         </div>
         <div>
-          <p class="text-sm text-gray-500 dark:text-gray-400">Findings</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">{t(@locale, :findings)}</p>
           <p class="font-medium text-gray-900 dark:text-white">{length(@result.findings)}</p>
         </div>
       </div>
@@ -1310,23 +1351,23 @@ defmodule PrismaticWeb.CerDashboardLive do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
       <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-        Vetting Result
+        {t(@locale, :vetting_result)}
       </h3>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div>
-          <p class="text-sm text-gray-500 dark:text-gray-400">ICO</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">{t(@locale, :ico)}</p>
           <p class="font-mono font-medium text-gray-900 dark:text-white">{@result.ico}</p>
         </div>
         <div>
-          <p class="text-sm text-gray-500 dark:text-gray-400">Risk Level</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">{t(@locale, :risk_level)}</p>
           <.risk_badge level={@result.risk_level} />
         </div>
         <div>
-          <p class="text-sm text-gray-500 dark:text-gray-400">Compliance</p>
-          <.compliance_badge compliant={@result.compliant} />
+          <p class="text-sm text-gray-500 dark:text-gray-400">{t(@locale, :compliance)}</p>
+          <.compliance_badge compliant={@result.compliant} locale={@locale} />
         </div>
         <div>
-          <p class="text-sm text-gray-500 dark:text-gray-400">Beneficial Owners</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">{t(@locale, :beneficial_owners)}</p>
           <p class="font-medium text-gray-900 dark:text-white">{length(@result.beneficial_owners)}</p>
         </div>
       </div>
@@ -1445,20 +1486,23 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp source_card(assigns) do
-    status_class =
+    locale = assigns[:locale] || "cs"
+
+    {status_class, status_label} =
       case assigns.status do
-        "active" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        "planned" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+        "active" -> {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", t(locale, :active)}
+        "planned" -> {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200", t(locale, :planned)}
+        _ -> {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200", assigns.status}
       end
 
     assigns = assign(assigns, :status_class, status_class)
+    assigns = assign(assigns, :status_label, status_label)
 
     ~H"""
     <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
       <div class="flex items-center justify-between mb-2">
         <span class="font-medium text-gray-900 dark:text-white">{@name}</span>
-        <span class={"px-2 py-1 text-xs rounded-full #{@status_class}"}>{@status}</span>
+        <span class={"px-2 py-1 text-xs rounded-full #{@status_class}"}>{@status_label}</span>
       </div>
       <p class="text-sm text-gray-500 dark:text-gray-400">{@description}</p>
     </div>
@@ -1471,6 +1515,7 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   @translations %{
     "cs" => %{
+      # Header & Navigation
       dashboard_title: "CER Panel Shody",
       dashboard_subtitle: "Odolnost Kritických Subjektů - Zákony 266/2025 a 264/2025 Sb.",
       refresh: "Obnovit",
@@ -1479,6 +1524,8 @@ defmodule PrismaticWeb.CerDashboardLive do
       tab_vetting: "Ověřování",
       tab_risk: "Rizika",
       tab_monitoring: "Monitorování",
+
+      # Overview metrics
       total_entities: "Celkem subjektů",
       compliance_rate: "Míra shody",
       active_monitors: "Aktivní monitory",
@@ -1487,56 +1534,109 @@ defmodule PrismaticWeb.CerDashboardLive do
       recent_alerts: "Nedávná upozornění",
       no_recent_alerts: "Žádná nedávná upozornění",
       quick_actions: "Rychlé akce",
+
+      # Screening
+      employee_screening_title: "Prověření zaměstnance",
       screen_employee: "Prověřit zaměstnance",
-      employee_name: "Jméno zaměstnance",
+      full_name: "Celé jméno",
       birth_date: "Datum narození",
       position: "Pozice",
+      position_placeholder: "IT administrátor",
       access_level: "Úroveň přístupu",
       start_screening: "Zahájit prověření",
+      recent_screenings: "Nedávná prověření",
+      no_screenings: "Zatím nebyla provedena žádná prověření",
+      screening_result: "Výsledek prověření",
+      name: "Jméno",
+      date: "Datum",
+
+      # Vetting
+      supplier_vetting_title: "Ověření dodavatele",
       vet_supplier: "Ověřit dodavatele",
       company_ico: "IČO společnosti",
       vetting_depth: "Hloubka ověření",
       include_subsidiaries: "Zahrnout dceřiné společnosti",
       start_vetting: "Zahájit ověření",
-      loading: "Načítání dat panelu...",
+      recent_vettings: "Nedávná ověření",
+      no_vettings: "Zatím nebyla provedena žádná ověření",
+      vetting_result: "Výsledek ověření",
+      ico: "IČO",
+      company: "Společnost",
+      basic: "Základní",
+
+      # Risk levels
       minimal: "Minimální",
       low: "Nízké",
       medium: "Střední",
       high: "Vysoké",
       critical: "Kritické",
+      elevated: "Zvýšené",
       standard: "Standardní",
       comprehensive: "Komplexní",
-      screening_results: "Výsledky prověření",
-      vetting_results: "Výsledky ověření",
-      risk_assessment: "Hodnocení rizik",
-      monitoring_status: "Stav monitorování",
-      no_screenings: "Zatím nebyla provedena žádná prověření",
-      no_vettings: "Zatím nebyla provedena žádná ověření",
-      no_monitors: "Žádné aktivní monitory",
-      start_monitoring: "Spustit monitorování",
-      stop_monitoring: "Zastavit monitorování",
+
+      # Risk tab
+      risk_overview: "Přehled hodnocení rizik",
+      risk_level_definitions: "Definice úrovní rizik",
+      no_issues_found: "Žádné problémy nenalezeny",
+      minor_issues: "Drobné problémy",
+      some_concerns: "Některé obavy",
+      significant_concerns: "Významné obavy",
+      major_issues: "Závažné problémy",
+      compliance_thresholds: "Prahy shody",
+      threshold: "práh",
+      compliance_explanation:
+        "Subjekty se skóre rizika nad 0,5 jsou označeny jako nevyhovující a vyžadují nápravu podle zákona CER 266/2025 Sb.",
+      risk_distribution_analysis: "Analýza rozložení rizik",
+      chart_coming_soon: "Vizualizace grafu bude k dispozici ve fázi 3B",
+      epistemic_factors: "Epistemické rizikové faktory",
+      legal: "Právní",
+      legal_desc: "Insolvence, soudní případy, exekuce",
+      financial: "Finanční",
+      financial_desc: "Kapitálová přiměřenost, ziskovost",
+      operational: "Provozní",
+      operational_desc: "Indikátory kontinuity podnikání",
+      compliance: "Shoda",
+      compliance_desc: "Regulatorní porušení",
+
+      # Monitoring
+      continuous_monitoring_title: "Spuštění kontinuálního monitorování",
+      entity_id_ico: "ID subjektu (IČO)",
       alert_threshold: "Práh upozornění",
-      check_interval: "Interval kontroly",
-      minutes: "minut",
+      check_interval_min: "Interval kontroly (min)",
+      start_monitoring: "Spustit monitorování",
+      active_monitors_title: "Aktivní monitory",
+      no_monitors: "Žádné aktivní monitory",
+      entity: "Subjekt",
+      interval: "Interval",
       last_check: "Poslední kontrola",
+      actions: "Akce",
+      stop: "Zastavit",
+      monitored_sources: "Monitorované zdroje",
+
+      # Source descriptions
+      isir_desc: "Insolvenční rejstřík",
+      or_desc: "Obchodní rejstřík",
+      infosoud_desc: "Soudní spisy",
+      exekuce_desc: "Exekuční řízení",
+      ares_desc: "Administrativní registr ekonomických subjektů",
+      media_desc: "Monitoring médií",
+
+      # General
+      loading: "Načítání dat panelu...",
       status: "Stav",
       active: "Aktivní",
       inactive: "Neaktivní",
+      planned: "Plánováno",
       compliant: "Vyhovující",
       non_compliant: "Nevyhovující",
       risk_score: "Skóre rizika",
       risk_level: "Úroveň rizika",
       findings: "Nálezy",
       recommendations: "Doporučení",
-      data_sources: "Datové zdroje",
-      epistemic_engine: "Epistemický engine",
-      evidence_nodes: "Uzly důkazů",
-      confidence: "Spolehlivost",
-      legal_issues: "Právní problémy",
-      financial_health: "Finanční zdraví",
       beneficial_owners: "Skuteční majitelé"
     },
     "en" => %{
+      # Header & Navigation
       dashboard_title: "CER Compliance Dashboard",
       dashboard_subtitle: "Critical Entity Resilience - Laws 266/2025 & 264/2025 Sb.",
       refresh: "Refresh",
@@ -1545,6 +1645,8 @@ defmodule PrismaticWeb.CerDashboardLive do
       tab_vetting: "Vetting",
       tab_risk: "Risk",
       tab_monitoring: "Monitoring",
+
+      # Overview metrics
       total_entities: "Total Entities",
       compliance_rate: "Compliance Rate",
       active_monitors: "Active Monitors",
@@ -1553,53 +1655,105 @@ defmodule PrismaticWeb.CerDashboardLive do
       recent_alerts: "Recent Alerts",
       no_recent_alerts: "No recent alerts",
       quick_actions: "Quick Actions",
+
+      # Screening
+      employee_screening_title: "Employee Screening",
       screen_employee: "Screen Employee",
-      employee_name: "Employee Name",
+      full_name: "Full Name",
       birth_date: "Birth Date",
       position: "Position",
+      position_placeholder: "IT Administrator",
       access_level: "Access Level",
       start_screening: "Start Screening",
+      recent_screenings: "Recent Screenings",
+      no_screenings: "No screenings performed yet",
+      screening_result: "Screening Result",
+      name: "Name",
+      date: "Date",
+
+      # Vetting
+      supplier_vetting_title: "Supplier Vetting",
       vet_supplier: "Vet Supplier",
       company_ico: "Company ICO",
       vetting_depth: "Vetting Depth",
       include_subsidiaries: "Include Subsidiaries",
       start_vetting: "Start Vetting",
-      loading: "Loading dashboard data...",
+      recent_vettings: "Recent Vettings",
+      no_vettings: "No vettings performed yet",
+      vetting_result: "Vetting Result",
+      ico: "ICO",
+      company: "Company",
+      basic: "Basic",
+
+      # Risk levels
       minimal: "Minimal",
       low: "Low",
       medium: "Medium",
       high: "High",
       critical: "Critical",
+      elevated: "Elevated",
       standard: "Standard",
       comprehensive: "Comprehensive",
-      screening_results: "Screening Results",
-      vetting_results: "Vetting Results",
-      risk_assessment: "Risk Assessment",
-      monitoring_status: "Monitoring Status",
-      no_screenings: "No screenings performed yet",
-      no_vettings: "No vettings performed yet",
-      no_monitors: "No active monitors",
-      start_monitoring: "Start Monitoring",
-      stop_monitoring: "Stop Monitoring",
+
+      # Risk tab
+      risk_overview: "Risk Assessment Overview",
+      risk_level_definitions: "Risk Level Definitions",
+      no_issues_found: "No issues found",
+      minor_issues: "Minor issues",
+      some_concerns: "Some concerns",
+      significant_concerns: "Significant concerns",
+      major_issues: "Major issues",
+      compliance_thresholds: "Compliance Thresholds",
+      threshold: "threshold",
+      compliance_explanation:
+        "Entities with risk score above 0.5 are marked as non-compliant and require remediation per CER Law 266/2025 Sb.",
+      risk_distribution_analysis: "Risk Distribution Analysis",
+      chart_coming_soon: "Chart visualization coming in Phase 3B",
+      epistemic_factors: "Epistemic Risk Factors",
+      legal: "Legal",
+      legal_desc: "Insolvency, court cases, executions",
+      financial: "Financial",
+      financial_desc: "Capital adequacy, profitability",
+      operational: "Operational",
+      operational_desc: "Business continuity indicators",
+      compliance: "Compliance",
+      compliance_desc: "Regulatory violations",
+
+      # Monitoring
+      continuous_monitoring_title: "Start Continuous Monitoring",
+      entity_id_ico: "Entity ID (ICO)",
       alert_threshold: "Alert Threshold",
-      check_interval: "Check Interval",
-      minutes: "minutes",
+      check_interval_min: "Check Interval (min)",
+      start_monitoring: "Start Monitoring",
+      active_monitors_title: "Active Monitors",
+      no_monitors: "No active monitors",
+      entity: "Entity",
+      interval: "Interval",
       last_check: "Last Check",
+      actions: "Actions",
+      stop: "Stop",
+      monitored_sources: "Monitored Sources",
+
+      # Source descriptions
+      isir_desc: "Insolvency Register",
+      or_desc: "Commercial Register",
+      infosoud_desc: "Court case filings",
+      exekuce_desc: "Execution proceedings",
+      ares_desc: "Administrative Register of Economic Subjects",
+      media_desc: "News monitoring",
+
+      # General
+      loading: "Loading dashboard data...",
       status: "Status",
       active: "Active",
       inactive: "Inactive",
+      planned: "Planned",
       compliant: "Compliant",
       non_compliant: "Non-Compliant",
       risk_score: "Risk Score",
       risk_level: "Risk Level",
       findings: "Findings",
       recommendations: "Recommendations",
-      data_sources: "Data Sources",
-      epistemic_engine: "Epistemic Engine",
-      evidence_nodes: "Evidence Nodes",
-      confidence: "Confidence",
-      legal_issues: "Legal Issues",
-      financial_health: "Financial Health",
       beneficial_owners: "Beneficial Owners"
     }
   }
