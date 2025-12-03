@@ -112,7 +112,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
   """
   @spec start_tracking(String.t(), keyword()) :: :ok | {:error, :already_tracking}
   def start_tracking(job_id, opts \\ []) when is_binary(job_id) do
-    GenServer.call(__MODULE__, {:start_tracking, job_id, opts})
+    GenServer.call(__MODULE__, {:start_tracking, job_id, opts}, 10_000)
   end
 
   @doc """
@@ -139,7 +139,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
   @spec update_progress(String.t(), float(), keyword()) :: :ok | {:error, :not_tracking}
   def update_progress(job_id, percentage, opts \\ [])
       when is_binary(job_id) and is_float(percentage) do
-    GenServer.call(__MODULE__, {:update_progress, job_id, percentage, opts})
+    GenServer.call(__MODULE__, {:update_progress, job_id, percentage, opts}, 5_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
   """
   @spec get_progress(String.t()) :: {:ok, progress_data()} | {:error, :not_found}
   def get_progress(job_id) when is_binary(job_id) do
-    GenServer.call(__MODULE__, {:get_progress, job_id})
+    GenServer.call(__MODULE__, {:get_progress, job_id}, 1_000)
   end
 
   @doc """
@@ -186,7 +186,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
   """
   @spec subscribe(String.t(), pid()) :: :ok
   def subscribe(job_id, listener_pid) when is_binary(job_id) and is_pid(listener_pid) do
-    GenServer.call(__MODULE__, {:subscribe, job_id, listener_pid})
+    GenServer.call(__MODULE__, {:subscribe, job_id, listener_pid}, 5_000)
   end
 
   @doc """
@@ -204,7 +204,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
   """
   @spec unsubscribe(String.t(), pid()) :: :ok
   def unsubscribe(job_id, listener_pid) when is_binary(job_id) and is_pid(listener_pid) do
-    GenServer.call(__MODULE__, {:unsubscribe, job_id, listener_pid})
+    GenServer.call(__MODULE__, {:unsubscribe, job_id, listener_pid}, 5_000)
   end
 
   @doc """
@@ -221,7 +221,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
   """
   @spec complete_tracking(String.t()) :: :ok | {:error, :not_found}
   def complete_tracking(job_id) when is_binary(job_id) do
-    GenServer.call(__MODULE__, {:complete_tracking, job_id})
+    GenServer.call(__MODULE__, {:complete_tracking, job_id}, 10_000)
   end
 
   @doc """
@@ -239,7 +239,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
   """
   @spec fail_tracking(String.t(), term()) :: :ok | {:error, :not_found}
   def fail_tracking(job_id, reason) when is_binary(job_id) do
-    GenServer.call(__MODULE__, {:fail_tracking, job_id, reason})
+    GenServer.call(__MODULE__, {:fail_tracking, job_id, reason}, 10_000)
   end
 
   @doc """
@@ -261,7 +261,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
   """
   @spec get_history(String.t()) :: {:ok, [progress_data()]} | {:error, :not_found}
   def get_history(job_id) when is_binary(job_id) do
-    GenServer.call(__MODULE__, {:get_history, job_id})
+    GenServer.call(__MODULE__, {:get_history, job_id}, 5_000)
   end
 
   @doc """
@@ -279,7 +279,7 @@ defmodule Prismatic.Orchestrator.ProgressTracker do
   """
   @spec metrics() :: {:ok, map()}
   def metrics do
-    GenServer.call(__MODULE__, :metrics)
+    GenServer.call(__MODULE__, :metrics, 1_000)
   end
 
   # Server Callbacks

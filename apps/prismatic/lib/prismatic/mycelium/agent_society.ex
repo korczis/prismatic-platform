@@ -125,7 +125,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
   """
   @spec register_agent(agent_id(), map()) :: :ok | {:error, term()}
   def register_agent(agent_id, opts) when is_binary(agent_id) and is_map(opts) do
-    GenServer.call(__MODULE__, {:register_agent, agent_id, opts})
+    GenServer.call(__MODULE__, {:register_agent, agent_id, opts}, 10_000)
   end
 
   @doc """
@@ -138,7 +138,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
   """
   @spec unregister_agent(agent_id()) :: :ok | {:error, :not_found}
   def unregister_agent(agent_id) when is_binary(agent_id) do
-    GenServer.call(__MODULE__, {:unregister_agent, agent_id})
+    GenServer.call(__MODULE__, {:unregister_agent, agent_id}, 10_000)
   end
 
   @doc """
@@ -151,7 +151,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
   """
   @spec agents_for_capability(capability()) :: {:ok, [agent_id()]} | {:error, term()}
   def agents_for_capability(capability) when is_atom(capability) do
-    GenServer.call(__MODULE__, {:agents_for_capability, capability})
+    GenServer.call(__MODULE__, {:agents_for_capability, capability}, 1_000)
   end
 
   @doc """
@@ -164,7 +164,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
   """
   @spec agent_status(agent_id()) :: {:ok, map()} | {:error, :not_found}
   def agent_status(agent_id) when is_binary(agent_id) do
-    GenServer.call(__MODULE__, {:agent_status, agent_id})
+    GenServer.call(__MODULE__, {:agent_status, agent_id}, 1_000)
   end
 
   @doc """
@@ -187,7 +187,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
   """
   @spec match_agent_for_task(map()) :: {:ok, agent_id()} | {:error, :no_agents_available}
   def match_agent_for_task(task_spec) when is_map(task_spec) do
-    GenServer.call(__MODULE__, {:match_agent_for_task, task_spec})
+    GenServer.call(__MODULE__, {:match_agent_for_task, task_spec}, 5_000)
   end
 
   @doc """
@@ -200,7 +200,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
   """
   @spec claim_agent(agent_id(), String.t()) :: {:ok, map()} | {:error, term()}
   def claim_agent(agent_id, run_id) when is_binary(agent_id) and is_binary(run_id) do
-    GenServer.call(__MODULE__, {:claim_agent, agent_id, run_id})
+    GenServer.call(__MODULE__, {:claim_agent, agent_id, run_id}, 5_000)
   end
 
   @doc """
@@ -213,7 +213,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
   """
   @spec release_agent(agent_id(), String.t()) :: :ok | {:error, term()}
   def release_agent(agent_id, run_id) when is_binary(agent_id) and is_binary(run_id) do
-    GenServer.call(__MODULE__, {:release_agent, agent_id, run_id})
+    GenServer.call(__MODULE__, {:release_agent, agent_id, run_id}, 5_000)
   end
 
   @doc """
@@ -261,7 +261,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
   """
   @spec list_agents(keyword()) :: {:ok, [agent_registration()]}
   def list_agents(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_agents, opts})
+    GenServer.call(__MODULE__, {:list_agents, opts}, 5_000)
   end
 
   @doc """
@@ -282,7 +282,7 @@ defmodule Prismatic.Mycelium.AgentSociety do
   """
   @spec society_metrics() :: {:ok, map()}
   def society_metrics do
-    GenServer.call(__MODULE__, :society_metrics)
+    GenServer.call(__MODULE__, :society_metrics, 1_000)
   end
 
   ## GenServer Implementation
