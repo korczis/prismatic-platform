@@ -139,9 +139,13 @@ defmodule PrismaticWeb.CerDashboardLive do
 
     case PrismaticCer.vet_supplier(ico, opts) do
       {:ok, result} ->
+        # Reload vettings list from cache to include the new result
+        vettings = PrismaticCer.Vetting.list_recent_vettings(limit: 20)
+
         socket =
           socket
           |> assign(:last_vetting, result)
+          |> assign(:vettings, vettings)
           |> put_flash(:info, "Vetting complete: #{result.risk_level} risk")
 
         {:noreply, socket}

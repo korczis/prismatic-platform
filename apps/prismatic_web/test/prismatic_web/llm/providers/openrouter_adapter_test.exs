@@ -2,10 +2,11 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticWeb.LLM.Providers.OpenRouterAdapter
-  alias PrismaticWeb.LLM.Providers.Behaviour
-
   import ExUnit.CaptureLog
+
+  alias PrismaticWeb.LLM.Providers.Behaviour
+  alias PrismaticWeb.LLM.Providers.OpenRouterAdapter
+
   # Test data and fixtures
   @valid_messages [
     %{role: :system, content: "You are a helpful assistant."},
@@ -31,7 +32,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
   @mock_chat_response %{
     "id" => "chatcmpl-test123",
     "object" => "chat.completion",
-    "created" => 1234567890,
+    "created" => 1_234_567_890,
     "model" => "anthropic/claude-3.5-sonnet",
     "choices" => [
       %{
@@ -55,26 +56,26 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
       %{
         "id" => "anthropic/claude-3.5-sonnet",
         "name" => "Anthropic: Claude 3.5 Sonnet",
-        "context_length" => 200000,
+        "context_length" => 200_000,
         "pricing" => %{
           "prompt" => "0.000003",
           "completion" => "0.000015"
         },
         "top_provider" => %{
-          "context_length" => 200000,
+          "context_length" => 200_000,
           "max_completion_tokens" => 8192
         }
       },
       %{
         "id" => "openai/gpt-4o",
         "name" => "OpenAI: GPT-4 Omni",
-        "context_length" => 128000,
+        "context_length" => 128_000,
         "pricing" => %{
           "prompt" => "0.000005",
           "completion" => "0.000015"
         },
         "top_provider" => %{
-          "context_length" => 128000,
+          "context_length" => 128_000,
           "max_completion_tokens" => 4096
         }
       }
@@ -91,14 +92,14 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
 
   setup do
     # Mock configuration
-    Application.put_env(:prismatic_web, OpenRouterAdapter, [
+    Application.put_env(:prismatic_web, OpenRouterAdapter,
       api_key: @mock_config.api_key,
       base_url: @mock_config.base_url,
       timeout: @mock_config.timeout,
       max_retries: @mock_config.max_retries,
       app_name: @mock_config.app_name,
       site_url: @mock_config.site_url
-    ])
+    )
 
     on_exit(fn ->
       Application.delete_env(:prismatic_web, OpenRouterAdapter)
@@ -114,11 +115,12 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
           assert_valid_request_headers(env.headers)
           assert_valid_chat_request_body(env.body, false)
 
-          {:ok, %Tesla.Env{
-            status: 200,
-            body: Jason.encode!(@mock_chat_response),
-            headers: [{"content-type", "application/json"}]
-          }}
+          {:ok,
+           %Tesla.Env{
+             status: 200,
+             body: Jason.encode!(@mock_chat_response),
+             headers: [{"content-type", "application/json"}]
+           }}
       end
 
       mock(mock_fn)
@@ -135,10 +137,11 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
     test "handles API errors gracefully" do
       mock(fn
         %{method: :post, url: "https://openrouter.ai/api/v1/chat/completions"} ->
-          {:ok, %Tesla.Env{
-            status: 401,
-            body: Jason.encode!(@mock_error_response)
-          }}
+          {:ok,
+           %Tesla.Env{
+             status: 401,
+             body: Jason.encode!(@mock_error_response)
+           }}
       end)
 
       {:error, error} = OpenRouterAdapter.chat(@valid_messages, @valid_opts)
@@ -170,7 +173,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
     end
 
     test "validates options format" do
-      invalid_opts = %{stream?: false}  # Missing required model
+      # Missing required model
+      invalid_opts = %{stream?: false}
 
       {:error, error} = OpenRouterAdapter.chat(@valid_messages, invalid_opts)
 
@@ -193,10 +197,11 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
         %{method: :post, headers: headers} ->
           expected_headers_check.(headers)
 
-          {:ok, %Tesla.Env{
-            status: 200,
-            body: Jason.encode!(@mock_chat_response)
-          }}
+          {:ok,
+           %Tesla.Env{
+             status: 200,
+             body: Jason.encode!(@mock_chat_response)
+           }}
       end)
 
       {:ok, _} = OpenRouterAdapter.chat(@valid_messages, @valid_opts)
@@ -223,16 +228,18 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
           assert request["max_tokens"] == 1000
           assert request["top_p"] == 0.9
           assert request["route"] == "fastest"
-          assert request["models"] == [
-            "anthropic/claude-3.5-sonnet",
-            "openai/gpt-4o",
-            "google/gemini-pro"
-          ]
 
-          {:ok, %Tesla.Env{
-            status: 200,
-            body: Jason.encode!(@mock_chat_response)
-          }}
+          assert request["models"] == [
+                   "anthropic/claude-3.5-sonnet",
+                   "openai/gpt-4o",
+                   "google/gemini-pro"
+                 ]
+
+          {:ok,
+           %Tesla.Env{
+             status: 200,
+             body: Jason.encode!(@mock_chat_response)
+           }}
       end)
 
       {:ok, _} = OpenRouterAdapter.chat(@valid_messages, custom_opts)
@@ -244,18 +251,20 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
       mock(fn
         %{method: :post} ->
           Agent.update(call_count, &(&1 + 1))
-          current_count = Agent.get(call_count, &(&1))
+          current_count = Agent.get(call_count, & &1)
 
           if current_count < 3 do
-            {:ok, %Tesla.Env{
-              status: 429,
-              body: Jason.encode!(%{"error" => %{"message" => "Rate limit exceeded"}})
-            }}
+            {:ok,
+             %Tesla.Env{
+               status: 429,
+               body: Jason.encode!(%{"error" => %{"message" => "Rate limit exceeded"}})
+             }}
           else
-            {:ok, %Tesla.Env{
-              status: 200,
-              body: Jason.encode!(@mock_chat_response)
-            }}
+            {:ok,
+             %Tesla.Env{
+               status: 200,
+               body: Jason.encode!(@mock_chat_response)
+             }}
           end
       end)
 
@@ -275,8 +284,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
       streaming_opts = Map.put(@valid_opts, :stream?, true)
 
       mock_streaming_data = [
-        "data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}\n\n",
-        "data: {\"choices\":[{\"delta\":{\"content\":\" there!\"}}]}\n\n",
+        ~s(data: {"choices":[{"delta":{"content":"Hello"}}]}\n\n),
+        ~s(data: {"choices":[{"delta":{"content":" there!"}}]}\n\n),
         "data: [DONE]\n\n"
       ]
 
@@ -286,18 +295,19 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
           assert_valid_chat_request_body(env.body, true)
 
           # Mock streaming response
-          {:ok, %Tesla.Env{
-            status: 200,
-            body: Enum.join(mock_streaming_data),
-            headers: [{"content-type", "text/event-stream"}]
-          }}
+          {:ok,
+           %Tesla.Env{
+             status: 200,
+             body: Enum.join(mock_streaming_data),
+             headers: [{"content-type", "text/event-stream"}]
+           }}
       end)
 
       {:ok, response} = OpenRouterAdapter.chat(@valid_messages, streaming_opts)
 
       assert response.stream? == true
       assert response.content == nil
-      assert response.chunks != nil
+      assert response.chunks
       assert response.model == streaming_opts.model
 
       # Test streaming chunks
@@ -313,17 +323,20 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
         %{
           model: "anthropic/claude-3.5-sonnet",
           messages: [%{role: :user, content: "Hello world"}],
-          expected_range: {5, 15}  # Should be around 8-10 tokens
+          # Should be around 8-10 tokens
+          expected_range: {5, 15}
         },
         %{
           model: "openai/gpt-4o",
           messages: [%{role: :user, content: "This is a longer message with more words"}],
-          expected_range: {15, 25}  # Should be around 18-20 tokens
+          # Should be around 18-20 tokens
+          expected_range: {15, 25}
         },
         %{
           model: "meta-llama/llama-3.1-70b-instruct",
           messages: [%{role: :user, content: "Hello"}],
-          expected_range: {3, 8}   # Should be around 5-6 tokens
+          # Should be around 5-6 tokens
+          expected_range: {3, 8}
         }
       ]
 
@@ -338,6 +351,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
 
     test "includes message overhead in estimation" do
       single_message = [%{role: :user, content: "Hi"}]
+
       multiple_messages = [
         %{role: :system, content: "You are helpful"},
         %{role: :user, content: "Hi"},
@@ -349,7 +363,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
       {:ok, multiple_result} = OpenRouterAdapter.token_estimate(multiple_messages, %{model: "openai/gpt-4o"})
 
       # Multiple messages should have significantly higher token count due to overhead
-      assert multiple_result.input_tokens > single_result.input_tokens + 6  # 3 extra messages * 3 overhead each
+      # 3 extra messages * 3 overhead each
+      assert multiple_result.input_tokens > single_result.input_tokens + 6
     end
   end
 
@@ -394,27 +409,29 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
     test "returns list of available models" do
       mock(fn
         %{method: :get, url: "https://openrouter.ai/api/v1/models"} ->
-          {:ok, %Tesla.Env{
-            status: 200,
-            body: Jason.encode!(@mock_models_response),
-            headers: [{"content-type", "application/json"}]
-          }}
+          {:ok,
+           %Tesla.Env{
+             status: 200,
+             body: Jason.encode!(@mock_models_response),
+             headers: [{"content-type", "application/json"}]
+           }}
       end)
 
       {:ok, models} = OpenRouterAdapter.list_models()
 
       assert length(models) == 2
       assert List.first(models)["id"] == "anthropic/claude-3.5-sonnet"
-      assert List.first(models)["context_length"] == 200000
+      assert List.first(models)["context_length"] == 200_000
     end
 
     test "handles API errors when listing models" do
       mock(fn
         %{method: :get, url: "https://openrouter.ai/api/v1/models"} ->
-          {:ok, %Tesla.Env{
-            status: 401,
-            body: Jason.encode!(@mock_error_response)
-          }}
+          {:ok,
+           %Tesla.Env{
+             status: 401,
+             body: Jason.encode!(@mock_error_response)
+           }}
       end)
 
       {:error, error} = OpenRouterAdapter.list_models()
@@ -428,26 +445,28 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
     test "returns specific model information" do
       mock(fn
         %{method: :get, url: "https://openrouter.ai/api/v1/models"} ->
-          {:ok, %Tesla.Env{
-            status: 200,
-            body: Jason.encode!(@mock_models_response)
-          }}
+          {:ok,
+           %Tesla.Env{
+             status: 200,
+             body: Jason.encode!(@mock_models_response)
+           }}
       end)
 
       {:ok, model_info} = OpenRouterAdapter.get_model_info("anthropic/claude-3.5-sonnet")
 
       assert model_info["id"] == "anthropic/claude-3.5-sonnet"
       assert model_info["name"] == "Anthropic: Claude 3.5 Sonnet"
-      assert model_info["context_length"] == 200000
+      assert model_info["context_length"] == 200_000
     end
 
     test "returns error for unknown model" do
       mock(fn
         %{method: :get, url: "https://openrouter.ai/api/v1/models"} ->
-          {:ok, %Tesla.Env{
-            status: 200,
-            body: Jason.encode!(@mock_models_response)
-          }}
+          {:ok,
+           %Tesla.Env{
+             status: 200,
+             body: Jason.encode!(@mock_models_response)
+           }}
       end)
 
       {:error, error} = OpenRouterAdapter.get_model_info("unknown/model")
@@ -488,10 +507,11 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
     test "handles malformed JSON response" do
       mock(fn
         %{method: :post} ->
-          {:ok, %Tesla.Env{
-            status: 200,
-            body: "{invalid json"
-          }}
+          {:ok,
+           %Tesla.Env{
+             status: 200,
+             body: "{invalid json"
+           }}
       end)
 
       {:error, error} = OpenRouterAdapter.chat(@valid_messages, @valid_opts)
@@ -506,22 +526,24 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
       mock(fn
         %{method: :post} ->
           Agent.update(call_count, &(&1 + 1))
-          current_count = Agent.get(call_count, &(&1))
+          current_count = Agent.get(call_count, & &1)
 
           if current_count <= 2 do
             {:ok, %Tesla.Env{status: 500, body: "Internal Server Error"}}
           else
-            {:ok, %Tesla.Env{
-              status: 200,
-              body: Jason.encode!(@mock_chat_response)
-            }}
+            {:ok,
+             %Tesla.Env{
+               status: 200,
+               body: Jason.encode!(@mock_chat_response)
+             }}
           end
       end)
 
       {:ok, _} = OpenRouterAdapter.chat(@valid_messages, @valid_opts)
 
-      final_count = Agent.get(call_count, &(&1))
-      assert final_count == 3  # 2 retries + 1 success
+      final_count = Agent.get(call_count, & &1)
+      # 2 retries + 1 success
+      assert final_count == 3
 
       Agent.stop(call_count)
     end
@@ -540,15 +562,17 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
     test "logs appropriate debug messages" do
       mock(fn
         %{method: :post} ->
-          {:ok, %Tesla.Env{
-            status: 200,
-            body: Jason.encode!(@mock_chat_response)
-          }}
+          {:ok,
+           %Tesla.Env{
+             status: 200,
+             body: Jason.encode!(@mock_chat_response)
+           }}
       end)
 
-      log_output = capture_log(fn ->
-        {:ok, _} = OpenRouterAdapter.token_estimate(@valid_messages, @valid_opts)
-      end)
+      log_output =
+        capture_log(fn ->
+          {:ok, _} = OpenRouterAdapter.token_estimate(@valid_messages, @valid_opts)
+        end)
 
       assert log_output =~ "Token estimate for anthropic/claude-3.5-sonnet"
     end
@@ -557,20 +581,22 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
   describe "property-based testing" do
     property "handles various message combinations" do
       check all(
-        roles <- list_of(member_of([:system, :user, :assistant, :tool]), min_length: 1, max_length: 10),
-        contents <- list_of(string(:printable), min_length: 1, max_length: 10)
-      ) do
-        messages = Enum.zip_with(roles, contents, fn role, content ->
-          %{role: role, content: content}
-        end)
+              roles <- list_of(member_of([:system, :user, :assistant, :tool]), min_length: 1, max_length: 10),
+              contents <- list_of(string(:printable), min_length: 1, max_length: 10)
+            ) do
+        messages =
+          Enum.zip_with(roles, contents, fn role, content ->
+            %{role: role, content: content}
+          end)
 
         # Mock successful response for any valid input
         mock(fn
           %{method: :post} ->
-            {:ok, %Tesla.Env{
-              status: 200,
-              body: Jason.encode!(@mock_chat_response)
-            }}
+            {:ok,
+             %Tesla.Env{
+               status: 200,
+               body: Jason.encode!(@mock_chat_response)
+             }}
         end)
 
         # Should either succeed or fail with validation error (not crash)
@@ -582,16 +608,18 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
 
     property "token estimation scales with content length" do
       check all(
-        content <- string(:printable, min_length: 1, max_length: 1000),
-        model <- member_of(["openai/gpt-4o", "anthropic/claude-3.5-sonnet", "google/gemini-pro"])
-      ) do
+              content <- string(:printable, min_length: 1, max_length: 1000),
+              model <- member_of(["openai/gpt-4o", "anthropic/claude-3.5-sonnet", "google/gemini-pro"])
+            ) do
         message = %{role: :user, content: content}
         {:ok, result} = OpenRouterAdapter.token_estimate([message], %{model: model})
 
         # Token count should be roughly proportional to content length
-        expected_tokens = div(String.length(content), 4) + 3  # Rough estimation
+        # Rough estimation
+        expected_tokens = div(String.length(content), 4) + 3
         assert result.input_tokens > 0
-        assert result.input_tokens <= expected_tokens * 2  # Allow for variation
+        # Allow for variation
+        assert result.input_tokens <= expected_tokens * 2
       end
     end
   end
@@ -599,7 +627,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
   # Helper functions for test assertions
 
   defp assert_valid_request_headers(headers) do
-    header_map = headers |> Enum.into(%{}) |> Map.new(fn {k, v} -> {String.downcase(k), v} end)
+    header_map = headers |> Map.new() |> Map.new(fn {k, v} -> {String.downcase(k), v} end)
 
     assert header_map["authorization"] == "Bearer #{@mock_config.api_key}"
     assert header_map["content-type"] == "application/json"

@@ -37,6 +37,7 @@ defmodule PrismaticCer.Vetting do
 
   alias PrismaticCer.{Cache, Telemetry}
   alias PrismaticCer.Risk.Calculator
+  alias PrismaticCer.Schema.VettingResult
 
   # Czech OSINT sources
   alias PrismaticOsintSources.Adapters.Czech.{Ares, ISIR, CommercialRegister}
@@ -126,6 +127,9 @@ defmodule PrismaticCer.Vetting do
       # Cache result
       Cache.put(:cer_vetting, "vetting:#{ico}:#{depth}", result)
 
+      # Save to PostgreSQL for persistence
+      save_to_database(result)
+
       duration = System.monotonic_time(:millisecond) - start_time
       Telemetry.emit_vetting_stop(duration, %{vetting_id: vetting_id, risk_level: result.risk_level})
 
@@ -186,11 +190,12 @@ defmodule PrismaticCer.Vetting do
   end
 
   @doc """
-  Lists recent vetting results from cache.
+  Lists recent vetting results from the database.
 
   ## Options
 
   - `:limit` - Maximum number of results to return (default: 20)
+  - `:ico` - Filter by ICO (optional)
 
   ## Returns
 
@@ -198,13 +203,23 @@ defmodule PrismaticCer.Vetting do
   """
   @spec list_recent_vettings(keyword()) :: [result()]
   def list_recent_vettings(opts \\ []) do
-    limit = Keyword.get(opts, :limit, 20)
+    VettingResult.list_recent(opts)
+    |> Enum.map(&VettingResult.to_result/1)
+  end
 
-    Cache.entries(:cer_vetting)
-    |> Enum.filter(fn {key, _value} -> String.starts_with?(to_string(key), "vetting:") end)
-    |> Enum.map(fn {_key, value} -> value end)
-    |> Enum.sort_by(& &1.vetted_at, {:desc, DateTime})
-    |> Enum.take(limit)
+  # Save vetting result to PostgreSQL
+  defp save_to_database(result) do
+    attrs = VettingResult.from_result(result)
+
+    case VettingResult.save(attrs) do
+      {:ok, _record} ->
+        Logger.debug("Vetting result saved to database: #{result.id}")
+        :ok
+
+      {:error, changeset} ->
+        Logger.warning("Failed to save vetting result to database: #{inspect(changeset.errors)}")
+        :error
+    end
   end
 
   # ============================================================================

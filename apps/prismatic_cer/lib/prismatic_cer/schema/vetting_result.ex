@@ -1,0 +1,148 @@
+defmodule PrismaticCer.Schema.VettingResult do
+  @moduledoc """
+  Ecto schema for persisting CER vetting results.
+
+  Stores supplier vetting results in PostgreSQL for:
+  - Audit trail and compliance reporting
+  - Historical analysis
+  - Persistent storage across deployments
+  """
+
+  use Ecto.Schema
+  import Ecto.Changeset
+  import Ecto.Query
+
+  alias PrismaticCer.Schema.VettingResult
+
+  @primary_key {:id, :string, autogenerate: false}
+  @timestamps_opts [type: :utc_datetime]
+
+  schema "cer_vetting_results" do
+    field :ico, :string
+    field :company_name, :string
+    field :risk_score, :float
+    field :risk_level, Ecto.Enum, values: [:minimal, :low, :medium, :high, :critical]
+    field :compliant, :boolean, default: true
+    field :depth, Ecto.Enum, values: [:basic, :standard, :comprehensive], default: :standard
+    field :beneficial_owners_count, :integer, default: 0
+    field :legal_issues_count, :integer, default: 0
+    field :findings, {:array, :map}, default: []
+    field :sources_checked, {:array, :string}, default: []
+    field :metadata, :map, default: %{}
+    field :vetted_at, :utc_datetime
+
+    timestamps()
+  end
+
+  @required_fields ~w(id ico risk_score risk_level compliant vetted_at)a
+  @optional_fields ~w(company_name depth beneficial_owners_count legal_issues_count findings sources_checked metadata)a
+
+  @doc """
+  Creates a changeset for a vetting result.
+  """
+  def changeset(vetting_result \\ %VettingResult{}, attrs) do
+    vetting_result
+    |> cast(attrs, @required_fields ++ @optional_fields)
+    |> validate_required(@required_fields)
+    |> validate_format(:ico, ~r/^\d{8}$/, message: "must be 8 digits")
+    |> validate_number(:risk_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+  end
+
+  @doc """
+  Saves a vetting result to the database.
+  """
+  def save(attrs) do
+    %VettingResult{}
+    |> changeset(attrs)
+    |> Prismatic.Repo.insert(on_conflict: :replace_all, conflict_target: :id)
+  end
+
+  @doc """
+  Lists recent vetting results.
+
+  ## Options
+  - `:limit` - Maximum number of results (default: 20)
+  - `:ico` - Filter by ICO
+  """
+  def list_recent(opts \\ []) do
+    limit = Keyword.get(opts, :limit, 20)
+    ico = Keyword.get(opts, :ico)
+
+    query =
+      from v in VettingResult,
+        order_by: [desc: v.vetted_at],
+        limit: ^limit
+
+    query =
+      if ico do
+        from v in query, where: v.ico == ^ico
+      else
+        query
+      end
+
+    Prismatic.Repo.all(query)
+  end
+
+  @doc """
+  Gets a vetting result by ID.
+  """
+  def get(id) do
+    Prismatic.Repo.get(VettingResult, id)
+  end
+
+  @doc """
+  Gets the latest vetting for a specific ICO.
+  """
+  def get_latest_by_ico(ico) do
+    from(v in VettingResult,
+      where: v.ico == ^ico,
+      order_by: [desc: v.vetted_at],
+      limit: 1
+    )
+    |> Prismatic.Repo.one()
+  end
+
+  @doc """
+  Converts a vetting result map (from Vetting module) to schema attrs.
+  """
+  def from_result(result) do
+    %{
+      id: result.id,
+      ico: result.ico,
+      company_name: result[:company_name],
+      risk_score: result.risk_score,
+      risk_level: result.risk_level,
+      compliant: result.compliant,
+      depth: result[:depth] || :standard,
+      beneficial_owners_count: length(result[:beneficial_owners] || []),
+      legal_issues_count: length(result[:legal_issues] || []),
+      findings: result[:findings] || [],
+      sources_checked: Enum.map(result[:sources_checked] || [], &to_string/1),
+      metadata: result[:metadata] || %{},
+      vetted_at: result.vetted_at
+    }
+  end
+
+  @doc """
+  Converts schema to result map format.
+  """
+  def to_result(%VettingResult{} = v) do
+    %{
+      id: v.id,
+      ico: v.ico,
+      company_name: v.company_name,
+      risk_score: v.risk_score,
+      risk_level: v.risk_level,
+      compliant: v.compliant,
+      depth: v.depth,
+      beneficial_owners: [],
+      beneficial_owners_count: v.beneficial_owners_count,
+      legal_issues: [],
+      legal_issues_count: v.legal_issues_count,
+      findings: v.findings,
+      sources_checked: Enum.map(v.sources_checked, &String.to_existing_atom/1),
+      metadata: v.metadata,
+      vetted_at: v.vetted_at
+    }
+  end
+end

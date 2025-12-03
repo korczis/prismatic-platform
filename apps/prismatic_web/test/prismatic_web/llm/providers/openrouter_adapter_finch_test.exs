@@ -2,11 +2,11 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
   use ExUnit.Case, async: false
   use ExUnitProperties
 
-  alias PrismaticWeb.LLM.Providers.OpenRouterAdapter
-  alias PrismaticWeb.LLM.Providers.Behaviour
-
   import ExUnit.CaptureLog
   import Mox
+
+  alias PrismaticWeb.LLM.Providers.Behaviour
+  alias PrismaticWeb.LLM.Providers.OpenRouterAdapter
 
   # Mock for Finch HTTP client
   defmock(HTTPClientMock, for: Finch)
@@ -36,7 +36,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
   @mock_chat_response %{
     "id" => "chatcmpl-test123",
     "object" => "chat.completion",
-    "created" => 1234567890,
+    "created" => 1_234_567_890,
     "model" => "anthropic/claude-3.5-sonnet",
     "choices" => [
       %{
@@ -57,14 +57,14 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
 
   setup do
     # Mock configuration
-    Application.put_env(:prismatic_web, OpenRouterAdapter, [
+    Application.put_env(:prismatic_web, OpenRouterAdapter,
       api_key: @mock_config.api_key,
       base_url: @mock_config.base_url,
       timeout: @mock_config.timeout,
       max_retries: @mock_config.max_retries,
       app_name: @mock_config.app_name,
       site_url: @mock_config.site_url
-    ])
+    )
 
     # Verify mocks
     verify_on_exit!()
@@ -83,20 +83,21 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
       # We'll use a real HTTP endpoint that echoes request details
 
       # Skip if no API key is set for integration testing
-      unless System.get_env("OPENROUTER_API_KEY") do
+      if !System.get_env("OPENROUTER_API_KEY") do
         skip = """
         Skipping integration test. Set OPENROUTER_API_KEY environment variable
         to run integration tests with real OpenRouter API.
         """
+
         ExUnit.skip(skip)
       end
 
-      Application.put_env(:prismatic_web, OpenRouterAdapter, [
+      Application.put_env(:prismatic_web, OpenRouterAdapter,
         api_key: System.get_env("OPENROUTER_API_KEY"),
         base_url: "https://openrouter.ai/api/v1",
         timeout: 30_000,
         max_retries: 1
-      ])
+      )
 
       simple_messages = [%{role: :user, content: "Hello"}]
       simple_opts = %{model: "anthropic/claude-3.5-sonnet", stream?: false}
@@ -130,7 +131,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
 
       assert is_integer(result.input_tokens)
       assert result.input_tokens > 0
-      assert result.input_tokens < 100  # Should be reasonable for this input
+      # Should be reasonable for this input
+      assert result.input_tokens < 100
     end
 
     test "provider_info returns comprehensive information" do
@@ -183,9 +185,11 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
     test "rejects invalid message formats" do
       invalid_messages = [
         %{content: "Missing role"},
-        %{role: :user},  # Missing content
+        # Missing content
+        %{role: :user},
         %{role: :invalid_role, content: "Invalid role"},
-        %{role: :user, content: 123},  # Content not a string
+        # Content not a string
+        %{role: :user, content: 123},
         "not a map",
         nil
       ]
@@ -214,7 +218,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
 
     test "rejects invalid option formats" do
       invalid_options = [
-        %{},  # Missing model
+        # Missing model
+        %{},
         %{model: nil},
         %{model: 123},
         %{stream?: "not boolean"},
@@ -241,10 +246,10 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
     end
 
     test "handles missing API key" do
-      Application.put_env(:prismatic_web, OpenRouterAdapter, [
+      Application.put_env(:prismatic_web, OpenRouterAdapter,
         base_url: "https://openrouter.ai/api/v1"
         # api_key missing
-      ])
+      )
 
       {:error, error} = OpenRouterAdapter.chat(@valid_messages, @valid_opts)
 
@@ -253,10 +258,10 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
     end
 
     test "handles empty API key" do
-      Application.put_env(:prismatic_web, OpenRouterAdapter, [
+      Application.put_env(:prismatic_web, OpenRouterAdapter,
         api_key: "",
         base_url: "https://openrouter.ai/api/v1"
-      ])
+      )
 
       {:error, error} = OpenRouterAdapter.chat(@valid_messages, @valid_opts)
 
@@ -271,7 +276,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
         {
           "anthropic/claude-3.5-sonnet",
           [%{role: :user, content: "Hello world"}],
-          {4, 12}  # Expected range
+          # Expected range
+          {4, 12}
         },
         {
           "openai/gpt-4o",
@@ -295,6 +301,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
 
         assert result.input_tokens >= min_expected,
                "#{model}: Expected at least #{min_expected}, got #{result.input_tokens}"
+
         assert result.input_tokens <= max_expected,
                "#{model}: Expected at most #{max_expected}, got #{result.input_tokens}"
       end
@@ -327,25 +334,26 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
   describe "Property-based testing" do
     property "token estimation is always positive and reasonable" do
       check all(
-        content <- string(:printable, min_length: 1, max_length: 500),
-        model <- member_of(["openai/gpt-4o", "anthropic/claude-3.5-sonnet", "google/gemini-pro"])
-      ) do
+              content <- string(:printable, min_length: 1, max_length: 500),
+              model <- member_of(["openai/gpt-4o", "anthropic/claude-3.5-sonnet", "google/gemini-pro"])
+            ) do
         message = %{role: :user, content: content}
         {:ok, result} = OpenRouterAdapter.token_estimate([message], %{model: model})
 
         # Token count should be positive and reasonable
         assert result.input_tokens > 0
         # Should be roughly proportional to content length (with overhead)
-        max_expected = div(String.length(content), 2) + 20  # Very generous upper bound
+        # Very generous upper bound
+        max_expected = div(String.length(content), 2) + 20
         assert result.input_tokens <= max_expected
       end
     end
 
     property "message validation is consistent" do
       check all(
-        role <- member_of([:system, :user, :assistant, :tool]),
-        content <- string(:printable, min_length: 0, max_length: 100)
-      ) do
+              role <- member_of([:system, :user, :assistant, :tool]),
+              content <- string(:printable, min_length: 0, max_length: 100)
+            ) do
         message = %{role: role, content: content}
 
         # Validation should be consistent
@@ -353,7 +361,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
         result2 = Behaviour.validate_message(message)
 
         assert result1 == result2
-        assert match?({:ok, _}, result1)  # All should be valid with these generators
+        # All should be valid with these generators
+        assert match?({:ok, _}, result1)
       end
     end
   end
@@ -376,7 +385,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
 
       # Each model should appear in exactly one category
       all_categorized = info.model_categories |> Map.values() |> List.flatten()
-      expected_models = info.models |> Enum.filter(&(&1 != "auto"))
+      expected_models = Enum.filter(info.models, &(&1 != "auto"))
 
       for model <- expected_models do
         count = Enum.count(all_categorized, &(&1 == model))
@@ -391,21 +400,27 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
       test_content = "This is a standard test message for token estimation."
 
       models_and_ratios = [
-        {"anthropic/claude-3.5-sonnet", 4},    # Anthropic models
-        {"openai/gpt-4o", 4},                  # OpenAI models
-        {"meta-llama/llama-3.1-70b-instruct", 5}, # Llama models
-        {"google/gemini-pro", 4}               # Google models
+        # Anthropic models
+        {"anthropic/claude-3.5-sonnet", 4},
+        # OpenAI models
+        {"openai/gpt-4o", 4},
+        # Llama models
+        {"meta-llama/llama-3.1-70b-instruct", 5},
+        # Google models
+        {"google/gemini-pro", 4}
       ]
 
       for {model, expected_ratio} <- models_and_ratios do
-        {:ok, result} = OpenRouterAdapter.token_estimate(
-          [%{role: :user, content: test_content}],
-          %{model: model}
-        )
+        {:ok, result} =
+          OpenRouterAdapter.token_estimate(
+            [%{role: :user, content: test_content}],
+            %{model: model}
+          )
 
         # Calculate approximate ratio (chars per token)
         content_length = String.length(test_content)
-        overhead = 3  # Message overhead
+        # Message overhead
+        overhead = 3
         actual_ratio = content_length / max(1, result.input_tokens - overhead)
 
         # Should be within reasonable range of expected ratio
@@ -420,9 +435,17 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
       info = OpenRouterAdapter.provider_info()
 
       known_prefixes = [
-        "openai/", "anthropic/", "google/", "meta-llama/",
-        "mistralai/", "cohere/", "perplexity/", "microsoft/",
-        "nousresearch/", "teknium/", "openchat/"
+        "openai/",
+        "anthropic/",
+        "google/",
+        "meta-llama/",
+        "mistralai/",
+        "cohere/",
+        "perplexity/",
+        "microsoft/",
+        "nousresearch/",
+        "teknium/",
+        "openchat/"
       ]
 
       for model <- info.models do

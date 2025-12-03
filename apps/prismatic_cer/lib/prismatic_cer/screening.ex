@@ -87,6 +87,7 @@ defmodule PrismaticCer.Screening do
   alias PrismaticCer.Risk.Calculator
   alias PrismaticCer.OSINT.{DigitalProfile, LegalEconomicRisk, TechnicalSecurity, SupplierRisk}
   alias PrismaticCer.Intelligence.EpistemicEngine
+  alias PrismaticCer.Schema.ScreeningResult
 
   # Czech OSINT sources
   alias PrismaticOsintSources.Adapters.Czech.{ISIR, CommercialRegister, CourtCases, Executors}
@@ -161,6 +162,9 @@ defmodule PrismaticCer.Screening do
       cache_key = build_cache_key(name, Map.get(params, :birth_date))
       Cache.put(:cer_screening, cache_key, result)
 
+      # Save to PostgreSQL for persistence
+      save_to_database(result)
+
       duration = System.monotonic_time(:millisecond) - start_time
       Telemetry.emit_screening_stop(duration, %{screening_id: screening_id, risk_level: result.risk_level})
 
@@ -234,11 +238,12 @@ defmodule PrismaticCer.Screening do
   end
 
   @doc """
-  Lists recent screening results from cache.
+  Lists recent screening results from the database.
 
   ## Options
 
   - `:limit` - Maximum number of results to return (default: 20)
+  - `:name` - Filter by name (partial match, optional)
 
   ## Returns
 
@@ -246,17 +251,23 @@ defmodule PrismaticCer.Screening do
   """
   @spec list_recent_screenings(keyword()) :: [result()]
   def list_recent_screenings(opts \\ []) do
-    limit = Keyword.get(opts, :limit, 20)
+    ScreeningResult.list_recent(opts)
+    |> Enum.map(&ScreeningResult.to_result/1)
+  end
 
-    Cache.entries(:cer_screening)
-    |> Enum.filter(fn {key, _value} ->
-      key_str = to_string(key)
-      # Filter out "id:" entries, only get actual screening results
-      not String.starts_with?(key_str, "id:")
-    end)
-    |> Enum.map(fn {_key, value} -> value end)
-    |> Enum.sort_by(& &1.screened_at, {:desc, DateTime})
-    |> Enum.take(limit)
+  # Save screening result to PostgreSQL
+  defp save_to_database(result) do
+    attrs = ScreeningResult.from_result(result)
+
+    case ScreeningResult.save(attrs) do
+      {:ok, _record} ->
+        Logger.debug("Screening result saved to database: #{result.id}")
+        :ok
+
+      {:error, changeset} ->
+        Logger.warning("Failed to save screening result to database: #{inspect(changeset.errors)}")
+        :error
+    end
   end
 
   # ============================================================================
