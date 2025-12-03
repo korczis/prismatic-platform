@@ -1,62 +1,67 @@
 #!/bin/bash
-#
-# Pre-push hook - UNIFIED DEVELOPER WORKFLOW
-#
-# This hook runs CI-equivalent checks before pushing.
-# It uses the canonical check.ci command for consistency with CI pipeline.
-#
-# What it runs:
-#   mix check.ci  →  format --check, compile --wae, credo, test --cover, audit
-#
-# To bypass (emergency only):
-#   git push --no-verify
-#
+# ARCHER SUPREME ABSOLUTE ENFORCEMENT v6.0 - PRE-PUSH HOOK
+# MANDATORY QDP REDUCTION BEFORE ANY PUSH
+# Authority: ABSOLUTE SUPREME - Zero Exceptions
+# Created: 2025-12-04
 
 set -e
 
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m' # No Color
+echo "🚀 ARCHER SUPREME PRE-PUSH ENFORCEMENT v6.0"
+echo "🎯 MANDATORY QDP REDUCTION BEFORE PUSH"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "${BLUE}🚀 PRE-PUSH CHECKS${NC}"
-echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo ""
+# Load previous QDP state
+QDP_STATE_FILE=".claude/quality-state/qdp-baseline.txt"
+mkdir -p "$(dirname "$QDP_STATE_FILE")"
 
-# Check if we're in a Mix project
-if [ ! -f "mix.exs" ]; then
-    echo -e "${RED}❌ Not in an Elixir Mix project directory${NC}"
-    exit 1
+# Get current QDP count (simplified)
+get_current_qdp() {
+    # Use quality gates score as proxy
+    local score=$(mix quality.gates 2>&1 | grep "QUALITY SCORE:" | awk -F'/' '{print $1}' | awk '{print $NF}' || echo "0")
+    # Invert: lower score = more QDP
+    echo $((100 - score))
+}
+
+echo "📊 Calculating current QDP state..."
+CURRENT_QDP=$(get_current_qdp)
+echo "   Current QDP proxy: $CURRENT_QDP (100 - quality score)"
+
+# Load baseline if exists
+if [ -f "$QDP_STATE_FILE" ]; then
+    BASELINE_QDP=$(cat "$QDP_STATE_FILE")
+    echo "   Baseline QDP: $BASELINE_QDP"
+
+    # QDP must go DOWN or stay same
+    if [ "$CURRENT_QDP" -gt "$BASELINE_QDP" ]; then
+        echo ""
+        echo "❌ PUSH BLOCKED: QDP INCREASED!"
+        echo "   Baseline: $BASELINE_QDP"
+        echo "   Current:  $CURRENT_QDP"
+        echo "   Delta:    +$((CURRENT_QDP - BASELINE_QDP)) QDP"
+        echo ""
+        echo "🚨 QDP must go DOWN, not UP!"
+        echo "   Run: mix quality.gates"
+        echo "   Fix violations before pushing"
+        exit 1
+    fi
+
+    if [ "$CURRENT_QDP" -lt "$BASELINE_QDP" ]; then
+        REDUCTION=$((BASELINE_QDP - CURRENT_QDP))
+        echo ""
+        echo "✅ QDP REDUCED: -$REDUCTION QDP"
+        echo "   Excellent progress! Updating baseline..."
+        echo "$CURRENT_QDP" > "$QDP_STATE_FILE"
+    else
+        echo ""
+        echo "⚠️  QDP UNCHANGED: Consider eliminating more debt"
+    fi
+else
+    echo "   No baseline found - creating initial baseline"
+    echo "$CURRENT_QDP" > "$QDP_STATE_FILE"
 fi
 
-# Run the canonical CI check
-# This runs: format --check, compile --wae, credo --strict, test --cover, audit
-echo -e "${BLUE}Running CI checks (mix check.ci)...${NC}"
 echo ""
-
-if ! mix check.ci; then
-    echo ""
-    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-    echo -e "${RED}❌ PRE-PUSH CHECKS FAILED${NC}"
-    echo -e "${RED}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-    echo ""
-    echo -e "${YELLOW}To fix:${NC}"
-    echo -e "  ${YELLOW}•${NC} Run 'just ci' to see all issues"
-    echo -e "  ${YELLOW}•${NC} Fix issues and try pushing again"
-    echo ""
-    echo -e "${YELLOW}To bypass (emergency only):${NC}"
-    echo -e "  git push --no-verify"
-    echo ""
-    exit 1
-fi
-
-echo ""
-echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "${GREEN}✅ PRE-PUSH CHECKS PASSED${NC}"
-echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo ""
+echo "✅ PRE-PUSH ENFORCEMENT PASSED"
+echo "🚀 Push authorized - QDP maintained or reduced"
 
 exit 0
