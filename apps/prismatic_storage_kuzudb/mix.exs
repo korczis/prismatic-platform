@@ -39,8 +39,8 @@ defmodule PrismaticStorageKuzudb.MixProject do
       # Core storage traits and protocols
       {:prismatic_storage_core, in_umbrella: true},
 
-      # Graph database dependencies
-      # {:kuzudb, "~> 0.4"},
+      # Graph database dependencies - KuzuDB NIF driver
+      {:kuzu_nif, "~> 0.10.1"},
       {:jason, "~> 1.2"},
 
       # Development and testing
