@@ -550,8 +550,8 @@ defmodule PrismaticBlackboard.MCP.Client do
       }
     }
 
-    # Get configuration
-    base_url = Application.get_env(:prismatic, :mcp_base_url, @default_base_url)
+    # Get configuration using centralized MCP configuration
+    base_url = get_mcp_base_url()
     timeout = Application.get_env(:prismatic, :mcp_timeout, @default_timeout)
     token = Application.get_env(:prismatic, :mcp_token)
 
@@ -679,4 +679,18 @@ defmodule PrismaticBlackboard.MCP.Client do
   defp format_sort_order(:asc), do: "asc"
   defp format_sort_order(:desc), do: "desc"
   defp format_sort_order(_), do: nil
+
+  # Get MCP base URL from centralized configuration
+  @spec get_mcp_base_url() :: String.t()
+  defp get_mcp_base_url do
+    # Use centralized MCP configuration
+    env = Application.get_env(:mix, :env, :dev)
+    mcp_config = Application.get_env(:prismatic, :urls_mcp, %{})
+    env_config = Map.get(mcp_config, env, %{})
+
+    # Try multiple sources with fallback chain
+    Application.get_env(:prismatic, :mcp_base_url) ||
+      Map.get(env_config, :blackboard_base_url) ||
+      @default_base_url
+  end
 end
