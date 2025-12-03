@@ -12,15 +12,8 @@ defmodule PrismaticCrawler.Pipeline.Fetch do
 
   ## Usage
 
-      iex> PrismaticCrawler.Pipeline.Fetch.execute("https://example.com")
-      {:ok, %{
-        url: "https://example.com",
-        raw_content: "<html>...</html>",
-        content_type: "text/html",
-        status_code: 200,
-        headers: [...],
-        fetched_at: ~U[2025-01-26 12:00:00Z]
-      }}
+      {:ok, result} = PrismaticCrawler.Pipeline.Fetch.execute("https://example.com")
+      # => {:ok, %{url: "https://example.com", raw_content: "<html>...", content_type: "text/html", ...}}
 
   """
 
