@@ -1592,10 +1592,14 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   def screening_detail_modal(assigns) do
     ~H"""
-    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
-         phx-click="close_modal">
-      <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white dark:bg-gray-800"
-           phx-click-away="close_modal">
+    <div
+      class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
+      phx-click="close_modal"
+    >
+      <div
+        class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white dark:bg-gray-800"
+        phx-click-away="close_modal"
+      >
         <!-- Modal Header -->
         <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200 dark:border-gray-600">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -1608,61 +1612,71 @@ defmodule PrismaticWeb.CerDashboardLive do
           <button
             type="button"
             phx-click="close_modal"
-            class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white">
+            class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white"
+          >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+              <path
+                fill-rule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              >
+              </path>
             </svg>
           </button>
         </div>
-
-        <!-- Modal Content -->
+        
+    <!-- Modal Content -->
         <div class="space-y-6 max-h-96 overflow-y-auto">
           <!-- Basic Information -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-2">
-                <%= if @locale == "cs", do: "Základní informace", else: "Basic Information" %>
+                {if @locale == "cs", do: "Základní informace", else: "Basic Information"}
               </h4>
               <dl class="space-y-1">
                 <div class="flex justify-between">
-                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Jméno:", else: "Name:" %></dt>
-                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= @screening.name %></dd>
+                  <dt class="text-sm text-gray-600 dark:text-gray-300">
+                    {if @locale == "cs", do: "Jméno:", else: "Name:"}
+                  </dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white">{@screening.name}</dd>
                 </div>
                 <div class="flex justify-between">
-                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "ID:", else: "ID:" %></dt>
-                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= @screening.id %></dd>
+                  <dt class="text-sm text-gray-600 dark:text-gray-300">{if @locale == "cs", do: "ID:", else: "ID:"}</dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white">{@screening.id}</dd>
                 </div>
                 <div class="flex justify-between">
-                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Datum:", else: "Date:" %></dt>
+                  <dt class="text-sm text-gray-600 dark:text-gray-300">
+                    {if @locale == "cs", do: "Datum:", else: "Date:"}
+                  </dt>
                   <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= Calendar.strftime(@screening.screened_at, "%d.%m.%Y %H:%M") %>
+                    {Calendar.strftime(@screening.screened_at, "%d.%m.%Y %H:%M")}
                   </dd>
                 </div>
               </dl>
             </div>
-
-            <!-- v2.0 Epistemic Intelligence -->
+            
+    <!-- v2.0 Epistemic Intelligence -->
             <%= if @screening.epistemic_score do %>
               <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
                 <h4 class="font-medium text-gray-900 dark:text-white mb-2">
-                  <%= if @locale == "cs", do: "Epistemické hodnocení (v2.0)", else: "Epistemic Assessment (v2.0)" %>
+                  {if @locale == "cs", do: "Epistemické hodnocení (v2.0)", else: "Epistemic Assessment (v2.0)"}
                 </h4>
                 <dl class="space-y-1">
                   <div class="flex justify-between">
                     <dt class="text-sm text-gray-600 dark:text-gray-300">
-                      <%= if @locale == "cs", do: "Epistemické skóre:", else: "Epistemic Score:" %>
+                      {if @locale == "cs", do: "Epistemické skóre:", else: "Epistemic Score:"}
                     </dt>
                     <dd class="text-sm font-bold text-blue-600 dark:text-blue-400">
-                      <%= @screening.epistemic_score %>/100
+                      {@screening.epistemic_score}/100
                     </dd>
                   </div>
                   <%= if @screening.confidence_level do %>
                     <div class="flex justify-between">
                       <dt class="text-sm text-gray-600 dark:text-gray-300">
-                        <%= if @locale == "cs", do: "Úroveň důvěry:", else: "Confidence Level:" %>
+                        {if @locale == "cs", do: "Úroveň důvěry:", else: "Confidence Level:"}
                       </dt>
                       <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                        <%= Float.round(@screening.confidence_level * 100, 1) %>%
+                        {Float.round(@screening.confidence_level * 100, 1)}%
                       </dd>
                     </div>
                   <% end %>
@@ -1670,79 +1684,79 @@ defmodule PrismaticWeb.CerDashboardLive do
               </div>
             <% end %>
           </div>
-
-          <!-- Risk Assessment -->
+          
+    <!-- Risk Assessment -->
           <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
             <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-              <%= if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment" %>
+              {if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment"}
             </h4>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div class="text-center">
                 <div class={"text-2xl font-bold mb-1 #{risk_level_color(@screening.risk_level)}"}>
-                  <%= risk_level_label(@screening.risk_level, @locale) %>
+                  {risk_level_label(@screening.risk_level, @locale)}
                 </div>
                 <div class="text-sm text-gray-600 dark:text-gray-300">
-                  <%= if @locale == "cs", do: "Úroveň rizika", else: "Risk Level" %>
+                  {if @locale == "cs", do: "Úroveň rizika", else: "Risk Level"}
                 </div>
               </div>
               <div class="text-center">
                 <div class="text-2xl font-bold text-gray-900 dark:text-white mb-1">
-                  <%= Float.round(@screening.risk_score, 3) %>
+                  {Float.round(@screening.risk_score, 3)}
                 </div>
                 <div class="text-sm text-gray-600 dark:text-gray-300">
-                  <%= if @locale == "cs", do: "Skóre rizika", else: "Risk Score" %>
+                  {if @locale == "cs", do: "Skóre rizika", else: "Risk Score"}
                 </div>
               </div>
               <div class="text-center">
                 <div class={"text-2xl font-bold mb-1 #{if @screening.compliant, do: "text-green-600", else: "text-red-600"}"}>
                   <%= if @screening.compliant do %>
-                    <%= if @locale == "cs", do: "✓ Vyhovuje", else: "✓ Compliant" %>
+                    {if @locale == "cs", do: "✓ Vyhovuje", else: "✓ Compliant"}
                   <% else %>
-                    <%= if @locale == "cs", do: "✗ Nevyhovuje", else: "✗ Non-Compliant" %>
+                    {if @locale == "cs", do: "✗ Nevyhovuje", else: "✗ Non-Compliant"}
                   <% end %>
                 </div>
                 <div class="text-sm text-gray-600 dark:text-gray-300">
-                  <%= if @locale == "cs", do: "Shoda s požadavky", else: "Compliance Status" %>
+                  {if @locale == "cs", do: "Shoda s požadavky", else: "Compliance Status"}
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Sources Checked -->
+          
+    <!-- Sources Checked -->
           <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
             <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-              <%= if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked" %>
+              {if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked"}
             </h4>
             <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
               <%= for source <- @screening.sources_checked do %>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100">
-                  ✓ <%= source_label(source, @locale) %>
+                  ✓ {source_label(source, @locale)}
                 </span>
               <% end %>
             </div>
           </div>
-
-          <!-- Findings -->
+          
+    <!-- Findings -->
           <%= if length(@screening.findings) > 0 do %>
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-                <%= if @locale == "cs", do: "Nálezy", else: "Findings" %>
+                {if @locale == "cs", do: "Nálezy", else: "Findings"}
                 <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
-                  (<%= length(@screening.findings) %>)
+                  ({length(@screening.findings)})
                 </span>
               </h4>
               <div class="space-y-2 max-h-40 overflow-y-auto">
                 <%= for finding <- @screening.findings do %>
                   <div class={"flex items-start space-x-3 p-2 bg-white dark:bg-gray-800 rounded border-l-4 #{finding_severity_color(finding.severity)}"}>
                     <div class="flex-shrink-0">
-                      <%= finding_severity_icon(finding.severity) %>
+                      {finding_severity_icon(finding.severity)}
                     </div>
                     <div class="flex-1 min-w-0">
                       <div class="text-sm font-medium text-gray-900 dark:text-white">
-                        <%= finding.description %>
+                        {finding.description}
                       </div>
                       <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">
-                        <%= if @locale == "cs", do: "Zdroj:", else: "Source:" %> <%= source_label(finding.source, @locale) %>
+                        {if @locale == "cs", do: "Zdroj:", else: "Source:"} {source_label(finding.source, @locale)}
                       </div>
                     </div>
                   </div>
@@ -1754,47 +1768,55 @@ defmodule PrismaticWeb.CerDashboardLive do
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
                   </svg>
                 </div>
                 <div class="ml-3">
                   <h3 class="text-sm font-medium text-green-800 dark:text-green-200">
-                    <%= if @locale == "cs", do: "Žádné nálezy", else: "No Findings" %>
+                    {if @locale == "cs", do: "Žádné nálezy", else: "No Findings"}
                   </h3>
                   <div class="text-sm text-green-700 dark:text-green-300 mt-1">
-                    <%= if @locale == "cs", do: "Nebyly nalezeny žádné rizikové faktory.", else: "No risk factors were identified." %>
+                    {if @locale == "cs",
+                      do: "Nebyly nalezeny žádné rizikové faktory.",
+                      else: "No risk factors were identified."}
                   </div>
                 </div>
               </div>
             </div>
           <% end %>
-
-          <!-- v2.0 Reasoning Path -->
+          
+    <!-- v2.0 Reasoning Path -->
           <%= if @screening.epistemic_assessment && @screening.epistemic_assessment.reasoning_path do %>
             <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-                <%= if @locale == "cs", do: "Jak Prismatic přemýšlel", else: "How Prismatic Thinks" %>
+                {if @locale == "cs", do: "Jak Prismatic přemýšlel", else: "How Prismatic Thinks"}
                 <span class="ml-2 text-xs text-blue-600 dark:text-blue-400">(v2.0)</span>
               </h4>
               <div class="space-y-2 max-h-32 overflow-y-auto text-sm text-gray-700 dark:text-gray-300">
                 <%= for step <- @screening.epistemic_assessment.reasoning_path do %>
                   <div class="flex items-start space-x-2">
                     <span class="flex-shrink-0 w-2 h-2 bg-blue-500 rounded-full mt-2"></span>
-                    <span><%= step %></span>
+                    <span>{step}</span>
                   </div>
                 <% end %>
               </div>
             </div>
           <% end %>
         </div>
-
-        <!-- Modal Footer -->
+        
+    <!-- Modal Footer -->
         <div class="flex justify-end pt-4 mt-4 border-t border-gray-200 dark:border-gray-600">
           <button
             type="button"
             phx-click="close_modal"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-            <%= if @locale == "cs", do: "Zavřít", else: "Close" %>
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+          >
+            {if @locale == "cs", do: "Zavřít", else: "Close"}
           </button>
         </div>
       </div>
@@ -1810,10 +1832,14 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   def vetting_detail_modal(assigns) do
     ~H"""
-    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
-         phx-click="close_modal">
-      <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white dark:bg-gray-800"
-           phx-click-away="close_modal">
+    <div
+      class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
+      phx-click="close_modal"
+    >
+      <div
+        class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white dark:bg-gray-800"
+        phx-click-away="close_modal"
+      >
         <!-- Modal Header -->
         <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200 dark:border-gray-600">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -1826,107 +1852,127 @@ defmodule PrismaticWeb.CerDashboardLive do
           <button
             type="button"
             phx-click="close_modal"
-            class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white">
+            class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white"
+          >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+              <path
+                fill-rule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              >
+              </path>
             </svg>
           </button>
         </div>
-
-        <!-- Modal Content -->
+        
+    <!-- Modal Content -->
         <div class="space-y-6 max-h-96 overflow-y-auto">
           <!-- Company Information -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-2">
-                <%= if @locale == "cs", do: "Informace o společnosti", else: "Company Information" %>
+                {if @locale == "cs", do: "Informace o společnosti", else: "Company Information"}
               </h4>
               <dl class="space-y-1">
                 <div class="flex justify-between">
-                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Název:", else: "Name:" %></dt>
-                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= @vetting.company_name %></dd>
+                  <dt class="text-sm text-gray-600 dark:text-gray-300">
+                    {if @locale == "cs", do: "Název:", else: "Name:"}
+                  </dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white">{@vetting.company_name}</dd>
                 </div>
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">IČO:</dt>
-                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= @vetting.ico %></dd>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white">{@vetting.ico}</dd>
                 </div>
                 <div class="flex justify-between">
-                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Datum:", else: "Date:" %></dt>
+                  <dt class="text-sm text-gray-600 dark:text-gray-300">
+                    {if @locale == "cs", do: "Datum:", else: "Date:"}
+                  </dt>
                   <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= Calendar.strftime(@vetting.vetted_at, "%d.%m.%Y %H:%M") %>
+                    {Calendar.strftime(@vetting.vetted_at, "%d.%m.%Y %H:%M")}
                   </dd>
                 </div>
                 <div class="flex justify-between">
-                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Hloubka:", else: "Depth:" %></dt>
+                  <dt class="text-sm text-gray-600 dark:text-gray-300">
+                    {if @locale == "cs", do: "Hloubka:", else: "Depth:"}
+                  </dt>
                   <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= if @vetting.depth == :comprehensive, do: (if @locale == "cs", do: "Komplexní", else: "Comprehensive"), else: "Standard" %>
+                    {if @vetting.depth == :comprehensive,
+                      do: if(@locale == "cs", do: "Komplexní", else: "Comprehensive"),
+                      else: "Standard"}
                   </dd>
                 </div>
               </dl>
             </div>
-
-            <!-- Risk Assessment -->
+            
+    <!-- Risk Assessment -->
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-2">
-                <%= if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment" %>
+                {if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment"}
               </h4>
               <dl class="space-y-1">
                 <div class="flex justify-between">
-                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Úroveň:", else: "Level:" %></dt>
+                  <dt class="text-sm text-gray-600 dark:text-gray-300">
+                    {if @locale == "cs", do: "Úroveň:", else: "Level:"}
+                  </dt>
                   <dd class={"text-sm font-medium #{risk_level_color(@vetting.risk_level)}"}>
-                    <%= risk_level_label(@vetting.risk_level, @locale) %>
+                    {risk_level_label(@vetting.risk_level, @locale)}
                   </dd>
                 </div>
                 <div class="flex justify-between">
-                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Skóre:", else: "Score:" %></dt>
-                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= Float.round(@vetting.risk_score, 3) %></dd>
+                  <dt class="text-sm text-gray-600 dark:text-gray-300">
+                    {if @locale == "cs", do: "Skóre:", else: "Score:"}
+                  </dt>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white">{Float.round(@vetting.risk_score, 3)}</dd>
                 </div>
                 <div class="flex justify-between">
-                  <dt class="text-sm text-gray-600 dark:text-gray-300"><%= if @locale == "cs", do: "Shoda:", else: "Compliant:" %></dt>
+                  <dt class="text-sm text-gray-600 dark:text-gray-300">
+                    {if @locale == "cs", do: "Shoda:", else: "Compliant:"}
+                  </dt>
                   <dd class={"text-sm font-medium #{if @vetting.compliant, do: "text-green-600", else: "text-red-600"}"}>
                     <%= if @vetting.compliant do %>
-                      <%= if @locale == "cs", do: "✓ Vyhovuje", else: "✓ Yes" %>
+                      {if @locale == "cs", do: "✓ Vyhovuje", else: "✓ Yes"}
                     <% else %>
-                      <%= if @locale == "cs", do: "✗ Nevyhovuje", else: "✗ No" %>
+                      {if @locale == "cs", do: "✗ Nevyhovuje", else: "✗ No"}
                     <% end %>
                   </dd>
                 </div>
               </dl>
             </div>
           </div>
-
-          <!-- Sources Checked -->
+          
+    <!-- Sources Checked -->
           <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
             <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-              <%= if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked" %>
+              {if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked"}
             </h4>
             <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
               <%= for source <- @vetting.sources_checked do %>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100">
-                  ✓ <%= source_label(source, @locale) %>
+                  ✓ {source_label(source, @locale)}
                 </span>
               <% end %>
             </div>
           </div>
-
-          <!-- Legal Issues -->
+          
+    <!-- Legal Issues -->
           <%= if length(@vetting.legal_issues) > 0 do %>
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-                <%= if @locale == "cs", do: "Právní problémy", else: "Legal Issues" %>
+                {if @locale == "cs", do: "Právní problémy", else: "Legal Issues"}
                 <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
-                  (<%= length(@vetting.legal_issues) %>)
+                  ({length(@vetting.legal_issues)})
                 </span>
               </h4>
               <div class="space-y-2 max-h-40 overflow-y-auto">
                 <%= for issue <- @vetting.legal_issues do %>
                   <div class="p-2 bg-white dark:bg-gray-800 rounded border-l-4 border-red-400">
                     <div class="text-sm font-medium text-gray-900 dark:text-white">
-                      <%= issue.description %>
+                      {issue.description}
                     </div>
                     <%= if issue.case_number do %>
                       <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">
-                        <%= if @locale == "cs", do: "Číslo:", else: "Case:" %> <%= issue.case_number %>
+                        {if @locale == "cs", do: "Číslo:", else: "Case:"} {issue.case_number}
                       </div>
                     <% end %>
                   </div>
@@ -1938,39 +1984,46 @@ defmodule PrismaticWeb.CerDashboardLive do
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
                   </svg>
                 </div>
                 <div class="ml-3">
                   <h3 class="text-sm font-medium text-green-800 dark:text-green-200">
-                    <%= if @locale == "cs", do: "Žádné právní problémy", else: "No Legal Issues" %>
+                    {if @locale == "cs", do: "Žádné právní problémy", else: "No Legal Issues"}
                   </h3>
                   <div class="text-sm text-green-700 dark:text-green-300 mt-1">
-                    <%= if @locale == "cs", do: "Nebyly nalezeny žádné právní problémy.", else: "No legal issues were identified." %>
+                    {if @locale == "cs",
+                      do: "Nebyly nalezeny žádné právní problémy.",
+                      else: "No legal issues were identified."}
                   </div>
                 </div>
               </div>
             </div>
           <% end %>
-
-          <!-- Beneficial Owners -->
+          
+    <!-- Beneficial Owners -->
           <%= if length(@vetting.beneficial_owners) > 0 do %>
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-                <%= if @locale == "cs", do: "Skuteční vlastníci", else: "Beneficial Owners" %>
+                {if @locale == "cs", do: "Skuteční vlastníci", else: "Beneficial Owners"}
                 <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
-                  (<%= length(@vetting.beneficial_owners) %>)
+                  ({length(@vetting.beneficial_owners)})
                 </span>
               </h4>
               <div class="space-y-2 max-h-32 overflow-y-auto">
                 <%= for owner <- @vetting.beneficial_owners do %>
                   <div class="p-2 bg-white dark:bg-gray-800 rounded">
                     <div class="text-sm font-medium text-gray-900 dark:text-white">
-                      <%= owner.name %>
+                      {owner.name}
                     </div>
                     <%= if owner.share do %>
                       <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">
-                        <%= if @locale == "cs", do: "Podíl:", else: "Share:" %> <%= Float.round(owner.share, 1) %>%
+                        {if @locale == "cs", do: "Podíl:", else: "Share:"} {Float.round(owner.share, 1)}%
                       </div>
                     <% end %>
                   </div>
@@ -1979,14 +2032,15 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
           <% end %>
         </div>
-
-        <!-- Modal Footer -->
+        
+    <!-- Modal Footer -->
         <div class="flex justify-end pt-4 mt-4 border-t border-gray-200 dark:border-gray-600">
           <button
             type="button"
             phx-click="close_modal"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-            <%= if @locale == "cs", do: "Zavřít", else: "Close" %>
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+          >
+            {if @locale == "cs", do: "Zavřít", else: "Close"}
           </button>
         </div>
       </div>
