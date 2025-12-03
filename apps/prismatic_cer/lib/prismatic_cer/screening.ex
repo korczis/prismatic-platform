@@ -233,6 +233,32 @@ defmodule PrismaticCer.Screening do
     end
   end
 
+  @doc """
+  Lists recent screening results from cache.
+
+  ## Options
+
+  - `:limit` - Maximum number of results to return (default: 20)
+
+  ## Returns
+
+  List of screening results sorted by date (newest first).
+  """
+  @spec list_recent_screenings(keyword()) :: [result()]
+  def list_recent_screenings(opts \\ []) do
+    limit = Keyword.get(opts, :limit, 20)
+
+    Cache.entries(:cer_screening)
+    |> Enum.filter(fn {key, _value} ->
+      key_str = to_string(key)
+      # Filter out "id:" entries, only get actual screening results
+      not String.starts_with?(key_str, "id:")
+    end)
+    |> Enum.map(fn {_key, value} -> value end)
+    |> Enum.sort_by(& &1.screened_at, {:desc, DateTime})
+    |> Enum.take(limit)
+  end
+
   # ============================================================================
   # Private Functions - Validation
   # ============================================================================

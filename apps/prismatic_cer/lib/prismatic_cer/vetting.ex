@@ -185,6 +185,28 @@ defmodule PrismaticCer.Vetting do
     Cache.get(:cer_vetting, "vetting:#{ico}:#{depth}")
   end
 
+  @doc """
+  Lists recent vetting results from cache.
+
+  ## Options
+
+  - `:limit` - Maximum number of results to return (default: 20)
+
+  ## Returns
+
+  List of vetting results sorted by date (newest first).
+  """
+  @spec list_recent_vettings(keyword()) :: [result()]
+  def list_recent_vettings(opts \\ []) do
+    limit = Keyword.get(opts, :limit, 20)
+
+    Cache.entries(:cer_vetting)
+    |> Enum.filter(fn {key, _value} -> String.starts_with?(to_string(key), "vetting:") end)
+    |> Enum.map(fn {_key, value} -> value end)
+    |> Enum.sort_by(& &1.vetted_at, {:desc, DateTime})
+    |> Enum.take(limit)
+  end
+
   # ============================================================================
   # Private Functions - Validation
   # ============================================================================

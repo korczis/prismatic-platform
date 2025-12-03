@@ -271,13 +271,15 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp load_tab_data(socket, "screening") do
-    # Load recent screenings
-    assign(socket, :screenings, [])
+    # Load recent screenings from cache
+    screenings = PrismaticCer.Screening.list_recent_screenings(limit: 20)
+    assign(socket, :screenings, screenings)
   end
 
   defp load_tab_data(socket, "vetting") do
-    # Load recent vettings
-    assign(socket, :vettings, [])
+    # Load recent vettings from cache
+    vettings = PrismaticCer.Vetting.list_recent_vettings(limit: 20)
+    assign(socket, :vettings, vettings)
   end
 
   defp load_tab_data(socket, "risk") do
