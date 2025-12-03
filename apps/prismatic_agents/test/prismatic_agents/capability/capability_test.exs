@@ -1,252 +1,125 @@
-defmodule PrismaticAgents.CapabilityTest do
+defmodule PrismaticAgents.Capability.SupervisorTest do
   @moduledoc """
-  Tests for the Capability struct and matching logic.
+  Tests for the Capability Supervisor - manages Registry and Router.
+
+  Tests supervisor startup, child process management, and fault tolerance.
   """
 
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
-  alias PrismaticAgents.Capability
+  alias PrismaticAgents.Capability.Registry
+  alias PrismaticAgents.Capability.Router
+  alias PrismaticAgents.Capability.Supervisor, as: CapabilitySupervisor
 
-  describe "new/1" do
-    test "creates capability with required fields" do
-      attrs = %{
-        domain: :osint,
-        action: :extract_email
-      }
+  @moduletag :capability_supervisor
 
-      assert {:ok, capability} = Capability.new(attrs)
-      assert capability.domain == :osint
-      assert capability.action == :extract_email
-      assert capability.confidence == 1.0
-      assert capability.complexity == :medium
+  describe "supervision tree" do
+    test "registry is running" do
+      pid = Process.whereis(Registry)
+      assert is_pid(pid)
+      assert Process.alive?(pid)
     end
 
-    test "creates capability with all fields" do
-      attrs = %{
-        domain: :analysis,
-        action: :score,
-        input_types: [:text, :json],
-        output_types: [:score, :metadata],
-        confidence: 0.95,
-        complexity: :complex,
-        avg_duration_ms: 2500,
-        success_rate: 0.92,
-        tags: ["ml", "scoring"],
-        metadata: %{version: "1.0"}
-      }
-
-      assert {:ok, capability} = Capability.new(attrs)
-      assert capability.domain == :analysis
-      assert capability.action == :score
-      assert capability.input_types == [:text, :json]
-      assert capability.output_types == [:score, :metadata]
-      assert capability.confidence == 0.95
-      assert capability.complexity == :complex
-      assert capability.avg_duration_ms == 2500
-      assert capability.success_rate == 0.92
+    test "router is running" do
+      pid = Process.whereis(Router)
+      assert is_pid(pid)
+      assert Process.alive?(pid)
     end
 
-    test "returns error for missing required fields" do
-      assert {:error, :missing_required_fields} = Capability.new(%{domain: :osint})
-      assert {:error, :missing_required_fields} = Capability.new(%{action: :extract})
-      assert {:error, :missing_required_fields} = Capability.new(%{})
-    end
-
-    test "clamps confidence to valid range" do
-      assert {:ok, cap1} = Capability.new(%{domain: :test, action: :test, confidence: 1.5})
-      assert cap1.confidence == 1.0
-
-      assert {:ok, cap2} = Capability.new(%{domain: :test, action: :test, confidence: -0.5})
-      assert cap2.confidence == 0.0
+    test "supervisor is running" do
+      pid = Process.whereis(CapabilitySupervisor)
+      assert is_pid(pid)
+      assert Process.alive?(pid)
     end
   end
 
-  describe "new!/1" do
-    test "returns capability on success" do
-      cap = Capability.new!(%{domain: :osint, action: :extract})
-      assert %Capability{domain: :osint} = cap
+  describe "child process health" do
+    test "registry responds to calls" do
+      # Simple health check - should not crash
+      result = Registry.list_all()
+      assert is_list(result)
     end
 
-    test "raises on error" do
-      assert_raise ArgumentError, fn ->
-        Capability.new!(%{domain: nil})
+    test "router responds to calls" do
+      # Simple health check - should not crash
+      result = Router.stats()
+      assert is_map(result)
+    end
+  end
+
+  describe "integration" do
+    test "registry and router work together" do
+      agent_id = "supervisor_test_agent_#{System.unique_integer([:positive])}"
+
+      # Register via Registry
+      :ok = Registry.register(agent_id, ["supervisor_test"])
+
+      # Route via Router
+      {:ok, routed_agent} = Router.route(%{requirements: ["supervisor_test"]})
+
+      assert routed_agent == agent_id
+
+      # Cleanup
+      Registry.unregister(agent_id)
+    end
+
+    test "full workflow: register, route, record execution" do
+      agent_id = "full_workflow_#{System.unique_integer([:positive])}"
+
+      # Step 1: Register agent
+      :ok = Registry.register(agent_id, ["workflow_cap"], %{description: "Test agent"})
+
+      # Step 2: Route to agent
+      {:ok, routed} = Router.route(%{requirements: ["workflow_cap"]})
+      assert routed == agent_id
+
+      # Step 3: Record execution
+      :ok = Registry.record_execution(agent_id, :success, 150)
+      Process.sleep(50)
+
+      # Step 4: Verify stats updated
+      {:ok, agent} = Registry.get(agent_id)
+      assert agent.stats.execution_count == 1
+      assert agent.stats.success_count == 1
+
+      # Cleanup
+      Registry.unregister(agent_id)
+    end
+  end
+
+  describe "concurrent operations" do
+    test "handles concurrent registrations and routes" do
+      base = System.unique_integer([:positive])
+
+      # Register agents concurrently
+      reg_tasks =
+        for i <- 1..5 do
+          Task.async(fn ->
+            Registry.register("concurrent_#{base}_#{i}", ["concurrent_cap_#{base}"])
+          end)
+        end
+
+      Task.await_many(reg_tasks, 5000)
+
+      # Route concurrently
+      route_tasks =
+        for _ <- 1..10 do
+          Task.async(fn ->
+            Router.route(%{requirements: ["concurrent_cap_#{base}"]})
+          end)
+        end
+
+      results = Task.await_many(route_tasks, 5000)
+
+      # All routes should succeed
+      for result <- results do
+        assert {:ok, _} = result
       end
-    end
-  end
 
-  describe "matches?/2" do
-    setup do
-      capability = Capability.new!(%{
-        domain: :osint,
-        action: :extract_email,
-        input_types: [:text, :html, :url],
-        output_types: [:entities, :metadata],
-        confidence: 0.95
-      })
-
-      {:ok, capability: capability}
-    end
-
-    test "matches exact domain and action", %{capability: cap} do
-      requirement = %{domain: :osint, action: :extract_email}
-      assert Capability.matches?(cap, requirement)
-    end
-
-    test "matches with input type", %{capability: cap} do
-      requirement = %{domain: :osint, action: :extract_email, input_type: :text}
-      assert Capability.matches?(cap, requirement)
-    end
-
-    test "fails when input type not supported", %{capability: cap} do
-      requirement = %{domain: :osint, action: :extract_email, input_type: :pdf}
-      refute Capability.matches?(cap, requirement)
-    end
-
-    test "fails when domain doesn't match", %{capability: cap} do
-      requirement = %{domain: :analysis, action: :extract_email}
-      refute Capability.matches?(cap, requirement)
-    end
-
-    test "fails when action doesn't match", %{capability: cap} do
-      requirement = %{domain: :osint, action: :validate}
-      refute Capability.matches?(cap, requirement)
-    end
-
-    test "respects min_confidence requirement", %{capability: cap} do
-      passing = %{domain: :osint, action: :extract_email, min_confidence: 0.9}
-      assert Capability.matches?(cap, passing)
-
-      failing = %{domain: :osint, action: :extract_email, min_confidence: 0.99}
-      refute Capability.matches?(cap, failing)
-    end
-
-    test "matches with :any input type" do
-      cap = Capability.new!(%{domain: :osint, action: :search, input_types: [:any]})
-      requirement = %{domain: :osint, action: :search, input_type: :anything}
-      assert Capability.matches?(cap, requirement)
-    end
-
-    test "matches when requirement input_type is :any" do
-      cap = Capability.new!(%{domain: :osint, action: :search, input_types: [:text]})
-      requirement = %{domain: :osint, action: :search, input_type: :any}
-      assert Capability.matches?(cap, requirement)
-    end
-  end
-
-  describe "match_score/2" do
-    test "returns high score for exact match" do
-      cap = Capability.new!(%{
-        domain: :osint,
-        action: :extract_email,
-        input_types: [:text],
-        output_types: [:entities],
-        confidence: 1.0,
-        success_rate: 1.0
-      })
-
-      requirement = %{
-        domain: :osint,
-        action: :extract_email,
-        input_type: :text,
-        output_type: :entities
-      }
-
-      score = Capability.match_score(cap, requirement)
-      assert score >= 0.9
-    end
-
-    test "returns lower score for partial match" do
-      cap = Capability.new!(%{
-        domain: :osint,
-        action: :extract_email,
-        input_types: [:text],
-        confidence: 0.7,
-        success_rate: 0.8
-      })
-
-      requirement = %{
-        domain: :osint,
-        action: :extract_email,
-        input_type: :html  # Not in input_types
-      }
-
-      score = Capability.match_score(cap, requirement)
-      assert score < 0.7
-    end
-
-    test "returns 0 for domain mismatch" do
-      cap = Capability.new!(%{domain: :osint, action: :extract_email})
-      requirement = %{domain: :analysis, action: :extract_email}
-
-      score = Capability.match_score(cap, requirement)
-      assert score < 0.5
-    end
-  end
-
-  describe "update_metrics/3" do
-    test "updates avg_duration on first execution" do
-      cap = Capability.new!(%{domain: :test, action: :test})
-
-      updated = Capability.update_metrics(cap, true, 1000)
-
-      assert updated.avg_duration_ms == 1000
-      assert updated.success_rate == 1.0
-      assert updated.metadata.execution_count == 1
-    end
-
-    test "calculates moving average for duration" do
-      cap = Capability.new!(%{domain: :test, action: :test, avg_duration_ms: 1000})
-
-      updated = Capability.update_metrics(cap, true, 2000)
-
-      # Moving average: (1000 + 2000) / 2 = 1500
-      assert updated.avg_duration_ms == 1500
-    end
-
-    test "updates success_rate on failure" do
-      cap = %Capability{
-        domain: :test,
-        action: :test,
-        success_rate: 1.0,
-        avg_duration_ms: 1000,
-        metadata: %{execution_count: 9}
-      }
-
-      updated = Capability.update_metrics(cap, false, 500)
-
-      # 9 successes + 1 failure = 0.9 success rate
-      assert updated.success_rate == 0.9
-    end
-
-    test "tracks last_execution timestamp" do
-      cap = Capability.new!(%{domain: :test, action: :test})
-
-      updated = Capability.update_metrics(cap, true, 100)
-
-      assert %DateTime{} = updated.metadata.last_execution
-    end
-  end
-
-  describe "to_map/1 and from_map/1" do
-    test "round-trips capability" do
-      original = Capability.new!(%{
-        domain: :osint,
-        action: :extract_email,
-        input_types: [:text, :html],
-        output_types: [:entities],
-        confidence: 0.95,
-        complexity: :medium,
-        avg_duration_ms: 1500,
-        success_rate: 0.92
-      })
-
-      map = Capability.to_map(original)
-      assert {:ok, restored} = Capability.from_map(map)
-
-      assert restored.domain == original.domain
-      assert restored.action == original.action
-      assert restored.input_types == original.input_types
-      assert restored.confidence == original.confidence
+      # Cleanup
+      for i <- 1..5 do
+        Registry.unregister("concurrent_#{base}_#{i}")
+      end
     end
   end
 end

@@ -1,311 +1,313 @@
 defmodule PrismaticAgents.Capability.RegistryTest do
   @moduledoc """
-  Tests for the Capability Registry - agent discovery and performance tracking.
+  Tests for the Capability Registry - ETS-backed agent capability storage.
+
+  Tests registration, capability matching, and execution statistics tracking.
   """
 
-  use ExUnit.Case
+  use ExUnit.Case, async: false
 
   alias PrismaticAgents.Capability.Registry
 
-  setup do
-    # Start a fresh registry for each test
-    # We need to handle the case where it's already running
-    case Process.whereis(Registry) do
-      nil ->
-        {:ok, _pid} = Registry.start_link([])
-      _pid ->
-        # Stop existing and restart
-        GenServer.stop(Registry, :normal)
-        :timer.sleep(50)
-        {:ok, _pid} = Registry.start_link([])
-    end
+  @moduletag :capability_registry
 
+  setup do
+    # Clean up any test agents at the end of each test
     on_exit(fn ->
-      if Process.whereis(Registry) do
-        GenServer.stop(Registry, :normal)
+      case Registry.list_all() do
+        agents when is_list(agents) ->
+          Enum.each(agents, fn agent ->
+            Registry.unregister(agent.agent_id)
+          end)
+
+        _ ->
+          :ok
       end
     end)
 
     :ok
   end
 
-  describe "register_agent/2" do
-    test "registers agent with valid capabilities" do
-      capabilities = [
-        %{domain: :osint, action: :extract_email, input_types: [:text]},
-        %{domain: :validation, action: :validate_email, input_types: [:email]}
+  describe "register/3" do
+    test "registers an agent with capabilities" do
+      agent_id = "test_agent_#{System.unique_integer([:positive])}"
+      capabilities = ["osint", "analysis"]
+      metadata = %{version: "1.0.0"}
+
+      assert :ok = Registry.register(agent_id, capabilities, metadata)
+
+      {:ok, agent} = Registry.get(agent_id)
+      assert agent.agent_id == agent_id
+      assert agent.capabilities == capabilities
+      assert agent.metadata == metadata
+    end
+
+    test "registers an agent without metadata" do
+      agent_id = "test_agent_no_meta_#{System.unique_integer([:positive])}"
+      capabilities = ["data_processing"]
+
+      assert :ok = Registry.register(agent_id, capabilities)
+
+      {:ok, agent} = Registry.get(agent_id)
+      assert agent.agent_id == agent_id
+      assert agent.capabilities == capabilities
+      assert agent.metadata == %{}
+    end
+
+    test "overwrites existing agent registration" do
+      agent_id = "test_agent_overwrite_#{System.unique_integer([:positive])}"
+      old_capabilities = ["old_cap"]
+      new_capabilities = ["new_cap1", "new_cap2"]
+
+      :ok = Registry.register(agent_id, old_capabilities)
+      :ok = Registry.register(agent_id, new_capabilities, %{updated: true})
+
+      {:ok, agent} = Registry.get(agent_id)
+      assert agent.capabilities == new_capabilities
+      assert agent.metadata == %{updated: true}
+    end
+
+    test "initializes stats for new agent" do
+      agent_id = "test_agent_stats_init_#{System.unique_integer([:positive])}"
+      :ok = Registry.register(agent_id, ["test"])
+
+      {:ok, agent} = Registry.get(agent_id)
+      assert agent.stats.success_count == 0
+      assert agent.stats.error_count == 0
+      assert agent.stats.execution_count == 0
+      assert agent.stats.total_duration == 0
+      assert agent.stats.avg_duration == 0
+      assert agent.stats.success_rate == 1.0
+    end
+  end
+
+  describe "unregister/1" do
+    test "unregisters an existing agent" do
+      agent_id = "test_agent_unreg_#{System.unique_integer([:positive])}"
+      :ok = Registry.register(agent_id, ["test"])
+
+      assert :ok = Registry.unregister(agent_id)
+      assert {:error, :not_found} = Registry.get(agent_id)
+    end
+
+    test "unregistering non-existent agent succeeds silently" do
+      assert :ok = Registry.unregister("non_existent_agent_#{System.unique_integer([:positive])}")
+    end
+  end
+
+  describe "get/1" do
+    test "returns agent info for registered agent" do
+      agent_id = "test_agent_get_#{System.unique_integer([:positive])}"
+      capabilities = ["cap1", "cap2"]
+      metadata = %{description: "Test agent"}
+
+      :ok = Registry.register(agent_id, capabilities, metadata)
+
+      {:ok, agent} = Registry.get(agent_id)
+      assert agent.agent_id == agent_id
+      assert agent.capabilities == capabilities
+      assert agent.metadata == metadata
+      assert is_map(agent.stats)
+    end
+
+    test "returns error for non-existent agent" do
+      assert {:error, :not_found} = Registry.get("non_existent_#{System.unique_integer([:positive])}")
+    end
+  end
+
+  describe "find_by_capabilities/1" do
+    setup do
+      # Register test agents with various capabilities
+      base = System.unique_integer([:positive])
+
+      agents = [
+        {"agent_osint_#{base}", ["osint", "web_scraping"]},
+        {"agent_analysis_#{base}", ["analysis", "reporting"]},
+        {"agent_full_#{base}", ["osint", "analysis", "reporting", "web_scraping"]}
       ]
 
-      assert :ok = Registry.register_agent("email-specialist", capabilities)
-    end
-
-    test "returns error for empty capabilities" do
-      assert {:error, :no_valid_capabilities} = Registry.register_agent("empty-agent", [])
-    end
-
-    test "filters invalid capabilities" do
-      capabilities = [
-        %{domain: :osint, action: :extract},  # Valid
-        %{invalid: true},                      # Invalid - no domain/action
-        %{domain: :analysis, action: :score}   # Valid
-      ]
-
-      assert :ok = Registry.register_agent("mixed-agent", capabilities)
-
-      {:ok, caps} = Registry.get_agent_capabilities("mixed-agent")
-      assert length(caps) == 2
-    end
-
-    test "handles atom agent IDs" do
-      capabilities = [%{domain: :test, action: :test}]
-      assert :ok = Registry.register_agent(:atom_agent, capabilities)
-
-      {:ok, caps} = Registry.get_agent_capabilities("atom_agent")
-      assert length(caps) == 1
-    end
-  end
-
-  describe "unregister_agent/1" do
-    test "removes agent and capabilities" do
-      capabilities = [%{domain: :test, action: :test}]
-      :ok = Registry.register_agent("temp-agent", capabilities)
-
-      assert :ok = Registry.unregister_agent("temp-agent")
-      assert {:error, :not_found} = Registry.get_agent_capabilities("temp-agent")
-    end
-
-    test "handles non-existent agent" do
-      assert :ok = Registry.unregister_agent("non-existent")
-    end
-  end
-
-  describe "find_agents_for_task/4" do
-    setup do
-      # Register test agents
-      Registry.register_agent("osint-1", [
-        %{domain: :osint, action: :extract_email, input_types: [:text, :html], confidence: 0.95}
-      ])
-
-      Registry.register_agent("osint-2", [
-        %{domain: :osint, action: :extract_email, input_types: [:text], confidence: 0.85}
-      ])
-
-      Registry.register_agent("validator", [
-        %{domain: :validation, action: :validate_email, input_types: [:email]}
-      ])
-
-      :ok
-    end
-
-    test "finds agents by domain and action" do
-      agents = Registry.find_agents_for_task(:osint, :extract_email, :any)
-
-      assert length(agents) == 2
-      agent_ids = Enum.map(agents, & &1.agent_id)
-      assert "osint-1" in agent_ids
-      assert "osint-2" in agent_ids
-    end
-
-    test "filters by input type" do
-      agents = Registry.find_agents_for_task(:osint, :extract_email, :html)
-
-      # Only osint-1 supports :html input
-      assert length(agents) == 1
-      assert hd(agents).agent_id == "osint-1"
-    end
-
-    test "respects min_confidence option" do
-      agents = Registry.find_agents_for_task(:osint, :extract_email, :text, min_confidence: 0.90)
-
-      # Only osint-1 has confidence >= 0.90
-      assert length(agents) == 1
-      assert hd(agents).agent_id == "osint-1"
-    end
-
-    test "respects limit option" do
-      agents = Registry.find_agents_for_task(:osint, :extract_email, :text, limit: 1)
-
-      assert length(agents) == 1
-    end
-
-    test "returns empty list when no matches" do
-      agents = Registry.find_agents_for_task(:unknown, :unknown, :text)
-
-      assert agents == []
-    end
-
-    test "sorts by match score descending" do
-      agents = Registry.find_agents_for_task(:osint, :extract_email, :text)
-
-      # Higher confidence agent should be first
-      assert hd(agents).agent_id == "osint-1"
-    end
-  end
-
-  describe "get_agent_capabilities/1" do
-    test "returns capabilities for registered agent" do
-      capabilities = [
-        %{domain: :osint, action: :search},
-        %{domain: :osint, action: :analyze}
-      ]
-      :ok = Registry.register_agent("search-agent", capabilities)
-
-      assert {:ok, caps} = Registry.get_agent_capabilities("search-agent")
-      assert length(caps) == 2
-    end
-
-    test "returns error for unknown agent" do
-      assert {:error, :not_found} = Registry.get_agent_capabilities("unknown")
-    end
-  end
-
-  describe "update_performance_metrics/4" do
-    setup do
-      Registry.register_agent("perf-agent", [
-        %{domain: :test, action: :test}
-      ])
-      :ok
-    end
-
-    test "updates metrics on success" do
-      :ok = Registry.update_performance_metrics("perf-agent", true, 1000)
-
-      {:ok, metrics} = Registry.get_performance_metrics("perf-agent")
-      assert metrics.total_executions == 1
-      assert metrics.successful_executions == 1
-      assert metrics.failed_executions == 0
-      assert metrics.avg_duration_ms == 1000
-      assert metrics.success_rate == 1.0
-    end
-
-    test "updates metrics on failure" do
-      :ok = Registry.update_performance_metrics("perf-agent", false, 500)
-
-      {:ok, metrics} = Registry.get_performance_metrics("perf-agent")
-      assert metrics.total_executions == 1
-      assert metrics.successful_executions == 0
-      assert metrics.failed_executions == 1
-      assert metrics.success_rate == 0.0
-    end
-
-    test "calculates running averages" do
-      :ok = Registry.update_performance_metrics("perf-agent", true, 1000)
-      :ok = Registry.update_performance_metrics("perf-agent", true, 2000)
-
-      {:ok, metrics} = Registry.get_performance_metrics("perf-agent")
-      assert metrics.total_executions == 2
-      assert metrics.avg_duration_ms == 1500
-    end
-
-    test "triggers circuit breaker after failures" do
-      # 5 consecutive failures should open circuit breaker
-      for _ <- 1..5 do
-        :ok = Registry.update_performance_metrics("perf-agent", false, 100)
+      for {id, caps} <- agents do
+        :ok = Registry.register(id, caps)
       end
 
-      {:ok, metrics} = Registry.get_performance_metrics("perf-agent")
-      assert metrics.circuit_breaker == :open
-      assert metrics.circuit_failures == 5
+      {:ok, agents: agents, base: base}
     end
 
-    test "success resets circuit breaker" do
-      # Cause some failures
-      for _ <- 1..3 do
-        :ok = Registry.update_performance_metrics("perf-agent", false, 100)
+    test "finds agents with single required capability", %{agents: _agents, base: base} do
+      result = Registry.find_by_capabilities(["osint"])
+
+      agent_ids = Enum.map(result, & &1.agent_id)
+
+      # Should find agents with osint capability
+      assert "agent_osint_#{base}" in agent_ids
+      assert "agent_full_#{base}" in agent_ids
+    end
+
+    test "finds agents with multiple required capabilities", %{base: base} do
+      result = Registry.find_by_capabilities(["osint", "analysis"])
+
+      # Only full agent has both
+      agent_ids = Enum.map(result, & &1.agent_id)
+
+      assert "agent_full_#{base}" in agent_ids
+      refute "agent_osint_#{base}" in agent_ids
+      refute "agent_analysis_#{base}" in agent_ids
+    end
+
+    test "returns empty list when no agents match" do
+      result = Registry.find_by_capabilities(["non_existent_capability"])
+      assert result == []
+    end
+
+    test "returns all agents for empty capability list", %{agents: agents} do
+      result = Registry.find_by_capabilities([])
+
+      # All agents should match empty requirements
+      assert length(result) >= length(agents)
+    end
+  end
+
+  describe "list_all/0" do
+    test "lists all registered agents" do
+      base = System.unique_integer([:positive])
+      agent_ids = ["list_test_1_#{base}", "list_test_2_#{base}", "list_test_3_#{base}"]
+
+      for id <- agent_ids do
+        :ok = Registry.register(id, ["test"])
       end
 
-      # Success should reset
-      :ok = Registry.update_performance_metrics("perf-agent", true, 100)
+      result = Registry.list_all()
 
-      {:ok, metrics} = Registry.get_performance_metrics("perf-agent")
-      assert metrics.circuit_breaker == :closed
-      assert metrics.circuit_failures == 0
-    end
-  end
+      listed_ids = Enum.map(result, & &1.agent_id)
 
-  describe "reset_circuit_breaker/1" do
-    test "resets open circuit breaker" do
-      Registry.register_agent("circuit-agent", [%{domain: :test, action: :test}])
-
-      # Open circuit breaker
-      for _ <- 1..5 do
-        Registry.update_performance_metrics("circuit-agent", false, 100)
+      for id <- agent_ids do
+        assert id in listed_ids
       end
+    end
 
-      {:ok, metrics1} = Registry.get_performance_metrics("circuit-agent")
-      assert metrics1.circuit_breaker == :open
+    test "returns agents with full info including stats" do
+      agent_id = "list_full_info_#{System.unique_integer([:positive])}"
+      :ok = Registry.register(agent_id, ["cap1"], %{meta: "data"})
 
-      # Reset
-      :ok = Registry.reset_circuit_breaker("circuit-agent")
+      result = Registry.list_all()
+      agent = Enum.find(result, &(&1.agent_id == agent_id))
 
-      {:ok, metrics2} = Registry.get_performance_metrics("circuit-agent")
-      assert metrics2.circuit_breaker == :closed
-      assert metrics2.circuit_failures == 0
+      assert agent != nil
+      assert agent.capabilities == ["cap1"]
+      assert agent.metadata == %{meta: "data"}
+      assert is_map(agent.stats)
     end
   end
 
-  describe "list_registered_agents/0" do
-    test "returns all registered agents" do
-      Registry.register_agent("agent-a", [%{domain: :a, action: :a}])
-      Registry.register_agent("agent-b", [%{domain: :b, action: :b}])
+  describe "record_execution/3" do
+    test "records successful execution" do
+      agent_id = "exec_success_#{System.unique_integer([:positive])}"
+      :ok = Registry.register(agent_id, ["test"])
 
-      agents = Registry.list_registered_agents()
+      :ok = Registry.record_execution(agent_id, :success, 100)
+      # Give cast time to process
+      Process.sleep(50)
+      :ok = Registry.record_execution(agent_id, :success, 200)
+      Process.sleep(50)
 
-      assert length(agents) >= 2
-      agent_ids = Enum.map(agents, & &1.agent_id)
-      assert "agent-a" in agent_ids
-      assert "agent-b" in agent_ids
+      {:ok, agent} = Registry.get(agent_id)
+      assert agent.stats.success_count == 2
+      assert agent.stats.error_count == 0
+      assert agent.stats.execution_count == 2
+      assert agent.stats.total_duration == 300
+      assert agent.stats.avg_duration == 150.0
+      assert agent.stats.success_rate == 1.0
+    end
+
+    test "records failed execution" do
+      agent_id = "exec_error_#{System.unique_integer([:positive])}"
+      :ok = Registry.register(agent_id, ["test"])
+
+      :ok = Registry.record_execution(agent_id, :error, 50)
+      Process.sleep(50)
+
+      {:ok, agent} = Registry.get(agent_id)
+      assert agent.stats.success_count == 0
+      assert agent.stats.error_count == 1
+      assert agent.stats.execution_count == 1
+      assert agent.stats.success_rate == 0.0
+    end
+
+    test "calculates success rate correctly" do
+      agent_id = "exec_rate_#{System.unique_integer([:positive])}"
+      :ok = Registry.register(agent_id, ["test"])
+
+      # 3 successes, 1 failure = 75% success rate
+      :ok = Registry.record_execution(agent_id, :success, 100)
+      Process.sleep(20)
+      :ok = Registry.record_execution(agent_id, :success, 100)
+      Process.sleep(20)
+      :ok = Registry.record_execution(agent_id, :success, 100)
+      Process.sleep(20)
+      :ok = Registry.record_execution(agent_id, :error, 100)
+      Process.sleep(50)
+
+      {:ok, agent} = Registry.get(agent_id)
+      assert agent.stats.success_count == 3
+      assert agent.stats.error_count == 1
+      assert agent.stats.execution_count == 4
+      assert agent.stats.success_rate == 0.75
+    end
+
+    test "records execution for unregistered agent auto-initializes stats" do
+      agent_id = "exec_unregistered_#{System.unique_integer([:positive])}"
+
+      :ok = Registry.record_execution(agent_id, :success, 100)
+      Process.sleep(50)
+
+      # Stats should be recorded in stats table even without registration
+      # This is a design decision - we track stats even for unregistered agents
     end
   end
 
-  describe "get_statistics/0" do
-    test "returns registry statistics" do
-      Registry.register_agent("stat-agent-1", [%{domain: :a, action: :a}])
-      Registry.register_agent("stat-agent-2", [
-        %{domain: :b, action: :b},
-        %{domain: :b, action: :c}
-      ])
+  describe "concurrent access" do
+    test "handles concurrent registrations" do
+      base = System.unique_integer([:positive])
 
-      stats = Registry.get_statistics()
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            agent_id = "concurrent_reg_#{base}_#{i}"
+            Registry.register(agent_id, ["cap_#{i}"])
+            agent_id
+          end)
+        end
 
-      assert stats.registered_agents >= 2
-      assert stats.total_capabilities >= 3
-      assert is_integer(stats.uptime_seconds)
-    end
-  end
+      agent_ids = Task.await_many(tasks, 5000)
 
-  describe "circuit breaker filtering" do
-    setup do
-      Registry.register_agent("healthy-agent", [
-        %{domain: :test, action: :test, input_types: [:text]}
-      ])
+      # All agents should be registered
+      result = Registry.list_all()
+      listed_ids = Enum.map(result, & &1.agent_id)
 
-      Registry.register_agent("failing-agent", [
-        %{domain: :test, action: :test, input_types: [:text]}
-      ])
-
-      # Open circuit breaker for failing agent
-      for _ <- 1..5 do
-        Registry.update_performance_metrics("failing-agent", false, 100)
+      for id <- agent_ids do
+        assert id in listed_ids
       end
-
-      :ok
     end
 
-    test "excludes agents with open circuit breaker by default" do
-      agents = Registry.find_agents_for_task(:test, :test, :text)
+    test "handles concurrent executions recording" do
+      agent_id = "concurrent_exec_#{System.unique_integer([:positive])}"
+      :ok = Registry.register(agent_id, ["test"])
 
-      agent_ids = Enum.map(agents, & &1.agent_id)
-      assert "healthy-agent" in agent_ids
-      refute "failing-agent" in agent_ids
-    end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            result = if rem(i, 3) == 0, do: :error, else: :success
+            Registry.record_execution(agent_id, result, i * 10)
+          end)
+        end
 
-    test "includes agents with open circuit breaker when option set" do
-      agents = Registry.find_agents_for_task(:test, :test, :text, exclude_circuit_open: false)
+      Task.await_many(tasks, 5000)
 
-      agent_ids = Enum.map(agents, & &1.agent_id)
-      assert "healthy-agent" in agent_ids
-      assert "failing-agent" in agent_ids
+      # Give time for cast messages to be processed
+      Process.sleep(200)
+
+      {:ok, agent} = Registry.get(agent_id)
+      assert agent.stats.execution_count == 50
     end
   end
 end

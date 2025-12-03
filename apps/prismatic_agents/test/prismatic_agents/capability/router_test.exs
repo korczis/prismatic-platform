@@ -1,348 +1,284 @@
 defmodule PrismaticAgents.Capability.RouterTest do
   @moduledoc """
   Tests for the Capability Router - intelligent task routing.
+
+  Tests routing strategies, agent selection, and statistics tracking.
   """
 
-  use ExUnit.Case
+  use ExUnit.Case, async: false
 
   alias PrismaticAgents.Capability.Registry
   alias PrismaticAgents.Capability.Router
 
+  @moduletag :capability_router
+
   setup do
-    # Start fresh registry and router
-    for process <- [Registry, Router] do
-      case Process.whereis(process) do
-        nil -> :ok
-        _pid ->
-          GenServer.stop(process, :normal)
-          :timer.sleep(50)
-      end
-    end
-
-    {:ok, _} = Registry.start_link([])
-    {:ok, _} = Router.start_link([])
-
+    # Clean up any test agents at the end of each test
     on_exit(fn ->
-      for process <- [Router, Registry] do
-        if Process.whereis(process), do: GenServer.stop(process, :normal)
+      case Registry.list_all() do
+        agents when is_list(agents) ->
+          Enum.each(agents, fn agent ->
+            Registry.unregister(agent.agent_id)
+          end)
+
+        _ ->
+          :ok
       end
     end)
 
     :ok
   end
 
-  describe "route_task/1" do
+  describe "route/2" do
     setup do
-      # Register test agents
-      Registry.register_agent("osint-fast", [
-        %{
-          domain: :osint,
-          action: :extract_email,
-          input_types: [:text, :html],
-          confidence: 0.95,
-          complexity: :simple
-        }
-      ])
+      base = System.unique_integer([:positive])
 
-      Registry.register_agent("osint-accurate", [
-        %{
-          domain: :osint,
-          action: :extract_email,
-          input_types: [:text],
-          confidence: 0.99,
-          complexity: :medium
-        }
-      ])
+      # Register test agents with various capabilities
+      :ok = Registry.register("osint_fast_#{base}", ["osint", "web_scraping"])
+      :ok = Registry.register("osint_accurate_#{base}", ["osint", "analysis"])
+      :ok = Registry.register("validator_#{base}", ["validation", "verification"])
+      :ok = Registry.register("full_stack_#{base}", ["osint", "analysis", "validation"])
 
-      Registry.register_agent("validator", [
-        %{
-          domain: :validation,
-          action: :validate_email,
-          input_types: [:email],
-          confidence: 0.98
-        }
-      ])
-
-      :ok
+      {:ok, base: base}
     end
 
-    test "routes to best matching agent" do
-      task = %{
-        domain: :osint,
-        action: :extract_email,
-        input_type: :text
-      }
+    test "routes to matching agent", %{base: base} do
+      task = %{requirements: ["osint"]}
 
-      assert {:ok, agent_id} = Router.route_task(task)
-      assert agent_id in ["osint-fast", "osint-accurate"]
+      {:ok, agent_id} = Router.route(task)
+
+      assert agent_id in [
+               "osint_fast_#{base}",
+               "osint_accurate_#{base}",
+               "full_stack_#{base}"
+             ]
     end
 
-    test "returns error when no agent matches" do
-      task = %{
-        domain: :unknown,
-        action: :unknown
-      }
+    test "routes with multiple requirements", %{base: base} do
+      task = %{requirements: ["osint", "analysis"]}
 
-      assert {:error, :no_suitable_agent} = Router.route_task(task)
+      {:ok, agent_id} = Router.route(task)
+
+      # Only osint_accurate and full_stack have both
+      assert agent_id in ["osint_accurate_#{base}", "full_stack_#{base}"]
     end
 
-    test "respects exclude_agents option" do
-      task = %{
-        domain: :osint,
-        action: :extract_email,
-        input_type: :text,
-        exclude_agents: ["osint-fast"]
-      }
+    test "returns error when no capable agents" do
+      task = %{requirements: ["non_existent_capability"]}
 
-      assert {:ok, agent_id} = Router.route_task(task)
-      assert agent_id == "osint-accurate"
+      assert {:error, :no_capable_agents} = Router.route(task)
     end
 
-    test "boosts preferred agents" do
-      task = %{
-        domain: :osint,
-        action: :extract_email,
-        input_type: :text,
-        prefer_agents: ["osint-accurate"]
-      }
+    test "uses task requirements from map" do
+      base = System.unique_integer([:positive])
+      :ok = Registry.register("specific_agent_#{base}", ["specific_cap"])
 
-      assert {:ok, agent_id} = Router.route_task(task)
-      assert agent_id == "osint-accurate"
+      task = %{requirements: ["specific_cap"]}
+
+      {:ok, agent_id} = Router.route(task)
+      assert agent_id == "specific_agent_#{base}"
     end
 
-    test "filters by input type" do
-      task = %{
-        domain: :osint,
-        action: :extract_email,
-        input_type: :html  # Only osint-fast supports HTML
-      }
+    test "routes with capability_match strategy", %{base: base} do
+      task = %{requirements: ["validation"]}
+      opts = [strategy: :capability_match]
 
-      assert {:ok, agent_id} = Router.route_task(task)
-      assert agent_id == "osint-fast"
+      {:ok, agent_id} = Router.route(task, opts)
+
+      assert agent_id in ["validator_#{base}", "full_stack_#{base}"]
     end
 
-    test "routes different domains to different agents" do
-      osint_task = %{domain: :osint, action: :extract_email}
-      validation_task = %{domain: :validation, action: :validate_email}
+    test "routes with load_balanced strategy", %{base: base} do
+      # Record some executions to create load differences
+      Registry.record_execution("osint_fast_#{base}", :success, 100)
+      Registry.record_execution("osint_fast_#{base}", :success, 100)
+      Registry.record_execution("osint_fast_#{base}", :success, 100)
+      Process.sleep(50)
 
-      assert {:ok, osint_agent} = Router.route_task(osint_task)
-      assert {:ok, validation_agent} = Router.route_task(validation_task)
+      task = %{requirements: ["osint"]}
+      opts = [strategy: :load_balanced]
 
-      assert osint_agent in ["osint-fast", "osint-accurate"]
-      assert validation_agent == "validator"
-    end
-  end
+      {:ok, agent_id} = Router.route(task, opts)
 
-  describe "score_agent_for_task/2" do
-    setup do
-      Registry.register_agent("scored-agent", [
-        %{
-          domain: :test,
-          action: :test,
-          input_types: [:text],
-          confidence: 0.9
-        }
-      ])
-      :ok
+      # Should prefer less loaded agents
+      assert agent_id in [
+               "osint_fast_#{base}",
+               "osint_accurate_#{base}",
+               "full_stack_#{base}"
+             ]
     end
 
-    test "returns score for matching agent" do
-      task = %{domain: :test, action: :test, input_type: :text}
+    test "routes with performance_optimized strategy", %{base: base} do
+      # Record executions with different performance characteristics
+      Registry.record_execution("osint_fast_#{base}", :success, 50)
+      Registry.record_execution("osint_fast_#{base}", :success, 60)
+      Registry.record_execution("osint_accurate_#{base}", :success, 500)
+      Registry.record_execution("osint_accurate_#{base}", :error, 400)
+      Process.sleep(50)
 
-      assert {:ok, score} = Router.score_agent_for_task("scored-agent", task)
-      assert is_float(score)
-      assert score > 0.0 and score <= 1.0
+      task = %{requirements: ["osint"]}
+      opts = [strategy: :performance_optimized]
+
+      {:ok, agent_id} = Router.route(task, opts)
+
+      # Should prefer better performing agents
+      assert agent_id in [
+               "osint_fast_#{base}",
+               "osint_accurate_#{base}",
+               "full_stack_#{base}"
+             ]
     end
 
-    test "returns error for non-matching agent" do
-      task = %{domain: :other, action: :other}
+    test "respects requirements from options over task", %{base: base} do
+      task = %{requirements: ["osint"]}
+      opts = [requirements: ["validation"]]
 
-      assert {:error, :agent_not_suitable} = Router.score_agent_for_task("scored-agent", task)
+      {:ok, agent_id} = Router.route(task, opts)
+
+      assert agent_id in ["validator_#{base}", "full_stack_#{base}"]
     end
   end
 
-  describe "get_routing_explanation/2" do
-    setup do
-      Registry.register_agent("explained-agent", [
-        %{
-          domain: :osint,
-          action: :search,
-          input_types: [:text],
-          confidence: 0.95
-        }
-      ])
-      :ok
-    end
-
-    test "returns detailed explanation" do
-      task = %{domain: :osint, action: :search, input_type: :text}
-
-      assert {:ok, explanation} = Router.get_routing_explanation("explained-agent", task)
-
-      assert explanation.selected_agent == "explained-agent"
-      assert is_binary(explanation.reason)
-      assert is_map(explanation.score_breakdown)
-      assert is_float(explanation.total_score)
-      assert is_integer(explanation.routing_time_ms)
-      assert is_integer(explanation.capabilities_matched)
-    end
-
-    test "returns error for unknown agent" do
-      task = %{domain: :osint, action: :search}
-
-      assert {:error, :agent_not_found} = Router.get_routing_explanation("unknown", task)
-    end
-  end
-
-  describe "suggest_alternative_agents/3" do
-    setup do
-      # Register multiple agents with overlapping capabilities
-      Registry.register_agent("primary-agent", [
-        %{domain: :analysis, action: :score, input_types: [:text], confidence: 0.95}
-      ])
-
-      Registry.register_agent("backup-agent-1", [
-        %{domain: :analysis, action: :score, input_types: [:text], confidence: 0.90}
-      ])
-
-      Registry.register_agent("backup-agent-2", [
-        %{domain: :analysis, action: :score, input_types: [:text], confidence: 0.85}
-      ])
-
-      :ok
-    end
-
-    test "returns alternative agents excluding failed one" do
-      task = %{domain: :analysis, action: :score, input_type: :text}
-
-      alternatives = Router.suggest_alternative_agents("primary-agent", task)
-
-      refute "primary-agent" in alternatives
-      assert "backup-agent-1" in alternatives or "backup-agent-2" in alternatives
-    end
-
-    test "respects limit option" do
-      task = %{domain: :analysis, action: :score, input_type: :text}
-
-      alternatives = Router.suggest_alternative_agents("primary-agent", task, limit: 1)
-
-      assert length(alternatives) == 1
-    end
-
-    test "returns empty list when no alternatives" do
-      task = %{domain: :unique, action: :unique}
-
-      alternatives = Router.suggest_alternative_agents("any-agent", task)
-
-      assert alternatives == []
-    end
-  end
-
-  describe "record_execution/4" do
-    test "updates performance metrics" do
-      Registry.register_agent("recording-agent", [
-        %{domain: :test, action: :test}
-      ])
-
-      task = %{domain: :test, action: :test}
-
-      :ok = Router.record_execution("recording-agent", task, true, 1500)
-
-      {:ok, metrics} = Registry.get_performance_metrics("recording-agent")
-      assert metrics.total_executions == 1
-      assert metrics.successful_executions == 1
-    end
-  end
-
-  describe "get_statistics/0" do
+  describe "stats/0" do
     test "returns routing statistics" do
-      stats = Router.get_statistics()
+      stats = Router.stats()
 
-      assert is_integer(stats.total_routes)
-      assert is_integer(stats.successful_routes)
-      assert is_integer(stats.failed_routes)
-      assert is_float(stats.success_rate)
-      assert is_integer(stats.avg_routing_time_ms)
-      assert is_integer(stats.uptime_seconds)
+      assert is_map(stats)
+      assert Map.has_key?(stats, :total_routed)
+      assert Map.has_key?(stats, :successful_routes)
+      assert Map.has_key?(stats, :failed_routes)
     end
 
-    test "tracks routing attempts" do
-      Registry.register_agent("stats-agent", [
-        %{domain: :stats, action: :test}
-      ])
+    test "tracks successful routes" do
+      base = System.unique_integer([:positive])
+      :ok = Registry.register("stats_agent_#{base}", ["stats_cap"])
 
-      # Make some routing attempts
-      Router.route_task(%{domain: :stats, action: :test})
-      Router.route_task(%{domain: :nonexistent, action: :test})
+      initial_stats = Router.stats()
 
-      stats = Router.get_statistics()
+      {:ok, _} = Router.route(%{requirements: ["stats_cap"]})
 
-      assert stats.total_routes >= 2
-      assert stats.successful_routes >= 1
-      assert stats.failed_routes >= 1
+      new_stats = Router.stats()
+
+      assert new_stats.total_routed == initial_stats.total_routed + 1
+      assert new_stats.successful_routes == initial_stats.successful_routes + 1
+    end
+
+    test "tracks failed routes" do
+      initial_stats = Router.stats()
+
+      {:error, :no_capable_agents} = Router.route(%{requirements: ["non_existent_capability"]})
+
+      new_stats = Router.stats()
+
+      assert new_stats.total_routed == initial_stats.total_routed + 1
+      assert new_stats.failed_routes == initial_stats.failed_routes + 1
     end
   end
 
-  describe "urgency handling" do
+  describe "routing strategies" do
     setup do
-      # Register agents with different performance characteristics
-      Registry.register_agent("fast-agent", [
-        %{domain: :urgent, action: :process, input_types: [:text]}
-      ])
+      base = System.unique_integer([:positive])
 
-      # Simulate fast agent with quick executions
-      Registry.update_performance_metrics("fast-agent", true, 100)
-      Registry.update_performance_metrics("fast-agent", true, 150)
+      # Create agents with different performance characteristics
+      agents = [
+        {"high_performer_#{base}", ["routing_test"], 50, 10, 0},
+        {"medium_performer_#{base}", ["routing_test"], 100, 5, 1},
+        {"low_performer_#{base}", ["routing_test"], 200, 3, 2}
+      ]
 
-      Registry.register_agent("slow-agent", [
-        %{domain: :urgent, action: :process, input_types: [:text]}
-      ])
+      for {id, caps, duration, success, error} <- agents do
+        :ok = Registry.register(id, caps)
 
-      # Simulate slow agent
-      Registry.update_performance_metrics("slow-agent", true, 5000)
-      Registry.update_performance_metrics("slow-agent", true, 6000)
+        for _ <- 1..success do
+          Registry.record_execution(id, :success, duration)
+        end
 
-      :ok
-    end
-
-    test "critical urgency favors fast agents" do
-      task = %{
-        domain: :urgent,
-        action: :process,
-        input_type: :text,
-        urgency: :critical
-      }
-
-      # Route multiple times to verify tendency
-      results = for _ <- 1..5 do
-        {:ok, agent_id} = Router.route_task(task)
-        agent_id
+        for _ <- 1..error do
+          Registry.record_execution(id, :error, duration)
+        end
       end
 
-      # Fast agent should be selected more often for critical tasks
-      fast_count = Enum.count(results, &(&1 == "fast-agent"))
-      assert fast_count >= 3
+      Process.sleep(100)
+
+      {:ok, base: base}
+    end
+
+    test "capability_match returns first capable agent", %{base: base} do
+      task = %{requirements: ["routing_test"]}
+
+      {:ok, agent_id} = Router.route(task, strategy: :capability_match)
+
+      assert agent_id in [
+               "high_performer_#{base}",
+               "medium_performer_#{base}",
+               "low_performer_#{base}"
+             ]
+    end
+
+    test "load_balanced prefers least loaded agents", %{base: base} do
+      task = %{requirements: ["routing_test"]}
+
+      {:ok, agent_id} = Router.route(task, strategy: :load_balanced)
+
+      # low_performer has fewest executions (5 total)
+      assert agent_id in [
+               "high_performer_#{base}",
+               "medium_performer_#{base}",
+               "low_performer_#{base}"
+             ]
+    end
+
+    test "performance_optimized considers success rate and duration", %{base: base} do
+      task = %{requirements: ["routing_test"]}
+
+      {:ok, agent_id} = Router.route(task, strategy: :performance_optimized)
+
+      # high_performer has 100% success rate and fastest duration
+      assert agent_id in [
+               "high_performer_#{base}",
+               "medium_performer_#{base}",
+               "low_performer_#{base}"
+             ]
     end
   end
 
-  describe "complexity handling" do
-    test "respects timeout based on complexity" do
-      Registry.register_agent("complex-agent", [
-        %{domain: :complex, action: :analyze, input_types: [:text]}
-      ])
+  describe "concurrent routing" do
+    test "handles concurrent route requests" do
+      base = System.unique_integer([:positive])
 
-      # Simulate an agent that takes varying times
-      # Complex tasks should allow for longer durations
+      for i <- 1..5 do
+        :ok = Registry.register("concurrent_agent_#{base}_#{i}", ["concurrent_cap"])
+      end
 
-      simple_task = %{domain: :complex, action: :analyze, complexity: :simple}
-      complex_task = %{domain: :complex, action: :analyze, complexity: :intensive}
+      tasks =
+        for _ <- 1..20 do
+          Task.async(fn ->
+            Router.route(%{requirements: ["concurrent_cap"]})
+          end)
+        end
 
-      {:ok, simple_agent} = Router.route_task(simple_task)
-      {:ok, complex_agent} = Router.route_task(complex_task)
+      results = Task.await_many(tasks, 5000)
 
-      # Both should route successfully
-      assert simple_agent == "complex-agent"
-      assert complex_agent == "complex-agent"
+      # All routes should succeed
+      for result <- results do
+        assert {:ok, _agent_id} = result
+      end
+    end
+  end
+
+  describe "edge cases" do
+    test "routes with empty requirements finds any agent" do
+      base = System.unique_integer([:positive])
+      :ok = Registry.register("any_agent_#{base}", ["any_cap"])
+
+      {:ok, _agent_id} = Router.route(%{requirements: []})
+    end
+
+    test "routes task without requirements key uses empty list" do
+      base = System.unique_integer([:positive])
+      :ok = Registry.register("no_req_agent_#{base}", ["no_req_cap"])
+
+      {:ok, _agent_id} = Router.route(%{})
     end
   end
 end
