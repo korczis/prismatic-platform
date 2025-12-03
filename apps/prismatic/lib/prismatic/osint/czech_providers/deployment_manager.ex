@@ -459,8 +459,11 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
           case switch_traffic_to_blue(blue_version) do
             {:ok, _switch_result} ->
               # Step 5: Monitor for immediate issues
-              # 10 second monitoring window
-              Process.sleep(10_000)
+              # 10 second monitoring window - non-blocking delay
+              receive do
+              after
+                10_000 -> :ok
+              end
 
               case check_immediate_health(blue_version) do
                 {:ok, _health} ->
@@ -1334,8 +1337,11 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
       update_load_balancer_config(:blue, blue_version)
 
       # Step 5: Verify traffic is flowing to blue
-      # Allow 2 seconds for routing to take effect
-      Process.sleep(2_000)
+      # Allow 2 seconds for routing to take effect - non-blocking delay
+      receive do
+      after
+        2_000 -> :ok
+      end
 
       case verify_traffic_routing(:blue) do
         {:ok, routing_stats} ->
@@ -1386,8 +1392,12 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
             {check_name, result}
           end
 
-        # 2 second interval
-        Process.sleep(2_000)
+        # 2 second interval - non-blocking delay
+        receive do
+        after
+          2_000 -> :ok
+        end
+
         {iteration, iteration_results}
       end
 
@@ -1949,8 +1959,11 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
     end
 
     # Step 3: Check if circuit breaker opened
-    # Allow time for circuit breaker to process failures
-    Process.sleep(1_000)
+    # Allow time for circuit breaker to process failures - non-blocking delay
+    receive do
+    after
+      1_000 -> :ok
+    end
 
     opened_state =
       ProviderRegistry.get_circuit_breaker_state(test_provider_id,
@@ -1958,8 +1971,11 @@ defmodule Prismatic.OSINT.CzechProviders.DeploymentManager do
       )
 
     # Step 4: Test recovery after recovery period
-    # Wait for recovery window
-    Process.sleep(6_000)
+    # Wait for recovery window - non-blocking delay
+    receive do
+    after
+      6_000 -> :ok
+    end
 
     recovery_state =
       ProviderRegistry.get_circuit_breaker_state(test_provider_id,

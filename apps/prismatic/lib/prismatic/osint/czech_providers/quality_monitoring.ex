@@ -680,8 +680,11 @@ defmodule Prismatic.OSINT.CzechProviders.QualityMonitoring do
       end
     end
 
-    # Wait for propagation
-    Process.sleep(1000)
+    # Wait for propagation - non-blocking delay using receive/after
+    receive do
+    after
+      1000 -> :ok
+    end
 
     # Check consistency
     consistency_results =

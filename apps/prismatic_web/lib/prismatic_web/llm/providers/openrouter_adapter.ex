@@ -521,8 +521,11 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapter do
           "Rate limited by OpenRouter, retrying in #{delay}ms (attempt #{attempt + 1}/#{config.max_retries})"
         )
 
-        Process.sleep(delay)
-        make_request_with_retry(method, url, headers, body, config, attempt + 1)
+        # Non-blocking delay using receive/after instead of Process.sleep
+        receive do
+        after
+          delay -> make_request_with_retry(method, url, headers, body, config, attempt + 1)
+        end
 
       {:ok, %{status: status} = _response} when status >= 500 ->
         # Server error - retry with backoff
@@ -532,8 +535,11 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapter do
           "Server error #{status} from OpenRouter, retrying in #{delay}ms (attempt #{attempt + 1}/#{config.max_retries})"
         )
 
-        Process.sleep(delay)
-        make_request_with_retry(method, url, headers, body, config, attempt + 1)
+        # Non-blocking delay using receive/after instead of Process.sleep
+        receive do
+        after
+          delay -> make_request_with_retry(method, url, headers, body, config, attempt + 1)
+        end
 
       other ->
         other

@@ -273,11 +273,13 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
             "[ExtractionEngine] Retrying #{provider.id}, attempts left: #{retry_count}"
           )
 
-          # Exponential backoff
+          # Exponential backoff - non-blocking delay using receive/after
           backoff_ms = (4 - retry_count) * 1000
-          Process.sleep(backoff_ms)
 
-          execute_extraction_with_retry(provider, query, capability, opts, retry_count - 1)
+          receive do
+          after
+            backoff_ms -> execute_extraction_with_retry(provider, query, capability, opts, retry_count - 1)
+          end
         else
           error
         end

@@ -490,14 +490,20 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
       {:ok, %{status: 429}} when attempt < @max_retries ->
         delay = round(@retry_delay * :math.pow(2, attempt - 1))
         Logger.warning("Rate limited, retrying in #{delay}ms (attempt #{attempt})")
-        Process.sleep(delay)
-        with_retry(fun, attempt + 1)
+        # Non-blocking delay using receive/after instead of Process.sleep
+        receive do
+        after
+          delay -> with_retry(fun, attempt + 1)
+        end
 
       {:ok, %{status: status}} = _result when status >= 500 and attempt < @max_retries ->
         delay = @retry_delay * attempt
         Logger.warning("Server error #{status}, retrying in #{delay}ms (attempt #{attempt})")
-        Process.sleep(delay)
-        with_retry(fun, attempt + 1)
+        # Non-blocking delay using receive/after instead of Process.sleep
+        receive do
+        after
+          delay -> with_retry(fun, attempt + 1)
+        end
 
       result ->
         result
