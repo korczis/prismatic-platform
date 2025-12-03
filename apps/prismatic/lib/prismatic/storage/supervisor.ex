@@ -241,12 +241,19 @@ defmodule Prismatic.Storage.Supervisor do
       reset_timeout: 30_000
     )
 
-    # KuzuDB circuit breaker (graph database)
-    PrismaticStorage.CircuitBreaker.install(:kuzudb,
-      failure_threshold: 5,
-      failure_window: 60_000,
-      reset_timeout: 30_000
-    )
+    # KuzuDB circuit breaker (graph database) - CONDITIONAL
+    # Only install if KuzuDB is enabled via KUZU_ENABLED environment variable
+    if System.get_env("KUZU_ENABLED") == "true" do
+      PrismaticStorage.CircuitBreaker.install(:kuzudb,
+        failure_threshold: 5,
+        failure_window: 60_000,
+        reset_timeout: 30_000
+      )
+
+      Logger.info("KuzuDB circuit breaker installed (KUZU_ENABLED=true)")
+    else
+      Logger.info("KuzuDB circuit breaker skipped (KUZU_ENABLED not set)")
+    end
 
     # External API circuit breaker (property data, OSINT sources)
     PrismaticStorage.CircuitBreaker.install(:external_api,
