@@ -125,6 +125,25 @@ defmodule PrismaticCer.Schema.ScreeningResult do
     }
   end
 
+  # Memory Safety: Known CER screening sources (whitelist)
+  @known_sources %{
+    "ares" => :ares,
+    "isir" => :isir,
+    "or" => :or,
+    "infosoud" => :infosoud,
+    "exekuce" => :exekuce,
+    "commercial_register" => :commercial_register,
+    "court_cases" => :court_cases,
+    "executors" => :executors,
+    "sanctions" => :sanctions,
+    "pep" => :pep,
+    "adverse_media" => :adverse_media,
+    "watchlist" => :watchlist,
+    "osint" => :osint,
+    "manual" => :manual,
+    "unknown" => :unknown
+  }
+
   @doc """
   Converts schema to result map format.
   """
@@ -137,13 +156,7 @@ defmodule PrismaticCer.Schema.ScreeningResult do
       compliant: s.compliant,
       findings: s.findings,
       findings_count: s.findings_count,
-      sources_checked: Enum.map(s.sources_checked, fn src ->
-        try do
-          String.to_existing_atom(src)
-        rescue
-          _ -> String.to_atom(src)
-        end
-      end),
+      sources_checked: Enum.map(s.sources_checked, &safe_source_atom/1),
       epistemic_score: s.epistemic_score,
       confidence_level: s.confidence_level,
       metadata: Map.merge(s.metadata || %{}, %{
@@ -153,4 +166,13 @@ defmodule PrismaticCer.Schema.ScreeningResult do
       screened_at: s.screened_at
     }
   end
+
+  # Memory Safety: Convert source string to atom using whitelist
+  defp safe_source_atom(src) when is_binary(src) do
+    normalized = String.downcase(src)
+    Map.get(@known_sources, normalized, :unknown)
+  end
+
+  defp safe_source_atom(src) when is_atom(src), do: src
+  defp safe_source_atom(_), do: :unknown
 end

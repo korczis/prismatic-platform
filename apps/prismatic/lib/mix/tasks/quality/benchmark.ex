@@ -743,14 +743,32 @@ defmodule Mix.Tasks.Quality.Benchmark do
     end)
   end
 
+  # Memory Safety: Known quality gate threshold keys
+  @known_threshold_keys %{
+    "memory_safety" => :memory_safety,
+    "timing_patterns" => :timing_patterns,
+    "guard_functions" => :guard_functions,
+    "todo_management" => :todo_management,
+    "regression_prevention" => :regression_prevention,
+    "compilation" => :compilation,
+    "credo" => :credo,
+    "dialyzer" => :dialyzer,
+    "datetime_precision" => :datetime_precision,
+    "unsafe_map_access" => :unsafe_map_access,
+    "impl_coverage" => :impl_coverage,
+    "performance" => :performance,
+    "typespec_coverage" => :typespec_coverage
+  }
+
   @spec extract_threshold_key(String.t()) :: atom()
   defp extract_threshold_key(key) do
-    key
-    |> String.replace(~r/^[a-z_]+_quality_gate_/, "")
-    |> String.replace(~r/^[a-z_]+_/, "")
-    |> String.to_atom()
-  rescue
-    _ -> :unknown
+    normalized =
+      key
+      |> String.replace(~r/^[a-z_]+_quality_gate_/, "")
+      |> String.replace(~r/^[a-z_]+_/, "")
+
+    # Memory Safety: Use whitelist instead of String.to_atom
+    Map.get(@known_threshold_keys, normalized, :unknown)
   end
 
   @spec check_regression_against_baseline(map(), String.t()) :: [{String.t(), float(), float()}]

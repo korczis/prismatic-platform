@@ -779,14 +779,42 @@ defmodule Prismatic.OSINT.SourceRegistry do
     end
   end
 
+  # Memory Safety: Known OSINT source categories (whitelist)
+  @known_categories %{
+    "business" => :business,
+    "legal" => :legal,
+    "financial" => :financial,
+    "social" => :social,
+    "government" => :government,
+    "news" => :news,
+    "technical" => :technical,
+    "security" => :security,
+    "intelligence" => :intelligence,
+    "breach" => :breach,
+    "domain" => :domain,
+    "email" => :email,
+    "phone" => :phone,
+    "address" => :address,
+    "person" => :person,
+    "company" => :company,
+    "court" => :court,
+    "registry" => :registry,
+    "search" => :search,
+    "osint" => :osint,
+    "unknown" => :unknown
+  }
+
   defp normalize_category(nil), do: :unknown
   defp normalize_category(category) when is_atom(category), do: category
 
   defp normalize_category(category) when is_binary(category) do
-    category
-    |> String.downcase()
-    |> String.replace(~r/[^a-z0-9]+/, "_")
-    |> String.to_atom()
+    normalized_key =
+      category
+      |> String.downcase()
+      |> String.replace(~r/[^a-z0-9]+/, "_")
+
+    # Memory Safety: Use whitelist mapping instead of String.to_atom
+    Map.get(@known_categories, normalized_key, :unknown)
   end
 
   defp maybe_filter_category(sources, nil), do: sources

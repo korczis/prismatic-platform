@@ -1520,6 +1520,8 @@ defmodule Prismatic.Modalities do
     |> Enum.into(%{})
   end
 
+  # Memory Safety: Use String.to_existing_atom only - never create new atoms
+  # If atom doesn't exist, return the original string (caller handles non-atom case)
   defp safe_to_atom(string) when is_binary(string) do
     String.to_existing_atom(string)
   rescue
@@ -1533,7 +1535,9 @@ defmodule Prismatic.Modalities do
       try do
         String.to_existing_atom(snake_key)
       rescue
-        ArgumentError -> String.to_atom(snake_key)
+        # Memory Safety: Return :unknown_key instead of creating unbounded atoms
+        # This prevents atom table exhaustion from arbitrary input keys
+        ArgumentError -> :unknown_key
       end
   end
 

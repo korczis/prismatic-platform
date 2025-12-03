@@ -235,17 +235,33 @@ defmodule PrismaticAgents.Capability do
     end
   end
 
+  # Memory Safety: Known capability domains and actions (whitelist)
+  # These are the valid values from AIAD agent specifications
+  @known_capability_atoms ~w(
+    osint intelligence analysis security research development testing
+    documentation coordination quality automation integration monitoring
+    code review architecture deployment operations storage web agents
+    low medium high extreme critical normal any unknown
+  )a
+
   defp normalize_atom(string) when is_binary(string) do
     try do
       String.to_existing_atom(string)
     rescue
       ArgumentError ->
-        # Sanitize and convert to atom for capability domains/actions
-        # Safe because capabilities are pre-defined in AIAD specs (trusted config)
-        string
-        |> String.downcase()
-        |> String.replace(~r/[^a-z0-9_]/, "_")
-        |> String.to_atom()
+        # Memory Safety: Sanitize and validate against known capabilities
+        normalized =
+          string
+          |> String.downcase()
+          |> String.replace(~r/[^a-z0-9_]/, "_")
+
+        # Try to match against known capability atoms
+        try do
+          atom = String.to_existing_atom(normalized)
+          if atom in @known_capability_atoms, do: atom, else: :unknown
+        rescue
+          ArgumentError -> :unknown
+        end
     end
   end
 

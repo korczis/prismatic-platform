@@ -233,8 +233,19 @@ defmodule Mix.Tasks.Cer.Benchmark do
     end
   end
 
+  # Memory Safety: Known benchmark output formats (whitelist)
+  @known_formats %{
+    "console" => :console,
+    "json" => :json,
+    "csv" => :csv,
+    "html" => :html,
+    "markdown" => :markdown
+  }
+
   defp start_telemetry_reporter(opts) do
-    format = String.to_atom(opts[:format] || "console")
+    format_str = opts[:format] || "console"
+    # Memory Safety: Use whitelist instead of String.to_atom
+    format = Map.get(@known_formats, format_str, :console)
     output_path = opts[:output] || @results_dir
 
     {:ok, _pid} = PrismaticCer.Benchmark.TelemetryReporter.start_link(

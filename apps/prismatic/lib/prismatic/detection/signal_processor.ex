@@ -848,23 +848,49 @@ defmodule Prismatic.Detection.SignalProcessor do
   defp verdict_to_category(:suspicious), do: :anomaly
   defp verdict_to_category(:clean), do: :indicator
 
+  # Memory Safety: Known classification values for signal processing
+  @known_classifications ~w(malware phishing spam benign suspicious unknown threat anomaly clean)a
+
+  # Memory Safety: Known input types for signal processing
+  @known_input_types ~w(email ip hash url phone domain file network process registry unknown unknown_input)a
+
   @spec generate_indicator_labels(map(), map()) :: [atom()]
   defp generate_indicator_labels(indicator, input) do
     base_labels = [
       indicator.type,
-      String.to_atom(indicator.classification)
+      safe_classification_atom(indicator.classification)
     ]
 
     type_label =
       case input[:type] do
         nil -> :unknown_input
         type when is_atom(type) -> type
-        type when is_binary(type) -> String.to_atom(type)
+        type when is_binary(type) -> safe_input_type_atom(type)
       end
 
     ([type_label, :fallback_detection] ++ base_labels)
     |> Enum.uniq()
     |> Enum.filter(&is_atom/1)
+  end
+
+  # Memory Safety: Convert classification string to atom using whitelist
+  @spec safe_classification_atom(String.t() | atom()) :: atom()
+  defp safe_classification_atom(classification) when is_atom(classification), do: classification
+
+  defp safe_classification_atom(classification) when is_binary(classification) do
+    normalized = classification |> String.downcase() |> String.to_existing_atom()
+    if normalized in @known_classifications, do: normalized, else: :unknown
+  rescue
+    ArgumentError -> :unknown
+  end
+
+  # Memory Safety: Convert input type string to atom using whitelist
+  @spec safe_input_type_atom(String.t()) :: atom()
+  defp safe_input_type_atom(type) when is_binary(type) do
+    normalized = type |> String.downcase() |> String.to_existing_atom()
+    if normalized in @known_input_types, do: normalized, else: :unknown
+  rescue
+    ArgumentError -> :unknown
   end
 
   @spec convert_signals_to_detection_results([Signal.t()]) :: [detection_result()]
@@ -881,12 +907,24 @@ defmodule Prismatic.Detection.SignalProcessor do
     end)
   end
 
+  # Memory Safety: Known detector names for signal processing
+  @known_detectors ~w(yara clamav virustotal hybrid_analysis osint_processor fallback signature heuristic behavioral sandbox unknown)a
+
   @spec extract_detector_name(String.t()) :: atom()
   defp extract_detector_name(source) do
     case String.split(source, ":") do
-      [_prefix, detector_name] -> String.to_atom(detector_name)
+      [_prefix, detector_name] -> safe_detector_atom(detector_name)
       _ -> :unknown
     end
+  rescue
+    ArgumentError -> :unknown
+  end
+
+  # Memory Safety: Convert detector name string to atom using whitelist
+  @spec safe_detector_atom(String.t()) :: atom()
+  defp safe_detector_atom(name) when is_binary(name) do
+    normalized = name |> String.downcase() |> String.to_existing_atom()
+    if normalized in @known_detectors, do: normalized, else: :unknown
   rescue
     ArgumentError -> :unknown
   end

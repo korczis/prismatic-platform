@@ -323,15 +323,30 @@ defmodule PrismaticAgents.Capability.SelfRegistration do
 
   # Memory Safety: Whitelist-based atom conversion
   # Prevents atom table exhaustion from untrusted input
+  # Known AIAD capability domains and actions
+  @known_aiad_atoms ~w(
+    osint intelligence analysis security research development testing
+    documentation coordination quality automation integration monitoring
+    code review architecture deployment operations storage web agents
+    workflow pipeline command policy adapter bootstrap
+    low medium high extreme critical normal any unknown
+  )a
+
   defp safe_string_to_atom(str) when is_binary(str) do
     # Capability domains and actions are pre-defined in system
     try do
       String.to_existing_atom(str)
     rescue
       ArgumentError ->
-        # If atom doesn't exist, create it safely (controlled scope)
-        # This is safe for AIAD specs which are trusted configuration
-        String.to_atom(str)
+        # Memory Safety: Only allow known AIAD atoms, return :unknown for others
+        normalized = str |> String.downcase() |> String.replace(~r/[^a-z0-9_]/, "_")
+
+        try do
+          atom = String.to_existing_atom(normalized)
+          if atom in @known_aiad_atoms, do: atom, else: :unknown
+        rescue
+          ArgumentError -> :unknown
+        end
     end
   end
 
