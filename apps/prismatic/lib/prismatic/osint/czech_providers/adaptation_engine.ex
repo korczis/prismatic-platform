@@ -37,7 +37,12 @@ defmodule Prismatic.OSINT.CzechProviders.AdaptationEngine do
   @doc """
   Records a request result for adaptation learning.
   """
-  @spec record_request(pid() | atom(), String.t(), :success | :failure | :rate_limited, non_neg_integer()) :: :ok
+  @spec record_request(
+          pid() | atom(),
+          String.t(),
+          :success | :failure | :rate_limited,
+          non_neg_integer()
+        ) :: :ok
   def record_request(pid \\ __MODULE__, provider_id, result, latency_ms) do
     GenServer.cast(pid, {:record_request, provider_id, result, latency_ms})
   end
@@ -76,39 +81,44 @@ defmodule Prismatic.OSINT.CzechProviders.AdaptationEngine do
   @impl true
   def handle_cast({:record_request, provider_id, result, latency_ms}, state) do
     # Update provider metrics
-    metrics = Map.get(state.provider_metrics, provider_id, %{
-      total_requests: 0,
-      successful_requests: 0,
-      failed_requests: 0,
-      rate_limited_requests: 0,
-      total_latency_ms: 0,
-      last_request_at: nil
-    })
+    metrics =
+      Map.get(state.provider_metrics, provider_id, %{
+        total_requests: 0,
+        successful_requests: 0,
+        failed_requests: 0,
+        rate_limited_requests: 0,
+        total_latency_ms: 0,
+        last_request_at: nil
+      })
 
-    updated_metrics = case result do
-      :success ->
-        %{metrics |
-          total_requests: metrics.total_requests + 1,
-          successful_requests: metrics.successful_requests + 1,
-          total_latency_ms: metrics.total_latency_ms + latency_ms,
-          last_request_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+    updated_metrics =
+      case result do
+        :success ->
+          %{
+            metrics
+            | total_requests: metrics.total_requests + 1,
+              successful_requests: metrics.successful_requests + 1,
+              total_latency_ms: metrics.total_latency_ms + latency_ms,
+              last_request_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
 
-      :failure ->
-        %{metrics |
-          total_requests: metrics.total_requests + 1,
-          failed_requests: metrics.failed_requests + 1,
-          total_latency_ms: metrics.total_latency_ms + latency_ms,
-          last_request_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
+        :failure ->
+          %{
+            metrics
+            | total_requests: metrics.total_requests + 1,
+              failed_requests: metrics.failed_requests + 1,
+              total_latency_ms: metrics.total_latency_ms + latency_ms,
+              last_request_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
 
-      :rate_limited ->
-        %{metrics |
-          total_requests: metrics.total_requests + 1,
-          rate_limited_requests: metrics.rate_limited_requests + 1,
-          last_request_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
-    end
+        :rate_limited ->
+          %{
+            metrics
+            | total_requests: metrics.total_requests + 1,
+              rate_limited_requests: metrics.rate_limited_requests + 1,
+              last_request_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+      end
 
     new_provider_metrics = Map.put(state.provider_metrics, provider_id, updated_metrics)
     {:noreply, %{state | provider_metrics: new_provider_metrics}}
@@ -125,13 +135,14 @@ defmodule Prismatic.OSINT.CzechProviders.AdaptationEngine do
         rate_limited_ratio = metrics.rate_limited_requests / max(metrics.total_requests, 1)
 
         # Base rate: 1 request per second, reduce if rate limited
-        optimal_rate = if rate_limited_ratio > 0.1 do
-          # Too many rate limits, slow down
-          0.5 * (1 - rate_limited_ratio)
-        else
-          # Good performance, can potentially speed up slightly
-          min(2.0, 1.0 + (1 - rate_limited_ratio) * 0.5)
-        end
+        optimal_rate =
+          if rate_limited_ratio > 0.1 do
+            # Too many rate limits, slow down
+            0.5 * (1 - rate_limited_ratio)
+          else
+            # Good performance, can potentially speed up slightly
+            min(2.0, 1.0 + (1 - rate_limited_ratio) * 0.5)
+          end
 
         {:reply, {:ok, optimal_rate}, state}
     end
@@ -141,10 +152,14 @@ defmodule Prismatic.OSINT.CzechProviders.AdaptationEngine do
   def handle_call(:get_metrics, _from, state) do
     metrics = %{
       provider_count: map_size(state.provider_metrics),
-      total_requests: Enum.sum(Enum.map(state.provider_metrics, fn {_k, v} -> v.total_requests end)),
-      total_successful: Enum.sum(Enum.map(state.provider_metrics, fn {_k, v} -> v.successful_requests end)),
-      total_failed: Enum.sum(Enum.map(state.provider_metrics, fn {_k, v} -> v.failed_requests end)),
-      total_rate_limited: Enum.sum(Enum.map(state.provider_metrics, fn {_k, v} -> v.rate_limited_requests end)),
+      total_requests:
+        Enum.sum(Enum.map(state.provider_metrics, fn {_k, v} -> v.total_requests end)),
+      total_successful:
+        Enum.sum(Enum.map(state.provider_metrics, fn {_k, v} -> v.successful_requests end)),
+      total_failed:
+        Enum.sum(Enum.map(state.provider_metrics, fn {_k, v} -> v.failed_requests end)),
+      total_rate_limited:
+        Enum.sum(Enum.map(state.provider_metrics, fn {_k, v} -> v.rate_limited_requests end)),
       started_at: state.started_at
     }
 

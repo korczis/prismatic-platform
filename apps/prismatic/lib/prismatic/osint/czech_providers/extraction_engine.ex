@@ -278,7 +278,8 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
 
           receive do
           after
-            backoff_ms -> execute_extraction_with_retry(provider, query, capability, opts, retry_count - 1)
+            backoff_ms ->
+              execute_extraction_with_retry(provider, query, capability, opts, retry_count - 1)
           end
         else
           error

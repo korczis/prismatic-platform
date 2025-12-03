@@ -198,7 +198,8 @@ defmodule Prismatic.Audio.STT.GoogleSTT do
 
   # Private helpers
 
-  defp parse_results([]), do: %{text: "", confidence: 0.0, language: nil, words: nil, segments: nil}
+  defp parse_results([]),
+    do: %{text: "", confidence: 0.0, language: nil, words: nil, segments: nil}
 
   defp parse_results(results) do
     # Combine all alternatives from all results
