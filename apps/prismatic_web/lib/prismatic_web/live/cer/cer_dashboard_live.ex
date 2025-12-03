@@ -57,10 +57,10 @@ defmodule PrismaticWeb.CerDashboardLive do
 
     if connected?(socket) do
       # Subscribe to CER real-time updates
-      Phoenix.PubSub.subscribe(PrismaticClaude.PubSub, "cer:metrics")
-      Phoenix.PubSub.subscribe(PrismaticClaude.PubSub, "cer:alerts")
-      Phoenix.PubSub.subscribe(PrismaticClaude.PubSub, "cer:screening")
-      Phoenix.PubSub.subscribe(PrismaticClaude.PubSub, "cer:vetting")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cer:metrics")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cer:alerts")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cer:screening")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "cer:vetting")
 
       # Schedule periodic refresh
       Process.send_after(self(), :refresh_data, @update_interval)
