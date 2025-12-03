@@ -54,6 +54,8 @@ defmodule PrismaticWeb.CerDashboardLive do
       |> assign(:screenings, [])
       |> assign(:vettings, [])
       |> assign(:monitors, [])
+      |> assign(:last_vetting, nil)
+      |> assign(:last_screening, nil)
 
     if connected?(socket) do
       # Subscribe to CER real-time updates
