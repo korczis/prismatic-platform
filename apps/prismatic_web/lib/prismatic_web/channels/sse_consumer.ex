@@ -200,8 +200,8 @@ defmodule PrismaticWeb.SSEConsumer do
 
     base_url =
       Application.get_env(:prismatic_web, :mcp)[:base_url] ||
-      Map.get(env_config, :sse_base_url) ||
-      "http://localhost:4001"
+        Map.get(env_config, :sse_base_url) ||
+        "http://localhost:4001"
 
     url = "#{base_url}/mcp/events?execution_id=#{execution_id}"
 

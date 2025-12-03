@@ -457,8 +457,8 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
 
         _base_url =
           Keyword.get(config, :_base_url) ||
-          Map.get(env_config, :ollama) ||
-          "http://localhost:11434"
+            Map.get(env_config, :ollama) ||
+            "http://localhost:11434"
 
         try do
           # This would use Req to check /api/health
