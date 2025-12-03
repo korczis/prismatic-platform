@@ -6,71 +6,157 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoudTest do
   @moduletag :czech_legal
   @moduletag :court_info
 
-  describe "search_cases/1" do
-    test "searches court cases by criteria" do
-      criteria = %{
-        court: "Obvodní soud pro Prahu 1",
-        year: 2024
-      }
+  describe "search_by_ico/1" do
+    test "searches court proceedings by ICO" do
+      ico = "12345678"
 
-      result = InfoSoud.search_cases(criteria)
+      result = InfoSoud.search_by_ico(ico)
 
-      assert match?({:ok, _cases}, result) or match?({:error, _reason}, result)
+      assert match?({:ok, _proceedings}, result) or match?({:error, :api_error}, result)
     end
 
-    test "handles empty criteria" do
-      result = InfoSoud.search_cases(%{})
-
-      assert match?({:error, _reason}, result) or match?({:ok, _cases}, result)
+    test "returns invalid_params for non-string ICO" do
+      assert {:error, :invalid_params} = InfoSoud.search_by_ico(nil)
+      assert {:error, :invalid_params} = InfoSoud.search_by_ico(123)
+      assert {:error, :invalid_params} = InfoSoud.search_by_ico(%{})
     end
 
-    test "searches by case number" do
-      criteria = %{
-        case_number: "1 T 123/2024"
-      }
+    test "logs info for search attempt" do
+      import ExUnit.CaptureLog
 
-      result = InfoSoud.search_cases(criteria)
+      log =
+        capture_log(fn ->
+          InfoSoud.search_by_ico("12345678")
+        end)
 
-      assert match?({:ok, _cases}, result) or match?({:error, _reason}, result)
+      assert log =~ "InfoSoud: Searching proceedings by ICO 12345678"
     end
   end
 
-  describe "get_case_details/1" do
-    test "retrieves case details" do
-      case_id = "case_123"
+  describe "search_by_person/1" do
+    test "searches court proceedings by person name" do
+      opts = [first_name: "Jan", last_name: "Novak"]
 
-      result = InfoSoud.get_case_details(case_id)
+      result = InfoSoud.search_by_person(opts)
 
-      assert match?({:ok, _details}, result) or match?({:error, _reason}, result)
+      assert match?({:ok, _proceedings}, result) or match?({:error, :api_error}, result)
     end
 
-    test "handles invalid case ID" do
-      result = InfoSoud.get_case_details("invalid")
+    test "returns invalid_params without last_name" do
+      assert {:error, :invalid_params} = InfoSoud.search_by_person(first_name: "Jan")
+    end
 
-      assert match?({:error, _reason}, result) or match?({:ok, _details}, result)
+    test "returns invalid_params for non-keyword list" do
+      assert {:error, :invalid_params} = InfoSoud.search_by_person(nil)
+      assert {:error, :invalid_params} = InfoSoud.search_by_person("invalid")
+    end
+
+    test "handles optional birth_date" do
+      opts = [first_name: "Jan", last_name: "Novak", birth_date: ~D[1980-01-01]]
+
+      result = InfoSoud.search_by_person(opts)
+
+      assert match?({:ok, _proceedings}, result) or match?({:error, :api_error}, result)
     end
   end
 
-  describe "get_court_list/0" do
-    test "retrieves list of all courts" do
-      result = InfoSoud.get_court_list()
+  describe "search_court_proceedings/1" do
+    test "searches court proceedings with custom params" do
+      params = %{ico: "12345678", case_type: :civil}
 
-      assert match?({:ok, _courts}, result) or match?({:error, _reason}, result)
+      result = InfoSoud.search_court_proceedings(params)
 
-      case result do
-        {:ok, courts} ->
-          assert is_list(courts)
+      assert match?({:ok, _proceedings}, result) or match?({:error, :api_error}, result)
+    end
 
-        _ ->
-          :ok
-      end
+    test "returns invalid_params for non-map" do
+      assert {:error, :invalid_params} = InfoSoud.search_court_proceedings(nil)
+      assert {:error, :invalid_params} = InfoSoud.search_court_proceedings("invalid")
+    end
+  end
+
+  describe "get_hearing_schedule/1" do
+    test "retrieves court hearing schedule" do
+      params = %{court: "Obvodni soud pro Prahu 1"}
+
+      result = InfoSoud.get_hearing_schedule(params)
+
+      assert match?({:ok, _hearings}, result) or match?({:error, :api_error}, result)
+    end
+
+    test "uses default dates when not specified" do
+      params = %{court: "Mestsky soud v Praze"}
+
+      result = InfoSoud.get_hearing_schedule(params)
+
+      assert match?({:ok, _hearings}, result) or match?({:error, :api_error}, result)
+    end
+
+    test "returns invalid_params for non-map" do
+      assert {:error, :invalid_params} = InfoSoud.get_hearing_schedule(nil)
+    end
+  end
+
+  describe "get_case_details/2" do
+    test "retrieves detailed case information" do
+      case_number = "1 C 123/2023"
+      court = "Obvodni soud pro Prahu 1"
+
+      result = InfoSoud.get_case_details(case_number, court)
+
+      assert match?({:ok, _details}, result) or match?({:error, :api_error}, result) or
+               match?({:error, :not_found}, result)
+    end
+
+    test "returns invalid_params for invalid inputs" do
+      assert {:error, :invalid_params} = InfoSoud.get_case_details(nil, "court")
+      assert {:error, :invalid_params} = InfoSoud.get_case_details("case", nil)
+      assert {:error, :invalid_params} = InfoSoud.get_case_details(123, "court")
+    end
+  end
+
+  describe "fetch/3 (OSINT orchestrator integration)" do
+    test "fetches company proceedings for OSINT orchestrator" do
+      result = InfoSoud.fetch("12345678", :company)
+
+      assert match?({:ok, %{source: "infosoud.justice.cz"}}, result) or match?({:error, _}, result)
+    end
+
+    test "fetches person proceedings for OSINT orchestrator" do
+      result = InfoSoud.fetch("Jan Novak", :person)
+
+      assert match?({:ok, %{source: "infosoud.justice.cz"}}, result) or match?({:error, _}, result)
+    end
+
+    test "returns note for unsupported entity type" do
+      result = InfoSoud.fetch("123", :unknown)
+
+      assert match?({:ok, %{note: _}}, result)
+    end
+  end
+
+  describe "health_check/0" do
+    test "returns health status map" do
+      result = InfoSoud.health_check()
+
+      assert is_map(result)
+      assert Map.has_key?(result, :status)
+      assert Map.has_key?(result, :available)
+      assert Map.has_key?(result, :response_time_ms)
+      assert Map.has_key?(result, :endpoints)
+      assert Map.has_key?(result, :checked_at)
     end
   end
 
   describe "module structure" do
     test "module defines expected functions" do
-      assert function_exported?(InfoSoud, :search_cases, 1)
-      assert function_exported?(InfoSoud, :get_case_details, 1)
+      assert function_exported?(InfoSoud, :search_by_ico, 1)
+      assert function_exported?(InfoSoud, :search_by_person, 1)
+      assert function_exported?(InfoSoud, :search_court_proceedings, 1)
+      assert function_exported?(InfoSoud, :get_hearing_schedule, 1)
+      assert function_exported?(InfoSoud, :get_case_details, 2)
+      assert function_exported?(InfoSoud, :fetch, 3)
+      assert function_exported?(InfoSoud, :health_check, 0)
     end
 
     test "module has proper documentation" do
