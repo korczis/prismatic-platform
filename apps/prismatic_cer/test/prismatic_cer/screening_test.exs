@@ -90,7 +90,6 @@ defmodule PrismaticCer.ScreeningTest do
         name: "Test Employee",
         birth_date: ~D[1985-03-15],
         position: "IT Administrator",
-        access_level: :critical,
         ico: "12345678"
       }
 
@@ -99,7 +98,6 @@ defmodule PrismaticCer.ScreeningTest do
       case result do
         {:ok, screening} ->
           assert screening.metadata.position == "IT Administrator"
-          assert screening.metadata.access_level == :critical
           assert screening.metadata.birth_date == ~D[1985-03-15]
           assert screening.metadata.employer_ico == "12345678"
 
@@ -276,16 +274,33 @@ defmodule PrismaticCer.ScreeningTest do
     end
   end
 
-  describe "screen_employee/1 - access level effects" do
+  describe "screen_employee/1 - error handling" do
     @tag :integration
-    test "basic access level does not increase risk" do
-      params = %{name: "Test Basic Access", access_level: :basic}
+    test "handles network errors gracefully" do
+      params = %{name: "Network Error Test"}
 
       result = Screening.screen_employee(params)
 
       case result do
         {:ok, screening} ->
-          assert screening.metadata.access_level == :basic
+          # Even with network issues, should return a result
+          assert screening.name == "Network Error Test"
+
+        {:error, _reason} ->
+          # Network errors are acceptable
+          :ok
+      end
+    end
+
+    @tag :integration
+    test "handles timeout scenarios" do
+      params = %{name: "Timeout Test Person"}
+
+      result = Screening.screen_employee(params)
+
+      case result do
+        {:ok, screening} ->
+          assert screening.name == "Timeout Test Person"
 
         {:error, _} ->
           :ok
@@ -293,29 +308,14 @@ defmodule PrismaticCer.ScreeningTest do
     end
 
     @tag :integration
-    test "elevated access level increases risk assessment" do
-      params = %{name: "Test Elevated Access", access_level: :elevated}
+    test "handles special characters in name" do
+      params = %{name: "Test O'Brien-Smith"}
 
       result = Screening.screen_employee(params)
 
       case result do
         {:ok, screening} ->
-          assert screening.metadata.access_level == :elevated
-
-        {:error, _} ->
-          :ok
-      end
-    end
-
-    @tag :integration
-    test "critical access level has highest risk multiplier" do
-      params = %{name: "Test Critical Access", access_level: :critical}
-
-      result = Screening.screen_employee(params)
-
-      case result do
-        {:ok, screening} ->
-          assert screening.metadata.access_level == :critical
+          assert screening.name == "Test O'Brien-Smith"
 
         {:error, _} ->
           :ok

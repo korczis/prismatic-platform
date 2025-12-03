@@ -499,7 +499,7 @@ defmodule PrismaticCer.OSINT.SupplierRiskTest do
       # Second call should be faster (cached)
       start = System.monotonic_time(:millisecond)
       result2 = SupplierRisk.analyze("Cache Test Person", %{include_deep_analysis: false})
-      duration = System.monotonic_time(:millisecond) - start
+      _duration = System.monotonic_time(:millisecond) - start
 
       case {result1, result2} do
         {{:ok, profile1}, {:ok, profile2}} ->

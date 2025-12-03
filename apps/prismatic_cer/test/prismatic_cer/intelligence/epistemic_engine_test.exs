@@ -110,47 +110,50 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
     end
   end
 
-  describe "assess/2 - access level multipliers" do
-    test "handles access_level :basic with no multiplier" do
+  describe "assess/2 - determinism and consistency" do
+    test "produces consistent scores for same findings" do
       findings = [%{source: :isir, type: :insolvency, severity: :warning, data: %{}}]
 
-      {:ok, basic} = EpistemicEngine.assess(findings, access_level: :basic)
-      {:ok, no_level} = EpistemicEngine.assess(findings)
+      {:ok, assessment1} = EpistemicEngine.assess(findings)
+      {:ok, assessment2} = EpistemicEngine.assess(findings)
 
-      # Basic and default should be similar
-      assert abs(basic.epistemic_score - no_level.epistemic_score) <= 5
+      # Same findings should produce same risk level and compliance status
+      assert assessment1.risk_level == assessment2.risk_level
+      assert assessment1.compliant == assessment2.compliant
     end
 
-    test "handles access_level :elevated with 1.15x multiplier" do
+    test "handles multiple assessments in sequence" do
       findings = [%{source: :isir, type: :insolvency, severity: :warning, data: %{}}]
 
-      {:ok, basic} = EpistemicEngine.assess(findings, access_level: :basic)
-      {:ok, elevated} = EpistemicEngine.assess(findings, access_level: :elevated)
+      results = for _ <- 1..5 do
+        {:ok, assessment} = EpistemicEngine.assess(findings)
+        assessment
+      end
 
-      # Elevated should produce higher score
-      assert elevated.epistemic_score >= basic.epistemic_score
+      # All results should have same risk level
+      risk_levels = Enum.map(results, & &1.risk_level) |> Enum.uniq()
+      assert length(risk_levels) == 1
     end
 
-    test "handles access_level :critical with 1.3x multiplier" do
-      findings = [%{source: :isir, type: :insolvency, severity: :warning, data: %{}}]
+    test "different findings produce different scores" do
+      findings_low = [%{source: :osint_breach, type: :breach_exposure, severity: :info, data: %{}}]
+      findings_high = [%{source: :isir, type: :insolvency, severity: :critical, data: %{}}]
 
-      {:ok, basic} = EpistemicEngine.assess(findings, access_level: :basic)
-      {:ok, critical} = EpistemicEngine.assess(findings, access_level: :critical)
+      {:ok, low_assessment} = EpistemicEngine.assess(findings_low)
+      {:ok, high_assessment} = EpistemicEngine.assess(findings_high)
 
-      # Critical should produce higher score
-      assert critical.epistemic_score >= basic.epistemic_score
+      # Critical insolvency should produce higher score
+      assert high_assessment.epistemic_score >= low_assessment.epistemic_score
     end
 
-    test "critical multiplier produces higher score than elevated" do
-      findings = [
-        %{source: :isir, type: :insolvency, severity: :warning, data: %{}},
-        %{source: :court_cases, type: :court_case, severity: :warning, data: %{}}
-      ]
+    test "severity affects score appropriately" do
+      findings_info = [%{source: :isir, type: :insolvency, severity: :info, data: %{}}]
+      findings_critical = [%{source: :isir, type: :insolvency, severity: :critical, data: %{}}]
 
-      {:ok, elevated} = EpistemicEngine.assess(findings, access_level: :elevated)
-      {:ok, critical} = EpistemicEngine.assess(findings, access_level: :critical)
+      {:ok, info_assessment} = EpistemicEngine.assess(findings_info)
+      {:ok, critical_assessment} = EpistemicEngine.assess(findings_critical)
 
-      assert critical.epistemic_score >= elevated.epistemic_score
+      assert critical_assessment.epistemic_score >= info_assessment.epistemic_score
     end
   end
 
@@ -229,9 +232,9 @@ defmodule PrismaticCer.Intelligence.EpistemicEngineTest do
           %{source: :isir, type: :insolvency, severity: :critical, data: %{}}
         end
 
-      {:ok, assessment} = EpistemicEngine.assess(findings, access_level: :critical)
+      {:ok, assessment} = EpistemicEngine.assess(findings)
 
-      # With many critical findings and critical access level, should be high/critical
+      # With many critical findings, should be high/critical
       if assessment.epistemic_score > 70 do
         assert assessment.risk_level == :critical
         assert assessment.compliant == false
