@@ -1516,7 +1516,7 @@ defmodule PrismaticWeb.CerDashboardLive do
   @translations %{
     "cs" => %{
       # Header & Navigation
-      dashboard_title: "CER Panel Shody",
+      dashboard_title: "CER Panel",
       dashboard_subtitle: "Odolnost Kritických Subjektů - Zákony 266/2025 a 264/2025 Sb.",
       refresh: "Obnovit",
       tab_overview: "Přehled",
