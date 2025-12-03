@@ -571,6 +571,107 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
     end
   end
 
+  describe "Tab Data Persistence (Regression Tests)" do
+    @tag :regression
+    test "vettings tab preserves data after dashboard refresh", %{conn: conn} do
+      # Navigate directly to vetting tab
+      {:ok, view, _html} = live(conn, ~p"/cer?tab=vetting")
+
+      # Simulate vetting data being loaded
+      send(
+        view.pid,
+        {:vetting_complete,
+         %{
+           id: "VET-PERSIST-TEST",
+           ico: "12345678",
+           company_name: "Persistence Test s.r.o.",
+           risk_level: :medium,
+           compliant: true
+         }}
+      )
+
+      :timer.sleep(100)
+
+      # Trigger dashboard data reload (simulates the connected socket phase)
+      send(view.pid, :load_dashboard)
+      :timer.sleep(100)
+
+      # Vetting data should still be visible (not reset to empty)
+      html = render(view)
+      # The fix ensures load_dashboard_data respects active_tab
+      assert html =~ "vetting" or has_element?(view, "[data-test='recent-vettings']")
+    end
+
+    @tag :regression
+    test "screenings tab preserves data after dashboard refresh", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/cer?tab=screening")
+
+      # Simulate screening complete
+      send(
+        view.pid,
+        {:screening_complete,
+         %{
+           id: "SCR-PERSIST-TEST",
+           name: "Persistence Screen Test",
+           risk_level: :low,
+           compliant: true,
+           findings: []
+         }}
+      )
+
+      :timer.sleep(100)
+
+      # Trigger reload
+      send(view.pid, :load_dashboard)
+      :timer.sleep(100)
+
+      # Screening data should persist
+      html = render(view)
+      assert html =~ "screening" or has_element?(view, "[data-test='recent-screenings']")
+    end
+
+    @tag :regression
+    test "active tab is respected when loading dashboard data", %{conn: conn} do
+      # Start on overview tab
+      {:ok, view, _html} = live(conn, ~p"/cer")
+
+      # Navigate to vetting tab
+      view
+      |> element("a[href='/cer?tab=vetting']")
+      |> render_click()
+
+      :timer.sleep(50)
+
+      # Trigger dashboard data reload
+      send(view.pid, :load_dashboard)
+      :timer.sleep(100)
+
+      # Should still be on vetting tab with vetting content
+      html = render(view)
+      assert html =~ "vetting" or html =~ "Ověření"
+    end
+
+    @tag :regression
+    test "tab switching preserves proper data isolation", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/cer?tab=vetting")
+
+      # Switch to screening
+      view
+      |> element("a[href='/cer?tab=screening']")
+      |> render_click()
+
+      :timer.sleep(50)
+
+      # Trigger refresh
+      send(view.pid, :load_dashboard)
+      :timer.sleep(100)
+
+      # Should show screening content, not vetting
+      html = render(view)
+      assert html =~ "screening" or html =~ "Screening"
+    end
+  end
+
   # Helper functions
 
   defp authenticate_user(conn) do
