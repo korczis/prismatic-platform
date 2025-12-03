@@ -30,6 +30,7 @@ primary_region = 'fra'
 
   # Phoenix
   PHOENIX_SERVE_ENDPOINTS = 'true'
+  PHX_SERVER = 'true'
 
   # Clustering
   RELEASE_DISTRIBUTION = 'name'
