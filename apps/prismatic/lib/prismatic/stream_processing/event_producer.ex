@@ -172,7 +172,6 @@ defmodule Prismatic.StreamProcessing.EventProducer do
 
   @impl true
   @spec handle_demand(term(), term()) :: term()
-  @impl true
   def handle_demand(incoming_demand, state) do
     Logger.debug("[EventProducer] Received demand: #{incoming_demand}, current: #{state.demand}")
 

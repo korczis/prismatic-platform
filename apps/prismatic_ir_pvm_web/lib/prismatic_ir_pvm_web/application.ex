@@ -3,7 +3,6 @@ defmodule PrismaticIrPvmWeb.Application do
 
   use Application
 
-  @impl true
   @spec start(term(), term()) :: term()
   @impl true
   def start(_type, _args) do

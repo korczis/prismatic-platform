@@ -29,7 +29,6 @@ defmodule Prismatic.OSINT.CzechProviders.AdaptationEngine do
   Starts the adaptation engine.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @impl true
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)

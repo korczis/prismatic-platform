@@ -481,7 +481,6 @@ defmodule Prismatic.Orchestrator.EventWriter do
 
   @impl true
   @spec init(keyword()) :: {:ok, t()}
-  @impl true
   def init(opts) do
     storage_base_dir = Keyword.get(opts, :storage_dir, @storage_base_dir)
 

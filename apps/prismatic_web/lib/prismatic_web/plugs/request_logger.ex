@@ -47,6 +47,7 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
   end
 
   @spec call(term(), term()) :: term()
+  @impl true
   def call(conn, opts) do
     start_time = System.monotonic_time()
 

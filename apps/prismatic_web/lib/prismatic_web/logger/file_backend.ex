@@ -100,14 +100,12 @@ defmodule PrismaticWeb.Logger.FileBackend do
     {:ok, state}
   end
 
-  @impl true
   @spec code_change(term(), term(), term()) :: term()
   @impl true
   def code_change(_old_vsn, state, _extra) do
     {:ok, state}
   end
 
-  @impl true
   @spec terminate(term(), term()) :: term()
   @impl true
   def terminate(_reason, state) do

@@ -43,6 +43,7 @@ defmodule PrismaticWeb.Plugs.InputValidator do
   def init(opts), do: opts
 
   @spec call(term(), term()) :: term()
+  @impl true
   def call(conn, _opts) do
     conn
     |> validate_query_params()

@@ -59,7 +59,6 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(provider) do
     state = %__MODULE__{
       provider: provider,
@@ -76,7 +75,6 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call({:call, fun}, _from, %{state: :open} = state) do
     if should_attempt_reset?(state) do
       # Transition to half_open and try the call
@@ -99,7 +97,6 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast(:reset, state) do
     {:noreply, %{state | state: :closed, failures: [], consecutive_successes: 0}}
   end

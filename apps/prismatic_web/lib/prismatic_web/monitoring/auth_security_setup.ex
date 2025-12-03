@@ -118,7 +118,6 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
 
   ## Server Callbacks
 
-  @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   @impl true
   def init(_opts) do
@@ -128,7 +127,6 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
     {:ok, %{initialized_at: DateTime.truncate(DateTime.utc_now(), :second)}}
   end
 
-  @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   @impl true

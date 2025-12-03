@@ -117,7 +117,6 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(_opts) do
     Logger.info("[EpistemicIsolation] Initializing reflection layer protection")
 
@@ -139,7 +138,6 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:enable, _from, state) do
     Logger.info("[EpistemicIsolation] Protection ENABLED")
     {:reply, :ok, %{state | enabled: true}}
@@ -256,7 +254,6 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast({:track_validation, agent_id, target_id, depth}, state) do
     # Update reflection depth
     new_reflection_depths = Map.put(state.reflection_depths, agent_id, depth)
@@ -305,7 +302,6 @@ defmodule Prismatic.Consciousness.EpistemicIsolation do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info(:cleanup, state) do
     now = System.monotonic_time(:millisecond)
 

@@ -96,7 +96,6 @@ defmodule Prismatic.Runtime.Coordinator do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(_opts) do
     # Subscribe to all runtime events
     Topics.all_run_topics() |> Enum.each(&Phoenix.PubSub.subscribe(@pubsub, &1))
@@ -169,7 +168,6 @@ defmodule Prismatic.Runtime.Coordinator do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info({:prismatic, topic, payload}, state) do
     new_state =
       case Topics.extract_event(topic) do
@@ -200,7 +198,6 @@ defmodule Prismatic.Runtime.Coordinator do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:get_metrics, _from, state) do
     {:reply, format_metrics_for_client(state), state}
   end
@@ -213,7 +210,6 @@ defmodule Prismatic.Runtime.Coordinator do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast(:force_pulse, state) do
     new_state = publish_heartbeat(state)
     {:noreply, new_state}

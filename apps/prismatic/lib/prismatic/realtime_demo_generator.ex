@@ -34,7 +34,6 @@ defmodule Prismatic.RealtimeDemoGenerator do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(_opts) do
     Logger.info("[RealtimeDemoGenerator] Started - Broadcasting demo events every #{@interval}ms")
 
@@ -46,7 +45,6 @@ defmodule Prismatic.RealtimeDemoGenerator do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast(:generate_event, state) do
     broadcast_all_events()
     {:noreply, %{state | event_count: state.event_count + 1}}
@@ -54,7 +52,6 @@ defmodule Prismatic.RealtimeDemoGenerator do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info(:generate_events, state) do
     broadcast_all_events()
     schedule_next_event()

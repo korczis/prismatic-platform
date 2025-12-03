@@ -728,7 +728,6 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
     {:noreply, state}
   end
 
-  @impl true
   @spec code_change(term(), term(), term()) :: term()
   @impl true
   def code_change("1.0.0", state, _extra) do
@@ -736,8 +735,6 @@ defmodule PrismaticWeb.Mycelial.LLM.OrganicCoordinator do
     {:ok, state}
   end
 
-  @impl true
-  @spec code_change(term(), term(), term()) :: term()
   @impl true
   def code_change(_old_vsn, state, _extra) do
     {:ok, state}

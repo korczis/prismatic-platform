@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
   end
 
   @spec call(term(), term()) :: term()
+  @impl true
   def call(conn, opts) do
     client_id = get_client_id(conn)
     current_time = System.system_time(:second)

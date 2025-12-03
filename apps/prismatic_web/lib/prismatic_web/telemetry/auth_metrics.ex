@@ -204,7 +204,6 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
 
   ## Server Callbacks
 
-  @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   @impl true
   def init(_opts) do
@@ -231,7 +230,6 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
     {:ok, %{}}
   end
 
-  @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   @impl true
@@ -290,7 +288,6 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
     {:reply, health, state}
   end
 
-  @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   @impl true
   def handle_info(:update_stats, state) do

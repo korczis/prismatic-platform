@@ -770,7 +770,6 @@ defmodule Prismatic.WebFetch.RequestCache do
 
   @impl true
   @spec terminate(term(), term()) :: term()
-  @impl true
   def terminate(_reason, state) do
     :ets.delete(state.ets_table)
     :ok

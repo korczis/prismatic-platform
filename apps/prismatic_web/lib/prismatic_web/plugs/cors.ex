@@ -48,6 +48,7 @@ defmodule PrismaticWeb.Plugs.CORS do
   end
 
   @spec call(term(), term()) :: term()
+  @impl true
   def call(conn, opts) do
     origin = conn |> get_req_header("origin") |> List.first()
 

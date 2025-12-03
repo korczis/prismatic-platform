@@ -335,7 +335,6 @@ defmodule Prismatic.HealthMonitor do
 
   @impl true
   @spec terminate(term(), term()) :: term()
-  @impl true
   def terminate(reason, _state) do
     Logger.info("[HealthMonitor] Terminating: #{inspect(reason)}")
     :ok

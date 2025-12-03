@@ -17,7 +17,6 @@ defmodule PrismaticAgents.Capability.Supervisor do
   @doc """
   Starts the capability system supervisor.
   """
-  @impl true
   def start_link(opts \\ []) do
     Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
   end

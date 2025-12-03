@@ -64,7 +64,6 @@ defmodule PrismaticWeb.SSEConsumer do
   Stops the SSE consumer.
   """
   @spec stop(term()) :: term()
-  @impl true
   def stop(pid_or_execution_id) do
     pid =
       case pid_or_execution_id do
@@ -79,7 +78,6 @@ defmodule PrismaticWeb.SSEConsumer do
   # Server Callbacks
   # ============================================================================
 
-  @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   @impl true
   def init(execution_id) do
@@ -97,7 +95,6 @@ defmodule PrismaticWeb.SSEConsumer do
     {:ok, state}
   end
 
-  @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   @impl true
   def handle_info(:connect, state) do

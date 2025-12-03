@@ -66,7 +66,6 @@ defmodule PrismaticStorage.DuckDB.Adapter do
   @doc """
   Initialize the DuckDB adapter and create necessary tables.
   """
-  @impl true
   def init(adapter) do
     # Create tables for AIAD entities
     with {:ok, _} <- create_agents_table(),

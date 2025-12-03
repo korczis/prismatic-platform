@@ -225,7 +225,6 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
 
   @impl true
   @spec init(keyword()) :: {:ok, LearningState.t()}
-  @impl true
   def init(opts) do
     Logger.info("[PatternLearningEngine] Starting pattern learning engine")
 
@@ -252,7 +251,6 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
 
   @impl true
   @spec handle_cast(term(), LearningState.t()) :: {:noreply, LearningState.t()}
-  @impl true
   def handle_cast({:track_outcome, pattern_fingerprint, outcome, context}, state) do
     # Create PatternOutcome record
     outcome_record = %PatternOutcome{
@@ -324,7 +322,6 @@ defmodule Prismatic.Mycelium.PatternLearningEngine do
   @impl true
   @spec handle_call(term(), {pid(), term()}, LearningState.t()) ::
           {:reply, term(), LearningState.t()}
-  @impl true
   def handle_call({:get_weights, domain}, _from, state) do
     weights = get_domain_pattern_weights(domain)
     {:reply, weights, state}

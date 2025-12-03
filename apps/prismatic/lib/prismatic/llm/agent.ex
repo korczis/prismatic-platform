@@ -251,7 +251,6 @@ defmodule Prismatic.LLM.Agent do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(config) do
     Logger.info("[Agent] Initializing agent: #{config.id}")
 
@@ -269,7 +268,6 @@ defmodule Prismatic.LLM.Agent do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call({:send_message, conversation_id, message, opts}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -477,7 +475,6 @@ defmodule Prismatic.LLM.Agent do
 
   @impl true
   @spec terminate(term(), term()) :: term()
-  @impl true
   def terminate(reason, state) do
     Logger.info("[Agent] Agent #{state.agent_id} terminating: #{inspect(reason)}")
     run_terminate_hooks(reason, state)

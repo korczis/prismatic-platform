@@ -50,7 +50,6 @@ defmodule PVM.ExecutorPool do
   Stops the executor pool.
   """
   @spec stop(pid()) :: :ok
-  @impl true
   def stop(pool) do
     Supervisor.stop(pool)
   end

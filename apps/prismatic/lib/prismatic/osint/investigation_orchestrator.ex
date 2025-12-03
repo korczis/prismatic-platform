@@ -168,7 +168,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(_opts) do
     # Initialize ETS table for fast result lookup
     :ets.new(:osint_investigations, [:set, :named_table, :public, read_concurrency: true])
@@ -197,7 +196,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call({:start_investigation, params}, _from, state) do
     investigation_id = generate_investigation_id(params.type)
     start_time = System.monotonic_time(:millisecond)
@@ -386,7 +384,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info({:execute_investigation, investigation_id}, state) do
     case Map.get(state.investigations, investigation_id) do
       nil ->

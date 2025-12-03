@@ -13,7 +13,6 @@ defmodule PrismaticBrowser.Application do
 
   @impl true
   @spec start(term(), term()) :: term()
-  @impl true
   def start(_type, _args) do
     children = [
       # Browser pool for managing Playwright instances

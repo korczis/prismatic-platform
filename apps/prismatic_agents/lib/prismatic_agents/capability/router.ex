@@ -61,7 +61,6 @@ defmodule PrismaticAgents.Capability.Router do
   @doc """
   Starts the task router.
   """
-  @impl true
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)

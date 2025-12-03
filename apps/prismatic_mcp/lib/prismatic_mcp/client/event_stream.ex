@@ -167,7 +167,6 @@ defmodule PrismaticMcp.Client.EventStream do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init({:sse, state}) do
     Logger.info("[MCP EventStream] Starting SSE stream: #{state.url}")
     send(self(), :connect_sse)
@@ -196,7 +195,6 @@ defmodule PrismaticMcp.Client.EventStream do
   # For production, consider using :gun or implement SSE parser manually
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info(:connect_sse, %{mode: :sse} = state) do
     # Simplified SSE connection - in production use proper SSE library
     Logger.warning(

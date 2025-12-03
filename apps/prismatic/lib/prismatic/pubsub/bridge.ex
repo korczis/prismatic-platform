@@ -120,7 +120,6 @@ defmodule Prismatic.PubSub.Bridge do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(_opts) do
     # Defer subscriptions to ensure PubSub is fully started
     Process.send_after(self(), :subscribe_to_topics, 100)
@@ -150,7 +149,6 @@ defmodule Prismatic.PubSub.Bridge do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast({:publish_run_event, event_type, run_id, payload}, state) do
     event =
       build_event(event_type, %{
@@ -246,7 +244,6 @@ defmodule Prismatic.PubSub.Bridge do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info(%{topic: topic, payload: command}, state) when topic == @topics.commands do
     handle_command(command, state)
   end

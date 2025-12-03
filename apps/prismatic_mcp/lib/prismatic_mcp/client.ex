@@ -267,7 +267,6 @@ defmodule PrismaticMcp.Client do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(opts) do
     base_url = Keyword.fetch!(opts, :base_url)
     auth = Keyword.get(opts, :auth)
@@ -303,7 +302,6 @@ defmodule PrismaticMcp.Client do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:discover, _from, state) do
     Logger.info("[MCP Client] Starting endpoint discovery")
 

@@ -115,7 +115,6 @@ defmodule PVM.GenServerExecutor do
   Stops the executor gracefully.
   """
   @spec stop(pid()) :: :ok
-  @impl true
   def stop(executor) do
     GenServer.stop(executor)
   end

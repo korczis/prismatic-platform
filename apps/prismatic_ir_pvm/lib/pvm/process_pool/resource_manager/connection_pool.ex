@@ -53,7 +53,6 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
   end
 
   @spec stop(pid() | atom()) :: :ok
-  @impl true
   def stop(pool) do
     GenServer.stop(pool)
   end

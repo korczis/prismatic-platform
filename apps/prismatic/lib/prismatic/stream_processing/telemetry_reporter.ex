@@ -134,7 +134,6 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(opts) do
     config_overrides = Keyword.get(opts, :config, %{})
     config = Map.merge(@default_config, config_overrides)
@@ -161,7 +160,6 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:get_throughput, _from, state) do
     throughput = calculate_current_throughput(state.metrics)
     {:reply, throughput, state}
@@ -181,7 +179,6 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast({:record_metric, metric_type, value, metadata}, state) do
     updated_metrics = record_metric(state.metrics, metric_type, value, metadata)
     updated_state = %{state | metrics: updated_metrics}
@@ -190,7 +187,6 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info(:report_metrics, state) do
     if state.config.log_metrics do
       log_metrics_report(state.metrics, state.config)

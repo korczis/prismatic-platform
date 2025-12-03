@@ -220,7 +220,6 @@ defmodule PVM.ProcessPool do
   Gracefully stops the pool and all workers.
   """
   @spec stop(atom()) :: :ok
-  @impl true
   def stop(pool_name) do
     case Process.whereis(:"#{pool_name}.Supervisor") do
       nil ->

@@ -417,7 +417,6 @@ defmodule PVM.RuntimeETS do
       {:error, :not_found} = PVM.RuntimeETS.stop("nonexistent")
   """
   @spec stop(String.t()) :: :ok | {:error, :not_found}
-  @impl true
   def stop(execution_id) when is_binary(execution_id) do
     try do
       case Registry.lookup(PVM.ExecutionRegistry, {:runtime_ets, execution_id}) do

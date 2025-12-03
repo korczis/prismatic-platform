@@ -140,7 +140,6 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(opts) do
     # Get configuration
     config = Application.get_env(:prismatic, __MODULE__, [])
@@ -187,7 +186,6 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:stats, _from, state) do
     stats = %{
       sync_count: state.sync_count,
@@ -260,7 +258,6 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info({:notification, _conn_pid, _ref, @channel, payload}, state) do
     # Parse notification payload
     case Jason.decode(payload) do
@@ -313,7 +310,6 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
 
   @impl true
   @spec terminate(term(), term()) :: term()
-  @impl true
   def terminate(_reason, state) do
     if state.conn do
       Postgrex.Notifications.unlisten(state.conn, @channel)

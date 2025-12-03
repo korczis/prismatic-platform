@@ -250,7 +250,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
       iex> :ok = ReplayEngine.stop(replay_id)
   """
   @spec stop(String.t()) :: :ok | {:error, term()}
-  @impl true
   def stop(replay_id) do
     GenServer.stop(via_tuple(replay_id), :normal)
   end

@@ -126,7 +126,6 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(_opts) do
     # Attach telemetry handlers
     attach_telemetry_handlers()
@@ -159,7 +158,6 @@ defmodule PrismaticWeb.Metrics.Collector do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:get_latency_metrics, _from, state) do
     metrics = calculate_latency_summary(state.latency_metrics)
     {:reply, metrics, state}
@@ -198,7 +196,6 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast({:record_latency, operation, duration_ms, metadata}, state) do
     timestamp = DateTime.truncate(DateTime.utc_now(), :second)
 
@@ -282,7 +279,6 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info(:update_metrics, state) do
     # Broadcast current metrics to subscribers
     metrics = %{

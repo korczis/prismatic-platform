@@ -313,7 +313,6 @@ defmodule PVM.MemoryAnalyzer do
   Stops the memory analyzer.
   """
   @spec stop(GenServer.server()) :: :ok
-  @impl true
   def stop(analyzer \\ __MODULE__) do
     GenServer.stop(analyzer)
   end

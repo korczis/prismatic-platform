@@ -32,7 +32,6 @@ defmodule PrismaticWeb.Mock.RVEServer do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(%{port: port}) do
     case start_cowboy_server(port) do
       {:ok, pid} ->
@@ -48,14 +47,12 @@ defmodule PrismaticWeb.Mock.RVEServer do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:get_port, _from, %{port: port} = state) do
     {:reply, port, state}
   end
 
   @impl true
   @spec terminate(term(), term()) :: term()
-  @impl true
   def terminate(_reason, %{cowboy_pid: pid}) do
     :cowboy.stop_listener(pid)
     :ok
@@ -87,6 +84,8 @@ defmodule PrismaticWeb.Mock.RVEServer.ReportHandler do
   @moduledoc """
   Handles /v1/reports/generate endpoint with deterministic responses.
   """
+
+  @behaviour :cowboy_handler
 
   @impl true
   def init(req, state) do
@@ -230,6 +229,8 @@ defmodule PrismaticWeb.Mock.RVEServer.TestInjectHandler do
   Handles test error injection for testing failure scenarios.
   """
 
+  @behaviour :cowboy_handler
+
   @impl true
   def init(req, state) do
     query_params = :cowboy_req.parse_qs(req)
@@ -272,6 +273,8 @@ defmodule PrismaticWeb.Mock.RVEServer.HealthHandler do
   Health check endpoint for monitoring.
   """
 
+  @behaviour :cowboy_handler
+
   @impl true
   def init(req, state) do
     response = %{
@@ -297,6 +300,8 @@ defmodule PrismaticWeb.Mock.RVEServer.NotFoundHandler do
   @moduledoc """
   Handles 404 responses for unknown endpoints.
   """
+
+  @behaviour :cowboy_handler
 
   @impl true
   def init(req, state) do

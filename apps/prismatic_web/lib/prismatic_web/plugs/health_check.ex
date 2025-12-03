@@ -23,6 +23,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
   def init(opts), do: opts
 
   @spec call(term(), term()) :: term()
+  @impl true
   def call(%Plug.Conn{request_path: path} = conn, _opts) when path in @health_check_paths do
     health_status = perform_health_checks(path)
 
@@ -34,6 +35,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     |> halt()
   end
 
+  @impl true
   def call(conn, _opts), do: conn
 
   defp perform_health_checks("/health") do

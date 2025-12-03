@@ -24,7 +24,6 @@ defmodule AIAD.Bridge.FileWatcher do
     GenServer.start_link(__MODULE__, opts)
   end
 
-  @impl true
   def stop(watcher_pid) do
     GenServer.stop(watcher_pid, :normal)
   end

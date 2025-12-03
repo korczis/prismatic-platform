@@ -95,8 +95,7 @@ defmodule PrismaticBrowser.BrowserPool do
   # Server Callbacks
 
   @impl true
-@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(opts) do
     config = %{
       pool_size: Keyword.get(opts, :pool_size, 3),
@@ -124,9 +123,8 @@ defmodule PrismaticBrowser.BrowserPool do
   end
 
   @impl true
-@spec handle_call(term(), {pid(), term()}, term()) ::
+  @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call({:execute, fun}, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -201,8 +199,7 @@ defmodule PrismaticBrowser.BrowserPool do
   end
 
   @impl true
-@spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:warmup, state) do
     Logger.info("Warming up browser pool (#{state.config.pool_size} instances)")
 
@@ -216,8 +213,7 @@ defmodule PrismaticBrowser.BrowserPool do
   end
 
   @impl true
-@spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:initialize_pool, state) do
     Logger.info("Initializing browser pool")
 

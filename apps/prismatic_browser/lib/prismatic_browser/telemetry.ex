@@ -35,8 +35,7 @@ defmodule PrismaticBrowser.Telemetry do
   end
 
   @impl true
-@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Attach telemetry handlers
     events = [

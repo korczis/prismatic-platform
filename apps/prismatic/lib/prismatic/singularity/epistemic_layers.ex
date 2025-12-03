@@ -121,7 +121,6 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(_opts) do
     # Subscribe to system events for epistemic processing
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:*")
@@ -153,7 +152,6 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:get_layer_states, _from, state) do
     {:reply, state.layer_states, state}
   end
@@ -176,7 +174,6 @@ defmodule Prismatic.Singularity.EpistemicLayers do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast({:update_layer, layer, new_state, metadata}, state) do
     # Update specific layer state
     updated_layer_states = Map.put(state.layer_states, layer, new_state)
@@ -235,7 +232,6 @@ defmodule Prismatic.Singularity.EpistemicLayers do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info(:epistemic_cycle, state) do
     # Schedule next cycle
     Process.send_after(self(), :epistemic_cycle, 10_000)

@@ -269,7 +269,6 @@ defmodule Prismatic.MCP.Exec.Server do
 
   @impl true
   @spec terminate(term(), term()) :: term()
-  @impl true
   def terminate(reason, state) do
     Logger.warning("Exec.Server terminating: #{inspect(reason)}")
 
@@ -290,14 +289,13 @@ defmodule Prismatic.MCP.Exec.Server do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
-  @impl true
   def code_change("1.0.0", state, _extra) do
     # Migration from version 1.0.0 (no changes needed for initial version)
     {:ok, state}
   end
 
-  @spec code_change(term(), term(), term()) :: term()
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change("1.1.0", old_state, _extra) do
     # Example migration from v1.0.0 to v1.1.0
     # Handles: queue migration, new fields, task_supervisor PID lookup
@@ -345,8 +343,8 @@ defmodule Prismatic.MCP.Exec.Server do
     {:ok, new_state}
   end
 
-  @spec code_change(term(), term(), term()) :: term()
   @impl true
+  @spec code_change(term(), term(), term()) :: term()
   def code_change(old_vsn, state, _extra) do
     # Default: Attempt minimal migration
     # Re-lookup supervisor PID (always necessary after hot-swap)

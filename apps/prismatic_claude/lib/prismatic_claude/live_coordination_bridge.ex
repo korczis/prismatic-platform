@@ -41,8 +41,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  @impl true
-@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   @impl true
   def init(opts) do
     # Subscribe to all coordination topics
@@ -73,8 +72,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     {:ok, state}
   end
 
-  @impl true
-@spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   @impl true
   def handle_info(:initialize_connection, state) do
     case establish_claude_connection() do
@@ -184,8 +182,7 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     {:noreply, state}
   end
 
-  @impl true
-@spec handle_call(term(), {pid(), term()}, term()) ::
+  @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   @impl true
   def handle_call({:send_to_claude, message}, _from, state) do

@@ -76,7 +76,6 @@ defmodule Prismatic.MCP.HealthChecker do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(opts) do
     check_interval = Keyword.get(opts, :check_interval, @default_check_interval)
     timeout = Keyword.get(opts, :timeout, @health_check_timeout)
@@ -102,7 +101,6 @@ defmodule Prismatic.MCP.HealthChecker do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast(:check_now, state) do
     perform_health_checks(state)
     {:noreply, state}
@@ -111,7 +109,6 @@ defmodule Prismatic.MCP.HealthChecker do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:get_stats, _from, state) do
     stats = %{
       total_checks: state.total_checks,
@@ -131,7 +128,6 @@ defmodule Prismatic.MCP.HealthChecker do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info(:health_check, state) do
     new_state = perform_health_checks(state)
 

@@ -111,7 +111,6 @@ defmodule Prismatic.Upgrades.TestModule do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(_opts) do
     Logger.info("TestModule starting with version #{get_version()}")
 
@@ -125,7 +124,6 @@ defmodule Prismatic.Upgrades.TestModule do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:increment, _from, state) do
     new_count = state.count + 1
     new_state = %{state | count: new_count}
@@ -157,15 +155,12 @@ defmodule Prismatic.Upgrades.TestModule do
 
   @impl true
   @spec code_change(term(), term(), term()) :: {:ok, term()} | {:error, term()}
-  @impl true
   def code_change("1.0.0", state, _extra) do
     # Migration from v1.0.0 to current (no changes)
     Logger.info("code_change called: v1.0.0 → current (no migration needed)")
     {:ok, state}
   end
 
-  @spec code_change(term(), term(), term()) :: term()
-  @impl true
   def code_change("1.1.0", old_state, _extra) do
     # Migration v1.0.0 → v1.1.0: Add history tracking
     Logger.info("code_change called: v1.0.0 → v1.1.0 (adding history)")
@@ -179,8 +174,6 @@ defmodule Prismatic.Upgrades.TestModule do
     {:ok, new_state}
   end
 
-  @spec code_change(term(), term(), term()) :: term()
-  @impl true
   def code_change("1.2.0", old_state, _extra) do
     # Migration v1.1.0 → v1.2.0: Restructure with metadata
     Logger.info("code_change called: v1.1.0 → v1.2.0 (restructuring)")

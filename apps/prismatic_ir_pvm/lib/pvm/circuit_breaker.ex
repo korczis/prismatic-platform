@@ -218,7 +218,6 @@ defmodule PVM.CircuitBreaker do
       :ok = CircuitBreaker.stop(breaker)
   """
   @spec stop(GenServer.server()) :: :ok
-  @impl true
   def stop(breaker) do
     GenServer.stop(breaker, :normal, 5000)
   end

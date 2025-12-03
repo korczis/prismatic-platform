@@ -27,7 +27,6 @@ defmodule Prismatic.MCP.Server do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(opts) do
     {:ok, opts}
   end

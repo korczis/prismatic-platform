@@ -345,7 +345,6 @@ defmodule Prismatic.NanoPubSub do
 
   @impl GenServer
   @spec code_change(term(), term(), term()) :: term()
-  @impl true
   def code_change("1.0.0", state, _extra) do
     # No migration needed for v1.0.0
     {:ok, state}

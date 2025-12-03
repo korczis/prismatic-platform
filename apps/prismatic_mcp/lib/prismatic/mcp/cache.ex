@@ -147,7 +147,6 @@ defmodule Prismatic.MCP.Cache do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(_opts) do
     table = :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
 
@@ -173,7 +172,6 @@ defmodule Prismatic.MCP.Cache do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:clear_all, _from, state) do
     :ets.delete_all_objects(@table_name)
     Logger.info("Cache cleared")
@@ -196,7 +194,6 @@ defmodule Prismatic.MCP.Cache do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast({:invalidate_instance, instance_id}, state) do
     # Remove all entries for this instance
     match_spec = [
@@ -229,7 +226,6 @@ defmodule Prismatic.MCP.Cache do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info(:cleanup, state) do
     # Remove expired entries
     now = System.system_time(:second)

@@ -276,7 +276,6 @@ defmodule PVM.Profiler do
   Stops the profiler.
   """
   @spec stop(GenServer.server()) :: :ok
-  @impl true
   def stop(profiler \\ __MODULE__) do
     GenServer.stop(profiler)
   end

@@ -449,15 +449,14 @@ defmodule Prismatic.Agents.Memory do
 
   @impl GenServer
   @spec code_change(term(), term(), term()) :: term()
-  @impl true
   def code_change("1.0.0", state, _extra) do
     # Migration from version 1.0.0 (no changes needed for initial version)
     # ETS table @ets_table persists across hot-swaps automatically
     {:ok, state}
   end
 
+  @impl GenServer
   @spec code_change(term(), term(), term()) :: term()
-  @impl true
   def code_change("1.1.0", old_state, _extra) do
     # Example migration from v1.0.0 to v1.1.0
     # Handles: ETS table schema migration, new state fields
@@ -511,8 +510,8 @@ defmodule Prismatic.Agents.Memory do
     {:ok, new_state}
   end
 
+  @impl GenServer
   @spec code_change(term(), term(), term()) :: term()
-  @impl true
   def code_change("1.2.0", old_state, _extra) do
     # Example: Breaking ETS schema change requiring new table
     Logger.info("Migrating Agents.Memory from v1.1.0 to v1.2.0 (breaking change)")
@@ -558,8 +557,8 @@ defmodule Prismatic.Agents.Memory do
     {:ok, new_state}
   end
 
+  @impl GenServer
   @spec code_change(term(), term(), term()) :: term()
-  @impl true
   def code_change(old_vsn, state, _extra) do
     # Default: no migration needed, but verify ETS table still exists
     Logger.info("code_change called for Agents.Memory from unknown version #{inspect(old_vsn)}")

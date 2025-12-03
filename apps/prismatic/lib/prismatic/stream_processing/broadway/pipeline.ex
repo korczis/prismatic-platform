@@ -692,7 +692,6 @@ defmodule Prismatic.StreamProcessing.Broadway.Producer do
     {:producer, state}
   end
 
-  @impl true
   @spec handle_demand(term(), term()) :: term()
   @impl true
   def handle_demand(demand, state) when demand > 0 do
@@ -725,7 +724,6 @@ defmodule Prismatic.StreamProcessing.Broadway.Producer do
     end
   end
 
-  @impl true
   @spec handle_events(term(), term(), term()) :: term()
   @impl true
   def handle_events(events, _from, state) do

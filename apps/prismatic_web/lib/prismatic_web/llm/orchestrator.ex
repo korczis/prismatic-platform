@@ -682,7 +682,6 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     end
   end
 
-  @impl true
   @spec code_change(term(), term(), term()) :: term()
   @impl true
   def code_change("1.0.0", state, _extra) do
@@ -690,7 +689,6 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     {:ok, state}
   end
 
-  @spec code_change(term(), term(), term()) :: term()
   @impl true
   def code_change("1.1.0", old_state, _extra) do
     # Example migration from v1.0.0 to v1.1.0
@@ -752,7 +750,6 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     {:ok, final_state}
   end
 
-  @spec code_change(term(), term(), term()) :: term()
   @impl true
   def code_change("1.2.0", old_state, _extra) do
     # Example: Breaking change to queue structure (priority queue)
@@ -785,7 +782,6 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     {:ok, new_state}
   end
 
-  @spec code_change(term(), term(), term()) :: term()
   @impl true
   def code_change(old_vsn, state, _extra) do
     # Default: minimal migration

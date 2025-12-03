@@ -182,7 +182,6 @@ defmodule Prismatic.MCP.Session do
       Session.terminate("session_123")
   """
   @spec terminate(String.t()) :: :ok
-  @impl true
   def terminate(session_id) do
     GenServer.call(__MODULE__, {:terminate_session, session_id}, 30_000)
   end

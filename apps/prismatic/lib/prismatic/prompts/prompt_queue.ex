@@ -473,7 +473,6 @@ defmodule Prismatic.Prompts.PromptQueue do
 
   @impl GenServer
   @spec handle_continue(term(), term()) :: term()
-  @impl true
   def handle_continue(:warm_cache, state) do
     # Load pending and running items into cache
     query =

@@ -365,7 +365,6 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
     GenServer.start_link(__MODULE__, %{}, name: __MODULE__)
   end
 
-  @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   @impl true
   def init(state) do
@@ -373,7 +372,6 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
     {:ok, Map.put(state, :requests, [])}
   end
 
-  @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   @impl true

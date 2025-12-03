@@ -68,7 +68,6 @@ defmodule SocialFb.RateLimiter do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(opts) do
     calls_per_hour = Keyword.get(opts, :calls_per_hour, 200)
 
@@ -88,7 +87,6 @@ defmodule SocialFb.RateLimiter do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:check_rate_limit, _from, state) do
     state = refill_tokens(state)
 
@@ -115,7 +113,6 @@ defmodule SocialFb.RateLimiter do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast(:record_request, state) do
     state = refill_tokens(state)
     new_tokens = max(0, state.tokens - 1)
@@ -125,7 +122,6 @@ defmodule SocialFb.RateLimiter do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info(:refill, state) do
     state = refill_tokens(state)
     schedule_refill()

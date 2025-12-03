@@ -173,7 +173,6 @@ defmodule Prismatic.StreamProcessing.EventProcessor do
 
   @impl true
   @spec handle_events(term(), term(), term()) :: term()
-  @impl true
   def handle_events(events, _from, state) do
     start_time = System.monotonic_time(:millisecond)
 

@@ -183,7 +183,6 @@ defmodule Prismatic.DataSources.Registry do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(_opts) do
     {:ok, %{connectors: @default_connectors}}
   end
@@ -191,7 +190,6 @@ defmodule Prismatic.DataSources.Registry do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call({:register, name, module}, _from, state) do
     new_state = put_in(state, [:connectors, name], module)
     Logger.info("Registered connector: #{name} -> #{inspect(module)}")

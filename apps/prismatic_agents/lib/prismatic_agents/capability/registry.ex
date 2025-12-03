@@ -50,7 +50,6 @@ defmodule PrismaticAgents.Capability.Registry do
   @doc """
   Starts the capability registry.
   """
-  @impl true
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)

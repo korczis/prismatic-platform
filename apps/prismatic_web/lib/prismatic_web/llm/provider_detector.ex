@@ -100,7 +100,6 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
   # Server Implementation
   # ============================================================================
 
-  @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   @impl true
   def init(_opts) do
@@ -121,7 +120,6 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
     {:ok, %{providers: [], last_check: nil, circuit_breakers: circuit_breakers}}
   end
 
-  @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
   @impl true
@@ -150,7 +148,6 @@ defmodule PrismaticWeb.LLM.ProviderDetector do
     {:reply, result, state}
   end
 
-  @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   @impl true
   def handle_info(:check_providers, state) do

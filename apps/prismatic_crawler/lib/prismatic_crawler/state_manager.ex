@@ -145,8 +145,7 @@ defmodule PrismaticCrawler.StateManager do
   ## Server Implementation
 
   @impl true
-@spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
     # Create ETS table for state storage
     table = :ets.new(@table_name, [
@@ -164,9 +163,8 @@ defmodule PrismaticCrawler.StateManager do
   end
 
   @impl true
-@spec handle_call(term(), {pid(), term()}, term()) ::
+  @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call({:init_session, site, config}, _from, state) do
     session_id = generate_session_id(site)
 
@@ -282,8 +280,7 @@ defmodule PrismaticCrawler.StateManager do
   end
 
   @impl true
-@spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
+  @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast({:update_progress, session_id, updates}, state) do
     case :ets.lookup(@table_name, session_id) do
       [{^session_id, session_state}] ->

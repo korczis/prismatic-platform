@@ -221,7 +221,6 @@ defmodule PVM.StateManager do
   Stops the state manager and cleans up resources.
   """
   @spec stop(pid() | String.t()) :: :ok
-  @impl true
   def stop(manager_or_id) when is_binary(manager_or_id) do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
@@ -232,7 +231,6 @@ defmodule PVM.StateManager do
     end
   end
 
-  @impl true
   def stop(manager_pid) when is_pid(manager_pid) do
     GenServer.stop(manager_pid)
   end

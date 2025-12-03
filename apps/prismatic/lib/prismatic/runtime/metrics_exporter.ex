@@ -111,7 +111,6 @@ defmodule Prismatic.Runtime.MetricsExporter do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init({:prometheus, opts}) do
     port = Keyword.get(opts, :port, 9568)
     path = Keyword.get(opts, :path, "/metrics")
@@ -159,7 +158,6 @@ defmodule Prismatic.Runtime.MetricsExporter do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info({:prismatic, topic, payload}, %{type: :prometheus} = state)
       when topic == "prismatic:heartbeat" do
     # Update latest metrics for Prometheus scraping
@@ -181,7 +179,6 @@ defmodule Prismatic.Runtime.MetricsExporter do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:get_latest_metrics, _from, state) do
     {:reply, state.latest_metrics, state}
   end

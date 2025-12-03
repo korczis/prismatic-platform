@@ -130,12 +130,10 @@ defmodule PVM.IntegratedExecutor do
   Stops the integrated executor.
   """
   @spec stop(pid() | String.t()) :: :ok
-  @impl true
   def stop(executor) when is_pid(executor) do
     GenServer.stop(executor)
   end
 
-  @impl true
   def stop(execution_id) when is_binary(execution_id) do
     GenServer.stop(via_tuple(execution_id))
   end

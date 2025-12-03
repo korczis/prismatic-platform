@@ -33,7 +33,6 @@ defmodule PrismaticWeb.LLM.Client.LMStudio do
   @connection_timeout 5_000
   @receive_timeout 60_000
 
-  @impl true
   @spec init(keyword()) :: {:ok, map()} | {:error, term()}
   @impl true
   def init(opts) do

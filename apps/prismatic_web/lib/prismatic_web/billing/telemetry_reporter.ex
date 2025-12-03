@@ -39,7 +39,6 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
 
   # Server Callbacks
 
-  @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   @impl true
   def init(_opts) do
@@ -54,7 +53,6 @@ defmodule PrismaticWeb.Billing.TelemetryReporter do
     {:ok, %{last_report: nil, event_count: 0}}
   end
 
-  @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   @impl true
   def handle_info(:report_metrics, state) do

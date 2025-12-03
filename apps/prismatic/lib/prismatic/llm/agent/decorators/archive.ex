@@ -179,7 +179,6 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
 
   @impl true
   @spec terminate(term(), term()) :: term()
-  @impl true
   def terminate(_reason, decorator_state) do
     if decorator_state.save_on_terminate and length(decorator_state.pending_turns) > 0 do
       Logger.info(

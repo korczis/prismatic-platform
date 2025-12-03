@@ -142,7 +142,6 @@ defmodule Prismatic.StreamProcessing.EventConsumer do
 
   @impl true
   @spec handle_events(term(), term(), term()) :: term()
-  @impl true
   def handle_events(events, _from, state) do
     Logger.debug("[EventConsumer] Received #{length(events)} events for execution")
 

@@ -152,7 +152,6 @@ defmodule Prismatic.Consciousness.RecursionGuards do
   @impl true
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   def init(_opts) do
     Logger.info("[RecursionGuards] Initializing validation loop circuit breakers")
 
@@ -175,7 +174,6 @@ defmodule Prismatic.Consciousness.RecursionGuards do
   @impl true
   @spec handle_call(term(), {pid(), term()}, term()) ::
           {:reply, term(), term()} | {:noreply, term()} | {:stop, term(), term(), term()}
-  @impl true
   def handle_call(:enable, _from, state) do
     Logger.info("[RecursionGuards] Protection ENABLED")
     {:reply, :ok, %{state | enabled: true}}
@@ -305,7 +303,6 @@ defmodule Prismatic.Consciousness.RecursionGuards do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_cast(
         {:track_validation_request, request_id, parent_request_id, validator_type},
         state
@@ -364,7 +361,6 @@ defmodule Prismatic.Consciousness.RecursionGuards do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   def handle_info(:cleanup_cache, state) do
     now = System.monotonic_time(:millisecond)
 
