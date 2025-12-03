@@ -78,7 +78,12 @@ defmodule PrismaticCer.MixProject do
 
       # Testing
       {:ex_machina, "~> 2.7", only: :test},
-      {:mox, "~> 1.1", only: :test}
+      {:mox, "~> 1.1", only: :test},
+
+      # Benchmarking
+      {:benchee, "~> 1.3", only: [:dev, :test]},
+      {:benchee_html, "~> 1.0", only: [:dev, :test]},
+      {:benchee_json, "~> 1.0", only: [:dev, :test]}
     ]
   end
 
