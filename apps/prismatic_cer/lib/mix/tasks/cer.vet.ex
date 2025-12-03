@@ -284,10 +284,10 @@ defmodule Mix.Tasks.Cer.Vet do
 
         COMPANY INFO
         ------------
-        Legal Form: #{result.legal_form || "N/A"}
-        Status: #{result.status || "N/A"}
-        Founded: #{result.founded || "N/A"}
-        Address: #{result.address || "N/A"}
+        Legal Form: #{get_in(result.company_info, [:legal_form, :name]) || "N/A"}
+        Status: #{result.company_info.status || "N/A"}
+        Founded: #{result.company_info.registration_date || "N/A"}
+        Address: #{get_in(result.company_info, [:address, :full_address]) || "N/A"}
 
         BENEFICIAL OWNERS (#{length(result.beneficial_owners || [])})
         #{format_beneficial_owners(result.beneficial_owners)}

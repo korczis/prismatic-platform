@@ -313,14 +313,135 @@ defmodule PrismaticCer.Vetting do
     }
   end
 
-  defp check_court_cases(_ico) do
-    # Court cases check would integrate with InfoSoud
-    %{cases: [], total: 0}
+  defp check_court_cases(ico) do
+    # First try to find company name by ICO to search with
+    case get_company_name_by_ico(ico) do
+      {:ok, company_name} ->
+        case PrismaticOsintSources.Adapters.Czech.CourtCases.search(company_name, case_type: :civil) do
+          {:ok, cases} ->
+            formatted_cases = Enum.map(cases, fn case_data ->
+              %{
+                case_number: get_in(case_data, [:data, :case_number]) || case_data[:source_id] || "Unknown",
+                court: get_in(case_data, [:data, :court]) || "Unknown",
+                type: get_in(case_data, [:data, :case_type]) || "civil",
+                status: get_in(case_data, [:data, :status]) || "Unknown",
+                parties: get_in(case_data, [:data, :parties]) || [],
+                severity: determine_case_severity(%{type: get_in(case_data, [:data, :case_type])})
+              }
+            end)
+            %{cases: formatted_cases, total: length(formatted_cases)}
+          {:error, reason} ->
+            Logger.warning("Court cases check failed for ICO #{ico}: #{inspect(reason)}")
+            %{cases: [], total: 0}
+        end
+      {:error, _reason} ->
+        # If we can't find company name, search directly with ICO
+        case PrismaticOsintSources.Adapters.Czech.CourtCases.search(ico, case_type: :civil) do
+          {:ok, cases} ->
+            formatted_cases = Enum.map(cases, fn case_data ->
+              %{
+                case_number: get_in(case_data, [:data, :case_number]) || case_data[:source_id] || "Unknown",
+                court: get_in(case_data, [:data, :court]) || "Unknown",
+                type: get_in(case_data, [:data, :case_type]) || "civil",
+                status: get_in(case_data, [:data, :status]) || "Unknown",
+                parties: get_in(case_data, [:data, :parties]) || [],
+                severity: determine_case_severity(%{type: get_in(case_data, [:data, :case_type])})
+              }
+            end)
+            %{cases: formatted_cases, total: length(formatted_cases)}
+          {:error, reason} ->
+            Logger.warning("Court cases check failed for ICO #{ico}: #{inspect(reason)}")
+            %{cases: [], total: 0}
+        end
+    end
   end
 
-  defp check_executions(_ico) do
-    # Executions check would integrate with Executors
-    %{executions: [], total: 0}
+  defp check_executions(ico) do
+    # First try to find company name by ICO to search with
+    case get_company_name_by_ico(ico) do
+      {:ok, company_name} ->
+        case PrismaticOsintSources.Adapters.Czech.Executors.search_debtor(company_name) do
+          {:ok, executions} ->
+            formatted_executions = Enum.map(executions, fn exec_data ->
+              %{
+                execution_number: get_in(exec_data, [:data, :proceeding_number]) || exec_data[:source_id] || "Unknown",
+                executor: get_in(exec_data, [:data, :executor]) || "Unknown",
+                status: get_in(exec_data, [:data, :status]) || "Unknown",
+                amount: get_in(exec_data, [:data, :amount_owed]),
+                type: get_in(exec_data, [:data, :proceeding_type]) || "execution",
+                severity: determine_execution_severity(%{amount: get_in(exec_data, [:data, :amount_owed])})
+              }
+            end)
+            %{executions: formatted_executions, total: length(formatted_executions)}
+          {:error, reason} ->
+            Logger.warning("Executions check failed for ICO #{ico}: #{inspect(reason)}")
+            %{executions: [], total: 0}
+        end
+      {:error, _reason} ->
+        # If we can't find company name, search directly with ICO
+        case PrismaticOsintSources.Adapters.Czech.Executors.search_debtor(ico) do
+          {:ok, executions} ->
+            formatted_executions = Enum.map(executions, fn exec_data ->
+              %{
+                execution_number: get_in(exec_data, [:data, :proceeding_number]) || exec_data[:source_id] || "Unknown",
+                executor: get_in(exec_data, [:data, :executor]) || "Unknown",
+                status: get_in(exec_data, [:data, :status]) || "Unknown",
+                amount: get_in(exec_data, [:data, :amount_owed]),
+                type: get_in(exec_data, [:data, :proceeding_type]) || "execution",
+                severity: determine_execution_severity(%{amount: get_in(exec_data, [:data, :amount_owed])})
+              }
+            end)
+            %{executions: formatted_executions, total: length(formatted_executions)}
+          {:error, reason} ->
+            Logger.warning("Executions check failed for ICO #{ico}: #{inspect(reason)}")
+            %{executions: [], total: 0}
+        end
+    end
+  end
+
+  defp determine_case_severity(case_data) do
+    case case_data[:type] do
+      type when type in ["Criminal", "Trestní", "criminal"] -> :high
+      type when type in ["Civil", "Občanské", "civil"] -> :medium
+      type when type in ["Administrative", "Správní", "administrative"] -> :low
+      _ -> :medium
+    end
+  end
+
+  defp determine_execution_severity(exec_data) do
+    amount = case exec_data[:amount] do
+      amount when is_number(amount) -> amount
+      amount_str when is_binary(amount_str) ->
+        case Regex.run(~r/(\d+)/, String.replace(amount_str, ~r/\s/, "")) do
+          [_, num_str] -> String.to_integer(num_str)
+          _ -> 0
+        end
+      _ -> 0
+    end
+
+    cond do
+      amount >= 1_000_000 -> :critical
+      amount >= 500_000 -> :high
+      amount >= 100_000 -> :medium
+      amount > 0 -> :low
+      true -> :minimal
+    end
+  end
+
+  defp get_company_name_by_ico(ico) do
+    # Try to get company name from ARES registry first
+    case PrismaticOsintSources.Adapters.Czech.Ares.get_by_ico(ico) do
+      {:ok, company_info} ->
+        # Extract company name from the ARES response structure
+        company_name = get_in(company_info, [:data, :name]) ||
+                      get_in(company_info, [:data, :legal_name]) ||
+                      get_in(company_info, [:data, :obchodni_firma]) ||
+                      company_info[:title] ||
+                      company_info[:name]
+        if company_name, do: {:ok, company_name}, else: {:error, :no_name}
+      {:error, _reason} ->
+        {:error, :ares_failed}
+    end
   end
 
   defp analyze_beneficial_owners(company_info) do
