@@ -990,10 +990,96 @@ defmodule PrismaticWeb.Ops do
      }}
   end
 
-  # Utility functions
-  defp get_cpu_usage, do: 45.2 + :rand.uniform() * 20
-  defp get_memory_usage, do: 67.8 + :rand.uniform() * 15
-  defp get_ops_per_second, do: 1250 + :rand.uniform(300)
+  # Utility functions - Real system metrics
+  defp get_cpu_usage do
+    # Get scheduler utilization as CPU approximation
+    # Enable scheduler wall time tracking if not already enabled
+    :erlang.system_flag(:scheduler_wall_time, true)
+
+    case :erlang.statistics(:scheduler_wall_time) do
+      scheduler_times when is_list(scheduler_times) and length(scheduler_times) > 0 ->
+        # Calculate average utilization across all schedulers
+        utilizations =
+          Enum.map(scheduler_times, fn {_id, active, total} ->
+            if total > 0, do: active / total * 100, else: 0.0
+          end)
+
+        avg_utilization = Enum.sum(utilizations) / max(length(utilizations), 1)
+        Float.round(avg_utilization, 1)
+
+      _ ->
+        # Fallback: use process count heuristic
+        process_count = :erlang.system_info(:process_count)
+        process_limit = :erlang.system_info(:process_limit)
+        (process_count / process_limit * 100) |> Float.round(1)
+    end
+  rescue
+    _ ->
+      # Final fallback: basic process count heuristic
+      process_count = :erlang.system_info(:process_count)
+      process_limit = :erlang.system_info(:process_limit)
+      (process_count / process_limit * 100) |> Float.round(1)
+  end
+
+  defp get_memory_usage do
+    # Get real memory usage from BEAM
+    memory_info = :erlang.memory()
+    total_memory = memory_info[:total]
+    system_total = :erlang.system_info(:allocated_areas) |> Enum.map(&elem(&1, 1)) |> Enum.sum()
+
+    # Calculate percentage (approximate system total as total * 1.5 for headroom)
+    (total_memory / (system_total * 1.5) * 100)
+    |> Float.round(1)
+    |> min(100.0)
+  rescue
+    _ ->
+      # Fallback: use process memory
+      memory_info = :erlang.memory()
+      total = memory_info[:total]
+      processes = memory_info[:processes]
+      (processes / total * 100) |> Float.round(1)
+  end
+
+  defp get_ops_per_second do
+    # Get real operations per second from telemetry or ETS metrics
+    # For now, estimate from reductions until telemetry integration is complete
+    get_reductions_based_ops()
+  end
+
+  defp get_reductions_based_ops do
+    # Estimate operations from process reductions
+    # Get total reductions across all processes
+    total_reductions =
+      Process.list()
+      |> Enum.take(100)  # Sample first 100 processes for performance
+      |> Enum.map(fn pid ->
+        case Process.info(pid, :reductions) do
+          {:reductions, reds} -> reds
+          _ -> 0
+        end
+      end)
+      |> Enum.sum()
+
+    # Rough heuristic: scale reductions to ops/sec
+    # This is a very rough approximation
+    div(total_reductions, 1000) |> max(100)
+  rescue
+    _ ->
+      # Final fallback: message queue length heuristic
+      message_queue_total =
+        Process.list()
+        |> Enum.take(50)
+        |> Enum.map(fn pid ->
+          case Process.info(pid, :message_queue_len) do
+            {:message_queue_len, len} -> len
+            _ -> 0
+          end
+        end)
+        |> Enum.sum()
+
+      # Estimate: 10 ops per message
+      message_queue_total * 10 |> max(100)
+  end
 
   defp apply_user_permissions(query, user) do
     case get_user_role(user) do

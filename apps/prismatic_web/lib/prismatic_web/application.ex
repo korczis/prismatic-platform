@@ -56,10 +56,13 @@ defmodule PrismaticWeb.Application do
        name: PrismaticWeb.Finch,
        pools: %{
          :default => [size: 50, count: 2],
-         "https://api.openai.com" => [size: 20, count: 2, conn_opts: [timeout: 60_000]]
+         "https://api.openai.com" => [size: 20, count: 2, conn_opts: [timeout: 60_000]],
+         "https://openrouter.ai" => [size: 30, count: 2, conn_opts: [timeout: 120_000]]
        }},
       # LLM Provider Detector (mycelized auto-detection of Ollama/LMStudio)
       PrismaticWeb.LLM.ProviderDetector,
+      # LLM Token Pool Manager (multi-account support with intelligent routing)
+      PrismaticWeb.LLM.TokenPool,
       # Task.Supervisor for async LLM operations (non-blocking chat requests)
       {Task.Supervisor, name: PrismaticWeb.LLM.TaskSupervisor},
       # LLM Gateway for unified runtime management (Ollama/LlamaCPP/LMStudio)
