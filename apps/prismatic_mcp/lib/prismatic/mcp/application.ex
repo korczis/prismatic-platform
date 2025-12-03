@@ -24,40 +24,47 @@ defmodule Prismatic.MCP.Application do
     # Attach telemetry handlers before starting children
     Prismatic.MCP.Telemetry.attach_handlers()
 
-    children = [
-      # Phoenix PubSub - Required for cross-instance communication
-      {Phoenix.PubSub, [name: Prismatic.PubSub, adapter: Phoenix.PubSub.PG2]},
+    # ARCHER SUPREME FIX: Conditional PubSub to prevent "already started" conflicts
+    # During umbrella tests, multiple apps may try to start PubSub causing crashes
+    pubsub_spec =
+      case Process.whereis(Prismatic.PubSub) do
+        nil -> [{Phoenix.PubSub, [name: Prismatic.PubSub, adapter: Phoenix.PubSub.PG2]}]
+        _pid -> []
+      end
 
-      # MCP Server - JSON-RPC 2.0 endpoint for agent coordination
-      {Prismatic.MCP.Server, []},
+    children =
+      pubsub_spec ++
+        [
+          # MCP Server - JSON-RPC 2.0 endpoint for agent coordination
+          {Prismatic.MCP.Server, []},
 
-      # Blackboard - ETS-based shared memory for multi-agent coordination
-      {Prismatic.MCP.Blackboard, []},
+          # Blackboard - ETS-based shared memory for multi-agent coordination
+          {Prismatic.MCP.Blackboard, []},
 
-      # Claude Client - MCP tools for Claude Code integration
-      {Prismatic.MCP.ClaudeClient, []},
+          # Claude Client - MCP tools for Claude Code integration
+          {Prismatic.MCP.ClaudeClient, []},
 
-      # Cache - ETS-based response caching
-      {Prismatic.MCP.Cache, []},
+          # Cache - ETS-based response caching
+          {Prismatic.MCP.Cache, []},
 
-      # Context Manager - Shared state storage (Phase 4)
-      {Prismatic.MCP.Context, []},
+          # Context Manager - Shared state storage (Phase 4)
+          {Prismatic.MCP.Context, []},
 
-      # Capability Registry - Feature discovery (Phase 5)
-      {Prismatic.MCP.Capability, []},
+          # Capability Registry - Feature discovery (Phase 5)
+          {Prismatic.MCP.Capability, []},
 
-      # Discovery Service - Instance registry (GenServer + ETS)
-      {Prismatic.MCP.Discovery, []},
+          # Discovery Service - Instance registry (GenServer + ETS)
+          {Prismatic.MCP.Discovery, []},
 
-      # Health Checker - Periodic health monitoring for MCP instances
-      {Prismatic.MCP.HealthChecker, []},
+          # Health Checker - Periodic health monitoring for MCP instances
+          {Prismatic.MCP.HealthChecker, []},
 
-      # Cooperation Framework - Multi-agent coordination protocol
-      {PrismaticMcp.Cooperation, []},
+          # Cooperation Framework - Multi-agent coordination protocol
+          {PrismaticMcp.Cooperation, []},
 
-      # Connection Pool - HTTP client pool for external MCP servers
-      connection_pool_spec()
-    ]
+          # Connection Pool - HTTP client pool for external MCP servers
+          connection_pool_spec()
+        ]
 
     opts = [strategy: :one_for_one, name: Prismatic.MCP.Supervisor]
     Supervisor.start_link(children, opts)
