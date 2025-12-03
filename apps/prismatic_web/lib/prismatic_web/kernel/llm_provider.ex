@@ -450,7 +450,15 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
         {:error, :not_configured}
 
       config ->
-        _base_url = Keyword.get(config, :_base_url, "http://localhost:11434")
+        # Use centralized external services configuration
+        env = Application.get_env(:mix, :env, :dev)
+        external_config = Application.get_env(:prismatic, :urls_external, %{})
+        env_config = Map.get(external_config, env, %{})
+
+        _base_url =
+          Keyword.get(config, :_base_url) ||
+          Map.get(env_config, :ollama) ||
+          "http://localhost:11434"
 
         try do
           # This would use Req to check /api/health

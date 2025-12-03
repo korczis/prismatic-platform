@@ -193,7 +193,15 @@ defmodule PrismaticWeb.SSEConsumer do
   end
 
   defp build_sse_url(execution_id, last_event_id) do
-    base_url = Application.get_env(:prismatic_web, :mcp)[:base_url] || "http://localhost:4001"
+    # Use centralized MCP configuration
+    env = Application.get_env(:mix, :env, :dev)
+    mcp_config = Application.get_env(:prismatic, :urls_mcp, %{})
+    env_config = Map.get(mcp_config, env, %{})
+
+    base_url =
+      Application.get_env(:prismatic_web, :mcp)[:base_url] ||
+      Map.get(env_config, :sse_base_url) ||
+      "http://localhost:4001"
 
     url = "#{base_url}/mcp/events?execution_id=#{execution_id}"
 

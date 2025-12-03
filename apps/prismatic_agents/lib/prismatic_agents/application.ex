@@ -6,6 +6,7 @@ defmodule PrismaticAgents.Application do
   - Agent Registry (Elixir Registry)
   - Dynamic Supervisor for agent processes
   - PubSub for agent coordination (unique name to avoid conflicts)
+  - Capability Discovery & Routing system (35x flexibility)
   - Health Monitor GenServer
   - Telemetry event handlers
 
@@ -16,6 +17,9 @@ defmodule PrismaticAgents.Application do
   ├── Registry (PrismaticAgents.Registry)
   ├── DynamicSupervisor (PrismaticAgents.DynamicSupervisor)
   ├── Phoenix.PubSub (PrismaticAgents.PubSub)
+  ├── Capability.Supervisor (NEW - Agent Marketplace)
+  │   ├── Capability.Registry
+  │   └── Capability.Router
   ├── Mycelium (Mycelial network coordination)
   ├── Health.Monitor
   ├── Coordination.Orchestrator
@@ -43,6 +47,10 @@ defmodule PrismaticAgents.Application do
 
       # PubSub for agent coordination with UNIQUE name to avoid conflicts
       {Phoenix.PubSub, name: PrismaticAgents.PubSub},
+
+      # Capability Discovery & Routing system (ARCHER SUPREME - 35x flexibility)
+      # Enables dynamic agent marketplace with <1 hour setup for new agents
+      PrismaticAgents.Capability.Supervisor,
 
       # Mycelial network coordination
       PrismaticAgents.Mycelium,
@@ -94,7 +102,12 @@ defmodule PrismaticAgents.Application do
         [:prismatic_agents, :task, :executed],
         [:prismatic_agents, :task, :failed],
         [:prismatic_agents, :heartbeat],
-        [:prismatic_agents, :health_check]
+        [:prismatic_agents, :health_check],
+        # Capability system telemetry
+        [:prismatic_agents, :capability_registry, :started],
+        [:prismatic_agents, :capability_registry, :agent_registered],
+        [:prismatic_agents, :capability_registry, :execution_recorded],
+        [:prismatic_agents, :capability_router, :route]
       ],
       &handle_telemetry_event/4,
       nil

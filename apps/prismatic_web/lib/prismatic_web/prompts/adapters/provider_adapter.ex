@@ -232,11 +232,16 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
   defp get_provider_config(provider) do
     # INTEGRATION_SEAM: This would fetch actual provider configuration
     # from the Prismatic configuration system
+    # Get environment and external services configuration
+    env = Application.get_env(:mix, :env, :dev)
+    external_config = Application.get_env(:prismatic, :urls_external, %{})
+    env_config = Map.get(external_config, env, %{})
+
     case provider do
-      :openai -> {:ok, %{api_key: "mock_openai_key", base_url: "https://api.openai.com/v1"}}
-      :anthropic -> {:ok, %{api_key: "mock_anthropic_key", base_url: "https://api.anthropic.com"}}
-      :ollama -> {:ok, %{base_url: "http://localhost:11434"}}
-      :lm_studio -> {:ok, %{base_url: "http://localhost:1234/v1"}}
+      :openai -> {:ok, %{api_key: "mock_openai_key", base_url: Map.get(external_config, :openai_api, "https://api.openai.com")}}
+      :anthropic -> {:ok, %{api_key: "mock_anthropic_key", base_url: Map.get(external_config, :anthropic_api, "https://api.anthropic.com")}}
+      :ollama -> {:ok, %{base_url: Map.get(env_config, :ollama, "http://localhost:11434")}}
+      :lm_studio -> {:ok, %{base_url: Map.get(env_config, :lm_studio, "http://localhost:1234/v1")}}
       _ -> {:error, "Provider configuration not found"}
     end
   end
