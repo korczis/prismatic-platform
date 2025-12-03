@@ -95,7 +95,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
   """
   @spec get_all_tools() :: map()
   def get_all_tools do
-    GenServer.call(__MODULE__, :get_all_tools)
+    GenServer.call(__MODULE__, :get_all_tools, 1_000)
   end
 
   @doc """
@@ -111,7 +111,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
   """
   @spec get_tools_by_capability(String.t()) :: [String.t()]
   def get_tools_by_capability(capability) do
-    GenServer.call(__MODULE__, {:get_tools_by_capability, capability})
+    GenServer.call(__MODULE__, {:get_tools_by_capability, capability}, 1_000)
   end
 
   @doc """
@@ -127,7 +127,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
   """
   @spec get_tools_by_category(String.t()) :: [String.t()]
   def get_tools_by_category(category) do
-    GenServer.call(__MODULE__, {:get_tools_by_category, category})
+    GenServer.call(__MODULE__, {:get_tools_by_category, category}, 1_000)
   end
 
   @doc """
@@ -144,7 +144,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
   """
   @spec get_tool(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_tool(tool_name) do
-    GenServer.call(__MODULE__, {:get_tool, tool_name})
+    GenServer.call(__MODULE__, {:get_tool, tool_name}, 1_000)
   end
 
   @doc """
@@ -161,7 +161,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
   """
   @spec register_tool(String.t(), map()) :: :ok
   def register_tool(tool_name, tool_details) do
-    GenServer.call(__MODULE__, {:register_tool, tool_name, tool_details})
+    GenServer.call(__MODULE__, {:register_tool, tool_name, tool_details}, 5_000)
   end
 
   @doc """
@@ -177,7 +177,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
   """
   @spec unregister_tool(String.t()) :: :ok
   def unregister_tool(tool_name) do
-    GenServer.call(__MODULE__, {:unregister_tool, tool_name})
+    GenServer.call(__MODULE__, {:unregister_tool, tool_name}, 5_000)
   end
 
   @doc """
@@ -189,7 +189,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
   """
   @spec force_discovery() :: :ok
   def force_discovery do
-    GenServer.call(__MODULE__, :force_discovery)
+    GenServer.call(__MODULE__, :force_discovery, 10_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
   """
   @spec get_statistics() :: map()
   def get_statistics do
-    GenServer.call(__MODULE__, :get_statistics)
+    GenServer.call(__MODULE__, :get_statistics, 1_000)
   end
 
   @doc """
@@ -217,7 +217,7 @@ defmodule Prismatic.Mendel.MCP.Registry do
   """
   @spec search_tools(String.t()) :: [String.t()]
   def search_tools(query) do
-    GenServer.call(__MODULE__, {:search_tools, query})
+    GenServer.call(__MODULE__, {:search_tools, query}, 5_000)
   end
 
   # ===== GenServer Callbacks =====

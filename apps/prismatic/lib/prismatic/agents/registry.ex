@@ -44,7 +44,7 @@ defmodule Prismatic.Agents.Registry do
   """
   @spec list_agents() :: [map()]
   def list_agents do
-    GenServer.call(__MODULE__, :list_agents)
+    GenServer.call(__MODULE__, :list_agents, 1_000)
   end
 
   @doc """
@@ -60,7 +60,7 @@ defmodule Prismatic.Agents.Registry do
   """
   @spec get_agent(agent_id()) :: {:ok, map()} | {:error, :not_found}
   def get_agent(agent_id) do
-    GenServer.call(__MODULE__, {:get_agent, agent_id})
+    GenServer.call(__MODULE__, {:get_agent, agent_id}, 1_000)
   end
 
   @doc """
@@ -76,7 +76,7 @@ defmodule Prismatic.Agents.Registry do
   """
   @spec get_agent_pid(agent_id()) :: {:ok, pid()} | {:error, :not_found}
   def get_agent_pid(agent_id) do
-    GenServer.call(__MODULE__, {:get_agent_pid, agent_id})
+    GenServer.call(__MODULE__, {:get_agent_pid, agent_id}, 1_000)
   end
 
   @doc """
@@ -98,7 +98,7 @@ defmodule Prismatic.Agents.Registry do
   """
   @spec register_agent(agent_id(), map()) :: :ok | {:error, term()}
   def register_agent(agent_id, metadata) do
-    GenServer.call(__MODULE__, {:register_agent, agent_id, metadata})
+    GenServer.call(__MODULE__, {:register_agent, agent_id, metadata}, 5_000)
   end
 
   @doc """
@@ -111,7 +111,7 @@ defmodule Prismatic.Agents.Registry do
   """
   @spec unregister_agent(agent_id()) :: :ok
   def unregister_agent(agent_id) do
-    GenServer.call(__MODULE__, {:unregister_agent, agent_id})
+    GenServer.call(__MODULE__, {:unregister_agent, agent_id}, 5_000)
   end
 
   @doc """
@@ -124,7 +124,7 @@ defmodule Prismatic.Agents.Registry do
   """
   @spec find_by_type(agent_type()) :: [map()]
   def find_by_type(agent_type) do
-    GenServer.call(__MODULE__, {:find_by_type, agent_type})
+    GenServer.call(__MODULE__, {:find_by_type, agent_type}, 1_000)
   end
 
   @doc """
@@ -137,7 +137,7 @@ defmodule Prismatic.Agents.Registry do
   """
   @spec find_by_capability(atom()) :: [map()]
   def find_by_capability(capability) do
-    GenServer.call(__MODULE__, {:find_by_capability, capability})
+    GenServer.call(__MODULE__, {:find_by_capability, capability}, 1_000)
   end
 
   @doc """
@@ -150,7 +150,7 @@ defmodule Prismatic.Agents.Registry do
   """
   @spec update_status(agent_id(), atom()) :: :ok | {:error, :not_found}
   def update_status(agent_id, status) do
-    GenServer.call(__MODULE__, {:update_status, agent_id, status})
+    GenServer.call(__MODULE__, {:update_status, agent_id, status}, 5_000)
   end
 
   @doc """
@@ -163,7 +163,7 @@ defmodule Prismatic.Agents.Registry do
   """
   @spec get_agent_count() :: non_neg_integer()
   def get_agent_count do
-    GenServer.call(__MODULE__, :get_agent_count)
+    GenServer.call(__MODULE__, :get_agent_count, 1_000)
   end
 
   # Server Callbacks

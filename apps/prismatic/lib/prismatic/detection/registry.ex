@@ -121,7 +121,7 @@ defmodule Prismatic.Detection.Registry do
   @spec register_source(source_id(), source_config()) :: :ok | {:error, term()}
   def register_source(source_id, config) when is_atom(source_id) and is_map(config) do
     case validate_source_config(config) do
-      :ok -> GenServer.call(__MODULE__, {:register_source, source_id, config})
+      :ok -> GenServer.call(__MODULE__, {:register_source, source_id, config}, 5_000)
       error -> error
     end
   end
@@ -141,7 +141,7 @@ defmodule Prismatic.Detection.Registry do
   """
   @spec unregister_source(source_id()) :: :ok | {:error, :not_found}
   def unregister_source(source_id) when is_atom(source_id) do
-    GenServer.call(__MODULE__, {:unregister_source, source_id})
+    GenServer.call(__MODULE__, {:unregister_source, source_id}, 5_000)
   end
 
   @doc """
@@ -154,7 +154,7 @@ defmodule Prismatic.Detection.Registry do
   """
   @spec get_sources() :: [source_id()]
   def get_sources do
-    GenServer.call(__MODULE__, :get_sources)
+    GenServer.call(__MODULE__, :get_sources, 1_000)
   end
 
   @doc """
@@ -168,7 +168,7 @@ defmodule Prismatic.Detection.Registry do
   """
   @spec get_source_config(source_id()) :: {:ok, source_config()} | {:error, :not_found}
   def get_source_config(source_id) when is_atom(source_id) do
-    GenServer.call(__MODULE__, {:get_source_config, source_id})
+    GenServer.call(__MODULE__, {:get_source_config, source_id}, 1_000)
   end
 
   @doc """
@@ -182,7 +182,7 @@ defmodule Prismatic.Detection.Registry do
   """
   @spec get_sources_for_type(investigation_type()) :: [source_id()]
   def get_sources_for_type(investigation_type) when is_atom(investigation_type) do
-    GenServer.call(__MODULE__, {:get_sources_for_type, investigation_type})
+    GenServer.call(__MODULE__, {:get_sources_for_type, investigation_type}, 1_000)
   end
 
   @doc """
@@ -196,7 +196,7 @@ defmodule Prismatic.Detection.Registry do
   """
   @spec get_sources_for_signal(signal_type()) :: [source_id()]
   def get_sources_for_signal(signal_type) when is_atom(signal_type) do
-    GenServer.call(__MODULE__, {:get_sources_for_signal, signal_type})
+    GenServer.call(__MODULE__, {:get_sources_for_signal, signal_type}, 1_000)
   end
 
   @doc """
@@ -239,7 +239,7 @@ defmodule Prismatic.Detection.Registry do
   """
   @spec enable_source(source_id()) :: :ok | {:error, :not_found}
   def enable_source(source_id) when is_atom(source_id) do
-    GenServer.call(__MODULE__, {:update_source_status, source_id, true})
+    GenServer.call(__MODULE__, {:update_source_status, source_id, true}, 5_000)
   end
 
   @doc """
@@ -248,7 +248,7 @@ defmodule Prismatic.Detection.Registry do
   """
   @spec disable_source(source_id()) :: :ok | {:error, :not_found}
   def disable_source(source_id) when is_atom(source_id) do
-    GenServer.call(__MODULE__, {:update_source_status, source_id, false})
+    GenServer.call(__MODULE__, {:update_source_status, source_id, false}, 5_000)
   end
 
   @doc """
@@ -257,7 +257,7 @@ defmodule Prismatic.Detection.Registry do
   """
   @spec get_enabled_sources() :: [source_id()]
   def get_enabled_sources do
-    GenServer.call(__MODULE__, :get_enabled_sources)
+    GenServer.call(__MODULE__, :get_enabled_sources, 1_000)
   end
 
   @doc """

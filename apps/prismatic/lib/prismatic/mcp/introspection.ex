@@ -67,7 +67,7 @@ defmodule Prismatic.MCP.Introspection do
   """
   @spec list_modules(keyword()) :: {:ok, [module()]} | {:error, term()}
   def list_modules(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_modules, opts})
+    GenServer.call(__MODULE__, {:list_modules, opts}, 5_000)
   end
 
   @doc """
@@ -95,7 +95,7 @@ defmodule Prismatic.MCP.Introspection do
   """
   @spec analyze_module(module()) :: {:ok, map()} | {:error, term()}
   def analyze_module(module) when is_atom(module) do
-    GenServer.call(__MODULE__, {:analyze_module, module})
+    GenServer.call(__MODULE__, {:analyze_module, module}, 5_000)
   end
 
   @doc """
@@ -117,7 +117,7 @@ defmodule Prismatic.MCP.Introspection do
   """
   @spec supervision_tree(module() | pid()) :: {:ok, map()} | {:error, term()}
   def supervision_tree(supervisor) do
-    GenServer.call(__MODULE__, {:supervision_tree, supervisor})
+    GenServer.call(__MODULE__, {:supervision_tree, supervisor}, 10_000)
   end
 
   @doc """
@@ -133,7 +133,7 @@ defmodule Prismatic.MCP.Introspection do
   """
   @spec find_modules(String.t()) :: {:ok, [module()]} | {:error, term()}
   def find_modules(pattern) when is_binary(pattern) do
-    GenServer.call(__MODULE__, {:find_modules, pattern})
+    GenServer.call(__MODULE__, {:find_modules, pattern}, 5_000)
   end
 
   @doc """
@@ -146,7 +146,7 @@ defmodule Prismatic.MCP.Introspection do
   """
   @spec module_dependencies(module()) :: {:ok, [module()]} | {:error, term()}
   def module_dependencies(module) when is_atom(module) do
-    GenServer.call(__MODULE__, {:module_dependencies, module})
+    GenServer.call(__MODULE__, {:module_dependencies, module}, 10_000)
   end
 
   @doc """
@@ -159,7 +159,7 @@ defmodule Prismatic.MCP.Introspection do
   """
   @spec reverse_dependencies(module()) :: {:ok, [module()]} | {:error, term()}
   def reverse_dependencies(module) when is_atom(module) do
-    GenServer.call(__MODULE__, {:reverse_dependencies, module})
+    GenServer.call(__MODULE__, {:reverse_dependencies, module}, 10_000)
   end
 
   @doc """
@@ -180,7 +180,7 @@ defmodule Prismatic.MCP.Introspection do
   """
   @spec list_genservers() :: {:ok, [map()]} | {:error, term()}
   def list_genservers(opts \\ []) do
-    GenServer.call(__MODULE__, {:list_genservers, opts})
+    GenServer.call(__MODULE__, {:list_genservers, opts}, 10_000)
   end
 
   @doc """
@@ -201,7 +201,7 @@ defmodule Prismatic.MCP.Introspection do
   """
   @spec process_info(pid() | atom()) :: {:ok, map()} | {:error, term()}
   def process_info(pid_or_name) do
-    GenServer.call(__MODULE__, {:process_info, pid_or_name})
+    GenServer.call(__MODULE__, {:process_info, pid_or_name}, 5_000)
   end
 
   @doc """
@@ -218,7 +218,7 @@ defmodule Prismatic.MCP.Introspection do
   """
   @spec code_path_info() :: {:ok, map()} | {:error, term()}
   def code_path_info do
-    GenServer.call(__MODULE__, :code_path_info)
+    GenServer.call(__MODULE__, :code_path_info, 5_000)
   end
 
   @doc """
