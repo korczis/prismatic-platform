@@ -112,8 +112,7 @@ defmodule PrismaticWeb.CerDashboardLive do
     screening_params = %{
       name: name,
       birth_date: parse_date(params["birth_date"]),
-      position: params["position"],
-      access_level: parse_access_level(params["access_level"])
+      position: params["position"]
     }
 
     case PrismaticCer.screen_employee(screening_params) do
@@ -319,10 +318,6 @@ defmodule PrismaticWeb.CerDashboardLive do
       _ -> nil
     end
   end
-
-  defp parse_access_level(nil), do: :standard
-  defp parse_access_level(""), do: :standard
-  defp parse_access_level(level), do: String.to_existing_atom(level)
 
   defp format_datetime(nil), do: "-"
 
@@ -654,19 +649,6 @@ defmodule PrismaticWeb.CerDashboardLive do
                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                 placeholder={t(@locale, :position_placeholder)}
               />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                {t(@locale, :access_level)}
-              </label>
-              <select
-                name="access_level"
-                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-              >
-                <option value="standard">{t(@locale, :standard)}</option>
-                <option value="elevated">{t(@locale, :elevated)}</option>
-                <option value="critical">{t(@locale, :critical)}</option>
-              </select>
             </div>
           </div>
           <div class="flex justify-end">
@@ -1557,7 +1539,6 @@ defmodule PrismaticWeb.CerDashboardLive do
       birth_date: "Datum narození",
       position: "Pozice",
       position_placeholder: "IT administrátor",
-      access_level: "Úroveň přístupu",
       start_screening: "Zahájit prověření",
       recent_screenings: "Nedávná prověření",
       no_screenings: "Zatím nebyla provedena žádná prověření",
@@ -1677,7 +1658,6 @@ defmodule PrismaticWeb.CerDashboardLive do
       birth_date: "Birth Date",
       position: "Position",
       position_placeholder: "IT Administrator",
-      access_level: "Access Level",
       start_screening: "Start Screening",
       recent_screenings: "Recent Screenings",
       no_screenings: "No screenings performed yet",

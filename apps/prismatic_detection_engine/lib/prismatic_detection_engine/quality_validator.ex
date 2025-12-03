@@ -1363,7 +1363,9 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     valid_sources = Keyword.get(opts, :valid_sources, :any)
     valid_relationships = Keyword.get(opts, :valid_relationships, %{})
 
-    Logger.debug("Validating entity references for #{inspect(entity[:id] || entity[:identifier])}")
+    Logger.debug(
+      "Validating entity references for #{inspect(entity[:id] || entity[:identifier])}"
+    )
 
     with :ok <- validate_case_reference(entity, valid_cases),
          :ok <- validate_source_reference(entity, valid_sources),

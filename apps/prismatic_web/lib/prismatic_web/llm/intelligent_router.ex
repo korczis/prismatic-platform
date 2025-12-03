@@ -33,9 +33,9 @@ defmodule PrismaticWeb.LLM.IntelligentRouter do
       recommendations = IntelligentRouter.recommend_models(:osint)
   """
 
-  require Logger
-
   alias PrismaticWeb.LLM.TokenPool
+
+  require Logger
 
   @type task_type ::
           :osint | :coding | :analysis | :creative | :chat | :summarization | :translation

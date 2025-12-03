@@ -132,7 +132,6 @@ defmodule PrismaticCer do
     - `:birth_date` (optional) - Date of birth for better matching
     - `:ico` (optional) - Employer ICO for context
     - `:position` (optional) - Job position for risk weighting
-    - `:access_level` (optional) - Security clearance level
 
   ## Returns
 
@@ -144,8 +143,7 @@ defmodule PrismaticCer do
       {:ok, result} = PrismaticCer.screen_employee(%{
         name: "Jan Novak",
         birth_date: ~D[1985-03-15],
-        position: "IT Administrator",
-        access_level: :critical
+        position: "IT Administrator"
       })
 
       result.risk_level

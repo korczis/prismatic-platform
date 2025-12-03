@@ -1405,7 +1405,9 @@ defmodule PrismaticDetectionEngine.PatternDetector do
 
         # Anomaly scoring factors
         cross_community = if source_community != target_community, do: 0.3, else: 0.0
-        degree_disparity = abs(source_degree - target_degree) / max(source_degree + target_degree, 1)
+
+        degree_disparity =
+          abs(source_degree - target_degree) / max(source_degree + target_degree, 1)
 
         anomaly_score = cross_community + degree_disparity * 0.4
 
@@ -1486,6 +1488,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   # Returns list of time series points with timestamps and values.
   @spec extract_time_series(map() | list()) :: [map()]
   defp extract_time_series(%{time_series: ts}) when is_list(ts), do: ts
+
   defp extract_time_series(%{events: events}) when is_list(events) do
     events
     |> Enum.map(fn event ->
@@ -1775,7 +1778,8 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   # Detect unusual timing patterns in events.
   # Returns list of timing anomalies, or nil if none found.
   @spec detect_timing_anomalies(map()) :: map() | nil
-  defp detect_timing_anomalies(%{communications: comms}) when is_list(comms) and length(comms) > 2 do
+  defp detect_timing_anomalies(%{communications: comms})
+       when is_list(comms) and length(comms) > 2 do
     # Group by event type and calculate inter-event intervals
     by_type =
       comms
@@ -2587,7 +2591,9 @@ defmodule PrismaticDetectionEngine.PatternDetector do
             most_common =
               neighbor_labels
               |> Enum.frequencies()
-              |> Enum.max_by(fn {_label, count} -> count end, fn -> {Map.get(labels, node_id), 1} end)
+              |> Enum.max_by(fn {_label, count} -> count end, fn ->
+                {Map.get(labels, node_id), 1}
+              end)
               |> elem(0)
 
             {node_id, most_common}
@@ -2741,6 +2747,7 @@ defmodule PrismaticDetectionEngine.PatternDetector do
   # Convert value to float safely
   defp to_float(value) when is_float(value), do: value
   defp to_float(value) when is_integer(value), do: value * 1.0
+
   defp to_float(value) when is_binary(value) do
     case Float.parse(value) do
       {f, _} -> f

@@ -554,7 +554,9 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   defp simple_http_get(url, headers) do
     charlist_headers = Enum.map(headers, fn {k, v} -> {String.to_charlist(k), String.to_charlist(v)} end)
 
-    case :httpc.request(:get, {String.to_charlist(url), charlist_headers}, [{:timeout, @request_timeout}], body_format: :binary) do
+    case :httpc.request(:get, {String.to_charlist(url), charlist_headers}, [{:timeout, @request_timeout}],
+           body_format: :binary
+         ) do
       {:ok, {{_, status, _}, _response_headers, body}} ->
         {:ok, %{status: status, body: body}}
 
@@ -571,7 +573,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     case fun.() do
       {:ok, %{status: 429}} when attempt < @max_retries ->
         # Rate limited, exponential backoff
-        delay = @retry_delay * :math.pow(2, attempt - 1) |> round()
+        delay = round(@retry_delay * :math.pow(2, attempt - 1))
         Logger.warning("Rate limited, retrying in #{delay}ms (attempt #{attempt})")
         Process.sleep(delay)
         with_retry(fun, attempt + 1)
@@ -820,8 +822,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
       name: name || "Unknown",
       legal_form: legal_form,
       status: :unknown,
-      address: if(address, do: %{full_address: address}, else: nil),
-      registration_date: if(registration_date, do: parse_czech_date(registration_date), else: nil),
+      address: if(address, do: %{full_address: address}),
+      registration_date: if(registration_date, do: parse_czech_date(registration_date)),
       statutory_body: [],
       shareholders: [],
       business_activities: [],
@@ -1039,13 +1041,15 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
 
   defp build_full_address(address) do
     parts =
-      [
-        address["nazevUlice"] || address["ulice"],
-        [address["cisloDomovni"], address["cisloOrientacni"]] |> Enum.reject(&is_nil/1) |> Enum.join("/"),
-        address["nazevObce"] || address["obec"],
-        address["psc"]
-      ]
-      |> Enum.reject(&(&1 == "" or is_nil(&1)))
+      Enum.reject(
+        [
+          address["nazevUlice"] || address["ulice"],
+          [address["cisloDomovni"], address["cisloOrientacni"]] |> Enum.reject(&is_nil/1) |> Enum.join("/"),
+          address["nazevObce"] || address["obec"],
+          address["psc"]
+        ],
+        &(&1 == "" or is_nil(&1))
+      )
 
     Enum.join(parts, ", ")
   end
@@ -1053,7 +1057,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   defp parse_activities(nil), do: []
 
   defp parse_activities(activities) when is_list(activities) do
-    Enum.map(activities, fn activity ->
+    activities
+    |> Enum.map(fn activity ->
       cond do
         is_binary(activity) -> %{description: activity}
         is_map(activity) -> %{code: activity["kod"], description: activity["nazev"] || activity["text"]}
@@ -1231,7 +1236,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
       |> Enum.map(&String.to_integer/1)
 
     sum =
-      Enum.zip(digits, weights)
+      digits
+      |> Enum.zip(weights)
       |> Enum.map(fn {d, w} -> d * w end)
       |> Enum.sum()
 
@@ -1307,8 +1313,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     params_str =
       params
       |> Enum.sort()
-      |> Enum.map(fn {k, v} -> "#{k}=#{v}" end)
-      |> Enum.join("&")
+      |> Enum.map_join("&", fn {k, v} -> "#{k}=#{v}" end)
 
     "#{type}:#{params_str}"
   end

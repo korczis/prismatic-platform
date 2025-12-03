@@ -1011,21 +1011,21 @@ defmodule PrismaticWeb.Ops do
         # Fallback: use process count heuristic
         process_count = :erlang.system_info(:process_count)
         process_limit = :erlang.system_info(:process_limit)
-        (process_count / process_limit * 100) |> Float.round(1)
+        Float.round(process_count / process_limit * 100, 1)
     end
   rescue
     _ ->
       # Final fallback: basic process count heuristic
       process_count = :erlang.system_info(:process_count)
       process_limit = :erlang.system_info(:process_limit)
-      (process_count / process_limit * 100) |> Float.round(1)
+      Float.round(process_count / process_limit * 100, 1)
   end
 
   defp get_memory_usage do
     # Get real memory usage from BEAM
     memory_info = :erlang.memory()
     total_memory = memory_info[:total]
-    system_total = :erlang.system_info(:allocated_areas) |> Enum.map(&elem(&1, 1)) |> Enum.sum()
+    system_total = :allocated_areas |> :erlang.system_info() |> Enum.map(&elem(&1, 1)) |> Enum.sum()
 
     # Calculate percentage (approximate system total as total * 1.5 for headroom)
     (total_memory / (system_total * 1.5) * 100)
@@ -1037,7 +1037,7 @@ defmodule PrismaticWeb.Ops do
       memory_info = :erlang.memory()
       total = memory_info[:total]
       processes = memory_info[:processes]
-      (processes / total * 100) |> Float.round(1)
+      Float.round(processes / total * 100, 1)
   end
 
   defp get_ops_per_second do
@@ -1051,7 +1051,8 @@ defmodule PrismaticWeb.Ops do
     # Get total reductions across all processes
     total_reductions =
       Process.list()
-      |> Enum.take(100)  # Sample first 100 processes for performance
+      # Sample first 100 processes for performance
+      |> Enum.take(100)
       |> Enum.map(fn pid ->
         case Process.info(pid, :reductions) do
           {:reductions, reds} -> reds
@@ -1062,7 +1063,7 @@ defmodule PrismaticWeb.Ops do
 
     # Rough heuristic: scale reductions to ops/sec
     # This is a very rough approximation
-    div(total_reductions, 1000) |> max(100)
+    total_reductions |> div(1000) |> max(100)
   rescue
     _ ->
       # Final fallback: message queue length heuristic
@@ -1078,7 +1079,7 @@ defmodule PrismaticWeb.Ops do
         |> Enum.sum()
 
       # Estimate: 10 ops per message
-      message_queue_total * 10 |> max(100)
+      max(message_queue_total * 10, 100)
   end
 
   defp apply_user_permissions(query, user) do

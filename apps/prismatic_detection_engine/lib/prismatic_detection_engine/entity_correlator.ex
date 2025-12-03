@@ -924,7 +924,14 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
   # ===== NAME SIMILARITY =====
 
   @entity_type_suffixes %{
-    "s.r.o." => ["s.r.o", "sro", "spol. s r.o.", "spol s r o", "spol.sro", "spolecnost s rucenim omezenym"],
+    "s.r.o." => [
+      "s.r.o",
+      "sro",
+      "spol. s r.o.",
+      "spol s r o",
+      "spol.sro",
+      "spolecnost s rucenim omezenym"
+    ],
     "a.s." => ["a.s", "as", "akciová společnost", "akciova spolecnost", "akc. spol."],
     "v.o.s." => ["vos", "v.o.s", "veřejná obchodní společnost", "verejna obchodni spolecnost"],
     "k.s." => ["ks", "k.s", "komanditní společnost", "komanditni spolecnost"],
@@ -1651,7 +1658,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
       grouped
       |> Enum.filter(fn {_period, group} -> length(group) >= 4 end)
       |> Enum.map(fn {{year, month}, group} ->
-        entity_ids = Enum.map(group, fn {_date, entity} -> get_entity_id(entity) end) |> Enum.uniq()
+        entity_ids =
+          Enum.map(group, fn {_date, entity} -> get_entity_id(entity) end) |> Enum.uniq()
+
         dates = Enum.map(group, fn {date, _entity} -> date end)
 
         %{
@@ -1660,8 +1669,12 @@ defmodule PrismaticDetectionEngine.EntityCorrelator do
           date_range: {Enum.min(dates), Enum.max(dates)},
           time_window: 30,
           confidence:
-            calculate_clustering_confidence(length(entity_ids), Date.diff(Enum.max(dates), Enum.min(dates))),
-          description: "#{length(entity_ids)} entities created in #{year}-#{String.pad_leading("#{month}", 2, "0")}"
+            calculate_clustering_confidence(
+              length(entity_ids),
+              Date.diff(Enum.max(dates), Enum.min(dates))
+            ),
+          description:
+            "#{length(entity_ids)} entities created in #{year}-#{String.pad_leading("#{month}", 2, "0")}"
         }
       end)
     end

@@ -155,7 +155,8 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
 
       # Should find correlation due to matching ICO
       assert is_list(results)
@@ -173,7 +174,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
 
@@ -188,7 +191,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
   end
@@ -205,7 +210,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
 
@@ -220,7 +227,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
   end
@@ -233,19 +242,33 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
           results: [
             %{
               name: "Company A",
-              address: %{street: "Hlavni", number: "1", city: "Praha", postal_code: "11000", country: "CZ"},
+              address: %{
+                street: "Hlavni",
+                number: "1",
+                city: "Praha",
+                postal_code: "11000",
+                country: "CZ"
+              },
               id: 1
             },
             %{
               name: "Company B",
-              address: %{street: "Vedlejsi", number: "2", city: "Praha", postal_code: "11000", country: "CZ"},
+              address: %{
+                street: "Vedlejsi",
+                number: "2",
+                city: "Praha",
+                postal_code: "11000",
+                country: "CZ"
+              },
               id: 2
             }
           ]
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
 
@@ -260,7 +283,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
   end
@@ -280,7 +305,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
 
@@ -299,7 +326,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
 
@@ -314,7 +343,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
 
@@ -329,7 +360,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
   end
@@ -348,7 +381,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
 
@@ -363,7 +398,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
 
@@ -378,7 +415,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
 
@@ -393,8 +432,11 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results_high} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.9})
-      {:ok, results_low} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.1})
+      {:ok, results_high} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.9})
+
+      {:ok, results_low} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.1})
 
       # High threshold should return fewer or equal results
       assert length(results_high) <= length(results_low)
@@ -407,7 +449,10 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
       search_results = [%{domain: :czech_legal, results: entities}]
 
       {:ok, results} =
-        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0, max_results: 5})
+        EntityCorrelator.correlate_entities(search_results, %{
+          correlation_threshold: 0.0,
+          max_results: 5
+        })
 
       assert length(results) <= 5
     end
@@ -425,7 +470,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
 
@@ -440,7 +487,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
 
@@ -455,7 +504,9 @@ defmodule PrismaticDetectionEngine.EntityCorrelatorTest do
         }
       ]
 
-      {:ok, results} = EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+      {:ok, results} =
+        EntityCorrelator.correlate_entities(search_results, %{correlation_threshold: 0.0})
+
       assert is_list(results)
     end
   end

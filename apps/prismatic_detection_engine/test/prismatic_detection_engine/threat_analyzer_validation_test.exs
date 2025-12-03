@@ -168,11 +168,16 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzerValidationTest do
 
     test "rejects invalid domains" do
       indicators = [
-        "example",  # No TLD
-        ".example.com",  # Leading dot
-        "example..com",  # Double dot
-        "-example.com",  # Leading hyphen
-        "example-.com"   # Trailing hyphen in label
+        # No TLD
+        "example",
+        # Leading dot
+        ".example.com",
+        # Double dot
+        "example..com",
+        # Leading hyphen
+        "-example.com",
+        # Trailing hyphen in label
+        "example-.com"
       ]
 
       {:ok, results} = ThreatAnalyzer.gather_intelligence(indicators)
@@ -215,10 +220,14 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzerValidationTest do
 
     test "rejects invalid hashes" do
       indicators = [
-        "abc123",  # Too short
-        "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",  # Invalid characters (z not hex)
-        String.duplicate("a", 33),  # Invalid length
-        String.duplicate("a", 65)   # Invalid length
+        # Too short
+        "abc123",
+        # Invalid characters (z not hex)
+        "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        # Invalid length
+        String.duplicate("a", 33),
+        # Invalid length
+        String.duplicate("a", 65)
       ]
 
       {:ok, results} = ThreatAnalyzer.gather_intelligence(indicators)
@@ -246,12 +255,18 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzerValidationTest do
 
     test "rejects invalid emails" do
       indicators = [
-        "user",  # No @
-        "@example.com",  # No local part
-        "user@",  # No domain
-        "user@@example.com",  # Double @
-        ".user@example.com",  # Leading dot in local
-        "user.@example.com"   # Trailing dot in local
+        # No @
+        "user",
+        # No local part
+        "@example.com",
+        # No domain
+        "user@",
+        # Double @
+        "user@@example.com",
+        # Leading dot in local
+        ".user@example.com",
+        # Trailing dot in local
+        "user.@example.com"
       ]
 
       {:ok, results} = ThreatAnalyzer.gather_intelligence(indicators)

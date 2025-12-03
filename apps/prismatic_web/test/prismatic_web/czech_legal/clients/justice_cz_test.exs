@@ -25,7 +25,9 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCzTest do
     test "returns invalid_params for non-8-digit ICO" do
       # Empty string normalizes to "00000000" which is invalid format
       result = JusticeCz.search_company_by_ico("")
-      assert match?({:error, :invalid_params}, result) or match?({:ok, _}, result) or match?({:error, :api_error}, result)
+
+      assert match?({:error, :invalid_params}, result) or match?({:ok, _}, result) or
+               match?({:error, :api_error}, result)
     end
 
     test "normalizes ICO with spaces and leading zeros" do

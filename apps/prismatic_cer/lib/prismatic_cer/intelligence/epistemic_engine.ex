@@ -105,7 +105,6 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
 
   - `findings` - List of screening finding maps
   - `opts` - Options:
-    - `:access_level` - Employee access level (:basic, :elevated, :critical)
     - `:include_interpretability` - Include full interpretability data (default: true)
     - `:evidence_nodes` - Pre-built evidence nodes (optional)
 
@@ -115,7 +114,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
 
   ## Example
 
-      {:ok, assessment} = EpistemicEngine.assess(findings, access_level: :critical)
+      {:ok, assessment} = EpistemicEngine.assess(findings, include_interpretability: true)
       assessment.epistemic_score  # => 45
       assessment.reasoning_path   # => [...reasoning steps...]
   """
@@ -681,10 +680,9 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
        - Nízká spolehlivost důkazů přidává penalty
        - Nedostatečná data vyžadují hlubší analýzu
 
-    6. ACCESS LEVEL ADJUSTMENT
-       - Basic: 1.0× (standardní pozice)
-       - Elevated: 1.15× (citlivé pozice)
-       - Critical: 1.3× (kritická infrastruktura)
+    6. POSITION RISK WEIGHTING
+       - Risk factors are weighted by position sensitivity
+       - Critical infrastructure roles receive higher scrutiny
     """
   end
 

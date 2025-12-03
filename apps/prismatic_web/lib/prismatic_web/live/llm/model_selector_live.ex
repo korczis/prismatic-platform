@@ -128,8 +128,8 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           Intelligent model routing powered by OpenRouter ($50 credit available)
         </p>
       </div>
-
-      <!-- Token Pool Status -->
+      
+    <!-- Token Pool Status -->
       <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
           Token Pool Status
@@ -137,32 +137,32 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div class="text-center">
             <div class="text-2xl font-bold text-blue-600">
-              <%= @pool_status[:strategy] || "N/A" %>
+              {@pool_status[:strategy] || "N/A"}
             </div>
             <div class="text-sm text-gray-500">Strategy</div>
           </div>
           <div class="text-center">
             <div class="text-2xl font-bold text-green-600">
-              <%= get_in(@pool_status, [:openrouter, :active]) || 0 %>
+              {get_in(@pool_status, [:openrouter, :active]) || 0}
             </div>
             <div class="text-sm text-gray-500">Active Accounts</div>
           </div>
           <div class="text-center">
             <div class="text-2xl font-bold text-purple-600">
-              <%= length(@models) %>
+              {length(@models)}
             </div>
             <div class="text-sm text-gray-500">Available Models</div>
           </div>
           <div class="text-center">
             <div class="text-2xl font-bold text-orange-600">
-              <%= @pool_status[:uptime_seconds] || 0 %>s
+              {@pool_status[:uptime_seconds] || 0}s
             </div>
             <div class="text-sm text-gray-500">Uptime</div>
           </div>
         </div>
       </div>
-
-      <!-- Task Selection -->
+      
+    <!-- Task Selection -->
       <div class="mb-6">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
           1. Select Task Type
@@ -174,17 +174,17 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
               phx-value-task={task}
               class={"px-4 py-2 rounded-lg font-medium transition-colors #{if @selected_task == task, do: "bg-blue-600 text-white", else: "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600"}"}
             >
-              <%= task_label(task) %>
+              {task_label(task)}
             </button>
           <% end %>
         </div>
       </div>
-
-      <!-- Recommended Models -->
+      
+    <!-- Recommended Models -->
       <div class="mb-6">
         <div class="flex justify-between items-center mb-3">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-            2. Select Model (Recommended for <%= @selected_task %>)
+            2. Select Model (Recommended for {@selected_task})
           </h2>
           <button
             phx-click="auto_select"
@@ -203,36 +203,36 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
             >
               <div class="flex justify-between items-start mb-2">
                 <h3 class="font-semibold text-gray-900 dark:text-white">
-                  <%= model.id %>
+                  {model.id}
                 </h3>
                 <span class={"px-2 py-1 text-xs rounded #{quality_badge_class(model.quality)}"}>
-                  <%= model.quality %>
+                  {model.quality}
                 </span>
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
                 <div class="flex justify-between">
                   <span>Input:</span>
-                  <span class="font-mono">$<%= format_cost(model.cost_per_1k_input) %>/1K</span>
+                  <span class="font-mono">${format_cost(model.cost_per_1k_input)}/1K</span>
                 </div>
                 <div class="flex justify-between">
                   <span>Output:</span>
-                  <span class="font-mono">$<%= format_cost(model.cost_per_1k_output) %>/1K</span>
+                  <span class="font-mono">${format_cost(model.cost_per_1k_output)}/1K</span>
                 </div>
                 <div class="flex justify-between">
                   <span>Context:</span>
-                  <span class="font-mono"><%= format_context(model.context_window) %></span>
+                  <span class="font-mono">{format_context(model.context_window)}</span>
                 </div>
                 <div class="flex justify-between">
                   <span>Speed:</span>
-                  <span class={"font-medium #{speed_color(model.speed)}"}><%= model.speed %></span>
+                  <span class={"font-medium #{speed_color(model.speed)}"}>{model.speed}</span>
                 </div>
               </div>
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Test Area -->
+      
+    <!-- Test Area -->
       <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
           3. Test Selected Model
@@ -257,22 +257,22 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
             disabled={@loading}
             class={"px-6 py-2 rounded-lg font-medium transition-colors #{if @loading, do: "bg-gray-400 cursor-not-allowed", else: "bg-blue-600 hover:bg-blue-700 text-white"}"}
           >
-            <%= if @loading, do: "Testing...", else: "Test Model" %>
+            {if @loading, do: "Testing...", else: "Test Model"}
           </button>
 
           <%= if @test_result do %>
             <div class={"mt-4 p-4 rounded-lg #{if @test_result.success, do: "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800", else: "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"}"}>
               <%= if @test_result.success do %>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                  <span class="font-medium">Model:</span> <%= @test_result.model %>
-                  <span class="ml-4 font-medium">Tokens:</span> <%= @test_result.usage["total_tokens"] || "N/A" %>
+                  <span class="font-medium">Model:</span> {@test_result.model}
+                  <span class="ml-4 font-medium">Tokens:</span> {@test_result.usage["total_tokens"] || "N/A"}
                 </div>
                 <div class="text-gray-900 dark:text-white whitespace-pre-wrap">
-                  <%= @test_result.content %>
+                  {@test_result.content}
                 </div>
               <% else %>
                 <div class="text-red-600 dark:text-red-400">
-                  <span class="font-medium">Error:</span> <%= @test_result.error %>
+                  <span class="font-medium">Error:</span> {@test_result.error}
                 </div>
               <% end %>
             </div>
@@ -283,11 +283,11 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           </p>
         <% end %>
       </div>
-
-      <!-- Error Display -->
+      
+    <!-- Error Display -->
       <%= if @error do %>
         <div class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400">
-          <%= @error %>
+          {@error}
         </div>
       <% end %>
     </div>
@@ -297,13 +297,11 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
   # Helper functions
 
   defp safe_get_pool_status do
-    try do
-      TokenPool.status()
-    rescue
-      _ -> %{strategy: "not_started", uptime_seconds: 0}
-    catch
-      :exit, _ -> %{strategy: "not_started", uptime_seconds: 0}
-    end
+    TokenPool.status()
+  rescue
+    _ -> %{strategy: "not_started", uptime_seconds: 0}
+  catch
+    :exit, _ -> %{strategy: "not_started", uptime_seconds: 0}
   end
 
   defp task_label(:osint), do: "OSINT"
@@ -328,5 +326,6 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
   defp format_context(window) when is_integer(window) and window >= 1000 do
     "#{div(window, 1000)}K"
   end
+
   defp format_context(window), do: "#{window}"
 end

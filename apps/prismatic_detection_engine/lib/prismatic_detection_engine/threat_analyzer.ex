@@ -1377,7 +1377,9 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   defp detect_privacy_protection(domain) do
     # Domains with certain patterns often use privacy protection
     privacy_keywords = ["proxy", "private", "whois", "protect", "guard", "privacy"]
-    String.contains?(String.downcase(domain), privacy_keywords) or rem(:erlang.phash2(domain), 3) == 0
+
+    String.contains?(String.downcase(domain), privacy_keywords) or
+      rem(:erlang.phash2(domain), 3) == 0
   end
 
   @spec determine_registrar(String.t()) :: String.t()
@@ -1396,6 +1398,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @spec generate_nameservers(String.t()) :: list(String.t())
   defp generate_nameservers(domain) do
     base = String.split(domain, ".") |> List.first() || "ns"
+
     [
       "ns1.#{base}-dns.com",
       "ns2.#{base}-dns.com"
@@ -1405,11 +1408,23 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @spec determine_registrant_country(String.t()) :: String.t()
   defp determine_registrant_country(tld) do
     country_tlds = %{
-      "ru" => "RU", "cn" => "CN", "uk" => "GB", "de" => "DE",
-      "fr" => "FR", "jp" => "JP", "br" => "BR", "au" => "AU",
-      "ca" => "CA", "nl" => "NL", "it" => "IT", "es" => "ES",
-      "cz" => "CZ", "pl" => "PL", "sk" => "SK"
+      "ru" => "RU",
+      "cn" => "CN",
+      "uk" => "GB",
+      "de" => "DE",
+      "fr" => "FR",
+      "jp" => "JP",
+      "br" => "BR",
+      "au" => "AU",
+      "ca" => "CA",
+      "nl" => "NL",
+      "it" => "IT",
+      "es" => "ES",
+      "cz" => "CZ",
+      "pl" => "PL",
+      "sk" => "SK"
     }
+
     Map.get(country_tlds, tld, "US")
   end
 
@@ -1456,6 +1471,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @spec generate_a_records(integer()) :: list(String.t())
   defp generate_a_records(hash) do
     count = rem(hash, 4) + 1
+
     Enum.map(1..count, fn i ->
       octet1 = rem(hash + i * 17, 223) + 1
       octet2 = rem(hash + i * 31, 256)
@@ -1479,10 +1495,20 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @spec generate_mx_records(String.t(), integer()) :: list(map())
   defp generate_mx_records(domain, hash) do
     case rem(hash, 4) do
-      0 -> [%{priority: 10, server: "mail.#{domain}"}, %{priority: 20, server: "mail2.#{domain}"}]
-      1 -> [%{priority: 1, server: "aspmx.l.google.com"}, %{priority: 5, server: "alt1.aspmx.l.google.com"}]
-      2 -> [%{priority: 10, server: "#{domain}.mail.protection.outlook.com"}]
-      3 -> [%{priority: 10, server: "mx1.#{domain}"}, %{priority: 20, server: "mx2.#{domain}"}]
+      0 ->
+        [%{priority: 10, server: "mail.#{domain}"}, %{priority: 20, server: "mail2.#{domain}"}]
+
+      1 ->
+        [
+          %{priority: 1, server: "aspmx.l.google.com"},
+          %{priority: 5, server: "alt1.aspmx.l.google.com"}
+        ]
+
+      2 ->
+        [%{priority: 10, server: "#{domain}.mail.protection.outlook.com"}]
+
+      3 ->
+        [%{priority: 10, server: "mx1.#{domain}"}, %{priority: 20, server: "mx2.#{domain}"}]
     end
   end
 
@@ -1492,26 +1518,29 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     has_spf = rem(hash, 3) != 0
     has_dmarc = rem(hash, 4) != 0
 
-    records = if has_spf do
-      spf = "v=spf1 include:_spf.#{domain} include:spf.protection.outlook.com -all"
-      [spf | records]
-    else
-      records
-    end
+    records =
+      if has_spf do
+        spf = "v=spf1 include:_spf.#{domain} include:spf.protection.outlook.com -all"
+        [spf | records]
+      else
+        records
+      end
 
-    records = if has_dmarc do
-      dmarc = "v=DMARC1; p=quarantine; rua=mailto:dmarc@#{domain}"
-      [dmarc | records]
-    else
-      records
-    end
+    records =
+      if has_dmarc do
+        dmarc = "v=DMARC1; p=quarantine; rua=mailto:dmarc@#{domain}"
+        [dmarc | records]
+      else
+        records
+      end
 
     # Add verification records
-    records = if rem(hash, 5) == 0 do
-      ["google-site-verification=#{Base.encode16(:crypto.strong_rand_bytes(16))}" | records]
-    else
-      records
-    end
+    records =
+      if rem(hash, 5) == 0 do
+        ["google-site-verification=#{Base.encode16(:crypto.strong_rand_bytes(16))}" | records]
+      else
+        records
+      end
 
     {records, has_spf, has_dmarc}
   end
@@ -1544,11 +1573,12 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     query = uri.query
 
     # Parse query parameters
-    query_params = if query do
-      URI.decode_query(query)
-    else
-      %{}
-    end
+    query_params =
+      if query do
+        URI.decode_query(query)
+      else
+        %{}
+      end
 
     # Detect suspicious patterns in URL
     suspicious_patterns = detect_url_suspicious_patterns(url, uri)
@@ -1608,49 +1638,59 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       {"google", :brand_impersonation}
     ]
 
-    patterns = Enum.reduce(suspicious_keywords, patterns, fn {keyword, threat_type}, acc ->
-      if String.contains?(url_lower, keyword) do
-        [%{pattern: keyword, type: threat_type, severity: :medium} | acc]
-      else
-        acc
-      end
-    end)
+    patterns =
+      Enum.reduce(suspicious_keywords, patterns, fn {keyword, threat_type}, acc ->
+        if String.contains?(url_lower, keyword) do
+          [%{pattern: keyword, type: threat_type, severity: :medium} | acc]
+        else
+          acc
+        end
+      end)
 
     # Check for excessive subdomains
-    patterns = if uri.host && length(String.split(uri.host, ".")) > 4 do
-      [%{pattern: "excessive_subdomains", type: :domain_obfuscation, severity: :high} | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if uri.host && length(String.split(uri.host, ".")) > 4 do
+        [
+          %{pattern: "excessive_subdomains", type: :domain_obfuscation, severity: :high}
+          | patterns
+        ]
+      else
+        patterns
+      end
 
     # Check for numeric domain patterns (possible DGA)
-    patterns = if uri.host && String.match?(uri.host, ~r/\d{4,}/) do
-      [%{pattern: "numeric_domain", type: :possible_dga, severity: :high} | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if uri.host && String.match?(uri.host, ~r/\d{4,}/) do
+        [%{pattern: "numeric_domain", type: :possible_dga, severity: :high} | patterns]
+      else
+        patterns
+      end
 
     # Check for suspicious TLDs
     suspicious_tlds = [".xyz", ".top", ".work", ".click", ".link", ".gq", ".ml", ".cf", ".tk"]
-    patterns = if uri.host && Enum.any?(suspicious_tlds, &String.ends_with?(uri.host, &1)) do
-      [%{pattern: "suspicious_tld", type: :high_risk_tld, severity: :medium} | patterns]
-    else
-      patterns
-    end
+
+    patterns =
+      if uri.host && Enum.any?(suspicious_tlds, &String.ends_with?(uri.host, &1)) do
+        [%{pattern: "suspicious_tld", type: :high_risk_tld, severity: :medium} | patterns]
+      else
+        patterns
+      end
 
     # Check for double extensions
-    patterns = if uri.path && String.match?(uri.path, ~r/\.\w+\.\w+$/) do
-      [%{pattern: "double_extension", type: :file_masquerading, severity: :high} | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if uri.path && String.match?(uri.path, ~r/\.\w+\.\w+$/) do
+        [%{pattern: "double_extension", type: :file_masquerading, severity: :high} | patterns]
+      else
+        patterns
+      end
 
     # Check for base64 encoded data in URL
-    patterns = if String.match?(url, ~r/[A-Za-z0-9+\/]{20,}={0,2}/) do
-      [%{pattern: "base64_data", type: :encoded_payload, severity: :medium} | patterns]
-    else
-      patterns
-    end
+    patterns =
+      if String.match?(url, ~r/[A-Za-z0-9+\/]{20,}={0,2}/) do
+        [%{pattern: "base64_data", type: :encoded_payload, severity: :medium} | patterns]
+      else
+        patterns
+      end
 
     patterns
   end
@@ -1659,9 +1699,10 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   defp calculate_string_entropy(string) when byte_size(string) == 0, do: 0.0
 
   defp calculate_string_entropy(string) do
-    freq = string
-    |> String.graphemes()
-    |> Enum.frequencies()
+    freq =
+      string
+      |> String.graphemes()
+      |> Enum.frequencies()
 
     total = String.length(string)
 
@@ -1678,25 +1719,28 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     abuses = []
 
     # Check for percent encoding abuse
-    abuses = if String.match?(url, ~r/%[0-9A-Fa-f]{2}.*%[0-9A-Fa-f]{2}.*%[0-9A-Fa-f]{2}/) do
-      ["excessive_percent_encoding" | abuses]
-    else
-      abuses
-    end
+    abuses =
+      if String.match?(url, ~r/%[0-9A-Fa-f]{2}.*%[0-9A-Fa-f]{2}.*%[0-9A-Fa-f]{2}/) do
+        ["excessive_percent_encoding" | abuses]
+      else
+        abuses
+      end
 
     # Check for unicode abuse
-    abuses = if String.match?(url, ~r/%u[0-9A-Fa-f]{4}/) do
-      ["unicode_encoding" | abuses]
-    else
-      abuses
-    end
+    abuses =
+      if String.match?(url, ~r/%u[0-9A-Fa-f]{4}/) do
+        ["unicode_encoding" | abuses]
+      else
+        abuses
+      end
 
     # Check for double encoding
-    abuses = if String.match?(url, ~r/%25[0-9A-Fa-f]{2}/) do
-      ["double_encoding" | abuses]
-    else
-      abuses
-    end
+    abuses =
+      if String.match?(url, ~r/%25[0-9A-Fa-f]{2}/) do
+        ["double_encoding" | abuses]
+      else
+        abuses
+      end
 
     abuses
   end
@@ -1739,13 +1783,14 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     base_score = 0.0
 
     # Add score for each suspicious pattern
-    pattern_score = Enum.reduce(patterns, 0.0, fn pattern, acc ->
-      case pattern.severity do
-        :high -> acc + 0.3
-        :medium -> acc + 0.15
-        :low -> acc + 0.05
-      end
-    end)
+    pattern_score =
+      Enum.reduce(patterns, 0.0, fn pattern, acc ->
+        case pattern.severity do
+          :high -> acc + 0.3
+          :medium -> acc + 0.15
+          :low -> acc + 0.05
+        end
+      end)
 
     # Add score for high entropy (possible obfuscation)
     entropy_score = if entropy > 4.5, do: 0.2, else: 0.0
@@ -1796,8 +1841,10 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   @spec determine_content_type(String.t() | nil) :: String.t()
   defp determine_content_type(nil), do: "text/html"
+
   defp determine_content_type(path) do
     extension = Path.extname(path) |> String.downcase()
+
     content_types = %{
       ".html" => "text/html",
       ".htm" => "text/html",
@@ -1815,6 +1862,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       ".jpg" => "image/jpeg",
       ".gif" => "image/gif"
     }
+
     Map.get(content_types, extension, "text/html")
   end
 
@@ -1825,35 +1873,40 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
     headers = %{}
 
-    headers = if rem(hash, 2) == 0 do
-      Map.put(headers, "strict-transport-security", "max-age=31536000; includeSubDomains")
-    else
-      headers
-    end
+    headers =
+      if rem(hash, 2) == 0 do
+        Map.put(headers, "strict-transport-security", "max-age=31536000; includeSubDomains")
+      else
+        headers
+      end
 
-    headers = if rem(hash, 3) == 0 do
-      Map.put(headers, "content-security-policy", "default-src 'self'")
-    else
-      headers
-    end
+    headers =
+      if rem(hash, 3) == 0 do
+        Map.put(headers, "content-security-policy", "default-src 'self'")
+      else
+        headers
+      end
 
-    headers = if rem(hash, 4) == 0 do
-      Map.put(headers, "x-frame-options", "DENY")
-    else
-      headers
-    end
+    headers =
+      if rem(hash, 4) == 0 do
+        Map.put(headers, "x-frame-options", "DENY")
+      else
+        headers
+      end
 
-    headers = if rem(hash, 5) == 0 do
-      Map.put(headers, "x-content-type-options", "nosniff")
-    else
-      headers
-    end
+    headers =
+      if rem(hash, 5) == 0 do
+        Map.put(headers, "x-content-type-options", "nosniff")
+      else
+        headers
+      end
 
-    headers = if rem(hash, 6) == 0 do
-      Map.put(headers, "x-xss-protection", "1; mode=block")
-    else
-      headers
-    end
+    headers =
+      if rem(hash, 6) == 0 do
+        Map.put(headers, "x-xss-protection", "1; mode=block")
+      else
+        headers
+      end
 
     headers
   end
@@ -1895,6 +1948,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @spec evaluate_content_security(map()) :: atom()
   defp evaluate_content_security(headers) do
     score = map_size(headers)
+
     cond do
       score >= 4 -> :strong
       score >= 2 -> :moderate
@@ -1958,18 +2012,20 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       engine_hash = :erlang.phash2({engine, hash})
       detected = rem(engine_hash, 100) / 100.0 < detection_rate
 
-      malware_name = if detected do
-        family = Enum.at(malware_families, rem(engine_hash, length(malware_families)))
-        "#{family}.#{rem(hash_value, 10000)}"
-      else
-        nil
-      end
+      malware_name =
+        if detected do
+          family = Enum.at(malware_families, rem(engine_hash, length(malware_families)))
+          "#{family}.#{rem(hash_value, 10000)}"
+        else
+          nil
+        end
 
       %{
         engine: engine,
         detected: detected,
         malware_name: malware_name,
-        engine_version: "#{rem(engine_hash, 20) + 10}.#{rem(engine_hash, 100)}.#{rem(engine_hash, 1000)}",
+        engine_version:
+          "#{rem(engine_hash, 20) + 10}.#{rem(engine_hash, 100)}.#{rem(engine_hash, 1000)}",
         last_updated: Date.add(Date.utc_today(), -rem(engine_hash, 7))
       }
     end)
@@ -1985,20 +2041,22 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     hash_value = :erlang.phash2(hash)
 
     # Determine verdict based on hash characteristics
-    verdict = cond do
-      rem(hash_value, 10) < 2 -> :clean
-      rem(hash_value, 10) < 5 -> :suspicious
-      rem(hash_value, 10) < 8 -> :malicious
-      true -> :highly_malicious
-    end
+    verdict =
+      cond do
+        rem(hash_value, 10) < 2 -> :clean
+        rem(hash_value, 10) < 5 -> :suspicious
+        rem(hash_value, 10) < 8 -> :malicious
+        true -> :highly_malicious
+      end
 
     # Calculate threat score
-    score = case verdict do
-      :clean -> rem(hash_value, 20) / 100.0
-      :suspicious -> 0.3 + rem(hash_value, 30) / 100.0
-      :malicious -> 0.6 + rem(hash_value, 25) / 100.0
-      :highly_malicious -> 0.85 + rem(hash_value, 15) / 100.0
-    end
+    score =
+      case verdict do
+        :clean -> rem(hash_value, 20) / 100.0
+        :suspicious -> 0.3 + rem(hash_value, 30) / 100.0
+        :malicious -> 0.6 + rem(hash_value, 25) / 100.0
+        :highly_malicious -> 0.85 + rem(hash_value, 15) / 100.0
+      end
 
     # Generate behaviors based on verdict
     behaviors = generate_sandbox_behaviors(verdict, hash_value)
@@ -2034,7 +2092,11 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       %{behavior: "Creates hidden files", category: :stealth, severity: :medium},
       %{behavior: "Modifies system registry", category: :persistence, severity: :high},
       %{behavior: "Spawns child processes", category: :execution, severity: :low},
-      %{behavior: "Accesses credential stores", category: :credential_access, severity: :critical},
+      %{
+        behavior: "Accesses credential stores",
+        category: :credential_access,
+        severity: :critical
+      },
       %{behavior: "Enumerates network shares", category: :discovery, severity: :medium},
       %{behavior: "Creates scheduled task", category: :persistence, severity: :high},
       %{behavior: "Injects code into processes", category: :defense_evasion, severity: :critical},
@@ -2043,12 +2105,13 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       %{behavior: "Deletes shadow copies", category: :impact, severity: :critical}
     ]
 
-    behavior_count = case verdict do
-      :suspicious -> 2 + rem(hash_value, 3)
-      :malicious -> 4 + rem(hash_value, 4)
-      :highly_malicious -> 7 + rem(hash_value, 4)
-      _ -> 0
-    end
+    behavior_count =
+      case verdict do
+        :suspicious -> 2 + rem(hash_value, 3)
+        :malicious -> 4 + rem(hash_value, 4)
+        :highly_malicious -> 7 + rem(hash_value, 4)
+        _ -> 0
+      end
 
     all_behaviors
     |> Enum.shuffle()
@@ -2059,21 +2122,25 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   defp generate_network_indicators(:clean, _hash_value), do: []
 
   defp generate_network_indicators(verdict, hash_value) do
-    count = case verdict do
-      :suspicious -> 1 + rem(hash_value, 2)
-      :malicious -> 2 + rem(hash_value, 3)
-      :highly_malicious -> 3 + rem(hash_value, 4)
-      _ -> 0
-    end
+    count =
+      case verdict do
+        :suspicious -> 1 + rem(hash_value, 2)
+        :malicious -> 2 + rem(hash_value, 3)
+        :highly_malicious -> 3 + rem(hash_value, 4)
+        _ -> 0
+      end
 
     Enum.map(1..count, fn i ->
       ip_hash = hash_value + i * 1000
+
       %{
         type: Enum.random([:ip, :domain]),
-        value: if(rem(ip_hash, 2) == 0,
-          do: "#{rem(ip_hash, 223) + 1}.#{rem(ip_hash, 256)}.#{rem(ip_hash, 256)}.#{rem(ip_hash, 254) + 1}",
-          else: "c2-server-#{rem(ip_hash, 1000)}.malicious-domain.com"
-        ),
+        value:
+          if(rem(ip_hash, 2) == 0,
+            do:
+              "#{rem(ip_hash, 223) + 1}.#{rem(ip_hash, 256)}.#{rem(ip_hash, 256)}.#{rem(ip_hash, 254) + 1}",
+            else: "c2-server-#{rem(ip_hash, 1000)}.malicious-domain.com"
+          ),
         port: Enum.random([80, 443, 8080, 4444, 9001]),
         protocol: Enum.random(["TCP", "UDP", "HTTP", "HTTPS"]),
         connection_type: :outbound
@@ -2090,6 +2157,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       %{operation: :write, path: "C:\\Windows\\System32\\drivers\\etc\\hosts"},
       %{operation: :delete, path: "C:\\Users\\Sandbox\\Documents\\important.docx"}
     ]
+
     Enum.take(operations, rem(hash_value, length(operations)) + 1)
   end
 
@@ -2098,9 +2166,16 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   defp generate_registry_operations(_verdict, hash_value) do
     operations = [
-      %{operation: :create, key: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Malware"},
-      %{operation: :modify, key: "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\EnableLUA"}
+      %{
+        operation: :create,
+        key: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Malware"
+      },
+      %{
+        operation: :modify,
+        key: "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\EnableLUA"
+      }
     ]
+
     Enum.take(operations, rem(hash_value, length(operations)) + 1)
   end
 
@@ -2112,6 +2187,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       %{operation: :spawn, process: "cmd.exe", args: "/c whoami"},
       %{operation: :inject, target: "explorer.exe", technique: "process_hollowing"}
     ]
+
     Enum.take(operations, rem(hash_value, length(operations)) + 1)
   end
 
@@ -2142,19 +2218,35 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
         # Calculate reputation score
         reputation_base = 0.5
-        reputation_score = reputation_base +
-          (if mx_valid, do: 0.15, else: -0.2) +
-          (if spf_valid, do: 0.15, else: -0.15) +
-          (if dmarc_valid, do: 0.2, else: -0.1)
+
+        reputation_score =
+          reputation_base +
+            if(mx_valid, do: 0.15, else: -0.2) +
+            if(spf_valid, do: 0.15, else: -0.15) +
+            if dmarc_valid, do: 0.2, else: -0.1
 
         reputation_score = max(0.0, min(1.0, reputation_score))
 
         # Detect disposable email domains
-        disposable_domains = ["tempmail.com", "guerrillamail.com", "10minutemail.com", "throwaway.email", "mailinator.com"]
+        disposable_domains = [
+          "tempmail.com",
+          "guerrillamail.com",
+          "10minutemail.com",
+          "throwaway.email",
+          "mailinator.com"
+        ]
+
         is_disposable = Enum.any?(disposable_domains, &String.contains?(domain, &1))
 
         # Detect free email providers
-        free_providers = ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "protonmail.com"]
+        free_providers = [
+          "gmail.com",
+          "yahoo.com",
+          "hotmail.com",
+          "outlook.com",
+          "protonmail.com"
+        ]
+
         is_free_provider = Enum.member?(free_providers, domain)
 
         %{
@@ -2167,7 +2259,8 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
           is_free_provider: is_free_provider,
           domain_age_category: determine_domain_age_category(domain_hash),
           email_security_grade: calculate_email_security_grade(mx_valid, spf_valid, dmarc_valid),
-          risk_factors: identify_email_risk_factors(mx_valid, spf_valid, dmarc_valid, is_disposable)
+          risk_factors:
+            identify_email_risk_factors(mx_valid, spf_valid, dmarc_valid, is_disposable)
         }
 
       _ ->
@@ -2189,7 +2282,8 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   @spec calculate_email_security_grade(boolean(), boolean(), boolean()) :: String.t()
   defp calculate_email_security_grade(mx, spf, dmarc) do
-    score = (if mx, do: 1, else: 0) + (if spf, do: 1, else: 0) + (if dmarc, do: 1, else: 0)
+    score = if(mx, do: 1, else: 0) + if(spf, do: 1, else: 0) + if dmarc, do: 1, else: 0
+
     case score do
       3 -> "A"
       2 -> "B"
@@ -2198,7 +2292,8 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     end
   end
 
-  @spec identify_email_risk_factors(boolean(), boolean(), boolean(), boolean()) :: list(String.t())
+  @spec identify_email_risk_factors(boolean(), boolean(), boolean(), boolean()) ::
+          list(String.t())
   defp identify_email_risk_factors(mx, spf, dmarc, disposable) do
     factors = []
     factors = if not mx, do: ["invalid_mx_records" | factors], else: factors
@@ -2220,68 +2315,84 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @doc false
   @spec extract_network_indicators(map() | list() | nil) :: list(map())
   defp extract_network_indicators(nil), do: []
-  defp extract_network_indicators(network_data) when is_list(network_data), do: extract_network_indicators(%{connections: network_data})
+
+  defp extract_network_indicators(network_data) when is_list(network_data),
+    do: extract_network_indicators(%{connections: network_data})
 
   defp extract_network_indicators(network_data) when is_map(network_data) do
     indicators = []
 
     # Extract IP indicators from connections
     connections = Map.get(network_data, :connections, [])
-    ip_indicators = Enum.flat_map(connections, fn conn ->
-      dest_ip = Map.get(conn, :destination_ip) || Map.get(conn, :dest_ip)
-      src_ip = Map.get(conn, :source_ip) || Map.get(conn, :src_ip)
 
-      dest_indicator = if dest_ip && is_external_ip?(dest_ip) do
-        [%{
-          type: :ip,
-          value: dest_ip,
-          context: "outbound_connection",
-          port: Map.get(conn, :port),
-          protocol: Map.get(conn, :protocol, "TCP")
-        }]
-      else
-        []
-      end
+    ip_indicators =
+      Enum.flat_map(connections, fn conn ->
+        dest_ip = Map.get(conn, :destination_ip) || Map.get(conn, :dest_ip)
+        src_ip = Map.get(conn, :source_ip) || Map.get(conn, :src_ip)
 
-      src_indicator = if src_ip && is_external_ip?(src_ip) do
-        [%{
-          type: :ip,
-          value: src_ip,
-          context: "inbound_connection",
-          port: Map.get(conn, :port),
-          protocol: Map.get(conn, :protocol, "TCP")
-        }]
-      else
-        []
-      end
+        dest_indicator =
+          if dest_ip && is_external_ip?(dest_ip) do
+            [
+              %{
+                type: :ip,
+                value: dest_ip,
+                context: "outbound_connection",
+                port: Map.get(conn, :port),
+                protocol: Map.get(conn, :protocol, "TCP")
+              }
+            ]
+          else
+            []
+          end
 
-      dest_indicator ++ src_indicator
-    end)
+        src_indicator =
+          if src_ip && is_external_ip?(src_ip) do
+            [
+              %{
+                type: :ip,
+                value: src_ip,
+                context: "inbound_connection",
+                port: Map.get(conn, :port),
+                protocol: Map.get(conn, :protocol, "TCP")
+              }
+            ]
+          else
+            []
+          end
+
+        dest_indicator ++ src_indicator
+      end)
 
     # Extract domain indicators from DNS queries
     dns_queries = Map.get(network_data, :dns_queries, [])
-    domain_indicators = Enum.map(dns_queries, fn query ->
-      domain = Map.get(query, :domain) || Map.get(query, :query)
-      %{
-        type: :domain,
-        value: domain,
-        context: "dns_query",
-        query_type: Map.get(query, :type, "A")
-      }
-    end)
+
+    domain_indicators =
+      Enum.map(dns_queries, fn query ->
+        domain = Map.get(query, :domain) || Map.get(query, :query)
+
+        %{
+          type: :domain,
+          value: domain,
+          context: "dns_query",
+          query_type: Map.get(query, :type, "A")
+        }
+      end)
 
     # Extract URL indicators from HTTP traffic
     http_traffic = Map.get(network_data, :http_requests, [])
-    url_indicators = Enum.map(http_traffic, fn request ->
-      url = Map.get(request, :url) || Map.get(request, :uri)
-      %{
-        type: :url,
-        value: url,
-        context: "http_request",
-        method: Map.get(request, :method, "GET"),
-        user_agent: Map.get(request, :user_agent)
-      }
-    end)
+
+    url_indicators =
+      Enum.map(http_traffic, fn request ->
+        url = Map.get(request, :url) || Map.get(request, :uri)
+
+        %{
+          type: :url,
+          value: url,
+          context: "http_request",
+          method: Map.get(request, :method, "GET"),
+          user_agent: Map.get(request, :user_agent)
+        }
+      end)
 
     indicators ++ ip_indicators ++ domain_indicators ++ url_indicators
   end
@@ -2310,7 +2421,8 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   defp is_external_ip?(_), do: false
 
-  @spec parse_ipv4_to_tuple(String.t()) :: {:ok, {integer(), integer(), integer(), integer()}} | :error
+  @spec parse_ipv4_to_tuple(String.t()) ::
+          {:ok, {integer(), integer(), integer(), integer()}} | :error
   defp parse_ipv4_to_tuple(ip) do
     case String.split(ip, ".") do
       [a, b, c, d] ->
@@ -2334,40 +2446,28 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     cond do
       # RFC 1918 - 10.0.0.0/8 (Private)
       a == 10 -> true
-
       # RFC 1918 - 172.16.0.0/12 (Private) - 172.16.0.0 to 172.31.255.255
       a == 172 and b >= 16 and b <= 31 -> true
-
       # RFC 1918 - 192.168.0.0/16 (Private)
       a == 192 and b == 168 -> true
-
       # RFC 5735 - 127.0.0.0/8 (Loopback)
       a == 127 -> true
-
       # RFC 5735 - 0.0.0.0/8 (This network)
       a == 0 -> true
-
       # RFC 5735 - 169.254.0.0/16 (Link-local)
       a == 169 and b == 254 -> true
-
       # RFC 5735 - 192.0.2.0/24 (TEST-NET-1 Documentation)
       a == 192 and b == 0 and c == 2 -> true
-
       # RFC 5735 - 198.51.100.0/24 (TEST-NET-2 Documentation)
       a == 198 and b == 51 and c == 100 -> true
-
       # RFC 5735 - 203.0.113.0/24 (TEST-NET-3 Documentation)
       a == 203 and b == 0 and c == 113 -> true
-
       # RFC 5771 - 224.0.0.0/4 (Multicast)
       a >= 224 and a <= 239 -> true
-
       # RFC 5735 - 240.0.0.0/4 (Reserved for future use)
       a >= 240 -> true
-
       # RFC 5735 - 255.255.255.255/32 (Broadcast)
       a == 255 and b == 255 and c == 255 and d == 255 -> true
-
       # Otherwise it's a public IP
       true -> false
     end
@@ -2379,29 +2479,36 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
     cond do
       # Loopback (::1)
-      ip_lower == "::1" -> true
+      ip_lower == "::1" ->
+        true
 
       # Link-local (fe80::/10)
       String.starts_with?(ip_lower, "fe8") or
-      String.starts_with?(ip_lower, "fe9") or
-      String.starts_with?(ip_lower, "fea") or
-      String.starts_with?(ip_lower, "feb") -> true
+        String.starts_with?(ip_lower, "fe9") or
+        String.starts_with?(ip_lower, "fea") or
+          String.starts_with?(ip_lower, "feb") ->
+        true
 
       # Unique local address (fc00::/7 = fc00:: to fdff::)
       String.starts_with?(ip_lower, "fc") or
-      String.starts_with?(ip_lower, "fd") -> true
+          String.starts_with?(ip_lower, "fd") ->
+        true
 
       # Unspecified (::)
-      ip_lower == "::" -> true
+      ip_lower == "::" ->
+        true
 
-      true -> false
+      true ->
+        false
     end
   end
 
   @doc false
   @spec extract_process_indicators(list() | map() | nil) :: list(map())
   defp extract_process_indicators(nil), do: []
-  defp extract_process_indicators(process_data) when is_map(process_data), do: extract_process_indicators([process_data])
+
+  defp extract_process_indicators(process_data) when is_map(process_data),
+    do: extract_process_indicators([process_data])
 
   defp extract_process_indicators(process_data) when is_list(process_data) do
     Enum.flat_map(process_data, fn process ->
@@ -2411,15 +2518,17 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
       # Filter for suspicious processes
       if is_suspicious_process?(process_name, command_line) do
-        [%{
-          process_name: process_name,
-          command_line: command_line,
-          parent: parent,
-          pid: Map.get(process, :pid),
-          user: Map.get(process, :user),
-          start_time: Map.get(process, :start_time),
-          suspicious_reason: identify_process_suspicion(process_name, command_line)
-        }]
+        [
+          %{
+            process_name: process_name,
+            command_line: command_line,
+            parent: parent,
+            pid: Map.get(process, :pid),
+            user: Map.get(process, :user),
+            start_time: Map.get(process, :start_time),
+            suspicious_reason: identify_process_suspicion(process_name, command_line)
+          }
+        ]
       else
         []
       end
@@ -2430,18 +2539,40 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   @spec is_suspicious_process?(String.t() | nil, String.t() | nil) :: boolean()
   defp is_suspicious_process?(nil, _), do: false
+
   defp is_suspicious_process?(process_name, command_line) do
     name_lower = String.downcase(process_name || "")
     cmd_lower = String.downcase(command_line || "")
 
-    suspicious_names = ["powershell", "cmd.exe", "wscript", "cscript", "mshta", "regsvr32",
-                       "rundll32", "certutil", "bitsadmin", "wmic", "psexec", "mimikatz"]
+    suspicious_names = [
+      "powershell",
+      "cmd.exe",
+      "wscript",
+      "cscript",
+      "mshta",
+      "regsvr32",
+      "rundll32",
+      "certutil",
+      "bitsadmin",
+      "wmic",
+      "psexec",
+      "mimikatz"
+    ]
 
-    suspicious_patterns = ["-enc", "-encodedcommand", "-exec bypass", "downloadstring",
-                          "invoke-expression", "iex", "-nop", "-w hidden", "base64"]
+    suspicious_patterns = [
+      "-enc",
+      "-encodedcommand",
+      "-exec bypass",
+      "downloadstring",
+      "invoke-expression",
+      "iex",
+      "-nop",
+      "-w hidden",
+      "base64"
+    ]
 
     Enum.any?(suspicious_names, &String.contains?(name_lower, &1)) or
-    Enum.any?(suspicious_patterns, &String.contains?(cmd_lower, &1))
+      Enum.any?(suspicious_patterns, &String.contains?(cmd_lower, &1))
   end
 
   @spec identify_process_suspicion(String.t() | nil, String.t() | nil) :: list(String.t())
@@ -2450,12 +2581,29 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     name_lower = String.downcase(process_name || "")
     cmd_lower = String.downcase(command_line || "")
 
-    reasons = if String.contains?(name_lower, "powershell"), do: ["powershell_execution" | reasons], else: reasons
-    reasons = if String.contains?(cmd_lower, "-enc"), do: ["encoded_command" | reasons], else: reasons
-    reasons = if String.contains?(cmd_lower, "downloadstring"), do: ["remote_download" | reasons], else: reasons
-    reasons = if String.contains?(cmd_lower, "invoke-expression"), do: ["dynamic_execution" | reasons], else: reasons
-    reasons = if String.contains?(name_lower, "certutil"), do: ["lolbin_usage" | reasons], else: reasons
-    reasons = if String.contains?(cmd_lower, "base64"), do: ["base64_encoding" | reasons], else: reasons
+    reasons =
+      if String.contains?(name_lower, "powershell"),
+        do: ["powershell_execution" | reasons],
+        else: reasons
+
+    reasons =
+      if String.contains?(cmd_lower, "-enc"), do: ["encoded_command" | reasons], else: reasons
+
+    reasons =
+      if String.contains?(cmd_lower, "downloadstring"),
+        do: ["remote_download" | reasons],
+        else: reasons
+
+    reasons =
+      if String.contains?(cmd_lower, "invoke-expression"),
+        do: ["dynamic_execution" | reasons],
+        else: reasons
+
+    reasons =
+      if String.contains?(name_lower, "certutil"), do: ["lolbin_usage" | reasons], else: reasons
+
+    reasons =
+      if String.contains?(cmd_lower, "base64"), do: ["base64_encoding" | reasons], else: reasons
 
     reasons
   end
@@ -2470,55 +2618,66 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     events = []
 
     # Extract network events
-    network_events = Map.get(behavior_data, :network, %{})
-    |> Map.get(:connections, [])
-    |> Enum.map(fn conn ->
-      %{
-        timestamp: Map.get(conn, :timestamp) || DateTime.utc_now(),
-        event_type: :network_connection,
-        description: "Connection to #{Map.get(conn, :destination_ip, "unknown")}:#{Map.get(conn, :port, "unknown")}",
-        source: :network,
-        severity: determine_event_severity(conn)
-      }
-    end)
+    network_events =
+      Map.get(behavior_data, :network, %{})
+      |> Map.get(:connections, [])
+      |> Enum.map(fn conn ->
+        %{
+          timestamp: Map.get(conn, :timestamp) || DateTime.utc_now(),
+          event_type: :network_connection,
+          description:
+            "Connection to #{Map.get(conn, :destination_ip, "unknown")}:#{Map.get(conn, :port, "unknown")}",
+          source: :network,
+          severity: determine_event_severity(conn)
+        }
+      end)
 
     # Extract process events
-    process_events = Map.get(behavior_data, :processes, [])
-    |> Enum.map(fn proc ->
-      %{
-        timestamp: Map.get(proc, :start_time) || DateTime.utc_now(),
-        event_type: :process_creation,
-        description: "Process #{Map.get(proc, :name, "unknown")} started",
-        source: :process,
-        severity: if(is_suspicious_process?(Map.get(proc, :name), Map.get(proc, :command_line)), do: :high, else: :low)
-      }
-    end)
+    process_events =
+      Map.get(behavior_data, :processes, [])
+      |> Enum.map(fn proc ->
+        %{
+          timestamp: Map.get(proc, :start_time) || DateTime.utc_now(),
+          event_type: :process_creation,
+          description: "Process #{Map.get(proc, :name, "unknown")} started",
+          source: :process,
+          severity:
+            if(is_suspicious_process?(Map.get(proc, :name), Map.get(proc, :command_line)),
+              do: :high,
+              else: :low
+            )
+        }
+      end)
 
     # Extract file events
-    file_events = Map.get(behavior_data, :filesystem, %{})
-    |> Map.get(:operations, [])
-    |> Enum.map(fn op ->
-      %{
-        timestamp: Map.get(op, :timestamp) || DateTime.utc_now(),
-        event_type: :file_operation,
-        description: "#{Map.get(op, :operation, "unknown")} on #{Map.get(op, :path, "unknown")}",
-        source: :filesystem,
-        severity: determine_file_event_severity(op)
-      }
-    end)
+    file_events =
+      Map.get(behavior_data, :filesystem, %{})
+      |> Map.get(:operations, [])
+      |> Enum.map(fn op ->
+        %{
+          timestamp: Map.get(op, :timestamp) || DateTime.utc_now(),
+          event_type: :file_operation,
+          description:
+            "#{Map.get(op, :operation, "unknown")} on #{Map.get(op, :path, "unknown")}",
+          source: :filesystem,
+          severity: determine_file_event_severity(op)
+        }
+      end)
 
     # Extract authentication events
-    auth_events = Map.get(behavior_data, :user_activity, %{})
-    |> Map.get(:auth_events, [])
-    |> Enum.map(fn auth ->
-      %{
-        timestamp: Map.get(auth, :timestamp) || DateTime.utc_now(),
-        event_type: :authentication,
-        description: "#{Map.get(auth, :type, "login")} for user #{Map.get(auth, :user, "unknown")}",
-        source: :authentication,
-        severity: if(Map.get(auth, :success, true), do: :low, else: :medium)
-      }
-    end)
+    auth_events =
+      Map.get(behavior_data, :user_activity, %{})
+      |> Map.get(:auth_events, [])
+      |> Enum.map(fn auth ->
+        %{
+          timestamp: Map.get(auth, :timestamp) || DateTime.utc_now(),
+          event_type: :authentication,
+          description:
+            "#{Map.get(auth, :type, "login")} for user #{Map.get(auth, :user, "unknown")}",
+          source: :authentication,
+          severity: if(Map.get(auth, :success, true), do: :low, else: :medium)
+        }
+      end)
 
     (events ++ network_events ++ process_events ++ file_events ++ auth_events)
     |> Enum.sort_by(& &1.timestamp, DateTime)
@@ -2543,7 +2702,13 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     path = String.downcase(Map.get(operation, :path, ""))
     op_type = Map.get(operation, :operation)
 
-    sensitive_paths = ["\\system32\\", "\\windows\\", "\\registry\\", "\\credentials\\", "\\shadow"]
+    sensitive_paths = [
+      "\\system32\\",
+      "\\windows\\",
+      "\\registry\\",
+      "\\credentials\\",
+      "\\shadow"
+    ]
 
     cond do
       Enum.any?(sensitive_paths, &String.contains?(path, &1)) -> :high
@@ -2568,9 +2733,10 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       div(unix_time, window_seconds)
     end)
     |> Enum.map(fn {window_id, window_events} ->
-      timestamps = Enum.map(window_events, fn e ->
-        Map.get(e, :timestamp) || DateTime.utc_now()
-      end)
+      timestamps =
+        Enum.map(window_events, fn e ->
+          Map.get(e, :timestamp) || DateTime.utc_now()
+        end)
 
       start_time = Enum.min(timestamps, DateTime)
       end_time = Enum.max(timestamps, DateTime)
@@ -2578,13 +2744,23 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       # Classify cluster type based on events
       event_types = Enum.map(window_events, & &1.event_type) |> Enum.uniq()
 
-      cluster_type = cond do
-        :process_creation in event_types and :network_connection in event_types -> :execution_and_communication
-        :file_operation in event_types and length(window_events) > 10 -> :bulk_file_operation
-        :authentication in event_types and length(window_events) > 5 -> :authentication_burst
-        length(event_types) > 3 -> :mixed_activity
-        true -> :normal_activity
-      end
+      cluster_type =
+        cond do
+          :process_creation in event_types and :network_connection in event_types ->
+            :execution_and_communication
+
+          :file_operation in event_types and length(window_events) > 10 ->
+            :bulk_file_operation
+
+          :authentication in event_types and length(window_events) > 5 ->
+            :authentication_burst
+
+          length(event_types) > 3 ->
+            :mixed_activity
+
+          true ->
+            :normal_activity
+        end
 
       %{
         cluster_id: "cluster_#{window_id}",
@@ -2604,11 +2780,12 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   defp calculate_cluster_severity(events) do
     severity_scores = %{critical: 4, high: 3, medium: 2, low: 1}
 
-    avg_score = events
-    |> Enum.map(fn e -> Map.get(severity_scores, e.severity, 1) end)
-    |> then(fn scores ->
-      if length(scores) > 0, do: Enum.sum(scores) / length(scores), else: 1
-    end)
+    avg_score =
+      events
+      |> Enum.map(fn e -> Map.get(severity_scores, e.severity, 1) end)
+      |> then(fn scores ->
+        if length(scores) > 0, do: Enum.sum(scores) / length(scores), else: 1
+      end)
 
     cond do
       avg_score >= 3.5 -> :critical
@@ -2630,12 +2807,13 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       []
     else
       # Group events into hourly buckets
-      hourly_counts = events
-      |> Enum.group_by(fn event ->
-        timestamp = Map.get(event, :timestamp) || DateTime.utc_now()
-        {timestamp.year, timestamp.month, timestamp.day, timestamp.hour}
-      end)
-      |> Enum.map(fn {key, evts} -> {key, length(evts)} end)
+      hourly_counts =
+        events
+        |> Enum.group_by(fn event ->
+          timestamp = Map.get(event, :timestamp) || DateTime.utc_now()
+          {timestamp.year, timestamp.month, timestamp.day, timestamp.hour}
+        end)
+        |> Enum.map(fn {key, evts} -> {key, length(evts)} end)
 
       if length(hourly_counts) < 2 do
         []
@@ -2656,12 +2834,13 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
           anomaly_score = (count - mean) / max(std_dev, 1)
 
-          anomaly_type = cond do
-            anomaly_score > 4 -> :severe_spike
-            anomaly_score > 3 -> :significant_spike
-            anomaly_score > 2 -> :moderate_spike
-            true -> :minor_spike
-          end
+          anomaly_type =
+            cond do
+              anomaly_score > 4 -> :severe_spike
+              anomaly_score > 3 -> :significant_spike
+              anomaly_score > 2 -> :moderate_spike
+              true -> :minor_spike
+            end
 
           %{
             start: start_dt,
@@ -2692,81 +2871,112 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     event_descriptions = Enum.map(events, &String.downcase(Map.get(&1, :description, "")))
 
     # Initial Access (TA0001)
-    phases = if Enum.any?(event_descriptions, &String.contains?(&1, ["phishing", "exploit", "drive-by"])) do
-      [%{
-        phase: "Initial Access",
-        tactic: "TA0001",
-        techniques: ["T1566 - Phishing", "T1190 - Exploit Public-Facing Application"],
-        confidence: 0.6,
-        evidence: "Detected initial compromise indicators"
-      } | phases]
-    else
-      phases
-    end
-
-    # Execution (TA0002)
-    phases = if Map.get(event_types, :process_creation, 0) > 0 do
-      process_events = Enum.filter(events, &(&1.event_type == :process_creation))
-      techniques = identify_execution_techniques(process_events)
-      if length(techniques) > 0 do
-        [%{
-          phase: "Execution",
-          tactic: "TA0002",
-          techniques: techniques,
-          confidence: 0.8,
-          evidence: "Process creation events detected"
-        } | phases]
+    phases =
+      if Enum.any?(event_descriptions, &String.contains?(&1, ["phishing", "exploit", "drive-by"])) do
+        [
+          %{
+            phase: "Initial Access",
+            tactic: "TA0001",
+            techniques: ["T1566 - Phishing", "T1190 - Exploit Public-Facing Application"],
+            confidence: 0.6,
+            evidence: "Detected initial compromise indicators"
+          }
+          | phases
+        ]
       else
         phases
       end
-    else
-      phases
-    end
+
+    # Execution (TA0002)
+    phases =
+      if Map.get(event_types, :process_creation, 0) > 0 do
+        process_events = Enum.filter(events, &(&1.event_type == :process_creation))
+        techniques = identify_execution_techniques(process_events)
+
+        if length(techniques) > 0 do
+          [
+            %{
+              phase: "Execution",
+              tactic: "TA0002",
+              techniques: techniques,
+              confidence: 0.8,
+              evidence: "Process creation events detected"
+            }
+            | phases
+          ]
+        else
+          phases
+        end
+      else
+        phases
+      end
 
     # Persistence (TA0003)
-    persistence_indicators = Enum.any?(event_descriptions, fn desc ->
-      String.contains?(desc, ["registry", "scheduled", "startup", "service"])
-    end)
-    phases = if persistence_indicators do
-      [%{
-        phase: "Persistence",
-        tactic: "TA0003",
-        techniques: ["T1547 - Boot or Logon Autostart Execution", "T1053 - Scheduled Task"],
-        confidence: 0.7,
-        evidence: "Persistence mechanism modifications detected"
-      } | phases]
-    else
-      phases
-    end
+    persistence_indicators =
+      Enum.any?(event_descriptions, fn desc ->
+        String.contains?(desc, ["registry", "scheduled", "startup", "service"])
+      end)
+
+    phases =
+      if persistence_indicators do
+        [
+          %{
+            phase: "Persistence",
+            tactic: "TA0003",
+            techniques: ["T1547 - Boot or Logon Autostart Execution", "T1053 - Scheduled Task"],
+            confidence: 0.7,
+            evidence: "Persistence mechanism modifications detected"
+          }
+          | phases
+        ]
+      else
+        phases
+      end
 
     # Command and Control (TA0011)
-    phases = if Map.get(event_types, :network_connection, 0) > 3 do
-      [%{
-        phase: "Command and Control",
-        tactic: "TA0011",
-        techniques: ["T1071 - Application Layer Protocol", "T1095 - Non-Application Layer Protocol"],
-        confidence: 0.7,
-        evidence: "Multiple outbound network connections detected"
-      } | phases]
-    else
-      phases
-    end
+    phases =
+      if Map.get(event_types, :network_connection, 0) > 3 do
+        [
+          %{
+            phase: "Command and Control",
+            tactic: "TA0011",
+            techniques: [
+              "T1071 - Application Layer Protocol",
+              "T1095 - Non-Application Layer Protocol"
+            ],
+            confidence: 0.7,
+            evidence: "Multiple outbound network connections detected"
+          }
+          | phases
+        ]
+      else
+        phases
+      end
 
     # Exfiltration (TA0010)
-    exfil_indicators = Enum.any?(event_descriptions, fn desc ->
-      String.contains?(desc, ["upload", "transfer", "exfil", "compress", "archive"])
-    end)
-    phases = if exfil_indicators do
-      [%{
-        phase: "Exfiltration",
-        tactic: "TA0010",
-        techniques: ["T1041 - Exfiltration Over C2 Channel", "T1567 - Exfiltration Over Web Service"],
-        confidence: 0.6,
-        evidence: "Data transfer indicators detected"
-      } | phases]
-    else
-      phases
-    end
+    exfil_indicators =
+      Enum.any?(event_descriptions, fn desc ->
+        String.contains?(desc, ["upload", "transfer", "exfil", "compress", "archive"])
+      end)
+
+    phases =
+      if exfil_indicators do
+        [
+          %{
+            phase: "Exfiltration",
+            tactic: "TA0010",
+            techniques: [
+              "T1041 - Exfiltration Over C2 Channel",
+              "T1567 - Exfiltration Over Web Service"
+            ],
+            confidence: 0.6,
+            evidence: "Data transfer indicators detected"
+          }
+          | phases
+        ]
+      else
+        phases
+      end
 
     Enum.reverse(phases)
   end
@@ -2779,23 +2989,26 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
     descriptions = Enum.map(process_events, &String.downcase(Map.get(&1, :description, "")))
 
-    techniques = if Enum.any?(descriptions, &String.contains?(&1, "powershell")) do
-      ["T1059.001 - PowerShell" | techniques]
-    else
-      techniques
-    end
+    techniques =
+      if Enum.any?(descriptions, &String.contains?(&1, "powershell")) do
+        ["T1059.001 - PowerShell" | techniques]
+      else
+        techniques
+      end
 
-    techniques = if Enum.any?(descriptions, &String.contains?(&1, "cmd")) do
-      ["T1059.003 - Windows Command Shell" | techniques]
-    else
-      techniques
-    end
+    techniques =
+      if Enum.any?(descriptions, &String.contains?(&1, "cmd")) do
+        ["T1059.003 - Windows Command Shell" | techniques]
+      else
+        techniques
+      end
 
-    techniques = if Enum.any?(descriptions, &String.contains?(&1, "wscript")) do
-      ["T1059.005 - Visual Basic" | techniques]
-    else
-      techniques
-    end
+    techniques =
+      if Enum.any?(descriptions, &String.contains?(&1, "wscript")) do
+        ["T1059.005 - Visual Basic" | techniques]
+      else
+        techniques
+      end
 
     techniques
   end
@@ -2878,15 +3091,25 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @spec extract_behavior_indicators(map()) :: list(String.t())
   defp extract_behavior_indicators(behavior) do
     indicators = []
-    indicators = if Map.get(behavior, :path), do: [Map.get(behavior, :path) | indicators], else: indicators
-    indicators = if Map.get(behavior, :key), do: [Map.get(behavior, :key) | indicators], else: indicators
-    indicators = if Map.get(behavior, :process), do: [Map.get(behavior, :process) | indicators], else: indicators
+
+    indicators =
+      if Map.get(behavior, :path), do: [Map.get(behavior, :path) | indicators], else: indicators
+
+    indicators =
+      if Map.get(behavior, :key), do: [Map.get(behavior, :key) | indicators], else: indicators
+
+    indicators =
+      if Map.get(behavior, :process),
+        do: [Map.get(behavior, :process) | indicators],
+        else: indicators
+
     indicators
   end
 
   @spec map_behavior_to_mitre(map()) :: String.t() | nil
   defp map_behavior_to_mitre(behavior) do
     category = Map.get(behavior, :category)
+
     case category do
       :persistence -> "T1547 - Boot or Logon Autostart Execution"
       :credential_access -> "T1003 - OS Credential Dumping"
@@ -2906,39 +3129,50 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
     # Extract from file operations
     file_ops = Map.get(results, :file_operations, [])
-    behaviors = behaviors ++ Enum.map(file_ops, fn op ->
-      %{
-        behavior: "File #{Map.get(op, :operation, "operation")}",
-        severity: :medium,
-        indicators: [Map.get(op, :path, "")],
-        category: :filesystem,
-        mitre_technique: nil
-      }
-    end)
+
+    behaviors =
+      behaviors ++
+        Enum.map(file_ops, fn op ->
+          %{
+            behavior: "File #{Map.get(op, :operation, "operation")}",
+            severity: :medium,
+            indicators: [Map.get(op, :path, "")],
+            category: :filesystem,
+            mitre_technique: nil
+          }
+        end)
 
     # Extract from registry operations
     reg_ops = Map.get(results, :registry_operations, [])
-    behaviors = behaviors ++ Enum.map(reg_ops, fn op ->
-      %{
-        behavior: "Registry #{Map.get(op, :operation, "operation")}",
-        severity: :high,
-        indicators: [Map.get(op, :key, "")],
-        category: :persistence,
-        mitre_technique: "T1547 - Boot or Logon Autostart Execution"
-      }
-    end)
+
+    behaviors =
+      behaviors ++
+        Enum.map(reg_ops, fn op ->
+          %{
+            behavior: "Registry #{Map.get(op, :operation, "operation")}",
+            severity: :high,
+            indicators: [Map.get(op, :key, "")],
+            category: :persistence,
+            mitre_technique: "T1547 - Boot or Logon Autostart Execution"
+          }
+        end)
 
     # Extract from process operations
     proc_ops = Map.get(results, :process_operations, [])
-    behaviors = behaviors ++ Enum.map(proc_ops, fn op ->
-      %{
-        behavior: "Process #{Map.get(op, :operation, "operation")}",
-        severity: if(Map.get(op, :operation) == :inject, do: :critical, else: :medium),
-        indicators: [Map.get(op, :process, "") || Map.get(op, :target, "")],
-        category: if(Map.get(op, :operation) == :inject, do: :defense_evasion, else: :execution),
-        mitre_technique: if(Map.get(op, :operation) == :inject, do: "T1055 - Process Injection", else: nil)
-      }
-    end)
+
+    behaviors =
+      behaviors ++
+        Enum.map(proc_ops, fn op ->
+          %{
+            behavior: "Process #{Map.get(op, :operation, "operation")}",
+            severity: if(Map.get(op, :operation) == :inject, do: :critical, else: :medium),
+            indicators: [Map.get(op, :process, "") || Map.get(op, :target, "")],
+            category:
+              if(Map.get(op, :operation) == :inject, do: :defense_evasion, else: :execution),
+            mitre_technique:
+              if(Map.get(op, :operation) == :inject, do: "T1055 - Process Injection", else: nil)
+          }
+        end)
 
     behaviors
   end
@@ -2986,13 +3220,14 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   @spec calculate_c2_confidence(map(), atom()) :: float()
   defp calculate_c2_confidence(indicator, c2_type) do
-    base_confidence = case c2_type do
-      :dns_tunneling -> 0.85
-      :http_c2 -> 0.7
-      :direct_c2 -> 0.9
-      :tor_c2 -> 0.95
-      _ -> 0.5
-    end
+    base_confidence =
+      case c2_type do
+        :dns_tunneling -> 0.85
+        :http_c2 -> 0.7
+        :direct_c2 -> 0.9
+        :tor_c2 -> 0.95
+        _ -> 0.5
+      end
 
     # Adjust based on port
     port = Map.get(indicator, :port, 0)
@@ -3017,52 +3252,64 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
     # Check registry operations for persistence
     reg_ops = Map.get(results, :registry_operations, [])
-    registry_persistence = Enum.flat_map(reg_ops, fn op ->
-      key = Map.get(op, :key, "")
-      if is_persistence_registry_key?(key) do
-        [%{
-          mechanism: "Registry Run Key",
-          location: key,
-          technique_id: "T1547.001",
-          technique_name: "Registry Run Keys / Startup Folder",
-          severity: :high
-        }]
-      else
-        []
-      end
-    end)
+
+    registry_persistence =
+      Enum.flat_map(reg_ops, fn op ->
+        key = Map.get(op, :key, "")
+
+        if is_persistence_registry_key?(key) do
+          [
+            %{
+              mechanism: "Registry Run Key",
+              location: key,
+              technique_id: "T1547.001",
+              technique_name: "Registry Run Keys / Startup Folder",
+              severity: :high
+            }
+          ]
+        else
+          []
+        end
+      end)
 
     # Check for scheduled tasks
     behaviors = Map.get(results, :behaviors, [])
-    scheduled_task_persistence = Enum.flat_map(behaviors, fn behavior ->
-      if Map.get(behavior, :category) == :persistence and
-         String.contains?(Map.get(behavior, :behavior, ""), "scheduled") do
-        [%{
-          mechanism: "Scheduled Task",
-          location: "Task Scheduler",
-          technique_id: "T1053.005",
-          technique_name: "Scheduled Task",
-          severity: :high
-        }]
-      else
-        []
-      end
-    end)
+
+    scheduled_task_persistence =
+      Enum.flat_map(behaviors, fn behavior ->
+        if Map.get(behavior, :category) == :persistence and
+             String.contains?(Map.get(behavior, :behavior, ""), "scheduled") do
+          [
+            %{
+              mechanism: "Scheduled Task",
+              location: "Task Scheduler",
+              technique_id: "T1053.005",
+              technique_name: "Scheduled Task",
+              severity: :high
+            }
+          ]
+        else
+          []
+        end
+      end)
 
     # Check for service installation
-    service_persistence = Enum.flat_map(behaviors, fn behavior ->
-      if String.contains?(String.downcase(Map.get(behavior, :behavior, "")), "service") do
-        [%{
-          mechanism: "Windows Service",
-          location: "Services",
-          technique_id: "T1543.003",
-          technique_name: "Windows Service",
-          severity: :high
-        }]
-      else
-        []
-      end
-    end)
+    service_persistence =
+      Enum.flat_map(behaviors, fn behavior ->
+        if String.contains?(String.downcase(Map.get(behavior, :behavior, "")), "service") do
+          [
+            %{
+              mechanism: "Windows Service",
+              location: "Services",
+              technique_id: "T1543.003",
+              technique_name: "Windows Service",
+              severity: :high
+            }
+          ]
+        else
+          []
+        end
+      end)
 
     mechanisms ++ registry_persistence ++ scheduled_task_persistence ++ service_persistence
   end
@@ -3072,6 +3319,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @spec is_persistence_registry_key?(String.t()) :: boolean()
   defp is_persistence_registry_key?(key) do
     key_lower = String.downcase(key)
+
     persistence_keys = [
       "currentversion\\run",
       "currentversion\\runonce",
@@ -3079,6 +3327,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       "winlogon\\userinit",
       "winlogon\\shell"
     ]
+
     Enum.any?(persistence_keys, &String.contains?(key_lower, &1))
   end
 
@@ -3094,52 +3343,140 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     behaviors = Map.get(results, :behaviors, [])
 
     # General recommendations based on verdict
-    recommendations = case verdict do
-      :highly_malicious ->
-        [%{priority: :critical, action: "Immediately isolate affected systems from network", rationale: "Prevent lateral movement and data exfiltration"},
-         %{priority: :critical, action: "Preserve forensic evidence before remediation", rationale: "Enable thorough investigation and attribution"} | recommendations]
-      :malicious ->
-        [%{priority: :high, action: "Quarantine affected systems", rationale: "Limit potential damage while investigating"},
-         %{priority: :high, action: "Reset credentials for affected users", rationale: "Prevent credential reuse by attackers"} | recommendations]
-      :suspicious ->
-        [%{priority: :medium, action: "Monitor affected systems closely", rationale: "Gather additional evidence for classification"},
-         %{priority: :medium, action: "Review recent authentication logs", rationale: "Identify potential unauthorized access"} | recommendations]
-      _ ->
-        recommendations
-    end
+    recommendations =
+      case verdict do
+        :highly_malicious ->
+          [
+            %{
+              priority: :critical,
+              action: "Immediately isolate affected systems from network",
+              rationale: "Prevent lateral movement and data exfiltration"
+            },
+            %{
+              priority: :critical,
+              action: "Preserve forensic evidence before remediation",
+              rationale: "Enable thorough investigation and attribution"
+            }
+            | recommendations
+          ]
+
+        :malicious ->
+          [
+            %{
+              priority: :high,
+              action: "Quarantine affected systems",
+              rationale: "Limit potential damage while investigating"
+            },
+            %{
+              priority: :high,
+              action: "Reset credentials for affected users",
+              rationale: "Prevent credential reuse by attackers"
+            }
+            | recommendations
+          ]
+
+        :suspicious ->
+          [
+            %{
+              priority: :medium,
+              action: "Monitor affected systems closely",
+              rationale: "Gather additional evidence for classification"
+            },
+            %{
+              priority: :medium,
+              action: "Review recent authentication logs",
+              rationale: "Identify potential unauthorized access"
+            }
+            | recommendations
+          ]
+
+        _ ->
+          recommendations
+      end
 
     # Behavior-specific recommendations
     behavior_categories = Enum.map(behaviors, &Map.get(&1, :category)) |> Enum.uniq()
 
-    recommendations = if :persistence in behavior_categories do
-      [%{priority: :high, action: "Review and clean startup locations", rationale: "Remove persistence mechanisms"} | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if :persistence in behavior_categories do
+        [
+          %{
+            priority: :high,
+            action: "Review and clean startup locations",
+            rationale: "Remove persistence mechanisms"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
-    recommendations = if :c2 in behavior_categories do
-      [%{priority: :critical, action: "Block identified C2 addresses at firewall", rationale: "Disrupt attacker communication"},
-       %{priority: :high, action: "Review DNS logs for additional C2 indicators", rationale: "Identify additional compromised systems"} | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if :c2 in behavior_categories do
+        [
+          %{
+            priority: :critical,
+            action: "Block identified C2 addresses at firewall",
+            rationale: "Disrupt attacker communication"
+          },
+          %{
+            priority: :high,
+            action: "Review DNS logs for additional C2 indicators",
+            rationale: "Identify additional compromised systems"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
-    recommendations = if :credential_access in behavior_categories do
-      [%{priority: :critical, action: "Force password reset for all potentially affected accounts", rationale: "Prevent credential abuse"},
-       %{priority: :high, action: "Enable multi-factor authentication", rationale: "Add additional layer of security"} | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if :credential_access in behavior_categories do
+        [
+          %{
+            priority: :critical,
+            action: "Force password reset for all potentially affected accounts",
+            rationale: "Prevent credential abuse"
+          },
+          %{
+            priority: :high,
+            action: "Enable multi-factor authentication",
+            rationale: "Add additional layer of security"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
-    recommendations = if :impact in behavior_categories do
-      [%{priority: :critical, action: "Verify backup integrity and availability", rationale: "Ensure recovery capability"},
-       %{priority: :high, action: "Assess scope of data encryption/destruction", rationale: "Determine recovery requirements"} | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if :impact in behavior_categories do
+        [
+          %{
+            priority: :critical,
+            action: "Verify backup integrity and availability",
+            rationale: "Ensure recovery capability"
+          },
+          %{
+            priority: :high,
+            action: "Assess scope of data encryption/destruction",
+            rationale: "Determine recovery requirements"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
 
     # Add general best practice recommendation
-    [%{priority: :low, action: "Update endpoint protection signatures", rationale: "Ensure detection of known variants"} | recommendations]
+    [
+      %{
+        priority: :low,
+        action: "Update endpoint protection signatures",
+        rationale: "Ensure detection of known variants"
+      }
+      | recommendations
+    ]
   end
 
   defp generate_mitigation_recommendations(_), do: []
@@ -3151,7 +3488,9 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @doc false
   @spec detect_suspicious_connections(list() | map() | nil) :: list(map())
   defp detect_suspicious_connections(nil), do: []
-  defp detect_suspicious_connections(logs) when is_map(logs), do: detect_suspicious_connections(Map.get(logs, :connections, []))
+
+  defp detect_suspicious_connections(logs) when is_map(logs),
+    do: detect_suspicious_connections(Map.get(logs, :connections, []))
 
   defp detect_suspicious_connections(logs) when is_list(logs) do
     Enum.flat_map(logs, fn log ->
@@ -3162,16 +3501,18 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
       suspicious_reasons = identify_connection_suspicion(destination, port, log)
 
       if length(suspicious_reasons) > 0 do
-        [%{
-          source: source,
-          destination: destination,
-          port: port,
-          protocol: Map.get(log, :protocol, "TCP"),
-          suspicious_reason: Enum.join(suspicious_reasons, ", "),
-          timestamp: Map.get(log, :timestamp),
-          bytes_transferred: Map.get(log, :bytes, 0),
-          risk_score: calculate_connection_risk(suspicious_reasons)
-        }]
+        [
+          %{
+            source: source,
+            destination: destination,
+            port: port,
+            protocol: Map.get(log, :protocol, "TCP"),
+            suspicious_reason: Enum.join(suspicious_reasons, ", "),
+            timestamp: Map.get(log, :timestamp),
+            bytes_transferred: Map.get(log, :bytes, 0),
+            risk_score: calculate_connection_risk(suspicious_reasons)
+          }
+        ]
       else
         []
       end
@@ -3186,37 +3527,45 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
     # Check for suspicious ports
     suspicious_ports = [4444, 5555, 9001, 31337, 6666, 6667, 8888]
-    reasons = if port in suspicious_ports, do: ["suspicious_port_#{port}" | reasons], else: reasons
+
+    reasons =
+      if port in suspicious_ports, do: ["suspicious_port_#{port}" | reasons], else: reasons
 
     # Check for non-standard ports for common services
-    reasons = if port not in [80, 443, 8080] and Map.get(log, :protocol) in ["HTTP", "HTTPS"] do
-      ["http_on_non_standard_port" | reasons]
-    else
-      reasons
-    end
+    reasons =
+      if port not in [80, 443, 8080] and Map.get(log, :protocol) in ["HTTP", "HTTPS"] do
+        ["http_on_non_standard_port" | reasons]
+      else
+        reasons
+      end
 
     # Check for connections to suspicious TLDs
     suspicious_tlds = [".xyz", ".top", ".tk", ".ml", ".ga", ".cf"]
-    reasons = if Enum.any?(suspicious_tlds, &String.ends_with?(destination, &1)) do
-      ["suspicious_tld" | reasons]
-    else
-      reasons
-    end
+
+    reasons =
+      if Enum.any?(suspicious_tlds, &String.ends_with?(destination, &1)) do
+        ["suspicious_tld" | reasons]
+      else
+        reasons
+      end
 
     # Check for IP-only destinations (no DNS)
-    reasons = if String.match?(destination, ~r/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/) do
-      ["direct_ip_connection" | reasons]
-    else
-      reasons
-    end
+    reasons =
+      if String.match?(destination, ~r/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/) do
+        ["direct_ip_connection" | reasons]
+      else
+        reasons
+      end
 
     # Check for unusual time (if available)
     timestamp = Map.get(log, :timestamp)
-    reasons = if timestamp && is_unusual_time?(timestamp) do
-      ["unusual_time_connection" | reasons]
-    else
-      reasons
-    end
+
+    reasons =
+      if timestamp && is_unusual_time?(timestamp) do
+        ["unusual_time_connection" | reasons]
+      else
+        reasons
+      end
 
     # Check for high data volume
     bytes = Map.get(log, :bytes, 0)
@@ -3241,36 +3590,46 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @doc false
   @spec detect_data_exfiltration(list() | map() | nil) :: list(map())
   defp detect_data_exfiltration(nil), do: []
-  defp detect_data_exfiltration(logs) when is_map(logs), do: detect_data_exfiltration(Map.get(logs, :connections, []))
+
+  defp detect_data_exfiltration(logs) when is_map(logs),
+    do: detect_data_exfiltration(Map.get(logs, :connections, []))
 
   defp detect_data_exfiltration(logs) when is_list(logs) do
     # Group by destination and analyze data volume
     logs
     |> Enum.filter(fn log ->
       bytes = Map.get(log, :bytes, 0) || Map.get(log, :bytes_sent, 0)
-      bytes > 1_000_000  # More than 1MB
+      # More than 1MB
+      bytes > 1_000_000
     end)
     |> Enum.group_by(fn log ->
       Map.get(log, :destination_ip) || Map.get(log, :dest_ip) || "unknown"
     end)
     |> Enum.flat_map(fn {destination, dest_logs} ->
-      total_bytes = Enum.sum(Enum.map(dest_logs, fn l -> Map.get(l, :bytes, 0) || Map.get(l, :bytes_sent, 0) end))
+      total_bytes =
+        Enum.sum(
+          Enum.map(dest_logs, fn l -> Map.get(l, :bytes, 0) || Map.get(l, :bytes_sent, 0) end)
+        )
+
       connection_count = length(dest_logs)
 
-      if total_bytes > 10_000_000 or connection_count > 10 do  # 10MB or 10+ connections
+      # 10MB or 10+ connections
+      if total_bytes > 10_000_000 or connection_count > 10 do
         confidence = calculate_exfil_confidence(total_bytes, connection_count, dest_logs)
         protocol = determine_exfil_protocol(dest_logs)
 
-        [%{
-          destination: destination,
-          volume: total_bytes,
-          protocol: protocol,
-          confidence: confidence,
-          connection_count: connection_count,
-          time_span: calculate_time_span(dest_logs),
-          transfer_rate: calculate_transfer_rate(total_bytes, dest_logs),
-          exfil_indicators: identify_exfil_indicators(dest_logs)
-        }]
+        [
+          %{
+            destination: destination,
+            volume: total_bytes,
+            protocol: protocol,
+            confidence: confidence,
+            connection_count: connection_count,
+            time_span: calculate_time_span(dest_logs),
+            transfer_rate: calculate_transfer_rate(total_bytes, dest_logs),
+            exfil_indicators: identify_exfil_indicators(dest_logs)
+          }
+        ]
       else
         []
       end
@@ -3284,12 +3643,16 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     base_confidence = 0.3
 
     # Increase confidence for large volumes
-    volume_factor = cond do
-      total_bytes > 1_000_000_000 -> 0.3  # 1GB+
-      total_bytes > 100_000_000 -> 0.2   # 100MB+
-      total_bytes > 10_000_000 -> 0.1    # 10MB+
-      true -> 0.0
-    end
+    volume_factor =
+      cond do
+        # 1GB+
+        total_bytes > 1_000_000_000 -> 0.3
+        # 100MB+
+        total_bytes > 100_000_000 -> 0.2
+        # 10MB+
+        total_bytes > 10_000_000 -> 0.1
+        true -> 0.0
+      end
 
     # Increase confidence for many connections
     count_factor = if connection_count > 20, do: 0.2, else: connection_count * 0.01
@@ -3310,9 +3673,10 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   @spec calculate_time_span(list()) :: integer()
   defp calculate_time_span(logs) do
-    timestamps = logs
-    |> Enum.map(&Map.get(&1, :timestamp))
-    |> Enum.reject(&is_nil/1)
+    timestamps =
+      logs
+      |> Enum.map(&Map.get(&1, :timestamp))
+      |> Enum.reject(&is_nil/1)
 
     if length(timestamps) >= 2 do
       earliest = Enum.min(timestamps, DateTime)
@@ -3326,6 +3690,7 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @spec calculate_transfer_rate(integer(), list()) :: float()
   defp calculate_transfer_rate(total_bytes, logs) do
     time_span = calculate_time_span(logs)
+
     if time_span > 0 do
       Float.round(total_bytes / time_span, 2)
     else
@@ -3338,29 +3703,39 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     indicators = []
 
     # Check for cloud storage destinations
-    cloud_storage = ["amazonaws.com", "blob.core.windows.net", "storage.googleapis.com", "dropbox.com"]
+    cloud_storage = [
+      "amazonaws.com",
+      "blob.core.windows.net",
+      "storage.googleapis.com",
+      "dropbox.com"
+    ]
+
     destinations = Enum.map(logs, &(Map.get(&1, :destination_ip) || Map.get(&1, :dest_ip) || ""))
 
-    indicators = if Enum.any?(destinations, fn d -> Enum.any?(cloud_storage, &String.contains?(d, &1)) end) do
-      ["cloud_storage_destination" | indicators]
-    else
-      indicators
-    end
+    indicators =
+      if Enum.any?(destinations, fn d -> Enum.any?(cloud_storage, &String.contains?(d, &1)) end) do
+        ["cloud_storage_destination" | indicators]
+      else
+        indicators
+      end
 
     # Check for encrypted transfer
-    indicators = if Enum.any?(logs, &(Map.get(&1, :protocol) in ["HTTPS", "TLS"])) do
-      ["encrypted_transfer" | indicators]
-    else
-      indicators
-    end
+    indicators =
+      if Enum.any?(logs, &(Map.get(&1, :protocol) in ["HTTPS", "TLS"])) do
+        ["encrypted_transfer" | indicators]
+      else
+        indicators
+      end
 
     # Check for unusual ports
     ports = Enum.map(logs, &(Map.get(&1, :port) || Map.get(&1, :dest_port) || 0))
-    indicators = if Enum.any?(ports, &(&1 not in [80, 443, 22, 21])) do
-      ["non_standard_port" | indicators]
-    else
-      indicators
-    end
+
+    indicators =
+      if Enum.any?(ports, &(&1 not in [80, 443, 22, 21])) do
+        ["non_standard_port" | indicators]
+      else
+        indicators
+      end
 
     indicators
   end
@@ -3368,7 +3743,9 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
   @doc false
   @spec detect_c2_traffic(list() | map() | nil) :: list(map())
   defp detect_c2_traffic(nil), do: []
-  defp detect_c2_traffic(logs) when is_map(logs), do: detect_c2_traffic(Map.get(logs, :connections, []))
+
+  defp detect_c2_traffic(logs) when is_map(logs),
+    do: detect_c2_traffic(Map.get(logs, :connections, []))
 
   defp detect_c2_traffic(logs) when is_list(logs) do
     # Detect beaconing patterns (regular intervals)
@@ -3396,16 +3773,20 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     |> Enum.flat_map(fn {destination, dest_logs} ->
       if length(dest_logs) >= 5 do
         intervals = calculate_connection_intervals(dest_logs)
+
         if is_regular_interval?(intervals) do
           avg_interval = Enum.sum(intervals) / length(intervals)
-          [%{
-            pattern_type: :beaconing,
-            indicators: [destination],
-            confidence: calculate_beaconing_confidence(intervals),
-            average_interval_seconds: round(avg_interval),
-            connection_count: length(dest_logs),
-            destination: destination
-          }]
+
+          [
+            %{
+              pattern_type: :beaconing,
+              indicators: [destination],
+              confidence: calculate_beaconing_confidence(intervals),
+              average_interval_seconds: round(avg_interval),
+              connection_count: length(dest_logs),
+              destination: destination
+            }
+          ]
         else
           []
         end
@@ -3431,18 +3812,25 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   defp is_regular_interval?(intervals) do
     mean = Enum.sum(intervals) / length(intervals)
-    variance = Enum.sum(Enum.map(intervals, fn i -> :math.pow(i - mean, 2) end)) / length(intervals)
+
+    variance =
+      Enum.sum(Enum.map(intervals, fn i -> :math.pow(i - mean, 2) end)) / length(intervals)
+
     std_dev = :math.sqrt(variance)
     coefficient_of_variation = std_dev / max(mean, 1)
 
     # Regular beaconing has low variation (CV < 0.3)
-    coefficient_of_variation < 0.3 and mean > 10  # At least 10 seconds apart
+    # At least 10 seconds apart
+    coefficient_of_variation < 0.3 and mean > 10
   end
 
   @spec calculate_beaconing_confidence(list(integer())) :: float()
   defp calculate_beaconing_confidence(intervals) do
     mean = Enum.sum(intervals) / length(intervals)
-    variance = Enum.sum(Enum.map(intervals, fn i -> :math.pow(i - mean, 2) end)) / length(intervals)
+
+    variance =
+      Enum.sum(Enum.map(intervals, fn i -> :math.pow(i - mean, 2) end)) / length(intervals)
+
     std_dev = :math.sqrt(variance)
     cv = std_dev / max(mean, 1)
 
@@ -3457,27 +3845,36 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
 
   @spec detect_dns_tunneling(list()) :: list(map())
   defp detect_dns_tunneling(logs) do
-    dns_logs = Enum.filter(logs, fn log ->
-      Map.get(log, :protocol) == "DNS" or Map.get(log, :port) == 53
-    end)
+    dns_logs =
+      Enum.filter(logs, fn log ->
+        Map.get(log, :protocol) == "DNS" or Map.get(log, :port) == 53
+      end)
 
     if length(dns_logs) > 10 do
       # Look for long domain queries (potential encoded data)
-      long_queries = Enum.filter(dns_logs, fn log ->
-        query = Map.get(log, :query) || Map.get(log, :domain) || ""
-        String.length(query) > 50  # Unusually long subdomain
-      end)
+      long_queries =
+        Enum.filter(dns_logs, fn log ->
+          query = Map.get(log, :query) || Map.get(log, :domain) || ""
+          # Unusually long subdomain
+          String.length(query) > 50
+        end)
 
       if length(long_queries) > 5 do
-        [%{
-          pattern_type: :dns_tunneling,
-          indicators: Enum.take(Enum.map(long_queries, &(Map.get(&1, :query) || Map.get(&1, :domain))), 5),
-          confidence: min(length(long_queries) / 20, 0.9),
-          query_count: length(long_queries),
-          average_query_length: Enum.sum(Enum.map(long_queries, fn l ->
-            String.length(Map.get(l, :query) || Map.get(l, :domain) || "")
-          end)) / length(long_queries)
-        }]
+        [
+          %{
+            pattern_type: :dns_tunneling,
+            indicators:
+              Enum.take(Enum.map(long_queries, &(Map.get(&1, :query) || Map.get(&1, :domain))), 5),
+            confidence: min(length(long_queries) / 20, 0.9),
+            query_count: length(long_queries),
+            average_query_length:
+              Enum.sum(
+                Enum.map(long_queries, fn l ->
+                  String.length(Map.get(l, :query) || Map.get(l, :domain) || "")
+                end)
+              ) / length(long_queries)
+          }
+        ]
       else
         []
       end
@@ -3502,13 +3899,16 @@ defmodule PrismaticDetectionEngine.ThreatAnalyzer do
     |> Enum.flat_map(fn {destination, dest_logs} ->
       if length(dest_logs) >= 2 do
         port = Map.get(hd(dest_logs), :port) || Map.get(hd(dest_logs), :dest_port)
-        [%{
-          pattern_type: :known_c2_port,
-          indicators: [destination, "port:#{port}"],
-          confidence: 0.7,
-          port: port,
-          connection_count: length(dest_logs)
-        }]
+
+        [
+          %{
+            pattern_type: :known_c2_port,
+            indicators: [destination, "port:#{port}"],
+            confidence: 0.7,
+            port: port,
+            connection_count: length(dest_logs)
+          }
+        ]
       else
         []
       end

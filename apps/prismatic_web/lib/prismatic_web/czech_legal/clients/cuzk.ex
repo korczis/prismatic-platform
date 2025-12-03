@@ -470,7 +470,9 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   defp simple_http_get(url, headers) do
     charlist_headers = Enum.map(headers, fn {k, v} -> {String.to_charlist(k), String.to_charlist(v)} end)
 
-    case :httpc.request(:get, {String.to_charlist(url), charlist_headers}, [{:timeout, @request_timeout}], body_format: :binary) do
+    case :httpc.request(:get, {String.to_charlist(url), charlist_headers}, [{:timeout, @request_timeout}],
+           body_format: :binary
+         ) do
       {:ok, {{_, status, _}, _response_headers, body}} ->
         {:ok, %{status: status, body: body}}
 
@@ -486,7 +488,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   defp with_retry(fun, attempt \\ 1) do
     case fun.() do
       {:ok, %{status: 429}} when attempt < @max_retries ->
-        delay = @retry_delay * :math.pow(2, attempt - 1) |> round()
+        delay = round(@retry_delay * :math.pow(2, attempt - 1))
         Logger.warning("Rate limited, retrying in #{delay}ms (attempt #{attempt})")
         Process.sleep(delay)
         with_retry(fun, attempt + 1)
@@ -661,7 +663,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
         []
 
       matches ->
-        Enum.map(matches, fn [_, row_content] ->
+        matches
+        |> Enum.map(fn [_, row_content] ->
           parse_property_row(row_content)
         end)
         |> Enum.reject(&is_nil/1)
@@ -681,8 +684,6 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
         source: "cuzk.cz",
         parsing_method: :html
       }
-    else
-      nil
     end
   end
 
@@ -716,7 +717,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
         []
 
       matches ->
-        Enum.map(matches, fn [_, row_content] ->
+        matches
+        |> Enum.map(fn [_, row_content] ->
           parse_parcel_row(row_content)
         end)
         |> Enum.reject(&is_nil/1)
@@ -736,8 +738,6 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
         source: "cuzk.cz",
         parsing_method: :html
       }
-    else
-      nil
     end
   end
 
@@ -932,14 +932,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   defp maybe_add_param(params, key, value), do: [{key, to_string(value)} | params]
 
   defp build_address_string(address) when is_map(address) do
-    parts =
-      [
-        address[:street],
-        address[:house_number],
-        address[:city],
-        address[:postal_code]
-      ]
-      |> Enum.reject(&is_nil/1)
+    parts = Enum.reject([address[:street], address[:house_number], address[:city], address[:postal_code]], &is_nil/1)
 
     Enum.join(parts, ", ")
   end
@@ -1019,8 +1012,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
     params_str =
       params
       |> Enum.sort()
-      |> Enum.map(fn {k, v} -> "#{k}=#{v}" end)
-      |> Enum.join("&")
+      |> Enum.map_join("&", fn {k, v} -> "#{k}=#{v}" end)
 
     "#{type}:#{params_str}"
   end

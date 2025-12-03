@@ -403,7 +403,7 @@ defmodule Prismatic.MycelialHub.Propagator do
   defp generate_aiad_agent_spec(agent_id, tool_name, description, capabilities) do
     timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
     capabilities_list = capabilities |> Enum.map(&to_string/1)
-    capabilities_yaml = capabilities_list |> Enum.map(&("    - \"#{&1}\"")) |> Enum.join("\n")
+    capabilities_yaml = capabilities_list |> Enum.map(&"    - \"#{&1}\"") |> Enum.join("\n")
 
     """
     # #{agent_id}
@@ -512,7 +512,10 @@ defmodule Prismatic.MycelialHub.Propagator do
       :ok
     else
       {:error, reason} = error ->
-        Logger.error("[Propagator] Failed to write AIAD agent spec to #{path}: #{inspect(reason)}")
+        Logger.error(
+          "[Propagator] Failed to write AIAD agent spec to #{path}: #{inspect(reason)}"
+        )
+
         error
     end
   end
@@ -651,7 +654,10 @@ defmodule Prismatic.MycelialHub.Propagator do
       :ok
     else
       {:error, reason} = error ->
-        Logger.error("[Propagator] Failed to write Claude command spec to #{path}: #{inspect(reason)}")
+        Logger.error(
+          "[Propagator] Failed to write Claude command spec to #{path}: #{inspect(reason)}"
+        )
+
         error
     end
   end
@@ -709,10 +715,10 @@ defmodule Prismatic.MycelialHub.Propagator do
   @spec get_project_root() :: String.t()
   defp get_project_root do
     # Try application config first
+    # Fall back to finding project root by looking for mix.exs
+    # Last resort: current working directory
     Application.get_env(:prismatic, :project_root) ||
-      # Fall back to finding project root by looking for mix.exs
       find_project_root() ||
-      # Last resort: current working directory
       File.cwd!()
   end
 

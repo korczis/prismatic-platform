@@ -61,9 +61,7 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocal do
   def health_check do
     # Provider is unhealthy until Phase 8 implementation
     # Return detailed status for monitoring dashboards
-    Logger.debug(
-      "[WhisperLocal] Health check: Provider not yet implemented (Phase 8 pending)"
-    )
+    Logger.debug("[WhisperLocal] Health check: Provider not yet implemented (Phase 8 pending)")
 
     {:ok, :unhealthy}
   end

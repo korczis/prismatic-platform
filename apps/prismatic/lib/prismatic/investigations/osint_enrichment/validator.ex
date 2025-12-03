@@ -550,7 +550,9 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     source = Map.get(entity, :source)
     name = Map.get(entity, :name)
 
-    Logger.debug("Validating entity uniqueness: case_id=#{inspect(case_id)}, identifier=#{inspect(identifier)}, source=#{inspect(source)}")
+    Logger.debug(
+      "Validating entity uniqueness: case_id=#{inspect(case_id)}, identifier=#{inspect(identifier)}, source=#{inspect(source)}"
+    )
 
     cond do
       is_nil(case_id) or is_nil(identifier) or is_nil(source) ->
@@ -564,23 +566,27 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
         # Check for exact duplicates first
         case check_exact_duplicate(case_id, identifier, source) do
           {:duplicate, existing_id} ->
-            {:error, {:error, :duplicate_entity, %{
-              existing_id: existing_id,
-              similarity: 1.0,
-              matched_fields: [:case_id, :identifier, :source],
-              fingerprint: fingerprint
-            }}}
+            {:error,
+             {:error, :duplicate_entity,
+              %{
+                existing_id: existing_id,
+                similarity: 1.0,
+                matched_fields: [:case_id, :identifier, :source],
+                fingerprint: fingerprint
+              }}}
 
           :unique ->
             # Check for fuzzy matches on name if available
             case check_fuzzy_duplicate(case_id, name, source) do
               {:similar, existing_id, similarity} when similarity >= 0.85 ->
-                {:error, {:warning, :similar_entity_exists, %{
-                  existing_id: existing_id,
-                  similarity: similarity,
-                  matched_fields: [:case_id, :name, :source],
-                  suggestion: :review_before_insert
-                }}}
+                {:error,
+                 {:warning, :similar_entity_exists,
+                  %{
+                    existing_id: existing_id,
+                    similarity: similarity,
+                    matched_fields: [:case_id, :name, :source],
+                    suggestion: :review_before_insert
+                  }}}
 
               _ ->
                 :ok
@@ -635,6 +641,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
 
   @spec normalize_name(String.t() | nil) :: String.t()
   defp normalize_name(nil), do: ""
+
   defp normalize_name(name) when is_binary(name) do
     name
     |> String.downcase()
@@ -642,9 +649,11 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     |> String.trim()
     |> String.replace(~r/[^\p{L}\p{N}\s]/u, "")
   end
+
   defp normalize_name(_), do: ""
 
-  @spec check_exact_duplicate(String.t(), String.t(), String.t()) :: {:duplicate, String.t()} | :unique
+  @spec check_exact_duplicate(String.t(), String.t(), String.t()) ::
+          {:duplicate, String.t()} | :unique
   defp check_exact_duplicate(case_id, identifier, source) do
     # Query database for exact match
     # Note: This is a placeholder query structure - actual implementation
@@ -653,12 +662,14 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     alias Prismatic.Repo
     alias Prismatic.Investigations.CompanyEntity
 
-    query = from e in CompanyEntity,
-      where: e.case_id == ^case_id and
-             e.identifier == ^identifier and
-             e.source == ^source,
-      select: e.id,
-      limit: 1
+    query =
+      from e in CompanyEntity,
+        where:
+          e.case_id == ^case_id and
+            e.identifier == ^identifier and
+            e.source == ^source,
+        select: e.id,
+        limit: 1
 
     case Repo.one(query) do
       nil -> :unique
@@ -673,9 +684,10 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   end
 
   @spec check_fuzzy_duplicate(String.t(), String.t() | nil, String.t()) ::
-    {:similar, String.t(), float()} | :unique
+          {:similar, String.t(), float()} | :unique
   defp check_fuzzy_duplicate(_case_id, nil, _source), do: :unique
   defp check_fuzzy_duplicate(_case_id, "", _source), do: :unique
+
   defp check_fuzzy_duplicate(case_id, name, source) do
     import Ecto.Query, warn: false
     alias Prismatic.Repo
@@ -684,10 +696,11 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     normalized_name = normalize_name(name)
 
     # Get potential matches from same case and source
-    query = from e in CompanyEntity,
-      where: e.case_id == ^case_id and e.source == ^source,
-      select: {e.id, e.name},
-      limit: 100
+    query =
+      from e in CompanyEntity,
+        where: e.case_id == ^case_id and e.source == ^source,
+        select: {e.id, e.name},
+        limit: 100
 
     candidates = Repo.all(query)
 
@@ -713,6 +726,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   defp calculate_name_similarity(name1, name2) when name1 == name2, do: 1.0
   defp calculate_name_similarity("", _), do: 0.0
   defp calculate_name_similarity(_, ""), do: 0.0
+
   defp calculate_name_similarity(name1, name2) do
     # Jaro-Winkler similarity approximation
     # Using simple token-based similarity for efficiency
@@ -731,25 +745,29 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   defp validate_case_reference(entity) do
     case Map.get(entity, :case_id) do
       nil ->
-        :ok  # case_id might not be required in all contexts
+        # case_id might not be required in all contexts
+        :ok
 
       case_id ->
         import Ecto.Query, warn: false
         alias Prismatic.Repo
         alias Prismatic.Investigations.Case
 
-        query = from c in Case,
-          where: c.id == ^case_id,
-          select: 1,
-          limit: 1
+        query =
+          from c in Case,
+            where: c.id == ^case_id,
+            select: 1,
+            limit: 1
 
         case Repo.one(query) do
           nil ->
-            {:error, {:error, :invalid_reference, %{
-              field: :case_id,
-              value: case_id,
-              message: "Investigation case does not exist"
-            }}}
+            {:error,
+             {:error, :invalid_reference,
+              %{
+                field: :case_id,
+                value: case_id,
+                message: "Investigation case does not exist"
+              }}}
 
           _ ->
             :ok
@@ -763,11 +781,27 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   end
 
   @known_osint_sources [
-    "ares", "isir", "justice", "court_cases", "executors",
-    "opencorporates", "linkedin", "crunchbase", "bloomberg",
-    "whois", "dns", "shodan", "censys", "hibp",
-    "emailrep", "hunter", "clearbit", "fullcontact",
-    "manual", "import", "api"
+    "ares",
+    "isir",
+    "justice",
+    "court_cases",
+    "executors",
+    "opencorporates",
+    "linkedin",
+    "crunchbase",
+    "bloomberg",
+    "whois",
+    "dns",
+    "shodan",
+    "censys",
+    "hibp",
+    "emailrep",
+    "hunter",
+    "clearbit",
+    "fullcontact",
+    "manual",
+    "import",
+    "api"
   ]
 
   @spec validate_source_reference(map()) :: validation_result()
@@ -788,21 +822,25 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
             Logger.debug("Unknown OSINT source: #{source}, allowing with warning")
             :ok
           else
-            {:error, {:warning, :unknown_source, %{
-              field: :source,
-              value: source,
-              known_sources: @known_osint_sources,
-              message: "Source '#{source}' is not a recognized OSINT source"
-            }}}
+            {:error,
+             {:warning, :unknown_source,
+              %{
+                field: :source,
+                value: source,
+                known_sources: @known_osint_sources,
+                message: "Source '#{source}' is not a recognized OSINT source"
+              }}}
           end
         end
 
       _ ->
-        {:error, {:error, :invalid_source_type, %{
-          field: :source,
-          expected: "string",
-          message: "Source must be a string"
-        }}}
+        {:error,
+         {:error, :invalid_source_type,
+          %{
+            field: :source,
+            expected: "string",
+            message: "Source must be a string"
+          }}}
     end
   end
 
@@ -822,12 +860,16 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
         end)
 
       case invalid_refs do
-        [] -> :ok
+        [] ->
+          :ok
+
         errors ->
-          {:error, {:error, :invalid_relationship_targets, %{
-            errors: Enum.reverse(errors),
-            message: "One or more relationship targets are invalid"
-          }}}
+          {:error,
+           {:error, :invalid_relationship_targets,
+            %{
+              errors: Enum.reverse(errors),
+              message: "One or more relationship targets are invalid"
+            }}}
       end
     else
       :ok
@@ -1036,7 +1078,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
       :missing_required_fields ->
         %{
           action: :request_missing_data,
-          details: "Required fields are missing. Request data from source or use default values where applicable.",
+          details:
+            "Required fields are missing. Request data from source or use default values where applicable.",
           automated: false,
           effort: :medium
         }
@@ -1092,7 +1135,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
       :invalid_reference ->
         %{
           action: :create_or_lookup_reference,
-          details: "Reference target not found. Create the referenced entity or correct the reference.",
+          details:
+            "Reference target not found. Create the referenced entity or correct the reference.",
           automated: false,
           effort: :medium
         }
@@ -1199,12 +1243,14 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   end
 
   defp maybe_add_specific_field_guidance(recovery, :missing_required_fields, %{missing: fields}) do
-    field_guidance = Enum.map(fields, fn field ->
-      {field, get_field_default_strategy(field)}
-    end)
+    field_guidance =
+      Enum.map(fields, fn field ->
+        {field, get_field_default_strategy(field)}
+      end)
 
     Map.put(recovery, :field_guidance, field_guidance)
   end
+
   defp maybe_add_specific_field_guidance(recovery, _type, _details), do: recovery
 
   defp get_field_default_strategy(field) do
@@ -1221,22 +1267,37 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   end
 
   defp maybe_add_source_specific_hints(recovery, %{source: source}) when is_binary(source) do
-    hint = case String.downcase(source) do
-      "ares" -> "ARES provides authoritative Czech business registry data. IČO is always 8 digits."
-      "isir" -> "ISIR insolvency registry uses specific case number formats: KSXX ## XXX ####/YYYY"
-      "justice" -> "Justice registry provides court and insolvency data with specific status enums."
-      "opencorporates" -> "OpenCorporates uses various ID formats depending on jurisdiction."
-      "linkedin" -> "LinkedIn data may have incomplete or outdated company information."
-      _ -> nil
-    end
+    hint =
+      case String.downcase(source) do
+        "ares" ->
+          "ARES provides authoritative Czech business registry data. IČO is always 8 digits."
+
+        "isir" ->
+          "ISIR insolvency registry uses specific case number formats: KSXX ## XXX ####/YYYY"
+
+        "justice" ->
+          "Justice registry provides court and insolvency data with specific status enums."
+
+        "opencorporates" ->
+          "OpenCorporates uses various ID formats depending on jurisdiction."
+
+        "linkedin" ->
+          "LinkedIn data may have incomplete or outdated company information."
+
+        _ ->
+          nil
+      end
 
     if hint, do: Map.put(recovery, :source_hint, hint), else: recovery
   end
+
   defp maybe_add_source_specific_hints(recovery, _context), do: recovery
 
-  defp maybe_add_code_suggestion(recovery, :invalid_ico_format, %{value: ico}) when is_binary(ico) do
+  defp maybe_add_code_suggestion(recovery, :invalid_ico_format, %{value: ico})
+       when is_binary(ico) do
     if String.match?(ico, ~r/^\d{1,7}$/) do
       corrected = String.pad_leading(ico, 8, "0")
+
       Map.merge(recovery, %{
         code_suggestion: "String.pad_leading(\"#{ico}\", 8, \"0\")",
         corrected_value: corrected,
@@ -1246,19 +1307,22 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
       recovery
     end
   end
+
   defp maybe_add_code_suggestion(recovery, _type, _details), do: recovery
 
   defp add_priority_indicator(recovery, error_type, context) do
-    priority = case {error_type, Map.get(context, :priority, :normal)} do
-      {:duplicate_entity, _} -> :low  # Duplicates are expected in OSINT
-      {:missing_required_fields, :critical} -> :critical
-      {:missing_required_fields, _} -> :high
-      {:invalid_reference, _} -> :high
-      {:format_validation_failed, _} -> :medium
-      {:business_rule_violation, _} -> :medium
-      {_, :critical} -> :high
-      {_, _} -> :normal
-    end
+    priority =
+      case {error_type, Map.get(context, :priority, :normal)} do
+        # Duplicates are expected in OSINT
+        {:duplicate_entity, _} -> :low
+        {:missing_required_fields, :critical} -> :critical
+        {:missing_required_fields, _} -> :high
+        {:invalid_reference, _} -> :high
+        {:format_validation_failed, _} -> :medium
+        {:business_rule_violation, _} -> :medium
+        {_, :critical} -> :high
+        {_, _} -> :normal
+      end
 
     Map.put(recovery, :priority, priority)
   end
@@ -1327,13 +1391,21 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   @spec find_value_inconsistencies(list(map())) :: list(map())
   defp find_value_inconsistencies([]), do: []
   defp find_value_inconsistencies([_single]), do: []
+
   defp find_value_inconsistencies(entities) when is_list(entities) do
     Logger.debug("Finding value inconsistencies across #{length(entities)} entities")
 
     # Fields to check for inconsistencies
     comparable_fields = [
-      :name, :identifier, :status, :address, :legal_form,
-      :establishment_date, :termination_date, :dic, :vat_payer
+      :name,
+      :identifier,
+      :status,
+      :address,
+      :legal_form,
+      :establishment_date,
+      :termination_date,
+      :dic,
+      :vat_payer
     ]
 
     comparable_fields
@@ -1360,8 +1432,13 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
       |> Enum.reject(fn {_id, _source, value} -> is_nil(value) end)
 
     case field_values do
-      [] -> []
-      [_single] -> []  # Only one value, no inconsistency possible
+      [] ->
+        []
+
+      # Only one value, no inconsistency possible
+      [_single] ->
+        []
+
       values ->
         analyze_field_values(field, values)
     end
@@ -1391,22 +1468,25 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     value_inconsistencies ++ formatting_inconsistencies
   end
 
-  @spec analyze_value_differences(atom(), list({String.t(), String.t(), any()}), list(any())) :: list(map())
+  @spec analyze_value_differences(atom(), list({String.t(), String.t(), any()}), list(any())) ::
+          list(map())
   defp analyze_value_differences(field, values, unique_values) do
     severity = determine_field_severity(field, length(unique_values))
     entity_ids = values |> Enum.map(fn {id, _src, _val} -> id end)
 
     value_map = Enum.map(values, fn {_id, source, value} -> {source, value} end)
 
-    [%{
-      field: field,
-      values: value_map,
-      severity: severity,
-      entities: entity_ids,
-      inconsistency_type: :semantic_conflict,
-      unique_value_count: length(unique_values),
-      description: generate_inconsistency_description(field, unique_values)
-    }]
+    [
+      %{
+        field: field,
+        values: value_map,
+        severity: severity,
+        entities: entity_ids,
+        inconsistency_type: :semantic_conflict,
+        unique_value_count: length(unique_values),
+        description: generate_inconsistency_description(field, unique_values)
+      }
+    ]
   end
 
   @spec determine_field_severity(atom(), integer()) :: atom()
@@ -1433,7 +1513,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     end
   end
 
-  @spec find_formatting_inconsistencies(atom(), list({String.t(), String.t(), any()})) :: list(map())
+  @spec find_formatting_inconsistencies(atom(), list({String.t(), String.t(), any()})) ::
+          list(map())
   defp find_formatting_inconsistencies(field, values) do
     string_values =
       values
@@ -1476,6 +1557,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     |> String.trim()
     |> String.replace(~r/[.,;:!?()'"]+/, "")
   end
+
   defp normalize_for_comparison(value), do: inspect(value)
 
   @spec generate_inconsistency_description(atom(), list(any())) :: String.t()
@@ -1526,36 +1608,45 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
 
     cond do
       not Regex.match?(~r/^\d+$/, identifier) ->
-        {:error, {:error, :invalid_ico_format, %{
-          value: identifier,
-          reason: "IČO must contain only digits",
-          hint: "Remove non-numeric characters"
-        }}}
+        {:error,
+         {:error, :invalid_ico_format,
+          %{
+            value: identifier,
+            reason: "IČO must contain only digits",
+            hint: "Remove non-numeric characters"
+          }}}
 
       String.length(identifier) != 8 ->
         if String.length(identifier) < 8 do
           corrected = String.pad_leading(identifier, 8, "0")
-          {:error, {:warning, :ico_needs_padding, %{
-            value: identifier,
-            corrected: corrected,
-            reason: "IČO must be 8 digits",
-            hint: "Pad with leading zeros: #{corrected}",
-            auto_correctable: true
-          }}}
+
+          {:error,
+           {:warning, :ico_needs_padding,
+            %{
+              value: identifier,
+              corrected: corrected,
+              reason: "IČO must be 8 digits",
+              hint: "Pad with leading zeros: #{corrected}",
+              auto_correctable: true
+            }}}
         else
-          {:error, {:error, :invalid_ico_format, %{
-            value: identifier,
-            reason: "IČO must be exactly 8 digits",
-            hint: "Check for extra digits"
-          }}}
+          {:error,
+           {:error, :invalid_ico_format,
+            %{
+              value: identifier,
+              reason: "IČO must be exactly 8 digits",
+              hint: "Check for extra digits"
+            }}}
         end
 
       not valid_ico_checksum?(identifier) ->
-        {:error, {:warning, :invalid_ico_checksum, %{
-          value: identifier,
-          reason: "IČO checksum validation failed",
-          hint: "Verify the IČO is correct - checksum does not match"
-        }}}
+        {:error,
+         {:warning, :invalid_ico_checksum,
+          %{
+            value: identifier,
+            reason: "IČO checksum validation failed",
+            hint: "Verify the IČO is correct - checksum does not match"
+          }}}
 
       true ->
         :ok
@@ -1574,20 +1665,25 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
 
       String.match?(normalized, ~r/^\d{8,10}$/) ->
         corrected = "CZ" <> normalized
-        {:error, {:warning, :dic_missing_prefix, %{
-          value: identifier,
-          corrected: corrected,
-          reason: "DIČ should have CZ prefix",
-          hint: "Add CZ prefix: #{corrected}",
-          auto_correctable: true
-        }}}
+
+        {:error,
+         {:warning, :dic_missing_prefix,
+          %{
+            value: identifier,
+            corrected: corrected,
+            reason: "DIČ should have CZ prefix",
+            hint: "Add CZ prefix: #{corrected}",
+            auto_correctable: true
+          }}}
 
       true ->
-        {:error, {:error, :invalid_dic_format, %{
-          value: identifier,
-          reason: "DIČ must be CZ followed by 8-10 digits",
-          hint: "Format: CZ12345678"
-        }}}
+        {:error,
+         {:error, :invalid_dic_format,
+          %{
+            value: identifier,
+            reason: "DIČ must be CZ followed by 8-10 digits",
+            hint: "Format: CZ12345678"
+          }}}
     end
   end
 
@@ -1600,11 +1696,13 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     if String.match?(normalized, ~r/^[A-Z]{2}[A-Z0-9]{8,12}$/) do
       :ok
     else
-      {:error, {:error, :invalid_vat_format, %{
-        value: identifier,
-        reason: "Invalid EU VAT number format",
-        hint: "Format: 2-letter country code + 8-12 characters (e.g., CZ12345678)"
-      }}}
+      {:error,
+       {:error, :invalid_vat_format,
+        %{
+          value: identifier,
+          reason: "Invalid EU VAT number format",
+          hint: "Format: 2-letter country code + 8-12 characters (e.g., CZ12345678)"
+        }}}
     end
   end
 
@@ -1615,11 +1713,13 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     if valid_czech_case_number?(identifier) do
       :ok
     else
-      {:error, {:error, :invalid_case_number_format, %{
-        value: identifier,
-        reason: "Invalid Czech case number format",
-        hint: "Format: KSXX ## XXX ####/YYYY (e.g., KSPH 45 INS 12345/2023)"
-      }}}
+      {:error,
+       {:error, :invalid_case_number_format,
+        %{
+          value: identifier,
+          reason: "Invalid Czech case number format",
+          hint: "Format: KSXX ## XXX ####/YYYY (e.g., KSPH 45 INS 12345/2023)"
+        }}}
     end
   end
 
@@ -1692,19 +1792,24 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     errors = validate_date_relationship(establishment_date, termination_date, errors)
 
     case errors do
-      [] -> :ok
+      [] ->
+        :ok
+
       errs ->
-        {:error, {:error, :invalid_date_range, %{
-          errors: Enum.reverse(errs),
-          establishment_date: establishment_date,
-          termination_date: termination_date
-        }}}
+        {:error,
+         {:error, :invalid_date_range,
+          %{
+            errors: Enum.reverse(errs),
+            establishment_date: establishment_date,
+            termination_date: termination_date
+          }}}
     end
   end
 
   def validate_date_ranges(_), do: :ok
 
   defp validate_establishment_date(nil, _today, errors), do: errors
+
   defp validate_establishment_date(date, today, errors) when is_struct(date, Date) do
     cond do
       Date.compare(date, today) == :gt ->
@@ -1717,9 +1822,11 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
         errors
     end
   end
+
   defp validate_establishment_date(_date, _today, errors), do: errors
 
   defp validate_termination_date(nil, _today, errors), do: errors
+
   defp validate_termination_date(date, today, errors) when is_struct(date, Date) do
     # Termination date can be slightly in future (scheduled termination)
     max_future = Date.add(today, 365)
@@ -1735,10 +1842,12 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
         errors
     end
   end
+
   defp validate_termination_date(_date, _today, errors), do: errors
 
   defp validate_date_relationship(nil, _termination, errors), do: errors
   defp validate_date_relationship(_establishment, nil, errors), do: errors
+
   defp validate_date_relationship(establishment, termination, errors)
        when is_struct(establishment, Date) and is_struct(termination, Date) do
     if Date.compare(termination, establishment) == :lt do
@@ -1747,6 +1856,7 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
       errors
     end
   end
+
   defp validate_date_relationship(_establishment, _termination, errors), do: errors
 
   @doc """
@@ -1779,41 +1889,50 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
   defp validate_address_by_source(address, source) do
     required_fields = get_required_address_fields(source)
 
-    missing = Enum.filter(required_fields, fn field ->
-      value = Map.get(address, field) || Map.get(address, to_string(field))
-      is_nil(value) or (is_binary(value) and String.trim(value) == "")
-    end)
+    missing =
+      Enum.filter(required_fields, fn field ->
+        value = Map.get(address, field) || Map.get(address, to_string(field))
+        is_nil(value) or (is_binary(value) and String.trim(value) == "")
+      end)
 
-    present_fields = address |> Map.keys() |> Enum.count(fn key ->
-      value = Map.get(address, key)
-      not is_nil(value) and (not is_binary(value) or String.trim(value) != "")
-    end)
+    present_fields =
+      address
+      |> Map.keys()
+      |> Enum.count(fn key ->
+        value = Map.get(address, key)
+        not is_nil(value) and (not is_binary(value) or String.trim(value) != "")
+      end)
 
-    completeness = if map_size(address) > 0 do
-      present_fields / max(length(required_fields), 1)
-    else
-      0.0
-    end
+    completeness =
+      if map_size(address) > 0 do
+        present_fields / max(length(required_fields), 1)
+      else
+        0.0
+      end
 
     cond do
       Enum.empty?(missing) ->
         :ok
 
       completeness >= 0.5 ->
-        {:error, {:warning, :incomplete_address, %{
-          missing_fields: missing,
-          completeness_score: Float.round(completeness, 2),
-          severity: :minor,
-          hint: "Address is partially complete. Consider enriching missing fields."
-        }}}
+        {:error,
+         {:warning, :incomplete_address,
+          %{
+            missing_fields: missing,
+            completeness_score: Float.round(completeness, 2),
+            severity: :minor,
+            hint: "Address is partially complete. Consider enriching missing fields."
+          }}}
 
       true ->
-        {:error, {:warning, :incomplete_address, %{
-          missing_fields: missing,
-          completeness_score: Float.round(completeness, 2),
-          severity: :moderate,
-          hint: "Address is missing critical fields. Enrichment recommended."
-        }}}
+        {:error,
+         {:warning, :incomplete_address,
+          %{
+            missing_fields: missing,
+            completeness_score: Float.round(completeness, 2),
+            severity: :moderate,
+            hint: "Address is missing critical fields. Enrichment recommended."
+          }}}
     end
   end
 
@@ -1823,7 +1942,8 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
       "isir" -> [:city, :country]
       "justice" -> [:city]
       "opencorporates" -> [:city, :country]
-      _ -> [:city]  # Minimum requirement
+      # Minimum requirement
+      _ -> [:city]
     end
   end
 
@@ -1856,9 +1976,9 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     # Weighted average
     confidence =
       completeness_score * 0.30 +
-      source_score * 0.25 +
-      identifier_score * 0.25 +
-      consistency_score * 0.20
+        source_score * 0.25 +
+        identifier_score * 0.25 +
+        consistency_score * 0.20
 
     Float.round(confidence, 3)
   end
@@ -1868,18 +1988,22 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
     # Key fields for a complete entity
     key_fields = [:identifier, :name, :source, :status, :address, :legal_form]
 
-    present = Enum.count(key_fields, fn field ->
-      value = Map.get(entity, field)
-      not is_nil(value) and value != "" and value != %{}
-    end)
+    present =
+      Enum.count(key_fields, fn field ->
+        value = Map.get(entity, field)
+        not is_nil(value) and value != "" and value != %{}
+      end)
 
     present / length(key_fields)
   end
 
   @source_reliability_scores %{
-    "ares" => 0.95,      # Official Czech registry
-    "isir" => 0.95,      # Official insolvency registry
-    "justice" => 0.90,   # Official justice registry
+    # Official Czech registry
+    "ares" => 0.95,
+    # Official insolvency registry
+    "isir" => 0.95,
+    # Official justice registry
+    "justice" => 0.90,
     "opencorporates" => 0.80,
     "crunchbase" => 0.75,
     "linkedin" => 0.60,
@@ -1922,41 +2046,48 @@ defmodule Prismatic.Investigations.OsintEnrichment.Validator do
 
   @spec calculate_entity_consistency(map(), list(map())) :: float()
   defp calculate_entity_consistency(_entity, []), do: 1.0
+
   defp calculate_entity_consistency(entity, reference_entities) do
     # Compare key fields with reference entities
     comparable_fields = [:name, :status, :identifier]
 
-    consistencies = Enum.map(comparable_fields, fn field ->
-      entity_value = Map.get(entity, field)
+    consistencies =
+      Enum.map(comparable_fields, fn field ->
+        entity_value = Map.get(entity, field)
 
-      if is_nil(entity_value) do
-        1.0  # No value to compare
-      else
-        reference_values = reference_entities
-        |> Enum.map(&Map.get(&1, field))
-        |> Enum.reject(&is_nil/1)
-
-        if Enum.empty?(reference_values) do
+        if is_nil(entity_value) do
+          # No value to compare
           1.0
         else
-          # Check how many references agree
-          matches = Enum.count(reference_values, fn ref_val ->
-            values_match?(entity_value, ref_val)
-          end)
+          reference_values =
+            reference_entities
+            |> Enum.map(&Map.get(&1, field))
+            |> Enum.reject(&is_nil/1)
 
-          matches / length(reference_values)
+          if Enum.empty?(reference_values) do
+            1.0
+          else
+            # Check how many references agree
+            matches =
+              Enum.count(reference_values, fn ref_val ->
+                values_match?(entity_value, ref_val)
+              end)
+
+            matches / length(reference_values)
+          end
         end
-      end
-    end)
+      end)
 
     Enum.sum(consistencies) / length(consistencies)
   end
 
   @spec values_match?(any(), any()) :: boolean()
   defp values_match?(v1, v2) when v1 == v2, do: true
+
   defp values_match?(v1, v2) when is_binary(v1) and is_binary(v2) do
     normalize_for_comparison(v1) == normalize_for_comparison(v2)
   end
+
   defp values_match?(_, _), do: false
 
   @spec calculate_conflict_severity(list(map()), list(map()), float()) :: float()

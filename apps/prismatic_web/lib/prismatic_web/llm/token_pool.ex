@@ -37,6 +37,7 @@ defmodule PrismaticWeb.LLM.TokenPool do
   """
 
   use GenServer
+
   require Logger
 
   @type provider :: :anthropic | :openai | :openrouter | :ollama
@@ -163,7 +164,8 @@ defmodule PrismaticWeb.LLM.TokenPool do
   @impl true
   def handle_call(:status, _from, state) do
     status =
-      Enum.map(state.tokens, fn {provider, accounts} ->
+      state.tokens
+      |> Map.new(fn {provider, accounts} ->
         {provider,
          %{
            accounts: length(accounts),
@@ -171,7 +173,6 @@ defmodule PrismaticWeb.LLM.TokenPool do
            total_usage_today: Enum.sum(Enum.map(accounts, & &1.usage_today))
          }}
       end)
-      |> Map.new()
       |> Map.put(:strategy, state.strategy)
       |> Map.put(:uptime_seconds, DateTime.diff(DateTime.utc_now(), state.started_at))
 
@@ -346,8 +347,7 @@ defmodule PrismaticWeb.LLM.TokenPool do
   defp select_usage_based(state, accounts) do
     # Select account with most remaining quota
     selected =
-      accounts
-      |> Enum.max_by(fn account ->
+      Enum.max_by(accounts, fn account ->
         case account.daily_limit do
           :unlimited -> 999_999_999
           limit -> limit - account.usage_today
