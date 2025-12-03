@@ -56,7 +56,7 @@ defmodule PrismaticLogicProlog.MixProject do
       {:telemetry, "~> 1.0"},
 
       # Testing
-      {:propcheck, "~> 1.4", only: [:test, :dev]},
+      {:propcheck, "~> 1.4", only: :test},
       {:stream_data, "~> 1.1", only: [:test, :dev]},
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
 

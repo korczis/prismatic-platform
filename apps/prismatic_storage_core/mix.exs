@@ -37,7 +37,7 @@ defmodule PrismaticStorageCore.MixProject do
 
       # Testing dependencies
       {:stream_data, "~> 1.1", only: [:test, :dev]},
-      {:propcheck, "~> 1.4", only: [:test, :dev]},
+      {:propcheck, "~> 1.4", only: :test},
 
       # Documentation generation
       {:ex_doc, "~> 0.31", only: :dev, runtime: false}

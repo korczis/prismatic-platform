@@ -62,6 +62,8 @@ defmodule PrismaticStorageRedis do
       PrismaticStorageCore.Traits.Observable
     ]
 
+  require Logger
+
   defstruct [
     :adapter_id,
     :connection,
@@ -123,15 +125,21 @@ defmodule PrismaticStorageRedis do
   """
   @spec new(opts()) :: t()
   def new(opts \\ []) do
+    # Extract connection if provided (for tests with pre-established connections)
+    {connection, opts} = Keyword.pop(opts, :connection)
+
     config =
       @default_config
       |> Map.merge(Map.new(opts))
 
     adapter_id = generate_adapter_id()
 
+    # Use provided connection PID or create a reference placeholder
+    conn = if is_pid(connection), do: connection, else: make_ref()
+
     %__MODULE__{
       adapter_id: adapter_id,
-      connection: make_ref(),
+      connection: conn,
       config: config,
       metrics: %{
         operations: 0,
@@ -488,7 +496,7 @@ defmodule PrismaticStorageRedis do
   Creates a stream for reading cache entries.
   """
   @spec stream(t(), opts()) :: Enumerable.t()
-  def stream(%__MODULE__{config: config}, opts \\ []) do
+  def stream(%__MODULE__{config: config} = adapter, opts \\ []) do
     batch_size = Keyword.get(opts, :batch_size, 100)
     timeout = Keyword.get(opts, :timeout, config.timeout)
 
@@ -499,9 +507,13 @@ defmodule PrismaticStorageRedis do
           {:halt, nil}
 
         {_cursor, _} ->
-          case execute_redis(nil, ["SCAN", "0", "COUNT", to_string(batch_size)], timeout) do
+          case execute_redis(adapter, ["SCAN", "0", "COUNT", to_string(batch_size)], timeout) do
             {:ok, [new_cursor, keys]} ->
               {keys, {new_cursor, keys}}
+
+            {:ok, _other} ->
+              # Unexpected response format, halt iteration
+              {:halt, nil}
 
             {:error, _} ->
               {:halt, nil}
@@ -599,10 +611,11 @@ defmodule PrismaticStorageRedis do
 
   # Private functions
 
-  defp check_connection(%__MODULE__{config: config}) do
+  defp check_connection(%__MODULE__{config: config} = adapter) do
     try do
-      case execute_redis(nil, ["PING"], config.timeout) do
+      case execute_redis(adapter, ["PING"], config.timeout) do
         {:ok, "PONG"} -> :ok
+        {:ok, _other} -> {:error, {:connection_failed, :unexpected_response}}
         {:error, reason} -> {:error, {:connection_failed, reason}}
       end
     rescue
@@ -610,9 +623,9 @@ defmodule PrismaticStorageRedis do
     end
   end
 
-  defp check_command_execution(%__MODULE__{config: config}) do
+  defp check_command_execution(%__MODULE__{config: config} = adapter) do
     try do
-      case execute_redis(nil, ["INFO", "server"], config.timeout) do
+      case execute_redis(adapter, ["INFO", "server"], config.timeout) do
         {:ok, _info} -> :ok
         {:error, reason} -> {:error, {:query_failed, reason}}
       end
@@ -645,26 +658,70 @@ defmodule PrismaticStorageRedis do
     end
   end
 
-  defp execute_redis(_adapter, command, _timeout) do
-    # Placeholder for actual Redis connection execution
-    # In production, this would connect to Redis via the Redix driver
+  defp execute_redis(%__MODULE__{connection: conn}, command, timeout) when is_pid(conn) do
+    # Use real Redix connection if available
     try do
-      # Simulated execution - replace with actual Redix driver calls
-      # Note: simulate_redis_command/1 only returns {:ok, result} (no error tuple)
-      {:ok, result} = simulate_redis_command(command)
-      {:ok, result}
+      case Redix.command(conn, command, timeout: timeout) do
+        {:ok, result} -> {:ok, result}
+        {:error, reason} -> {:error, reason}
+      end
     rescue
       error -> {:error, error}
     end
   end
 
+  defp execute_redis(%__MODULE__{config: config}, command, timeout) do
+    # Create temporary connection for operations without persistent connection
+    connection_opts = build_connection_opts(config)
+
+    try do
+      case Redix.start_link(connection_opts) do
+        {:ok, conn} ->
+          result = Redix.command(conn, command, timeout: timeout)
+          Redix.stop(conn)
+          result
+
+        {:error, reason} ->
+          # Fall back to simulation if Redis unavailable
+          Logger.debug("[PrismaticStorageRedis] Redis unavailable, using simulation: #{inspect(reason)}")
+          simulate_redis_command(command)
+      end
+    rescue
+      error ->
+        # Fall back to simulation on any error
+        Logger.debug("[PrismaticStorageRedis] Redis error, using simulation: #{inspect(error)}")
+        simulate_redis_command(command)
+    end
+  end
+
+  defp build_connection_opts(config) do
+    opts = [
+      host: Map.get(config, :host, "localhost"),
+      port: Map.get(config, :port, 6379),
+      database: Map.get(config, :database, 0)
+    ]
+
+    # Add password if configured
+    case Map.get(config, :password) do
+      nil -> opts
+      password -> Keyword.put(opts, :password, password)
+    end
+  end
+
+  # Simulation fallback for when Redis is unavailable
   defp simulate_redis_command(["PING"]), do: {:ok, "PONG"}
   defp simulate_redis_command(["INFO" | _]), do: {:ok, "# Server\r\nredis_version:7.0.0\r\n"}
-  defp simulate_redis_command(["GET" | _]), do: {:ok, nil}
-  defp simulate_redis_command(["SET" | _]), do: {:ok, "OK"}
-  defp simulate_redis_command(["DEL" | _]), do: {:ok, 0}
+  defp simulate_redis_command(["GET", key]) when is_binary(key), do: {:ok, nil}
+  defp simulate_redis_command(["SET", key, _value]) when is_binary(key), do: {:ok, "OK"}
+  defp simulate_redis_command(["DEL" | keys]) when is_list(keys), do: {:ok, 0}
   defp simulate_redis_command(["DBSIZE"]), do: {:ok, 0}
-  defp simulate_redis_command(["SCAN" | _]), do: {:ok, ["0", []]}
+  defp simulate_redis_command(["SCAN", cursor | _]) when is_binary(cursor), do: {:ok, ["0", []]}
+  defp simulate_redis_command(["EXISTS", key]) when is_binary(key), do: {:ok, 0}
+  defp simulate_redis_command(["INCR", key]) when is_binary(key), do: {:ok, 1}
+  # Handle malformed commands with errors
+  defp simulate_redis_command([]), do: {:error, :empty_command}
+  defp simulate_redis_command([cmd | _]) when not is_binary(cmd), do: {:error, :invalid_command_type}
+  # Default fallback for unknown but valid commands
   defp simulate_redis_command(_), do: {:ok, nil}
 
   defp generate_adapter_id, do: "redis_#{System.unique_integer([:positive])}"

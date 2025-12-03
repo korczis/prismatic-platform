@@ -1,15 +1,29 @@
 defmodule PrismaticAudio.STT.Providers.WhisperLocal do
   @moduledoc """
-  Local Whisper STT provider (stub for Phase 8).
+  Local Whisper STT provider (Phase 8 - Rust NIF implementation pending).
 
-  This is a placeholder implementation that will be completed in Phase 8
-  when Rust NIF audio processing is implemented.
+  ## Current Status
+  This provider is a graceful degradation stub that will be fully implemented
+  in Phase 8 when Rust NIF audio processing infrastructure is ready.
 
-  ## Future Implementation
+  ## Planned Features (Phase 8)
   - Local Whisper model via Rustler NIF
   - On-device processing (no network required)
-  - Privacy-preserving
-  - Higher latency but no API costs
+  - Privacy-preserving transcription
+  - Higher latency but zero API costs
+  - Offline-capable operation
+  - Multi-language support
+
+  ## Alternative Providers
+  Until Phase 8 implementation is complete, consider using:
+  - `PrismaticAudio.STT.Providers.Deepgram` - Real-time WebSocket streaming
+  - `PrismaticAudio.STT.Providers.AssemblyAI` - High-accuracy transcription
+
+  ## Environment Setup (Future)
+  Will require:
+  - Rust toolchain for NIF compilation
+  - Whisper model weights download
+  - GPU support (optional, for faster inference)
   """
   @behaviour PrismaticAudio.STT.Behaviour
 
@@ -17,19 +31,75 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocal do
 
   @impl true
   @spec transcribe(term(), term(), term()) :: term()
-  def transcribe(_audio_data, _config, _opts) do
-    # Stub implementation - will be completed in Phase 8
-    Logger.debug("WhisperLocal transcribe called (stub)")
-    {:error, :not_implemented}
+  def transcribe(audio_data, config, _opts) do
+    # Graceful degradation with informative error
+    audio_size_kb = div(byte_size(audio_data), 1024)
+    language = Map.get(config, :language, "unknown")
+
+    Logger.info(
+      "[WhisperLocal] Transcription requested but provider not yet implemented. " <>
+        "Audio size: #{audio_size_kb}KB, Language: #{language}. " <>
+        "This feature will be available in Phase 8 (Rust NIF implementation). " <>
+        "Consider using Deepgram or AssemblyAI providers as alternatives."
+    )
+
+    {:error,
+     {:not_implemented,
+      %{
+        phase: 8,
+        feature: "local_whisper_transcription",
+        alternatives: [:deepgram, :assembly_ai],
+        audio_size_kb: audio_size_kb,
+        requested_language: language,
+        message:
+          "Local Whisper transcription requires Rust NIF implementation (Phase 8). Use alternative providers."
+      }}}
   end
 
   @impl true
   @spec health_check() :: term()
   def health_check do
-    # Stub is always unhealthy since it's not implemented yet
+    # Provider is unhealthy until Phase 8 implementation
+    # Return detailed status for monitoring dashboards
+    Logger.debug(
+      "[WhisperLocal] Health check: Provider not yet implemented (Phase 8 pending)"
+    )
+
     {:ok, :unhealthy}
   end
 
   @impl true
   def provider_name, do: :whisper_local
+
+  @doc """
+  Returns implementation status and requirements.
+
+  This function provides detailed information about what's needed
+  to complete the Phase 8 implementation.
+  """
+  @spec implementation_status() :: map()
+  def implementation_status do
+    %{
+      status: :pending,
+      phase: 8,
+      requirements: [
+        "Rust toolchain and Rustler",
+        "Whisper model weights",
+        "Audio preprocessing pipeline",
+        "GPU support (optional)"
+      ],
+      estimated_completion: "Q1 2026",
+      alternatives: [
+        %{provider: :deepgram, latency_ms: 150, cost: "paid"},
+        %{provider: :assembly_ai, latency_ms: 300, cost: "paid"}
+      ],
+      benefits_when_complete: [
+        "Zero API costs",
+        "Complete privacy (on-device)",
+        "Offline capability",
+        "No network latency",
+        "Full control over model"
+      ]
+    }
+  end
 end
