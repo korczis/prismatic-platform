@@ -85,7 +85,6 @@ defmodule Mix.Tasks.Cer.Screen do
   @switches [
     birth_date: :string,
     position: :string,
-    access_level: :string,
     email: :string,
     ico: :string,
     output: :string,
@@ -98,7 +97,6 @@ defmodule Mix.Tasks.Cer.Screen do
   @aliases [
     b: :birth_date,
     p: :position,
-    a: :access_level,
     e: :email,
     i: :ico,
     o: :output,
@@ -216,14 +214,6 @@ defmodule Mix.Tasks.Cer.Screen do
       end
 
     params =
-      case Keyword.get(opts, :access_level) do
-        nil -> params
-        access_level ->
-          level = parse_access_level(access_level)
-          Map.put(params, :access_level, level)
-      end
-
-    params =
       case Keyword.get(opts, :email) do
         nil -> params
         email -> Map.put(params, :email, email)
@@ -238,22 +228,6 @@ defmodule Mix.Tasks.Cer.Screen do
     params
   end
 
-  defp parse_access_level(level) do
-    case String.downcase(level) do
-      "basic" ->
-        :basic
-
-      "elevated" ->
-        :elevated
-
-      "critical" ->
-        :critical
-
-      _ ->
-        Mix.shell().error("Invalid access level: #{level}. Use: basic, elevated, critical")
-        exit({:shutdown, 2})
-    end
-  end
 
   defp csv_row_to_params(row) do
     params = %{name: row["name"] || row["Name"]}
@@ -285,14 +259,6 @@ defmodule Mix.Tasks.Cer.Screen do
     params =
       if ico = row["ico"] || row["ICO"] do
         Map.put(params, :ico, ico)
-      else
-        params
-      end
-
-    params =
-      if access_level = row["access_level"] || row["Access Level"] do
-        level = String.to_existing_atom(String.downcase(access_level))
-        Map.put(params, :access_level, level)
       else
         params
       end

@@ -11,9 +11,8 @@ defmodule PrismaticCer.Vetting do
 
   ## Vetting Depths
 
-  - `:basic` - Quick check: ARES, ISIR, basic legal status
-  - `:standard` - Standard due diligence: All sources, financial analysis
-  - `:comprehensive` - Full investigation: Subsidiaries, UBO analysis, media
+  - `:standard` - Standard due diligence: All sources, financial analysis, court cases, executions
+  - `:comprehensive` - Full investigation: Subsidiaries, UBO analysis, financial health, media monitoring
 
   ## Risk Factors
 
@@ -42,7 +41,7 @@ defmodule PrismaticCer.Vetting do
   # Czech OSINT sources
   alias PrismaticOsintSources.Adapters.Czech.{Ares, ISIR, CommercialRegister}
 
-  @type vetting_depth :: :basic | :standard | :comprehensive
+  @type vetting_depth :: :standard | :comprehensive
 
   @type beneficial_owner :: %{
           name: String.t(),
@@ -88,7 +87,7 @@ defmodule PrismaticCer.Vetting do
 
   - `ico` - Czech company identification number (8 digits)
   - `opts` - Options:
-    - `:depth` - Analysis depth (:basic, :standard, :comprehensive)
+    - `:depth` - Analysis depth (:standard, :comprehensive)
     - `:include_subsidiaries` - Include subsidiary analysis (default: false)
     - `:force_refresh` - Bypass cache (default: false)
 
@@ -277,12 +276,6 @@ defmodule PrismaticCer.Vetting do
   defp gather_vetting_data(ico, company_info, depth) do
     tasks =
       case depth do
-        :basic ->
-          [
-            Task.async(fn -> {:insolvency, check_insolvency(ico)} end),
-            Task.async(fn -> {:legal_status, check_legal_status(company_info)} end)
-          ]
-
         :standard ->
           [
             Task.async(fn -> {:insolvency, check_insolvency(ico)} end),
@@ -544,7 +537,6 @@ defmodule PrismaticCer.Vetting do
     # Weighted average based on depth
     weights =
       case depth do
-        :basic -> %{insolvency: 0.4, legal_status: 0.3, court_cases: 0.15, executions: 0.15}
         :standard -> %{insolvency: 0.25, legal_status: 0.2, court_cases: 0.15, executions: 0.15, ownership: 0.15, financial: 0.1}
         :comprehensive -> %{insolvency: 0.2, legal_status: 0.15, court_cases: 0.15, executions: 0.15, ownership: 0.15, financial: 0.1, subsidiaries: 0.1}
       end
@@ -699,7 +691,6 @@ defmodule PrismaticCer.Vetting do
   defp extract_owners(%{owners: owners}) when is_list(owners), do: owners
   defp extract_owners(_), do: []
 
-  defp sources_for_depth(:basic), do: [:ares, :isir]
   defp sources_for_depth(:standard), do: [:ares, :isir, :commercial_register, :court_cases, :executors]
 
   defp sources_for_depth(:comprehensive),

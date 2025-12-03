@@ -25,7 +25,7 @@ defmodule Mix.Tasks.Cer.Vet do
 
   ## Options
 
-      --depth, -d              Vetting depth: basic, standard, comprehensive (default: standard)
+      --depth, -d              Vetting depth: standard, comprehensive (default: standard)
       --include-subsidiaries   Include subsidiary companies in analysis
       --output, -o             Output format: text, json, csv (default: text)
       --file, -f               CSV file for batch vetting
@@ -34,14 +34,12 @@ defmodule Mix.Tasks.Cer.Vet do
 
   ## Vetting Depths
 
-  ### Basic
-  - ARES registry check
-  - Basic insolvency check (ISIR)
-
   ### Standard (default)
-  - All basic checks
+  - ARES registry check
+  - Insolvency check (ISIR)
   - Court case search
   - Beneficial owner analysis
+  - Execution proceedings
   - Basic financial health
 
   ### Comprehensive
@@ -222,9 +220,6 @@ defmodule Mix.Tasks.Cer.Vet do
 
   defp parse_depth(depth) do
     case String.downcase(depth) do
-      "basic" ->
-        :basic
-
       "standard" ->
         :standard
 
@@ -232,7 +227,7 @@ defmodule Mix.Tasks.Cer.Vet do
         :comprehensive
 
       _ ->
-        Mix.shell().error("Invalid depth: #{depth}. Use: basic, standard, comprehensive")
+        Mix.shell().error("Invalid depth: #{depth}. Use: standard, comprehensive")
         exit({:shutdown, 2})
     end
   end

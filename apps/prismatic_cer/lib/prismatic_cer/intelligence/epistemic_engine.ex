@@ -33,7 +33,6 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
       ]
 
       {:ok, assessment} = EpistemicEngine.assess(findings, %{
-        access_level: :critical,
         include_interpretability: true
       })
 
@@ -122,7 +121,6 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
   """
   @spec assess([map()], keyword()) :: {:ok, epistemic_assessment()} | {:error, term()}
   def assess(findings, opts \\ []) when is_list(findings) do
-    access_level = Keyword.get(opts, :access_level, :basic)
     include_interpretability = Keyword.get(opts, :include_interpretability, true)
     provided_nodes = Keyword.get(opts, :evidence_nodes, [])
 
@@ -130,7 +128,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
          {:ok, propagated_nodes} <- propagate_confidence(evidence_nodes),
          {:ok, base_score} <- calculate_base_score(propagated_nodes),
          {:ok, uncertainty_factors} <- analyze_uncertainty(propagated_nodes, findings),
-         {:ok, adjusted_score} <- apply_adjustments(base_score, uncertainty_factors, access_level),
+         {:ok, adjusted_score} <- apply_adjustments(base_score, uncertainty_factors),
          {:ok, reasoning_path} <- build_reasoning_path(propagated_nodes, adjusted_score) do
       epistemic_score = scale_to_epistemic_score(adjusted_score)
       risk_level = score_to_risk_level(epistemic_score)
@@ -383,7 +381,7 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
     end
   end
 
-  defp apply_adjustments(base_score, uncertainty_factors, access_level) do
+  defp apply_adjustments(base_score, uncertainty_factors) do
     # Apply uncertainty penalty
     uncertainty_penalty =
       uncertainty_factors
@@ -391,17 +389,8 @@ defmodule PrismaticCer.Intelligence.EpistemicEngine do
       |> Enum.sum()
       |> min(0.2)
 
-    # Apply access level multiplier
-    access_multiplier =
-      case access_level do
-        :critical -> 1.3
-        :elevated -> 1.15
-        :basic -> 1.0
-        _ -> 1.0
-      end
-
     # Calculate adjusted score
-    adjusted = base_score * access_multiplier + uncertainty_penalty
+    adjusted = base_score + uncertainty_penalty
     clamped = min(1.0, max(0.0, adjusted))
 
     {:ok, clamped}

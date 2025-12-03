@@ -21,7 +21,6 @@ defmodule PrismaticCer.Schema.ScreeningResult do
     field :name, :string
     field :birth_date, :date
     field :position, :string
-    field :access_level, Ecto.Enum, values: [:standard, :elevated, :critical], default: :standard
     field :risk_score, :float
     field :risk_level, Ecto.Enum, values: [:minimal, :low, :medium, :high, :critical]
     field :compliant, :boolean, default: true
@@ -37,7 +36,7 @@ defmodule PrismaticCer.Schema.ScreeningResult do
   end
 
   @required_fields ~w(id name risk_score risk_level compliant screened_at)a
-  @optional_fields ~w(birth_date position access_level findings_count findings sources_checked epistemic_score confidence_level metadata)a
+  @optional_fields ~w(birth_date position findings_count findings sources_checked epistemic_score confidence_level metadata)a
 
   @doc """
   Creates a changeset for a screening result.
@@ -113,7 +112,6 @@ defmodule PrismaticCer.Schema.ScreeningResult do
       name: result.name,
       birth_date: get_in(result, [:metadata, :birth_date]),
       position: get_in(result, [:metadata, :position]),
-      access_level: get_in(result, [:metadata, :access_level]) || :standard,
       risk_score: result.risk_score,
       risk_level: result.risk_level,
       compliant: result.compliant,
@@ -150,7 +148,6 @@ defmodule PrismaticCer.Schema.ScreeningResult do
       confidence_level: s.confidence_level,
       metadata: Map.merge(s.metadata || %{}, %{
         position: s.position,
-        access_level: s.access_level,
         birth_date: s.birth_date
       }),
       screened_at: s.screened_at

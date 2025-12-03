@@ -781,7 +781,6 @@ defmodule PrismaticWeb.CerDashboardLive do
                 name="depth"
                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
               >
-                <option value="basic">{t(@locale, :basic)}</option>
                 <option value="standard" selected>{t(@locale, :standard)}</option>
                 <option value="comprehensive">{t(@locale, :comprehensive)}</option>
               </select>
@@ -1578,7 +1577,6 @@ defmodule PrismaticWeb.CerDashboardLive do
       vetting_result: "Výsledek ověření",
       ico: "IČO",
       company: "Společnost",
-      basic: "Základní",
 
       # Risk levels
       minimal: "Minimální",
@@ -1699,7 +1697,6 @@ defmodule PrismaticWeb.CerDashboardLive do
       vetting_result: "Vetting Result",
       ico: "ICO",
       company: "Company",
-      basic: "Basic",
 
       # Risk levels
       minimal: "Minimal",

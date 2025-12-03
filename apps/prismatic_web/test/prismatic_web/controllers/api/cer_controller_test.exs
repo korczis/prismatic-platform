@@ -307,10 +307,10 @@ defmodule PrismaticWeb.API.CerControllerTest do
       end
     end
 
-    test "processes basic depth vetting", %{conn: conn} do
+    test "processes standard depth vetting", %{conn: conn} do
       payload = %{
         "ico" => "12345678",
-        "depth" => "basic"
+        "depth" => "standard"
       }
 
       conn = post(conn, ~p"/api/cer/vet", payload)

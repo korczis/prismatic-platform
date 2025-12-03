@@ -17,7 +17,6 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
     name: "Jan Novak",
     birth_date: ~D[1985-03-15],
     position: "IT Administrator",
-    access_level: :critical,
     risk_score: 0.25,
     risk_level: :low,
     compliant: true,
@@ -254,8 +253,7 @@ defmodule PrismaticCer.Schema.ScreeningResultTest do
         compliant: true,
         metadata: %{
           position: "Senior Developer",
-          access_level: :critical,
-          birth_date: ~D[1988-07-12]
+                birth_date: ~D[1988-07-12]
         },
         screened_at: ~U[2025-12-01 12:00:00Z]
       }

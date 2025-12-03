@@ -61,8 +61,7 @@ defmodule PrismaticCer.Screening do
         name: "Jan Novak",
         birth_date: ~D[1985-03-15],
         email: "jan.novak@company.cz",
-        position: "IT Administrator",
-        access_level: :critical
+        position: "IT Administrator"
       })
 
       result.epistemic_score
@@ -97,7 +96,6 @@ defmodule PrismaticCer.Screening do
           birth_date: Date.t() | nil,
           ico: String.t() | nil,
           position: String.t() | nil,
-          access_level: atom() | nil,
           email: String.t() | nil
         }
 
@@ -139,7 +137,6 @@ defmodule PrismaticCer.Screening do
     - `:birth_date` (optional) - Date of birth for better matching
     - `:ico` (optional) - Employer ICO for context
     - `:position` (optional) - Job position for risk weighting
-    - `:access_level` (optional) - Security clearance level (:basic, :elevated, :critical)
 
   ## Returns
 
@@ -657,11 +654,9 @@ defmodule PrismaticCer.Screening do
   # Private Functions - Risk Calculation
   # ============================================================================
 
-  defp calculate_risk(findings, params) do
-    access_level = Map.get(params, :access_level) || :basic
-
+  defp calculate_risk(findings, _params) do
     # v2.0: Use Epistemic Intelligence Engine for advanced risk assessment
-    epistemic_result = calculate_epistemic_risk(findings, access_level)
+    epistemic_result = calculate_epistemic_risk(findings)
 
     # Calculate legacy base risk from findings (for backward compatibility)
     base_risk =
@@ -670,14 +665,7 @@ defmodule PrismaticCer.Screening do
       |> Enum.sum()
       |> min(1.0)
 
-    # Apply access level multiplier to legacy score
-    risk_score =
-      case access_level do
-        :critical -> min(base_risk * 1.5, 1.0)
-        :elevated -> min(base_risk * 1.2, 1.0)
-        :basic -> base_risk
-        _ -> base_risk
-      end
+    risk_score = base_risk
 
     # Use epistemic risk level if available, otherwise fallback to legacy
     {final_level, final_compliant} =
@@ -698,9 +686,9 @@ defmodule PrismaticCer.Screening do
     }}
   end
 
-  defp calculate_epistemic_risk(findings, access_level) do
+  defp calculate_epistemic_risk(findings) do
     # Use Epistemic Engine for evidence-based assessment with interpretability
-    EpistemicEngine.assess(findings, access_level: access_level, include_interpretability: true)
+    EpistemicEngine.assess(findings, include_interpretability: true)
   rescue
     e ->
       Logger.warning("Epistemic risk calculation failed, using legacy scoring: #{inspect(e)}")
@@ -847,7 +835,6 @@ defmodule PrismaticCer.Screening do
       epistemic_assessment: epistemic_assessment,
       metadata: %{
         position: Map.get(params, :position),
-        access_level: Map.get(params, :access_level),
         birth_date: Map.get(params, :birth_date),
         employer_ico: Map.get(params, :ico),
         email_checked: not is_nil(params_email),

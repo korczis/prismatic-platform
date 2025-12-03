@@ -434,8 +434,14 @@ defmodule PrismaticWeb.API.CerController do
 
     opts =
       if params["depth"] do
-        depth = String.to_existing_atom(params["depth"])
-        Keyword.put(opts, :depth, depth)
+        depth_str = params["depth"]
+
+        case depth_str do
+          "standard" -> Keyword.put(opts, :depth, :standard)
+          "comprehensive" -> Keyword.put(opts, :depth, :comprehensive)
+          # Invalid depth, use default
+          _ -> opts
+        end
       else
         opts
       end
