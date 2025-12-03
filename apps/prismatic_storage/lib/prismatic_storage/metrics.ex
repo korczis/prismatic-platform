@@ -197,12 +197,12 @@ defmodule PrismaticStorage.Metrics do
   @doc """
   Starts a metrics collection worker that periodically gathers and reports metrics.
 
-  ## Examples
+  ## Example
 
-      iex> {:ok, pid} = PrismaticStorage.Metrics.start_metrics_collector([
-      ...>   collection_interval: :timer.minutes(1),
-      ...>   reporters: [PrismaticStorage.Metrics.LogReporter]
-      ...> ])
+      {:ok, pid} = PrismaticStorage.Metrics.start_metrics_collector(
+        collection_interval: :timer.minutes(1),
+        reporters: [PrismaticStorage.Metrics.LogReporter]
+      )
 
   """
   @spec start_metrics_collector(keyword()) :: {:ok, pid()} | {:error, term()}
@@ -252,19 +252,10 @@ defmodule PrismaticStorage.Metrics do
   @doc """
   Generates a metrics report suitable for monitoring dashboards.
 
-  ## Examples
+  ## Example
 
-      iex> PrismaticStorage.Metrics.generate_report()
-      {:ok, %{
-        summary: %{
-          status: "operational",
-          total_adapters: 3,
-          total_throughput: 3500.0
-        },
-        adapters: [...],
-        alerts: [],
-        generated_at: ~U[2024-01-01 12:00:00Z]
-      }}
+      {:ok, report} = PrismaticStorage.Metrics.generate_report()
+      # => {:ok, %{summary: %{status: "operational", ...}, adapters: [...], alerts: [], generated_at: ~U[...]}}
 
   """
   @spec generate_report() :: metrics_result()

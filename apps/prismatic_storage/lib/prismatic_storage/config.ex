@@ -345,14 +345,15 @@ defmodule PrismaticStorage.Config do
   @doc """
   Gets the default configuration template.
 
-  ## Examples
+  Returns a map with:
+  - `:adapters` - List of configured adapters
+  - `:default_adapter` - Default adapter name or nil
+  - `:routing` - Routing configuration map
 
-      iex> PrismaticStorage.Config.get_default_config()
-      %{
-        adapters: [],
-        default_adapter: nil,
-        routing: %{...}
-      }
+  ## Example
+
+      config = PrismaticStorage.Config.get_default_config()
+      # => %{adapters: [], default_adapter: nil, routing: %{...}}
 
   """
   @spec get_default_config() :: map()

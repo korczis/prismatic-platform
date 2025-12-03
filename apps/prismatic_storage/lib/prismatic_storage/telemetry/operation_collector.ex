@@ -38,16 +38,18 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
   @doc """
   Get metrics filtered by specific adapter.
 
-  ## Examples
+  Returns a map with the following keys:
+  - `:operation_count` - Total operations for this adapter
+  - `:error_count` - Total errors for this adapter
+  - `:error_rate` - Error rate as percentage
+  - `:avg_latency_ms` - Average latency in milliseconds
+  - `:throughput_history` - Historical throughput data points
 
-      iex> PrismaticStorage.Telemetry.OperationCollector.get_metrics_by_adapter(:meilisearch)
-      %{
-        operation_count: 1234,
-        error_count: 5,
-        error_rate: 0.41,
-        avg_latency_ms: 45.2,
-        throughput_history: [...]
-      }
+  ## Example
+
+      metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics_by_adapter(:meilisearch)
+      # => %{operation_count: 1234, error_count: 5, error_rate: 0.41, avg_latency_ms: 45.2, ...}
+
   """
   @spec get_metrics_by_adapter(atom(), GenServer.server()) :: map()
   def get_metrics_by_adapter(adapter, server \\ __MODULE__) do

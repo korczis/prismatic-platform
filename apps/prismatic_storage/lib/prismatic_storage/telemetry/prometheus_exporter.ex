@@ -274,10 +274,11 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
 
   Returns `{:ok, metrics}` if valid, `{:error, reason}` otherwise.
 
-  ## Examples
+  ## Example
 
-      iex> PrometheusExporter.validate(metrics_text)
-      {:ok, metrics_text}
+      metrics_text = "prismatic_storage_operations_total 100"
+      {:ok, ^metrics_text} = PrismaticStorage.Telemetry.PrometheusExporter.validate(metrics_text)
+
   """
   @spec validate(term()) :: term()
   def validate(metrics_text) when is_binary(metrics_text) do

@@ -232,22 +232,22 @@ defmodule PrismaticStorage.Router do
   ## Examples
 
       # Search operation with Meilisearch → ETS failover
-      iex> PrismaticStorage.Router.execute_with_failover(
-      ...>   :meilisearch,
-      ...>   [:ets],
-      ...>   :query,
-      ...>   [{:search, "user"}, []]
-      ...> )
-      {:ok, results, %{adapter_used: :ets, degraded: true}}
+      {:ok, result, meta} = PrismaticStorage.Router.execute_with_failover(
+        :meilisearch,
+        [:ets],
+        :query,
+        [{:search, "user"}, []]
+      )
+      # => {:ok, [...results...], %{adapter_used: :ets, degraded: true}}
 
       # Graph operation with KuzuDB → Ecto failover
-      iex> PrismaticStorage.Router.execute_with_failover(
-      ...>   :kuzudb,
-      ...>   [:ecto],
-      ...>   :query,
-      ...>   [{:graph_traversal, start_node: "user:1"}, []]
-      ...> )
-      {:ok, results, %{adapter_used: :ecto, degraded: true}}
+      {:ok, result, meta} = PrismaticStorage.Router.execute_with_failover(
+        :kuzudb,
+        [:ecto],
+        :query,
+        [{:graph_traversal, start_node: "user:1"}, []]
+      )
+      # => {:ok, [...results...], %{adapter_used: :ecto, degraded: true}}
 
   """
   @spec execute_with_failover(adapter_name(), [adapter_name()], operation(), args(), keyword()) ::
