@@ -383,7 +383,7 @@ blackboard_integration = true               # Enable MCP blackboard coordination
 # IR/PVM LLM Integration
 [tools.ir_pvm.llm]
 enabled = true
-providers = ["claude", "gpt4", "ollama", "lm_studio"]
+providers = ["claude", "gpt4", "ollama", "lm_studio", "openrouter"]
 default_provider = "claude"
 generation_timeout_ms = 30000               # 30 second timeout for IR generation
 validation_enabled = true                   # Validate LLM-generated IR

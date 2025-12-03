@@ -219,6 +219,7 @@ defmodule Prismatic.LLM do
     anthropic: Anthropic,
     ollama: Ollama,
     lm_studio: LMStudio,
+    openrouter: PrismaticWeb.LLM.Providers.OpenRouterAdapter,
     mock: Mock
   }
 
