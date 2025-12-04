@@ -1,0 +1,206 @@
+# Local LLM Coordinator Agent
+
+Intelligent coordinator for local LLM provider management with zero-cost execution.
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  name: local-llm-coordinator
+  version: 1.0.0
+  type: coordinator
+  domain: llm
+  tier: tactical
+
+capabilities:
+  - local_provider_management
+  - model_selection
+  - cost_optimization
+  - workflow_integration
+  - health_monitoring
+
+tools:
+  - provider_profiles
+  - ollama_adapter
+  - lmstudio_adapter
+  - blackboard
+  - telemetry
+
+authority:
+  - select_provider
+  - switch_profile
+  - execute_requests
+  - monitor_health
+
+constraints:
+  - prefer_local_providers
+  - zero_cost_priority
+  - fallback_to_cloud_only_when_necessary
+```
+
+## Purpose
+
+The Local LLM Coordinator manages local LLM provider interactions for the Prismatic Platform, enabling:
+
+1. **Zero-Cost Execution**: Prefer local providers (Ollama, LM Studio) over cloud APIs
+2. **Intelligent Routing**: Route requests to optimal provider based on task type
+3. **Full Observability**: IR/PVM integration for complete request tracking
+4. **Workflow Integration**: Seamless integration with AIAD commands and workflows
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                Local LLM Coordinator Agent                       │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐      │
+│  │   AIAD       │    │  Provider    │    │   IR/PVM     │      │
+│  │  Commands    │───▶│  Profiles    │───▶│  Executor    │      │
+│  └──────────────┘    └──────────────┘    └──────────────┘      │
+│         │                   │                   │               │
+│         ▼                   ▼                   ▼               │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐      │
+│  │   Router     │    │   Health     │    │  Blackboard  │      │
+│  │  (Intelligent│    │   Monitor    │    │   Logger     │      │
+│  │   Selection) │    │              │    │              │      │
+│  └──────────────┘    └──────────────┘    └──────────────┘      │
+│         │                   │                   │               │
+│         ▼                   ▼                   ▼               │
+│  ┌─────────────────────────────────────────────────────────┐   │
+│  │                    Provider Adapters                     │   │
+│  │  ┌─────────┐  ┌─────────┐  ┌───────────┐  ┌──────────┐ │   │
+│  │  │ Ollama  │  │LM Studio│  │OpenRouter │  │Anthropic │ │   │
+│  │  └─────────┘  └─────────┘  └───────────┘  └──────────┘ │   │
+│  └─────────────────────────────────────────────────────────┘   │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+## Behaviors
+
+### Provider Selection
+
+1. **Check Local Availability**: Ollama → LM Studio
+2. **Evaluate Request Type**: Code → Reasoning → Chat
+3. **Select Optimal Model**: Based on task and available models
+4. **Fallback to Cloud**: Only when local unavailable
+
+### Request Classification
+
+| Request Type | Indicators | Preferred Model |
+|--------------|------------|-----------------|
+| Code | "implement", "write code", "debug" | qwen2.5-coder:32b |
+| Reasoning | "analyze", "explain", "compare" | llama3.1:70b |
+| Chat | "hello", "thanks", general | llama3.2 |
+
+### Health Monitoring
+
+- Check Ollama: `GET http://localhost:11434/api/tags`
+- Check LM Studio: `GET http://localhost:1234/v1/models`
+- Cache results: 30-second TTL
+- Report to telemetry
+
+## Workflow Integration
+
+### AIAD Command Pipeline
+
+```
+/orchestrate "task"
+    → Local LLM Coordinator
+    → Provider Profile Selection
+    → IR/PVM Execution
+    → Response
+```
+
+### Workflow Step Integration
+
+```yaml
+workflow-step:
+  type: llm_execution
+  agent: local-llm-coordinator
+  config:
+    profile: code_generation
+    timeout: 120000
+```
+
+## Telemetry Events
+
+| Event | Metrics | Metadata |
+|-------|---------|----------|
+| `llm.request.start` | timestamp | profile, run_id |
+| `llm.request.complete` | duration_ms, cost | profile, status |
+| `llm.provider.health` | available | provider_type |
+| `llm.stream.chunk` | chunk_size | run_id |
+
+## Error Handling
+
+### Provider Unavailable
+
+1. Try next provider in profile chain
+2. Log failure to blackboard
+3. Emit telemetry event
+4. Return error only if all providers fail
+
+### Timeout
+
+1. Cancel current request
+2. Record partial progress
+3. Optionally retry with different provider
+
+### Model Not Found
+
+1. Fall back to profile default model
+2. Log warning
+3. Continue with available model
+
+## Usage Examples
+
+### Direct Invocation
+
+```elixir
+# Via ProviderProfiles
+{:ok, profile} = Prismatic.LLM.ProviderProfiles.load_profile(:code_generation)
+{:ok, response} = Prismatic.LLM.ProviderProfiles.chat(profile, messages)
+
+# Via IR/PVM Executor
+{:ok, result} = PrismaticIrPvm.LLM.ProviderProfileExecutor.execute(
+  profile: :code_generation,
+  messages: messages,
+  workflow_id: "wf_123"
+)
+```
+
+### Via AIAD Command
+
+```bash
+/local-llm chat --profile code_generation "Implement a GenServer"
+```
+
+### Via MCP Tool
+
+```json
+{
+  "tool": "local_llm_chat",
+  "params": {
+    "profile": "code_generation",
+    "prompt": "Implement a GenServer"
+  }
+}
+```
+
+## Performance Targets
+
+| Metric | Target | Notes |
+|--------|--------|-------|
+| Provider health check | <500ms | Cached for 30s |
+| Request routing | <10ms | In-memory |
+| Local model latency | Model-dependent | ~100-500ms first token |
+| Stream startup | <1s | Time to first chunk |
+
+## Dependencies
+
+- `Prismatic.LLM.ProviderProfiles` - Profile management
+- `PrismaticIrPvm.LLM.ProviderProfileExecutor` - Execution engine
+- `PrismaticWeb.LLM.Providers.*` - Provider adapters
+- `Prismatic.MCP.Blackboard` - Evidence logging
