@@ -55,7 +55,7 @@ primary_region = 'fra'
 
 # Persistent Volume (production-sized)
 [[mounts]]
-  source = 'prismatic_production_data'
+  source = 'prismatic_prod_data'
   destination = '/app/data'
   initial_size = '10gb'
   add_size_gb = 5
