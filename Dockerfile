@@ -203,7 +203,8 @@ ENV HOME=/app \
     PORT=8080 \
     LANG=en_US.UTF-8 \
     RELEASE_DISTRIBUTION=name \
-    RELEASE_NODE=prismatic@${FLY_PRIVATE_IP:-127.0.0.1}
+    RELEASE_NODE=prismatic@${FLY_PRIVATE_IP:-127.0.0.1} \
+    KUZU_ENABLED=false
 
 # Expose application port
 EXPOSE 8080

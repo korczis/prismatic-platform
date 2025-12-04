@@ -167,3 +167,10 @@ config :telemetry_poller,
   ],
   # 10 seconds for production
   period: 10_000
+
+# KuzuDB Configuration - EMERGENCY FIX (2025-12-03)
+# Disable KuzuDB in production due to GLIBC 2.38 dependency conflict
+# The kuzu_nif NIF library requires GLIBC 2.38 but Debian bookworm-slim provides 2.36
+# This causes immediate application crash: "version `GLIBC_2.38' not found"
+# Solution: Disable the app until infrastructure is upgraded or KuzuDB is made truly optional
+config :prismatic, :disabled_apps, [:prismatic_storage_kuzudb]

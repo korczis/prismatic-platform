@@ -504,25 +504,26 @@ config :prismatic_storage,
   # - KuzuDB: Graph traversal and relationship analysis (OPTIONAL - requires GLIBC 2.38+)
   # - Redis: Distributed cache and real-time pub/sub
   adapters:
-    [
-      # In-memory cache for hot data (primary cache)
-      ets_cache: {PrismaticStorageEts, [table_name: :osint_data, options: [:named_table, :public]]},
-      # Analytics warehouse for structured queries
-      knowledge: {PrismaticStorage.DuckDB.Adapter, []},
-      # ACID database for relational data and transactions
-      database: {PrismaticStorageEcto, [repo: Prismatic.Repo]},
-      # Full-text search engine for content discovery
-      search: {PrismaticStorageMeilisearch, []},
-      # Distributed cache and pub/sub messaging
-      cache: {PrismaticStorageRedis, []}
-    ] ++
-      # CONDITIONAL: Graph database (requires GLIBC 2.38+ - optional in production)
-      # Enable with: KUZU_ENABLED=true environment variable
-      if System.get_env("KUZU_ENABLED") == "true" do
-        [graph: {PrismaticStorageKuzudb, []}]
-      else
-        []
-      end,
+    ([
+       # In-memory cache for hot data (primary cache)
+       ets_cache:
+         {PrismaticStorageEts, [table_name: :osint_data, options: [:named_table, :public]]},
+       # Analytics warehouse for structured queries
+       knowledge: {PrismaticStorage.DuckDB.Adapter, []},
+       # ACID database for relational data and transactions
+       database: {PrismaticStorageEcto, [repo: Prismatic.Repo]},
+       # Full-text search engine for content discovery
+       search: {PrismaticStorageMeilisearch, []},
+       # Distributed cache and pub/sub messaging
+       cache: {PrismaticStorageRedis, []}
+     ] ++
+       # CONDITIONAL: Graph database (requires GLIBC 2.38+ - optional in production)
+       # Enable with: KUZU_ENABLED=true environment variable
+       if System.get_env("KUZU_ENABLED") == "true" do
+         [graph: {PrismaticStorageKuzudb, []}]
+       else
+         []
+       end),
   # Default adapter for general-purpose operations
   default_adapter: :ets_cache,
 
