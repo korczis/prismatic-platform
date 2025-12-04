@@ -664,19 +664,49 @@ defmodule PrismaticCer.Screening do
   # ============================================================================
 
   defp calculate_risk(findings, _params) do
-    # v2.0: Use Epistemic Intelligence Engine for advanced risk assessment
+    # v3.0: ARCHER SUPREME Priority-Based Risk Calculation
+    # Eliminates weighted-average mathematical vulnerability where critical conditions
+    # (active criminal proceedings, high-value executions, multiple OSINT flags) could be
+    # mathematically diluted by clean background factors.
+
+    # Calculate epistemic assessment
     epistemic_result = calculate_epistemic_risk(findings)
 
-    # Calculate legacy base risk from findings (for backward compatibility)
+    # Calculate traditional base risk from findings (baseline only)
     base_risk =
       findings
       |> Enum.map(&finding_risk_score/1)
       |> Enum.sum()
       |> min(1.0)
 
-    risk_score = base_risk
+    # ARCHER SUPREME: Priority-based risk floors for critical person conditions
 
-    # Use epistemic risk level if available, otherwise fallback to legacy
+    # Priority 1: CRITICAL person conditions (score >= 0.85) - CANNOT BE OVERRIDDEN
+    critical_conditions = [
+      {has_active_criminal_proceedings?(findings), 0.90, "Active criminal proceedings"},
+      {has_active_insolvency_employment_risk?(findings), 0.85, "Active insolvency with employment risk"},
+      {has_multiple_critical_osint_flags?(findings), 0.88, "Multiple critical OSINT findings"},
+      {has_high_value_active_executions?(findings), 0.87, "High-value active execution proceedings"}
+    ]
+
+    # Priority 2: HIGH person conditions (score >= 0.7) - SERIOUS CONCERNS
+    high_risk_conditions = [
+      {has_recent_criminal_conviction?(findings), 0.75, "Recent criminal conviction"},
+      {has_active_execution_proceedings?(findings), 0.72, "Active execution proceedings"},
+      {has_significant_breach_exposure?(findings), 0.73, "Significant breach exposure with credentials"},
+      {has_recent_insolvency_proceedings?(findings), 0.70, "Recent insolvency proceedings"},
+      {has_multiple_active_court_cases?(findings), 0.71, "Multiple active court cases"}
+    ]
+
+    # Find highest applicable risk floor from each priority level
+    critical_floor = find_highest_applicable_floor(critical_conditions)
+    high_risk_floor = find_highest_applicable_floor(high_risk_conditions)
+
+    # Final score is the maximum of: base risk, critical floor, high risk floor
+    # Mathematical guarantee: priority conditions OVERRIDE weighted averages, never get diluted
+    risk_score = max(base_risk, max(critical_floor, high_risk_floor))
+
+    # Enhanced audit trail for regulatory compliance
     {final_level, final_compliant} =
       case epistemic_result do
         {:ok, epistemic} ->
@@ -691,7 +721,15 @@ defmodule PrismaticCer.Screening do
       score: risk_score,
       level: final_level,
       compliant: final_compliant,
-      epistemic: epistemic_result
+      epistemic: epistemic_result,
+      # ARCHER SUPREME: Enhanced audit trail for priority triggers
+      priority_triggers: %{
+        critical: extract_triggered_conditions(critical_conditions),
+        high_risk: extract_triggered_conditions(high_risk_conditions),
+        base_score: base_risk,
+        final_score: risk_score,
+        override_applied: risk_score > base_risk
+      }
     }}
   end
 
@@ -854,6 +892,239 @@ defmodule PrismaticCer.Screening do
         screening_version: "2.0.0"
       }
     }
+  end
+
+  # ============================================================================
+  # Private Functions - ARCHER SUPREME Priority-Based Condition Detection
+  # ============================================================================
+
+  # Utility functions for priority-based risk calculation
+  defp find_highest_applicable_floor(conditions) do
+    conditions
+    |> Enum.filter(fn {condition, _score, _reason} -> condition end)
+    |> Enum.map(fn {_condition, score, _reason} -> score end)
+    |> Enum.max(fn -> 0.0 end)
+  end
+
+  defp extract_triggered_conditions(conditions) do
+    conditions
+    |> Enum.filter(fn {condition, _score, _reason} -> condition end)
+    |> Enum.map(fn {_condition, score, reason} -> %{score: score, reason: reason} end)
+  end
+
+  # Priority 1 (Critical) Condition Detectors - Score >= 0.85
+
+  # Detects active criminal proceedings (pending trial, under investigation)
+  defp has_active_criminal_proceedings?(findings) do
+    Enum.any?(findings, fn finding ->
+      case finding do
+        # Court case type :criminal with active status
+        %{type: :court_case, data: %{case_type: :criminal, status: status}}
+        when status in ["active", "pending", "under_trial"] -> true
+
+        # ISIR proceedings with criminal classification
+        %{type: :insolvency, data: %{criminal_involvement: true}} -> true
+
+        # OSINT criminal findings with critical severity
+        %{type: type, severity: :critical}
+        when type in [:criminal_proceedings, :criminal_investigation, :criminal_association] -> true
+
+        _ -> false
+      end
+    end)
+  end
+
+  # Detects active insolvency with employment risk (high-risk position)
+  defp has_active_insolvency_employment_risk?(findings) do
+    has_active_insolvency =
+      Enum.any?(findings, fn finding ->
+        case finding do
+          %{type: :insolvency, data: %{status: status}} when status in ["active", "pending"] -> true
+          %{type: :insolvency_exposure, severity: :critical} -> true
+          _ -> false
+        end
+      end)
+
+    # Check for high-risk employment positions (CEO, CFO, CTO, Director, Board Member, financial/IT roles)
+    has_employment_risk =
+      Enum.any?(findings, fn finding ->
+        case finding do
+          %{data: %{position: position}} when is_binary(position) ->
+            normalized_position = String.downcase(position)
+            Enum.any?(["ceo", "cfo", "cto", "director", "board", "financial", "finance", "it ", "security"],
+                      fn role -> String.contains?(normalized_position, role) end)
+          _ -> false
+        end
+      end)
+
+    has_active_insolvency and has_employment_risk
+  end
+
+  # Detects multiple critical OSINT flags (2+ patterns)
+  defp has_multiple_critical_osint_flags?(findings) do
+    critical_flags = [
+      # Data breach exposure with credentials
+      Enum.any?(findings, fn finding ->
+        case finding do
+          %{type: :breach_exposure, data: %{credentials_exposed: true}} -> true
+          %{type: :weak_password_exposure, severity: severity} when severity in [:critical, :warning] -> true
+          _ -> false
+        end
+      end),
+
+      # Dark web presence with personal data
+      Enum.any?(findings, fn finding ->
+        case finding do
+          %{type: :dark_web_exposure, severity: severity} when severity in [:critical, :warning] -> true
+          _ -> false
+        end
+      end),
+
+      # Criminal associations or mentions
+      Enum.any?(findings, fn finding ->
+        case finding do
+          %{type: type, severity: severity}
+          when type in [:criminal_association, :criminal_proceedings, :risky_entity_connection]
+          and severity in [:critical, :warning] -> true
+          _ -> false
+        end
+      end),
+
+      # Sanctions or watchlist appearances
+      Enum.any?(findings, fn finding ->
+        case finding do
+          %{type: type, severity: :critical}
+          when type in [:sanctions_exposure, :watchlist_appearance, :pep_exposure] -> true
+          _ -> false
+        end
+      end),
+
+      # Significant financial irregularities
+      Enum.any?(findings, fn finding ->
+        case finding do
+          %{type: type, severity: severity}
+          when type in [:financial_irregularities, :tax_evasion, :fraud_involvement]
+          and severity in [:critical, :warning] -> true
+          _ -> false
+        end
+      end)
+    ]
+
+    # Count true flags and check if >= 2
+    critical_flags |> Enum.count(& &1) >= 2
+  end
+
+  # Detects high-value active executions (>500,000 CZK)
+  defp has_high_value_active_executions?(findings) do
+    Enum.any?(findings, fn finding ->
+      case finding do
+        # Active executions >500,000 CZK
+        %{type: :execution, data: %{amount: amount, status: status}}
+        when is_number(amount) and amount > 500_000 and status in ["active", "pending"] -> true
+
+        # OSINT execution findings with critical severity and high estimated amounts
+        %{type: :execution_exposure, severity: :critical, data: %{estimated_amount: amount}}
+        when is_number(amount) and amount > 500_000 -> true
+
+        _ -> false
+      end
+    end)
+  end
+
+  # Priority 2 (High Risk) Condition Detectors - Score >= 0.70
+
+  # Detects recent criminal conviction (concluded within 3 years)
+  defp has_recent_criminal_conviction?(findings) do
+    three_years_ago = Date.utc_today() |> Date.add(-3 * 365)
+
+    Enum.any?(findings, fn finding ->
+      case finding do
+        # Criminal convictions concluded within 3 years
+        %{type: :court_case, data: %{case_type: :criminal, verdict: "guilty", conclusion_date: date_str}} ->
+          case Date.from_iso8601(date_str) do
+            {:ok, conclusion_date} -> Date.compare(conclusion_date, three_years_ago) == :gt
+            _ -> false
+          end
+
+        # OSINT legal sources with recent convictions
+        %{type: :criminal_conviction, severity: severity}
+        when severity in [:critical, :warning] -> true
+
+        _ -> false
+      end
+    end)
+  end
+
+  # Detects active execution proceedings (any amount)
+  defp has_active_execution_proceedings?(findings) do
+    Enum.any?(findings, fn finding ->
+      case finding do
+        # Any active or pending execution proceedings
+        %{type: :execution, data: %{status: status}} when status in ["active", "pending"] -> true
+
+        # OSINT execution findings with critical or warning severity
+        %{type: :execution_exposure, severity: severity}
+        when severity in [:critical, :warning] -> true
+
+        _ -> false
+      end
+    end)
+  end
+
+  # Detects significant breach exposure with credentials
+  defp has_significant_breach_exposure?(findings) do
+    Enum.any?(findings, fn finding ->
+      case finding do
+        # Credentials exposed in breaches (passwords, security questions, PII)
+        %{type: :breach_exposure, data: %{credentials_exposed: true}} -> true
+
+        # Multiple breach exposures (≥3 incidents)
+        %{type: :breach_exposure, data: %{incident_count: count}} when count >= 3 -> true
+
+        # Password exposure with critical/warning severity
+        %{type: type, severity: severity}
+        when type in [:weak_password_exposure, :password_reuse, :account_compromise]
+        and severity in [:critical, :warning] -> true
+
+        _ -> false
+      end
+    end)
+  end
+
+  # Detects recent insolvency proceedings (completed within 2 years)
+  defp has_recent_insolvency_proceedings?(findings) do
+    two_years_ago = Date.utc_today() |> Date.add(-2 * 365)
+
+    Enum.any?(findings, fn finding ->
+      case finding do
+        # Insolvency proceedings completed within 2 years
+        %{type: :insolvency, data: %{status: "completed", conclusion_date: date_str}} ->
+          case Date.from_iso8601(date_str) do
+            {:ok, conclusion_date} -> Date.compare(conclusion_date, two_years_ago) == :gt
+            _ -> false
+          end
+
+        # Recent completion dates from ISIR or OSINT sources
+        %{type: :insolvency_exposure, severity: severity, data: %{recent_completion: true}}
+        when severity in [:warning, :info] -> true
+
+        _ -> false
+      end
+    end)
+  end
+
+  # Detects multiple active court cases (3+ active civil cases)
+  defp has_multiple_active_court_cases?(findings) do
+    active_civil_cases =
+      Enum.count(findings, fn finding ->
+        case finding do
+          %{type: :court_case, data: %{case_type: :civil, status: status}}
+          when status in ["active", "pending"] -> true
+          _ -> false
+        end
+      end)
+
+    active_civil_cases >= 3
   end
 
   defp generate_screening_id do
