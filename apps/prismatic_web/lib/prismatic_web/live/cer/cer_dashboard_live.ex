@@ -916,8 +916,8 @@ defmodule PrismaticWeb.CerDashboardLive do
                       {vetting.company_name}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap"><.risk_badge level={vetting.risk_level} /></td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 capitalize">
-                      {to_string(vetting.depth)}
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      {t(@locale, vetting.depth)}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <.compliance_badge compliant={vetting.compliant} locale={@locale} />
@@ -2218,6 +2218,8 @@ defmodule PrismaticWeb.CerDashboardLive do
       high: "Vysoké",
       critical: "Kritické",
       elevated: "Zvýšené",
+      # Vetting depth levels
+      basic: "Základní",
       standard: "Standardní",
       comprehensive: "Komplexní",
 
