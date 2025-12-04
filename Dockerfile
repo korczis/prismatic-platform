@@ -162,8 +162,11 @@ RUN mix release prismatic
 # EMERGENCY FIX (2025-12-04): Remove KuzuDB NIF library from release
 # KuzuDB requires GLIBC 2.38 but Debian bookworm-slim provides 2.36
 # This prevents kernel crash on startup
-RUN find _build/prod/rel/prismatic/lib -name "*kuzu*" -type d -exec rm -rf {} + 2>/dev/null || true
-RUN find _build/prod/rel/prismatic/lib -name "*kuzu*" -type f -exec rm -f {} + 2>/dev/null || true
+# Target both the BEAM library directory and the priv directory with NIF binary
+RUN ls -la _build/prod/rel/prismatic/lib/ || true
+RUN find _build/prod/rel/prismatic -type d -iname "*kuzu*" 2>/dev/null | while read dir; do echo "Removing: $dir"; rm -rf "$dir"; done
+RUN find _build/prod/rel/prismatic -type f -iname "*kuzu*" 2>/dev/null | while read file; do echo "Removing: $file"; rm -f "$file"; done
+RUN ls -la _build/prod/rel/prismatic/lib/ | grep -i kuzu || echo "KuzuDB removed successfully"
 
 # =============================================================================
 # STAGE 6: Production Runtime (Minimal)
