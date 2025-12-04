@@ -131,8 +131,9 @@ FROM deps-compile AS app-build
 COPY apps apps
 # Copy AIAD directory (required for mix tasks compilation)
 COPY .aiad .aiad
-# Remove ML-dependent app
+# Remove apps with unavailable dependencies in production
 RUN rm -rf apps/prismatic_property_intelligence
+RUN rm -rf apps/prismatic_storage_kuzudb
 
 # Copy compiled assets from assets stage
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
