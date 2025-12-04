@@ -604,11 +604,30 @@ defmodule PrismaticCer.Vetting do
     ownership_risk = calculate_ownership_risk(Map.get(vetting_data, :beneficial_owners))
     financial_risk = calculate_financial_risk(Map.get(vetting_data, :financial_health))
 
-    # Check for critical conditions that OVERRIDE weighted calculation
-    # Company in liquidation = ALWAYS critical risk (score >= 0.85)
-    # Company with active insolvency = ALWAYS high risk (score >= 0.7)
-    is_in_liquidation = get_in(vetting_data, [:legal_status, :in_liquidation]) == true
-    has_active_insolvency = insolvency_risk >= 1.0
+    # ARCHER SUPREME REDESIGN: Priority-based risk calculation
+    # Certain company statuses AUTOMATICALLY trigger minimum risk levels
+
+    # Priority 1: CRITICAL risk conditions (score >= 0.85) - CANNOT BE OVERRIDDEN
+    critical_conditions = [
+      # Company in liquidation
+      {get_in(vetting_data, [:legal_status, :in_liquidation]) == true, 0.90, "Company in liquidation"},
+      # Active insolvency proceedings
+      {insolvency_risk >= 1.0, 0.85, "Active insolvency proceedings"},
+      # Multiple critical legal issues (bankruptcy + executions + court cases)
+      {has_multiple_critical_issues?(vetting_data), 0.88, "Multiple critical legal issues"}
+    ]
+
+    # Priority 2: HIGH risk conditions (score >= 0.7) - SERIOUS CONCERNS
+    high_risk_conditions = [
+      # Company not actively registered
+      {get_in(vetting_data, [:legal_status, :active]) == false and get_in(vetting_data, [:legal_status, :in_liquidation]) != true, 0.75, "Inactive registration status"},
+      # Recent insolvency (completed within timeframe)
+      {insolvency_risk >= 0.5 and insolvency_risk < 1.0, 0.70, "Recent insolvency proceedings"},
+      # Multiple court cases (significant legal exposure)
+      {get_in(vetting_data, [:court_cases, :total], 0) > 5, 0.72, "Multiple court cases"},
+      # Multiple executions (financial distress pattern)
+      {get_in(vetting_data, [:executions, :total], 0) > 3, 0.73, "Multiple execution proceedings"}
+    ]
 
     # Weighted average based on depth
     weights =
@@ -629,16 +648,33 @@ defmodule PrismaticCer.Vetting do
       |> Enum.sum()
       |> min(1.0)
 
-    # Apply minimum score floors for critical conditions
-    risk_score =
-      cond do
-        # Liquidation = CRITICAL risk (minimum 0.85)
-        is_in_liquidation -> max(base_risk_score, 0.85)
-        # Active insolvency = HIGH risk (minimum 0.7)
-        has_active_insolvency -> max(base_risk_score, 0.7)
-        # Otherwise use weighted score
-        true -> base_risk_score
+    # ARCHER SUPREME: Apply priority-based risk calculation
+    # Find highest applicable risk floor from critical conditions
+    critical_floor =
+      critical_conditions
+      |> Enum.filter(fn {condition, _score, _reason} -> condition end)
+      |> Enum.map(fn {_condition, score, _reason} -> score end)
+      |> case do
+        [] -> 0.0
+        scores -> Enum.max(scores)
       end
+
+    # Find highest applicable risk floor from high risk conditions
+    high_risk_floor =
+      high_risk_conditions
+      |> Enum.filter(fn {condition, _score, _reason} -> condition end)
+      |> Enum.map(fn {_condition, score, _reason} -> score end)
+      |> case do
+        [] -> 0.0
+        scores -> Enum.max(scores)
+      end
+
+    # Final score is the maximum of: base weighted score, critical floor, high risk floor
+    risk_score = max(base_risk_score, max(critical_floor, high_risk_floor))
+
+    # Capture which priority conditions were triggered (for audit trail)
+    triggered_critical = Enum.filter(critical_conditions, fn {condition, _score, _reason} -> condition end)
+    triggered_high_risk = Enum.filter(high_risk_conditions, fn {condition, _score, _reason} -> condition end)
 
     risk_level = Calculator.score_to_level(risk_score)
     compliant = risk_level in [:minimal, :low, :medium]
@@ -656,6 +692,14 @@ defmodule PrismaticCer.Vetting do
          executions: execution_risk,
          ownership: ownership_risk,
          financial: financial_risk
+       },
+       # ARCHER SUPREME: Track which priority conditions triggered elevated risk
+       priority_triggers: %{
+         critical: Enum.map(triggered_critical, fn {_condition, score, reason} -> %{score: score, reason: reason} end),
+         high_risk: Enum.map(triggered_high_risk, fn {_condition, score, reason} -> %{score: score, reason: reason} end),
+         base_score: base_risk_score,
+         final_score: risk_score,
+         override_applied: risk_score > base_risk_score
        }
      }}
   end
@@ -830,5 +874,22 @@ defmodule PrismaticCer.Vetting do
 
   defp generate_vetting_id do
     "VET-#{Date.utc_today() |> Date.to_iso8601(:basic)}-#{:rand.uniform(999_999) |> Integer.to_string() |> String.pad_leading(6, "0")}"
+  end
+
+  # ARCHER SUPREME: Helper function to detect multiple critical legal issues
+  # This represents a pattern of serious legal and financial distress
+  defp has_multiple_critical_issues?(vetting_data) do
+    # Count serious indicators
+    insolvency_indicator = get_in(vetting_data, [:insolvency, :has_insolvency]) == true
+    court_cases_indicator = get_in(vetting_data, [:court_cases, :total], 0) >= 3
+    executions_indicator = get_in(vetting_data, [:executions, :total], 0) >= 2
+    inactive_indicator = get_in(vetting_data, [:legal_status, :active]) == false
+
+    # Multiple critical issues = 2 or more serious indicators present
+    serious_count =
+      [insolvency_indicator, court_cases_indicator, executions_indicator, inactive_indicator]
+      |> Enum.count(&(&1 == true))
+
+    serious_count >= 2
   end
 end
