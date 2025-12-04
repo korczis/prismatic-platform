@@ -300,7 +300,12 @@ defmodule Prismatic.Application do
             Prismatic.Agents.Societies.DueDiligenceSociety,
 
             # Integration Test Society - 3-agent multi-provider demo
-            Prismatic.Societies.IntegrationTestSociety
+            Prismatic.Societies.IntegrationTestSociety,
+
+            # DELTA SQUAD: DevCode MyceliumWorker - Distributed LLM worker
+            # Registers with Mycelium network for DevCodeLive discovery
+            # Capabilities: [:code_execution, :devcode, :llm_worker]
+            Prismatic.Devcode.MyceliumWorker
           ]
         else
           []
