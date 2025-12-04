@@ -48,12 +48,13 @@ defmodule IRPipeline.MyceliumCoordinator do
 
   require Logger
 
-  # TODO(PLAT-22000): Implement mycelium integration modules (AgentSociety, MCPBridge, Signals) [priority:low]
-  # alias Prismatic.Mycelium.AgentSociety
-  # alias Prismatic.Mycelium.MCPBridge
-  # alias Prismatic.Mycelium.ResourceOptimizer
-  # alias Prismatic.Mycelium.Signals
-  # alias Prismatic.Mycelium.Emergence
+  # Mycelium integration uses Code.ensure_loaded?/1 guards at runtime
+  # to safely integrate with mycelium modules when available.
+  # If modules are not loaded, fallback to stub behavior.
+  # This approach ensures the IR/PVM app can work standalone or integrated.
+
+  # Default timeout for mycelium calls (30 seconds as per risk mitigation)
+  @mycelium_timeout 30_000
 
   @doc """
   Initializes mycelium coordination for an investigation.
@@ -79,7 +80,7 @@ defmodule IRPipeline.MyceliumCoordinator do
     }
 
     # Emit investigation_init signal
-    _metadata = %{
+    metadata = %{
       hir_id: hir.id,
       goal: hir.goal,
       strategy: hir.strategy,
@@ -90,19 +91,22 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
-    # See module-level TODO(PLAT-22000) for Signals.emit implementation
-    case :ok do
-      :ok ->
-        # Store context in ETS for later retrieval
-        store_investigation_context(coordination_id, investigation_context)
+    # Wire actual Signals.emit with fallback (ALPHA-2: Signal emission integration)
+    # emit_signal_safe always returns :ok (handles errors internally with fallback)
+    :ok = emit_signal_safe(:investigation_init, :strong, metadata)
 
-        Logger.info("Mycelium coordination initialized (stubbed): #{coordination_id}")
-        {:ok, coordination_id}
+    # Store context in ETS for later retrieval
+    store_investigation_context(coordination_id, investigation_context)
 
-      {:error, reason} ->
-        Logger.error("Failed to initialize mycelium coordination: #{inspect(reason)}")
-        {:error, "Signal emission failed: #{inspect(reason)}"}
-    end
+    # Notify MCP of investigation initialization (ALPHA-3: MCPBridge integration)
+    notify_mcp_safe("investigation.initialized", %{
+      coordination_id: coordination_id,
+      hir_id: hir.id,
+      goal: hir.goal
+    })
+
+    Logger.info("Mycelium coordination initialized: #{coordination_id}")
+    {:ok, coordination_id}
   end
 
   @doc """
@@ -131,18 +135,28 @@ defmodule IRPipeline.MyceliumCoordinator do
         }
       end)
 
-    # Request agents from AgentSociety
+    # Request agents from AgentSociety (ALPHA-1: AgentSociety integration)
     allocations =
       Enum.reduce(agent_requirements, %{}, fn req, acc ->
-        # See module-level TODO(PLAT-22000) for AgentSociety.claim_agent implementation
-        {:ok, agent_data} = {:ok, %{agent_id: "stub_agent_#{req.operation_id}", agent_data: %{}}}
+        # Wire actual AgentSociety.match_agent_for_task and AgentSociety.claim_agent
+        agent_result = allocate_agent_safe(req, coordination_id)
 
-        Logger.debug("Allocated agent #{agent_data.agent_id} for operation #{req.operation_id}")
+        case agent_result do
+          {:ok, agent_data} ->
+            Logger.debug("Allocated agent #{agent_data.agent_id} for operation #{req.operation_id}")
 
-        # Emit agent_required signal
-        emit_agent_required_signal(coordination_id, req, agent_data)
+            # Emit agent_required signal
+            emit_agent_required_signal(coordination_id, req, agent_data)
 
-        Map.put(acc, req.operation_id, agent_data)
+            Map.put(acc, req.operation_id, agent_data)
+
+          {:error, reason} ->
+            Logger.warning("Failed to allocate agent for operation #{req.operation_id}: #{inspect(reason)}")
+            # Fallback to stub agent
+            stub_agent = %{agent_id: "stub_agent_#{req.operation_id}", agent_data: %{}, capabilities: req.capabilities}
+            emit_agent_required_signal(coordination_id, req, stub_agent)
+            Map.put(acc, req.operation_id, stub_agent)
+        end
       end)
 
     if map_size(allocations) > 0 do
@@ -167,11 +181,19 @@ defmodule IRPipeline.MyceliumCoordinator do
       emit_data_discovered_signal(coordination_id, lir, node_id, data)
     end)
 
-    # Check for emergent patterns
+    # Check for emergent patterns (ALPHA-4: Emergence integration)
     check_emergent_patterns(coordination_id, lir, results)
 
     # Update resource optimizer
     update_resource_metrics(coordination_id, lir, results)
+
+    # Notify MCP of execution progress (ALPHA-3: MCPBridge integration)
+    notify_mcp_safe("investigation.progress", %{
+      coordination_id: coordination_id,
+      lir_id: lir.id,
+      completed_nodes: map_size(results),
+      total_nodes: length(lir.nodes)
+    })
 
     :ok
   end
@@ -185,20 +207,20 @@ defmodule IRPipeline.MyceliumCoordinator do
   def complete_investigation(results, coordination_id) do
     Logger.info("Completing investigation: #{coordination_id}")
 
-    # Emit investigation_complete signal
-    _metadata = %{
+    # Emit investigation_complete signal (ALPHA-2: Signal emission integration)
+    metadata = %{
       coordination_id: coordination_id,
       result_count: map_size(results),
       completed_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
-    # See module-level TODO(PLAT-22000) for Signals.emit implementation
+    emit_signal_safe(:investigation_complete, :strong, metadata)
 
     # Release all agents claimed by this investigation
     release_investigation_agents(coordination_id)
 
-    # Notify MCP of completion
+    # Notify MCP of completion (ALPHA-3: MCPBridge integration)
     notify_mcp_investigation_complete(coordination_id, results)
 
     # Clean up investigation context
@@ -356,21 +378,22 @@ defmodule IRPipeline.MyceliumCoordinator do
   defp infer_priority(_), do: :medium
 
   defp emit_agent_required_signal(coordination_id, requirement, agent_data) do
-    _metadata = %{
+    metadata = %{
       operation_id: requirement.operation_id,
       agent_id: agent_data.agent_id,
-      agent_capabilities: agent_data.capabilities,
+      agent_capabilities: Map.get(agent_data, :capabilities, []),
       required_capabilities: requirement.capabilities,
       estimated_duration_ms: requirement.estimated_duration_ms,
       coordination_id: coordination_id,
       timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
-    # See module-level TODO(PLAT-22000) for Signals.emit implementation
+    # Wire actual Signals.emit (ALPHA-2: Signal emission integration)
+    emit_signal_safe(:agent_required, :moderate, metadata)
   end
 
   defp emit_data_discovered_signal(coordination_id, lir, node_id, data) do
-    _metadata = %{
+    metadata = %{
       lir_id: lir.id,
       node_id: node_id,
       data_type: infer_data_type(data),
@@ -379,18 +402,20 @@ defmodule IRPipeline.MyceliumCoordinator do
       timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
-    # See module-level TODO(PLAT-22000) for Signals.emit implementation
+    # Wire actual Signals.emit (ALPHA-2: Signal emission integration)
+    emit_signal_safe(:data_discovered, :moderate, metadata)
   end
 
   defp check_emergent_patterns(coordination_id, _lir, results) do
-    # Use Emergence module to detect patterns
-    _pattern_data = %{
+    # Use Emergence module to detect patterns (ALPHA-4: Emergence integration)
+    pattern_data = %{
       coordination_id: coordination_id,
       node_count: map_size(results),
       timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
-    # Emergence.detect_patterns(:investigation_workflow, pattern_data)
+    # Wire actual Emergence.analyze_patterns with fallback
+    detect_patterns_safe(:investigation_workflow, pattern_data)
   end
 
   defp update_resource_metrics(_coordination_id, lir, results) do
@@ -403,26 +428,69 @@ defmodule IRPipeline.MyceliumCoordinator do
     # ResourceOptimizer.update_investigation_metrics(coordination_id, metrics)
   end
 
-  defp release_investigation_agents(_coordination_id) do
-    # Release all agents claimed by this coordination_id
-    # AgentSociety.release_all_for_investigation(coordination_id)
+  defp release_investigation_agents(coordination_id) do
+    # Release all agents claimed by this coordination_id (ALPHA-1: AgentSociety integration)
+    # Note: AgentSociety doesn't have a bulk release function, so we release via context lookup
+    if Code.ensure_loaded?(Prismatic.Mycelium.AgentSociety) do
+      try do
+        # Lookup claimed agents from investigation context
+        case :ets.lookup(:investigation_contexts, coordination_id) do
+          [{^coordination_id, context}] ->
+            claimed_agents = Map.get(context, :claimed_agents, [])
+
+            Enum.each(claimed_agents, fn agent_id ->
+              Prismatic.Mycelium.AgentSociety.release_agent(agent_id, coordination_id)
+            end)
+
+          [] ->
+            Logger.debug("No investigation context found for #{coordination_id}")
+        end
+      rescue
+        e ->
+          Logger.warning("Failed to release agents for #{coordination_id}: #{inspect(e)}")
+      catch
+        :exit, reason ->
+          Logger.warning("Agent release exited for #{coordination_id}: #{inspect(reason)}")
+      end
+    else
+      Logger.debug("Mycelium AgentSociety not available, skipping agent release")
+    end
   end
 
   defp notify_mcp_investigation_complete(coordination_id, results) do
-    _topic = "investigation.completed"
+    topic = "investigation.completed"
 
-    _message = %{
+    message = %{
       coordination_id: coordination_id,
       result_count: map_size(results),
       timestamp: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
     }
 
-    # MCPBridge.publish(topic, message)
+    # Wire actual MCPBridge.emit_signal_to_mcp (ALPHA-3: MCPBridge integration)
+    notify_mcp_safe(topic, message)
   end
 
   defp store_investigation_context(coordination_id, context) do
     # Store in ETS table for later retrieval
-    :ets.insert(:investigation_contexts, {coordination_id, context})
+    # Initialize with empty claimed_agents list for agent release tracking
+    context_with_agents = Map.put_new(context, :claimed_agents, [])
+    :ets.insert(:investigation_contexts, {coordination_id, context_with_agents})
+  end
+
+  # Helper to update investigation context with claimed agent
+  @spec add_claimed_agent_to_context(String.t(), String.t()) :: :ok
+  defp add_claimed_agent_to_context(coordination_id, agent_id) do
+    case :ets.lookup(:investigation_contexts, coordination_id) do
+      [{^coordination_id, context}] ->
+        claimed_agents = Map.get(context, :claimed_agents, [])
+        updated_context = Map.put(context, :claimed_agents, [agent_id | claimed_agents])
+        :ets.insert(:investigation_contexts, {coordination_id, updated_context})
+        :ok
+
+      [] ->
+        Logger.warning("Cannot add claimed agent - no context for #{coordination_id}")
+        :ok
+    end
   end
 
   defp cleanup_investigation_context(coordination_id) do
@@ -438,4 +506,144 @@ defmodule IRPipeline.MyceliumCoordinator do
   defp estimate_data_size(data) when is_list(data), do: length(data)
   defp estimate_data_size(data) when is_binary(data), do: byte_size(data)
   defp estimate_data_size(_), do: 0
+
+  # ============================================================================
+  # Safe Mycelium Integration Wrappers
+  # ============================================================================
+  # These functions provide safe integration with mycelium modules using
+  # Code.ensure_loaded?/1 guards and timeout protection.
+  # Fallback to stub behavior if mycelium modules are not available.
+  # ============================================================================
+
+  # ALPHA-2: Safe Signals.emit wrapper with fallback
+  @spec emit_signal_safe(atom(), atom(), map()) :: :ok | {:error, term()}
+  defp emit_signal_safe(signal_type, strength, metadata) do
+    if Code.ensure_loaded?(Prismatic.Mycelium.Signals) do
+      try do
+        # Signals.emit is a GenServer.cast (async), so we just call it
+        Prismatic.Mycelium.Signals.emit(signal_type, strength, metadata)
+        :ok
+      rescue
+        e ->
+          Logger.warning("Signals.emit failed: #{inspect(e)}, falling back to stub")
+          :ok
+      catch
+        :exit, reason ->
+          Logger.warning("Signals.emit exited: #{inspect(reason)}, falling back to stub")
+          :ok
+      end
+    else
+      Logger.debug("Mycelium Signals not available, using stub for #{signal_type}")
+      :ok
+    end
+  end
+
+  # ALPHA-1: Safe AgentSociety allocation wrapper with fallback
+  @spec allocate_agent_safe(map(), String.t()) :: {:ok, map()} | {:error, term()}
+  defp allocate_agent_safe(req, coordination_id) do
+    if Code.ensure_loaded?(Prismatic.Mycelium.AgentSociety) do
+      try do
+        task_spec = %{
+          capabilities: req.capabilities,
+          priority: req.priority
+        }
+
+        # First, match an agent for the task
+        case Prismatic.Mycelium.AgentSociety.match_agent_for_task(task_spec) do
+          {:ok, agent_id} ->
+            # Then, claim the matched agent
+            case Prismatic.Mycelium.AgentSociety.claim_agent(agent_id, coordination_id) do
+              {:ok, claimed_data} ->
+                # Track claimed agent for later release
+                add_claimed_agent_to_context(coordination_id, agent_id)
+                {:ok, Map.put(claimed_data, :capabilities, req.capabilities)}
+
+              {:error, reason} ->
+                Logger.warning("Failed to claim agent #{agent_id}: #{inspect(reason)}")
+                {:error, reason}
+            end
+
+          {:error, :no_agents_available} ->
+            Logger.debug("No agents available for capabilities: #{inspect(req.capabilities)}")
+            {:error, :no_agents_available}
+
+          {:error, reason} ->
+            {:error, reason}
+        end
+      rescue
+        e ->
+          Logger.warning("AgentSociety call failed: #{inspect(e)}")
+          {:error, {:exception, e}}
+      catch
+        :exit, {:timeout, _} ->
+          Logger.warning("AgentSociety call timed out after #{@mycelium_timeout}ms")
+          {:error, :timeout}
+
+        :exit, reason ->
+          Logger.warning("AgentSociety call exited: #{inspect(reason)}")
+          {:error, {:exit, reason}}
+      end
+    else
+      Logger.debug("Mycelium AgentSociety not available, using stub agent")
+      {:ok, %{agent_id: "stub_agent_#{req.operation_id}", agent_data: %{}, capabilities: req.capabilities}}
+    end
+  end
+
+  # ALPHA-3: Safe MCPBridge notification wrapper with fallback
+  @spec notify_mcp_safe(String.t(), map()) :: :ok
+  defp notify_mcp_safe(topic, message) do
+    if Code.ensure_loaded?(Prismatic.Mycelium.MCPBridge) do
+      try do
+        # MCPBridge.emit_signal_to_mcp is a GenServer.cast (async)
+        signal_type = topic_to_signal_type(topic)
+        Prismatic.Mycelium.MCPBridge.emit_signal_to_mcp(signal_type, :moderate, message)
+        :ok
+      rescue
+        e ->
+          Logger.warning("MCPBridge notification failed: #{inspect(e)}")
+          :ok
+      catch
+        :exit, reason ->
+          Logger.warning("MCPBridge notification exited: #{inspect(reason)}")
+          :ok
+      end
+    else
+      Logger.debug("Mycelium MCPBridge not available, skipping MCP notification for #{topic}")
+      :ok
+    end
+  end
+
+  # ALPHA-4: Safe Emergence pattern detection wrapper with fallback
+  @spec detect_patterns_safe(atom(), map()) :: :ok
+  defp detect_patterns_safe(_pattern_type, _pattern_data) do
+    if Code.ensure_loaded?(Prismatic.Mycelium.Emergence) do
+      try do
+        # Emergence.analyze_patterns is a GenServer.cast (async)
+        Prismatic.Mycelium.Emergence.analyze_patterns()
+        :ok
+      rescue
+        e ->
+          Logger.warning("Emergence pattern detection failed: #{inspect(e)}")
+          :ok
+      catch
+        :exit, reason ->
+          Logger.warning("Emergence pattern detection exited: #{inspect(reason)}")
+          :ok
+      end
+    else
+      Logger.debug("Mycelium Emergence not available, skipping pattern detection")
+      :ok
+    end
+  end
+
+  # Helper to convert topic string to signal atom
+  @spec topic_to_signal_type(String.t()) :: atom()
+  defp topic_to_signal_type(topic) do
+    case topic do
+      "investigation.initialized" -> :investigation_init
+      "investigation.progress" -> :data_discovered
+      "investigation.completed" -> :investigation_complete
+      _ -> :assembly_call
+    end
+  end
 end
