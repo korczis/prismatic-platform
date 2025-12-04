@@ -370,11 +370,47 @@ defmodule PrismaticCer.Vetting do
   end
 
   defp check_legal_status(company_info) do
+    status = company_info.status
+    name = company_info.name || ""
+
+    # Detect various inactive/problematic states
+    is_in_liquidation = detect_liquidation(name, status)
+    is_active = determine_active_status(status, is_in_liquidation)
+
     %{
-      active: company_info.status in ["AKTIVNÍ", "active", nil],
+      active: is_active,
+      in_liquidation: is_in_liquidation,
+      status: status,
       legal_form: company_info.legal_form,
       registration_date: company_info.registration_date
     }
+  end
+
+  # Detect liquidation from company name or status field
+  defp detect_liquidation(name, status) when is_binary(name) or is_binary(status) do
+    name_lower = String.downcase(name || "")
+    status_lower = String.downcase(to_string(status) || "")
+
+    # Check for liquidation indicators in name or status
+    liquidation_patterns = ["v likvidaci", "likvidace", "in liquidation", "liquidation"]
+
+    Enum.any?(liquidation_patterns, fn pattern ->
+      String.contains?(name_lower, pattern) or String.contains?(status_lower, pattern)
+    end)
+  end
+
+  defp detect_liquidation(_, _), do: false
+
+  # Determine if company is truly active
+  # Only explicit "AKTIVNÍ" or "active" status means active
+  # nil, empty, or unknown status should be treated as inactive (conservative approach)
+  defp determine_active_status(status, in_liquidation) do
+    cond do
+      in_liquidation -> false
+      status in ["AKTIVNÍ", "active"] -> true
+      # All other cases (nil, unknown, empty, etc.) are NOT considered active
+      true -> false
+    end
   end
 
   defp check_court_cases(ico) do
@@ -619,7 +655,11 @@ defmodule PrismaticCer.Vetting do
 
   defp calculate_insolvency_risk(_), do: 0.0
 
+  # Company in liquidation is CRITICAL risk (1.0)
+  defp calculate_legal_status_risk(%{in_liquidation: true}), do: 1.0
+  # Company not active (but not in liquidation) is high risk (0.8)
   defp calculate_legal_status_risk(%{active: false}), do: 0.8
+  # Active company has no legal status risk
   defp calculate_legal_status_risk(_), do: 0.0
 
   defp calculate_court_case_risk(%{total: total}) when total > 5, do: 0.6
@@ -689,7 +729,48 @@ defmodule PrismaticCer.Vetting do
           []
       end
 
-    insolvency_issues ++ court_issues ++ execution_issues
+    # Add liquidation as a legal issue if detected
+    liquidation_issues =
+      case Map.get(vetting_data, :legal_status) do
+        %{in_liquidation: true} ->
+          [%{
+            type: :liquidation,
+            case_number: nil,
+            status: "active",
+            amount: nil,
+            description: "Company is in liquidation (v likvidaci)"
+          }]
+
+        _ ->
+          []
+      end
+
+    # Add inactive status as a legal issue if not active and not in liquidation
+    status_issues =
+      case Map.get(vetting_data, :legal_status) do
+        %{active: false, in_liquidation: false} ->
+          [%{
+            type: :inactive_status,
+            case_number: nil,
+            status: "inactive",
+            amount: nil,
+            description: "Company is not actively registered"
+          }]
+
+        %{active: false, in_liquidation: in_liq} when is_nil(in_liq) or in_liq == false ->
+          [%{
+            type: :inactive_status,
+            case_number: nil,
+            status: "inactive",
+            amount: nil,
+            description: "Company is not actively registered"
+          }]
+
+        _ ->
+          []
+      end
+
+    liquidation_issues ++ status_issues ++ insolvency_issues ++ court_issues ++ execution_issues
   end
 
   # ============================================================================
