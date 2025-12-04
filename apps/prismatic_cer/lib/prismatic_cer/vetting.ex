@@ -624,9 +624,9 @@ defmodule PrismaticCer.Vetting do
       # Recent insolvency (completed within timeframe)
       {insolvency_risk >= 0.5 and insolvency_risk < 1.0, 0.70, "Recent insolvency proceedings"},
       # Multiple court cases (significant legal exposure)
-      {get_in(vetting_data, [:court_cases, :total], 0) > 5, 0.72, "Multiple court cases"},
+      {(get_in(vetting_data, [:court_cases, :total]) || 0) > 5, 0.72, "Multiple court cases"},
       # Multiple executions (financial distress pattern)
-      {get_in(vetting_data, [:executions, :total], 0) > 3, 0.73, "Multiple execution proceedings"}
+      {(get_in(vetting_data, [:executions, :total]) || 0) > 3, 0.73, "Multiple execution proceedings"}
     ]
 
     # Weighted average based on depth
@@ -881,8 +881,8 @@ defmodule PrismaticCer.Vetting do
   defp has_multiple_critical_issues?(vetting_data) do
     # Count serious indicators
     insolvency_indicator = get_in(vetting_data, [:insolvency, :has_insolvency]) == true
-    court_cases_indicator = get_in(vetting_data, [:court_cases, :total], 0) >= 3
-    executions_indicator = get_in(vetting_data, [:executions, :total], 0) >= 2
+    court_cases_indicator = (get_in(vetting_data, [:court_cases, :total]) || 0) >= 3
+    executions_indicator = (get_in(vetting_data, [:executions, :total]) || 0) >= 2
     inactive_indicator = get_in(vetting_data, [:legal_status, :active]) == false
 
     # Multiple critical issues = 2 or more serious indicators present
