@@ -87,6 +87,10 @@ COPY apps/social_test_support/mix.exs apps/social_test_support/
 COPY apps/social_ui/mix.exs apps/social_ui/
 COPY apps/social_vault/mix.exs apps/social_vault/
 
+# EMERGENCY FIX (2025-12-04): Remove kuzu_nif from mix.lock to prevent compilation
+# KuzuDB NIF requires GLIBC 2.38 but Debian bookworm-slim provides 2.36
+RUN sed -i '/kuzu_nif/d' mix.lock
+
 # Fetch dependencies with cache mount for faster builds
 RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
     --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
