@@ -892,6 +892,9 @@ defmodule PrismaticWeb.CerDashboardLive do
                     {t(@locale, :risk_level)}
                   </th>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :vetting_depth)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     {t(@locale, :status)}
                   </th>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -913,6 +916,9 @@ defmodule PrismaticWeb.CerDashboardLive do
                       {vetting.company_name}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap"><.risk_badge level={vetting.risk_level} /></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 capitalize">
+                      {to_string(vetting.depth)}
+                    </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <.compliance_badge compliant={vetting.compliant} locale={@locale} />
                     </td>
