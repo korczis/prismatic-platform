@@ -220,7 +220,7 @@ defmodule Prismatic.MCP.PoolTelemetry do
       ) do
     update_gauge(:pool_workers_total, measurements.total_workers)
     increment_counter(:worker_failures)
-    Logger.warning("[MCP.PoolTelemetry] Worker failed: #{inspect(metadata[:reason])}")
+    Logger.warning("[MCP.PoolTelemetry] Worker failed: #{inspect(Map.get(metadata, :reason))}")
   end
 
   def handle_event(
@@ -242,7 +242,7 @@ defmodule Prismatic.MCP.PoolTelemetry do
     update_gauge(:queue_length, measurements.queue_length)
 
     Logger.debug(
-      "[MCP.PoolTelemetry] Request queued (priority: #{metadata[:priority]}, queue: #{measurements.queue_length})"
+      "[MCP.PoolTelemetry] Request queued (priority: #{Map.get(metadata, :priority)}, queue: #{measurements.queue_length})"
     )
   end
 
@@ -255,7 +255,7 @@ defmodule Prismatic.MCP.PoolTelemetry do
     record_histogram(:request_duration_ms, measurements.duration_ms)
     increment_counter(:requests_completed)
 
-    if metadata[:success] do
+    if Map.get(metadata, :success) do
       increment_counter(:requests_succeeded)
     else
       increment_counter(:requests_failed)
@@ -381,10 +381,10 @@ defmodule Prismatic.MCP.PoolTelemetry do
 
     POOL STATUS
     -----------
-    Total Workers:     #{metrics[:total_workers] || "N/A"}
-    Busy Workers:      #{metrics[:busy_workers] || "N/A"}
-    Idle Workers:      #{metrics[:idle_workers] || "N/A"}
-    Utilization:       #{format_percentage(metrics[:utilization])}
+    Total Workers:     #{Map.get(metrics, :total_workers) || "N/A"}
+    Busy Workers:      #{Map.get(metrics, :busy_workers) || "N/A"}
+    Idle Workers:      #{Map.get(metrics, :idle_workers) || "N/A"}
+    Utilization:       #{format_percentage(Map.get(metrics, :utilization))}
 
     QUEUE STATUS
     ------------
@@ -392,19 +392,19 @@ defmodule Prismatic.MCP.PoolTelemetry do
     High Queue:        #{get_in(metrics, [:queue_length, :high]) || 0}
     Normal Queue:      #{get_in(metrics, [:queue_length, :normal]) || 0}
     Low Queue:         #{get_in(metrics, [:queue_length, :low]) || 0}
-    Total Queued:      #{metrics[:total_queued] || 0}
+    Total Queued:      #{Map.get(metrics, :total_queued) || 0}
 
     PERFORMANCE
     -----------
-    Avg Latency:       #{metrics[:avg_latency_ms] || 0}ms
-    P99 Latency:       #{metrics[:p99_latency_ms] || 0}ms
-    Success Rate:      #{format_percentage(metrics[:success_rate])}
+    Avg Latency:       #{Map.get(metrics, :avg_latency_ms) || 0}ms
+    P99 Latency:       #{Map.get(metrics, :p99_latency_ms) || 0}ms
+    Success Rate:      #{format_percentage(Map.get(metrics, :success_rate))}
 
     COUNTERS
     --------
-    Requests Completed: #{metrics[:completed_requests] || 0}
-    Requests Failed:    #{metrics[:failed_requests] || 0}
-    Worker Failures:    #{stored[:worker_failures] || 0}
+    Requests Completed: #{Map.get(metrics, :completed_requests) || 0}
+    Requests Failed:    #{Map.get(metrics, :failed_requests) || 0}
+    Worker Failures:    #{Map.get(stored, :worker_failures) || 0}
 
     ================================================================================
     """

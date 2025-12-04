@@ -216,6 +216,9 @@ config :prismatic_web, PrismaticWeb.Repo,
   queue_target: 5000,
   queue_interval: 1000
 
+# Enable dev routes in test mode for LiveView testing
+config :prismatic_web, dev_routes: true
+
 # Configure test mocks for dependency injection
 config :prismatic_web, :agent_registry, PrismaticWeb.Test.AgentRegistryMock
 config :prismatic_web, :mcp_auto_loader, PrismaticClaude.McpAutoLoaderMock

@@ -59,7 +59,7 @@ defmodule Mix.Tasks.Cer.Benchmark do
       aliases: [h: :help, p: :profile, f: :format, o: :output]
     )
 
-    if opts[:help] do
+    if Map.get(opts, :help) do
       Mix.shell().info(@moduledoc)
       exit(:normal)
     end
@@ -71,7 +71,7 @@ defmodule Mix.Tasks.Cer.Benchmark do
     suite = List.first(args) || "all"
 
     # Configure environment
-    if opts[:production] do
+    if Map.get(opts, :production) do
       configure_production()
     end
 
@@ -133,7 +133,7 @@ defmodule Mix.Tasks.Cer.Benchmark do
   end
 
   defp run_load_benchmarks(opts) do
-    profile = opts[:profile] || "normal"
+    profile = Map.get(opts, :profile) || "normal"
     Mix.shell().info("Running load test with profile: #{profile}")
 
     env = [{"LOAD_PROFILE", profile}]
@@ -195,20 +195,20 @@ defmodule Mix.Tasks.Cer.Benchmark do
   defp build_benchmark_args(opts) do
     args = []
 
-    args = if opts[:format] do
-      ["--format", opts[:format] | args]
+    args = if Map.get(opts, :format) do
+      ["--format", Map.get(opts, :format) | args]
     else
       args
     end
 
-    args = if opts[:output] do
-      ["--output", opts[:output] | args]
+    args = if Map.get(opts, :output) do
+      ["--output", Map.get(opts, :output) | args]
     else
       args
     end
 
-    args = if opts[:time] do
-      ["--time", Integer.to_string(opts[:time]) | args]
+    args = if Map.get(opts, :time) do
+      ["--time", Integer.to_string(Map.get(opts, :time)) | args]
     else
       args
     end
@@ -243,10 +243,10 @@ defmodule Mix.Tasks.Cer.Benchmark do
   }
 
   defp start_telemetry_reporter(opts) do
-    format_str = opts[:format] || "console"
+    format_str = Map.get(opts, :format) || "console"
     # Memory Safety: Use whitelist instead of String.to_atom
     format = Map.get(@known_formats, format_str, :console)
-    output_path = opts[:output] || @results_dir
+    output_path = Map.get(opts, :output) || @results_dir
 
     {:ok, _pid} = PrismaticCer.Benchmark.TelemetryReporter.start_link(
       format: format,
@@ -269,10 +269,10 @@ defmodule Mix.Tasks.Cer.Benchmark do
 
     ## Configuration
 
-    - Format: #{opts[:format] || "console"}
-    - Output: #{opts[:output] || @results_dir}
-    #{if opts[:profile], do: "- Profile: #{opts[:profile]}", else: ""}
-    #{if opts[:production], do: "- Target: Production", else: ""}
+    - Format: #{Map.get(opts, :format) || "console"}
+    - Output: #{Map.get(opts, :output) || @results_dir}
+    #{if Map.get(opts, :profile), do: "- Profile: #{Map.get(opts, :profile)}", else: ""}
+    #{if Map.get(opts, :production), do: "- Target: Production", else: ""}
 
     ## Results
 

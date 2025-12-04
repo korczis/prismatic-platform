@@ -19,15 +19,28 @@ defmodule Prismatic.OSINT.GoogleDork do
     field :name, :string
     field :description, :string
     field :category, :string
+    field :subcategory, :string
     field :query_template, :string
     field :variables, {:array, :map}, default: []
     field :tags, {:array, :string}, default: []
     field :difficulty, :string
-    field :use_case, :string
-    field :example_results, :string
+    field :risk_level, :string
+    field :legal_status, :string
+    field :use_cases, {:array, :string}, default: []
+    field :target_types, {:array, :string}, default: []
+    field :effectiveness, :string
+    field :false_positive_rate, :string
+    field :intelligence_value, :string
+    field :data_sensitivity, :string
+    field :collection_method, :string
+    field :attribution_risk, :string
+    field :ethical_considerations, {:array, :string}, default: []
+    field :legal_notes, :string
+    field :privacy_impact, :string
     field :author, :string
     field :source_url, :string
     field :popularity_score, :integer, default: 0
+    field :success_rate, :float
     field :metadata, :map, default: %{}
 
     timestamps(type: :utc_datetime_usec)
@@ -49,15 +62,28 @@ defmodule Prismatic.OSINT.GoogleDork do
       :name,
       :description,
       :category,
+      :subcategory,
       :query_template,
       :variables,
       :tags,
       :difficulty,
-      :use_case,
-      :example_results,
+      :risk_level,
+      :legal_status,
+      :use_cases,
+      :target_types,
+      :effectiveness,
+      :false_positive_rate,
+      :intelligence_value,
+      :data_sensitivity,
+      :collection_method,
+      :attribution_risk,
+      :ethical_considerations,
+      :legal_notes,
+      :privacy_impact,
       :author,
       :source_url,
       :popularity_score,
+      :success_rate,
       :metadata
     ])
     |> validate_required([:name, :query_template])

@@ -1320,7 +1320,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     existing_entities = Keyword.get(opts, :existing_entities, [])
     fuzzy_threshold = Keyword.get(opts, :fuzzy_threshold, 0.85)
 
-    Logger.debug("Validating entity uniqueness for #{inspect(entity[:identifier])}")
+    Logger.debug("Validating entity uniqueness for #{inspect(Map.get(entity, :identifier))}")
 
     case find_duplicate_entity(entity, existing_entities, fuzzy_threshold) do
       nil ->
@@ -1364,7 +1364,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     valid_relationships = Keyword.get(opts, :valid_relationships, %{})
 
     Logger.debug(
-      "Validating entity references for #{inspect(entity[:id] || entity[:identifier])}"
+      "Validating entity references for #{inspect(Map.get(entity, :id) || Map.get(entity, :identifier))}"
     )
 
     with :ok <- validate_case_reference(entity, valid_cases),
@@ -1556,7 +1556,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
         |> Map.new(fn dim ->
           avg =
             individual_scores
-            |> Enum.map(&get_in(&1, [:breakdown, dim]))
+            |> Enum.map(&get_in(&1.breakdown, [dim]))
             |> Enum.sum()
             |> Kernel./(length(individual_scores))
 
@@ -1665,19 +1665,19 @@ defmodule PrismaticDetectionEngine.QualityValidator do
 
   defp extract_completeness_score(data) when is_map(data) do
     # Try various field names for completeness score
-    data[:completeness_score] ||
-      data["completeness_score"] ||
-      data[:completeness] ||
-      data["completeness"] ||
-      data[:score] ||
-      data["score"]
+    Map.get(data, :completeness_score) ||
+      Map.get(data, "completeness_score") ||
+      Map.get(data, :completeness) ||
+      Map.get(data, "completeness") ||
+      Map.get(data, :score) ||
+      Map.get(data, "score")
   end
 
   defp extract_completeness_score(score) when is_number(score), do: score
   defp extract_completeness_score(_), do: nil
 
   defp extract_timestamp(data) when is_map(data) do
-    ts = data[:timestamp] || data["timestamp"] || data[:date] || data["date"]
+    ts = Map.get(data, :timestamp) || Map.get(data, "timestamp") || Map.get(data, :date) || Map.get(data, "date")
 
     case ts do
       %DateTime{} = dt -> dt
@@ -1764,14 +1764,14 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   # --- Entity Uniqueness Helpers ---
 
   defp find_duplicate_entity(entity, existing_entities, fuzzy_threshold) do
-    case_id = entity[:case_id] || entity["case_id"]
-    identifier = entity[:identifier] || entity["identifier"]
-    source = entity[:source] || entity["source"]
+    case_id = Map.get(entity, :case_id) || Map.get(entity, "case_id")
+    identifier = Map.get(entity, :identifier) || Map.get(entity, "identifier")
+    source = Map.get(entity, :source) || Map.get(entity, "source")
 
     Enum.find_value(existing_entities, fn existing ->
-      existing_case_id = existing[:case_id] || existing["case_id"]
-      existing_identifier = existing[:identifier] || existing["identifier"]
-      existing_source = existing[:source] || existing["source"]
+      existing_case_id = Map.get(existing, :case_id) || Map.get(existing, "case_id")
+      existing_identifier = Map.get(existing, :identifier) || Map.get(existing, "identifier")
+      existing_source = Map.get(existing, :source) || Map.get(existing, "source")
 
       # Check exact match
       exact_match =
@@ -1789,7 +1789,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
             fuzzy_threshold
 
       if exact_match || fuzzy_match do
-        existing[:id] || existing["id"] || existing_identifier
+        Map.get(existing, :id) || Map.get(existing, "id") || existing_identifier
       else
         nil
       end
@@ -1812,7 +1812,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   defp validate_case_reference(_entity, :any), do: :ok
 
   defp validate_case_reference(entity, valid_cases) when is_list(valid_cases) do
-    case_id = entity[:case_id] || entity["case_id"]
+    case_id = Map.get(entity, :case_id) || Map.get(entity, "case_id")
 
     if case_id == nil || case_id in valid_cases do
       :ok
@@ -1824,7 +1824,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   defp validate_source_reference(_entity, :any), do: :ok
 
   defp validate_source_reference(entity, valid_sources) when is_list(valid_sources) do
-    source = entity[:source] || entity["source"]
+    source = Map.get(entity, :source) || Map.get(entity, "source")
 
     if source == nil || source in valid_sources do
       :ok
@@ -1865,7 +1865,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     values =
       entities
       |> Enum.map(fn entity ->
-        entity_id = entity[:id] || entity["id"] || entity[:identifier] || "unknown"
+        entity_id = Map.get(entity, :id) || Map.get(entity, "id") || Map.get(entity, :identifier) || "unknown"
         value = Map.get(entity, field)
         {entity_id, value}
       end)
@@ -1919,14 +1919,14 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   # --- Data Freshness Helpers ---
 
   defp get_entity_timestamp(entity, nil) do
-    entity[:timestamp] ||
-      entity["timestamp"] ||
-      entity[:updated_at] ||
-      entity["updated_at"] ||
-      entity[:created_at] ||
-      entity["created_at"] ||
-      entity[:date] ||
-      entity["date"]
+    Map.get(entity, :timestamp) ||
+      Map.get(entity, "timestamp") ||
+      Map.get(entity, :updated_at) ||
+      Map.get(entity, "updated_at") ||
+      Map.get(entity, :created_at) ||
+      Map.get(entity, "created_at") ||
+      Map.get(entity, :date) ||
+      Map.get(entity, "date")
   end
 
   defp get_entity_timestamp(entity, field) when is_atom(field) do
@@ -2000,10 +2000,10 @@ defmodule PrismaticDetectionEngine.QualityValidator do
 
   defp calculate_entity_timeliness(entity) do
     timestamp =
-      entity[:timestamp] ||
-        entity["timestamp"] ||
-        entity[:updated_at] ||
-        entity["updated_at"]
+      Map.get(entity, :timestamp) ||
+        Map.get(entity, "timestamp") ||
+        Map.get(entity, :updated_at) ||
+        Map.get(entity, "updated_at")
 
     if timestamp do
       now = DateTime.utc_now()
@@ -2086,7 +2086,7 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     values_with_ids =
       entities
       |> Enum.map(fn entity ->
-        id = entity[:id] || entity["id"] || entity[:identifier] || "unknown"
+        id = Map.get(entity, :id) || Map.get(entity, "id") || Map.get(entity, :identifier) || "unknown"
         value = Map.get(entity, field)
         {id, value}
       end)

@@ -344,7 +344,15 @@ defmodule OsintBatchOperations.CLI do
             path -> path
           end)
 
-        OsintBatchOperations.export_reports(String.to_atom(format), output)
+        format_atom = case format do
+          "json" -> :json
+          "csv" -> :csv
+          "xml" -> :xml
+          "html" -> :html
+          "markdown" -> :markdown
+          _ -> :json  # Default fallback
+        end
+        OsintBatchOperations.export_reports(format_atom, output)
 
       ["cleanup" | rest] ->
         days =

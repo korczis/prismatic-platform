@@ -95,7 +95,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
     max_depth = Keyword.get(opts, :max_depth, 10)
     weight_property = Keyword.get(opts, :weight_property, nil)
     relationship_types = Keyword.get(opts, :relationship_types, [])
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 15_000)
 
     rel_filter = build_relationship_filter(relationship_types)
 
@@ -165,7 +165,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
     max_depth = Keyword.get(opts, :max_depth, 5)
     max_paths = Keyword.get(opts, :max_paths, 100)
     relationship_types = Keyword.get(opts, :relationship_types, [])
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 15_000)
 
     rel_filter = build_relationship_filter(relationship_types)
 
@@ -211,7 +211,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
   def k_shortest_paths(adapter, from_id, to_id, opts \\ []) do
     k = Keyword.get(opts, :k, 5)
     max_depth = Keyword.get(opts, :max_depth, 10)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 15_000)
 
     cypher_query = """
     MATCH path = (a {id: $from})-[*1..#{max_depth}]->(b {id: $to})
@@ -276,7 +276,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
     min_depth = Keyword.get(opts, :min_depth, 2)
     max_cycles = Keyword.get(opts, :max_cycles, 50)
     relationship_types = Keyword.get(opts, :relationship_types, [])
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 15_000)
 
     rel_filter = build_relationship_filter(relationship_types)
 
@@ -331,7 +331,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
     node_subset = Keyword.get(opts, :node_subset, nil)
     max_depth = Keyword.get(opts, :max_depth, 6)
     max_cycles = Keyword.get(opts, :max_cycles, 100)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 30_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 30_000)
 
     base_query =
       if node_subset do
@@ -418,7 +418,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
     max_results = Keyword.get(opts, :max_results, 100)
     params = Keyword.get(opts, :params, %{})
     return_properties = Keyword.get(opts, :return_properties, true)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 15_000)
 
     # Parse pattern to extract variable names
     variables = extract_pattern_variables(pattern)
@@ -488,7 +488,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
   def multi_pattern_match(adapter, patterns, opts \\ []) do
     bind_variable = Keyword.get(opts, :bind, "n")
     max_results = Keyword.get(opts, :max_results, 100)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 15_000)
 
     match_clauses = Enum.join(patterns, "\n")
 
@@ -566,7 +566,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
 
   # Degree centrality implementation
   defp calculate_degree_centrality(adapter, nodes, opts) do
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 15_000)
     direction = Keyword.get(opts, :direction, :both)
 
     {match_pattern, return_clause} =
@@ -619,7 +619,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
 
   # Betweenness centrality (approximate - path sampling)
   defp calculate_betweenness_centrality(adapter, nodes, opts) do
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 30_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 30_000)
     sample_size = Keyword.get(opts, :sample_size, 100)
     max_depth = Keyword.get(opts, :max_depth, 6)
 
@@ -675,7 +675,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
 
   # Closeness centrality (average inverse distance)
   defp calculate_closeness_centrality(adapter, nodes, opts) do
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 30_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 30_000)
     sample_size = Keyword.get(opts, :sample_size, 50)
     max_depth = Keyword.get(opts, :max_depth, 6)
 
@@ -724,7 +724,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
 
   # PageRank implementation (power iteration approximation)
   defp calculate_pagerank(adapter, nodes, opts) do
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 30_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 30_000)
     iterations = Keyword.get(opts, :iterations, 20)
     damping = Keyword.get(opts, :damping_factor, 0.85)
 
@@ -790,7 +790,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
   # Eigenvector centrality (influence based on neighbor importance)
   defp calculate_eigenvector_centrality(adapter, nodes, opts) do
     # Simplified approximation using degree of neighbors
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 30_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 30_000)
 
     node_filter =
       case nodes do
@@ -859,7 +859,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
           {:ok, %{node_id() => integer()}} | {:error, term()}
   def detect_communities(adapter, opts \\ []) do
     algorithm = Keyword.get(opts, :algorithm, :connected_components)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 30_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 30_000)
 
     case algorithm do
       :connected_components ->
@@ -902,7 +902,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
   end
 
   defp detect_label_propagation(adapter, opts) do
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 30_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 30_000)
     _max_iterations = Keyword.get(opts, :max_iterations, 10)
 
     # Simplified: use most connected neighbor's ID as label
@@ -952,7 +952,7 @@ defmodule PrismaticStorageKuzudb.GraphAlgorithms do
   @spec graph_statistics(struct(), opts()) ::
           {:ok, map()} | {:error, term()}
   def graph_statistics(adapter, opts \\ []) do
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 30_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout) || 30_000)
 
     cypher_query = """
     MATCH (n)

@@ -38,8 +38,15 @@ IO.puts("  Symbiosis: #{inspect(Process.whereis(PrismaticClaude.Symbiosis))}")
 # Configure ExUnit
 ExUnit.start()
 
-# Configure Wallaby for E2E tests
-{:ok, _} = Application.ensure_all_started(:wallaby)
+# Configure Wallaby for E2E tests (optional - only if chromedriver is available)
+case Application.ensure_all_started(:wallaby) do
+  {:ok, _} ->
+    IO.puts("✓ Wallaby started successfully")
+
+  {:error, reason} ->
+    IO.puts("⚠ Wallaby not available (chromedriver may be missing): #{inspect(reason)}")
+    IO.puts("  E2E tests requiring Wallaby will be skipped")
+end
 
 # Configure Mox for mocking
 Mox.defmock(PrismaticWeb.Test.AgentRegistryMock, for: PrismaticWeb.Test.AgentRegistryBehavior)

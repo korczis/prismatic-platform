@@ -749,4 +749,255 @@ defmodule PrismaticWeb.Components.LlmComponents do
   end
 
   defp format_message_content(_), do: ""
+
+  # ===========================================================================
+  # Local Provider Status Components - Transparent Credits Conservation
+  # ===========================================================================
+
+  @doc """
+  Displays transparent local provider status indicator.
+
+  Shows which local LLM providers (Ollama, LM Studio) are available,
+  their status, and estimated credits savings from using local inference.
+
+  ## Examples
+
+      <.local_provider_status
+        providers={@local_providers}
+        active_provider={@active_provider}
+        credits_saved={@credits_saved}
+      />
+  """
+  attr :providers, :list, default: []
+  attr :active_provider, :atom, default: nil
+  attr :credits_saved, :float, default: 0.0
+  attr :show_details, :boolean, default: false
+
+  @spec local_provider_status(term()) :: term()
+  def local_provider_status(assigns) do
+    ~H"""
+    <div class="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+      <!-- Header with savings -->
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-green-100 dark:bg-green-800 rounded-full flex items-center justify-center">
+            <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 0 1-3-3m3 3a3 3 0 1 0 0 6h13.5a3 3 0 1 0 0-6m-16.5-3a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3m-19.5 0a4.5 4.5 0 0 1 .9-2.7L5.737 5.1a3.375 3.375 0 0 1 2.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 0 1 .9 2.7m0 0a3 3 0 0 1-3 3m0 3h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Zm-3 6h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Z" />
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-sm font-semibold text-green-800 dark:text-green-200">Local LLM Active</h4>
+            <p class="text-xs text-green-600 dark:text-green-400">Zero cloud credits used</p>
+          </div>
+        </div>
+        <%= if @credits_saved > 0 do %>
+          <div class="text-right">
+            <div class="text-lg font-bold text-green-700 dark:text-green-300">
+              ${Float.round(@credits_saved, 2)}
+            </div>
+            <div class="text-xs text-green-600 dark:text-green-400">saved this session</div>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Provider Status Grid -->
+      <div class="grid grid-cols-2 gap-2">
+        <%= for provider <- @providers do %>
+          <div class={[
+            "flex items-center space-x-2 p-2 rounded-md transition-colors",
+            provider_status_bg(Map.get(provider, :status), Map.get(provider, :name) == @active_provider)
+          ]}>
+            <div class={[
+              "w-2 h-2 rounded-full",
+              provider_status_dot(Map.get(provider, :status))
+            ]}></div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-medium text-gray-900 dark:text-white truncate">
+                {provider_display_name(Map.get(provider, :name))}
+              </div>
+              <div class="text-xs text-gray-500 dark:text-gray-400">
+                {provider_status_text(Map.get(provider, :status))}
+              </div>
+            </div>
+            <%= if Map.get(provider, :name) == @active_provider do %>
+              <span class="px-1.5 py-0.5 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100 rounded">
+                IN USE
+              </span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Quick Stats -->
+      <%= if @show_details do %>
+        <div class="mt-3 pt-3 border-t border-green-200 dark:border-green-700">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div class="text-lg font-semibold text-green-700 dark:text-green-300">
+                {count_available(@providers)}
+              </div>
+              <div class="text-xs text-green-600 dark:text-green-400">Available</div>
+            </div>
+            <div>
+              <div class="text-lg font-semibold text-green-700 dark:text-green-300">
+                {count_models(@providers)}
+              </div>
+              <div class="text-xs text-green-600 dark:text-green-400">Models</div>
+            </div>
+            <div>
+              <div class="text-lg font-semibold text-green-700 dark:text-green-300">
+                ∞
+              </div>
+              <div class="text-xs text-green-600 dark:text-green-400">Free Tokens</div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  @doc """
+  Compact local provider indicator for headers/toolbars.
+
+  Shows a small indicator when local LLM is in use.
+  """
+  attr :active, :boolean, default: false
+  attr :provider_name, :string, default: nil
+
+  @spec local_provider_indicator(term()) :: term()
+  def local_provider_indicator(assigns) do
+    ~H"""
+    <%= if @active do %>
+      <div class="inline-flex items-center space-x-1.5 px-2 py-1 bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200 rounded-full text-xs font-medium">
+        <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+        <span>Local</span>
+        <%= if @provider_name do %>
+          <span class="text-green-600 dark:text-green-400">({@provider_name})</span>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="inline-flex items-center space-x-1.5 px-2 py-1 bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 rounded-full text-xs font-medium">
+        <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+        <span>Cloud</span>
+      </div>
+    <% end %>
+    """
+  end
+
+  @doc """
+  Credits conservation summary component.
+
+  Shows how much has been saved by using local LLM providers.
+  """
+  attr :total_saved, :float, default: 0.0
+  attr :requests_local, :integer, default: 0
+  attr :requests_cloud, :integer, default: 0
+  attr :tokens_local, :integer, default: 0
+
+  @spec credits_conservation_summary(term()) :: term()
+  def credits_conservation_summary(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Credits Conservation</h3>
+        <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 rounded-full">
+          Active
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <!-- Total Saved -->
+        <div class="bg-green-50 dark:bg-green-900/30 rounded-lg p-3 text-center">
+          <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            ${Float.round(@total_saved, 2)}
+          </div>
+          <div class="text-xs text-green-700 dark:text-green-300 mt-1">Total Saved</div>
+        </div>
+
+        <!-- Local Requests -->
+        <div class="bg-blue-50 dark:bg-blue-900/30 rounded-lg p-3 text-center">
+          <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            {@requests_local}
+          </div>
+          <div class="text-xs text-blue-700 dark:text-blue-300 mt-1">Local Requests</div>
+        </div>
+
+        <!-- Tokens Processed Locally -->
+        <div class="bg-purple-50 dark:bg-purple-900/30 rounded-lg p-3 text-center">
+          <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+            {format_tokens(@tokens_local)}
+          </div>
+          <div class="text-xs text-purple-700 dark:text-purple-300 mt-1">Free Tokens</div>
+        </div>
+
+        <!-- Cloud Fallback -->
+        <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 text-center">
+          <div class="text-2xl font-bold text-gray-600 dark:text-gray-400">
+            {@requests_cloud}
+          </div>
+          <div class="text-xs text-gray-700 dark:text-gray-300 mt-1">Cloud Fallback</div>
+        </div>
+      </div>
+
+      <!-- Efficiency Bar -->
+      <div class="mt-4">
+        <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+          <span>Local Usage Efficiency</span>
+          <span>{local_efficiency_percent(@requests_local, @requests_cloud)}%</span>
+        </div>
+        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+          <div
+            class="bg-green-500 h-2 rounded-full transition-all duration-300"
+            style={"width: #{local_efficiency_percent(@requests_local, @requests_cloud)}%"}
+          ></div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  # Helper functions for local provider components
+
+  defp provider_status_bg(:available, true), do: "bg-green-100 dark:bg-green-800/50"
+  defp provider_status_bg(:available, false), do: "bg-white dark:bg-gray-800"
+  defp provider_status_bg(:unavailable, _), do: "bg-gray-100 dark:bg-gray-700"
+  defp provider_status_bg(:error, _), do: "bg-red-50 dark:bg-red-900/30"
+  defp provider_status_bg(_, _), do: "bg-gray-100 dark:bg-gray-700"
+
+  defp provider_status_dot(:available), do: "bg-green-500"
+  defp provider_status_dot(:unavailable), do: "bg-gray-400"
+  defp provider_status_dot(:error), do: "bg-red-500"
+  defp provider_status_dot(_), do: "bg-gray-400"
+
+  defp provider_status_text(:available), do: "Ready"
+  defp provider_status_text(:unavailable), do: "Offline"
+  defp provider_status_text(:error), do: "Error"
+  defp provider_status_text(_), do: "Unknown"
+
+  defp provider_display_name("ollama"), do: "Ollama"
+  defp provider_display_name("lmstudio"), do: "LM Studio"
+  defp provider_display_name(name) when is_binary(name), do: String.capitalize(name)
+  defp provider_display_name(name) when is_atom(name), do: name |> to_string() |> String.capitalize()
+  defp provider_display_name(_), do: "Unknown"
+
+  defp count_available(providers) do
+    Enum.count(providers, fn p -> Map.get(p, :status) == :available end)
+  end
+
+  defp count_models(providers) do
+    providers
+    |> Enum.filter(fn p -> Map.get(p, :status) == :available end)
+    |> Enum.map(fn p -> length(Map.get(p, :models, [])) end)
+    |> Enum.sum()
+  end
+
+  defp format_tokens(tokens) when tokens >= 1_000_000, do: "#{Float.round(tokens / 1_000_000, 1)}M"
+  defp format_tokens(tokens) when tokens >= 1_000, do: "#{Float.round(tokens / 1_000, 1)}K"
+  defp format_tokens(tokens), do: "#{tokens}"
+
+  defp local_efficiency_percent(local, cloud) do
+    total = local + cloud
+    if total > 0, do: round(local / total * 100), else: 0
+  end
 end
