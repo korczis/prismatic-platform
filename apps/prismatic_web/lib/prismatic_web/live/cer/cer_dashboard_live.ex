@@ -2218,8 +2218,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       high: "Vysoké",
       critical: "Kritické",
       elevated: "Zvýšené",
-      # Vetting depth levels
-      basic: "Základní",
+      # Vetting depth levels (only standard and comprehensive for supplier vetting)
       standard: "Standardní",
       comprehensive: "Komplexní",
 
