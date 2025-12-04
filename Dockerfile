@@ -140,7 +140,8 @@ COPY .aiad .aiad
 # Remove apps and dependency references for unavailable production dependencies
 RUN rm -rf apps/prismatic_property_intelligence apps/prismatic_storage_kuzudb && \
     sed -i '/prismatic_storage_kuzudb/d' apps/prismatic/mix.exs && \
-    rm -f apps/prismatic/lib/prismatic/mycelium/kuzu_store.ex
+    find apps -name "*kuzu*.ex" -type f ! -path "*/test/*" ! -path "*/priv/*" -delete && \
+    echo "Removed KuzuDB-related files from production build"
 
 # Copy compiled assets from assets stage
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
