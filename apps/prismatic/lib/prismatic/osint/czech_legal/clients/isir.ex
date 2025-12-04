@@ -26,6 +26,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
 
   @base_url "https://isir.justice.cz"
   @search_endpoint "#{@base_url}/isir/common/index.do"
+  # Use vysledek_lustrace.do for ICO search - supports aktualnost parameter
+  @ico_search_endpoint "#{@base_url}/isir/ueu/vysledek_lustrace.do"
   # 2 seconds between requests
   @rate_limit_delay 2000
 
@@ -71,11 +73,15 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
     Base.rate_limit(@rate_limit_delay)
 
     params = [
-      {"ico", sanitized_ico},
-      {"oddil", "subjekt"}
+      {"ic", sanitized_ico},
+      {"oddil", "subjekt"},
+      # CRITICAL: Include both current AND completed insolvencies for CER compliance
+      # Without this parameter, only active insolvencies are returned (false negatives)
+      {"aktualnost", "AKTUALNI_I_UKONCENA"}
     ]
 
-    case Base.get(@search_endpoint, params: params, timeout: 30_000) do
+    # Use vysledek_lustrace.do endpoint which supports aktualnost parameter
+    case Base.get(@ico_search_endpoint, params: params, timeout: 30_000) do
       {:ok, html_body} ->
         parse_search_results(html_body, :ico, sanitized_ico)
 

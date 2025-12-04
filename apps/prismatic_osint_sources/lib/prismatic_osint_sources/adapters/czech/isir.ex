@@ -52,6 +52,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   @base_url "https://isir.justice.cz"
   @search_endpoint "#{@base_url}/isir/common/index.do"
   @detail_endpoint "#{@base_url}/isir/ueu/vysledek_lustrace.do"
+  # Use vysledek_lustrace.do for ICO search - supports aktualnost parameter for completed insolvencies
+  @ico_search_endpoint "#{@base_url}/isir/ueu/vysledek_lustrace.do"
 
   # ETS cache configuration
   @cache_table :isir_cache
@@ -210,7 +212,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   defp do_search(query, search_type) do
     params = build_search_params(query, search_type)
 
-    case Req.get(@search_endpoint, params: params, receive_timeout: 30_000) do
+    # Use appropriate endpoint - ICO search uses vysledek_lustrace.do for aktualnost parameter support
+    endpoint = if search_type == :ico, do: @ico_search_endpoint, else: @search_endpoint
+
+    case Req.get(endpoint, params: params, receive_timeout: 30_000) do
       {:ok, %Req.Response{status: 200, body: html_body}} ->
         record_success()
         parse_search_results(html_body, search_type, query)
@@ -239,8 +244,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     sanitized_ico = String.replace(query, ~r/\D/, "")
 
     [
-      {"ico", sanitized_ico},
-      {"oddil", "subjekt"}
+      {"ic", sanitized_ico},
+      {"oddil", "subjekt"},
+      # CRITICAL: Include both current AND completed insolvencies for CER compliance
+      # Without this parameter, only active insolvencies are returned (false negatives)
+      {"aktualnost", "AKTUALNI_I_UKONCENA"}
     ]
   end
 

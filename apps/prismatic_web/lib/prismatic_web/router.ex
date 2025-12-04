@@ -210,6 +210,23 @@ defmodule PrismaticWeb.Router do
     live "/_todo/not-implemented", NotImplementedLive, :index
   end
 
+  # PUBLIC OSINT Demo - No authentication required
+  # Production deployment for OSINT capabilities showcase
+  scope "/", PrismaticWeb do
+    pipe_through :secure_browser
+
+    live_session :osint_public,
+      root_layout: {PrismaticWeb.Layouts, :root},
+      layout: {PrismaticWeb.Layouts, :app} do
+      # Public OSINT Email Investigation - Multi-engine intelligence
+      live "/osint/public/email", Osint.PublicEmailInvestigationLive, :index
+      live "/osint/public/email/:email", Osint.PublicEmailInvestigationLive, :investigate
+
+      # Public OSINT Demo Landing
+      live "/osint/demo", Osint.PublicDemoLive, :index
+    end
+  end
+
   scope "/", PrismaticWeb do
     pipe_through :secure_browser
 
