@@ -363,12 +363,168 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   end
 
   defp extract_isir_search_proceedings(document, search_type, search_term) do
-    document
-    |> Floki.find("tr.result, table.isir-table tbody tr, .proceeding-row")
-    |> Enum.map(&extract_isir_proceeding_from_row(&1, search_type, search_term))
-    |> Enum.reject(&is_nil/1)
+    # CRITICAL FIX: The vysledek_lustrace.do endpoint uses a different HTML structure
+    # Each debtor entry is in a td.underLined containing multiple tables with class vysledekLustrace
+    # First check for debtor count to quickly identify if there are results
+    debtor_count = extract_debtor_count(document)
+
+    if debtor_count > 0 do
+      # Extract proceedings from the actual ISIR vysledek_lustrace.do HTML structure
+      document
+      |> Floki.find("td.underLined")
+      |> Enum.map(&extract_isir_proceeding_from_lustrace_row(&1, search_type, search_term))
+      |> Enum.reject(&is_nil/1)
+    else
+      # Fallback to legacy selectors for index.do endpoint
+      document
+      |> Floki.find("tr.result, table.isir-table tbody tr, .proceeding-row")
+      |> Enum.map(&extract_isir_proceeding_from_row(&1, search_type, search_term))
+      |> Enum.reject(&is_nil/1)
+    end
   end
 
+  # Extract debtor count from "POČET NALEZENÝCH DLUŽNÍKŮ" field
+  defp extract_debtor_count(document) do
+    document
+    |> Floki.text()
+    |> then(fn text ->
+      case Regex.run(~r/POČET NALEZENÝCH DLUŽNÍKŮ\s*(\d+)/i, text) do
+        [_, count] -> String.to_integer(count)
+        _ -> 0
+      end
+    end)
+  end
+
+  # Parse proceedings from vysledek_lustrace.do format (production ISIR format)
+  defp extract_isir_proceeding_from_lustrace_row(td_element, search_type, search_term) do
+    # Extract all text content and span.vysledekLustrace elements
+    all_text = Floki.text(td_element)
+
+    # Extract case number: spans after "Spisová značka:" contain parts like "MSPH 94 INS 22801 / 2025"
+    case_number = extract_case_number_from_lustrace(td_element)
+
+    # Extract court name from the "Vedená u" section
+    court = extract_court_from_lustrace(all_text)
+
+    # Extract debtor name from "Jméno/název:" section
+    debtor_name = extract_field_value(all_text, ["Jméno/název:", "Jméno:", "Název:"])
+
+    # Extract IČO from "IČ:" section
+    debtor_ico = extract_field_value(all_text, ["IČ:"])
+    debtor_ico = if debtor_ico == "", do: search_term, else: debtor_ico
+
+    # Extract status from "Stav řízení:" section
+    status_text = extract_field_value(all_text, ["Stav řízení:"])
+
+    # If we found a valid case number, this is a valid proceeding
+    if case_number != "" do
+      Logger.info(
+        "ISIR proceeding found: #{case_number} - #{debtor_name} - Status: #{status_text}"
+      )
+
+      %{
+        case_number: case_number,
+        court: court,
+        debtor_name: if(debtor_name != "", do: debtor_name, else: search_term),
+        debtor_ico: if(search_type == :ico, do: search_term, else: debtor_ico),
+        proceeding_type: infer_proceeding_type(all_text),
+        filing_date: nil,
+        status: normalize_isir_status(status_text),
+        administrator_name: extract_field_value(all_text, ["Insolvenční správce:", "Správce:"]),
+        source_url: @ico_search_endpoint
+      }
+    else
+      nil
+    end
+  end
+
+  # Extract case number from the specific ISIR format: "MSPH 94 INS 22801 / 2025"
+  defp extract_case_number_from_lustrace(element) do
+    # The case number is in multiple span.vysledekLustrace elements after "Spisová značka"
+    # Format: court_code senate_number INS case_number / year
+    all_spans =
+      element
+      |> Floki.find("span.vysledekLustrace")
+      |> Enum.map(&Floki.text/1)
+      |> Enum.map(&String.trim/1)
+      |> Enum.reject(&(&1 == ""))
+
+    # Try to find the INS pattern in the spans
+    case find_ins_case_number(all_spans) do
+      nil ->
+        # Fallback: look for INS pattern in full text
+        full_text = Floki.text(element)
+
+        case Regex.run(~r/([A-Z]{2,4})\s*(\d+)\s*INS\s*(\d+)\s*\/\s*(\d{4})/i, full_text) do
+          [_, court, senate, case_num, year] ->
+            "#{court} #{senate} INS #{case_num}/#{year}"
+
+          _ ->
+            ""
+        end
+
+      case_number ->
+        case_number
+    end
+  end
+
+  # Find INS case number pattern from a list of span texts
+  defp find_ins_case_number(spans) do
+    # Combine consecutive spans to form the case number
+    combined = Enum.join(spans, " ")
+
+    case Regex.run(~r/([A-Z]{2,4})\s*(\d+)\s*INS\s*(\d+)\s*\/\s*(\d{4})/i, combined) do
+      [_, court, senate, case_num, year] ->
+        "#{court} #{senate} INS #{case_num}/#{year}"
+
+      _ ->
+        nil
+    end
+  end
+
+  # Extract court from "Vedená u" text
+  defp extract_court_from_lustrace(text) do
+    case Regex.run(~r/Vedená u\s*(.+?)\s*(?:Jméno|IČ|$)/is, text) do
+      [_, court] -> String.trim(court)
+      _ -> "Krajský soud"
+    end
+  end
+
+  # Extract a field value after a label
+  defp extract_field_value(text, labels) do
+    Enum.reduce_while(labels, "", fn label, _acc ->
+      # Match the label followed by content until the next label or end
+      pattern =
+        Regex.compile!(
+          "#{Regex.escape(label)}\\s*(.+?)(?:(?:Jméno|IČ|Rodné|Sídlo|Stav|Insolvenční|$))",
+          "is"
+        )
+
+      case Regex.run(pattern, text) do
+        [_, value] ->
+          cleaned = value |> String.trim() |> String.replace(~r/\s+/, " ")
+          if cleaned != "", do: {:halt, cleaned}, else: {:cont, ""}
+
+        _ ->
+          {:cont, ""}
+      end
+    end)
+  end
+
+  # Infer proceeding type from text content
+  defp infer_proceeding_type(text) do
+    text_lower = String.downcase(text)
+
+    cond do
+      String.contains?(text_lower, ["konkurs", "bankruptcy"]) -> "bankruptcy"
+      String.contains?(text_lower, ["reorganizace", "restructuring"]) -> "restructuring"
+      String.contains?(text_lower, ["oddlužení", "debt relief"]) -> "debt_relief"
+      String.contains?(text_lower, ["úpadku", "insolvency", "insolven"]) -> "insolvency"
+      true -> "insolvency"
+    end
+  end
+
+  # Legacy parser for index.do endpoint (kept for backward compatibility)
   defp extract_isir_proceeding_from_row(row, search_type, search_term) do
     case_number =
       row
