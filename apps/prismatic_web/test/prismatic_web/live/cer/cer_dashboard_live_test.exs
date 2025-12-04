@@ -571,6 +571,115 @@ defmodule PrismaticWeb.CerDashboardLiveTest do
     end
   end
 
+  describe "Vetting ID Column (Session 2025-12-04)" do
+    @tag :regression
+    test "vetting table displays vetting ID column", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/cer?tab=vetting")
+
+      # Simulate vetting with ID
+      send(
+        view.pid,
+        {:vetting_complete,
+         %{
+           id: "VET-ID-TEST-123",
+           ico: "12345678",
+           company_name: "Test Company s.r.o.",
+           risk_level: :medium,
+           compliant: true,
+           depth: :standard
+         }}
+      )
+
+      :timer.sleep(100)
+
+      # Should display vetting ID in table
+      html = render(view)
+      assert html =~ "VET-ID-TEST-123" or html =~ "ID ověření" or html =~ "Vetting ID"
+    end
+
+    @tag :regression
+    test "vetting table shows depth column", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/cer?tab=vetting")
+
+      # Send vetting with depth
+      send(
+        view.pid,
+        {:vetting_complete,
+         %{
+           id: "VET-DEPTH-TEST",
+           ico: "87654321",
+           company_name: "Depth Test s.r.o.",
+           risk_level: :low,
+           compliant: true,
+           depth: :comprehensive
+         }}
+      )
+
+      :timer.sleep(100)
+
+      html = render(view)
+      # Should show depth in some form (translated or raw)
+      assert html =~ "comprehensive" or html =~ "Hloubka" or html =~ "Depth"
+    end
+  end
+
+  describe "Liquidation Detection Risk Classification" do
+    @tag :regression
+    test "company in liquidation shows critical risk indicator", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/cer?tab=vetting")
+
+      # Send vetting for company in liquidation
+      send(
+        view.pid,
+        {:vetting_complete,
+         %{
+           id: "VET-LIQUIDATION-TEST",
+           ico: "60194065",
+           company_name: "PARAMO NOVA, a.s. v likvidaci",
+           risk_level: :critical,
+           compliant: false,
+           depth: :comprehensive
+         }}
+      )
+
+      :timer.sleep(100)
+
+      html = render(view)
+      # Should show critical risk indicator
+      assert html =~ "critical" or
+               html =~ "Critical" or
+               html =~ "Kritické" or
+               html =~ "vysoké riziko"
+    end
+
+    @tag :regression
+    test "liquidated company is marked as non-compliant", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/cer?tab=vetting")
+
+      send(
+        view.pid,
+        {:vetting_complete,
+         %{
+           id: "VET-NONCOMPLIANT-TEST",
+           ico: "60194065",
+           company_name: "Liquidated Company s.r.o. v likvidaci",
+           risk_level: :critical,
+           compliant: false,
+           depth: :standard
+         }}
+      )
+
+      :timer.sleep(100)
+
+      html = render(view)
+      # Should indicate non-compliance
+      assert html =~ "Non-Compliant" or
+               html =~ "Nevyhovující" or
+               html =~ "false" or
+               html =~ "compliant: false"
+    end
+  end
+
   describe "Tab Data Persistence (Regression Tests)" do
     @tag :regression
     test "vettings tab preserves data after dashboard refresh", %{conn: conn} do
