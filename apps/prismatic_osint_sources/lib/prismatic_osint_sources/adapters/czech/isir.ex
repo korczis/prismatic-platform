@@ -74,14 +74,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
 
       trimmed_query ->
         search_type = Keyword.get(opts, :search_type, :auto_detect)
-        actual_search_type = determine_search_type(trimmed_query, search_type)
+        actual_search_type = do_determine_search_type(trimmed_query, search_type)
 
         Logger.info("ISIR search (#{actual_search_type}): #{trimmed_query}")
 
-        with :ok <- check_circuit_breaker(),
+        with :ok <- do_check_circuit_breaker(),
              :ok <- RateLimiter.check_rate_limit(@source_name),
              {:ok, proceedings} <- do_search(trimmed_query, actual_search_type) do
-          results = Enum.map(proceedings, &format_search_result/1)
+          results = Enum.map(proceedings, &do_format_search_result/1)
           {:ok, results}
         else
           {:error, :rate_limited} = error ->
@@ -93,7 +93,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
             error
 
           {:error, reason} = error ->
-            record_failure()
+            do_record_failure()
             Logger.error("ISIR search failed: #{inspect(reason)}")
             error
         end
@@ -183,7 +183,77 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   """
   def get_proceeding_details(case_number), do: get_details(case_number)
 
-  ## Private Implementation
+  ## Private Implementation (exposed for testing)
+
+  # These functions are public for testing purposes but should be considered internal API
+
+  @doc false
+  def determine_search_type(query, search_type), do: do_determine_search_type(query, search_type)
+
+  @doc false
+  def parse_isir_date(date_text), do: do_parse_isir_date(date_text)
+
+  @doc false
+  def normalize_proceeding_type(type_text), do: do_normalize_proceeding_type(type_text)
+
+  @doc false
+  def normalize_isir_status(status_text), do: do_normalize_isir_status(status_text)
+
+  @doc false
+  def parse_isir_amount(amount_text), do: do_parse_isir_amount(amount_text)
+
+  @doc false
+  def calculate_confidence(proceeding), do: do_calculate_confidence(proceeding)
+
+  @doc false
+  def check_circuit_breaker, do: do_check_circuit_breaker()
+
+  @doc false
+  def record_failure, do: do_record_failure()
+
+  @doc false
+  def reset_circuit_breaker, do: do_reset_circuit_breaker()
+
+  @doc false
+  def sanitize_query(query), do: do_sanitize_query(query)
+
+  @doc false
+  def extract_debtor_count(document), do: do_extract_debtor_count(document)
+
+  @doc false
+  def extract_case_number_from_lustrace(element),
+    do: do_extract_case_number_from_lustrace(element)
+
+  @doc false
+  def extract_field_value(text, labels), do: do_extract_field_value(text, labels)
+
+  @doc false
+  def infer_proceeding_type(text), do: do_infer_proceeding_type(text)
+
+  @doc false
+  def extract_court_from_lustrace(text), do: do_extract_court_from_lustrace(text)
+
+  @doc false
+  def parse_search_results(html, search_type, search_term),
+    do: do_parse_search_results(html, search_type, search_term)
+
+  @doc false
+  def find_ins_case_number(spans), do: do_find_ins_case_number(spans)
+
+  @doc false
+  def build_search_params(query, search_type), do: do_build_search_params(query, search_type)
+
+  @doc false
+  def format_search_result(proceeding), do: do_format_search_result(proceeding)
+
+  @doc false
+  def normalize_debtor_type(type_text), do: do_normalize_debtor_type(type_text)
+
+  @doc false
+  def normalize_isir_phase(phase_text), do: do_normalize_isir_phase(phase_text)
+
+  @doc false
+  def normalize_claim_type(type_text), do: do_normalize_claim_type(type_text)
 
   def init do
     # Create ETS cache table
@@ -198,7 +268,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     Logger.info("ISIR client initialized with ETS caching")
   end
 
-  defp determine_search_type(query, :auto_detect) do
+  defp do_determine_search_type(query, :auto_detect) do
     # IČO is 8 digits, possibly with spaces
     if String.replace(query, ~r/\s/, "") |> String.match?(~r/^\d{8}$/) do
       :ico
@@ -207,7 +277,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end
   end
 
-  defp determine_search_type(_query, search_type), do: search_type
+  defp do_determine_search_type(_query, search_type), do: search_type
 
   defp do_search(query, search_type) do
     params = build_search_params(query, search_type)
@@ -217,11 +287,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
 
     case Req.get(endpoint, params: params, receive_timeout: 30_000) do
       {:ok, %Req.Response{status: 200, body: html_body}} ->
-        record_success()
-        parse_search_results(html_body, search_type, query)
+        do_record_success()
+        do_parse_search_results(html_body, search_type, query)
 
       {:ok, %Req.Response{status: 404}} ->
-        record_success()
+        do_record_success()
         Logger.info("No ISIR proceedings found for: #{query}")
         {:ok, []}
 
@@ -233,14 +303,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end
   end
 
-  defp build_search_params(query, :name) do
+  defp do_build_search_params(query, :name) do
     [
-      {"jmeno", sanitize_query(query)},
+      {"jmeno", do_sanitize_query(query)},
       {"oddil", "subjekt"}
     ]
   end
 
-  defp build_search_params(query, :ico) do
+  defp do_build_search_params(query, :ico) do
     sanitized_ico = String.replace(query, ~r/\D/, "")
 
     [
@@ -252,7 +322,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     ]
   end
 
-  defp sanitize_query(query) do
+  defp do_sanitize_query(query) do
     query
     |> String.trim()
     |> String.replace(~r/[^\p{L}\p{N}\s\-\.]/u, "")
@@ -290,7 +360,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
 
     case Req.get(@detail_endpoint, params: params, receive_timeout: 30_000) do
       {:ok, %Req.Response{status: 200, body: html_body}} ->
-        record_success()
+        do_record_success()
         parse_proceeding_details(html_body, case_number)
 
       {:ok, %Req.Response{status: 404}} ->
@@ -304,7 +374,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end
   end
 
-  defp format_search_result(proceeding) do
+  defp do_format_search_result(proceeding) do
     %{
       source: :czech_isir,
       source_id: proceeding.case_number,
@@ -320,7 +390,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
         status: proceeding.status,
         administrator_name: proceeding.administrator_name
       },
-      confidence: calculate_confidence(proceeding),
+      confidence: do_calculate_confidence(proceeding),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
         source: "ISIR",
@@ -330,7 +400,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     }
   end
 
-  defp calculate_confidence(proceeding) do
+  defp do_calculate_confidence(proceeding) do
     base_confidence = 0.7
 
     confidence_adjustments = [
@@ -349,7 +419,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
 
   ## HTML Parsing Functions
 
-  defp parse_search_results(html, search_type, search_term) do
+  defp do_parse_search_results(html, search_type, search_term) do
     Logger.debug("Parsing ISIR search results with Floki (#{search_type}): #{search_term}")
 
     with {:ok, document} <- Floki.parse_document(html),
@@ -366,7 +436,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     # CRITICAL FIX: The vysledek_lustrace.do endpoint uses a different HTML structure
     # Each debtor entry is in a td.underLined containing multiple tables with class vysledekLustrace
     # First check for debtor count to quickly identify if there are results
-    debtor_count = extract_debtor_count(document)
+    debtor_count = do_extract_debtor_count(document)
 
     if debtor_count > 0 do
       # Extract proceedings from the actual ISIR vysledek_lustrace.do HTML structure
@@ -384,7 +454,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   end
 
   # Extract debtor count from "POČET NALEZENÝCH DLUŽNÍKŮ" field
-  defp extract_debtor_count(document) do
+  defp do_extract_debtor_count(document) do
     document
     |> Floki.text()
     |> then(fn text ->
@@ -401,20 +471,20 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     all_text = Floki.text(td_element)
 
     # Extract case number: spans after "Spisová značka:" contain parts like "MSPH 94 INS 22801 / 2025"
-    case_number = extract_case_number_from_lustrace(td_element)
+    case_number = do_extract_case_number_from_lustrace(td_element)
 
     # Extract court name from the "Vedená u" section
-    court = extract_court_from_lustrace(all_text)
+    court = do_extract_court_from_lustrace(all_text)
 
     # Extract debtor name from "Jméno/název:" section
-    debtor_name = extract_field_value(all_text, ["Jméno/název:", "Jméno:", "Název:"])
+    debtor_name = do_extract_field_value(all_text, ["Jméno/název:", "Jméno:", "Název:"])
 
     # Extract IČO from "IČ:" section
-    debtor_ico = extract_field_value(all_text, ["IČ:"])
+    debtor_ico = do_extract_field_value(all_text, ["IČ:"])
     debtor_ico = if debtor_ico == "", do: search_term, else: debtor_ico
 
     # Extract status from "Stav řízení:" section
-    status_text = extract_field_value(all_text, ["Stav řízení:"])
+    status_text = do_extract_field_value(all_text, ["Stav řízení:"])
 
     # If we found a valid case number, this is a valid proceeding
     if case_number != "" do
@@ -427,10 +497,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
         court: court,
         debtor_name: if(debtor_name != "", do: debtor_name, else: search_term),
         debtor_ico: if(search_type == :ico, do: search_term, else: debtor_ico),
-        proceeding_type: infer_proceeding_type(all_text),
+        proceeding_type: do_infer_proceeding_type(all_text),
         filing_date: nil,
-        status: normalize_isir_status(status_text),
-        administrator_name: extract_field_value(all_text, ["Insolvenční správce:", "Správce:"]),
+        status: do_normalize_isir_status(status_text),
+        administrator_name:
+          do_extract_field_value(all_text, ["Insolvenční správce:", "Správce:"]),
         source_url: @ico_search_endpoint
       }
     else
@@ -439,7 +510,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   end
 
   # Extract case number from the specific ISIR format: "MSPH 94 INS 22801 / 2025"
-  defp extract_case_number_from_lustrace(element) do
+  defp do_extract_case_number_from_lustrace(element) do
     # The case number is in multiple span.vysledekLustrace elements after "Spisová značka"
     # Format: court_code senate_number INS case_number / year
     all_spans =
@@ -450,7 +521,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
       |> Enum.reject(&(&1 == ""))
 
     # Try to find the INS pattern in the spans
-    case find_ins_case_number(all_spans) do
+    case do_find_ins_case_number(all_spans) do
       nil ->
         # Fallback: look for INS pattern in full text
         full_text = Floki.text(element)
@@ -469,7 +540,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   end
 
   # Find INS case number pattern from a list of span texts
-  defp find_ins_case_number(spans) do
+  defp do_find_ins_case_number(spans) do
     # Combine consecutive spans to form the case number
     combined = Enum.join(spans, " ")
 
@@ -483,7 +554,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   end
 
   # Extract court from "Vedená u" text
-  defp extract_court_from_lustrace(text) do
+  defp do_extract_court_from_lustrace(text) do
     case Regex.run(~r/Vedená u\s*(.+?)\s*(?:Jméno|IČ|$)/is, text) do
       [_, court] -> String.trim(court)
       _ -> "Krajský soud"
@@ -491,7 +562,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   end
 
   # Extract a field value after a label
-  defp extract_field_value(text, labels) do
+  defp do_extract_field_value(text, labels) do
     Enum.reduce_while(labels, "", fn label, _acc ->
       # Match the label followed by content until the next label or end
       pattern =
@@ -512,7 +583,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   end
 
   # Infer proceeding type from text content
-  defp infer_proceeding_type(text) do
+  defp do_infer_proceeding_type(text) do
     text_lower = String.downcase(text)
 
     cond do
@@ -668,7 +739,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end)
   end
 
-  defp parse_isir_date(date_text) when is_binary(date_text) do
+  defp do_parse_isir_date(date_text) when is_binary(date_text) do
     case Regex.run(~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/, date_text) do
       [_, day, month, year] ->
         case Date.new(String.to_integer(year), String.to_integer(month), String.to_integer(day)) do
@@ -684,9 +755,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end
   end
 
-  defp parse_isir_date(_), do: nil
+  defp do_parse_isir_date(_), do: nil
 
-  defp normalize_proceeding_type(type_text) do
+  defp do_normalize_proceeding_type(type_text) do
     type_lower = String.downcase(type_text)
 
     cond do
@@ -707,7 +778,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end
   end
 
-  defp normalize_isir_status(status_text) do
+  defp do_normalize_isir_status(status_text) do
     status_lower = String.downcase(status_text)
 
     cond do
@@ -719,7 +790,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end
   end
 
-  defp normalize_debtor_type(type_text) do
+  defp do_normalize_debtor_type(type_text) do
     if type_text do
       type_lower = String.downcase(type_text)
 
@@ -741,7 +812,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end
   end
 
-  defp normalize_isir_phase(phase_text) do
+  defp do_normalize_isir_phase(phase_text) do
     phase_lower = String.downcase(phase_text)
 
     cond do
@@ -754,9 +825,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end
   end
 
-  defp parse_isir_amount(nil), do: Decimal.new(0)
+  defp do_parse_isir_amount(nil), do: Decimal.new(0)
 
-  defp parse_isir_amount(amount_text) do
+  defp do_parse_isir_amount(amount_text) do
     cleaned =
       amount_text
       |> String.replace(~r/[^\d,.]/, "")
@@ -800,12 +871,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end
   end
 
-  defp normalize_claim_type(type_text) do
+  defp do_normalize_claim_type(type_text) do
     type_lower = String.downcase(type_text)
 
     cond do
-      String.contains?(type_lower, ["zajištěn", "secured"]) -> "secured"
+      # Check for "nezajištěn" BEFORE "zajištěn" - "nezajištěná" contains "zajištěn"
       String.contains?(type_lower, ["nezajištěn", "unsecured"]) -> "unsecured"
+      String.contains?(type_lower, ["zajištěn", "secured"]) -> "secured"
       String.contains?(type_lower, ["přednostní", "priority"]) -> "priority"
       true -> type_text
     end
@@ -843,7 +915,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
 
   ## Circuit Breaker Implementation
 
-  defp check_circuit_breaker do
+  defp do_check_circuit_breaker do
     case Process.get(@circuit_breaker_key) do
       {failures, last_failure} when failures >= @circuit_breaker_threshold ->
         time_since_failure = System.monotonic_time(:millisecond) - last_failure
@@ -860,11 +932,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end
   end
 
-  defp record_success do
+  defp do_record_success do
     Process.put(@circuit_breaker_key, {0, nil})
   end
 
-  defp record_failure do
+  defp do_record_failure do
     case Process.get(@circuit_breaker_key) do
       {failures, _} ->
         new_failures = failures + 1
@@ -879,7 +951,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
     end
   end
 
-  defp reset_circuit_breaker do
+  defp do_reset_circuit_breaker do
     Process.put(@circuit_breaker_key, {0, nil})
   end
 end
