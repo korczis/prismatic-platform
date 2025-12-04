@@ -96,6 +96,11 @@ defmodule Prismatic.Application do
           # MCP Rate Limiter - ETS-based sliding window rate limiting
           Prismatic.MCP.RateLimiter,
 
+          # LLM Provider Profiles - Local-first LLM provider abstraction with fallback chains
+          # Supports Ollama, LM Studio (local zero-cost), OpenRouter, Anthropic, OpenAI (cloud)
+          # Enables Claude Code credit independence via local providers
+          Prismatic.LLM.ProviderProfiles,
+
           # MCP Connection Pool - High-performance 50x throughput improvement
           # Dynamic pool sizing (10-50 connections), priority queues, request batching
           Prismatic.MCP.ConnectionPool,
