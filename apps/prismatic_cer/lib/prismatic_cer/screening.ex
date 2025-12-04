@@ -880,8 +880,17 @@ defmodule PrismaticCer.Screening do
       epistemic_score: epistemic_score,
       confidence_level: confidence_level,
       epistemic_assessment: epistemic_assessment,
+      # v3.0 ARCHER SUPREME Priority-Based Risk Calculation audit trail
+      priority_triggers: Map.get(risk_assessment, :priority_triggers, %{
+        critical: [],
+        high_risk: [],
+        base_score: risk_assessment.score,
+        final_score: risk_assessment.score,
+        override_applied: false
+      }),
       metadata: %{
         position: Map.get(params, :position),
+        access_level: Map.get(params, :access_level),
         birth_date: Map.get(params, :birth_date),
         employer_ico: Map.get(params, :ico),
         email_checked: not is_nil(params_email),

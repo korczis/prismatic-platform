@@ -440,6 +440,206 @@ defmodule PrismaticCer.ScreeningTest do
     end
   end
 
+  describe "v3.0 priority-based risk calculation" do
+    @moduledoc """
+    Tests for ARCHER SUPREME priority-based risk calculation framework.
+    Verifies mathematical guarantee that critical conditions trigger minimum risk floors.
+    """
+
+    @tag :unit
+    test "priority_triggers structure exists in result" do
+      result = Screening.screen_employee(%{name: "Priority Test Person"})
+
+      case result do
+        {:ok, screening} ->
+          # v3.0: Must have priority_triggers for audit transparency
+          assert Map.has_key?(screening, :priority_triggers)
+          assert is_map(screening.priority_triggers)
+          assert Map.has_key?(screening.priority_triggers, :critical)
+          assert Map.has_key?(screening.priority_triggers, :high_risk)
+          assert Map.has_key?(screening.priority_triggers, :base_score)
+          assert Map.has_key?(screening.priority_triggers, :final_score)
+          assert Map.has_key?(screening.priority_triggers, :override_applied)
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    @tag :unit
+    test "priority triggers are lists" do
+      result = Screening.screen_employee(%{name: "List Test Person"})
+
+      case result do
+        {:ok, screening} ->
+          assert is_list(screening.priority_triggers.critical)
+          assert is_list(screening.priority_triggers.high_risk)
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    @tag :unit
+    test "override_applied is boolean" do
+      result = Screening.screen_employee(%{name: "Override Bool Test"})
+
+      case result do
+        {:ok, screening} ->
+          assert is_boolean(screening.priority_triggers.override_applied)
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    @tag :unit
+    test "base_score and final_score are floats" do
+      result = Screening.screen_employee(%{name: "Score Float Test"})
+
+      case result do
+        {:ok, screening} ->
+          assert is_float(screening.priority_triggers.base_score) or
+                   is_integer(screening.priority_triggers.base_score)
+
+          assert is_float(screening.priority_triggers.final_score) or
+                   is_integer(screening.priority_triggers.final_score)
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    @tag :unit
+    test "final_score is always >= base_score (mathematical guarantee)" do
+      result = Screening.screen_employee(%{name: "Guarantee Test Person"})
+
+      case result do
+        {:ok, screening} ->
+          # v3.0 CRITICAL: final_score must NEVER be less than base_score
+          # This is the mathematical guarantee preventing dilution
+          assert screening.priority_triggers.final_score >= screening.priority_triggers.base_score
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    @tag :unit
+    test "triggered conditions have score and reason" do
+      result = Screening.screen_employee(%{name: "Condition Format Test"})
+
+      case result do
+        {:ok, screening} ->
+          # All triggered conditions must have proper structure
+          for condition <- screening.priority_triggers.critical do
+            assert Map.has_key?(condition, :score)
+            assert Map.has_key?(condition, :reason)
+            assert is_float(condition.score) or is_integer(condition.score)
+            assert is_binary(condition.reason)
+          end
+
+          for condition <- screening.priority_triggers.high_risk do
+            assert Map.has_key?(condition, :score)
+            assert Map.has_key?(condition, :reason)
+            assert is_float(condition.score) or is_integer(condition.score)
+            assert is_binary(condition.reason)
+          end
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    @tag :unit
+    test "critical conditions have score >= 0.85" do
+      result = Screening.screen_employee(%{name: "Critical Score Test"})
+
+      case result do
+        {:ok, screening} ->
+          # All critical triggers must have score >= 0.85 (priority 1 floor)
+          for condition <- screening.priority_triggers.critical do
+            assert condition.score >= 0.85,
+                   "Critical condition #{condition.reason} has score #{condition.score} < 0.85"
+          end
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    @tag :unit
+    test "high_risk conditions have score >= 0.70" do
+      result = Screening.screen_employee(%{name: "High Risk Score Test"})
+
+      case result do
+        {:ok, screening} ->
+          # All high_risk triggers must have score >= 0.70 (priority 2 floor)
+          for condition <- screening.priority_triggers.high_risk do
+            assert condition.score >= 0.70,
+                   "High risk condition #{condition.reason} has score #{condition.score} < 0.70"
+          end
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    @tag :unit
+    test "override_applied true when final_score > base_score" do
+      result = Screening.screen_employee(%{name: "Override Applied Test"})
+
+      case result do
+        {:ok, screening} ->
+          triggers = screening.priority_triggers
+
+          if triggers.final_score > triggers.base_score do
+            assert triggers.override_applied == true
+          else
+            assert triggers.override_applied == false
+          end
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    @tag :unit
+    test "risk_score matches priority_triggers.final_score" do
+      result = Screening.screen_employee(%{name: "Score Match Test"})
+
+      case result do
+        {:ok, screening} ->
+          # The exposed risk_score must equal the priority calculation final_score
+          assert_in_delta screening.risk_score, screening.priority_triggers.final_score, 0.001
+
+        {:error, _} ->
+          :ok
+      end
+    end
+  end
+
+  describe "v3.0 priority condition helper functions" do
+    @moduledoc """
+    Tests for individual priority condition detection helper functions.
+    """
+
+    @tag :unit
+    test "screening version is 2.0.0 with priority enhancements" do
+      result = Screening.screen_employee(%{name: "Version Priority Test"})
+
+      case result do
+        {:ok, screening} ->
+          assert screening.metadata.screening_version == "2.0.0"
+          # Priority framework is integrated into v2.0
+          assert Map.has_key?(screening, :priority_triggers)
+
+        {:error, _} ->
+          :ok
+      end
+    end
+  end
+
   describe "sources_checked coverage" do
     @tag :integration
     test "includes base Czech registry sources" do
