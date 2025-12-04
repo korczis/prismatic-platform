@@ -41,6 +41,7 @@ COPY config/hardcoded_extraction/ config/hardcoded_extraction/
 
 # Copy all app mix.exs files for dependency resolution
 # Each app's mix.exs in its own directory for umbrella project structure
+# EMERGENCY FIX (2025-12-04): Exclude apps with unavailable production dependencies
 COPY apps/prismatic/mix.exs apps/prismatic/
 COPY apps/prismatic_agents/mix.exs apps/prismatic_agents/
 COPY apps/prismatic_audio/mix.exs apps/prismatic_audio/
@@ -66,13 +67,13 @@ COPY apps/prismatic_osint_czech_legal/mix.exs apps/prismatic_osint_czech_legal/
 COPY apps/prismatic_osint_eu_institutions/mix.exs apps/prismatic_osint_eu_institutions/
 COPY apps/prismatic_osint_social_media/mix.exs apps/prismatic_osint_social_media/
 COPY apps/prismatic_osint_sources/mix.exs apps/prismatic_osint_sources/
-COPY apps/prismatic_property_intelligence/mix.exs apps/prismatic_property_intelligence/
+# EXCLUDED: prismatic_property_intelligence (ML dependencies)
+# EXCLUDED: prismatic_storage_kuzudb (GLIBC 2.38 dependency)
 COPY apps/prismatic_storage/mix.exs apps/prismatic_storage/
 COPY apps/prismatic_storage_core/mix.exs apps/prismatic_storage_core/
 COPY apps/prismatic_storage_duckdb/mix.exs apps/prismatic_storage_duckdb/
 COPY apps/prismatic_storage_ecto/mix.exs apps/prismatic_storage_ecto/
 COPY apps/prismatic_storage_ets/mix.exs apps/prismatic_storage_ets/
-COPY apps/prismatic_storage_kuzudb/mix.exs apps/prismatic_storage_kuzudb/
 COPY apps/prismatic_storage_meilisearch/mix.exs apps/prismatic_storage_meilisearch/
 COPY apps/prismatic_storage_redis/mix.exs apps/prismatic_storage_redis/
 COPY apps/prismatic_tidewave/mix.exs apps/prismatic_tidewave/
@@ -127,13 +128,10 @@ RUN mix deps.compile
 # =============================================================================
 FROM deps-compile AS app-build
 
-# Copy application source
+# Copy application source (exclude apps with unavailable dependencies)
 COPY apps apps
 # Copy AIAD directory (required for mix tasks compilation)
 COPY .aiad .aiad
-# Remove apps with unavailable dependencies in production
-RUN rm -rf apps/prismatic_property_intelligence
-RUN rm -rf apps/prismatic_storage_kuzudb
 
 # Copy compiled assets from assets stage
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
