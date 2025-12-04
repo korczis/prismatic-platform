@@ -205,6 +205,66 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   @impl true
+  def handle_event("revet_supplier", %{"ico" => ico} = params, socket) do
+    # Force refresh to bypass cache and recalculate with latest algorithm
+    opts = [
+      depth: String.to_existing_atom(params["depth"] || "standard"),
+      include_subsidiaries: params["include_subsidiaries"] == "true",
+      force_refresh: true
+    ]
+
+    case PrismaticCer.vet_supplier(ico, opts) do
+      {:ok, result} ->
+        # Reload vettings list from cache to include the new result
+        vettings = PrismaticCer.Vetting.list_recent_vettings(limit: 20)
+
+        socket =
+          socket
+          |> assign(:last_vetting, result)
+          |> assign(:vettings, vettings)
+          |> put_flash(:info, "Re-vetting complete: #{result.risk_level} risk")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Re-vetting failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("revet_all", _params, socket) do
+    # Get all recent vettings and re-vet them with force_refresh
+    vettings = socket.assigns[:vettings] || []
+
+    results =
+      Enum.map(vettings, fn vetting ->
+        ico = vetting.ico
+        depth = vetting.depth || :standard
+
+        opts = [depth: depth, force_refresh: true]
+
+        case PrismaticCer.vet_supplier(ico, opts) do
+          {:ok, result} -> {:ok, result}
+          {:error, reason} -> {:error, ico, reason}
+        end
+      end)
+
+    # Count successes and failures
+    successes = Enum.count(results, fn r -> match?({:ok, _}, r) end)
+    failures = Enum.count(results, fn r -> match?({:error, _, _}, r) end)
+
+    # Reload vettings list with updated results
+    updated_vettings = PrismaticCer.Vetting.list_recent_vettings(limit: 20)
+
+    socket =
+      socket
+      |> assign(:vettings, updated_vettings)
+      |> put_flash(:info, "Re-vetting complete: #{successes} succeeded, #{failures} failed")
+
+    {:noreply, socket}
+  end
+
+  @impl true
   def handle_event("start_monitoring", %{"entity_id" => entity_id} = params, socket) do
     opts = [
       alert_threshold: String.to_existing_atom(params["threshold"] || "medium"),
@@ -870,9 +930,22 @@ defmodule PrismaticWeb.CerDashboardLive do
       
     <!-- Recent Vettings -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          {t(@locale, :recent_vettings)}
-        </h3>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+            {t(@locale, :recent_vettings)}
+          </h3>
+          <%= if @vettings != [] do %>
+            <button
+              phx-click="revet_all"
+              class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 border border-blue-600 dark:border-blue-400 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+            >
+              <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              {t(@locale, :revet_all)}
+            </button>
+          <% end %>
+        </div>
         <%= if @vettings == [] do %>
           <p class="text-gray-500 dark:text-gray-400 text-center py-4">
             {t(@locale, :no_vettings)}
@@ -2206,6 +2279,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       include_subsidiaries: "Zahrnout dceřiné společnosti",
       start_vetting: "Zahájit ověření",
       recent_vettings: "Nedávná ověření",
+      revet_all: "Přeověřit vše",
       no_vettings: "Zatím nebyla provedena žádná ověření",
       vetting_result: "Výsledek ověření",
       ico: "IČO",
@@ -2326,6 +2400,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       include_subsidiaries: "Include Subsidiaries",
       start_vetting: "Start Vetting",
       recent_vettings: "Recent Vettings",
+      revet_all: "Re-vet All",
       no_vettings: "No vettings performed yet",
       vetting_result: "Vetting Result",
       ico: "ICO",
