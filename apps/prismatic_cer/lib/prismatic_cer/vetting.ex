@@ -604,6 +604,12 @@ defmodule PrismaticCer.Vetting do
     ownership_risk = calculate_ownership_risk(Map.get(vetting_data, :beneficial_owners))
     financial_risk = calculate_financial_risk(Map.get(vetting_data, :financial_health))
 
+    # Check for critical conditions that OVERRIDE weighted calculation
+    # Company in liquidation = ALWAYS critical risk (score >= 0.85)
+    # Company with active insolvency = ALWAYS high risk (score >= 0.7)
+    is_in_liquidation = get_in(vetting_data, [:legal_status, :in_liquidation]) == true
+    has_active_insolvency = insolvency_risk >= 1.0
+
     # Weighted average based on depth
     weights =
       case depth do
@@ -611,7 +617,7 @@ defmodule PrismaticCer.Vetting do
         :comprehensive -> %{insolvency: 0.2, legal_status: 0.15, court_cases: 0.15, executions: 0.15, ownership: 0.15, financial: 0.1, subsidiaries: 0.1}
       end
 
-    risk_score =
+    base_risk_score =
       [
         insolvency_risk * Map.get(weights, :insolvency, 0),
         legal_status_risk * Map.get(weights, :legal_status, 0),
@@ -622,6 +628,17 @@ defmodule PrismaticCer.Vetting do
       ]
       |> Enum.sum()
       |> min(1.0)
+
+    # Apply minimum score floors for critical conditions
+    risk_score =
+      cond do
+        # Liquidation = CRITICAL risk (minimum 0.85)
+        is_in_liquidation -> max(base_risk_score, 0.85)
+        # Active insolvency = HIGH risk (minimum 0.7)
+        has_active_insolvency -> max(base_risk_score, 0.7)
+        # Otherwise use weighted score
+        true -> base_risk_score
+      end
 
     risk_level = Calculator.score_to_level(risk_score)
     compliant = risk_level in [:minimal, :low, :medium]
