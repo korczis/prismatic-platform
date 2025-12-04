@@ -437,13 +437,48 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
       name: get_in(entity, ["obchodniJmeno"]) || get_in(entity, ["nazev"]),
       legal_form: format_legal_form(entity),
       address: format_address(entity),
-      status: get_in(entity, ["stavSubjektu"]),
+      status: extract_entity_status(entity),
       registration_date: parse_date(get_in(entity, ["datumVzniku"])),
       termination_date: parse_date(get_in(entity, ["datumZanikuCinnosti"])),
       business_activities: format_business_activities(entity),
       dic: get_in(entity, ["dic"]),
       vat_payer: get_in(entity, ["platceDph"]) == true
     }
+  end
+
+  # Extract entity status from ARES API response
+  # The new ARES API stores status in seznamRegistraci with source-specific fields
+  # Priority: ROS (public register) > RES (business register) > VR (commercial register)
+  # Fallback: If no termination date is set, company is considered active
+  defp extract_entity_status(entity) do
+    # Try legacy field first (backward compatibility)
+    case get_in(entity, ["stavSubjektu"]) do
+      status when is_binary(status) and status != "" ->
+        status
+
+      _ ->
+        # Extract from seznamRegistraci (new ARES API format)
+        registrations = get_in(entity, ["seznamRegistraci"]) || %{}
+
+        # Check primary sources in priority order
+        primary_status =
+          registrations["stavZdrojeRos"] ||
+            registrations["stavZdrojeRes"] ||
+            registrations["stavZdrojeVr"]
+
+        cond do
+          is_binary(primary_status) and primary_status != "" ->
+            primary_status
+
+          # If no termination date, consider as active
+          is_nil(get_in(entity, ["datumZanikuCinnosti"])) ->
+            "AKTIVNI"
+
+          # Has termination date - inactive
+          true ->
+            "NEAKTIVNI"
+        end
+    end
   end
 
   defp format_detailed_entity(entity) do
