@@ -959,6 +959,9 @@ defmodule PrismaticWeb.CerDashboardLive do
                     {t(@locale, :ico)}
                   </th>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t(@locale, :vetting_id)}
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     {t(@locale, :company)}
                   </th>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -984,6 +987,9 @@ defmodule PrismaticWeb.CerDashboardLive do
                   >
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900 dark:text-white">
                       {vetting.ico}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-600 dark:text-gray-300">
+                      {vetting.id}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                       {vetting.company_name}
@@ -2280,6 +2286,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       start_vetting: "Zahájit ověření",
       recent_vettings: "Nedávná ověření",
       revet_all: "Přeověřit vše",
+      vetting_id: "ID ověření",
       no_vettings: "Zatím nebyla provedena žádná ověření",
       vetting_result: "Výsledek ověření",
       ico: "IČO",
@@ -2401,6 +2408,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       start_vetting: "Start Vetting",
       recent_vettings: "Recent Vettings",
       revet_all: "Re-vet All",
+      vetting_id: "Vetting ID",
       no_vettings: "No vettings performed yet",
       vetting_result: "Vetting Result",
       ico: "ICO",
