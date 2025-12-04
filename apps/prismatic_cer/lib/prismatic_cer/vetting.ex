@@ -402,15 +402,50 @@ defmodule PrismaticCer.Vetting do
   defp detect_liquidation(_, _), do: false
 
   # Determine if company is truly active
-  # Only explicit "AKTIVNÍ" or "active" status means active
+  # Handles multiple status formats: Czech with/without diacritics, English, case variations
   # nil, empty, or unknown status should be treated as inactive (conservative approach)
   defp determine_active_status(status, in_liquidation) do
     cond do
       in_liquidation -> false
-      status in ["AKTIVNÍ", "active"] -> true
+      is_active_status?(status) -> true
       # All other cases (nil, unknown, empty, etc.) are NOT considered active
       true -> false
     end
+  end
+
+  # Normalize and check if status indicates active company
+  # Handles: "AKTIVNI" (no accent), "AKTIVNÍ" (with accent), "active", "Active", "ACTIVE"
+  # This fixes false-positive inactive status bug (VET-20251204-502347)
+  defp is_active_status?(nil), do: false
+  defp is_active_status?(status) when is_atom(status), do: is_active_status?(Atom.to_string(status))
+  defp is_active_status?(status) when is_binary(status) do
+    normalized = status
+      |> String.trim()
+      |> String.downcase()
+      |> normalize_czech_diacritics()
+
+    normalized in ["aktivni", "active"]
+  end
+  defp is_active_status?(_), do: false
+
+  # Normalize Czech diacritics to ASCII equivalents
+  # Specifically handles: Í -> i, í -> i (common in "AKTIVNÍ")
+  defp normalize_czech_diacritics(str) do
+    str
+    |> String.replace(~r/[íÍ]/, "i")
+    |> String.replace(~r/[áÁ]/, "a")
+    |> String.replace(~r/[éÉ]/, "e")
+    |> String.replace(~r/[ýÝ]/, "y")
+    |> String.replace(~r/[óÓ]/, "o")
+    |> String.replace(~r/[úÚůŮ]/, "u")
+    |> String.replace(~r/[čČ]/, "c")
+    |> String.replace(~r/[řŘ]/, "r")
+    |> String.replace(~r/[šŠ]/, "s")
+    |> String.replace(~r/[žŽ]/, "z")
+    |> String.replace(~r/[ňŇ]/, "n")
+    |> String.replace(~r/[ťŤ]/, "t")
+    |> String.replace(~r/[ďĎ]/, "d")
+    |> String.replace(~r/[ěĚ]/, "e")
   end
 
   defp check_court_cases(ico) do
