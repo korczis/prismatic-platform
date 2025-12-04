@@ -8,10 +8,10 @@
 # - Fly.io clustering with long names (RELEASE_DISTRIBUTION=name)
 # =============================================================================
 
-# Use Elixir 1.19 with Erlang 27 - verified to have amd64 support
-# Required for: yaml_elixir (~> 1.18), prismatic_blackboard (~> 1.19), prismatic_logic_prolog (~> 1.19)
-ARG BUILDER_IMAGE="hexpm/elixir:1.19.4-erlang-27.3.1-debian-bookworm-20251117-slim"
-ARG RUNNER_IMAGE="debian:bookworm-slim"
+# Use Elixir 1.19 with Erlang 27 on Debian Trixie for GLIBC 2.38+ (KuzuDB NIF compatibility)
+# Required for: yaml_elixir (~> 1.18), prismatic_blackboard (~> 1.19), prismatic_logic_prolog (~> 1.19), kuzu_nif (~> 0.10.1)
+ARG BUILDER_IMAGE="hexpm/elixir:1.19.4-erlang-27.3.1-debian-trixie-20251117-slim"
+ARG RUNNER_IMAGE="debian:trixie-slim"
 
 # =============================================================================
 # STAGE 1: Build Dependencies
@@ -41,7 +41,7 @@ COPY config/hardcoded_extraction/ config/hardcoded_extraction/
 
 # Copy all app mix.exs files for dependency resolution
 # Each app's mix.exs in its own directory for umbrella project structure
-# EMERGENCY FIX (2025-12-04): Exclude apps with unavailable production dependencies
+# Copy all app mix.exs files for dependency resolution
 COPY apps/prismatic/mix.exs apps/prismatic/
 COPY apps/prismatic_agents/mix.exs apps/prismatic_agents/
 COPY apps/prismatic_audio/mix.exs apps/prismatic_audio/
@@ -68,8 +68,8 @@ COPY apps/prismatic_osint_eu_institutions/mix.exs apps/prismatic_osint_eu_instit
 COPY apps/prismatic_osint_social_media/mix.exs apps/prismatic_osint_social_media/
 COPY apps/prismatic_osint_sources/mix.exs apps/prismatic_osint_sources/
 # EXCLUDED: prismatic_property_intelligence (ML dependencies)
-# EXCLUDED: prismatic_storage_kuzudb (GLIBC 2.38 dependency)
 COPY apps/prismatic_storage/mix.exs apps/prismatic_storage/
+COPY apps/prismatic_storage_kuzudb/mix.exs apps/prismatic_storage_kuzudb/
 COPY apps/prismatic_storage_core/mix.exs apps/prismatic_storage_core/
 COPY apps/prismatic_storage_duckdb/mix.exs apps/prismatic_storage_duckdb/
 COPY apps/prismatic_storage_ecto/mix.exs apps/prismatic_storage_ecto/
@@ -87,10 +87,7 @@ COPY apps/social_test_support/mix.exs apps/social_test_support/
 COPY apps/social_ui/mix.exs apps/social_ui/
 COPY apps/social_vault/mix.exs apps/social_vault/
 
-# EMERGENCY FIX (2025-12-04): Remove kuzu_nif and kuzudb references from deps
-# KuzuDB NIF requires GLIBC 2.38 but Debian bookworm-slim provides 2.36
-RUN sed -i '/kuzu_nif/d' mix.lock && \
-    sed -i '/prismatic_storage_kuzudb/d' apps/prismatic/mix.exs
+# Dependencies are compatible with Debian Trixie GLIBC 2.38
 
 # Fetch dependencies with cache mount for faster builds
 RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
@@ -133,17 +130,13 @@ RUN mix deps.compile
 # =============================================================================
 FROM deps-compile AS app-build
 
-# Copy application source (exclude apps with unavailable dependencies)
+# Copy application source
 COPY apps apps
 # Copy AIAD directory (required for mix tasks compilation)
 COPY .aiad .aiad
-# Remove apps and dependency references for unavailable production dependencies
-RUN rm -rf apps/prismatic_property_intelligence apps/prismatic_storage_kuzudb && \
-    sed -i '/prismatic_storage_kuzudb/d' apps/prismatic/mix.exs && \
-    find apps -name "*kuzu*.ex" -type f ! -path "*/test/*" ! -path "*/priv/*" -delete && \
-    sed -i '/KuzuDBAdapter/d' apps/prismatic_storage_core/lib/prismatic_storage_core/adapters/osint_reports.ex && \
-    sed -i '/kuzudb:/d' apps/prismatic_storage_core/lib/prismatic_storage_core/adapters/osint_reports.ex && \
-    echo "Removed KuzuDB-related references from production build"
+# Remove apps with unavailable dependencies (ML only)
+RUN rm -rf apps/prismatic_property_intelligence && \
+    echo "Removed apps with unavailable dependencies from production build"
 
 # Copy compiled assets from assets stage
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
@@ -170,14 +163,8 @@ COPY rel rel
 # Build production release
 RUN mix release prismatic
 
-# EMERGENCY FIX (2025-12-04): Remove KuzuDB NIF library from release
-# KuzuDB requires GLIBC 2.38 but Debian bookworm-slim provides 2.36
-# This prevents kernel crash on startup
-# Target both the BEAM library directory and the priv directory with NIF binary
-RUN ls -la _build/prod/rel/prismatic/lib/ || true
-RUN find _build/prod/rel/prismatic -type d -iname "*kuzu*" 2>/dev/null | while read dir; do echo "Removing: $dir"; rm -rf "$dir"; done
-RUN find _build/prod/rel/prismatic -type f -iname "*kuzu*" 2>/dev/null | while read file; do echo "Removing: $file"; rm -f "$file"; done
-RUN ls -la _build/prod/rel/prismatic/lib/ | grep -i kuzu || echo "KuzuDB removed successfully"
+# Release is compatible with Debian Trixie GLIBC 2.38
+RUN ls -la _build/prod/rel/prismatic/lib/ | head -10
 
 # =============================================================================
 # STAGE 6: Production Runtime (Minimal)
