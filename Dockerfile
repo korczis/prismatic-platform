@@ -141,8 +141,9 @@ COPY .aiad .aiad
 RUN rm -rf apps/prismatic_property_intelligence apps/prismatic_storage_kuzudb && \
     sed -i '/prismatic_storage_kuzudb/d' apps/prismatic/mix.exs && \
     find apps -name "*kuzu*.ex" -type f ! -path "*/test/*" ! -path "*/priv/*" -delete && \
-    grep -r "KuzuDBAdapter" apps --include="*.ex" | cut -d':' -f1 | sort -u | xargs rm -f && \
-    echo "Removed KuzuDB-related files from production build"
+    sed -i '/KuzuDBAdapter/d' apps/prismatic_storage_core/lib/prismatic_storage_core/adapters/osint_reports.ex && \
+    sed -i '/kuzudb:/d' apps/prismatic_storage_core/lib/prismatic_storage_core/adapters/osint_reports.ex && \
+    echo "Removed KuzuDB-related references from production build"
 
 # Copy compiled assets from assets stage
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
