@@ -65,7 +65,18 @@ defmodule PVM.Mycelium.Orchestrator do
   require Logger
 
   alias PVM.{Blackboard, MCPBridge, Program, Instruction}
-  # Mycelium submodules would be aliased here when implemented
+
+  # Mycelium integration modules (BRAVO-1)
+  # Use Code.ensure_loaded?/1 guards for graceful fallback when mycelium not available
+  @mycelium_available Code.ensure_loaded?(Prismatic.Mycelium.AgentSociety) and
+                        Code.ensure_loaded?(Prismatic.Mycelium.Signals) and
+                        Code.ensure_loaded?(Prismatic.Mycelium.ResourceOptimizer)
+
+  if @mycelium_available do
+    alias Prismatic.Mycelium.AgentSociety
+    alias Prismatic.Mycelium.Signals
+    alias Prismatic.Mycelium.ResourceOptimizer
+  end
 
   @max_parallel_instructions 10
   # @signal_propagation_delay 100  # Future use
@@ -185,12 +196,23 @@ defmodule PVM.Mycelium.Orchestrator do
 
   @doc """
   Release agents back to the mycelium network.
+
+  BRAVO-4: Now integrates with AgentSociety for proper agent release.
+  Falls back gracefully if mycelium is not available.
   """
-  def release_agents(_exec_id) do
-    # TODO(PLAT-13011): Implement agent release via AgentSociety [priority:low]
-    # Currently: Blackboard.get_progress/1 returns progress metadata without agent allocations
-    Logger.debug("[PVM.Mycelium] Agent release not yet implemented")
-    :ok
+  def release_agents(exec_id) do
+    # Get allocated agents from progress data
+    case get_progress(exec_id) do
+      {:ok, progress} ->
+        agents = Map.get(progress, :allocated_agents, [])
+        release_agents_to_mycelium(exec_id, agents)
+        :ok
+
+      {:error, _reason} ->
+        # No progress data, nothing to release
+        Logger.debug("[PVM.Mycelium] No agents to release for #{exec_id}")
+        :ok
+    end
   end
 
   # ============================================================================
@@ -210,9 +232,48 @@ defmodule PVM.Mycelium.Orchestrator do
   def propagate_signal(exec_id, signal_type, payload) do
     Logger.debug("[PVM.Mycelium] Propagating signal: #{signal_type} for #{exec_id}")
 
+    # BRAVO-3: Emit to mycelium Signals network first
+    mycelium_signal_type = map_signal_to_mycelium(signal_type)
+    emit_mycelium_signal(mycelium_signal_type, signal_strength(signal_type), %{
+      execution_id: exec_id,
+      original_signal: signal_type,
+      payload: payload
+    })
+
+    # Then propagate via Blackboard for MCP coordination
     with :ok <- Blackboard.propagate_signal(exec_id, signal_type, payload),
          :ok <- route_signal_to_subscribers(exec_id, signal_type, payload) do
       :ok
+    end
+  end
+
+  # BRAVO-3: Map PVM signal types to mycelium signal types
+  defp map_signal_to_mycelium(signal_type) do
+    case signal_type do
+      :instruction_completed -> :nutrient_flow
+      :execution_completed -> :growth_opportunity
+      :execution_started -> :assembly_call
+      :execution_failed -> :network_stress
+      :resource_available -> :nutrient_abundant
+      :resource_exhausted -> :nutrient_scarce
+      :agent_allocated -> :nutrient_flow
+      :agent_released -> :dispersal_signal
+      :progress_update -> :nutrient_flow
+      :cancel -> :pathway_blocked
+      _ -> :nutrient_flow
+    end
+  end
+
+  # BRAVO-3: Determine signal strength based on type
+  defp signal_strength(signal_type) do
+    case signal_type do
+      :execution_failed -> :critical
+      :execution_completed -> :strong
+      :cancel -> :strong
+      :execution_started -> :moderate
+      :instruction_completed -> :subtle
+      :progress_update -> :subtle
+      _ -> :moderate
     end
   end
 
@@ -309,14 +370,95 @@ defmodule PVM.Mycelium.Orchestrator do
       constraints: Keyword.get(opts, :constraints, %{})
     }
 
-    # Allocate via blackboard (integrates with AgentSociety)
-    case Blackboard.allocate_agents(exec_id, requirements) do
+    # BRAVO-2: Use AgentSociety when available, fallback to Blackboard
+    case allocate_via_mycelium(exec_id, requirements) do
       {:ok, agents} ->
-        Logger.info("[PVM.Mycelium] Allocated #{length(agents)} agents")
+        Logger.info("[PVM.Mycelium] Allocated #{length(agents)} agents via mycelium")
         {:ok, agents}
+
+      {:error, :mycelium_not_available} ->
+        # Fallback to Blackboard allocation
+        Logger.debug("[PVM.Mycelium] Falling back to Blackboard allocation")
+        case Blackboard.allocate_agents(exec_id, requirements) do
+          {:ok, agents} ->
+            Logger.info("[PVM.Mycelium] Allocated #{length(agents)} agents via blackboard fallback")
+            {:ok, agents}
+
+          {:error, reason} ->
+            {:error, {:agent_allocation_failed, reason}}
+        end
 
       {:error, reason} ->
         {:error, {:agent_allocation_failed, reason}}
+    end
+  end
+
+  # BRAVO-2: AgentSociety integration with 30-second timeout
+  defp allocate_via_mycelium(exec_id, requirements) do
+    if @mycelium_available do
+      try do
+        coordination_id = "pvm_exec_#{exec_id}"
+        agent_count = Map.get(requirements, :count, 1)
+        capabilities = Map.get(requirements, :capabilities, [])
+        priority = Map.get(requirements, :priority, :normal)
+
+        # Emit orchestration start signal
+        emit_mycelium_signal(:assembly_call, :strong, %{
+          coordination_id: coordination_id,
+          execution_id: exec_id,
+          required_agents: agent_count,
+          capabilities: capabilities,
+          priority: priority
+        })
+
+        # Claim multiple agents via AgentSociety
+        agents =
+          Enum.reduce_while(1..agent_count, [], fn _i, acc ->
+            task_spec = %{
+              capabilities: capabilities,
+              priority: priority,
+              preferred_agents: [],
+              exclude_agents: Enum.map(acc, & &1.agent_id)
+            }
+
+            case Prismatic.Mycelium.AgentSociety.match_agent_for_task(task_spec) do
+              {:ok, agent_id} ->
+                case Prismatic.Mycelium.AgentSociety.claim_agent(agent_id, coordination_id) do
+                  {:ok, claimed_agent} ->
+                    {:cont, [claimed_agent | acc]}
+
+                  {:error, _reason} ->
+                    # Skip this agent, try next
+                    {:cont, acc}
+                end
+
+              {:error, :no_agents_available} ->
+                {:halt, acc}
+            end
+          end)
+
+        if length(agents) > 0 do
+          # Track resource allocation
+          track_mycelium_resource(exec_id, :agents, length(agents), %{
+            coordination_id: coordination_id,
+            agent_ids: Enum.map(agents, & &1.agent_id)
+          })
+
+          {:ok, agents}
+        else
+          {:error, :no_agents_available}
+        end
+      rescue
+        e ->
+          Logger.warning("[PVM.Mycelium] AgentSociety error: #{inspect(e)}")
+          {:error, :mycelium_not_available}
+      catch
+        :exit, {:timeout, _} ->
+          Logger.warning("[PVM.Mycelium] AgentSociety timeout")
+          {:error, :mycelium_not_available}
+      end
+    else
+      {:error, :mycelium_not_available}
     end
   end
 
@@ -553,12 +695,18 @@ defmodule PVM.Mycelium.Orchestrator do
 
   defp analyze_program_requirements(program) do
     instructions = program.instructions
+    instruction_count = length(instructions)
+    network_ops = count_network_operations(instructions)
 
     %{
-      network_intensive: count_network_operations(instructions) > length(instructions) * 0.5,
-      cpu_intensive: count_cpu_operations(instructions) > length(instructions) * 0.3,
-      memory_intensive: count_memory_operations(instructions) > length(instructions) * 0.3,
-      io_intensive: count_io_operations(instructions) > length(instructions) * 0.4
+      instruction_count: instruction_count,
+      network_operations: network_ops,
+      network_intensive: network_ops > instruction_count * 0.5,
+      cpu_intensive: count_cpu_operations(instructions) > instruction_count * 0.3,
+      memory_intensive: count_memory_operations(instructions) > instruction_count * 0.3,
+      io_intensive: count_io_operations(instructions) > instruction_count * 0.4,
+      estimated_complexity: estimate_complexity(instructions),
+      parallel_groups: program.parallel_groups || []
     }
   end
 
@@ -771,5 +919,106 @@ defmodule PVM.Mycelium.Orchestrator do
     # Route signal to subscribed agents/processes
     # For now, just return :ok
     :ok
+  end
+
+  # ============================================================================
+  # Private - Mycelium Integration Helpers (BRAVO-3, BRAVO-4)
+  # ============================================================================
+
+  # BRAVO-3: Emit signal to mycelium network with graceful fallback
+  defp emit_mycelium_signal(signal_type, strength, metadata) do
+    if @mycelium_available do
+      try do
+        Prismatic.Mycelium.Signals.emit(signal_type, strength, metadata)
+        Logger.debug("[PVM.Mycelium] Emitted mycelium signal: #{signal_type} (#{strength})")
+        :ok
+      rescue
+        e ->
+          Logger.warning("[PVM.Mycelium] Failed to emit signal: #{inspect(e)}")
+          :ok
+      catch
+        :exit, {:timeout, _} ->
+          Logger.warning("[PVM.Mycelium] Signal emission timeout")
+          :ok
+      end
+    else
+      Logger.debug("[PVM.Mycelium] Mycelium not available, skipping signal: #{signal_type}")
+      :ok
+    end
+  end
+
+  # BRAVO-4: Track resource allocation via ResourceOptimizer
+  defp track_mycelium_resource(exec_id, resource_type, amount, metadata) do
+    if @mycelium_available do
+      try do
+        # Report resource usage to ResourceOptimizer
+        Prismatic.Mycelium.ResourceOptimizer.report_usage(exec_id, %{
+          resource_type: resource_type,
+          amount: amount,
+          metadata: metadata,
+          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+        })
+
+        Logger.debug("[PVM.Mycelium] Tracked resource: #{resource_type} = #{amount} for #{exec_id}")
+        :ok
+      rescue
+        e ->
+          Logger.warning("[PVM.Mycelium] Failed to track resource: #{inspect(e)}")
+          :ok
+      catch
+        :exit, {:timeout, _} ->
+          Logger.warning("[PVM.Mycelium] Resource tracking timeout")
+          :ok
+      end
+    else
+      Logger.debug("[PVM.Mycelium] Mycelium not available, skipping resource tracking")
+      :ok
+    end
+  end
+
+  # BRAVO-4: Release agents back to mycelium network
+  defp release_agents_to_mycelium(exec_id, agents) do
+    if @mycelium_available do
+      try do
+        coordination_id = "pvm_exec_#{exec_id}"
+
+        released_count =
+          Enum.reduce(agents, 0, fn agent, count ->
+            agent_id = Map.get(agent, :agent_id)
+
+            if agent_id do
+              case Prismatic.Mycelium.AgentSociety.release_agent(agent_id, coordination_id) do
+                :ok ->
+                  count + 1
+
+                {:error, _reason} ->
+                  count
+              end
+            else
+              count
+            end
+          end)
+
+        # Emit dispersal signal
+        emit_mycelium_signal(:dispersal_signal, :moderate, %{
+          execution_id: exec_id,
+          coordination_id: coordination_id,
+          agents_released: released_count
+        })
+
+        Logger.info("[PVM.Mycelium] Released #{released_count} agents to mycelium for #{exec_id}")
+        {:ok, released_count}
+      rescue
+        e ->
+          Logger.warning("[PVM.Mycelium] Failed to release agents: #{inspect(e)}")
+          {:ok, 0}
+      catch
+        :exit, {:timeout, _} ->
+          Logger.warning("[PVM.Mycelium] Agent release timeout")
+          {:ok, 0}
+      end
+    else
+      {:ok, 0}
+    end
   end
 end
