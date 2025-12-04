@@ -1486,6 +1486,9 @@ defmodule PrismaticWeb.Router do
 
       # Mirror - Diagnostic endpoints console (HTTP/SSE/WebSocket testing)
       live "/mirror", PrismaticWeb.MirrorLive, :index
+
+      # DevCode - Distributed code generation with RuntimeAdapter + Blackboard
+      live "/code", PrismaticWeb.DevCodeLive, :index
     end
   end
 
