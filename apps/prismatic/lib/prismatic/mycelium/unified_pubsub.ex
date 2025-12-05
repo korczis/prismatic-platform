@@ -1029,6 +1029,8 @@ defmodule Prismatic.Mycelium.UnifiedPubSub do
     with :ok <- subscribe(:societies, :member_added),
          :ok <- subscribe(:societies, :member_removed) do
       :ok
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -1044,6 +1046,8 @@ defmodule Prismatic.Mycelium.UnifiedPubSub do
     with :ok <- subscribe(:system, :optimization_trigger),
          :ok <- subscribe(:system, :resource_threshold) do
       :ok
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -1080,6 +1084,8 @@ defmodule Prismatic.Mycelium.UnifiedPubSub do
          :ok <- subscribe(:mcp, :events),
          :ok <- subscribe(:mcp, :broadcast) do
       :ok
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

@@ -209,9 +209,9 @@ defmodule Prismatic.LLM do
           priority: non_neg_integer()
         }
 
-  # Default configuration
-  @default_provider :openai
-  @default_failover_providers [:ollama, :lm_studio]
+  # Default configuration - LOCAL FIRST for development
+  @default_provider :ollama
+  @default_failover_providers [:lm_studio, :openai, :anthropic]
 
   # Provider module mapping
   @provider_modules %{
