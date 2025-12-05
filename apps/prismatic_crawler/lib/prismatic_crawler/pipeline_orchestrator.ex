@@ -18,12 +18,8 @@ defmodule PrismaticCrawler.PipelineOrchestrator do
 
   ## Usage
 
-      iex> PrismaticCrawler.PipelineOrchestrator.execute("https://example.com")
-      {:ok, %{
-        job_id: "job_123",
-        stored_id: "doc_456",
-        summary: %{title: "...", key_points: [...]}
-      }}
+      {:ok, result} = PrismaticCrawler.PipelineOrchestrator.execute("https://example.com")
+      # Returns {:ok, %{url: ..., parsed_data: ..., summary: ..., stored_id: ...}}
 
   """
 

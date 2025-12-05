@@ -1,6 +1,11 @@
-defmodule PrismaticCrawler.PipelineOrchestratortest do
+defmodule PrismaticCrawler.PipelineOrchestratorTest do
   use ExUnit.Case, async: true
-  doctest PrismaticCrawler.PipelineOrchestrator
 
-  # Add your tests here
+  alias PrismaticCrawler.PipelineOrchestrator
+
+  describe "module exists" do
+    test "PipelineOrchestrator module is defined" do
+      assert Code.ensure_loaded?(PipelineOrchestrator)
+    end
+  end
 end

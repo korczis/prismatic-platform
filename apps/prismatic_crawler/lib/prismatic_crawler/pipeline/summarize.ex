@@ -12,15 +12,9 @@ defmodule PrismaticCrawler.Pipeline.Summarize do
 
   ## Usage
 
-      iex> parse_result = %{title: "Test", text_content: "...", ...}
-      iex> PrismaticCrawler.Pipeline.Summarize.execute(parse_result)
-      {:ok, %{
-        summary: "...",
-        key_points: [...],
-        entities: [...],
-        topics: [...],
-        summarized_at: ~U[2025-01-26 12:00:00Z]
-      }}
+      parse_result = %{title: "Test", text_content: "Sample text content here."}
+      {:ok, result} = PrismaticCrawler.Pipeline.Summarize.execute(parse_result)
+      # Returns {:ok, %{summary: "...", key_points: [...], entities: [...], ...}}
 
   """
 

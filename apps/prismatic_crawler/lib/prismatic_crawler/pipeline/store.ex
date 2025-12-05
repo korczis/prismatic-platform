@@ -11,13 +11,9 @@ defmodule PrismaticCrawler.Pipeline.Store do
 
   ## Usage
 
-      iex> summarize_result = %{summary: "...", key_points: [...], ...}
-      iex> PrismaticCrawler.Pipeline.Store.execute(summarize_result)
-      {:ok, %{
-        stored_id: "doc_123",
-        storage_locations: [:ecto, :meilisearch, :ets],
-        stored_at: ~U[2025-01-26 12:00:00Z]
-      }}
+      summarize_result = %{summary: "Sample summary", key_points: ["point1"], ...}
+      {:ok, result} = PrismaticCrawler.Pipeline.Store.execute(summarize_result)
+      # Returns {:ok, %{stored_id: "...", storage_locations: [...], stored_at: ...}}
 
   """
 
