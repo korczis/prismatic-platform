@@ -16,8 +16,6 @@ defmodule PrismaticCer.Application do
   @impl true
   def start(_type, _args) do
     children = [
-      # HTTP client pool (required for Req library)
-      {Finch, name: Req.Finch},
       # ETS cache manager
       PrismaticCer.Cache,
       # Registry for monitoring processes
