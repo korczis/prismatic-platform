@@ -2,20 +2,19 @@ defmodule PrismaticCer.BeneficialOwnership do
   @moduledoc """
   Multi-source beneficial ownership coordination and data merging engine.
 
-  Orchestrates queries to 7 Czech government sources: ARES, Commercial Register, Justice.cz,
-  European Business Register, Czech Tax Authority, Czech National Bank (CNB), and enhanced
-  ISIR with deep document parsing to provide comprehensive beneficial ownership data with
-  confidence scoring and verification.
+  Orchestrates queries to 6 Czech government sources: ARES, Commercial Register, Justice.cz,
+  European Business Register, Czech Tax Authority, and enhanced ISIR with deep document
+  parsing to provide comprehensive beneficial ownership data with confidence scoring and
+  verification.
 
   ## Features
 
-  - **7-Source Integration** - Parallel queries to all Czech ownership data sources
-  - **CNB Financial Sector** - Regulatory data for banks and financial institutions (+0.5% coverage)
+  - **6-Source Integration** - Parallel queries to Czech ownership data sources
   - **ISIR Deep Parsing** - Extract ownership from insolvency documents (+0.3% coverage)
   - **Tax Authority Integration** - VAT registry and AML compliance data (BRAVO SQUAD)
   - **Cross-Border Verification** - EBR integration for EU-wide ownership chains
-  - **Smart Source Selection** - CNB only for financial entities, ISIR only for insolvencies
-  - **Data Merging Logic** - Priority: Tax Authority/CNB > Justice.cz/EBR > ISIR > Commercial Register > ARES
+  - **Commercial Register Priority** - PRIMARY legal source for beneficial ownership declarations
+  - **Data Merging Logic** - Priority: Tax Authority > Justice.cz/EBR > ISIR > Commercial Register > ARES
   - **Conflict Resolution** - Handle name variations and ownership percentage conflicts
   - **Verification Status** - Verified if ≥2 sources agree OR government source confirms
   - **Confidence Scoring** - Based on source agreement and data completeness
@@ -70,7 +69,7 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   require Logger
   alias PrismaticCer.{Cache, TaxAuthority}
-  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Justice, CNB, ISIR}
+  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Justice, ISIR}
   alias PrismaticOsintSources.Adapters.EU.EBR
 
   @cache_table :cer_ownership
@@ -339,9 +338,11 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp fetch_and_merge(ico, cache_key, start_time, opts) do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
-    sources = Keyword.get(opts, :sources, [:tax_authority, :justice, :commercial_register, :ares, :ebr, :cnb, :isir_deep])
+    # CNB removed - only relevant for regulated financial institutions (banks, insurance companies, investment funds)
+    # For regular s.r.o. companies, CNB has no beneficial ownership data
+    sources = Keyword.get(opts, :sources, [:tax_authority, :justice, :commercial_register, :ares, :ebr, :isir_deep])
 
-    # Execute parallel queries with timeout (now includes 7 sources: Tax Authority, CNB, and ISIR Deep)
+    # Execute parallel queries with timeout (6 sources: Tax Authority, Justice.cz, Commercial Register, ARES, EBR, ISIR Deep)
     source_results = query_sources_parallel(ico, sources, timeout)
 
     # Check if we have at least one successful source
@@ -453,24 +454,6 @@ defmodule PrismaticCer.BeneficialOwnership do
 
       error ->
         Logger.warning("Tax Authority query failed for #{ico}: #{inspect(error)}")
-        error
-    end
-  end
-
-  defp query_single_source(:cnb, ico, timeout) do
-    Logger.debug("Querying Czech National Bank for #{ico}")
-
-    # Only query CNB for financial sector entities
-    case apply_timeout(fn -> CNB.get_regulated_entity_owners(ico) end, timeout) do
-      {:ok, owners} ->
-        {:ok, format_cnb_owners(owners)}
-
-      {:error, :not_regulated_entity} ->
-        Logger.debug("#{ico} is not a regulated financial entity")
-        {:ok, []}  # Return empty list, not an error
-
-      error ->
-        Logger.warning("CNB query failed for #{ico}: #{inspect(error)}")
         error
     end
   end
@@ -608,26 +591,6 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp format_tax_authority_owners(_), do: []
 
-  defp format_cnb_owners(owners) when is_list(owners) do
-    # Format CNB financial sector owners (CHARLIE SQUAD Track A)
-    Enum.map(owners, fn owner ->
-      %{
-        name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
-        ownership_percentage: parse_percentage(Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage")),
-        country: Map.get(owner, :country) || Map.get(owner, "country") || "CZ",
-        ownership_type: Map.get(owner, :ownership_type) || :direct,
-        verified_by_government: true,  # CNB data is regulatory-verified
-        regulatory_approved: Map.get(owner, :regulatory_approved) || true,
-        financial_sector: true,
-        compliance_status: Map.get(owner, :mifid_compliant) || Map.get(owner, :solvency_ii_compliant) || true,
-        role: Map.get(owner, :role),
-        source: :cnb
-      }
-    end)
-  end
-
-  defp format_cnb_owners(_), do: []
-
   defp format_isir_deep_owners(ownership_data) when is_map(ownership_data) do
     # Format ISIR deep document parsing results (CHARLIE SQUAD Track B)
     beneficial_owners = Map.get(ownership_data, :beneficial_owners) || []
@@ -689,17 +652,16 @@ defmodule PrismaticCer.BeneficialOwnership do
   # ============================================================================
 
   defp merge_ownership_data(source_results, ico, start_time) do
-    # Extract successful results (now includes 7 sources - CHARLIE SQUAD)
+    # Extract successful results (6 sources)
     tax_authority_data = Map.get(source_results, :tax_authority, {:error, :not_queried})
     justice_data = Map.get(source_results, :justice, {:error, :not_queried})
     commercial_data = Map.get(source_results, :commercial_register, {:error, :not_queried})
     ares_data = Map.get(source_results, :ares, {:error, :not_queried})
     ebr_data = Map.get(source_results, :ebr, {:error, :not_queried})
-    cnb_data = Map.get(source_results, :cnb, {:error, :not_queried})
     isir_deep_data = Map.get(source_results, :isir_deep, {:error, :not_queried})
 
-    # Collect all owners from successful sources (Tax Authority priority, CNB for financial sector)
-    all_owners = collect_all_owners(tax_authority_data, justice_data, commercial_data, ares_data, ebr_data, cnb_data, isir_deep_data)
+    # Collect all owners from successful sources (Tax Authority priority)
+    all_owners = collect_all_owners(tax_authority_data, justice_data, commercial_data, ares_data, ebr_data, isir_deep_data)
 
     # Merge owners with fuzzy matching and conflict resolution
     merged_owners = merge_owners_with_priority(all_owners)
@@ -713,8 +675,8 @@ defmodule PrismaticCer.BeneficialOwnership do
       tax_authority_data
     )
 
-    # Extract share capital (prioritize Tax Authority, CNB, Justice.cz, then EBR)
-    share_capital = extract_share_capital(tax_authority_data, cnb_data, justice_data, commercial_data, ares_data, ebr_data, isir_deep_data)
+    # Extract share capital (prioritize Tax Authority, Justice.cz, then EBR)
+    share_capital = extract_share_capital(tax_authority_data, justice_data, commercial_data, ares_data, ebr_data, isir_deep_data)
 
     # Build final result
     %{
@@ -734,25 +696,18 @@ defmodule PrismaticCer.BeneficialOwnership do
           ares: result_status(ares_data),
           ebr: result_status(ebr_data),
           tax_authority: result_status(tax_authority_data),
-          cnb: result_status(cnb_data),
           isir_deep: result_status(isir_deep_data)
         }
       }
     }
   end
 
-  defp collect_all_owners(tax_authority_result, justice_result, commercial_result, ares_result, ebr_result, cnb_result, isir_deep_result) do
+  defp collect_all_owners(tax_authority_result, justice_result, commercial_result, ares_result, ebr_result, isir_deep_result) do
     owners = []
 
     # Tax Authority has highest priority (government-verified data) - BRAVO SQUAD
     owners = case tax_authority_result do
       {:ok, tax_owners} -> owners ++ Enum.map(tax_owners, &Map.put(&1, :priority, 0))
-      _ -> owners
-    end
-
-    # CNB has highest priority for financial sector entities (regulatory data) - CHARLIE SQUAD
-    owners = case cnb_result do
-      {:ok, cnb_owners} -> owners ++ Enum.map(cnb_owners, &Map.put(&1, :priority, 0))
       _ -> owners
     end
 
@@ -832,8 +787,8 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp determine_owner_confidence(sources, ownership_percentage) do
     cond do
-      # High confidence: CNB or Tax Authority data (government regulatory sources)
-      :cnb in sources or :tax_authority in sources -> :high
+      # High confidence: Tax Authority data (government source)
+      :tax_authority in sources -> :high
 
       # High confidence: Justice.cz confirms OR all sources agree
       :justice in sources and length(sources) >= 2 -> :high
@@ -860,7 +815,6 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp calculate_verification_and_confidence(merged_owners, verification_sources, _justice_data, _tax_authority_data) do
     has_tax_authority = :tax_authority in verification_sources
-    has_cnb = :cnb in verification_sources
     has_justice = :justice in verification_sources
     has_isir_deep = :isir_deep in verification_sources
     source_count = length(verification_sources)
@@ -868,13 +822,13 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Check if we have ownership percentages
     has_percentages = Enum.any?(merged_owners, & &1.ownership_percentage != nil)
 
-    # Verified if Tax Authority/CNB/Justice.cz confirms OR 2+ sources agree (CHARLIE SQUAD)
-    verified = has_tax_authority or has_cnb or has_justice or has_isir_deep or source_count >= 2
+    # Verified if Tax Authority/Justice.cz confirms OR 2+ sources agree
+    verified = has_tax_authority or has_justice or has_isir_deep or source_count >= 2
 
-    # Overall confidence calculation (Government regulatory sources = highest confidence)
+    # Overall confidence calculation (Government sources = highest confidence)
     confidence = cond do
-      # High: Tax Authority or CNB data (government/regulatory verified)
-      has_tax_authority or has_cnb -> :high
+      # High: Tax Authority data (government-verified)
+      has_tax_authority -> :high
 
       # High: Justice + another source with percentages
       has_justice and source_count >= 2 and has_percentages -> :high
@@ -898,14 +852,11 @@ defmodule PrismaticCer.BeneficialOwnership do
     {verified, confidence}
   end
 
-  defp extract_share_capital(tax_authority_result, cnb_result, justice_result, commercial_result, ares_result, ebr_result, isir_deep_result) do
-    # Priority: Tax Authority > CNB > Justice > EBR > ISIR > Commercial Register > ARES (CHARLIE SQUAD)
+  defp extract_share_capital(tax_authority_result, justice_result, commercial_result, ares_result, ebr_result, isir_deep_result) do
+    # Priority: Tax Authority > Justice > EBR > ISIR > Commercial Register > ARES
     cond do
       match?({:ok, _}, tax_authority_result) ->
         extract_capital_from_result(elem(tax_authority_result, 1))
-
-      match?({:ok, _}, cnb_result) ->
-        extract_capital_from_result(elem(cnb_result, 1))
 
       match?({:ok, _}, justice_result) ->
         extract_capital_from_result(elem(justice_result, 1))
