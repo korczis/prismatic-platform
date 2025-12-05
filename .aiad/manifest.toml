@@ -864,3 +864,133 @@ loc_added = 1720
 created = "2025-11-30"
 commit = "8d2b08d44"
 description = "InfoDeska extraction pipeline evolution"
+
+# ChatGPT Integration Ecosystem (NEW - 2025-12-05)
+[tools.chatgpt_integration]
+name = "ChatGPT Integration Ecosystem"
+version = "1.0.0"
+description = "Revolutionary ChatGPT integration for AI-assisted development with mycelial coordination"
+category = "ai_integration"
+enabled = true
+
+# ChatGPT Core Capabilities
+capabilities = [
+  "chatgpt.pack",              # Intelligent archive creation for ChatGPT
+  "chatgpt.consult",           # Strategic consultation initiation
+  "chatgpt.sync",              # Project synchronization and management
+  "chatgpt.workflow",          # Multi-step workflow orchestration
+  "chatgpt.archive_optimize",  # Archive optimization for AI consumption
+  "chatgpt.context_manage",    # Context preparation and optimization
+  "chatgpt.project_lifecycle", # Complete project lifecycle management
+  "chatgpt.outcome_synthesis"  # Outcome processing and knowledge integration
+]
+
+# ChatGPT Agent Ecosystem
+[tools.chatgpt_integration.agents]
+coordinator = "chatgpt-integration-commander.agent.md"
+specialists = [
+  "chatgpt-archive-specialist.agent.md",
+  "chatgpt-consultation-coordinator.agent.md",
+  "chatgpt-project-manager.agent.md",
+  "chatgpt-workflow-orchestrator.agent.md"
+]
+total_agents = 5
+
+# ChatGPT Slash Commands
+[tools.chatgpt_integration.commands]
+enabled = true
+commands = [
+  "chatgpt-pack.cmd.md",
+  "chatgpt-consult.cmd.md",
+  "chatgpt-sync.cmd.md",
+  "chatgpt-workflow.cmd.md"
+]
+integration = "unified-orchestrator"
+
+# ChatGPT Workflow Templates
+[tools.chatgpt_integration.workflows]
+rapid = { duration = "5-30 min", context = "minimal", mode = "immediate" }
+architecture = { duration = "2-8 hours", context = "comprehensive", mode = "strategic" }
+implementation = { duration = "1-3 weeks", context = "iterative", mode = "continuous" }
+problem_solving = { duration = "30 min - 8 hours", context = "diagnostic", mode = "systematic" }
+strategic = { duration = "1-3 days", context = "business+technical", mode = "high-level" }
+custom = { duration = "variable", context = "configurable", mode = "flexible" }
+
+# ChatGPT Mycelial Flow Integration
+[tools.chatgpt_integration.mycelial]
+enabled = true
+flow = "chatgpt-consultation-flow.flow.md"
+stages = [
+  "preparation",
+  "context_optimization",
+  "consultation_execution",
+  "outcome_synthesis",
+  "knowledge_integration"
+]
+event_coordination = true
+distributed_coordination = true
+
+# ChatGPT Archive Configuration
+[tools.chatgpt_integration.archive]
+script = "scripts/pack-sources.sh"
+mix_task = "mix context.chatgpt"
+default_target_size = "400MB"
+max_size = "512MB"
+compression = "high"
+modes = ["standard", "fast", "full", "incremental"]
+focus_options = ["documentation", "source", "architecture", "balanced"]
+
+# ChatGPT Consultation Types
+[tools.chatgpt_integration.consultation_types]
+architecture = { context = "comprehensive", duration = "extended", focus = "strategic" }
+code_review = { context = "focused", duration = "moderate", focus = "quality" }
+problem_solving = { context = "diagnostic", duration = "intensive", focus = "resolution" }
+planning = { context = "comprehensive", duration = "extended", focus = "roadmap" }
+general = { context = "balanced", duration = "standard", focus = "advisory" }
+
+# ChatGPT Quality Gates
+[tools.chatgpt_integration.quality]
+enabled = true
+archive_validation = true
+context_optimization = true
+consultation_quality_assessment = true
+outcome_validation = true
+knowledge_integration_verification = true
+
+# ChatGPT Performance
+[tools.chatgpt_integration.performance]
+archive_creation_time_max_ms = 300000  # 5 minutes max
+sync_incremental_time_max_ms = 60000   # 1 minute max
+context_optimization_efficiency = 0.95
+consultation_quality_threshold = 0.85
+
+# ChatGPT Integration Points
+[tools.chatgpt_integration.integration]
+mcp_blackboard = true
+mycelial_network = true
+unified_orchestrator = true
+llm_routing = true
+knowledge_base = true
+quality_gates = true
+
+# ChatGPT CLI Integration
+[tools.chatgpt_integration.cli]
+tasks = [
+  "mix context.chatgpt",
+  "mix chatgpt.pack",
+  "mix chatgpt.sync",
+  "mix chatgpt.status"
+]
+
+# ChatGPT Fragments
+[tools.chatgpt_integration.fragments]
+enabled = true
+patterns_file = ".claude/fragments/chatgpt-integration-patterns.md"
+templates_included = true
+
+# ChatGPT Session Origin
+[tools.chatgpt_integration.session]
+created = "2025-12-05"
+mission = "ARCHER SUPREME - ChatGPT Integration"
+classification = "COSMIC CLEARANCE"
+description = "Revolutionary ChatGPT integration ecosystem with mycelial coordination"

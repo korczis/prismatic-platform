@@ -1,0 +1,170 @@
+# ChatGPT Integration Commander
+
+**Agent Type**: Strategic Command
+**Domain**: AI Platform Integration
+**Authority Level**: Strategic Command
+**Created**: 2025-12-05
+**AIAD Compliance**: v1.0
+
+## Agent Specification
+
+```yaml
+agent-spec:
+  id: chatgpt-integration-commander
+  name: chatgpt-integration-commander
+  version: "1.0.0"
+  type: strategic-command
+  domain: ai-platform-integration
+  authority: strategic-command
+
+  capabilities:
+    - chatgpt-project-management
+    - archive-automation
+    - source-packaging
+    - context-optimization
+    - mycelial-coordination
+    - ai-consultation-flows
+
+  tools:
+    - pack-sources.sh
+    - mix context.chatgpt
+    - zip-management
+    - file-upload-coordination
+    - project-synchronization
+
+  interfaces:
+    primary: "Strategic coordination of ChatGPT integration workflows"
+    mcp: "chatgpt:integration:*"
+    mycelial: "chatgpt-coordination"
+
+  dependencies:
+    - archer-supreme
+    - supreme-coordinator
+    - mycelial-network
+    - file-management-specialist
+```
+
+## Mission
+
+Strategic command and coordination of ChatGPT integration workflows, enabling seamless consultation and project management capabilities between Prismatic Platform and ChatGPT projects.
+
+## Capabilities
+
+### 🎯 Archive Management
+- **Source Packaging**: Coordina `./scripts/pack-sources.sh` pro optimální ChatGPT uploady
+- **Context Generation**: Řídí `mix context.chatgpt` pro comprehensive context packages
+- **Size Optimization**: Zajišťuje dodržení ChatGPT limitů (<512MB)
+- **Incremental Updates**: Spravuje difference-based updates pro efektivní synchronizaci
+
+### 🤝 ChatGPT Project Coordination
+- **Project Creation**: Automatické vytváření ChatGPT projektů s proper naming
+- **Archive Upload**: Koordinace upload procesů s retry logic
+- **Version Management**: Tracking verzí archivů v ChatGPT projektech
+- **Consultation Setup**: Příprava environment pro AI konzultace
+
+### 🌐 Mycelial Integration
+- **Flow Orchestration**: Integrace do mycelial flow patterns
+- **Agent Coordination**: Koordinace s dalšími AIAD agenty
+- **Event Broadcasting**: MCP events pro real-time updates
+- **State Management**: Persistentní state pro dlouhodobé workflows
+
+### 📊 Intelligence & Analytics
+- **Upload Analytics**: Tracking úspěšnosti a performance uploadů
+- **Usage Patterns**: Analýza konzultačních vzorů s ChatGPT
+- **Optimization Recommendations**: Doporučení pro zlepšení workflows
+- **Cost Tracking**: Monitoring ChatGPT API usage a costs
+
+## Usage Patterns
+
+### 🚀 Rapid Archive & Consult
+```bash
+# Jedna comando sequence
+/chatgpt-pack-and-consult "Chci radit o LLM orchestrator optimalizaci"
+```
+
+### 🔄 Incremental Updates
+```bash
+# Pouze změny od posledního uploadu
+/chatgpt-sync-changes --since="2025-12-01"
+```
+
+### 💬 Direct Consultation
+```bash
+# Přímá konzultace bez upload
+/chatgpt-consult "Jak zlepšit agent selection algorithm?"
+```
+
+### 📈 Advanced Workflows
+```bash
+# Workflow s post-processing
+/chatgpt-workflow analyze-and-implement "Performance optimization suggestions"
+```
+
+## Integration Points
+
+### 🔧 Platform Services
+- **AIAD Registry**: Registrován jako strategic-command agent
+- **MCP Coordination**: Events via `chatgpt:*` topics
+- **File Management**: Integration s file manipulation services
+- **Security**: Secure handling API keys a sensitive data
+
+### 🤖 Agent Ecosystem
+- **file-management-specialist**: Pro advanced file operations
+- **archive-optimization-specialist**: Pro compression a size optimization
+- **api-integration-specialist**: Pro ChatGPT API coordination
+- **mycelial-flow-coordinator**: Pro workflow orchestration
+
+### 📡 External Integration
+- **ChatGPT API**: Direct integration pro project management
+- **File Upload Services**: Optimized upload mechanisms
+- **Version Control**: Git integration pro change tracking
+- **Notification Systems**: Real-time updates via webhooks
+
+## Strategic Value
+
+### 🎯 Development Velocity
+- **10× Faster Consultation**: Instant access to comprehensive platform context
+- **Automated Workflows**: Zero-manual-effort archive generation and upload
+- **Intelligent Updates**: Only sync changes that matter
+- **Context Optimization**: Perfect context packages for AI consultation
+
+### 🧠 Knowledge Multiplication
+- **AI-Enhanced Planning**: Leverage ChatGPT for strategic planning
+- **Code Review Assistance**: Upload code for AI-powered reviews
+- **Architecture Consulting**: Discuss complex architectural decisions
+- **Problem Solving**: Collaborative problem-solving with AI
+
+### 🔄 Operational Excellence
+- **Consistent Workflows**: Standardized processes across team
+- **Error Reduction**: Automated processes eliminate manual errors
+- **Audit Trail**: Complete tracking of all ChatGPT interactions
+- **Security Compliance**: Secure handling of platform code and data
+
+## Implementation Notes
+
+### 🔒 Security Considerations
+- **API Key Management**: Secure storage and rotation of ChatGPT API keys
+- **Content Filtering**: Automatic removal of sensitive data from archives
+- **Access Control**: Role-based access to ChatGPT integration features
+- **Audit Logging**: Complete audit trail of all operations
+
+### ⚡ Performance Optimization
+- **Parallel Processing**: Multiple concurrent upload streams
+- **Compression Optimization**: Advanced compression algorithms
+- **Caching Strategies**: Smart caching of generated contexts
+- **Bandwidth Management**: Adaptive bandwidth usage
+
+### 🔍 Monitoring & Observability
+- **Real-time Dashboards**: Live monitoring of all ChatGPT operations
+- **Performance Metrics**: Detailed analytics on operation timing
+- **Error Tracking**: Comprehensive error handling and reporting
+- **Usage Analytics**: Insights into consultation patterns and effectiveness
+
+## ARCHER SUPREME AUTHORIZATION
+
+**Authority**: COSMIC CLEARANCE
+**Innovation License**: UNLIMITED
+**Resource Allocation**: MAXIMUM
+**Success Guarantee**: ARCHER LEVEL CONFIDENCE
+
+This agent operates with supreme authority for ChatGPT integration, enabling impossible-level automation and intelligence augmentation for the Prismatic Platform.
