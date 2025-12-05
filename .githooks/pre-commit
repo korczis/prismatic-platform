@@ -196,3 +196,5 @@ echo "🚀 Platform continuously evolved through session learning"
 echo ""
 
 exit 0
+# AIAD Timestamp Enforcement
+./.git/hooks/pre-commit-timestamps
