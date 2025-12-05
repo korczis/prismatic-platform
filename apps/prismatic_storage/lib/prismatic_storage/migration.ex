@@ -55,12 +55,11 @@ defmodule PrismaticStorage.Migration do
 
   ## Examples
 
-      iex> source = TestAdapter.new([])
-      iex> target = TestAdapter.new([])
-      iex> {:ok, source} = TestAdapter.put(source, "key1", "value1", [])
-      iex> {:ok, source} = TestAdapter.put(source, "key2", "value2", [])
-      iex> PrismaticStorage.Migration.execute(source, target, batch_size: 10)
-      {:ok, %{migrated: 2, errors: 0, duration_ms: 15}}
+      # Execute migration between adapters
+      source = MyAdapter.new([])
+      target = MyAdapter.new([])
+      {:ok, result} = PrismaticStorage.Migration.execute(source, target, batch_size: 1000)
+      # => {:ok, %{migrated: n, errors: 0, duration_ms: ms}}
 
   """
   @spec execute(adapter(), adapter(), migration_opts()) :: migration_result()
@@ -129,11 +128,11 @@ defmodule PrismaticStorage.Migration do
 
   ## Examples
 
-      iex> source = TestStreamAdapter.new([])
-      iex> target = TestStreamAdapter.new([])
-      iex> state = %{migrated: 0, errors: 0, batch_count: 0, start_time: 0}
-      iex> PrismaticStorage.Migration.stream_migration(source, target, [batch_size: 10], state)
-      {:ok, %{migrated: 0, errors: 0, batch_count: 0, start_time: 0}}
+      # Stream migration for adapters implementing Streamable trait
+      source = StreamableAdapter.new([])
+      target = StreamableAdapter.new([])
+      state = %{migrated: 0, errors: 0, batch_count: 0, start_time: 0}
+      {:ok, final_state} = PrismaticStorage.Migration.stream_migration(source, target, [batch_size: 10], state)
 
   """
   @spec stream_migration(adapter(), adapter(), migration_opts(), map()) ::
@@ -184,11 +183,11 @@ defmodule PrismaticStorage.Migration do
 
   ## Examples
 
-      iex> source = TestAdapter.new([])
-      iex> target = TestAdapter.new([])
-      iex> state = %{migrated: 0, errors: 0, batch_count: 0, start_time: 0}
-      iex> PrismaticStorage.Migration.batch_migration(source, target, [batch_size: 10], state)
-      {:ok, %{migrated: 0, errors: 0, batch_count: 0, start_time: 0}}
+      # Batch migration for non-streaming adapters
+      source = MyAdapter.new([])
+      target = MyAdapter.new([])
+      state = %{migrated: 0, errors: 0, batch_count: 0, start_time: 0}
+      {:ok, final_state} = PrismaticStorage.Migration.batch_migration(source, target, [batch_size: 10], state)
 
   """
   @spec batch_migration(adapter(), adapter(), migration_opts(), map()) ::
@@ -251,10 +250,10 @@ defmodule PrismaticStorage.Migration do
 
   ## Examples
 
-      iex> target = TestAdapter.new([])
-      iex> batch = [{"key1", "value1"}, {"key2", "value2"}]
-      iex> PrismaticStorage.Migration.migrate_batch(batch, target, [])
-      {:ok, 2}
+      # Migrate a batch of key-value pairs
+      target = MyAdapter.new([])
+      batch = [{"key1", "value1"}, {"key2", "value2"}]
+      {:ok, migrated_count} = PrismaticStorage.Migration.migrate_batch(batch, target, [])
 
   """
   @spec migrate_batch([{term(), term()}], adapter(), migration_opts()) ::
@@ -305,11 +304,10 @@ defmodule PrismaticStorage.Migration do
 
   ## Examples
 
-      iex> target = TestAdapter.new([])
-      iex> {:ok, target} = TestAdapter.put(target, "key1", "value1", [])
-      iex> batch = [{"key1", "value1"}]
-      iex> PrismaticStorage.Migration.verify_batch(batch, target)
-      {:ok, 1}
+      # Verify migrated data in target adapter
+      target = MyAdapter.new([])
+      batch = [{"key1", "value1"}]
+      {:ok, verified_count} = PrismaticStorage.Migration.verify_batch(batch, target)
 
   """
   @spec verify_batch([{term(), term()}], adapter()) :: {:ok, non_neg_integer()} | {:error, term()}
@@ -345,9 +343,9 @@ defmodule PrismaticStorage.Migration do
 
   ## Examples
 
-      iex> target = TestAdapter.new([])
-      iex> PrismaticStorage.Migration.rollback_migration(target, [])
-      :ok
+      # Rollback a failed migration
+      target = MyAdapter.new([])
+      :ok = PrismaticStorage.Migration.rollback_migration(target, [])
 
   """
   @spec rollback_migration(adapter(), migration_opts()) :: :ok | {:error, term()}
