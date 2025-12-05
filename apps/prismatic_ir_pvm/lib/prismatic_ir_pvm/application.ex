@@ -41,6 +41,9 @@ defmodule PrismaticIrPvm.Application do
           # after configuration is loaded
           PrismaticIrPvm.Cache,
 
+          # Enterprise Mycelium Integration (available in test)
+          PrismaticIrPvm.MyceliumIntegration,
+
           # PVM execution infrastructure
           {PVM.ExecutionSupervisor, []}
         ]
@@ -51,6 +54,9 @@ defmodule PrismaticIrPvm.Application do
 
           # Start the ETS cache
           PrismaticIrPvm.Cache,
+
+          # Start Enterprise Mycelium Integration
+          PrismaticIrPvm.MyceliumIntegration,
 
           # Start PVM execution infrastructure
           # This supervises RuntimeRegistry and future execution components

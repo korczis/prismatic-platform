@@ -44,7 +44,9 @@ defmodule PrismaticIrPvm.MixProject do
       {:httpoison, "~> 2.0"},
       {:floki, "~> 0.35"},
       {:poolboy, "~> 1.5"},
-      {:ex_machina, "~> 2.7", only: :test}
+      {:ex_machina, "~> 2.7", only: :test},
+      {:stream_data, "~> 1.1", only: [:test, :dev]},
+      {:propcheck, "~> 1.4", only: :test}
     ]
   end
 
