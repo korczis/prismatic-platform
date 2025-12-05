@@ -235,11 +235,11 @@ defmodule PrismaticCer.BeneficialOwnership do
   end
 
   defp build_cross_border_result(ico, ownership_info, links, include_indirect) do
-    owners = ownership_info[:owners] || []
+    owners = Map.get(ownership_info, :owners) || Map.get(ownership_info, "owners") || []
 
     # Group owners by level (direct vs indirect)
     {direct_owners, indirect_owners} = Enum.split_with(owners, fn owner ->
-      owner[:ownership_type] == :direct or owner["ownership_type"] == "direct"
+      Map.get(owner, :ownership_type) == :direct or Map.get(owner, "ownership_type") == "direct"
     end)
 
     # Extract countries involved
@@ -251,14 +251,14 @@ defmodule PrismaticCer.BeneficialOwnership do
     result = %{
       company: %{
         ico: ico,
-        name: ownership_info[:company_name],
+        name: Map.get(ownership_info, :company_name) || Map.get(ownership_info, "company_name"),
         country: "CZ"
       },
       ownership_chain: build_ownership_chain(direct_owners, indirect_owners, include_indirect),
       ultimate_owners: ultimate_owners,
       cross_border: length(countries) > 1,
       countries_involved: Enum.sort(Enum.uniq(countries)),
-      share_capital: ownership_info[:share_capital],
+      share_capital: Map.get(ownership_info, :share_capital) || Map.get(ownership_info, "share_capital"),
       verified: true,
       fetched_at: DateTime.utc_now()
     }
@@ -266,9 +266,9 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Add cross-border links if available
     if links do
       Map.merge(result, %{
-        parent_companies: links[:parent_companies] || [],
-        subsidiaries: links[:subsidiaries] || [],
-        sister_companies: links[:sister_companies] || []
+        parent_companies: Map.get(links, :parent_companies) || Map.get(links, "parent_companies") || [],
+        subsidiaries: Map.get(links, :subsidiaries) || Map.get(links, "subsidiaries") || [],
+        sister_companies: Map.get(links, :sister_companies) || Map.get(links, "sister_companies") || []
       })
     else
       result
@@ -287,7 +287,7 @@ defmodule PrismaticCer.BeneficialOwnership do
 
     # Additional levels: Indirect owners (grouped by via_company)
     if include_indirect and length(indirect_owners) > 0 do
-      grouped = Enum.group_by(indirect_owners, & &1[:via_company])
+      grouped = Enum.group_by(indirect_owners, &Map.get(&1, :via_company))
 
       levels = Enum.map(grouped, fn {via_company, owners} ->
         %{
@@ -306,17 +306,17 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp format_owners_for_chain(owners) do
     Enum.map(owners, fn owner ->
       %{
-        name: owner[:name] || owner["name"],
-        country: owner[:country] || owner["country"],
-        percentage: owner[:ownership_percentage] || owner["ownership_percentage"],
-        type: if(owner[:type] == :person or owner["type"] == "person", do: :person, else: :company)
+        name: Map.get(owner, :name) || Map.get(owner, "name"),
+        country: Map.get(owner, :country) || Map.get(owner, "country"),
+        percentage: Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage"),
+        type: if(Map.get(owner, :type) == :person or Map.get(owner, "type") == "person", do: :person, else: :company)
       }
     end)
   end
 
   defp extract_countries(owners) do
     owners
-    |> Enum.map(fn owner -> owner[:country] || owner["country"] end)
+    |> Enum.map(fn owner -> Map.get(owner, :country) || Map.get(owner, "country") end)
     |> Enum.reject(&is_nil/1)
     |> Enum.concat(["CZ"])  # Always include Czech Republic
   end
@@ -325,10 +325,10 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Ultimate owners are those without via_company (top of chain) and persons
     owners
     |> Enum.filter(fn owner ->
-      is_nil(owner[:via_company]) and
-      (owner[:type] == :person or owner["type"] == "person" or
+      is_nil(Map.get(owner, :via_company)) and
+      (Map.get(owner, :type) == :person or Map.get(owner, "type") == "person" or
        # Or companies with no parent
-       (is_nil(owner[:via_company]) and owner[:ownership_type] == :indirect))
+       (is_nil(Map.get(owner, :via_company)) and Map.get(owner, :ownership_type) == :indirect))
     end)
     |> format_owners_for_chain()
   end
@@ -511,10 +511,10 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp format_justice_owners(owners) when is_list(owners) do
     Enum.map(owners, fn owner ->
       %{
-        name: normalize_name(owner[:name] || owner["name"]),
-        ownership_percentage: parse_percentage(owner[:share] || owner["share"]),
-        role: owner[:role] || owner["role"],
-        address: owner[:address] || owner["address"],
+        name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
+        ownership_percentage: parse_percentage(Map.get(owner, :share) || Map.get(owner, "share")),
+        role: Map.get(owner, :role) || Map.get(owner, "role"),
+        address: Map.get(owner, :address) || Map.get(owner, "address"),
         source: :justice
       }
     end)
@@ -525,10 +525,10 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp format_commercial_register_owners(owners) when is_list(owners) do
     Enum.map(owners, fn owner ->
       %{
-        name: normalize_name(owner[:name] || owner["name"]),
-        ownership_percentage: parse_percentage(owner[:shares] || owner["shares"]),
-        role: owner[:role] || owner["role"],
-        since: owner[:since] || owner["since"],
+        name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
+        ownership_percentage: parse_percentage(Map.get(owner, :shares) || Map.get(owner, "shares")),
+        role: Map.get(owner, :role) || Map.get(owner, "role"),
+        since: Map.get(owner, :since) || Map.get(owner, "since"),
         source: :commercial_register
       }
     end)
@@ -539,7 +539,7 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp extract_ares_owners(company_data) when is_map(company_data) do
     # ARES typically has statutory representatives, not beneficial owners
     # Extract what we can from statutory body
-    statutory = company_data[:statutory_body] || company_data["statutory_body"] || []
+    statutory = Map.get(company_data, :statutory_body) || Map.get(company_data, "statutory_body") || []
 
     case statutory do
       members when is_list(members) ->
@@ -560,16 +560,16 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp extract_ares_owners(_), do: []
 
   defp format_ebr_owners(ownership_info) when is_map(ownership_info) do
-    owners = ownership_info[:owners] || ownership_info["owners"] || []
+    owners = Map.get(ownership_info, :owners) || Map.get(ownership_info, "owners") || []
 
     Enum.map(owners, fn owner ->
       %{
-        name: normalize_name(owner[:name] || owner["name"]),
-        ownership_percentage: parse_percentage(owner[:ownership_percentage] || owner["ownership_percentage"]),
-        role: owner[:role] || owner["role"],
-        ownership_type: owner[:ownership_type] || owner["ownership_type"] || :direct,
-        country: owner[:country] || owner["country"],
-        via_company: owner[:via_company] || owner["via_company"],
+        name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
+        ownership_percentage: parse_percentage(Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage")),
+        role: Map.get(owner, :role) || Map.get(owner, "role"),
+        ownership_type: Map.get(owner, :ownership_type) || Map.get(owner, "ownership_type") || :direct,
+        country: Map.get(owner, :country) || Map.get(owner, "country"),
+        via_company: Map.get(owner, :via_company) || Map.get(owner, "via_company"),
         verified: true,  # EBR data is typically verified through official registers
         source: :ebr
       }
@@ -580,25 +580,25 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp format_tax_authority_owners(tax_data) when is_map(tax_data) do
     # Extract beneficial owners from Tax Authority data (BRAVO SQUAD enhancement)
-    owners = tax_data[:beneficial_owners] || []
+    owners = Map.get(tax_data, :beneficial_owners) || []
 
     # Add additional metadata from Tax Authority
     base_owners = Enum.map(owners, fn owner ->
       %{
-        name: normalize_name(owner[:name] || owner["name"]),
-        ownership_percentage: parse_percentage(owner[:percentage] || owner["percentage"]),
-        nationality: owner[:nationality] || "CZ",
-        pep: owner[:pep] || false,
+        name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
+        ownership_percentage: parse_percentage(Map.get(owner, :percentage) || Map.get(owner, "percentage")),
+        nationality: Map.get(owner, :nationality) || "CZ",
+        pep: Map.get(owner, :pep) || false,
         verified_by_government: true,  # Tax Authority data is government-verified
-        aml_compliant: tax_data[:aml_reporting_compliant] || false,
-        vat_registered: tax_data[:has_vat_registration] || false,
-        role: owner[:role],
+        aml_compliant: Map.get(tax_data, :aml_reporting_compliant) || false,
+        vat_registered: Map.get(tax_data, :has_vat_registration) || false,
+        role: Map.get(owner, :role),
         source: :tax_authority
       }
     end)
 
     # If no beneficial owners but we have VAT/AML data, include metadata
-    if Enum.empty?(base_owners) && tax_data[:has_vat_registration] do
+    if Enum.empty?(base_owners) && Map.get(tax_data, :has_vat_registration) do
       # Return empty list but the metadata will be captured in merge
       []
     else
@@ -612,15 +612,15 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Format CNB financial sector owners (CHARLIE SQUAD Track A)
     Enum.map(owners, fn owner ->
       %{
-        name: normalize_name(owner[:name] || owner["name"]),
-        ownership_percentage: parse_percentage(owner[:ownership_percentage] || owner["ownership_percentage"]),
-        country: owner[:country] || owner["country"] || "CZ",
-        ownership_type: owner[:ownership_type] || :direct,
+        name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
+        ownership_percentage: parse_percentage(Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage")),
+        country: Map.get(owner, :country) || Map.get(owner, "country") || "CZ",
+        ownership_type: Map.get(owner, :ownership_type) || :direct,
         verified_by_government: true,  # CNB data is regulatory-verified
-        regulatory_approved: owner[:regulatory_approved] || true,
+        regulatory_approved: Map.get(owner, :regulatory_approved) || true,
         financial_sector: true,
-        compliance_status: owner[:mifid_compliant] || owner[:solvency_ii_compliant] || true,
-        role: owner[:role],
+        compliance_status: Map.get(owner, :mifid_compliant) || Map.get(owner, :solvency_ii_compliant) || true,
+        role: Map.get(owner, :role),
         source: :cnb
       }
     end)
@@ -630,20 +630,20 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp format_isir_deep_owners(ownership_data) when is_map(ownership_data) do
     # Format ISIR deep document parsing results (CHARLIE SQUAD Track B)
-    beneficial_owners = ownership_data[:beneficial_owners] || []
-    shareholder_creditors = ownership_data[:shareholders_as_creditors] || []
+    beneficial_owners = Map.get(ownership_data, :beneficial_owners) || []
+    shareholder_creditors = Map.get(ownership_data, :shareholders_as_creditors) || []
 
     # Convert beneficial owners from documents
     owners_from_docs = Enum.map(beneficial_owners, fn owner ->
       %{
-        name: normalize_name(owner[:name] || owner["name"]),
-        ownership_percentage: parse_percentage(owner[:ownership_percentage] || owner["ownership_percentage"]),
-        role: owner[:role],
-        ownership_type: owner[:ownership_type] || :direct,
-        verified_by_court: owner[:verified_by_court] || true,
-        document_type: owner[:document_type],
+        name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
+        ownership_percentage: parse_percentage(Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage")),
+        role: Map.get(owner, :role),
+        ownership_type: Map.get(owner, :ownership_type) || :direct,
+        verified_by_court: Map.get(owner, :verified_by_court) || true,
+        document_type: Map.get(owner, :document_type),
         insolvency_disclosed: true,
-        confidence: owner[:confidence] || 0.85,
+        confidence: Map.get(owner, :confidence) || 0.85,
         source: :isir_deep
       }
     end)
@@ -651,11 +651,11 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Convert shareholder-creditors (indirect ownership evidence)
     creditor_owners = Enum.map(shareholder_creditors, fn creditor ->
       %{
-        name: normalize_name(creditor[:creditor_name] || creditor["creditor_name"]),
-        ownership_percentage: creditor[:estimated_ownership],
+        name: normalize_name(Map.get(creditor, :creditor_name) || Map.get(creditor, "creditor_name")),
+        ownership_percentage: Map.get(creditor, :estimated_ownership),
         ownership_type: :inferred_from_debt,
-        claim_amount: creditor[:claim_amount],
-        ownership_likelihood: creditor[:ownership_likelihood] || 0.7,
+        claim_amount: Map.get(creditor, :claim_amount),
+        ownership_likelihood: Map.get(creditor, :ownership_likelihood) || 0.7,
         verified_by_court: true,
         source: :isir_creditor
       }
@@ -668,19 +668,19 @@ defmodule PrismaticCer.BeneficialOwnership do
   defp format_isir_deep_owners(_), do: []
 
   defp extract_member_name(member) when is_map(member) do
-    member[:name] || member["name"] ||
-    "#{member[:first_name] || member["first_name"]} #{member[:last_name] || member["last_name"]}"
+    Map.get(member, :name) || Map.get(member, "name") ||
+    "#{Map.get(member, :first_name) || Map.get(member, "first_name")} #{Map.get(member, :last_name) || Map.get(member, "last_name")}"
   end
   defp extract_member_name(name) when is_binary(name), do: name
   defp extract_member_name(_), do: "Unknown"
 
   defp extract_member_role(member) when is_map(member) do
-    member[:function] || member["function"] || member[:role] || member["role"] || "jednatel"
+    Map.get(member, :function) || Map.get(member, "function") || Map.get(member, :role) || Map.get(member, "role") || "jednatel"
   end
   defp extract_member_role(_), do: "jednatel"
 
   defp extract_member_since(member) when is_map(member) do
-    member[:since] || member["since"] || member[:from_date] || member["from_date"]
+    Map.get(member, :since) || Map.get(member, "since") || Map.get(member, :from_date) || Map.get(member, "from_date")
   end
   defp extract_member_since(_), do: nil
 

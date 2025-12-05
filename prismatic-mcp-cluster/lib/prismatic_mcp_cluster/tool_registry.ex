@@ -437,7 +437,7 @@ defmodule PrismaticMcpCluster.ToolRegistry do
         command = Map.get(arguments, "command")
         timeout = Map.get(arguments, "timeout", 5000)
 
-        target_node = String.to_atom(target_node_name)
+        target_node = safe_node_atom(target_node_name)
 
         if target_node == Node.self() do
           # Execute locally
@@ -493,4 +493,35 @@ defmodule PrismaticMcpCluster.ToolRegistry do
 
     %{state | execution_cache: new_cache}
   end
+
+  # Safe atom conversion for node names - prevents memory leaks
+  defp safe_node_atom(node_name) when is_binary(node_name) do
+    # Get known nodes from the cluster
+    known_nodes = [Node.self() | Node.list()]
+    known_node_names = Enum.map(known_nodes, &Atom.to_string/1)
+
+    # Also get registered nodes from NodeRegistry if available
+    registry_nodes = case Code.ensure_loaded?(PrismaticMcpCluster.NodeRegistry) do
+      true ->
+        try do
+          PrismaticMcpCluster.NodeRegistry.list_nodes()
+          |> Enum.map(fn node -> node.name end)
+        rescue
+          _ -> []
+        end
+      false -> []
+    end
+
+    all_known_names = (known_node_names ++ registry_nodes) |> Enum.uniq()
+
+    if node_name in all_known_names do
+      String.to_existing_atom(node_name)
+    else
+      # Fallback to self for unknown nodes to prevent atom creation
+      Node.self()
+    end
+  end
+
+  defp safe_node_atom(nil), do: Node.self()
+  defp safe_node_atom(_), do: Node.self()
 end

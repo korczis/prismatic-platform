@@ -574,10 +574,10 @@ defmodule PrismaticCer.TaxAuthority do
       ico: ico,
       has_ownership_data: has_ownership_data?(ownership_data),
       beneficial_owners: extract_beneficial_owners(ownership_data, aml_data),
-      has_vat_registration: vat_data[:registered] || false,
-      vat_turnover_category: vat_data[:turnover_category],
-      aml_reporting_compliant: aml_data[:compliant] || false,
-      aml_reporting_date: aml_data[:last_report_date],
+      has_vat_registration: Map.get(vat_data, :registered) || false,
+      vat_turnover_category: Map.get(vat_data, :turnover_category),
+      aml_reporting_compliant: Map.get(aml_data, :compliant) || false,
+      aml_reporting_date: Map.get(aml_data, :last_report_date),
       data_sources: determine_available_sources(ownership_data, vat_data, aml_data),
       queried_at: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
@@ -651,8 +651,8 @@ defmodule PrismaticCer.TaxAuthority do
 
   defp extract_ownership_from_json(json) do
     %{
-      owners: json["beneficial_owners"] || json["owners"] || [],
-      last_updated: json["last_updated"],
+      owners: Map.get(json, "beneficial_owners") || Map.get(json, "owners") || [],
+      last_updated: Map.get(json, "last_updated"),
       source: "tax_authority_registry"
     }
   end
@@ -758,21 +758,21 @@ defmodule PrismaticCer.TaxAuthority do
   end
 
   defp has_ownership_data?(ownership_data) do
-    map_size(ownership_data) > 0 && length(ownership_data[:owners] || []) > 0
+    map_size(ownership_data) > 0 && length(Map.get(ownership_data, :owners) || []) > 0
   end
 
   defp extract_beneficial_owners(ownership_data, aml_data) do
-    base_owners = ownership_data[:owners] || []
+    base_owners = Map.get(ownership_data, :owners) || []
 
     Enum.map(base_owners, fn owner ->
       %{
-        name: normalize_owner_name(owner["name"] || owner[:name]),
-        percentage: parse_share_percentage(owner["share"] || owner[:share]),
+        name: normalize_owner_name(Map.get(owner, "name") || Map.get(owner, :name)),
+        percentage: parse_share_percentage(Map.get(owner, "share") || Map.get(owner, :share)),
         verified: true,  # Tax Authority data is government-verified
         source: :tax_authority,
-        nationality: owner["nationality"] || "CZ",
-        pep: check_pep_status(owner["name"] || owner[:name]),
-        reported_date: aml_data[:last_report_date]
+        nationality: Map.get(owner, "nationality") || "CZ",
+        pep: check_pep_status(Map.get(owner, "name") || Map.get(owner, :name)),
+        reported_date: Map.get(aml_data, :last_report_date)
       }
     end)
   end
@@ -841,8 +841,8 @@ defmodule PrismaticCer.TaxAuthority do
       %{registered: true} = vat_data ->
         {:ok, %{
           registered: true,
-          category: vat_data[:turnover_category],
-          date: vat_data[:registration_date]
+          category: Map.get(vat_data, :turnover_category),
+          date: Map.get(vat_data, :registration_date)
         }}
 
       _ ->
@@ -854,9 +854,9 @@ defmodule PrismaticCer.TaxAuthority do
     aml_data = query_aml_registry(ico)
 
     {:ok, %{
-      compliant: aml_data[:compliant],
-      reporting_required: aml_data[:reporting_required],
-      last_report: aml_data[:last_report_date]
+      compliant: Map.get(aml_data, :compliant),
+      reporting_required: Map.get(aml_data, :reporting_required),
+      last_report: Map.get(aml_data, :last_report_date)
     }}
   end
 
@@ -864,7 +864,7 @@ defmodule PrismaticCer.TaxAuthority do
     # Check if company meets UBO reporting thresholds
     vat_data = query_vat_registry(ico)
 
-    meets_threshold = case vat_data[:turnover_category] do
+    meets_threshold = case Map.get(vat_data, :turnover_category) do
       :large -> true
       :medium -> true
       :small -> true  # Small companies with >25K EUR must report
@@ -872,7 +872,7 @@ defmodule PrismaticCer.TaxAuthority do
       _ -> false
     end
 
-    {:ok, %{meets_threshold: meets_threshold, category: vat_data[:turnover_category]}}
+    {:ok, %{meets_threshold: meets_threshold, category: Map.get(vat_data, :turnover_category)}}
   end
 
   defp determine_compliance_level(vat_status, aml_status, threshold_status) do

@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aiad.dev/schemas/knowledge-chunk-v1.json",
+  "title": "Knowledge Chunk Schema",
+  "description": "Schema for modular knowledge chunks that can be loaded by any LLM provider",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["chunk_id", "category", "content"],
+  "properties": {
+    "chunk_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Unique chunk identifier"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "platform-rules",
+        "coding-standards",
+        "quality-requirements",
+        "workflow-definitions",
+        "agent-registry",
+        "command-reference",
+        "architecture-overview",
+        "session-context",
+        "provider-specific"
+      ],
+      "description": "Knowledge category for routing"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["P0-MANDATORY", "P1-CRITICAL", "P2-IMPORTANT", "P3-OPTIONAL"],
+      "description": "Loading priority"
+    },
+    "max_tokens": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 4000,
+      "default": 1000,
+      "description": "Maximum token budget for this chunk"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Other chunk IDs that must be loaded first"
+    },
+    "content": {
+      "type": "object",
+      "required": ["title", "body"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Brief summary for context-limited scenarios"
+        },
+        "body": {
+          "type": "string",
+          "description": "Main content (markdown supported)"
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": { "type": "string" },
+              "code": { "type": "string" },
+              "language": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "version": { "type": "string" },
+        "last_updated": { "type": "string", "format": "date" },
+        "author": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "provider_overrides": {
+      "type": "object",
+      "description": "Provider-specific content variations",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "body": { "type": "string" },
+          "examples": { "type": "array" }
+        }
+      }
+    }
+  }
+}

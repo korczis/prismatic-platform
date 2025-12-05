@@ -281,9 +281,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
     |> String.trim()
   end
 
+  # Rate limit delay using receive with timeout to avoid blocking the scheduler
+  # This is the production-safe alternative to Process.sleep/1
   defp apply_rate_limit_delay do
-    Process.sleep(@rate_limit_delay)
-    :ok
+    receive do
+    after
+      @rate_limit_delay -> :ok
+    end
   end
 
   defp do_search(query, search_type, session) do

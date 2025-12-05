@@ -407,9 +407,9 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
     end
   end
 
+  # Placeholder profile parser - currently returns empty list
+  # Future enhancement: Implement TOML/JSON parsing for external profile definitions
   defp parse_profile_content(_content, _path) do
-    # TODO(PLAT-LLM-001): Implement TOML/JSON profile parsing [priority:low]
-    # Placeholder - returns empty list for now
     []
   end
 

@@ -1,0 +1,110 @@
+# Platform Core Rules Knowledge Chunk
+# UWDS v1.0.0 compliant
+
+chunk_id: "platform-core-rules"
+category: "platform-rules"
+priority: "P0-MANDATORY"
+max_tokens: 1500
+
+dependencies: []
+
+content:
+  title: "Prismatic Platform Core Rules"
+  summary: "Mandatory rules for all AI development sessions: context management, agent usage, quality requirements"
+  body: |
+    ## Prismatic Platform Core Rules
+
+    ### Rule 1: Automatic Session Context (P0 MANDATORY)
+
+    **EVERY session MUST**:
+    - Load latest session context from `.claude/session-context/` on startup
+    - Auto-save context every 30 minutes during active work
+    - Save final context at session end to `YYYY-MM-DD-{description}-session.md`
+
+    **Context File Requirements**:
+    - Mission/task description
+    - All actions with timestamps
+    - All files modified/created
+    - All deliverables
+    - Key decisions made
+    - Next steps for continuation
+
+    ### Rule 2: Agent-First Development (ENFORCED)
+
+    **ALL tasks MUST use agents via Supreme Coordinators**:
+    - `/orchestrate` - Unified AI-powered task routing (10x efficiency)
+    - `/archer-supreme` - Ultimate authority for impossible missions
+    - 251 specialized agents across 12 domains
+
+    **NEVER perform tasks directly when an agent exists**
+
+    ### Rule 3: Zero-Warning Policy (STRICTLY ENFORCED)
+
+    **ALL code MUST compile with ZERO warnings**:
+    ```bash
+    mix compile --warnings-as-errors --force
+    MIX_ENV=test mix compile --warnings-as-errors
+    MIX_ENV=prod mix compile --warnings-as-errors
+    ```
+
+    **Additional gates**:
+    - `mix credo --strict` - Must pass
+    - `mix quality.gates` - Must pass
+    - `mix test` - All tests must pass
+
+    ### Rule 4: Quality Debt Elimination (AIAD-ENFORCED)
+
+    **EVERY session MUST eliminate Quality Debt Points (QDP)**:
+    - Current Phase: CRISIS (>1000 QDP = 50 QDP/session quota)
+    - QDP = TODO Points + Credo Points + Static Analysis Violations
+    - Pre-commit hooks BLOCK commits if quota not met
+
+    ### Rule 5: TailwindCSS-First (STRICTLY ENFORCED)
+
+    **UI Development**:
+    - REQUIRED: TailwindCSS utilities + Flowbite components
+    - FORBIDDEN: Inline styles, custom CSS, non-Flowbite components
+
+  examples:
+    - description: "Correct session context save"
+      code: |
+        # .claude/session-context/2025-12-05-feature-implementation-session.md
+        ## Mission
+        Implement user authentication feature
+
+        ## Actions
+        - 14:30: Created auth module
+        - 15:00: Added tests
+        - 15:30: Passed all quality gates
+
+        ## Deliverables
+        - apps/prismatic_auth/lib/auth.ex
+        - apps/prismatic_auth/test/auth_test.exs
+
+        ## Next Steps
+        1. Add OAuth provider support
+        2. Implement token refresh
+      language: "markdown"
+
+metadata:
+  version: "1.0.0"
+  last_updated: "2025-12-05"
+  author: "AIAD System"
+  tags:
+    - "mandatory"
+    - "core-rules"
+    - "session-management"
+    - "quality"
+
+provider_overrides:
+  gemini:
+    body: |
+      ## Prismatic Platform Rules (Condensed for Gemini)
+
+      1. **Session Context**: Save/load from `.claude/session-context/`
+      2. **Use Agents**: Always use `/orchestrate` or specialized agents
+      3. **Zero Warnings**: `mix compile --warnings-as-errors`
+      4. **Quality Debt**: Eliminate 50 QDP per session
+      5. **TailwindCSS Only**: No inline styles
+
+      Run `mix quality.gates` before any commit.

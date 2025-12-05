@@ -146,13 +146,27 @@ defmodule PrismaticCer.Schema.VettingResult do
     }
   end
 
-  # Safe atom conversion - converts string to atom if it exists, otherwise returns the string
+  # Safe atom conversion - converts string to atom if it exists, otherwise returns the string as-is
+  # Note: We keep the string rather than creating new atoms to prevent atom table exhaustion
+  # Known source names are defined as a compile-time map for efficient lookup
+  @known_source_map %{
+    "ares" => :ares,
+    "isir" => :isir,
+    "justice" => :justice,
+    "court_cases" => :court_cases,
+    "executors" => :executors,
+    "commercial_register" => :commercial_register
+  }
+
   defp safe_to_atom(string) when is_binary(string) do
-    try do
-      String.to_existing_atom(string)
-    rescue
-      ArgumentError -> String.to_atom(string)
+    case String.to_existing_atom(string) do
+      atom -> atom
     end
+  rescue
+    ArgumentError ->
+      # Check if it's a known source that should be an atom
+      # Otherwise keep as string to prevent memory leak from dynamic atom creation
+      Map.get(@known_source_map, string, string)
   end
 
   defp safe_to_atom(value), do: value

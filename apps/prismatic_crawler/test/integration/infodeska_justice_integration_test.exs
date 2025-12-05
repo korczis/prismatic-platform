@@ -193,9 +193,9 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
     Logger.info("Testing REAL PostgreSQL database integration")
 
     # Skip if PrismaticStorage not available
-    if !Code.ensure_loaded?(PrismaticStorage.Adapter.Ecto) do
+    unless Code.ensure_loaded?(PrismaticStorage.Adapter.Ecto) do
       Logger.warning("PrismaticStorage.Ecto not available, skipping PostgreSQL test")
-      return(:ok)
+      flunk("PrismaticStorage.Adapter.Ecto not available")
     end
 
     # REAL DATABASE: Store document in PostgreSQL
@@ -722,10 +722,9 @@ defmodule PrismaticCrawler.InfodeskaJusticeIntegrationTest do
   end
 
   # Mock helper (if using mock libraries)
-  defp with_mock(module, mocks, fun) do
+  defp with_mock(_module, _mocks, fun) do
     # Simple mock implementation - in production use proper mocking library
-    original_functions = Enum.map(mocks, fn {func, _impl} -> {func, &module.func/2} end)
-
+    # Note: original_functions tracking removed as it requires proper mocking library
     # Apply mocks (simplified - in production use proper mocking)
     try do
       fun.()

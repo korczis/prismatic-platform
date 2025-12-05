@@ -329,7 +329,7 @@ defmodule PrismaticCrawler.InfodeskaJusticeE2ETest do
     # Skip if Ecto adapter not available
     unless Code.ensure_loaded?(PrismaticStorage.Adapter.Ecto) do
       Logger.warning("Skipping PostgreSQL test - PrismaticStorage.Ecto not available")
-      return :ok
+      flunk("PrismaticStorage.Adapter.Ecto not available")
     end
 
     test_doc = create_test_document()

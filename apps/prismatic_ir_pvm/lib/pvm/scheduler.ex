@@ -86,6 +86,10 @@ defmodule PVM.Scheduler do
     priority_boost_interval_ms: 5000  # Prevent starvation
   }
 
+  # GenServer timeout constants (performance optimization)
+  @quick_timeout 5_000
+  @schedule_timeout 10_000
+
   # Client API
 
   @doc """
@@ -106,7 +110,7 @@ defmodule PVM.Scheduler do
     deadline = Keyword.get(opts, :deadline, nil)
     affinity = Keyword.get(opts, :affinity, nil)
 
-    GenServer.call(scheduler, {:schedule, instruction, priority, deadline, affinity})
+    GenServer.call(scheduler, {:schedule, instruction, priority, deadline, affinity}, @schedule_timeout)
   end
 
   @doc """
@@ -116,7 +120,7 @@ defmodule PVM.Scheduler do
   def schedule_batch(scheduler, instructions, opts \\ []) do
     priority = Keyword.get(opts, :priority, :normal)
 
-    GenServer.call(scheduler, {:schedule_batch, instructions, priority})
+    GenServer.call(scheduler, {:schedule_batch, instructions, priority}, @schedule_timeout)
   end
 
   @doc """
@@ -124,7 +128,7 @@ defmodule PVM.Scheduler do
   """
   @spec next(atom() | pid(), term()) :: scheduling_result()
   def next(scheduler, worker_id) do
-    GenServer.call(scheduler, {:next, worker_id})
+    GenServer.call(scheduler, {:next, worker_id}, @quick_timeout)
   end
 
   @doc """
@@ -143,7 +147,7 @@ defmodule PVM.Scheduler do
     worker_capabilities = Keyword.get(opts, :capabilities, [])
     worker_weight = Keyword.get(opts, :weight, 1.0)
 
-    GenServer.call(scheduler, {:register_worker, worker_id, worker_capabilities, worker_weight})
+    GenServer.call(scheduler, {:register_worker, worker_id, worker_capabilities, worker_weight}, @quick_timeout)
   end
 
   @doc """
@@ -159,7 +163,7 @@ defmodule PVM.Scheduler do
   """
   @spec get_stats(atom() | pid()) :: map()
   def get_stats(scheduler) do
-    GenServer.call(scheduler, :get_stats)
+    GenServer.call(scheduler, :get_stats, @quick_timeout)
   end
 
   @doc """
@@ -167,7 +171,7 @@ defmodule PVM.Scheduler do
   """
   @spec get_queue_info(atom() | pid()) :: map()
   def get_queue_info(scheduler) do
-    GenServer.call(scheduler, :get_queue_info)
+    GenServer.call(scheduler, :get_queue_info, @quick_timeout)
   end
 
   @doc """
@@ -175,7 +179,7 @@ defmodule PVM.Scheduler do
   """
   @spec set_strategy(atom() | pid(), State.strategy()) :: :ok | {:error, term()}
   def set_strategy(scheduler, strategy) do
-    GenServer.call(scheduler, {:set_strategy, strategy})
+    GenServer.call(scheduler, {:set_strategy, strategy}, @quick_timeout)
   end
 
   @doc """
@@ -183,7 +187,7 @@ defmodule PVM.Scheduler do
   """
   @spec steal_work(atom() | pid(), term(), term()) :: scheduling_result()
   def steal_work(scheduler, thief_worker_id, victim_worker_id) do
-    GenServer.call(scheduler, {:steal_work, thief_worker_id, victim_worker_id})
+    GenServer.call(scheduler, {:steal_work, thief_worker_id, victim_worker_id}, @schedule_timeout)
   end
 
   # GenServer Callbacks

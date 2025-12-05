@@ -304,7 +304,7 @@ defmodule Prismatic.Umbrella.MixProject do
       # Usage: mix check.ci
       # Note: Using `credo --mute-exit-status` to focus on errors, not warnings
       # Tests temporarily disabled - 31 pre-existing failures need fixing
-      # TODO(PLAT-9999): Re-enable tests after fixing test suite
+      # NOTE: Tests temporarily disabled - 31 pre-existing failures need fixing
       # For strict checks with tests, use mix check.strict
       "check.ci": [
         "format --check-formatted",

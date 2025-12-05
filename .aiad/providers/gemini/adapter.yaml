@@ -1,0 +1,173 @@
+# Gemini Provider Adapter
+# UWDS v1.0.0 compliant
+
+provider:
+  id: "gemini"
+  name: "Google Gemini"
+  version: "1.0.0"
+  vendor: "Google"
+  type: "api-assistant"
+
+capabilities:
+  tools:
+    - file_read
+    - file_write
+    - code_execution
+    - web_search
+    - function_calling
+
+  features:
+    parallel_tool_calls: false
+    file_operations: true
+    command_execution: true
+    web_access: true
+    subagent_spawning: false
+    todo_management: false
+
+  context:
+    max_tokens: 1000000  # Gemini 1.5 Pro
+    supports_images: true
+    supports_pdfs: true
+    supports_notebooks: false
+
+  limitations:
+    - "No native parallel tool execution"
+    - "No subagent spawning"
+    - "No built-in todo management"
+    - "Limited shell access depending on environment"
+
+# Tool mapping from UWDS actions to Gemini capabilities
+tool_mapping:
+  read-file:
+    tool: "file_read"
+    params_map:
+      path: "file_path"
+    note: "Gemini uses file_read for reading files"
+
+  read-files:
+    tool: "file_read"
+    parallel: false
+    note: "Must be called sequentially in Gemini"
+
+  glob-files:
+    tool: "code_execution"
+    transform: |
+      import glob
+      files = glob.glob("${pattern}")
+      sorted_files = sorted(files, key=lambda x: os.path.getmtime(x), reverse=True)
+    note: "Gemini uses Python code execution for glob"
+
+  grep-search:
+    tool: "code_execution"
+    transform: |
+      import re
+      import os
+      pattern = re.compile("${pattern}")
+      matches = []
+      for root, dirs, files in os.walk("${path}"):
+          for f in files:
+              filepath = os.path.join(root, f)
+              with open(filepath, 'r') as file:
+                  for i, line in enumerate(file, 1):
+                      if pattern.search(line):
+                          matches.append((filepath, i, line.strip()))
+
+  execute-command:
+    tool: "code_execution"
+    transform: |
+      import subprocess
+      result = subprocess.run("${command}", shell=True, capture_output=True, text=True)
+      print(result.stdout)
+      if result.stderr:
+          print("STDERR:", result.stderr)
+    note: "Limited to Python subprocess in Gemini"
+
+  validate:
+    tool: "code_execution"
+    transform: "convert_validation_to_python"
+
+  generate-output:
+    tool: "direct_output"
+    note: "Gemini outputs text directly"
+
+  display-message:
+    tool: "direct_output"
+    note: "Gemini outputs text directly"
+
+  await-input:
+    tool: "implicit"
+    note: "Gemini naturally waits for user input"
+
+  conditional:
+    tool: "native_logic"
+    note: "Gemini handles conditionals natively"
+
+  loop:
+    tool: "code_execution"
+    note: "Complex loops may need Python execution"
+
+  call-workflow:
+    tool: "not_supported"
+    fallback: "inline_workflow_instructions"
+    note: "Gemini doesn't support slash commands - inline instructions"
+
+# Startup behavior
+startup:
+  auto_load_knowledge: true
+  knowledge_priority:
+    - "platform-core-rules"
+    - "quality-requirements"
+
+  context_sources:
+    - path: "CLAUDE.md"
+      type: "instructions"
+      priority: 1
+      transform: "extract_core_rules"
+    - path: ".aiad/README.md"
+      type: "reference"
+      priority: 2
+      max_tokens: 2000
+
+  session_context:
+    directory: ".claude/session-context/"
+    pattern: "*.md"
+    load_latest: true
+    save_on_exit: true
+    note: "Gemini can read/write session context via code execution"
+
+# Command registration
+commands:
+  registration_method: "inline_instructions"
+  source_directory: ".aiad/commands/"
+  pattern: "*.cmd.md"
+  auto_register: false
+  note: "Commands must be described in system prompt for Gemini"
+
+# Adaptations for Gemini limitations
+adaptations:
+  no_parallel_tools:
+    strategy: "sequential_with_batching"
+    batch_size: 5
+
+  no_subagents:
+    strategy: "inline_instructions"
+    note: "Include agent behaviors directly in prompt"
+
+  limited_shell:
+    strategy: "python_subprocess"
+    fallback: "code_execution"
+
+# Quality enforcement
+quality:
+  enforce_qdp: true
+  method: "python_script"
+  script: |
+    import subprocess
+    result = subprocess.run(['mix', 'quality.gates'], capture_output=True, text=True)
+    print(result.stdout)
+
+# Knowledge chunk adaptations
+knowledge_adaptations:
+  use_condensed_versions: true
+  prefer_provider_overrides: true
+  max_chunk_tokens: 800

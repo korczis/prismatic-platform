@@ -419,6 +419,50 @@ defmodule AutomaticQDPEliminator do
     """)
   end
 
+  defp execute_scan_only(opts) do
+    IO.puts("🔍 ARCHER SUPREME QDP SCANNER v6.0")
+    IO.puts("📊 Comprehensive Quality Debt Analysis")
+    IO.puts("")
+
+    qdp_analysis = scan_comprehensive_qdp()
+
+    IO.puts("📈 Quality Debt Analysis Complete:")
+    IO.puts("   - TODO Points: #{qdp_analysis.todo_qdp} (#{length(qdp_analysis.todos)} violations)")
+    IO.puts("   - Credo Points: #{qdp_analysis.credo_qdp} (#{length(qdp_analysis.credo_violations)} violations)")
+    IO.puts("   - Unsafe Map Access: #{qdp_analysis.unsafe_map_qdp} (#{length(qdp_analysis.unsafe_map_violations)} violations)")
+    IO.puts("   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+    IO.puts("   📊 TOTAL QDP: #{qdp_analysis.total_qdp}")
+
+    if qdp_analysis.total_qdp == 0 do
+      IO.puts("✅ PERFECT STATE: Zero QDP detected")
+      System.halt(0)
+    else
+      IO.puts("⚠️  Action Required: #{qdp_analysis.total_qdp} QDP requires elimination")
+      if opts[:strict] do
+        System.halt(1)
+      else
+        System.halt(0)
+      end
+    end
+  end
+
+  defp execute_verification(opts) do
+    IO.puts("🔍 ARCHER SUPREME QDP VERIFICATION v6.0")
+    IO.puts("✅ Verifying Zero QDP State")
+    IO.puts("")
+
+    qdp_analysis = scan_comprehensive_qdp()
+
+    if qdp_analysis.total_qdp == 0 do
+      IO.puts("✅ VERIFICATION PASSED: Perfect Zero QDP State Confirmed")
+      System.halt(0)
+    else
+      IO.puts("❌ VERIFICATION FAILED: #{qdp_analysis.total_qdp} QDP detected")
+      IO.puts("   Manual intervention required before commit")
+      System.halt(1)
+    end
+  end
+
   # Placeholder implementations for remaining functions
   defp scan_memory_safety_violations(), do: []
   defp scan_timing_pattern_violations(), do: []

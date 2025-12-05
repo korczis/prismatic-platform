@@ -30,6 +30,9 @@ defmodule PVM.StateManager.Cache do
     }
   end
 
+  # GenServer timeout constants (performance optimization)
+  @quick_timeout 5_000
+
   # Client API
 
   @doc """
@@ -46,7 +49,7 @@ defmodule PVM.StateManager.Cache do
   """
   @spec get(pid(), term()) :: {:ok, term()} | :miss
   def get(cache, key) do
-    GenServer.call(cache, {:get, key})
+    GenServer.call(cache, {:get, key}, @quick_timeout)
   end
 
   @doc """
@@ -54,7 +57,7 @@ defmodule PVM.StateManager.Cache do
   """
   @spec put(pid(), term(), term()) :: :ok
   def put(cache, key, value) do
-    GenServer.call(cache, {:put, key, value})
+    GenServer.call(cache, {:put, key, value}, @quick_timeout)
   end
 
   @doc """
@@ -62,7 +65,7 @@ defmodule PVM.StateManager.Cache do
   """
   @spec delete(pid(), term()) :: :ok
   def delete(cache, key) do
-    GenServer.call(cache, {:delete, key})
+    GenServer.call(cache, {:delete, key}, @quick_timeout)
   end
 
   @doc """
@@ -70,7 +73,7 @@ defmodule PVM.StateManager.Cache do
   """
   @spec clear(pid()) :: :ok
   def clear(cache) do
-    GenServer.call(cache, :clear)
+    GenServer.call(cache, :clear, @quick_timeout)
   end
 
   @doc """
@@ -78,7 +81,7 @@ defmodule PVM.StateManager.Cache do
   """
   @spec get_stats(pid()) :: map()
   def get_stats(cache) do
-    GenServer.call(cache, :get_stats)
+    GenServer.call(cache, :get_stats, @quick_timeout)
   end
 
   @doc """

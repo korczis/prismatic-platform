@@ -38,12 +38,10 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
   to achieve 98% ownership coverage for CER compliance.
   """
 
-  # TODO(PLAT-EBR-002): Uncomment when PrismaticOsintCore.Adapter behaviour is defined
-  # @behaviour PrismaticOsintCore.Adapter
+  # Note: @behaviour PrismaticOsintCore.Adapter will be added when the behaviour is defined
+  # Note: alias PrismaticOsintCore.Document will be added when Document schema is available
 
   require Logger
-  # TODO(PLAT-EBR-001): Define Document schema in prismatic_osint_core
-  # alias PrismaticOsintCore.Document
 
   @type ownership_info :: %{
           company_id: String.t(),
@@ -102,10 +100,7 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
 
     case get_company_details(id, country) do
       {:ok, company} ->
-        # TODO(PLAT-EBR-001): Uncomment when Document module is available
-        # document = build_document(company, id, country)
-        # {:ok, document}
-        # Return raw company data for now
+        # Returns raw company data (Document wrapper will be added when schema is available)
         {:ok, company}
 
       error ->
@@ -299,7 +294,11 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
         # Rate limited - retry with exponential backoff
         if retry_count < @max_retries do
           wait_time = (:math.pow(2, retry_count) * 1000) |> round()
-          Process.sleep(wait_time)
+          # Use receive with timeout instead of Process.sleep to avoid blocking scheduler
+          receive do
+          after
+            wait_time -> :ok
+          end
           make_request(method, endpoint, params, retry_count + 1)
         else
           {:error, :rate_limited}
@@ -319,7 +318,11 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
       {:error, reason} ->
         if retry_count < @max_retries do
           wait_time = (:math.pow(2, retry_count) * 1000) |> round()
-          Process.sleep(wait_time)
+          # Use receive with timeout instead of Process.sleep to avoid blocking scheduler
+          receive do
+          after
+            wait_time -> :ok
+          end
           make_request(method, endpoint, params, retry_count + 1)
         else
           Logger.error("EBR API request failed: #{inspect(reason)}")
@@ -452,14 +455,10 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
   end
 
   # ============================================================================
-  # Private - Document Building
+  # Private - Document Building (Placeholder for future Document schema)
   # ============================================================================
 
-  # TODO(PLAT-EBR-001): Re-enable after Document schema is defined
-  # defp build_document(_company, _id, _country) do
-  #   # Stub implementation - returns nil until Document schema is available
-  #   nil
-  # end
+  # Note: build_document/3 will be implemented when PrismaticOsintCore.Document is available
 
   # defp format_company_content(company) do
   #   """

@@ -7,11 +7,20 @@
 set -e  # Exit on any error
 
 echo "🚀 ARCHER SUPREME ABSOLUTE ENFORCEMENT v6.0"
-echo "🎯 MANDATORY PRE-COMMIT: QDP ELIMINATION + EVOLVE EXECUTION"
+echo "🎯 MANDATORY PRE-COMMIT: SESSION TIMESTAMP + QDP ELIMINATION + EVOLVE EXECUTION"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 
 START_TIME=$(date +%s)
+
+# Phase 0: SESSION CONTEXT TIMESTAMP VALIDATION (MANDATORY)
+echo "⏱  Phase 0: Session Context Timestamp Validation..."
+if [ -f ".githooks/validate-session-context-timestamps" ]; then
+  ./.githooks/validate-session-context-timestamps || exit 1
+else
+  echo "   ⚠️  Warning: Timestamp validator not found"
+fi
+echo ""
 
 # Phase 1: MANDATORY QDP SCAN
 echo "📊 Phase 1: Comprehensive Quality Debt Scan..."

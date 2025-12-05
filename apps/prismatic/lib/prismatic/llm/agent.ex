@@ -210,40 +210,44 @@ defmodule Prismatic.LLM.Agent do
     GenServer.call(agent, {:stream_message, conversation_id, message, opts}, :infinity)
   end
 
+  # Timeout constants for GenServer operations (performance optimization)
+  @quick_timeout 5_000
+  @data_timeout 30_000
+
   @doc "Get conversation history"
   @spec get_conversation(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_conversation(agent, conversation_id) do
-    GenServer.call(agent, {:get_conversation, conversation_id})
+    GenServer.call(agent, {:get_conversation, conversation_id}, @data_timeout)
   end
 
   @doc "List all conversations"
   @spec list_conversations(term()) :: list()
   def list_conversations(agent) do
-    GenServer.call(agent, :list_conversations)
+    GenServer.call(agent, :list_conversations, @quick_timeout)
   end
 
   @doc "Clear conversation history"
   @spec clear_conversation(term(), term()) :: term()
   def clear_conversation(agent, conversation_id) do
-    GenServer.call(agent, {:clear_conversation, conversation_id})
+    GenServer.call(agent, {:clear_conversation, conversation_id}, @quick_timeout)
   end
 
   @doc "Delete conversation"
   @spec delete_conversation(term(), term()) :: :ok | {:error, term()}
   def delete_conversation(agent, conversation_id) do
-    GenServer.call(agent, {:delete_conversation, conversation_id})
+    GenServer.call(agent, {:delete_conversation, conversation_id}, @quick_timeout)
   end
 
   @doc "Get agent statistics"
   @spec get_stats(term()) :: {:ok, term()} | {:error, term()}
   def get_stats(agent) do
-    GenServer.call(agent, :get_stats)
+    GenServer.call(agent, :get_stats, @quick_timeout)
   end
 
   @doc "Reset agent statistics"
   @spec reset_stats(term()) :: term()
   def reset_stats(agent) do
-    GenServer.call(agent, :reset_stats)
+    GenServer.call(agent, :reset_stats, @quick_timeout)
   end
 
   ## Server Callbacks

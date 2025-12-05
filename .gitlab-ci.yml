@@ -16,7 +16,9 @@
 #   - quality.yml    - Quality gates (format, compile, credo, test)
 #   - test.yml       - Parallel test execution
 #   - deploy.yml     - Canary deployment with auto-rollback
+#   - monitoring.yml - Performance benchmarks, security audit, health verification
 #
+# UNIVERSE ECHO ENHANCEMENT - Production Infrastructure Excellence (2025-12-05)
 # =============================================================================
 
 include:
@@ -24,12 +26,14 @@ include:
   - local: '.gitlab-ci/quality.yml'
   - local: '.gitlab-ci/test.yml'
   - local: '.gitlab-ci/deploy.yml'
+  - local: '.gitlab-ci/monitoring.yml'
 
 stages:
   - quality
   - test
   - build
   - deploy
+  - verify
 
 # =============================================================================
 # Global Configuration

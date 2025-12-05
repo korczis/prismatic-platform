@@ -102,6 +102,10 @@ defmodule Prismatic.Evidence.Vault do
   @default_snapshot_interval 100
   @hash_algorithm :sha3_512
 
+  # GenServer timeout constants (performance optimization)
+  @quick_timeout 5_000
+  @data_timeout 30_000
+
   # Client API
 
   @doc """
@@ -165,7 +169,7 @@ defmodule Prismatic.Evidence.Vault do
           {:ok, chain_entry()} | {:error, term()}
   @spec store_evidence(term(), term(), term()) :: term()
   def store_evidence(vault, evidence_data, opts \\ []) do
-    GenServer.call(vault, {:store_evidence, evidence_data, opts})
+    GenServer.call(vault, {:store_evidence, evidence_data, opts}, @data_timeout)
   end
 
   @doc """
@@ -186,7 +190,7 @@ defmodule Prismatic.Evidence.Vault do
           {:ok, chain_entry()} | {:error, :not_found}
   @spec get_evidence(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_evidence(vault, evidence_id) do
-    GenServer.call(vault, {:get_evidence, evidence_id})
+    GenServer.call(vault, {:get_evidence, evidence_id}, @data_timeout)
   end
 
   @doc """
@@ -200,7 +204,7 @@ defmodule Prismatic.Evidence.Vault do
           {:ok, [chain_entry()]} | {:error, term()}
   @spec get_evidence_batch(term(), term()) :: {:ok, term()} | {:error, term()}
   def get_evidence_batch(vault, evidence_ids) do
-    GenServer.call(vault, {:get_evidence_batch, evidence_ids})
+    GenServer.call(vault, {:get_evidence_batch, evidence_ids}, @data_timeout)
   end
 
   @doc """
@@ -264,7 +268,7 @@ defmodule Prismatic.Evidence.Vault do
   """
   @spec get_stats(GenServer.server()) :: {:ok, map()}
   def get_stats(vault) do
-    GenServer.call(vault, :get_stats)
+    GenServer.call(vault, :get_stats, @quick_timeout)
   end
 
   @doc """
@@ -276,7 +280,7 @@ defmodule Prismatic.Evidence.Vault do
   """
   @spec list_evidence_ids(GenServer.server()) :: {:ok, [evidence_id()]}
   def list_evidence_ids(vault) do
-    GenServer.call(vault, :list_evidence_ids)
+    GenServer.call(vault, :list_evidence_ids, @data_timeout)
   end
 
   # Server Callbacks

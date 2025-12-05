@@ -80,14 +80,14 @@ defmodule Mix.Tasks.Context.Load do
 
     case result do
       {:ok, content, metadata} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           output = %{
             session_id: metadata.session_id,
             compression_level: metadata.compression_level,
             original_size: metadata.original_size,
             loaded_from: metadata.loaded_from,
             critical_facts: metadata.critical_facts,
-            content: if(opts[:metadata_only], do: nil, else: content)
+            content: if(Map.get(opts, :metadata_only), do: nil, else: content)
           }
           Mix.shell().info(Jason.encode!(output, pretty: true))
         else
@@ -101,13 +101,13 @@ defmodule Mix.Tasks.Context.Load do
           Loaded From: #{metadata.loaded_from}
           Loaded At: #{metadata.loaded_at}
           Critical Facts:
-            - Decisions: #{length(metadata.critical_facts[:decisions] || [])}
-            - Files: #{length(metadata.critical_facts[:files] || [])}
-            - Tickets: #{length(metadata.critical_facts[:tickets] || [])}
+            - Decisions: #{length(Map.get(metadata.critical_facts, :decisions) || [])}
+            - Files: #{length(Map.get(metadata.critical_facts, :files) || [])}
+            - Tickets: #{length(Map.get(metadata.critical_facts, :tickets) || [])}
           ================================================================================
           """)
 
-          unless opts[:metadata_only] do
+          unless Map.get(opts, :metadata_only) do
             Mix.shell().info(content)
           end
         end
@@ -156,7 +156,7 @@ defmodule Mix.Tasks.Context.Save do
       [session_id | _] ->
         Mix.Task.run("app.start")
 
-        content = case opts[:file] do
+        content = case Map.get(opts, :file) do
           nil -> IO.read(:stdio, :all)
           path -> File.read!(path)
         end
@@ -164,8 +164,8 @@ defmodule Mix.Tasks.Context.Save do
         alias PrismaticClaude.SessionContext.MycelialContext
 
         save_opts = []
-        save_opts = if opts[:compress], do: [{:compress, opts[:compress]} | save_opts], else: save_opts
-        save_opts = if opts[:skip_patterns], do: [{:extract_patterns, false} | save_opts], else: save_opts
+        save_opts = if Map.get(opts, :compress), do: [{:compress, Map.get(opts, :compress)} | save_opts], else: save_opts
+        save_opts = if Map.get(opts, :skip_patterns), do: [{:extract_patterns, false} | save_opts], else: save_opts
 
         case MycelialContext.save_context(session_id, content, save_opts) do
           {:ok, path} ->
@@ -218,13 +218,13 @@ defmodule Mix.Tasks.Context.List do
     alias PrismaticClaude.SessionContext.MycelialContext
 
     list_opts = [
-      limit: opts[:limit] || 50
+      limit: Map.get(opts, :limit) || 50
     ]
-    list_opts = if opts[:level], do: [{:level, opts[:level]} | list_opts], else: list_opts
+    list_opts = if Map.get(opts, :level), do: [{:level, Map.get(opts, :level)} | list_opts], else: list_opts
 
     case MycelialContext.list_sessions(list_opts) do
       {:ok, sessions} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           Mix.shell().info(Jason.encode!(sessions, pretty: true))
         else
           Mix.shell().info("\nSession Contexts (#{length(sessions)} found):\n")
@@ -288,13 +288,13 @@ defmodule Mix.Tasks.Context.Compress do
     alias PrismaticClaude.SessionContext.MycelialContext
 
     compress_opts = [
-      age_days: opts[:age] || 30,
-      dry_run: opts[:dry_run] || false
+      age_days: Map.get(opts, :age) || 30,
+      dry_run: Map.get(opts, :dry_run) || false
     ]
 
     case MycelialContext.compress_old_sessions(compress_opts) do
       {:ok, results} ->
-        if opts[:dry_run] do
+        if Map.get(opts, :dry_run) do
           Mix.shell().info("""
 
           Compression Preview (--dry-run mode)
@@ -358,7 +358,7 @@ defmodule Mix.Tasks.Context.Stats do
 
     case MycelialContext.stats() do
       {:ok, stats} ->
-        if opts[:json] do
+        if Map.get(opts, :json) do
           Mix.shell().info(Jason.encode!(stats, pretty: true))
         else
           Mix.shell().info("""
@@ -431,7 +431,7 @@ defmodule Mix.Tasks.Context.Benchmark do
 
     Mix.Task.run("app.start")
 
-    samples = opts[:samples] || 5
+    samples = Map.get(opts, :samples) || 5
     base_dir = ".claude/session-context"
 
     case File.ls(base_dir) do

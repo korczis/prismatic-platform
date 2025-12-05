@@ -165,9 +165,12 @@ defmodule Prismatic.Investigations.MCPClient do
       iex> MCPClient.circuit_status()
       %{status: :closed, failure_count: 0, last_failure: nil}
   """
+  # GenServer timeout constants for circuit breaker operations
+  @circuit_quick_timeout 5_000
+
   @spec circuit_status() :: map()
   def circuit_status do
-    GenServer.call(@circuit_breaker_name, :get_status)
+    GenServer.call(@circuit_breaker_name, :get_status, @circuit_quick_timeout)
   end
 
   @doc """
@@ -185,7 +188,7 @@ defmodule Prismatic.Investigations.MCPClient do
   """
   @spec reset_circuit_breaker() :: :ok
   def reset_circuit_breaker do
-    GenServer.call(@circuit_breaker_name, :reset)
+    GenServer.call(@circuit_breaker_name, :reset, @circuit_quick_timeout)
   end
 
   ## Private Functions
@@ -207,7 +210,7 @@ defmodule Prismatic.Investigations.MCPClient do
 
   @spec check_circuit_breaker() :: :ok | {:error, :circuit_open}
   defp check_circuit_breaker do
-    case GenServer.call(@circuit_breaker_name, :check) do
+    case GenServer.call(@circuit_breaker_name, :check, @circuit_quick_timeout) do
       :allow -> :ok
       :reject -> {:error, :circuit_open}
     end
