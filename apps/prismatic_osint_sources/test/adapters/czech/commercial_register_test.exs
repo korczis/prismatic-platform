@@ -56,7 +56,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
     end
 
     test "uses ETS caching for repeated requests" do
-      company_id = "12345678"
+      _company_id = "12345678"
 
       # First call would cache (if successful)
       # Second call should hit cache
@@ -245,6 +245,147 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterTest do
       assert result.confidence >= 0.0
       assert result.confidence <= 1.0
       assert %DateTime{} = result.timestamp
+    end
+  end
+
+  describe "beneficial owners extraction" do
+    test "get_beneficial_owners/2 function exists" do
+      assert function_exported?(CommercialRegister, :get_beneficial_owners, 2)
+    end
+
+    test "parses share count correctly" do
+      assert 5 == CommercialRegister.parse_share_count("5 kusů akcií")
+      assert 10 == CommercialRegister.parse_share_count("10 ks")
+      assert 100 == CommercialRegister.parse_share_count("100 shares")
+      assert nil == CommercialRegister.parse_share_count("invalid text")
+      assert nil == CommercialRegister.parse_share_count(nil)
+    end
+
+    test "parses monetary value correctly" do
+      assert 40000 == CommercialRegister.parse_monetary_value("40 000 Kč")
+      assert 200_000 == CommercialRegister.parse_monetary_value("200000 CZK")
+      assert 50000 == CommercialRegister.parse_monetary_value("50000,-")
+      assert nil == CommercialRegister.parse_monetary_value("no amount")
+      assert nil == CommercialRegister.parse_monetary_value(nil)
+    end
+
+    test "parses percentage correctly" do
+      assert 100.0 == CommercialRegister.parse_percentage("100%")
+      assert 50.5 == CommercialRegister.parse_percentage("50,5 %")
+      assert 33.33 == CommercialRegister.parse_percentage("33.33%")
+      assert nil == CommercialRegister.parse_percentage("no percentage")
+      assert nil == CommercialRegister.parse_percentage(nil)
+    end
+
+    test "cleans name properly" do
+      assert "Mgr. David Thoma" == CommercialRegister.clean_name("  Mgr.  David   Thoma  ")
+      assert "Jan Novák" == CommercialRegister.clean_name("Jan Novák")
+    end
+
+    test "parses owner text with shares" do
+      result = CommercialRegister.parse_owner_text("Jan Novák - 5 kusů akcií")
+      assert result.name == "Jan Novák"
+      assert result.shares == 5
+    end
+
+    test "parses owner text with value" do
+      result = CommercialRegister.parse_owner_text("Petr Dvořák - vklad: 40 000 Kč")
+      assert result.name == "Petr Dvořák"
+      assert result.share_value == 40000
+    end
+
+    test "parses owner text with percentage" do
+      result = CommercialRegister.parse_owner_text("Marie Svobodová - 100%")
+      assert result.name == "Marie Svobodová"
+      assert result.ownership_pct == 100.0
+    end
+
+    test "determines confidence level correctly" do
+      high_confidence = %{
+        ownership_pct: 100.0,
+        shares: 5,
+        share_value: 40000
+      }
+
+      assert :high == CommercialRegister.determine_confidence(high_confidence)
+
+      medium_confidence = %{
+        ownership_pct: 50.0,
+        shares: nil,
+        share_value: nil
+      }
+
+      assert :medium == CommercialRegister.determine_confidence(medium_confidence)
+
+      low_confidence = %{
+        ownership_pct: nil,
+        shares: nil,
+        share_value: nil
+      }
+
+      assert :low == CommercialRegister.determine_confidence(low_confidence)
+    end
+
+    test "extracts structured shareholder data" do
+      html = """
+      <div class="shareholder-detail">
+        <span class="shareholder-name">Jan Novák</span>
+        <span class="shares">5 kusů akcií</span>
+        <span class="share-value">40 000 Kč</span>
+        <span class="ownership-pct">100%</span>
+        <span class="appointment-date">15.3.2016</span>
+      </div>
+      """
+
+      {:ok, document} = Floki.parse_document(html)
+      element = Floki.find(document, ".shareholder-detail") |> List.first()
+      owner = CommercialRegister.extract_structured_shareholder(element)
+
+      assert owner.name == "Jan Novák"
+      assert owner.role == "společník"
+      assert owner.shares == 5
+      assert owner.share_value == 40000
+      assert owner.ownership_pct == 100.0
+      assert owner.appointment_date == ~D[2016-03-15]
+    end
+
+    test "calculates final ownership percentages" do
+      owners = [
+        %{name: "Owner 1", share_value: 30000, ownership_pct: nil},
+        %{name: "Owner 2", share_value: 20000, ownership_pct: nil},
+        %{name: "Owner 3", share_value: 50000, ownership_pct: 40.0}
+      ]
+
+      share_capital = Decimal.new("100000")
+      result = CommercialRegister.calculate_final_ownership_percentages(owners, share_capital)
+
+      assert Enum.find(result, &(&1.name == "Owner 1")).ownership_pct == 30.0
+      assert Enum.find(result, &(&1.name == "Owner 2")).ownership_pct == 20.0
+      assert Enum.find(result, &(&1.name == "Owner 3")).ownership_pct == 40.0
+    end
+
+    test "identifies executive owners correctly" do
+      executives = ["Jan Novák", "Marie Svobodová", "Petr Dvořák"]
+      existing_owners = [%{name: "Jan Novák"}]
+
+      result = CommercialRegister.identify_executive_owners(executives, existing_owners)
+
+      assert length(result) == 2
+      assert Enum.find(result, &(&1.name == "Marie Svobodová"))
+      assert Enum.find(result, &(&1.name == "Petr Dvořák"))
+      refute Enum.find(result, &(&1.name == "Jan Novák"))
+    end
+
+    test "enhances owner data with verification" do
+      owner = %{name: "Test Owner", shares: 5}
+      share_capital = Decimal.new("100000")
+
+      result = CommercialRegister.enhance_owner_data(owner, share_capital)
+
+      assert result.verified == true
+      assert result.verification_sources == [:commercial_register]
+      assert result.share_capital_total == share_capital
+      assert result.confidence != nil
     end
   end
 end

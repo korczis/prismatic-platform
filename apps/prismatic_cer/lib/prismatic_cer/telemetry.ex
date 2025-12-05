@@ -18,6 +18,8 @@ defmodule PrismaticCer.Telemetry do
   - `[:prismatic_cer, :monitoring, ...]`
   - `[:prismatic_cer, :reporting, ...]`
   - `[:prismatic_cer, :dashboard, ...]`
+  - `[:prismatic_cer, :sanctions, ...]`
+  - `[:prismatic_cer, :tax_authority, ...]`
 
   ## PubSub Topics
 
@@ -67,7 +69,13 @@ defmodule PrismaticCer.Telemetry do
       # Reporting events
       [:prismatic_cer, :reporting, :generated],
       # Dashboard events (new)
-      [:prismatic_cer, :dashboard, :metrics_update]
+      [:prismatic_cer, :dashboard, :metrics_update],
+      # Sanctions screening events (ARCHER SUPREME)
+      [:prismatic_cer, :sanctions, :start],
+      [:prismatic_cer, :sanctions, :stop],
+      # Tax Authority events (ARCHER SUPREME)
+      [:prismatic_cer, :tax_authority, :start],
+      [:prismatic_cer, :tax_authority, :stop]
     ]
 
     :telemetry.attach_many(
@@ -293,5 +301,57 @@ defmodule PrismaticCer.Telemetry do
   """
   def broadcast_dashboard_metrics(metrics) do
     broadcast_metrics(metrics)
+  end
+
+  # ============================================================================
+  # Sanctions Screening Events (ARCHER SUPREME Enhancement)
+  # ============================================================================
+
+  @doc """
+  Emits a sanctions screening start event.
+  """
+  def emit_sanctions_start(metadata) do
+    :telemetry.execute(
+      [:prismatic_cer, :sanctions, :start],
+      %{system_time: System.system_time()},
+      metadata
+    )
+  end
+
+  @doc """
+  Emits a sanctions screening completion event.
+  """
+  def emit_sanctions_stop(duration_ms, metadata) do
+    :telemetry.execute(
+      [:prismatic_cer, :sanctions, :stop],
+      %{duration: duration_ms},
+      metadata
+    )
+  end
+
+  # ============================================================================
+  # Tax Authority Events (ARCHER SUPREME Enhancement)
+  # ============================================================================
+
+  @doc """
+  Emits a tax authority check start event.
+  """
+  def emit_tax_check_start(metadata) do
+    :telemetry.execute(
+      [:prismatic_cer, :tax_authority, :start],
+      %{system_time: System.system_time()},
+      metadata
+    )
+  end
+
+  @doc """
+  Emits a tax authority check completion event.
+  """
+  def emit_tax_check_stop(duration_ms, metadata) do
+    :telemetry.execute(
+      [:prismatic_cer, :tax_authority, :stop],
+      %{duration: duration_ms},
+      metadata
+    )
   end
 end

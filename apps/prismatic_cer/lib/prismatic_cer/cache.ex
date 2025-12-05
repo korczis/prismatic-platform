@@ -37,7 +37,8 @@ defmodule PrismaticCer.Cache do
     {:cer_screening, 3600},
     {:cer_vetting, 21_600},
     {:cer_risk, 1800},
-    {:cer_monitoring, :infinity}
+    {:cer_monitoring, :infinity},
+    {:cer_ownership, 86_400}  # 24 hour TTL for beneficial ownership data
   ]
 
   # ============================================================================
@@ -261,6 +262,28 @@ defmodule PrismaticCer.Cache do
   end
 
   @doc """
+  Ensures a cache table exists. Creates it if it doesn't exist.
+  Used for dynamic table creation or testing.
+  """
+  @spec ensure_table(atom()) :: :ok | atom()
+  def ensure_table(table) do
+    case :ets.whereis(table) do
+      :undefined ->
+        :ets.new(table, [
+          :set,
+          :public,
+          :named_table,
+          read_concurrency: true,
+          write_concurrency: true
+        ])
+        :ok
+
+      _ref ->
+        :ok
+    end
+  end
+
+  @doc """
   Gets detailed stats for dashboard display.
   """
   @spec dashboard_stats() :: map()
@@ -313,22 +336,6 @@ defmodule PrismaticCer.Cache do
   # ============================================================================
   # Private Functions
   # ============================================================================
-
-  defp ensure_table(table) do
-    case :ets.whereis(table) do
-      :undefined ->
-        :ets.new(table, [
-          :set,
-          :public,
-          :named_table,
-          read_concurrency: true,
-          write_concurrency: true
-        ])
-
-      _ref ->
-        :ok
-    end
-  end
 
   defp get_default_ttl(table) do
     case List.keyfind(@tables, table, 0) do

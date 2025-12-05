@@ -181,6 +181,41 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   """
   def get_company_details(company_id), do: get_details(company_id)
 
+  @doc """
+  Get beneficial owners for a company.
+
+  Returns structured ownership data including:
+  - Name
+  - Role
+  - Share count and value
+  - Ownership percentage
+  - Appointment date
+  - Verification status
+
+  ## Examples
+
+      iex> CommercialRegister.get_beneficial_owners("28433203")
+      {:ok, [
+        %{
+          name: "Mgr. David Thoma",
+          role: "jednatel",
+          shares: 5,
+          share_value: 40_000,
+          ownership_pct: 100.0,
+          appointment_date: ~D[2016-03-14],
+          verified: true,
+          verification_sources: [:commercial_register],
+          confidence: :high
+        }
+      ]}
+  """
+  def get_beneficial_owners(company_id, opts \\ []) do
+    with {:ok, details} <- get_details(company_id, opts) do
+      owners = extract_structured_beneficial_owners(details)
+      {:ok, owners}
+    end
+  end
+
   ## Private Implementation
 
   def init do
@@ -196,7 +231,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     Logger.info("Commercial Register client initialized with ETS caching")
   end
 
-  defp determine_search_type(query, :auto_detect) do
+  # Made public for testing
+  @doc false
+  def determine_search_type(query, :auto_detect) do
     # IČO is 8 digits, possibly with spaces
     if String.replace(query, ~r/\s/, "") |> String.match?(~r/^\d{8}$/) do
       :ico
@@ -205,7 +242,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  defp determine_search_type(_query, search_type), do: search_type
+  def determine_search_type(_query, search_type), do: search_type
 
   defp do_search(query, search_type) do
     params = build_search_params(query, search_type)
@@ -240,7 +277,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     [{"ico", sanitized_ico}]
   end
 
-  defp sanitize_query(query) do
+  # Made public for testing
+  @doc false
+  def sanitize_query(query) do
     query
     |> String.trim()
     |> String.replace(~r/[^\p{L}\p{N}\s\-\.]/u, "")
@@ -292,7 +331,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  defp format_search_result(company) do
+  # Made public for testing
+  @doc false
+  def format_search_result(company) do
     %{
       source: :czech_or,
       source_id: company.company_id,
@@ -316,7 +357,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     }
   end
 
-  defp calculate_confidence(company) do
+  # Made public for testing
+  @doc false
+  def calculate_confidence(company) do
     base_confidence = 0.8
 
     confidence_adjustments = [
@@ -382,7 +425,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  defp extract_id_from_url(url) do
+  # Made public for testing
+  @doc false
+  def extract_id_from_url(url) do
     case Regex.run(~r/detail[\/=](\w+)/, url) do
       [_, id] -> id
       _ -> "UNKNOWN_#{:rand.uniform(99999)}"
@@ -439,9 +484,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     |> extract_text_from_element()
   end
 
-  defp extract_text_from_element(nil), do: nil
+  # Made public for testing
+  @doc false
+  def extract_text_from_element(nil), do: nil
 
-  defp extract_text_from_element(element) do
+  def extract_text_from_element(element) do
     element
     |> Floki.text()
     |> String.trim()
@@ -451,31 +498,60 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  defp parse_date(nil), do: nil
-  defp parse_date(""), do: nil
+  # Made public for testing
+  @doc false
+  def parse_date(nil), do: nil
+  def parse_date(""), do: nil
 
-  defp parse_date(date_string) when is_binary(date_string) do
-    formats = [
-      ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
-      ~r/(\d{1,2})\/(\d{1,2})\/(\d{4})/,
-      ~r/(\d{4})-(\d{1,2})-(\d{1,2})/
-    ]
+  def parse_date(date_string) when is_binary(date_string) do
+    # Try ISO format first
+    case Regex.run(~r/(\d{4})-(\d{1,2})-(\d{1,2})/, date_string) do
+      [_, year, month, day] ->
+        case Date.new(
+               String.to_integer(year),
+               String.to_integer(month),
+               String.to_integer(day)
+             ) do
+          {:ok, date} -> date
+          _ -> nil
+        end
 
-    Enum.find_value(formats, fn regex ->
-      case Regex.run(regex, date_string) do
-        [_full, part1, part2, part3] ->
-          try_parse_date_parts(regex, part1, part2, part3)
+      _ ->
+        # Try European formats
+        formats = [
+          ~r/(\d{1,2})\.(\d{1,2})\.(\d{4})/,
+          ~r/(\d{1,2})\/(\d{1,2})\/(\d{4})/
+        ]
 
-        _ ->
-          nil
-      end
-    end)
+        Enum.find_value(formats, fn regex ->
+          case Regex.run(regex, date_string) do
+            [_full, day, month, year] ->
+              case Date.new(
+                     String.to_integer(year),
+                     String.to_integer(month),
+                     String.to_integer(day)
+                   ) do
+                {:ok, date} -> date
+                _ -> nil
+              end
+
+            _ ->
+              nil
+          end
+        end)
+    end
   end
 
-  defp try_parse_date_parts(regex, part1, part2, part3) do
-    iso_format_regex = ~r/\(\d\{4\}\)-/
+  # Made public for testing
+  @doc false
+  def try_parse_date_parts(regex, part1, part2, part3) do
+    # Check if it's ISO format by looking at the regex source
+    regex_source = Regex.source(regex)
 
-    if Regex.match?(iso_format_regex, Regex.source(regex)) do
+    is_iso_format =
+      String.contains?(regex_source, "(\\d{4})") && String.starts_with?(regex_source, "(\\d{4})")
+
+    if is_iso_format do
       # ISO format: YYYY-MM-DD
       case Date.new(
              String.to_integer(part1),
@@ -498,7 +574,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  defp parse_share_capital(document) do
+  # Made public for testing
+  @doc false
+  def parse_share_capital(document) do
     capital_text =
       extract_text(document, ".share-capital, .capital, td.capital, .zakladni-kapital")
 
@@ -530,18 +608,279 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   end
 
   defp extract_shareholders(document) do
+    # Extract basic list of owners for backward compatibility
     owners =
       document
       |> Floki.find(".shareholder, .owner, .spolecnik")
       |> Enum.map(&extract_text_from_element/1)
       |> Enum.reject(&is_nil/1)
 
-    %{owners: owners}
+    # Extract structured shareholder data
+    structured =
+      document
+      |> Floki.find(
+        ".shareholder-detail, .owner-section, .spolecnici-section, table.shareholding"
+      )
+      |> Enum.map(&extract_structured_shareholder/1)
+      |> Enum.reject(&is_nil/1)
+
+    %{
+      owners: owners,
+      structured_owners: structured
+    }
+  end
+
+  # Made public for testing
+  @doc false
+  def extract_structured_shareholder(element) do
+    # Extract name
+    name = extract_text(element, ".shareholder-name, .owner-name, .jmeno, td:first-child")
+
+    # Extract role
+    role = extract_text(element, ".shareholder-role, .funkce, .position") || "společník"
+
+    # Extract share information
+    shares_text = extract_text(element, ".shares, .podil, .share-count")
+    share_value_text = extract_text(element, ".share-value, .vklad, .nominal-value")
+
+    # Parse shares and values
+    shares = parse_share_count(shares_text)
+    share_value = parse_monetary_value(share_value_text)
+
+    # Extract ownership percentage
+    ownership_pct_text = extract_text(element, ".ownership-pct, .ownership, .podil-procent")
+    ownership_pct = parse_percentage(ownership_pct_text)
+
+    # Extract appointment date
+    appointment_text = extract_text(element, ".appointment-date, .vznik, .appointed")
+    appointment_date = parse_date(appointment_text)
+
+    # Build structured owner data if we have meaningful information
+    if name do
+      %{
+        name: clean_name(name),
+        role: role,
+        shares: shares,
+        share_value: share_value,
+        ownership_pct: ownership_pct || calculate_ownership_percentage(shares, share_value),
+        appointment_date: appointment_date,
+        raw_data: %{
+          shares_text: shares_text,
+          share_value_text: share_value_text,
+          ownership_text: ownership_pct_text
+        }
+      }
+    else
+      nil
+    end
+  end
+
+  defp extract_structured_beneficial_owners(details) do
+    shareholders = Map.get(details, :shareholders, %{})
+    structured = Map.get(shareholders, :structured_owners, [])
+    owners = Map.get(shareholders, :owners, [])
+    statutory = Map.get(details, :statutory_body, %{})
+    executives = Map.get(statutory, :executives, [])
+    share_capital = Map.get(details, :share_capital, Decimal.new("0"))
+
+    # Start with structured shareholders if available
+    beneficial_owners =
+      if Enum.empty?(structured) do
+        # Fall back to parsing unstructured data
+        parse_unstructured_owners(owners, executives, share_capital)
+      else
+        # Enhance structured data with verification
+        Enum.map(structured, &enhance_owner_data(&1, share_capital))
+      end
+
+    # Add executives who are also owners
+    executive_owners = identify_executive_owners(executives, beneficial_owners)
+
+    # Combine and deduplicate
+    (beneficial_owners ++ executive_owners)
+    |> Enum.uniq_by(& &1[:name])
+    |> calculate_final_ownership_percentages(share_capital)
+  end
+
+  defp parse_unstructured_owners(owners, executives, _share_capital) do
+    Enum.map(owners, fn owner_text ->
+      # Parse owner text which might contain: "Name - shares/amount/percentage"
+      parsed = parse_owner_text(owner_text)
+
+      %{
+        name: parsed.name,
+        role: if(parsed.name in executives, do: "jednatel/společník", else: "společník"),
+        shares: parsed.shares,
+        share_value: parsed.share_value,
+        ownership_pct: parsed.ownership_pct,
+        appointment_date: nil,
+        verified: false,
+        verification_sources: [:commercial_register],
+        confidence: :medium
+      }
+    end)
+  end
+
+  # Made public for testing
+  @doc false
+  def parse_owner_text(text) do
+    # Common patterns in Czech register:
+    # "Jméno Příjmení - 5 kusů akcií"
+    # "Jméno Příjmení - vklad: 40 000 Kč"
+    # "Jméno Příjmení - 100%"
+
+    parts = String.split(text, ~r/[-–]/, parts: 2)
+    name = String.trim(List.first(parts, text))
+    info = String.trim(List.last(parts, ""))
+
+    shares = parse_share_count(info)
+    share_value = parse_monetary_value(info)
+    ownership_pct = parse_percentage(info)
+
+    %{
+      name: clean_name(name),
+      shares: shares,
+      share_value: share_value,
+      ownership_pct: ownership_pct
+    }
+  end
+
+  # Made public for testing
+  @doc false
+  def parse_share_count(nil), do: nil
+
+  def parse_share_count(text) do
+    case Regex.run(~r/(\d+)\s*(?:kus|ks|akci[íe]|shares?)/i, text) do
+      [_, count] -> String.to_integer(count)
+      _ -> nil
+    end
+  end
+
+  # Made public for testing
+  @doc false
+  def parse_monetary_value(nil), do: nil
+
+  def parse_monetary_value(text) do
+    case Regex.run(~r/([\d\s]+)\s*(?:Kč|CZK|,-)/i, text) do
+      [_, amount] ->
+        amount
+        |> String.replace(~r/\s/, "")
+        |> String.to_integer()
+
+      _ ->
+        nil
+    end
+  end
+
+  # Made public for testing
+  @doc false
+  def parse_percentage(nil), do: nil
+
+  def parse_percentage(text) do
+    case Regex.run(~r/([\d,.]+)\s*%/, text) do
+      [_, pct] ->
+        pct
+        |> String.replace(",", ".")
+        |> Float.parse()
+        |> case do
+          {value, _} -> Float.round(value, 2)
+          :error -> nil
+        end
+
+      _ ->
+        nil
+    end
+  end
+
+  # Made public for testing
+  @doc false
+  def clean_name(name) do
+    name
+    |> String.trim()
+    |> String.replace(~r/\s+/, " ")
+  end
+
+  defp calculate_ownership_percentage(nil, _), do: nil
+  defp calculate_ownership_percentage(_, nil), do: nil
+
+  defp calculate_ownership_percentage(shares, _share_value)
+       when is_integer(shares) and shares > 0 do
+    # Rough estimate - would need total shares for accurate calculation
+    nil
+  end
+
+  defp calculate_ownership_percentage(_, _), do: nil
+
+  # Made public for testing
+  @doc false
+  def enhance_owner_data(owner, share_capital) do
+    Map.merge(owner, %{
+      verified: true,
+      verification_sources: [:commercial_register],
+      confidence: determine_confidence(owner),
+      share_capital_total: share_capital
+    })
+  end
+
+  # Made public for testing
+  @doc false
+  def determine_confidence(owner) do
+    cond do
+      owner[:ownership_pct] && owner[:shares] && owner[:share_value] -> :high
+      owner[:ownership_pct] || owner[:share_value] -> :medium
+      true -> :low
+    end
+  end
+
+  # Made public for testing
+  @doc false
+  def identify_executive_owners(executives, owners) do
+    owner_names = Enum.map(owners, & &1[:name])
+
+    executives
+    |> Enum.filter(&(&1 not in owner_names))
+    |> Enum.map(fn executive ->
+      %{
+        name: executive,
+        role: "jednatel",
+        shares: nil,
+        share_value: nil,
+        ownership_pct: nil,
+        appointment_date: nil,
+        verified: true,
+        verification_sources: [:commercial_register],
+        confidence: :medium
+      }
+    end)
+  end
+
+  # Made public for testing
+  @doc false
+  def calculate_final_ownership_percentages(owners, share_capital) do
+    total_known_shares =
+      owners
+      |> Enum.map(&(&1[:share_value] || 0))
+      |> Enum.sum()
+
+    if total_known_shares > 0 and not Decimal.eq?(share_capital, 0) do
+      Enum.map(owners, fn owner ->
+        if owner[:share_value] && is_nil(owner[:ownership_pct]) do
+          pct = Float.round(owner[:share_value] / Decimal.to_float(share_capital) * 100, 2)
+          Map.put(owner, :ownership_pct, pct)
+        else
+          owner
+        end
+      end)
+    else
+      owners
+    end
   end
 
   ## Circuit Breaker Implementation
 
-  defp check_circuit_breaker do
+  # Made public for testing
+  @doc false
+  def check_circuit_breaker do
     case Process.get(@circuit_breaker_key) do
       {failures, last_failure} when failures >= @circuit_breaker_threshold ->
         time_since_failure = System.monotonic_time(:millisecond) - last_failure
@@ -562,7 +901,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     Process.put(@circuit_breaker_key, {0, nil})
   end
 
-  defp record_failure do
+  # Made public for testing
+  @doc false
+  def record_failure do
     case Process.get(@circuit_breaker_key) do
       {failures, _} ->
         new_failures = failures + 1
@@ -579,7 +920,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  defp reset_circuit_breaker do
+  # Made public for testing
+  @doc false
+  def reset_circuit_breaker do
     Process.put(@circuit_breaker_key, {0, nil})
   end
 end

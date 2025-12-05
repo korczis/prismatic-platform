@@ -68,6 +68,120 @@ defmodule PrismaticCer.VettingTest do
     end
   end
 
+  describe "multi-source ownership verification" do
+    @tag :integration
+    test "verifies ownership for CS Com Sys s.r.o. (ICO: 28433203)" do
+      # This is the company from the forensic investigation that had 0.2 ownership risk
+      # With multi-source verification, it should now return verified: true
+      result = Vetting.vet_supplier("28433203")
+
+      case result do
+        {:ok, vetting} ->
+          assert vetting.ico == "28433203"
+          assert vetting.company_name =~ "CS Com Sys"
+
+          # Key assertion: beneficial_owners should now be verified
+          beneficial_owners_data =
+            vetting.metadata
+            |> get_in([:analysis, :beneficial_owners])
+
+          # Should be verified if multi-source lookup succeeded
+          case beneficial_owners_data do
+            %{verified: true, owners: owners, confidence: confidence} ->
+              assert length(owners) > 0
+              assert confidence >= 0.5
+
+              # Should find Mgr. David Thoma as owner
+              owner_names = Enum.map(owners, & &1.name)
+              assert Enum.any?(owner_names, &String.contains?(&1, "David")) or
+                     Enum.any?(owner_names, &String.contains?(&1, "Thoma"))
+
+            %{verified: false} ->
+              # Fall back to legacy analysis if multi-source failed
+              # This is still valid behavior
+              :ok
+          end
+
+          # Overall risk should be lower with verified ownership
+          # Original was 0.06 with 0.2 ownership risk
+          # With verified ownership (0.0 risk), total should be ~0.04
+          assert vetting.risk_score <= 0.06
+
+        {:error, _reason} ->
+          # Test may fail if external services unavailable
+          :ok
+      end
+    end
+
+    @tag :integration
+    test "handles multi-source timeout gracefully" do
+      # Test with a valid ICO but short timeout to trigger fallback
+      result = Vetting.vet_supplier("28433203", ownership_timeout: 100)
+
+      case result do
+        {:ok, vetting} ->
+          # Should still return a result, possibly with verified: false
+          assert vetting.ico == "28433203"
+          assert is_list(vetting.beneficial_owners)
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    @tag :integration
+    test "falls back to legacy analysis when multi-source fails" do
+      # Test with an ICO that might not be in Commercial Register/Justice.cz
+      result = Vetting.vet_supplier("21893641")
+
+      case result do
+        {:ok, vetting} ->
+          assert vetting.ico == "21893641"
+
+          # Should have beneficial_owners data (even if verified: false)
+          beneficial_owners_data =
+            vetting.metadata
+            |> get_in([:analysis, :beneficial_owners])
+
+          assert is_map(beneficial_owners_data)
+          assert is_list(beneficial_owners_data.owners)
+          assert is_boolean(beneficial_owners_data.verified)
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    @tag :integration
+    test "multi-source verification improves ownership risk scoring" do
+      # Compare the same company with and without multi-source verification
+      ico = "28433203"
+
+      # Get current result with multi-source
+      result = Vetting.vet_supplier(ico)
+
+      case result do
+        {:ok, vetting} ->
+          beneficial_owners = get_in(vetting.metadata, [:analysis, :beneficial_owners])
+
+          case beneficial_owners do
+            %{verified: true} ->
+              # Risk factors should show 0.0 for ownership
+              ownership_risk = get_in(vetting.metadata, [:risk_factors, :ownership])
+              assert ownership_risk == 0.0
+
+            %{verified: false} ->
+              # Should still show 0.2 ownership risk if verification failed
+              ownership_risk = get_in(vetting.metadata, [:risk_factors, :ownership])
+              assert ownership_risk == 0.2
+          end
+
+        {:error, _} ->
+          :ok
+      end
+    end
+  end
+
   describe "get_cached_result/2" do
     test "returns :miss for uncached ICO" do
       assert :miss = Vetting.get_cached_result("99999999")

@@ -34,7 +34,7 @@ defmodule PrismaticCer.Vetting do
 
   require Logger
 
-  alias PrismaticCer.{Cache, Telemetry}
+  alias PrismaticCer.{BeneficialOwnership, Cache, Telemetry, Sanctions, TaxAuthority}
   alias PrismaticCer.Risk.Calculator
   alias PrismaticCer.Schema.VettingResult
 
@@ -308,30 +308,34 @@ defmodule PrismaticCer.Vetting do
   end
 
   defp gather_vetting_data(ico, company_info, depth) do
-    tasks =
-      case depth do
-        :standard ->
-          [
-            Task.async(fn -> {:insolvency, check_insolvency(ico)} end),
-            Task.async(fn -> {:legal_status, check_legal_status(company_info)} end),
-            Task.async(fn -> {:court_cases, check_court_cases(ico)} end),
-            Task.async(fn -> {:executions, check_executions(ico)} end),
-            Task.async(fn -> {:beneficial_owners, analyze_beneficial_owners(company_info)} end)
-          ]
+    # ARCHER SUPREME: Enhanced vetting with sanctions and tax authority checks
+    # Core tasks (always run)
+    core_tasks = [
+      Task.async(fn -> {:insolvency, check_insolvency(ico)} end),
+      Task.async(fn -> {:legal_status, check_legal_status(company_info)} end),
+      Task.async(fn -> {:court_cases, check_court_cases(ico)} end),
+      Task.async(fn -> {:executions, check_executions(ico)} end),
+      Task.async(fn -> {:beneficial_owners, analyze_beneficial_owners(company_info, ico)} end),
+      # ARCHER SUPREME: Sanctions and tax compliance integration (v2.0)
+      Task.async(fn -> {:sanctions, check_sanctions(ico, company_info)} end),
+      Task.async(fn -> {:tax_compliance, check_tax_compliance(ico)} end)
+    ]
 
+    # Comprehensive-only tasks
+    comprehensive_tasks =
+      case depth do
         :comprehensive ->
           [
-            Task.async(fn -> {:insolvency, check_insolvency(ico)} end),
-            Task.async(fn -> {:legal_status, check_legal_status(company_info)} end),
-            Task.async(fn -> {:court_cases, check_court_cases(ico)} end),
-            Task.async(fn -> {:executions, check_executions(ico)} end),
-            Task.async(fn -> {:beneficial_owners, analyze_beneficial_owners(company_info)} end),
             Task.async(fn -> {:financial_health, analyze_financial_health(company_info)} end),
             Task.async(fn -> {:subsidiaries, analyze_subsidiaries(ico)} end)
           ]
+
+        _ ->
+          []
       end
 
-    results = Task.await_many(tasks, 60_000)
+    all_tasks = core_tasks ++ comprehensive_tasks
+    results = Task.await_many(all_tasks, 90_000)
 
     data =
       results
@@ -343,6 +347,69 @@ defmodule PrismaticCer.Vetting do
     e ->
       Logger.error("Error gathering vetting data: #{inspect(e)}")
       {:error, :data_gathering_failed}
+  end
+
+  # ============================================================================
+  # ARCHER SUPREME: Sanctions Screening Integration (v2.0)
+  # ============================================================================
+
+  defp check_sanctions(ico, company_info) do
+    company_name = company_info.name
+
+    # Sanctions.screen_entity always returns {:ok, result}
+    # Error handling is internal - errors are captured in metadata.errors
+    {:ok, result} = Sanctions.screen_entity(ico, :company, name: company_name)
+
+    %{
+      has_sanctions_hit: result.hit,
+      confidence: result.confidence,
+      matches: result.matches,
+      requires_review: result.requires_manual_review,
+      sources_checked: result.sources_checked,
+      screening_date: result.screening_date,
+      errors: Map.get(result.metadata, :errors, [])
+    }
+  rescue
+    e ->
+      Logger.warning("Sanctions screening exception for ICO #{ico}: #{inspect(e)}")
+      %{
+        has_sanctions_hit: false,
+        confidence: :unknown,
+        matches: [],
+        requires_review: true,
+        sources_checked: [],
+        screening_date: DateTime.utc_now() |> DateTime.truncate(:second),
+        error: e
+      }
+  end
+
+  # ============================================================================
+  # ARCHER SUPREME: Tax Authority Compliance Integration (v2.0)
+  # ============================================================================
+
+  defp check_tax_compliance(ico) do
+    case TaxAuthority.check_unreliable_payer(ico) do
+      {:ok, result} ->
+        %{
+          is_unreliable_payer: result.is_unreliable,
+          status: result.status,
+          listing_date: result.listing_date,
+          reason_code: result.reason_code,
+          checked_at: result.checked_at,
+          source: result.source
+        }
+
+      {:error, reason} ->
+        Logger.warning("Tax compliance check failed for ICO #{ico}: #{inspect(reason)}")
+        %{
+          is_unreliable_payer: false,
+          status: :unknown,
+          listing_date: nil,
+          reason_code: nil,
+          checked_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          error: reason
+        }
+    end
   end
 
   defp check_insolvency(ico) do
@@ -579,8 +646,21 @@ defmodule PrismaticCer.Vetting do
     end
   end
 
-  defp analyze_beneficial_owners(company_info) do
-    # Extract beneficial owners from statutory representatives
+  defp analyze_beneficial_owners(company_info, ico) do
+    # Try multi-source ownership verification first
+    case BeneficialOwnership.verify(ico, timeout: 10_000) do
+      {:ok, ownership_result} ->
+        # Multi-source verification succeeded
+        ownership_result
+
+      {:error, _reason} ->
+        # Fall back to legacy ARES-only analysis
+        analyze_beneficial_owners_legacy(company_info)
+    end
+  end
+
+  defp analyze_beneficial_owners_legacy(company_info) do
+    # Extract beneficial owners from statutory representatives (legacy method)
     reps = Map.get(company_info, :statutory_representatives, [])
 
     owners =
@@ -639,6 +719,10 @@ defmodule PrismaticCer.Vetting do
     ownership_risk = calculate_ownership_risk(Map.get(vetting_data, :beneficial_owners))
     financial_risk = calculate_financial_risk(Map.get(vetting_data, :financial_health))
 
+    # ARCHER SUPREME v2.0: Sanctions and tax compliance risk factors
+    sanctions_risk = calculate_sanctions_risk(Map.get(vetting_data, :sanctions))
+    tax_compliance_risk = calculate_tax_compliance_risk(Map.get(vetting_data, :tax_compliance))
+
     # ARCHER SUPREME REDESIGN: Priority-based risk calculation
     # Certain company statuses AUTOMATICALLY trigger minimum risk levels
 
@@ -649,7 +733,10 @@ defmodule PrismaticCer.Vetting do
       # Active insolvency proceedings
       {insolvency_risk >= 1.0, 0.85, "Active insolvency proceedings"},
       # Multiple critical legal issues (bankruptcy + executions + court cases)
-      {has_multiple_critical_issues?(vetting_data), 0.88, "Multiple critical legal issues"}
+      {has_multiple_critical_issues?(vetting_data), 0.88, "Multiple critical legal issues"},
+      # ARCHER SUPREME v2.0: Sanctions hit (ABSOLUTE CRITICAL)
+      {get_in(vetting_data, [:sanctions, :has_sanctions_hit]) == true and
+        get_in(vetting_data, [:sanctions, :confidence]) in [:high, :medium], 0.95, "Sanctions list match detected"}
     ]
 
     # Priority 2: HIGH risk conditions (score >= 0.7) - SERIOUS CONCERNS
@@ -661,14 +748,42 @@ defmodule PrismaticCer.Vetting do
       # Multiple court cases (significant legal exposure)
       {(get_in(vetting_data, [:court_cases, :total]) || 0) > 5, 0.72, "Multiple court cases"},
       # Multiple executions (financial distress pattern)
-      {(get_in(vetting_data, [:executions, :total]) || 0) > 3, 0.73, "Multiple execution proceedings"}
+      {(get_in(vetting_data, [:executions, :total]) || 0) > 3, 0.73, "Multiple execution proceedings"},
+      # ARCHER SUPREME v2.0: Tax unreliable payer (HIGH risk for CER compliance)
+      {get_in(vetting_data, [:tax_compliance, :is_unreliable_payer]) == true, 0.78, "Listed as unreliable VAT payer by Tax Authority"},
+      # ARCHER SUPREME v2.0: Potential sanctions match requiring review
+      {get_in(vetting_data, [:sanctions, :requires_review]) == true and
+        get_in(vetting_data, [:sanctions, :has_sanctions_hit]) != true, 0.65, "Potential sanctions match requires manual review"}
     ]
 
     # Weighted average based on depth
+    # ARCHER SUPREME v2.0: Updated weights to include sanctions and tax compliance
     weights =
       case depth do
-        :standard -> %{insolvency: 0.25, legal_status: 0.2, court_cases: 0.15, executions: 0.15, ownership: 0.15, financial: 0.1}
-        :comprehensive -> %{insolvency: 0.2, legal_status: 0.15, court_cases: 0.15, executions: 0.15, ownership: 0.15, financial: 0.1, subsidiaries: 0.1}
+        :standard ->
+          %{
+            insolvency: 0.20,
+            legal_status: 0.15,
+            court_cases: 0.12,
+            executions: 0.12,
+            ownership: 0.10,
+            financial: 0.08,
+            sanctions: 0.15,        # HIGH weight - international compliance critical
+            tax_compliance: 0.08    # MEDIUM weight - tax compliance indicator
+          }
+
+        :comprehensive ->
+          %{
+            insolvency: 0.18,
+            legal_status: 0.12,
+            court_cases: 0.10,
+            executions: 0.10,
+            ownership: 0.10,
+            financial: 0.08,
+            subsidiaries: 0.07,
+            sanctions: 0.15,        # HIGH weight - international compliance critical
+            tax_compliance: 0.10    # MEDIUM-HIGH weight - comprehensive check
+          }
       end
 
     base_risk_score =
@@ -678,7 +793,9 @@ defmodule PrismaticCer.Vetting do
         court_case_risk * Map.get(weights, :court_cases, 0),
         execution_risk * Map.get(weights, :executions, 0),
         ownership_risk * Map.get(weights, :ownership, 0),
-        financial_risk * Map.get(weights, :financial, 0)
+        financial_risk * Map.get(weights, :financial, 0),
+        sanctions_risk * Map.get(weights, :sanctions, 0),
+        tax_compliance_risk * Map.get(weights, :tax_compliance, 0)
       ]
       |> Enum.sum()
       |> min(1.0)
@@ -726,7 +843,10 @@ defmodule PrismaticCer.Vetting do
          court_cases: court_case_risk,
          executions: execution_risk,
          ownership: ownership_risk,
-         financial: financial_risk
+         financial: financial_risk,
+         # ARCHER SUPREME v2.0: Sanctions and tax compliance factors
+         sanctions: sanctions_risk,
+         tax_compliance: tax_compliance_risk
        },
        # ARCHER SUPREME: Track which priority conditions triggered elevated risk
        priority_triggers: %{
@@ -767,11 +887,29 @@ defmodule PrismaticCer.Vetting do
   defp calculate_execution_risk(%{total: total}) when total > 0, do: 0.4
   defp calculate_execution_risk(_), do: 0.0
 
+  defp calculate_ownership_risk(%{verified: true}), do: 0.0
   defp calculate_ownership_risk(%{verified: false}), do: 0.2
   defp calculate_ownership_risk(_), do: 0.0
 
   defp calculate_financial_risk(%{capital_adequate: false}), do: 0.3
   defp calculate_financial_risk(_), do: 0.0
+
+  # ============================================================================
+  # ARCHER SUPREME v2.0: Sanctions and Tax Compliance Risk Calculation
+  # ============================================================================
+
+  # Sanctions risk: High-confidence hit is critical, medium confidence is high risk
+  defp calculate_sanctions_risk(%{has_sanctions_hit: true, confidence: :high}), do: 1.0
+  defp calculate_sanctions_risk(%{has_sanctions_hit: true, confidence: :medium}), do: 0.9
+  defp calculate_sanctions_risk(%{has_sanctions_hit: true, confidence: :low}), do: 0.6
+  defp calculate_sanctions_risk(%{requires_review: true}), do: 0.3
+  defp calculate_sanctions_risk(%{confidence: :unknown}), do: 0.1
+  defp calculate_sanctions_risk(_), do: 0.0
+
+  # Tax compliance risk: Unreliable payer is significant compliance issue
+  defp calculate_tax_compliance_risk(%{is_unreliable_payer: true}), do: 0.8
+  defp calculate_tax_compliance_risk(%{status: :unknown}), do: 0.1
+  defp calculate_tax_compliance_risk(_), do: 0.0
 
   defp extract_legal_issues(vetting_data) do
     insolvency_issues =
@@ -866,7 +1004,60 @@ defmodule PrismaticCer.Vetting do
           []
       end
 
-    liquidation_issues ++ status_issues ++ insolvency_issues ++ court_issues ++ execution_issues
+    # ARCHER SUPREME v2.0: Add sanctions issues
+    sanctions_issues =
+      case Map.get(vetting_data, :sanctions) do
+        %{has_sanctions_hit: true, matches: matches} when is_list(matches) and length(matches) > 0 ->
+          Enum.map(matches, fn match ->
+            %{
+              type: :sanctions_hit,
+              case_number: match.list_id,
+              status: "active",
+              amount: nil,
+              description: "Sanctions match: #{match.matched_name} (#{match.sanctions_program}, #{Float.round(match.similarity_score * 100, 1)}% match)"
+            }
+          end)
+
+        %{requires_review: true} ->
+          [%{
+            type: :sanctions_review_needed,
+            case_number: nil,
+            status: "pending_review",
+            amount: nil,
+            description: "Potential sanctions match requires manual review"
+          }]
+
+        _ ->
+          []
+      end
+
+    # ARCHER SUPREME v2.0: Add tax compliance issues
+    tax_issues =
+      case Map.get(vetting_data, :tax_compliance) do
+        %{is_unreliable_payer: true, listing_date: date} ->
+          [%{
+            type: :unreliable_payer,
+            case_number: nil,
+            status: "listed",
+            amount: nil,
+            description: "Listed as unreliable VAT payer by Czech Tax Authority" <>
+              if(date, do: " (since #{Date.to_iso8601(date)})", else: "")
+          }]
+
+        %{status: :unknown} ->
+          [%{
+            type: :tax_check_failed,
+            case_number: nil,
+            status: "verification_incomplete",
+            amount: nil,
+            description: "Tax Authority unreliable payer verification incomplete"
+          }]
+
+        _ ->
+          []
+      end
+
+    liquidation_issues ++ status_issues ++ insolvency_issues ++ court_issues ++ execution_issues ++ sanctions_issues ++ tax_issues
   end
 
   # ============================================================================
@@ -902,10 +1093,38 @@ defmodule PrismaticCer.Vetting do
   defp extract_owners(%{owners: owners}) when is_list(owners), do: owners
   defp extract_owners(_), do: []
 
-  defp sources_for_depth(:standard), do: [:ares, :isir, :commercial_register, :court_cases, :executors]
+  # ARCHER SUPREME v2.0: Updated sources to include sanctions and tax compliance
+  defp sources_for_depth(:standard) do
+    [
+      :ares,
+      :isir,
+      :commercial_register,
+      :court_cases,
+      :executors,
+      # ARCHER SUPREME v2.0: New sources
+      :eu_sanctions,
+      :ofac_sanctions,
+      :un_sanctions,
+      :tax_authority_unreliable_payer
+    ]
+  end
 
-  defp sources_for_depth(:comprehensive),
-    do: [:ares, :isir, :commercial_register, :court_cases, :executors, :financial_statements, :subsidiaries]
+  defp sources_for_depth(:comprehensive) do
+    [
+      :ares,
+      :isir,
+      :commercial_register,
+      :court_cases,
+      :executors,
+      :financial_statements,
+      :subsidiaries,
+      # ARCHER SUPREME v2.0: New sources
+      :eu_sanctions,
+      :ofac_sanctions,
+      :un_sanctions,
+      :tax_authority_unreliable_payer
+    ]
+  end
 
   defp generate_vetting_id do
     "VET-#{Date.utc_today() |> Date.to_iso8601(:basic)}-#{:rand.uniform(999_999) |> Integer.to_string() |> String.pad_leading(6, "0")}"
