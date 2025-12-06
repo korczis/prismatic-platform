@@ -199,6 +199,7 @@ defmodule PrismaticWeb.Router do
       layout: {PrismaticWeb.Layouts, :app_fullwidth},
       on_mount: [PrismaticWeb.SocialMetaHook] do
       live "/app", InvestigationDashboardLive, :index
+      live "/revenue-dashboard", RevenueDashboardLive, :index
     end
 
     # CER Employee Screening - Public Demo (no authentication required)

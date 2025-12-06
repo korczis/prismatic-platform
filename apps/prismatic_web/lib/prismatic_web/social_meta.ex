@@ -112,6 +112,13 @@ defmodule PrismaticWeb.SocialMeta do
         "Complete API documentation with endpoints, authentication, rate limits, and " <>
           "integration examples. REST and WebSocket API references.",
       type: "website"
+    },
+    "/revenue-dashboard" => %{
+      title: "Revenue Dashboard - Executive Analytics - Prismatic",
+      description:
+        "Executive revenue dashboard with real-time MRR/ARR tracking, customer lifecycle management, " <>
+          "conversion funnel optimization, and predictive analytics. Revenue intelligence for strategic decision-making.",
+      type: "website"
     }
   }
 

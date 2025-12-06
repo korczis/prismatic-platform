@@ -94,6 +94,8 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.Intelligence.Exporter,
       # Billing Subsystem - Stripe integration with fault tolerance
       PrismaticWeb.Billing.Supervisor,
+      # Revenue Engine - Revenue optimization and lifecycle management
+      PrismaticWeb.RevenueEngine,
       # Start to serve requests, typically the last entry
       PrismaticWeb.Endpoint
     ]
