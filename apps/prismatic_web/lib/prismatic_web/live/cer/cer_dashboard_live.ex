@@ -368,6 +368,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           socket
           |> assign(:selected_vetting, vetting_detail)
           |> assign(:vetting_loading, false)
+          |> assign(:show_vetting_modal, true)
           |> put_flash(:info, "Vetting details loaded")
 
         {:error, :timeout} ->
