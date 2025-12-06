@@ -172,8 +172,13 @@ defmodule PrismaticCer.Schema.VettingResult do
       # Check if stored in analysis sub-map (test format)
       get_in(metadata, ["analysis", "beneficial_owners"]) ->
         case get_in(metadata, ["analysis", "beneficial_owners"]) do
+          # Handle atom keys (from BeneficialOwnership.verify/2)
+          %{owners: owners} when is_list(owners) -> owners
+          %{beneficial_owners: owners} when is_list(owners) -> owners
+          # Handle string keys (from JSON serialization)
           %{"owners" => owners} when is_list(owners) -> owners
           %{"beneficial_owners" => owners} when is_list(owners) -> owners
+          # Handle direct list (legacy format)
           list when is_list(list) -> list
           _ -> []
         end

@@ -210,7 +210,21 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
       ]}
   """
   def get_beneficial_owners(company_id, opts \\ []) do
-    with {:ok, details} <- get_details(company_id, opts) do
+    # Check if company_id looks like an ICO (8 digits) vs subjektId
+    subjekt_id = case String.match?(company_id, ~r/^\d{8}$/) do
+      true ->
+        # It's an ICO - need to search first to get subjektId
+        case search(company_id, search_type: :ico) do
+          {:ok, [%{data: %{company_id: sid}} | _]} -> sid
+          {:ok, []} -> company_id  # No results, try with ICO anyway
+          {:error, _} -> company_id  # Error, try with ICO anyway
+        end
+      false ->
+        # Already a subjektId or other format
+        company_id
+    end
+
+    with {:ok, details} <- get_details(subjekt_id, opts) do
       owners = extract_structured_beneficial_owners(details)
       {:ok, owners}
     end
@@ -313,9 +327,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   end
 
   defp do_get_details(company_id) do
-    detail_url = "#{@base_url}/rejstrik-firma/#{URI.encode(company_id)}"
+    # Use the query parameter format: rejstrik-firma.vysledky?subjektId=X&typ=PLATNY
+    detail_url = "#{@base_url}/rejstrik-firma.vysledky"
+    params = [{"subjektId", company_id}, {"typ", "PLATNY"}]
 
-    case Req.get(detail_url, receive_timeout: 30_000) do
+    case Req.get(detail_url, params: params, receive_timeout: 30_000) do
       {:ok, %Req.Response{status: 200, body: html_body}} ->
         record_success()
         parse_company_details(html_body, company_id)
@@ -338,7 +354,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
       source: :czech_or,
       source_id: company.company_id,
       title: "#{company.company_name} (#{company.legal_form})",
-      url: "#{@base_url}/rejstrik-firma/#{company.company_id}",
+      url: "#{@base_url}/rejstrik-firma.vysledky?subjektId=#{company.company_id}&typ=PLATNY",
       data: %{
         company_id: company.company_id,
         company_name: company.company_name,
@@ -387,12 +403,56 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
           |> Enum.map(&extract_company_from_row/1)
           |> Enum.reject(&is_nil/1)
 
+        # If no table rows found, check if we got a detail page instead
+        results = if Enum.empty?(results) do
+          extract_company_from_detail_page(document)
+        else
+          results
+        end
+
         Logger.info("CommercialRegister parsed #{length(results)} companies for: #{search_term}")
         {:ok, results}
 
       {:error, reason} ->
         Logger.error("CommercialRegister search parsing failed: #{inspect(reason)}")
         {:error, {:parse_error, reason}}
+    end
+  end
+
+  # Extract company info from a detail page (when search redirects directly to detail)
+  defp extract_company_from_detail_page(document) do
+    # Look for links with subjektId parameter
+    subjekt_id = document
+      |> Floki.find("a[href*='subjektId=']")
+      |> List.first()
+      |> case do
+        nil -> nil
+        link ->
+          href = Floki.attribute(link, "href") |> List.first()
+          extract_id_from_url(href)
+      end
+
+    if subjekt_id && subjekt_id != "UNKNOWN_#{:rand.uniform(99999)}" do
+      # Extract company details from the page
+      company_name = extract_text(document, "strong.left, th:contains('Název subjektu:') + td strong")
+      ico = extract_text(document, "th:contains('IČO:') + td strong")
+        |> then(fn ico -> if ico, do: String.replace(ico, ~r/\s+/, ""), else: nil end)
+
+      if company_name do
+        [%{
+          company_id: subjekt_id,
+          company_name: company_name,
+          ico: ico || "unknown",
+          legal_form: "unknown",
+          registration_court: "unknown",
+          status: "active",
+          source_url: @search_endpoint
+        }]
+      else
+        []
+      end
+    else
+      []
     end
   end
 
@@ -428,9 +488,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   def extract_id_from_url(url) do
-    case Regex.run(~r/detail[\/=](\w+)/, url) do
-      [_, id] -> id
-      _ -> "UNKNOWN_#{:rand.uniform(99999)}"
+    # Try to extract subjektId from query parameter (primary format)
+    case Regex.run(~r/subjektId=(\d+)/, url) do
+      [_, id] ->
+        id
+      _ ->
+        # Fallback: try old detail URL format
+        case Regex.run(~r/detail[\/=](\w+)/, url) do
+          [_, id] -> id
+          _ -> "UNKNOWN_#{:rand.uniform(99999)}"
+        end
     end
   end
 
@@ -462,7 +529,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
           shareholders: extract_shareholders(document),
           status: extract_text(document, ".status, .company-status, td.status") || "active",
           fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          source_url: "#{@base_url}/rejstrik-firma/#{company_id}"
+          source_url: "#{@base_url}/rejstrik-firma.vysledky?subjektId=#{company_id}&typ=PLATNY"
         }
 
         Logger.info("CommercialRegister successfully parsed details for: #{company_id}")
@@ -608,26 +675,83 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   end
 
   defp extract_shareholders(document) do
-    # Extract basic list of owners for backward compatibility
-    owners =
-      document
-      |> Floki.find(".shareholder, .owner, .spolecnik")
-      |> Enum.map(&extract_text_from_element/1)
+    # Czech Commercial Register uses div.vr-child sections for each shareholder
+    # Look for sections containing "Společník:" (Shareholder:)
+    shareholder_sections = document
+      |> Floki.find("div.vr-child")
+      |> Enum.filter(fn section ->
+        text = Floki.text(section)
+        String.contains?(text, "Společník:")
+      end)
+
+    structured = shareholder_sections
+      |> Enum.map(&extract_structured_shareholder_from_section/1)
       |> Enum.reject(&is_nil/1)
 
-    # Extract structured shareholder data
-    structured =
-      document
-      |> Floki.find(
-        ".shareholder-detail, .owner-section, .spolecnici-section, table.shareholding"
-      )
-      |> Enum.map(&extract_structured_shareholder/1)
+    # Extract basic list for backward compatibility
+    owners = Enum.map(structured, fn s -> s[:name] end)
       |> Enum.reject(&is_nil/1)
 
     %{
       owners: owners,
       structured_owners: structured
     }
+  end
+
+  # Extract shareholder from a Czech Commercial Register vr-child section
+  defp extract_structured_shareholder_from_section(section) do
+    # Extract all text content for parsing
+    full_text = Floki.text(section)
+
+    # Extract name - look for Czech names (can include titles like Mgr., Ing., etc.)
+    # Names in Czech Commercial Register are typically in CAPS or with titles
+    name = section
+      |> Floki.find("span")
+      |> Enum.map(&Floki.text/1)
+      |> Enum.map(&String.trim/1)
+      |> Enum.find(fn text ->
+        # Look for patterns like "Mgr. DAVID THOMA" or "DAVID THOMA" or "David Novák"
+        # Typical Czech name pattern: optional title, first name, last name
+        String.length(text) >= 5 &&
+        String.match?(text, ~r/^(?:[A-Z][a-z]+\.?\s+)?[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ\s]+$/)
+      end)
+
+    # Extract ownership percentage from "Obchodní podíl: X%"
+    ownership_pct = case Regex.run(~r/Obchodní podíl:\s*(\d+(?:[.,]\d+)?)\s*%/, full_text) do
+      [_, pct_str] ->
+        normalized = String.replace(pct_str, ",", ".")
+        if String.contains?(normalized, ".") do
+          String.to_float(normalized)
+        else
+          String.to_integer(normalized) * 1.0
+        end
+      _ -> nil
+    end
+
+    # Extract capital contribution from "Vklad: X,- Kč"
+    share_value = case Regex.run(~r/Vklad:\s*([\d\s]+)(?:,-)?\s*Kč/, full_text) do
+      [_, value_str] ->
+        value_str
+        |> String.replace(~r/\s/, "")
+        |> String.to_integer()
+      _ -> nil
+    end
+
+    if name do
+      %{
+        name: String.trim(name),
+        role: "společník",
+        shares: nil,
+        share_value: share_value,
+        ownership_pct: ownership_pct,
+        appointment_date: nil,
+        raw_data: %{
+          full_text: full_text
+        }
+      }
+    else
+      nil
+    end
   end
 
   # Made public for testing

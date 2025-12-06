@@ -10,6 +10,7 @@ defmodule PrismaticCer.BeneficialOwnership do
   ## Features
 
   - **6-Source Integration** - Parallel queries to Czech ownership data sources
+  - **Per-Source Timeouts** - Optimized timeouts for each source (30s for OR/Justice.cz, 45s for EBR)
   - **ISIR Deep Parsing** - Extract ownership from insolvency documents (+0.3% coverage)
   - **Tax Authority Integration** - VAT registry and AML compliance data (BRAVO SQUAD)
   - **Cross-Border Verification** - EBR integration for EU-wide ownership chains
@@ -19,6 +20,17 @@ defmodule PrismaticCer.BeneficialOwnership do
   - **Verification Status** - Verified if ≥2 sources agree OR government source confirms
   - **Confidence Scoring** - Based on source agreement and data completeness
   - **Caching** - 24-hour TTL for merged results, 48-hour for document parsing
+
+  ## Timeout Configuration
+
+  Each source has optimized timeout based on typical response times:
+
+  - **Justice.cz**: 30 seconds (session handling, complex queries)
+  - **Commercial Register**: 30 seconds (HTML parsing, large datasets)
+  - **EBR** (cross-border): 45 seconds (EU-wide queries)
+  - **Tax Authority**: 15 seconds (good infrastructure)
+  - **ARES**: 10 seconds (usually fast)
+  - **ISIR Deep**: 20 seconds (document parsing)
 
   ## Usage
 
@@ -69,12 +81,23 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   require Logger
   alias PrismaticCer.{Cache, TaxAuthority, NomineeRisk}
-  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Justice, ISIR}
+  alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Justice, ISIR, RejstrikFirem}
   alias PrismaticOsintSources.Adapters.EU.EBR
 
   @cache_table :cer_ownership
   @cache_ttl 86_400  # 24 hours
-  @default_timeout 10_000  # 10 seconds per source
+  @default_timeout 10_000  # 10 seconds default
+
+  # Per-source timeouts - Critical government sources get more time
+  @source_timeouts %{
+    justice: 30_000,              # 30s - Justice.cz can be slow (session handling, complex queries)
+    commercial_register: 30_000,  # 30s - OR.justice.cz can be slow (HTML parsing, large datasets)
+    ebr: 45_000,                  # 45s - Cross-border EU queries are slowest
+    tax_authority: 15_000,        # 15s - Tax authority has good infrastructure
+    ares: 10_000,                 # 10s - ARES is usually fast
+    isir_deep: 20_000,            # 20s - Deep document parsing takes time
+    rejstrik_firem: 15_000        # 15s - Commercial aggregator, usually responsive
+  }
 
   @type beneficial_owner :: %{
     name: String.t(),
@@ -345,7 +368,8 @@ defmodule PrismaticCer.BeneficialOwnership do
     assess_nominee = Keyword.get(opts, :assess_nominee_risk, false)
     # CNB removed - only relevant for regulated financial institutions (banks, insurance companies, investment funds)
     # For regular s.r.o. companies, CNB has no beneficial ownership data
-    sources = Keyword.get(opts, :sources, [:tax_authority, :justice, :commercial_register, :ares, :ebr, :isir_deep])
+    # rejstrik_firem added for external cross-validation
+    sources = Keyword.get(opts, :sources, [:tax_authority, :justice, :commercial_register, :rejstrik_firem, :ares, :ebr, :isir_deep])
 
     # Execute parallel queries with timeout (6 sources: Tax Authority, Justice.cz, Commercial Register, ARES, EBR, ISIR Deep)
     source_results = query_sources_parallel(ico, sources, timeout)
@@ -376,19 +400,27 @@ defmodule PrismaticCer.BeneficialOwnership do
     end
   end
 
-  defp query_sources_parallel(ico, sources, timeout) do
-    # Reduce timeout for individual sources to avoid long waits
-    per_source_timeout = min(timeout, 3_000)  # Max 3 seconds per source
+  defp query_sources_parallel(ico, sources, _timeout) do
+    # Use per-source timeouts defined in @source_timeouts
+    # Critical sources (Justice.cz, OR) get 30s, fast sources (ARES) get 10s
 
     tasks = Enum.map(sources, fn source ->
+      # Get source-specific timeout, fallback to default
+      source_timeout = Map.get(@source_timeouts, source, @default_timeout)
+
       Task.async(fn ->
-        {source, query_single_source(source, ico, per_source_timeout)}
+        {source, query_single_source(source, ico, source_timeout)}
       end)
     end)
 
-    # Wait for all with timeout
+    # Find maximum timeout across all sources for yield_many
+    max_timeout = sources
+      |> Enum.map(fn source -> Map.get(@source_timeouts, source, @default_timeout) end)
+      |> Enum.max()
+
+    # Wait for all with maximum timeout + buffer
     tasks
-    |> Task.yield_many(per_source_timeout + 500)
+    |> Task.yield_many(max_timeout + 1_000)
     |> Enum.map(fn {task, result} ->
       case result do
         {:ok, source_result} ->
@@ -487,6 +519,19 @@ defmodule PrismaticCer.BeneficialOwnership do
     end
   end
 
+  defp query_single_source(:rejstrik_firem, ico, timeout) do
+    Logger.debug("Querying Rejstrik Firem for #{ico}")
+
+    case apply_timeout(fn -> RejstrikFirem.get_ownership(ico) end, timeout) do
+      {:ok, owners} ->
+        {:ok, format_rejstrik_firem_owners(owners)}
+
+      error ->
+        Logger.warning("Rejstrik Firem query failed for #{ico}: #{inspect(error)}")
+        error
+    end
+  end
+
   defp query_single_source(source, _ico, _timeout) do
     Logger.warning("Unknown source: #{source}")
     {:error, :unknown_source}
@@ -508,11 +553,17 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp format_justice_owners(owners) when is_list(owners) do
     Enum.map(owners, fn owner ->
+      # Support both :share and :ownership_pct field names from Justice.cz
+      ownership = Map.get(owner, :ownership_pct) ||
+                  Map.get(owner, "ownership_pct") ||
+                  parse_percentage(Map.get(owner, :share) || Map.get(owner, "share"))
+
       %{
-        name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
-        ownership_percentage: parse_percentage(Map.get(owner, :share) || Map.get(owner, "share")),
+        name: Map.get(owner, :name) || Map.get(owner, "name"),  # Keep original name, don't normalize yet
+        ownership_percentage: ownership,
         role: Map.get(owner, :role) || Map.get(owner, "role"),
         address: Map.get(owner, :address) || Map.get(owner, "address"),
+        share_number: Map.get(owner, :share_number) || Map.get(owner, "share_number"),  # Preserve share number
         source: :justice
       }
     end)
@@ -522,11 +573,16 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp format_commercial_register_owners(owners) when is_list(owners) do
     Enum.map(owners, fn owner ->
+      # Commercial Register returns :ownership_pct directly as a float
+      ownership = Map.get(owner, :ownership_pct) || Map.get(owner, "ownership_pct") ||
+                  parse_percentage(Map.get(owner, :shares) || Map.get(owner, "shares"))
+
       %{
         name: normalize_name(Map.get(owner, :name) || Map.get(owner, "name")),
-        ownership_percentage: parse_percentage(Map.get(owner, :shares) || Map.get(owner, "shares")),
+        ownership_percentage: ownership,
         role: Map.get(owner, :role) || Map.get(owner, "role"),
-        since: Map.get(owner, :since) || Map.get(owner, "since"),
+        since: Map.get(owner, :appointment_date) || Map.get(owner, "appointment_date") ||
+               Map.get(owner, :since) || Map.get(owner, "since"),
         source: :commercial_register
       }
     end)
@@ -645,6 +701,21 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp format_isir_deep_owners(_), do: []
 
+  defp format_rejstrik_firem_owners(owners) when is_list(owners) do
+    Enum.map(owners, fn owner ->
+      %{
+        name: Map.get(owner, :name) || Map.get(owner, "name"),
+        ownership_percentage: Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage"),
+        role: Map.get(owner, :role) || Map.get(owner, "role"),
+        since: Map.get(owner, :since) || Map.get(owner, "since"),
+        address: Map.get(owner, :address) || Map.get(owner, "address"),
+        source: :rejstrik_firem
+      }
+    end)
+  end
+
+  defp format_rejstrik_firem_owners(_), do: []
+
   defp extract_member_name(member) when is_map(member) do
     Map.get(member, :name) || Map.get(member, "name") ||
     "#{Map.get(member, :first_name) || Map.get(member, "first_name")} #{Map.get(member, :last_name) || Map.get(member, "last_name")}"
@@ -667,16 +738,18 @@ defmodule PrismaticCer.BeneficialOwnership do
   # ============================================================================
 
   defp merge_ownership_data(source_results, ico, start_time) do
-    # Extract successful results (6 sources)
+    # Extract successful results (7 sources now including rejstrik_firem)
+    # source_results is a map from query_sources_parallel (converted via Map.new())
     tax_authority_data = Map.get(source_results, :tax_authority, {:error, :not_queried})
     justice_data = Map.get(source_results, :justice, {:error, :not_queried})
     commercial_data = Map.get(source_results, :commercial_register, {:error, :not_queried})
+    rejstrik_firem_data = Map.get(source_results, :rejstrik_firem, {:error, :not_queried})
     ares_data = Map.get(source_results, :ares, {:error, :not_queried})
     ebr_data = Map.get(source_results, :ebr, {:error, :not_queried})
     isir_deep_data = Map.get(source_results, :isir_deep, {:error, :not_queried})
 
     # Collect all owners from successful sources (Tax Authority priority)
-    all_owners = collect_all_owners(tax_authority_data, justice_data, commercial_data, ares_data, ebr_data, isir_deep_data)
+    all_owners = collect_all_owners(tax_authority_data, justice_data, commercial_data, rejstrik_firem_data, ares_data, ebr_data, isir_deep_data)
 
     # Merge owners with fuzzy matching and conflict resolution
     merged_owners = merge_owners_with_priority(all_owners)
@@ -691,7 +764,7 @@ defmodule PrismaticCer.BeneficialOwnership do
     )
 
     # Extract share capital (prioritize Tax Authority, Justice.cz, then EBR)
-    share_capital = extract_share_capital(tax_authority_data, justice_data, commercial_data, ares_data, ebr_data, isir_deep_data)
+    share_capital = extract_share_capital(tax_authority_data, justice_data, commercial_data, rejstrik_firem_data, ares_data, ebr_data, isir_deep_data)
 
     # Build final result
     %{
@@ -710,6 +783,7 @@ defmodule PrismaticCer.BeneficialOwnership do
         source_results: %{
           justice: result_status(justice_data),
           commercial_register: result_status(commercial_data),
+          rejstrik_firem: result_status(rejstrik_firem_data),
           ares: result_status(ares_data),
           ebr: result_status(ebr_data),
           tax_authority: result_status(tax_authority_data),
@@ -719,7 +793,7 @@ defmodule PrismaticCer.BeneficialOwnership do
     }
   end
 
-  defp collect_all_owners(tax_authority_result, justice_result, commercial_result, ares_result, ebr_result, isir_deep_result) do
+  defp collect_all_owners(tax_authority_result, justice_result, commercial_result, rejstrik_firem_result, ares_result, ebr_result, isir_deep_result) do
     owners = []
 
     # Tax Authority has highest priority (government-verified data) - BRAVO SQUAD
@@ -736,6 +810,12 @@ defmodule PrismaticCer.BeneficialOwnership do
     # EBR has high priority for cross-border verification
     owners = case ebr_result do
       {:ok, ebr_owners} -> owners ++ Enum.map(ebr_owners, &Map.put(&1, :priority, 1))
+      _ -> owners
+    end
+
+    # Rejstrik Firem for cross-validation (medium-high priority as commercial aggregator)
+    owners = case rejstrik_firem_result do
+      {:ok, rejstrik_owners} -> owners ++ Enum.map(rejstrik_owners, &Map.put(&1, :priority, 2))
       _ -> owners
     end
 
@@ -780,14 +860,40 @@ defmodule PrismaticCer.BeneficialOwnership do
     |> Enum.map(& &1.source)
     |> Enum.uniq()
 
-    # Merge ownership percentages (prefer non-nil, highest value)
-    ownership_percentage = owner_entries
-    |> Enum.map(& &1.ownership_percentage)
-    |> Enum.reject(&is_nil/1)
-    |> case do
-      [] -> nil
-      percentages -> Enum.max(percentages)
+    # Special handling for same owner with multiple shares from same source
+    # Group by source and sum percentages within each source
+    ownership_by_source = owner_entries
+    |> Enum.group_by(& &1.source)
+    |> Enum.map(fn {source, entries} ->
+      total = entries
+      |> Enum.map(& &1.ownership_percentage)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.sum()
+      {source, total}
+    end)
+    |> Map.new()
+
+    # Merge ownership percentages (if multiple sources, take average or highest)
+    ownership_percentage = cond do
+      map_size(ownership_by_source) == 0 ->
+        nil
+      map_size(ownership_by_source) == 1 ->
+        # Single source - use its total
+        ownership_by_source |> Map.values() |> List.first()
+      true ->
+        # Multiple sources - prefer Justice.cz, then take highest
+        cond do
+          Map.has_key?(ownership_by_source, :justice) ->
+            Map.get(ownership_by_source, :justice)
+          Map.has_key?(ownership_by_source, :tax_authority) ->
+            Map.get(ownership_by_source, :tax_authority)
+          true ->
+            ownership_by_source |> Map.values() |> Enum.max()
+        end
     end
+
+    # Round the percentage if not nil
+    ownership_percentage = if ownership_percentage, do: Float.round(ownership_percentage * 1.0, 2), else: nil
 
     # Determine confidence based on source agreement
     confidence = determine_owner_confidence(sources, ownership_percentage)
@@ -869,14 +975,17 @@ defmodule PrismaticCer.BeneficialOwnership do
     {verified, confidence}
   end
 
-  defp extract_share_capital(tax_authority_result, justice_result, commercial_result, ares_result, ebr_result, isir_deep_result) do
-    # Priority: Tax Authority > Justice > EBR > ISIR > Commercial Register > ARES
+  defp extract_share_capital(tax_authority_result, justice_result, commercial_result, rejstrik_firem_result, ares_result, ebr_result, isir_deep_result) do
+    # Priority: Tax Authority > Justice > Rejstrik Firem > EBR > ISIR > Commercial Register > ARES
     cond do
       match?({:ok, _}, tax_authority_result) ->
         extract_capital_from_result(elem(tax_authority_result, 1))
 
       match?({:ok, _}, justice_result) ->
         extract_capital_from_result(elem(justice_result, 1))
+
+      match?({:ok, _}, rejstrik_firem_result) ->
+        extract_capital_from_result(elem(rejstrik_firem_result, 1))
 
       match?({:ok, _}, ebr_result) ->
         extract_capital_from_result(elem(ebr_result, 1))

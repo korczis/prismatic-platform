@@ -195,7 +195,12 @@ defmodule PrismaticCer.Schema.VettingResultTest do
       assert attrs.legal_issues_count == 1
       assert attrs.findings == [%{type: :info}]
       assert attrs.sources_checked == ["ares", "isir"]
-      assert attrs.metadata == %{version: "1.0"}
+      # Metadata now includes beneficial_owners and legal_issues for preservation
+      assert attrs.metadata == %{
+        "beneficial_owners" => [%{name: "Owner 1"}, %{name: "Owner 2"}],
+        "legal_issues" => [%{type: :warning}],
+        version: "1.0"
+      }
       assert attrs.vetted_at == ~U[2025-12-01 12:00:00Z]
     end
 
@@ -218,7 +223,8 @@ defmodule PrismaticCer.Schema.VettingResultTest do
       assert attrs.legal_issues_count == 0
       assert attrs.findings == []
       assert attrs.sources_checked == []
-      assert attrs.metadata == %{}
+      # Metadata now includes empty beneficial_owners and legal_issues arrays
+      assert attrs.metadata == %{"beneficial_owners" => [], "legal_issues" => []}
     end
 
     test "converts atom sources to strings" do

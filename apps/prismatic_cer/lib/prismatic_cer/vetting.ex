@@ -383,8 +383,9 @@ defmodule PrismaticCer.Vetting do
 
     all_tasks = core_tasks ++ comprehensive_tasks
 
-    # Use Task.yield_many with shorter timeout and handle timeouts gracefully
-    timeout_per_task = if depth == :comprehensive, do: 5_000, else: 3_000
+    # Use Task.yield_many with timeout (increased for beneficial ownership verification)
+    # Beneficial ownership verification can take up to 10s due to multiple source queries
+    timeout_per_task = if depth == :comprehensive, do: 15_000, else: 5_000
 
     results = all_tasks
     |> Task.yield_many(timeout_per_task)

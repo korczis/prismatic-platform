@@ -363,8 +363,21 @@ defmodule Mix.Tasks.Cer.Vet do
     owners
     |> Enum.with_index(1)
     |> Enum.map_join("\n", fn {owner, idx} ->
-      share = Map.get(owner, :share) || Map.get(owner, :ownership_share) || "N/A"
-      "  #{idx}. #{owner.name} (#{share}%)"
+      # Support multiple field names for ownership percentage
+      share = Map.get(owner, :ownership_percentage) ||
+              Map.get(owner, :share) ||
+              Map.get(owner, :ownership_share) ||
+              "N/A"
+
+      # Format the share value
+      formatted_share = case share do
+        "N/A" -> "N/A"
+        nil -> "N/A"
+        val when is_number(val) -> Float.round(val * 1.0, 2)
+        val -> val
+      end
+
+      "  #{idx}. #{owner.name} (#{formatted_share}%)"
     end)
   end
 
