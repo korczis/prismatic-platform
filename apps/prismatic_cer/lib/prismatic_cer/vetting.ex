@@ -98,6 +98,36 @@ defmodule PrismaticCer.Vetting do
   """
   @spec vet_supplier(String.t(), keyword()) :: {:ok, result()} | {:error, term()}
   def vet_supplier(ico, opts \\ []) do
+    # Extract timeout from opts, default to 30 seconds for comprehensive, 15 for standard
+    depth = Keyword.get(opts, :depth, :standard)
+    timeout = Keyword.get(opts, :timeout, if(depth == :comprehensive, do: 30_000, else: 15_000))
+
+    # Run vetting in a task with timeout protection
+    task = Task.async(fn ->
+      do_vet_supplier_internal(ico, opts)
+    end)
+
+    case Task.yield(task, timeout) || Task.shutdown(task) do
+      {:ok, result} ->
+        result
+
+      nil ->
+        Logger.error("Vetting timeout for ICO #{ico} after #{timeout}ms (depth: #{depth})")
+
+        # Try to return partial cached result if available
+        case get_cached_result(ico, depth) do
+          {:ok, cached} ->
+            Logger.info("Returning cached result due to timeout for ICO #{ico}")
+            {:ok, Map.put(cached, :partial, true)}
+
+          :miss ->
+            {:error, {:timeout, "Vetting process timed out after #{timeout}ms. This may be due to slow external API responses."}}
+        end
+    end
+  end
+
+  # Internal implementation without timeout wrapper
+  defp do_vet_supplier_internal(ico, opts) do
     start_time = System.monotonic_time(:millisecond)
     vetting_id = generate_vetting_id()
     depth = Keyword.get(opts, :depth, :standard)
@@ -335,7 +365,24 @@ defmodule PrismaticCer.Vetting do
       end
 
     all_tasks = core_tasks ++ comprehensive_tasks
-    results = Task.await_many(all_tasks, 90_000)
+
+    # Use Task.yield_many with shorter timeout and handle timeouts gracefully
+    timeout_per_task = if depth == :comprehensive, do: 5_000, else: 3_000
+
+    results = all_tasks
+    |> Task.yield_many(timeout_per_task)
+    |> Enum.map(fn {task, result} ->
+      case result do
+        {:ok, value} ->
+          value
+        nil ->
+          # Task timed out, shut it down and return error
+          Task.shutdown(task, :brutal_kill)
+          Logger.warning("Task timed out during vetting data gathering")
+          {:error, :timeout}
+      end
+    end)
+    |> Enum.reject(&match?({_, {:error, :timeout}}, &1))
 
     data =
       results

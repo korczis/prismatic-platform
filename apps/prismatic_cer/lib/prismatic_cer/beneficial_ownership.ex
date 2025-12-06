@@ -377,15 +377,18 @@ defmodule PrismaticCer.BeneficialOwnership do
   end
 
   defp query_sources_parallel(ico, sources, timeout) do
+    # Reduce timeout for individual sources to avoid long waits
+    per_source_timeout = min(timeout, 3_000)  # Max 3 seconds per source
+
     tasks = Enum.map(sources, fn source ->
       Task.async(fn ->
-        {source, query_single_source(source, ico, timeout)}
+        {source, query_single_source(source, ico, per_source_timeout)}
       end)
     end)
 
     # Wait for all with timeout
     tasks
-    |> Task.yield_many(timeout + 1000)
+    |> Task.yield_many(per_source_timeout + 500)
     |> Enum.map(fn {task, result} ->
       case result do
         {:ok, source_result} ->
