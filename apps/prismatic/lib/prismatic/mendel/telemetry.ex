@@ -650,7 +650,8 @@ defmodule Prismatic.Mendel.Telemetry do
     Logger.info("🧬 Telemetry: Attached to all relevant telemetry events")
   end
 
-  defp handle_telemetry_event(event_name, measurements, metadata, _config) do
+  @doc false
+  def handle_telemetry_event(event_name, measurements, metadata, _config) do
     # Send event to ourselves for processing
     send(__MODULE__, {:telemetry_event, event_name, measurements, metadata})
   end

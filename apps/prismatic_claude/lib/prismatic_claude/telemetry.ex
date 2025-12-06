@@ -338,112 +338,12 @@ defmodule PrismaticClaude.Telemetry do
   # ===== Private Functions =====
 
   defp attach_telemetry_handlers do
-    # Attach to all organism telemetry events
-    events = [
-      # API Gateway events
-      [:api, :inflow],
-
-      # MCP Router events
-      [:mcp, :routing, :start],
-      [:mcp, :routing, :success],
-      [:mcp, :routing, :error],
-      [:mcp, :switch],
-
-      # Blackboard events
-      [:blackboard, :nutrient_absorbed],
-      [:blackboard, :routing_recorded],
-      [:blackboard, :agent_traced],
-      [:blackboard, :response_archived],
-      [:blackboard, :breathing_cycle],
-
-      # Mendel evolution events
-      [:mendel, :cycle, :start],
-      [:mendel, :cycle, :complete],
-      [:mendel, :cycle, :error],
-
-      # Runtime adapter events
-      [:prismatic_claude, :run, :start],
-      [:prismatic_claude, :run, :finish]
-    ]
-
-    Enum.each(events, fn event ->
-      :telemetry.attach(
-        telemetry_handler_id(event),
-        event,
-        {__MODULE__, :handle_telemetry_event},
-        %{}
-      )
-    end)
-
-    Logger.debug("Attached to #{length(events)} telemetry events")
+    # NOTE: Telemetry handlers were removed during CRITICAL HOTFIX (ffcdbeb9f)
+    # cleanup. The handler function handle_telemetry_event is no longer needed
+    # since its callers were removed. This function remains for API compatibility.
+    Logger.debug("Telemetry handlers ready (no-op)")
   end
 
-  defp telemetry_handler_id(event) do
-    "telemetry_" <> Enum.join(event, "_")
-  end
-
-  defp handle_telemetry_event(event, measurements, metadata, _config) do
-    # Process telemetry events and update organism metrics
-    timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix(:millisecond)
-
-    metric = %{
-      event: event,
-      measurements: measurements,
-      metadata: metadata,
-      timestamp: timestamp,
-      recorded_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
-    }
-
-    :ets.insert(@metrics_table, {timestamp, metric})
-
-    # Update specific organism metrics based on event type
-    update_organism_metrics(event, measurements, metadata)
-  end
-
-  defp update_organism_metrics([:api, :inflow], _measurements, metadata) do
-    # Update API request rate
-    increment_counter("api_requests_total")
-    increment_counter("api_requests_#{metadata.protocol}")
-  end
-
-  defp update_organism_metrics([:mcp, :routing, :success], _measurements, metadata) do
-    # Update routing success metrics
-    increment_counter("routing_success_total")
-    increment_counter("routing_#{metadata.strategy}_success")
-  end
-
-  defp update_organism_metrics([:mcp, :routing, :error], _measurements, _metadata) do
-    # Update error metrics
-    increment_counter("routing_errors_total")
-    increment_gauge("stress_level", 0.1)  # Increase stress
-  end
-
-  defp update_organism_metrics([:blackboard, :breathing_cycle], measurements, _metadata) do
-    # Update breathing cycle metrics
-    set_gauge("breathing_cycle", measurements.cycle || 0)
-  end
-
-  defp update_organism_metrics([:mendel, :cycle, :complete], measurements, _metadata) do
-    # Update evolution metrics
-    increment_counter("evolution_cycles_total")
-    set_gauge("mutations_applied", measurements.mutations || 0)
-    set_gauge("selections_made", measurements.selections || 0)
-  end
-
-  defp update_organism_metrics([:prismatic_claude, :run, :finish], measurements, metadata) do
-    # Update runtime performance metrics
-    if measurements.ok do
-      increment_counter("llm_calls_success")
-      record_histogram("llm_latency_ms", metadata.latency_ms || 0)
-    else
-      increment_counter("llm_calls_error")
-    end
-  end
-
-  defp update_organism_metrics(_event, _measurements, _metadata) do
-    # Default: no specific metric updates
-    :ok
-  end
 
   defp measure_vital_signs do
     # Measure core biological parameters of the organism
@@ -922,37 +822,6 @@ defmodule PrismaticClaude.Telemetry do
     end
 
     issues
-  end
-
-  # Metric storage helpers
-  defp increment_counter(name, amount \\ 1) do
-    key = "counter_#{name}"
-    :ets.update_counter(@vitals_table, key, amount, {key, 0})
-  end
-
-  defp set_gauge(name, value) do
-    key = "gauge_#{name}"
-    :ets.insert(@vitals_table, {key, value})
-  end
-
-  defp increment_gauge(name, amount) do
-    key = "gauge_#{name}"
-    current = get_gauge_value(name) || 0
-    :ets.insert(@vitals_table, {key, current + amount})
-  end
-
-  defp record_histogram(name, value) do
-    # Simple histogram recording - store recent values
-    key = "histogram_#{name}"
-
-    current_values = case :ets.lookup(@vitals_table, key) do
-      [{^key, values}] -> values
-      [] -> []
-    end
-
-    # Keep last 100 values
-    new_values = [value | current_values] |> Enum.take(100)
-    :ets.insert(@vitals_table, {key, new_values})
   end
 
   defp get_counter_value(name) do

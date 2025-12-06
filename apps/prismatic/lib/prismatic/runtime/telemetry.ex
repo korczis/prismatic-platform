@@ -318,15 +318,6 @@ defmodule Prismatic.Runtime.Telemetry do
     send_to_statsd(measurements, metadata)
   end
 
-  defp handle_event_published(_event, _measurements, metadata, _config) do
-    Logger.debug(
-      "[Telemetry] Event published: " <>
-        "type=#{metadata.event_type} " <>
-        "name=#{metadata.event_name} " <>
-        "size=#{metadata.payload_size}B"
-    )
-  end
-
   defp handle_adapter_call(_event, measurements, metadata, _config) do
     Logger.debug(
       "[Telemetry] Adapter call: " <>

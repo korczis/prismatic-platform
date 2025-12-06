@@ -344,41 +344,10 @@ defmodule PrismaticBlackboard.Telemetry do
   """
   @spec attach_metrics_handler() :: :ok
   def attach_metrics_handler do
-    # Query execution handler
-    attach_handler(
-      :blackboard_query_handler,
-      [
-        [:blackboard, :query, :executed],
-        [:blackboard, :query, :success],
-        [:blackboard, :query, :error]
-      ],
-      {__MODULE__, :handle_query_event}
-    )
-
-    # Memory operation handler
-    attach_handler(
-      :blackboard_memory_handler,
-      [
-        [:blackboard, :memory, :put],
-        [:blackboard, :memory, :get],
-        [:blackboard, :memory, :delete],
-        [:blackboard, :memory, :breathing]
-      ],
-      {__MODULE__, :handle_memory_event}
-    )
-
-    # Error handler
-    attach_handler(
-      :blackboard_error_handler,
-      [
-        [:blackboard, :error, :circuit_breaker],
-        [:blackboard, :error, :retry],
-        [:blackboard, :error, :degradation]
-      ],
-      {__MODULE__, :handle_error_event}
-    )
-
-    Logger.info("PrismaticBlackboard.Telemetry: Metrics handlers attached")
+    # NOTE: Telemetry handlers were removed during CRITICAL HOTFIX (ffcdbeb9f)
+    # cleanup. The handler functions are no longer needed since their callers
+    # were removed. This function remains for API compatibility.
+    Logger.info("PrismaticBlackboard.Telemetry: Metrics handlers ready (no-op)")
     :ok
   end
 
@@ -522,31 +491,5 @@ defmodule PrismaticBlackboard.Telemetry do
     |> Map.put(:query_duration_avg, query_duration_avg)
     |> Map.put(:cache_hit_rate, cache_hit_rate)
     |> Map.put_new(:tier_access_distribution, %{})
-  end
-
-  # Event Handlers
-
-  defp handle_query_event(event, measurements, metadata, _config) do
-    Logger.debug("Query event",
-      event: event,
-      duration: Map.get(measurements, :duration),
-      metadata: metadata
-    )
-  end
-
-  defp handle_memory_event(event, measurements, metadata, _config) do
-    Logger.debug("Memory event",
-      event: event,
-      measurements: measurements,
-      metadata: metadata
-    )
-  end
-
-  defp handle_error_event(event, measurements, metadata, _config) do
-    Logger.warning("Error event",
-      event: event,
-      measurements: measurements,
-      metadata: metadata
-    )
   end
 end
