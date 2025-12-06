@@ -2,6 +2,7 @@
 
 ```yaml
 agent-spec:
+  id: osint-pattern-propagator
   name: osint-pattern-propagator
   version: 1.0.0
   type: specialist

@@ -3,6 +3,7 @@
 **Domain**: Czech Media Intelligence | Media Monitoring | News Analysis
 
 ```agent-spec yaml
+id: czech-media-intelligence-monitor
 name: czech-media-intelligence-monitor
 version: "1.0.0"
 description: >

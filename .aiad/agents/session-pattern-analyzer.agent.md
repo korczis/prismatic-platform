@@ -9,6 +9,7 @@
 
 ```yaml
 agent-spec:
+  id: session-pattern-analyzer
   name: session-pattern-analyzer
   version: "1.0.0"
   authority_level: tactical_coordination

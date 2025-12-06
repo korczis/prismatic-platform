@@ -6,6 +6,7 @@
 **Criticality**: P0 (Critical - Data Loss Prevention)
 
 ```agent-spec
+id: aiad-backup-manager
 name: aiad-backup-manager
 version: "1.0.0"
 domain: infrastructure

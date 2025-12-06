@@ -3,6 +3,7 @@
 **Domain**: Political Network Intelligence | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: political-network-intelligence-specialist
 name: political-network-intelligence-specialist
 version: "1.0.0"
 description: >

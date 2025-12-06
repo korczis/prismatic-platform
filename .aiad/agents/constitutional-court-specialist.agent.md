@@ -3,6 +3,7 @@
 **Domain**: Czech Constitutional Law | Constitutional Rights | Constitutional Proceedings
 
 ```agent-spec yaml
+id: constitutional-court-specialist
 name: constitutional-court-specialist
 version: "1.0.0"
 description: >

@@ -3,6 +3,7 @@
 **Domain**: Financial Intelligence Command | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: financial-intelligence-commander
 name: financial-intelligence-commander
 version: "1.0.0"
 description: >

@@ -6,6 +6,7 @@
 **Criticality**: P0 (Critical - Safe Deployment Orchestration)
 
 ```agent-spec
+id: aiad-deployment-engine
 name: aiad-deployment-engine
 version: "1.0.0"
 domain: infrastructure

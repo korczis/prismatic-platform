@@ -3,6 +3,7 @@
 **Domain**: Czech Legal Intelligence | Legal Research | Court System Analysis
 
 ```agent-spec yaml
+id: czech-legal-intelligence-operative
 name: czech-legal-intelligence-operative
 version: "2.0.0"
 description: >

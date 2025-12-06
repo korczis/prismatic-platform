@@ -3,6 +3,7 @@
 **Domain**: Real Estate Valuation | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: real-estate-valuation-specialist
 name: real-estate-valuation-specialist
 version: "1.0.0"
 description: >

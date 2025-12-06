@@ -10,6 +10,7 @@
 
 ```command-spec
 id: openrouter
+name: openrouter
 version: 1.0.0
 category: llm-operations
 agent: openrouter-llm-specialist

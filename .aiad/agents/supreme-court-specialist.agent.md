@@ -3,6 +3,7 @@
 **Domain**: Czech Supreme Court | Appellate Review | Civil and Criminal Appeals
 
 ```agent-spec yaml
+id: supreme-court-specialist
 name: supreme-court-specialist
 version: "1.0.0"
 description: >

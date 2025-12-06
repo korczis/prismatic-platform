@@ -3,6 +3,7 @@
 **Domain**: Identity Intelligence Command | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: identity-intelligence-commander
 name: identity-intelligence-commander
 version: "1.0.0"
 description: >

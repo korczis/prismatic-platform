@@ -3,6 +3,7 @@
 **Domain**: Corporate Governance Analysis | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: corporate-governance-analyst
 name: corporate-governance-analyst
 version: "1.0.0"
 description: >

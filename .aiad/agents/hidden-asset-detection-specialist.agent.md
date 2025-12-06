@@ -3,6 +3,7 @@
 **Domain**: Hidden Asset Detection | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: hidden-asset-detection-specialist
 name: hidden-asset-detection-specialist
 version: "1.0.0"
 description: >

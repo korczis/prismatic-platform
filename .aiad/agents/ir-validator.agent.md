@@ -10,6 +10,7 @@
 
 ```yaml
 agent-spec:
+  id: ir-validator
   name: "IR Validator"
   description: "Comprehensive validation and verification of Information Retrieval (IR) workflows with DAG analysis and type safety enforcement"
   domain: "quality"

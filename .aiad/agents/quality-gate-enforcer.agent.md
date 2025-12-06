@@ -9,7 +9,7 @@
 ```agent-spec yaml
 agent-spec:
   id: "quality-gate-enforcer"
-  name: "Quality Gate Enforcer"
+  version: "1.0.0"  name: "Quality Gate Enforcer"
   classification: "SPECIALIST | QUALITY ENFORCEMENT"
   authority_level: "BLOCKING"
   domain: "compilation-gates-quality-prerequisites"

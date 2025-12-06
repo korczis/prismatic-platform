@@ -6,6 +6,7 @@
 **Criticality**: P0 (Critical - Deployment Validation)
 
 ```agent-spec
+id: aiad-verification-engine
 name: aiad-verification-engine
 version: "1.0.0"
 domain: infrastructure

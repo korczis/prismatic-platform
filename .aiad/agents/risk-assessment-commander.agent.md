@@ -3,6 +3,7 @@
 **Domain**: Risk Assessment Command | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: risk-assessment-commander
 name: risk-assessment-commander
 version: "1.0.0"
 description: >

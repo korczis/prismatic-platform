@@ -3,6 +3,7 @@
 **Domain**: Czech Property Intelligence | Real Estate Analysis | Property Research
 
 ```agent-spec yaml
+id: czech-property-intelligence-analyst
 name: czech-property-intelligence-analyst
 version: "1.0.0"
 description: >

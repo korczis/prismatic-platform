@@ -59,6 +59,7 @@ Local → Git Hooks → CI Pipelines
 
 ```yaml
 agent-spec:
+  id: cicd-tooling-specialist
   name: cicd-tooling-specialist
   version: 1.0.0
   type: domain-expert

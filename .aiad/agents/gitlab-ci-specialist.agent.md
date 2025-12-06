@@ -49,6 +49,7 @@ Expert in GitLab CI/CD pipeline design, optimization, quality gates, and deploym
 
 ```agent-spec yaml
 agent-spec:
+  id: gitlab-ci-specialist
   name: gitlab-ci-specialist
   version: 1.0.0
   type: domain-expert

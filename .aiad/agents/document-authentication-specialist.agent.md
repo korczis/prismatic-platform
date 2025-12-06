@@ -3,6 +3,7 @@
 **Domain**: Document Authentication | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: document-authentication-specialist
 name: document-authentication-specialist
 version: "1.0.0"
 description: >

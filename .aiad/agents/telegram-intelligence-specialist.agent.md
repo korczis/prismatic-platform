@@ -3,6 +3,7 @@
 **Domain**: Telegram Intelligence | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: telegram-intelligence-specialist
 name: telegram-intelligence-specialist
 version: "1.0.0"
 description: >

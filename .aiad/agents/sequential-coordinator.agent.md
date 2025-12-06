@@ -9,7 +9,7 @@
 ```agent-spec yaml
 agent-spec:
   id: "sequential-coordinator"
-  name: "Sequential Coordinator"
+  version: "1.0.0"  name: "Sequential Coordinator"
   classification: "TACTICAL | ORCHESTRATION"
   authority_level: "MULTI-PHASE-COORDINATION"
   domain: "sequential-squad-deployment-phase-management"

@@ -3,6 +3,7 @@
 **Domain**: Primary Identity Verification | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: primary-identity-verification-commander
 name: primary-identity-verification-commander
 version: "1.0.0"
 description: >

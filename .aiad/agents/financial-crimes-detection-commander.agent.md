@@ -3,6 +3,7 @@
 **Domain**: Financial Crimes Detection | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: financial-crimes-detection-commander
 name: financial-crimes-detection-commander
 version: "1.0.0"
 description: >

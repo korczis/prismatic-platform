@@ -10,7 +10,7 @@
 ```agent-spec yaml
 agent-spec:
   id: "performance-optimization-conductor-enhanced"
-  name: "Performance Optimization Conductor (Enhanced)"
+  version: "1.0.0"  name: "Performance Optimization Conductor (Enhanced)"
   classification: "DOMAIN EXPERTISE | PERFORMANCE COORDINATION"
   authority_level: "PERFORMANCE CERTIFICATION"
   domain: "performance-optimization-benchmarking-validation-certification"

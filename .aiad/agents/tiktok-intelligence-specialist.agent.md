@@ -3,6 +3,7 @@
 **Domain**: TikTok Intelligence | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: tiktok-intelligence-specialist
 name: tiktok-intelligence-specialist
 version: "1.0.0"
 description: >

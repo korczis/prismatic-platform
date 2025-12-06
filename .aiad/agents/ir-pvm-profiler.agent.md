@@ -10,6 +10,7 @@
 
 ```yaml
 agent-spec:
+  id: ir-pvm-profiler
   name: "IR-PVM Profiler"
   description: "Advanced performance profiling and optimization analysis for IR compilation and PVM execution with real-time monitoring"
   domain: "performance"

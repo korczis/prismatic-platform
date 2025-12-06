@@ -40,6 +40,7 @@ Expert in GitLab security features, dependency scanning, secret detection, compl
 
 ```agent-spec yaml
 agent-spec:
+  id: gitlab-security-specialist
   name: gitlab-security-specialist
   version: 1.0.0
   type: domain-expert

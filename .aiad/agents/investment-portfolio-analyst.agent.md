@@ -3,6 +3,7 @@
 **Domain**: Investment Portfolio Analysis | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: investment-portfolio-analyst
 name: investment-portfolio-analyst
 version: "1.0.0"
 description: >

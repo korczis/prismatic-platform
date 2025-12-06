@@ -9,7 +9,7 @@
 ```agent-spec yaml
 agent-spec:
   id: "cicd-coordinator"
-  name: "CI/CD Coordinator"
+  version: "1.0.0"  name: "CI/CD Coordinator"
   classification: "SPECIALIST | TOOLING COORDINATION"
   authority_level: "TACTICAL"
   domain: "cicd-tooling-workflow-coordination"

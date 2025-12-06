@@ -3,6 +3,7 @@
 **Domain**: Discord Intelligence | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: discord-intelligence-specialist
 name: discord-intelligence-specialist
 version: "1.0.0"
 description: >

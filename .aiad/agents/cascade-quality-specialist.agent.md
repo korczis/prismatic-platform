@@ -13,6 +13,7 @@
 
 ```yaml
 agent-spec:
+  id: cascade-quality-specialist
   name: "CASCADE Quality Specialist"
   version: "2.0.0"
   description: "Systematic CASCADE elimination specialist preventing quality debt through pattern recognition and targeted strikes"

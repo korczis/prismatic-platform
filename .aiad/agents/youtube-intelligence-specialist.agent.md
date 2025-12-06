@@ -3,6 +3,7 @@
 **Domain**: YouTube Intelligence | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: youtube-intelligence-specialist
 name: youtube-intelligence-specialist
 version: "1.0.0"
 description: >

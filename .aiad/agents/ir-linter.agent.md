@@ -10,6 +10,7 @@
 
 ```yaml
 agent-spec:
+  id: ir-linter
   name: "IR Linter"
   description: "Advanced static analysis and code quality enforcement for IR workflows with performance and maintainability recommendations"
   domain: "quality"

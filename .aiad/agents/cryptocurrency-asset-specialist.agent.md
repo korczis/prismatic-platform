@@ -3,6 +3,7 @@
 **Domain**: Cryptocurrency Asset Analysis | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: cryptocurrency-asset-specialist
 name: cryptocurrency-asset-specialist
 version: "1.0.0"
 description: >

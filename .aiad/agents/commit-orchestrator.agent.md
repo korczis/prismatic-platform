@@ -4,6 +4,7 @@
 
 ```yaml
 agent-spec:
+  id: commit-orchestrator
   name: "commit-orchestrator"
   version: "1.0.0"
   category: "development"

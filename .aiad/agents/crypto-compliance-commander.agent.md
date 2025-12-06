@@ -3,6 +3,7 @@
 **Domain**: Cryptocurrency Compliance | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: crypto-compliance-commander
 name: crypto-compliance-commander
 version: "1.0.0"
 description: >

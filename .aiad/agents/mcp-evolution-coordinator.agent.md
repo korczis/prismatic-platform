@@ -4,6 +4,7 @@
 
 ```yaml
 agent-spec:
+  id: mcp-evolution-coordinator
   name: "mcp-evolution-coordinator"
   version: "1.0.0"
   category: "coordination"

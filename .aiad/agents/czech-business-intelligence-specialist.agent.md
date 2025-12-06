@@ -3,6 +3,7 @@
 **Domain**: Czech Business Intelligence | Market Research | Business Analysis
 
 ```agent-spec yaml
+id: czech-business-intelligence-specialist
 name: czech-business-intelligence-specialist
 version: "1.0.0"
 description: >

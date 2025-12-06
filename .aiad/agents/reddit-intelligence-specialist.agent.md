@@ -3,6 +3,7 @@
 **Domain**: Reddit Intelligence | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: reddit-intelligence-specialist
 name: reddit-intelligence-specialist
 version: "1.0.0"
 description: >

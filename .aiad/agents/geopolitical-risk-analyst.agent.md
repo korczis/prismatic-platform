@@ -3,6 +3,7 @@
 **Domain**: Geopolitical Risk Analysis | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: geopolitical-risk-analyst
 name: geopolitical-risk-analyst
 version: "1.0.0"
 description: >

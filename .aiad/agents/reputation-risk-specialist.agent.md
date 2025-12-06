@@ -3,6 +3,7 @@
 **Domain**: Reputation Risk Analysis | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: reputation-risk-specialist
 name: reputation-risk-specialist
 version: "1.0.0"
 description: >

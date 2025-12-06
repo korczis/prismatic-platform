@@ -9,7 +9,7 @@
 ```agent-spec yaml
 agent-spec:
   id: "context-preservation-specialist"
-  name: "Context Preservation Specialist"
+  version: "1.0.0"  name: "Context Preservation Specialist"
   classification: "SPECIALIST | DOCUMENTATION"
   authority_level: "MANDATORY"
   domain: "session-context-management-forensic-documentation"

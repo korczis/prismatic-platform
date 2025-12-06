@@ -3,6 +3,7 @@
 **Domain**: Financial Forensics | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: financial-forensics-specialist
 name: financial-forensics-specialist
 version: "1.0.0"
 description: >

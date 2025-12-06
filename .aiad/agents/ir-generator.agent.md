@@ -10,6 +10,7 @@
 
 ```yaml
 agent-spec:
+  id: ir-generator
   name: "IR Generator"
   description: "LLM-powered generation of Information Retrieval (IR) workflows from natural language descriptions"
   domain: "execution"

@@ -3,6 +3,7 @@
 **Domain**: Facebook Intelligence | Facebook OSINT | Meta Platform Analysis
 
 ```agent-spec yaml
+id: facebook-intelligence-specialist
 name: facebook-intelligence-specialist
 version: "1.0.0"
 description: >

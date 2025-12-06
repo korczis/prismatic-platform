@@ -9,6 +9,7 @@
 
 ```yaml
 agent-spec:
+  id: session-context-coordinator
   name: session-context-coordinator
   version: "1.0.0"
   authority_level: tactical_coordination

@@ -3,6 +3,7 @@
 **Domain**: Czech FULL_NAME_PLACEHOLDER | FOCUS_PLACEHOLDER | Court Intelligence
 
 ```agent-spec yaml
+id: COURT_ID_PLACEHOLDER-court-specialist
 name: COURT_ID_PLACEHOLDER-court-specialist
 version: "1.0.0"
 description: >

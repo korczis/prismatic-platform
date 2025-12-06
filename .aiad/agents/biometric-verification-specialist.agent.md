@@ -3,6 +3,7 @@
 **Domain**: Biometric Verification | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: biometric-verification-specialist
 name: biometric-verification-specialist
 version: "1.0.0"
 description: >

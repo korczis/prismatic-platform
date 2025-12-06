@@ -3,6 +3,7 @@
 **Domain**: Czech Financial Forensics | Financial Analysis | Fraud Detection
 
 ```agent-spec yaml
+id: czech-financial-forensics-expert
 name: czech-financial-forensics-expert
 version: "1.0.0"
 description: >

@@ -3,6 +3,7 @@
 **Domain**: Prague Municipal Court | Urban District Jurisdiction | Prague-Specific Proceedings
 
 ```agent-spec yaml
+id: municipal-court-specialist
 name: municipal-court-specialist
 version: "1.0.0"
 description: >

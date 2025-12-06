@@ -3,6 +3,7 @@
 **Domain**: Regulatory Compliance Risk | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: regulatory-compliance-risk-specialist
 name: regulatory-compliance-risk-specialist
 version: "1.0.0"
 description: >

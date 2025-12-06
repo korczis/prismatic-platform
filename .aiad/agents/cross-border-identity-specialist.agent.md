@@ -3,6 +3,7 @@
 **Domain**: Cross-Border Identity | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: cross-border-identity-specialist
 name: cross-border-identity-specialist
 version: "1.0.0"
 description: >

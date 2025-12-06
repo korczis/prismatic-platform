@@ -4,7 +4,8 @@
 
 ```yaml
 agent-spec:
-  name: "route_testing_specialist"
+  id: route_testing_specialist
+  version: "1.0.0"  name: "route_testing_specialist"
   domain: "quality_assurance"
   classification: "SPECIALIST"
   capabilities:

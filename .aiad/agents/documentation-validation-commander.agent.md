@@ -9,6 +9,7 @@
 
 ```yaml
 agent-spec:
+  id: documentation-validation-commander
   name: documentation-validation-commander
   version: "1.0.0"
   authority_level: tactical_coordination

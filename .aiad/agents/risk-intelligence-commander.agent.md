@@ -3,6 +3,7 @@
 **Domain**: Risk Intelligence Command | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: risk-intelligence-commander
 name: risk-intelligence-commander
 version: "1.0.0"
 description: >

@@ -3,6 +3,7 @@
 **Domain**: Regulatory Intelligence | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: regulatory-intelligence-commander
 name: regulatory-intelligence-commander
 version: "1.0.0"
 description: >

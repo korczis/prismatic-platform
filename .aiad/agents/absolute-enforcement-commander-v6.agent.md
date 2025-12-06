@@ -9,6 +9,7 @@
 
 ```yaml
 agent-spec:
+  id: absolute-enforcement-commander-v6
   name: absolute-enforcement-commander-v6
   version: "6.0.0"
   authority_level: absolute_supreme

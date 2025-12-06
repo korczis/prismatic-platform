@@ -9,6 +9,7 @@
 
 ```yaml
 agent-spec:
+  id: qdp-enforcement-supreme
   name: qdp-enforcement-supreme
   version: "1.0.0"
   authority_level: supreme

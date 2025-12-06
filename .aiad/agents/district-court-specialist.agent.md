@@ -3,6 +3,7 @@
 **Domain**: Czech District Courts | General Jurisdiction | Civil and Criminal Proceedings
 
 ```agent-spec yaml
+id: district-court-specialist
 name: district-court-specialist
 version: "1.0.0"
 description: >

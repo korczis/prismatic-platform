@@ -3,6 +3,7 @@
 **Domain**: Twitter/X Intelligence | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: twitter-x-intelligence-specialist
 name: twitter-x-intelligence-specialist
 version: "1.0.0"
 description: >

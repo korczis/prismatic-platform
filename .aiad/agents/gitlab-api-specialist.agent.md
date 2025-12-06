@@ -47,6 +47,7 @@ Expert in GitLab API integration, automation workflows, webhooks, and programmat
 
 ```agent-spec yaml
 agent-spec:
+  id: gitlab-api-specialist
   name: gitlab-api-specialist
   version: 1.0.0
   type: domain-expert

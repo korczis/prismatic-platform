@@ -10,6 +10,7 @@
 
 ```yaml
 agent-spec:
+  id: mycelium-orchestrator
   name: "Mycelium Orchestrator"
   description: "Advanced multi-agent coordination for IR/PVM workflows with distributed execution and intelligent task distribution"
   domain: "orchestration"

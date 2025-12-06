@@ -10,6 +10,7 @@
 
 ```yaml
 agent-spec:
+  id: pvm-executor
   name: "PVM Executor"
   description: "High-performance Platform Virtual Machine executor with fault tolerance and distributed execution capabilities"
   domain: "execution"

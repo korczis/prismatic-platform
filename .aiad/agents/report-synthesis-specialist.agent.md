@@ -10,6 +10,7 @@
 
 ```yaml
 agent-spec:
+  id: report-synthesis-specialist
   name: "Report Synthesis Specialist"
   description: "Synthesizes actionable intelligence reports from IR (Intermediate Result) artifacts"
   domain: "investigations"

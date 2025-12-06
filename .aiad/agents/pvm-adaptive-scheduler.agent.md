@@ -1,9 +1,10 @@
 # PVM Adaptive Scheduler Agent
 
-```agent-spec
-{
-  "name": "pvm-adaptive-scheduler",
-  "version": "3.0.0",
+```yaml
+agent-spec:
+  id: pvm-adaptive-scheduler
+  name: pvm-adaptive-scheduler
+  version: "3.0.0"
   "description": "Intelligent adaptive scheduler for PVM instruction execution with cost optimization and runtime adaptation",
   "category": "cognitive-systems",
   "subcategory": "scheduling",

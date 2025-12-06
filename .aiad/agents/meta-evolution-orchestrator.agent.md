@@ -9,6 +9,7 @@
 
 ```yaml
 agent-spec:
+  id: meta-evolution-orchestrator
   name: meta-evolution-orchestrator
   version: "1.0.0"
   authority_level: supreme_command

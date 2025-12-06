@@ -9,7 +9,7 @@
 ```agent-spec yaml
 agent-spec:
   id: "performance-benchmarking-specialist"
-  name: "Performance Benchmarking Specialist"
+  version: "1.0.0"  name: "Performance Benchmarking Specialist"
   classification: "SPECIALIST | PERFORMANCE VALIDATION"
   authority_level: "CERTIFICATION"
   domain: "benchmark-execution-statistical-analysis-budget-compliance"

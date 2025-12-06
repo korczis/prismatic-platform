@@ -10,6 +10,8 @@
 
 ```yaml
 agent-spec:
+  id: evolution-executor-specialist
+  version: "1.0.0"
   name: evolution-executor-specialist
   description: "Specialized agent for automated ecosystem improvement execution"
   authority: domain_expertise

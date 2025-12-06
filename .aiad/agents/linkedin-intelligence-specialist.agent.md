@@ -3,6 +3,7 @@
 **Domain**: LinkedIn Intelligence | Domain Intelligence | Expert Analysis
 
 ```agent-spec yaml
+id: linkedin-intelligence-specialist
 name: linkedin-intelligence-specialist
 version: "1.0.0"
 description: >

@@ -41,6 +41,7 @@ Expert in GitLab merge request workflows, code review automation, approval rules
 
 ```agent-spec yaml
 agent-spec:
+  id: gitlab-mr-specialist
   name: gitlab-mr-specialist
   version: 1.0.0
   type: domain-expert

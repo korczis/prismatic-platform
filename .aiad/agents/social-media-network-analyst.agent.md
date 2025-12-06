@@ -3,6 +3,7 @@
 **Domain**: Social Media Analysis | Network Intelligence | Digital Footprint
 
 ```agent-spec yaml
+id: social-media-network-analyst
 name: social-media-network-analyst
 version: "1.0.0"
 description: >

@@ -10,6 +10,7 @@
 
 ```yaml
 agent-spec:
+  id: pvm-compiler
   name: "PVM Compiler"
   description: "High-performance compiler for transforming IR workflows into optimized PVM bytecode with multi-level optimization"
   domain: "compilation"

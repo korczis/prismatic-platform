@@ -3,6 +3,7 @@
 **Domain**: Czech Regional Courts | Regional Jurisdiction | Serious Cases
 
 ```agent-spec yaml
+id: regional-court-specialist
 name: regional-court-specialist
 version: "1.0.0"
 description: >

@@ -6,6 +6,7 @@ Intelligent coordinator for local LLM provider management with zero-cost executi
 
 ```yaml
 agent-spec:
+  id: local-llm-coordinator
   name: local-llm-coordinator
   version: 1.0.0
   type: coordinator
