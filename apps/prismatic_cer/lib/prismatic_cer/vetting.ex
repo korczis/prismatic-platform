@@ -733,14 +733,30 @@ defmodule PrismaticCer.Vetting do
       Enum.map(reps, fn rep ->
         %{
           name: extract_name(rep),
-          share: nil,
+          ownership_percentage: nil,  # Changed from :share to :ownership_percentage for consistency
+          role: nil,
           verified: false,
           nationality: nil,
-          pep: false
+          pep: false,
+          sources: [:ares],  # Legacy method uses ARES
+          confidence: :low   # Single source = low confidence
         }
       end)
 
-    %{owners: owners, verified: false}
+    # Return structure compatible with BeneficialOwnership.verify/2 result
+    %{
+      beneficial_owners: owners,  # New structure for consistency
+      owners: owners,  # Legacy structure for test compatibility
+      verified: false,
+      verification_sources: [:ares],
+      confidence: 0.3,  # :low = 0.3
+      fetched_at: DateTime.utc_now(),
+      cache_ttl: 0,  # No caching for legacy results
+      metadata: %{
+        source: :legacy_ares,
+        fallback_reason: "Multi-source verification failed"
+      }
+    }
   end
 
   defp extract_name(rep) when is_binary(rep), do: rep
@@ -1169,7 +1185,10 @@ defmodule PrismaticCer.Vetting do
       legal_issues: risk_assessment.legal_issues,
       sources_checked: sources_for_depth(depth),
       metadata: %{
-        risk_factors: risk_assessment.factors
+        risk_factors: risk_assessment.factors,
+        analysis: %{
+          beneficial_owners: ownership_data  # Store full beneficial ownership data for tests
+        }
       }
     }
   end

@@ -696,10 +696,11 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Build final result
     %{
       beneficial_owners: merged_owners,
+      owners: merged_owners,  # Legacy compatibility for tests
       share_capital: share_capital,
       verified: verified,
       verification_sources: verification_sources,
-      confidence: confidence,
+      confidence: confidence_to_numeric(confidence),
       fetched_at: DateTime.utc_now(),
       cache_ttl: @cache_ttl,
       nominee_risk_assessment: nil,  # Will be added by add_nominee_risk_assessment if requested
@@ -1163,5 +1164,19 @@ defmodule PrismaticCer.BeneficialOwnership do
     Map.get(owner, :since) || Map.get(owner, "since") ||
     Map.get(owner, :from_date) || Map.get(owner, "from_date") ||
     Map.get(owner, :appointed) || Map.get(owner, "appointed")
+  end
+
+  # ============================================================================
+  # Helper Functions
+  # ============================================================================
+
+  defp confidence_to_numeric(confidence) do
+    case confidence do
+      :high -> 0.9
+      :medium -> 0.7
+      :low -> 0.3
+      val when is_number(val) -> val
+      _ -> 0.0
+    end
   end
 end
