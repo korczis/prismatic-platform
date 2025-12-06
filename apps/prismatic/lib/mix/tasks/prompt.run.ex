@@ -279,7 +279,7 @@ defmodule Mix.Tasks.Prompt.Run do
       {:error, _} ->
         # For unknown keys, validate format before creating atom
         if String.length(key) <= 64 and Regex.match?(~r/^[a-z][a-z0-9_]*$/, key) do
-          # Safe: validated format, bounded length (regex + 64 char limit)
+          # Safe: validated CLI parameter key (regex [a-z][a-z0-9_]* + 64 char max length)
           String.to_atom(key)
         else
           Mix.shell().error("Invalid parameter key: #{key}")

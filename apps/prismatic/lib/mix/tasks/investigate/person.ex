@@ -133,9 +133,10 @@ defmodule Mix.Tasks.Investigate.Person do
       ]
     )
 
-    # Convert string depth to atom
+    # Convert string depth to atom with whitelist validation
+    # Safe: depth values are whitelisted (basic, standard, comprehensive)
     opts = if Keyword.get(opts, :depth) do
-      Keyword.put(opts, :depth, String.to_atom(Keyword.get(opts, :depth)))
+      Keyword.put(opts, :depth, validate_depth_atom(Keyword.get(opts, :depth)))
     else
       opts
     end
@@ -145,17 +146,17 @@ defmodule Mix.Tasks.Investigate.Person do
     |> Keyword.put_new(:depth, :standard)
     |> Keyword.put_new(:include_legal_history, Keyword.get(opts, :legal_history) != false)
     |> Keyword.put_new(:include_business_network, Keyword.get(opts, :business_network) != false)
-    |> Keyword.put_new(:include_property_records, opts[:property_records] == true)
-    |> Keyword.put_new(:max_companies, opts[:max_companies] || 50)
-    |> Keyword.put_new(:timeout_ms, opts[:timeout] || 30_000)
-    |> Keyword.put_new(:format, opts[:format] || "text")
-    |> Keyword.put_new(:output, opts[:output])
-    |> Keyword.put_new(:save, opts[:save] != false)
-    |> Keyword.put_new(:quiet, opts[:quiet] == true)
+    |> Keyword.put_new(:include_property_records, Keyword.get(opts, :property_records) == true)
+    |> Keyword.put_new(:max_companies, Keyword.get(opts, :max_companies, 50))
+    |> Keyword.put_new(:timeout_ms, Keyword.get(opts, :timeout, 30_000))
+    |> Keyword.put_new(:format, Keyword.get(opts, :format, "text"))
+    |> Keyword.put_new(:output, Keyword.get(opts, :output))
+    |> Keyword.put_new(:save, Keyword.get(opts, :save) != false)
+    |> Keyword.put_new(:quiet, Keyword.get(opts, :quiet) == true)
   end
 
   defp execute_investigation(name, birth_year, opts) do
-    unless opts[:quiet] do
+    unless Keyword.get(opts, :quiet) do
       display_investigation_header(name, birth_year, opts)
     end
 
@@ -167,7 +168,7 @@ defmodule Mix.Tasks.Investigate.Person do
 
       duration_ms = System.monotonic_time(:millisecond) - start_time
 
-      unless opts[:quiet] do
+      unless Keyword.get(opts, :quiet) do
         display_success_summary(report, duration_ms)
       end
 
@@ -187,17 +188,17 @@ defmodule Mix.Tasks.Investigate.Person do
     ═══════════════════════════════════════════════════════════════════════════════
 
     📋 **TARGET**: #{name} (#{birth_year})
-    ⚡ **DEPTH**: #{String.upcase(to_string(opts[:depth]))}
+    ⚡ **DEPTH**: #{String.upcase(to_string(Keyword.get(opts, :depth)))}
     🔍 **SCOPE**: Czech Registry Comprehensive Analysis
-    🏢 **MAX COMPANIES**: #{opts[:max_companies]}
-    ⏱️ **TIMEOUT**: #{opts[:timeout_ms]}ms
+    🏢 **MAX COMPANIES**: #{Keyword.get(opts, :max_companies)}
+    ⏱️ **TIMEOUT**: #{Keyword.get(opts, :timeout_ms)}ms
 
     🚀 Initiating investigation...
     """)
   end
 
   defp run_investigation(name, birth_year, opts) do
-    unless opts[:quiet] do
+    unless Keyword.get(opts, :quiet) do
       Mix.shell().info("🔍 Executing person search in Czech registries...")
     end
 
@@ -210,7 +211,7 @@ defmodule Mix.Tasks.Investigate.Person do
 
     case PersonInvestigation.investigate(name, birth_year, investigation_opts) do
       {:ok, report} ->
-        unless opts[:quiet] do
+        unless Keyword.get(opts, :quiet) do
           display_progress_summary(report)
         end
         {:ok, report}
@@ -237,8 +238,8 @@ defmodule Mix.Tasks.Investigate.Person do
   end
 
   defp save_investigation(report, opts) do
-    if opts[:save] do
-      unless opts[:quiet] do
+    if Keyword.get(opts, :save) do
+      unless Keyword.get(opts, :quiet) do
         Mix.shell().info("💾 Saving investigation to database...")
       end
 
@@ -255,7 +256,7 @@ defmodule Mix.Tasks.Investigate.Person do
   end
 
   defp output_report(report, opts) do
-    case opts[:format] do
+    case Keyword.get(opts, :format) do
       "json" ->
         output_json_report(report, opts)
 
@@ -270,7 +271,7 @@ defmodule Mix.Tasks.Investigate.Person do
   defp output_text_report(report, opts) do
     text_report = PersonReportTemplate.generate_report(report)
 
-    case opts[:output] do
+    case Keyword.get(opts, :output) do
       nil ->
         # Output to stdout
         Mix.shell().info("\n" <> text_report)
@@ -278,7 +279,7 @@ defmodule Mix.Tasks.Investigate.Person do
       file_path ->
         case File.write(file_path, text_report) do
           :ok ->
-            unless opts[:quiet] do
+            unless Keyword.get(opts, :quiet) do
               Mix.shell().info("📄 Text report saved to: #{file_path}")
             end
 
@@ -293,7 +294,7 @@ defmodule Mix.Tasks.Investigate.Person do
   defp output_json_report(report, opts) do
     json_report = Jason.encode!(report, pretty: true)
 
-    case opts[:output] do
+    case Keyword.get(opts, :output) do
       nil ->
         # Output to stdout
         Mix.shell().info(json_report)
@@ -301,7 +302,7 @@ defmodule Mix.Tasks.Investigate.Person do
       file_path ->
         case File.write(file_path, json_report) do
           :ok ->
-            unless opts[:quiet] do
+            unless Keyword.get(opts, :quiet) do
               Mix.shell().info("📊 JSON report saved to: #{file_path}")
             end
 
@@ -322,7 +323,7 @@ defmodule Mix.Tasks.Investigate.Person do
 
     case File.write(temp_file, text_report) do
       :ok ->
-        case opts[:output] do
+        case Keyword.get(opts, :output) do
           nil ->
             Mix.shell().info("📄 PDF generation not yet implemented.")
             Mix.shell().info("📄 Text report generated at: #{temp_file}")
@@ -423,4 +424,25 @@ defmodule Mix.Tasks.Investigate.Person do
 
     """)
   end
+
+  # Whitelist of valid depth values for memory safety
+  @valid_depths ~w(basic standard comprehensive)a
+
+  # Safe: validates depth string against whitelist before atom conversion
+  defp validate_depth_atom(depth) when is_binary(depth) do
+    atom = String.to_existing_atom(depth)
+
+    if atom in @valid_depths do
+      atom
+    else
+      Mix.shell().error("Invalid depth value: #{depth}. Valid values: basic, standard, comprehensive")
+      exit({:shutdown, 1})
+    end
+  rescue
+    ArgumentError ->
+      Mix.shell().error("Invalid depth value: #{depth}. Valid values: basic, standard, comprehensive")
+      exit({:shutdown, 1})
+  end
+
+  defp validate_depth_atom(depth) when is_atom(depth), do: depth
 end

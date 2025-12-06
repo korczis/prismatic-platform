@@ -176,7 +176,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter.Parser do
       String.to_existing_atom(identifier)
     rescue
       ArgumentError ->
-        # Safe: validated Prolog identifier (regex + length check above)
+        # Safe: validated Prolog identifier (regex [a-z][a-zA-Z0-9_]* + 64 char max length)
         String.to_atom(identifier)
     end
   end

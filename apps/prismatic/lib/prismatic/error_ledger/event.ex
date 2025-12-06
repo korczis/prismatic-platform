@@ -387,7 +387,7 @@ defmodule Prismatic.ErrorLedger.Event do
       ArgumentError ->
         # Validate node name format before creating atom
         if valid_node_name?(node) do
-          # Safe: validated node name format (256 char limit + regex)
+          # Safe: validated Erlang node name format (256 char limit + strict regex [a-zA-Z0-9_\-\.@]+)
           {:ok, String.to_atom(node)}
         else
           {:error, {:invalid_node, node}}

@@ -77,9 +77,9 @@ defmodule Mix.Tasks.Uwds.List do
 
             Mix.shell().info("""
               #{workflow_id}
-                Classification: #{info[:classification] || "unknown"}
-                Trigger: #{info[:trigger] || "unknown"}
-                Phases: #{info[:phase_count] || "?"}
+                Classification: #{Map.get(info, :classification) || "unknown"}
+                Trigger: #{Map.get(info, :trigger) || "unknown"}
+                Phases: #{Map.get(info, :phase_count) || "?"}
             """)
           end)
 

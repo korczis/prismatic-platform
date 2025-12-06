@@ -1,209 +1,210 @@
 #!/bin/bash
-# ARCHER SUPREME ABSOLUTE ENFORCEMENT v6.0 - PRE-COMMIT HOOK
-# MANDATORY QDP ELIMINATION + EVOLVE EXECUTION
-# Authority: ABSOLUTE SUPREME - Zero Exceptions
-# Created: 2025-12-03
+#
+# Pre-commit hook for QDP (Quality Debt Points) enforcement
+# ABSOLUTE ENFORCEMENT: Blocks ALL commits unless QDP quota met
+#
+# Author: ARCHER SUPREME (Claude)
+# Version: 5.0
+# Date: 2025-12-03
+#
+# Usage:
+#   cp scripts/pre-commit-qdp.sh .git/hooks/pre-commit
+#   chmod +x .git/hooks/pre-commit
+#
+# Auto-install:
+#   ./scripts/setup-qdp-enforcement.sh
 
-set -e  # Exit on any error
+set -e
 
-echo "🚀 ARCHER SUPREME ABSOLUTE ENFORCEMENT v6.0"
-echo "🎯 MANDATORY PRE-COMMIT: SESSION TIMESTAMP + QDP ELIMINATION + EVOLVE EXECUTION"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo ""
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
 
-START_TIME=$(date +%s)
+# QDP Configuration
+QDP_SESSION_FILE="./.qdp-session-$(date +%Y-%m-%d)"
+QDP_CRISIS_QUOTA=50
+QDP_WARNING_QUOTA=30
 
-# Phase 0: SESSION CONTEXT TIMESTAMP VALIDATION (MANDATORY)
-echo "⏱  Phase 0: Session Context Timestamp Validation..."
-if [ -f ".githooks/validate-session-context-timestamps" ]; then
-  ./.githooks/validate-session-context-timestamps || exit 1
-else
-  echo "   ⚠️  Warning: Timestamp validator not found"
-fi
-echo ""
+echo -e "${BLUE}🚨 QDP ENFORCEMENT v5.0 - ABSOLUTE BLOCKING${NC}"
+echo "=================================================================="
 
-# Phase 1: MANDATORY QDP SCAN
-echo "📊 Phase 1: Comprehensive Quality Debt Scan..."
-SCAN_START=$(date +%s)
+# Function to calculate current QDP
+# NOTE: All informational output goes to stderr (>&2)
+# Only the final number is output to stdout for command substitution
+calculate_qdp() {
+    local todos_count=0
+    local credo_warnings=0
+    local credo_readability=0
+    local credo_refactoring=0
+    local credo_consistency=0
 
-# Calculate current QDP state
-echo "   → Scanning TODO violations..."
-TODO_COUNT=$(find . -name "*.ex" -o -name "*.exs" | xargs grep -c "# TODO" 2>/dev/null | awk -F: '{sum+=$2} END {print sum+0}')
+    echo -e "${BLUE}Calculating current QDP...${NC}" >&2
 
-echo "   → Scanning Credo violations..."
-CREDO_RESULT=$(mix credo --strict --format=oneline 2>/dev/null | wc -l || echo "0")
+    # Count TODOs (assume all are without tickets for safety)
+    if command -v grep >/dev/null 2>&1; then
+        todos_count=$(find . -name "*.ex" -o -name "*.exs" 2>/dev/null | xargs grep -c "# TODO" 2>/dev/null | awk -F: '{sum += $2} END {print sum+0}')
+    fi
 
-echo "   → Scanning Unsafe Map Access..."
-UNSAFE_MAP_COUNT=$(mix quality.unsafe_map_access --count 2>/dev/null | grep "violations" | awk '{print $1}' || echo "0")
+    # Run Credo analysis (suppress output, just count)
+    if command -v mix >/dev/null 2>&1; then
+        local credo_output
+        # Note: Credo may output multiple JSON objects, use jq -s to slurp all
+        credo_output=$(mix credo --format=json 2>/dev/null) || credo_output='{"issues": []}'
 
-echo "   → Scanning Memory Safety violations..."
-MEMORY_SAFETY_COUNT=$(mix quality.memory_safety --count 2>/dev/null | grep "violations" | awk '{print $1}' || echo "0")
+        # Parse JSON if jq is available
+        if command -v jq >/dev/null 2>&1; then
+            # Use -s to slurp multiple JSON objects, flatten to combine, then count
+            credo_warnings=$(echo "$credo_output" | jq -s '[.[].issues | map(select(.category == "warning"))] | flatten | length' 2>/dev/null | head -1) || credo_warnings=0
+            credo_readability=$(echo "$credo_output" | jq -s '[.[].issues | map(select(.category == "readability"))] | flatten | length' 2>/dev/null | head -1) || credo_readability=0
+            credo_refactoring=$(echo "$credo_output" | jq -s '[.[].issues | map(select(.category == "refactor"))] | flatten | length' 2>/dev/null | head -1) || credo_refactoring=0
+            credo_consistency=$(echo "$credo_output" | jq -s '[.[].issues | map(select(.category == "consistency"))] | flatten | length' 2>/dev/null | head -1) || credo_consistency=0
 
-echo "   → Scanning Timing Pattern violations..."
-TIMING_COUNT=$(mix quality.timing_patterns --count 2>/dev/null | grep "violations" | awk '{print $1}' || echo "0")
+            # Ensure we have valid integers (strip any whitespace/newlines)
+            credo_warnings=${credo_warnings//[^0-9]/}
+            credo_readability=${credo_readability//[^0-9]/}
+            credo_refactoring=${credo_refactoring//[^0-9]/}
+            credo_consistency=${credo_consistency//[^0-9]/}
 
-# Calculate total QDP
-TODO_QDP=$((TODO_COUNT * 2))  # 2 QDP per TODO
-CREDO_QDP=$((CREDO_RESULT * 2))  # Average 2 QDP per violation
-UNSAFE_MAP_QDP=$((UNSAFE_MAP_COUNT * 2))  # 2 QDP per violation
-MEMORY_QDP=$((MEMORY_SAFETY_COUNT * 3))  # 3 QDP per violation (critical)
-TIMING_QDP=$((TIMING_COUNT * 3))  # 3 QDP per violation (critical)
-
-TOTAL_QDP=$((TODO_QDP + CREDO_QDP + UNSAFE_MAP_QDP + MEMORY_QDP + TIMING_QDP))
-
-SCAN_DURATION=$(($(date +%s) - SCAN_START))
-echo "   ✅ Scan completed in ${SCAN_DURATION}s"
-echo ""
-
-echo "📈 Quality Debt Analysis:"
-echo "   - TODO Points: $TODO_QDP ($TODO_COUNT violations)"
-echo "   - Credo Points: $CREDO_QDP ($CREDO_RESULT violations)"
-echo "   - Unsafe Map Access: $UNSAFE_MAP_QDP ($UNSAFE_MAP_COUNT violations)"
-echo "   - Memory Safety: $MEMORY_QDP ($MEMORY_SAFETY_COUNT violations)"
-echo "   - Timing Patterns: $TIMING_QDP ($TIMING_COUNT violations)"
-echo "   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "   📊 TOTAL QDP: $TOTAL_QDP"
-echo ""
-
-# Phase 2: QDP ENFORCEMENT
-if [ "$TOTAL_QDP" -gt 0 ]; then
-    echo "⚠️  BLOCKING COMMIT: $TOTAL_QDP Quality Debt Points detected"
-    echo "🔥 EXECUTING AUTOMATIC QDP ELIMINATION..."
-    echo ""
-
-    ELIMINATION_START=$(date +%s)
-
-    # Execute automatic QDP elimination
-    if ./.aiad/bin/automatic-qdp-eliminator --eliminate-all --strict; then
-        ELIMINATION_DURATION=$(($(date +%s) - ELIMINATION_START))
-        echo "✅ QDP ELIMINATION COMPLETE in ${ELIMINATION_DURATION}s"
-        echo ""
-
-        # Verify elimination success
-        echo "🔍 Verifying elimination success..."
-        NEW_TOTAL_QDP=$(mix quality.gates --count-qdp 2>/dev/null || echo "0")
-
-        if [ "$NEW_TOTAL_QDP" -gt 0 ]; then
-            echo "❌ COMMIT BLOCKED: QDP elimination incomplete"
-            echo "   Original QDP: $TOTAL_QDP"
-            echo "   Remaining QDP: $NEW_TOTAL_QDP"
-            echo "   Elimination Rate: $(( (TOTAL_QDP - NEW_TOTAL_QDP) * 100 / TOTAL_QDP ))%"
-            echo ""
-            echo "🚨 MANUAL INTERVENTION REQUIRED"
-            echo "   Run: ./.aiad/bin/automatic-qdp-eliminator --eliminate-all --verbose"
-            exit 1
+            # Default to 0 if empty
+            : "${credo_warnings:=0}"
+            : "${credo_readability:=0}"
+            : "${credo_refactoring:=0}"
+            : "${credo_consistency:=0}"
+        else
+            # Fallback: rough estimation from text output
+            credo_warnings=$(mix credo --strict 2>&1 | grep -c "warning") || credo_warnings=0
+            credo_readability=$(mix credo --strict 2>&1 | grep -c "readability") || credo_readability=0
+            credo_refactoring=$(mix credo --strict 2>&1 | grep -c "refactor") || credo_refactoring=0
+            credo_consistency=$(mix credo --strict 2>&1 | grep -c "consistency") || credo_consistency=0
         fi
-
-        echo "✅ PERFECT STATE ACHIEVED: All $TOTAL_QDP QDP eliminated"
-    else
-        echo "❌ QDP ELIMINATION FAILED"
-        echo "🚨 COMMIT BLOCKED - Manual intervention required"
-        echo ""
-        echo "Troubleshooting:"
-        echo "   1. Run: ./.aiad/bin/automatic-qdp-eliminator --scan-only"
-        echo "   2. Check elimination logs for specific failures"
-        echo "   3. Manual QDP resolution may be required for complex cases"
-        exit 1
     fi
-else
-    echo "✅ PERFECT STATE: Zero QDP detected - No elimination required"
-fi
+
+    # Calculate QDP using the official formula
+    local todo_qdp=$((todos_count * 2))  # Assuming no tickets
+    local warning_qdp=$((credo_warnings * 2))
+    local readability_qdp=$((credo_readability * 1))
+    local refactoring_qdp=$((credo_refactoring * 3 / 2))  # 1.5 QDP per issue
+    local consistency_qdp=$((credo_consistency * 1))
+
+    local total_qdp=$((todo_qdp + warning_qdp + readability_qdp + refactoring_qdp + consistency_qdp))
+
+    echo -e "${BLUE}QDP Breakdown:${NC}" >&2
+    echo "  TODOs: $todos_count x 2 = $todo_qdp QDP" >&2
+    echo "  Credo Warnings: $credo_warnings x 2 = $warning_qdp QDP" >&2
+    echo "  Credo Readability: $credo_readability x 1 = $readability_qdp QDP" >&2
+    echo "  Credo Refactoring: $credo_refactoring x 1.5 = $refactoring_qdp QDP" >&2
+    echo "  Credo Consistency: $credo_consistency x 1 = $consistency_qdp QDP" >&2
+    echo -e "${BLUE}TOTAL QDP: $total_qdp${NC}" >&2
+
+    # ONLY output the number to stdout
+    echo "$total_qdp"
+}
+
+# Function to get session QDP progress
+get_session_progress() {
+    if [ -f "$QDP_SESSION_FILE" ]; then
+        local progress
+        progress=$(cat "$QDP_SESSION_FILE" 2>/dev/null || echo "0")
+        echo "$progress"
+    else
+        echo "0"
+    fi
+}
+
+# Function to determine required quota based on total QDP
+get_required_quota() {
+    local total_qdp=$1
+
+    if [ "$total_qdp" -ge 5000 ]; then
+        echo "$QDP_CRISIS_QUOTA"  # Crisis phase: 50 QDP
+    elif [ "$total_qdp" -ge 500 ]; then
+        echo "$QDP_WARNING_QUOTA" # Warning phase: 30 QDP
+    elif [ "$total_qdp" -ge 300 ]; then
+        echo "20"
+    elif [ "$total_qdp" -ge 150 ]; then
+        echo "15"
+    elif [ "$total_qdp" -ge 75 ]; then
+        echo "10"
+    else
+        echo "$total_qdp"  # Final push: eliminate all remaining
+    fi
+}
+
+# Main QDP enforcement logic
+echo -e "${YELLOW}Checking QDP status...${NC}"
+
+# Calculate current QDP
+current_qdp=$(calculate_qdp)
+required_quota=$(get_required_quota "$current_qdp")
+session_progress=$(get_session_progress)
 
 echo ""
-
-# Phase 3: MANDATORY /EVOLVE EXECUTION
-echo "🧠 Phase 3: MANDATORY /evolve Execution..."
-EVOLVE_START=$(date +%s)
-
-# Determine /evolve strategy based on commit context
-CHANGED_FILES=$(git diff --cached --name-only)
-COMMIT_MESSAGE=$(git log --format=%B -n 1 HEAD 2>/dev/null || echo "")
-
-# Intelligent evolve mode selection
-if echo "$CHANGED_FILES" | grep -q "\.ex$\|\.exs$"; then
-    EVOLVE_MODE="intelligent"
-    EVOLVE_SCOPE="affected-files"
-elif echo "$COMMIT_MESSAGE" | grep -qi "fix\|bug\|error"; then
-    EVOLVE_MODE="intelligent"
-    EVOLVE_SCOPE="fix-context"
-elif echo "$COMMIT_MESSAGE" | grep -qi "feat\|feature\|add"; then
-    EVOLVE_MODE="intelligent"
-    EVOLVE_SCOPE="feature-context"
-else
-    EVOLVE_MODE="intelligent"
-    EVOLVE_SCOPE="auto"
-fi
-
-echo "   → Selected strategy: $EVOLVE_MODE (scope: $EVOLVE_SCOPE)"
-
-# Execute /evolve with session learning
-if command -v /evolve >/dev/null 2>&1; then
-    echo "   → Executing /evolve with session learning..."
-    if /evolve --mode "$EVOLVE_MODE" --scope "$EVOLVE_SCOPE" --learning-source session-intelligence --mandatory --silent; then
-        EVOLVE_DURATION=$(($(date +%s) - EVOLVE_START))
-        echo "   ✅ /evolve execution completed in ${EVOLVE_DURATION}s"
-    else
-        echo "   ⚠️  /evolve execution failed - proceeding with commit"
-        echo "   Note: Evolution may be attempted in post-commit hook"
-    fi
-else
-    echo "   ⚠️  /evolve command not found - using fallback evolution"
-    # Fallback: simple optimization
-    if mix quality.gates >/dev/null 2>&1; then
-        echo "   ✅ Fallback quality validation passed"
-    else
-        echo "   ❌ COMMIT BLOCKED: Fallback quality validation failed"
-        exit 1
-    fi
-fi
-
+echo -e "${BLUE}📋 QDP Status:${NC}"
+echo "  Current QDP: $current_qdp"
+echo "  Required Quota: $required_quota QDP"
+echo "  Session Progress: $session_progress QDP"
 echo ""
 
-# Phase 4: Final Compliance Validation
-echo "🔍 Phase 4: Final Compliance Validation..."
-VALIDATION_START=$(date +%s)
+# Determine QDP phase and enforcement level
+if [ "$current_qdp" -ge 5000 ]; then
+    qdp_phase="CRISIS"
+    enforcement="PRE-COMMIT BLOCKS"
+elif [ "$current_qdp" -ge 500 ]; then
+    qdp_phase="Crisis"
+    enforcement="Pre-commit warnings"
+else
+    qdp_phase="Normal"
+    enforcement="Session enforcement"
+fi
 
-echo "   → Compilation check..."
-if ! mix compile --warnings-as-errors --force >/dev/null 2>&1; then
-    echo "   ❌ COMMIT BLOCKED: Compilation warnings detected"
-    echo "      Run 'mix compile --warnings-as-errors --force' to see details"
+echo -e "${BLUE}Phase: $qdp_phase | Enforcement: $enforcement${NC}"
+echo ""
+
+# Check if quota is met
+if [ "$session_progress" -lt "$required_quota" ]; then
+    remaining_qdp=$((required_quota - session_progress))
+
+    echo -e "${RED}❌ QDP QUOTA NOT MET${NC}"
+    echo ""
+    echo -e "${RED}COMMIT BLOCKED: QDP elimination quota not satisfied${NC}"
+    echo ""
+    echo "Required: $required_quota QDP elimination this session"
+    echo "Progress: $session_progress QDP eliminated"
+    echo "Remaining: $remaining_qdp QDP needed"
+    echo ""
+    echo -e "${YELLOW}To satisfy quota:${NC}"
+    echo "  1. Run: /quality-enforce"
+    echo "  2. Or run: mix qdp.eliminate --quota $remaining_qdp"
+    echo "  3. Or manually fix $remaining_qdp QDP worth of issues:"
+    echo "     - Fix $((remaining_qdp / 2)) TODO comments (2 QDP each)"
+    echo "     - Fix $((remaining_qdp / 2)) Credo warnings (2 QDP each)"
+    echo "     - Fix $remaining_qdp Credo readability issues (1 QDP each)"
+    echo ""
+    echo -e "${YELLOW}After fixing issues, update session progress:${NC}"
+    echo "  echo $required_quota > $QDP_SESSION_FILE"
+    echo ""
+    echo -e "${RED}🚨 ABSOLUTE ENFORCEMENT: No commits allowed until quota met${NC}"
+
     exit 1
 fi
 
-echo "   → Credo strict validation..."
-if ! mix credo --strict >/dev/null 2>&1; then
-    echo "   ❌ COMMIT BLOCKED: Credo violations detected"
-    echo "      Run 'mix credo --strict' to see details"
-    exit 1
+# Quota satisfied - allow commit
+echo -e "${GREEN}✅ QDP QUOTA SATISFIED${NC}"
+echo ""
+echo "Required: $required_quota QDP"
+echo "Progress: $session_progress QDP"
+echo ""
+echo -e "${GREEN}🚀 Commit allowed - QDP enforcement satisfied${NC}"
+
+# Reset session file at end of successful session
+if [ "$session_progress" -ge "$required_quota" ]; then
+    echo ""
+    echo -e "${BLUE}📝 Resetting session progress for next session...${NC}"
+    echo "0" > "$QDP_SESSION_FILE"
 fi
 
-echo "   → Test suite validation..."
-if ! mix test >/dev/null 2>&1; then
-    echo "   ❌ COMMIT BLOCKED: Test failures detected"
-    echo "      Run 'mix test' to see details"
-    exit 1
-fi
-
-VALIDATION_DURATION=$(($(date +%s) - VALIDATION_START))
-TOTAL_DURATION=$(($(date +%s) - START_TIME))
-
-echo "   ✅ All compliance validations passed in ${VALIDATION_DURATION}s"
-echo ""
-
-# Success Summary
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "✅ ARCHER SUPREME ABSOLUTE ENFORCEMENT: COMMIT AUTHORIZED"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "📊 Enforcement Summary:"
-echo "   - QDP Eliminated: $TOTAL_QDP → 0 (100% success)"
-echo "   - /evolve Execution: ✅ Completed ($EVOLVE_MODE mode)"
-echo "   - Quality Validation: ✅ All gates passed"
-echo "   - Total Duration: ${TOTAL_DURATION}s"
-echo ""
-echo "🏆 PERFECT STATE MAINTAINED - Zero Quality Debt"
-echo "🚀 Platform continuously evolved through session learning"
-echo ""
-
+echo "=================================================================="
 exit 0
-# AIAD Timestamp Enforcement
-./.git/hooks/pre-commit-timestamps

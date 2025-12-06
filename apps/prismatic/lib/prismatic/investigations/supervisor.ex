@@ -71,7 +71,11 @@ defmodule Prismatic.Investigations.Supervisor do
 
       # Singleton RunCoordinator - manages all investigation runs
       # This is required for RunCoordinator.start_run/1 which uses __MODULE__ as process name
-      Prismatic.Investigations.RunCoordinator
+      Prismatic.Investigations.RunCoordinator,
+
+      # MycelialIntegration for Person Investigation - network coordination and pattern learning
+      # Integrates with MycelialHub, MCP Blackboard, and Phoenix.PubSub
+      Prismatic.Investigations.MycelialIntegration
     ]
 
     Logger.info("Starting Investigations supervisor with #{length(children)} children")
