@@ -115,7 +115,9 @@ defmodule Prismatic.MCP.Telemetry do
     :telemetry.attach_many(
       "mcp-client-handler",
       events,
-      {__MODULE__, :handle_client_event},
+      fn event, measurements, metadata, config ->
+        handle_client_event(event, measurements, metadata, config)
+      end,
       %{}
     )
   end
@@ -155,7 +157,9 @@ defmodule Prismatic.MCP.Telemetry do
     :telemetry.attach_many(
       "mcp-worker-handler",
       events,
-      {__MODULE__, :handle_worker_event},
+      fn event, measurements, metadata, config ->
+        handle_worker_event(event, measurements, metadata, config)
+      end,
       %{}
     )
   end
@@ -206,7 +210,9 @@ defmodule Prismatic.MCP.Telemetry do
     :telemetry.attach_many(
       "mcp-discovery-handler",
       events,
-      {__MODULE__, :handle_discovery_event},
+      fn event, measurements, metadata, config ->
+        handle_discovery_event(event, measurements, metadata, config)
+      end,
       %{}
     )
   end
@@ -255,7 +261,9 @@ defmodule Prismatic.MCP.Telemetry do
     :telemetry.attach_many(
       "mcp-cache-handler",
       events,
-      {__MODULE__, :handle_cache_event},
+      fn event, measurements, metadata, config ->
+        handle_cache_event(event, measurements, metadata, config)
+      end,
       %{}
     )
   end
