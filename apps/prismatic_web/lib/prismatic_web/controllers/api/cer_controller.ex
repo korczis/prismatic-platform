@@ -133,7 +133,6 @@ defmodule PrismaticWeb.API.CerController do
 
       {
         "ico": "12345678",
-        "depth": "comprehensive",
         "include_subsidiaries": true
       }
 
@@ -458,19 +457,9 @@ defmodule PrismaticWeb.API.CerController do
   defp build_vetting_opts(params) do
     opts = []
 
-    opts =
-      if params["depth"] do
-        depth_str = params["depth"]
-
-        case depth_str do
-          "standard" -> Keyword.put(opts, :depth, :standard)
-          "comprehensive" -> Keyword.put(opts, :depth, :comprehensive)
-          # Invalid depth, use default
-          _ -> opts
-        end
-      else
-        opts
-      end
+    # TACTICAL: Depth parameter ignored for backward compatibility
+    # All vetting is now comprehensive by default
+    _ignored_depth = params["depth"]
 
     opts =
       if params["include_subsidiaries"] do

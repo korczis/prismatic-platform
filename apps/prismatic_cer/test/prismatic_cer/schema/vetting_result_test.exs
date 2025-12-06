@@ -155,7 +155,8 @@ defmodule PrismaticCer.Schema.VettingResultTest do
       assert changeset.valid?
       # Check schema defaults are used
       result = Ecto.Changeset.apply_changes(changeset)
-      assert result.depth == :standard
+      # TACTICAL: Default is now comprehensive
+      assert result.depth == :comprehensive
       assert result.beneficial_owners_count == 0
       assert result.legal_issues_count == 0
       assert result.findings == []
@@ -218,7 +219,8 @@ defmodule PrismaticCer.Schema.VettingResultTest do
 
       assert attrs.id == "VET-minimal-002"
       assert attrs.company_name == nil
-      assert attrs.depth == :standard
+      # TACTICAL: Default is now comprehensive
+      assert attrs.depth == :comprehensive
       assert attrs.beneficial_owners_count == 0
       assert attrs.legal_issues_count == 0
       assert attrs.findings == []
@@ -270,7 +272,8 @@ defmodule PrismaticCer.Schema.VettingResultTest do
       assert result.risk_score == 0.35
       assert result.risk_level == :medium
       assert result.compliant == true
-      assert result.depth == :standard
+      # TACTICAL: Default is now comprehensive
+      assert result.depth == :comprehensive
       assert result.beneficial_owners == []
       assert result.beneficial_owners_count == 3
       assert result.legal_issues == []

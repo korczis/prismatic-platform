@@ -53,15 +53,16 @@ defmodule PrismaticCer.VettingTest do
     end
 
     @tag :integration
-    test "supports different vetting depths" do
-      # Note: Only :standard and :comprehensive are valid depths
-      # :basic was removed from the system
-      for depth <- [:standard, :comprehensive] do
-        result = Vetting.vet_supplier("21893641", depth: depth)
+    test "always uses comprehensive vetting depth" do
+      # TACTICAL: Simplified vetting always uses comprehensive depth
+      # depth parameter is ignored for backward compatibility
+      for depth_param <- [:standard, :comprehensive] do
+        result = Vetting.vet_supplier("21893641", depth: depth_param)
 
         case result do
           {:ok, vetting} ->
-            assert vetting.depth == depth
+            # Always returns comprehensive regardless of input
+            assert vetting.depth == :comprehensive
 
           {:error, _} ->
             :ok
@@ -583,11 +584,13 @@ defmodule PrismaticCer.VettingTest do
     end
 
     @tag :integration
-    test "depth option is passed correctly through vetting pipeline" do
-      for depth <- [:standard, :comprehensive] do
-        case Vetting.vet_supplier("28433203", depth: depth) do
+    test "depth parameter ignored - always comprehensive" do
+      # TACTICAL: Simplified vetting always uses comprehensive
+      for depth_param <- [:standard, :comprehensive] do
+        case Vetting.vet_supplier("28433203", depth: depth_param) do
           {:ok, result} ->
-            assert result.depth == depth
+            # Always comprehensive regardless of parameter
+            assert result.depth == :comprehensive
 
           {:error, _} ->
             :ok

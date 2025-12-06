@@ -41,7 +41,9 @@ defmodule PrismaticCer.Vetting do
   # Czech OSINT sources
   alias PrismaticOsintSources.Adapters.Czech.{Ares, ISIR, CommercialRegister}
 
-  @type vetting_depth :: :standard | :comprehensive
+  # TACTICAL: CER Vetting Simplification - Always use comprehensive depth
+  # Strategic decision: Remove standard/comprehensive distinction
+  @type vetting_depth :: :comprehensive
 
   @type beneficial_owner :: %{
           name: String.t(),
@@ -87,7 +89,6 @@ defmodule PrismaticCer.Vetting do
 
   - `ico` - Czech company identification number (8 digits)
   - `opts` - Options:
-    - `:depth` - Analysis depth (:standard, :comprehensive)
     - `:include_subsidiaries` - Include subsidiary analysis (default: false)
     - `:force_refresh` - Bypass cache (default: false)
 
@@ -98,9 +99,10 @@ defmodule PrismaticCer.Vetting do
   """
   @spec vet_supplier(String.t(), keyword()) :: {:ok, result()} | {:error, term()}
   def vet_supplier(ico, opts \\ []) do
-    # Extract timeout from opts, default to 30 seconds for comprehensive, 15 for standard
-    depth = Keyword.get(opts, :depth, :standard)
-    timeout = Keyword.get(opts, :timeout, if(depth == :comprehensive, do: 30_000, else: 15_000))
+    # TACTICAL: Simplified vetting always uses comprehensive depth (30 seconds timeout)
+    # Ignore depth parameter if provided for backward compatibility
+    _ignored_depth = Keyword.get(opts, :depth, :comprehensive)
+    timeout = Keyword.get(opts, :timeout, 30_000)
 
     # Run vetting in a task with timeout protection
     task = Task.async(fn ->
@@ -112,10 +114,10 @@ defmodule PrismaticCer.Vetting do
         result
 
       nil ->
-        Logger.error("Vetting timeout for ICO #{ico} after #{timeout}ms (depth: #{depth})")
+        Logger.error("Vetting timeout for ICO #{ico} after #{timeout}ms")
 
         # Try to return partial cached result if available
-        case get_cached_result(ico, depth) do
+        case get_cached_result(ico, :comprehensive) do
           {:ok, cached} ->
             Logger.info("Returning cached result due to timeout for ICO #{ico}")
             {:ok, Map.put(cached, :partial, true)}
@@ -130,7 +132,8 @@ defmodule PrismaticCer.Vetting do
   defp do_vet_supplier_internal(ico, opts) do
     start_time = System.monotonic_time(:millisecond)
     vetting_id = generate_vetting_id()
-    depth = Keyword.get(opts, :depth, :standard)
+    # TACTICAL: Always use comprehensive depth
+    depth = :comprehensive
     force_refresh = Keyword.get(opts, :force_refresh, false)
 
     Telemetry.emit_vetting_start(%{vetting_id: vetting_id, ico: ico, depth: depth})
@@ -192,7 +195,8 @@ defmodule PrismaticCer.Vetting do
   @spec batch_vet([String.t()], keyword()) :: {:ok, [result()]} | {:error, term()}
   def batch_vet(icos, opts \\ []) do
     max_concurrency = Keyword.get(opts, :max_concurrency, 10)
-    depth = Keyword.get(opts, :depth, :standard)
+    # TACTICAL: Always use comprehensive depth
+    depth = :comprehensive
 
     results =
       icos
@@ -219,8 +223,9 @@ defmodule PrismaticCer.Vetting do
   Gets a cached vetting result if available.
   """
   @spec get_cached_result(String.t(), vetting_depth()) :: {:ok, result()} | :miss
-  def get_cached_result(ico, depth \\ :standard) do
-    Cache.get(:cer_vetting, "vetting:#{ico}:#{depth}")
+  def get_cached_result(ico, _depth \\ :comprehensive) do
+    # TACTICAL: Always use comprehensive depth for cache keys
+    Cache.get(:cer_vetting, "vetting:#{ico}:comprehensive")
   end
 
   @doc """
@@ -354,38 +359,25 @@ defmodule PrismaticCer.Vetting do
     }
   end
 
-  defp gather_vetting_data(ico, company_info, depth) do
+  defp gather_vetting_data(ico, company_info, _depth) do
+    # TACTICAL: Always run all comprehensive tasks
     # ARCHER SUPREME: Enhanced vetting with sanctions and tax authority checks
-    # Core tasks (always run)
-    core_tasks = [
+    all_tasks = [
       Task.async(fn -> {:insolvency, check_insolvency(ico)} end),
       Task.async(fn -> {:legal_status, check_legal_status(company_info)} end),
       Task.async(fn -> {:court_cases, check_court_cases(ico)} end),
       Task.async(fn -> {:executions, check_executions(ico)} end),
-      Task.async(fn -> {:beneficial_owners, analyze_beneficial_owners(company_info, ico, depth)} end),
+      Task.async(fn -> {:beneficial_owners, analyze_beneficial_owners(company_info, ico, :comprehensive)} end),
       # ARCHER SUPREME: Sanctions and tax compliance integration (v2.0)
       Task.async(fn -> {:sanctions, check_sanctions(ico, company_info)} end),
-      Task.async(fn -> {:tax_compliance, check_tax_compliance(ico)} end)
+      Task.async(fn -> {:tax_compliance, check_tax_compliance(ico)} end),
+      # Always include comprehensive analysis
+      Task.async(fn -> {:financial_health, analyze_financial_health(company_info)} end),
+      Task.async(fn -> {:subsidiaries, analyze_subsidiaries(ico)} end)
     ]
 
-    # Comprehensive-only tasks
-    comprehensive_tasks =
-      case depth do
-        :comprehensive ->
-          [
-            Task.async(fn -> {:financial_health, analyze_financial_health(company_info)} end),
-            Task.async(fn -> {:subsidiaries, analyze_subsidiaries(ico)} end)
-          ]
-
-        _ ->
-          []
-      end
-
-    all_tasks = core_tasks ++ comprehensive_tasks
-
-    # Use Task.yield_many with timeout (increased for beneficial ownership verification)
-    # Beneficial ownership verification can take up to 10s due to multiple source queries
-    timeout_per_task = if depth == :comprehensive, do: 15_000, else: 5_000
+    # Use comprehensive timeout (15 seconds per task)
+    timeout_per_task = 15_000
 
     results = all_tasks
     |> Task.yield_many(timeout_per_task)
@@ -711,9 +703,9 @@ defmodule PrismaticCer.Vetting do
     end
   end
 
-  defp analyze_beneficial_owners(company_info, ico, depth) do
-    # Nominee risk assessment only for comprehensive vetting
-    assess_nominee_risk = depth == :comprehensive
+  defp analyze_beneficial_owners(company_info, ico, _depth) do
+    # TACTICAL: Always assess nominee risk (comprehensive behavior)
+    assess_nominee_risk = true
 
     # Try multi-source ownership verification first
     case BeneficialOwnership.verify(ico, timeout: 10_000, assess_nominee_risk: assess_nominee_risk) do
@@ -792,7 +784,7 @@ defmodule PrismaticCer.Vetting do
   # Private Functions - Risk Calculation
   # ============================================================================
 
-  defp calculate_risk(vetting_data, depth) do
+  defp calculate_risk(vetting_data, _depth) do
     legal_issues = extract_legal_issues(vetting_data)
 
     # Calculate risk factors
@@ -840,47 +832,19 @@ defmodule PrismaticCer.Vetting do
         get_in(vetting_data, [:sanctions, :has_sanctions_hit]) != true, 0.65, "Potential sanctions match requires manual review"}
     ]
 
-    # Weighted average based on depth
+    # TACTICAL: Always use comprehensive weights
     # ARCHER SUPREME v2.0: Updated weights to include sanctions and tax compliance
-    weights =
-      case depth do
-        :basic ->
-          %{
-            insolvency: 0.30,
-            legal_status: 0.25,
-            court_cases: 0.15,
-            executions: 0.15,
-            ownership: 0.10,
-            financial: 0.05,
-            sanctions: 0.00,        # Not available in basic
-            tax_compliance: 0.00    # Not available in basic
-          }
-
-        :standard ->
-          %{
-            insolvency: 0.20,
-            legal_status: 0.15,
-            court_cases: 0.12,
-            executions: 0.12,
-            ownership: 0.10,
-            financial: 0.08,
-            sanctions: 0.15,        # HIGH weight - international compliance critical
-            tax_compliance: 0.08    # MEDIUM weight - tax compliance indicator
-          }
-
-        :comprehensive ->
-          %{
-            insolvency: 0.18,
-            legal_status: 0.12,
-            court_cases: 0.10,
-            executions: 0.10,
-            ownership: 0.10,
-            financial: 0.08,
-            subsidiaries: 0.07,
-            sanctions: 0.15,        # HIGH weight - international compliance critical
-            tax_compliance: 0.10    # MEDIUM-HIGH weight - comprehensive check
-          }
-      end
+    weights = %{
+      insolvency: 0.18,
+      legal_status: 0.12,
+      court_cases: 0.10,
+      executions: 0.10,
+      ownership: 0.10,
+      financial: 0.08,
+      subsidiaries: 0.07,
+      sanctions: 0.15,        # HIGH weight - international compliance critical
+      tax_compliance: 0.10    # MEDIUM-HIGH weight - comprehensive check
+    }
 
     base_risk_score =
       [
@@ -1204,23 +1168,9 @@ defmodule PrismaticCer.Vetting do
   end
   defp extract_nominee_risk_assessment(_), do: nil
 
+  # TACTICAL: Always return comprehensive sources
   # ARCHER SUPREME v2.0: Updated sources to include sanctions and tax compliance
-  defp sources_for_depth(:standard) do
-    [
-      :ares,
-      :isir,
-      :commercial_register,
-      :court_cases,
-      :executors,
-      # ARCHER SUPREME v2.0: New sources
-      :eu_sanctions,
-      :ofac_sanctions,
-      :un_sanctions,
-      :tax_authority_unreliable_payer
-    ]
-  end
-
-  defp sources_for_depth(:comprehensive) do
+  defp sources_for_depth(_depth) do
     [
       :ares,
       :isir,

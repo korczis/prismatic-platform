@@ -212,8 +212,8 @@ defmodule PrismaticCer.BeneficialOwnershipNomineeTest do
 
       case Vetting.vet_supplier(ico, depth: :standard) do
         {:ok, result} ->
-          # Standard depth should not include detailed nominee risk
-          assert result.depth == :standard
+          # TACTICAL: Always comprehensive depth, nominee risk always included
+          assert result.depth == :comprehensive
 
         {:error, _} ->
           :ok

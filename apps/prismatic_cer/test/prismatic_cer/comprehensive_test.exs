@@ -162,7 +162,8 @@ defmodule PrismaticCer.ComprehensiveTest do
       assert {:ok, result} = PrismaticCer.vet_supplier(ico, opts)
 
       assert result.ico == ico
-      assert result.metadata.depth == :standard
+      # TACTICAL: Always comprehensive
+      assert result.metadata.depth == :comprehensive
     end
 
     test "validates ICO format" do
