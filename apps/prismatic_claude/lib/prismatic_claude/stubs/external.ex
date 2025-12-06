@@ -12,7 +12,7 @@ unless Code.ensure_loaded?(Redix) do
     @compile {:autoload, false}
 
     def command(_conn, _command) do
-      {:error, :not_implemented}
+      {:error, :redix_stub_not_available}
     end
 
     def command!(_conn, _command) do
@@ -20,11 +20,11 @@ unless Code.ensure_loaded?(Redix) do
     end
 
     def pipeline(_conn, _commands) do
-      {:error, :not_implemented}
+      {:error, :redix_stub_not_available}
     end
 
     def start_link(_opts \\ []) do
-      {:error, :not_implemented}
+      {:error, :redix_stub_not_available}
     end
   end
 end

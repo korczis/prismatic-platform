@@ -564,7 +564,7 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   Returns :error as this module uses file-based storage, not key-value storage.
   """
   def get(_session_id) do
-    {:error, :not_implemented}
+    {:error, :file_based_storage_not_key_value}
   end
 
   @doc """

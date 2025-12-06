@@ -291,15 +291,20 @@ defmodule PrismaticClaude.Societies.Orchestrator do
   defp start_agent_runs(session) do
     max_concurrent = Map.get(session.plan_config, :max_concurrent_runs) || @max_concurrent_runs_default
 
-    # Start initial batch of runs respecting backpressure
-    runs_to_start = min(max_concurrent, length(session.agents) * 2)  # A and B cohorts
+    # Create full queue and split into batch to start vs remaining
+    full_queue = create_run_queue(session)
+    runs_to_start_count = min(max_concurrent, length(session.agents) * 2)  # A and B cohorts
 
-    {active_runs, remaining_queue} = create_run_queue(session)
-    |> Enum.take(runs_to_start)
-    |> Enum.map(&start_single_run(&1, session))
-    |> Enum.split_with(fn {status, _} -> status == :ok end)
+    {batch_to_start, remaining_queue} = Enum.split(full_queue, runs_to_start_count)
 
-    started_runs = Enum.map(active_runs, fn {:ok, run} -> run end)
+    # Start initial batch and separate successful from failed
+    start_results = Enum.map(batch_to_start, &start_single_run(&1, session))
+    {successful_starts, _failed_starts} = Enum.split_with(start_results, fn
+      {:ok, _run} -> true
+      {:error, _reason} -> false
+    end)
+
+    started_runs = Enum.map(successful_starts, fn {:ok, run} -> run end)
 
     %{session |
       status: "running",
@@ -335,10 +340,26 @@ defmodule PrismaticClaude.Societies.Orchestrator do
       storage_path: "#{@storage_base}/#{session.society_id}/#{run_spec.agent_id}/#{run_id}"
     }
 
-    # Launcher.start_run is a stub that always returns {:error, :not_implemented}
-    {:error, reason} = Launcher.start_run(launcher_params)
-    Logger.error("Failed to start run for #{run_spec.agent_id}:#{run_spec.cohort}: #{inspect(reason)}")
-    {:error, reason}
+    # Start the run via Launcher - handles agent execution with Task.Supervisor
+    case Launcher.start_run(launcher_params) do
+      {:ok, run_id} ->
+        run_record = %{
+          run_id: run_id,
+          agent_id: run_spec.agent_id,
+          cohort: run_spec.cohort,
+          status: :running,
+          started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          completed: 0,
+          total: run_spec.sample_size
+        }
+
+        Logger.info("Started run #{run_id} for #{run_spec.agent_id}:#{run_spec.cohort}")
+        {:ok, run_record}
+
+      {:error, reason} ->
+        Logger.error("Failed to start run for #{run_spec.agent_id}:#{run_spec.cohort}: #{inspect(reason)}")
+        {:error, reason}
+    end
   end
 
   defp generate_run_id(session_id, agent_id, cohort) do

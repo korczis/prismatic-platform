@@ -443,6 +443,24 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
   end
 
   @impl true
+  def handle_call({:register, provider_spec, _opts}, _from, state) do
+    result =
+      try do
+        register_provider(provider_spec)
+        :ok
+      rescue
+        exception ->
+          Logger.error(
+            "[CzechProviderRegistry] Failed to register provider: #{inspect(exception)}"
+          )
+
+          {:error, {:registration_failed, exception}}
+      end
+
+    {:reply, result, state}
+  end
+
+  @impl true
   def handle_cast({:update_metrics, provider_id, result}, state) do
     update_provider_metrics(provider_id, result)
     {:noreply, state}
@@ -614,18 +632,303 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
   end
 
   defp execute_query_with_failover(
-         _query,
-         _capability,
-         _max_retries,
-         _timeout,
-         _min_quality,
-         _prefer_cached,
-         _cache_ttl_ms
+         query,
+         capability,
+         max_retries,
+         timeout,
+         min_quality,
+         prefer_cached,
+         cache_ttl_ms
        ) do
-    # Implementation of intelligent query execution with failover
-    # This would handle provider selection, execution, validation, caching, and retries
-    {:error, :not_implemented}
+    # Step 1: Check cache if prefer_cached is true
+    cache_key = build_query_cache_key(query, capability)
+
+    case maybe_get_cached_result(cache_key, prefer_cached, cache_ttl_ms) do
+      {:ok, cached_result} ->
+        Logger.debug("[CzechProviderRegistry] Cache hit for #{capability}")
+        {:ok, cached_result}
+
+      :miss ->
+        # Step 2: Get providers with capability, filtering by circuit breaker status
+        case get_ranked_providers_for_capability(capability, min_quality) do
+          {:ok, []} ->
+            {:error, :no_providers}
+
+          {:ok, providers} ->
+            # Step 3: Execute query with failover chain
+            execute_with_provider_chain(
+              providers,
+              query,
+              capability,
+              max_retries,
+              timeout,
+              min_quality,
+              cache_key,
+              cache_ttl_ms
+            )
+
+          {:error, :capability_not_found} ->
+            {:error, :no_providers}
+        end
+    end
   end
+
+  # Build a deterministic cache key from query and capability
+  defp build_query_cache_key(query, capability) do
+    query_hash =
+      :crypto.hash(:sha256, :erlang.term_to_binary({query, capability}))
+      |> Base.encode16(case: :lower)
+      |> String.slice(0, 16)
+
+    "query_cache:#{capability}:#{query_hash}"
+  end
+
+  # Check ETS cache for existing result
+  defp maybe_get_cached_result(_cache_key, false, _cache_ttl_ms), do: :miss
+
+  defp maybe_get_cached_result(cache_key, true, cache_ttl_ms) do
+    case :ets.lookup(@registry_table, {:cache, cache_key}) do
+      [{_, cached_data, cached_at}] ->
+        age_ms = DateTime.diff(DateTime.utc_now(), cached_at, :millisecond)
+
+        if age_ms < cache_ttl_ms do
+          {:ok, cached_data}
+        else
+          # Expired cache entry - clean it up
+          :ets.delete(@registry_table, {:cache, cache_key})
+          :miss
+        end
+
+      [] ->
+        :miss
+    end
+  end
+
+  # Cache successful result
+  defp cache_query_result(cache_key, result) do
+    cached_at = DateTime.utc_now() |> DateTime.truncate(:second)
+    :ets.insert(@registry_table, {{:cache, cache_key}, result, cached_at})
+  end
+
+  # Get providers ranked by quality, filtering out open circuit breakers
+  defp get_ranked_providers_for_capability(capability, min_quality) do
+    case :ets.lookup(@capabilities_table, capability) do
+      [{^capability, provider_ids}] ->
+        providers =
+          provider_ids
+          |> Enum.map(&get_provider_with_metrics/1)
+          |> Enum.reject(fn provider ->
+            # Exclude nil providers and those with open circuit breakers
+            is_nil(provider) or provider.metrics.circuit_breaker_status == :open
+          end)
+          |> Enum.filter(fn provider ->
+            # Filter by minimum quality score
+            QualityScorer.calculate_quality(provider) >= min_quality
+          end)
+          |> Enum.sort_by(&calculate_provider_ranking_score/1, :desc)
+          # Take top 5 providers for failover chain
+          |> Enum.take(5)
+
+        {:ok, providers}
+
+      [] ->
+        {:error, :capability_not_found}
+    end
+  end
+
+  # Calculate composite ranking score for provider selection
+  defp calculate_provider_ranking_score(provider) do
+    quality = QualityScorer.calculate_quality(provider)
+    success_rate = provider.metrics.success_rate
+    latency_factor = max(1.0, provider.metrics.avg_latency_ms / 1000.0)
+    quality * success_rate / latency_factor
+  end
+
+  # Execute query with failover through provider chain
+  defp execute_with_provider_chain(
+         providers,
+         query,
+         capability,
+         max_retries,
+         timeout,
+         min_quality,
+         cache_key,
+         cache_ttl_ms
+       ) do
+    execute_with_provider_chain_impl(
+      providers,
+      query,
+      capability,
+      max_retries,
+      timeout,
+      min_quality,
+      cache_key,
+      cache_ttl_ms,
+      []
+    )
+  end
+
+  defp execute_with_provider_chain_impl([], _query, _cap, _retries, _to, _mq, _ck, _ttl, errors) do
+    # All providers exhausted - determine final error
+    if Enum.any?(errors, fn {_, reason} -> reason == :timeout end) do
+      {:error, :timeout}
+    else
+      {:error, :all_failed}
+    end
+  end
+
+  defp execute_with_provider_chain_impl(
+         [provider | remaining],
+         query,
+         capability,
+         retries,
+         timeout,
+         min_quality,
+         cache_key,
+         cache_ttl_ms,
+         errors
+       ) do
+    chain_ctx = %{
+      remaining: remaining,
+      query: query,
+      capability: capability,
+      retries: retries,
+      timeout: timeout,
+      min_quality: min_quality,
+      cache_key: cache_key,
+      cache_ttl_ms: cache_ttl_ms,
+      errors: errors
+    }
+
+    {result, latency_ms} = execute_provider_extraction(provider, query, capability, timeout)
+    handle_extraction_result(result, provider, latency_ms, chain_ctx)
+  end
+
+  # Execute extraction with safety wrapper
+  defp execute_provider_extraction(provider, query, capability, timeout) do
+    alias Prismatic.OSINT.CzechProviders.ExtractionEngine
+    provider_id = provider.id
+    start_time = System.monotonic_time(:millisecond)
+
+    result =
+      try do
+        ExtractionEngine.extract_data(provider, query, capability, timeout: timeout)
+      rescue
+        exception ->
+          Logger.warning("[CzechProviderRegistry] #{provider_id} exception: #{inspect(exception)}")
+          {:error, {:exception, exception}}
+      catch
+        :exit, reason ->
+          Logger.warning("[CzechProviderRegistry] #{provider_id} exit: #{inspect(reason)}")
+          {:error, {:exit, reason}}
+      end
+
+    {result, System.monotonic_time(:millisecond) - start_time}
+  end
+
+  # Handle successful extraction result
+  defp handle_extraction_result({:ok, data}, provider, latency_ms, ctx) do
+    quality_result = QualityScorer.score_data(data, provider_id: provider.id)
+
+    if quality_result.overall >= ctx.min_quality do
+      finalize_successful_result(data, provider, latency_ms, quality_result, ctx)
+    else
+      handle_quality_too_low(provider, latency_ms, quality_result, ctx)
+    end
+  end
+
+  # Handle timeout
+  defp handle_extraction_result({:error, :timeout}, provider, latency_ms, ctx) do
+    update_metrics(provider.id, {:timeout, latency_ms})
+    Logger.warning("[CzechProviderRegistry] #{provider.id} timed out after #{latency_ms}ms")
+    continue_chain(ctx, provider.id, :timeout)
+  end
+
+  # Handle other errors
+  defp handle_extraction_result({:error, reason}, provider, latency_ms, ctx) do
+    update_metrics(provider.id, {:failure, reason, latency_ms})
+    Logger.warning("[CzechProviderRegistry] #{provider.id} failed: #{inspect(reason)}")
+    maybe_retry_or_continue(provider, reason, ctx)
+  end
+
+  # Finalize and return successful high-quality result
+  defp finalize_successful_result(data, provider, latency_ms, quality_result, ctx) do
+    update_metrics(provider.id, {:success, latency_ms})
+
+    enriched_result = %{
+      data: data,
+      provider_id: provider.id,
+      quality_score: quality_result.overall,
+      quality_dimensions: quality_result.dimensions,
+      latency_ms: latency_ms,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      from_cache: false
+    }
+
+    if ctx.cache_ttl_ms > 0, do: cache_query_result(ctx.cache_key, enriched_result)
+    {:ok, enriched_result}
+  end
+
+  # Handle quality below threshold
+  defp handle_quality_too_low(provider, latency_ms, quality_result, ctx) do
+    Logger.debug(
+      "[CzechProviderRegistry] #{provider.id} quality #{quality_result.overall} below #{ctx.min_quality}"
+    )
+
+    update_metrics(provider.id, {:success, latency_ms})
+    continue_chain(ctx, provider.id, :quality_too_low)
+  end
+
+  # Maybe retry with same provider or continue to next
+  defp maybe_retry_or_continue(provider, reason, ctx) do
+    if ctx.retries > 0 and transient_error?(reason) do
+      backoff_ms = (4 - ctx.retries) * 500
+
+      receive do
+      after
+        backoff_ms ->
+          execute_with_provider_chain_impl(
+            [provider | ctx.remaining],
+            ctx.query,
+            ctx.capability,
+            ctx.retries - 1,
+            ctx.timeout,
+            ctx.min_quality,
+            ctx.cache_key,
+            ctx.cache_ttl_ms,
+            [{provider.id, reason} | ctx.errors]
+          )
+      end
+    else
+      continue_chain(ctx, provider.id, reason)
+    end
+  end
+
+  # Continue with next provider in chain
+  defp continue_chain(ctx, provider_id, reason) do
+    execute_with_provider_chain_impl(
+      ctx.remaining,
+      ctx.query,
+      ctx.capability,
+      ctx.retries,
+      ctx.timeout,
+      ctx.min_quality,
+      ctx.cache_key,
+      ctx.cache_ttl_ms,
+      [{provider_id, reason} | ctx.errors]
+    )
+  end
+
+  # Determine if an error is transient and worth retrying
+  defp transient_error?({:http_status, status}) when status in [500, 502, 503, 504], do: true
+  defp transient_error?({:http_request, {:timeout, _}}), do: true
+  defp transient_error?({:http_request, :timeout}), do: true
+  defp transient_error?(:timeout), do: true
+  defp transient_error?(:rate_limited), do: true
+  defp transient_error?(:connection_refused), do: true
+  defp transient_error?(:econnrefused), do: true
+  defp transient_error?({:exit, _}), do: true
+  defp transient_error?(_), do: false
 
   defp update_provider_metrics(provider_id, result) do
     case :ets.lookup(@metrics_table, provider_id) do

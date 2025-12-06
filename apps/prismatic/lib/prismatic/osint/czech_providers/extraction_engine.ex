@@ -640,35 +640,805 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
 
   ## Complex Provider Interactions
 
-  defp perform_justice_search(_provider, _query, _timeout) do
+  @justice_base_url "https://or.justice.cz"
+  @isir_base_url "https://isir.justice.cz"
+  @cuzk_base_url "https://nahlizenidokn.cuzk.cz"
+  @firmy_base_url "https://www.firmy.cz"
+
+  @doc false
+  defp perform_justice_search(provider, query, timeout) do
     # Multi-step process for Justice.cz:
-    # 1. GET search form
-    # 2. Extract CSRF token and session
-    # 3. POST search request
-    # 4. Parse results
+    # 1. GET search form to establish session and extract CSRF token
+    # 2. POST search request with CSRF token
+    # 3. Parse results
 
-    {:error, :not_implemented}
+    Logger.debug("[ExtractionEngine] Starting Justice.cz search for: #{inspect(query)}")
+
+    base_url = Map.get(provider, :base_url, @justice_base_url)
+    search_endpoint = "#{base_url}/ias/ui/rejstrik"
+
+    with {:ok, %{body: form_html, headers: resp_headers}} <-
+           justice_get_form(search_endpoint, timeout),
+         {:ok, csrf_token} <- extract_csrf_token(form_html),
+         session_cookie <- extract_session_cookie(resp_headers),
+         {:ok, %{body: result_html}} <-
+           justice_post_search(search_endpoint, query, csrf_token, session_cookie, timeout),
+         {:ok, parsed_data} <- parse_justice_search_results(result_html) do
+      {:ok, parsed_data}
+    else
+      {:error, :csrf_not_found} ->
+        Logger.warning("[ExtractionEngine] CSRF token not found, attempting direct search")
+        # Fallback: try direct GET search without CSRF
+        perform_justice_direct_search(base_url, query, timeout)
+
+      {:error, reason} ->
+        Logger.error("[ExtractionEngine] Justice.cz search failed: #{inspect(reason)}")
+        {:error, reason}
+    end
   end
 
-  defp perform_cuzk_search(_provider, _query, _timeout) do
-    # Complex ČÚZK interaction with anti-bot measures
-    {:error, :not_implemented}
+  defp justice_get_form(url, timeout) do
+    headers = build_browser_headers()
+
+    case Finch.build(:get, url, headers)
+         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+      {:ok, %Finch.Response{status: 200, body: body, headers: headers}} ->
+        {:ok, %{body: body, headers: headers}}
+
+      {:ok, %Finch.Response{status: status}} ->
+        {:error, {:http_status, status}}
+
+      {:error, reason} ->
+        {:error, {:http_request, reason}}
+    end
   end
 
-  defp perform_firmy_ajax_search(_provider, _query, _timeout) do
-    # AJAX search simulation for Firmy.cz
-    {:error, :not_implemented}
+  defp extract_csrf_token(html) do
+    case Floki.parse_document(html) do
+      {:ok, document} ->
+        # Try multiple common CSRF token patterns
+        csrf_selectors = [
+          "input[name='_csrf']",
+          "input[name='csrf_token']",
+          "input[name='__RequestVerificationToken']",
+          "meta[name='csrf-token']"
+        ]
+
+        Enum.reduce_while(csrf_selectors, {:error, :csrf_not_found}, fn selector, _acc ->
+          case Floki.find(document, selector) do
+            [element | _] ->
+              token =
+                Floki.attribute(element, "value")
+                |> List.first()
+                |> Kernel.||(Floki.attribute(element, "content") |> List.first())
+
+              if token && token != "" do
+                {:halt, {:ok, token}}
+              else
+                {:cont, {:error, :csrf_not_found}}
+              end
+
+            [] ->
+              {:cont, {:error, :csrf_not_found}}
+          end
+        end)
+
+      {:error, _reason} ->
+        {:error, :html_parse_error}
+    end
   end
 
-  defp extract_isir_soap_data(_api_url, _query, _timeout) do
-    # SOAP API interaction for ISIR
-    {:error, :not_implemented}
+  defp extract_session_cookie(headers) do
+    headers
+    |> Enum.filter(fn {name, _value} -> String.downcase(name) == "set-cookie" end)
+    |> Enum.map(fn {_name, value} ->
+      value |> String.split(";") |> List.first()
+    end)
+    |> Enum.join("; ")
   end
 
-  defp extract_isir_web_data(_base_url, _query, _timeout) do
-    # Web scraping fallback for ISIR
-    {:error, :not_implemented}
+  defp justice_post_search(url, query, csrf_token, session_cookie, timeout) do
+    search_query = normalize_search_query(query)
+
+    form_body =
+      URI.encode_query(%{
+        "nazev" => search_query,
+        "typHledani" => "obsahuje",
+        "_csrf" => csrf_token
+      })
+
+    headers =
+      build_browser_headers()
+      |> Map.put("Content-Type", "application/x-www-form-urlencoded")
+      |> Map.put("Cookie", session_cookie)
+      |> Map.put("Referer", url)
+      |> Enum.to_list()
+
+    case Finch.build(:post, url, headers, form_body)
+         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+      {:ok, %Finch.Response{status: status, body: body}} when status in [200, 302] ->
+        {:ok, %{body: body}}
+
+      {:ok, %Finch.Response{status: status}} ->
+        {:error, {:http_status, status}}
+
+      {:error, reason} ->
+        {:error, {:http_request, reason}}
+    end
   end
+
+  defp perform_justice_direct_search(base_url, query, timeout) do
+    search_query = normalize_search_query(query)
+    encoded_query = URI.encode_www_form(search_query)
+    url = "#{base_url}/ias/ui/rejstrik?nazev=#{encoded_query}&typHledani=obsahuje"
+
+    headers = build_browser_headers() |> Enum.to_list()
+
+    case Finch.build(:get, url, headers)
+         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+      {:ok, %Finch.Response{status: 200, body: body}} ->
+        parse_justice_search_results(body)
+
+      {:ok, %Finch.Response{status: status}} ->
+        {:error, {:http_status, status}}
+
+      {:error, reason} ->
+        {:error, {:http_request, reason}}
+    end
+  end
+
+  defp parse_justice_search_results(html) do
+    case Floki.parse_document(html) do
+      {:ok, document} ->
+        results =
+          document
+          |> Floki.find("table.result-table tr, div.search-result")
+          |> Enum.drop(1)
+          |> Enum.map(&parse_justice_result_row/1)
+          |> Enum.reject(&is_nil/1)
+
+        {:ok, %{
+          results: results,
+          total_count: length(results),
+          source: "justice.cz",
+          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        }}
+
+      {:error, reason} ->
+        {:error, {:parse_error, reason}}
+    end
+  end
+
+  defp parse_justice_result_row(row) do
+    cells = Floki.find(row, "td")
+
+    case cells do
+      [name_cell, ico_cell | rest] ->
+        %{
+          name: Floki.text(name_cell) |> String.trim(),
+          ico: Floki.text(ico_cell) |> String.trim() |> normalize_ico(),
+          court: get_cell_text(rest, 0),
+          status: get_cell_text(rest, 1),
+          detail_url: extract_link_href(name_cell)
+        }
+
+      _ ->
+        # Try alternative div-based structure
+        name = Floki.find(row, ".company-name, .name") |> Floki.text() |> String.trim()
+        if name != "", do: %{name: name, raw_element: true}, else: nil
+    end
+  end
+
+  defp get_cell_text(cells, index) do
+    case Enum.at(cells, index) do
+      nil -> nil
+      cell -> Floki.text(cell) |> String.trim()
+    end
+  end
+
+  defp extract_link_href(element) do
+    case Floki.find(element, "a") |> Floki.attribute("href") |> List.first() do
+      nil -> nil
+      href when is_binary(href) -> "#{@justice_base_url}#{href}"
+    end
+  end
+
+  @doc false
+  defp perform_cuzk_search(provider, query, timeout) do
+    # Complex CUZK interaction with anti-bot measures
+    # CUZK uses session-based form submission
+
+    Logger.debug("[ExtractionEngine] Starting CUZK search for: #{inspect(query)}")
+
+    base_url = Map.get(provider, :base_url, @cuzk_base_url)
+
+    # Determine search type based on query structure
+    {endpoint, params} = build_cuzk_search_params(query)
+    search_url = "#{base_url}#{endpoint}"
+
+    # Step 1: Get initial page to establish session
+    with {:ok, %{headers: init_headers}} <- cuzk_init_session(base_url, timeout),
+         session_cookie <- extract_session_cookie(init_headers),
+         # Step 2: Perform search with session
+         {:ok, %{body: result_html}} <-
+           cuzk_execute_search(search_url, params, session_cookie, timeout),
+         # Step 3: Parse results
+         {:ok, parsed_data} <- parse_cuzk_search_results(result_html) do
+      {:ok, parsed_data}
+    else
+      {:error, reason} ->
+        Logger.error("[ExtractionEngine] CUZK search failed: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp build_cuzk_search_params(query) when is_map(query) do
+    cond do
+      Map.has_key?(query, :parcel) || Map.has_key?(query, "parcel") ->
+        parcel = Map.get(query, :parcel) || Map.get(query, "parcel")
+        cadastral = Map.get(query, :cadastral_area) || Map.get(query, "cadastral_area", "")
+        {"/StrankaParcel/Parcely/ParcelaVyhledat",
+         %{"parcela" => parcel, "katastralni_uzemi" => cadastral}}
+
+      Map.has_key?(query, :owner) || Map.has_key?(query, "owner") ->
+        owner = Map.get(query, :owner) || Map.get(query, "owner")
+        {"/StrankaVlastnika/Vlastnici/VlastniciVyhledat",
+         %{"jmeno" => owner, "typVyhledavani" => "vlastnik"}}
+
+      Map.has_key?(query, :address) || Map.has_key?(query, "address") ->
+        address = Map.get(query, :address) || Map.get(query, "address")
+        city = Map.get(query, :city) || Map.get(query, "city", "")
+        {"/StrankaObjektu/Objekty/ObjektyVyhledat",
+         %{"ulice" => address, "obec" => city}}
+
+      true ->
+        # Default: treat query as general search term
+        {"/StrankaObjektu/Objekty/ObjektyVyhledat", %{"nazev" => to_string(query)}}
+    end
+  end
+
+  defp build_cuzk_search_params(query) when is_binary(query) do
+    # Detect if query looks like parcel number, address, or owner name
+    cond do
+      Regex.match?(~r/^\d+\/?\d*$/, query) ->
+        # Looks like parcel number
+        {"/StrankaParcel/Parcely/ParcelaVyhledat", %{"parcela" => query}}
+
+      true ->
+        # Default to object search
+        {"/StrankaObjektu/Objekty/ObjektyVyhledat", %{"nazev" => query}}
+    end
+  end
+
+  defp cuzk_init_session(base_url, timeout) do
+    headers = build_browser_headers() |> Enum.to_list()
+
+    case Finch.build(:get, base_url, headers)
+         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+      {:ok, %Finch.Response{status: 200, headers: resp_headers}} ->
+        {:ok, %{headers: resp_headers}}
+
+      {:ok, %Finch.Response{status: status}} ->
+        {:error, {:http_status, status}}
+
+      {:error, reason} ->
+        {:error, {:http_request, reason}}
+    end
+  end
+
+  defp cuzk_execute_search(url, params, session_cookie, timeout) do
+    query_string = URI.encode_query(params)
+    full_url = "#{url}?#{query_string}"
+
+    headers =
+      build_browser_headers()
+      |> Map.put("Cookie", session_cookie)
+      |> Map.put("Referer", @cuzk_base_url)
+      |> Enum.to_list()
+
+    # Add delay to respect rate limiting and anti-bot measures
+    receive do
+    after
+      500 ->
+        case Finch.build(:get, full_url, headers)
+             |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+          {:ok, %Finch.Response{status: 200, body: body}} ->
+            {:ok, %{body: body}}
+
+          {:ok, %Finch.Response{status: status}} ->
+            {:error, {:http_status, status}}
+
+          {:error, reason} ->
+            {:error, {:http_request, reason}}
+        end
+    end
+  end
+
+  defp parse_cuzk_search_results(html) do
+    case Floki.parse_document(html) do
+      {:ok, document} ->
+        results =
+          document
+          |> Floki.find("table.result-table tr, div.property-item, div.result-item")
+          |> Enum.drop(1)
+          |> Enum.map(&parse_cuzk_result_row/1)
+          |> Enum.reject(&is_nil/1)
+
+        {:ok, %{
+          results: results,
+          total_count: length(results),
+          source: "cuzk.cz",
+          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        }}
+
+      {:error, reason} ->
+        {:error, {:parse_error, reason}}
+    end
+  end
+
+  defp parse_cuzk_result_row(row) do
+    # Try table-based extraction first
+    cells = Floki.find(row, "td")
+
+    case cells do
+      [addr_cell, parcel_cell, area_cell | rest] ->
+        %{
+          address: Floki.text(addr_cell) |> String.trim(),
+          parcel_number: Floki.text(parcel_cell) |> String.trim(),
+          area_sqm: Floki.text(area_cell) |> String.trim() |> parse_area(),
+          owner: get_cell_text(rest, 0),
+          cadastral_area: get_cell_text(rest, 1),
+          detail_url: extract_cuzk_detail_url(row)
+        }
+
+      _ ->
+        # Try div-based extraction
+        parse_cuzk_div_result(row)
+    end
+  end
+
+  defp parse_cuzk_div_result(element) do
+    address = Floki.find(element, ".address, .property-address") |> Floki.text() |> String.trim()
+    parcel = Floki.find(element, ".parcel, .parcel-number") |> Floki.text() |> String.trim()
+
+    if address != "" || parcel != "" do
+      %{
+        address: address,
+        parcel_number: parcel,
+        area_sqm: Floki.find(element, ".area") |> Floki.text() |> String.trim() |> parse_area(),
+        owner: Floki.find(element, ".owner") |> Floki.text() |> String.trim(),
+        detail_url: extract_cuzk_detail_url(element)
+      }
+    else
+      nil
+    end
+  end
+
+  defp extract_cuzk_detail_url(element) do
+    case Floki.find(element, "a") |> Floki.attribute("href") |> List.first() do
+      nil -> nil
+      href when is_binary(href) ->
+        if String.starts_with?(href, "http"), do: href, else: "#{@cuzk_base_url}#{href}"
+    end
+  end
+
+  defp parse_area(area_str) when is_binary(area_str) do
+    case Float.parse(String.replace(area_str, ~r/[^\d.,]/, "")) do
+      {value, _} -> value
+      :error -> nil
+    end
+  end
+
+  defp parse_area(_), do: nil
+
+  @doc false
+  defp perform_firmy_ajax_search(provider, query, timeout) do
+    # Firmy.cz uses AJAX search with anti-bot protection
+
+    Logger.debug("[ExtractionEngine] Starting Firmy.cz AJAX search for: #{inspect(query)}")
+
+    base_url = Map.get(provider, :base_url, @firmy_base_url)
+    search_query = normalize_search_query(query)
+
+    # Step 1: Get initial page to establish session and extract any tokens
+    with {:ok, %{headers: init_headers}} <- firmy_init_session(base_url, timeout),
+         session_cookie <- extract_session_cookie(init_headers),
+         # Step 2: Perform AJAX search
+         {:ok, %{body: result_body}} <-
+           firmy_ajax_request(base_url, search_query, session_cookie, timeout),
+         # Step 3: Parse JSON or HTML results
+         {:ok, parsed_data} <- parse_firmy_results(result_body) do
+      {:ok, parsed_data}
+    else
+      {:error, reason} ->
+        Logger.error("[ExtractionEngine] Firmy.cz search failed: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp firmy_init_session(base_url, timeout) do
+    headers = build_browser_headers() |> Enum.to_list()
+
+    case Finch.build(:get, base_url, headers)
+         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+      {:ok, %Finch.Response{status: 200, headers: resp_headers}} ->
+        {:ok, %{headers: resp_headers}}
+
+      {:ok, %Finch.Response{status: status}} ->
+        {:error, {:http_status, status}}
+
+      {:error, reason} ->
+        {:error, {:http_request, reason}}
+    end
+  end
+
+  defp firmy_ajax_request(base_url, query, session_cookie, timeout) do
+    encoded_query = URI.encode_www_form(query)
+    ajax_url = "#{base_url}/hledej?dotaz=#{encoded_query}"
+
+    headers =
+      build_browser_headers()
+      |> Map.put("Cookie", session_cookie)
+      |> Map.put("X-Requested-With", "XMLHttpRequest")
+      |> Map.put("Accept", "application/json, text/javascript, */*; q=0.01")
+      |> Map.put("Referer", base_url)
+      |> Enum.to_list()
+
+    # Add delay for anti-bot protection
+    receive do
+    after
+      300 ->
+        case Finch.build(:get, ajax_url, headers)
+             |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+          {:ok, %Finch.Response{status: 200, body: body}} ->
+            {:ok, %{body: body}}
+
+          {:ok, %Finch.Response{status: status}} ->
+            {:error, {:http_status, status}}
+
+          {:error, reason} ->
+            {:error, {:http_request, reason}}
+        end
+    end
+  end
+
+  defp parse_firmy_results(body) do
+    # Try JSON parsing first (AJAX response)
+    case Jason.decode(body) do
+      {:ok, %{"results" => results}} when is_list(results) ->
+        parsed =
+          Enum.map(results, fn item ->
+            %{
+              name: Map.get(item, "name") || Map.get(item, "nazev"),
+              ico: Map.get(item, "ico") |> normalize_ico_value(),
+              address: Map.get(item, "address") || Map.get(item, "adresa"),
+              category: Map.get(item, "category") || Map.get(item, "kategorie"),
+              url: Map.get(item, "url"),
+              phone: Map.get(item, "phone") || Map.get(item, "telefon"),
+              rating: Map.get(item, "rating")
+            }
+          end)
+
+        {:ok, %{
+          results: parsed,
+          total_count: length(parsed),
+          source: "firmy.cz",
+          format: :json,
+          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        }}
+
+      {:ok, json_data} when is_map(json_data) ->
+        # Alternative JSON structure
+        {:ok, %{
+          results: [json_data],
+          total_count: 1,
+          source: "firmy.cz",
+          format: :json,
+          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        }}
+
+      {:error, _} ->
+        # Fallback: try HTML parsing
+        parse_firmy_html_results(body)
+    end
+  end
+
+  defp parse_firmy_html_results(html) do
+    case Floki.parse_document(html) do
+      {:ok, document} ->
+        results =
+          document
+          |> Floki.find("div.company-item, div.result-item, li.company")
+          |> Enum.map(&parse_firmy_html_item/1)
+          |> Enum.reject(&is_nil/1)
+
+        {:ok, %{
+          results: results,
+          total_count: length(results),
+          source: "firmy.cz",
+          format: :html,
+          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        }}
+
+      {:error, reason} ->
+        {:error, {:parse_error, reason}}
+    end
+  end
+
+  defp parse_firmy_html_item(element) do
+    name = Floki.find(element, ".company-name, .name, h3") |> Floki.text() |> String.trim()
+
+    if name != "" do
+      %{
+        name: name,
+        ico: Floki.find(element, ".ico") |> Floki.text() |> String.trim() |> normalize_ico_value(),
+        address: Floki.find(element, ".address, .adresa") |> Floki.text() |> String.trim(),
+        category: Floki.find(element, ".category, .kategorie") |> Floki.text() |> String.trim(),
+        phone: Floki.find(element, ".phone, .telefon") |> Floki.text() |> String.trim(),
+        url: Floki.find(element, "a") |> Floki.attribute("href") |> List.first()
+      }
+    else
+      nil
+    end
+  end
+
+  defp normalize_ico_value(nil), do: nil
+  defp normalize_ico_value(ico) when is_binary(ico), do: normalize_ico(ico)
+  defp normalize_ico_value(ico) when is_integer(ico), do: normalize_ico(ico)
+
+  @doc false
+  defp extract_isir_soap_data(api_url, query, timeout) do
+    # ISIR SOAP API interaction for insolvency data
+
+    Logger.debug("[ExtractionEngine] Starting ISIR SOAP request for: #{inspect(query)}")
+
+    soap_envelope = build_isir_soap_envelope(query)
+
+    headers = [
+      {"Content-Type", "text/xml; charset=utf-8"},
+      {"SOAPAction", "http://isir.justice.cz/isir_ws/IsirWsPublicService"},
+      {"User-Agent", get_user_agent()}
+    ]
+
+    case Finch.build(:post, api_url, headers, soap_envelope)
+         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+      {:ok, %Finch.Response{status: 200, body: body}} ->
+        parse_isir_soap_response(body)
+
+      {:ok, %Finch.Response{status: status, body: body}} ->
+        Logger.warning("[ExtractionEngine] ISIR SOAP error: status=#{status}")
+        {:error, {:soap_error, status, body}}
+
+      {:error, reason} ->
+        Logger.error("[ExtractionEngine] ISIR SOAP request failed: #{inspect(reason)}")
+        {:error, {:http_request, reason}}
+    end
+  end
+
+  defp build_isir_soap_envelope(query) do
+    search_term = normalize_search_query(query)
+
+    """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+                   xmlns:isir="http://isir.justice.cz/isir_ws">
+      <soap:Header/>
+      <soap:Body>
+        <isir:getIsirWsPublicData>
+          <isir:nazevOsoby>#{escape_xml(search_term)}</isir:nazevOsoby>
+          <isir:maxPocetVysledku>100</isir:maxPocetVysledku>
+        </isir:getIsirWsPublicData>
+      </soap:Body>
+    </soap:Envelope>
+    """
+  end
+
+  defp escape_xml(text) when is_binary(text) do
+    text
+    |> String.replace("&", "&amp;")
+    |> String.replace("<", "&lt;")
+    |> String.replace(">", "&gt;")
+    |> String.replace("\"", "&quot;")
+    |> String.replace("'", "&apos;")
+  end
+
+  defp escape_xml(text), do: escape_xml(to_string(text))
+
+  defp parse_isir_soap_response(body) do
+    # Parse XML response using simple pattern matching
+    # ISIR returns structured XML with insolvency case data
+
+    case extract_soap_results(body) do
+      {:ok, results} ->
+        {:ok, %{
+          results: results,
+          total_count: length(results),
+          source: "isir.justice.cz",
+          format: :soap,
+          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        }}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp extract_soap_results(xml_body) do
+    # Parse case entries from SOAP response
+    # Using regex for simple XML extraction since Floki is HTML-focused
+
+    case_pattern = ~r/<isir:vec>(.+?)<\/isir:vec>/s
+    matches = Regex.scan(case_pattern, xml_body)
+
+    results =
+      Enum.map(matches, fn [_full, case_xml] ->
+        %{
+          case_number: extract_xml_value(case_xml, "spisZnacka"),
+          debtor_name: extract_xml_value(case_xml, "nazevOsoby"),
+          debtor_ico: extract_xml_value(case_xml, "ic") |> normalize_ico_value(),
+          status: extract_xml_value(case_xml, "stavRizeni"),
+          court: extract_xml_value(case_xml, "soud"),
+          filing_date: extract_xml_value(case_xml, "datumZahajeni"),
+          insolvency_type: extract_xml_value(case_xml, "druhRizeni")
+        }
+      end)
+
+    {:ok, results}
+  rescue
+    e ->
+      Logger.warning("[ExtractionEngine] SOAP parsing error: #{inspect(e)}")
+      {:error, {:soap_parse_error, e}}
+  end
+
+  defp extract_xml_value(xml, tag) do
+    case Regex.run(~r/<isir:#{tag}>(.+?)<\/isir:#{tag}>/s, xml) do
+      [_, value] -> String.trim(value)
+      _ -> nil
+    end
+  end
+
+  @doc false
+  defp extract_isir_web_data(base_url, query, timeout) do
+    # Web scraping fallback for ISIR when SOAP is unavailable
+
+    Logger.debug("[ExtractionEngine] Starting ISIR web scraping for: #{inspect(query)}")
+
+    search_query = normalize_search_query(query)
+    encoded_query = URI.encode_www_form(search_query)
+    search_url = "#{base_url}/isir/ueu/evidence_upadcu_detail.do?nazev=#{encoded_query}"
+
+    headers = build_browser_headers() |> Enum.to_list()
+
+    case Finch.build(:get, search_url, headers)
+         |> Finch.request(Prismatic.Finch, receive_timeout: timeout) do
+      {:ok, %Finch.Response{status: 200, body: body}} ->
+        parse_isir_web_results(body)
+
+      {:ok, %Finch.Response{status: status}} ->
+        {:error, {:http_status, status}}
+
+      {:error, reason} ->
+        {:error, {:http_request, reason}}
+    end
+  end
+
+  defp parse_isir_web_results(html) do
+    case Floki.parse_document(html) do
+      {:ok, document} ->
+        results =
+          document
+          |> Floki.find("table.result tr, div.insolvency-item")
+          |> Enum.drop(1)
+          |> Enum.map(&parse_isir_web_row/1)
+          |> Enum.reject(&is_nil/1)
+
+        {:ok, %{
+          results: results,
+          total_count: length(results),
+          source: "isir.justice.cz",
+          format: :html,
+          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        }}
+
+      {:error, reason} ->
+        {:error, {:parse_error, reason}}
+    end
+  end
+
+  defp parse_isir_web_row(row) do
+    cells = Floki.find(row, "td")
+
+    case cells do
+      [case_cell, debtor_cell, status_cell | rest] ->
+        %{
+          case_number: Floki.text(case_cell) |> String.trim() |> extract_case_number_pattern(),
+          debtor_name: Floki.text(debtor_cell) |> String.trim(),
+          debtor_ico: extract_ico_from_cells(rest),
+          status: Floki.text(status_cell) |> String.trim() |> normalize_insolvency_status(),
+          court: get_cell_text(rest, 0),
+          detail_url: extract_isir_detail_url(case_cell)
+        }
+
+      _ ->
+        # Try div-based extraction
+        parse_isir_div_result(row)
+    end
+  end
+
+  defp parse_isir_div_result(element) do
+    case_num = Floki.find(element, ".case-number") |> Floki.text() |> String.trim()
+
+    if case_num != "" do
+      %{
+        case_number: extract_case_number_pattern(case_num),
+        debtor_name: Floki.find(element, ".debtor-name") |> Floki.text() |> String.trim(),
+        debtor_ico: Floki.find(element, ".ico") |> Floki.text() |> String.trim() |> normalize_ico_value(),
+        status: Floki.find(element, ".status") |> Floki.text() |> String.trim() |> normalize_insolvency_status(),
+        court: Floki.find(element, ".court") |> Floki.text() |> String.trim(),
+        detail_url: extract_isir_detail_url(element)
+      }
+    else
+      nil
+    end
+  end
+
+  defp extract_case_number_pattern(text) do
+    case Regex.run(~r/INS\s*\d+\s*\/\s*\d{4}/i, text) do
+      [case_num] -> String.replace(case_num, ~r/\s+/, " ")
+      _ -> text
+    end
+  end
+
+  defp extract_ico_from_cells(cells) do
+    Enum.find_value(cells, fn cell ->
+      text = Floki.text(cell) |> String.trim()
+      if Regex.match?(~r/^\d{6,8}$/, text), do: normalize_ico(text), else: nil
+    end)
+  end
+
+  defp normalize_insolvency_status(status) do
+    status_lower = String.downcase(status)
+
+    cond do
+      String.contains?(status_lower, ["zahájeno", "zahájen"]) -> "zahajeno"
+      String.contains?(status_lower, ["ukončeno", "ukončen"]) -> "ukonceno"
+      String.contains?(status_lower, ["oddlužení"]) -> "oddluzeni"
+      String.contains?(status_lower, ["konkurs", "konkurz"]) -> "konkurs"
+      String.contains?(status_lower, ["reorganizace"]) -> "reorganizace"
+      true -> status
+    end
+  end
+
+  defp extract_isir_detail_url(element) do
+    case Floki.find(element, "a") |> Floki.attribute("href") |> List.first() do
+      nil -> nil
+      href when is_binary(href) ->
+        if String.starts_with?(href, "http"), do: href, else: "#{@isir_base_url}#{href}"
+    end
+  end
+
+  ## Helper Functions for Complex Provider Interactions
+
+  defp build_browser_headers do
+    %{
+      "User-Agent" => get_user_agent(),
+      "Accept" => "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+      "Accept-Language" => "cs,en;q=0.9,en-US;q=0.8",
+      "Accept-Encoding" => "gzip, deflate",
+      "Connection" => "keep-alive",
+      "Upgrade-Insecure-Requests" => "1",
+      "Cache-Control" => "max-age=0"
+    }
+  end
+
+  defp normalize_search_query(query) when is_binary(query), do: String.trim(query)
+  defp normalize_search_query(query) when is_map(query) do
+    Map.get(query, :query) || Map.get(query, "query") ||
+    Map.get(query, :name) || Map.get(query, "name") ||
+    Map.get(query, :ico) || Map.get(query, "ico") ||
+    inspect(query)
+  end
+  defp normalize_search_query(query), do: to_string(query)
 
   defp check_credit_agency_auth(provider) do
     case get_api_key(provider) do

@@ -125,7 +125,7 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
     speed = Keyword.get(opts, :speed, 1.0)
 
     with {:ok, program} <- load_program(session_id),
-         {:ok, runtime} <- PVM.Runtime.new(program),
+         runtime <- initialize_runtime(program),
          replay_id <- generate_replay_id() do
       initial_state = %{
         replay_id: replay_id,
@@ -596,5 +596,12 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
     |> Map.delete(:runtime)
     |> Map.delete(:program)
     |> Map.delete(:callback)
+  end
+
+  @doc false
+  # Initialize PVM runtime from program.
+  # PVM.Runtime.new/1 returns a struct directly, not a tuple.
+  defp initialize_runtime(program) do
+    PVM.Runtime.new(program)
   end
 end

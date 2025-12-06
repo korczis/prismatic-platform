@@ -378,9 +378,56 @@ defmodule Prismatic.Production.Alerting do
     end
   end
 
-  defp send_to_channel(:email, _config, _alert) do
-    # Email implementation would use Prismatic.Mailer
-    {:error, :not_implemented}
+  defp send_to_channel(:email, config, alert) do
+    # Email implementation using Prismatic.Mailer
+    to_email = Map.get(config, :to_email)
+    from_email = Map.get(config, :from_email, "alerts@prismatic-platform.com")
+
+    if is_nil(to_email) do
+      {:error, :no_to_email}
+    else
+      subject = "[#{String.upcase(to_string(alert.severity))}] #{alert.title}"
+
+      body = """
+      Alert Details:
+      - Severity: #{alert.severity}
+      - Component: #{alert.component || "N/A"}
+      - Timestamp: #{DateTime.to_iso8601(alert.timestamp)}
+
+      #{alert.title}
+
+      #{if map_size(alert.details) > 0 do
+        "Details:\n" <> build_details_text(alert.details)
+      else
+        ""
+      end}
+
+      ---
+      Prismatic Platform Alerting System
+      Alert ID: #{alert.id}
+      """
+
+      try do
+        import Swoosh.Email
+
+        email =
+          new()
+          |> to(to_email)
+          |> from({from_email, "Prismatic Alerts"})
+          |> subject(subject)
+          |> text_body(body)
+          |> header("X-Alert-ID", alert.id)
+
+        case Prismatic.Mailer.deliver(email) do
+          {:ok, _} -> :ok
+          {:error, reason} -> {:error, "Email delivery failed: #{inspect(reason)}"}
+        end
+      rescue
+        e -> {:error, "Email delivery failed: #{Exception.message(e)}"}
+      catch
+        _, reason -> {:error, "Email delivery failed: #{inspect(reason)}"}
+      end
+    end
   end
 
   defp send_to_channel(channel, _config, _alert) do
