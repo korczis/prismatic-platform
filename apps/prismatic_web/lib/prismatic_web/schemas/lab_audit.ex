@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   @doc """
   Creates a standardized audit entry for execution events
   """
-  @spec create_execution_audit(term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec create_execution_audit(term(), term(), term(), map()) :: Ecto.Changeset.t()
   def create_execution_audit(execution, user, action, metadata \\ %{}) do
     execution_changeset(%__MODULE__{}, %{
       session_id: execution.session_id,
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   @doc """
   Creates a standardized audit entry for security events
   """
-  @spec create_security_audit(term(), term(), term(), term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec create_security_audit(term(), term(), map(), String.t(), String.t()) :: Ecto.Changeset.t()
   def create_security_audit(user, action, metadata, ip_address, user_agent) do
     security_changeset(%__MODULE__{}, %{
       user_id: user.id,

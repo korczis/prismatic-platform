@@ -1,10 +1,10 @@
 # Strategic Report
 
-## CLI Strategic
+## ParseTest
 
-**Summary:** CLI Summary
+**Summary:** ParseSummary
 
 ## Actions
 
-- Action1
-- Action2
+- ParseAction1
+- ParseAction2

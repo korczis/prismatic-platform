@@ -283,7 +283,9 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
   end
 
   defp check_all_approvals_received(request) do
-    if request.status == :approved, do: :ok, else: {:error, :approvals_incomplete}
+    # Compute approval status from actual approvals received
+    computed_status = determine_authorization_status(request.authorization_level, request.approvals_received)
+    if computed_status == :approved, do: :ok, else: {:error, :approvals_incomplete}
   end
 
   defp check_biometric_verified(request) do

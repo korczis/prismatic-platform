@@ -1024,7 +1024,7 @@ defmodule PrismaticWeb.Ops do
   defp get_memory_usage do
     # Get real memory usage from BEAM
     memory_info = :erlang.memory()
-    total_memory = memory_info[:total]
+    total_memory = Keyword.get(memory_info, :total)
     system_total = :allocated_areas |> :erlang.system_info() |> Enum.map(&elem(&1, 1)) |> Enum.sum()
 
     # Calculate percentage (approximate system total as total * 1.5 for headroom)
@@ -1035,8 +1035,8 @@ defmodule PrismaticWeb.Ops do
     _ ->
       # Fallback: use process memory
       memory_info = :erlang.memory()
-      total = memory_info[:total]
-      processes = memory_info[:processes]
+      total = Keyword.get(memory_info, :total)
+      processes = Keyword.get(memory_info, :processes)
       Float.round(processes / total * 100, 1)
   end
 

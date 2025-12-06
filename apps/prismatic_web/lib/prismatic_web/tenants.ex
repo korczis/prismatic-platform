@@ -617,7 +617,7 @@ defmodule PrismaticWeb.Tenants do
         by_tier: %{starter: 60, professional: 30, enterprise: 10}
       }
   """
-  @spec get_statistics() :: {:ok, term()} | {:error, term()}
+  @spec get_statistics() :: map()
   def get_statistics do
     %{
       total_tenants: count_tenants(),

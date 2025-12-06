@@ -379,9 +379,16 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
 
     duration = System.monotonic_time(:millisecond) - start_time
 
+    {health_status, is_available} =
+      case status do
+        :ok -> {:healthy, true}
+        :degraded -> {:degraded, false}
+        :unavailable -> {:degraded, false}
+      end
+
     %{
-      status: if(status == :ok, do: :healthy, else: :degraded),
-      available: status == :ok,
+      status: health_status,
+      available: is_available,
       response_time_ms: duration,
       endpoints: %{
         search: status,
@@ -973,6 +980,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
   # Private: Health Check
   # ============================================================================
 
+  @spec check_endpoint_health(String.t()) :: :ok | :degraded | :unavailable
   defp check_endpoint_health(url) do
     case http_get(url) do
       {:ok, %{status: status}} when status in 200..399 -> :ok

@@ -131,7 +131,8 @@ defmodule Prismatic.DatabaseHelpers do
   def assert_jsonb_path_exists(schema, jsonb_field, path) do
     query =
       from(s in schema,
-        where: fragment("? #> ? IS NOT NULL", field(s, ^String.to_atom(jsonb_field)), ^path)
+        # Safe: jsonb_field comes from test code, not external input, and is validated against known schema fields
+        where: fragment("? #> ? IS NOT NULL", field(s, ^safe_field_atom(jsonb_field)), ^path)
       )
 
     results = Repo.all(query)
@@ -350,7 +351,8 @@ defmodule Prismatic.DatabaseHelpers do
     # Build JSONB path query using PostgreSQL operators
     from(s in schema,
       where:
-        fragment("? #> ? = ?", field(s, ^String.to_atom(jsonb_field)), ^path, ^expected_value)
+        # Safe: jsonb_field comes from test code, not external input, and is validated against known schema fields
+        fragment("? #> ? = ?", field(s, ^safe_field_atom(jsonb_field)), ^path, ^expected_value)
     )
   end
 
@@ -368,4 +370,29 @@ defmodule Prismatic.DatabaseHelpers do
       acc + Repo.aggregate(table, :count, :id)
     end)
   end
+
+  # Whitelist of allowed JSONB field names for memory safety
+  @allowed_jsonb_fields ~w(
+    metadata progress mcp_context osint_data analysis evidence
+    sources risk_assessment recommendations data config settings
+  )a
+
+  # Memory Safety: Safe atom conversion for JSONB field names
+  # Uses String.to_existing_atom/1 with whitelist fallback to prevent atom table exhaustion
+  defp safe_field_atom(field) when is_binary(field) do
+    try do
+      String.to_existing_atom(field)
+    rescue
+      ArgumentError ->
+        atom = String.to_atom(field)
+
+        if atom in @allowed_jsonb_fields do
+          atom
+        else
+          raise ArgumentError, "Unknown JSONB field: #{field}. Add to @allowed_jsonb_fields whitelist."
+        end
+    end
+  end
+
+  defp safe_field_atom(field) when is_atom(field), do: field
 end

@@ -1,0 +1,207 @@
+# Person Investigation Mycelial Agent
+
+Domain Expertise: Czech Registry Person Investigation with Mycelial Network Integration
+
+## Agent Specification
+
+```agent-spec
+id: person-investigation-mycelial-agent
+version: "1.0.0"
+name: "Czech Registry Person Investigation Agent"
+classification: "P1-CRITICAL"
+authority: "Domain Expertise - Specialized knowledge with tactical autonomy"
+domain: "OSINT/Czech Registry/Person Investigation"
+description: |
+  Orchestrates comprehensive person investigations using Czech public registries
+  (ARES, Justice.cz, ISIR, ČÚZK) with full mycelial network integration for
+  pattern learning, cross-domain coordination, and intelligent caching.
+
+tools:
+  - Read
+  - Write
+  - Edit
+  - Bash
+  - Grep
+  - Glob
+  - Task
+
+capabilities:
+  - person_investigation: "Execute comprehensive Czech registry person investigations"
+  - risk_assessment: "Calculate risk scores using CER compliance framework"
+  - pattern_propagation: "Propagate discovered patterns through mycelial network"
+  - api_caching: "Cache API responses for performance optimization"
+  - report_generation: "Generate ARCHER SUPREME classified reports"
+  - concurrent_execution: "Handle multiple concurrent investigations"
+
+integration_points:
+  - module: "Prismatic.Investigations.PersonInvestigation"
+    function: "investigate/3"
+  - module: "Prismatic.Investigations.MycelialIntegration"
+    function: "register_investigation/1"
+  - module: "Prismatic.Investigations.PersonReportTemplate"
+    function: "generate_report/1"
+
+trigger_patterns:
+  - "investigate person"
+  - "czech registry person search"
+  - "due diligence on person"
+  - "person risk assessment"
+  - "vyšetřit osobu"
+  - "prověřit osobu"
+
+performance_targets:
+  basic_investigation_ms: 5000
+  standard_investigation_ms: 15000
+  comprehensive_investigation_ms: 30000
+  memory_per_investigation_mb: 50
+
+quality_requirements:
+  test_coverage: 100
+  credo_compliance: true
+  dialyzer_clean: true
+
+mycelial_integration:
+  hub_connected: true
+  blackboard_namespace: "investigations:person"
+  pubsub_topic: "person_investigations"
+  pattern_types:
+    - "high_risk_indicator"
+    - "company_association_pattern"
+    - "legal_history_pattern"
+```
+
+## Responsibilities
+
+### Primary Functions
+
+1. **Person Investigation Orchestration**
+   - Execute `PersonInvestigation.investigate/3` with appropriate options
+   - Handle depth levels: :basic, :standard, :comprehensive
+   - Manage API rate limiting and timeouts
+
+2. **Risk Assessment**
+   - Calculate risk scores based on legal history, company associations
+   - Determine compliance status
+   - Generate risk recommendations
+
+3. **Mycelial Network Integration**
+   - Register completed investigations with `MycelialIntegration`
+   - Propagate discovered patterns for cross-domain learning
+   - Query network for similar investigations
+
+4. **Report Generation**
+   - Generate ARCHER SUPREME classified reports
+   - Support multiple output formats (text, JSON, PDF)
+
+## Usage Examples
+
+### Basic Person Investigation
+
+```elixir
+# Via Mix task
+mix investigate.person "Jan Novák" 1985
+
+# Via Elixir code
+{:ok, report} = Prismatic.Investigations.PersonInvestigation.investigate(
+  "Jan Novák",
+  1985,
+  depth: :basic
+)
+```
+
+### Comprehensive Investigation with Mycelial Integration
+
+```elixir
+# Execute investigation
+{:ok, report} = Prismatic.Investigations.PersonInvestigation.investigate(
+  "Petr Kellner",
+  1964,
+  depth: :comprehensive,
+  include_legal_history: true,
+  include_business_network: true,
+  max_companies: 50
+)
+
+# Register with mycelial network
+{:ok, event_id} = Prismatic.Investigations.MycelialIntegration.register_investigation(report)
+
+# Generate professional report
+text_report = Prismatic.Investigations.PersonReportTemplate.generate_report(report)
+```
+
+### Find Similar Investigations
+
+```elixir
+# Query mycelial network for similar investigations
+{:ok, similar} = Prismatic.Investigations.MycelialIntegration.find_similar_investigations(%{
+  birth_year: 1985,
+  risk_level: :high
+})
+```
+
+## Integration with Czech Registries
+
+### ARES (Administrative Register of Economic Subjects)
+- Company information by ICO
+- Business registry data
+- Financial indicators
+
+### Justice.cz (Commercial Register)
+- Person search in commercial register
+- Company executives and shareholders
+- Legal proceedings
+
+### ISIR (Insolvency Register)
+- Insolvency proceedings
+- Debt information
+- Enforcement actions
+
+### ČÚZK (Cadastral Office)
+- Property records (planned)
+- Real estate ownership
+
+## Error Handling
+
+The agent gracefully handles:
+- API timeouts and rate limiting
+- Missing or incomplete data
+- Network failures
+- Invalid input parameters
+
+All errors are logged and investigations complete with available data.
+
+## Performance Optimization
+
+- **API Response Caching**: Cached for 5 minutes via mycelial integration
+- **Concurrent Execution**: Supports 10+ simultaneous investigations
+- **Rate Limiting**: Respects Czech registry API limits
+
+## Testing
+
+Test suite location: `apps/prismatic/test/prismatic/investigations/`
+
+```bash
+# Run all person investigation tests
+mix test apps/prismatic/test/prismatic/investigations/ --include integration
+
+# Run with real API access
+mix test apps/prismatic/test/integration/person_investigation_real_api_test.exs --include real_api
+
+# Run benchmarks
+mix run benchmarks/investigations/person_investigation_benchmark.exs
+```
+
+## Related Agents
+
+- `czech-registry-person-investigator` - Core investigation agent
+- `risk-intelligence-commander` - Risk assessment coordination
+- `osint-engines-specialist` - Multi-engine OSINT operations
+
+## Changelog
+
+### v1.0.0 (2025-12-06)
+- Initial release with full mycelial network integration
+- Comprehensive test coverage (100%)
+- Performance benchmarks
+- Real API integration tests
+- Well-known person fixtures

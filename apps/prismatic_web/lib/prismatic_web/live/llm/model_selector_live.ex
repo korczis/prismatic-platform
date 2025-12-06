@@ -137,7 +137,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div class="text-center">
             <div class="text-2xl font-bold text-blue-600">
-              {@pool_status[:strategy] || "N/A"}
+              {Map.get(@pool_status, :strategy) || "N/A"}
             </div>
             <div class="text-sm text-gray-500">Strategy</div>
           </div>
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           </div>
           <div class="text-center">
             <div class="text-2xl font-bold text-orange-600">
-              {@pool_status[:uptime_seconds] || 0}s
+              {Map.get(@pool_status, :uptime_seconds) || 0}s
             </div>
             <div class="text-sm text-gray-500">Uptime</div>
           </div>
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
               <%= if @test_result.success do %>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">
                   <span class="font-medium">Model:</span> {@test_result.model}
-                  <span class="ml-4 font-medium">Tokens:</span> {@test_result.usage["total_tokens"] || "N/A"}
+                  <span class="ml-4 font-medium">Tokens:</span> {Map.get(@test_result.usage, "total_tokens") || "N/A"}
                 </div>
                 <div class="text-gray-900 dark:text-white whitespace-pre-wrap">
                   {@test_result.content}

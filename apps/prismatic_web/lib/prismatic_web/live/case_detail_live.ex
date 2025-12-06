@@ -182,7 +182,7 @@ defmodule PrismaticWeb.CaseDetailLive do
         {:noreply, put_flash(socket, :error, "Run not found")}
 
       run ->
-        if run.status in [:pending, :initializing, :osint_collection, :ir_analysis] do
+        if run.status in [:pending, :initializing, :collecting, :analyzing] do
           case Investigations.update_run_progress(run, :cancelled, 100, %{
                  cancelled_at: DateTime.truncate(DateTime.utc_now(), :second),
                  cancelled_by: "user_request"

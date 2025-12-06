@@ -189,7 +189,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
   @doc """
   Returns list of flaky tests exceeding threshold.
   """
-  @spec get_flaky_tests(term()) :: {:ok, term()} | {:error, term()}
+  @spec get_flaky_tests(term()) :: [map()]
   def get_flaky_tests(_threshold \\ @flaky_test_threshold) do
     # Query test results and identify flaky tests
     []
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
         docker: 0.83
       }
   """
-  @spec get_cache_hit_rates() :: {:ok, term()} | {:error, term()}
+  @spec get_cache_hit_rates() :: map()
   def get_cache_hit_rates do
     # Query cache events and calculate hit rates per type
     %{
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Telemetry.CIMetrics do
         change_failure: %{rate: 0.015, target: 0.02, meets_target: true}
       }
   """
-  @spec get_dashboard_metrics() :: {:ok, term()} | {:error, term()}
+  @spec get_dashboard_metrics() :: map()
   def get_dashboard_metrics do
     {:ok, lead_time} = average_lead_time()
     {:ok, mttr} = average_mttr()

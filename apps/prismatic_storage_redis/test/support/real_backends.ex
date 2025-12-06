@@ -139,7 +139,7 @@ defmodule PrismaticStorage.Test.RealBackends do
               {:ok, conn} ->
                 Redix.command!(conn, ["FLUSHALL"])
                 Redix.stop(conn)
-                Logger.info("[RealBackends] Docker Redis ready at #{connection_params[:host]}:#{connection_params[:port]}")
+                Logger.info("[RealBackends] Docker Redis ready at #{Keyword.get(connection_params, :host)}:#{Keyword.get(connection_params, :port)}")
                 {:ok, connection_params}
 
               {:error, reason} ->

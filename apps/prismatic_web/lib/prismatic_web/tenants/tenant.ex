@@ -56,6 +56,43 @@ defmodule PrismaticWeb.Tenants.Tenant do
   @subscription_tiers [:starter, :professional, :enterprise]
   @lifecycle_states [:trial, :active, :suspended, :cancelled, :deleted]
 
+  @type t :: %__MODULE__{
+          id: binary() | nil,
+          name: String.t() | nil,
+          slug: String.t() | nil,
+          schema_name: String.t() | nil,
+          company_name: String.t() | nil,
+          contact_email: String.t() | nil,
+          contact_phone: String.t() | nil,
+          website: String.t() | nil,
+          subscription_tier: :starter | :professional | :enterprise,
+          lifecycle_state: :trial | :active | :suspended | :cancelled | :deleted,
+          trial_started_at: DateTime.t() | nil,
+          trial_ends_at: DateTime.t() | nil,
+          activated_at: DateTime.t() | nil,
+          suspended_at: DateTime.t() | nil,
+          cancelled_at: DateTime.t() | nil,
+          deleted_at: DateTime.t() | nil,
+          max_users: integer(),
+          max_cases: integer(),
+          max_storage_bytes: integer(),
+          api_rate_limit: integer(),
+          current_users: integer(),
+          current_cases: integer(),
+          current_storage_bytes: integer(),
+          stripe_customer_id: String.t() | nil,
+          stripe_subscription_id: String.t() | nil,
+          billing_email: String.t() | nil,
+          features: map(),
+          settings: map(),
+          metadata: map(),
+          created_by_id: binary() | nil,
+          updated_by_id: binary() | nil,
+          users: list() | Ecto.Association.NotLoaded.t(),
+          inserted_at: NaiveDateTime.t() | nil,
+          updated_at: NaiveDateTime.t() | nil
+        }
+
   schema "tenants" do
     # Core tenant identification
     field(:name, :string)
@@ -232,7 +269,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   - Trial period dates (14-day trial by default)
   - Initial quotas based on subscription tier
   """
-  @spec create_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec create_changeset(t() | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
   def create_changeset(tenant, attrs) do
     tenant
     |> cast(attrs, [
@@ -262,7 +299,7 @@ defmodule PrismaticWeb.Tenants.Tenant do
   @doc """
   Changeset for updating tenant details.
   """
-  @spec update_changeset(term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec update_changeset(t() | Ecto.Changeset.t(), map()) :: Ecto.Changeset.t()
   def update_changeset(tenant, attrs) do
     tenant
     |> cast(attrs, [

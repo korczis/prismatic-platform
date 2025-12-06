@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Schemas.ValidationResult do
   @doc """
   Creates a changeset for a new validation result.
   """
-  @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
+  @spec create_changeset(map()) :: Ecto.Changeset.t()
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs

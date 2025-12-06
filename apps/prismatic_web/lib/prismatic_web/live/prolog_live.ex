@@ -489,7 +489,7 @@ defmodule PrismaticWeb.PrologLive do
             |> String.split(",")
             |> Enum.map(&parse_arg(String.trim(&1)))
 
-          # Safe: length validated above (@max_atom_length)
+          # Safe: functor length validated above (@max_atom_length = 64 chars) + regex \w+
           {:compound, String.to_atom(functor), args}
         end
 
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.PrologLive do
         if String.length(query_str) > @max_atom_length do
           {:error, "Atom name too long"}
         else
-          # Safe: length validated above (@max_atom_length)
+          # Safe: query_str length validated above (@max_atom_length = 64 chars)
           {:atom, String.to_atom(query_str)}
         end
     end
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.PrologLive do
         {:error, "Argument too long"}
 
       true ->
-        # Safe: length validated above (@max_atom_length)
+        # Safe: arg_str length validated above (@max_atom_length = 64 chars)
         {:atom, String.to_atom(arg_str)}
     end
   end

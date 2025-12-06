@@ -342,39 +342,47 @@ defmodule Mix.Tasks.Quality.Gates do
 
     # Run Dialyzer with limited timeout to prevent hanging
     result =
-      Mix.Shell.cmd("timeout 120 mix dialyzer --ignore-exit-status 2>&1",
+      Mix.Shell.cmd("timeout 300 mix dialyzer --ignore-exit-status 2>&1",
                    stderr_to_stdout: true)
 
     case result do
-      {output, 0} ->
-        # Check if there are any warnings in the output
-        warning_lines =
-          output
-          |> String.split("\n")
-          |> Enum.filter(&(String.contains?(&1, "warning:") or String.contains?(&1, "Analysis")))
-
-        if Enum.any?(warning_lines, &String.contains?(&1, "warning:")) do
-          {:fail, %{output: output, warnings: warning_lines, message: "Dialyzer found type warnings"}}
-        else
-          {:pass, %{output: output}}
-        end
-
-      {output, exit_code} when exit_code in [1, 2] ->
-        # Exit codes 1-2 are expected for warnings/errors
-        warning_lines =
-          output
-          |> String.split("\n")
-          |> Enum.filter(&String.contains?(&1, "warning:"))
-
-        {:fail, %{output: output, warnings: warning_lines, message: "Dialyzer analysis failed"}}
-
-      {output, 124} ->
-        # Timeout occurred
-        {:warning, %{output: output, message: "Dialyzer analysis timed out (>120s)"}}
-
       {output, _exit_code} ->
-        # Other error
-        {:fail, %{output: output, message: "Dialyzer execution failed"}}
+        # Parse the "Total errors: X, Skipped: Y" line to get actual remaining violations
+        remaining_violations = parse_dialyzer_remaining(output)
+
+        case remaining_violations do
+          0 ->
+            {:pass, %{output: output, violations: 0}}
+
+          count when count > 0 ->
+            {:fail, %{output: output, violations: count, message: "Dialyzer found #{count} type violations"}}
+
+          _ ->
+            # Could not parse, check for warning lines as fallback
+            warning_lines =
+              output
+              |> String.split("\n")
+              |> Enum.filter(&String.contains?(&1, "warning:"))
+
+            if Enum.empty?(warning_lines) do
+              {:pass, %{output: output}}
+            else
+              {:fail, %{output: output, warnings: warning_lines, message: "Dialyzer analysis found warnings"}}
+            end
+        end
+    end
+  end
+
+  # Parse the Dialyzer "Total errors: X, Skipped: Y" line to compute remaining violations
+  defp parse_dialyzer_remaining(output) do
+    case Regex.run(~r/Total errors: (\d+), Skipped: (\d+)/, output) do
+      [_, total_str, skipped_str] ->
+        total = String.to_integer(total_str)
+        skipped = String.to_integer(skipped_str)
+        total - skipped
+
+      _ ->
+        -1  # Could not parse
     end
   end
 

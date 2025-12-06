@@ -40,7 +40,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets revenue analytics data for charts and metrics.
   """
-  @spec get_revenue_analytics(term(), term()) :: {:ok, term()} | {:error, term()}
+  @spec get_revenue_analytics(term(), term()) :: map()
   def get_revenue_analytics(entity_id, period \\ :last_30_days) do
     {start_date, end_date} = get_date_range(period)
 
@@ -59,7 +59,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets risk assessment data and metrics.
   """
-  @spec get_risk_assessment(term()) :: {:ok, term()} | {:error, term()}
+  @spec get_risk_assessment(term()) :: map()
   def get_risk_assessment(entity_id) do
     dashboard_data = Enterprise.get_risk_dashboard(entity_id)
     top_risks = Enterprise.get_top_risks(entity_id, 10)
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets dependency mapping and health data.
   """
-  @spec get_dependencies_analysis(term()) :: {:ok, term()} | {:error, term()}
+  @spec get_dependencies_analysis(term()) :: map()
   def get_dependencies_analysis(entity_id) do
     critical_deps = Enterprise.get_critical_dependencies(entity_id)
     health_overview = Enterprise.get_dependency_health_overview(entity_id)
@@ -127,7 +127,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   @doc """
   Gets list of available entities for selection.
   """
-  @spec get_available_entities() :: {:ok, term()} | {:error, term()}
+  @spec get_available_entities() :: [map()]
   def get_available_entities do
     Enum.map(Enterprise.list_entities(), &format_entity_option/1)
   end
