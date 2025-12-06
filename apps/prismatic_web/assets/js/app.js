@@ -7,10 +7,10 @@ import { Socket } from 'phoenix';
 import { LiveSocket } from 'phoenix_live_view';
 import topbar from '../vendor/topbar';
 
-// Expose Chart.js globally for operations-hooks.js and other modules
+// Expose Chart.js globally BEFORE importing hooks that depend on it
 window.Chart = Chart;
 
-// Import hooks
+// Import hooks (now Chart.js is available globally)
 import Hooks from './hooks';
 import './singularity-hooks';
 import './operations-hooks';
@@ -80,6 +80,9 @@ document.addEventListener('click', (e) => {
       if (!isOpen) {
         openDropdown(targetDropdown, clickedDropdownButton);
       }
+    } else {
+      // Log warning only if element is truly missing (not just a reference issue)
+      console.debug(`Dropdown element with id '${targetId}' not found (may be dynamically loaded)`);
     }
     return;
   }

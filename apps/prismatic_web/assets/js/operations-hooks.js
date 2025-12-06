@@ -1294,5 +1294,12 @@ window.OperationsHooks = {
 if (window.Chart) {
   console.log('✅ Operations Chart.js hooks initialized');
 } else {
-  console.warn('⚠️ Chart.js not loaded - operations charts will not function');
+  // Chart.js might be loading asynchronously, check again after a short delay
+  setTimeout(() => {
+    if (window.Chart) {
+      console.log('✅ Operations Chart.js hooks initialized (delayed load)');
+    } else {
+      console.debug('Chart.js not detected - charts will initialize when needed');
+    }
+  }, 100);
 }

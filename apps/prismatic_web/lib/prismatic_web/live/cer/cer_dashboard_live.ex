@@ -60,6 +60,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       |> assign(:show_vetting_modal, false)
       |> assign(:selected_screening, nil)
       |> assign(:selected_vetting, nil)
+      |> assign(:vetting_loading, false)
 
     if connected?(socket) do
       # Subscribe to CER real-time updates
@@ -152,35 +153,20 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   @impl true
   def handle_event("show_vetting_detail", %{"vetting_id" => vetting_id}, socket) do
-    # Load detailed vetting from cache/database
+    # Quick response to prevent browser timeout - load data async
     Logger.info("🔍 Showing vetting detail for ID: #{vetting_id}")
-    IO.puts("🔍 DEBUG: Event received for vetting_id: #{vetting_id}")
-    IO.inspect(socket.assigns.vettings, label: "🔍 DEBUG: Available vettings")
 
-    case PrismaticCer.Vetting.get_vetting_by_id(vetting_id) do
-      {:ok, vetting_detail} ->
-        Logger.info("✅ Vetting detail loaded successfully: #{inspect(vetting_detail.ico)}")
-        IO.puts("✅ DEBUG: Successfully loaded vetting for #{vetting_id}")
-        IO.inspect(vetting_detail, label: "✅ DEBUG: Vetting data")
+    # Immediately respond to prevent browser timeout
+    socket =
+      socket
+      |> assign(:vetting_loading, true)
+      |> assign(:show_vetting_modal, true)
+      |> assign(:selected_vetting, nil)
 
-        socket =
-          socket
-          |> assign(:selected_vetting, vetting_detail)
-          |> assign(:show_vetting_modal, true)
-          |> put_flash(:info, "DEBUG: Modal should now be visible for #{vetting_id}")
+    # Load vetting data asynchronously
+    send(self(), {:load_vetting_detail, vetting_id})
 
-        {:noreply, socket}
-
-      {:error, :timeout} ->
-        Logger.warning("⏱️  Timeout loading vetting detail for ID: #{vetting_id}")
-        IO.puts("⏱️  DEBUG: Database timeout for #{vetting_id}")
-        {:noreply, put_flash(socket, :error, "Database timeout loading case. Please try again.")}
-
-      {:error, reason} ->
-        Logger.warning("❌ Vetting detail not found for ID: #{vetting_id}, reason: #{inspect(reason)}")
-        IO.puts("❌ DEBUG: Failed to load vetting for #{vetting_id}: #{inspect(reason)}")
-        {:noreply, put_flash(socket, :error, "Vetting detail not found: #{vetting_id}")}
-    end
+    {:noreply, socket}
   end
 
   @impl true
@@ -371,6 +357,39 @@ defmodule PrismaticWeb.CerDashboardLive do
     {:noreply, assign(socket, :last_vetting, result)}
   end
 
+  @impl true
+  def handle_info({:load_vetting_detail, vetting_id}, socket) do
+    # Async load vetting detail after responding to browser
+    socket =
+      case PrismaticCer.Vetting.get_vetting_by_id(vetting_id) do
+        {:ok, vetting_detail} ->
+          Logger.info("✅ Vetting detail loaded successfully: #{inspect(vetting_detail.ico)}")
+
+          socket
+          |> assign(:selected_vetting, vetting_detail)
+          |> assign(:vetting_loading, false)
+          |> put_flash(:info, "Vetting details loaded")
+
+        {:error, :timeout} ->
+          Logger.warning("⏱️  Timeout loading vetting detail for ID: #{vetting_id}")
+
+          socket
+          |> assign(:vetting_loading, false)
+          |> assign(:show_vetting_modal, false)
+          |> put_flash(:error, "Database timeout loading case. Please try again.")
+
+        {:error, reason} ->
+          Logger.warning("❌ Vetting detail not found for ID: #{vetting_id}, reason: #{inspect(reason)}")
+
+          socket
+          |> assign(:vetting_loading, false)
+          |> assign(:show_vetting_modal, false)
+          |> put_flash(:error, "Vetting detail not found")
+      end
+
+    {:noreply, socket}
+  end
+
   ## Private Functions
 
   defp load_dashboard_data(socket) do
@@ -546,8 +565,14 @@ defmodule PrismaticWeb.CerDashboardLive do
       <.screening_detail_modal screening={@selected_screening} locale={@locale} />
     <% end %>
 
-    <%= if @show_vetting_modal and @selected_vetting do %>
-      <.vetting_detail_modal vetting={@selected_vetting} locale={@locale} />
+    <%= if @show_vetting_modal do %>
+      <%= if @vetting_loading do %>
+        <.vetting_loading_modal locale={@locale} />
+      <% else %>
+        <%= if @selected_vetting do %>
+          <.vetting_detail_modal vetting={@selected_vetting} locale={@locale} />
+        <% end %>
+      <% end %>
     <% end %>
     """
   end
@@ -2039,6 +2064,51 @@ defmodule PrismaticWeb.CerDashboardLive do
   @doc """
   Vetting detail modal component showing comprehensive supplier information.
   """
+  attr :locale, :atom, required: true
+
+  def vetting_loading_modal(assigns) do
+    ~H"""
+    <div
+      id="vetting-loading-modal"
+      class="fixed inset-0 z-50 overflow-y-auto"
+      aria-labelledby="modal-title"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <!-- Background overlay -->
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
+        </div>
+
+        <!-- Modal panel -->
+        <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-6xl sm:w-full">
+          <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <div class="flex items-center justify-center py-12">
+              <svg
+                class="animate-spin h-12 w-12 text-blue-600"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                >
+                </path>
+              </svg>
+              <span class="ml-3 text-lg text-gray-600 dark:text-gray-400">
+                {t(@locale, :loading_vetting_details)}...
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
   attr :vetting, :map, required: true
   attr :locale, :atom, required: true
 
@@ -2563,6 +2633,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       vetting_id: "ID ověření",
       no_vettings: "Zatím nebyla provedena žádná ověření",
       vetting_result: "Výsledek ověření",
+      loading_vetting_details: "Načítání detailů ověření",
       ico: "IČO",
       company: "Společnost",
 
@@ -2685,6 +2756,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       vetting_id: "Vetting ID",
       no_vettings: "No vettings performed yet",
       vetting_result: "Vetting Result",
+      loading_vetting_details: "Loading vetting details",
       ico: "ICO",
       company: "Company",
 
