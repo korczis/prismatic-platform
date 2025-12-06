@@ -54,7 +54,9 @@ defmodule PrismaticCer.VettingTest do
 
     @tag :integration
     test "supports different vetting depths" do
-      for depth <- [:basic, :standard, :comprehensive] do
+      # Note: Only :standard and :comprehensive are valid depths
+      # :basic was removed from the system
+      for depth <- [:standard, :comprehensive] do
         result = Vetting.vet_supplier("21893641", depth: depth)
 
         case result do

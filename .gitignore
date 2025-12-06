@@ -395,3 +395,6 @@ apps/*/apps/
 !deps/**/*.beam
 
 .aider*
+
+# CER generated reports (test artifacts)
+apps/prismatic_cer/priv/reports/
