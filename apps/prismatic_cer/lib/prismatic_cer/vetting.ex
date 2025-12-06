@@ -135,18 +135,28 @@ defmodule PrismaticCer.Vetting do
 
     Telemetry.emit_vetting_start(%{vetting_id: vetting_id, ico: ico, depth: depth})
 
-    # Check cache first
-    unless force_refresh do
-      case get_cached_result(ico, depth) do
-        {:ok, cached} ->
-          Logger.debug("Vetting cache hit for ICO: #{ico}")
-          return_cached_result(cached, start_time, vetting_id)
+    # Check cache first (unless force refresh)
+    cached_result =
+      if not force_refresh do
+        case get_cached_result(ico, depth) do
+          {:ok, cached} ->
+            Logger.debug("Vetting cache hit for ICO: #{ico}")
+            duration = System.monotonic_time(:millisecond) - start_time
+            Telemetry.emit_vetting_stop(duration, %{vetting_id: vetting_id, risk_level: cached.risk_level, cached: true})
+            {:ok, cached}
 
-        :miss ->
-          :continue
+          :miss ->
+            nil
+        end
+      else
+        nil
       end
-    end
 
+    # Return cached result if found, otherwise continue with vetting
+    cached_result || perform_vetting(ico, vetting_id, depth, start_time, opts)
+  end
+
+  defp perform_vetting(ico, vetting_id, depth, start_time, _opts) do
     with {:ok, sanitized_ico} <- validate_ico(ico),
          {:ok, company_info} <- fetch_company_info(sanitized_ico),
          {:ok, vetting_data} <- gather_vetting_data(sanitized_ico, company_info, depth),
@@ -154,7 +164,7 @@ defmodule PrismaticCer.Vetting do
       result = build_result(vetting_id, sanitized_ico, company_info, vetting_data, risk_assessment, depth)
 
       # Cache result by ICO/depth and by ID for retrieval
-      Cache.put(:cer_vetting, "vetting:#{ico}:#{depth}", result)
+      Cache.put(:cer_vetting, "vetting:#{sanitized_ico}:#{depth}", result)
       Cache.put(:cer_vetting, "id:#{result.id}", result)
 
       # Save to PostgreSQL for persistence
@@ -163,7 +173,7 @@ defmodule PrismaticCer.Vetting do
       duration = System.monotonic_time(:millisecond) - start_time
       Telemetry.emit_vetting_stop(duration, %{vetting_id: vetting_id, risk_level: result.risk_level})
 
-      Logger.info("Vetting completed for ICO #{ico}: risk_level=#{result.risk_level}, issues=#{length(result.legal_issues)}")
+      Logger.info("Vetting completed for ICO #{sanitized_ico}: risk_level=#{result.risk_level}, issues=#{length(result.legal_issues)}")
 
       {:ok, result}
     else
@@ -172,12 +182,6 @@ defmodule PrismaticCer.Vetting do
         Logger.error("Vetting failed for ICO #{ico}: #{inspect(reason)}, duration=#{duration}ms")
         error
     end
-  end
-
-  defp return_cached_result(cached, start_time, vetting_id) do
-    duration = System.monotonic_time(:millisecond) - start_time
-    Telemetry.emit_vetting_stop(duration, %{vetting_id: vetting_id, risk_level: cached.risk_level, cached: true})
-    {:ok, cached}
   end
 
   @doc """
