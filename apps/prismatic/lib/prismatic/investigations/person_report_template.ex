@@ -176,30 +176,32 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
 
     # Add confidence finding
     confidence_pct = Float.round(person_report.person.confidence * 100, 1)
-    if confidence_pct < 50 do
-      findings = ["  • [WARNING] Low identity confidence (#{confidence_pct}%) - additional verification recommended" | findings]
+    findings_after_confidence = if confidence_pct < 50 do
+      ["  • [WARNING] Low identity confidence (#{confidence_pct}%) - additional verification recommended" | findings]
+    else
+      findings
     end
 
     # Add business network findings
     companies_count = length(person_report.companies)
-    cond do
+    findings_after_companies = cond do
       companies_count == 0 ->
-        findings = ["  • No business entities found in Czech registries" | findings]
+        ["  • No business entities found in Czech registries" | findings_after_confidence]
       companies_count > 10 ->
-        findings = ["  • High business activity: #{companies_count} associated entities" | findings]
+        ["  • High business activity: #{companies_count} associated entities" | findings_after_confidence]
       true ->
-        findings = ["  • #{companies_count} associated business entities identified" | findings]
+        ["  • #{companies_count} associated business entities identified" | findings_after_confidence]
     end
 
     # Add legal findings
     legal_count = length(person_report.legal_history)
-    if legal_count > 0 do
-      findings = ["  • #{legal_count} legal records require attention" | findings]
+    findings_after_legal = if legal_count > 0 do
+      ["  • #{legal_count} legal records require attention" | findings_after_companies]
     else
-      findings = ["  • No adverse legal records found in public registries" | findings]
+      ["  • No adverse legal records found in public registries" | findings_after_companies]
     end
 
-    findings
+    findings_after_legal
     |> Enum.join("\n")
   end
 
@@ -297,19 +299,23 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
   defp analyze_network_risks(companies) do
     risks = []
 
-    if length(companies) > 15 do
-      risks = ["High entity count (#{length(companies)})" | risks]
+    risks_after_count = if length(companies) > 15 do
+      ["High entity count (#{length(companies)})" | risks]
+    else
+      risks
     end
 
     inactive_pct = (Enum.count(companies, &(&1.status != "Aktivní")) / length(companies)) * 100
-    if inactive_pct > 30 do
-      risks = ["High inactive entity rate (#{Float.round(inactive_pct, 1)}%)" | risks]
+    risks_after_inactive = if inactive_pct > 30 do
+      ["High inactive entity rate (#{Float.round(inactive_pct, 1)}%)" | risks_after_count]
+    else
+      risks_after_count
     end
 
-    if length(risks) == 0 do
+    if length(risks_after_inactive) == 0 do
       "No significant network risks identified"
     else
-      Enum.join(risks, ", ")
+      Enum.join(risks_after_inactive, ", ")
     end
   end
 
@@ -360,22 +366,28 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
 
     analysis = []
 
-    if Map.get(types, :insolvency, 0) > 0 do
-      analysis = ["[CRITICAL] Insolvency history requires immediate attention" | analysis]
+    analysis_after_insolvency = if Map.get(types, :insolvency, 0) > 0 do
+      ["[CRITICAL] Insolvency history requires immediate attention" | analysis]
+    else
+      analysis
     end
 
-    if Map.get(types, :enforcement, 0) > 0 do
-      analysis = ["[MEDIUM] Enforcement proceedings indicate financial difficulties" | analysis]
+    analysis_after_enforcement = if Map.get(types, :enforcement, 0) > 0 do
+      ["[MEDIUM] Enforcement proceedings indicate financial difficulties" | analysis_after_insolvency]
+    else
+      analysis_after_insolvency
     end
 
-    if Map.get(types, :court_case, 0) > 0 do
-      analysis = ["[LOW] Court case involvement suggests legal disputes" | analysis]
+    analysis_after_court = if Map.get(types, :court_case, 0) > 0 do
+      ["[LOW] Court case involvement suggests legal disputes" | analysis_after_enforcement]
+    else
+      analysis_after_enforcement
     end
 
-    if length(analysis) == 0 do
+    if length(analysis_after_court) == 0 do
       "[CLEAR] Legal records appear to be procedural/administrative in nature"
     else
-      Enum.map(analysis, &("• " <> &1)) |> Enum.join("\n")
+      Enum.map(analysis_after_court, &("• " <> &1)) |> Enum.join("\n")
     end
   end
 
