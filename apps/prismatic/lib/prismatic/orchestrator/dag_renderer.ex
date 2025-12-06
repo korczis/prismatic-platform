@@ -464,13 +464,9 @@ defmodule Prismatic.Orchestrator.DAGRenderer do
 
     case ready_jobs do
       [] ->
-        # No more jobs can be scheduled - check if all done
-        if remaining_jobs == [] do
-          levels
-        else
-          # There are jobs left but none are ready - possible cycle or missing dependency
-          levels
-        end
+        # No more jobs can be scheduled - remaining jobs have unmet dependencies
+        # (possible cycle or missing dependency)
+        levels
 
       jobs ->
         # Add ready jobs to current level

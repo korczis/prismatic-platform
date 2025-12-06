@@ -45,7 +45,7 @@ defmodule Prismatic.MCP.Stream do
       |> send_chunked(200)
       |> Stream.start_streaming("mcp:system")
   """
-  @spec start_streaming(term(), term(), term()) :: {:ok, pid()} | {:error, term()}
+  @spec start_streaming(Plug.Conn.t(), String.t(), keyword()) :: Plug.Conn.t()
   def start_streaming(conn, topic, opts \\ []) do
     # Subscribe to PubSub topic
     filter_fn = Keyword.get(opts, :filter)

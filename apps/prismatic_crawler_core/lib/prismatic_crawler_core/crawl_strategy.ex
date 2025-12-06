@@ -16,11 +16,14 @@ defmodule PrismaticCrawlerCore.CrawlStrategy do
   @type depth :: non_neg_integer()
   @type strategy :: :breadth_first | :depth_first | :adaptive
   @type crawl_state :: %{
-          visited: MapSet.t(url()),
-          queue: :queue.queue() | list(url()),
-          depth_limit: depth(),
-          current_depth: depth(),
-          artifacts: list(map())
+          required(:visited) => MapSet.t(url()) | map(),
+          optional(:queue) => :queue.queue() | list(url()),
+          optional(:stack) => list(url()),
+          required(:depth_limit) => depth(),
+          required(:current_depth) => depth(),
+          required(:artifacts) => list(map()),
+          required(:max_urls) => pos_integer(),
+          required(:extract_links) => function()
         }
 
   @doc """

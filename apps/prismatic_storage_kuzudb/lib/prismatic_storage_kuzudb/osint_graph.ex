@@ -117,7 +117,7 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
     relationship_types = Keyword.get(opts, :relationship_types, [])
     entity_types = Keyword.get(opts, :entity_types, [])
     include_properties = Keyword.get(opts, :include_properties, true)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
 
     rel_filter = build_relationship_filter(relationship_types)
     entity_filter = build_entity_filter(entity_types)
@@ -205,7 +205,7 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
   def expand_network(adapter, existing_network, opts \\ []) do
     from_entities = Keyword.get(opts, :from_entities, [])
     additional_depth = Keyword.get(opts, :depth, 1)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
 
     # Determine expansion points
     expansion_points =
@@ -331,7 +331,7 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
 
     min_severity = Keyword.get(opts, :min_severity, :low)
     max_results = Keyword.get(opts, :max_results, 50)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 30_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 30_000))
 
     # Run pattern detection queries
     all_patterns =
@@ -417,7 +417,7 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
               severity: :medium,
               entities: [Map.get(r, "entity")],
               description:
-                "Potential shell company: minimal activity but controls #{r["controlled_count"]} entities",
+                "Potential shell company: minimal activity but controls #{Map.get(r, "controlled_count", 0)} entities",
               confidence: 0.7
             }
           end)
@@ -448,9 +448,9 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
             %{
               pattern_type: :beneficial_owner_obscured,
               severity: :high,
-              entities: [r["person"], r["company"]],
+              entities: [Map.get(r, "person"), Map.get(r, "company")],
               description:
-                "Deep ownership chain (#{r["chain_length"]} levels) obscures beneficial owner",
+                "Deep ownership chain (#{Map.get(r, "chain_length", 0)} levels) obscures beneficial owner",
               confidence: 0.8
             }
           end)
@@ -483,7 +483,7 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
               severity: :medium,
               entities: Map.get(r, "entities_at_address", []),
               description:
-                "#{r["entity_count"]} entities registered at same address (potential nominee address)",
+                "#{Map.get(r, "entity_count", 0)} entities registered at same address (potential nominee address)",
               confidence: 0.75
             }
           end)
@@ -515,13 +515,13 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
       {:ok, results} when is_list(results) ->
         patterns =
           Enum.map(results, fn r ->
-            severity = if r["directorships"] >= 10, do: :high, else: :medium
+            severity = if Map.get(r, "directorships", 0) >= 10, do: :high, else: :medium
 
             %{
               pattern_type: :director_network,
               severity: severity,
-              entities: [r["person"] | Map.get(r, "company_list", [])],
-              description: "Person holds #{r["directorships"]} directorships (potential nominee)",
+              entities: [Map.get(r, "person") | Map.get(r, "company_list", [])],
+              description: "Person holds #{Map.get(r, "directorships", 0)} directorships (potential nominee)",
               confidence: 0.7
             }
           end)
@@ -570,7 +570,7 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
           {:ok, float()} | {:error, term()}
   def calculate_influence_score(adapter, entity_id, opts \\ []) do
     algorithm = Keyword.get(opts, :algorithm, :combined)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
 
     case algorithm do
       :combined ->
@@ -691,7 +691,7 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
   def rank_by_influence(adapter, opts \\ []) do
     limit = Keyword.get(opts, :limit, 20)
     entity_types = Keyword.get(opts, :entity_types, [])
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 30_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 30_000))
 
     entity_filter = build_entity_filter(entity_types)
 
@@ -713,17 +713,17 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
         # Normalize scores
         max_score =
           results
-          |> Enum.map(fn r -> r["influence_score"] || 0 end)
+          |> Enum.map(fn r -> Map.get(r, "influence_score", 0) end)
           |> Enum.max(fn -> 1 end)
 
         max_score_safe = if is_number(max_score) and max_score > 0, do: max_score, else: 1
 
         ranked =
           Enum.map(results, fn r ->
-            score = r["influence_score"] || 0
+            score = Map.get(r, "influence_score", 0)
             score_float = if is_number(score), do: score / 1, else: 0.0
             normalized = score_float / max_score_safe
-            {r["entity_id"], Float.round(normalized, 4)}
+            {Map.get(r, "entity_id"), Float.round(normalized, 4)}
           end)
 
         {:ok, ranked}
@@ -773,7 +773,7 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
     max_depth = Keyword.get(opts, :max_depth, 3)
     max_results = Keyword.get(opts, :max_results, 50)
     relationship_types = Keyword.get(opts, :relationship_types, [])
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
 
     rel_filter = build_relationship_filter(relationship_types)
 
@@ -831,7 +831,7 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
           {:ok, map()} | {:error, :no_connection | term()}
   def find_shortest_connection(adapter, entity_a, entity_b, opts \\ []) do
     max_depth = Keyword.get(opts, :max_depth, 6)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
 
     case GraphAlgorithms.shortest_path(adapter, entity_a, entity_b,
            max_depth: max_depth,
@@ -867,7 +867,7 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
           {:ok, map()} | {:error, term()}
   def analyze_relationship_strength(adapter, entity_a, entity_b, opts \\ []) do
     max_depth = Keyword.get(opts, :max_depth, 4)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
 
     cypher_query = """
     MATCH (a {id: $entity_a}), (b {id: $entity_b})
@@ -968,7 +968,7 @@ defmodule PrismaticStorageKuzudb.OsintGraph do
   def trace_beneficial_owners(adapter, company_id, opts \\ []) do
     threshold = Keyword.get(opts, :threshold, 25.0)
     max_depth = Keyword.get(opts, :max_depth, 10)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
 
     cypher_query = """
     MATCH (company {id: $company_id})

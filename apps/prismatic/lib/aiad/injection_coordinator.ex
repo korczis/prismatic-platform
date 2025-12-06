@@ -184,11 +184,16 @@ defmodule AIAD.InjectionCoordinator do
           "AIAD injection failed at stage #{stage}: #{inspect(reason)} (#{duration_ms}ms)"
         )
 
-        # Attempt rollback if needed
+        # Attempt rollback if needed for late-stage failures
         rollback_on_error = Keyword.get(opts, :rollback_on_error, true)
 
-        if rollback_on_error and stage in [:deployment, :verification] and not dry_run do
-          handle_rollback(target_path, stage)
+        if rollback_on_error and not dry_run do
+          case stage do
+            :deployment -> handle_rollback(target_path, stage)
+            :verification -> handle_rollback(target_path, stage)
+            # Early stages don't need rollback
+            _ -> :ok
+          end
         end
 
         error

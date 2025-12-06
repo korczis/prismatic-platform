@@ -287,8 +287,11 @@ defmodule Prismatic.Agents.Osint.PhoneIntelligence do
       String.starts_with?(prefix, "8") ->
         "toll_free"
 
-      String.starts_with?(prefix, "9") ->
+      String.starts_with?(prefix, "9") and not String.starts_with?(prefix, "910") ->
         "premium"
+
+      String.starts_with?(prefix, "910") ->
+        "voip"
 
       true ->
         "unknown"

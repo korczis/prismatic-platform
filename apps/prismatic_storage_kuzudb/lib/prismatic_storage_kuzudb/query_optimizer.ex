@@ -123,7 +123,7 @@ defmodule PrismaticStorageKuzudb.QueryOptimizer do
   @spec recommend_indexes(struct(), opts()) ::
           {:ok, [map()]} | {:error, term()}
   def recommend_indexes(adapter, opts \\ []) do
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
 
     # Query for commonly accessed properties
     cypher_query = """
@@ -142,11 +142,11 @@ defmodule PrismaticStorageKuzudb.QueryOptimizer do
           results
           |> Enum.map(fn r ->
             %{
-              label: r["label"],
+              label: Map.get(r, "label"),
               property: "id",
               priority: :high,
               expected_improvement: "2-10x for lookups",
-              create_statement: "CREATE INDEX ON :#{r["label"]}(id)"
+              create_statement: "CREATE INDEX ON :#{Map.get(r, "label")}(id)"
             }
           end)
 
@@ -213,7 +213,7 @@ defmodule PrismaticStorageKuzudb.QueryOptimizer do
     cache_key = Keyword.get(opts, :cache_key, cache_key_for_query(query))
     ttl = Keyword.get(opts, :ttl, @default_cache_ttl)
     force_refresh = Keyword.get(opts, :force_refresh, false)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
 
     # Ensure cache is initialized
     ensure_cache_initialized()
@@ -350,7 +350,7 @@ defmodule PrismaticStorageKuzudb.QueryOptimizer do
   def batch_queries(adapter, queries, opts \\ []) do
     parallel = Keyword.get(opts, :parallel, true)
     max_parallel = Keyword.get(opts, :max_parallel, 4)
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
 
     if parallel and length(queries) > 1 do
       execute_parallel_queries(adapter, queries, max_parallel, timeout)
@@ -371,7 +371,7 @@ defmodule PrismaticStorageKuzudb.QueryOptimizer do
   @spec batch_get_nodes(struct(), [String.t()], opts()) ::
           {:ok, [map()]} | {:error, term()}
   def batch_get_nodes(adapter, node_ids, opts \\ []) do
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
 
     cypher_query = """
     UNWIND $ids AS node_id
@@ -407,7 +407,7 @@ defmodule PrismaticStorageKuzudb.QueryOptimizer do
   @spec batch_get_relationships(struct(), [String.t()], :incoming | :outgoing | :both, opts()) ::
           {:ok, [map()]} | {:error, term()}
   def batch_get_relationships(adapter, node_ids, direction \\ :both, opts \\ []) do
-    timeout = Keyword.get(opts, :timeout, adapter.config[:timeout] || 15_000)
+    timeout = Keyword.get(opts, :timeout, Map.get(adapter.config, :timeout, 15_000))
     rel_type = Keyword.get(opts, :type, nil)
 
     {match_pattern, return_fields} =

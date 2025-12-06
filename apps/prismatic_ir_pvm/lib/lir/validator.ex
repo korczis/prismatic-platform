@@ -30,8 +30,8 @@ defmodule LIR.Validator do
 
     # Check for MIR metadata if compiled from MIR
     errors =
-      if lir_case.mir_id && is_nil(lir_case.metadata) do
-        ["LIR case compiled from MIR must have metadata" | errors]
+      if lir_case.mir_id && missing_required_metadata?(lir_case.metadata) do
+        ["LIR case compiled from MIR must have complete metadata" | errors]
       else
         errors
       end
@@ -40,5 +40,11 @@ defmodule LIR.Validator do
       [] -> :ok
       errors -> {:error, Enum.reverse(errors)}
     end
+  end
+
+  @spec missing_required_metadata?(Case.metadata()) :: boolean()
+  defp missing_required_metadata?(metadata) do
+    # Metadata is always present (per type spec), but may have nil fields
+    is_nil(metadata.hir_id) && is_nil(metadata.strategy)
   end
 end

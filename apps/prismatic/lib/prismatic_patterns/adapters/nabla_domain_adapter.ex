@@ -528,11 +528,14 @@ defmodule PrismaticPatterns.Adapters.NablaDomainAdapter do
 
   @spec simulate_convergence_history() :: map()
   defp simulate_convergence_history do
+    # Simulate convergence with 95% probability
+    convergence_achieved_at = if :rand.uniform() < 0.95, do: 95, else: nil
+
     %{
       objective_values: Enum.map(0..100, &simulate_objective_value/1),
       gradient_norms: Enum.map(0..100, &simulate_gradient_norm/1),
       parameter_changes: Enum.map(1..100, &simulate_parameter_change/1),
-      convergence_achieved_at: 95
+      convergence_achieved_at: convergence_achieved_at
     }
   end
 
