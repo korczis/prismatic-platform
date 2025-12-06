@@ -263,11 +263,15 @@ defmodule PrismaticWeb.API.CerController do
   end
 
   @doc """
-  Get vetting result by ICO.
+  Get vetting result by ICO or vetting ID.
 
   ## Request
 
-      GET /api/cer/vettings/:ico
+      GET /api/cer/vettings/:ico_or_id
+
+  Supports both:
+  - ICO format: 8 digits (e.g., "12345678")
+  - Vetting ID format: VET-YYYYMMDD-NNNNNN (e.g., "VET-20251206-845410")
 
   ## Response
 
@@ -277,15 +281,37 @@ defmodule PrismaticWeb.API.CerController do
         ...
       }
   """
-  def get_vetting(conn, %{"ico" => ico}) do
-    case PrismaticCer.Vetting.get_cached_result(ico) do
-      {:ok, result} ->
+  def get_vetting(conn, %{"ico" => ico_or_id}) do
+    # Detect if it's a vetting ID (starts with VET-) or ICO (8 digits)
+    result =
+      cond do
+        String.starts_with?(ico_or_id, "VET-") ->
+          # Vetting ID lookup
+          PrismaticCer.Vetting.get_vetting_by_id(ico_or_id)
+
+        Regex.match?(~r/^\d{8}$/, String.replace(ico_or_id, ~r/\s/, "")) ->
+          # ICO lookup
+          PrismaticCer.Vetting.get_cached_result(ico_or_id)
+
+        true ->
+          # Invalid format
+          {:error, :invalid_format}
+      end
+
+    case result do
+      {:ok, vetting_result} ->
         conn
         |> put_status(:ok)
-        |> json(format_vetting_result(result))
+        |> json(format_vetting_result(vetting_result))
 
       :miss ->
         {:error, :not_found}
+
+      {:error, :not_found} ->
+        {:error, :not_found}
+
+      {:error, :invalid_format} ->
+        {:error, :bad_request}
     end
   end
 

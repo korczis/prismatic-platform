@@ -203,7 +203,7 @@ defmodule PrismaticClaude.Blackboard.Telemetry do
     :telemetry.attach_many(
       "blackboard-metrics-handler",
       events,
-      &handle_metrics_event/4,
+      {__MODULE__, :handle_metrics_event},
       %{}
     )
   end
@@ -224,7 +224,7 @@ defmodule PrismaticClaude.Blackboard.Telemetry do
         [:blackboard, :error, :circuit_breaker],
         [:blackboard, :health, :check]
       ],
-      &handle_console_event/4,
+      {__MODULE__, :handle_console_event},
       %{}
     )
   end

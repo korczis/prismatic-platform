@@ -61,7 +61,7 @@ defmodule Prismatic.Runtime.Telemetry do
       {
         "runtime-event-published",
         [:prismatic, :runtime, :event, :published],
-        &handle_event_published/4,
+        {__MODULE__, :handle_event_published},
         nil
       },
       {

@@ -370,7 +370,7 @@ defmodule PrismaticClaude.Telemetry do
       :telemetry.attach(
         telemetry_handler_id(event),
         event,
-        &handle_telemetry_event/4,
+        {__MODULE__, :handle_telemetry_event},
         %{}
       )
     end)

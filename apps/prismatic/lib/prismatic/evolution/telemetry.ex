@@ -33,7 +33,7 @@ defmodule Prismatic.Evolution.Telemetry do
     :telemetry.attach_many(
       "evolution-telemetry-handlers",
       events,
-      &handle_evolution_event/4,
+      {__MODULE__, :handle_evolution_event},
       %{}
     )
 

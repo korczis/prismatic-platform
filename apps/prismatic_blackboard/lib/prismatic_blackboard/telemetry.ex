@@ -352,7 +352,7 @@ defmodule PrismaticBlackboard.Telemetry do
         [:blackboard, :query, :success],
         [:blackboard, :query, :error]
       ],
-      &handle_query_event/4
+      {__MODULE__, :handle_query_event}
     )
 
     # Memory operation handler
@@ -364,7 +364,7 @@ defmodule PrismaticBlackboard.Telemetry do
         [:blackboard, :memory, :delete],
         [:blackboard, :memory, :breathing]
       ],
-      &handle_memory_event/4
+      {__MODULE__, :handle_memory_event}
     )
 
     # Error handler
@@ -375,7 +375,7 @@ defmodule PrismaticBlackboard.Telemetry do
         [:blackboard, :error, :retry],
         [:blackboard, :error, :degradation]
       ],
-      &handle_error_event/4
+      {__MODULE__, :handle_error_event}
     )
 
     Logger.info("PrismaticBlackboard.Telemetry: Metrics handlers attached")

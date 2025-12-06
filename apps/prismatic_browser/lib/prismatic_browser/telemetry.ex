@@ -51,7 +51,7 @@ defmodule PrismaticBrowser.Telemetry do
     :telemetry.attach_many(
       "prismatic-browser-handler",
       events,
-      &handle_event/4,
+      {__MODULE__, :handle_event},
       nil
     )
 

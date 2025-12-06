@@ -81,7 +81,7 @@ defmodule PrismaticCer.Telemetry do
     :telemetry.attach_many(
       "prismatic-cer-handler",
       events,
-      &handle_event/4,
+      {__MODULE__, :handle_event},
       nil
     )
   end

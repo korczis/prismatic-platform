@@ -630,7 +630,7 @@ defmodule Prismatic.Mendel.Telemetry do
         [:mendel, :health, :circuit_breaker, :closed],
         [:mendel, :health, :emergency, :triggered]
       ],
-      &handle_telemetry_event/4,
+      {__MODULE__, :handle_telemetry_event},
       nil
     )
 
@@ -643,7 +643,7 @@ defmodule Prismatic.Mendel.Telemetry do
         [:phoenix, :router_dispatch, :start],
         [:phoenix, :router_dispatch, :stop]
       ],
-      &handle_telemetry_event/4,
+      {__MODULE__, :handle_telemetry_event},
       nil
     )
 
