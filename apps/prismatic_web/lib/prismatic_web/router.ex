@@ -472,9 +472,8 @@ defmodule PrismaticWeb.Router do
     live "/investigations/:run_id/progress", InvestigationProgressLive, :show
 
     # Workflow Orchestration - Real-time workflow monitoring and control
-    # TODO(PLAT-13007): Implement WorkflowMonitorLive module [priority:low]
-    # live "/workflows/monitor", WorkflowMonitorLive, :index
-    # live "/workflows/:session_id/monitor", WorkflowMonitorLive, :show
+    live "/workflows/monitor", WorkflowMonitorLive, :index
+    live "/workflows/:session_id/monitor", WorkflowMonitorLive, :show
 
     # Canonical Orchestration - Session monitoring for canonical Session→Job→Artifact execution
     live "/orchestration/:session_id", OrchestrationSessionLive, :show
@@ -513,6 +512,9 @@ defmodule PrismaticWeb.Router do
     live "/validation", ValidationOrchestratorLive, :index
     live "/validation/sessions", ValidationSessionsLive, :index
     live "/validation/sessions/:id", ValidationSessionLive, :show
+
+    # OSINT Analytics Dashboard - Real-time operational metrics
+    live "/osint-analytics", OsintAnalyticsLive, :index
 
     # OSINT Reports - Enhanced persistent storage interface
     live "/osint/reports", OsintReportsLiveEnhanced, :index
@@ -959,8 +961,6 @@ defmodule PrismaticWeb.Router do
     live "/intelligence-export/history", IntelligenceExportLive, :history
     live "/intelligence-export/preview/:export_id", IntelligenceExportLive, :preview
 
-    # OSINT Analytics Dashboard - Real-time operational metrics
-    # live "/osint-analytics", PrismaticWeb.OsintAnalyticsLive, :index  # TODO(PLAT-13008): Implement OsintAnalyticsLive module [priority:low]
   end
 
   # OpenAPI Documentation routes
