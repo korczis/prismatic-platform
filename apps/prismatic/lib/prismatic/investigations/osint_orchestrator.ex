@@ -519,7 +519,7 @@ defmodule Prismatic.Investigations.OSINTOrchestrator do
           source_id: source.id,
           source_quality: source.quality_score,
           collection_duration_ms: duration,
-          collected_at: result[:timestamp] || DateTime.utc_now() |> DateTime.truncate(:second)
+          collected_at: Map.get(result, :timestamp) || DateTime.utc_now() |> DateTime.truncate(:second)
         }
       }
 

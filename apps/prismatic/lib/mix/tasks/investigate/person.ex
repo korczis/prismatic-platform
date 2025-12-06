@@ -134,8 +134,8 @@ defmodule Mix.Tasks.Investigate.Person do
     )
 
     # Convert string depth to atom
-    opts = if opts[:depth] do
-      Keyword.put(opts, :depth, String.to_atom(opts[:depth]))
+    opts = if Keyword.get(opts, :depth) do
+      Keyword.put(opts, :depth, String.to_atom(Keyword.get(opts, :depth)))
     else
       opts
     end
@@ -143,8 +143,8 @@ defmodule Mix.Tasks.Investigate.Person do
     # Set defaults
     opts
     |> Keyword.put_new(:depth, :standard)
-    |> Keyword.put_new(:include_legal_history, opts[:legal_history] != false)
-    |> Keyword.put_new(:include_business_network, opts[:business_network] != false)
+    |> Keyword.put_new(:include_legal_history, Keyword.get(opts, :legal_history) != false)
+    |> Keyword.put_new(:include_business_network, Keyword.get(opts, :business_network) != false)
     |> Keyword.put_new(:include_property_records, opts[:property_records] == true)
     |> Keyword.put_new(:max_companies, opts[:max_companies] || 50)
     |> Keyword.put_new(:timeout_ms, opts[:timeout] || 30_000)

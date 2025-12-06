@@ -36,10 +36,11 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   - **ReportBuilder** - Professional report generation
   """
 
-  alias Prismatic.Investigations.{Case, EpistemicRun, IRResult, ReportBuilder}
-  alias Prismatic.Investigations.PersonReportTemplate
-  alias PrismaticCer
-  alias PrismaticWebWeb.CzechLegal.Clients.{Ares, JusticeCz}
+  alias Prismatic.Investigations
+  alias Prismatic.Investigations.MycelialIntegration
+  alias Prismatic.Registries.CzechRegistryClient
+  alias Prismatic.Registries.AresClient
+  alias Prismatic.Registries.JusticeClient
 
   require Logger
 
@@ -168,6 +169,9 @@ defmodule Prismatic.Investigations.PersonInvestigation do
         legal_records: length(legal_history)
       )
 
+      # Register with mycelial network for pattern learning and coordination
+      register_with_mycelial_network(report)
+
       {:ok, report}
     else
       {:error, reason} = error ->
@@ -188,18 +192,18 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   """
   @spec get_investigation_status(String.t()) :: {:ok, map()} | {:error, :not_found}
   def get_investigation_status(investigation_id) do
-    case Case.get_case(investigation_id) do
-      {:ok, case} ->
-        {:ok, %{
-          id: investigation_id,
-          status: case.status,
-          progress: calculate_progress(case),
-          created_at: case.inserted_at,
-          updated_at: case.updated_at,
-          metadata: case.metadata
-        }}
-
-      {:error, :not_found} ->
+    try do
+      case_data = Investigations.get_case!(investigation_id)
+      {:ok, %{
+        id: investigation_id,
+        status: case_data.status,
+        progress: calculate_progress(case_data),
+        created_at: case_data.inserted_at,
+        updated_at: case_data.updated_at,
+        metadata: case_data.metadata
+      }}
+    rescue
+      Ecto.NoResultsError ->
         {:error, :not_found}
     end
   end
@@ -219,7 +223,7 @@ defmodule Prismatic.Investigations.PersonInvestigation do
       subject: %{
         name: name,
         birth_year: birth_year,
-        investigation_depth: opts[:depth]
+        investigation_depth: Map.get(opts, :depth)
       },
       metadata: %{
         options: opts,
@@ -228,19 +232,14 @@ defmodule Prismatic.Investigations.PersonInvestigation do
       }
     }
 
-    Case.create_case(case_data)
+    Investigations.create_case(case_data)
   end
 
-  defp execute_person_search(_case, name, birth_year, opts) do
+  defp execute_person_search(_case, name, birth_year, _opts) do
     Logger.info("Executing person search in Czech registries", name: name, birth_year: birth_year)
 
-    # Parse name into first_name and last_name
-    [first_name | last_name_parts] = String.split(name, " ")
-    last_name = Enum.join(last_name_parts, " ")
-
-    birth_date = Date.new!(birth_year, 1, 1)  # Use January 1st as placeholder
-
-    case JusticeCz.search_person(first_name, last_name, birth_date) do
+    # Use existing CzechRegistryClient.search_person function
+    case CzechRegistryClient.search_person(name) do
       {:ok, results} ->
         person_data = %{
           name: name,
@@ -269,7 +268,7 @@ defmodule Prismatic.Investigations.PersonInvestigation do
 
     companies = person_data.registry_results
     |> Enum.filter(&match?(%{type: "company"}, &1))
-    |> Enum.take(opts[:max_companies])
+    |> Enum.take(Map.get(opts, :max_companies))
     |> Enum.map(&enrich_company_data/1)
     |> Enum.filter(&match?({:ok, _}, &1))
     |> Enum.map(fn {:ok, company} -> company end)
@@ -278,16 +277,16 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   end
 
   defp enrich_company_data(%{ico: ico} = company_basic) when is_binary(ico) do
-    case Ares.get_economic_subject(ico) do
+    case AresClient.get_by_ico(ico) do
       {:ok, ares_data} ->
         enriched = %{
           ico: ico,
-          name: ares_data["obchodniJmeno"] || company_basic[:name] || "Unknown",
-          role: company_basic[:role] || "Unknown",
-          status: ares_data["stavSubjektu"] || "Unknown",
-          registration_date: parse_date(ares_data["datumVzniku"]),
-          address: build_address(ares_data["sidlo"]),
-          financial_data: extract_financial_data(ares_data)
+          name: Map.get(ares_data, :name) || Map.get(company_basic, :name) || "Unknown",
+          role: Map.get(company_basic, :role) || "Unknown",
+          status: Map.get(ares_data, :status) || "Unknown",
+          registration_date: Map.get(ares_data, :registration_date),
+          address: Map.get(ares_data, :address),
+          financial_data: Map.get(ares_data, :financial_data)
         }
 
         {:ok, enriched}
@@ -296,8 +295,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
         # Fallback to basic data if ARES enrichment fails
         {:ok, %{
           ico: ico,
-          name: company_basic[:name] || "Unknown",
-          role: company_basic[:role] || "Unknown",
+          name: Map.get(company_basic, :name) || "Unknown",
+          role: Map.get(company_basic, :role) || "Unknown",
           status: "Unknown",
           registration_date: nil,
           address: nil,
@@ -310,8 +309,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     # Handle cases where ICO is missing
     {:ok, %{
       ico: "N/A",
-      name: company_basic[:name] || "Unknown",
-      role: company_basic[:role] || "Unknown",
+      name: Map.get(company_basic, :name) || "Unknown",
+      role: Map.get(company_basic, :role) || "Unknown",
       status: "Unknown",
       registration_date: nil,
       address: nil,
@@ -320,7 +319,7 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   end
 
   defp execute_legal_intelligence(_case, person_data, companies, opts) do
-    if opts[:include_legal_history] do
+    if Map.get(opts, :include_legal_history) do
       Logger.info("Executing legal intelligence gathering")
 
       # Collect legal records for person and their companies
@@ -335,8 +334,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     end
   end
 
-  defp collect_person_legal_records(person_data) do
-    # TODO: Implement person-specific legal record collection
+  defp collect_person_legal_records(_person_data) do
+    # TODO(PLAT-5001): Implement person-specific legal record collection [priority:medium]
     # This would use JusticeCz functions like:
     # - search_insolvency/1
     # - get_executive_proceedings/1
@@ -353,24 +352,20 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   end
 
   defp collect_company_legal_records_for_ico(ico) when is_binary(ico) and ico != "N/A" do
-    # Collect legal records for specific company ICO
-    with {:ok, insolvency} <- JusticeCz.search_insolvency(ico),
-         {:ok, enforcement} <- JusticeCz.get_executive_proceedings(ico),
-         {:ok, court_decisions} <- JusticeCz.get_court_decisions(ico) do
+    # Collect legal records for specific company ICO using existing JusticeClient
+    case JusticeClient.search_insolvency(ico) do
+      {:ok, insolvency_records} ->
+        formatted_records = Enum.map(insolvency_records, &format_insolvency_record/1)
+        formatted_records
 
-      insolvency_records = Enum.map(insolvency, &format_insolvency_record/1)
-      enforcement_records = Enum.map(enforcement, &format_enforcement_record/1)
-      court_records = Enum.map(court_decisions, &format_court_record/1)
-
-      insolvency_records ++ enforcement_records ++ court_records
-    else
-      _error -> []
+      {:error, _reason} ->
+        []
     end
   end
 
   defp collect_company_legal_records_for_ico(_ico), do: []
 
-  defp execute_risk_assessment(_case, person_data, companies, legal_history, opts) do
+  defp execute_risk_assessment(_case, person_data, companies, legal_history, _opts) do
     Logger.info("Executing ARCHER SUPREME risk assessment")
 
     # Use CER module for professional risk assessment
@@ -393,7 +388,7 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     {:ok, assessment}
   end
 
-  defp build_investigation_report(case, person_data, companies, legal_history, risk_assessment, start_time, opts) do
+  defp build_investigation_report(case, person_data, companies, legal_history, risk_assessment, start_time, _opts) do
     end_time = System.monotonic_time(:millisecond)
     duration_ms = end_time - start_time
 
@@ -422,10 +417,10 @@ defmodule Prismatic.Investigations.PersonInvestigation do
 
   # Utility Functions
 
-  defp calculate_person_confidence(results, name, birth_year) do
+  defp calculate_person_confidence(results, name, _birth_year) do
     # Simple confidence calculation based on registry matches
     name_matches = Enum.count(results, fn result ->
-      result_name = result[:name] || ""
+      result_name = Map.get(result, :name) || ""
       String.jaro_distance(String.downcase(name), String.downcase(result_name)) > 0.8
     end)
 
@@ -437,6 +432,8 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     end
   end
 
+  # Helper functions for data formatting - existing registry clients handle the parsing
+
   defp parse_date(nil), do: nil
   defp parse_date(date_string) when is_binary(date_string) do
     case Date.from_iso8601(date_string) do
@@ -444,59 +441,16 @@ defmodule Prismatic.Investigations.PersonInvestigation do
       {:error, _} -> nil
     end
   end
-
-  defp build_address(nil), do: nil
-  defp build_address(address_data) when is_map(address_data) do
-    [
-      address_data["ulice"],
-      address_data["cisloDomovni"],
-      address_data["obec"],
-      address_data["psc"]
-    ]
-    |> Enum.filter(&(&1 && &1 != ""))
-    |> Enum.join(", ")
-  end
-
-  defp extract_financial_data(ares_data) do
-    # Extract relevant financial indicators from ARES data
-    %{
-      capital: ares_data["zakladniKapital"],
-      legal_form: ares_data["pravniForma"],
-      founding_date: ares_data["datumVzniku"],
-      size_category: ares_data["kategorieVelikosti"]
-    }
-  end
+  defp parse_date(date) when is_map(date), do: date  # Already a date structure
 
   defp format_insolvency_record(record) do
     %{
       type: :insolvency,
-      description: "Insolvency proceeding: #{record[:case_number] || "Unknown"}",
-      date: parse_date(record[:date]),
-      court: record[:court],
-      case_number: record[:case_number],
-      status: record[:status] || "Unknown"
-    }
-  end
-
-  defp format_enforcement_record(record) do
-    %{
-      type: :enforcement,
-      description: "Enforcement proceeding: #{record[:case_number] || "Unknown"}",
-      date: parse_date(record[:date]),
-      court: record[:court],
-      case_number: record[:case_number],
-      status: record[:status] || "Unknown"
-    }
-  end
-
-  defp format_court_record(record) do
-    %{
-      type: :court_case,
-      description: "Court case: #{record[:case_number] || "Unknown"}",
-      date: parse_date(record[:date]),
-      court: record[:court],
-      case_number: record[:case_number],
-      status: record[:status] || "Unknown"
+      description: "Insolvency proceeding: #{Map.get(record, :case_number) || "Unknown"}",
+      date: parse_date(Map.get(record, :date)),
+      court: Map.get(record, :court),
+      case_number: Map.get(record, :case_number),
+      status: Map.get(record, :status) || "Unknown"
     }
   end
 
@@ -517,28 +471,29 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     risk_factors = []
 
     # Check for high number of companies
-    if length(companies) > 10 do
-      risk_factors = ["High number of associated companies (#{length(companies)})" | risk_factors]
-    end
+    risk_factors =
+      if length(companies) > 10 do
+        ["High number of associated companies (#{length(companies)})" | risk_factors]
+      else
+        risk_factors
+      end
 
     # Check for inactive companies
-    inactive_count = Enum.count(companies, &(&1.status != "Aktivní"))
+    inactive_count = Enum.count(companies, &(&1.status != "Aktivni"))
     if inactive_count > 0 do
-      risk_factors = ["#{inactive_count} inactive/dissolved companies" | risk_factors]
+      ["#{inactive_count} inactive/dissolved companies" | risk_factors]
+    else
+      risk_factors
     end
-
-    risk_factors
   end
 
   defp analyze_person_risk_factors(person_data) do
-    risk_factors = []
-
     # Low confidence in person identification
     if person_data.confidence < 0.5 do
-      risk_factors = ["Low confidence in person identification (#{Float.round(person_data.confidence * 100, 1)}%)" | risk_factors]
+      ["Low confidence in person identification (#{Float.round(person_data.confidence * 100, 1)}%)"]
+    else
+      []
     end
-
-    risk_factors
   end
 
   defp calculate_overall_risk_score(risk_factors) do
@@ -597,7 +552,7 @@ defmodule Prismatic.Investigations.PersonInvestigation do
     end
   end
 
-  defp count_queries_executed(person_data, companies, legal_history) do
+  defp count_queries_executed(_person_data, companies, legal_history) do
     queries = 1  # Initial person search
     queries = queries + length(companies)  # Company enrichment queries
     queries = queries + length(legal_history)  # Legal record queries
@@ -631,5 +586,65 @@ defmodule Prismatic.Investigations.PersonInvestigation do
   defp calculate_progress(_case) do
     # Simple progress calculation for status endpoint
     50.0
+  end
+
+  # Mycelial Network Integration
+
+  defp register_with_mycelial_network(report) do
+    # Only attempt registration if MycelialIntegration is running
+    case Process.whereis(Prismatic.Investigations.MycelialIntegration) do
+      nil ->
+        Logger.debug("MycelialIntegration not running, skipping network registration")
+        :ok
+
+      _pid ->
+        case MycelialIntegration.register_investigation(report) do
+          {:ok, event_id} ->
+            Logger.info("Investigation registered with mycelial network",
+              investigation_id: report.investigation_metadata.investigation_id,
+              event_id: event_id
+            )
+
+            # Propagate high-risk patterns for network learning
+            if report.risk_assessment.level in [:high, :critical] do
+              propagate_risk_pattern(report)
+            end
+
+            :ok
+
+          {:error, reason} ->
+            Logger.warning("Failed to register investigation with mycelial network",
+              investigation_id: report.investigation_metadata.investigation_id,
+              reason: inspect(reason)
+            )
+            :ok
+        end
+    end
+  end
+
+  defp propagate_risk_pattern(report) do
+    pattern = %{
+      type: :high_risk_indicator,
+      risk_level: report.risk_assessment.level,
+      risk_factors: report.risk_assessment.factors,
+      companies_count: length(report.companies),
+      legal_records_count: length(report.legal_history),
+      source_investigation: report.investigation_metadata.investigation_id,
+      confidence: report.risk_assessment.overall_score,
+      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+
+    case MycelialIntegration.propagate_pattern(pattern) do
+      {:ok, pattern_id} ->
+        Logger.info("High-risk pattern propagated to network",
+          pattern_id: pattern_id,
+          risk_level: report.risk_assessment.level
+        )
+
+      {:error, reason} ->
+        Logger.warning("Failed to propagate risk pattern",
+          reason: inspect(reason)
+        )
+    end
   end
 end
