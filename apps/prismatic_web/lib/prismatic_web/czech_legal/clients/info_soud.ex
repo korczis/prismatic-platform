@@ -606,16 +606,16 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
 
   defp parse_proceeding(proc) do
     %{
-      case_number: proc["spisovaZnacka"],
-      court: proc["soud"],
-      court_code: proc["kodSoudu"],
-      type: parse_case_type(proc["typRizeni"]),
-      status: parse_case_status(proc["stav"]),
-      parties: proc["ucastnici"] || [],
-      subject: proc["predmet"],
-      started_at: parse_date(proc["datumZahajeni"]),
-      last_update: parse_date(proc["posledniZmena"]),
-      judge: proc["soudce"],
+      case_number: Map.get(proc, "spisovaZnacka"),
+      court: Map.get(proc, "soud"),
+      court_code: Map.get(proc, "kodSoudu"),
+      type: parse_case_type(Map.get(proc, "typRizeni")),
+      status: parse_case_status(Map.get(proc, "stav")),
+      parties: Map.get(proc, "ucastnici") || [],
+      subject: Map.get(proc, "predmet"),
+      started_at: parse_date(Map.get(proc, "datumZahajeni")),
+      last_update: parse_date(Map.get(proc, "posledniZmena")),
+      judge: Map.get(proc, "soudce"),
       source: "infosoud.justice.cz"
     }
   end
@@ -668,15 +668,15 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
 
   defp parse_hearing(hearing) do
     %{
-      case_number: hearing["spisovaZnacka"],
-      court: hearing["soud"],
-      date: parse_date(hearing["datum"]),
-      time: parse_time(hearing["cas"]),
-      room: hearing["mistnost"],
-      type: hearing["typJednani"],
-      parties: hearing["ucastnici"] || [],
-      judge: hearing["soudce"],
-      public: hearing["verejne"] == true,
+      case_number: Map.get(hearing, "spisovaZnacka"),
+      court: Map.get(hearing, "soud"),
+      date: parse_date(Map.get(hearing, "datum")),
+      time: parse_time(Map.get(hearing, "cas")),
+      room: Map.get(hearing, "mistnost"),
+      type: Map.get(hearing, "typJednani"),
+      parties: Map.get(hearing, "ucastnici") || [],
+      judge: Map.get(hearing, "soudce"),
+      public: Map.get(hearing, "verejne") == true,
       source: "infosoud.justice.cz"
     }
   end
@@ -721,26 +721,26 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
         %{
           case_number: case_number,
           court: court,
-          type: parse_case_type(details["typRizeni"]),
-          status: parse_case_status(details["stav"]),
-          subject: details["predmet"],
+          type: parse_case_type(Map.get(details, "typRizeni")),
+          status: parse_case_status(Map.get(details, "stav")),
+          subject: Map.get(details, "predmet"),
           parties:
-            Enum.map(details["ucastnici"] || [], fn party ->
+            Enum.map(Map.get(details, "ucastnici") || [], fn party ->
               %{
-                name: party["nazev"] || party["jmeno"],
-                role: party["role"],
-                ico: party["ico"]
+                name: Map.get(party, "nazev") || Map.get(party, "jmeno"),
+                role: Map.get(party, "role"),
+                ico: Map.get(party, "ico")
               }
             end),
-          judge: details["soudce"],
-          started_at: parse_date(details["datumZahajeni"]),
-          last_update: parse_date(details["posledniZmena"]),
+          judge: Map.get(details, "soudce"),
+          started_at: parse_date(Map.get(details, "datumZahajeni")),
+          last_update: parse_date(Map.get(details, "posledniZmena")),
           events:
-            Enum.map(details["udalosti"] || [], fn event ->
+            Enum.map(Map.get(details, "udalosti") || [], fn event ->
               %{
-                date: parse_date(event["datum"]),
-                type: event["typ"],
-                description: event["popis"]
+                date: parse_date(Map.get(event, "datum")),
+                type: Map.get(event, "typ"),
+                description: Map.get(event, "popis")
               }
             end),
           source: "infosoud.justice.cz"
@@ -864,13 +864,13 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
 
   defp build_search_params(params) do
     []
-    |> maybe_add_param("ic", params[:ico])
-    |> maybe_add_param("prijmeni", params[:person_name])
-    |> maybe_add_param("spisZnacka", params[:case_number])
-    |> maybe_add_param("soud", params[:court])
-    |> maybe_add_param("typRizeni", params[:case_type])
-    |> maybe_add_param("datumOd", format_date(params[:date_from]))
-    |> maybe_add_param("datumDo", format_date(params[:date_to]))
+    |> maybe_add_param("ic", Map.get(params, :ico))
+    |> maybe_add_param("prijmeni", Map.get(params, :person_name))
+    |> maybe_add_param("spisZnacka", Map.get(params, :case_number))
+    |> maybe_add_param("soud", Map.get(params, :court))
+    |> maybe_add_param("typRizeni", Map.get(params, :case_type))
+    |> maybe_add_param("datumOd", format_date(Map.get(params, :date_from)))
+    |> maybe_add_param("datumDo", format_date(Map.get(params, :date_to)))
     |> Kernel.++([{"stranka", "Hledej"}])
   end
 
@@ -879,11 +879,11 @@ defmodule PrismaticWeb.CzechLegal.Clients.InfoSoud do
     date_to = Map.get(params, :date_to, Date.add(Date.utc_today(), 30))
 
     []
-    |> maybe_add_param("soud", params[:court])
-    |> maybe_add_param("spisZnacka", params[:case_number])
+    |> maybe_add_param("soud", Map.get(params, :court))
+    |> maybe_add_param("spisZnacka", Map.get(params, :case_number))
     |> maybe_add_param("datumOd", format_date(date_from))
     |> maybe_add_param("datumDo", format_date(date_to))
-    |> maybe_add_param("mistnost", params[:room])
+    |> maybe_add_param("mistnost", Map.get(params, :room))
   end
 
   defp maybe_add_param(params, _key, nil), do: params

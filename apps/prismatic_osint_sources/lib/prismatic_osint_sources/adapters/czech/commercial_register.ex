@@ -698,7 +698,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
 
     # Combine and deduplicate
     (beneficial_owners ++ executive_owners)
-    |> Enum.uniq_by(& &1[:name])
+    |> Enum.uniq_by(&Map.get(&1, :name))
     |> calculate_final_ownership_percentages(share_capital)
   end
 
@@ -826,8 +826,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   @doc false
   def determine_confidence(owner) do
     cond do
-      owner[:ownership_pct] && owner[:shares] && owner[:share_value] -> :high
-      owner[:ownership_pct] || owner[:share_value] -> :medium
+      Map.get(owner, :ownership_pct) && Map.get(owner, :shares) && Map.get(owner, :share_value) -> :high
+      Map.get(owner, :ownership_pct) || Map.get(owner, :share_value) -> :medium
       true -> :low
     end
   end
@@ -835,7 +835,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   def identify_executive_owners(executives, owners) do
-    owner_names = Enum.map(owners, & &1[:name])
+    owner_names = Enum.map(owners, &Map.get(&1, :name))
 
     executives
     |> Enum.filter(&(&1 not in owner_names))
@@ -859,13 +859,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   def calculate_final_ownership_percentages(owners, share_capital) do
     total_known_shares =
       owners
-      |> Enum.map(&(&1[:share_value] || 0))
+      |> Enum.map(&(Map.get(&1, :share_value) || 0))
       |> Enum.sum()
 
     if total_known_shares > 0 and not Decimal.eq?(share_capital, 0) do
       Enum.map(owners, fn owner ->
-        if owner[:share_value] && is_nil(owner[:ownership_pct]) do
-          pct = Float.round(owner[:share_value] / Decimal.to_float(share_capital) * 100, 2)
+        if Map.get(owner, :share_value) && is_nil(Map.get(owner, :ownership_pct)) do
+          pct = Float.round(Map.get(owner, :share_value) / Decimal.to_float(share_capital) * 100, 2)
           Map.put(owner, :ownership_pct, pct)
         else
           owner

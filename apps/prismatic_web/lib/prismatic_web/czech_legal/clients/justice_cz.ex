@@ -798,17 +798,17 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   defp parse_company_json(json, ico) do
     %{
       ico: ico,
-      name: json["obchodniJmeno"] || json["nazev"] || json["name"],
-      legal_form: parse_legal_form(json["pravniForma"]),
-      legal_form_text: parse_legal_form_text(json["pravniForma"]),
+      name: Map.get(json, "obchodniJmeno") || Map.get(json, "nazev") || Map.get(json, "name"),
+      legal_form: parse_legal_form(Map.get(json, "pravniForma")),
+      legal_form_text: parse_legal_form_text(Map.get(json, "pravniForma")),
       status: parse_company_status(json),
-      address: parse_address(json["sidlo"] || json["adresa"]),
-      registration_date: parse_date(json["datumVzniku"] || json["datumZapisu"]),
-      registration_number: json["spisovaZnacka"],
-      business_activities: parse_activities(json["predmetPodnikani"] || json["cinnosti"]),
-      statutory_body: parse_statutory_body(json["statutarniOrgan"]),
-      shareholders: parse_shareholders(json["spolecnici"] || json["akcionari"]),
-      capital: parse_capital(json["zakladniKapital"]),
+      address: parse_address(Map.get(json, "sidlo") || Map.get(json, "adresa")),
+      registration_date: parse_date(Map.get(json, "datumVzniku") || Map.get(json, "datumZapisu")),
+      registration_number: Map.get(json, "spisovaZnacka"),
+      business_activities: parse_activities(Map.get(json, "predmetPodnikani") || Map.get(json, "cinnosti")),
+      statutory_body: parse_statutory_body(Map.get(json, "statutarniOrgan")),
+      shareholders: parse_shareholders(Map.get(json, "spolecnici") || Map.get(json, "akcionari")),
+      capital: parse_capital(Map.get(json, "zakladniKapital")),
       source: "or.justice.cz",
       retrieved_at: DateTime.truncate(DateTime.utc_now(), :second),
       raw_data: json
@@ -849,13 +849,13 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
             last_name: last_name,
             birth_date: birth_date,
             roles:
-              Enum.map(result["role"] || [], fn role ->
+              Enum.map(Map.get(result, "role") || [], fn role ->
                 %{
-                  company_ico: role["ico"],
-                  company_name: role["nazevFirmy"],
-                  role: role["funkce"],
-                  since: parse_date(role["od"]),
-                  until: parse_date(role["do"])
+                  company_ico: Map.get(role, "ico"),
+                  company_name: Map.get(role, "nazevFirmy"),
+                  role: Map.get(role, "funkce"),
+                  since: parse_date(Map.get(role, "od")),
+                  until: parse_date(Map.get(role, "do"))
                 }
               end)
           }
@@ -877,13 +877,13 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
           proceedings:
             Enum.map(proceedings, fn proc ->
               %{
-                case_number: proc["spisovaZnacka"],
-                court: proc["soud"],
-                status: proc["stav"],
-                type: proc["typRizeni"],
-                start_date: parse_date(proc["datumZahajeni"]),
-                administrator: proc["spravce"],
-                creditors_count: proc["pocetVeritelu"]
+                case_number: Map.get(proc, "spisovaZnacka"),
+                court: Map.get(proc, "soud"),
+                status: Map.get(proc, "stav"),
+                type: Map.get(proc, "typRizeni"),
+                start_date: parse_date(Map.get(proc, "datumZahajeni")),
+                administrator: Map.get(proc, "spravce"),
+                creditors_count: Map.get(proc, "pocetVeritelu")
               }
             end),
           checked_at: DateTime.truncate(DateTime.utc_now(), :second),
@@ -906,12 +906,12 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
       {:ok, %{"decisions" => decisions}} when is_list(decisions) ->
         Enum.map(decisions, fn decision ->
           %{
-            case_number: decision["spisovaZnacka"],
-            court: decision["soud"],
-            decision_date: parse_date(decision["datumRozhodnuti"]),
-            type: decision["typRozhodnuti"],
-            subject: decision["predmet"],
-            parties: decision["ucastnici"] || [],
+            case_number: Map.get(decision, "spisovaZnacka"),
+            court: Map.get(decision, "soud"),
+            decision_date: parse_date(Map.get(decision, "datumRozhodnuti")),
+            type: Map.get(decision, "typRozhodnuti"),
+            subject: Map.get(decision, "predmet"),
+            parties: Map.get(decision, "ucastnici") || [],
             source: "rozhodnuti.justice.cz"
           }
         end)
@@ -926,13 +926,13 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
       {:ok, %{"exekuce" => proceedings}} when is_list(proceedings) ->
         Enum.map(proceedings, fn proc ->
           %{
-            case_number: proc["spisovaZnacka"],
-            executor: proc["exekutor"],
-            debtor: proc["povinny"],
-            creditor: proc["opravneny"],
-            amount: proc["castka"],
-            status: proc["stav"],
-            start_date: parse_date(proc["datumZahajeni"]),
+            case_number: Map.get(proc, "spisovaZnacka"),
+            executor: Map.get(proc, "exekutor"),
+            debtor: Map.get(proc, "povinny"),
+            creditor: Map.get(proc, "opravneny"),
+            amount: Map.get(proc, "castka"),
+            status: Map.get(proc, "stav"),
+            start_date: parse_date(Map.get(proc, "datumZahajeni")),
             source: "exekuce.justice.cz"
           }
         end)
@@ -947,21 +947,21 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
       {:ok, %{"smlouvy" => contracts}} when is_list(contracts) ->
         Enum.map(contracts, fn contract ->
           %{
-            contract_id: contract["id"],
-            subject: contract["predmet"],
-            value: contract["hodnota"],
-            currency: contract["mena"] || "CZK",
+            contract_id: Map.get(contract, "id"),
+            subject: Map.get(contract, "predmet"),
+            value: Map.get(contract, "hodnota"),
+            currency: Map.get(contract, "mena") || "CZK",
             contracting_authority: %{
-              ico: contract["zadavatel"]["ico"],
-              name: contract["zadavatel"]["nazev"]
+              ico: Map.get(contract, "zadavatel")["ico"],
+              name: Map.get(contract, "zadavatel")["nazev"]
             },
             supplier: %{
-              ico: contract["dodavatel"]["ico"],
-              name: contract["dodavatel"]["nazev"]
+              ico: Map.get(contract, "dodavatel")["ico"],
+              name: Map.get(contract, "dodavatel")["nazev"]
             },
-            signed_date: parse_date(contract["datumUzavreni"]),
-            valid_from: parse_date(contract["platnostOd"]),
-            valid_to: parse_date(contract["platnostDo"]),
+            signed_date: parse_date(Map.get(contract, "datumUzavreni")),
+            valid_from: parse_date(Map.get(contract, "platnostOd")),
+            valid_to: parse_date(Map.get(contract, "platnostDo")),
             source: "smlouvy.gov.cz"
           }
         end)
@@ -978,7 +978,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   defp parse_legal_form(nil), do: nil
 
   defp parse_legal_form(form) when is_map(form) do
-    form["kod"] || form["code"]
+    Map.get(form, "kod") || Map.get(form, "code")
   end
 
   defp parse_legal_form(form) when is_binary(form), do: form
@@ -986,7 +986,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   defp parse_legal_form_text(nil), do: nil
 
   defp parse_legal_form_text(form) when is_map(form) do
-    form["nazev"] || form["name"] || get_legal_form_name(form["kod"])
+    Map.get(form, "nazev") || Map.get(form, "name") || get_legal_form_name(Map.get(form, "kod"))
   end
 
   defp parse_legal_form_text(code) when is_binary(code) do
@@ -1013,15 +1013,15 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   end
 
   defp parse_company_status(json) do
-    status = json["stavSubjektu"] || json["status"]
+    status = Map.get(json, "stavSubjektu") || Map.get(json, "status")
 
     cond do
       status in ["AKTIVNI", "active", "Active"] -> :active
       status in ["ZANIKLÝ", "terminated", "Terminated"] -> :terminated
       status in ["V_LIKVIDACI", "in_liquidation"] -> :in_liquidation
       status in ["V_KONKURZU", "in_bankruptcy"] -> :in_bankruptcy
-      json["datumZaniku"] != nil -> :terminated
-      json["datumVzniku"] != nil -> :active
+      Map.get(json, "datumZaniku") != nil -> :terminated
+      Map.get(json, "datumVzniku") != nil -> :active
       true -> :unknown
     end
   end
@@ -1034,13 +1034,13 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
 
   defp parse_address(address) when is_map(address) do
     %{
-      street: address["nazevUlice"] || address["ulice"],
-      house_number: address["cisloDomovni"] || address["cisloPopisne"],
-      orientation_number: address["cisloOrientacni"],
-      city: address["nazevObce"] || address["obec"],
-      district: address["nazevCastiObce"] || address["castObce"],
-      postal_code: address["psc"],
-      country: address["stat"] || "CZ",
+      street: Map.get(address, "nazevUlice") || Map.get(address, "ulice"),
+      house_number: Map.get(address, "cisloDomovni") || Map.get(address, "cisloPopisne"),
+      orientation_number: Map.get(address, "cisloOrientacni"),
+      city: Map.get(address, "nazevObce") || Map.get(address, "obec"),
+      district: Map.get(address, "nazevCastiObce") || Map.get(address, "castObce"),
+      postal_code: Map.get(address, "psc"),
+      country: Map.get(address, "stat") || "CZ",
       full_address: build_full_address(address)
     }
   end
@@ -1049,10 +1049,10 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     parts =
       Enum.reject(
         [
-          address["nazevUlice"] || address["ulice"],
-          [address["cisloDomovni"], address["cisloOrientacni"]] |> Enum.reject(&is_nil/1) |> Enum.join("/"),
-          address["nazevObce"] || address["obec"],
-          address["psc"]
+          Map.get(address, "nazevUlice") || Map.get(address, "ulice"),
+          [Map.get(address, "cisloDomovni"), Map.get(address, "cisloOrientacni")] |> Enum.reject(&is_nil/1) |> Enum.join("/"),
+          Map.get(address, "nazevObce") || Map.get(address, "obec"),
+          Map.get(address, "psc")
         ],
         &(&1 == "" or is_nil(&1))
       )
@@ -1067,7 +1067,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     |> Enum.map(fn activity ->
       cond do
         is_binary(activity) -> %{description: activity}
-        is_map(activity) -> %{code: activity["kod"], description: activity["nazev"] || activity["text"]}
+        is_map(activity) -> %{code: Map.get(activity, "kod"), description: Map.get(activity, "nazev") || Map.get(activity, "text")}
         true -> nil
       end
     end)
@@ -1079,8 +1079,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   defp parse_statutory_body(body) when is_map(body) do
     [
       %{
-        type: body["nazev"] || body["typ"],
-        members: parse_statutory_members(body["clenove"] || body["members"])
+        type: Map.get(body, "nazev") || Map.get(body, "typ"),
+        members: parse_statutory_members(Map.get(body, "clenove") || Map.get(body, "members"))
       }
     ]
   end
@@ -1088,8 +1088,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   defp parse_statutory_body(bodies) when is_list(bodies) do
     Enum.map(bodies, fn body ->
       %{
-        type: body["nazev"] || body["typ"],
-        members: parse_statutory_members(body["clenove"] || body["members"])
+        type: Map.get(body, "nazev") || Map.get(body, "typ"),
+        members: parse_statutory_members(Map.get(body, "clenove") || Map.get(body, "members"))
       }
     end)
   end
@@ -1099,11 +1099,11 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   defp parse_statutory_members(members) when is_list(members) do
     Enum.map(members, fn member ->
       %{
-        name: member["jmeno"] || "#{member["jmeno"]} #{member["prijmeni"]}",
-        function: member["funkce"],
-        from_date: parse_date(member["clenstviOd"] || member["od"]),
-        to_date: parse_date(member["clenstviDo"] || member["do"]),
-        address: parse_address(member["adresa"])
+        name: Map.get(member, "jmeno") || "#{Map.get(member, "jmeno")} #{Map.get(member, "prijmeni")}",
+        function: Map.get(member, "funkce"),
+        from_date: parse_date(Map.get(member, "clenstviOd") || Map.get(member, "od")),
+        to_date: parse_date(Map.get(member, "clenstviDo") || Map.get(member, "do")),
+        address: parse_address(Map.get(member, "adresa"))
       }
     end)
   end
@@ -1113,12 +1113,12 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   defp parse_shareholders(shareholders) when is_list(shareholders) do
     Enum.map(shareholders, fn shareholder ->
       %{
-        name: shareholder["nazev"] || shareholder["jmeno"],
-        ico: shareholder["ico"],
-        share: shareholder["podil"],
-        share_type: shareholder["typPodilu"],
-        paid: shareholder["splaceno"],
-        from_date: parse_date(shareholder["od"])
+        name: Map.get(shareholder, "nazev") || Map.get(shareholder, "jmeno"),
+        ico: Map.get(shareholder, "ico"),
+        share: Map.get(shareholder, "podil"),
+        share_type: Map.get(shareholder, "typPodilu"),
+        paid: Map.get(shareholder, "splaceno"),
+        from_date: parse_date(Map.get(shareholder, "od"))
       }
     end)
   end
@@ -1127,9 +1127,9 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
 
   defp parse_capital(capital) when is_map(capital) do
     %{
-      amount: capital["vyse"] || capital["castka"],
-      currency: capital["mena"] || "CZK",
-      paid: capital["splaceno"]
+      amount: Map.get(capital, "vyse") || Map.get(capital, "castka"),
+      currency: Map.get(capital, "mena") || "CZK",
+      paid: Map.get(capital, "splaceno")
     }
   end
 
@@ -1181,26 +1181,26 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
 
   defp build_court_search_params(params) do
     []
-    |> maybe_add_param("ico", params[:ico])
-    |> maybe_add_param("jmeno", params[:person_name])
-    |> maybe_add_param("spisZnacka", params[:case_number])
-    |> maybe_add_param("soud", params[:court])
+    |> maybe_add_param("ico", Map.get(params, :ico))
+    |> maybe_add_param("jmeno", Map.get(params, :person_name))
+    |> maybe_add_param("spisZnacka", Map.get(params, :case_number))
+    |> maybe_add_param("soud", Map.get(params, :court))
   end
 
   defp build_executive_search_params(params) do
     []
-    |> maybe_add_param("ico", params[:ico])
-    |> maybe_add_param("jmeno", params[:person_name])
-    |> maybe_add_param("spisZnacka", params[:case_number])
+    |> maybe_add_param("ico", Map.get(params, :ico))
+    |> maybe_add_param("jmeno", Map.get(params, :person_name))
+    |> maybe_add_param("spisZnacka", Map.get(params, :case_number))
   end
 
   defp build_contracts_search_params(params) do
     []
-    |> maybe_add_param("ico", params[:ico])
-    |> maybe_add_param("nazev", params[:company_name])
-    |> maybe_add_param("datumOd", format_date(params[:date_from]))
-    |> maybe_add_param("datumDo", format_date(params[:date_to]))
-    |> maybe_add_param("minCastka", params[:min_amount])
+    |> maybe_add_param("ico", Map.get(params, :ico))
+    |> maybe_add_param("nazev", Map.get(params, :company_name))
+    |> maybe_add_param("datumOd", format_date(Map.get(params, :date_from)))
+    |> maybe_add_param("datumDo", format_date(Map.get(params, :date_to)))
+    |> maybe_add_param("minCastka", Map.get(params, :min_amount))
   end
 
   defp maybe_add_param(params, _key, nil), do: params

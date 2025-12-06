@@ -533,14 +533,14 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
       threshold = Map.get(thresholds, op, %{})
 
       acc =
-        if threshold[:max_duration] && stats.avg_duration_ms > threshold[:max_duration] do
-          acc ++ [{op, :duration, stats.avg_duration_ms, threshold[:max_duration]}]
+        if Map.get(threshold, :max_duration) && stats.avg_duration_ms > Map.get(threshold, :max_duration) do
+          acc ++ [{op, :duration, stats.avg_duration_ms, Map.get(threshold, :max_duration)}]
         else
           acc
         end
 
-      if threshold[:min_success_rate] && stats.success_rate < threshold[:min_success_rate] do
-        acc ++ [{op, :success_rate, stats.success_rate, threshold[:min_success_rate]}]
+      if Map.get(threshold, :min_success_rate) && stats.success_rate < Map.get(threshold, :min_success_rate) do
+        acc ++ [{op, :success_rate, stats.success_rate, Map.get(threshold, :min_success_rate)}]
       else
         acc
       end
@@ -548,8 +548,8 @@ defmodule PrismaticCer.Benchmark.TelemetryReporter do
 
     # Check cache threshold
     violations =
-      if thresholds[:min_cache_hit_rate] && metrics.cache.hit_rate < thresholds[:min_cache_hit_rate] do
-        violations ++ [{:cache, :hit_rate, metrics.cache.hit_rate, thresholds[:min_cache_hit_rate]}]
+      if Map.get(thresholds, :min_cache_hit_rate) && metrics.cache.hit_rate < Map.get(thresholds, :min_cache_hit_rate) do
+        violations ++ [{:cache, :hit_rate, metrics.cache.hit_rate, Map.get(thresholds, :min_cache_hit_rate)}]
       else
         violations
       end

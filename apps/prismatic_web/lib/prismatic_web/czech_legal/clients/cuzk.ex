@@ -652,13 +652,13 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
 
   defp parse_property(prop) do
     %{
-      lv_number: prop["lv"],
-      cadastral_area: prop["katastrUzemi"],
-      cadastral_code: prop["kodKU"],
-      parcels: parse_parcels(prop["parcely"]),
-      buildings: parse_buildings(prop["stavby"]),
-      ownership_share: prop["podil"],
-      ownership_type: prop["typVlastnictvi"],
+      lv_number: Map.get(prop, "lv"),
+      cadastral_area: Map.get(prop, "katastrUzemi"),
+      cadastral_code: Map.get(prop, "kodKU"),
+      parcels: parse_parcels(Map.get(prop, "parcely")),
+      buildings: parse_buildings(Map.get(prop, "stavby")),
+      ownership_share: Map.get(prop, "podil"),
+      ownership_type: Map.get(prop, "typVlastnictvi"),
       source: "cuzk.cz"
     }
   end
@@ -705,14 +705,14 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
 
   defp parse_parcel_detail(parcel) do
     %{
-      parcel_number: parcel["cisloParcely"],
-      cadastral_area: parcel["katastrUzemi"],
-      cadastral_code: parcel["kodKU"],
-      area: parcel["vymera"],
-      land_type: parcel["druhPozemku"],
-      land_use: parcel["zpusobVyuziti"],
-      lv_number: parcel["lv"],
-      owners: parse_owners(parcel["vlastnici"]),
+      parcel_number: Map.get(parcel, "cisloParcely"),
+      cadastral_area: Map.get(parcel, "katastrUzemi"),
+      cadastral_code: Map.get(parcel, "kodKU"),
+      area: Map.get(parcel, "vymera"),
+      land_type: Map.get(parcel, "druhPozemku"),
+      land_use: Map.get(parcel, "zpusobVyuziti"),
+      lv_number: Map.get(parcel, "lv"),
+      owners: parse_owners(Map.get(parcel, "vlastnici")),
       source: "cuzk.cz"
     }
   end
@@ -753,14 +753,14 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
         %{
           lv_number: lv_number,
           cadastral_code: cadastral_code,
-          cadastral_area: details["katastrUzemi"],
-          owners: parse_owners(details["vlastnici"]),
-          parcels: parse_parcels(details["parcely"]),
-          buildings: parse_buildings(details["stavby"]),
-          encumbrances: parse_encumbrances(details["omezeni"]),
-          restrictions: parse_restrictions(details["plomby"]),
-          notes: details["poznamky"] || [],
-          last_update: parse_date(details["posledniZmena"]),
+          cadastral_area: Map.get(details, "katastrUzemi"),
+          owners: parse_owners(Map.get(details, "vlastnici")),
+          parcels: parse_parcels(Map.get(details, "parcely")),
+          buildings: parse_buildings(Map.get(details, "stavby")),
+          encumbrances: parse_encumbrances(Map.get(details, "omezeni")),
+          restrictions: parse_restrictions(Map.get(details, "plomby")),
+          notes: Map.get(details, "poznamky") || [],
+          last_update: parse_date(Map.get(details, "posledniZmena")),
           source: "cuzk.cz"
         }
 
@@ -784,19 +784,19 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
         %{
           validated: true,
           original_address: original_address,
-          ruian_code: address_point["kod"],
-          street: address_point["ulice"],
-          house_number: address_point["cisloDomovni"],
-          orientation_number: address_point["cisloOrientacni"],
-          city: address_point["obec"],
-          district: address_point["cast"],
-          postal_code: address_point["psc"],
+          ruian_code: Map.get(address_point, "kod"),
+          street: Map.get(address_point, "ulice"),
+          house_number: Map.get(address_point, "cisloDomovni"),
+          orientation_number: Map.get(address_point, "cisloOrientacni"),
+          city: Map.get(address_point, "obec"),
+          district: Map.get(address_point, "cast"),
+          postal_code: Map.get(address_point, "psc"),
           coordinates: %{
-            lat: address_point["souradniceY"],
-            lng: address_point["souradniceX"]
+            lat: Map.get(address_point, "souradniceY"),
+            lng: Map.get(address_point, "souradniceX")
           },
-          cadastral_area: address_point["katastrUzemi"],
-          building_type: address_point["typStavby"],
+          cadastral_area: Map.get(address_point, "katastrUzemi"),
+          building_type: Map.get(address_point, "typStavby"),
           source: "ruian.cuzk.cz"
         }
 
@@ -819,10 +819,10 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   defp parse_parcels(parcels) when is_list(parcels) do
     Enum.map(parcels, fn parcel ->
       %{
-        number: parcel["cisloParcely"],
-        area: parcel["vymera"],
-        land_type: parcel["druhPozemku"],
-        land_use: parcel["zpusobVyuziti"]
+        number: Map.get(parcel, "cisloParcely"),
+        area: Map.get(parcel, "vymera"),
+        land_type: Map.get(parcel, "druhPozemku"),
+        land_use: Map.get(parcel, "zpusobVyuziti")
       }
     end)
   end
@@ -832,10 +832,10 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   defp parse_buildings(buildings) when is_list(buildings) do
     Enum.map(buildings, fn building ->
       %{
-        type: building["typStavby"],
-        purpose: building["ucelUzivani"],
-        address: building["adresa"],
-        building_number: building["cisloPopisne"]
+        type: Map.get(building, "typStavby"),
+        purpose: Map.get(building, "ucelUzivani"),
+        address: Map.get(building, "adresa"),
+        building_number: Map.get(building, "cisloPopisne")
       }
     end)
   end
@@ -845,11 +845,11 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   defp parse_owners(owners) when is_list(owners) do
     Enum.map(owners, fn owner ->
       %{
-        name: owner["nazev"] || owner["jmeno"],
-        ico: owner["ico"],
-        share: owner["podil"],
-        type: if(owner["ico"], do: :company, else: :person),
-        address: owner["adresa"]
+        name: Map.get(owner, "nazev") || Map.get(owner, "jmeno"),
+        ico: Map.get(owner, "ico"),
+        share: Map.get(owner, "podil"),
+        type: if(Map.get(owner, "ico"), do: :company, else: :person),
+        address: Map.get(owner, "adresa")
       }
     end)
   end
@@ -859,11 +859,11 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   defp parse_encumbrances(encumbrances) when is_list(encumbrances) do
     Enum.map(encumbrances, fn enc ->
       %{
-        type: enc["typ"],
-        beneficiary: enc["opravneny"],
-        amount: enc["castka"],
-        registration_date: parse_date(enc["datumZapisu"]),
-        description: enc["popis"]
+        type: Map.get(enc, "typ"),
+        beneficiary: Map.get(enc, "opravneny"),
+        amount: Map.get(enc, "castka"),
+        registration_date: parse_date(Map.get(enc, "datumZapisu")),
+        description: Map.get(enc, "popis")
       }
     end)
   end
@@ -873,10 +873,10 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   defp parse_restrictions(restrictions) when is_list(restrictions) do
     Enum.map(restrictions, fn res ->
       %{
-        type: res["typ"],
-        description: res["popis"],
-        valid_from: parse_date(res["platnostOd"]),
-        valid_to: parse_date(res["platnostDo"])
+        type: Map.get(res, "typ"),
+        description: Map.get(res, "popis"),
+        valid_from: parse_date(Map.get(res, "platnostOd")),
+        valid_to: parse_date(Map.get(res, "platnostDo"))
       }
     end)
   end
@@ -927,18 +927,18 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
 
   defp build_cadastre_search_params(params) do
     []
-    |> maybe_add_param("ku", params[:cadastral_area] || params[:cadastral_code])
-    |> maybe_add_param("parcela", params[:parcel_number])
-    |> maybe_add_param("lv", params[:lv_number])
-    |> maybe_add_param("adresa", params[:address])
-    |> maybe_add_param("cisloPopisne", params[:building_number])
+    |> maybe_add_param("ku", Map.get(params, :cadastral_area) || Map.get(params, :cadastral_code))
+    |> maybe_add_param("parcela", Map.get(params, :parcel_number))
+    |> maybe_add_param("lv", Map.get(params, :lv_number))
+    |> maybe_add_param("adresa", Map.get(params, :address))
+    |> maybe_add_param("cisloPopisne", Map.get(params, :building_number))
   end
 
   defp maybe_add_param(params, _key, nil), do: params
   defp maybe_add_param(params, key, value), do: [{key, to_string(value)} | params]
 
   defp build_address_string(address) when is_map(address) do
-    parts = Enum.reject([address[:street], address[:house_number], address[:city], address[:postal_code]], &is_nil/1)
+    parts = Enum.reject([Map.get(address, :street), Map.get(address, :house_number), Map.get(address, :city), Map.get(address, :postal_code)], &is_nil/1)
 
     Enum.join(parts, ", ")
   end

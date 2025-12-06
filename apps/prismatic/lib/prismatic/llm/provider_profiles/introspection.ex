@@ -329,8 +329,8 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
   end
 
   defp calculate_overall_health(status) do
-    local_ok = status[:ollama] || status[:lmstudio]
-    cloud_ok = status[:openrouter] || status[:anthropic] || status[:openai]
+    local_ok = Map.get(status, :ollama) || Map.get(status, :lmstudio)
+    cloud_ok = Map.get(status, :openrouter) || Map.get(status, :anthropic) || Map.get(status, :openai)
 
     cond do
       local_ok && cloud_ok -> :healthy
@@ -361,7 +361,7 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
     recommendations = []
 
     recommendations =
-      if !status[:ollama] && !status[:lmstudio] do
+      if !Map.get(status, :ollama) && !Map.get(status, :lmstudio) do
         [
           "No local providers available. Consider starting Ollama (ollama serve) or LM Studio for zero-cost LLM access."
           | recommendations
@@ -371,7 +371,7 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
       end
 
     recommendations =
-      if !status[:openrouter] && !status[:anthropic] && !status[:openai] do
+      if !Map.get(status, :openrouter) && !Map.get(status, :anthropic) && !Map.get(status, :openai) do
         [
           "No cloud providers configured. Set API keys for fallback capability."
           | recommendations
@@ -453,7 +453,7 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
 
     if Code.ensure_loaded?(adapter_module) do
       case apply(adapter_module, :list_models, []) do
-        {:ok, models} -> Enum.map(models, & &1["id"])
+        {:ok, models} -> Enum.map(models, &Map.get(&1, "id"))
         _ -> []
       end
     else
