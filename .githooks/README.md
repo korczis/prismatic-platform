@@ -1,99 +1,143 @@
 # Git Hooks - Prismatic Platform
 
 **Location**: `.githooks/`
-**Management**: `just hooks-install`, `just hooks-check`, `just hooks-uninstall`
+**Version**: 7.0 (Bulletproof Quality Enforcement)
+**Last Updated**: 2025-12-06
 
 ## Overview
 
-Git hooks enforce the **Unified Developer Workflow** by running the same canonical commands used throughout the toolchain.
+Git hooks enforce **BULLETPROOF QUALITY** through a two-tier enforcement system:
+
+1. **Pre-commit**: Fast checks that catch obvious issues
+2. **Pre-push**: Full quality gates that ensure nothing broken reaches remote
 
 ## Quick Start
 
 ```bash
 # Install hooks (one-time, after cloning)
-just hooks-install
+./scripts/setup-quality-enforcement.sh
 
-# Verify installation
-just hooks-check
-```
-
-## Available Hooks
-
-| Hook | Command | What it runs | When |
-|------|---------|--------------|------|
-| `pre-commit` | `mix check.precommit` | format, compile, credo, test | Before each commit |
-| `pre-push` | `mix check.ci` | format, compile, credo, test, audit | Before each push |
-| `commit-msg` | (validation) | Commit message format check | On commit |
-
-## How It Works
-
-Hooks delegate to canonical mix aliases defined in `mix.exs`:
-
-```
-pre-commit  →  mix check.precommit
-                └─> format --check-formatted
-                └─> compile --warnings-as-errors --force
-                └─> credo (reports errors only, not warnings)
-                └─> test
-
-pre-push    →  mix check.ci
-                └─> format --check-formatted
-                └─> compile --warnings-as-errors --force
-                └─> credo (reports errors only, not warnings)
-                └─> test --cover
-                └─> audit
-
-Note: For strict credo checks, use `mix check.strict` manually.
-```
-
-This ensures consistency across:
-- Local development (`just precommit`)
-- Git hooks (automatic)
-- CI pipeline (same commands)
-
-## Installation Methods
-
-### Recommended: core.hooksPath (automatic)
-
-```bash
-just hooks-install
-# Sets: git config core.hooksPath .githooks
-```
-
-Benefits:
-- No symlinks needed
-- Hooks auto-update when you pull changes
-- Works for all developers automatically after setup
-
-### Alternative: Manual verification
-
-```bash
+# Or manually:
 git config core.hooksPath .githooks
 chmod +x .githooks/*
 ```
 
-## Bypassing Hooks (Emergency Only)
+## Enforcement Tiers
+
+### Tier 1: Pre-commit (Fast, Non-blocking for warnings)
+
+| Check | Blocking? | Description |
+|-------|-----------|-------------|
+| Syntax validation | YES | Staged .ex/.exs files must parse |
+| Compilation | YES | Code must compile without errors |
+| Secret detection | YES | No API keys, passwords, private keys |
+| Debug statements | WARNING | IO.inspect, IEx.pry, dbg() |
+| QDP summary | INFO | Shows current quality debt |
+
+**Runs in**: ~5-15 seconds
+
+### Tier 2: Pre-push (Full, Blocking)
+
+| Check | Blocking? | Description |
+|-------|-----------|-------------|
+| Clean compilation | YES | Zero warnings (`--warnings-as-errors`) |
+| Test suite | YES | All tests must pass |
+| Credo strict | WARNING | Style and consistency issues |
+| Quality gates | YES | mix quality.gates must pass |
+| Dialyzer | WARNING | Type checking (if configured) |
+
+**Runs in**: ~1-5 minutes (depending on test suite)
+
+## Installation
+
+### Recommended: Setup Script
 
 ```bash
-# Skip pre-commit
+./scripts/setup-quality-enforcement.sh
+```
+
+This script:
+1. Configures git to use `.githooks` directory
+2. Makes hooks executable
+3. Verifies prerequisites (Elixir, Mix, Git)
+4. Runs initial quality validation
+5. Creates quality state tracking
+
+### Manual Installation
+
+```bash
+# Configure git hooks path
+git config core.hooksPath .githooks
+
+# Make hooks executable
+chmod +x .githooks/pre-commit .githooks/pre-push .githooks/commit-msg
+```
+
+## Bypassing Hooks (EMERGENCY ONLY)
+
+```bash
+# Skip pre-commit (NOT RECOMMENDED)
 git commit --no-verify -m "Emergency fix"
 
-# Skip pre-push
+# Skip pre-push (EXTREMELY NOT RECOMMENDED)
 git push --no-verify
 ```
 
-**WARNING**: Bypassing hooks may result in CI failures.
+**WARNING**: Bypassing hooks will likely result in CI failures and broken deployments.
+
+## Available Hooks
+
+| Hook | Purpose | Enforcement Level |
+|------|---------|-------------------|
+| `pre-commit` | Fast quality checks on staged files | Blocks on errors |
+| `pre-push` | Full quality gates before push | Blocks on any failure |
+| `commit-msg` | Validates commit message format | Blocks on bad format |
+
+## Hook Details
+
+### pre-commit (v7.0)
+
+**Phases**:
+1. **Syntax validation**: Checks staged Elixir files compile
+2. **Compilation check**: Full `mix compile` (errors only)
+3. **Security scan**: Detects hardcoded secrets
+4. **Debug statement check**: Warns about debug code
+5. **QDP summary**: Shows current quality debt
+
+```bash
+# Manual run
+./.githooks/pre-commit
+
+# Or with staged files
+git add somefile.ex
+./.githooks/pre-commit
+```
+
+### pre-push (v7.0)
+
+**Phases**:
+1. **Clean compilation**: `mix compile --warnings-as-errors --force`
+2. **Test suite**: `mix test`
+3. **Credo strict**: `mix credo --strict`
+4. **Quality gates**: `mix quality.gates`
+5. **Dialyzer**: Type checking (optional)
+
+```bash
+# Manual run
+./.githooks/pre-push origin https://github.com/user/repo.git
+```
 
 ## Troubleshooting
 
 ### Hooks not running
 
 ```bash
-# Check installation
-just hooks-check
+# Verify hooks path
+git config core.hooksPath
+# Should output: .githooks
 
 # Reinstall
-just hooks-install
+./scripts/setup-quality-enforcement.sh
 ```
 
 ### Permission denied
@@ -102,49 +146,74 @@ just hooks-install
 chmod +x .githooks/*
 ```
 
-### Hook failing
+### Hook failing - debug
 
 ```bash
-# Run manually for details
+# Run manually for full output
 ./.githooks/pre-commit
 
-# Or run the underlying command
-mix check.precommit
+# Check specific phase
+mix compile --warnings-as-errors
+mix test
+mix credo --strict
+mix quality.gates
 ```
 
-## Extended Checks
+### Pre-push taking too long
 
-For additional static analysis beyond the basic checks, use:
+The pre-push hook runs the full test suite. For faster iteration:
 
 ```bash
-# Static analysis (memory safety, timing patterns, etc.)
-mix hygiene.strict
+# Run specific tests locally
+mix test test/path/to/specific_test.exs
 
-# Full ARCHER SUPREME check
-just archer
+# Then push when ready
+git push
 ```
 
-## Integration
+## Quality Commands
+
+```bash
+# Full quality check
+mix quality.gates
+
+# Compilation warnings
+mix compile --warnings-as-errors --force
+
+# Credo analysis
+mix credo --strict
+
+# Run tests
+mix test
+
+# Quick pre-commit check
+./.githooks/pre-commit
+```
+
+## Integration with CI/CD
+
+The git hooks enforce the same standards as CI/CD:
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    UNIFIED WORKFLOW                         │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│   Developer        Git Hooks        CI Pipeline             │
-│   ─────────        ─────────        ───────────             │
-│   just precommit → pre-commit    → GitLab CI                │
-│   just ci        → pre-push      → GitHub Actions           │
-│                                                             │
-│   All use the same canonical commands:                      │
-│   • mix check.precommit                                     │
-│   • mix check.ci                                            │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
+Local Development          Git Hooks              CI Pipeline
+-------------------       -----------            ------------
+mix compile               pre-commit             compile job
+mix test                  pre-push               test job
+mix credo                 (same commands)        credo job
+mix quality.gates         (same commands)        quality job
 ```
+
+This ensures what passes locally will pass in CI.
+
+## Protected Branches
+
+Pre-push hook provides extra warnings when pushing to:
+- `main`
+- `master`
+- `develop`
 
 ## See Also
 
-- [CLI Cheatsheet](../docs/guides/development/CLI-CHEATSHEET.md) - Quick command reference
-- [Justfile](../Justfile) - Task runner documentation
+- [Quality Enforcement Setup](../scripts/setup-quality-enforcement.sh) - Setup script
+- [Quality Gates](../apps/prismatic/lib/mix/tasks/quality/gates.ex) - Quality gates implementation
 - [CLAUDE.md](../CLAUDE.md) - Platform documentation
