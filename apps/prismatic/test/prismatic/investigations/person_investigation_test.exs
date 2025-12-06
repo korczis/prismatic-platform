@@ -14,14 +14,14 @@ defmodule Prismatic.Investigations.PersonInvestigationTest do
 
       # Verify report structure
       assert %{
-        person: person_data,
-        companies: companies,
-        legal_history: legal_history,
-        risk_assessment: risk_assessment,
-        investigation_metadata: metadata,
-        report_classification: classification,
-        generated_at: generated_at
-      } = report
+               person: person_data,
+               companies: companies,
+               legal_history: legal_history,
+               risk_assessment: risk_assessment,
+               investigation_metadata: metadata,
+               report_classification: classification,
+               generated_at: generated_at
+             } = report
 
       # Verify person data
       assert person_data.name == name
@@ -103,7 +103,10 @@ defmodule Prismatic.Investigations.PersonInvestigationTest do
       assert report.risk_assessment.level in [:minimal, :low, :medium, :high, :critical]
 
       # Should have valid metadata
-      assert String.starts_with?(report.investigation_metadata.investigation_id, "PERSON-#{birth_year}")
+      assert String.starts_with?(
+               report.investigation_metadata.investigation_id,
+               "PERSON-#{birth_year}"
+             )
     end
 
     test "validates input parameters correctly" do
@@ -130,10 +133,12 @@ defmodule Prismatic.Investigations.PersonInvestigationTest do
       birth_year = 1985
 
       {:ok, report1} = PersonInvestigation.investigate(name, birth_year)
-      :timer.sleep(10)  # Ensure different timestamps
+      # Ensure different timestamps
+      :timer.sleep(10)
       {:ok, report2} = PersonInvestigation.investigate(name, birth_year)
 
-      assert report1.investigation_metadata.investigation_id != report2.investigation_metadata.investigation_id
+      assert report1.investigation_metadata.investigation_id !=
+               report2.investigation_metadata.investigation_id
     end
 
     test "calculates risk levels appropriately" do
@@ -174,7 +179,9 @@ defmodule Prismatic.Investigations.PersonInvestigationTest do
       # Test all depth levels
       {:ok, basic_report} = PersonInvestigation.investigate(name, birth_year, depth: :basic)
       {:ok, standard_report} = PersonInvestigation.investigate(name, birth_year, depth: :standard)
-      {:ok, comprehensive_report} = PersonInvestigation.investigate(name, birth_year, depth: :comprehensive)
+
+      {:ok, comprehensive_report} =
+        PersonInvestigation.investigate(name, birth_year, depth: :comprehensive)
 
       # All should complete successfully
       assert basic_report.investigation_metadata.investigation_id
@@ -250,8 +257,10 @@ defmodule Prismatic.Investigations.PersonInvestigationTest do
       test_cases = [
         {"", 1985},
         {nil, 1985},
-        {"A", 1985},  # Very short name
-        {String.duplicate("A", 500), 1985}  # Very long name
+        # Very short name
+        {"A", 1985},
+        # Very long name
+        {String.duplicate("A", 500), 1985}
       ]
 
       for {name, birth_year} <- test_cases do

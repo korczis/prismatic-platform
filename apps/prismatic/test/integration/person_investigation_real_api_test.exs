@@ -68,25 +68,28 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
 
       for ico <- invalid_icos do
         result = Ares.get_economic_subject(ico)
+
         assert match?({:error, _}, result) or match?({:ok, nil}, result),
-          "Invalid ICO #{ico} should fail or return nil"
+               "Invalid ICO #{ico} should fail or return nil"
       end
     end
 
     @tag :real_api
     test "fetches multiple real companies" do
-      sample_icos = WellKnownPersonsFixtures.sample_icos()
-      |> Enum.take(3)
+      sample_icos =
+        WellKnownPersonsFixtures.sample_icos()
+        |> Enum.take(3)
 
       for {ico, expected_name} <- sample_icos do
-        Process.sleep(500)  # Rate limiting
+        # Rate limiting
+        Process.sleep(500)
 
         case Ares.get_economic_subject(ico) do
           {:ok, data} when is_map(data) ->
             actual_name = data["obchodniJmeno"] || data["nazev"] || ""
             # Fuzzy match - company names may differ slightly
             assert String.jaro_distance(actual_name, expected_name) > 0.5,
-              "Expected #{expected_name}, got #{actual_name}"
+                   "Expected #{expected_name}, got #{actual_name}"
 
           {:error, _} ->
             # API might be unavailable
@@ -107,7 +110,8 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
       case JusticeCz.search_person(first_name, last_name, birth_date) do
         {:ok, results} ->
           assert is_list(results)
-          # May or may not have results depending on API availability
+
+        # May or may not have results depending on API availability
 
         {:error, reason} ->
           IO.puts("Justice.cz API error: #{inspect(reason)}")
@@ -118,13 +122,15 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
     @tag :real_api
     test "searches insolvency registry" do
       # Known ICO for testing
-      ico = "45534306"  # ČEZ
+      # ČEZ
+      ico = "45534306"
 
       case JusticeCz.search_insolvency(ico) do
         {:ok, results} ->
           assert is_list(results)
-          # ČEZ should not have insolvency proceedings
-          # but API structure should be valid
+
+        # ČEZ should not have insolvency proceedings
+        # but API structure should be valid
 
         {:error, reason} ->
           IO.puts("ISIR API error: #{inspect(reason)}")
@@ -139,15 +145,16 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
       # Use a well-known business person
       fixture = WellKnownPersonsFixtures.random_person()
 
-      result = PersonInvestigation.investigate(
-        fixture.name,
-        fixture.birth_year,
-        depth: :standard,
-        include_legal_history: true,
-        include_business_network: true,
-        max_companies: 10,
-        timeout_ms: 120_000
-      )
+      result =
+        PersonInvestigation.investigate(
+          fixture.name,
+          fixture.birth_year,
+          depth: :standard,
+          include_legal_history: true,
+          include_business_network: true,
+          max_companies: 10,
+          timeout_ms: 120_000
+        )
 
       case result do
         {:ok, report} ->
@@ -165,7 +172,7 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
           assert report.risk_assessment.level in [:minimal, :low, :medium, :high, :critical]
           assert is_list(report.risk_assessment.recommendations)
 
-          IO.puts """
+          IO.puts("""
 
           ✓ Real API Investigation Complete:
             Person: #{report.person.name} (#{report.person.birth_year})
@@ -174,7 +181,7 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
             Legal Records: #{length(report.legal_history)}
             Risk Level: #{report.risk_assessment.level}
             Duration: #{report.investigation_metadata.duration_ms}ms
-          """
+          """)
 
         {:error, reason} ->
           IO.puts("Investigation failed: #{inspect(reason)}")
@@ -185,31 +192,33 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
     @tag :real_api
     @tag timeout: 300_000
     test "handles concurrent real API investigations" do
-      fixtures = WellKnownPersonsFixtures.czech_business_persons()
-      |> Enum.take(3)
+      fixtures =
+        WellKnownPersonsFixtures.czech_business_persons()
+        |> Enum.take(3)
 
-      tasks = Enum.map(fixtures, fn fixture ->
-        Task.async(fn ->
-          PersonInvestigation.investigate(
-            fixture.name,
-            fixture.birth_year,
-            depth: :basic,
-            timeout_ms: 60_000
-          )
+      tasks =
+        Enum.map(fixtures, fn fixture ->
+          Task.async(fn ->
+            PersonInvestigation.investigate(
+              fixture.name,
+              fixture.birth_year,
+              depth: :basic,
+              timeout_ms: 60_000
+            )
+          end)
         end)
-      end)
 
       results = Enum.map(tasks, &Task.await(&1, 90_000))
 
       successful = Enum.count(results, &match?({:ok, _}, &1))
 
-      IO.puts """
+      IO.puts("""
 
       Concurrent Real API Results:
         Total: #{length(results)}
         Successful: #{successful}
         Failed: #{length(results) - successful}
-      """
+      """)
 
       # At least one should succeed
       assert successful > 0, "At least one concurrent investigation should succeed"
@@ -219,11 +228,12 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
   describe "real API error handling" do
     @tag :real_api
     test "handles nonexistent person gracefully" do
-      result = PersonInvestigation.investigate(
-        "Neexistující Testovací Osoba Xyz",
-        1999,
-        depth: :basic
-      )
+      result =
+        PersonInvestigation.investigate(
+          "Neexistující Testovací Osoba Xyz",
+          1999,
+          depth: :basic
+        )
 
       case result do
         {:ok, report} ->
@@ -240,11 +250,12 @@ defmodule Prismatic.Investigations.PersonInvestigationRealAPITest do
     @tag :real_api
     test "handles API timeout gracefully" do
       # Very short timeout to trigger timeout handling
-      result = PersonInvestigation.investigate(
-        "Jan Novák",
-        1985,
-        timeout_ms: 10
-      )
+      result =
+        PersonInvestigation.investigate(
+          "Jan Novák",
+          1985,
+          timeout_ms: 10
+        )
 
       # Should either complete quickly or timeout gracefully
       assert match?({:ok, _}, result) or match?({:error, _}, result)

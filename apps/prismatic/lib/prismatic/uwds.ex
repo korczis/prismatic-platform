@@ -290,7 +290,9 @@ defmodule Prismatic.UWDS do
 
   defp filter_by_priority(chunks, max_priority) do
     priority_order = ["P0-MANDATORY", "P1-CRITICAL", "P2-IMPORTANT", "P3-OPTIONAL"]
-    max_index = Enum.find_index(priority_order, &String.starts_with?(&1, Atom.to_string(max_priority)))
+
+    max_index =
+      Enum.find_index(priority_order, &String.starts_with?(&1, Atom.to_string(max_priority)))
 
     if max_index do
       allowed = Enum.take(priority_order, max_index + 1)

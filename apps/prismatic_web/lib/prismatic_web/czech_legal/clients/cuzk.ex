@@ -945,7 +945,16 @@ defmodule PrismaticWeb.CzechLegal.Clients.Cuzk do
   defp maybe_add_param(params, key, value), do: [{key, to_string(value)} | params]
 
   defp build_address_string(address) when is_map(address) do
-    parts = Enum.reject([Map.get(address, :street), Map.get(address, :house_number), Map.get(address, :city), Map.get(address, :postal_code)], &is_nil/1)
+    parts =
+      Enum.reject(
+        [
+          Map.get(address, :street),
+          Map.get(address, :house_number),
+          Map.get(address, :city),
+          Map.get(address, :postal_code)
+        ],
+        &is_nil/1
+      )
 
     Enum.join(parts, ", ")
   end

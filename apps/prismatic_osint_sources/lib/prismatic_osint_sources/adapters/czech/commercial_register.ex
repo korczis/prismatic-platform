@@ -826,9 +826,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   @doc false
   def determine_confidence(owner) do
     cond do
-      Map.get(owner, :ownership_pct) && Map.get(owner, :shares) && Map.get(owner, :share_value) -> :high
-      Map.get(owner, :ownership_pct) || Map.get(owner, :share_value) -> :medium
-      true -> :low
+      Map.get(owner, :ownership_pct) && Map.get(owner, :shares) && Map.get(owner, :share_value) ->
+        :high
+
+      Map.get(owner, :ownership_pct) || Map.get(owner, :share_value) ->
+        :medium
+
+      true ->
+        :low
     end
   end
 
@@ -865,7 +870,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     if total_known_shares > 0 and not Decimal.eq?(share_capital, 0) do
       Enum.map(owners, fn owner ->
         if Map.get(owner, :share_value) && is_nil(Map.get(owner, :ownership_pct)) do
-          pct = Float.round(Map.get(owner, :share_value) / Decimal.to_float(share_capital) * 100, 2)
+          pct =
+            Float.round(Map.get(owner, :share_value) / Decimal.to_float(share_capital) * 100, 2)
+
           Map.put(owner, :ownership_pct, pct)
         else
           owner

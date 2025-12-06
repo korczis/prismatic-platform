@@ -22,16 +22,17 @@ defmodule Prismatic.EvolutionTest do
       assert {:ok, result} = Evolution.execute_full_cycle(:all, :moderate, %{})
 
       assert %{
-        session_id: session_id,
-        results: results,
-        overall_status: :success,
-        total_duration_ms: duration,
-        improvements_achieved: improvements,
-        zero_regressions: true
-      } = result
+               session_id: session_id,
+               results: results,
+               overall_status: :success,
+               total_duration_ms: duration,
+               improvements_achieved: improvements,
+               zero_regressions: true
+             } = result
 
       assert is_binary(session_id)
-      assert length(results) == 5  # plan, validate, apply, verify, report
+      # plan, validate, apply, verify, report
+      assert length(results) == 5
       assert is_integer(duration) and duration > 0
       assert is_integer(improvements) and improvements >= 0
 
@@ -101,16 +102,16 @@ defmodule Prismatic.EvolutionTest do
         assert {:ok, result} = Evolution.execute_phase(phase, scope, intensity, options)
 
         assert %{
-          status: :success,
-          session_id: session_id,
-          phase: ^phase,
-          scope: ^scope,
-          duration_ms: duration,
-          improvements: improvements,
-          errors: [],
-          warnings: [],
-          next_phase: next_phase
-        } = result
+                 status: :success,
+                 session_id: session_id,
+                 phase: ^phase,
+                 scope: ^scope,
+                 duration_ms: duration,
+                 improvements: improvements,
+                 errors: [],
+                 warnings: [],
+                 next_phase: next_phase
+               } = result
 
         assert is_binary(session_id)
         assert is_integer(duration) and duration > 0
@@ -159,13 +160,13 @@ defmodule Prismatic.EvolutionTest do
       assert {:ok, result} = Evolution.propagate_pattern(pattern, source_domain, target_domains)
 
       assert %{
-        pattern: ^pattern,
-        source_domain: ^source_domain,
-        target_domains: ^target_domains,
-        propagations: propagations,
-        overall_success_rate: success_rate,
-        network_health: network_health
-      } = result
+               pattern: ^pattern,
+               source_domain: ^source_domain,
+               target_domains: ^target_domains,
+               propagations: propagations,
+               overall_success_rate: success_rate,
+               network_health: network_health
+             } = result
 
       assert length(propagations) == 3
       assert is_float(success_rate) and success_rate > 0
@@ -173,11 +174,11 @@ defmodule Prismatic.EvolutionTest do
 
       Enum.each(propagations, fn propagation ->
         assert %{
-          target: target,
-          status: status,
-          adaptation_score: score,
-          duration_ms: duration
-        } = propagation
+                 target: target,
+                 status: status,
+                 adaptation_score: score,
+                 duration_ms: duration
+               } = propagation
 
         assert target in target_domains
         assert status == :success
@@ -210,18 +211,18 @@ defmodule Prismatic.EvolutionTest do
       assert {:ok, result} = Evolution.genetic_operation(:mutation, args)
 
       assert %{
-        operation: :mutation,
-        args: ^args,
-        results: results,
-        timestamp: timestamp
-      } = result
+               operation: :mutation,
+               args: ^args,
+               results: results,
+               timestamp: timestamp
+             } = result
 
       assert %{
-        fitness_improvement: improvement,
-        mutation_success: true,
-        quarantine_status: :validated,
-        promotion_ready: true
-      } = results
+               fitness_improvement: improvement,
+               mutation_success: true,
+               quarantine_status: :validated,
+               promotion_ready: true
+             } = results
 
       assert is_float(improvement) and improvement > 0
       assert %DateTime{} = timestamp
@@ -253,12 +254,12 @@ defmodule Prismatic.EvolutionTest do
       assert {:ok, health} = Evolution.get_ecosystem_health()
 
       assert %{
-        overall_score: overall_score,
-        status: status,
-        components: components,
-        recommendations: recommendations,
-        last_updated: last_updated
-      } = health
+               overall_score: overall_score,
+               status: status,
+               components: components,
+               recommendations: recommendations,
+               last_updated: last_updated
+             } = health
 
       assert is_float(overall_score) and overall_score >= 0 and overall_score <= 100
       assert status in [:excellent, :good, :fair, :needs_attention]
@@ -267,11 +268,11 @@ defmodule Prismatic.EvolutionTest do
 
       # Verify component health structure
       assert %{
-        agents: agent_health,
-        commands: command_health,
-        workflows: workflow_health,
-        quality: quality_health
-      } = components
+               agents: agent_health,
+               commands: command_health,
+               workflows: workflow_health,
+               quality: quality_health
+             } = components
 
       for component <- [agent_health, command_health, workflow_health, quality_health] do
         assert %{score: score, status: component_status} = component
@@ -299,7 +300,8 @@ defmodule Prismatic.EvolutionTest do
     test "handles invalid phase in execute_phase" do
       # This should not error due to pattern matching in the case statement
       assert {:ok, result} = Evolution.execute_phase(:invalid_phase, :all, :moderate, %{})
-      assert result.phase == :invalid_phase  # Will be passed through as-is
+      # Will be passed through as-is
+      assert result.phase == :invalid_phase
     end
 
     test "handles empty target domains in propagate_pattern" do
@@ -321,7 +323,8 @@ defmodule Prismatic.EvolutionTest do
       assert actual_duration < 2000
       # Reported duration should be reasonable
       assert result.duration_ms < actual_duration
-      assert result.duration_ms > 50  # Should take some time
+      # Should take some time
+      assert result.duration_ms > 50
     end
 
     test "full cycle completes within reasonable time" do
@@ -352,9 +355,12 @@ defmodule Prismatic.EvolutionTest do
     test "improvements accumulate across phases" do
       assert {:ok, result} = Evolution.execute_full_cycle(:all, :moderate, %{})
 
-      total_improvements = Enum.sum(Enum.map(result.results, fn phase_result ->
-        map_size(phase_result.improvements)
-      end))
+      total_improvements =
+        Enum.sum(
+          Enum.map(result.results, fn phase_result ->
+            map_size(phase_result.improvements)
+          end)
+        )
 
       assert result.improvements_achieved == total_improvements
     end

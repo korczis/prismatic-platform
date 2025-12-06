@@ -204,8 +204,11 @@ defmodule Prismatic.UWDS.Executor do
         Logger.info("Retrying phase #{Map.get(phase, :id)}")
         # Simple retry once
         case execute_phase_actions(phase, context) do
-          {:ok, ctx} -> {:cont, {:ok, ctx}}
-          {:error, _} -> {:halt, {:error, {:phase_failed_after_retry, Map.get(phase, :id), reason}}}
+          {:ok, ctx} ->
+            {:cont, {:ok, ctx}}
+
+          {:error, _} ->
+            {:halt, {:error, {:phase_failed_after_retry, Map.get(phase, :id), reason}}}
         end
 
       :fallback ->
@@ -544,7 +547,10 @@ defmodule Prismatic.UWDS.Executor do
   end
 
   defp maybe_sort_by(files, nil), do: files
-  defp maybe_sort_by(files, "modification_time"), do: Enum.sort_by(files, &File.stat!(&1).mtime, :desc)
+
+  defp maybe_sort_by(files, "modification_time"),
+    do: Enum.sort_by(files, &File.stat!(&1).mtime, :desc)
+
   defp maybe_sort_by(files, _), do: files
 
   defp maybe_limit(files, nil), do: files

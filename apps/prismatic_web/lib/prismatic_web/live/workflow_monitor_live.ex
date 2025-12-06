@@ -210,8 +210,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
   def handle_info({:artifact_collected, %{session_id: session_id, artifact: artifact}}, socket) do
     artifact_type = Map.get(artifact, :type, "unknown")
 
-    {:noreply,
-     add_activity_event(socket, "Artifact #{artifact_type} collected for #{short_id(session_id)}")}
+    {:noreply, add_activity_event(socket, "Artifact #{artifact_type} collected for #{short_id(session_id)}")}
   end
 
   @impl true
@@ -257,7 +256,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
           </button>
         </div>
       </div>
-
+      
     <!-- Metrics Summary -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
@@ -288,7 +287,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Sessions List -->
@@ -326,8 +325,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
                   <div class="flex items-center justify-between">
                     <div class="flex-1 min-w-0">
                       <div class="flex items-center gap-2">
-                        <span class={"w-2 h-2 rounded-full #{status_dot_class(session.status)}"}>
-                        </span>
+                        <span class={"w-2 h-2 rounded-full #{status_dot_class(session.status)}"}></span>
                         <span class="font-mono text-sm text-gray-900 dark:text-white truncate">
                           {short_id(session.id)}
                         </span>
@@ -354,7 +352,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
             <% end %>
           </div>
         </div>
-
+        
     <!-- Session Detail / Activity Feed -->
         <div class="lg:col-span-2 space-y-6">
           <%= if @selected_session do %>
@@ -395,7 +393,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
                     </div>
                   </div>
                 </div>
-
+                
     <!-- Session Info Grid -->
                 <div class="grid grid-cols-2 gap-4">
                   <div>
@@ -426,7 +424,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
               </div>
             </div>
           <% end %>
-
+          
     <!-- Activity Feed -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
             <div class="p-4 border-b border-gray-200 dark:border-gray-700">
@@ -560,8 +558,6 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
         {:ok, session} -> session
         _ -> nil
       end
-    else
-      nil
     end
   rescue
     _ -> nil

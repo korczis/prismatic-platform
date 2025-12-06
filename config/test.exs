@@ -216,9 +216,6 @@ config :prismatic_web, PrismaticWeb.Repo,
   queue_target: 5000,
   queue_interval: 1000
 
-# Enable dev routes in test mode for LiveView testing
-config :prismatic_web, dev_routes: true
-
 # Configure test mocks for dependency injection
 config :prismatic_web, :agent_registry, PrismaticWeb.Test.AgentRegistryMock
 config :prismatic_web, :mcp_auto_loader, PrismaticClaude.McpAutoLoaderMock
@@ -227,6 +224,9 @@ config :prismatic_web, :mcp_auto_loader, PrismaticClaude.McpAutoLoaderMock
 config :prismatic_web, :mcp_blackboard_tools, Prismatic.MCP.Tools.BlackboardMock
 config :prismatic_web, :mcp_execution_history, Prismatic.MCP.ExecutionHistoryMock
 config :prismatic_web, :mcp_server, Prismatic.MCP.ServerMock
+
+# Enable dev routes in test mode for LiveView testing
+config :prismatic_web, dev_routes: true
 
 config :prismatic_web,
   stripe_api_key: "sk_test_fake_test_key",

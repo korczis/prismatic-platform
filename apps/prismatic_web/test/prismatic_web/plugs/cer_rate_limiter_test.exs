@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Plugs.CerRateLimiterTest do
       conn =
         conn
         |> assign(:cer_client_id, "test-client-health")
-        |> assign(:cer_rate_limit, 10000)
+        |> assign(:cer_rate_limit, 10_000)
         |> Map.put(:method, "GET")
         |> Map.put(:path_info, ["api", "cer", "health"])
         |> CerRateLimiter.call(opts)

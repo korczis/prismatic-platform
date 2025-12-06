@@ -57,9 +57,10 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
   describe "format_key_findings/1 - Variable Shadowing Regression Tests" do
     test "low confidence person returns correct warning message" do
-      person_report = build_person_report(%{
-        person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.3}
-      })
+      person_report =
+        build_person_report(%{
+          person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.3}
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -69,9 +70,10 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
     end
 
     test "high confidence person does not show warning" do
-      person_report = build_person_report(%{
-        person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.8}
-      })
+      person_report =
+        build_person_report(%{
+          person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.8}
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -90,9 +92,10 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
     test "many companies returns high activity message" do
       # Create 15 mock companies to trigger high activity branch (>10)
-      companies = Enum.map(1..15, fn i ->
-        %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
-      end)
+      companies =
+        Enum.map(1..15, fn i ->
+          %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
+        end)
 
       person_report = build_person_report(%{companies: companies})
 
@@ -102,9 +105,10 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
     end
 
     test "moderate companies count returns normal message" do
-      companies = Enum.map(1..5, fn i ->
-        %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
-      end)
+      companies =
+        Enum.map(1..5, fn i ->
+          %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
+        end)
 
       person_report = build_person_report(%{companies: companies})
 
@@ -115,8 +119,20 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
     test "with legal history returns attention message" do
       legal_history = [
-        %{type: :court_case, case_number: "123", date: ~D[2023-01-01], description: "Civil case", status: "Active"},
-        %{type: :enforcement, case_number: "456", date: ~D[2023-02-01], description: "Debt collection", status: "Pending"}
+        %{
+          type: :court_case,
+          case_number: "123",
+          date: ~D[2023-01-01],
+          description: "Civil case",
+          status: "Active"
+        },
+        %{
+          type: :enforcement,
+          case_number: "456",
+          date: ~D[2023-02-01],
+          description: "Debt collection",
+          status: "Pending"
+        }
       ]
 
       person_report = build_person_report(%{legal_history: legal_history})
@@ -135,16 +151,27 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
     end
 
     test "combines multiple conditions correctly" do
-      companies = Enum.map(1..3, fn i ->
-        %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
-      end)
-      legal_history = [%{type: :court_case, case_number: "123", date: ~D[2023-01-01], description: "Civil case", status: "Active"}]
+      companies =
+        Enum.map(1..3, fn i ->
+          %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
+        end)
 
-      person_report = build_person_report(%{
-        person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.4},
-        companies: companies,
-        legal_history: legal_history
-      })
+      legal_history = [
+        %{
+          type: :court_case,
+          case_number: "123",
+          date: ~D[2023-01-01],
+          description: "Civil case",
+          status: "Active"
+        }
+      ]
+
+      person_report =
+        build_person_report(%{
+          person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.4},
+          companies: companies,
+          legal_history: legal_history
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -159,14 +186,22 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
     test "high company count triggers risk message" do
       # Create 20 companies to trigger high count risk (>15)
       # Use "Aktivní" (Czech for Active) - note the source checks for "Aktivní"
-      companies = Enum.map(1..20, fn i ->
-        %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
-      end)
+      companies =
+        Enum.map(1..20, fn i ->
+          %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
+        end)
 
-      person_report = build_person_report(%{
-        companies: companies,
-        risk_assessment: %{level: :medium, overall_score: 0.5, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          companies: companies,
+          risk_assessment: %{
+            level: :medium,
+            overall_score: 0.5,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -184,10 +219,17 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
         %{name: "Company 5", ico: "12345675", role: "Owner", status: "Neaktivní"}
       ]
 
-      person_report = build_person_report(%{
-        companies: companies,
-        risk_assessment: %{level: :medium, overall_score: 0.5, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          companies: companies,
+          risk_assessment: %{
+            level: :medium,
+            overall_score: 0.5,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -197,14 +239,22 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
     test "low risk companies return clean message" do
       # All companies are active (status == "Aktivní") - should show no network risks
       # Only 5 companies (< 15) and all active (0% inactive < 30%)
-      companies = Enum.map(1..5, fn i ->
-        %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
-      end)
+      companies =
+        Enum.map(1..5, fn i ->
+          %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
+        end)
 
-      person_report = build_person_report(%{
-        companies: companies,
-        risk_assessment: %{level: :low, overall_score: 0.2, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          companies: companies,
+          risk_assessment: %{
+            level: :low,
+            overall_score: 0.2,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -213,14 +263,27 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
     test "multiple risk factors combine correctly" do
       # 18 companies with high inactive rate (12/18 = 66.7% inactive)
-      companies = Enum.map(1..18, fn i ->
-        %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: if(i <= 6, do: "Aktivní", else: "Neaktivní")}
-      end)
+      companies =
+        Enum.map(1..18, fn i ->
+          %{
+            name: "Company #{i}",
+            ico: "1234567#{i}",
+            role: "Owner",
+            status: if(i <= 6, do: "Aktivní", else: "Neaktivní")
+          }
+        end)
 
-      person_report = build_person_report(%{
-        companies: companies,
-        risk_assessment: %{level: :high, overall_score: 0.75, compliance_status: false, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          companies: companies,
+          risk_assessment: %{
+            level: :high,
+            overall_score: 0.75,
+            compliance_status: false,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -233,14 +296,33 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
   describe "format_legal_risk_analysis/1 - Variable Shadowing Regression Tests" do
     test "insolvency records trigger critical alert" do
       legal_records = [
-        %{type: :insolvency, case_number: "INS-123", date: ~D[2023-01-01], description: "Insolvency proceeding", status: "Active"},
-        %{type: :court_case, case_number: "CC-456", date: ~D[2023-02-01], description: "Civil case", status: "Pending"}
+        %{
+          type: :insolvency,
+          case_number: "INS-123",
+          date: ~D[2023-01-01],
+          description: "Insolvency proceeding",
+          status: "Active"
+        },
+        %{
+          type: :court_case,
+          case_number: "CC-456",
+          date: ~D[2023-02-01],
+          description: "Civil case",
+          status: "Pending"
+        }
       ]
 
-      person_report = build_person_report(%{
-        legal_history: legal_records,
-        risk_assessment: %{level: :critical, overall_score: 0.9, compliance_status: false, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          legal_history: legal_records,
+          risk_assessment: %{
+            level: :critical,
+            overall_score: 0.9,
+            compliance_status: false,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -249,14 +331,33 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
     test "enforcement proceedings trigger medium alert" do
       legal_records = [
-        %{type: :enforcement, case_number: "ENF-123", date: ~D[2023-01-01], description: "Enforcement", status: "Active"},
-        %{type: :court_case, case_number: "CC-456", date: ~D[2023-02-01], description: "Civil case", status: "Pending"}
+        %{
+          type: :enforcement,
+          case_number: "ENF-123",
+          date: ~D[2023-01-01],
+          description: "Enforcement",
+          status: "Active"
+        },
+        %{
+          type: :court_case,
+          case_number: "CC-456",
+          date: ~D[2023-02-01],
+          description: "Civil case",
+          status: "Pending"
+        }
       ]
 
-      person_report = build_person_report(%{
-        legal_history: legal_records,
-        risk_assessment: %{level: :medium, overall_score: 0.5, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          legal_history: legal_records,
+          risk_assessment: %{
+            level: :medium,
+            overall_score: 0.5,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -265,14 +366,33 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
     test "court cases trigger low alert" do
       legal_records = [
-        %{type: :court_case, case_number: "CC-123", date: ~D[2023-01-01], description: "Civil case 1", status: "Active"},
-        %{type: :court_case, case_number: "CC-456", date: ~D[2023-02-01], description: "Civil case 2", status: "Pending"}
+        %{
+          type: :court_case,
+          case_number: "CC-123",
+          date: ~D[2023-01-01],
+          description: "Civil case 1",
+          status: "Active"
+        },
+        %{
+          type: :court_case,
+          case_number: "CC-456",
+          date: ~D[2023-02-01],
+          description: "Civil case 2",
+          status: "Pending"
+        }
       ]
 
-      person_report = build_person_report(%{
-        legal_history: legal_records,
-        risk_assessment: %{level: :low, overall_score: 0.25, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          legal_history: legal_records,
+          risk_assessment: %{
+            level: :low,
+            overall_score: 0.25,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -281,13 +401,26 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
     test "no significant legal issues returns clear message" do
       legal_records = [
-        %{type: :administrative, case_number: "ADM-123", date: ~D[2023-01-01], description: "Admin record", status: "Resolved"}
+        %{
+          type: :administrative,
+          case_number: "ADM-123",
+          date: ~D[2023-01-01],
+          description: "Admin record",
+          status: "Resolved"
+        }
       ]
 
-      person_report = build_person_report(%{
-        legal_history: legal_records,
-        risk_assessment: %{level: :minimal, overall_score: 0.1, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          legal_history: legal_records,
+          risk_assessment: %{
+            level: :minimal,
+            overall_score: 0.1,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -296,15 +429,40 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
     test "multiple legal risk types combine correctly" do
       legal_records = [
-        %{type: :insolvency, case_number: "INS-123", date: ~D[2023-01-01], description: "Insolvency", status: "Active"},
-        %{type: :enforcement, case_number: "ENF-456", date: ~D[2023-02-01], description: "Enforcement", status: "Active"},
-        %{type: :court_case, case_number: "CC-789", date: ~D[2023-03-01], description: "Civil case", status: "Pending"}
+        %{
+          type: :insolvency,
+          case_number: "INS-123",
+          date: ~D[2023-01-01],
+          description: "Insolvency",
+          status: "Active"
+        },
+        %{
+          type: :enforcement,
+          case_number: "ENF-456",
+          date: ~D[2023-02-01],
+          description: "Enforcement",
+          status: "Active"
+        },
+        %{
+          type: :court_case,
+          case_number: "CC-789",
+          date: ~D[2023-03-01],
+          description: "Civil case",
+          status: "Pending"
+        }
       ]
 
-      person_report = build_person_report(%{
-        legal_history: legal_records,
-        risk_assessment: %{level: :critical, overall_score: 0.95, compliance_status: false, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          legal_history: legal_records,
+          risk_assessment: %{
+            level: :critical,
+            overall_score: 0.95,
+            compliance_status: false,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -315,10 +473,17 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
     end
 
     test "empty legal records list returns clear message" do
-      person_report = build_person_report(%{
-        legal_history: [],
-        risk_assessment: %{level: :minimal, overall_score: 0.1, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          legal_history: [],
+          risk_assessment: %{
+            level: :minimal,
+            overall_score: 0.1,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -329,21 +494,36 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
   describe "Edge cases and boundary conditions" do
     test "handles complete person report gracefully" do
-      person_report = build_person_report(%{
-        risk_assessment: %{level: :minimal, overall_score: 0.1, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          risk_assessment: %{
+            level: :minimal,
+            overall_score: 0.1,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       # Should not crash and return valid report
       result = PersonReportTemplate.generate_report(person_report)
       assert is_binary(result)
-      assert String.length(result) > 100  # Reasonable report length
+      # Reasonable report length
+      assert String.length(result) > 100
     end
 
     test "handles zero company count" do
-      person_report = build_person_report(%{
-        companies: [],
-        risk_assessment: %{level: :minimal, overall_score: 0.1, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          companies: [],
+          risk_assessment: %{
+            level: :minimal,
+            overall_score: 0.1,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
       assert result =~ "No business entities found in Czech registries"
@@ -351,17 +531,19 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
     test "handles confidence at boundary values" do
       # Test exact 50% threshold - should NOT trigger warning (< 50 condition)
-      person_report_50 = build_person_report(%{
-        person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.5}
-      })
+      person_report_50 =
+        build_person_report(%{
+          person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.5}
+        })
 
       result_50 = PersonReportTemplate.generate_report(person_report_50)
       refute result_50 =~ "Low identity confidence"
 
       # Test just below threshold - At 49%, should trigger warning
-      person_report_49 = build_person_report(%{
-        person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.49}
-      })
+      person_report_49 =
+        build_person_report(%{
+          person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.49}
+        })
 
       result_49 = PersonReportTemplate.generate_report(person_report_49)
       assert result_49 =~ "Low identity confidence (49.0%)"
@@ -369,33 +551,65 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
     test "handles exactly 15 companies (boundary condition for high entity count)" do
       # Companies need ico and role for format_companies_summary
-      companies_14 = Enum.map(1..14, fn i -> %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"} end)
-      companies_15 = Enum.map(1..15, fn i -> %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"} end)
-      companies_16 = Enum.map(1..16, fn i -> %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"} end)
+      companies_14 =
+        Enum.map(1..14, fn i ->
+          %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
+        end)
+
+      companies_15 =
+        Enum.map(1..15, fn i ->
+          %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
+        end)
+
+      companies_16 =
+        Enum.map(1..16, fn i ->
+          %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
+        end)
 
       # Test just below high count threshold (14 companies, >15 is false)
-      person_report_14 = build_person_report(%{
-        companies: companies_14,
-        risk_assessment: %{level: :low, overall_score: 0.2, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report_14 =
+        build_person_report(%{
+          companies: companies_14,
+          risk_assessment: %{
+            level: :low,
+            overall_score: 0.2,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result_14 = PersonReportTemplate.generate_report(person_report_14)
       refute result_14 =~ "High entity count"
 
       # Test exactly at threshold (15 companies, >15 is false)
-      person_report_15 = build_person_report(%{
-        companies: companies_15,
-        risk_assessment: %{level: :low, overall_score: 0.2, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report_15 =
+        build_person_report(%{
+          companies: companies_15,
+          risk_assessment: %{
+            level: :low,
+            overall_score: 0.2,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result_15 = PersonReportTemplate.generate_report(person_report_15)
       refute result_15 =~ "High entity count"
 
       # Test just above threshold (16 companies, >15 is true)
-      person_report_16 = build_person_report(%{
-        companies: companies_16,
-        risk_assessment: %{level: :medium, overall_score: 0.5, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report_16 =
+        build_person_report(%{
+          companies: companies_16,
+          risk_assessment: %{
+            level: :medium,
+            overall_score: 0.5,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result_16 = PersonReportTemplate.generate_report(person_report_16)
       assert result_16 =~ "High entity count (16)"
@@ -403,27 +617,44 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
     test "handles exactly 30% inactive rate (boundary condition)" do
       # Create companies where exactly 30% are inactive (3/10)
-      companies_30pct = Enum.map(1..10, fn i ->
-        status = if i <= 7, do: "Aktivní", else: "Neaktivní"
-        %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: status}
-      end)
+      companies_30pct =
+        Enum.map(1..10, fn i ->
+          status = if i <= 7, do: "Aktivní", else: "Neaktivní"
+          %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: status}
+        end)
 
       # Test exactly at threshold (30%, >30 condition should be false)
-      person_report_30 = build_person_report(%{
-        companies: companies_30pct,
-        risk_assessment: %{level: :low, overall_score: 0.2, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report_30 =
+        build_person_report(%{
+          companies: companies_30pct,
+          risk_assessment: %{
+            level: :low,
+            overall_score: 0.2,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result_30 = PersonReportTemplate.generate_report(person_report_30)
       refute result_30 =~ "High inactive entity rate"
 
       # Test just above threshold (4/11 = 36.4%)
-      companies_above_30pct = companies_30pct ++ [%{name: "Company 11", ico: "123456711", role: "Owner", status: "Neaktivní"}]
+      companies_above_30pct =
+        companies_30pct ++
+          [%{name: "Company 11", ico: "123456711", role: "Owner", status: "Neaktivní"}]
 
-      person_report_above_30 = build_person_report(%{
-        companies: companies_above_30pct,
-        risk_assessment: %{level: :medium, overall_score: 0.5, compliance_status: true, factors: [], recommendations: []}
-      })
+      person_report_above_30 =
+        build_person_report(%{
+          companies: companies_above_30pct,
+          risk_assessment: %{
+            level: :medium,
+            overall_score: 0.5,
+            compliance_status: true,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result_above_30 = PersonReportTemplate.generate_report(person_report_above_30)
       assert result_above_30 =~ "High inactive entity rate (36.4%)"
@@ -434,20 +665,34 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
     test "findings accumulation works correctly despite variable shadowing fix" do
       # This test specifically verifies that the variable shadowing fixes
       # in format_key_findings/1 don't break the accumulation logic
-      companies = Enum.map(1..12, fn i ->
-        %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
-      end)
+      companies =
+        Enum.map(1..12, fn i ->
+          %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
+        end)
 
       legal_history = [
-        %{type: :court_case, case_number: "123", date: ~D[2023-01-01], description: "Civil case", status: "Active"},
-        %{type: :enforcement, case_number: "456", date: ~D[2023-02-01], description: "Enforcement", status: "Pending"}
+        %{
+          type: :court_case,
+          case_number: "123",
+          date: ~D[2023-01-01],
+          description: "Civil case",
+          status: "Active"
+        },
+        %{
+          type: :enforcement,
+          case_number: "456",
+          date: ~D[2023-02-01],
+          description: "Enforcement",
+          status: "Pending"
+        }
       ]
 
-      person_report = build_person_report(%{
-        person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.4},
-        companies: companies,
-        legal_history: legal_history
-      })
+      person_report =
+        build_person_report(%{
+          person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.4},
+          companies: companies,
+          legal_history: legal_history
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -468,14 +713,27 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
 
       # Create scenario with both high count (>15) AND high inactive rate (>30%)
       # 20 companies with 15/20 = 75% inactive (only first 5 active)
-      companies = Enum.map(1..20, fn i ->
-        %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: if(i <= 5, do: "Aktivní", else: "Neaktivní")}
-      end)
+      companies =
+        Enum.map(1..20, fn i ->
+          %{
+            name: "Company #{i}",
+            ico: "1234567#{i}",
+            role: "Owner",
+            status: if(i <= 5, do: "Aktivní", else: "Neaktivní")
+          }
+        end)
 
-      person_report = build_person_report(%{
-        companies: companies,
-        risk_assessment: %{level: :high, overall_score: 0.8, compliance_status: false, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          companies: companies,
+          risk_assessment: %{
+            level: :high,
+            overall_score: 0.8,
+            compliance_status: false,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -492,16 +750,47 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
       # in format_legal_risk_analysis/1 don't break the accumulation logic
 
       legal_records = [
-        %{type: :insolvency, case_number: "INS-123", date: ~D[2023-01-01], description: "Insolvency", status: "Active"},
-        %{type: :enforcement, case_number: "ENF-456", date: ~D[2023-02-01], description: "Enforcement", status: "Active"},
-        %{type: :court_case, case_number: "CC-789", date: ~D[2023-03-01], description: "Civil case 1", status: "Pending"},
-        %{type: :court_case, case_number: "CC-999", date: ~D[2023-04-01], description: "Civil case 2", status: "Pending"}
+        %{
+          type: :insolvency,
+          case_number: "INS-123",
+          date: ~D[2023-01-01],
+          description: "Insolvency",
+          status: "Active"
+        },
+        %{
+          type: :enforcement,
+          case_number: "ENF-456",
+          date: ~D[2023-02-01],
+          description: "Enforcement",
+          status: "Active"
+        },
+        %{
+          type: :court_case,
+          case_number: "CC-789",
+          date: ~D[2023-03-01],
+          description: "Civil case 1",
+          status: "Pending"
+        },
+        %{
+          type: :court_case,
+          case_number: "CC-999",
+          date: ~D[2023-04-01],
+          description: "Civil case 2",
+          status: "Pending"
+        }
       ]
 
-      person_report = build_person_report(%{
-        legal_history: legal_records,
-        risk_assessment: %{level: :critical, overall_score: 0.95, compliance_status: false, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          legal_history: legal_records,
+          risk_assessment: %{
+            level: :critical,
+            overall_score: 0.95,
+            compliance_status: false,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -511,9 +800,11 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
       assert result =~ "[LOW] Court case involvement suggests legal disputes"
 
       # Count bullet points to verify all are included
-      bullet_count = result
-      |> String.graphemes()
-      |> Enum.count(&(&1 == "\u2022"))  # Unicode bullet character
+      bullet_count =
+        result
+        |> String.graphemes()
+        # Unicode bullet character
+        |> Enum.count(&(&1 == "\u2022"))
 
       # Should have bullet points in the legal analysis section
       assert bullet_count >= 3
@@ -526,15 +817,28 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
       # findings_after_companies, findings_after_legal) properly chain together
 
       # Test case: all three conditions should add findings
-      person_report = build_person_report(%{
-        person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.3},  # < 50% triggers warning
-        companies: Enum.map(1..20, fn i ->
-          %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
-        end),  # > 10 triggers high activity
-        legal_history: [
-          %{type: :court_case, case_number: "CC-1", date: ~D[2023-01-01], description: "Case", status: "Active"}
-        ]  # > 0 triggers attention
-      })
+      person_report =
+        build_person_report(%{
+          # < 50% triggers warning
+          person: %{name: "Jan Novak", birth_year: 1985, confidence: 0.3},
+          companies:
+            Enum.map(1..20, fn i ->
+              %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner", status: "Aktivní"}
+            end),
+
+          # > 10 triggers high activity
+          legal_history: [
+            %{
+              type: :court_case,
+              case_number: "CC-1",
+              date: ~D[2023-01-01],
+              description: "Case",
+              status: "Active"
+            }
+          ]
+
+          # > 0 triggers attention
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -549,15 +853,28 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
       # properly chain together
 
       # Both conditions should trigger
-      companies = Enum.map(1..18, fn i ->
-        %{name: "Company #{i}", ico: "1234567#{i}", role: "Owner",
-          status: if(i <= 5, do: "Aktivní", else: "Neaktivní")}  # 13/18 = 72% inactive
-      end)
+      companies =
+        Enum.map(1..18, fn i ->
+          %{
+            name: "Company #{i}",
+            ico: "1234567#{i}",
+            role: "Owner",
+            # 13/18 = 72% inactive
+            status: if(i <= 5, do: "Aktivní", else: "Neaktivní")
+          }
+        end)
 
-      person_report = build_person_report(%{
-        companies: companies,
-        risk_assessment: %{level: :high, overall_score: 0.8, compliance_status: false, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          companies: companies,
+          risk_assessment: %{
+            level: :high,
+            overall_score: 0.8,
+            compliance_status: false,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 
@@ -571,15 +888,40 @@ defmodule Prismatic.Investigations.PersonReportTemplateTest do
       # and analysis_after_court properly chain together
 
       legal_records = [
-        %{type: :insolvency, case_number: "INS-1", date: ~D[2023-01-01], description: "Insolvency", status: "Active"},
-        %{type: :enforcement, case_number: "ENF-1", date: ~D[2023-02-01], description: "Enforcement", status: "Active"},
-        %{type: :court_case, case_number: "CC-1", date: ~D[2023-03-01], description: "Court case", status: "Pending"}
+        %{
+          type: :insolvency,
+          case_number: "INS-1",
+          date: ~D[2023-01-01],
+          description: "Insolvency",
+          status: "Active"
+        },
+        %{
+          type: :enforcement,
+          case_number: "ENF-1",
+          date: ~D[2023-02-01],
+          description: "Enforcement",
+          status: "Active"
+        },
+        %{
+          type: :court_case,
+          case_number: "CC-1",
+          date: ~D[2023-03-01],
+          description: "Court case",
+          status: "Pending"
+        }
       ]
 
-      person_report = build_person_report(%{
-        legal_history: legal_records,
-        risk_assessment: %{level: :critical, overall_score: 0.95, compliance_status: false, factors: [], recommendations: []}
-      })
+      person_report =
+        build_person_report(%{
+          legal_history: legal_records,
+          risk_assessment: %{
+            level: :critical,
+            overall_score: 0.95,
+            compliance_status: false,
+            factors: [],
+            recommendations: []
+          }
+        })
 
       result = PersonReportTemplate.generate_report(person_report)
 

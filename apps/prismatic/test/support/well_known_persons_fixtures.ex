@@ -186,7 +186,8 @@ defmodule Prismatic.Test.WellKnownPersonsFixtures do
       person: %{
         name: fixture.name,
         birth_year: fixture.birth_year,
-        confidence: 0.5  # At least 50% for known persons
+        # At least 50% for known persons
+        confidence: 0.5
       },
       companies: fixture.associated_companies,
       risk_assessment: %{
@@ -201,15 +202,16 @@ defmodule Prismatic.Test.WellKnownPersonsFixtures do
   Used when testing without real API calls.
   """
   def mock_registry_response(fixture) do
-    companies = Enum.map(fixture.associated_companies, fn company ->
-      %{
-        ico: company.ico,
-        name: company.name,
-        role: company.role,
-        status: company.status,
-        type: "company"
-      }
-    end)
+    companies =
+      Enum.map(fixture.associated_companies, fn company ->
+        %{
+          ico: company.ico,
+          name: company.name,
+          role: company.role,
+          status: company.status,
+          type: "company"
+        }
+      end)
 
     {:ok, companies}
   end
@@ -220,19 +222,20 @@ defmodule Prismatic.Test.WellKnownPersonsFixtures do
   def mock_ares_response(ico) do
     case Enum.find(sample_icos(), fn {i, _name} -> i == ico end) do
       {^ico, name} ->
-        {:ok, %{
-          "obchodniJmeno" => name,
-          "ico" => ico,
-          "stavSubjektu" => "Aktivní",
-          "pravniForma" => "Akciová společnost",
-          "datumVzniku" => "1992-01-01",
-          "sidlo" => %{
-            "ulice" => "Testovací",
-            "cisloDomovni" => "123",
-            "obec" => "Praha",
-            "psc" => "11000"
-          }
-        }}
+        {:ok,
+         %{
+           "obchodniJmeno" => name,
+           "ico" => ico,
+           "stavSubjektu" => "Aktivní",
+           "pravniForma" => "Akciová společnost",
+           "datumVzniku" => "1992-01-01",
+           "sidlo" => %{
+             "ulice" => "Testovací",
+             "cisloDomovni" => "123",
+             "obec" => "Praha",
+             "psc" => "11000"
+           }
+         }}
 
       nil ->
         {:error, :not_found}

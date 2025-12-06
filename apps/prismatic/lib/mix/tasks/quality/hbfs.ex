@@ -213,9 +213,10 @@ defmodule Mix.Tasks.Quality.Hbfs do
         baseline: baseline_credo,
         delta: current_credo - baseline_credo
       },
-      improving: current_warnings <= baseline_warnings and
-                 current_todos <= baseline_todos and
-                 current_credo <= baseline_credo
+      improving:
+        current_warnings <= baseline_warnings and
+          current_todos <= baseline_todos and
+          current_credo <= baseline_credo
     }
   end
 
@@ -241,8 +242,8 @@ defmodule Mix.Tasks.Quality.Hbfs do
     test_start = System.monotonic_time(:millisecond)
 
     if quick_mode do
-      {_output, _status} = System.cmd("mix", ["test", "--max-failures", "1", "--seed", "0"],
-                                      stderr_to_stdout: true)
+      {_output, _status} =
+        System.cmd("mix", ["test", "--max-failures", "1", "--seed", "0"], stderr_to_stdout: true)
     else
       {_output, _status} = System.cmd("mix", ["test"], stderr_to_stdout: true)
     end
@@ -262,8 +263,9 @@ defmodule Mix.Tasks.Quality.Hbfs do
     # STRONGER: Gate compliance
 
     # Format check
-    {_output, format_status} = System.cmd("mix", ["format", "--check-formatted"],
-                                          stderr_to_stdout: true)
+    {_output, format_status} =
+      System.cmd("mix", ["format", "--check-formatted"], stderr_to_stdout: true)
+
     format_ok = format_status == 0
 
     # Credo (quick: just check, full: strict)
@@ -272,15 +274,17 @@ defmodule Mix.Tasks.Quality.Hbfs do
     credo_ok = credo_status == 0
 
     # Dialyzer (skip in quick mode)
-    dialyzer_ok = if quick_mode do
-      true
-    else
-      case System.cmd("timeout", ["120", "mix", "dialyzer", "--ignore-exit-status"],
-                     stderr_to_stdout: true) do
-        {_output, 0} -> true
-        _ -> false
+    dialyzer_ok =
+      if quick_mode do
+        true
+      else
+        case System.cmd("timeout", ["120", "mix", "dialyzer", "--ignore-exit-status"],
+               stderr_to_stdout: true
+             ) do
+          {_output, 0} -> true
+          _ -> false
+        end
       end
-    end
 
     # Tests passing
     test_args = if quick_mode, do: ["test", "--max-failures", "1"], else: ["test"]
@@ -323,9 +327,9 @@ defmodule Mix.Tasks.Quality.Hbfs do
 
     deductions =
       harder.string_to_atom * 5 +
-      harder.process_sleep * 3 +
-      harder.debug_code * 10 +
-      harder.io_inspect * 1
+        harder.process_sleep * 3 +
+        harder.debug_code * 10 +
+        harder.io_inspect * 1
 
     max(0, base - deductions)
   end
@@ -335,26 +339,41 @@ defmodule Mix.Tasks.Quality.Hbfs do
     base = 100
 
     # Penalize regressions, reward improvements
-    warning_impact = cond do
-      better.warnings.delta < 0 -> 10   # Improved
-      better.warnings.delta == 0 -> 0   # Same
-      better.warnings.delta <= 5 -> -5  # Small regression
-      true -> -20                       # Large regression
-    end
+    warning_impact =
+      cond do
+        # Improved
+        better.warnings.delta < 0 -> 10
+        # Same
+        better.warnings.delta == 0 -> 0
+        # Small regression
+        better.warnings.delta <= 5 -> -5
+        # Large regression
+        true -> -20
+      end
 
-    todo_impact = cond do
-      better.todos.delta < 0 -> 5      # Improved
-      better.todos.delta == 0 -> 0     # Same
-      better.todos.delta <= 3 -> -3    # Small regression
-      true -> -10                      # Large regression
-    end
+    todo_impact =
+      cond do
+        # Improved
+        better.todos.delta < 0 -> 5
+        # Same
+        better.todos.delta == 0 -> 0
+        # Small regression
+        better.todos.delta <= 3 -> -3
+        # Large regression
+        true -> -10
+      end
 
-    credo_impact = cond do
-      better.credo.delta < 0 -> 5      # Improved
-      better.credo.delta == 0 -> 0     # Same
-      better.credo.delta <= 5 -> -5    # Small regression
-      true -> -15                      # Large regression
-    end
+    credo_impact =
+      cond do
+        # Improved
+        better.credo.delta < 0 -> 5
+        # Same
+        better.credo.delta == 0 -> 0
+        # Small regression
+        better.credo.delta <= 5 -> -5
+        # Large regression
+        true -> -15
+      end
 
     max(0, min(100, base + warning_impact + todo_impact + credo_impact))
   end
@@ -362,19 +381,21 @@ defmodule Mix.Tasks.Quality.Hbfs do
   defp calculate_faster_score(faster) do
     # Score based on build/test efficiency
     # Optimal: compile < 30s, test < 60s
-    compile_score = cond do
-      faster.compile_time_ms < 30_000 -> 100
-      faster.compile_time_ms < 60_000 -> 80
-      faster.compile_time_ms < 120_000 -> 60
-      true -> 40
-    end
+    compile_score =
+      cond do
+        faster.compile_time_ms < 30_000 -> 100
+        faster.compile_time_ms < 60_000 -> 80
+        faster.compile_time_ms < 120_000 -> 60
+        true -> 40
+      end
 
-    test_score = cond do
-      faster.test_time_ms < 60_000 -> 100
-      faster.test_time_ms < 120_000 -> 80
-      faster.test_time_ms < 300_000 -> 60
-      true -> 40
-    end
+    test_score =
+      cond do
+        faster.test_time_ms < 60_000 -> 100
+        faster.test_time_ms < 120_000 -> 80
+        faster.test_time_ms < 300_000 -> 60
+        true -> 40
+      end
 
     round((compile_score + test_score) / 2)
   end
@@ -388,9 +409,9 @@ defmodule Mix.Tasks.Quality.Hbfs do
     # Weighted average: each dimension is 25%
     round(
       scores.harder * 0.25 +
-      scores.better * 0.25 +
-      scores.faster * 0.25 +
-      scores.stronger * 0.25
+        scores.better * 0.25 +
+        scores.faster * 0.25 +
+        scores.stronger * 0.25
     )
   end
 
@@ -422,23 +443,26 @@ defmodule Mix.Tasks.Quality.Hbfs do
     |> Enum.flat_map(fn file ->
       try do
         content = File.read!(file)
+
         if Regex.match?(~r/#{pattern}/, content) do
           lines = String.split(content, "\n")
+
           lines
           |> Enum.with_index(1)
           |> Enum.filter(fn {line, _num} -> Regex.match?(~r/#{pattern}/, line) end)
           # Exclude lines with safe/detection comments, documentation, or removed code
           |> Enum.reject(fn {line, _num} ->
             trimmed = String.trim(line)
+
             String.contains?(line, "# Safe:") or
-            String.contains?(line, "String.contains?(") or
-            String.contains?(line, "String.replace(") or
-            String.contains?(line, ~s("String.to_atom)) or
-            String.starts_with?(trimmed, "#") or
-            String.starts_with?(trimmed, "@") or
-            String.contains?(line, "Replaces:") or
-            String.contains?(line, "ARCHER SUPREME: Removed") or
-            String.contains?(line, "iex>")
+              String.contains?(line, "String.contains?(") or
+              String.contains?(line, "String.replace(") or
+              String.contains?(line, ~s("String.to_atom)) or
+              String.starts_with?(trimmed, "#") or
+              String.starts_with?(trimmed, "@") or
+              String.contains?(line, "Replaces:") or
+              String.contains?(line, "ARCHER SUPREME: Removed") or
+              String.contains?(line, "iex>")
           end)
           |> Enum.map(fn {_line, num} -> "#{file}:#{num}" end)
         else
@@ -465,9 +489,12 @@ defmodule Mix.Tasks.Quality.Hbfs do
     |> Enum.reduce(0, fn file, acc ->
       try do
         content = File.read!(file)
-        count = content
+
+        count =
+          content
           |> String.split("\n")
           |> Enum.count(&String.contains?(&1, "# TODO"))
+
         acc + count
       rescue
         _ -> acc
@@ -476,7 +503,11 @@ defmodule Mix.Tasks.Quality.Hbfs do
   end
 
   defp count_credo_issues(quick_mode) do
-    args = if quick_mode, do: ["credo", "--format=oneline"], else: ["credo", "--strict", "--format=oneline"]
+    args =
+      if quick_mode,
+        do: ["credo", "--format=oneline"],
+        else: ["credo", "--strict", "--format=oneline"]
+
     {output, _status} = System.cmd("mix", args, stderr_to_stdout: true)
 
     output
@@ -491,7 +522,9 @@ defmodule Mix.Tasks.Quality.Hbfs do
           {:ok, data} -> data
           _ -> %{}
         end
-      _ -> %{}
+
+      _ ->
+        %{}
     end
   end
 
@@ -525,7 +558,9 @@ defmodule Mix.Tasks.Quality.Hbfs do
             delta_str = if delta >= 0, do: "+#{delta}", else: "#{delta}"
             icon = if delta >= 0, do: "📈", else: "📉"
 
-            Mix.shell().info("Total Score: #{total_score} (#{icon} #{delta_str} from baseline #{baseline_total})")
+            Mix.shell().info(
+              "Total Score: #{total_score} (#{icon} #{delta_str} from baseline #{baseline_total})"
+            )
 
             [:harder, :better, :faster, :stronger]
             |> Enum.each(fn dim ->
@@ -571,6 +606,7 @@ defmodule Mix.Tasks.Quality.Hbfs do
 
     if verbose and results.harder.string_to_atom > 0 do
       Mix.shell().info("   Violations:")
+
       Enum.each(results.harder.details.string_to_atom, fn v ->
         Mix.shell().info("     - #{v}")
       end)
@@ -581,9 +617,19 @@ defmodule Mix.Tasks.Quality.Hbfs do
     # BETTER
     Mix.shell().info("📈 BETTER: Improvement Tracking")
     Mix.shell().info("   Score: #{scores.better}/100")
-    Mix.shell().info("   Warnings: #{results.better.warnings.current} (Δ#{format_delta(results.better.warnings.delta)})")
-    Mix.shell().info("   TODOs: #{results.better.todos.current} (Δ#{format_delta(results.better.todos.delta)})")
-    Mix.shell().info("   Credo: #{results.better.credo.current} (Δ#{format_delta(results.better.credo.delta)})")
+
+    Mix.shell().info(
+      "   Warnings: #{results.better.warnings.current} (Δ#{format_delta(results.better.warnings.delta)})"
+    )
+
+    Mix.shell().info(
+      "   TODOs: #{results.better.todos.current} (Δ#{format_delta(results.better.todos.delta)})"
+    )
+
+    Mix.shell().info(
+      "   Credo: #{results.better.credo.current} (Δ#{format_delta(results.better.credo.delta)})"
+    )
+
     Mix.shell().info("   Improving: #{if results.better.improving, do: "✓ Yes", else: "✗ No"}")
     Mix.shell().info("")
 
@@ -610,12 +656,13 @@ defmodule Mix.Tasks.Quality.Hbfs do
     # Summary
     Mix.shell().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 
-    status = cond do
-      total_score >= 90 -> "🏆 EXCELLENT"
-      total_score >= 80 -> "✅ GOOD"
-      total_score >= 60 -> "⚠️ NEEDS WORK"
-      true -> "❌ CRITICAL"
-    end
+    status =
+      cond do
+        total_score >= 90 -> "🏆 EXCELLENT"
+        total_score >= 80 -> "✅ GOOD"
+        total_score >= 60 -> "⚠️ NEEDS WORK"
+        true -> "❌ CRITICAL"
+      end
 
     Mix.shell().info("")
     Mix.shell().info("   HBFS TOTAL SCORE: #{total_score}/100 #{status}")

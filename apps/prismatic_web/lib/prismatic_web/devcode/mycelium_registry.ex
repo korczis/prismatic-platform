@@ -31,9 +31,10 @@ defmodule PrismaticWeb.Devcode.MyceliumRegistry do
   - `Phoenix.PubSub` for fallback communication
   """
 
-  require Logger
-
   alias Phoenix.PubSub
+  alias Prismatic.Mycelium.Signals
+
+  require Logger
 
   # DevCode worker capabilities for Mycelium discovery
   @worker_capabilities [:code_execution, :devcode, :llm_worker]
@@ -158,13 +159,13 @@ defmodule PrismaticWeb.Devcode.MyceliumRegistry do
     enriched_metadata =
       metadata
       |> Map.put(:source, :devcode)
-      |> Map.put(:timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> Map.put(:timestamp, DateTime.truncate(DateTime.utc_now(), :second))
 
     if mycelium_signals_available?() do
       mycelium_signal = signal_type_to_mycelium(signal_type)
       strength = signal_strength(signal_type)
 
-      Prismatic.Mycelium.Signals.emit(mycelium_signal, strength, enriched_metadata)
+      Signals.emit(mycelium_signal, strength, enriched_metadata)
     else
       # Fallback to PubSub
       PubSub.broadcast(Prismatic.PubSub, @mycelium_topic, {:task_signal, signal_type, enriched_metadata})
@@ -192,11 +193,11 @@ defmodule PrismaticWeb.Devcode.MyceliumRegistry do
     enriched_metadata =
       metadata
       |> Map.put(:source, :devcode_workspace)
-      |> Map.put(:timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> Map.put(:timestamp, DateTime.truncate(DateTime.utc_now(), :second))
 
     if mycelium_signals_available?() do
       mycelium_signal = workspace_signal_to_mycelium(signal_type)
-      Prismatic.Mycelium.Signals.emit(mycelium_signal, :moderate, enriched_metadata)
+      Signals.emit(mycelium_signal, :moderate, enriched_metadata)
     else
       PubSub.broadcast(Prismatic.PubSub, @mycelium_topic, {:workspace_signal, signal_type, enriched_metadata})
     end
@@ -233,20 +234,19 @@ defmodule PrismaticWeb.Devcode.MyceliumRegistry do
   """
   @spec mycelium_signals_available?() :: boolean()
   def mycelium_signals_available? do
-    Code.ensure_loaded?(Prismatic.Mycelium.Signals) and
-      function_exported?(Prismatic.Mycelium.Signals, :emit, 3)
+    Code.ensure_loaded?(Signals) and
+      function_exported?(Signals, :emit, 3)
   end
 
   # Private Functions
 
   defp build_workers_map(agent_ids) do
-    agent_ids
-    |> Enum.reduce(%{}, fn agent_id, acc ->
+    Enum.reduce(agent_ids, %{}, fn agent_id, acc ->
       worker_info = %{
         id: agent_id,
         status: :idle,
         node: node(),
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         current_task: nil,
         capabilities: @worker_capabilities
       }

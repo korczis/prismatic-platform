@@ -106,33 +106,78 @@ defmodule Prismatic.Mycelium.UnifiedPubSub.Migration do
   """
   @spec generate_migration_plan() :: {:ok, map()}
   def generate_migration_plan do
-    {:ok, %{
-      phases: build_migration_phases(),
-      estimated_total_hours: 20,
-      risk_assessment: build_risk_assessment(),
-      rollback_strategy: build_rollback_strategy()
-    }}
+    {:ok,
+     %{
+       phases: build_migration_phases(),
+       estimated_total_hours: 20,
+       risk_assessment: build_risk_assessment(),
+       rollback_strategy: build_rollback_strategy()
+     }}
   end
 
   defp build_migration_phases do
     [
-      %{name: "Phase 1: Preparation", estimated_hours: 2,
-        steps: ["Run audit_codebase()", "Review mappings", "Identify custom topics", "Backup config"]},
-      %{name: "Phase 2: Enable Dual-Write", estimated_hours: 4,
-        steps: ["Enable dual-write", "Verify both topics receive messages", "Monitor for issues", "Update critical subscribers"]},
-      %{name: "Phase 3: Migrate Subscribers", estimated_hours: 8,
-        steps: ["Update subscribe calls", "Test each subscriber", "Update message handlers", "Run integration tests"]},
-      %{name: "Phase 4: Migrate Publishers", estimated_hours: 4,
-        steps: ["Update broadcast calls", "Verify delivery", "Remove dual-write", "Clean up legacy refs"]},
-      %{name: "Phase 5: Verification", estimated_hours: 2,
-        steps: ["Run test suite", "Verify PubSub works", "Monitor production", "Document remaining usage"]}
+      %{
+        name: "Phase 1: Preparation",
+        estimated_hours: 2,
+        steps: [
+          "Run audit_codebase()",
+          "Review mappings",
+          "Identify custom topics",
+          "Backup config"
+        ]
+      },
+      %{
+        name: "Phase 2: Enable Dual-Write",
+        estimated_hours: 4,
+        steps: [
+          "Enable dual-write",
+          "Verify both topics receive messages",
+          "Monitor for issues",
+          "Update critical subscribers"
+        ]
+      },
+      %{
+        name: "Phase 3: Migrate Subscribers",
+        estimated_hours: 8,
+        steps: [
+          "Update subscribe calls",
+          "Test each subscriber",
+          "Update message handlers",
+          "Run integration tests"
+        ]
+      },
+      %{
+        name: "Phase 4: Migrate Publishers",
+        estimated_hours: 4,
+        steps: [
+          "Update broadcast calls",
+          "Verify delivery",
+          "Remove dual-write",
+          "Clean up legacy refs"
+        ]
+      },
+      %{
+        name: "Phase 5: Verification",
+        estimated_hours: 2,
+        steps: [
+          "Run test suite",
+          "Verify PubSub works",
+          "Monitor production",
+          "Document remaining usage"
+        ]
+      }
     ]
   end
 
   defp build_risk_assessment do
     %{
       level: :medium,
-      risks: ["Message loss if dual-write not enabled", "Handler format mismatches", "Dual-write performance impact"],
+      risks: [
+        "Message loss if dual-write not enabled",
+        "Handler format mismatches",
+        "Dual-write performance impact"
+      ],
       mitigations: ["Enable dual-write first", "Gradual migration", "Feature flags for rollback"]
     }
   end

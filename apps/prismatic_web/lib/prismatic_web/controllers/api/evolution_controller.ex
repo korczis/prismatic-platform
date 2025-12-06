@@ -100,6 +100,7 @@ defmodule PrismaticWeb.API.EvolutionController do
          {:ok, source_domain} <- validate_required(source_domain, "source_domain"),
          {:ok, target_domains} <- validate_target_domains(target_domains) do
       {:ok, result} = Evolution.propagate_pattern(pattern, source_domain, target_domains)
+
       conn
       |> put_status(:ok)
       |> render("propagation_result.json", result: result)
@@ -129,6 +130,7 @@ defmodule PrismaticWeb.API.EvolutionController do
     args = params["args"] || %{}
 
     {:ok, result} = Evolution.genetic_operation(operation, args)
+
     conn
     |> put_status(:ok)
     |> render("genetic_result.json", result: result)
@@ -166,7 +168,7 @@ defmodule PrismaticWeb.API.EvolutionController do
       status: :in_progress,
       current_phase: :apply,
       progress: 67.3,
-      estimated_completion: DateTime.utc_now() |> DateTime.add(15, :minute),
+      estimated_completion: DateTime.add(DateTime.utc_now(), 15, :minute),
       phases_completed: [:plan, :validate],
       phases_remaining: [:apply, :verify, :report]
     }
@@ -268,7 +270,7 @@ defmodule PrismaticWeb.API.EvolutionController do
   defp validate_target_domains(_), do: {:error, "Target domains must be a list"}
 
   defp generate_mock_sessions(limit, _offset) do
-    base_time = DateTime.utc_now() |> DateTime.add(-24 * 3600, :second)
+    base_time = DateTime.add(DateTime.utc_now(), -24 * 3600, :second)
 
     Enum.map(0..(limit - 1), fn i ->
       session_time = DateTime.add(base_time, -i * 3600, :second)
@@ -279,7 +281,7 @@ defmodule PrismaticWeb.API.EvolutionController do
         scope: Enum.random([:all, :agents, :commands, :workflows]),
         intensity: Enum.random([:conservative, :moderate, :aggressive]),
         status: Enum.random([:success, :error, :in_progress]),
-        duration_ms: 30000 + :rand.uniform(120000),
+        duration_ms: 30_000 + :rand.uniform(120_000),
         improvements_count: :rand.uniform(25),
         phases_completed: [:plan, :validate, :apply, :verify, :report]
       }

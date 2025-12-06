@@ -176,30 +176,47 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
 
     # Add confidence finding
     confidence_pct = Float.round(person_report.person.confidence * 100, 1)
-    findings_after_confidence = if confidence_pct < 50 do
-      ["  • [WARNING] Low identity confidence (#{confidence_pct}%) - additional verification recommended" | findings]
-    else
-      findings
-    end
+
+    findings_after_confidence =
+      if confidence_pct < 50 do
+        [
+          "  • [WARNING] Low identity confidence (#{confidence_pct}%) - additional verification recommended"
+          | findings
+        ]
+      else
+        findings
+      end
 
     # Add business network findings
     companies_count = length(person_report.companies)
-    findings_after_companies = cond do
-      companies_count == 0 ->
-        ["  • No business entities found in Czech registries" | findings_after_confidence]
-      companies_count > 10 ->
-        ["  • High business activity: #{companies_count} associated entities" | findings_after_confidence]
-      true ->
-        ["  • #{companies_count} associated business entities identified" | findings_after_confidence]
-    end
+
+    findings_after_companies =
+      cond do
+        companies_count == 0 ->
+          ["  • No business entities found in Czech registries" | findings_after_confidence]
+
+        companies_count > 10 ->
+          [
+            "  • High business activity: #{companies_count} associated entities"
+            | findings_after_confidence
+          ]
+
+        true ->
+          [
+            "  • #{companies_count} associated business entities identified"
+            | findings_after_confidence
+          ]
+      end
 
     # Add legal findings
     legal_count = length(person_report.legal_history)
-    findings_after_legal = if legal_count > 0 do
-      ["  • #{legal_count} legal records require attention" | findings_after_companies]
-    else
-      ["  • No adverse legal records found in public registries" | findings_after_companies]
-    end
+
+    findings_after_legal =
+      if legal_count > 0 do
+        ["  • #{legal_count} legal records require attention" | findings_after_companies]
+      else
+        ["  • No adverse legal records found in public registries" | findings_after_companies]
+      end
 
     findings_after_legal
     |> Enum.join("\n")
@@ -212,23 +229,27 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
           • [APPROVE] Standard onboarding procedures may proceed
           • [MONITOR] Maintain regular monitoring schedule
         """
+
       :low ->
         """
           • [APPROVE] Enhanced due diligence recommended
           • [MONITOR] Quarterly monitoring suggested
         """
+
       :medium ->
         """
           • [WARNING] Detailed manual review required before proceeding
           • [MONITOR] Enhanced monitoring protocols mandatory
           • [ESCALATE] Escalate to compliance team
         """
+
       :high ->
         """
           • [ALERT] IMMEDIATE escalation to senior compliance officer
           • [RESTRICT] Consider transaction restrictions pending investigation
           • [DOCUMENT] Enhanced KYC documentation required
         """
+
       :critical ->
         """
           • [URGENT] IMMEDIATE escalation to C-level and legal team
@@ -248,12 +269,20 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
     confidence = person_report.person.confidence
     data_points = person_report.investigation_metadata.data_points_found
 
-    status = cond do
-      confidence >= 0.8 and data_points > 10 -> "[HIGH CONFIDENCE] Comprehensive profile established"
-      confidence >= 0.6 and data_points > 5 -> "[MODERATE CONFIDENCE] Sufficient data for basic assessment"
-      confidence >= 0.3 -> "[LOW CONFIDENCE] Additional verification strongly recommended"
-      true -> "[INSUFFICIENT DATA] Manual investigation required"
-    end
+    status =
+      cond do
+        confidence >= 0.8 and data_points > 10 ->
+          "[HIGH CONFIDENCE] Comprehensive profile established"
+
+        confidence >= 0.6 and data_points > 5 ->
+          "[MODERATE CONFIDENCE] Sufficient data for basic assessment"
+
+        confidence >= 0.3 ->
+          "[LOW CONFIDENCE] Additional verification strongly recommended"
+
+        true ->
+          "[INSUFFICIENT DATA] Manual investigation required"
+      end
 
     "• #{status}"
   end
@@ -265,19 +294,21 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
   defp format_companies_summary(companies) do
     summary_count = min(length(companies), 5)
 
-    company_list = companies
-    |> Enum.take(summary_count)
-    |> Enum.with_index(1)
-    |> Enum.map(fn {company, index} ->
-      "  #{index}. #{company.name} (ICO: #{company.ico}) - #{company.role} - Status: #{company.status}"
-    end)
-    |> Enum.join("\n")
+    company_list =
+      companies
+      |> Enum.take(summary_count)
+      |> Enum.with_index(1)
+      |> Enum.map(fn {company, index} ->
+        "  #{index}. #{company.name} (ICO: #{company.ico}) - #{company.role} - Status: #{company.status}"
+      end)
+      |> Enum.join("\n")
 
-    additional_info = if length(companies) > summary_count do
-      "\n  ... and #{length(companies) - summary_count} additional companies"
-    else
-      ""
-    end
+    additional_info =
+      if length(companies) > summary_count do
+        "\n  ... and #{length(companies) - summary_count} additional companies"
+      else
+        ""
+      end
 
     company_list <> additional_info
   end
@@ -299,18 +330,21 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
   defp analyze_network_risks(companies) do
     risks = []
 
-    risks_after_count = if length(companies) > 15 do
-      ["High entity count (#{length(companies)})" | risks]
-    else
-      risks
-    end
+    risks_after_count =
+      if length(companies) > 15 do
+        ["High entity count (#{length(companies)})" | risks]
+      else
+        risks
+      end
 
-    inactive_pct = (Enum.count(companies, &(&1.status != "Aktivní")) / length(companies)) * 100
-    risks_after_inactive = if inactive_pct > 30 do
-      ["High inactive entity rate (#{Float.round(inactive_pct, 1)}%)" | risks_after_count]
-    else
-      risks_after_count
-    end
+    inactive_pct = Enum.count(companies, &(&1.status != "Aktivní")) / length(companies) * 100
+
+    risks_after_inactive =
+      if inactive_pct > 30 do
+        ["High inactive entity rate (#{Float.round(inactive_pct, 1)}%)" | risks_after_count]
+      else
+        risks_after_count
+      end
 
     if length(risks_after_inactive) == 0 do
       "No significant network risks identified"
@@ -366,23 +400,29 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
 
     analysis = []
 
-    analysis_after_insolvency = if Map.get(types, :insolvency, 0) > 0 do
-      ["[CRITICAL] Insolvency history requires immediate attention" | analysis]
-    else
-      analysis
-    end
+    analysis_after_insolvency =
+      if Map.get(types, :insolvency, 0) > 0 do
+        ["[CRITICAL] Insolvency history requires immediate attention" | analysis]
+      else
+        analysis
+      end
 
-    analysis_after_enforcement = if Map.get(types, :enforcement, 0) > 0 do
-      ["[MEDIUM] Enforcement proceedings indicate financial difficulties" | analysis_after_insolvency]
-    else
-      analysis_after_insolvency
-    end
+    analysis_after_enforcement =
+      if Map.get(types, :enforcement, 0) > 0 do
+        [
+          "[MEDIUM] Enforcement proceedings indicate financial difficulties"
+          | analysis_after_insolvency
+        ]
+      else
+        analysis_after_insolvency
+      end
 
-    analysis_after_court = if Map.get(types, :court_case, 0) > 0 do
-      ["[LOW] Court case involvement suggests legal disputes" | analysis_after_enforcement]
-    else
-      analysis_after_enforcement
-    end
+    analysis_after_court =
+      if Map.get(types, :court_case, 0) > 0 do
+        ["[LOW] Court case involvement suggests legal disputes" | analysis_after_enforcement]
+      else
+        analysis_after_enforcement
+      end
 
     if length(analysis_after_court) == 0 do
       "[CLEAR] Legal records appear to be procedural/administrative in nature"
@@ -436,24 +476,28 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
         [MONITOR] Regular schedule sufficient
         [REQUIREMENTS] Standard documentation
         """
+
       :low ->
         """
         [APPROVE] Enhanced due diligence required
         [MONITOR] Quarterly reviews recommended
         [REQUIREMENTS] Additional documentation may be needed
         """
+
       :medium ->
         """
         [CONDITIONAL] Manual review required
         [MONITOR] Enhanced monitoring mandatory
         [REQUIREMENTS] Comprehensive documentation required
         """
+
       :high ->
         """
         [RESTRICT] Senior approval required
         [MONITOR] Continuous monitoring required
         [REQUIREMENTS] Full KYC and enhanced documentation
         """
+
       :critical ->
         """
         [REJECT] Transaction restrictions recommended
@@ -480,7 +524,7 @@ defmodule Prismatic.Investigations.PersonReportTemplate do
   defp calculate_data_completeness(person_report) do
     max_possible_points = 20
     actual_points = person_report.investigation_metadata.data_points_found
-    min(Float.round((actual_points / max_possible_points) * 100, 0), 100)
+    min(Float.round(actual_points / max_possible_points * 100, 0), 100)
   end
 
   defp calculate_source_reliability(sources) do

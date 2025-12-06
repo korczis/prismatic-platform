@@ -122,29 +122,77 @@ defmodule Prismatic.Evolution do
 
     case phase do
       :plan ->
-        {:ok, %{phase: :plan, scope: scope, intensity: intensity, status: :success,
-                improvements: %{}, errors: [], warnings: [], next_phase: :validate}}
+        {:ok,
+         %{
+           phase: :plan,
+           scope: scope,
+           intensity: intensity,
+           status: :success,
+           improvements: %{},
+           errors: [],
+           warnings: [],
+           next_phase: :validate
+         }}
 
       :validate ->
-        {:ok, %{phase: :validate, scope: scope, intensity: intensity, status: :success,
-                improvements: %{}, errors: [], warnings: [], next_phase: :apply}}
+        {:ok,
+         %{
+           phase: :validate,
+           scope: scope,
+           intensity: intensity,
+           status: :success,
+           improvements: %{},
+           errors: [],
+           warnings: [],
+           next_phase: :apply
+         }}
 
       :apply ->
         opts = Keyword.merge(options, scope: scope, intensity: intensity)
+
         case evolve(opts) do
           {:ok, result} ->
-            {:ok, %{phase: :apply, scope: scope, intensity: intensity, status: :success,
-                    improvements: Map.get(result, :execution, %{}), errors: [], warnings: [], next_phase: :verify}}
-          error -> error
+            {:ok,
+             %{
+               phase: :apply,
+               scope: scope,
+               intensity: intensity,
+               status: :success,
+               improvements: Map.get(result, :execution, %{}),
+               errors: [],
+               warnings: [],
+               next_phase: :verify
+             }}
+
+          error ->
+            error
         end
 
       :verify ->
-        {:ok, %{phase: :verify, scope: scope, intensity: intensity, status: :success,
-                improvements: %{}, errors: [], warnings: [], next_phase: :report}}
+        {:ok,
+         %{
+           phase: :verify,
+           scope: scope,
+           intensity: intensity,
+           status: :success,
+           improvements: %{},
+           errors: [],
+           warnings: [],
+           next_phase: :report
+         }}
 
       :report ->
-        {:ok, %{phase: :report, scope: scope, intensity: intensity, status: :success,
-                improvements: %{}, errors: [], warnings: [], next_phase: nil}}
+        {:ok,
+         %{
+           phase: :report,
+           scope: scope,
+           intensity: intensity,
+           status: :success,
+           improvements: %{},
+           errors: [],
+           warnings: [],
+           next_phase: nil
+         }}
 
       _ ->
         {:error, :unknown_phase}
@@ -156,25 +204,29 @@ defmodule Prismatic.Evolution do
   """
   @spec propagate_pattern(String.t(), String.t(), [String.t()]) :: {:ok, map()} | {:error, term()}
   def propagate_pattern(pattern, source_domain, target_domains) do
-    Logger.info("🧬 Pattern Propagation: #{pattern} from #{source_domain} to #{inspect(target_domains)}")
+    Logger.info(
+      "🧬 Pattern Propagation: #{pattern} from #{source_domain} to #{inspect(target_domains)}"
+    )
 
-    propagations = Enum.map(target_domains, fn domain ->
-      %{
-        target: domain,
-        status: :success,
-        adaptation_score: 0.85 + :rand.uniform() * 0.14,
-        duration_ms: 150 + :rand.uniform(300)
-      }
-    end)
+    propagations =
+      Enum.map(target_domains, fn domain ->
+        %{
+          target: domain,
+          status: :success,
+          adaptation_score: 0.85 + :rand.uniform() * 0.14,
+          duration_ms: 150 + :rand.uniform(300)
+        }
+      end)
 
-    {:ok, %{
-      pattern: pattern,
-      source_domain: source_domain,
-      target_domains: target_domains,
-      propagations: propagations,
-      overall_success_rate: 100.0,
-      network_health: 0.92
-    }}
+    {:ok,
+     %{
+       pattern: pattern,
+       source_domain: source_domain,
+       target_domains: target_domains,
+       propagations: propagations,
+       overall_success_rate: 100.0,
+       network_health: 0.92
+     }}
   end
 
   @doc """
@@ -184,17 +236,18 @@ defmodule Prismatic.Evolution do
   def genetic_operation(operation, args) do
     Logger.info("🧬 Genetic Operation: #{operation} with #{inspect(args)}")
 
-    {:ok, %{
-      operation: operation,
-      args: args,
-      results: %{
-        fitness_improvement: 0.15,
-        mutation_success: true,
-        quarantine_status: :passed,
-        promotion_ready: true
-      },
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-    }}
+    {:ok,
+     %{
+       operation: operation,
+       args: args,
+       results: %{
+         fitness_improvement: 0.15,
+         mutation_success: true,
+         quarantine_status: :passed,
+         promotion_ready: true
+       },
+       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+     }}
   end
 
   @doc """
@@ -204,31 +257,34 @@ defmodule Prismatic.Evolution do
   def get_ecosystem_health() do
     case health_score() do
       {:ok, score} ->
-        status = cond do
-          score >= 0.9 -> :excellent
-          score >= 0.7 -> :good
-          score >= 0.5 -> :fair
-          true -> :poor
-        end
+        status =
+          cond do
+            score >= 0.9 -> :excellent
+            score >= 0.7 -> :good
+            score >= 0.5 -> :fair
+            true -> :poor
+          end
 
-        {:ok, %{
-          overall_score: score,
-          status: status,
-          components: %{
-            agents: %{score: 0.88, status: :good},
-            commands: %{score: 0.91, status: :excellent},
-            workflows: %{score: 0.85, status: :good},
-            quality: %{score: score, status: status}
-          },
-          recommendations: [
-            "Fix compilation warnings",
-            "Resolve TODO items",
-            "Run quality gates"
-          ],
-          last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
-        }}
+        {:ok,
+         %{
+           overall_score: score,
+           status: status,
+           components: %{
+             agents: %{score: 0.88, status: :good},
+             commands: %{score: 0.91, status: :excellent},
+             workflows: %{score: 0.85, status: :good},
+             quality: %{score: score, status: status}
+           },
+           recommendations: [
+             "Fix compilation warnings",
+             "Resolve TODO items",
+             "Run quality gates"
+           ],
+           last_updated: DateTime.utc_now() |> DateTime.truncate(:second)
+         }}
 
-      error -> error
+      error ->
+        error
     end
   end
 

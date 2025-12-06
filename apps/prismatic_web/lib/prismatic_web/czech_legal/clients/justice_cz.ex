@@ -1056,7 +1056,9 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
       Enum.reject(
         [
           Map.get(address, "nazevUlice") || Map.get(address, "ulice"),
-          [Map.get(address, "cisloDomovni"), Map.get(address, "cisloOrientacni")] |> Enum.reject(&is_nil/1) |> Enum.join("/"),
+          [Map.get(address, "cisloDomovni"), Map.get(address, "cisloOrientacni")]
+          |> Enum.reject(&is_nil/1)
+          |> Enum.join("/"),
           Map.get(address, "nazevObce") || Map.get(address, "obec"),
           Map.get(address, "psc")
         ],
@@ -1072,9 +1074,14 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
     activities
     |> Enum.map(fn activity ->
       cond do
-        is_binary(activity) -> %{description: activity}
-        is_map(activity) -> %{code: Map.get(activity, "kod"), description: Map.get(activity, "nazev") || Map.get(activity, "text")}
-        true -> nil
+        is_binary(activity) ->
+          %{description: activity}
+
+        is_map(activity) ->
+          %{code: Map.get(activity, "kod"), description: Map.get(activity, "nazev") || Map.get(activity, "text")}
+
+        true ->
+          nil
       end
     end)
     |> Enum.reject(&is_nil/1)

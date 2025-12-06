@@ -53,7 +53,8 @@ defmodule Prismatic.Investigations.MycelialIntegration do
 
   @blackboard_namespace "investigations:person"
   @pubsub_topic "person_investigations"
-  @cache_ttl_ms 300_000  # 5 minutes
+  # 5 minutes
+  @cache_ttl_ms 300_000
 
   # ============================================================================
   # Client API
@@ -179,7 +180,9 @@ defmodule Prismatic.Investigations.MycelialIntegration do
 
     case MCPClient.store(blackboard_key, blackboard_data) do
       {:ok, _} ->
-        Logger.debug("[MycelialIntegration] Stored investigation #{investigation_id} in blackboard")
+        Logger.debug(
+          "[MycelialIntegration] Stored investigation #{investigation_id} in blackboard"
+        )
 
       {:error, reason} ->
         Logger.warning("[MycelialIntegration] Failed to store in blackboard: #{inspect(reason)}")
@@ -206,17 +209,18 @@ defmodule Prismatic.Investigations.MycelialIntegration do
 
     # Propagate through MycelialHub if available
     if mycelial_hub_running?() do
-      {:ok, event} = MycelialHub.create_event(
-        :pattern_discovered,
-        :investigations,
-        :all,
-        %{
-          pattern_id: pattern_id,
-          pattern: pattern,
-          source_domain: :person_investigation,
-          timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
-        }
-      )
+      {:ok, event} =
+        MycelialHub.create_event(
+          :pattern_discovered,
+          :investigations,
+          :all,
+          %{
+            pattern_id: pattern_id,
+            pattern: pattern,
+            source_domain: :person_investigation,
+            timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+        )
 
       case MycelialHub.propagate(event) do
         {:ok, _result} ->
@@ -244,11 +248,12 @@ defmodule Prismatic.Investigations.MycelialIntegration do
 
   @impl true
   def handle_call(:status, _from, state) do
-    uptime_seconds = DateTime.diff(
-      DateTime.utc_now() |> DateTime.truncate(:second),
-      state.started_at,
-      :second
-    )
+    uptime_seconds =
+      DateTime.diff(
+        DateTime.utc_now() |> DateTime.truncate(:second),
+        state.started_at,
+        :second
+      )
 
     status = %{
       version: @vsn,
@@ -284,9 +289,10 @@ defmodule Prismatic.Investigations.MycelialIntegration do
 
   @impl true
   def handle_cast({:cache_response, key, value}, state) do
-    expires_at = DateTime.utc_now()
-    |> DateTime.add(@cache_ttl_ms, :millisecond)
-    |> DateTime.truncate(:second)
+    expires_at =
+      DateTime.utc_now()
+      |> DateTime.add(@cache_ttl_ms, :millisecond)
+      |> DateTime.truncate(:second)
 
     entry = %{value: value, expires_at: expires_at}
     new_cache = Map.put(state.response_cache, key, entry)
@@ -333,12 +339,13 @@ defmodule Prismatic.Investigations.MycelialIntegration do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       @pubsub_topic,
-      {:investigation_completed, %{
-        investigation_id: report.investigation_metadata.investigation_id,
-        person_name: report.person.name,
-        risk_level: report.risk_assessment.level,
-        companies_count: length(report.companies)
-      }}
+      {:investigation_completed,
+       %{
+         investigation_id: report.investigation_metadata.investigation_id,
+         person_name: report.person.name,
+         risk_level: report.risk_assessment.level,
+         companies_count: length(report.companies)
+       }}
     )
   rescue
     # PubSub might not be started in all contexts
@@ -365,9 +372,10 @@ defmodule Prismatic.Investigations.MycelialIntegration do
   end
 
   defp generate_pattern_id(pattern) do
-    hash = :crypto.hash(:md5, :erlang.term_to_binary(pattern))
-    |> Base.encode16(case: :lower)
-    |> String.slice(0, 12)
+    hash =
+      :crypto.hash(:md5, :erlang.term_to_binary(pattern))
+      |> Base.encode16(case: :lower)
+      |> String.slice(0, 12)
 
     "pattern-#{hash}-#{System.system_time(:millisecond)}"
   end

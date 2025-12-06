@@ -182,7 +182,9 @@ defmodule PrismaticWeb.Router do
     pipe_through :browser
 
     # Root route - Sleek landing page (public, no navigation)
-    live_session :landing, root_layout: {PrismaticWeb.Layouts, :landing} do
+    live_session :landing,
+      root_layout: {PrismaticWeb.Layouts, :landing},
+      on_mount: [PrismaticWeb.SocialMetaHook] do
       live "/", HomeLive, :index
       live "/catch", CatchLive, :index
       live "/contact", ContactLive, :index
@@ -194,7 +196,8 @@ defmodule PrismaticWeb.Router do
     # Uses full-width layout to accommodate fixed sidebar
     live_session :default,
       root_layout: {PrismaticWeb.Layouts, :root},
-      layout: {PrismaticWeb.Layouts, :app_fullwidth} do
+      layout: {PrismaticWeb.Layouts, :app_fullwidth},
+      on_mount: [PrismaticWeb.SocialMetaHook] do
       live "/app", InvestigationDashboardLive, :index
     end
 
@@ -202,7 +205,8 @@ defmodule PrismaticWeb.Router do
     # Production deployment for Lovable frontend integration
     live_session :cer_public,
       root_layout: {PrismaticWeb.Layouts, :root},
-      layout: {PrismaticWeb.Layouts, :app} do
+      layout: {PrismaticWeb.Layouts, :app},
+      on_mount: [PrismaticWeb.SocialMetaHook] do
       live "/cer", CerDashboardLive, :index
     end
 
@@ -217,7 +221,8 @@ defmodule PrismaticWeb.Router do
 
     live_session :osint_public,
       root_layout: {PrismaticWeb.Layouts, :root},
-      layout: {PrismaticWeb.Layouts, :app} do
+      layout: {PrismaticWeb.Layouts, :app},
+      on_mount: [PrismaticWeb.SocialMetaHook] do
       # Public OSINT Email Investigation - Multi-engine intelligence
       live "/osint/public/email", Osint.PublicEmailInvestigationLive, :index
       live "/osint/public/email/:email", Osint.PublicEmailInvestigationLive, :investigate
@@ -960,7 +965,6 @@ defmodule PrismaticWeb.Router do
     live "/intelligence-export", IntelligenceExportLive, :index
     live "/intelligence-export/history", IntelligenceExportLive, :history
     live "/intelligence-export/preview/:export_id", IntelligenceExportLive, :preview
-
   end
 
   # OpenAPI Documentation routes

@@ -781,8 +781,18 @@ defmodule PrismaticWeb.Components.LlmComponents do
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center space-x-2">
           <div class="w-8 h-8 bg-green-100 dark:bg-green-800 rounded-full flex items-center justify-center">
-            <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 0 1-3-3m3 3a3 3 0 1 0 0 6h13.5a3 3 0 1 0 0-6m-16.5-3a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3m-19.5 0a4.5 4.5 0 0 1 .9-2.7L5.737 5.1a3.375 3.375 0 0 1 2.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 0 1 .9 2.7m0 0a3 3 0 0 1-3 3m0 3h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Zm-3 6h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Z" />
+            <svg
+              class="w-5 h-5 text-green-600 dark:text-green-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M5.25 14.25h13.5m-13.5 0a3 3 0 0 1-3-3m3 3a3 3 0 1 0 0 6h13.5a3 3 0 1 0 0-6m-16.5-3a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3m-19.5 0a4.5 4.5 0 0 1 .9-2.7L5.737 5.1a3.375 3.375 0 0 1 2.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 0 1 .9 2.7m0 0a3 3 0 0 1-3 3m0 3h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Zm-3 6h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Z"
+              />
             </svg>
           </div>
           <div>
@@ -799,8 +809,8 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
         <% end %>
       </div>
-
-      <!-- Provider Status Grid -->
+      
+    <!-- Provider Status Grid -->
       <div class="grid grid-cols-2 gap-2">
         <%= for provider <- @providers do %>
           <div class={[
@@ -810,7 +820,8 @@ defmodule PrismaticWeb.Components.LlmComponents do
             <div class={[
               "w-2 h-2 rounded-full",
               provider_status_dot(Map.get(provider, :status))
-            ]}></div>
+            ]}>
+            </div>
             <div class="flex-1 min-w-0">
               <div class="text-xs font-medium text-gray-900 dark:text-white truncate">
                 {provider_display_name(Map.get(provider, :name))}
@@ -827,8 +838,8 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
         <% end %>
       </div>
-
-      <!-- Quick Stats -->
+      
+    <!-- Quick Stats -->
       <%= if @show_details do %>
         <div class="mt-3 pt-3 border-t border-green-200 dark:border-green-700">
           <div class="grid grid-cols-3 gap-2 text-center">
@@ -914,24 +925,24 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
           <div class="text-xs text-green-700 dark:text-green-300 mt-1">Total Saved</div>
         </div>
-
-        <!-- Local Requests -->
+        
+    <!-- Local Requests -->
         <div class="bg-blue-50 dark:bg-blue-900/30 rounded-lg p-3 text-center">
           <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
             {@requests_local}
           </div>
           <div class="text-xs text-blue-700 dark:text-blue-300 mt-1">Local Requests</div>
         </div>
-
-        <!-- Tokens Processed Locally -->
+        
+    <!-- Tokens Processed Locally -->
         <div class="bg-purple-50 dark:bg-purple-900/30 rounded-lg p-3 text-center">
           <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
             {format_tokens(@tokens_local)}
           </div>
           <div class="text-xs text-purple-700 dark:text-purple-300 mt-1">Free Tokens</div>
         </div>
-
-        <!-- Cloud Fallback -->
+        
+    <!-- Cloud Fallback -->
         <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 text-center">
           <div class="text-2xl font-bold text-gray-600 dark:text-gray-400">
             {@requests_cloud}
@@ -939,8 +950,8 @@ defmodule PrismaticWeb.Components.LlmComponents do
           <div class="text-xs text-gray-700 dark:text-gray-300 mt-1">Cloud Fallback</div>
         </div>
       </div>
-
-      <!-- Efficiency Bar -->
+      
+    <!-- Efficiency Bar -->
       <div class="mt-4">
         <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
           <span>Local Usage Efficiency</span>
@@ -950,7 +961,8 @@ defmodule PrismaticWeb.Components.LlmComponents do
           <div
             class="bg-green-500 h-2 rounded-full transition-all duration-300"
             style={"width: #{local_efficiency_percent(@requests_local, @requests_cloud)}%"}
-          ></div>
+          >
+          </div>
         </div>
       </div>
     </div>

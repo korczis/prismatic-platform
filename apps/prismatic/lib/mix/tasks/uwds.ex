@@ -197,9 +197,11 @@ defmodule Mix.Tasks.Uwds.Validate do
           :ok
         else
           Mix.shell().error("❌ #{workflow_id}")
+
           Enum.each(errors, fn error ->
             Mix.shell().error("   - #{error}")
           end)
+
           :error
         end
 

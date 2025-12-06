@@ -24,21 +24,21 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/execute", %{})
 
       assert %{
-        "success" => true,
-        "data" => data,
-        "timestamp" => _timestamp,
-        "api_version" => "1.0.0"
-      } = json_response(conn, 200)
+               "success" => true,
+               "data" => data,
+               "timestamp" => _timestamp,
+               "api_version" => "1.0.0"
+             } = json_response(conn, 200)
 
       assert %{
-        "session_id" => session_id,
-        "overall_status" => "success",
-        "total_duration_ms" => duration,
-        "improvements_achieved" => improvements,
-        "zero_regressions" => true,
-        "phases" => phases,
-        "summary" => summary
-      } = data
+               "session_id" => session_id,
+               "overall_status" => "success",
+               "total_duration_ms" => duration,
+               "improvements_achieved" => improvements,
+               "zero_regressions" => true,
+               "phases" => phases,
+               "summary" => summary
+             } = data
 
       assert is_binary(session_id)
       assert is_integer(duration) and duration > 0
@@ -46,11 +46,11 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       assert length(phases) == 5
 
       assert %{
-        "phases_completed" => 5,
-        "total_improvements" => ^improvements,
-        "average_phase_duration" => avg_duration,
-        "success_rate" => 100.0
-      } = summary
+               "phases_completed" => 5,
+               "total_improvements" => ^improvements,
+               "average_phase_duration" => avg_duration,
+               "success_rate" => 100.0
+             } = summary
 
       assert is_integer(avg_duration)
     end
@@ -68,9 +68,9 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/execute", params)
 
       assert %{
-        "success" => true,
-        "data" => data
-      } = json_response(conn, 200)
+               "success" => true,
+               "data" => data
+             } = json_response(conn, 200)
 
       # Verify that all phases have the correct scope
       Enum.each(data["phases"], fn phase ->
@@ -91,9 +91,9 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/execute", params)
 
       assert %{
-        "success" => true,
-        "data" => %{"session_id" => ^custom_session_id}
-      } = json_response(conn, 200)
+               "success" => true,
+               "data" => %{"session_id" => ^custom_session_id}
+             } = json_response(conn, 200)
     end
 
     test "returns error for invalid parameters", %{conn: conn} do
@@ -123,22 +123,22 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
         conn = post(conn, "#{@evolution_path}/phase/#{phase}", params)
 
         assert %{
-          "success" => true,
-          "data" => data,
-          "api_version" => "1.0.0"
-        } = json_response(conn, 200)
+                 "success" => true,
+                 "data" => data,
+                 "api_version" => "1.0.0"
+               } = json_response(conn, 200)
 
         assert %{
-          "session_id" => session_id,
-          "phase" => returned_phase,
-          "scope" => "commands",
-          "status" => "success",
-          "duration_ms" => duration,
-          "improvements" => improvements,
-          "errors" => [],
-          "warnings" => [],
-          "metrics" => metrics
-        } = data
+                 "session_id" => session_id,
+                 "phase" => returned_phase,
+                 "scope" => "commands",
+                 "status" => "success",
+                 "duration_ms" => duration,
+                 "improvements" => improvements,
+                 "errors" => [],
+                 "warnings" => [],
+                 "metrics" => metrics
+               } = data
 
         assert is_binary(session_id)
         assert returned_phase == phase
@@ -146,11 +146,11 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
         assert is_map(improvements)
 
         assert %{
-          "improvement_count" => improvement_count,
-          "error_count" => 0,
-          "warning_count" => 0,
-          "success" => true
-        } = metrics
+                 "improvement_count" => improvement_count,
+                 "error_count" => 0,
+                 "warning_count" => 0,
+                 "success" => true
+               } = metrics
 
         assert is_integer(improvement_count) and improvement_count >= 0
       end
@@ -177,8 +177,8 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
         conn = post(conn, "#{@evolution_path}/phase/#{current_phase}", %{})
 
         assert %{
-          "data" => %{"next_phase" => next_phase}
-        } = json_response(conn, 200)
+                 "data" => %{"next_phase" => next_phase}
+               } = json_response(conn, 200)
 
         assert next_phase == expected_next
       end
@@ -196,20 +196,20 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/propagate", params)
 
       assert %{
-        "success" => true,
-        "data" => data,
-        "api_version" => "1.0.0"
-      } = json_response(conn, 200)
+               "success" => true,
+               "data" => data,
+               "api_version" => "1.0.0"
+             } = json_response(conn, 200)
 
       assert %{
-        "pattern" => "enhanced_coordination_protocol",
-        "source_domain" => "societies",
-        "target_domains" => ["osint", "nabla", "catch"],
-        "propagations" => propagations,
-        "overall_success_rate" => success_rate,
-        "network_health" => network_health,
-        "summary" => summary
-      } = data
+               "pattern" => "enhanced_coordination_protocol",
+               "source_domain" => "societies",
+               "target_domains" => ["osint", "nabla", "catch"],
+               "propagations" => propagations,
+               "overall_success_rate" => success_rate,
+               "network_health" => network_health,
+               "summary" => summary
+             } = data
 
       assert length(propagations) == 3
       assert is_float(success_rate) and success_rate > 0
@@ -217,12 +217,12 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
 
       Enum.each(propagations, fn propagation ->
         assert %{
-          "target" => target,
-          "status" => "success",
-          "adaptation_score" => score,
-          "duration_ms" => duration,
-          "success" => true
-        } = propagation
+                 "target" => target,
+                 "status" => "success",
+                 "adaptation_score" => score,
+                 "duration_ms" => duration,
+                 "success" => true
+               } = propagation
 
         assert target in ["osint", "nabla", "catch"]
         assert is_number(score) and score >= 0 and score <= 100
@@ -230,11 +230,11 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       end)
 
       assert %{
-        "total_targets" => 3,
-        "successful_propagations" => 3,
-        "average_adaptation_score" => avg_score,
-        "total_duration_ms" => total_duration
-      } = summary
+               "total_targets" => 3,
+               "successful_propagations" => 3,
+               "average_adaptation_score" => avg_score,
+               "total_duration_ms" => total_duration
+             } = summary
 
       assert is_float(avg_score)
       assert is_integer(total_duration)
@@ -249,8 +249,8 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/propagate", params)
 
       assert %{
-        "error" => "Missing required field: pattern"
-      } = json_response(conn, 400)
+               "error" => "Missing required field: pattern"
+             } = json_response(conn, 400)
     end
 
     test "requires source_domain parameter", %{conn: conn} do
@@ -262,8 +262,8 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/propagate", params)
 
       assert %{
-        "error" => "Missing required field: source_domain"
-      } = json_response(conn, 400)
+               "error" => "Missing required field: source_domain"
+             } = json_response(conn, 400)
     end
 
     test "requires non-empty target_domains", %{conn: conn} do
@@ -276,8 +276,8 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/propagate", params)
 
       assert %{
-        "error" => "Target domains cannot be empty"
-      } = json_response(conn, 400)
+               "error" => "Target domains cannot be empty"
+             } = json_response(conn, 400)
     end
 
     test "validates target_domains format", %{conn: conn} do
@@ -290,8 +290,8 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/propagate", params)
 
       assert %{
-        "error" => "Target domains must be a list"
-      } = json_response(conn, 400)
+               "error" => "Target domains must be a list"
+             } = json_response(conn, 400)
     end
   end
 
@@ -308,33 +308,34 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/genetic", params)
 
       assert %{
-        "success" => true,
-        "data" => data,
-        "api_version" => "1.0.0"
-      } = json_response(conn, 200)
+               "success" => true,
+               "data" => data,
+               "api_version" => "1.0.0"
+             } = json_response(conn, 200)
 
       assert %{
-        "operation" => "mutation",
-        "args" => args,
-        "results" => results,
-        "timestamp" => timestamp,
-        "metrics" => metrics
-      } = data
+               "operation" => "mutation",
+               "args" => args,
+               "results" => results,
+               "timestamp" => timestamp,
+               "metrics" => metrics
+             } = data
 
       assert args["agent"] == "intelligence-fusion-coordinator"
       assert args["fitness_threshold"] == 95
 
       assert %{
-        "fitness_improvement" => improvement,
-        "mutation_success" => true,
-        "quarantine_status" => "validated",
-        "promotion_ready" => true
-      } = results
+               "fitness_improvement" => improvement,
+               "mutation_success" => true,
+               "quarantine_status" => "validated",
+               "promotion_ready" => true
+             } = results
 
       assert is_float(improvement) and improvement > 0
       assert is_binary(timestamp)
 
-      assert metrics == results  # In our implementation, they're the same
+      # In our implementation, they're the same
+      assert metrics == results
     end
 
     test "executes genetic crossover", %{conn: conn} do
@@ -350,9 +351,9 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/genetic", params)
 
       assert %{
-        "success" => true,
-        "data" => %{"operation" => "crossover"}
-      } = json_response(conn, 200)
+               "success" => true,
+               "data" => %{"operation" => "crossover"}
+             } = json_response(conn, 200)
     end
 
     test "executes genetic selection", %{conn: conn} do
@@ -367,9 +368,9 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/genetic", params)
 
       assert %{
-        "success" => true,
-        "data" => %{"operation" => "selection"}
-      } = json_response(conn, 200)
+               "success" => true,
+               "data" => %{"operation" => "selection"}
+             } = json_response(conn, 200)
     end
 
     test "defaults unknown operations to mutation", %{conn: conn} do
@@ -381,9 +382,9 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = post(conn, "#{@evolution_path}/genetic", params)
 
       assert %{
-        "success" => true,
-        "data" => %{"operation" => "mutation"}
-      } = json_response(conn, 200)
+               "success" => true,
+               "data" => %{"operation" => "mutation"}
+             } = json_response(conn, 200)
     end
   end
 
@@ -392,20 +393,20 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = get(conn, "#{@evolution_path}/health")
 
       assert %{
-        "success" => true,
-        "data" => data,
-        "api_version" => "1.0.0"
-      } = json_response(conn, 200)
+               "success" => true,
+               "data" => data,
+               "api_version" => "1.0.0"
+             } = json_response(conn, 200)
 
       assert %{
-        "overall_score" => overall_score,
-        "status" => status,
-        "components" => components,
-        "recommendations" => recommendations,
-        "last_updated" => last_updated,
-        "health_grade" => grade,
-        "trend" => trend
-      } = data
+               "overall_score" => overall_score,
+               "status" => status,
+               "components" => components,
+               "recommendations" => recommendations,
+               "last_updated" => last_updated,
+               "health_grade" => grade,
+               "trend" => trend
+             } = data
 
       assert is_float(overall_score) and overall_score >= 0 and overall_score <= 100
       assert status in ["excellent", "good", "fair", "needs_attention"]
@@ -414,23 +415,23 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       assert is_binary(grade)
 
       assert %{
-        "agents" => agent_health,
-        "commands" => command_health,
-        "workflows" => workflow_health,
-        "quality" => quality_health
-      } = components
+               "agents" => agent_health,
+               "commands" => command_health,
+               "workflows" => workflow_health,
+               "quality" => quality_health
+             } = components
 
       for {_name, component} <- [
-        {"agents", agent_health},
-        {"commands", command_health},
-        {"workflows", workflow_health},
-        {"quality", quality_health}
-      ] do
+            {"agents", agent_health},
+            {"commands", command_health},
+            {"workflows", workflow_health},
+            {"quality", quality_health}
+          ] do
         assert %{
-          "score" => score,
-          "status" => component_status,
-          "metrics" => metrics
-        } = component
+                 "score" => score,
+                 "status" => component_status,
+                 "metrics" => metrics
+               } = component
 
         assert is_float(score) and score >= 0 and score <= 100
         assert component_status in ["excellent", "good", "needs_work"]
@@ -438,10 +439,10 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       end
 
       assert %{
-        "direction" => "stable",
-        "velocity" => 0.0,
-        "confidence" => 0.95
-      } = trend
+               "direction" => "stable",
+               "velocity" => 0.0,
+               "confidence" => 0.95
+             } = trend
     end
 
     test "includes appropriate health grade", %{conn: conn} do
@@ -450,24 +451,25 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
         conn = get(conn, "#{@evolution_path}/health")
 
         assert %{
-          "data" => %{
-            "overall_score" => score,
-            "health_grade" => grade
-          }
-        } = json_response(conn, 200)
+                 "data" => %{
+                   "overall_score" => score,
+                   "health_grade" => grade
+                 }
+               } = json_response(conn, 200)
 
         # Verify grade corresponds to score
-        expected_grade = case score do
-          s when s >= 95 -> "A+"
-          s when s >= 90 -> "A"
-          s when s >= 85 -> "B+"
-          s when s >= 80 -> "B"
-          s when s >= 75 -> "C+"
-          s when s >= 70 -> "C"
-          s when s >= 65 -> "D+"
-          s when s >= 60 -> "D"
-          _ -> "F"
-        end
+        expected_grade =
+          case score do
+            s when s >= 95 -> "A+"
+            s when s >= 90 -> "A"
+            s when s >= 85 -> "B+"
+            s when s >= 80 -> "B"
+            s when s >= 75 -> "C+"
+            s when s >= 70 -> "C"
+            s when s >= 65 -> "D+"
+            s when s >= 60 -> "D"
+            _ -> "F"
+          end
 
         assert grade == expected_grade
       end
@@ -480,34 +482,34 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = get(conn, "#{@evolution_path}/sessions/#{session_id}")
 
       assert %{
-        "success" => true,
-        "data" => data,
-        "api_version" => "1.0.0"
-      } = json_response(conn, 200)
+               "success" => true,
+               "data" => data,
+               "api_version" => "1.0.0"
+             } = json_response(conn, 200)
 
       assert %{
-        "session_id" => ^session_id,
-        "status" => "in_progress",
-        "current_phase" => "apply",
-        "progress" => 67.3,
-        "estimated_completion" => completion_time,
-        "phases" => phases,
-        "timeline" => timeline
-      } = data
+               "session_id" => ^session_id,
+               "status" => "in_progress",
+               "current_phase" => "apply",
+               "progress" => 67.3,
+               "estimated_completion" => completion_time,
+               "phases" => phases,
+               "timeline" => timeline
+             } = data
 
       assert is_binary(completion_time)
 
       assert %{
-        "completed" => ["plan", "validate"],
-        "remaining" => ["apply", "verify", "report"],
-        "total" => 5
-      } = phases
+               "completed" => ["plan", "validate"],
+               "remaining" => ["apply", "verify", "report"],
+               "total" => 5
+             } = phases
 
       assert %{
-        "started" => started,
-        "current_phase_eta" => current_eta,
-        "completion_eta" => completion_eta
-      } = timeline
+               "started" => started,
+               "current_phase_eta" => current_eta,
+               "completion_eta" => completion_eta
+             } = timeline
 
       assert is_binary(started)
       assert is_binary(current_eta)
@@ -520,29 +522,30 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = get(conn, "#{@evolution_path}/history")
 
       assert %{
-        "success" => true,
-        "data" => data,
-        "api_version" => "1.0.0"
-      } = json_response(conn, 200)
+               "success" => true,
+               "data" => data,
+               "api_version" => "1.0.0"
+             } = json_response(conn, 200)
 
       assert %{
-        "sessions" => sessions,
-        "summary" => summary
-      } = data
+               "sessions" => sessions,
+               "summary" => summary
+             } = data
 
-      assert length(sessions) == 10  # Default limit
+      # Default limit
+      assert length(sessions) == 10
 
       Enum.each(sessions, fn session ->
         assert %{
-          "session_id" => session_id,
-          "timestamp" => timestamp,
-          "scope" => scope,
-          "intensity" => intensity,
-          "status" => status,
-          "duration_ms" => duration,
-          "improvements_count" => improvements,
-          "phases_completed" => phases_count
-        } = session
+                 "session_id" => session_id,
+                 "timestamp" => timestamp,
+                 "scope" => scope,
+                 "intensity" => intensity,
+                 "status" => status,
+                 "duration_ms" => duration,
+                 "improvements_count" => improvements,
+                 "phases_completed" => phases_count
+               } = session
 
         assert is_binary(session_id)
         assert is_binary(timestamp)
@@ -555,12 +558,12 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       end)
 
       assert %{
-        "total_sessions" => 10,
-        "success_rate" => success_rate,
-        "average_duration" => avg_duration,
-        "most_common_scope" => common_scope,
-        "recent_trend" => trend
-      } = summary
+               "total_sessions" => 10,
+               "success_rate" => success_rate,
+               "average_duration" => avg_duration,
+               "most_common_scope" => common_scope,
+               "recent_trend" => trend
+             } = summary
 
       assert is_float(success_rate) and success_rate >= 0 and success_rate <= 100
       assert is_integer(avg_duration) and avg_duration > 0
@@ -572,8 +575,8 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = get(conn, "#{@evolution_path}/history?limit=5&offset=0")
 
       assert %{
-        "data" => %{"sessions" => sessions}
-      } = json_response(conn, 200)
+               "data" => %{"sessions" => sessions}
+             } = json_response(conn, 200)
 
       assert length(sessions) == 5
     end
@@ -582,8 +585,8 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
       conn = get(conn, "#{@evolution_path}/history?limit=200&offset=0")
 
       assert %{
-        "data" => %{"sessions" => sessions}
-      } = json_response(conn, 200)
+               "data" => %{"sessions" => sessions}
+             } = json_response(conn, 200)
 
       # Should be limited to 100 maximum
       assert length(sessions) <= 100
@@ -599,7 +602,8 @@ defmodule PrismaticWeb.API.EvolutionControllerTest do
     end
 
     test "handles malformed JSON", %{conn: conn} do
-      conn = conn
+      conn =
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("#{@evolution_path}/execute", "{invalid_json}")
 

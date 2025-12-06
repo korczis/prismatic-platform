@@ -208,14 +208,19 @@ defmodule Mix.Tasks.Quality.Gates do
       remaining = parse_dialyzer_remaining(output)
 
       case remaining do
-        0 -> {:ok, 0}
-        count when count > 0 -> {:ok, count}
+        0 ->
+          {:ok, 0}
+
+        count when count > 0 ->
+          {:ok, count}
+
         _ ->
           # Fallback: count "warning:" lines if no Total line found
           warnings =
             output
             |> String.split("\n")
             |> Enum.count(&String.contains?(&1, "warning:"))
+
           {:ok, warnings}
       end
     rescue
@@ -239,7 +244,8 @@ defmodule Mix.Tasks.Quality.Gates do
         max(0, remaining - legacy_to_ignore)
 
       _ ->
-        -1  # Signal to use fallback
+        # Signal to use fallback
+        -1
     end
   end
 

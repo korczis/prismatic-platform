@@ -350,8 +350,8 @@ defmodule Prismatic.DatabaseHelpers do
   defp build_jsonb_query(schema, jsonb_field, path, expected_value) do
     # Build JSONB path query using PostgreSQL operators
     from(s in schema,
+      # Safe: jsonb_field comes from test code, not external input, and is validated against known schema fields
       where:
-        # Safe: jsonb_field comes from test code, not external input, and is validated against known schema fields
         fragment("? #> ? = ?", field(s, ^safe_field_atom(jsonb_field)), ^path, ^expected_value)
     )
   end
@@ -389,7 +389,8 @@ defmodule Prismatic.DatabaseHelpers do
         if atom in @allowed_jsonb_fields do
           atom
         else
-          raise ArgumentError, "Unknown JSONB field: #{field}. Add to @allowed_jsonb_fields whitelist."
+          raise ArgumentError,
+                "Unknown JSONB field: #{field}. Add to @allowed_jsonb_fields whitelist."
         end
     end
   end

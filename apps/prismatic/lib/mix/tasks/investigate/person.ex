@@ -104,42 +104,44 @@ defmodule Mix.Tasks.Investigate.Person do
   end
 
   defp parse_options(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [
-        depth: :string,
-        legal_history: :boolean,
-        business_network: :boolean,
-        property_records: :boolean,
-        max_companies: :integer,
-        timeout: :integer,
-        format: :string,
-        output: :string,
-        save: :boolean,
-        quiet: :boolean,
-        help: :boolean
-      ],
-      aliases: [
-        d: :depth,
-        l: :legal_history,
-        b: :business_network,
-        p: :property_records,
-        m: :max_companies,
-        t: :timeout,
-        f: :format,
-        o: :output,
-        s: :save,
-        q: :quiet,
-        h: :help
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [
+          depth: :string,
+          legal_history: :boolean,
+          business_network: :boolean,
+          property_records: :boolean,
+          max_companies: :integer,
+          timeout: :integer,
+          format: :string,
+          output: :string,
+          save: :boolean,
+          quiet: :boolean,
+          help: :boolean
+        ],
+        aliases: [
+          d: :depth,
+          l: :legal_history,
+          b: :business_network,
+          p: :property_records,
+          m: :max_companies,
+          t: :timeout,
+          f: :format,
+          o: :output,
+          s: :save,
+          q: :quiet,
+          h: :help
+        ]
+      )
 
     # Convert string depth to atom with whitelist validation
     # Safe: depth values are whitelisted (basic, standard, comprehensive)
-    opts = if Keyword.get(opts, :depth) do
-      Keyword.put(opts, :depth, validate_depth_atom(Keyword.get(opts, :depth)))
-    else
-      opts
-    end
+    opts =
+      if Keyword.get(opts, :depth) do
+        Keyword.put(opts, :depth, validate_depth_atom(Keyword.get(opts, :depth)))
+      else
+        opts
+      end
 
     # Set defaults
     opts
@@ -165,7 +167,6 @@ defmodule Mix.Tasks.Investigate.Person do
     with {:ok, report} <- run_investigation(name, birth_year, opts),
          :ok <- save_investigation(report, opts),
          :ok <- output_report(report, opts) do
-
       duration_ms = System.monotonic_time(:millisecond) - start_time
 
       unless Keyword.get(opts, :quiet) do
@@ -203,17 +204,23 @@ defmodule Mix.Tasks.Investigate.Person do
     end
 
     # Filter opts to only include those expected by PersonInvestigation
-    investigation_opts = opts
-    |> Keyword.take([
-      :depth, :include_legal_history, :include_business_network,
-      :include_property_records, :max_companies, :timeout_ms
-    ])
+    investigation_opts =
+      opts
+      |> Keyword.take([
+        :depth,
+        :include_legal_history,
+        :include_business_network,
+        :include_property_records,
+        :max_companies,
+        :timeout_ms
+      ])
 
     case PersonInvestigation.investigate(name, birth_year, investigation_opts) do
       {:ok, report} ->
         unless Keyword.get(opts, :quiet) do
           display_progress_summary(report)
         end
+
         {:ok, report}
 
       {:error, reason} = error ->
@@ -327,12 +334,18 @@ defmodule Mix.Tasks.Investigate.Person do
           nil ->
             Mix.shell().info("📄 PDF generation not yet implemented.")
             Mix.shell().info("📄 Text report generated at: #{temp_file}")
-            Mix.shell().info("💡 Suggestion: Use 'pandoc #{temp_file} -o report.pdf' for PDF conversion")
+
+            Mix.shell().info(
+              "💡 Suggestion: Use 'pandoc #{temp_file} -o report.pdf' for PDF conversion"
+            )
 
           pdf_path ->
             Mix.shell().info("📄 PDF generation not yet implemented.")
             Mix.shell().info("💡 Text report available at: #{temp_file}")
-            Mix.shell().info("💡 Suggestion: Use 'pandoc #{temp_file} -o #{pdf_path}' for PDF conversion")
+
+            Mix.shell().info(
+              "💡 Suggestion: Use 'pandoc #{temp_file} -o #{pdf_path}' for PDF conversion"
+            )
         end
 
       {:error, reason} ->
@@ -344,7 +357,9 @@ defmodule Mix.Tasks.Investigate.Person do
 
   defp display_success_summary(report, duration_ms) do
     risk_level = report.risk_assessment.level
-    compliance = if report.risk_assessment.compliance_status, do: "✅ COMPLIANT", else: "❌ NON-COMPLIANT"
+
+    compliance =
+      if report.risk_assessment.compliance_status, do: "✅ COMPLIANT", else: "❌ NON-COMPLIANT"
 
     Mix.shell().info("""
 
@@ -435,12 +450,18 @@ defmodule Mix.Tasks.Investigate.Person do
     if atom in @valid_depths do
       atom
     else
-      Mix.shell().error("Invalid depth value: #{depth}. Valid values: basic, standard, comprehensive")
+      Mix.shell().error(
+        "Invalid depth value: #{depth}. Valid values: basic, standard, comprehensive"
+      )
+
       exit({:shutdown, 1})
     end
   rescue
     ArgumentError ->
-      Mix.shell().error("Invalid depth value: #{depth}. Valid values: basic, standard, comprehensive")
+      Mix.shell().error(
+        "Invalid depth value: #{depth}. Valid values: basic, standard, comprehensive"
+      )
+
       exit({:shutdown, 1})
   end
 

@@ -299,6 +299,7 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
           after
             wait_time -> :ok
           end
+
           make_request(method, endpoint, params, retry_count + 1)
         else
           {:error, :rate_limited}
@@ -323,6 +324,7 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
           after
             wait_time -> :ok
           end
+
           make_request(method, endpoint, params, retry_count + 1)
         else
           Logger.error("EBR API request failed: #{inspect(reason)}")

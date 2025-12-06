@@ -1677,7 +1677,9 @@ defmodule PrismaticDetectionEngine.QualityValidator do
   defp extract_completeness_score(_), do: nil
 
   defp extract_timestamp(data) when is_map(data) do
-    ts = Map.get(data, :timestamp) || Map.get(data, "timestamp") || Map.get(data, :date) || Map.get(data, "date")
+    ts =
+      Map.get(data, :timestamp) || Map.get(data, "timestamp") || Map.get(data, :date) ||
+        Map.get(data, "date")
 
     case ts do
       %DateTime{} = dt -> dt
@@ -1865,7 +1867,10 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     values =
       entities
       |> Enum.map(fn entity ->
-        entity_id = Map.get(entity, :id) || Map.get(entity, "id") || Map.get(entity, :identifier) || "unknown"
+        entity_id =
+          Map.get(entity, :id) || Map.get(entity, "id") || Map.get(entity, :identifier) ||
+            "unknown"
+
         value = Map.get(entity, field)
         {entity_id, value}
       end)
@@ -2086,7 +2091,10 @@ defmodule PrismaticDetectionEngine.QualityValidator do
     values_with_ids =
       entities
       |> Enum.map(fn entity ->
-        id = Map.get(entity, :id) || Map.get(entity, "id") || Map.get(entity, :identifier) || "unknown"
+        id =
+          Map.get(entity, :id) || Map.get(entity, "id") || Map.get(entity, :identifier) ||
+            "unknown"
+
         value = Map.get(entity, field)
         {id, value}
       end)

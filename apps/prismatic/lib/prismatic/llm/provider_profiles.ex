@@ -193,7 +193,8 @@ defmodule Prismatic.LLM.ProviderProfiles do
   @doc """
   Execute a streaming chat request.
   """
-  @spec chat_stream(Profile.t(), list(map()), keyword()) :: {:ok, Enumerable.t()} | {:error, term()}
+  @spec chat_stream(Profile.t(), list(map()), keyword()) ::
+          {:ok, Enumerable.t()} | {:error, term()}
   def chat_stream(%Profile{} = profile, messages, opts \\ []) do
     GenServer.call(__MODULE__, {:chat_stream, profile, messages, opts}, 5_000)
   end
@@ -460,8 +461,13 @@ defmodule Prismatic.LLM.ProviderProfiles do
   # Dynamic module references to avoid cross-app compile dependency
   defp get_adapter(:ollama), do: Module.concat([PrismaticWeb, LLM, Providers, OllamaAdapter])
   defp get_adapter(:lmstudio), do: Module.concat([PrismaticWeb, LLM, Providers, LMStudioAdapter])
-  defp get_adapter(:openrouter), do: Module.concat([PrismaticWeb, LLM, Providers, OpenRouterAdapter])
-  defp get_adapter(:anthropic), do: Module.concat([PrismaticWeb, LLM, Providers, AnthropicAdapter])
+
+  defp get_adapter(:openrouter),
+    do: Module.concat([PrismaticWeb, LLM, Providers, OpenRouterAdapter])
+
+  defp get_adapter(:anthropic),
+    do: Module.concat([PrismaticWeb, LLM, Providers, AnthropicAdapter])
+
   defp get_adapter(:openai), do: Module.concat([PrismaticWeb, LLM, Providers, OpenAIAdapter])
 
   defp check_provider_health(provider_type, _state) do

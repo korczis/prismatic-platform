@@ -330,7 +330,9 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
 
   defp calculate_overall_health(status) do
     local_ok = Map.get(status, :ollama) || Map.get(status, :lmstudio)
-    cloud_ok = Map.get(status, :openrouter) || Map.get(status, :anthropic) || Map.get(status, :openai)
+
+    cloud_ok =
+      Map.get(status, :openrouter) || Map.get(status, :anthropic) || Map.get(status, :openai)
 
     cond do
       local_ok && cloud_ok -> :healthy
@@ -344,8 +346,7 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
 
     %{
       available: available,
-      models:
-        if(available, do: get_models_for_provider(provider_type), else: []),
+      models: if(available, do: get_models_for_provider(provider_type), else: []),
       endpoint: get_provider_endpoint(provider_type)
     }
   end
@@ -371,7 +372,8 @@ defmodule Prismatic.LLM.ProviderProfiles.Introspection do
       end
 
     recommendations =
-      if !Map.get(status, :openrouter) && !Map.get(status, :anthropic) && !Map.get(status, :openai) do
+      if !Map.get(status, :openrouter) && !Map.get(status, :anthropic) &&
+           !Map.get(status, :openai) do
         [
           "No cloud providers configured. Set API keys for fallback capability."
           | recommendations

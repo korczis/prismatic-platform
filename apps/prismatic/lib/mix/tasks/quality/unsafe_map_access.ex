@@ -213,13 +213,15 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
 
   # Check if a line contains a Phoenix safe pattern or Keyword list safe pattern
   defp is_phoenix_safe_pattern?(line) do
-    is_phoenix_safe = Enum.any?(@phoenix_safe_patterns, fn pattern ->
-      Regex.match?(pattern, line)
-    end)
+    is_phoenix_safe =
+      Enum.any?(@phoenix_safe_patterns, fn pattern ->
+        Regex.match?(pattern, line)
+      end)
 
-    is_keyword_safe = Enum.any?(@keyword_safe_patterns, fn pattern ->
-      Regex.match?(pattern, line)
-    end)
+    is_keyword_safe =
+      Enum.any?(@keyword_safe_patterns, fn pattern ->
+        Regex.match?(pattern, line)
+      end)
 
     is_phoenix_safe or is_keyword_safe
   end

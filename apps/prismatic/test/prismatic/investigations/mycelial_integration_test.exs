@@ -169,7 +169,10 @@ defmodule Prismatic.Investigations.MycelialIntegrationTest do
     end
 
     test "returns :not_found for non-existent key" do
-      result = MycelialIntegration.get_cached_response("definitely_does_not_exist_#{System.unique_integer()}")
+      result =
+        MycelialIntegration.get_cached_response(
+          "definitely_does_not_exist_#{System.unique_integer()}"
+        )
 
       assert result == {:error, :not_found}
     end
@@ -206,15 +209,17 @@ defmodule Prismatic.Investigations.MycelialIntegrationTest do
 
   describe "concurrent operations" do
     test "handles multiple concurrent registrations" do
-      reports = Enum.map(1..5, fn i ->
-        build_mock_report("investigation-#{i}")
-      end)
-
-      tasks = Enum.map(reports, fn report ->
-        Task.async(fn ->
-          MycelialIntegration.register_investigation(report)
+      reports =
+        Enum.map(1..5, fn i ->
+          build_mock_report("investigation-#{i}")
         end)
-      end)
+
+      tasks =
+        Enum.map(reports, fn report ->
+          Task.async(fn ->
+            MycelialIntegration.register_investigation(report)
+          end)
+        end)
 
       results = Enum.map(tasks, &Task.await(&1, 5000))
 
@@ -226,21 +231,23 @@ defmodule Prismatic.Investigations.MycelialIntegrationTest do
       keys = Enum.map(1..10, &"concurrent_key_#{&1}")
 
       # Cache all values concurrently
-      cache_tasks = Enum.map(keys, fn key ->
-        Task.async(fn ->
-          MycelialIntegration.cache_api_response(key, %{key: key})
+      cache_tasks =
+        Enum.map(keys, fn key ->
+          Task.async(fn ->
+            MycelialIntegration.cache_api_response(key, %{key: key})
+          end)
         end)
-      end)
 
       Enum.each(cache_tasks, &Task.await/1)
       Process.sleep(50)
 
       # Read all values concurrently
-      read_tasks = Enum.map(keys, fn key ->
-        Task.async(fn ->
-          MycelialIntegration.get_cached_response(key)
+      read_tasks =
+        Enum.map(keys, fn key ->
+          Task.async(fn ->
+            MycelialIntegration.get_cached_response(key)
+          end)
         end)
-      end)
 
       results = Enum.map(read_tasks, &Task.await/1)
 
@@ -277,7 +284,8 @@ defmodule Prismatic.Investigations.MycelialIntegrationTest do
   # Helper Functions
 
   defp build_mock_report(id \\ nil) do
-    investigation_id = id || "PERSON-1985-#{:rand.uniform(999999)}-#{System.system_time(:millisecond)}"
+    investigation_id =
+      id || "PERSON-1985-#{:rand.uniform(999_999)}-#{System.system_time(:millisecond)}"
 
     %{
       person: %{

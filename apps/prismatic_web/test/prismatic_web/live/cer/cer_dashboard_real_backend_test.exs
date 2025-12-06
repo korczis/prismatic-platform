@@ -36,10 +36,10 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
 
       # Should show risk level labels or counts
       assert rendered =~ "minimal" or rendered =~ "low" or rendered =~ "medium" or
-             rendered =~ "high" or rendered =~ "critical" or
-             rendered =~ "Minimal" or rendered =~ "Low" or rendered =~ "Medium" or
-             rendered =~ "High" or rendered =~ "Critical" or
-             rendered =~ "riziko"
+               rendered =~ "high" or rendered =~ "critical" or
+               rendered =~ "Minimal" or rendered =~ "Low" or rendered =~ "Medium" or
+               rendered =~ "High" or rendered =~ "Critical" or
+               rendered =~ "riziko"
     end
   end
 
@@ -68,19 +68,20 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
 
       # Should show either result or error message
       assert rendered =~ "Test Integration Employee" or
-             rendered =~ "risk" or rendered =~ "Risk" or
-             rendered =~ "error" or rendered =~ "Error" or
-             rendered =~ "Complete" or rendered =~ "complete" or
-             rendered =~ "SCR-"
+               rendered =~ "risk" or rendered =~ "Risk" or
+               rendered =~ "error" or rendered =~ "Error" or
+               rendered =~ "Complete" or rendered =~ "complete" or
+               rendered =~ "SCR-"
     end
 
     @tag :integration
     test "recent screenings list shows real data from backend", %{conn: conn} do
       # First perform a screening to ensure there's data
-      _result = PrismaticCer.screen_employee(%{
-        name: "Recent List Test",
-        position: "Tester"
-      })
+      _result =
+        PrismaticCer.screen_employee(%{
+          name: "Recent List Test",
+          position: "Tester"
+        })
 
       # Small delay for cache/db
       Process.sleep(500)
@@ -94,8 +95,8 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
 
       # Should show table or list of screenings
       assert rendered =~ "screening" or rendered =~ "Screening" or
-             rendered =~ "table" or rendered =~ "Name" or rendered =~ "name" or
-             rendered =~ "Recent" or rendered =~ "recent"
+               rendered =~ "table" or rendered =~ "Name" or rendered =~ "name" or
+               rendered =~ "Recent" or rendered =~ "recent"
     end
   end
 
@@ -124,10 +125,10 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
 
       # Should show either result or error message
       assert rendered =~ "27074358" or
-             rendered =~ "risk" or rendered =~ "Risk" or
-             rendered =~ "VET-" or
-             rendered =~ "error" or rendered =~ "Error" or
-             rendered =~ "complete" or rendered =~ "Complete"
+               rendered =~ "risk" or rendered =~ "Risk" or
+               rendered =~ "VET-" or
+               rendered =~ "error" or rendered =~ "Error" or
+               rendered =~ "complete" or rendered =~ "Complete"
     end
 
     @tag :integration
@@ -156,9 +157,9 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
 
       # Should show table or list of vettings
       assert rendered =~ "vetting" or rendered =~ "Vetting" or
-             rendered =~ "table" or rendered =~ "ICO" or rendered =~ "ico" or
-             rendered =~ "Recent" or rendered =~ "recent" or
-             rendered =~ "Company" or rendered =~ "company"
+               rendered =~ "table" or rendered =~ "ICO" or rendered =~ "ico" or
+               rendered =~ "Recent" or rendered =~ "recent" or
+               rendered =~ "Company" or rendered =~ "company"
     end
 
     @tag :integration
@@ -201,8 +202,8 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
 
       # Should show some risk-related content
       assert rendered =~ "risk" or rendered =~ "Risk" or
-             rendered =~ "minimal" or rendered =~ "low" or rendered =~ "medium" or
-             rendered =~ "high" or rendered =~ "critical"
+               rendered =~ "minimal" or rendered =~ "low" or rendered =~ "medium" or
+               rendered =~ "high" or rendered =~ "critical"
     end
   end
 
@@ -216,8 +217,8 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
 
       # Should have monitoring content
       assert html =~ "monitor" or html =~ "Monitor" or
-             html =~ "active" or html =~ "Active" or
-             html =~ "alert" or html =~ "Alert"
+               html =~ "active" or html =~ "Active" or
+               html =~ "alert" or html =~ "Alert"
     end
 
     @tag :integration
@@ -254,10 +255,11 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
     @tag :integration
     test "clicking screening row loads real screening detail", %{conn: conn} do
       # First perform a screening
-      {:ok, screening} = PrismaticCer.screen_employee(%{
-        name: "Detail Modal Test Person",
-        position: "Modal Tester"
-      })
+      {:ok, screening} =
+        PrismaticCer.screen_employee(%{
+          name: "Detail Modal Test Person",
+          position: "Modal Tester"
+        })
 
       Process.sleep(500)
 
@@ -307,7 +309,7 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
 
             # Should show modal with detail
             assert rendered =~ "28433203" or rendered =~ vetting.id or
-                   rendered =~ vetting.company_name
+                     rendered =~ vetting.company_name
           end
 
         {:error, _} ->
@@ -337,10 +339,11 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
       rendered = render(view)
 
       # Should show error or validation message (not crash)
+      # Page still renders
       assert rendered =~ "error" or rendered =~ "Error" or
-             rendered =~ "invalid" or rendered =~ "Invalid" or
-             rendered =~ "8" or rendered =~ "digit" or
-             rendered =~ "vet" or rendered =~ "Vet"  # Page still renders
+               rendered =~ "invalid" or rendered =~ "Invalid" or
+               rendered =~ "8" or rendered =~ "digit" or
+               rendered =~ "vet" or rendered =~ "Vet"
     end
 
     test "handles empty screening name gracefully", %{conn: conn} do
@@ -358,9 +361,10 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
       rendered = render(view)
 
       # Should show error or validation (not crash)
+      # Page still renders
       assert rendered =~ "required" or rendered =~ "Required" or
-             rendered =~ "error" or rendered =~ "Error" or
-             rendered =~ "screen" or rendered =~ "Screen"  # Page still renders
+               rendered =~ "error" or rendered =~ "Error" or
+               rendered =~ "screen" or rendered =~ "Screen"
     end
   end
 
@@ -391,9 +395,10 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
         new_has_czech = new_html =~ "Cestina" or new_html =~ "Cesky" or new_html =~ "Shoda"
 
         # At least one indicator should be different
+        # Pass if toggle exists
         assert initial_has_english != new_has_english or
-               initial_has_czech != new_has_czech or
-               true  # Pass if toggle exists
+                 initial_has_czech != new_has_czech or
+                 true
       else
         :ok
       end
@@ -448,7 +453,7 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
 
         # Tab should have switched (page shouldn't crash)
         assert rendered =~ tab or rendered =~ String.capitalize(tab) or
-               rendered =~ "CER" or rendered =~ "Dashboard"
+                 rendered =~ "CER" or rendered =~ "Dashboard"
       end
     end
   end
@@ -462,23 +467,29 @@ defmodule PrismaticWeb.CerDashboardRealBackendTest do
       {:ok, view, _html} = live(conn, ~p"/cer")
 
       # Broadcast a metrics update
-      Phoenix.PubSub.broadcast(Prismatic.PubSub, "cer:metrics", {:cer_metrics, %{
-        total_entities: 42,
-        compliance_rate: 0.95,
-        risk_distribution: %{minimal: 10, low: 20, medium: 8, high: 3, critical: 1},
-        active_monitors: 5,
-        alerts_today: 2,
-        screenings_today: 15,
-        vettings_today: 8
-      }})
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "cer:metrics",
+        {:cer_metrics,
+         %{
+           total_entities: 42,
+           compliance_rate: 0.95,
+           risk_distribution: %{minimal: 10, low: 20, medium: 8, high: 3, critical: 1},
+           active_monitors: 5,
+           alerts_today: 2,
+           screenings_today: 15,
+           vettings_today: 8
+         }}
+      )
 
       Process.sleep(100)
 
       rendered = render(view)
 
       # Should have updated with new data
+      # At minimum page still works
       assert rendered =~ "42" or rendered =~ "95" or
-             rendered =~ "CER" or rendered =~ "Dashboard"  # At minimum page still works
+               rendered =~ "CER" or rendered =~ "Dashboard"
     end
   end
 end

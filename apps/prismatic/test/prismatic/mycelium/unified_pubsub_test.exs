@@ -5,7 +5,8 @@ defmodule Prismatic.Mycelium.UnifiedPubSubTest do
 
   describe "build_topic/2" do
     test "builds topic with atom subcategory" do
-      assert UnifiedPubSub.build_topic(:signals, :assembly_call) == "mycelium:signals:assembly_call"
+      assert UnifiedPubSub.build_topic(:signals, :assembly_call) ==
+               "mycelium:signals:assembly_call"
     end
 
     test "builds topic with string subcategory" do
@@ -17,9 +18,14 @@ defmodule Prismatic.Mycelium.UnifiedPubSubTest do
     end
 
     test "builds topic for various categories" do
-      assert UnifiedPubSub.build_topic(:ir, :investigation_init) == "mycelium:ir:investigation_init"
-      assert UnifiedPubSub.build_topic(:devcode, :worker_available) == "mycelium:devcode:worker_available"
-      assert UnifiedPubSub.build_topic(:societies, "society-123") == "mycelium:societies:society-123"
+      assert UnifiedPubSub.build_topic(:ir, :investigation_init) ==
+               "mycelium:ir:investigation_init"
+
+      assert UnifiedPubSub.build_topic(:devcode, :worker_available) ==
+               "mycelium:devcode:worker_available"
+
+      assert UnifiedPubSub.build_topic(:societies, "society-123") ==
+               "mycelium:societies:society-123"
     end
   end
 
@@ -189,7 +195,10 @@ defmodule Prismatic.Mycelium.UnifiedPubSubTest do
       assert %DateTime{} = timestamp
     end
 
-    test "includes source node in wrapped message", %{category: category, subcategory: subcategory} do
+    test "includes source node in wrapped message", %{
+      category: category,
+      subcategory: subcategory
+    } do
       UnifiedPubSub.broadcast(category, subcategory, :test)
 
       assert_receive %{
@@ -214,7 +223,10 @@ defmodule Prismatic.Mycelium.UnifiedPubSubTest do
       {:ok, category: topic_category, subcategory: topic_subcategory}
     end
 
-    test "broadcasts without routing to components", %{category: category, subcategory: subcategory} do
+    test "broadcasts without routing to components", %{
+      category: category,
+      subcategory: subcategory
+    } do
       message = %{direct: true}
 
       assert :ok = UnifiedPubSub.direct_broadcast(category, subcategory, message)

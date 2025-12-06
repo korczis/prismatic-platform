@@ -432,7 +432,8 @@ defmodule Prismatic.Devcode.MyceliumWorker do
           provider: provider,
           prompt: prompt,
           session_id: session_id,
-          context: Map.merge(context, %{worker_id: state.id, task_id: task_id, feature: "devcode"})
+          context:
+            Map.merge(context, %{worker_id: state.id, task_id: task_id, feature: "devcode"})
         )
       else
         Logger.warning("[MyceliumWorker] RuntimeAdapter not available, using mock result")
@@ -512,11 +513,16 @@ defmodule Prismatic.Devcode.MyceliumWorker do
       Logger.debug("[MyceliumWorker] Mycelium not available, using PubSub fallback")
 
       # Fallback: broadcast via PubSub
-      PubSub.broadcast(Prismatic.PubSub, @mycelium_topic, {:worker_registered, state.id, %{
-        capabilities: @capabilities,
-        status: state.status,
-        node: state.node
-      }})
+      PubSub.broadcast(
+        Prismatic.PubSub,
+        @mycelium_topic,
+        {:worker_registered, state.id,
+         %{
+           capabilities: @capabilities,
+           status: state.status,
+           node: state.node
+         }}
+      )
 
       :ok
     end

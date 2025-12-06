@@ -144,14 +144,19 @@ defmodule Prismatic.LLM.ProviderProfiles.Profile do
   # Validation helpers
 
   defp validate_id(errors, %{id: nil}), do: ["Profile ID is required" | errors]
-  defp validate_id(errors, %{id: id}) when not is_atom(id), do: ["Profile ID must be an atom" | errors]
+
+  defp validate_id(errors, %{id: id}) when not is_atom(id),
+    do: ["Profile ID must be an atom" | errors]
+
   defp validate_id(errors, _), do: errors
 
   defp validate_name(errors, %{name: nil}), do: ["Profile name is required" | errors]
   defp validate_name(errors, %{name: ""}), do: ["Profile name cannot be empty" | errors]
   defp validate_name(errors, _), do: errors
 
-  defp validate_providers(errors, %{providers: []}), do: ["At least one provider is required" | errors]
+  defp validate_providers(errors, %{providers: []}),
+    do: ["At least one provider is required" | errors]
+
   defp validate_providers(errors, %{providers: providers}) when is_list(providers) do
     provider_errors =
       providers
@@ -162,6 +167,7 @@ defmodule Prismatic.LLM.ProviderProfiles.Profile do
 
     errors ++ provider_errors
   end
+
   defp validate_providers(errors, _), do: ["Providers must be a list" | errors]
 
   defp validate_provider(provider, index) do
@@ -184,7 +190,11 @@ defmodule Prismatic.LLM.ProviderProfiles.Profile do
     errors
   end
 
-  defp validate_default_model(errors, %{default_model: nil}), do: ["Default model is required" | errors]
-  defp validate_default_model(errors, %{default_model: ""}), do: ["Default model cannot be empty" | errors]
+  defp validate_default_model(errors, %{default_model: nil}),
+    do: ["Default model is required" | errors]
+
+  defp validate_default_model(errors, %{default_model: ""}),
+    do: ["Default model cannot be empty" | errors]
+
   defp validate_default_model(errors, _), do: errors
 end

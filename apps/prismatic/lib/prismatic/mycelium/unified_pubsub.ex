@@ -520,7 +520,11 @@ defmodule Prismatic.Mycelium.UnifiedPubSub do
     # Route to appropriate mycelium component if applicable
     route_to_component(category, subcategory, message)
 
-    case Phoenix.PubSub.broadcast(@pubsub_name, topic, wrap_message(category, subcategory, message)) do
+    case Phoenix.PubSub.broadcast(
+           @pubsub_name,
+           topic,
+           wrap_message(category, subcategory, message)
+         ) do
       :ok ->
         Logger.debug("[UnifiedPubSub] Broadcast to #{topic}")
         :ok

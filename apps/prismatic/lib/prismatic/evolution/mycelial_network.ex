@@ -21,22 +21,22 @@ defmodule Prismatic.Evolution.MycelialNetwork do
   @type domain :: :osint | :nabla | :catch | :societies | :commands | :agents | :workflows
   @type pattern :: String.t()
   @type adaptation_result :: %{
-    status: :success | :partial | :failed,
-    adaptation_score: float(),
-    duration_ms: non_neg_integer(),
-    contamination_risk: float(),
-    mutation_count: non_neg_integer()
-  }
+          status: :success | :partial | :failed,
+          adaptation_score: float(),
+          duration_ms: non_neg_integer(),
+          contamination_risk: float(),
+          mutation_count: non_neg_integer()
+        }
 
   @type propagation_result :: %{
-    pattern: pattern(),
-    source_domain: String.t(),
-    target_domains: [String.t()],
-    propagations: [map()],
-    overall_success_rate: float(),
-    network_health: map(),
-    emergence_indicators: [String.t()]
-  }
+          pattern: pattern(),
+          source_domain: String.t(),
+          target_domains: [String.t()],
+          propagations: [map()],
+          overall_success_rate: float(),
+          network_health: map(),
+          emergence_indicators: [String.t()]
+        }
 
   @doc """
   Propagate pattern from source domain to target domains.
@@ -70,14 +70,16 @@ defmodule Prismatic.Evolution.MycelialNetwork do
   @spec propagate(pattern(), String.t(), [String.t()]) ::
           {:ok, propagation_result()} | {:error, String.t()}
   def propagate(pattern, source_domain, target_domains) when is_list(target_domains) do
-    Logger.info("🍄 Mycelial propagation: #{pattern} (#{source_domain} → #{inspect(target_domains)})")
+    Logger.info(
+      "🍄 Mycelial propagation: #{pattern} (#{source_domain} → #{inspect(target_domains)})"
+    )
 
     with {:ok, source_context} <- load_domain_context(source_domain),
          {:ok, pattern_definition} <- extract_pattern_definition(pattern, source_context),
-         {:ok, propagations} <- execute_propagations(pattern_definition, source_domain, target_domains),
+         {:ok, propagations} <-
+           execute_propagations(pattern_definition, source_domain, target_domains),
          {:ok, network_health} <- assess_network_health(),
          {:ok, emergence_indicators} <- detect_emergence_patterns(propagations) do
-
       success_rate = calculate_success_rate(propagations)
 
       result = %{
@@ -133,7 +135,6 @@ defmodule Prismatic.Evolution.MycelialNetwork do
          {:ok, target_context} <- load_domain_context(target_domain),
          {:ok, adapted_pattern} <- adapt_pattern(pattern, source_context, target_context),
          {:ok, _validation} <- validate_adapted_pattern(adapted_pattern, target_context) do
-
       duration_ms = System.monotonic_time(:millisecond) - start_time
       adaptation_score = calculate_adaptation_score(pattern, adapted_pattern, target_context)
       contamination_risk = assess_contamination_risk(adapted_pattern, target_context)
@@ -157,14 +158,15 @@ defmodule Prismatic.Evolution.MycelialNetwork do
       {:error, reason} ->
         duration_ms = System.monotonic_time(:millisecond) - start_time
 
-        {:ok, %{
-          status: :failed,
-          adaptation_score: 0.0,
-          duration_ms: duration_ms,
-          contamination_risk: 1.0,
-          mutation_count: 0,
-          error: reason
-        }}
+        {:ok,
+         %{
+           status: :failed,
+           adaptation_score: 0.0,
+           duration_ms: duration_ms,
+           contamination_risk: 1.0,
+           mutation_count: 0,
+           error: reason
+         }}
     end
   end
 
@@ -222,32 +224,36 @@ defmodule Prismatic.Evolution.MycelialNetwork do
     indicators = []
 
     # Cross-domain synchronization detection
-    indicators = if detect_synchronization(propagations) do
-      ["cross_domain_synchronization" | indicators]
-    else
-      indicators
-    end
+    indicators =
+      if detect_synchronization(propagations) do
+        ["cross_domain_synchronization" | indicators]
+      else
+        indicators
+      end
 
     # Collective intelligence emergence
-    indicators = if detect_collective_intelligence(propagations) do
-      ["collective_intelligence_emergence" | indicators]
-    else
-      indicators
-    end
+    indicators =
+      if detect_collective_intelligence(propagations) do
+        ["collective_intelligence_emergence" | indicators]
+      else
+        indicators
+      end
 
     # Pattern evolution detection
-    indicators = if detect_pattern_evolution(propagations) do
-      ["autonomous_pattern_evolution" | indicators]
-    else
-      indicators
-    end
+    indicators =
+      if detect_pattern_evolution(propagations) do
+        ["autonomous_pattern_evolution" | indicators]
+      else
+        indicators
+      end
 
     # Network amplification effects
-    indicators = if detect_network_amplification(propagations) do
-      ["network_effect_amplification" | indicators]
-    else
-      indicators
-    end
+    indicators =
+      if detect_network_amplification(propagations) do
+        ["network_effect_amplification" | indicators]
+      else
+        indicators
+      end
 
     {:ok, indicators}
   end
@@ -282,14 +288,16 @@ defmodule Prismatic.Evolution.MycelialNetwork do
   end
 
   defp execute_propagations(pattern_definition, source_domain, target_domains) do
-    propagations = Enum.map(target_domains, fn target_domain ->
-      execute_single_propagation(pattern_definition, source_domain, target_domain)
-    end)
+    propagations =
+      Enum.map(target_domains, fn target_domain ->
+        execute_single_propagation(pattern_definition, source_domain, target_domain)
+      end)
 
     # Check if any propagations failed critically
-    critical_failures = Enum.count(propagations, fn prop ->
-      Map.get(prop, :status) == :failed and Map.get(prop, :contamination_risk, 0) > 0.5
-    end)
+    critical_failures =
+      Enum.count(propagations, fn prop ->
+        Map.get(prop, :status) == :failed and Map.get(prop, :contamination_risk, 0) > 0.5
+      end)
 
     if critical_failures > length(target_domains) / 2 do
       {:error, "Critical propagation failures detected"}
@@ -305,6 +313,7 @@ defmodule Prismatic.Evolution.MycelialNetwork do
     propagation_delay = 50 + :rand.uniform(150)
     # Use timer scheduling instead of blocking sleep
     Process.send_after(self(), :propagation_complete, propagation_delay)
+
     receive do
       :propagation_complete -> :ok
     after
@@ -312,18 +321,21 @@ defmodule Prismatic.Evolution.MycelialNetwork do
     end
 
     duration_ms = System.monotonic_time(:millisecond) - start_time
-    adaptation_score = 85.0 + :rand.uniform() * 15.0  # 85-100% score
-    contamination_risk = :rand.uniform() * 0.05  # 0-5% risk
+    # 85-100% score
+    adaptation_score = 85.0 + :rand.uniform() * 15.0
+    # 0-5% risk
+    contamination_risk = :rand.uniform() * 0.05
 
-    status = if adaptation_score >= 80 and contamination_risk <= 0.1 do
-      :success
-    else
-      if adaptation_score >= 60 do
-        :partial
+    status =
+      if adaptation_score >= 80 and contamination_risk <= 0.1 do
+        :success
       else
-        :failed
+        if adaptation_score >= 60 do
+          :partial
+        else
+          :failed
+        end
       end
-    end
 
     %{
       target: target_domain,
@@ -369,12 +381,13 @@ defmodule Prismatic.Evolution.MycelialNetwork do
   end
 
   defp calculate_success_rate(propagations) do
-    success_count = Enum.count(propagations, fn prop ->
-      Map.get(prop, :status) in [:success, :partial]
-    end)
+    success_count =
+      Enum.count(propagations, fn prop ->
+        Map.get(prop, :status) in [:success, :partial]
+      end)
 
     if length(propagations) > 0 do
-      (success_count / length(propagations)) * 100
+      success_count / length(propagations) * 100
     else
       0.0
     end
@@ -387,7 +400,8 @@ defmodule Prismatic.Evolution.MycelialNetwork do
 
   defp assess_contamination_risk(_adapted_pattern, _target_context) do
     # Simulate contamination risk assessment
-    :rand.uniform() * 0.05  # 0-5% risk
+    # 0-5% risk
+    :rand.uniform() * 0.05
   end
 
   defp count_mutations(_pattern, _adapted_pattern) do
@@ -397,32 +411,38 @@ defmodule Prismatic.Evolution.MycelialNetwork do
 
   defp calculate_network_connectivity do
     # Simulate network connectivity measurement
-    92.0 + :rand.uniform() * 8.0  # 92-100% connectivity
+    # 92-100% connectivity
+    92.0 + :rand.uniform() * 8.0
   end
 
   defp measure_propagation_velocity do
     # Simulate propagation velocity measurement
-    2.0 + :rand.uniform() * 1.5  # 2.0-3.5 patterns per minute
+    # 2.0-3.5 patterns per minute
+    2.0 + :rand.uniform() * 1.5
   end
 
   defp assess_global_contamination_risk do
     # Simulate global contamination risk assessment
-    :rand.uniform() * 0.03  # 0-3% global risk
+    # 0-3% global risk
+    :rand.uniform() * 0.03
   end
 
   defp count_active_nodes do
     # Simulate active node counting
-    25 + :rand.uniform(10)  # 25-35 nodes
+    # 25-35 nodes
+    25 + :rand.uniform(10)
   end
 
   defp measure_average_edge_strength do
     # Simulate edge strength measurement
-    0.75 + :rand.uniform() * 0.24  # 75-99% average strength
+    # 75-99% average strength
+    0.75 + :rand.uniform() * 0.24
   end
 
   defp calculate_network_health_score(connectivity, contamination_risk) do
     base_score = connectivity
-    contamination_penalty = contamination_risk * 100 * 10  # High penalty for contamination
+    # High penalty for contamination
+    contamination_penalty = contamination_risk * 100 * 10
     max(0, base_score - contamination_penalty)
   end
 
@@ -438,23 +458,26 @@ defmodule Prismatic.Evolution.MycelialNetwork do
   defp generate_network_recommendations(connectivity, contamination_risk) do
     recommendations = []
 
-    recommendations = if connectivity < 90 do
-      ["Improve network connectivity", "Add redundant pathways" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if connectivity < 90 do
+        ["Improve network connectivity", "Add redundant pathways" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if contamination_risk > 0.05 do
-      ["Implement contamination countermeasures", "Quarantine affected nodes" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if contamination_risk > 0.05 do
+        ["Implement contamination countermeasures", "Quarantine affected nodes" | recommendations]
+      else
+        recommendations
+      end
 
-    recommendations = if length(recommendations) == 0 do
-      ["Maintain current network health", "Monitor for emerging patterns"]
-    else
-      recommendations
-    end
+    recommendations =
+      if length(recommendations) == 0 do
+        ["Maintain current network health", "Monitor for emerging patterns"]
+      else
+        recommendations
+      end
 
     recommendations
   end
@@ -468,7 +491,8 @@ defmodule Prismatic.Evolution.MycelialNetwork do
 
   defp detect_collective_intelligence(propagations) do
     # Check for collective intelligence emergence indicators
-    avg_adaptation_score = propagations
+    avg_adaptation_score =
+      propagations
       |> Enum.map(fn prop -> Map.get(prop, :adaptation_score, 0) end)
       |> Enum.sum()
       |> Kernel./(length(propagations))
@@ -478,18 +502,21 @@ defmodule Prismatic.Evolution.MycelialNetwork do
 
   defp detect_pattern_evolution(propagations) do
     # Check for autonomous pattern evolution
-    high_mutation_count = Enum.count(propagations, fn prop ->
-      Map.get(prop, :mutations_applied, 0) > 5
-    end)
+    high_mutation_count =
+      Enum.count(propagations, fn prop ->
+        Map.get(prop, :mutations_applied, 0) > 5
+      end)
 
-    high_mutation_count >= 2  # At least 2 propagations with high mutations
+    # At least 2 propagations with high mutations
+    high_mutation_count >= 2
   end
 
   defp detect_network_amplification(propagations) do
     # Check for network effect amplification
-    fast_propagations = Enum.count(propagations, fn prop ->
-      Map.get(prop, :duration_ms, 1000) < 100
-    end)
+    fast_propagations =
+      Enum.count(propagations, fn prop ->
+        Map.get(prop, :duration_ms, 1000) < 100
+      end)
 
     fast_propagations >= length(propagations) / 2
   end
@@ -536,7 +563,8 @@ defmodule Prismatic.Evolution.MycelialNetwork do
   end
 
   defp extract_pattern_dependencies(_pattern, _context) do
-    []  # Simplified - no dependencies
+    # Simplified - no dependencies
+    []
   end
 
   defp extract_pattern_constraints(_pattern, _context) do

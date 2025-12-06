@@ -105,12 +105,13 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
       fixture = WellKnownPersonsFixtures.get_by_name("Kellner")
 
       if fixture do
-        {:ok, report} = PersonInvestigation.investigate(
-          fixture.name,
-          fixture.birth_year,
-          depth: :comprehensive,
-          max_companies: 50
-        )
+        {:ok, report} =
+          PersonInvestigation.investigate(
+            fixture.name,
+            fixture.birth_year,
+            depth: :comprehensive,
+            max_companies: 50
+          )
 
         assert_valid_report_structure(report)
         assert report.person.confidence >= 0.0
@@ -134,10 +135,11 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
     test "investigates nonexistent person" do
       fixture = WellKnownPersonsFixtures.nonexistent_person()
 
-      {:ok, report} = PersonInvestigation.investigate(
-        fixture.name,
-        fixture.birth_year
-      )
+      {:ok, report} =
+        PersonInvestigation.investigate(
+          fixture.name,
+          fixture.birth_year
+        )
 
       assert_valid_report_structure(report)
       # Should have low confidence for nonexistent person
@@ -152,10 +154,11 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
 
   describe "risk assessment calculations" do
     test "calculates minimal risk for clean profile" do
-      {:ok, report} = PersonInvestigation.investigate(
-        "Test Čistý Profil",
-        1990
-      )
+      {:ok, report} =
+        PersonInvestigation.investigate(
+          "Test Čistý Profil",
+          1990
+        )
 
       # Empty profile should have minimal risk
       if length(report.companies) == 0 and length(report.legal_history) == 0 do
@@ -199,6 +202,7 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
       {:ok, report} = PersonInvestigation.investigate("Jan Novák", 1985)
 
       assert length(report.risk_assessment.recommendations) > 0
+
       for rec <- report.risk_assessment.recommendations do
         assert is_binary(rec)
       end
@@ -211,10 +215,11 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
 
   describe "investigation metadata" do
     test "generates unique investigation IDs" do
-      ids = for _ <- 1..10 do
-        {:ok, report} = PersonInvestigation.investigate("Jan Novák", 1985)
-        report.investigation_metadata.investigation_id
-      end
+      ids =
+        for _ <- 1..10 do
+          {:ok, report} = PersonInvestigation.investigate("Jan Novák", 1985)
+          report.investigation_metadata.investigation_id
+        end
 
       assert length(Enum.uniq(ids)) == 10
     end
@@ -243,6 +248,7 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
       {:ok, report} = PersonInvestigation.investigate("Jan Novák", 1985)
 
       valid_sources = ["justice_cz", "ares", "prismatic_cer", "isir", "cuzk"]
+
       for source <- report.investigation_metadata.sources_queried do
         assert source in valid_sources
       end
@@ -308,22 +314,23 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
 
       for section <- required_sections do
         assert String.contains?(text, section),
-          "Missing section: #{section}"
+               "Missing section: #{section}"
       end
     end
 
     test "report handles empty company list" do
-      {:ok, report} = PersonInvestigation.investigate(
-        "Neexistující Testovací Osoba",
-        1999
-      )
+      {:ok, report} =
+        PersonInvestigation.investigate(
+          "Neexistující Testovací Osoba",
+          1999
+        )
 
       text = PersonReportTemplate.generate_report(report)
 
       assert is_binary(text)
       # Should gracefully handle no companies
       assert String.contains?(text, "0 companies") or
-             String.contains?(text, "No business entities")
+               String.contains?(text, "No business entities")
     end
 
     test "report is ASCII-safe" do
@@ -333,8 +340,10 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
 
       # Check that text doesn't contain problematic unicode
       # (which would cause compilation issues)
-      refute String.contains?(text, "✓")  # Use [✓] instead
-      refute String.contains?(text, "•")  # Use - or * instead
+      # Use [✓] instead
+      refute String.contains?(text, "✓")
+      # Use - or * instead
+      refute String.contains?(text, "•")
     end
   end
 
@@ -359,13 +368,15 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
     test "validates birth year range" do
       # Too old
       result1 = PersonInvestigation.investigate("Jan Novák", 1800)
+
       assert match?({:error, _}, result1) or
-             match?({:ok, %{person: %{confidence: c}}} when c == 0.0, result1)
+               match?({:ok, %{person: %{confidence: c}}} when c == 0.0, result1)
 
       # Future year
       result2 = PersonInvestigation.investigate("Jan Novák", 2050)
+
       assert match?({:error, _}, result2) or
-             match?({:ok, %{person: %{confidence: c}}} when c == 0.0, result2)
+               match?({:ok, %{person: %{confidence: c}}} when c == 0.0, result2)
     end
 
     test "handles timeout gracefully" do
@@ -413,13 +424,15 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
 
   describe "investigation depth options" do
     test "basic depth is fastest" do
-      {basic_time, {:ok, _}} = :timer.tc(fn ->
-        PersonInvestigation.investigate("Jan Novák", 1985, depth: :basic)
-      end)
+      {basic_time, {:ok, _}} =
+        :timer.tc(fn ->
+          PersonInvestigation.investigate("Jan Novák", 1985, depth: :basic)
+        end)
 
-      {comprehensive_time, {:ok, _}} = :timer.tc(fn ->
-        PersonInvestigation.investigate("Jan Novák", 1985, depth: :comprehensive)
-      end)
+      {comprehensive_time, {:ok, _}} =
+        :timer.tc(fn ->
+          PersonInvestigation.investigate("Jan Novák", 1985, depth: :comprehensive)
+        end)
 
       # Basic should generally be faster (but allow variance due to API latency)
       # This is a soft assertion
@@ -466,31 +479,34 @@ defmodule Prismatic.Investigations.PersonInvestigationComprehensiveTest do
 
   describe "legal history collection" do
     test "legal history is collected when enabled" do
-      {:ok, report} = PersonInvestigation.investigate(
-        "Jan Novák",
-        1985,
-        include_legal_history: true
-      )
+      {:ok, report} =
+        PersonInvestigation.investigate(
+          "Jan Novák",
+          1985,
+          include_legal_history: true
+        )
 
       assert is_list(report.legal_history)
     end
 
     test "legal history is skipped when disabled" do
-      {:ok, report} = PersonInvestigation.investigate(
-        "Jan Novák",
-        1985,
-        include_legal_history: false
-      )
+      {:ok, report} =
+        PersonInvestigation.investigate(
+          "Jan Novák",
+          1985,
+          include_legal_history: false
+        )
 
       assert report.legal_history == []
     end
 
     test "legal record structure is valid" do
-      {:ok, report} = PersonInvestigation.investigate(
-        "Jan Novák",
-        1985,
-        include_legal_history: true
-      )
+      {:ok, report} =
+        PersonInvestigation.investigate(
+          "Jan Novák",
+          1985,
+          include_legal_history: true
+        )
 
       for record <- report.legal_history do
         assert Map.has_key?(record, :type)

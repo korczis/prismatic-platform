@@ -116,7 +116,8 @@ defmodule PrismaticWeb.API.EvolutionView do
         last_updated: health.last_updated,
         health_grade: categorize_health_grade(health.overall_score),
         trend: %{
-          direction: "stable",  # Could be calculated from historical data
+          # Could be calculated from historical data
+          direction: "stable",
           velocity: 0.0,
           confidence: 0.95
         }
@@ -215,7 +216,7 @@ defmodule PrismaticWeb.API.EvolutionView do
 
   defp calculate_success_rate(results) do
     success_count = Enum.count(results, fn result -> result.status == :success end)
-    (success_count / length(results)) * 100
+    success_count / length(results) * 100
   end
 
   defp count_successful_propagations(propagations) do
@@ -248,7 +249,8 @@ defmodule PrismaticWeb.API.EvolutionView do
   defp estimate_start_time(session) do
     # Estimate based on current progress
     if session.progress > 0 do
-      elapsed_minutes = (session.progress / 100) * 60  # Assume 60 min total
+      # Assume 60 min total
+      elapsed_minutes = session.progress / 100 * 60
       DateTime.add(DateTime.utc_now(), -round(elapsed_minutes * 60), :second)
     else
       DateTime.utc_now()
@@ -258,7 +260,8 @@ defmodule PrismaticWeb.API.EvolutionView do
   defp estimate_completion_time(session) do
     if session.progress > 0 and session.progress < 100 do
       remaining_progress = 100 - session.progress
-      estimated_remaining_minutes = (remaining_progress / session.progress) * 30  # Scale estimate
+      # Scale estimate
+      estimated_remaining_minutes = remaining_progress / session.progress * 30
       DateTime.add(DateTime.utc_now(), round(estimated_remaining_minutes * 60), :second)
     else
       session.estimated_completion
@@ -268,7 +271,7 @@ defmodule PrismaticWeb.API.EvolutionView do
   defp calculate_session_success_rate(sessions) do
     if length(sessions) > 0 do
       success_count = Enum.count(sessions, fn session -> session.status == :success end)
-      (success_count / length(sessions)) * 100
+      success_count / length(sessions) * 100
     else
       0
     end

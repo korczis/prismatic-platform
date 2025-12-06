@@ -7,10 +7,11 @@ defmodule PrismaticWeb.SocialMeta do
   """
 
   @default_meta %{
-    title: "Prismatic Platform - Professional Intelligence & Data Management",
+    title: "Prismatic - Enterprise OSINT & Due Diligence Platform",
     description:
-      "Enterprise-grade intelligence platform with OSINT, legal research, validation engines, " <>
-        "real-time monitoring, and advanced analytics. Built with Elixir/Phoenix LiveView.",
+      "AI-powered investigations in minutes, not weeks. Comprehensive due diligence with " <>
+        "233 specialized agents, Czech registry integration, and real-time compliance monitoring. " <>
+        "Trusted by legal teams and compliance professionals.",
     image: "/images/og-image.png",
     type: "website",
     twitter_card: "summary_large_image",
@@ -20,10 +21,11 @@ defmodule PrismaticWeb.SocialMeta do
   # Simplified route metadata map for common routes (reduces complexity from 36 to ~22)
   @simple_routes %{
     "/" => %{
-      title: "Prismatic Platform - Next-Gen Intelligence & Data Management",
+      title: "Prismatic - Enterprise OSINT & Due Diligence Platform",
       description:
-        "Enterprise intelligence platform combining OSINT, legal research, validation engines, " <>
-          "and real-time analytics. Built with fault-tolerant Elixir/Phoenix architecture.",
+        "Transform investigation time from weeks to minutes. AI-powered due diligence with " <>
+          "233 agents, Czech registry integration, and real-time compliance monitoring. " <>
+          "Trusted by legal, compliance, and corporate teams.",
       type: "website"
     },
     "/dashboard" => %{
@@ -62,10 +64,11 @@ defmodule PrismaticWeb.SocialMeta do
       type: "website"
     },
     "/czech-legal" => %{
-      title: "Czech Legal Intelligence - Justice.cz Integration - Prismatic",
+      title: "Czech Due Diligence - Legal & Company Intelligence - Prismatic",
       description:
-        "Comprehensive Czech legal data intelligence with Justice.cz, ARES, ISIR integration. " <>
-          "Company registry, court cases, insolvency proceedings, and executor database.",
+        "Instant Czech company verification with ARES, Justice.cz, and ISIR integration. " <>
+          "Complete legal due diligence including ownership structures, court cases, and financial status. " <>
+          "Essential for compliance and risk assessment.",
       type: "website"
     },
     "/google-dorks" => %{

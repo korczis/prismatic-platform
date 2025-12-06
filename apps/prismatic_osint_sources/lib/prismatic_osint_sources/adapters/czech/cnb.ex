@@ -561,6 +561,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
 
   defp parse_fund_ownership(data) do
     mgmt_company = Map.get(data, :management_company)
+
     if mgmt_company do
       [
         %{

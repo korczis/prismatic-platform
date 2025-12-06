@@ -388,7 +388,7 @@ defmodule PrismaticWeb.Plugs.CerApiAuthTest do
     end
 
     test "rejects expired API key", %{conn: conn} do
-      past_date = DateTime.add(DateTime.utc_now(), -86400, :second)
+      past_date = DateTime.add(DateTime.utc_now(), -86_400, :second)
 
       Application.put_env(:prismatic_cer, :api_keys, [
         %{
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.Plugs.CerApiAuthTest do
     end
 
     test "allows non-expired API key", %{conn: conn} do
-      future_date = DateTime.add(DateTime.utc_now(), 86400, :second)
+      future_date = DateTime.add(DateTime.utc_now(), 86_400, :second)
 
       Application.put_env(:prismatic_cer, :api_keys, [
         %{

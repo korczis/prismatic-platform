@@ -27,8 +27,9 @@ defmodule PrismaticWeb.DevCodeLive do
   """
   use PrismaticWeb, :live_view
 
-  alias Prismatic.LLM.RuntimeAdapter
   alias Phoenix.PubSub
+  alias Prismatic.LLM.RuntimeAdapter
+  alias Prismatic.Mycelium.Signals
 
   require Logger
 
@@ -110,7 +111,13 @@ defmodule PrismaticWeb.DevCodeLive do
             <div>
               <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
                 <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+                  >
+                  </path>
                 </svg>
                 DevCode Workspace
               </h1>
@@ -118,8 +125,8 @@ defmodule PrismaticWeb.DevCodeLive do
                 Distributed code generation with RuntimeAdapter
               </p>
             </div>
-
-            <!-- Cluster Status + Local LLM Indicator -->
+            
+    <!-- Cluster Status + Local LLM Indicator -->
             <div class="flex items-center gap-4">
               <!-- Local LLM Status - Transparent indicator -->
               <%= if @provider in [:ollama, :lm_studio] do %>
@@ -127,7 +134,7 @@ defmodule PrismaticWeb.DevCodeLive do
                   <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
                   <span>Local LLM</span>
                   <span class="text-green-600 dark:text-green-400">
-                    (<%= provider_display_name(@provider) %>)
+                    ({provider_display_name(@provider)})
                   </span>
                   <span class="text-green-700 dark:text-green-300 font-semibold">$0</span>
                 </div>
@@ -136,27 +143,27 @@ defmodule PrismaticWeb.DevCodeLive do
                   <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
                   <span>Cloud</span>
                   <span class="text-blue-600 dark:text-blue-400">
-                    (<%= provider_display_name(@provider) %>)
+                    ({provider_display_name(@provider)})
                   </span>
                 </div>
               <% end %>
 
               <div class="text-sm">
                 <span class="text-gray-500 dark:text-gray-400">Node:</span>
-                <span class="font-mono text-blue-600 dark:text-blue-400"><%= node() %></span>
+                <span class="font-mono text-blue-600 dark:text-blue-400">{node()}</span>
               </div>
               <div class="flex items-center gap-2">
                 <div class="w-2 h-2 rounded-full bg-green-500"></div>
                 <span class="text-sm text-gray-600 dark:text-gray-400">
-                  <%= @cluster_stats.total_workers %> workers
+                  {@cluster_stats.total_workers} workers
                 </span>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="-mb-px flex space-x-8">
@@ -168,28 +175,29 @@ defmodule PrismaticWeb.DevCodeLive do
                   "py-3 px-1 border-b-2 font-medium text-sm transition-colors",
                   if(@active_tab == tab,
                     do: "border-blue-500 text-blue-600 dark:text-blue-400",
-                    else: "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300"
+                    else:
+                      "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300"
                   )
                 ]}
               >
-                <%= String.capitalize(tab) %>
+                {String.capitalize(tab)}
               </button>
             <% end %>
           </nav>
         </div>
       </div>
-
-      <!-- Content Area -->
+      
+    <!-- Content Area -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <%= case @active_tab do %>
           <% "workspace" -> %>
-            <%= render_workspace(assigns) %>
+            {render_workspace(assigns)}
           <% "workers" -> %>
-            <%= render_workers(assigns) %>
+            {render_workers(assigns)}
           <% "blackboard" -> %>
-            <%= render_blackboard(assigns) %>
+            {render_blackboard(assigns)}
           <% "history" -> %>
-            <%= render_history(assigns) %>
+            {render_history(assigns)}
         <% end %>
       </div>
     </div>
@@ -206,7 +214,13 @@ defmodule PrismaticWeb.DevCodeLive do
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
             <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+              >
+              </path>
             </svg>
             Code Generation Prompt
           </h3>
@@ -228,8 +242,8 @@ defmodule PrismaticWeb.DevCodeLive do
                 <option value="anthropic">Anthropic</option>
               </select>
             </div>
-
-            <!-- Prompt Input -->
+            
+    <!-- Prompt Input -->
             <div class="mb-4">
               <label for="prompt" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Code Generation Prompt
@@ -243,8 +257,8 @@ defmodule PrismaticWeb.DevCodeLive do
                 required
               ></textarea>
             </div>
-
-            <!-- Priority & Target Worker -->
+            
+    <!-- Priority & Target Worker -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
               <div>
                 <label for="priority" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -272,22 +286,32 @@ defmodule PrismaticWeb.DevCodeLive do
                 >
                   <option value="">Auto-assign</option>
                   <%= for {worker_id, _worker} <- @workers do %>
-                    <option value={worker_id}><%= worker_id %></option>
+                    <option value={worker_id}>{worker_id}</option>
                   <% end %>
                 </select>
               </div>
             </div>
-
-            <!-- Submit Button -->
+            
+    <!-- Submit Button -->
             <button
               type="submit"
               disabled={@submitting_task || String.trim(@prompt_form.prompt || "") == ""}
               class="w-full flex justify-center items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg transition-colors"
             >
               <%= if @submitting_task do %>
-                <svg class="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg
+                  class="animate-spin -ml-1 mr-3 h-4 w-4 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  >
+                  </path>
                 </svg>
                 Submitting...
               <% else %>
@@ -300,8 +324,8 @@ defmodule PrismaticWeb.DevCodeLive do
           </form>
         </div>
       </div>
-
-      <!-- Quick Stats & Active Tasks -->
+      
+    <!-- Quick Stats & Active Tasks -->
       <div class="space-y-6">
         <!-- Quick Stats -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
@@ -309,24 +333,24 @@ defmodule PrismaticWeb.DevCodeLive do
           <div class="space-y-4">
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Total Workers:</span>
-              <span class="font-medium text-gray-900 dark:text-white"><%= @cluster_stats.total_workers %></span>
+              <span class="font-medium text-gray-900 dark:text-white">{@cluster_stats.total_workers}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Active Workers:</span>
-              <span class="font-medium text-green-600"><%= @cluster_stats.active_workers %></span>
+              <span class="font-medium text-green-600">{@cluster_stats.active_workers}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Pending Tasks:</span>
-              <span class="font-medium text-yellow-600"><%= @cluster_stats.pending_tasks %></span>
+              <span class="font-medium text-yellow-600">{@cluster_stats.pending_tasks}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Completed Today:</span>
-              <span class="font-medium text-blue-600"><%= @cluster_stats.completed_today %></span>
+              <span class="font-medium text-blue-600">{@cluster_stats.completed_today}</span>
             </div>
           </div>
         </div>
-
-        <!-- Active Tasks -->
+        
+    <!-- Active Tasks -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Active Tasks</h3>
           <%= if length(@active_tasks) == 0 do %>
@@ -337,7 +361,7 @@ defmodule PrismaticWeb.DevCodeLive do
                 <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-3">
                   <div class="flex justify-between items-start mb-2">
                     <span class="text-sm font-medium text-gray-900 dark:text-white">
-                      <%= task.id %>
+                      {task.id}
                     </span>
                     <span class={[
                       "px-2 py-1 text-xs rounded-full",
@@ -348,14 +372,14 @@ defmodule PrismaticWeb.DevCodeLive do
                         :failed -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                       end
                     ]}>
-                      <%= task.status %>
+                      {task.status}
                     </span>
                   </div>
                   <p class="text-xs text-gray-600 dark:text-gray-400 truncate">
-                    <%= task.prompt %>
+                    {task.prompt}
                   </p>
                   <div class="flex justify-between items-center mt-2">
-                    <span class="text-xs text-gray-500">Worker: <%= task.worker_id %></span>
+                    <span class="text-xs text-gray-500">Worker: {task.worker_id}</span>
                     <button
                       phx-click="cancel_task"
                       phx-value-task_id={task.id}
@@ -380,7 +404,7 @@ defmodule PrismaticWeb.DevCodeLive do
       <%= for {worker_id, worker} <- @workers do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex justify-between items-start mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white"><%= worker_id %></h3>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{worker_id}</h3>
             <span class={[
               "px-2 py-1 text-xs rounded-full",
               case worker.status do
@@ -389,23 +413,23 @@ defmodule PrismaticWeb.DevCodeLive do
                 :error -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
               end
             ]}>
-              <%= worker.status %>
+              {worker.status}
             </span>
           </div>
 
           <div class="space-y-2 text-sm">
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Node:</span>
-              <span class="font-mono text-gray-900 dark:text-white"><%= worker.node %></span>
+              <span class="font-mono text-gray-900 dark:text-white">{worker.node}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Started:</span>
-              <span class="text-gray-900 dark:text-white"><%= format_time(worker.started_at) %></span>
+              <span class="text-gray-900 dark:text-white">{format_time(worker.started_at)}</span>
             </div>
             <%= if worker.current_task do %>
               <div class="mt-3 p-2 bg-gray-50 dark:bg-gray-700 rounded">
                 <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Current Task:</span>
-                <p class="text-xs text-gray-600 dark:text-gray-400 truncate"><%= worker.current_task %></p>
+                <p class="text-xs text-gray-600 dark:text-gray-400 truncate">{worker.current_task}</p>
               </div>
             <% end %>
           </div>
@@ -415,7 +439,13 @@ defmodule PrismaticWeb.DevCodeLive do
       <%= if map_size(@workers) == 0 do %>
         <div class="col-span-full text-center py-12">
           <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+            >
+            </path>
           </svg>
           <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No Workers Found</h3>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -442,14 +472,14 @@ defmodule PrismaticWeb.DevCodeLive do
               <%= for frame <- @recent_frames do %>
                 <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
                   <div class="flex justify-between items-start mb-2">
-                    <span class="font-mono text-sm text-blue-600 dark:text-blue-400"><%= frame.id %></span>
-                    <span class="text-xs text-gray-500"><%= format_time(frame.created_at) %></span>
+                    <span class="font-mono text-sm text-blue-600 dark:text-blue-400">{frame.id}</span>
+                    <span class="text-xs text-gray-500">{format_time(frame.created_at)}</span>
                   </div>
                   <div class="text-sm text-gray-700 dark:text-gray-300">
                     <%= if is_map(frame.data) and Map.has_key?(frame.data, :result) do %>
                       <pre class="bg-gray-50 dark:bg-gray-900 p-3 rounded text-xs overflow-x-auto"><%= frame.data.result %></pre>
                     <% else %>
-                      <p><%= inspect(frame.data) %></p>
+                      <p>{inspect(frame.data)}</p>
                     <% end %>
                   </div>
                 </div>
@@ -458,19 +488,19 @@ defmodule PrismaticWeb.DevCodeLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Frame Stats -->
+      
+    <!-- Frame Stats -->
       <div>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Frame Stats</h3>
           <div class="space-y-4">
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Total Frames:</span>
-              <span class="font-medium text-gray-900 dark:text-white"><%= @frame_count %></span>
+              <span class="font-medium text-gray-900 dark:text-white">{@frame_count}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Recent:</span>
-              <span class="font-medium text-blue-600"><%= length(@recent_frames) %></span>
+              <span class="font-medium text-blue-600">{length(@recent_frames)}</span>
             </div>
           </div>
         </div>
@@ -501,9 +531,9 @@ defmodule PrismaticWeb.DevCodeLive do
             <tbody>
               <%= for task <- @completed_tasks do %>
                 <tr class="border-b border-gray-100 dark:border-gray-700">
-                  <td class="py-3 text-sm font-mono text-blue-600 dark:text-blue-400"><%= task.id %></td>
-                  <td class="py-3 text-sm text-gray-900 dark:text-white max-w-xs truncate"><%= task.prompt %></td>
-                  <td class="py-3 text-sm text-gray-600 dark:text-gray-400"><%= task.worker_id %></td>
+                  <td class="py-3 text-sm font-mono text-blue-600 dark:text-blue-400">{task.id}</td>
+                  <td class="py-3 text-sm text-gray-900 dark:text-white max-w-xs truncate">{task.prompt}</td>
+                  <td class="py-3 text-sm text-gray-600 dark:text-gray-400">{task.worker_id}</td>
                   <td class="py-3">
                     <span class={[
                       "px-2 py-1 text-xs rounded-full",
@@ -513,10 +543,10 @@ defmodule PrismaticWeb.DevCodeLive do
                         :cancelled -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
                       end
                     ]}>
-                      <%= task.status %>
+                      {task.status}
                     </span>
                   </td>
-                  <td class="py-3 text-sm text-gray-600 dark:text-gray-400"><%= format_time(task.completed_at) %></td>
+                  <td class="py-3 text-sm text-gray-600 dark:text-gray-400">{format_time(task.completed_at)}</td>
                 </tr>
               <% end %>
             </tbody>
@@ -537,20 +567,24 @@ defmodule PrismaticWeb.DevCodeLive do
       %{timestamp: System.system_time()},
       %{from_tab: socket.assigns.active_tab, to_tab: tab}
     )
+
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   # Provider change
   @impl true
   def handle_event("change_provider", %{"provider" => provider}, socket) do
-    provider_atom = case provider do
-      "openai" -> :openai
-      "anthropic" -> :anthropic
-      "ollama" -> :ollama
-      "lm_studio" -> :lm_studio
-      "mock" -> :mock
-      _ -> :ollama  # Default fallback
-    end
+    provider_atom =
+      case provider do
+        "openai" -> :openai
+        "anthropic" -> :anthropic
+        "ollama" -> :ollama
+        "lm_studio" -> :lm_studio
+        "mock" -> :mock
+        # Default fallback
+        _ -> :ollama
+      end
+
     {:noreply, assign(socket, :provider, provider_atom)}
   end
 
@@ -561,33 +595,36 @@ defmodule PrismaticWeb.DevCodeLive do
 
     task_id = generate_task_id()
     prompt = params["prompt"]
-    priority = case params["priority"] || "normal" do
-      "low" -> :low
-      "high" -> :high
-      "urgent" -> :urgent
-      _ -> :normal
-    end
+
+    priority =
+      case params["priority"] || "normal" do
+        "low" -> :low
+        "high" -> :high
+        "urgent" -> :urgent
+        _ -> :normal
+      end
+
     target_worker = params["target_worker"]
 
     # Send via RuntimeAdapter (unified LLM interface)
     case RuntimeAdapter.send_request(
-      provider: socket.assigns.provider,
-      prompt: prompt,
-      session_id: socket.assigns.session_id,
-      context: %{
-        worker_id: target_worker,
-        task_id: task_id,
-        priority: priority,
-        feature: "devcode"
-      }
-    ) do
+           provider: socket.assigns.provider,
+           prompt: prompt,
+           session_id: socket.assigns.session_id,
+           context: %{
+             worker_id: target_worker,
+             task_id: task_id,
+             priority: priority,
+             feature: "devcode"
+           }
+         ) do
       {:ok, _response} ->
         task = %{
           id: task_id,
           worker_id: target_worker || "auto",
           prompt: prompt,
           status: :pending,
-          started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          started_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
         # Emit mycelium signal for task started (NEW - Mycelium coordination)
@@ -623,11 +660,12 @@ defmodule PrismaticWeb.DevCodeLive do
     # Broadcast cancellation to worker
     PubSub.broadcast(Prismatic.PubSub, @worker_topic, {:cancel_task, task_id})
 
-    socket = update(socket, :active_tasks, fn tasks ->
-      Enum.map(tasks, fn task ->
-        if task.id == task_id, do: %{task | status: :cancelled}, else: task
+    socket =
+      update(socket, :active_tasks, fn tasks ->
+        Enum.map(tasks, fn task ->
+          if task.id == task_id, do: %{task | status: :cancelled}, else: task
+        end)
       end)
-    end)
 
     {:noreply, socket}
   end
@@ -643,6 +681,7 @@ defmodule PrismaticWeb.DevCodeLive do
         |> update(:active_tasks, &update_task_with_response(&1, response))
         |> maybe_move_to_completed(response)
         |> push_event("response_received", %{task_id: response.request_id})
+
       {:noreply, updated_socket}
     else
       {:noreply, socket}
@@ -669,7 +708,7 @@ defmodule PrismaticWeb.DevCodeLive do
     default_worker = %{
       status: Map.get(status_data, :status, :idle),
       node: Map.get(status_data, :node, node()),
-      started_at: Map.get(status_data, :started_at, DateTime.utc_now() |> DateTime.truncate(:second)),
+      started_at: Map.get(status_data, :started_at, DateTime.truncate(DateTime.utc_now(), :second)),
       current_task: Map.get(status_data, :current_task, nil),
       capabilities: Map.get(status_data, :capabilities, @worker_capabilities)
     }
@@ -691,11 +730,10 @@ defmodule PrismaticWeb.DevCodeLive do
     emit_task_signal(:task_completed, %{task_id: task_id, result: result})
 
     socket =
-      socket
-      |> update(:active_tasks, fn tasks ->
+      update(socket, :active_tasks, fn tasks ->
         Enum.map(tasks, fn task ->
           if task.id == task_id do
-            %{task | status: :completed, completed_at: DateTime.utc_now() |> DateTime.truncate(:second)}
+            %{task | status: :completed, completed_at: DateTime.truncate(DateTime.utc_now(), :second)}
           else
             task
           end
@@ -714,6 +752,7 @@ defmodule PrismaticWeb.DevCodeLive do
         socket
         |> update(:recent_frames, fn frames -> [frame | Enum.take(frames, 49)] end)
         |> update(:frame_count, &(&1 + 1))
+
       {:noreply, updated_socket}
     else
       {:noreply, socket}
@@ -726,7 +765,7 @@ defmodule PrismaticWeb.DevCodeLive do
     default_worker = %{
       status: status,
       node: node(),
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       current_task: nil
     }
 
@@ -800,7 +839,8 @@ defmodule PrismaticWeb.DevCodeLive do
       total_workers: worker_count,
       active_workers: active_count,
       idle_workers: idle_count,
-      pending_tasks: 0,  # Will be updated from task tracking
+      # Will be updated from task tracking
+      pending_tasks: 0,
       completed_today: 0,
       avg_execution_ms: 0
     }
@@ -813,8 +853,7 @@ defmodule PrismaticWeb.DevCodeLive do
       case PrismaticAgents.Mycelium.find_agents(@worker_capabilities) do
         {:ok, agent_ids} when is_list(agent_ids) ->
           # Build worker map from discovered agents
-          agent_ids
-          |> Enum.reduce(%{}, fn agent_id, acc ->
+          Enum.reduce(agent_ids, %{}, fn agent_id, acc ->
             worker_info = fetch_worker_info(agent_id)
             Map.put(acc, agent_id, worker_info)
           end)
@@ -847,7 +886,7 @@ defmodule PrismaticWeb.DevCodeLive do
       id: agent_id,
       status: :idle,
       node: node(),
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       current_task: nil,
       capabilities: @worker_capabilities
     }
@@ -856,10 +895,10 @@ defmodule PrismaticWeb.DevCodeLive do
   # Emit mycelium signals for workspace events (CHARLIE-4)
   defp emit_workspace_signal(signal_type, metadata) do
     if mycelium_signals_available?() do
-      Prismatic.Mycelium.Signals.emit(
+      Signals.emit(
         signal_type_to_mycelium(signal_type),
         :moderate,
-        Map.merge(metadata, %{source: :devcode_workspace, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+        Map.merge(metadata, %{source: :devcode_workspace, timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
       )
     else
       # Fallback: broadcast via PubSub
@@ -872,10 +911,10 @@ defmodule PrismaticWeb.DevCodeLive do
     if mycelium_signals_available?() do
       strength = if signal_type == :task_completed, do: :moderate, else: :strong
 
-      Prismatic.Mycelium.Signals.emit(
+      Signals.emit(
         signal_type_to_mycelium(signal_type),
         strength,
-        Map.merge(metadata, %{source: :devcode_task, timestamp: DateTime.utc_now() |> DateTime.truncate(:second)})
+        Map.merge(metadata, %{source: :devcode_task, timestamp: DateTime.truncate(DateTime.utc_now(), :second)})
       )
     else
       # Fallback: broadcast via PubSub
@@ -885,8 +924,8 @@ defmodule PrismaticWeb.DevCodeLive do
 
   # Check if Mycelium Signals module is available
   defp mycelium_signals_available? do
-    Code.ensure_loaded?(Prismatic.Mycelium.Signals) and
-      function_exported?(Prismatic.Mycelium.Signals, :emit, 3)
+    Code.ensure_loaded?(Signals) and
+      function_exported?(Signals, :emit, 3)
   end
 
   # Map DevCode signal types to Mycelium signal types
@@ -921,11 +960,13 @@ defmodule PrismaticWeb.DevCodeLive do
   end
 
   defp format_time(nil), do: "—"
+
   defp format_time(%DateTime{} = datetime) do
     datetime
     |> DateTime.to_time()
     |> Time.to_string()
     |> String.slice(0, 8)
   end
+
   defp format_time(_), do: "—"
 end

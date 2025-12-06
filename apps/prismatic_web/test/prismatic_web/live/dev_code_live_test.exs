@@ -88,7 +88,7 @@ defmodule PrismaticWeb.DevCodeLiveTest do
       {:ok, _view, html} = live(conn, "/dev/code")
 
       # The node name should be displayed
-      node_name = node() |> Atom.to_string()
+      node_name = Atom.to_string(node())
       assert html =~ node_name or html =~ "nonode@nohost"
     end
   end
@@ -191,10 +191,7 @@ defmodule PrismaticWeb.DevCodeLiveTest do
     @tag :requires_runtime_adapter
     test "submitting task adds to active_tasks on success", %{conn: conn} do
       # Skip this test if RuntimeAdapter is not running
-      unless Process.whereis(Prismatic.LLM.RuntimeAdapter) do
-        IO.puts("  [SKIPPED] RuntimeAdapter not running")
-        assert true
-      else
+      if Process.whereis(RuntimeAdapter) do
         {:ok, view, _html} = live(conn, "/dev/code")
 
         view
@@ -210,16 +207,16 @@ defmodule PrismaticWeb.DevCodeLiveTest do
         # Either shows flash message or task added
         assert rendered =~ "Task submitted" or rendered =~ "Failed to submit" or
                  rendered =~ "Active Tasks"
+      else
+        IO.puts("  [SKIPPED] RuntimeAdapter not running")
+        assert true
       end
     end
 
     @tag :requires_runtime_adapter
     test "handles task submission error gracefully", %{conn: conn} do
       # Skip this test if RuntimeAdapter is not running
-      unless Process.whereis(Prismatic.LLM.RuntimeAdapter) do
-        IO.puts("  [SKIPPED] RuntimeAdapter not running")
-        assert true
-      else
+      if Process.whereis(RuntimeAdapter) do
         {:ok, view, _html} = live(conn, "/dev/code")
 
         view
@@ -232,6 +229,9 @@ defmodule PrismaticWeb.DevCodeLiveTest do
 
         # View should remain functional regardless of outcome
         assert render(view) =~ "DevCode Workspace"
+      else
+        IO.puts("  [SKIPPED] RuntimeAdapter not running")
+        assert true
       end
     end
   end
@@ -322,7 +322,7 @@ defmodule PrismaticWeb.DevCodeLiveTest do
       frame = %{
         id: "devcode:test_frame_123",
         data: %{result: "Generated code here"},
-        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       send(view.pid, {:frame_created, frame})
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.DevCodeLiveTest do
       frame = %{
         id: "other:frame_456",
         data: %{some: "data"},
-        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       send(view.pid, {:frame_created, frame})
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.DevCodeLiveTest do
       frame = %{
         id: "devcode:pubsub_frame",
         data: %{result: "pubsub test"},
-        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       # Broadcast frame created
@@ -434,7 +434,7 @@ defmodule PrismaticWeb.DevCodeLiveTest do
       frame = %{
         id: "devcode:global_frame",
         data: %{result: "global test"},
-        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        created_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       PubSub.broadcast(Prismatic.PubSub, "blackboard:frames", {:frame_created, frame})
