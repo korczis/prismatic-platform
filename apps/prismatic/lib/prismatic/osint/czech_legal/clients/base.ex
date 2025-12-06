@@ -17,6 +17,9 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
   """
   @spec get(term(), term()) :: term()
   def get(url, opts \\ []) do
+    # Handle both keyword list and map formats
+    opts = if is_list(opts), do: Enum.into(opts, %{}), else: opts
+
     headers = build_headers(Map.get(opts, :headers) || [])
     params = Map.get(opts, :params) || []
     timeout = Map.get(opts, :timeout) || @default_timeout
