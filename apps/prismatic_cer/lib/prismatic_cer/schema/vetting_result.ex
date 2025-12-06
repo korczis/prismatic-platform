@@ -106,6 +106,17 @@ defmodule PrismaticCer.Schema.VettingResult do
   Converts a vetting result map (from Vetting module) to schema attrs.
   """
   def from_result(result) do
+    # Extract beneficial owners and legal issues to preserve in metadata
+    beneficial_owners = Map.get(result, :beneficial_owners, [])
+    legal_issues = Map.get(result, :legal_issues, [])
+    base_metadata = Map.get(result, :metadata, %{})
+
+    # Preserve the data by storing it in metadata for later retrieval
+    enhanced_metadata = Map.merge(base_metadata, %{
+      "beneficial_owners" => beneficial_owners,
+      "legal_issues" => legal_issues
+    })
+
     %{
       id: result.id,
       ico: result.ico,
@@ -114,11 +125,11 @@ defmodule PrismaticCer.Schema.VettingResult do
       risk_level: result.risk_level,
       compliant: result.compliant,
       depth: Map.get(result, :depth, :standard),
-      beneficial_owners_count: length(Map.get(result, :beneficial_owners, [])),
-      legal_issues_count: length(Map.get(result, :legal_issues, [])),
+      beneficial_owners_count: length(beneficial_owners),
+      legal_issues_count: length(legal_issues),
       findings: Map.get(result, :findings, []),
       sources_checked: Enum.map(Map.get(result, :sources_checked, []), &to_string/1),
-      metadata: Map.get(result, :metadata, %{}),
+      metadata: enhanced_metadata,
       vetted_at: result.vetted_at
     }
   end
@@ -127,6 +138,10 @@ defmodule PrismaticCer.Schema.VettingResult do
   Converts schema to result map format.
   """
   def to_result(%VettingResult{} = v) do
+    # Extract beneficial owners and legal issues from metadata or use empty lists
+    beneficial_owners = extract_beneficial_owners_from_metadata(v.metadata)
+    legal_issues = extract_legal_issues_from_metadata(v.metadata)
+
     %{
       id: v.id,
       ico: v.ico,
@@ -135,9 +150,9 @@ defmodule PrismaticCer.Schema.VettingResult do
       risk_level: v.risk_level,
       compliant: v.compliant,
       depth: v.depth,
-      beneficial_owners: [],
+      beneficial_owners: beneficial_owners,
       beneficial_owners_count: v.beneficial_owners_count,
-      legal_issues: [],
+      legal_issues: legal_issues,
       legal_issues_count: v.legal_issues_count,
       findings: v.findings,
       sources_checked: Enum.map(v.sources_checked, &safe_to_atom/1),
@@ -145,6 +160,56 @@ defmodule PrismaticCer.Schema.VettingResult do
       vetted_at: v.vetted_at
     }
   end
+
+  # Extract beneficial owners from metadata where they may be stored
+  # Supports multiple potential storage locations based on vetting logic
+  defp extract_beneficial_owners_from_metadata(metadata) when is_map(metadata) do
+    cond do
+      # Check if stored directly as beneficial_owners (current format)
+      Map.has_key?(metadata, "beneficial_owners") ->
+        Map.get(metadata, "beneficial_owners", [])
+
+      # Check if stored in analysis sub-map (test format)
+      get_in(metadata, ["analysis", "beneficial_owners"]) ->
+        case get_in(metadata, ["analysis", "beneficial_owners"]) do
+          %{"owners" => owners} when is_list(owners) -> owners
+          %{"beneficial_owners" => owners} when is_list(owners) -> owners
+          list when is_list(list) -> list
+          _ -> []
+        end
+
+      # Check if stored at root level with different key
+      Map.has_key?(metadata, "owners") ->
+        Map.get(metadata, "owners", [])
+
+      # No beneficial owners data found
+      true ->
+        []
+    end
+  end
+  defp extract_beneficial_owners_from_metadata(_), do: []
+
+  # Extract legal issues from metadata where they may be stored
+  defp extract_legal_issues_from_metadata(metadata) when is_map(metadata) do
+    cond do
+      # Check if stored directly as legal_issues
+      Map.has_key?(metadata, "legal_issues") ->
+        Map.get(metadata, "legal_issues", [])
+
+      # Check if stored in analysis sub-map
+      get_in(metadata, ["analysis", "legal_issues"]) ->
+        get_in(metadata, ["analysis", "legal_issues"])
+
+      # Check if stored in risk_assessment (based on vetting logic)
+      get_in(metadata, ["risk_assessment", "legal_issues"]) ->
+        get_in(metadata, ["risk_assessment", "legal_issues"])
+
+      # No legal issues data found
+      true ->
+        []
+    end
+  end
+  defp extract_legal_issues_from_metadata(_), do: []
 
   # Safe atom conversion - converts string to atom if it exists, otherwise returns the string as-is
   # Note: We keep the string rather than creating new atoms to prevent atom table exhaustion

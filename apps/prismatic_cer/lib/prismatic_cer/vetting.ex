@@ -826,6 +826,18 @@ defmodule PrismaticCer.Vetting do
     # ARCHER SUPREME v2.0: Updated weights to include sanctions and tax compliance
     weights =
       case depth do
+        :basic ->
+          %{
+            insolvency: 0.30,
+            legal_status: 0.25,
+            court_cases: 0.15,
+            executions: 0.15,
+            ownership: 0.10,
+            financial: 0.05,
+            sanctions: 0.00,        # Not available in basic
+            tax_compliance: 0.00    # Not available in basic
+          }
+
         :standard ->
           %{
             insolvency: 0.20,
