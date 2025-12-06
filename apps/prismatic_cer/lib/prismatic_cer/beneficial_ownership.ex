@@ -68,7 +68,7 @@ defmodule PrismaticCer.BeneficialOwnership do
   """
 
   require Logger
-  alias PrismaticCer.{Cache, TaxAuthority}
+  alias PrismaticCer.{Cache, TaxAuthority, NomineeRisk}
   alias PrismaticOsintSources.Adapters.Czech.{Ares, CommercialRegister, Justice, ISIR}
   alias PrismaticOsintSources.Adapters.EU.EBR
 
@@ -93,7 +93,8 @@ defmodule PrismaticCer.BeneficialOwnership do
     confidence: :high | :medium | :low,
     fetched_at: DateTime.t(),
     cache_ttl: integer(),
-    metadata: map()
+    metadata: map(),
+    nominee_risk_assessment: map() | nil
   }
 
   # ============================================================================
@@ -108,16 +109,18 @@ defmodule PrismaticCer.BeneficialOwnership do
   - `:timeout` - Timeout per source in milliseconds (default: 10000)
   - `:cache` - Whether to use cache (default: true)
   - `:sources` - List of sources to query (default: all available)
+  - `:assess_nominee_risk` - Whether to assess nominee risk (default: true)
 
   ## Returns
 
-  - `{:ok, ownership_result()}` - Verified ownership data
+  - `{:ok, ownership_result()}` - Verified ownership data with nominee risk assessment
   - `{:error, term()}` - Error if all sources fail
   """
   @spec verify(String.t(), keyword()) :: {:ok, ownership_result()} | {:error, term()}
   def verify(ico, opts \\ []) when is_binary(ico) do
     start_time = System.monotonic_time(:millisecond)
     use_cache = Keyword.get(opts, :cache, true)
+    assess_nominee = Keyword.get(opts, :assess_nominee_risk, true)
     cache_key = "beneficial_ownership:#{ico}"
 
     # Check cache first
@@ -125,7 +128,8 @@ defmodule PrismaticCer.BeneficialOwnership do
       case Cache.get(@cache_table, cache_key) do
         {:ok, cached} ->
           Logger.info("BeneficialOwnership cache hit for #{ico}")
-          {:ok, cached}
+          # Even with cache hit, may need to add nominee assessment if not present
+          maybe_add_nominee_assessment(cached, ico, assess_nominee)
 
         :miss ->
           Logger.info("BeneficialOwnership cache miss for #{ico}, fetching from sources")
@@ -338,6 +342,7 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp fetch_and_merge(ico, cache_key, start_time, opts) do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
+    assess_nominee = Keyword.get(opts, :assess_nominee_risk, true)
     # CNB removed - only relevant for regulated financial institutions (banks, insurance companies, investment funds)
     # For regular s.r.o. companies, CNB has no beneficial ownership data
     sources = Keyword.get(opts, :sources, [:tax_authority, :justice, :commercial_register, :ares, :ebr, :isir_deep])
@@ -357,10 +362,17 @@ defmodule PrismaticCer.BeneficialOwnership do
       # Merge results with priority and conflict resolution
       merged_result = merge_ownership_data(source_results, ico, start_time)
 
-      # Cache the result
-      Cache.put(@cache_table, cache_key, merged_result, ttl: @cache_ttl)
+      # Add nominee risk assessment if requested
+      final_result = if assess_nominee do
+        add_nominee_risk_assessment(merged_result, ico, source_results)
+      else
+        merged_result
+      end
 
-      {:ok, merged_result}
+      # Cache the result
+      Cache.put(@cache_table, cache_key, final_result, ttl: @cache_ttl)
+
+      {:ok, final_result}
     end
   end
 
@@ -687,6 +699,7 @@ defmodule PrismaticCer.BeneficialOwnership do
       confidence: confidence,
       fetched_at: DateTime.utc_now(),
       cache_ttl: @cache_ttl,
+      nominee_risk_assessment: nil,  # Will be added by add_nominee_risk_assessment if requested
       metadata: %{
         ico: ico,
         query_duration_ms: System.monotonic_time(:millisecond) - start_time,
@@ -973,4 +986,178 @@ defmodule PrismaticCer.BeneficialOwnership do
     end
   end
   defp parse_percentage(_), do: nil
+
+  # ============================================================================
+  # Nominee Risk Assessment Functions
+  # ============================================================================
+
+  defp add_nominee_risk_assessment(ownership_result, ico, source_results) do
+    # Only assess if we have beneficial owners
+    case ownership_result[:beneficial_owners] do
+      owners when is_list(owners) and length(owners) > 0 ->
+        # Get company data for assessment
+        company_data = build_company_data_for_assessment(ico, source_results)
+
+        # Assess each owner
+        owner_assessments = assess_owners_for_nominee_risk(owners, company_data)
+
+        # Add assessment to result
+        Map.put(ownership_result, :nominee_risk_assessment, owner_assessments)
+
+      _ ->
+        # No owners to assess
+        Map.put(ownership_result, :nominee_risk_assessment, %{
+          status: :no_owners_found,
+          message: "No beneficial owners identified for nominee risk assessment"
+        })
+    end
+  end
+
+  defp maybe_add_nominee_assessment(cached_result, ico, assess_nominee) do
+    if assess_nominee and not Map.has_key?(cached_result, :nominee_risk_assessment) do
+      # Need to add nominee assessment to cached result
+      case add_nominee_risk_assessment_to_cached(cached_result, ico) do
+        {:ok, updated} -> {:ok, updated}
+        _ -> {:ok, cached_result}  # Return cached even if assessment fails
+      end
+    else
+      {:ok, cached_result}
+    end
+  end
+
+  defp add_nominee_risk_assessment_to_cached(cached_result, ico) do
+    # Build minimal company data from cached result
+    company_data = %{
+      ico: ico,
+      name: cached_result[:metadata][:company_name] || "Unknown",
+      founded: nil,  # Would need to query for this
+      revenue: nil,
+      employees: nil,
+      business_activities: []
+    }
+
+    owners = cached_result[:beneficial_owners] || []
+    owner_assessments = assess_owners_for_nominee_risk(owners, company_data)
+
+    updated = Map.put(cached_result, :nominee_risk_assessment, owner_assessments)
+    {:ok, updated}
+  end
+
+  defp build_company_data_for_assessment(ico, source_results) do
+    # Extract company information from source results for nominee assessment
+    ares_data = case Map.get(source_results, :ares) do
+      {:ok, data} when is_map(data) -> data
+      _ -> %{}
+    end
+
+    commercial_data = case Map.get(source_results, :commercial_register) do
+      {:ok, data} when is_list(data) -> List.first(data) || %{}
+      {:ok, data} -> data
+      _ -> %{}
+    end
+
+    %{
+      ico: ico,
+      name: extract_company_name(ares_data, commercial_data),
+      founded: extract_founding_date(ares_data, commercial_data),
+      revenue: extract_revenue(ares_data),
+      employees: extract_employee_count(ares_data),
+      business_activities: extract_business_activities(ares_data, commercial_data)
+    }
+  end
+
+  defp assess_owners_for_nominee_risk(owners, company_data) when is_list(owners) do
+    # Convert owners to format expected by NomineeRisk module
+    owner_data_list = Enum.map(owners, fn owner ->
+      %{
+        name: owner[:name] || owner["name"],
+        ownership_percentage: owner[:ownership_percentage] || owner["ownership_percentage"],
+        role: owner[:role] || owner["role"],
+        since: extract_owner_since(owner)
+      }
+    end)
+
+    # Assess all owners
+    case NomineeRisk.assess_multiple(owner_data_list, company_data) do
+      {:ok, assessment} ->
+        assessment
+
+      {:error, reason} ->
+        Logger.warning("Failed to assess nominee risk: #{inspect(reason)}")
+        %{
+          status: :assessment_failed,
+          error: reason,
+          message: "Could not complete nominee risk assessment"
+        }
+    end
+  end
+
+  defp extract_company_name(ares_data, commercial_data) do
+    ares_data[:name] || ares_data["name"] ||
+    commercial_data[:name] || commercial_data["name"] ||
+    "Unknown Company"
+  end
+
+  defp extract_founding_date(ares_data, commercial_data) do
+    ares_data[:founded] || ares_data["founded"] ||
+    ares_data[:established] || ares_data["established"] ||
+    commercial_data[:founded] || commercial_data["founded"] ||
+    commercial_data[:registered] || commercial_data["registered"]
+  end
+
+  defp extract_revenue(ares_data) do
+    # ARES typically doesn't have revenue, but check anyway
+    ares_data[:revenue] || ares_data["revenue"] ||
+    ares_data[:turnover] || ares_data["turnover"]
+  end
+
+  defp extract_employee_count(ares_data) do
+    # ARES sometimes has employee range
+    case ares_data[:employees] || ares_data["employees"] ||
+         ares_data[:employee_count] || ares_data["employee_count"] do
+      nil -> nil
+      count when is_integer(count) -> count
+      range when is_binary(range) ->
+        # Parse ranges like "10-49" to take midpoint
+        case String.split(range, "-") do
+          [min, max] ->
+            {min_val, _} = Integer.parse(String.trim(min))
+            {max_val, _} = Integer.parse(String.trim(max))
+            div(min_val + max_val, 2)
+          _ ->
+            nil
+        end
+      _ -> nil
+    end
+  end
+
+  defp extract_business_activities(ares_data, commercial_data) do
+    activities = []
+
+    # From ARES
+    activities = case ares_data[:business_activities] || ares_data["business_activities"] ||
+                     ares_data[:nace] || ares_data["nace"] do
+      nil -> activities
+      acts when is_list(acts) -> activities ++ acts
+      act when is_binary(act) -> activities ++ [act]
+      _ -> activities
+    end
+
+    # From Commercial Register
+    activities = case commercial_data[:activities] || commercial_data["activities"] ||
+                     commercial_data[:scope] || commercial_data["scope"] do
+      nil -> activities
+      acts when is_list(acts) -> activities ++ acts
+      act when is_binary(act) -> activities ++ [act]
+      _ -> activities
+    end
+
+    Enum.uniq(activities)
+  end
+
+  defp extract_owner_since(owner) do
+    owner[:since] || owner["since"] ||
+    owner[:from_date] || owner["from_date"] ||
+    owner[:appointed] || owner["appointed"]
+  end
 end

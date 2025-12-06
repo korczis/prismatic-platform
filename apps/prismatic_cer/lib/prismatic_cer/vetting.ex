@@ -1065,6 +1065,11 @@ defmodule PrismaticCer.Vetting do
   # ============================================================================
 
   defp build_result(vetting_id, ico, company_info, vetting_data, risk_assessment, depth) do
+    # Extract beneficial ownership data with nominee risk assessment
+    ownership_data = Map.get(vetting_data, :beneficial_owners, %{})
+    beneficial_owners = extract_owners(ownership_data)
+    nominee_risk_assessment = extract_nominee_risk_assessment(ownership_data)
+
     %{
       id: vetting_id,
       ico: ico,
@@ -1080,7 +1085,8 @@ defmodule PrismaticCer.Vetting do
         registration_date: company_info.registration_date,
         status: company_info.status
       },
-      beneficial_owners: extract_owners(Map.get(vetting_data, :beneficial_owners)),
+      beneficial_owners: beneficial_owners,
+      nominee_risk_assessment: nominee_risk_assessment,
       financial_health: Map.get(vetting_data, :financial_health, %{}),
       legal_issues: risk_assessment.legal_issues,
       sources_checked: sources_for_depth(depth),
@@ -1091,7 +1097,13 @@ defmodule PrismaticCer.Vetting do
   end
 
   defp extract_owners(%{owners: owners}) when is_list(owners), do: owners
+  defp extract_owners(%{beneficial_owners: owners}) when is_list(owners), do: owners
   defp extract_owners(_), do: []
+
+  defp extract_nominee_risk_assessment(%{nominee_risk_assessment: assessment}) when is_map(assessment) do
+    assessment
+  end
+  defp extract_nominee_risk_assessment(_), do: nil
 
   # ARCHER SUPREME v2.0: Updated sources to include sanctions and tax compliance
   defp sources_for_depth(:standard) do
