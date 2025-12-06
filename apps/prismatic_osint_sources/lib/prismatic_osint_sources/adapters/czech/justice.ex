@@ -274,11 +274,17 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
-  def parse_cookie(cookie_string) do
+  def parse_cookie(cookie_string) when is_binary(cookie_string) do
     cookie_string
     |> String.split(";")
     |> List.first()
     |> String.trim()
+  end
+
+  def parse_cookie(cookie_list) when is_list(cookie_list) do
+    cookie_list
+    |> Enum.map(&parse_cookie/1)
+    |> Enum.join("; ")
   end
 
   # Rate limit delay using receive with timeout to avoid blocking the scheduler

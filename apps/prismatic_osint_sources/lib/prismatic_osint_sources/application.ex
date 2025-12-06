@@ -7,6 +7,12 @@ defmodule PrismaticOsintSources.Application do
 
   @impl true
   def start(_type, _args) do
+    # Create ETS tables for adapters
+    :ets.new(:justice_sessions, [:set, :public, :named_table])
+    :ets.new(:justice_cache, [:set, :public, :named_table])
+    :ets.new(:isir_cache, [:set, :public, :named_table])
+    :ets.new(:or_cache, [:set, :public, :named_table])
+
     children = [
       # Starts a worker by calling: PrismaticOsintSources.Worker.start_link(arg)
       # {PrismaticOsintSources.Worker, arg}

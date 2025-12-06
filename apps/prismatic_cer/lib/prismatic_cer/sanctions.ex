@@ -270,7 +270,7 @@ defmodule PrismaticCer.Sanctions do
   defp get_source_url(:un_sanctions), do: @un_sanctions_url
 
   defp fetch_list_from_url(url) do
-    case Req.get(url, receive_timeout: 60_000, connect_timeout: 10_000) do
+    case Req.get(url, receive_timeout: 60_000, connect_options: [timeout: 10_000]) do
       {:ok, %{status: 200, body: body}} when is_binary(body) ->
         parse_sanctions_xml(body)
 

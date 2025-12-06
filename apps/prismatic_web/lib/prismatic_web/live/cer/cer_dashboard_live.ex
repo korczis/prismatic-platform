@@ -1898,7 +1898,113 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
           <% end %>
         </div>
-        
+
+        <!-- Nominee Risk Assessment (for comprehensive vetting only) -->
+        <%= if @vetting.depth == :comprehensive && @vetting.nominee_risk_assessment && @vetting.nominee_risk_assessment != %{} do %>
+          <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-lg border border-amber-200 dark:border-amber-700">
+            <h4 class="font-medium text-amber-900 dark:text-amber-100 mb-3 flex items-center">
+              <svg class="w-5 h-5 mr-2 text-amber-600 dark:text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+              </svg>
+              {if @locale == "cs", do: "Analýza rizika nominee vlastnictví", else: "Nominee Ownership Risk Analysis"}
+            </h4>
+
+            <div class="space-y-3">
+              <!-- Risk Level -->
+              <%= if @vetting.nominee_risk_assessment.risk_level || @vetting.nominee_risk_assessment.overall_risk do %>
+                <%
+                  risk_level = @vetting.nominee_risk_assessment.risk_level || @vetting.nominee_risk_assessment.overall_risk
+                  {risk_color, risk_text_cs, risk_text_en} = case risk_level do
+                    :low -> {"text-green-700 dark:text-green-300 bg-green-100 dark:bg-green-900/30", "Nízké", "Low"}
+                    :low_medium -> {"text-yellow-700 dark:text-yellow-300 bg-yellow-100 dark:bg-yellow-900/30", "Nízké až střední", "Low-Medium"}
+                    :medium -> {"text-orange-700 dark:text-orange-300 bg-orange-100 dark:bg-orange-900/30", "Střední", "Medium"}
+                    :high -> {"text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-900/30", "Vysoké", "High"}
+                    :critical -> {"text-red-800 dark:text-red-200 bg-red-200 dark:bg-red-900/50", "Kritické", "Critical"}
+                    _ -> {"text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-900/30", "Neznámé", "Unknown"}
+                  end
+                %>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-amber-900 dark:text-amber-100">
+                    {if @locale == "cs", do: "Úroveň rizika:", else: "Risk Level:"}
+                  </span>
+                  <span class={"px-2 py-1 rounded-full text-xs font-semibold " <> risk_color}>
+                    {if @locale == "cs", do: risk_text_cs, else: risk_text_en}
+                  </span>
+                </div>
+              <% end %>
+
+              <!-- Risk Score -->
+              <%= if @vetting.nominee_risk_assessment.risk_score do %>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-amber-900 dark:text-amber-100">
+                    {if @locale == "cs", do: "Skóre rizika:", else: "Risk Score:"}
+                  </span>
+                  <span class="text-sm text-amber-800 dark:text-amber-200 font-mono">
+                    {Float.round(@vetting.nominee_risk_assessment.risk_score * 100, 1)}%
+                  </span>
+                </div>
+              <% end %>
+
+              <!-- Evidence Against Nominee -->
+              <%= if @vetting.nominee_risk_assessment.evidence_against_nominee && length(@vetting.nominee_risk_assessment.evidence_against_nominee) > 0 do %>
+                <div class="mt-4">
+                  <h5 class="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
+                    {if @locale == "cs", do: "Důkazy PROTI nominee vlastnictví:", else: "Evidence AGAINST nominee arrangement:"}
+                  </h5>
+                  <ul class="space-y-1">
+                    <%= for evidence <- @vetting.nominee_risk_assessment.evidence_against_nominee do %>
+                      <li class="flex items-start text-xs text-green-700 dark:text-green-300">
+                        <svg class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        {evidence}
+                      </li>
+                    <% end %>
+                  </ul>
+                </div>
+              <% end %>
+
+              <!-- Recommendations -->
+              <%= if @vetting.nominee_risk_assessment.recommendations && length(@vetting.nominee_risk_assessment.recommendations) > 0 do %>
+                <div class="mt-4">
+                  <h5 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">
+                    {if @locale == "cs", do: "Doporučení:", else: "Recommendations:"}
+                  </h5>
+                  <ul class="space-y-1">
+                    <%= for recommendation <- @vetting.nominee_risk_assessment.recommendations do %>
+                      <li class="flex items-start text-xs text-blue-700 dark:text-blue-300">
+                        <svg class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                        </svg>
+                        {recommendation}
+                      </li>
+                    <% end %>
+                  </ul>
+                </div>
+              <% end %>
+
+              <!-- Missing Verifications -->
+              <%= if @vetting.nominee_risk_assessment.missing_verifications && length(@vetting.nominee_risk_assessment.missing_verifications) > 0 do %>
+                <div class="mt-4">
+                  <h5 class="text-sm font-medium text-orange-800 dark:text-orange-200 mb-2">
+                    {if @locale == "cs", do: "Chybějící ověření:", else: "Missing Verifications:"}
+                  </h5>
+                  <ul class="space-y-1">
+                    <%= for missing <- @vetting.nominee_risk_assessment.missing_verifications do %>
+                      <li class="flex items-start text-xs text-orange-700 dark:text-orange-300">
+                        <svg class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-orange-600 dark:text-orange-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                        </svg>
+                        {missing}
+                      </li>
+                    <% end %>
+                  </ul>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
     <!-- Modal Footer -->
         <div class="flex justify-end pt-4 mt-4 border-t border-gray-200 dark:border-gray-600">
           <button
@@ -1929,6 +2035,7 @@ defmodule PrismaticWeb.CerDashboardLive do
       <div
         class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white dark:bg-gray-800"
         phx-click-away="close_modal"
+        onclick="event.stopPropagation()"
       >
         <!-- Modal Header -->
         <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200 dark:border-gray-600">
@@ -2107,13 +2214,53 @@ defmodule PrismaticWeb.CerDashboardLive do
               </h4>
               <div class="space-y-2 max-h-32 overflow-y-auto">
                 <%= for owner <- @vetting.beneficial_owners do %>
-                  <div class="p-2 bg-white dark:bg-gray-800 rounded">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                  <%
+                    # Determine if this is the probable UBO (highest ownership)
+                    max_ownership = @vetting.beneficial_owners
+                      |> Enum.map(&(&1.share || &1.ownership_percentage || 0))
+                      |> Enum.max(&>=/2, fn -> 0 end)
+                    current_ownership = owner.share || owner.ownership_percentage || 0
+                    is_probable_ubo = current_ownership > 0 && current_ownership == max_ownership
+                  %>
+                  <div class={[
+                    "p-2 rounded relative",
+                    if(is_probable_ubo,
+                      do: "bg-blue-50 border-2 border-blue-200 dark:bg-blue-900/20 dark:border-blue-700",
+                      else: "bg-white border border-gray-200 dark:bg-gray-800 dark:border-gray-600")
+                  ]}>
+                    <%= if is_probable_ubo do %>
+                      <div class="absolute -top-1 -right-1">
+                        <span class="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded-full">
+                          {if @locale == "cs", do: "Pravděpodobný UBO", else: "Probable UBO"}
+                        </span>
+                      </div>
+                    <% end %>
+                    <div class={[
+                      "text-sm font-medium",
+                      if(is_probable_ubo,
+                        do: "text-blue-900 dark:text-blue-100",
+                        else: "text-gray-900 dark:text-white")
+                    ]}>
                       {owner.name}
                     </div>
-                    <%= if owner.share do %>
-                      <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">
-                        {if @locale == "cs", do: "Podíl:", else: "Share:"} {Float.round(owner.share, 1)}%
+                    <%= if owner.share || owner.ownership_percentage do %>
+                      <div class={[
+                        "text-xs mt-1",
+                        if(is_probable_ubo,
+                          do: "text-blue-700 dark:text-blue-300",
+                          else: "text-gray-600 dark:text-gray-300")
+                      ]}>
+                        {if @locale == "cs", do: "Podíl:", else: "Share:"} {Float.round(current_ownership, 1)}%
+                      </div>
+                    <% end %>
+                    <%= if owner.role do %>
+                      <div class={[
+                        "text-xs mt-1",
+                        if(is_probable_ubo,
+                          do: "text-blue-700 dark:text-blue-300",
+                          else: "text-gray-600 dark:text-gray-300")
+                      ]}>
+                        {if @locale == "cs", do: "Role:", else: "Role:"} {owner.role}
                       </div>
                     <% end %>
                   </div>
@@ -2122,7 +2269,113 @@ defmodule PrismaticWeb.CerDashboardLive do
             </div>
           <% end %>
         </div>
-        
+
+        <!-- Nominee Risk Assessment (for comprehensive vetting only) -->
+        <%= if @vetting.depth == :comprehensive && @vetting.nominee_risk_assessment && @vetting.nominee_risk_assessment != %{} do %>
+          <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-lg border border-amber-200 dark:border-amber-700">
+            <h4 class="font-medium text-amber-900 dark:text-amber-100 mb-3 flex items-center">
+              <svg class="w-5 h-5 mr-2 text-amber-600 dark:text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+              </svg>
+              {if @locale == "cs", do: "Analýza rizika nominee vlastnictví", else: "Nominee Ownership Risk Analysis"}
+            </h4>
+
+            <div class="space-y-3">
+              <!-- Risk Level -->
+              <%= if @vetting.nominee_risk_assessment.risk_level || @vetting.nominee_risk_assessment.overall_risk do %>
+                <%
+                  risk_level = @vetting.nominee_risk_assessment.risk_level || @vetting.nominee_risk_assessment.overall_risk
+                  {risk_color, risk_text_cs, risk_text_en} = case risk_level do
+                    :low -> {"text-green-700 dark:text-green-300 bg-green-100 dark:bg-green-900/30", "Nízké", "Low"}
+                    :low_medium -> {"text-yellow-700 dark:text-yellow-300 bg-yellow-100 dark:bg-yellow-900/30", "Nízké až střední", "Low-Medium"}
+                    :medium -> {"text-orange-700 dark:text-orange-300 bg-orange-100 dark:bg-orange-900/30", "Střední", "Medium"}
+                    :high -> {"text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-900/30", "Vysoké", "High"}
+                    :critical -> {"text-red-800 dark:text-red-200 bg-red-200 dark:bg-red-900/50", "Kritické", "Critical"}
+                    _ -> {"text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-900/30", "Neznámé", "Unknown"}
+                  end
+                %>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-amber-900 dark:text-amber-100">
+                    {if @locale == "cs", do: "Úroveň rizika:", else: "Risk Level:"}
+                  </span>
+                  <span class={"px-2 py-1 rounded-full text-xs font-semibold " <> risk_color}>
+                    {if @locale == "cs", do: risk_text_cs, else: risk_text_en}
+                  </span>
+                </div>
+              <% end %>
+
+              <!-- Risk Score -->
+              <%= if @vetting.nominee_risk_assessment.risk_score do %>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-amber-900 dark:text-amber-100">
+                    {if @locale == "cs", do: "Skóre rizika:", else: "Risk Score:"}
+                  </span>
+                  <span class="text-sm text-amber-800 dark:text-amber-200 font-mono">
+                    {Float.round(@vetting.nominee_risk_assessment.risk_score * 100, 1)}%
+                  </span>
+                </div>
+              <% end %>
+
+              <!-- Evidence Against Nominee -->
+              <%= if @vetting.nominee_risk_assessment.evidence_against_nominee && length(@vetting.nominee_risk_assessment.evidence_against_nominee) > 0 do %>
+                <div class="mt-4">
+                  <h5 class="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
+                    {if @locale == "cs", do: "Důkazy PROTI nominee vlastnictví:", else: "Evidence AGAINST nominee arrangement:"}
+                  </h5>
+                  <ul class="space-y-1">
+                    <%= for evidence <- @vetting.nominee_risk_assessment.evidence_against_nominee do %>
+                      <li class="flex items-start text-xs text-green-700 dark:text-green-300">
+                        <svg class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        {evidence}
+                      </li>
+                    <% end %>
+                  </ul>
+                </div>
+              <% end %>
+
+              <!-- Recommendations -->
+              <%= if @vetting.nominee_risk_assessment.recommendations && length(@vetting.nominee_risk_assessment.recommendations) > 0 do %>
+                <div class="mt-4">
+                  <h5 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">
+                    {if @locale == "cs", do: "Doporučení:", else: "Recommendations:"}
+                  </h5>
+                  <ul class="space-y-1">
+                    <%= for recommendation <- @vetting.nominee_risk_assessment.recommendations do %>
+                      <li class="flex items-start text-xs text-blue-700 dark:text-blue-300">
+                        <svg class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                        </svg>
+                        {recommendation}
+                      </li>
+                    <% end %>
+                  </ul>
+                </div>
+              <% end %>
+
+              <!-- Missing Verifications -->
+              <%= if @vetting.nominee_risk_assessment.missing_verifications && length(@vetting.nominee_risk_assessment.missing_verifications) > 0 do %>
+                <div class="mt-4">
+                  <h5 class="text-sm font-medium text-orange-800 dark:text-orange-200 mb-2">
+                    {if @locale == "cs", do: "Chybějící ověření:", else: "Missing Verifications:"}
+                  </h5>
+                  <ul class="space-y-1">
+                    <%= for missing <- @vetting.nominee_risk_assessment.missing_verifications do %>
+                      <li class="flex items-start text-xs text-orange-700 dark:text-orange-300">
+                        <svg class="w-4 h-4 mr-2 mt-0.5 flex-shrink-0 text-orange-600 dark:text-orange-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                        </svg>
+                        {missing}
+                      </li>
+                    <% end %>
+                  </ul>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
     <!-- Modal Footer -->
         <div class="flex justify-end pt-4 mt-4 border-t border-gray-200 dark:border-gray-600">
           <button

@@ -443,7 +443,7 @@ defmodule PrismaticCer.TaxAuthority do
   end
 
   defp fetch_list_from_url(url) do
-    case Req.get(url, receive_timeout: 30_000, connect_timeout: 10_000) do
+    case Req.get(url, receive_timeout: 30_000, connect_options: [timeout: 10_000]) do
       {:ok, %{status: 200, body: body}} when is_binary(body) ->
         parse_unreliable_payer_xml(body)
 
@@ -608,7 +608,7 @@ defmodule PrismaticCer.TaxAuthority do
     # Simulate API call with timeout
     url = "#{@ownership_registry_url}/api/v1/owners/#{ico}"
 
-    case Req.get(url, receive_timeout: 10_000, connect_timeout: 5_000) do
+    case Req.get(url, receive_timeout: 10_000, connect_options: [timeout: 5_000]) do
       {:ok, %{status: 200, body: body}} when is_binary(body) ->
         parse_ownership_registry_response(body)
 
