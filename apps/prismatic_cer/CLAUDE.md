@@ -209,6 +209,60 @@ mix test --cover
 mix test --include integration
 ```
 
+### Test Coverage (Updated 2025-12-06)
+
+| Test File | Tests | Coverage |
+|-----------|-------|----------|
+| `vetting_test.exs` | ~30 | Core vetting functionality |
+| `vetting_cache_control_flow_test.exs` | 11 | Cache control flow (v122 fix) |
+| `vetting_risk_priority_test.exs` | 30 | ARCHER SUPREME v2.0 risk calculation |
+| `screening_test.exs` | ~20 | Employee screening |
+
+**Key Test Suites**:
+- **Cache Control Flow (v122)**: Tests the `||` operator pattern for conditional cache execution
+- **Priority-based Risk**: Tests critical/high risk floor enforcement with max() logic
+- **Sanctions Integration**: Tests EU/OFAC/UN sanctions screening risk levels
+- **Tax Compliance**: Tests Czech unreliable VAT payer detection
+
+## Key Patterns
+
+### Cache Control Flow Pattern (Production Fix v122)
+
+**Problem**: Using atoms like `:continue` as control flow has no effect in Elixir.
+
+```elixir
+# WRONG - :continue does nothing
+case get_cached_result(ico) do
+  {:ok, cached} -> cached
+  :miss -> :continue  # This does NOT continue execution!
+end
+do_vetting(ico)  # Always runs regardless
+
+# CORRECT - Use || for conditional execution
+cached_result = case get_cached_result(ico) do
+  {:ok, cached} -> cached
+  :miss -> nil
+end
+cached_result || do_vetting(ico)  # Only runs if no cache
+```
+
+### Priority-based Risk Calculation (ARCHER SUPREME v2.0)
+
+**Philosophy**: Critical conditions MUST override base scores - a company in liquidation cannot have "low risk".
+
+```elixir
+# Priority-based scoring
+critical_floor = if in_liquidation, do: 0.90, else: 0.0
+high_risk_floor = if unreliable_payer, do: 0.78, else: 0.0
+
+# Final score = max of all floors
+risk_score = max(base_score, max(critical_floor, high_risk_floor))
+```
+
+**Risk Floors**:
+- **Critical (>= 0.85)**: Liquidation (0.90), Active insolvency (0.85), High-confidence sanctions (0.95)
+- **High Risk (>= 0.70)**: Inactive registration (0.75), Unreliable VAT payer (0.78), Multiple court cases (0.72)
+
 ## Performance Targets
 
 - **Screening latency**: <5 seconds
