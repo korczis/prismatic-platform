@@ -152,18 +152,34 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   @impl true
   def handle_event("show_vetting_detail", %{"vetting_id" => vetting_id}, socket) do
-    # Load detailed vetting from cache
+    # Load detailed vetting from cache/database
+    Logger.info("🔍 Showing vetting detail for ID: #{vetting_id}")
+    IO.puts("🔍 DEBUG: Event received for vetting_id: #{vetting_id}")
+    IO.inspect(socket.assigns.vettings, label: "🔍 DEBUG: Available vettings")
+
     case PrismaticCer.Vetting.get_vetting_by_id(vetting_id) do
       {:ok, vetting_detail} ->
+        Logger.info("✅ Vetting detail loaded successfully: #{inspect(vetting_detail.ico)}")
+        IO.puts("✅ DEBUG: Successfully loaded vetting for #{vetting_id}")
+        IO.inspect(vetting_detail, label: "✅ DEBUG: Vetting data")
+
         socket =
           socket
           |> assign(:selected_vetting, vetting_detail)
           |> assign(:show_vetting_modal, true)
+          |> put_flash(:info, "DEBUG: Modal should now be visible for #{vetting_id}")
 
         {:noreply, socket}
 
-      {:error, _reason} ->
-        {:noreply, put_flash(socket, :error, "Vetting detail not found")}
+      {:error, :timeout} ->
+        Logger.warning("⏱️  Timeout loading vetting detail for ID: #{vetting_id}")
+        IO.puts("⏱️  DEBUG: Database timeout for #{vetting_id}")
+        {:noreply, put_flash(socket, :error, "Database timeout loading case. Please try again.")}
+
+      {:error, reason} ->
+        Logger.warning("❌ Vetting detail not found for ID: #{vetting_id}, reason: #{inspect(reason)}")
+        IO.puts("❌ DEBUG: Failed to load vetting for #{vetting_id}: #{inspect(reason)}")
+        {:noreply, put_flash(socket, :error, "Vetting detail not found: #{vetting_id}")}
     end
   end
 
@@ -2075,7 +2091,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                   <dt class="text-sm text-gray-600 dark:text-gray-300">
                     {if @locale == "cs", do: "Název:", else: "Name:"}
                   </dt>
-                  <dd class="text-sm font-medium text-gray-900 dark:text-white">{@vetting.company_name}</dd>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white">{Map.get(@vetting, :company_name) || "N/A"}</dd>
                 </div>
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">IČO:</dt>

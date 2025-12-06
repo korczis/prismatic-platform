@@ -239,19 +239,31 @@ defmodule PrismaticCer.Vetting do
         {:ok, result}
 
       :miss ->
-        # Fallback to PostgreSQL for historical data
-        case VettingResult.get(id) do
-          nil ->
-            {:error, :not_found}
+        # Fallback to PostgreSQL for historical data with timeout protection
+        try do
+          # Use Task.async with timeout to prevent hanging queries
+          task = Task.async(fn -> VettingResult.get(id) end)
 
-          record ->
-            # Convert to result format
-            result = VettingResult.to_result(record)
+          case Task.await(task, 5_000) do
+            nil ->
+              {:error, :not_found}
 
-            # Optionally re-cache for future lookups (6 hour TTL)
-            Cache.put(:cer_vetting, "id:#{id}", result, ttl: :timer.hours(6))
+            record ->
+              # Convert to result format
+              result = VettingResult.to_result(record)
 
-            {:ok, result}
+              # Optionally re-cache for future lookups (6 hour TTL)
+              Cache.put(:cer_vetting, "id:#{id}", result, ttl: :timer.hours(6))
+
+              {:ok, result}
+          end
+        rescue
+          e in [Task.TimeoutError] ->
+            Logger.warning("Timeout loading vetting #{id}: #{inspect(e)}")
+            {:error, :timeout}
+          e ->
+            Logger.error("Error loading vetting #{id}: #{inspect(e)}")
+            {:error, :database_error}
         end
     end
   end
