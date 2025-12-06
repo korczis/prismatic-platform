@@ -183,8 +183,8 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   @impl true
   def handle_event("vet_supplier", %{"ico" => ico} = params, socket) do
+    # TACTICAL: Simplified vetting - depth parameter ignored
     opts = [
-      depth: String.to_existing_atom(params["depth"] || "standard"),
       include_subsidiaries: params["include_subsidiaries"] == "true"
     ]
 
@@ -209,8 +209,8 @@ defmodule PrismaticWeb.CerDashboardLive do
   @impl true
   def handle_event("revet_supplier", %{"ico" => ico} = params, socket) do
     # Force refresh to bypass cache and recalculate with latest algorithm
+    # TACTICAL: Simplified vetting - depth parameter ignored
     opts = [
-      depth: String.to_existing_atom(params["depth"] || "standard"),
       include_subsidiaries: params["include_subsidiaries"] == "true",
       force_refresh: true
     ]
@@ -241,9 +241,9 @@ defmodule PrismaticWeb.CerDashboardLive do
     results =
       Enum.map(vettings, fn vetting ->
         ico = vetting.ico
-        depth = vetting.depth || :standard
+        # TACTICAL: Simplified vetting - always comprehensive
 
-        opts = [depth: depth, force_refresh: true]
+        opts = [force_refresh: true]
 
         case PrismaticCer.vet_supplier(ico, opts) do
           {:ok, result} -> {:ok, result}
@@ -906,7 +906,7 @@ defmodule PrismaticWeb.CerDashboardLive do
           {t(@locale, :supplier_vetting_title)}
         </h3>
         <form phx-submit="vet_supplier" class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {t(@locale, :company_ico)} *
@@ -919,18 +919,6 @@ defmodule PrismaticWeb.CerDashboardLive do
                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                 placeholder="12345678"
               />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                {t(@locale, :vetting_depth)}
-              </label>
-              <select
-                name="depth"
-                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-              >
-                <option value="standard" selected>{t(@locale, :standard)}</option>
-                <option value="comprehensive">{t(@locale, :comprehensive)}</option>
-              </select>
             </div>
             <div class="flex items-end">
               <label class="flex items-center">
@@ -1942,7 +1930,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         </div>
         
     <!-- Nominee Risk Assessment (for comprehensive vetting only) -->
-        <%= if @vetting.depth == :comprehensive && @vetting.nominee_risk_assessment && @vetting.nominee_risk_assessment != %{} do %>
+        <%= if @vetting.nominee_risk_assessment && @vetting.nominee_risk_assessment != %{} do %>
           <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-lg border border-amber-200 dark:border-amber-700">
             <h4 class="font-medium text-amber-900 dark:text-amber-100 mb-3 flex items-center">
               <svg class="w-5 h-5 mr-2 text-amber-600 dark:text-amber-400" fill="currentColor" viewBox="0 0 20 20">
@@ -2223,16 +2211,6 @@ defmodule PrismaticWeb.CerDashboardLive do
                     {Calendar.strftime(@vetting.vetted_at, "%d.%m.%Y %H:%M")}
                   </dd>
                 </div>
-                <div class="flex justify-between">
-                  <dt class="text-sm text-gray-600 dark:text-gray-300">
-                    {if @locale == "cs", do: "Hloubka:", else: "Depth:"}
-                  </dt>
-                  <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                    {if @vetting.depth == :comprehensive,
-                      do: if(@locale == "cs", do: "Komplexní", else: "Comprehensive"),
-                      else: "Standard"}
-                  </dd>
-                </div>
               </dl>
             </div>
             
@@ -2409,7 +2387,7 @@ defmodule PrismaticWeb.CerDashboardLive do
         </div>
         
     <!-- Nominee Risk Assessment (for comprehensive vetting only) -->
-        <%= if @vetting.depth == :comprehensive && @vetting.nominee_risk_assessment && @vetting.nominee_risk_assessment != %{} do %>
+        <%= if @vetting.nominee_risk_assessment && @vetting.nominee_risk_assessment != %{} do %>
           <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-lg border border-amber-200 dark:border-amber-700">
             <h4 class="font-medium text-amber-900 dark:text-amber-100 mb-3 flex items-center">
               <svg class="w-5 h-5 mr-2 text-amber-600 dark:text-amber-400" fill="currentColor" viewBox="0 0 20 20">
