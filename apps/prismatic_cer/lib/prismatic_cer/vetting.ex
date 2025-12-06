@@ -258,12 +258,13 @@ defmodule PrismaticCer.Vetting do
               {:ok, result}
           end
         rescue
-          e in [Task.TimeoutError] ->
-            Logger.warning("Timeout loading vetting #{id}: #{inspect(e)}")
-            {:error, :timeout}
           e ->
             Logger.error("Error loading vetting #{id}: #{inspect(e)}")
             {:error, :database_error}
+        catch
+          :exit, {:timeout, _} ->
+            Logger.warning("Timeout loading vetting #{id}")
+            {:error, :timeout}
         end
     end
   end
