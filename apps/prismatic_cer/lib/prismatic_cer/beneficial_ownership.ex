@@ -109,18 +109,18 @@ defmodule PrismaticCer.BeneficialOwnership do
   - `:timeout` - Timeout per source in milliseconds (default: 10000)
   - `:cache` - Whether to use cache (default: true)
   - `:sources` - List of sources to query (default: all available)
-  - `:assess_nominee_risk` - Whether to assess nominee risk (default: true)
+  - `:assess_nominee_risk` - Whether to assess nominee risk (default: false, enabled only for comprehensive vetting)
 
   ## Returns
 
-  - `{:ok, ownership_result()}` - Verified ownership data with nominee risk assessment
+  - `{:ok, ownership_result()}` - Verified ownership data with optional nominee risk assessment
   - `{:error, term()}` - Error if all sources fail
   """
   @spec verify(String.t(), keyword()) :: {:ok, ownership_result()} | {:error, term()}
   def verify(ico, opts \\ []) when is_binary(ico) do
     start_time = System.monotonic_time(:millisecond)
     use_cache = Keyword.get(opts, :cache, true)
-    assess_nominee = Keyword.get(opts, :assess_nominee_risk, true)
+    assess_nominee = Keyword.get(opts, :assess_nominee_risk, false)
     cache_key = "beneficial_ownership:#{ico}"
 
     # Check cache first
@@ -342,7 +342,7 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp fetch_and_merge(ico, cache_key, start_time, opts) do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
-    assess_nominee = Keyword.get(opts, :assess_nominee_risk, true)
+    assess_nominee = Keyword.get(opts, :assess_nominee_risk, false)
     # CNB removed - only relevant for regulated financial institutions (banks, insurance companies, investment funds)
     # For regular s.r.o. companies, CNB has no beneficial ownership data
     sources = Keyword.get(opts, :sources, [:tax_authority, :justice, :commercial_register, :ares, :ebr, :isir_deep])

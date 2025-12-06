@@ -315,7 +315,7 @@ defmodule PrismaticCer.Vetting do
       Task.async(fn -> {:legal_status, check_legal_status(company_info)} end),
       Task.async(fn -> {:court_cases, check_court_cases(ico)} end),
       Task.async(fn -> {:executions, check_executions(ico)} end),
-      Task.async(fn -> {:beneficial_owners, analyze_beneficial_owners(company_info, ico)} end),
+      Task.async(fn -> {:beneficial_owners, analyze_beneficial_owners(company_info, ico, depth)} end),
       # ARCHER SUPREME: Sanctions and tax compliance integration (v2.0)
       Task.async(fn -> {:sanctions, check_sanctions(ico, company_info)} end),
       Task.async(fn -> {:tax_compliance, check_tax_compliance(ico)} end)
@@ -646,9 +646,12 @@ defmodule PrismaticCer.Vetting do
     end
   end
 
-  defp analyze_beneficial_owners(company_info, ico) do
+  defp analyze_beneficial_owners(company_info, ico, depth) do
+    # Nominee risk assessment only for comprehensive vetting
+    assess_nominee_risk = depth == :comprehensive
+
     # Try multi-source ownership verification first
-    case BeneficialOwnership.verify(ico, timeout: 10_000) do
+    case BeneficialOwnership.verify(ico, timeout: 10_000, assess_nominee_risk: assess_nominee_risk) do
       {:ok, ownership_result} ->
         # Multi-source verification succeeded
         ownership_result
