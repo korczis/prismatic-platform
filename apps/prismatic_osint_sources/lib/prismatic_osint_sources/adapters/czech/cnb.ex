@@ -493,8 +493,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
   end
 
   defp parse_bank_ownership(data) do
-    holdings = data[:qualifying_holdings] || []
-    parent = data[:ultimate_parent]
+    holdings = Map.get(data, :qualifying_holdings, [])
+    parent = Map.get(data, :ultimate_parent)
 
     owners =
       Enum.map(holdings, fn holding ->
@@ -528,7 +528,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
   end
 
   defp parse_insurance_ownership(data) do
-    shareholders = data[:shareholders] || []
+    shareholders = Map.get(data, :shareholders, [])
 
     Enum.map(shareholders, fn shareholder ->
       %{
@@ -544,7 +544,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
   end
 
   defp parse_investment_firm_ownership(data) do
-    owners = data[:beneficial_owners] || []
+    owners = Map.get(data, :beneficial_owners, [])
 
     Enum.map(owners, fn owner ->
       %{
@@ -560,15 +560,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.CNB do
   end
 
   defp parse_fund_ownership(data) do
-    if data[:management_company] do
+    mgmt_company = Map.get(data, :management_company)
+    if mgmt_company do
       [
         %{
-          name: data[:management_company].name,
+          name: mgmt_company.name,
           # Funds don't have traditional ownership
           ownership_percentage: nil,
           role: "management_company",
-          ico: data[:management_company].ico,
-          country: data[:management_company].country,
+          ico: mgmt_company.ico,
+          country: mgmt_company.country,
           verified_by_government: true,
           source: :cnb
         }

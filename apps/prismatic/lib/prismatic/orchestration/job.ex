@@ -283,7 +283,7 @@ defmodule Prismatic.Orchestration.Job do
   @spec validate_job(t()) :: :ok | {:error, term()}
   defp validate_job(%__MODULE__{session_id: session_id, kind: kind, spec: spec}) do
     cond do
-      is_nil(session_id) or session_id == "" ->
+      session_id == "" ->
         {:error, :invalid_session_id}
 
       not is_atom(kind) ->

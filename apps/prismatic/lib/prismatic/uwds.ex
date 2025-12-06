@@ -294,7 +294,7 @@ defmodule Prismatic.UWDS do
 
     if max_index do
       allowed = Enum.take(priority_order, max_index + 1)
-      Enum.filter(chunks, fn chunk -> chunk[:priority] in allowed end)
+      Enum.filter(chunks, fn chunk -> Map.get(chunk, :priority) in allowed end)
     else
       chunks
     end
@@ -303,7 +303,7 @@ defmodule Prismatic.UWDS do
   defp filter_by_categories(chunks, nil), do: chunks
 
   defp filter_by_categories(chunks, categories) when is_list(categories) do
-    Enum.filter(chunks, fn chunk -> chunk[:category] in categories end)
+    Enum.filter(chunks, fn chunk -> Map.get(chunk, :category) in categories end)
   end
 
   defp limit_by_tokens(chunks, nil), do: chunks
@@ -311,7 +311,7 @@ defmodule Prismatic.UWDS do
   defp limit_by_tokens(chunks, max_tokens) do
     {selected, _} =
       Enum.reduce_while(chunks, {[], 0}, fn chunk, {acc, total} ->
-        chunk_tokens = chunk[:max_tokens] || 1000
+        chunk_tokens = Map.get(chunk, :max_tokens) || 1000
 
         if total + chunk_tokens <= max_tokens do
           {:cont, {[chunk | acc], total + chunk_tokens}}

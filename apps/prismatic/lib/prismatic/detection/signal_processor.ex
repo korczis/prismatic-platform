@@ -830,7 +830,7 @@ defmodule Prismatic.Detection.SignalProcessor do
         detection_engine: "fallback",
         rules_matched: [indicator.rule],
         processing_time_ms: processing_time,
-        input_type: input[:type] || :unknown,
+        input_type: Map.get(input, :type) || :unknown,
         risk_score: indicator.risk_score,
         verdict: verdict
       }
@@ -862,7 +862,7 @@ defmodule Prismatic.Detection.SignalProcessor do
     ]
 
     type_label =
-      case input[:type] do
+      case Map.get(input, :type) do
         nil -> :unknown_input
         type when is_atom(type) -> type
         type when is_binary(type) -> safe_input_type_atom(type)

@@ -574,7 +574,7 @@ defmodule PrismaticCer.Vetting do
           {:ok, cases} ->
             formatted_cases = Enum.map(cases, fn case_data ->
               %{
-                case_number: get_in(case_data, [:data, :case_number]) || case_data[:source_id] || "Unknown",
+                case_number: get_in(case_data, [:data, :case_number]) || Map.get(case_data, :source_id) || "Unknown",
                 court: get_in(case_data, [:data, :court]) || "Unknown",
                 type: get_in(case_data, [:data, :case_type]) || "civil",
                 status: get_in(case_data, [:data, :status]) || "Unknown",
@@ -593,7 +593,7 @@ defmodule PrismaticCer.Vetting do
           {:ok, cases} ->
             formatted_cases = Enum.map(cases, fn case_data ->
               %{
-                case_number: get_in(case_data, [:data, :case_number]) || case_data[:source_id] || "Unknown",
+                case_number: get_in(case_data, [:data, :case_number]) || Map.get(case_data, :source_id) || "Unknown",
                 court: get_in(case_data, [:data, :court]) || "Unknown",
                 type: get_in(case_data, [:data, :case_type]) || "civil",
                 status: get_in(case_data, [:data, :status]) || "Unknown",
@@ -617,7 +617,7 @@ defmodule PrismaticCer.Vetting do
           {:ok, executions} ->
             formatted_executions = Enum.map(executions, fn exec_data ->
               %{
-                execution_number: get_in(exec_data, [:data, :proceeding_number]) || exec_data[:source_id] || "Unknown",
+                execution_number: get_in(exec_data, [:data, :proceeding_number]) || Map.get(exec_data, :source_id) || "Unknown",
                 executor: get_in(exec_data, [:data, :executor]) || "Unknown",
                 status: get_in(exec_data, [:data, :status]) || "Unknown",
                 amount: get_in(exec_data, [:data, :amount_owed]),
@@ -636,7 +636,7 @@ defmodule PrismaticCer.Vetting do
           {:ok, executions} ->
             formatted_executions = Enum.map(executions, fn exec_data ->
               %{
-                execution_number: get_in(exec_data, [:data, :proceeding_number]) || exec_data[:source_id] || "Unknown",
+                execution_number: get_in(exec_data, [:data, :proceeding_number]) || Map.get(exec_data, :source_id) || "Unknown",
                 executor: get_in(exec_data, [:data, :executor]) || "Unknown",
                 status: get_in(exec_data, [:data, :status]) || "Unknown",
                 amount: get_in(exec_data, [:data, :amount_owed]),
@@ -653,7 +653,7 @@ defmodule PrismaticCer.Vetting do
   end
 
   defp determine_case_severity(case_data) do
-    case case_data[:type] do
+    case Map.get(case_data, :type) do
       type when type in ["Criminal", "Trestní", "criminal"] -> :high
       type when type in ["Civil", "Občanské", "civil"] -> :medium
       type when type in ["Administrative", "Správní", "administrative"] -> :low
@@ -662,7 +662,7 @@ defmodule PrismaticCer.Vetting do
   end
 
   defp determine_execution_severity(exec_data) do
-    amount = case exec_data[:amount] do
+    amount = case Map.get(exec_data, :amount) do
       amount when is_number(amount) -> amount
       amount_str when is_binary(amount_str) ->
         case Regex.run(~r/(\d+)/, String.replace(amount_str, ~r/\s/, "")) do
@@ -689,8 +689,8 @@ defmodule PrismaticCer.Vetting do
         company_name = get_in(company_info, [:data, :name]) ||
                       get_in(company_info, [:data, :legal_name]) ||
                       get_in(company_info, [:data, :obchodni_firma]) ||
-                      company_info[:title] ||
-                      company_info[:name]
+                      Map.get(company_info, :title) ||
+                      Map.get(company_info, :name)
         if company_name, do: {:ok, company_name}, else: {:error, :no_name}
       {:error, _reason} ->
         {:error, :ares_failed}

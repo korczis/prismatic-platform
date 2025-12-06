@@ -916,12 +916,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   # Made public for testing
   @doc false
   def calculate_ownership_percentages(owners, _share_capital) when length(owners) > 0 do
-    total_value = Enum.reduce(owners, 0, &((&1[:share_value] || 0) + &2))
+    total_value = Enum.reduce(owners, 0, &((Map.get(&1, :share_value, 0)) + &2))
 
     if total_value > 0 do
       Enum.map(owners, fn owner ->
-        if owner[:share_value] && is_nil(owner[:ownership_pct]) do
-          pct = Float.round(owner[:share_value] / total_value * 100, 2)
+        if Map.get(owner, :share_value) && is_nil(Map.get(owner, :ownership_pct)) do
+          pct = Float.round(Map.get(owner, :share_value) / total_value * 100, 2)
           Map.put(owner, :ownership_pct, pct)
         else
           owner

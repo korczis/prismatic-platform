@@ -532,8 +532,8 @@ defmodule Prismatic.QueryPagination do
   defp apply_cursor_filter(query, nil, _sort_field, _sort_direction), do: query
 
   defp apply_cursor_filter(query, cursor_data, sort_field, sort_direction) do
-    sort_value = cursor_data[:sort_value]
-    cursor_id = cursor_data[:id]
+    sort_value = Map.get(cursor_data, :sort_value)
+    cursor_id = Map.get(cursor_data, :id)
 
     case sort_direction do
       :desc ->

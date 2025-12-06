@@ -109,16 +109,16 @@ defmodule PrismaticCer.Schema.VettingResult do
     %{
       id: result.id,
       ico: result.ico,
-      company_name: result[:company_name],
+      company_name: Map.get(result, :company_name),
       risk_score: result.risk_score,
       risk_level: result.risk_level,
       compliant: result.compliant,
-      depth: result[:depth] || :standard,
-      beneficial_owners_count: length(result[:beneficial_owners] || []),
-      legal_issues_count: length(result[:legal_issues] || []),
-      findings: result[:findings] || [],
-      sources_checked: Enum.map(result[:sources_checked] || [], &to_string/1),
-      metadata: result[:metadata] || %{},
+      depth: Map.get(result, :depth, :standard),
+      beneficial_owners_count: length(Map.get(result, :beneficial_owners, [])),
+      legal_issues_count: length(Map.get(result, :legal_issues, [])),
+      findings: Map.get(result, :findings, []),
+      sources_checked: Enum.map(Map.get(result, :sources_checked, []), &to_string/1),
+      metadata: Map.get(result, :metadata, %{}),
       vetted_at: result.vetted_at
     }
   end

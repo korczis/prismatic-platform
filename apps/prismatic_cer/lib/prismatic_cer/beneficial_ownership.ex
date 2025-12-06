@@ -996,7 +996,7 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp add_nominee_risk_assessment(ownership_result, ico, source_results) do
     # Only assess if we have beneficial owners
-    case ownership_result[:beneficial_owners] do
+    case Map.get(ownership_result, :beneficial_owners) do
       owners when is_list(owners) and length(owners) > 0 ->
         # Get company data for assessment
         company_data = build_company_data_for_assessment(ico, source_results)
@@ -1030,16 +1030,17 @@ defmodule PrismaticCer.BeneficialOwnership do
 
   defp add_nominee_risk_assessment_to_cached(cached_result, ico) do
     # Build minimal company data from cached result
+    metadata = Map.get(cached_result, :metadata, %{})
     company_data = %{
       ico: ico,
-      name: cached_result[:metadata][:company_name] || "Unknown",
+      name: Map.get(metadata, :company_name, "Unknown"),
       founded: nil,  # Would need to query for this
       revenue: nil,
       employees: nil,
       business_activities: []
     }
 
-    owners = cached_result[:beneficial_owners] || []
+    owners = Map.get(cached_result, :beneficial_owners, [])
     owner_assessments = assess_owners_for_nominee_risk(owners, company_data)
 
     updated = Map.put(cached_result, :nominee_risk_assessment, owner_assessments)
@@ -1073,9 +1074,9 @@ defmodule PrismaticCer.BeneficialOwnership do
     # Convert owners to format expected by NomineeRisk module
     owner_data_list = Enum.map(owners, fn owner ->
       %{
-        name: owner[:name] || owner["name"],
-        ownership_percentage: owner[:ownership_percentage] || owner["ownership_percentage"],
-        role: owner[:role] || owner["role"],
+        name: Map.get(owner, :name) || Map.get(owner, "name"),
+        ownership_percentage: Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage"),
+        role: Map.get(owner, :role) || Map.get(owner, "role"),
         since: extract_owner_since(owner)
       }
     end)
@@ -1096,28 +1097,28 @@ defmodule PrismaticCer.BeneficialOwnership do
   end
 
   defp extract_company_name(ares_data, commercial_data) do
-    ares_data[:name] || ares_data["name"] ||
-    commercial_data[:name] || commercial_data["name"] ||
+    Map.get(ares_data, :name) || Map.get(ares_data, "name") ||
+    Map.get(commercial_data, :name) || Map.get(commercial_data, "name") ||
     "Unknown Company"
   end
 
   defp extract_founding_date(ares_data, commercial_data) do
-    ares_data[:founded] || ares_data["founded"] ||
-    ares_data[:established] || ares_data["established"] ||
-    commercial_data[:founded] || commercial_data["founded"] ||
-    commercial_data[:registered] || commercial_data["registered"]
+    Map.get(ares_data, :founded) || Map.get(ares_data, "founded") ||
+    Map.get(ares_data, :established) || Map.get(ares_data, "established") ||
+    Map.get(commercial_data, :founded) || Map.get(commercial_data, "founded") ||
+    Map.get(commercial_data, :registered) || Map.get(commercial_data, "registered")
   end
 
   defp extract_revenue(ares_data) do
     # ARES typically doesn't have revenue, but check anyway
-    ares_data[:revenue] || ares_data["revenue"] ||
-    ares_data[:turnover] || ares_data["turnover"]
+    Map.get(ares_data, :revenue) || Map.get(ares_data, "revenue") ||
+    Map.get(ares_data, :turnover) || Map.get(ares_data, "turnover")
   end
 
   defp extract_employee_count(ares_data) do
     # ARES sometimes has employee range
-    case ares_data[:employees] || ares_data["employees"] ||
-         ares_data[:employee_count] || ares_data["employee_count"] do
+    case Map.get(ares_data, :employees) || Map.get(ares_data, "employees") ||
+         Map.get(ares_data, :employee_count) || Map.get(ares_data, "employee_count") do
       nil -> nil
       count when is_integer(count) -> count
       range when is_binary(range) ->
@@ -1138,8 +1139,8 @@ defmodule PrismaticCer.BeneficialOwnership do
     activities = []
 
     # From ARES
-    activities = case ares_data[:business_activities] || ares_data["business_activities"] ||
-                     ares_data[:nace] || ares_data["nace"] do
+    activities = case Map.get(ares_data, :business_activities) || Map.get(ares_data, "business_activities") ||
+                     Map.get(ares_data, :nace) || Map.get(ares_data, "nace") do
       nil -> activities
       acts when is_list(acts) -> activities ++ acts
       act when is_binary(act) -> activities ++ [act]
@@ -1147,8 +1148,8 @@ defmodule PrismaticCer.BeneficialOwnership do
     end
 
     # From Commercial Register
-    activities = case commercial_data[:activities] || commercial_data["activities"] ||
-                     commercial_data[:scope] || commercial_data["scope"] do
+    activities = case Map.get(commercial_data, :activities) || Map.get(commercial_data, "activities") ||
+                     Map.get(commercial_data, :scope) || Map.get(commercial_data, "scope") do
       nil -> activities
       acts when is_list(acts) -> activities ++ acts
       act when is_binary(act) -> activities ++ [act]
@@ -1159,8 +1160,8 @@ defmodule PrismaticCer.BeneficialOwnership do
   end
 
   defp extract_owner_since(owner) do
-    owner[:since] || owner["since"] ||
-    owner[:from_date] || owner["from_date"] ||
-    owner[:appointed] || owner["appointed"]
+    Map.get(owner, :since) || Map.get(owner, "since") ||
+    Map.get(owner, :from_date) || Map.get(owner, "from_date") ||
+    Map.get(owner, :appointed) || Map.get(owner, "appointed")
   end
 end

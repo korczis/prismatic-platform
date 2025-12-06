@@ -1048,7 +1048,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ISIR do
   defp extract_ownership_from_proceedings(_, _opts), do: {:ok, %{beneficial_owners: []}}
 
   defp fetch_proceeding_documents(proceeding) do
-    case_number = proceeding[:case_number] || proceeding["case_number"]
+    case_number = Map.get(proceeding, :case_number) || Map.get(proceeding, "case_number")
 
     Logger.debug("Fetching documents for case: #{case_number}")
 

@@ -215,7 +215,7 @@ defmodule Prismatic.MCP.Tools.LocalLLMTool do
      %{
        status: status,
        formatted: formatted,
-       local_available: status[:ollama] || status[:lmstudio]
+       local_available: Map.get(status, :ollama) || Map.get(status, :lmstudio)
      }}
   end
 

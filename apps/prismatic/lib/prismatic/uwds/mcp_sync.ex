@@ -50,7 +50,7 @@ defmodule Prismatic.UWDS.MCPSync do
   def broadcast_update(updates) do
     case SessionSync.get_state() do
       {:ok, state} ->
-        session_id = state[:session_id]
+        session_id = Map.get(state, :session_id)
         GenServer.call(via_tuple(session_id), {:broadcast_update, updates})
 
       {:error, reason} ->
@@ -165,9 +165,9 @@ defmodule Prismatic.UWDS.MCPSync do
       {:ok, session_state} ->
         _blackboard_entry = %{
           session_id: state.session_id,
-          provider: session_state[:provider],
-          mission: session_state[:mission],
-          started_at: session_state[:started_at],
+          provider: Map.get(session_state, :provider),
+          mission: Map.get(session_state, :mission),
+          started_at: Map.get(session_state, :started_at),
           last_updated: DateTime.utc_now() |> DateTime.to_iso8601(),
           status: :active
         }

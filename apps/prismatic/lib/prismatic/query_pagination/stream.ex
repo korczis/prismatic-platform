@@ -318,7 +318,7 @@ defmodule Prismatic.QueryPagination.Stream do
 
   @impl true
   def init(init_arg) do
-    buffer_size = init_arg[:buffer_size] || init_arg[:page_size] * 2
+    buffer_size = Map.get(init_arg, :buffer_size) || Map.get(init_arg, :page_size, 500) * 2
 
     state = %{
       query: init_arg.query,

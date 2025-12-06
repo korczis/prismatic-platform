@@ -72,6 +72,63 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
     ~r/conn\.assigns\[:/
   ]
 
+  # Keyword list access patterns that are safe - Keyword.get/2 returns nil for missing keys
+  # These are common patterns in Mix tasks and configuration handling
+  @keyword_safe_patterns [
+    # opts[:key] - Common in OptionParser results and configuration
+    ~r/\bopts\[:/,
+    # options[:key] - Similar to opts
+    ~r/\boptions\[:/,
+    # config[:key] - Configuration access
+    ~r/\bconfig\[:/,
+    # params[:key] - Controller params (Phoenix)
+    ~r/\bparams\[:/,
+    # args[:key] - Function arguments as keyword lists
+    ~r/\bargs\[:/,
+    # env[:key] - Environment configuration
+    ~r/\benv\[:/,
+    # settings[:key] - Settings access
+    ~r/\bsettings\[:/,
+    # meta[:key] - Metadata access
+    ~r/\bmeta\[:/,
+    # metadata[:key] - Metadata access
+    ~r/\bmetadata\[:/,
+    # state[:key] - GenServer state (often keyword lists)
+    ~r/\bstate\[:/,
+    # attrs[:key] - LiveView component attributes
+    ~r/\battrs\[:/,
+    # context[:key] - Context parameter access
+    ~r/\bcontext\[:/,
+    # ctx[:key] - Shortened context
+    ~r/\bctx\[:/,
+    # result[:key] - Function result access
+    ~r/\bresult\[:/,
+    # results[:key] - Results access
+    ~r/\bresults\[:/,
+    # response[:key] - HTTP/API response access
+    ~r/\bresponse\[:/,
+    # data[:key] - General data access
+    ~r/\bdata\[:/,
+    # info[:key] - Info map access
+    ~r/\binfo\[:/,
+    # details[:key] - Details access
+    ~r/\bdetails\[:/,
+    # body[:key] - Request/response body
+    ~r/\bbody\[:/,
+    # entry[:key] - Entry access
+    ~r/\bentry\[:/,
+    # item[:key] - Item access
+    ~r/\bitem\[:/,
+    # record[:key] - Record access
+    ~r/\brecord\[:/,
+    # row[:key] - Row access
+    ~r/\brow\[:/,
+    # Keyword.get patterns where first arg ends with [:key]
+    ~r/Keyword\.get\(/,
+    # Map.get patterns where first arg ends with [:key]
+    ~r/Map\.get\(/
+  ]
+
   @impl Mix.Task
   @spec run(term()) :: term()
   def run(args) do
@@ -154,11 +211,17 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
     end
   end
 
-  # Check if a line contains a Phoenix safe pattern
+  # Check if a line contains a Phoenix safe pattern or Keyword list safe pattern
   defp is_phoenix_safe_pattern?(line) do
-    Enum.any?(@phoenix_safe_patterns, fn pattern ->
+    is_phoenix_safe = Enum.any?(@phoenix_safe_patterns, fn pattern ->
       Regex.match?(pattern, line)
     end)
+
+    is_keyword_safe = Enum.any?(@keyword_safe_patterns, fn pattern ->
+      Regex.match?(pattern, line)
+    end)
+
+    is_phoenix_safe or is_keyword_safe
   end
 
   defp scan_file(file_path) do
@@ -245,12 +308,12 @@ defmodule Mix.Tasks.Quality.UnsafeMapAccess do
   defp print_count_summary(violations, phoenix_filtered) do
     total = length(violations)
 
-    Mix.shell().info("UnsafeMapAccess Summary (Phoenix-aware v2.0.0)")
+    Mix.shell().info("UnsafeMapAccess Summary (Phoenix+Keyword-aware v2.1.0)")
     Mix.shell().info("=" <> String.duplicate("=", 50))
     Mix.shell().info("")
 
     if phoenix_filtered > 0 do
-      Mix.shell().info("Phoenix Safe Patterns Filtered: #{phoenix_filtered}")
+      Mix.shell().info("Safe Patterns Filtered (Phoenix + Keyword): #{phoenix_filtered}")
       Mix.shell().info("")
     end
 

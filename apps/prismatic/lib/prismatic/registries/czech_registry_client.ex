@@ -804,8 +804,8 @@ defmodule Prismatic.Registries.CzechRegistryClient do
           _ -> {:error, :invalid_czech_format}
         end
 
-      # Empty or nil
-      date_string == "" or is_nil(date_string) ->
+      # Empty string
+      date_string == "" ->
         {:error, :empty_date}
 
       # Unknown format

@@ -212,12 +212,17 @@ defmodule PrismaticCer.NomineeRisk do
   @spec analyze_company_operations(company_data()) ::
     {:ok, %{is_operating: boolean(), evidence: [String.t()], indicators: map()}}
   def analyze_company_operations(company_data) do
+    revenue = Map.get(company_data, :revenue)
+    employees = Map.get(company_data, :employees)
+    business_activities = Map.get(company_data, :business_activities, [])
+    founded = Map.get(company_data, :founded)
+
     indicators = %{
-      has_revenue: company_data[:revenue] && Decimal.to_float(company_data.revenue) > 1_000_000,
-      has_employees: company_data[:employees] && company_data.employees > 2,
-      has_real_activities: has_real_business_activities?(company_data[:business_activities] || []),
-      long_history: has_long_operational_history?(company_data[:founded]),
-      multiple_activities: length(company_data[:business_activities] || []) > 1
+      has_revenue: revenue && Decimal.to_float(revenue) > 1_000_000,
+      has_employees: employees && employees > 2,
+      has_real_activities: has_real_business_activities?(business_activities),
+      long_history: has_long_operational_history?(founded),
+      multiple_activities: length(business_activities) > 1
     }
 
     evidence = build_operational_evidence(indicators, company_data)
@@ -326,14 +331,15 @@ defmodule PrismaticCer.NomineeRisk do
     end
 
     # Check for shell company indicators
-    evidence = if has_shell_indicators?(company_data[:business_activities] || []) do
+    business_activities = Map.get(company_data, :business_activities, [])
+    evidence = if has_shell_indicators?(business_activities) do
       evidence ++ ["Company has shell/holding company indicators"]
     else
       evidence
     end
 
     # Check ownership percentage patterns
-    evidence = case owner_data[:ownership_percentage] do
+    evidence = case Map.get(owner_data, :ownership_percentage) do
       100.0 ->
         evidence ++ ["100% ownership (common in nominee arrangements)"]
       p when is_number(p) and p == 1.0 ->
@@ -367,7 +373,7 @@ defmodule PrismaticCer.NomineeRisk do
     end
 
     # Check director tenure
-    evidence = case calculate_tenure_years(owner_data[:since]) do
+    evidence = case calculate_tenure_years(Map.get(owner_data, :since)) do
       years when years >= 5 ->
         evidence ++ ["#{years} years as director (long-term operational involvement)"]
       years when years >= 2 ->
@@ -569,8 +575,8 @@ defmodule PrismaticCer.NomineeRisk do
 
   defp owner_founded_company?(owner_data, company_data) do
     # Check if owner's "since" date matches company founding
-    with {:ok, owner_since} <- parse_date(owner_data[:since]),
-         {:ok, founded} <- parse_date(company_data[:founded]) do
+    with {:ok, owner_since} <- parse_date(Map.get(owner_data, :since)),
+         {:ok, founded} <- parse_date(Map.get(company_data, :founded)) do
       Date.diff(owner_since, founded) < 365  # Within 1 year of founding
     else
       _ -> false
@@ -597,14 +603,14 @@ defmodule PrismaticCer.NomineeRisk do
     evidence = []
 
     evidence = if indicators.has_revenue do
-      revenue = company_data[:revenue]
+      revenue = Map.get(company_data, :revenue)
       evidence ++ ["Company achieves significant revenues (#{format_revenue(revenue)})"]
     else
       evidence
     end
 
     evidence = if indicators.has_employees do
-      count = company_data[:employees]
+      count = Map.get(company_data, :employees)
       evidence ++ ["Has #{count} employees (active business operations)"]
     else
       evidence
@@ -617,7 +623,7 @@ defmodule PrismaticCer.NomineeRisk do
     end
 
     evidence = if indicators.long_history do
-      years = calculate_company_age(company_data[:founded])
+      years = calculate_company_age(Map.get(company_data, :founded))
       evidence ++ ["#{years} years of operation (established business)"]
     else
       evidence

@@ -1,0 +1,323 @@
+#!/bin/bash
+# ============================================================================
+# HBFS PRE-COMMIT HOOK v1.0
+# Harder, Better, Faster, Stronger Quality Enforcement
+# ============================================================================
+#
+# MYCELIAL PATTERN: Progressive quality propagation with adaptive thresholds
+#
+# Philosophy:
+#   - HARDER: Zero tolerance for regressions
+#   - BETTER: Continuous quality improvement mandate
+#   - FASTER: Parallel validation with caching
+#   - STRONGER: Compound quality gates with escalating enforcement
+#
+# Author: ARCHER SUPREME + Mycelial Evolution
+# Version: 1.0.0
+# Date: 2025-12-06
+#
+# ============================================================================
+
+set -e
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+MAGENTA='\033[0;35m'
+CYAN='\033[0;36m'
+BOLD='\033[1m'
+NC='\033[0m'
+
+# HBFS Configuration
+HBFS_VERSION="1.0.0"
+HBFS_STATE_DIR=".claude/hbfs-state"
+HBFS_BASELINE="$HBFS_STATE_DIR/quality-baseline.json"
+HBFS_SESSION="$HBFS_STATE_DIR/session-$(date +%Y-%m-%d).json"
+HBFS_CACHE_TTL=300  # 5 minutes cache TTL
+
+# Ensure state directory exists
+mkdir -p "$HBFS_STATE_DIR"
+
+# ============================================================================
+# HBFS Header
+# ============================================================================
+
+echo ""
+echo -e "${MAGENTA}${BOLD}╔══════════════════════════════════════════════════════════════════╗${NC}"
+echo -e "${MAGENTA}${BOLD}║                    HBFS QUALITY ENFORCEMENT v${HBFS_VERSION}                  ║${NC}"
+echo -e "${MAGENTA}${BOLD}║         Harder • Better • Faster • Stronger                      ║${NC}"
+echo -e "${MAGENTA}${BOLD}╚══════════════════════════════════════════════════════════════════╝${NC}"
+echo ""
+
+START_TIME=$(date +%s)
+
+# ============================================================================
+# FASTER: Parallel Validation with Smart Caching
+# ============================================================================
+
+echo -e "${CYAN}⚡ FASTER: Initializing parallel validation...${NC}"
+
+# Check if we have a valid cache
+CACHE_FILE="$HBFS_STATE_DIR/validation-cache.json"
+CACHE_VALID=false
+
+if [ -f "$CACHE_FILE" ]; then
+    CACHE_AGE=$(($(date +%s) - $(stat -f %m "$CACHE_FILE" 2>/dev/null || echo 0)))
+    if [ "$CACHE_AGE" -lt "$HBFS_CACHE_TTL" ]; then
+        # Check if any files changed since cache
+        LAST_MODIFIED=$(find . -name "*.ex" -o -name "*.exs" -newer "$CACHE_FILE" 2>/dev/null | head -1)
+        if [ -z "$LAST_MODIFIED" ]; then
+            CACHE_VALID=true
+            echo -e "   ${GREEN}✓ Cache valid (${CACHE_AGE}s old)${NC}"
+        fi
+    fi
+fi
+
+# ============================================================================
+# HARDER: Zero-Tolerance Staged Files Check
+# ============================================================================
+
+echo -e "${RED}🔒 HARDER: Zero-tolerance enforcement...${NC}"
+
+# Get staged files
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ex|exs)$' || echo "")
+STAGED_COUNT=$(echo "$STAGED_FILES" | grep -c "." 2>/dev/null || echo "0")
+
+echo -e "   ${BLUE}Staged Elixir files: ${STAGED_COUNT}${NC}"
+
+if [ "$STAGED_COUNT" -gt 0 ]; then
+    # Check each staged file for CRITICAL violations (parallel)
+    VIOLATIONS=0
+
+    # Create temp file for violation tracking
+    VIOLATION_LOG=$(mktemp)
+
+    echo "$STAGED_FILES" | while read -r file; do
+        if [ -f "$file" ]; then
+            # Check for forbidden patterns (HARDER enforcement)
+
+            # 1. String.to_atom in production code (CRITICAL)
+            if echo "$file" | grep -q "^apps/.*/lib/" && grep -q "String\.to_atom(" "$file" 2>/dev/null; then
+                echo "CRITICAL: $file - String.to_atom in production code" >> "$VIOLATION_LOG"
+            fi
+
+            # 2. Process.sleep in lib (CRITICAL)
+            if echo "$file" | grep -q "^apps/.*/lib/" && grep -q "Process\.sleep(" "$file" 2>/dev/null; then
+                echo "CRITICAL: $file - Process.sleep blocks processes" >> "$VIOLATION_LOG"
+            fi
+
+            # 3. IO.inspect without label (WARNING)
+            if grep -E "IO\.inspect\([^,]+\)$" "$file" 2>/dev/null | grep -v "label:" >/dev/null; then
+                echo "WARNING: $file - IO.inspect without label" >> "$VIOLATION_LOG"
+            fi
+
+            # 4. Debug code left in
+            if grep -qE "(dbg\(|IEx\.pry)" "$file" 2>/dev/null; then
+                echo "CRITICAL: $file - Debug code (dbg/IEx.pry) found" >> "$VIOLATION_LOG"
+            fi
+
+            # 5. Hardcoded credentials patterns
+            if grep -qiE "(password|secret|api_key|token)\s*=\s*['\"][^'\"]+['\"]" "$file" 2>/dev/null; then
+                echo "CRITICAL: $file - Possible hardcoded credentials" >> "$VIOLATION_LOG"
+            fi
+        fi
+    done
+
+    # Check violations
+    if [ -s "$VIOLATION_LOG" ]; then
+        echo ""
+        echo -e "${RED}━━━ HARDER VIOLATIONS DETECTED ━━━${NC}"
+        while IFS= read -r violation; do
+            echo -e "   ${RED}✗ $violation${NC}"
+        done < "$VIOLATION_LOG"
+        rm -f "$VIOLATION_LOG"
+        echo ""
+        echo -e "${RED}❌ COMMIT BLOCKED: Fix CRITICAL violations before committing${NC}"
+        exit 1
+    fi
+    rm -f "$VIOLATION_LOG"
+    echo -e "   ${GREEN}✓ Zero CRITICAL violations in staged files${NC}"
+fi
+
+# ============================================================================
+# BETTER: Quality Improvement Mandate
+# ============================================================================
+
+echo -e "${GREEN}📈 BETTER: Quality improvement check...${NC}"
+
+# Load baseline if exists
+BASELINE_SCORE=0
+if [ -f "$HBFS_BASELINE" ]; then
+    BASELINE_SCORE=$(cat "$HBFS_BASELINE" | grep -o '"quality_score":[0-9]*' | cut -d: -f2 || echo "0")
+fi
+
+# Quick quality assessment (parallel compilation check)
+COMPILE_WARNINGS=0
+FORMAT_OK=true
+CREDO_SCORE=100
+
+# Run checks in parallel using background jobs
+{
+    # Format check (fast)
+    if ! mix format --check-formatted >/dev/null 2>&1; then
+        echo "format_failed" > "$HBFS_STATE_DIR/.format_result"
+    else
+        echo "format_ok" > "$HBFS_STATE_DIR/.format_result"
+    fi
+} &
+FORMAT_PID=$!
+
+{
+    # Quick compile check (cached if possible)
+    WARNINGS=$(mix compile 2>&1 | grep -c "warning:" || echo "0")
+    echo "$WARNINGS" > "$HBFS_STATE_DIR/.compile_warnings"
+} &
+COMPILE_PID=$!
+
+{
+    # Credo check (quick mode)
+    CREDO_ISSUES=$(mix credo --format=oneline 2>/dev/null | wc -l || echo "0")
+    echo "$CREDO_ISSUES" > "$HBFS_STATE_DIR/.credo_issues"
+} &
+CREDO_PID=$!
+
+# Wait for all parallel checks
+wait $FORMAT_PID 2>/dev/null
+wait $COMPILE_PID 2>/dev/null
+wait $CREDO_PID 2>/dev/null
+
+# Collect results
+FORMAT_RESULT=$(cat "$HBFS_STATE_DIR/.format_result" 2>/dev/null || echo "format_ok")
+COMPILE_WARNINGS=$(cat "$HBFS_STATE_DIR/.compile_warnings" 2>/dev/null || echo "0")
+CREDO_ISSUES=$(cat "$HBFS_STATE_DIR/.credo_issues" 2>/dev/null || echo "0")
+
+# Calculate current quality score (simplified)
+# Base: 100, -5 per compile warning, -2 per credo issue, -20 for format failure
+CURRENT_SCORE=100
+CURRENT_SCORE=$((CURRENT_SCORE - COMPILE_WARNINGS * 5))
+CURRENT_SCORE=$((CURRENT_SCORE - CREDO_ISSUES * 2))
+if [ "$FORMAT_RESULT" = "format_failed" ]; then
+    CURRENT_SCORE=$((CURRENT_SCORE - 20))
+fi
+CURRENT_SCORE=$((CURRENT_SCORE > 0 ? CURRENT_SCORE : 0))
+
+echo -e "   ${BLUE}Baseline Score: ${BASELINE_SCORE}/100${NC}"
+echo -e "   ${BLUE}Current Score:  ${CURRENT_SCORE}/100${NC}"
+
+# BETTER enforcement: quality must improve or stay same
+if [ "$CURRENT_SCORE" -lt "$BASELINE_SCORE" ]; then
+    REGRESSION=$((BASELINE_SCORE - CURRENT_SCORE))
+    echo ""
+    echo -e "${RED}━━━ QUALITY REGRESSION DETECTED ━━━${NC}"
+    echo -e "   ${RED}Score dropped by $REGRESSION points${NC}"
+    echo -e "   ${YELLOW}Compile warnings: $COMPILE_WARNINGS${NC}"
+    echo -e "   ${YELLOW}Credo issues: $CREDO_ISSUES${NC}"
+    echo -e "   ${YELLOW}Format: $FORMAT_RESULT${NC}"
+    echo ""
+    echo -e "${RED}❌ COMMIT BLOCKED: Quality must improve or stay constant${NC}"
+    echo -e "${YELLOW}   Fix issues or run: echo '{\"quality_score\":$CURRENT_SCORE}' > $HBFS_BASELINE${NC}"
+    exit 1
+fi
+
+if [ "$CURRENT_SCORE" -gt "$BASELINE_SCORE" ]; then
+    IMPROVEMENT=$((CURRENT_SCORE - BASELINE_SCORE))
+    echo -e "   ${GREEN}✓ Quality IMPROVED by $IMPROVEMENT points! 🎉${NC}"
+    # Update baseline
+    echo "{\"quality_score\":$CURRENT_SCORE,\"timestamp\":\"$(date -Iseconds)\",\"warnings\":$COMPILE_WARNINGS,\"credo\":$CREDO_ISSUES}" > "$HBFS_BASELINE"
+else
+    echo -e "   ${GREEN}✓ Quality maintained${NC}"
+fi
+
+# ============================================================================
+# STRONGER: Compound Quality Gates
+# ============================================================================
+
+echo -e "${MAGENTA}💪 STRONGER: Compound gate validation...${NC}"
+
+GATE_FAILURES=0
+GATE_RESULTS=""
+
+# Gate 1: Format (already checked)
+if [ "$FORMAT_RESULT" = "format_failed" ]; then
+    GATE_FAILURES=$((GATE_FAILURES + 1))
+    GATE_RESULTS="$GATE_RESULTS\n   ${RED}✗ Format check FAILED${NC}"
+else
+    GATE_RESULTS="$GATE_RESULTS\n   ${GREEN}✓ Format check passed${NC}"
+fi
+
+# Gate 2: Compilation
+if [ "$COMPILE_WARNINGS" -gt 0 ]; then
+    if [ "$COMPILE_WARNINGS" -gt 10 ]; then
+        GATE_FAILURES=$((GATE_FAILURES + 1))
+        GATE_RESULTS="$GATE_RESULTS\n   ${RED}✗ Compilation: $COMPILE_WARNINGS warnings (>10 = BLOCK)${NC}"
+    else
+        GATE_RESULTS="$GATE_RESULTS\n   ${YELLOW}⚠ Compilation: $COMPILE_WARNINGS warnings${NC}"
+    fi
+else
+    GATE_RESULTS="$GATE_RESULTS\n   ${GREEN}✓ Compilation clean${NC}"
+fi
+
+# Gate 3: Credo
+if [ "$CREDO_ISSUES" -gt 0 ]; then
+    if [ "$CREDO_ISSUES" -gt 20 ]; then
+        GATE_FAILURES=$((GATE_FAILURES + 1))
+        GATE_RESULTS="$GATE_RESULTS\n   ${RED}✗ Credo: $CREDO_ISSUES issues (>20 = BLOCK)${NC}"
+    else
+        GATE_RESULTS="$GATE_RESULTS\n   ${YELLOW}⚠ Credo: $CREDO_ISSUES issues${NC}"
+    fi
+else
+    GATE_RESULTS="$GATE_RESULTS\n   ${GREEN}✓ Credo clean${NC}"
+fi
+
+# Gate 4: Test health (quick check - only run if files changed in test-related areas)
+TEST_RELATED=$(echo "$STAGED_FILES" | grep -E "(test|spec|_test\.exs)" || echo "")
+if [ -n "$TEST_RELATED" ]; then
+    echo -e "   ${CYAN}Running quick test validation...${NC}"
+    if ! mix test --max-failures 1 --seed 0 >/dev/null 2>&1; then
+        GATE_FAILURES=$((GATE_FAILURES + 1))
+        GATE_RESULTS="$GATE_RESULTS\n   ${RED}✗ Tests failing${NC}"
+    else
+        GATE_RESULTS="$GATE_RESULTS\n   ${GREEN}✓ Tests passing${NC}"
+    fi
+else
+    GATE_RESULTS="$GATE_RESULTS\n   ${BLUE}○ Tests skipped (no test files staged)${NC}"
+fi
+
+# Display gate results
+echo -e "$GATE_RESULTS"
+
+if [ "$GATE_FAILURES" -gt 0 ]; then
+    echo ""
+    echo -e "${RED}━━━ STRONGER GATES FAILED: $GATE_FAILURES ━━━${NC}"
+    echo -e "${RED}❌ COMMIT BLOCKED: Fix gate failures before committing${NC}"
+    exit 1
+fi
+
+# ============================================================================
+# HBFS Summary
+# ============================================================================
+
+END_TIME=$(date +%s)
+DURATION=$((END_TIME - START_TIME))
+
+echo ""
+echo -e "${MAGENTA}${BOLD}╔══════════════════════════════════════════════════════════════════╗${NC}"
+echo -e "${MAGENTA}${BOLD}║                    HBFS ENFORCEMENT COMPLETE                     ║${NC}"
+echo -e "${MAGENTA}${BOLD}╚══════════════════════════════════════════════════════════════════╝${NC}"
+echo ""
+echo -e "${GREEN}✅ All HBFS gates passed in ${DURATION}s${NC}"
+echo ""
+echo -e "   ${RED}🔒 HARDER${NC}:  Zero critical violations"
+echo -e "   ${GREEN}📈 BETTER${NC}:  Quality score ${CURRENT_SCORE}/100 (baseline: ${BASELINE_SCORE})"
+echo -e "   ${CYAN}⚡ FASTER${NC}:  Parallel validation enabled"
+echo -e "   ${MAGENTA}💪 STRONGER${NC}: All compound gates passed"
+echo ""
+echo -e "${GREEN}🚀 Commit authorized - HBFS quality maintained${NC}"
+echo ""
+
+# Update session tracking
+echo "{\"timestamp\":\"$(date -Iseconds)\",\"duration_s\":$DURATION,\"score\":$CURRENT_SCORE,\"commit\":\"$(git rev-parse --short HEAD 2>/dev/null || echo 'pending')\"}" >> "$HBFS_SESSION"
+
+exit 0

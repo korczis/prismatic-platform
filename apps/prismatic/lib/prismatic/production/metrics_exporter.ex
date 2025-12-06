@@ -264,28 +264,28 @@ defmodule Prismatic.Production.MetricsExporter do
     |> Map.put("system_memory_total_bytes", %{
       name: "system_memory_total_bytes",
       type: :gauge,
-      value: memory[:total],
+      value: Keyword.get(memory, :total, 0),
       labels: %{},
       timestamp: now
     })
     |> Map.put("system_memory_processes_bytes", %{
       name: "system_memory_processes_bytes",
       type: :gauge,
-      value: memory[:processes],
+      value: Keyword.get(memory, :processes, 0),
       labels: %{},
       timestamp: now
     })
     |> Map.put("system_memory_binary_bytes", %{
       name: "system_memory_binary_bytes",
       type: :gauge,
-      value: memory[:binary],
+      value: Keyword.get(memory, :binary, 0),
       labels: %{},
       timestamp: now
     })
     |> Map.put("system_memory_ets_bytes", %{
       name: "system_memory_ets_bytes",
       type: :gauge,
-      value: memory[:ets],
+      value: Keyword.get(memory, :ets, 0),
       labels: %{},
       timestamp: now
     })

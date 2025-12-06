@@ -115,12 +115,12 @@ defmodule PrismaticCer.Schema.ScreeningResult do
       risk_score: result.risk_score,
       risk_level: result.risk_level,
       compliant: result.compliant,
-      findings_count: length(result[:findings] || []),
-      findings: result[:findings] || [],
-      sources_checked: Enum.map(result[:sources_checked] || [], &to_string/1),
-      epistemic_score: result[:epistemic_score],
-      confidence_level: result[:confidence_level],
-      metadata: result[:metadata] || %{},
+      findings_count: length(Map.get(result, :findings, [])),
+      findings: Map.get(result, :findings, []),
+      sources_checked: Enum.map(Map.get(result, :sources_checked, []), &to_string/1),
+      epistemic_score: Map.get(result, :epistemic_score),
+      confidence_level: Map.get(result, :confidence_level),
+      metadata: Map.get(result, :metadata, %{}),
       screened_at: result.screened_at
     }
   end

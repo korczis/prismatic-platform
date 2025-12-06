@@ -353,7 +353,7 @@ defmodule Prismatic.Devcode.MyceliumWorker do
       {:ok, result, new_state} ->
         # Emit completion signal
         emit_task_signal(:task_completed, %{
-          task_id: task_params[:task_id] || "unknown",
+          task_id: Map.get(task_params, :task_id, "unknown"),
           worker_id: state.id,
           result: result
         })
@@ -362,7 +362,7 @@ defmodule Prismatic.Devcode.MyceliumWorker do
 
       {:error, reason, new_state} ->
         emit_task_signal(:task_failed, %{
-          task_id: task_params[:task_id] || "unknown",
+          task_id: Map.get(task_params, :task_id, "unknown"),
           worker_id: state.id,
           reason: reason
         })
@@ -390,7 +390,7 @@ defmodule Prismatic.Devcode.MyceliumWorker do
   # Private Functions
 
   defp execute_task_impl(task_params, state) do
-    task_id = task_params[:task_id] || generate_task_id()
+    task_id = Map.get(task_params, :task_id) || generate_task_id()
     busy_state = prepare_task_execution(task_id, task_params, state)
     start_time = System.monotonic_time(:millisecond)
 
@@ -406,7 +406,7 @@ defmodule Prismatic.Devcode.MyceliumWorker do
     emit_task_signal(:task_started, %{
       task_id: task_id,
       worker_id: state.id,
-      prompt: String.slice(task_params[:prompt] || "", 0, 100)
+      prompt: String.slice(Map.get(task_params, :prompt, ""), 0, 100)
     })
 
     broadcast_worker_status(busy_state)
@@ -421,10 +421,10 @@ defmodule Prismatic.Devcode.MyceliumWorker do
   end
 
   defp execute_llm_request(task_params, task_id, state) do
-    provider = task_params[:provider] || state.default_provider
-    prompt = task_params[:prompt] || ""
-    session_id = task_params[:session_id] || "devcode_#{state.id}"
-    context = task_params[:context] || %{}
+    provider = Map.get(task_params, :provider) || state.default_provider
+    prompt = Map.get(task_params, :prompt, "")
+    session_id = Map.get(task_params, :session_id) || "devcode_#{state.id}"
+    context = Map.get(task_params, :context, %{})
 
     try do
       if runtime_adapter_available?() do
