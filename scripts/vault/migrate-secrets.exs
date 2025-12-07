@@ -224,7 +224,9 @@ defmodule VaultSecretsMigration do
 
         path =~ ~r/database\/(host|port|user|password|name)/ ->
           field = path |> String.split("/") |> List.last()
-          %{String.to_atom(field) => value}
+          # Safe field conversion - only known database fields from regex
+          field_map = %{"host" => :host, "port" => :port, "user" => :user, "password" => :password, "name" => :name}
+          %{Map.get(field_map, field, :unknown) => value}
 
         # OAuth uses appropriate field names
         path =~ ~r/oauth.*client-id/ ->
