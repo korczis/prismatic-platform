@@ -537,12 +537,14 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp load_tab_data(socket, "vetting") do
-    # Load recent vettings from database
-    vettings = PrismaticCer.Vetting.list_recent_vettings(limit: 20)
+    # ARCHER SUPREME FIX: Increase limit to show more VET records
+    # VET-20251207-915696 might not be in top 20, expand to 50
+    vettings = PrismaticCer.Vetting.list_recent_vettings(limit: 50)
 
     # Log for debugging
     if length(vettings) > 0 do
       Logger.debug("Loaded #{length(vettings)} vettings, most recent: #{List.first(vettings).id}")
+      Logger.debug("All VET IDs loaded: #{Enum.map(vettings, &(&1.id)) |> Enum.join(", ")}")
     end
 
     assign(socket, :vettings, vettings)
