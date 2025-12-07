@@ -155,22 +155,68 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   @impl true
   def handle_event("show_vetting_detail", %{"vetting_id" => vetting_id}, socket) do
-    # Quick response to prevent browser timeout - load data async
-    Logger.info("🔍 Showing vetting detail for ID: #{vetting_id}")
+    Logger.info("🔍 Attempting to show vetting detail for ID: #{vetting_id}")
 
-    # Immediately respond to prevent browser timeout
-    socket =
-      socket
-      |> assign(:vetting_loading, true)
-      |> assign(:show_vetting_modal, true)
-      |> assign(:selected_vetting, nil)
-      |> assign(:vetting_error, nil)
-      |> assign(:last_vetting_id, vetting_id)
+    # Check if VET actually exists before showing modal
+    case PrismaticCer.Vetting.get_vetting_by_id(vetting_id) do
+      {:ok, vetting} ->
+        # VET exists, show modal with data immediately
+        Logger.info("✅ VET found, displaying modal")
 
-    # Load vetting data asynchronously
-    send(self(), {:load_vetting_detail, vetting_id})
+        socket =
+          socket
+          |> assign(:vetting_loading, false)  # No loading needed, we have data
+          |> assign(:show_vetting_modal, true)
+          |> assign(:selected_vetting, vetting)
+          |> assign(:vetting_error, nil)
+          |> assign(:last_vetting_id, vetting_id)
 
-    {:noreply, socket}
+        {:noreply, socket}
+
+      {:error, :not_found} ->
+        # VET doesn't exist, show error but don't crash
+        Logger.warning("⚠️  VET not found: #{vetting_id} - may not have been created yet")
+
+        socket =
+          socket
+          |> put_flash(:error, "Vetting case #{vetting_id} not found. It may not have been created yet or has been removed.")
+          |> assign(:show_vetting_modal, false)  # Don't show modal
+          |> assign(:vetting_error, nil)
+          |> assign(:vetting_loading, false)
+
+        {:noreply, socket}
+
+      {:error, :timeout} ->
+        # Timeout loading, try async load with loading modal
+        Logger.warning("⏱️  Initial load timeout for #{vetting_id}, trying async")
+
+        socket =
+          socket
+          |> assign(:vetting_loading, true)
+          |> assign(:show_vetting_modal, true)
+          |> assign(:selected_vetting, nil)
+          |> assign(:vetting_error, nil)
+          |> assign(:last_vetting_id, vetting_id)
+
+        # Try async load
+        send(self(), {:load_vetting_detail, vetting_id})
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        # Other error, show modal with error message
+        Logger.error("❌ Error loading VET #{vetting_id}: #{inspect(reason)}")
+
+        socket =
+          socket
+          |> assign(:vetting_loading, false)
+          |> assign(:show_vetting_modal, true)  # Show modal with error
+          |> assign(:selected_vetting, nil)
+          |> assign(:vetting_error, "Unable to load vetting details: #{inspect(reason)}")
+          |> put_flash(:error, "Error loading vetting details")
+
+        {:noreply, socket}
+    end
   end
 
   @impl true
@@ -472,8 +518,14 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp load_tab_data(socket, "vetting") do
-    # Load recent vettings from cache
+    # Load recent vettings from database
     vettings = PrismaticCer.Vetting.list_recent_vettings(limit: 20)
+
+    # Log for debugging
+    if length(vettings) > 0 do
+      Logger.debug("Loaded #{length(vettings)} vettings, most recent: #{List.first(vettings).id}")
+    end
+
     assign(socket, :vettings, vettings)
   end
 
