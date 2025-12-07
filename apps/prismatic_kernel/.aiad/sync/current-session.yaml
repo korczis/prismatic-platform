@@ -1,0 +1,42 @@
+# AIAD Multiuser Session Sync
+# Auto-generated and maintained by AIAD coordination system
+# DO NOT EDIT MANUALLY - Changes may be overwritten
+
+version: "1.0.0"
+schema: "aiad-session-sync-v1"
+
+# Current Session State
+session:
+  id: null
+  provider: null
+  user: null
+  started_at: null
+  last_heartbeat: null
+  status: "idle"
+
+# Active Sessions (multiuser coordination)
+active_sessions: []
+
+# Lock State
+lock:
+  holder: null
+  acquired_at: null
+  expires_at: null
+  operation: null
+
+# Coordination Settings
+coordination:
+  heartbeat_interval_ms: 5000
+  lock_timeout_ms: 30000
+  conflict_resolution: "last_write_wins"
+  sync_strategy: "real_time"
+
+# Session History (last 10 sessions)
+history: []
+
+# Metrics
+metrics:
+  total_sessions: 0
+  conflicts_resolved: 0
+  successful_handoffs: 0
+  last_sync: null
