@@ -388,11 +388,13 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   @impl true
   def handle_info({:load_vetting_detail, vetting_id}, socket) do
-    # TACTICAL: Enhanced async load with better error handling for VET-20251207-915696
-    Logger.info("🔄 Async loading vetting detail for ID: #{vetting_id}")
+    # ARCHER SUPREME: Ultra-defensive VET loading with crash protection
+    Logger.info("🏹 ARCHER: Loading vetting detail for ID: #{vetting_id}")
 
     socket =
-      case PrismaticCer.Vetting.get_vetting_by_id(vetting_id) do
+      try do
+        # Wrap entire operation in try-catch to prevent ANY crash
+        case PrismaticCer.Vetting.get_vetting_by_id(vetting_id) do
         {:ok, vetting_detail} ->
           Logger.info("✅ Vetting detail loaded successfully for #{vetting_id}")
           Logger.debug("VET data loaded: ICO=#{vetting_detail.ico}, Risk=#{vetting_detail.risk_level}")
@@ -429,13 +431,33 @@ defmodule PrismaticWeb.CerDashboardLive do
           end
 
         {:error, :not_found} ->
-          Logger.warning("❌ Vetting not found for ID: #{vetting_id}")
-          # Keep modal open but show not found message
+          # ARCHER SUPREME FIX: Enhanced phantom VET handling for VET-20251207-915696
+          Logger.warning("❌ ARCHER: Phantom VET detected - ID: #{vetting_id}")
+
+          # Provide detailed user-friendly error message
+          error_msg = if socket.assigns[:locale] == "cs" do
+            """
+            Případ prověření #{vetting_id} nebyl nalezen v databázi.
+
+            Toto ID bylo vygenerováno, ale proces prověření nebyl dokončen.
+            Zkuste prosím provést nové prověření společnosti.
+            """
+          else
+            """
+            Vetting case #{vetting_id} was not found in the database.
+
+            This ID was generated but the vetting process was not completed.
+            Please try conducting a new vetting for the company.
+            """
+          end
+
+          # Keep modal open with error message instead of crashing
           socket
           |> assign(:vetting_loading, false)
           |> assign(:show_vetting_modal, true)
           |> assign(:selected_vetting, nil)
-          |> assign(:vetting_error, "Vetting case #{vetting_id} not found. It may not have been created yet.")
+          |> assign(:vetting_error, error_msg)
+          |> put_flash(:error, "VET #{vetting_id} does not exist in the system")
 
         {:error, reason} ->
           Logger.error("❌ Error loading vetting for ID: #{vetting_id}, reason: #{inspect(reason)}")
@@ -445,6 +467,20 @@ defmodule PrismaticWeb.CerDashboardLive do
           |> assign(:show_vetting_modal, true)
           |> assign(:selected_vetting, nil)
           |> assign(:vetting_error, "Unable to load vetting details. Please try again.")
+        end
+      rescue
+        exception ->
+          # ARCHER SUPREME: Ultimate safety net - catch ANY crash and prevent modal failure
+          Logger.error("💥 ARCHER: Critical error caught for VET #{vetting_id}: #{inspect(exception)}")
+          Logger.error("Stacktrace: #{Exception.format_stacktrace()}")
+
+          # Safely close modal and show user-friendly error
+          socket
+          |> assign(:vetting_loading, false)
+          |> assign(:show_vetting_modal, false)  # Close modal on critical error
+          |> assign(:selected_vetting, nil)
+          |> assign(:vetting_error, nil)
+          |> put_flash(:error, "Unable to load vetting details. Please refresh the page and try again.")
       end
 
     {:noreply, socket}

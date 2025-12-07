@@ -30,6 +30,44 @@ topbar.config({ barColors: { 0: '#29d' }, shadowColor: 'rgba(0, 0, 0, .3)' });
 window.addEventListener('phx:page-loading-start', (_info) => topbar.show(300));
 window.addEventListener('phx:page-loading-stop', (_info) => topbar.hide());
 
+// ARCHER SUPREME: Enhanced error handling for VET modal crashes
+liveSocket.on('phx:error', (error) => {
+  console.error('ARCHER: LiveSocket error detected:', error);
+
+  // Check if error is related to VET modal operations
+  if (error && error.type && error.type.includes('vetting')) {
+    console.error('ARCHER: VET modal error - attempting graceful recovery');
+
+    // Try to close any open modals to prevent UI freeze
+    const modals = [
+      'vetting-loading-modal',
+      'vetting-error-modal',
+      'vetting-detail-modal'
+    ];
+
+    modals.forEach(modalId => {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.style.display = 'none';
+      }
+    });
+
+    // Show user-friendly error notification
+    const notification = document.createElement('div');
+    notification.className = 'fixed top-4 right-4 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded shadow-lg z-50';
+    notification.innerHTML = `
+      <p class="font-bold">VET Loading Error</p>
+      <p>Unable to load vetting details. The page will refresh in 3 seconds...</p>
+    `;
+    document.body.appendChild(notification);
+
+    // Auto-refresh after 3 seconds to recover from error state
+    setTimeout(() => {
+      window.location.reload();
+    }, 3000);
+  }
+});
+
 // connect if there are any LiveViews on the page
 liveSocket.connect();
 
