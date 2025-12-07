@@ -87,6 +87,9 @@ defmodule PrismaticWeb.Prompts.Renderer do
          {:ok, validated_vars} <- validate_variables(variable_specs, variables, mode),
          {:ok, template} <- EexTransformer.transform(prompt_body) do
       EexTransformer.render(template, validated_vars, context)
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:unexpected_error, error}}
     end
   end
 

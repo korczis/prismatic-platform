@@ -210,6 +210,9 @@ defmodule PrismaticWeb.Billing do
            }),
          {:ok, subscription} <- create_subscription(subscription_attrs) do
       {:ok, {stripe_customer, subscription}}
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:stripe_error, error}}
     end
   end
 
@@ -276,6 +279,9 @@ defmodule PrismaticWeb.Billing do
              trial_end: stripe_subscription.trial_end && DateTime.from_unix!(stripe_subscription.trial_end)
            }) do
       {:ok, stripe_subscription, updated_subscription}
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:stripe_subscription_error, error}}
     end
   end
 
@@ -309,6 +315,9 @@ defmodule PrismaticWeb.Billing do
              set_as_default
            ) do
       {:ok, payment_method}
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:payment_method_error, error}}
     end
   end
 

@@ -202,6 +202,9 @@ defmodule SocialFb.Client do
          {:ok, response} <- do_request(client, method, url, params) do
       RateLimiter.record_request()
       {:ok, response}
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:rate_limit_error, error}}
     end
   end
 
@@ -211,6 +214,9 @@ defmodule SocialFb.Client do
          {:ok, response} <- do_request_url(client, method, url) do
       RateLimiter.record_request()
       {:ok, response}
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:rate_limit_error, error}}
     end
   end
 

@@ -152,6 +152,9 @@ defmodule PrismaticWeb.Ops.Crypto do
           Logger.warning("Signature verification failed: #{inspect(error)}")
           {:error, :verification_failed}
       end
+    else
+      {:error, reason} -> {:error, reason}
+      :error -> {:error, :invalid_encoding}
     end
   end
 

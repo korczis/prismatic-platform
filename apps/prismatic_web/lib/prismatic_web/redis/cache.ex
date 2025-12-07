@@ -85,6 +85,9 @@ defmodule PrismaticWeb.Redis.Cache do
       with {:ok, encoded} <- encode_value(value),
            {:ok, _} <- set_with_ttl(full_key, encoded, ttl) do
         :ok
+      else
+        {:error, reason} -> {:error, reason}
+        error -> {:error, {:unexpected_error, error}}
       end
 
     duration = System.monotonic_time(:millisecond) - start_time

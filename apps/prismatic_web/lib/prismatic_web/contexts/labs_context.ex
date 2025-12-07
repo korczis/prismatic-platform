@@ -114,6 +114,9 @@ defmodule PrismaticWeb.Contexts.LabsContext do
       )
 
       {:ok, updated_session}
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:terminate_failed, error}}
     end
   end
 

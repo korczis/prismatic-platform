@@ -128,6 +128,9 @@ defmodule PrismaticWeb.Ops do
       PubSub.broadcast_operation_updated(updated_operation)
 
       {:ok, updated_operation}
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:update_failed, error}}
     end
   end
 

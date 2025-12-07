@@ -134,6 +134,9 @@ defmodule PrismaticWeb.LLM.ProviderManager do
             error
         end
       end)
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:unexpected_error, error}}
     end
   end
 
