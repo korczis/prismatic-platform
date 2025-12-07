@@ -199,6 +199,9 @@ defmodule Prismatic.Mycelium.FitnessEvaluator do
       )
 
       {:ok, breakdown}
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:evaluation_failed, error}}
     end
   end
 

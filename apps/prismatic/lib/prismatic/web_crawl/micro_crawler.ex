@@ -417,6 +417,9 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
     with {:ok, canonical_url} <- validate_and_canonicalize_url(url),
          {:ok, crawler_pid} <- start_crawler(canonical_url, options) do
       execute_crawl(crawler_pid)
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:crawl_setup_failed, error}}
     end
   end
 

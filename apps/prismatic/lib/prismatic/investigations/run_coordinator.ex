@@ -392,6 +392,10 @@ defmodule Prismatic.Investigations.RunCoordinator do
       {:error, reason} = error ->
         Logger.error("Failed to start run", run_id: run_id, reason: reason)
         error
+
+      error ->
+        Logger.error("Unexpected start run error", run_id: run_id, error: inspect(error))
+        {:error, {:start_run_failed, error}}
     end
   end
 

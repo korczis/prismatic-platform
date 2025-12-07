@@ -164,6 +164,9 @@ defmodule Prismatic.Mycelium.PatternStreamingPropagator do
       )
 
       {:ok, result}
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:propagation_failed, error}}
     end
   end
 

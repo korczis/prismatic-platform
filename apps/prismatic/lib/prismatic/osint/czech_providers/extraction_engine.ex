@@ -797,12 +797,13 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
           |> Enum.map(&parse_justice_result_row/1)
           |> Enum.reject(&is_nil/1)
 
-        {:ok, %{
-          results: results,
-          total_count: length(results),
-          source: "justice.cz",
-          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-        }}
+        {:ok,
+         %{
+           results: results,
+           total_count: length(results),
+           source: "justice.cz",
+           extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+         }}
 
       {:error, reason} ->
         {:error, {:parse_error, reason}}
@@ -877,19 +878,20 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
       Map.has_key?(query, :parcel) || Map.has_key?(query, "parcel") ->
         parcel = Map.get(query, :parcel) || Map.get(query, "parcel")
         cadastral = Map.get(query, :cadastral_area) || Map.get(query, "cadastral_area", "")
+
         {"/StrankaParcel/Parcely/ParcelaVyhledat",
          %{"parcela" => parcel, "katastralni_uzemi" => cadastral}}
 
       Map.has_key?(query, :owner) || Map.has_key?(query, "owner") ->
         owner = Map.get(query, :owner) || Map.get(query, "owner")
+
         {"/StrankaVlastnika/Vlastnici/VlastniciVyhledat",
          %{"jmeno" => owner, "typVyhledavani" => "vlastnik"}}
 
       Map.has_key?(query, :address) || Map.has_key?(query, "address") ->
         address = Map.get(query, :address) || Map.get(query, "address")
         city = Map.get(query, :city) || Map.get(query, "city", "")
-        {"/StrankaObjektu/Objekty/ObjektyVyhledat",
-         %{"ulice" => address, "obec" => city}}
+        {"/StrankaObjektu/Objekty/ObjektyVyhledat", %{"ulice" => address, "obec" => city}}
 
       true ->
         # Default: treat query as general search term
@@ -964,12 +966,13 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
           |> Enum.map(&parse_cuzk_result_row/1)
           |> Enum.reject(&is_nil/1)
 
-        {:ok, %{
-          results: results,
-          total_count: length(results),
-          source: "cuzk.cz",
-          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-        }}
+        {:ok,
+         %{
+           results: results,
+           total_count: length(results),
+           source: "cuzk.cz",
+           extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+         }}
 
       {:error, reason} ->
         {:error, {:parse_error, reason}}
@@ -1016,7 +1019,9 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
 
   defp extract_cuzk_detail_url(element) do
     case Floki.find(element, "a") |> Floki.attribute("href") |> List.first() do
-      nil -> nil
+      nil ->
+        nil
+
       href when is_binary(href) ->
         if String.starts_with?(href, "http"), do: href, else: "#{@cuzk_base_url}#{href}"
     end
@@ -1119,23 +1124,25 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
             }
           end)
 
-        {:ok, %{
-          results: parsed,
-          total_count: length(parsed),
-          source: "firmy.cz",
-          format: :json,
-          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-        }}
+        {:ok,
+         %{
+           results: parsed,
+           total_count: length(parsed),
+           source: "firmy.cz",
+           format: :json,
+           extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+         }}
 
       {:ok, json_data} when is_map(json_data) ->
         # Alternative JSON structure
-        {:ok, %{
-          results: [json_data],
-          total_count: 1,
-          source: "firmy.cz",
-          format: :json,
-          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-        }}
+        {:ok,
+         %{
+           results: [json_data],
+           total_count: 1,
+           source: "firmy.cz",
+           format: :json,
+           extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+         }}
 
       {:error, _} ->
         # Fallback: try HTML parsing
@@ -1152,13 +1159,14 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
           |> Enum.map(&parse_firmy_html_item/1)
           |> Enum.reject(&is_nil/1)
 
-        {:ok, %{
-          results: results,
-          total_count: length(results),
-          source: "firmy.cz",
-          format: :html,
-          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-        }}
+        {:ok,
+         %{
+           results: results,
+           total_count: length(results),
+           source: "firmy.cz",
+           format: :html,
+           extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+         }}
 
       {:error, reason} ->
         {:error, {:parse_error, reason}}
@@ -1171,7 +1179,8 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
     if name != "" do
       %{
         name: name,
-        ico: Floki.find(element, ".ico") |> Floki.text() |> String.trim() |> normalize_ico_value(),
+        ico:
+          Floki.find(element, ".ico") |> Floki.text() |> String.trim() |> normalize_ico_value(),
         address: Floki.find(element, ".address, .adresa") |> Floki.text() |> String.trim(),
         category: Floki.find(element, ".category, .kategorie") |> Floki.text() |> String.trim(),
         phone: Floki.find(element, ".phone, .telefon") |> Floki.text() |> String.trim(),
@@ -1250,13 +1259,14 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
 
     case extract_soap_results(body) do
       {:ok, results} ->
-        {:ok, %{
-          results: results,
-          total_count: length(results),
-          source: "isir.justice.cz",
-          format: :soap,
-          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-        }}
+        {:ok,
+         %{
+           results: results,
+           total_count: length(results),
+           source: "isir.justice.cz",
+           format: :soap,
+           extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+         }}
 
       {:error, reason} ->
         {:error, reason}
@@ -1332,13 +1342,14 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
           |> Enum.map(&parse_isir_web_row/1)
           |> Enum.reject(&is_nil/1)
 
-        {:ok, %{
-          results: results,
-          total_count: length(results),
-          source: "isir.justice.cz",
-          format: :html,
-          extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
-        }}
+        {:ok,
+         %{
+           results: results,
+           total_count: length(results),
+           source: "isir.justice.cz",
+           format: :html,
+           extracted_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+         }}
 
       {:error, reason} ->
         {:error, {:parse_error, reason}}
@@ -1372,8 +1383,13 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
       %{
         case_number: extract_case_number_pattern(case_num),
         debtor_name: Floki.find(element, ".debtor-name") |> Floki.text() |> String.trim(),
-        debtor_ico: Floki.find(element, ".ico") |> Floki.text() |> String.trim() |> normalize_ico_value(),
-        status: Floki.find(element, ".status") |> Floki.text() |> String.trim() |> normalize_insolvency_status(),
+        debtor_ico:
+          Floki.find(element, ".ico") |> Floki.text() |> String.trim() |> normalize_ico_value(),
+        status:
+          Floki.find(element, ".status")
+          |> Floki.text()
+          |> String.trim()
+          |> normalize_insolvency_status(),
         court: Floki.find(element, ".court") |> Floki.text() |> String.trim(),
         detail_url: extract_isir_detail_url(element)
       }
@@ -1411,7 +1427,9 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
 
   defp extract_isir_detail_url(element) do
     case Floki.find(element, "a") |> Floki.attribute("href") |> List.first() do
-      nil -> nil
+      nil ->
+        nil
+
       href when is_binary(href) ->
         if String.starts_with?(href, "http"), do: href, else: "#{@isir_base_url}#{href}"
     end
@@ -1432,12 +1450,14 @@ defmodule Prismatic.OSINT.CzechProviders.ExtractionEngine do
   end
 
   defp normalize_search_query(query) when is_binary(query), do: String.trim(query)
+
   defp normalize_search_query(query) when is_map(query) do
     Map.get(query, :query) || Map.get(query, "query") ||
-    Map.get(query, :name) || Map.get(query, "name") ||
-    Map.get(query, :ico) || Map.get(query, "ico") ||
-    inspect(query)
+      Map.get(query, :name) || Map.get(query, "name") ||
+      Map.get(query, :ico) || Map.get(query, "ico") ||
+      inspect(query)
   end
+
   defp normalize_search_query(query), do: to_string(query)
 
   defp check_credit_agency_auth(provider) do

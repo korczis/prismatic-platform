@@ -1371,6 +1371,9 @@ defmodule PrismaticDetectionEngine.QualityValidator do
          :ok <- validate_source_reference(entity, valid_sources),
          :ok <- validate_relationship_references(entity, valid_relationships) do
       :ok
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:validation_failed, error}}
     end
   end
 

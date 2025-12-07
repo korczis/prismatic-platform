@@ -369,8 +369,11 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   defp search_architect_chamber(query) do
     # Czech Chamber of Architects - https://www.cka.cz
     case search_professional_registry("https://www.cka.cz", query, :architects) do
-      {:ok, results} -> %{status: :success, data: results, registry: "Czech Chamber of Architects"}
-      {:error, _} -> %{status: :not_found, data: [], registry: "Czech Chamber of Architects"}
+      {:ok, results} ->
+        %{status: :success, data: results, registry: "Czech Chamber of Architects"}
+
+      {:error, _} ->
+        %{status: :not_found, data: [], registry: "Czech Chamber of Architects"}
     end
   end
 
@@ -395,7 +398,8 @@ defmodule Prismatic.Registries.CzechRegistryClient do
       params: search_params,
       headers: [
         {"Accept", "text/html,application/xhtml+xml"},
-        {"User-Agent", "Mozilla/5.0 (compatible; PrismaticWeb/1.0; Professional Registry Search)"},
+        {"User-Agent",
+         "Mozilla/5.0 (compatible; PrismaticWeb/1.0; Professional Registry Search)"},
         {"Accept-Language", "cs,en;q=0.9"}
       ],
       receive_timeout: 15_000,
@@ -412,7 +416,10 @@ defmodule Prismatic.Registries.CzechRegistryClient do
         {:error, {:api_error, status}}
 
       {:error, reason} ->
-        Logger.warning("Professional registry request failed: #{base_url}, reason=#{inspect(reason)}")
+        Logger.warning(
+          "Professional registry request failed: #{base_url}, reason=#{inspect(reason)}"
+        )
+
         {:error, {:request_failed, reason}}
     end
   rescue
@@ -572,10 +579,14 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   defp search_city_municipal_records(city_name, base_url, query) do
     # Search municipal business registers and permits for specific city
     search_endpoints = [
-      "/podnikani/registr",  # Business register
-      "/povoleni/seznam",     # Permits list
-      "/uredni-deska",        # Official announcements
-      "/search"               # General search
+      # Business register
+      "/podnikani/registr",
+      # Permits list
+      "/povoleni/seznam",
+      # Official announcements
+      "/uredni-deska",
+      # General search
+      "/search"
     ]
 
     results =
@@ -688,8 +699,13 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
   defp parse_municipal_business_entry(element, city_name) do
     title = extract_text_safe(Floki.find(element, ".title, .name, td:nth-child(1), h3, h4"))
-    business_name = extract_text_safe(Floki.find(element, ".business-name, .company, td:nth-child(2)"))
-    permit_type = extract_text_safe(Floki.find(element, ".permit-type, .license-type, td:nth-child(3)"))
+
+    business_name =
+      extract_text_safe(Floki.find(element, ".business-name, .company, td:nth-child(2)"))
+
+    permit_type =
+      extract_text_safe(Floki.find(element, ".permit-type, .license-type, td:nth-child(3)"))
+
     valid_until = extract_text_safe(Floki.find(element, ".valid-until, .expiry, td:nth-child(4)"))
 
     if title && String.length(String.trim(title)) > 0 do

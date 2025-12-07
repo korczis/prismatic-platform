@@ -815,7 +815,10 @@ defmodule Prismatic.OSINT.CzechProviders.ProviderRegistry do
         ExtractionEngine.extract_data(provider, query, capability, timeout: timeout)
       rescue
         exception ->
-          Logger.warning("[CzechProviderRegistry] #{provider_id} exception: #{inspect(exception)}")
+          Logger.warning(
+            "[CzechProviderRegistry] #{provider_id} exception: #{inspect(exception)}"
+          )
+
           {:error, {:exception, exception}}
       catch
         :exit, reason ->

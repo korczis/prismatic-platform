@@ -159,6 +159,10 @@ defmodule Prismatic.Crypto.Signer do
       {:error, reason} = error ->
         Logger.error("Failed to sign data: #{inspect(reason)}")
         error
+
+      error ->
+        Logger.error("Unexpected signing error: #{inspect(error)}")
+        {:error, {:signing_failed, error}}
     end
   rescue
     e ->
@@ -214,6 +218,10 @@ defmodule Prismatic.Crypto.Signer do
       {:error, reason} = error ->
         Logger.error("Failed to verify signature: #{inspect(reason)}")
         error
+
+      error ->
+        Logger.error("Unexpected verification error: #{inspect(error)}")
+        {:error, {:verification_failed, error}}
     end
   rescue
     e ->
@@ -279,6 +287,7 @@ defmodule Prismatic.Crypto.Signer do
     else
       :error -> {:error, :invalid_encoding}
       {:error, _} = error -> error
+      error -> {:error, {:decode_failed, error}}
     end
   rescue
     _ -> {:error, :decode_exception}
