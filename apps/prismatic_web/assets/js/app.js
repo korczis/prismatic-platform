@@ -22,6 +22,7 @@ const liveSocket = new LiveSocket('/live', Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
   hooks: Hooks,
+  timeout: 30000, // Increase push event timeout to 30 seconds for VET modal loading
 });
 
 // Show progress bar on live navigation and form submits
