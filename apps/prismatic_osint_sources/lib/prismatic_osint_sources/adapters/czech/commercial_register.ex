@@ -1082,24 +1082,42 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  # ARCHER SUPREME v2.0: Extract "ostatní skutečnosti" (other facts) section
+  # ARCHER SUPREME v3.0: Extract "ostatní skutečnosti" (other facts) section
+  # CRITICAL FIX: Updated CSS selectors based on actual or.justice.cz HTML structure analysis
   # This captures legal restrictions, court rulings, and other regulatory information
   defp extract_other_facts(document) do
-    # Try multiple selectors for "Ostatní skutečnosti" section
+    # Updated selectors based on HOPAX or.justice.cz analysis - uses DIV structure, not tables
     selectors = [
-      # Czech commercial register specific selectors
+      # NEW: Direct div-based selectors for court sentences (HOPAX structure)
+      "body > div:contains('Na základě rozsudku')",
+      "body > div:contains('rozsudku')",
+      "body > div:contains('soud')",
+      "body > div:contains('zákaz')",
+      "body > div:contains('krajský')",
+
+      # NEW: Ostatní skutečnosti section in div structure
+      "div:contains('Ostatní skutečnosti')",
+      "*:contains('Ostatní skutečnosti')",
+
+      # LEGACY: Table-based selectors (for other company structures)
       "td:contains('Ostatní skutečnosti') + td",
       "th:contains('Ostatní skutečnosti') ~ td",
       ".other-facts",
       ".ostatni-skutecnosti",
-      # Generic fact/details selectors
       "td:contains('jiné údaje') + td",
       "td:contains('další informace') + td",
-      # Look for court ruling patterns in any table data
       "td:contains('soud')",
       "td:contains('krajský')",
       "td:contains('zákaz')",
-      "td:contains('dotac')"
+      "td:contains('dotac')",
+
+      # NEW: Catch-all for court-related content in any element
+      "*:contains('krajský soud')",
+      "*:contains('vysoký soud')",
+      "*:contains('rozsudek')",
+      "*:contains('zákaz dotac')",
+      "*:contains('ref. č.')",
+      "*:contains('číslo jednací')"
     ]
 
     # Try each selector and combine results
