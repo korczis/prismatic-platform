@@ -538,8 +538,8 @@ defmodule PrismaticCer.Reporting do
   def delete_report(report_id) do
     with {:ok, report} <- get_report(report_id) do
       # Remove from cache
-      Cache.del(:cer_cache, "report:#{report_id}")
-      Cache.del(:cer_cache, "report_status:#{report_id}")
+      Cache.delete(:cer_cache, "report:#{report_id}")
+      Cache.delete(:cer_cache, "report_status:#{report_id}")
 
       # Remove files
       case report.path do
