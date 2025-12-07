@@ -2524,10 +2524,10 @@ defmodule PrismaticWeb.CerDashboardLive do
                   <% # Determine if this is the probable UBO (highest ownership)
                   max_ownership =
                     @vetting.beneficial_owners
-                    |> Enum.map(&(&1.share || &1.ownership_percentage || 0))
+                    |> Enum.map(&(get_owner_share(&1) || get_owner_ownership(&1) || 0))
                     |> Enum.max(&>=/2, fn -> 0 end)
 
-                  current_ownership = owner.share || owner.ownership_percentage || 0
+                  current_ownership = get_owner_share(owner) || get_owner_ownership(owner) || 0
                   is_probable_ubo = current_ownership > 0 && current_ownership == max_ownership %>
                   <div class={[
                     "p-2 rounded relative",
@@ -2550,9 +2550,9 @@ defmodule PrismaticWeb.CerDashboardLive do
                         else: "text-gray-900 dark:text-white"
                       )
                     ]}>
-                      {owner.name}
+                      {get_owner_name(owner)}
                     </div>
-                    <%= if owner.share || owner.ownership_percentage do %>
+                    <%= if get_owner_share(owner) || get_owner_ownership(owner) do %>
                       <div class={[
                         "text-xs mt-1",
                         if(is_probable_ubo,
@@ -2563,7 +2563,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                         {if @locale == "cs", do: "Podíl:", else: "Share:"} {Float.round(current_ownership, 1)}%
                       </div>
                     <% end %>
-                    <%= if owner.role do %>
+                    <%= if get_owner_role(owner) do %>
                       <div class={[
                         "text-xs mt-1",
                         if(is_probable_ubo,
@@ -2571,7 +2571,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                           else: "text-gray-600 dark:text-gray-300"
                         )
                       ]}>
-                        {if @locale == "cs", do: "Role:", else: "Role:"} {owner.role}
+                        {if @locale == "cs", do: "Role:", else: "Role:"} {get_owner_role(owner)}
                       </div>
                     <% end %>
                   </div>
@@ -3106,5 +3106,23 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   defp t(locale, key) do
     get_in(@translations, [locale, key]) || get_in(@translations, ["en", key]) || to_string(key)
+  end
+
+  # ARCHER SUPREME FIX: Handle both string and atom keys in owner data
+  # Production data has string keys ("name") but template expects atoms (:name)
+  defp get_owner_name(owner) when is_map(owner) do
+    owner[:name] || owner["name"]
+  end
+
+  defp get_owner_share(owner) when is_map(owner) do
+    owner[:share] || owner["share"]
+  end
+
+  defp get_owner_ownership(owner) when is_map(owner) do
+    owner[:ownership_percentage] || owner["ownership_percentage"]
+  end
+
+  defp get_owner_role(owner) when is_map(owner) do
+    owner[:role] || owner["role"]
   end
 end
