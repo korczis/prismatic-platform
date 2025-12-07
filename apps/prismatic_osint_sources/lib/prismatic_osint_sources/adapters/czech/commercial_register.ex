@@ -927,9 +927,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   defp calculate_ownership_percentage(nil, _), do: nil
   defp calculate_ownership_percentage(_, nil), do: nil
 
-  defp calculate_ownership_percentage(shares, _share_value)
-       when is_integer(shares) and shares > 0 do
-    # Rough estimate - would need total shares for accurate calculation
+  defp calculate_ownership_percentage(shares, share_value)
+       when is_integer(shares) and shares > 0 and is_number(share_value) and share_value > 0 do
+    # This function is called by calculate_final_ownership_percentages
+    # which properly handles the share_capital calculation
+    # For now, return nil to let the final calculation handle it
     nil
   end
 

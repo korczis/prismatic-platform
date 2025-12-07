@@ -828,6 +828,12 @@ defmodule PrismaticCer.Vetting do
       {(get_in(vetting_data, [:executions, :total]) || 0) > 3, 0.73, "Multiple execution proceedings"},
       # ARCHER SUPREME v2.0: Tax unreliable payer (HIGH risk for CER compliance)
       {get_in(vetting_data, [:tax_compliance, :is_unreliable_payer]) == true, 0.78, "Listed as unreliable VAT payer by Tax Authority"},
+      # ARCHER SUPREME v2.0: Court-imposed business restrictions (10-year subsidy ban etc.)
+      {has_court_imposed_restrictions?(vetting_data), 0.70, "Court-imposed business restrictions detected"},
+      # ARCHER SUPREME v2.0: Cannot receive public funds/contracts
+      {cannot_receive_public_funds?(vetting_data), 0.75, "Prohibited from public contracts/subsidies"},
+      # ARCHER SUPREME v2.0: Criminal court rulings on record
+      {has_criminal_court_ruling?(vetting_data), 0.78, "Criminal court proceedings on record"},
       # ARCHER SUPREME v2.0: Potential sanctions match requiring review
       {get_in(vetting_data, [:sanctions, :requires_review]) == true and
         get_in(vetting_data, [:sanctions, :has_sanctions_hit]) != true, 0.65, "Potential sanctions match requires manual review"}
@@ -1207,5 +1213,75 @@ defmodule PrismaticCer.Vetting do
       |> Enum.count(&(&1 == true))
 
     serious_count >= 2
+  end
+
+  # ARCHER SUPREME v2.0: Court ruling detection functions
+  # These functions detect legal restrictions from "ostatní skutečnosti" section
+
+  # Detects court-imposed business restrictions (10-year subsidy ban, etc.)
+  defp has_court_imposed_restrictions?(vetting_data) do
+    commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
+    other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
+
+    # Check for court-imposed restrictions patterns
+    # Czech: "soud", "zákaz", "dotace", "veřejné zakázky", "omezení"
+    # English: "court", "ban", "subsidy", "public contract", "restriction"
+    restriction_patterns = [
+      ~r/soud.*zákaz/i,
+      ~r/krajský.*soud/i,
+      ~r/zákaz.*dotac/i,
+      ~r/zákaz.*veřejn/i,
+      ~r/omezen.*dotac/i,
+      ~r/court.*ban/i,
+      ~r/court.*restriction/i,
+      ~r/subsidy.*ban/i,
+      ~r/public.*contract.*ban/i
+    ]
+
+    Enum.any?(restriction_patterns, fn pattern ->
+      Regex.match?(pattern, other_facts)
+    end)
+  end
+
+  # Detects prohibition from receiving public funds
+  defp cannot_receive_public_funds?(vetting_data) do
+    commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
+    other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
+
+    # Check for public fund restrictions
+    fund_restriction_patterns = [
+      ~r/nemůže.*přijímat.*dotac/i,
+      ~r/zákaz.*čerpán.*dotac/i,
+      ~r/vyloučen.*veřejn/i,
+      ~r/cannot.*receive.*subsid/i,
+      ~r/prohibited.*public.*fund/i,
+      ~r/excluded.*public.*contract/i,
+      ~r/ban.*public.*procurement/i
+    ]
+
+    Enum.any?(fund_restriction_patterns, fn pattern ->
+      Regex.match?(pattern, other_facts)
+    end)
+  end
+
+  # Detects criminal court rulings
+  defp has_criminal_court_ruling?(vetting_data) do
+    commercial_register = get_in(vetting_data, [:commercial_register]) || %{}
+    other_facts = Map.get(commercial_register, :other_facts) || Map.get(commercial_register, "other_facts") || ""
+
+    # Check for criminal court proceedings patterns
+    criminal_patterns = [
+      ~r/trestní.*řízení/i,
+      ~r/krajský.*soud.*rozhodl/i,
+      ~r/rozsudek.*soudu/i,
+      ~r/criminal.*proceed/i,
+      ~r/court.*ruling/i,
+      ~r/criminal.*court/i,
+      ~r/court.*judgment/i
+    ]
+
+    Enum.any?(criminal_patterns, fn pattern ->
+      Regex.match?(pattern, other_facts)
+    end)
   end
 end
