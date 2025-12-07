@@ -74,6 +74,7 @@ defmodule Prismatic.MixProject do
       {:msgpax, "~> 2.3"},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.5"},
+      {:httpoison, "~> 2.0"},
       {:floki, ">= 0.36.0"},
       {:yaml_elixir, "~> 2.9"},
 

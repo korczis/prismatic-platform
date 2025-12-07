@@ -398,3 +398,5 @@ apps/*/apps/
 
 # CER generated reports (test artifacts)
 apps/prismatic_cer/priv/reports/
+.env.vault
+vault-config.hcl
