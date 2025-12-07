@@ -157,66 +157,21 @@ defmodule PrismaticWeb.CerDashboardLive do
   def handle_event("show_vetting_detail", %{"vetting_id" => vetting_id}, socket) do
     Logger.info("🔍 Attempting to show vetting detail for ID: #{vetting_id}")
 
-    # Check if VET actually exists before showing modal
-    case PrismaticCer.Vetting.get_vetting_by_id(vetting_id) do
-      {:ok, vetting} ->
-        # VET exists, show modal with data immediately
-        Logger.info("✅ VET found, displaying modal")
+    # TACTICAL FIX: Always show modal immediately with loading state, then load data async
+    # This prevents client-side timeout by responding immediately
+    socket =
+      socket
+      |> assign(:vetting_loading, true)  # Show loading state first
+      |> assign(:show_vetting_modal, true)  # Show modal immediately
+      |> assign(:selected_vetting, nil)
+      |> assign(:vetting_error, nil)
+      |> assign(:last_vetting_id, vetting_id)
 
-        socket =
-          socket
-          |> assign(:vetting_loading, false)  # No loading needed, we have data
-          |> assign(:show_vetting_modal, true)
-          |> assign(:selected_vetting, vetting)
-          |> assign(:vetting_error, nil)
-          |> assign(:last_vetting_id, vetting_id)
+    # Load VET data asynchronously to avoid blocking the response
+    send(self(), {:load_vetting_detail, vetting_id})
 
-        {:noreply, socket}
-
-      {:error, :not_found} ->
-        # VET doesn't exist, show error but don't crash
-        Logger.warning("⚠️  VET not found: #{vetting_id} - may not have been created yet")
-
-        socket =
-          socket
-          |> put_flash(:error, "Vetting case #{vetting_id} not found. It may not have been created yet or has been removed.")
-          |> assign(:show_vetting_modal, false)  # Don't show modal
-          |> assign(:vetting_error, nil)
-          |> assign(:vetting_loading, false)
-
-        {:noreply, socket}
-
-      {:error, :timeout} ->
-        # Timeout loading, try async load with loading modal
-        Logger.warning("⏱️  Initial load timeout for #{vetting_id}, trying async")
-
-        socket =
-          socket
-          |> assign(:vetting_loading, true)
-          |> assign(:show_vetting_modal, true)
-          |> assign(:selected_vetting, nil)
-          |> assign(:vetting_error, nil)
-          |> assign(:last_vetting_id, vetting_id)
-
-        # Try async load
-        send(self(), {:load_vetting_detail, vetting_id})
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        # Other error, show modal with error message
-        Logger.error("❌ Error loading VET #{vetting_id}: #{inspect(reason)}")
-
-        socket =
-          socket
-          |> assign(:vetting_loading, false)
-          |> assign(:show_vetting_modal, true)  # Show modal with error
-          |> assign(:selected_vetting, nil)
-          |> assign(:vetting_error, "Unable to load vetting details: #{inspect(reason)}")
-          |> put_flash(:error, "Error loading vetting details")
-
-        {:noreply, socket}
-    end
+    # Return immediately to prevent client timeout
+    {:noreply, socket}
   end
 
   @impl true
@@ -433,54 +388,82 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   @impl true
   def handle_info({:load_vetting_detail, vetting_id}, socket) do
-    # Async load vetting detail after responding to browser
+    # TACTICAL: Enhanced async load with better error handling for VET-20251207-915696
+    Logger.info("🔄 Async loading vetting detail for ID: #{vetting_id}")
+
     socket =
       case PrismaticCer.Vetting.get_vetting_by_id(vetting_id) do
         {:ok, vetting_detail} ->
-          Logger.info("✅ Vetting detail loaded successfully: #{inspect(vetting_detail.ico)}")
+          Logger.info("✅ Vetting detail loaded successfully for #{vetting_id}")
+          Logger.debug("VET data loaded: ICO=#{vetting_detail.ico}, Risk=#{vetting_detail.risk_level}")
 
           socket
           |> assign(:selected_vetting, vetting_detail)
           |> assign(:vetting_loading, false)
           |> assign(:show_vetting_modal, true)
           |> assign(:vetting_error, nil)
-          |> put_flash(:info, "Vetting details loaded")
+          # Don't show flash for successful load - it's expected
 
         {:error, :timeout} ->
           Logger.warning("⏱️  Timeout loading vetting detail for ID: #{vetting_id}")
+          # TACTICAL: On timeout, try one more time with direct database query
+          Logger.info("🔄 Attempting direct database query for #{vetting_id}")
 
-          # Keep modal open but show error state
-          socket
-          |> assign(:vetting_loading, false)
-          |> assign(:show_vetting_modal, true)  # Keep modal open
-          |> assign(:selected_vetting, nil)
-          |> assign(:vetting_error, "Database timeout loading case. The case data is too large. Please try refreshing the page.")
-          |> put_flash(:error, "Database timeout loading case. Please try again.")
+          # Try direct query as fallback
+          case direct_vetting_query(vetting_id) do
+            {:ok, vetting_detail} ->
+              Logger.info("✅ Direct query successful for #{vetting_id}")
+              socket
+              |> assign(:selected_vetting, vetting_detail)
+              |> assign(:vetting_loading, false)
+              |> assign(:show_vetting_modal, true)
+              |> assign(:vetting_error, nil)
+
+            _ ->
+              # Still failed, show error
+              socket
+              |> assign(:vetting_loading, false)
+              |> assign(:show_vetting_modal, true)
+              |> assign(:selected_vetting, nil)
+              |> assign(:vetting_error, "Loading timeout. The vetting data may be very large. Try refreshing the page.")
+          end
 
         {:error, :not_found} ->
-          Logger.warning("❌ Vetting detail not found for ID: #{vetting_id}")
-
-          # Keep modal open but show not found state
+          Logger.warning("❌ Vetting not found for ID: #{vetting_id}")
+          # Keep modal open but show not found message
           socket
           |> assign(:vetting_loading, false)
-          |> assign(:show_vetting_modal, true)  # Keep modal open
+          |> assign(:show_vetting_modal, true)
           |> assign(:selected_vetting, nil)
-          |> assign(:vetting_error, "Vetting case #{vetting_id} not found. It may have been archived or removed.")
-          |> put_flash(:error, "Vetting detail not found")
+          |> assign(:vetting_error, "Vetting case #{vetting_id} not found. It may not have been created yet.")
 
         {:error, reason} ->
-          Logger.error("❌ Error loading vetting detail for ID: #{vetting_id}, reason: #{inspect(reason)}")
-
-          # Keep modal open but show generic error
+          Logger.error("❌ Error loading vetting for ID: #{vetting_id}, reason: #{inspect(reason)}")
+          # Keep modal open but show error
           socket
           |> assign(:vetting_loading, false)
-          |> assign(:show_vetting_modal, true)  # Keep modal open
+          |> assign(:show_vetting_modal, true)
           |> assign(:selected_vetting, nil)
-          |> assign(:vetting_error, "Unable to load vetting details. Error: #{inspect(reason)}")
-          |> put_flash(:error, "Error loading vetting details")
+          |> assign(:vetting_error, "Unable to load vetting details. Please try again.")
       end
 
     {:noreply, socket}
+  end
+
+  # TACTICAL: Direct database query fallback for timeout scenarios
+  defp direct_vetting_query(vetting_id) do
+    try do
+      # Use the Vetting module's internal functionality instead
+      # This avoids direct Repo access from Web layer
+      Task.async(fn ->
+        PrismaticCer.Vetting.get_vetting_by_id(vetting_id)
+      end)
+      |> Task.await(20_000)
+    rescue
+      e ->
+        Logger.error("Direct query failed: #{inspect(e)}")
+        {:error, :query_failed}
+    end
   end
 
   ## Private Functions

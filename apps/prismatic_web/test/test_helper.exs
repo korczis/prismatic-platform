@@ -58,6 +58,13 @@ Mox.defmock(Prismatic.MCP.ServerMock, for: Prismatic.MCP.ServerBehavior)
 Mox.defmock(PrismaticClaude.McpAutoLoaderMock, for: PrismaticClaude.McpAutoLoaderBehavior)
 Mox.defmock(Prismatic.MCP.ExecutionHistoryMock, for: Prismatic.MCP.ExecutionHistoryBehavior)
 
+# Define Vetting mock for CER tests
+defmodule PrismaticCer.VettingBehavior do
+  @callback get_vetting_by_id(String.t()) :: {:ok, map()} | {:error, atom()}
+end
+
+Mox.defmock(PrismaticCer.Vetting.Mock, for: PrismaticCer.VettingBehavior)
+
 # Configure Ecto Sandbox for concurrent test isolation
 Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
 Ecto.Adapters.SQL.Sandbox.mode(PrismaticWeb.Repo, :manual)
