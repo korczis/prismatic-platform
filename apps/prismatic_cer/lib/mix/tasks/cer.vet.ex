@@ -25,7 +25,7 @@ defmodule Mix.Tasks.Cer.Vet do
 
   ## Options
 
-      --depth, -d              Vetting depth: standard, comprehensive (default: standard)
+      --depth, -d              [DEPRECATED] Vetting depth (ignored - always comprehensive)
       --include-subsidiaries   Include subsidiary companies in analysis
       --output, -o             Output format: text, json, csv (default: text)
       --file, -f               CSV file for batch vetting

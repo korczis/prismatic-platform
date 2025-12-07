@@ -246,10 +246,11 @@ defmodule PrismaticCer.Vetting do
       :miss ->
         # Fallback to PostgreSQL for historical data with timeout protection
         try do
-          # Use Task.async with timeout to prevent hanging queries
+          # Use Task.async with longer timeout for comprehensive vetting data
+          # Increase from 5s to 15s to handle large vetting results
           task = Task.async(fn -> VettingResult.get(id) end)
 
-          case Task.await(task, 5_000) do
+          case Task.await(task, 15_000) do
             nil ->
               {:error, :not_found}
 
