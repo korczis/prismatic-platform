@@ -132,6 +132,7 @@ kuzu_temp/
 
 # Meilisearch data directory
 meili_data/
+data.ms/
 
 # Redis dumps
 dump.rdb
