@@ -1168,3 +1168,140 @@ mission = "ARCHER SUPREME - Context Compression Integration"
 classification = "COSMIC CLEARANCE"
 authority = "UNIVERSAL_ENFORCEMENT"
 description = "MANDATORY enforcement of automatic context compression across ALL AI providers via AIAD standard"
+
+# Multiuser Coordination Enforcement (NEW - 2025-12-07)
+[multiuser_coordination]
+enabled = true
+mandatory = true
+authority = "SUPREME_COMMAND"
+policy = "PARALLEL_SAFE"
+version = "1.0.0"
+
+# Multiuser Core Capabilities
+capabilities = [
+  "multiuser.session_sync",        # Cross-instance session synchronization
+  "multiuser.lock_coordination",   # Optimistic lock management
+  "multiuser.conflict_resolution", # Automatic conflict detection and resolution
+  "multiuser.context_handoff",     # Cross-provider context handoff
+  "multiuser.heartbeat",           # Liveness detection and stale session cleanup
+  "multiuser.parallel_safe",       # Safe parallel operation enforcement
+  "multiuser.provider_bridge"      # Cross-provider coordination bridge
+]
+
+# Session Sync Configuration
+[multiuser_coordination.session_sync]
+enabled = true
+sync_file = ".aiad/sync/current-session.yaml"
+protocol_file = ".aiad/sync/session-sync-protocol.yaml"
+heartbeat_interval_ms = 5000
+lock_timeout_ms = 30000
+stale_threshold_ms = 15000
+
+# Lock Management
+[multiuser_coordination.locking]
+strategy = "optimistic"
+timeout_ms = 5000
+retry_count = 3
+retry_delay_ms = 1000
+force_allowed = false  # Only in emergency with confirmation
+
+# Conflict Resolution
+[multiuser_coordination.conflicts]
+detection = "automatic"
+resolution_strategy = "coordinate_or_wait"
+max_wait_ms = 30000
+fallback_strategy = "last_write_wins"
+notification = true
+
+# Context Handoff
+[multiuser_coordination.handoff]
+enabled = true
+checkpoint_required = true
+instructions_generated = true
+validation_required = true
+supported_providers = ["claude", "gemini", "zed", "aide"]
+
+# Provider-Specific Configuration
+[multiuser_coordination.providers]
+claude = { adapter = "claude-session-adapter", context_format = "markdown", lock_method = "file_lock" }
+gemini = { adapter = "gemini-session-adapter", context_format = "yaml", lock_method = "file_lock" }
+zed = { adapter = "zed-session-adapter", context_format = "json", lock_method = "file_lock" }
+aide = { adapter = "aide-session-adapter", context_format = "markdown", lock_method = "file_lock" }
+
+# Quality Gates
+[multiuser_coordination.quality_gates]
+enabled = true
+require_lock_before_write = true
+require_context_save = true
+validate_session_uniqueness = true
+block_parallel_conflicting_writes = true
+enforce_heartbeat = true
+
+# Enforcement Rules (MANDATORY)
+[multiuser_coordination.enforcement]
+block_save_without_lock = true
+block_parallel_context_writes = true
+require_session_registration = true
+require_heartbeat = true
+require_clean_shutdown = true
+
+# Emergency Protocols
+[multiuser_coordination.emergency]
+stale_session_cleanup = true
+orphan_lock_release_ms = 60000
+force_takeover_allowed = false  # Requires manual intervention
+recovery_protocol = "automatic"
+
+# Telemetry Events
+[multiuser_coordination.telemetry]
+events = [
+  "[:aiad, :multiuser, :session, :started]",
+  "[:aiad, :multiuser, :session, :ended]",
+  "[:aiad, :multiuser, :conflict, :detected]",
+  "[:aiad, :multiuser, :conflict, :resolved]",
+  "[:aiad, :multiuser, :lock, :acquired]",
+  "[:aiad, :multiuser, :lock, :released]",
+  "[:aiad, :multiuser, :handoff, :initiated]",
+  "[:aiad, :multiuser, :handoff, :completed]"
+]
+
+# Agents
+[multiuser_coordination.agents]
+coordinator = "multiuser-coordination-commander.agent.md"
+specialists = [
+  "session-sync-specialist.agent.md",
+  "conflict-resolution-specialist.agent.md"
+]
+
+# Commands
+[multiuser_coordination.commands]
+session_status = "session-status.cmd.md"
+session_lock = "session-lock.cmd.md"
+session_handoff = "session-handoff.cmd.md"
+
+# Policies
+[multiuser_coordination.policies]
+main_policy = "multiuser-coordination.md"
+enforcement_level = "mandatory"
+
+# Integration Points
+[multiuser_coordination.integration]
+mcp_blackboard = true
+phoenix_pubsub = true
+quality_gates = true
+pre_commit_hooks = true
+ci_cd_pipeline = true
+
+# Performance
+[multiuser_coordination.performance]
+lock_acquisition_time_max_ms = 5000
+heartbeat_latency_max_ms = 1000
+conflict_resolution_time_max_ms = 10000
+handoff_time_max_ms = 30000
+
+# Session Origin
+[multiuser_coordination.session]
+created = "2025-12-07"
+mission = "AIAD Multiuser Enforcement"
+classification = "SUPREME_COMMAND"
+description = "MANDATORY multiuser coordination and parallel-safe session management across ALL AI providers"
