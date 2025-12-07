@@ -550,10 +550,17 @@ defmodule PrismaticWeb.API.CerController do
   defp format_report(report) do
     %{
       id: report.id,
+      entity_id: Map.get(report, :entity_id),
       type: report.type,
+      format: Map.get(report, :format),
+      status: Map.get(report, :status, "completed"),
       generated_at: format_datetime(report.generated_at),
+      period_from: format_date(report.period && elem(report.period, 0)),
+      period_to: format_date(report.period && elem(report.period, 1)),
+      path: Map.get(report, :path),
+      content: Map.get(report, :content),
       entity_count: Map.get(report, :entity_count),
-      content: Map.get(report, :content)
+      metadata: Map.get(report, :metadata, %{})
     }
   end
 
@@ -664,7 +671,7 @@ defmodule PrismaticWeb.API.CerController do
   """
   def delete_report(conn, %{"id" => report_id}) do
     case PrismaticCer.Reporting.delete_report(report_id) do
-      {:ok, deleted_report} ->
+      {:ok, _deleted_report} ->
         conn
         |> put_status(:ok)
         |> json(%{
@@ -778,22 +785,6 @@ defmodule PrismaticWeb.API.CerController do
             end
         end
     end
-  end
-
-  defp format_report(report) do
-    %{
-      id: report.id,
-      entity_id: report.entity_id,
-      type: report.type,
-      format: report.format,
-      status: Map.get(report, :status, "completed"),
-      generated_at: format_datetime(report.generated_at),
-      period_from: format_date(report.period && elem(report.period, 0)),
-      period_to: format_date(report.period && elem(report.period, 1)),
-      path: report.path,
-      content: Map.get(report, :content),
-      metadata: report.metadata || %{}
-    }
   end
 
   defp format_report_status(status) do
