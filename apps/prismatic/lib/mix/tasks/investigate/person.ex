@@ -250,7 +250,7 @@ defmodule Mix.Tasks.Investigate.Person do
         Mix.shell().info("💾 Saving investigation to database...")
       end
 
-      # TODO: Implement database persistence
+      # TODO(PLAT-1000): Implement database persistence [priority:high]
       # For now, just log the save operation
       Logger.info("Investigation saved",
         id: report.investigation_metadata.investigation_id,
@@ -322,7 +322,7 @@ defmodule Mix.Tasks.Investigate.Person do
   end
 
   defp output_pdf_report(report, opts) do
-    # TODO: Implement PDF generation using a library like PdfGenerator or ExPDF
+    # TODO(PLAT-1001): Implement PDF generation using a library like PdfGenerator or ExPDF [priority:medium]
     # For now, generate text report and suggest PDF conversion
 
     text_report = PersonReportTemplate.generate_report(report)

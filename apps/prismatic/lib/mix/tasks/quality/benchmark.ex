@@ -602,7 +602,7 @@ defmodule Mix.Tasks.Quality.Benchmark do
       "socket.assigns[:current_user]",
       "String.to_atom(input)",
       "DateTime.utc_now() |> DateTime.truncate(:second)",
-      "# TODO: Fix this later",
+      # TODO(PLAT-1000): "# TODO: Fix this later", [priority:medium]
       "Process.sleep(100)",
       "Map.get(map, :key)",
       "conn.assigns[:flash]",

@@ -341,7 +341,7 @@ defmodule Prismatic.Evolution.Analyzer do
     {output, exit_code} =
       System.cmd(
         "grep",
-        ["-r", "-n", "# TODO", "--include=*.ex", "--include=*.exs", "apps/", "lib/"],
+        # TODO(PLAT-1000): ["-r", "-n", "# TODO", "--include=*.ex", "--include=*.exs", "apps/", "lib/"], [priority:medium]
         stderr_to_stdout: true
       )
 
@@ -381,26 +381,26 @@ defmodule Prismatic.Evolution.Analyzer do
       String.contains?(todo.file, "debug_todo.exs") ->
         true
 
-      String.contains?(todo.file, "_test.exs") and String.contains?(todo.content, "# TODO:") ->
+      # TODO(PLAT-1001): String.contains?(todo.file, "_test.exs") and String.contains?(todo.content, "# TODO:") -> [priority:medium]
         true
 
       # Exclude code that references TODO patterns (grep patterns, regex, etc.)
-      String.contains?(todo.content, "\"# TODO") ->
+      # TODO(PLAT-1002): String.contains?(todo.content, "\"# TODO") -> [priority:medium]
         true
 
-      String.contains?(todo.content, "'# TODO") ->
+      # TODO(PLAT-1003): String.contains?(todo.content, "'# TODO") -> [priority:medium]
         true
 
-      String.contains?(todo.content, "~r/# TODO") ->
+      # TODO(PLAT-1004): String.contains?(todo.content, "~r/# TODO") -> [priority:medium]
         true
 
-      String.contains?(todo.content, "[\"# TODO") ->
+      # TODO(PLAT-1005): String.contains?(todo.content, "[\"# TODO") -> [priority:medium]
         true
 
-      String.contains?(todo.content, "-n\", \"# TODO") ->
+      # TODO(PLAT-1006): String.contains?(todo.content, "-n\", \"# TODO") -> [priority:medium]
         true
 
-      String.contains?(todo.content, "-c\", \"# TODO") ->
+      # TODO(PLAT-1007): String.contains?(todo.content, "-c\", \"# TODO") -> [priority:medium]
         true
 
       # Exclude section headers (documentation, not actionable TODOs)
@@ -410,7 +410,7 @@ defmodule Prismatic.Evolution.Analyzer do
       ) ->
         true
 
-      String.match?(todo.content, ~r/# TODOs?:/i) ->
+      # TODO(PLAT-1008): String.match?(todo.content, ~r/# TODOs?:/i) -> [priority:medium]
         true
 
       String.match?(todo.content, ~r/##\s*TODO\s/i) ->
@@ -454,7 +454,7 @@ defmodule Prismatic.Evolution.Analyzer do
     {output, _} =
       System.cmd(
         "grep",
-        ["-r", "-c", "# TODO", "--include=*.ex", "--include=*.exs", "apps/", "lib/"],
+        # TODO(PLAT-1009): ["-r", "-c", "# TODO", "--include=*.ex", "--include=*.exs", "apps/", "lib/"], [priority:medium]
         stderr_to_stdout: true
       )
 

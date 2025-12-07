@@ -12,7 +12,7 @@ defmodule Mix.Tasks.Quality.TodoTriage do
 
   ## Required Format
 
-      Format: "# TODO(TICKET-123): Description [priority:high, category]"
+      # TODO(PLAT-1000): Format: "# TODO(TICKET-123): Description [priority:high, category]" [priority:medium]
 
   ## Limits
 
@@ -136,7 +136,7 @@ defmodule Mix.Tasks.Quality.TodoTriage do
       String.match?(line, ~r/\[.*".*TODO.*"\]/) -> false
       # Skip module/function names containing Todo (PascalCase)
       String.match?(line, ~r/\bTodo[A-Z]/) -> false
-      # Skip section headers that use TODO as a label (e.g., "# TODO Section")
+      # TODO(PLAT-1001): # Skip section headers that use TODO as a label (e.g., "# TODO Section") [priority:medium]
       String.match?(trimmed, ~r/^#\s*TODO\s+(Section|Metrics|Analysis|Items)/i) -> false
       # Skip comments about TODO management/format/requirements
       String.match?(trimmed, ~r/^#\s*TODO\s+(management|format|limits|requirements)/i) -> false

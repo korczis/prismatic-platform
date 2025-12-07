@@ -1103,7 +1103,7 @@ defmodule Prismatic.Genetics.Commander do
     end
   end
 
-  @spec setup_telemetry() :: reference()
+  @spec setup_telemetry() :: reference() | nil
   defp setup_telemetry do
     ref = make_ref()
 
@@ -1117,23 +1117,40 @@ defmodule Prismatic.Genetics.Commander do
       [:genetics, :analysis, :completed]
     ]
 
-    :telemetry.attach_many(
-      ref,
-      events,
-      &handle_telemetry_event/4,
-      nil
-    )
-
-    ref
+    try do
+      :telemetry.attach_many(
+        ref,
+        events,
+        &handle_telemetry_event/4,
+        nil
+      )
+      ref
+    catch
+      :exit, {:noproc, _} ->
+        Logger.debug("Telemetry not available in current environment")
+        nil
+      :exit, _ ->
+        Logger.debug("Failed to setup telemetry")
+        nil
+    end
   end
 
   @spec emit_telemetry(list(atom()), map()) :: :ok
   defp emit_telemetry(event, measurements, metadata \\ %{}) do
-    :telemetry.execute(
-      [:prismatic | event],
-      Map.merge(%{timestamp: System.system_time()}, measurements),
-      Map.merge(%{source: :genetics_commander}, metadata)
-    )
+    try do
+      :telemetry.execute(
+        [:prismatic | event],
+        Map.merge(%{timestamp: System.system_time()}, measurements),
+        Map.merge(%{source: :genetics_commander}, metadata)
+      )
+    catch
+      :error, :undef ->
+        Logger.debug("Telemetry not available, skipping event", event: event)
+        :ok
+      :exit, _ ->
+        Logger.debug("Telemetry error, skipping event", event: event)
+        :ok
+    end
   end
 
   @spec handle_telemetry_event(list(atom()), map(), map(), term()) :: :ok

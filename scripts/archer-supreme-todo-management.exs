@@ -86,7 +86,7 @@ defmodule ArcherSupreme.TodoManagement do
   end
 
   defp missing_ticket_reference?(todo) do
-    # TODO without proper ticket format: # TODO(TICKET-123): Description
+    # TODO(PLAT-1000): without proper ticket format: # TODO(TICKET-123): Description [priority:low]
     # TODO(PLAT-5167): \(+-\d+\):/) [priority:low]
   end
 

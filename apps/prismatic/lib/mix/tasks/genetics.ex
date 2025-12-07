@@ -21,6 +21,7 @@ defmodule Mix.Tasks.Genetics do
 
   @shortdoc "Manage genetic evolution system for post-COSMIC advancement"
 
+  @impl Mix.Task
   def run(["status"]) do
     Mix.shell().info("🧬 Genetic Evolution System Status")
     Mix.shell().info("==================================")
@@ -44,6 +45,7 @@ defmodule Mix.Tasks.Genetics do
     end
   end
 
+  @impl Mix.Task
   def run(["start"]) do
     Mix.shell().info("🧬 Initializing Genetic Evolution System...")
 
@@ -60,6 +62,7 @@ defmodule Mix.Tasks.Genetics do
     end
   end
 
+  @impl Mix.Task
   def run(["evolve"]) do
     Mix.shell().info("🧬 Executing Evolution Cycle...")
 
@@ -79,6 +82,7 @@ defmodule Mix.Tasks.Genetics do
     end
   end
 
+  @impl Mix.Task
   def run(["simulate"]) do
     Mix.shell().info("🧬 Running Evolution Simulation...")
 
@@ -112,6 +116,7 @@ defmodule Mix.Tasks.Genetics do
     end
   end
 
+  @impl Mix.Task
   def run(["population"]) do
     Mix.shell().info("🧬 Current Population Status")
     Mix.shell().info("===========================")
@@ -141,6 +146,7 @@ defmodule Mix.Tasks.Genetics do
     end
   end
 
+  @impl Mix.Task
   def run(["best"]) do
     Mix.shell().info("🧬 Best Performing Individuals")
     Mix.shell().info("==============================")
@@ -167,6 +173,7 @@ defmodule Mix.Tasks.Genetics do
     end
   end
 
+  @impl Mix.Task
   def run([]) do
     Mix.shell().info("""
     🧬 Genetic Evolution System - Post-COSMIC Advancement
@@ -186,6 +193,7 @@ defmodule Mix.Tasks.Genetics do
     """)
   end
 
+  @impl Mix.Task
   def run(args) do
     Mix.shell().error("Unknown genetics command: #{Enum.join(args, " ")}")
     Mix.shell().info("Run `mix genetics` for available commands")
