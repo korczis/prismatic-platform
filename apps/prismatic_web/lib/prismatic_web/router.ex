@@ -1199,8 +1199,13 @@ defmodule PrismaticWeb.Router do
     # Risk Assessment
     post "/risk", CerController, :assess_risk
 
-    # Compliance Reports
+    # Compliance Reports - Complete CRUD API
+    get "/reports", CerController, :list_reports
     post "/reports", CerController, :generate_report
+    get "/reports/:id", CerController, :get_report
+    delete "/reports/:id", CerController, :delete_report
+    get "/reports/:id/status", CerController, :get_report_status
+    get "/reports/:id/download/:format", CerController, :download_report
   end
 
   # Orchestration API routes removed - feature not implemented in current architecture

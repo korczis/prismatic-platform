@@ -469,4 +469,292 @@ defmodule PrismaticCer.Reporting do
   defp format_datetime(%DateTime{} = dt) do
     Calendar.strftime(dt, "%d.%m.%Y %H:%M:%S")
   end
+
+  # ============================================================================
+  # Public Functions - REST API Support
+  # ============================================================================
+
+  @doc """
+  List reports with filtering and pagination.
+
+  ## Examples
+
+      iex> list_reports(%{ico: "12345678", type: :cer_annual, limit: 20, page: 1})
+      {:ok, %{results: [...], total: 42}}
+  """
+  def list_reports(params) do
+    # For now, simulate with ETS cache lookup
+    # In production, this would query a PostgreSQL reports table
+    cache_key = "reports:#{Map.get(params, :ico, "all")}"
+
+    case Cache.get(:cer_cache, cache_key) do
+      {:ok, cached_reports} when is_list(cached_reports) ->
+        filtered_reports = filter_reports(cached_reports, params)
+        paginated = paginate_reports(filtered_reports, params)
+        {:ok, paginated}
+
+      _ ->
+        # Return empty result set if no cached reports
+        {:ok, %{results: [], total: 0}}
+    end
+  end
+
+  @doc """
+  Get specific report by ID.
+
+  ## Examples
+
+      iex> get_report("RPT-20251207-123456")
+      {:ok, %{id: "RPT-20251207-123456", ...}}
+  """
+  def get_report(report_id) do
+    # Look for report in cache first, then filesystem
+    case Cache.get(:cer_cache, "report:#{report_id}") do
+      {:ok, report} ->
+        {:ok, report}
+
+      _ ->
+        # Try to reconstruct from filesystem
+        case find_report_file(report_id) do
+          {:ok, report} ->
+            # Cache for future requests
+            Cache.put(:cer_cache, "report:#{report_id}", report, ttl: :timer.hours(6))
+            {:ok, report}
+
+          :not_found ->
+            {:error, :not_found}
+        end
+    end
+  end
+
+  @doc """
+  Delete report by ID.
+
+  ## Examples
+
+      iex> delete_report("RPT-20251207-123456")
+      {:ok, %{id: "RPT-20251207-123456"}}
+  """
+  def delete_report(report_id) do
+    with {:ok, report} <- get_report(report_id) do
+      # Remove from cache
+      Cache.del(:cer_cache, "report:#{report_id}")
+      Cache.del(:cer_cache, "report_status:#{report_id}")
+
+      # Remove files
+      case report.path do
+        nil -> :ok
+        path when is_binary(path) ->
+          File.rm(path)
+          :ok
+      end
+
+      # Update reports list cache
+      update_reports_cache_after_delete(report)
+
+      {:ok, report}
+    end
+  end
+
+  @doc """
+  Get report generation status.
+
+  ## Examples
+
+      iex> get_report_status("RPT-20251207-123456")
+      {:ok, %{id: "RPT-20251207-123456", status: "generating", progress: 75}}
+  """
+  def get_report_status(report_id) do
+    case Cache.get(:cer_cache, "report_status:#{report_id}") do
+      {:ok, status} ->
+        {:ok, status}
+
+      _ ->
+        # Check if report exists and is completed
+        case get_report(report_id) do
+          {:ok, _report} ->
+            status = %{
+              id: report_id,
+              status: "completed",
+              progress: 100,
+              estimated_completion: nil,
+              error: nil
+            }
+            {:ok, status}
+
+          {:error, :not_found} ->
+            {:error, :not_found}
+        end
+    end
+  end
+
+  @doc """
+  Get report file in specific format.
+
+  ## Examples
+
+      iex> get_report_file("RPT-20251207-123456", :pdf)
+      {:ok, "/path/to/report.pdf", "application/pdf"}
+  """
+  def get_report_file(report_id, format) do
+    with {:ok, report} <- get_report(report_id) do
+      case {report.format, format} do
+        {same, same} ->
+          # Requested format matches generated format
+          content_type = get_content_type(format)
+          {:ok, report.path, content_type}
+
+        {_, requested_format} ->
+          # Try to find alternative format file
+          case find_report_file_by_format(report_id, requested_format) do
+            {:ok, file_path} ->
+              content_type = get_content_type(requested_format)
+              {:ok, file_path, content_type}
+
+            :not_found ->
+              {:error, :format_not_available}
+          end
+      end
+    end
+  end
+
+  # ============================================================================
+  # Private Functions - REST API Support
+  # ============================================================================
+
+  defp filter_reports(reports, params) do
+    reports
+    |> filter_by_ico(Map.get(params, :ico))
+    |> filter_by_type(Map.get(params, :type))
+  end
+
+  defp filter_by_ico(reports, nil), do: reports
+  defp filter_by_ico(reports, ico) do
+    Enum.filter(reports, &(&1.entity_id == ico))
+  end
+
+  defp filter_by_type(reports, nil), do: reports
+  defp filter_by_type(reports, type) do
+    Enum.filter(reports, &(&1.type == type))
+  end
+
+  defp paginate_reports(reports, params) do
+    limit = Map.get(params, :limit, 20)
+    page = Map.get(params, :page, 1)
+    offset = (page - 1) * limit
+
+    paginated_results =
+      reports
+      |> Enum.sort_by(& &1.generated_at, {:desc, DateTime})
+      |> Enum.drop(offset)
+      |> Enum.take(limit)
+
+    %{
+      results: paginated_results,
+      total: length(reports)
+    }
+  end
+
+  defp find_report_file(report_id) do
+    # Look for report files in filesystem
+    reports_pattern = Path.join([File.cwd!(), "priv", "reports", "**", "*#{report_id}*"])
+
+    case Path.wildcard(reports_pattern) do
+      [file_path | _] ->
+        # Found file, reconstruct report metadata
+        report = %{
+          id: report_id,
+          entity_id: extract_entity_id_from_path(file_path),
+          type: extract_report_type_from_path(file_path),
+          format: extract_format_from_path(file_path),
+          generated_at: get_file_timestamp(file_path),
+          period: nil,
+          path: file_path,
+          content: nil,
+          metadata: %{}
+        }
+        {:ok, report}
+
+      [] ->
+        :not_found
+    end
+  end
+
+  defp find_report_file_by_format(report_id, format) do
+    extension =
+      case format do
+        :html -> "html"
+        :pdf -> "pdf"
+        :json -> "json"
+        _ -> to_string(format)
+      end
+
+    pattern = Path.join([File.cwd!(), "priv", "reports", "**", "*#{report_id}*.#{extension}"])
+
+    case Path.wildcard(pattern) do
+      [file_path | _] -> {:ok, file_path}
+      [] -> :not_found
+    end
+  end
+
+  defp extract_entity_id_from_path(file_path) do
+    file_path
+    |> Path.dirname()
+    |> Path.basename()
+  end
+
+  defp extract_report_type_from_path(file_path) do
+    filename = Path.basename(file_path, Path.extname(file_path))
+
+    cond do
+      String.contains?(filename, "cer_annual") -> :cer_annual
+      String.contains?(filename, "nis2_incident") -> :nis2_incident
+      String.contains?(filename, "due_diligence") -> :due_diligence
+      String.contains?(filename, "employee_screening") -> :employee_screening
+      String.contains?(filename, "risk_assessment") -> :risk_assessment
+      String.contains?(filename, "monitoring_summary") -> :monitoring_summary
+      true -> :unknown
+    end
+  end
+
+  defp extract_format_from_path(file_path) do
+    case Path.extname(file_path) do
+      ".html" -> :html
+      ".pdf" -> :pdf
+      ".json" -> :json
+      _ -> :unknown
+    end
+  end
+
+  defp get_file_timestamp(file_path) do
+    case File.stat(file_path) do
+      {:ok, %{mtime: mtime}} ->
+        mtime |> NaiveDateTime.from_erl!() |> DateTime.from_naive!("Etc/UTC")
+      _ ->
+        DateTime.utc_now()
+    end
+  end
+
+  defp get_content_type(format) do
+    case format do
+      :html -> "text/html"
+      :pdf -> "application/pdf"
+      :json -> "application/json"
+      _ -> "application/octet-stream"
+    end
+  end
+
+  defp update_reports_cache_after_delete(deleted_report) do
+    # Update cached reports list to remove deleted report
+    cache_key = "reports:#{deleted_report.entity_id}"
+
+    case Cache.get(:cer_cache, cache_key) do
+      {:ok, reports} when is_list(reports) ->
+        updated_reports = Enum.reject(reports, &(&1.id == deleted_report.id))
+        Cache.put(:cer_cache, cache_key, updated_reports, ttl: :timer.hours(6))
+
+      _ ->
+        :ok
+    end
+  end
 end

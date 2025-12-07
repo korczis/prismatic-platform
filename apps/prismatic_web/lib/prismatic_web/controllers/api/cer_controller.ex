@@ -574,6 +574,241 @@ defmodule PrismaticWeb.API.CerController do
   defp format_datetime(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
   defp format_datetime(_), do: nil
 
+  @doc """
+  List all reports for an entity (ICO).
+
+  ## Request
+
+      GET /api/cer/reports?ico=12345678&type=cer_annual&limit=20
+
+  ## Response
+
+      {
+        "reports": [
+          {
+            "id": "RPT-abc123",
+            "entity_id": "12345678",
+            "type": "cer_annual",
+            "format": "pdf",
+            "status": "completed",
+            "generated_at": "2025-12-07T12:00:00Z",
+            "period_from": "2025-01-01",
+            "period_to": "2025-12-31",
+            "path": "/reports/12345678/RPT-abc123.pdf",
+            "metadata": {...}
+          }
+        ],
+        "total": 15,
+        "page": 1
+      }
+  """
+  def list_reports(conn, params) do
+    with {:ok, query_params} <- validate_reports_query_params(params),
+         {:ok, reports} <- PrismaticCer.Reporting.list_reports(query_params) do
+      conn
+      |> put_status(:ok)
+      |> json(%{
+        reports: Enum.map(reports.results, &format_report/1),
+        total: reports.total,
+        page: Map.get(query_params, :page, 1)
+      })
+    end
+  end
+
+  @doc """
+  Get specific report by ID.
+
+  ## Request
+
+      GET /api/cer/reports/RPT-abc123
+
+  ## Response
+
+      {
+        "id": "RPT-abc123",
+        "entity_id": "12345678",
+        "type": "cer_annual",
+        "format": "pdf",
+        "status": "completed",
+        "generated_at": "2025-12-07T12:00:00Z",
+        "content": {...},
+        "metadata": {...}
+      }
+  """
+  def get_report(conn, %{"id" => report_id}) do
+    case PrismaticCer.Reporting.get_report(report_id) do
+      {:ok, report} ->
+        conn
+        |> put_status(:ok)
+        |> json(format_report(report))
+
+      {:error, :not_found} ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Delete a specific report.
+
+  ## Request
+
+      DELETE /api/cer/reports/RPT-abc123
+
+  ## Response
+
+      {
+        "id": "RPT-abc123",
+        "deleted": true,
+        "deleted_at": "2025-12-07T12:05:00Z"
+      }
+  """
+  def delete_report(conn, %{"id" => report_id}) do
+    case PrismaticCer.Reporting.delete_report(report_id) do
+      {:ok, deleted_report} ->
+        conn
+        |> put_status(:ok)
+        |> json(%{
+          id: report_id,
+          deleted: true,
+          deleted_at: DateTime.to_iso8601(DateTime.utc_now())
+        })
+
+      {:error, :not_found} ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Get report generation status.
+
+  ## Request
+
+      GET /api/cer/reports/RPT-abc123/status
+
+  ## Response
+
+      {
+        "id": "RPT-abc123",
+        "status": "generating",
+        "progress": 65,
+        "estimated_completion": "2025-12-07T12:08:00Z",
+        "error": null
+      }
+  """
+  def get_report_status(conn, %{"id" => report_id}) do
+    case PrismaticCer.Reporting.get_report_status(report_id) do
+      {:ok, status} ->
+        conn
+        |> put_status(:ok)
+        |> json(format_report_status(status))
+
+      {:error, :not_found} ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Download report in specific format.
+
+  ## Request
+
+      GET /api/cer/reports/RPT-abc123/download/pdf
+      GET /api/cer/reports/RPT-abc123/download/html
+      GET /api/cer/reports/RPT-abc123/download/json
+
+  ## Response
+
+      Binary file content with appropriate Content-Type header
+  """
+  def download_report(conn, %{"id" => report_id, "format" => format}) do
+    case PrismaticCer.Reporting.get_report_file(report_id, String.to_atom(format)) do
+      {:ok, file_path, content_type} ->
+        conn
+        |> put_resp_content_type(content_type)
+        |> put_resp_header("content-disposition", "attachment; filename=\"#{report_id}.#{format}\"")
+        |> send_file(200, file_path)
+
+      {:error, :not_found} ->
+        {:error, :not_found}
+
+      {:error, :format_not_available} ->
+        {:error, :bad_request}
+    end
+  end
+
+  ## Private Report Functions
+
+  defp validate_reports_query_params(params) do
+    valid_types = [:cer_annual, :nis2_incident, :due_diligence, :employee_screening, :risk_assessment, :monitoring_summary]
+
+    query_params = %{}
+    |> maybe_add_param(:ico, params)
+    |> maybe_add_param(:type, params, fn type ->
+      atom_type = String.to_existing_atom(type)
+      if atom_type in valid_types, do: {:ok, atom_type}, else: {:error, :invalid_type}
+    end)
+    |> maybe_add_param(:limit, params, fn limit ->
+      case Integer.parse(limit) do
+        {int, ""} when int > 0 and int <= 100 -> {:ok, int}
+        _ -> {:error, :invalid_limit}
+      end
+    end)
+    |> maybe_add_param(:page, params, fn page ->
+      case Integer.parse(page) do
+        {int, ""} when int > 0 -> {:ok, int}
+        _ -> {:error, :invalid_page}
+      end
+    end)
+
+    {:ok, query_params}
+  rescue
+    ArgumentError -> {:error, :invalid_type}
+  end
+
+  defp maybe_add_param(map, key, params, validator \\ nil) do
+    case Map.get(params, Atom.to_string(key)) do
+      nil -> map
+      value ->
+        case validator do
+          nil -> Map.put(map, key, value)
+          validator_fn ->
+            case validator_fn.(value) do
+              {:ok, validated_value} -> Map.put(map, key, validated_value)
+              {:error, _} -> map  # Skip invalid params
+            end
+        end
+    end
+  end
+
+  defp format_report(report) do
+    %{
+      id: report.id,
+      entity_id: report.entity_id,
+      type: report.type,
+      format: report.format,
+      status: Map.get(report, :status, "completed"),
+      generated_at: format_datetime(report.generated_at),
+      period_from: format_date(report.period && elem(report.period, 0)),
+      period_to: format_date(report.period && elem(report.period, 1)),
+      path: report.path,
+      content: Map.get(report, :content),
+      metadata: report.metadata || %{}
+    }
+  end
+
+  defp format_report_status(status) do
+    %{
+      id: status.id,
+      status: status.status,
+      progress: Map.get(status, :progress, 0),
+      estimated_completion: format_datetime(Map.get(status, :estimated_completion)),
+      error: Map.get(status, :error)
+    }
+  end
+
+  defp format_date(%Date{} = date), do: Date.to_iso8601(date)
+  defp format_date(_), do: nil
+
   defp check_service_status(_service) do
     # In production, this would check actual service health
     "operational"
