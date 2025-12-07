@@ -989,15 +989,10 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   def calculate_final_ownership_percentages(owners, share_capital) do
-    # ARCHER SUPREME v2.0: Aggregate shares by owner name first (fix for HOPAX s.r.o. case)
+    # ARCHER SUPREME v3.0: Always aggregate shares by owner name (fix for HOPAX nil share_capital issue)
     # When same person owns multiple basic shares, we need to sum them up
-    aggregated_owners = aggregate_ownership_by_name(owners, share_capital)
-
-    if not Decimal.eq?(share_capital, 0) do
-      aggregated_owners
-    else
-      owners
-    end
+    # This is essential even when share_capital is nil or zero
+    aggregate_ownership_by_name(owners, share_capital)
   end
 
   # ARCHER SUPREME v2.0: Aggregate multiple shares owned by same person
@@ -1021,10 +1016,16 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
         |> Enum.sum()
 
       # Calculate ownership percentage
-      ownership_pct = if total_share_value > 0 and not Decimal.eq?(share_capital, 0) do
+      ownership_pct = if total_share_value > 0 and share_capital != nil and not Decimal.eq?(share_capital, 0) do
         Float.round(total_share_value / Decimal.to_float(share_capital) * 100, 2)
       else
-        Map.get(primary_owner, :ownership_pct) || 0.0
+        # ARCHER SUPREME v3.0: When share_capital is nil/zero but we have shares, assume 100% ownership
+        # This handles cases like HOPAX where share_capital isn't properly extracted
+        if total_share_value > 0 do
+          100.0
+        else
+          Map.get(primary_owner, :ownership_pct) || 0.0
+        end
       end
 
       # Return aggregated owner record
