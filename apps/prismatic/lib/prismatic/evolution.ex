@@ -66,6 +66,9 @@ defmodule Prismatic.Evolution do
       print_summary(result)
 
       {:ok, result}
+    else
+      {:error, reason} -> {:error, reason}
+      error -> {:error, {:evolution_failed, error}}
     end
   end
 
@@ -345,6 +348,7 @@ defmodule Prismatic.Evolution do
       Enum.each(Enum.take(result.analysis.recommendations, 3), fn rec ->
         priority_emoji =
           case rec.priority do
+            :critical -> "💥"
             :high -> "🔴"
             :medium -> "🟡"
             :low -> "🟢"
