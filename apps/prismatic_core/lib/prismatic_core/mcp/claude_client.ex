@@ -87,7 +87,7 @@ defmodule PrismaticCore.MCP.ClaudeClient do
   @spec tool_definitions() :: [map()]
   def tool_definitions do
     if production_available?() do
-      @production_module.tool_definitions()
+      apply(@production_module, :tool_definitions, [])
     else
       fallback_tool_definitions()
     end
@@ -114,7 +114,7 @@ defmodule PrismaticCore.MCP.ClaudeClient do
   @spec execute_tool(String.t(), map()) :: {:ok, map()} | {:error, map()}
   def execute_tool(tool_name, params \\ %{}) when is_binary(tool_name) and is_map(params) do
     if production_available?() do
-      @production_module.execute_tool(tool_name, params)
+      apply(@production_module, :execute_tool, [tool_name, params])
     else
       GenServer.call(__MODULE__, {:execute_tool, tool_name, params}, 30_000)
     end

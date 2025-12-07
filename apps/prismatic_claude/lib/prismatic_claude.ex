@@ -19,11 +19,13 @@ defmodule PrismaticClaude do
   Načti a validuj .claude manifesty z dané cesty.
   Vrací `{ok, items}` nebo `{:error, list_of_errors}`.
   """
-  @spec load_and_validate(term()) :: term()
+  @spec load_and_validate(term()) :: {:ok, list()} | {:error, term()}
   def load_and_validate(path) when is_binary(path) do
     with {:ok, items} <- Loader.discover(path),
          :ok <- Validator.validate_all(items) do
       {:ok, items}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

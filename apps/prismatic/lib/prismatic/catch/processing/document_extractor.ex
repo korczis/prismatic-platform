@@ -89,7 +89,7 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
   """
   @spec extract_from_file(Path.t(), [extraction_option()]) ::
           {:ok, extraction_result()} | {:error, atom() | String.t()}
-  @spec extract_from_file(term(), term()) :: term()
+  @spec extract_from_file(term(), term()) :: {:ok, map()} | {:error, atom() | String.t()}
   def extract_from_file(file_path, opts \\ []) when is_binary(file_path) do
     max_size = Keyword.get(opts, :max_size, @max_file_size)
 
@@ -98,6 +98,8 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
          {:ok, format} <- detect_format(file_path),
          {:ok, text} <- extract_text(file_path, format, opts) do
       build_result(text, format, file_path)
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -114,7 +116,7 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
   """
   @spec extract_from_binary(binary(), String.t(), [extraction_option()]) ::
           {:ok, extraction_result()} | {:error, atom() | String.t()}
-  @spec extract_from_binary(term(), term(), term()) :: term()
+  @spec extract_from_binary(term(), term(), term()) :: {:ok, map()} | {:error, atom() | String.t()}
   def extract_from_binary(binary, mime_type, opts \\ []) when is_binary(binary) do
     max_size = Keyword.get(opts, :max_size, @max_file_size)
 
@@ -128,6 +130,8 @@ defmodule Prismatic.Catch.Processing.DocumentExtractor do
         after
           File.rm(tmp_path)
         end
+      else
+        {:error, reason} -> {:error, reason}
       end
     end
   end

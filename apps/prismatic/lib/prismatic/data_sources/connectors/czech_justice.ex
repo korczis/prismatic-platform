@@ -29,7 +29,7 @@ defmodule Prismatic.DataSources.Connectors.CzechJustice do
   @timeout 30_000
 
   @impl true
-  @spec fetch(term(), term()) :: term()
+  @spec fetch(term(), term()) :: {:ok, map()} | {:error, term()}
   def fetch(target, config) do
     with {:ok, search_query} <- build_search_query(target, config),
          {:ok, html} <- fetch_html(search_query),
@@ -42,6 +42,8 @@ defmodule Prismatic.DataSources.Connectors.CzechJustice do
          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
          raw_html: if(config["include_raw"], do: html, else: nil)
        }}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

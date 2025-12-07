@@ -212,6 +212,8 @@ defmodule Prismatic.Quality.PerformanceTracker do
         end)
 
       {:ok, regressions}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

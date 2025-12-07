@@ -137,6 +137,8 @@ defmodule Prismatic.OSINT.SyncValidator do
       }
 
       {:ok, report}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

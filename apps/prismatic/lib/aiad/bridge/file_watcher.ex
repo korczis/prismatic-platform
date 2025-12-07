@@ -29,7 +29,7 @@ defmodule AIAD.Bridge.FileWatcher do
   end
 
   def check_now(watcher_pid) do
-    GenServer.call(watcher_pid, :check_now)
+    GenServer.call(watcher_pid, :check_now, 5_000)
   end
 
   # Server Callbacks

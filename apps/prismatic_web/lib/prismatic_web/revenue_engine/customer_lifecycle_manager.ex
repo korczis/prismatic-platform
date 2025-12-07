@@ -30,11 +30,6 @@ defmodule PrismaticWeb.RevenueEngine.CustomerLifecycleManager do
   """
 
   alias PrismaticWeb.Billing
-  alias PrismaticWeb.Billing.Subscription
-  alias PrismaticWeb.Repo
-  alias PrismaticWeb.RevenueEngine.CustomerHealthScore
-
-  import Ecto.Query
 
   require Logger
 
@@ -93,11 +88,14 @@ defmodule PrismaticWeb.RevenueEngine.CustomerLifecycleManager do
   @spec optimize_customer_revenue(binary()) :: :ok
   def optimize_customer_revenue(customer_id) do
     case analyze_customer_health(customer_id) do
-      %{expansion_opportunities: opportunities} when length(opportunities) > 0 ->
+      %{expansion_opportunities: [_ | _] = opportunities} ->
         execute_lifecycle_actions(customer_id, opportunities)
 
       %{error: _} = error ->
         Logger.error("[CustomerLifecycleManager] Cannot optimize revenue for customer: #{inspect(error)}")
+
+      _ ->
+        :ok
     end
 
     :ok

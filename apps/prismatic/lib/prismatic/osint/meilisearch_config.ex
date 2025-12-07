@@ -49,12 +49,14 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
       iex> Prismatic.OSINT.MeilisearchConfig.setup_index()
       {:ok, %{"taskUid" => 123}}
   """
-  @spec setup_index() :: term()
+  @spec setup_index() :: {:ok, :configured} | {:error, term()}
   def setup_index do
     with {:ok, _} <- create_index(),
          {:ok, _} <- update_settings() do
       Logger.info("Meilisearch investigations index configured successfully")
       {:ok, :configured}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -138,7 +140,7 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
   - `{:ok, stats}` - Server is healthy with index statistics
   - `{:error, reason}` - Health check failed
   """
-  @spec health_check() :: term()
+  @spec health_check() :: {:ok, map()} | {:error, term()}
   def health_check do
     client = get_client()
 
@@ -149,6 +151,8 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
          server: server_health,
          index: index_stats
        }}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

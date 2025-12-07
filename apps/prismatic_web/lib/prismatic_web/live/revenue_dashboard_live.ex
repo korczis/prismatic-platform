@@ -37,14 +37,30 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     {:ok, socket}
   end
 
+  # Valid tab atoms - whitelisted to prevent memory leak from String.to_atom
+  @valid_tabs ~w(overview conversion customers forecasting intelligence)a
+
   @impl true
   def handle_params(%{"tab" => tab}, _uri, socket) do
-    {:noreply, assign(socket, :active_tab, String.to_atom(tab))}
+    active_tab = string_to_valid_tab(tab)
+    {:noreply, assign(socket, :active_tab, active_tab)}
   end
 
   @impl true
   def handle_params(_params, _uri, socket) do
     {:noreply, assign(socket, :active_tab, :overview)}
+  end
+
+  defp string_to_valid_tab(tab) when is_binary(tab) do
+    tab_atom = String.to_existing_atom(tab)
+
+    if tab_atom in @valid_tabs do
+      tab_atom
+    else
+      :overview
+    end
+  rescue
+    ArgumentError -> :overview
   end
 
   @impl true

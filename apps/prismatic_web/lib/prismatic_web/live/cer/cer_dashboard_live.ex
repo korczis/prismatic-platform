@@ -551,13 +551,14 @@ defmodule PrismaticWeb.CerDashboardLive do
   end
 
   defp load_tab_data(socket, "risk") do
-    # Load risk assessments
+    # Load risk assessments - placeholder for future implementation
     socket
   end
 
   defp load_tab_data(socket, "monitoring") do
-    # Load active monitors
-    assign(socket, :monitors, [])
+    # Load active monitors from real backend
+    {:ok, monitors} = PrismaticCer.Monitoring.list_monitors()
+    assign(socket, :monitors, monitors)
   end
 
   defp load_tab_data(socket, _), do: socket

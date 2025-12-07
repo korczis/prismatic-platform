@@ -689,6 +689,8 @@ defmodule Prismatic.Cognition do
       final_snapshot = Map.put(snapshot, :entities, entities_data)
 
       {:ok, final_snapshot}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

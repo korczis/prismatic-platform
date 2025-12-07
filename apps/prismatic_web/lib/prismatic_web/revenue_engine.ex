@@ -35,13 +35,11 @@ defmodule PrismaticWeb.RevenueEngine do
 
   use GenServer
 
-  alias PrismaticWeb.Billing
   alias PrismaticWeb.Billing.Analytics
   alias PrismaticWeb.RevenueEngine.ConversionOptimizer
   alias PrismaticWeb.RevenueEngine.CustomerLifecycleManager
   alias PrismaticWeb.RevenueEngine.PredictiveAnalytics
   alias PrismaticWeb.RevenueEngine.RevenueIntelligence
-  alias PrismaticWeb.Repo
 
   require Logger
 

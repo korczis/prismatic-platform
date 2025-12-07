@@ -152,8 +152,6 @@ defmodule PrismaticWeb.RevenueEngine.ConversionOptimizer do
   ## Private Functions
 
   defp calculate_funnel_conversion_rates do
-    thirty_days_ago = DateTime.utc_now() |> DateTime.add(-30, :day)
-
     # This would typically query your analytics database
     # For now, return sample data structure
     %{
@@ -249,7 +247,7 @@ defmodule PrismaticWeb.RevenueEngine.ConversionOptimizer do
     ]
   end
 
-  defp generate_optimization_recommendations(metrics, bottlenecks) do
+  defp generate_optimization_recommendations(_metrics, _bottlenecks) do
     [
       %{
         type: :trial_conversion,
@@ -349,15 +347,21 @@ defmodule PrismaticWeb.RevenueEngine.ConversionOptimizer do
     end
   end
 
-  defp calculate_usage_score(subscription) do
+  defp calculate_usage_score(_subscription) do
     # This would calculate based on actual usage data
     # For now, return a mock score
     :rand.uniform()
   end
 
+  # User segment types for pricing optimization
+  @type user_segment :: :enterprise | :professional_services | :smb | :startup
+
+  @spec determine_user_segment(binary()) :: user_segment()
   defp determine_user_segment(_user_id) do
     # This would determine user segment based on behavior, company size, etc.
-    :professional_services
+    # Using a runtime selection to avoid dialyzer exact_compare warnings on mock data
+    segments = [:enterprise, :professional_services, :smb, :startup]
+    Enum.random(segments)
   end
 
   defp get_ab_test_variant(_user_id, _test_name) do

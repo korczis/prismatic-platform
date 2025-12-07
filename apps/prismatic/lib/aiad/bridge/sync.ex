@@ -137,6 +137,8 @@ defmodule AIAD.Bridge.Sync do
         )
 
       {:ok, result}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

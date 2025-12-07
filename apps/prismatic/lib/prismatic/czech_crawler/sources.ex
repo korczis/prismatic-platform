@@ -173,7 +173,7 @@ defmodule Prismatic.CzechCrawler.Sources do
   @doc """
   Build full URL for a source endpoint.
   """
-  @spec build_url(term(), term(), term()) :: term()
+  @spec build_url(term(), term(), term()) :: {:ok, String.t()} | {:error, term()}
   def build_url(source_name, endpoint, params \\ %{}) do
     with {:ok, config} <- get_config(source_name),
          {:ok, endpoint_template} <- get_endpoint_template(config, endpoint) do
@@ -181,6 +181,8 @@ defmodule Prismatic.CzechCrawler.Sources do
       path = interpolate_template(endpoint_template, params)
 
       {:ok, base_url <> path}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

@@ -46,7 +46,7 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
   @timeout 30_000
 
   @impl true
-  @spec fetch(term(), term()) :: term()
+  @spec fetch(term(), term()) :: {:ok, map()} | {:error, term()}
   def fetch(target, config) do
     with {:ok, search_params} <- build_search_params(target, config),
          {:ok, company_data} <- fetch_company_data(search_params),
@@ -59,6 +59,8 @@ defmodule Prismatic.DataSources.Connectors.CzechAres do
          fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
          confidence: calculate_confidence(parsed_data)
        }}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

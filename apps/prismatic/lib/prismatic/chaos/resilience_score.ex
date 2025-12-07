@@ -135,6 +135,8 @@ defmodule Prismatic.Chaos.ResilienceScore do
       }
 
       {:ok, score_result}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

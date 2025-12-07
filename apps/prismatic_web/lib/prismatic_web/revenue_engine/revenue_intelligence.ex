@@ -29,10 +29,6 @@ defmodule PrismaticWeb.RevenueEngine.RevenueIntelligence do
   - ROI optimization analysis
   """
 
-  alias PrismaticWeb.RevenueEngine.ConversionOptimizer
-  alias PrismaticWeb.RevenueEngine.CustomerLifecycleManager
-  alias PrismaticWeb.RevenueEngine.PredictiveAnalytics
-
   require Logger
 
   @doc """

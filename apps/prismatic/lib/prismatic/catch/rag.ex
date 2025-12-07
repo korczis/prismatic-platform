@@ -37,7 +37,7 @@ defmodule Prismatic.Catch.RAG do
         top_k: 3
       )
   """
-  @spec query(term(), term(), term()) :: term()
+  @spec query(term(), term(), term()) :: {:ok, map()} | {:error, term()}
   def query(case_id, query, opts \\ []) when is_binary(case_id) and is_binary(query) do
     top_k = Keyword.get(opts, :top_k, @default_top_k)
     model = Keyword.get(opts, :model, @default_model)
@@ -46,6 +46,8 @@ defmodule Prismatic.Catch.RAG do
          {:ok, retrieved_docs} <- retrieve_evidence(case_id, query, top_k),
          {:ok, answer} <- generate_answer(query, retrieved_docs, model) do
       {:ok, format_response(answer, retrieved_docs)}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

@@ -114,6 +114,8 @@ defmodule Prismatic.Apps.Behaviour do
           log_execution(prompt_id, params, result, duration)
 
           result
+        else
+          {:error, reason} -> {:error, reason}
         end
       end
 

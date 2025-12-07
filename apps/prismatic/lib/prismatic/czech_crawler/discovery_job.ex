@@ -47,6 +47,8 @@ defmodule Prismatic.CzechCrawler.DiscoveryJob do
          {:ok, response} <- fetch_justice_decisions(today),
          {:ok, items} <- parse_justice_response(response) do
       {:ok, items}
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 

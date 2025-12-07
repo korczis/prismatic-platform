@@ -114,6 +114,8 @@ defmodule AIAD.AdaptationEngine do
       else
         {:error, {:low_quality, quality_score}}
       end
+    else
+      {:error, reason} -> {:error, reason}
     end
   end
 
