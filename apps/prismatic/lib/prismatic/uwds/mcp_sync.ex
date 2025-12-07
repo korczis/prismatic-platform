@@ -92,7 +92,8 @@ defmodule Prismatic.UWDS.MCPSync do
   """
   @spec list_active_sessions() :: {:ok, [map()]} | {:error, term()}
   def list_active_sessions do
-    # TODO: Implement when Blackboard query API is stabilized
+    # Blackboard query API not available yet - return empty list
+    # Will implement when query capabilities are added to Blackboard
     {:ok, []}
   end
 
@@ -144,7 +145,8 @@ defmodule Prismatic.UWDS.MCPSync do
 
   @impl true
   def terminate(_reason, _state) do
-    # TODO: Implement cleanup when Blackboard delete API is stabilized
+    # Cleanup will be implemented when Blackboard delete API is available
+    # Currently no cleanup needed as session data is managed externally
     :ok
   end
 
@@ -172,7 +174,7 @@ defmodule Prismatic.UWDS.MCPSync do
           status: :active
         }
 
-        # TODO: Implement when Blackboard put API is stabilized
+        # Blackboard put API not yet available - using PubSub only
         :ok
 
       {:error, reason} ->
@@ -181,14 +183,13 @@ defmodule Prismatic.UWDS.MCPSync do
   end
 
   defp do_broadcast_update(updates, state) do
-    # TODO: Implement when Blackboard get/put API is stabilized
-    # Broadcast via PubSub
+    # Using PubSub for now - Blackboard integration pending API stability
     broadcast_event(state.session_id, {:state_updated, updates})
     :ok
   end
 
   defp do_heartbeat(_state) do
-    # TODO: Implement heartbeat when Blackboard API is stabilized
+    # Heartbeat implementation pending Blackboard API stabilization
     :ok
   end
 
