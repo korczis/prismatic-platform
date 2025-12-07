@@ -14,11 +14,13 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticWeb.Intelligence.CrawlerMonitor
 
-  @coordination_interval 5_000  # 5 seconds
+  require Logger
+
+  # 5 seconds
+  @coordination_interval 5_000
   @max_crawlers_per_domain 3
   @load_balance_threshold 0.8
   @coordination_timeout 30_000
@@ -155,12 +157,10 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
   defp collect_crawler_metrics(state) do
     # Collect real-time metrics from active crawlers
     crawler_metrics =
-      state.active_crawlers
-      |> Enum.map(fn {crawler_id, crawler_info} ->
+      Map.new(state.active_crawlers, fn {crawler_id, crawler_info} ->
         metrics = collect_single_crawler_metrics(crawler_id, crawler_info)
         {crawler_id, metrics}
       end)
-      |> Enum.into(%{})
 
     %{state | performance_metrics: crawler_metrics}
   end
@@ -197,11 +197,13 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
   defp calculate_crawler_load_score(metrics) do
     # Calculate a load score (0.0 - 1.0) based on multiple factors
     cpu_factor = (metrics.cpu_usage || 0.0) / 100.0
-    memory_factor = min((metrics.memory_usage || 0) / 1_000_000_000, 1.0)  # Normalize to GB
+    # Normalize to GB
+    memory_factor = min((metrics.memory_usage || 0) / 1_000_000_000, 1.0)
     error_factor = metrics.error_rate || 0.0
-    time_factor = min((metrics.avg_processing_time || 0) / 10_000, 1.0)  # Normalize to 10s
+    # Normalize to 10s
+    time_factor = min((metrics.avg_processing_time || 0) / 10_000, 1.0)
 
-    (cpu_factor * 0.3 + memory_factor * 0.3 + error_factor * 0.2 + time_factor * 0.2)
+    cpu_factor * 0.3 + memory_factor * 0.3 + error_factor * 0.2 + time_factor * 0.2
   end
 
   defp detect_load_imbalances(state) do
@@ -222,8 +224,7 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
     # Detect and resolve domain assignment conflicts
     conflicts = find_domain_conflicts(state)
 
-    conflicts
-    |> Enum.reduce(state, fn conflict, acc_state ->
+    Enum.reduce(conflicts, state, fn conflict, acc_state ->
       resolve_single_conflict(conflict, acc_state)
     end)
   end
@@ -241,8 +242,7 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
 
     # Choose the best crawler based on performance metrics
     best_assignment =
-      conflicting_assignments
-      |> Enum.max_by(fn {_domain, assignment} ->
+      Enum.max_by(conflicting_assignments, fn {_domain, assignment} ->
         metrics = Map.get(state.performance_metrics, assignment.crawler_id, %{})
         calculate_crawler_efficiency(metrics)
       end)
@@ -251,20 +251,17 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
     updated_assignments =
       conflicting_assignments
       |> Enum.filter(fn assignment -> assignment == best_assignment end)
-      |> Enum.into(%{})
+      |> Map.new()
 
     new_coordination_stats = Map.update!(state.coordination_stats, :conflicts_resolved, &(&1 + 1))
 
-    %{state |
-      domain_assignments: updated_assignments,
-      coordination_stats: new_coordination_stats
-    }
+    %{state | domain_assignments: updated_assignments, coordination_stats: new_coordination_stats}
   end
 
   defp calculate_crawler_efficiency(metrics) do
-    docs_per_second = (metrics[:docs_processed] || 0) / max(metrics[:avg_processing_time] || 1, 1) * 1000
-    error_penalty = 1.0 - (metrics[:error_rate] || 0.0)
-    load_penalty = 1.0 - (metrics[:load_score] || 0.0)
+    docs_per_second = Map.get(metrics, :docs_processed, 0) / max(Map.get(metrics, :avg_processing_time, 1), 1) * 1000
+    error_penalty = 1.0 - Map.get(metrics, :error_rate, 0.0)
+    load_penalty = 1.0 - Map.get(metrics, :load_score, 0.0)
 
     docs_per_second * error_penalty * load_penalty
   end
@@ -273,19 +270,17 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
     # Intelligent optimization of crawler assignments
     optimizations = analyze_optimization_opportunities(state)
 
-    optimizations
-    |> Enum.reduce(state, fn optimization, acc_state ->
+    Enum.reduce(optimizations, state, fn optimization, acc_state ->
       apply_optimization(optimization, acc_state)
     end)
   end
 
   defp analyze_optimization_opportunities(state) do
-    [
+    List.flatten([
       detect_underutilized_crawlers(state),
       detect_overloaded_crawlers(state),
       detect_domain_redistribution_opportunities(state)
-    ]
-    |> List.flatten()
+    ])
   end
 
   defp detect_underutilized_crawlers(state) do
@@ -309,7 +304,8 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
     state.domain_assignments
     |> Enum.filter(fn {_domain, assignment} ->
       metrics = Map.get(state.performance_metrics, assignment.crawler_id, %{})
-      metrics[:error_rate] > 0.1  # High error rate
+      # High error rate
+      Map.get(metrics, :error_rate, 0.0) > 0.1
     end)
     |> Enum.map(fn {domain, assignment} ->
       {:redistribute_domain, domain, assignment.crawler_id}
@@ -358,8 +354,7 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
 
   defp check_domain_availability(domain, state) do
     existing_assignments =
-      state.domain_assignments
-      |> Enum.filter(fn {_d, assignment} -> assignment.domain == domain end)
+      Enum.filter(state.domain_assignments, fn {_d, assignment} -> assignment.domain == domain end)
 
     case length(existing_assignments) do
       0 -> {:available, recommend_best_crawler(domain, state)}
@@ -371,9 +366,12 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
   defp recommend_best_crawler(domain, state) do
     # Find the most suitable crawler based on current load and domain expertise
     state.performance_metrics
-    |> Enum.min_by(fn {_id, metrics} ->
-      metrics.load_score + domain_affinity_penalty(domain, metrics.domain)
-    end, fn -> nil end)
+    |> Enum.min_by(
+      fn {_id, metrics} ->
+        metrics.load_score + domain_affinity_penalty(domain, metrics.domain)
+      end,
+      fn -> nil end
+    )
     |> case do
       {crawler_id, _metrics} -> crawler_id
       nil -> nil
@@ -401,11 +399,7 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
     new_active = Map.put(state.active_crawlers, assignment.crawler_id, assignment)
     new_stats = Map.update!(state.coordination_stats, :successful_assignments, &(&1 + 1))
 
-    %{state |
-      domain_assignments: new_assignments,
-      active_crawlers: new_active,
-      coordination_stats: new_stats
-    }
+    %{state | domain_assignments: new_assignments, active_crawlers: new_active, coordination_stats: new_stats}
   end
 
   defp generate_crawler_id do
@@ -426,13 +420,10 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
     # Remove from active assignments
     new_assignments = Map.delete(state.domain_assignments, domain)
     new_active = Map.delete(state.active_crawlers, crawler_id)
-    new_history = [completion_record | state.load_balancing_history] |> Enum.take(100)  # Keep last 100
+    # Keep last 100
+    new_history = Enum.take([completion_record | state.load_balancing_history], 100)
 
-    %{state |
-      domain_assignments: new_assignments,
-      active_crawlers: new_active,
-      load_balancing_history: new_history
-    }
+    %{state | domain_assignments: new_assignments, active_crawlers: new_active, load_balancing_history: new_history}
   end
 
   defp perform_load_rebalancing(state, trigger_type) do
@@ -476,7 +467,7 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
 
     variance =
       loads
-      |> Enum.map(&(:math.pow(&1 - avg, 2)))
+      |> Enum.map(&:math.pow(&1 - avg, 2))
       |> Enum.sum()
       |> Kernel./(max(length(loads), 1))
 
@@ -484,12 +475,11 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
   end
 
   defp generate_action_recommendations(state) do
-    [
+    List.flatten([
       recommend_scaling_actions(state),
       recommend_redistribution_actions(state),
       recommend_optimization_actions(state)
-    ]
-    |> List.flatten()
+    ])
   end
 
   defp recommend_scaling_actions(state) do
@@ -524,7 +514,13 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
       |> length()
 
     if high_error_crawlers > 0 do
-      [%{action: :optimize_error_handling, reason: "#{high_error_crawlers} crawlers with high error rates", priority: :high}]
+      [
+        %{
+          action: :optimize_error_handling,
+          reason: "#{high_error_crawlers} crawlers with high error rates",
+          priority: :high
+        }
+      ]
     else
       []
     end
@@ -544,7 +540,7 @@ defmodule PrismaticWeb.Intelligence.MultiCrawlerCoordinator do
   end
 
   defp count_optimization_opportunities(state) do
-    analyze_optimization_opportunities(state) |> length()
+    state |> analyze_optimization_opportunities() |> length()
   end
 
   defp calculate_system_health(state) do
