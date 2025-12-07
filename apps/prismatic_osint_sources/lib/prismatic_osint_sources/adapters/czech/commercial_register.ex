@@ -527,6 +527,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
           share_capital: parse_share_capital(document),
           statutory_body: extract_statutory_body(document),
           shareholders: extract_shareholders(document),
+          other_facts: extract_other_facts(document),
           status: extract_text(document, ".status, .company-status, td.status") || "active",
           fetched_at: DateTime.utc_now() |> DateTime.truncate(:second),
           source_url: "#{@base_url}/rejstrik-firma.vysledky?subjektId=#{company_id}&typ=PLATNY"
@@ -988,25 +989,52 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   def calculate_final_ownership_percentages(owners, share_capital) do
-    total_known_shares =
-      owners
-      |> Enum.map(&(Map.get(&1, :share_value) || 0))
-      |> Enum.sum()
+    # ARCHER SUPREME v2.0: Aggregate shares by owner name first (fix for HOPAX s.r.o. case)
+    # When same person owns multiple basic shares, we need to sum them up
+    aggregated_owners = aggregate_ownership_by_name(owners, share_capital)
 
-    if total_known_shares > 0 and not Decimal.eq?(share_capital, 0) do
-      Enum.map(owners, fn owner ->
-        if Map.get(owner, :share_value) && is_nil(Map.get(owner, :ownership_pct)) do
-          pct =
-            Float.round(Map.get(owner, :share_value) / Decimal.to_float(share_capital) * 100, 2)
-
-          Map.put(owner, :ownership_pct, pct)
-        else
-          owner
-        end
-      end)
+    if not Decimal.eq?(share_capital, 0) do
+      aggregated_owners
     else
       owners
     end
+  end
+
+  # ARCHER SUPREME v2.0: Aggregate multiple shares owned by same person
+  defp aggregate_ownership_by_name(owners, share_capital) do
+    # Group owners by normalized name
+    owners_by_name = Enum.group_by(owners, fn owner ->
+      (Map.get(owner, :name) || "")
+      |> String.trim()
+      |> String.upcase()
+      |> String.replace(~r/\s+/, " ")
+    end)
+
+    # For each unique owner, sum their share values and calculate percentage
+    Enum.map(owners_by_name, fn {_normalized_name, owner_shares} ->
+      # Take the first owner record as template
+      primary_owner = List.first(owner_shares)
+
+      # Sum all share values for this owner
+      total_share_value = owner_shares
+        |> Enum.map(&(Map.get(&1, :share_value) || 0))
+        |> Enum.sum()
+
+      # Calculate ownership percentage
+      ownership_pct = if total_share_value > 0 and not Decimal.eq?(share_capital, 0) do
+        Float.round(total_share_value / Decimal.to_float(share_capital) * 100, 2)
+      else
+        Map.get(primary_owner, :ownership_pct) || 0.0
+      end
+
+      # Return aggregated owner record
+      Map.merge(primary_owner, %{
+        share_value: total_share_value,
+        ownership_pct: ownership_pct,
+        shares_count: length(owner_shares),
+        aggregated: true
+      })
+    end)
   end
 
   ## Circuit Breaker Implementation
@@ -1050,6 +1078,44 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
 
       nil ->
         Process.put(@circuit_breaker_key, {1, System.monotonic_time(:millisecond)})
+    end
+  end
+
+  # ARCHER SUPREME v2.0: Extract "ostatní skutečnosti" (other facts) section
+  # This captures legal restrictions, court rulings, and other regulatory information
+  defp extract_other_facts(document) do
+    # Try multiple selectors for "Ostatní skutečnosti" section
+    selectors = [
+      # Czech commercial register specific selectors
+      "td:contains('Ostatní skutečnosti') + td",
+      "th:contains('Ostatní skutečnosti') ~ td",
+      ".other-facts",
+      ".ostatni-skutecnosti",
+      # Generic fact/details selectors
+      "td:contains('jiné údaje') + td",
+      "td:contains('další informace') + td",
+      # Look for court ruling patterns in any table data
+      "td:contains('soud')",
+      "td:contains('krajský')",
+      "td:contains('zákaz')",
+      "td:contains('dotac')"
+    ]
+
+    # Try each selector and combine results
+    facts = selectors
+    |> Enum.map(fn selector ->
+      document
+      |> Floki.find(selector)
+      |> Enum.map(&extract_text_from_element/1)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.join(" ")
+    end)
+    |> Enum.reject(fn text -> text == "" end)
+    |> Enum.join(" | ")
+
+    case facts do
+      "" -> ""
+      text -> String.trim(text)
     end
   end
 
