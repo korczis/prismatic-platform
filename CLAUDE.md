@@ -206,6 +206,53 @@
 
 ---
 
+## 🚨 NFE MODE: MANDATORY REGRESSION PREVENTION (P0 - ABSOLUTE)
+
+**Classification**: COSMIC CLEARANCE - NFE MODE
+**Authority**: No Fucking Excuses
+**Enforcement**: IMMEDIATE - AUTOMATIC
+
+### ABSOLUTE RULE: 100% Regression Coverage
+
+**MANDATE**: Every fixed bug, error, or warning MUST have 100% comprehensive regression test coverage before the fix is considered complete.
+
+**ENFORCEMENT**:
+- ✅ **Pre-commit hooks** block commits without regression tests
+- ✅ **AIAD agents** automatically validate coverage
+- ✅ **Mix tasks** enforce NFE compliance
+- ✅ **CI/CD pipeline** blocks incomplete fixes
+
+**REQUIRED TESTS** (100% MANDATORY):
+1. **Bug Reproduction Test** - Exact scenario that caused the bug
+2. **Edge Case Tests** - All variations and boundary conditions
+3. **Integration Tests** - Ensure fix doesn't break other functionality
+4. **Performance Tests** - Verify no performance degradation
+5. **Regression Prevention** - Automated detection of bug recurrence
+
+### NFE Agent Auto-Activation
+
+**Agents** (activate automatically on bug fixes):
+- `mandatory-regression-prevention-commander` - 100% coverage enforcement
+- `bug-fix-quality-gate` - Fix completion validation
+- `test-coverage-enforcer` - Test generation and validation
+
+### NFE Mix Tasks
+
+```bash
+mix regression.validate           # Validate coverage for current commit
+mix regression.validate <sha>     # Validate specific commit
+mix regression.generate <bug-id>  # Generate missing test templates
+mix regression.coverage           # Check coverage completeness
+```
+
+### Documentation
+
+**Protocol**: [.claude/protocols/MANDATORY-REGRESSION-PREVENTION-PROTOCOL.md](.claude/protocols/MANDATORY-REGRESSION-PREVENTION-PROTOCOL.md)
+
+**VIOLATION = BLOCKED DEVELOPMENT UNTIL COMPLIANT**
+
+---
+
 ## ⚠️ MANDATORY REQUIREMENTS (P0 - ABSOLUTE)
 
 ### 0. Automatic Startup Context Protocol (ENFORCED ON EVERY SESSION START)
