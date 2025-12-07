@@ -1082,59 +1082,69 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
     end
   end
 
-  # ARCHER SUPREME v3.0: Extract "ostatní skutečnosti" (other facts) section
-  # CRITICAL FIX: Updated CSS selectors based on actual or.justice.cz HTML structure analysis
-  # This captures legal restrictions, court rulings, and other regulatory information
+  # ARCHER SUPREME v4.0: Extract "ostatní skutečnosti" (other facts) section
+  # CRITICAL FIX: Floki does NOT support :contains() pseudo-class - completely rewritten approach
+  # Uses text-based filtering instead of CSS pseudo-selectors for HOPAX compatibility
   defp extract_other_facts(document) do
-    # Updated selectors based on HOPAX or.justice.cz analysis - uses DIV structure, not tables
-    selectors = [
-      # NEW: Direct div-based selectors for court sentences (HOPAX structure)
-      "body > div:contains('Na základě rozsudku')",
-      "body > div:contains('rozsudku')",
-      "body > div:contains('soud')",
-      "body > div:contains('zákaz')",
-      "body > div:contains('krajský')",
+    # NEW STRATEGY: Extract all text from common containers, then filter by content
+    # This avoids Floki's :contains() limitation while still capturing court data
 
-      # NEW: Ostatní skutečnosti section in div structure
-      "div:contains('Ostatní skutečnosti')",
-      "*:contains('Ostatní skutečnosti')",
+    # 1. Get all text content from potential containers
+    all_elements = document
+    |> Floki.find("div, p, td, span, section, article")
+    |> Enum.map(&extract_text_from_element/1)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.filter(fn text -> String.length(text) > 10 end)
 
-      # LEGACY: Table-based selectors (for other company structures)
-      "td:contains('Ostatní skutečnosti') + td",
-      "th:contains('Ostatní skutečnosti') ~ td",
-      ".other-facts",
-      ".ostatni-skutecnosti",
-      "td:contains('jiné údaje') + td",
-      "td:contains('další informace') + td",
-      "td:contains('soud')",
-      "td:contains('krajský')",
-      "td:contains('zákaz')",
-      "td:contains('dotac')",
-
-      # NEW: Catch-all for court-related content in any element
-      "*:contains('krajský soud')",
-      "*:contains('vysoký soud')",
-      "*:contains('rozsudek')",
-      "*:contains('zákaz dotac')",
-      "*:contains('ref. č.')",
-      "*:contains('číslo jednací')"
+    # 2. Filter for court-related content using regex patterns
+    court_patterns = [
+      ~r/na\s+zakladě\s+rozsudku/i,      # "na základě rozsudku"
+      ~r/rozsudku.*krajsky.*soud/i,       # "rozsudku krajský soud"
+      ~r/krajsky.*soud.*ostrav/i,         # "krajský soud v ostravě"
+      ~r/soud.*zakaz.*dotac/i,            # "soud zákaz dotací"
+      ~r/zakaz.*prijmat.*dotac/i,         # "zákaz přijímat dotace"
+      ~r/nemůže.*prijmat.*dotac/i,        # "nemůže přijímat dotace"
+      ~r/ostrav.*olomouc/i,               # "ostrava - olomouc"
+      ~r/ref\.\s*č\./i,                   # "ref. č."
+      ~r/10.*let.*zakaz/i,                # "10 let zákaz"
+      ~r/vysok.*soud/i                    # "vysoký soud"
     ]
 
-    # Try each selector and combine results
-    facts = selectors
-    |> Enum.map(fn selector ->
-      document
-      |> Floki.find(selector)
-      |> Enum.map(&extract_text_from_element/1)
-      |> Enum.reject(&is_nil/1)
-      |> Enum.join(" ")
+    # 3. Find text elements containing court-related patterns
+    court_texts = all_elements
+    |> Enum.filter(fn text ->
+      Enum.any?(court_patterns, fn pattern ->
+        Regex.match?(pattern, text)
+      end)
     end)
-    |> Enum.reject(fn text -> text == "" end)
-    |> Enum.join(" | ")
+    |> Enum.uniq()
 
-    case facts do
+    # 4. Also look for "ostatní skutečnosti" sections
+    other_facts_patterns = [
+      ~r/ostatni.*skutecnost/i,
+      ~r/other.*facts/i,
+      ~r/jine.*udaje/i,
+      ~r/dalsi.*informace/i,
+      ~r/dodatecne.*informace/i
+    ]
+
+    other_facts_texts = all_elements
+    |> Enum.filter(fn text ->
+      Enum.any?(other_facts_patterns, fn pattern ->
+        Regex.match?(pattern, text)
+      end)
+    end)
+    |> Enum.uniq()
+
+    # 5. Combine court and other facts content
+    combined_texts = (court_texts ++ other_facts_texts)
+    |> Enum.uniq()
+    |> Enum.join(" | ")
+    |> String.trim()
+
+    case combined_texts do
       "" -> ""
-      text -> String.trim(text)
+      text -> text
     end
   end
 
