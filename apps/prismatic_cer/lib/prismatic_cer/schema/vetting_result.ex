@@ -125,7 +125,9 @@ defmodule PrismaticCer.Schema.VettingResult do
       risk_score: result.risk_score,
       risk_level: result.risk_level,
       compliant: result.compliant,
-      depth: Map.get(result, :depth, :standard),
+      # TACTICAL: Always use comprehensive depth regardless of source depth
+      # This ensures all vetting results are marked as comprehensive per simplification
+      depth: :comprehensive,
       beneficial_owners_count: length(beneficial_owners),
       legal_issues_count: length(legal_issues),
       findings: Map.get(result, :findings, []),

@@ -13,7 +13,6 @@ defmodule PrismaticCer.VettingSimplificationTest do
   """
   use ExUnit.Case, async: false
 
-  alias PrismaticCer.Vetting
   alias PrismaticCer.Schema.VettingResult
 
   describe "simplified vetting always uses comprehensive depth" do
