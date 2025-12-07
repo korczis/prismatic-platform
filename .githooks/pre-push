@@ -158,8 +158,52 @@ else
     echo -e "${YELLOW}SKIPPED (task not available)${NC}"
 fi
 
-# Phase 5: Dialyzer (optional, warn only)
-echo -e "${YELLOW}Phase 5: Dialyzer type check...${NC}"
+# Phase 5: E2E Smoke Tests (MANDATORY - Session End Enforcement)
+echo -e "${YELLOW}Phase 5: E2E smoke tests (mandatory)...${NC}"
+echo -n "  "
+
+E2E_TIMEOUT=${E2E_TEST_TIMEOUT:-300000}  # 5 minutes default
+
+# Run E2E tests - try smoke first, fallback to core E2E
+# Use mix test.e2e.smoke alias if available (defined in mix.exs)
+if mix test.e2e.smoke 2>&1 | tee /tmp/e2e_output.txt; then
+    echo -e "${GREEN}OK${NC}"
+else
+    E2E_EXIT=$?
+    # Check if there are E2E tests available
+    if grep -q "0 tests" /tmp/e2e_output.txt || grep -q "Excluding tags" /tmp/e2e_output.txt; then
+        echo -e "${YELLOW}SKIPPED (no E2E smoke tests found)${NC}"
+        # Try running core E2E tests as fallback
+        echo -e "${YELLOW}  Trying core E2E tests...${NC}"
+        if mix test --only e2e --timeout $E2E_TIMEOUT --max-failures 3 2>&1 | tee /tmp/e2e_output.txt; then
+            echo -e "${GREEN}  Core E2E tests OK${NC}"
+        else
+            if grep -q "0 tests" /tmp/e2e_output.txt; then
+                echo -e "${YELLOW}  No E2E tests tagged - SKIPPED${NC}"
+            else
+                echo -e "${RED}FAILED${NC}"
+                echo ""
+                echo -e "${RED}PUSH BLOCKED: E2E tests failed${NC}"
+                tail -30 /tmp/e2e_output.txt
+                exit 1
+            fi
+        fi
+    else
+        echo -e "${RED}FAILED${NC}"
+        echo ""
+        echo -e "${RED}PUSH BLOCKED: E2E tests failed${NC}"
+        echo ""
+        echo "E2E test output (last 30 lines):"
+        tail -30 /tmp/e2e_output.txt
+        echo ""
+        echo -e "${RED}FIX: E2E tests MUST pass at session end${NC}"
+        echo "Run: mix test.e2e.smoke"
+        exit 1
+    fi
+fi
+
+# Phase 6: Dialyzer (optional, warn only)
+echo -e "${YELLOW}Phase 6: Dialyzer type check...${NC}"
 echo -n "  "
 
 if command -v mix dialyzer >/dev/null 2>&1 && [ -f ".dialyzer_cache" ]; then

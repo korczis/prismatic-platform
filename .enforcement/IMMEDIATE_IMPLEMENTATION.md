@@ -76,7 +76,44 @@ EOF
 chmod +x .git/hooks/pre-commit
 ```
 
-### 3. CI/CD BLOCKING (.gitlab-ci.yml)
+### 3. E2E TEST ENFORCEMENT (SESSION END - MANDATORY)
+
+**KAŽDÝ push/session MUSÍ projít E2E smoke testy:**
+
+```bash
+# Pre-push hook (Phase 5) - AUTOMATIC
+mix test --only e2e --only smoke --timeout 300000 --max-cases 1
+
+# Manual verification
+mix test.e2e.smoke
+
+# Full E2E suite (optional, for major changes)
+mix test.e2e
+```
+
+**E2E Test Tagging**:
+```elixir
+# Tag test as E2E smoke test (fast, essential paths)
+@tag :e2e
+@tag :smoke
+test "essential user workflow" do
+  # Test critical path
+end
+
+# Tag test as E2E only (slower, comprehensive)
+@tag :e2e
+test "comprehensive feature test" do
+  # Test full feature
+end
+```
+
+**E2E Enforcement Rules**:
+- ✅ Pre-push hook automatically runs E2E smoke tests
+- ✅ Push blocked if any E2E smoke test fails
+- ✅ 5-minute timeout for E2E smoke tests
+- ❌ Cannot bypass E2E tests (no --no-verify for E2E)
+
+### 4. CI/CD BLOCKING (.gitlab-ci.yml)
 
 ```yaml
 # Add to existing .gitlab-ci.yml
@@ -95,6 +132,12 @@ test_comprehensive:
     - mix test --warnings-as-errors
     - mix test.coverage.check --threshold 80
   allow_failure: false  # HARD BLOCK
+
+e2e_smoke_tests:
+  stage: test
+  script:
+    - mix test.e2e.smoke
+  allow_failure: false  # HARD BLOCK - E2E MANDATORY
 
 quality_debt_check:
   stage: test
