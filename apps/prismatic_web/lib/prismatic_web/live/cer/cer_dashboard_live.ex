@@ -2387,27 +2387,27 @@ defmodule PrismaticWeb.CerDashboardLive do
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-2">
-                {if @locale == "cs", do: "Informace o společnosti", else: "Company Information"}
+                <%= if @locale == "cs", do: "Informace o společnosti", else: "Company Information" %>
               </h4>
               <dl class="space-y-1">
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">
-                    {if @locale == "cs", do: "Název:", else: "Name:"}
+                    <%= if @locale == "cs", do: "Název:", else: "Name:" %>
                   </dt>
                   <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                    {Map.get(@vetting, :company_name) || "N/A"}
+                    <%= Map.get(@vetting, :company_name) || "N/A" %>
                   </dd>
                 </div>
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">IČO:</dt>
-                  <dd class="text-sm font-medium text-gray-900 dark:text-white">{@vetting.ico}</dd>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= @vetting.ico %></dd>
                 </div>
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">
-                    {if @locale == "cs", do: "Datum:", else: "Date:"}
+                    <%= if @locale == "cs", do: "Datum:", else: "Date:" %>
                   </dt>
                   <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                    {Calendar.strftime(@vetting.vetted_at, "%d.%m.%Y %H:%M")}
+                    <%= Calendar.strftime(@vetting.vetted_at, "%d.%m.%Y %H:%M") %>
                   </dd>
                 </div>
               </dl>
@@ -2416,32 +2416,32 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Risk Assessment -->
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-2">
-                {if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment"}
+                <%= if @locale == "cs", do: "Hodnocení rizika", else: "Risk Assessment" %>
               </h4>
               <dl class="space-y-1">
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">
-                    {if @locale == "cs", do: "Úroveň:", else: "Level:"}
+                    <%= if @locale == "cs", do: "Úroveň:", else: "Level:" %>
                   </dt>
                   <dd class={"text-sm font-medium #{risk_level_color(@vetting.risk_level)}"}>
-                    {risk_level_label(@vetting.risk_level, @locale)}
+                    <%= risk_level_label(@vetting.risk_level, @locale) %>
                   </dd>
                 </div>
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">
-                    {if @locale == "cs", do: "Skóre:", else: "Score:"}
+                    <%= if @locale == "cs", do: "Skóre:", else: "Score:" %>
                   </dt>
-                  <dd class="text-sm font-medium text-gray-900 dark:text-white">{Float.round(@vetting.risk_score, 3)}</dd>
+                  <dd class="text-sm font-medium text-gray-900 dark:text-white"><%= Float.round(@vetting.risk_score, 3) %></dd>
                 </div>
                 <div class="flex justify-between">
                   <dt class="text-sm text-gray-600 dark:text-gray-300">
-                    {if @locale == "cs", do: "Shoda:", else: "Compliant:"}
+                    <%= if @locale == "cs", do: "Shoda:", else: "Compliant:" %>
                   </dt>
                   <dd class={"text-sm font-medium #{if @vetting.compliant, do: "text-green-600", else: "text-red-600"}"}>
                     <%= if @vetting.compliant do %>
-                      {if @locale == "cs", do: "✓ Vyhovuje", else: "✓ Yes"}
+                      <%= if @locale == "cs", do: "✓ Vyhovuje", else: "✓ Yes" %>
                     <% else %>
-                      {if @locale == "cs", do: "✗ Nevyhovuje", else: "✗ No"}
+                      <%= if @locale == "cs", do: "✗ Nevyhovuje", else: "✗ No" %>
                     <% end %>
                   </dd>
                 </div>
@@ -2452,12 +2452,12 @@ defmodule PrismaticWeb.CerDashboardLive do
     <!-- Sources Checked -->
           <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
             <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-              {if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked"}
+              <%= if @locale == "cs", do: "Prověřené zdroje", else: "Sources Checked" %>
             </h4>
             <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
               <%= for source <- @vetting.sources_checked do %>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100">
-                  ✓ {source_label(source, @locale)}
+                  ✓ <%= source_label(source, @locale) %>
                 </span>
               <% end %>
             </div>
@@ -2467,20 +2467,20 @@ defmodule PrismaticWeb.CerDashboardLive do
           <%= if length(@vetting.legal_issues) > 0 do %>
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-                {if @locale == "cs", do: "Právní problémy", else: "Legal Issues"}
+                <%= if @locale == "cs", do: "Právní problémy", else: "Legal Issues" %>
                 <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
-                  ({length(@vetting.legal_issues)})
+                  (<%= length(@vetting.legal_issues) %>)
                 </span>
               </h4>
               <div class="space-y-2 max-h-40 overflow-y-auto">
                 <%= for issue <- @vetting.legal_issues do %>
                   <div class="p-2 bg-white dark:bg-gray-800 rounded border-l-4 border-red-400">
                     <div class="text-sm font-medium text-gray-900 dark:text-white">
-                      {issue.description}
+                      <%= issue.description %>
                     </div>
                     <%= if issue.case_number do %>
                       <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">
-                        {if @locale == "cs", do: "Číslo:", else: "Case:"} {issue.case_number}
+                        <%= if @locale == "cs", do: "Číslo:", else: "Case:" %> <%= issue.case_number %>
                       </div>
                     <% end %>
                   </div>
@@ -2502,12 +2502,12 @@ defmodule PrismaticWeb.CerDashboardLive do
                 </div>
                 <div class="ml-3">
                   <h3 class="text-sm font-medium text-green-800 dark:text-green-200">
-                    {if @locale == "cs", do: "Žádné právní problémy", else: "No Legal Issues"}
+                    <%= if @locale == "cs", do: "Žádné právní problémy", else: "No Legal Issues" %>
                   </h3>
                   <div class="text-sm text-green-700 dark:text-green-300 mt-1">
-                    {if @locale == "cs",
+                    <%= if @locale == "cs",
                       do: "Nebyly nalezeny žádné právní problémy.",
-                      else: "No legal issues were identified."}
+                      else: "No legal issues were identified." %>
                   </div>
                 </div>
               </div>
@@ -2518,9 +2518,9 @@ defmodule PrismaticWeb.CerDashboardLive do
           <%= if length(@vetting.beneficial_owners) > 0 do %>
             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
               <h4 class="font-medium text-gray-900 dark:text-white mb-3">
-                {if @locale == "cs", do: "Skuteční vlastníci", else: "Beneficial Owners"}
+                <%= if @locale == "cs", do: "Skuteční vlastníci", else: "Beneficial Owners" %>
                 <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
-                  ({length(@vetting.beneficial_owners)})
+                  (<%= length(@vetting.beneficial_owners) %>)
                 </span>
               </h4>
               <div class="space-y-2 max-h-32 overflow-y-auto">
@@ -2543,7 +2543,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                     <%= if is_probable_ubo do %>
                       <div class="absolute -top-1 -right-1">
                         <span class="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded-full">
-                          {if @locale == "cs", do: "Pravděpodobný UBO", else: "Probable UBO"}
+                          <%= if @locale == "cs", do: "Pravděpodobný UBO", else: "Probable UBO" %>
                         </span>
                       </div>
                     <% end %>
@@ -2554,7 +2554,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                         else: "text-gray-900 dark:text-white"
                       )
                     ]}>
-                      {get_owner_name(owner)}
+                      <%= get_owner_name(owner) %>
                     </div>
                     <%= if get_owner_share(owner) || get_owner_ownership(owner) do %>
                       <div class={[
@@ -2564,7 +2564,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                           else: "text-gray-600 dark:text-gray-300"
                         )
                       ]}>
-                        {if @locale == "cs", do: "Podíl:", else: "Share:"} {Float.round(current_ownership, 1)}%
+                        <%= if @locale == "cs", do: "Podíl:", else: "Share:" %> <%= Float.round(current_ownership, 1) %>%
                       </div>
                     <% end %>
                     <%= if get_owner_role(owner) do %>
@@ -2575,7 +2575,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                           else: "text-gray-600 dark:text-gray-300"
                         )
                       ]}>
-                        {if @locale == "cs", do: "Role:", else: "Role:"} {get_owner_role(owner)}
+                        <%= if @locale == "cs", do: "Role:", else: "Role:" %> <%= get_owner_role(owner) %>
                       </div>
                     <% end %>
                   </div>
