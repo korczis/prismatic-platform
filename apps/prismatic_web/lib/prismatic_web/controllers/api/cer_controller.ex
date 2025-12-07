@@ -727,8 +727,18 @@ defmodule PrismaticWeb.API.CerController do
 
       Binary file content with appropriate Content-Type header
   """
+  @valid_report_formats %{
+    "pdf" => :pdf,
+    "html" => :html,
+    "json" => :json,
+    "xml" => :xml,
+    "csv" => :csv
+  }
+
   def download_report(conn, %{"id" => report_id, "format" => format}) do
-    case PrismaticCer.Reporting.get_report_file(report_id, String.to_atom(format)) do
+    format_atom = Map.get(@valid_report_formats, format, :invalid)
+
+    case PrismaticCer.Reporting.get_report_file(report_id, format_atom) do
       {:ok, file_path, content_type} ->
         conn
         |> put_resp_content_type(content_type)

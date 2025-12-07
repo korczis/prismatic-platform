@@ -39,7 +39,7 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
   """
   @spec get_owner_name(map() | nil) :: String.t() | nil
   def get_owner_name(owner) when is_map(owner) do
-    owner[:name] || owner["name"]
+    Map.get(owner, :name) || Map.get(owner, "name")
   end
   def get_owner_name(_), do: nil
 
@@ -48,7 +48,7 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
   """
   @spec get_owner_share(map() | nil) :: number() | nil
   def get_owner_share(owner) when is_map(owner) do
-    owner[:share] || owner["share"]
+    Map.get(owner, :share) || Map.get(owner, "share")
   end
   def get_owner_share(_), do: nil
 
@@ -57,7 +57,7 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
   """
   @spec get_owner_ownership(map() | nil) :: number() | nil
   def get_owner_ownership(owner) when is_map(owner) do
-    owner[:ownership_percentage] || owner["ownership_percentage"]
+    Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage")
   end
   def get_owner_ownership(_), do: nil
 
@@ -66,7 +66,7 @@ defmodule PrismaticWeb.CerDashboardLive.VettingDataHelpers do
   """
   @spec get_owner_role(map() | nil) :: String.t() | nil
   def get_owner_role(owner) when is_map(owner) do
-    owner[:role] || owner["role"]
+    Map.get(owner, :role) || Map.get(owner, "role")
   end
   def get_owner_role(_), do: nil
 

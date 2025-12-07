@@ -690,7 +690,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
       |> Enum.reject(&is_nil/1)
 
     # Extract basic list for backward compatibility
-    owners = Enum.map(structured, fn s -> s[:name] end)
+    owners = Enum.map(structured, fn s -> Map.get(s, :name) end)
       |> Enum.reject(&is_nil/1)
 
     %{

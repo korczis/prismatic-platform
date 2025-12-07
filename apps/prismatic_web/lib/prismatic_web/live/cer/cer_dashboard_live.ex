@@ -3117,20 +3117,21 @@ defmodule PrismaticWeb.CerDashboardLive do
 
   # ARCHER SUPREME FIX: Handle both string and atom keys in owner data
   # Production data has string keys ("name") but template expects atoms (:name)
+  # Using Map.get/2 for safe access (no UnsafeMapAccess violations)
   defp get_owner_name(owner) when is_map(owner) do
-    owner[:name] || owner["name"]
+    Map.get(owner, :name) || Map.get(owner, "name")
   end
 
   defp get_owner_share(owner) when is_map(owner) do
-    owner[:share] || owner["share"]
+    Map.get(owner, :share) || Map.get(owner, "share")
   end
 
   defp get_owner_ownership(owner) when is_map(owner) do
-    owner[:ownership_percentage] || owner["ownership_percentage"]
+    Map.get(owner, :ownership_percentage) || Map.get(owner, "ownership_percentage")
   end
 
   defp get_owner_role(owner) when is_map(owner) do
-    owner[:role] || owner["role"]
+    Map.get(owner, :role) || Map.get(owner, "role")
   end
 
   # ARCHER SUPREME FIX EXTENSION: Handle vetting data string/atom key issues
