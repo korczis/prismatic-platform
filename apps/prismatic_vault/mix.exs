@@ -25,7 +25,8 @@ defmodule PrismaticVault.MixProject do
   defp deps do
     [
       {:vault, "~> 0.2.0"},
-      {:jason, "~> 1.2"}
+      {:jason, "~> 1.2"},
+      {:cachex, "~> 3.6"}
     ]
   end
 end
